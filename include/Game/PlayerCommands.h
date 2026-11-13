@@ -17,13 +17,13 @@ class Target;
  * the USA address of the override in a comment; the overrides are defined elsewhere. The
  * constructors and destructors are defined elsewhere too, together with the vtables, except the
  * constructors that are defined in their classes here (see the classes): those of
- * SetPositionCommand, SetVelocityCommand, ClrVelocityCommand, AccelerateCommand and SwitchCommand
- * and, in Player, of IgnoreInputCommand(int, float), TouchHangCommand, AddWeaponCommand,
- * CancelBehaviorCommand, StartExternalControlCommand (both), SetMotionCommand, HomingJumpCommand,
- * TouchLineCommand, InvincibleCommand and EndExternalControlCommand. The original has one copy of
- * each of those, after the first function in the link that constructs the command, where an
- * inline function's out-of-line copy goes; for SetPositionCommand, ClrVelocityCommand,
- * SetMotionCommand, the second StartExternalControlCommand constructor and
+ * SetPositionCommand, SetVelocityCommand, ClrVelocityCommand, AccelerateCommand, SwitchCommand and
+ * DeadCommand and, in Player, of IgnoreInputCommand(int, float), TouchHangCommand,
+ * AddWeaponCommand, CancelBehaviorCommand, StartExternalControlCommand (both), SetMotionCommand,
+ * HomingJumpCommand, TouchLineCommand, InvincibleCommand and EndExternalControlCommand. The
+ * original has one copy of each of those, after the first function in the link that constructs
+ * the command, where an inline function's out-of-line copy goes; for SetPositionCommand,
+ * ClrVelocityCommand, SetMotionCommand, the second StartExternalControlCommand constructor and
  * EndExternalControlCommand that is Player::Control::Bukuu's file, whose functions are their lowest
  * callers (the copies are at 0x8009E51C-0x8009E978 in USA (GUPE8P)). EndExternalControlCommand's
  * destructor is the implicit one (see the class). None is expanded at its uses, because
@@ -181,13 +181,15 @@ class SpringCommand : public CharCommand {
 };
 CHECK_SIZEOF(SpringCommand, 0x14);
 
-/* The command with the id 8. Its constructor (0x8009EE8C) only passes 8 and its argument to the
- * base constructor and sets the vtable; the objects are 0x14 bytes. The PARK_BALLOON balloons send
- * it, with 4, to their generator's character info when they burst, and the generator counts the
- * commands with this id. */
+/* The command with the id 8. Its constructor only passes 8 and its argument to the base
+ * constructor and sets the vtable; the objects are 0x14 bytes. The constructor is defined in the
+ * class: its only copy (0x8009EE8C) follows the function of the Player::Controller file that
+ * sends it to the player (0x8009EDB0), the first in the link to construct one. The PARK_BALLOON
+ * balloons send it, with 4, to their generator's character info when they burst, and the
+ * generator counts the commands with this id. */
 class DeadCommand : public CharCommand {
   public:
-    DeadCommand(int arg1);
+    DeadCommand(int arg1) : CharCommand(8, arg1) {}
     virtual ~DeadCommand();
     virtual const char *fn_801D9CA8(); /* 0x801DB7F4 */
 };

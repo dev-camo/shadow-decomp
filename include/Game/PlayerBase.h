@@ -264,11 +264,25 @@ class PlayerBase : public PlayerObject {
     /* 0x068 */ u8 field_0x68[0x74 - 0x68];
     /* The motion task dispatches its decoded events through this callback. */
     /* 0x074 */ MotionEventCallback field_0x74;
-    /* 0x080 */ u8 field_0x80[0xA0 - 0x80];
+    /* 0x080 */ u8 field_0x80[0x8C - 0x80];
+    /* Four times that the controller's state counts down at every update while they are greater
+     * than 0.0f, stopping at 0 (fn_8009EF64 in Game/PlayerController.cpp, by the float that the
+     * pointer at 0x60 refers to), with one exception: the time at 0x98 is not counted down while
+     * the character info that fn_80095A10 gives for the object at 0x248 has 0x34 in its word at
+     * 0x50. When the time at 0x8C or 0x94 is not greater than 0.0f, the update clears a bit of the
+     * bit set at 0xA8 if it is set (0x2B and 0x2F) and calls fn_800791BC or fn_80079074. */
+    /* 0x08C */ float field_0x8C;
+    /* 0x090 */ u8 field_0x90[0x94 - 0x90];
+    /* 0x094 */ float field_0x94;
+    /* 0x098 */ float field_0x98;
+    /* 0x09C */ float field_0x9C;
     /* Player::Behavior::Super sets bits 2, 7 and 9 when it starts and resets them when it ends. */
     /* 0x0A0 */ UnkBitFlags_80014E04 field_0xA0;
-    /* Constructed at 0x80079F6C-0x80079F70; fn_8009728C resets bits 0 and 4, and the history
-     * record update copies it. */
+    /* Constructed at 0x80079F6C-0x80079F70; the history record update copies it. Holds requests
+     * that the controller's state handles at every update: bit 1 (a DamageCommand with 10.0f),
+     * bits 2 and 3 (bit 0x13 of the bit set at 0xA8 cleared or set, and a DeadCommand) and bit 9
+     * (see fn_8009EF64). It resets bits 1, 2 and 3 when it handles them; fn_8009728C resets bits 0
+     * and 4. */
     /* 0x0A4 */ UnkBitFlags_80014E04 field_0xA4;
     /* A bit set of three words, which the constructor initialises at 0xA8, 0xAC and 0xB0; bit n
      * is in word n / 32 (fn_8006CD78). fn_80079770 tests bits 0x24 and 0x20 of the set, the
@@ -334,6 +348,10 @@ CHECK_OFFSETOF(PlayerBase, field_0xC4, 0xC4);
 CHECK_OFFSETOF(PlayerBase, field_0xF4, 0xF4);
 CHECK_OFFSETOF(PlayerBase, field_0x198, 0x198);
 CHECK_OFFSETOF(PlayerBase, field_0x74, 0x74);
+CHECK_OFFSETOF(PlayerBase, field_0x8C, 0x8C);
+CHECK_OFFSETOF(PlayerBase, field_0x94, 0x94);
+CHECK_OFFSETOF(PlayerBase, field_0x98, 0x98);
+CHECK_OFFSETOF(PlayerBase, field_0x9C, 0x9C);
 CHECK_OFFSETOF(PlayerBase, field_0xA0, 0xA0);
 CHECK_OFFSETOF(PlayerBase, field_0xA4, 0xA4);
 CHECK_OFFSETOF(PlayerBase, field_0xA8, 0xA8);
@@ -514,6 +532,21 @@ Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
                           const Fn8040Vector3 &vector);
 /* True when the object at 0x30 of object exists and its word at 0x10 equals id. */
 bool fn_800A7EEC(UnkObject_800A78FC *object, int id);
+}
+
+/* Player functions that the state of the Player::Controller task calls (behaviour from their
+ * bodies; names unknown, the void results inferred). */
+extern "C" {
+/* fn_8007922C increments the words at 0x88 and 0x90 and sets bits 0x2A and 0x2E of the bit set at
+ * 0xA8; fn_800791BC decrements both words and clears bit 0x2A or 0x2E when its word reaches 0;
+ * fn_80079074 does that for the word at 0x90 and bit 0x2E alone. */
+void fn_8007922C(Player::PlayerBase *player);
+void fn_80079074(Player::PlayerBase *player);
+void fn_800791BC(Player::PlayerBase *player);
+/* False when bit 2 of the bit set at 0xA8 is set; otherwise whether the dot product of the
+ * vectors at 0x18 and 0xE8 (fn_8040CF90) is not greater than or equal to 0.0f (behaviour from
+ * its body). */
+bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
 #endif
