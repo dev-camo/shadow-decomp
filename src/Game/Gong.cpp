@@ -30,9 +30,7 @@
 #include "layout_check.h"
 
 using Chao::CSD::CProject;
-using Chao::CSD::CResourceBase;
 using Chao::CSD::CScene;
-using Chao::CSD::Project;
 using Chao::CSD::RCPtr;
 
 /* What the hit callbacks need to know about the gadget (placeholder name): the handle that
@@ -328,7 +326,7 @@ GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
 
     UnkResourceManager_800122D4 *resources = fn_800122D4();
-    const CResourceBase<Project> *resource = static_cast<const CResourceBase<Project> *>(
+    const CProject *resource = static_cast<const CProject *>(
         fn_80012700(resources, 1, fn_8004237C(fn_8003F8D4(), "PR0302RINGANM", 1)));
 
     m_project = new CProject(*resource);
