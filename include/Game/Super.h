@@ -20,13 +20,13 @@ class Super : public Behavior {
     Super(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Super();
     /* Returns true. */
-    virtual bool fn_802EB530();
+    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Calls fn_8027AA78 for index 0xE of fn_80078C88's manager, sets bits 2, 7 and 9 of the
      * player's flags at 0xA0 and clears field_0x24, field_0x28 and field_0x1C. */
-    virtual void fn_802EB4B8();
+    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Calls fn_8027AA4C for index 0xE of fn_80078C88's manager and resets bits 2, 7 and 9 of the
      * player's flags at 0xA0. */
-    virtual void fn_802EB454();
+    virtual void fn_802EB454(int nextId);
     /* Sets bit 1 of the command's flags only while field_0x1C is 0. */
     virtual void fn_80072420(CharCommand *command);
     /* Runs fn_802EB39C when field_0x1C is 0 and fn_802EB0C4 when it is 1; any other value does

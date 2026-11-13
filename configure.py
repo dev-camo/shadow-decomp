@@ -2672,6 +2672,25 @@ config.libs = [
             # std::swap total 0x4CC4 bytes of code, 0x40 fewer than the original's 0x4D04; the
             # normal link uses the original object, so no later code moves.
             Object(NonMatching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x800A72E4-0x800A82C8
+            # (20 functions: Player::Executer, Player::WaitTalkingCommand and their template
+            # copies) with its .rodata, .data, .sdata and .sdata2. Paired by symbol, 17 functions
+            # have the original's instructions and relocation targets, and each of the original's
+            # data objects has a counterpart with the same bytes and relocations in the object
+            # comparison, which sets aside the compiled object's extra weak and local definitions
+            # (the original's extent of Player::WaitTalkingCommand's vtable includes 4 bytes of
+            # trailing zero padding).
+            # Three differ (raw differing words, the same in all three regions): fn_800A72E4 (2:
+            # the original loads the 0.0f literal before the float at 0x84 that it compares with
+            # it, this build the other way round), fn_800A7700 (98, one word shorter: the original
+            # keeps the player pointer that it loads for fn_800934FC's argument and adds 0x10C to
+            # it for fn_8007A34C, where this build loads it again, and it calls shared_ptr's
+            # operator-> out of line for fn_8040B228's argument, which this build expands) and
+            # fn_800A78FC (144, three words longer: for command 3 the original passes
+            # fn_8040BEF8's result to fn_8001E044 in place, where this build copies it into a
+            # named matrix first, which also makes the frame 0x30 bytes larger). The normal link
+            # uses the original object.
+            Object(NonMatching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions, the static initialiser at 0x800D202C among them) with its .ctors,
             # .rodata, .data, .bss, .sdata, .sbss and .sdata2. Code in that range addresses the

@@ -155,6 +155,13 @@ Game/PlayerEffect.cpp:
 	.sdata2     start:0x805F2B10 end:0x805F2BB0
 	.sbss2      start:0x805FB510 end:0x805FB518
 
+Game/PlayerExecuter.cpp:
+	.text       start:0x800A72E4 end:0x800A82C8
+	.rodata     start:0x804B2AD8 end:0x804B2B30
+	.data       start:0x805219F8 end:0x80521A50
+	.sdata      start:0x805E4938 end:0x805E4960
+	.sdata2     start:0x805F2BB0 end:0x805F2BE8
+
 Game/fn_800A82C8.cpp:
 	.text       start:0x800A82C8 end:0x800A85B0
 	.sdata2     start:0x805F2BE8 end:0x805F2BF0
