@@ -80,7 +80,7 @@ ShadowBehavior::~ShadowBehavior() {
 }
 
 boost::shared_ptr<Behavior::Behavior> ShadowBehavior::Create(int id) {
-    if (fn_8006CD78(m_player->field_0xA8, 0x25)) {
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x25)) {
         switch (id) {
         case 0:
         case 2:

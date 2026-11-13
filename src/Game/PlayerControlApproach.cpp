@@ -45,7 +45,8 @@ void Approach::fn_8009E17C(int) {
  * gives for the player's object at 0x248 is the target's, it sends the command of m_action, if
  * any, and ends in the same way. */
 void Approach::Update(float dt) {
-    if (m_target.expired() || m_targetInfo.expired() || !fn_8006CD78(m_player->field_0xA8, 2)) {
+    if (m_target.expired() || m_targetInfo.expired() ||
+        !fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
         fn_8009EBA4(m_player->field_0x224, InitializeArgs(0));
         return;
     }
