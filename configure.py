@@ -2566,6 +2566,24 @@ config.libs = [
             # differs in 6 of its 73 words: the manager's entry is in r31 and the loop counter in
             # r30, the other way round from the original. Normal links use the original object.
             Object(NonMatching, "Game/TGiHissatu.cpp", cflags=cflags_game_cpp),
+            # Normal links use the original object, so this compares the compiled object with the
+            # original split. All 50 functions have identical instruction words (compared with
+            # relocation fields masked) and relocations of the same types in USA (GUPE8P), Japan
+            # (GUPJ8P) and PAL (GUPP8P); the targets match by symbol name or, for unnamed local
+            # objects, by content and order (the compiled .data, .sdata and .sbss objects that they
+            # reach are at other offsets, after the weak copies' objects). .data, .sdata, .sbss and
+            # the contents of .sdata2 (0x3C bytes against the original's 0x40 with tail padding)
+            # match once the comparison sets aside the weak copies, the type records that only they
+            # reference and the unreferenced placeholders _2 to _9. In .rodata (0x52F bytes against
+            # the original's 0x530 with its tail padding) the type names of RCPtr<CScene>'s holder
+            # and of its functor base (0x94 bytes) come after CResourceBase<Project>'s, at 0x3D8,
+            # instead of at 0x26C, so the 0x16C bytes between come 0x94 bytes earlier and the type
+            # records of sp_counted_base and of the gauge's sp_counted_base_impl point 0x94 bytes
+            # lower. With __tree::__destroy defined without inline in <map> the names come in the
+            # original's order, but the __destroy copies of six NonMatching units (csdTexList,
+            # csdmNode, csdmScene, ElecBar, SavePoint, fn_801A4430) then expand allocator calls
+            # that their originals make out of line (measured in USA).
+            Object(NonMatching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800532F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80422070.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_804220CC.cpp", cflags=cflags_effect),
