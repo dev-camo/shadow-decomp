@@ -14,11 +14,11 @@ struct _stMtnPlayWork;
  * (its RTTI base list at 0x8053ACD0), and its destructor at 0x8018EAA4 has this destructor
  * expanded inline.
  *
- * The members declared without a body are defined at 0x800C9178-0x800C9690, apart from the
- * constructor (see Vine.cpp); the kept copies of the inline fn_800C9484, fn_800C9528 and
- * fn_800C954C are there too. The virtual functions are inline, so the vtable and the type record
- * are emitted by each file that needs them (the kept ones are in the FIRE_VINE file's data).
- * Member names are placeholders unless a comment says otherwise. */
+ * The members declared without a body are defined at 0x800C9178-0x800C9690 (USA; see
+ * MotionSequenceModule.cpp), apart from the constructor (see Vine.cpp); the kept copies of the
+ * inline fn_800C9484, fn_800C9528 and fn_800C954C are there too. The virtual functions are inline,
+ * so the vtable and the type record are emitted by each file that needs them (the kept ones are in
+ * the FIRE_VINE file's data). Member names are placeholders unless a comment says otherwise. */
 class MotionSequenceModule {
   public:
     MotionSequenceModule();

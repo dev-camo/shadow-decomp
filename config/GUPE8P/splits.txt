@@ -267,6 +267,10 @@ Game/CharaColliBaseCharInfo.cpp:
 	.sdata      start:0x805E4C70 end:0x805E4C80
 	.sbss       start:0x805EE698 end:0x805EE6A8
 
+Game/MotionSequenceModule.cpp:
+	.text       start:0x800C9178 end:0x800C9690
+	.sdata2     start:0x805F3090 end:0x805F30A0
+
 Game/FleetHolder.cpp:
 	.text       start:0x800CBC1C end:0x800D216C
 	.ctors      start:0x804A9D00 end:0x804A9D04
