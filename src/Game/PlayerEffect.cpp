@@ -396,7 +396,8 @@ void CameraDemo::Update(float dt) {
         }
         break;
     }
-    if (!fn_8006CD78(m_player->field_0xA8, 0x16) && !fn_8006CD78(m_player->field_0xA8, 0x14)) {
+    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
+        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14)) {
         m_flags |= 1;
     }
 }
@@ -759,7 +760,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
             fn_800A48F8();
         }
     }
-    fn_80076CA8(m_player->field_0xA8, params->field_0x0);
+    fn_80076CA8(m_player->field_0xA8.field_0x0, params->field_0x0);
     m_player->field_0x240->fn_80305CA8(params->field_0xC);
     fn_801D3888(params->field_0x10);
     fn_8016F0B4(&fn_80079808()->field_0x70C, params->field_0x18);
@@ -793,14 +794,15 @@ void Awake::Update(float) {
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     float speed = *m_player->field_0x60;
     UnkManager_80079808 *manager = fn_80079808();
-    if (!fn_8006CD78(m_player->field_0xA8, 0x16) && !fn_8006CD78(m_player->field_0xA8, 0x14) &&
-        !fn_8006CD78(m_player->field_0xA8, 0x15)) {
+    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
+        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14) &&
+        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
         fn_8016F0CC(&manager->field_0x70C, params->field_0x14, -1500.0f * speed);
     }
     if (manager->field_0x70C.field_0x0[params->field_0x14][0] <= 0.0f) {
-        fn_80076CC8(m_player->field_0xA8, params->field_0x0);
+        fn_80076CC8(m_player->field_0xA8.field_0x0, params->field_0x0);
     }
-    if (!fn_8006CD78(m_player->field_0xA8, params->field_0x0)) {
+    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, params->field_0x0)) {
         if (m_state < 500) {
             m_state = 500;
         }
@@ -833,8 +835,9 @@ void Awake::Update(float) {
     case 101:
         break;
     case 500:
-        if (!fn_8006CD78(m_player->field_0xA8, 0x16) && !fn_8006CD78(m_player->field_0xA8, 0x14) &&
-            !fn_8006CD78(m_player->field_0xA8, 0x15)) {
+        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
+            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14) &&
+            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
             m_state++;
         }
         break;
@@ -909,7 +912,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
     }
     m_ending = false;
     m_level = 0.0f;
-    fn_80076CA8(m_player->field_0xA8, 0x15);
+    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x15);
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 1);
     Effect::RW3::UnkEffectRW3Param2 parameters;
     parameters = EffectManagerPJS::Instance()->fn_804388A4();
@@ -919,7 +922,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
 }
 
 Slow::~Slow() {
-    fn_80076CC8(m_player->field_0xA8, 0x15);
+    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x15);
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 0);
     lbl_8057D6A0.field_0x24 = lbl_8057D6A0.field_0x30 = 1.0f;
     fn_801D3838(2);
@@ -980,7 +983,8 @@ Footmark::~Footmark() {
 
 void Footmark::Update(float) {
     boost::shared_ptr<EffectElement> element = m_effect.lock();
-    if (fn_8006CD78(m_player->field_0xA8, 2) && fn_8006CD78(m_player->field_0xA8, 3)) {
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2) &&
+        fn_8006CD78(m_player->field_0xA8.field_0x0, 3)) {
         UnkMotionRecord_800AAB74 *right = m_player->field_0x230->fn_800AA760(0xA);
         UnkMotionRecord_800AAB74 *left = m_player->field_0x230->fn_800AA760(8);
         Fn8040Vector3 position;
@@ -1238,7 +1242,7 @@ void EffectImpl::fn_800A30C8() {
 }
 
 void EffectImpl::fn_800A2FC8(int type) {
-    if (fn_8006CD78(m_player->field_0xA8, 2) && !m_player->fn_80073A20()) {
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2) && !m_player->fn_80073A20()) {
         UnkPlayerRecord_800A2FC8 *record = m_player->field_0x278;
         int sound = -1;
         switch (type) {

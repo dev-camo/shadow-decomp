@@ -2,7 +2,6 @@
 #define GAME_MISSIONCLEARCOLLISION_H
 
 #include "Game/CharInfo.h"
-#include "Game/PlayerManage.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "boost/shared_ptr.hpp"

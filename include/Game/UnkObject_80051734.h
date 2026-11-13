@@ -13,6 +13,7 @@ class UnkObject_80051734 {
     /* 0x11C */ u32 field_0x11C[2];
 
   private:
+    /* Reconstruction safeguards: native lifetime and copy contracts are not recovered here. */
     UnkObject_80051734();
     UnkObject_80051734(const UnkObject_80051734 &);
     UnkObject_80051734 &operator=(const UnkObject_80051734 &);

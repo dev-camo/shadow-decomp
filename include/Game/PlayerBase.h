@@ -17,6 +17,18 @@ class PickupCharInfo;
 
 class Target;
 
+/* The three-word bit set at PlayerBase offset 0xA8 (placeholder type; signatures inferred).
+ * The constructor at 0x8007A4D4 clears its three words. PlayerBase constructs it at this+0xA8,
+ * and history records copy it through fn_80095364. */
+class UnkPlayerFlags_8007A4D4 {
+  public:
+    UnkPlayerFlags_8007A4D4();
+    void fn_80095364(const UnkPlayerFlags_8007A4D4 &bits);
+
+    /* 0x0 */ u32 field_0x0[3];
+};
+CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
+
 namespace Player {
 class Controller;
 class PlayerMotion;
@@ -83,7 +95,8 @@ class UnkTargetSource_80206574 {
 CHECK_SIZEOF(UnkTargetSource_80206574, 0x14);
 
 /* The 0x88-byte object that PlayerBase's constructor creates for the owner at 0x218 (placeholder
- * name; USA, GUPE8P): it calls operator new(0x88) and fn_800A87C0 at 0x80079F8C-0x80079FA4.
+ * name; signatures inferred). In USA (GUPE8P), it calls operator new(0x88) and fn_800A87C0
+ * at 0x80079F8C-0x80079FA4.
  * fn_800A8784, its destructor, frees it when its flag is positive. With an entry present, its
  * update copies the two vectors and maps the flags through the 22 masks; without an entry,
  * it clears both vectors and the current flag word at 0x18. */
@@ -196,19 +209,19 @@ CHECK_SIZEOF(PlayerObject, 0x68);
 /* Player::PlayerBase (class name from RTTI, with CharInfo and Player::PlayerObject as its bases):
  * 0x290 bytes. Its constructor (0x80079F04) initialises members from 0x68 through 0x28C, and a
  * derived class's constructor starts its own members at 0x290 (0x80077328-3C). Gadgets cast the
- * character info they act on to it. Few members are mapped: the flags at 0xA0, the three-word
- * bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14 of the set), the vectors at
+ * character info they act on to it. Few members are mapped: the flags at 0xA0 and 0xA4, the
+ * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14 of the set), the vectors at
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
  * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the owner at 0x218 (see
  * UnkOwner_80079E64) and the pointers at 0x224 (the Player::Controller task), 0x22C (see
  * UnkObject_800A78FC), 0x230 (see Player::PlayerMotion), 0x234 (Player::Attack), 0x238
  * (Player::WeaponBase), 0x23C (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see
- * UnkObject_80079BA4), 0x248 (see UnkObject_80095BD4), 0x24C (see UnkTargetSource_80206574) and
- * 0x278 (see UnkPlayerRecord_800A2FC8). Player::SoundBase's constructor stores the new sound task
- * at 0x240 and its destructor clears it; Player::Effect's constructor stores the effect task at
- * 0x23C and its destructor clears it. The motion task dispatches events through the callback at
- * 0x74 and mirrors its work flags at 0xB4.
+ * UnkObject_80079BA4), 0x248 (see UnkObject_80095BD4), 0x24C (see UnkTargetSource_80206574),
+ * 0x250 (the owned history ring) and 0x278 (see UnkPlayerRecord_800A2FC8). Player::SoundBase's
+ * constructor stores the new sound task at 0x240 and its destructor clears it. Player::Effect's
+ * constructor stores the effect task at 0x23C and its destructor clears it. The motion task
+ * dispatches events through the callback at 0x74 and mirrors its work flags at 0xB4.
  *
  * Its vtable (0x80520310, 0x54 bytes) overrides the destructor and the first three CharInfo slots
  * and adds nine slots. The added slots are named after their implementations here, or, for the
@@ -250,11 +263,13 @@ class PlayerBase : public PlayerObject {
     /* 0x080 */ u8 field_0x80[0xA0 - 0x80];
     /* Player::Behavior::Super sets bits 2, 7 and 9 when it starts and resets them when it ends. */
     /* 0x0A0 */ UnkBitFlags_80014E04 field_0xA0;
+    /* Constructed at 0x80079F6C-0x80079F70; fn_8009728C resets bits 0 and 4, and the history
+     * record update copies it. */
     /* 0x0A4 */ UnkBitFlags_80014E04 field_0xA4;
     /* A bit set of three words, which the constructor initialises at 0xA8, 0xAC and 0xB0; bit n
      * is in word n / 32 (fn_8006CD78). fn_80079770 tests bits 0x24 and 0x20 of the set, the
      * TornadoCollision gadget bit 0x14 and Player::Behavior::Super bits 0x1B and 0x3C. */
-    /* 0x0A8 */ u32 field_0xA8[3];
+    /* 0x0A8 */ UnkPlayerFlags_8007A4D4 field_0xA8;
     /* The motion task mirrors its sixteen control work flags here. */
     /* 0x0B4 */ UnkBitFlags_80014E04 field_0xB4;
     /* 0x0B8 */ Fn8040Vector3 field_0xB8;
@@ -340,19 +355,8 @@ CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
 
 } // namespace Player
 
-/* Three words of flags used by player history records (placeholder type). The native
- * constructor at 0x8007A4D4 clears three words, and fn_80095364 copies three words. */
-class UnkPlayerFlags_8007A4D4 {
-  public:
-    UnkPlayerFlags_8007A4D4();
-    void fn_80095364(const u32 *bits);
-
-    /* 0x0 */ u32 field_0x0[3];
-};
-CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
-
-/* One record of the player's 120-entry history (placeholder name). Several vectors are copied
- * from PlayerBase; field_0x3C is the derived result of fn_800796DC. */
+/* One record of the player's 120-entry history (placeholder name; signatures inferred). Several
+ * vectors are copied from PlayerBase; field_0x3C is the derived result of fn_800796DC. */
 struct UnkPlayerRecord_80078CEC {
     UnkPlayerRecord_80078CEC();
     ~UnkPlayerRecord_80078CEC();
@@ -373,13 +377,15 @@ struct UnkPlayerRecord_80078CEC {
 };
 CHECK_SIZEOF(UnkPlayerRecord_80078CEC, 0x70);
 
-/* The 120-record ring owned at PlayerBase offset 0x250 (placeholder name). The update uses
- * its player pointer, newest index and records; the query indexes relative to the newest record. */
+/* The 120-record ring owned at PlayerBase offset 0x250 (placeholder name; signatures inferred).
+ * The update uses its player pointer, newest index and records; the query indexes relative to
+ * the newest record. */
 class UnkPlayerHistory_800A83D0 {
   public:
     explicit UnkPlayerHistory_800A83D0(Player::PlayerBase *player);
     ~UnkPlayerHistory_800A83D0();
     void fn_800A82EC();
+    /* Empty; the native body is a lone blr and its arity is unknown (signature inferred). */
     void fn_800A82E8();
     UnkPlayerRecord_80078CEC *fn_800A82C8(int index);
 
@@ -408,8 +414,12 @@ extern "C" UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
  * shared behaviour at offset 0x30 of the object at PlayerBase::field_0x22C. */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(UnkObject_800A78FC *object);
+/* Cleans up the objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C (behaviour inferred). */
 extern "C" void fn_80078B54(Player::PlayerBase *player);
+/* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
+ * to fn_801DC980 (behaviour inferred). */
 extern "C" void fn_80079404(Player::PlayerBase *player);
+/* Resets bits 0x23 and 0x22 of the bit set at 0xA8 (behaviour inferred). */
 extern "C" void fn_800794C8(Player::PlayerBase *player);
 
 /* Player functions that Player::Behavior::Super calls. Their names, the void returns and the

@@ -61,7 +61,8 @@ void WaitTask::Update(float) {
         m_flags |= 1;
         return;
     }
-    if (fn_8006CD78(player->field_0xA8, 0x46) && fn_8006CD78(player->field_0xA8, 0x47)) {
+    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x46) &&
+        fn_8006CD78(player->field_0xA8.field_0x0, 0x47)) {
         m_flags |= 1;
     }
 }
