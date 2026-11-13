@@ -55,6 +55,13 @@ Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index);
  * (behaviour inferred from its body; purpose unknown). The Tornado gadget's towing task calls it
  * with 0 when it is destroyed, after fn_8000D664 with 0 when it was created. */
 void fn_8000D534(UnkManager_80009548 *manager, int index);
+/* Returns where position appears on the screen from the entry with the given index (behaviour
+ * inferred from its body): it transforms position by the matrix at 0x3C of the entry
+ * (fn_8000F808), divides the result's x and y by its z times the tangents of half the two angles of
+ * the record that fn_8000F7BC returns (x by the negated product) and by the two floats that
+ * fn_80272DB0 gives, converts them to screen coordinates with fn_8000F4A0 and returns those as x
+ * and y with the result's negated z as z. It takes no manager. */
+Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index);
 }
 
 /* The matrix of the entry with the given index (name inferred; an inline function: other code

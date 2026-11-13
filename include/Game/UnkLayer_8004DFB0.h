@@ -37,8 +37,8 @@ CHECK_SIZEOF(UnkLayer_8004DFB0, 0x28);
 /* The 0x6C-byte manager that fn_80046178 returns (placeholder; a static object constructed by
  * fn_801E47FC, which creates tasks and stores them in its words up to 0x68). Its words at 0x8, 0x28
  * and 0x38 are the parent tasks that fn_8004DFB0 takes (CircusPole passes the first, ElecFanDraw the
- * second, the GONG gadget's GongCSD the third), and TPjsEventActionFade passes its word at 0x18 to
- * fn_8004E24C; the rest of the class is not mapped. */
+ * second, the GONG gadget's GongCSD the third), and TPjsEventActionFade and GiHPGaugeEnemyImpl pass
+ * its words at 0x18 and 0x30, respectively, to fn_8004E24C; the rest of the class is not mapped. */
 class UnkLayerManager_80046178 {
   public:
     /* 0x00 */ u8 field_0x0[0x8];
@@ -47,7 +47,9 @@ class UnkLayerManager_80046178 {
     /* 0x18 */ Task *field_0x18;
     /* 0x1C */ u8 field_0x1C[0x28 - 0x1C];
     /* 0x28 */ Task *field_0x28;
-    /* 0x2C */ u8 field_0x2C[0x38 - 0x2C];
+    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
+    /* 0x30 */ Task *field_0x30;
+    /* 0x34 */ u8 field_0x34[0x38 - 0x34];
     /* 0x38 */ Task *field_0x38;
     /* 0x3C */ u8 field_0x3C[0x6C - 0x3C];
 };
