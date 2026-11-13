@@ -5,6 +5,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerController.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/Target.h"
 #include "Game/fn_8040_vector_types.h"
@@ -47,13 +48,13 @@ void Approach::fn_8009E17C(int) {
 void Approach::Update(float dt) {
     if (m_target.expired() || m_targetInfo.expired() ||
         !fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
-        fn_8009EBA4(m_player->field_0x224, InitializeArgs(0));
+        m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
         return;
     }
 
     m_time += dt;
     if (m_time >= 1.0f) {
-        fn_8009EBA4(m_player->field_0x224, InitializeArgs(0));
+        m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
         return;
     }
 
@@ -78,7 +79,7 @@ void Approach::Update(float dt) {
                 m_player->fn_801DC980(new TurnOverCommand(m_target, 2));
                 break;
             }
-            fn_8009EBA4(m_player->field_0x224, InitializeArgs(0));
+            m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
             return;
         }
     }

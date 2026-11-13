@@ -6,9 +6,6 @@
 #include "layout_check.h"
 
 namespace Player {
-
-class Controller;
-
 namespace Control {
 
 /* Player::Control::InitializeArgs (class name from RTTI): what the player's controller is given
@@ -43,10 +40,10 @@ CHECK_SIZEOF(InitializeArgs, 0x8);
  * slot 1 of the new control with the m_id of the replaced control (0 when there was none) and
  * the arguments; the parameter types are inferred from those two calls, and of the nine
  * implementations of each only Approach's slot 1 reads a parameter (the arguments). Update's name
- * is inferred: fn_8009F5D8, in the controller's file, calls it for the current control with the
- * float that the player's pointer at 0x60 refers to, and Approach adds that float to a time. No
- * override of fn_8006D14C and no call to it were found, so its parameters and result are unknown
- * (declared with none). */
+ * is inferred: ControllerImpl::Update (0x8009F5D8) in the controller's file calls it for the
+ * current control with the float that the player's pointer at 0x60 refers to, and Approach adds
+ * that float to a time. No override of fn_8006D14C and no call to it were found, so its
+ * parameters and result are unknown (declared with none). */
 class ControlBase {
   public:
     /* Copies the shared pointer to 0x4 and stores the name and the id at 0xC and 0x10. Approach
@@ -64,15 +61,20 @@ class ControlBase {
 };
 CHECK_SIZEOF(ControlBase, 0x14);
 
+/* Player::Control::Factory (class name from RTTI, no bases): what makes the player's controls.
+ * Its vtable (0x80521DEC in USA (GUPE8P)) holds the destructor (0x800AEFEC) and one pure slot,
+ * named after Player::Shadow::ShadowControl's implementation (0x800AECC8). The controller's
+ * fn_8009F398 calls that slot with the id of the arguments it is given and makes the result its
+ * current control, so the slot returns the new control for an id (parameter and result types
+ * inferred from that call). The destructor and the vtable are elsewhere. */
+class Factory {
+  public:
+    virtual ~Factory();
+    virtual boost::shared_ptr<ControlBase> fn_800AECC8(int id) = 0;
+};
+CHECK_SIZEOF(Factory, 0x4);
+
 } // namespace Control
 } // namespace Player
-
-extern "C" {
-/* A function of the Player::Controller task's file (placeholder name): passes args to
- * fn_8009F398 of the object that the controller's pointer at 0x28 refers to, which replaces the
- * current control with the one its factory makes for the id of args, and returns that function's
- * result, which is always 1. None of its 30 calls uses the result, so its type is inferred. */
-bool fn_8009EBA4(Player::Controller *controller, const Player::Control::InitializeArgs &args);
-}
 
 #endif

@@ -5,6 +5,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerController.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -64,7 +65,7 @@ void Bukuu::Update(float dt) {
 
     if (!fn_800A7EEC(m_player->field_0x22C, 0x20)) {
         if (m_flags.Test(0)) {
-            fn_8009EBA4(m_player->field_0x224, InitializeArgs(0));
+            m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
         }
     } else {
         m_flags.Set(0);

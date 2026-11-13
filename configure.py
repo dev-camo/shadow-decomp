@@ -1917,6 +1917,16 @@ config.libs = [
             Object(Matching, "Game/PlayerControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlApproach.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlBukuu.cpp", cflags=cflags_game_cpp),
+            # Player::Controller: all 35 functions have identical instructions and relocation targets
+            # in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The original has the copy of
+            # shared_ptr<ControlBase>'s copy constructor (USA 0x8009F358) between fn_8009F29C and
+            # fn_8009F398; this build emits it among fn_8009F398's copies, after those of the
+            # pointer's assignment, reset, swap and default constructor, so fn_8009F398 and those four
+            # copies start 0x40 bytes early. Linked from source as a diagnostic, each DOL differs in
+            # 139 words: 113 in this file's range (110 in USA 0x8009F358-0x8009F524 and three branch
+            # displacements) and 26 in four functions elsewhere that call the moved copies. Normal
+            # builds use the original object.
+            Object(NonMatching, "Game/PlayerController.cpp", cflags=cflags_game_cpp),
             # Player::PlayerMotion: all 32 bodies have identical instructions and resolved
             # relocation targets in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The filename is
             # inferred from RTTI. With discarded copies set aside, .sdata2 starts with Task,

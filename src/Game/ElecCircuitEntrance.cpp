@@ -22,6 +22,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/UnkHandle_800ABCE8.h"
 #include "Game/Player.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -36,22 +37,6 @@
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 class ElecCircuitEntrance;
-
-/* What a handle wraps (placeholder name). */
-class UnkHandleTarget_800768D8;
-
-/* The handle that a command holds (placeholder name): a shared pointer in a class of its own. The
- * compiler-generated copy constructor and destructor are the functions at 0x800811AC and
- * 0x800ABC9C. */
-struct UnkHandle_800ABCE8 {
-    /* Builds the handle for path and the character info target; result is the value
-     * fn_8001CDA0 stored (behaviour inferred). */
-    UnkHandle_800ABCE8(const boost::weak_ptr<CharInfo> &target,
-                       SonicteamUSA::System::PathCtrl *path, int result);
-
-    /* 0x0 */ boost::shared_ptr<UnkHandleTarget_800768D8> m_ptr;
-};
-CHECK_SIZEOF(UnkHandle_800ABCE8, 0x8);
 
 namespace Player {
 
