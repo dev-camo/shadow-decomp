@@ -227,6 +227,14 @@ Game/TGiHPGaugeBoss.cpp:
 	.sbss       start:0x805EE658 end:0x805EE670
 	.sdata2     start:0x805F3020 end:0x805F3030
 
+Game/GiHPGaugeEnemy.cpp:
+	.text       start:0x800BECB0 end:0x800C02CC
+	.rodata     start:0x804B54D0 end:0x804B5A00
+	.data       start:0x80522638 end:0x80522668
+	.sdata      start:0x805E4C40 end:0x805E4C60
+	.sbss       start:0x805EE670 end:0x805EE688
+	.sdata2     start:0x805F3030 end:0x805F3070
+
 Game/CharaColliBaseCharInfo.cpp:
 	.text       start:0x800C06A0 end:0x800C07C8
 	.ctors      start:0x804A9CF4 end:0x804A9CF8
