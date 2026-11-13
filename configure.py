@@ -2592,6 +2592,18 @@ config.libs = [
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x800AF1D4-0x800AFFF0
+            # (28 functions: Player::Shadow::ShadowExecuter and the boost::function, boost::bind and
+            # weak_ptr copies it uses) with its .rodata, .data, .sdata, .sbss and .sdata2. 27
+            # functions and the data have the original's bytes and relocations in the object
+            # comparison, which sets aside the compiled object's extra weak and local definitions.
+            # The command handler fn_800AF53C differs in 11 raw words and is two words shorter
+            # (0x3A0 against 0x3A8), the same in all three regions: after its last call the
+            # original tests bit 1 of the command's flags again (lbz and rlwinm. at 0x800AF8C8 in
+            # USA (GUPE8P)) with no branch after the test, and this build has no such test, so the
+            # epilogue (five words) and the four branches to it move by two words. The normal link
+            # uses the original object.
+            Object(NonMatching, "Game/PlayerShadowExecuter.cpp", cflags=cflags_game_cpp),
             # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the
             # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), 103 of the 110 bodies have
             # identical instruction words: 92 of them with the same relocation targets, and 11 that

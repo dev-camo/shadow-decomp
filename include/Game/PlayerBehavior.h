@@ -27,6 +27,23 @@ class InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgs, 0x8);
 
+/* Player::Behavior::InitializeArgsDamage (class name from RTTI, with
+ * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id
+ * 0x1E, 0x14 bytes. The constructor passes 0x1E to the base constructor and copies the vector to
+ * 0x8. The constructor and the destructor are defined in the class (inferred): their only copies
+ * (0x800723CC and 0x80072370 in USA (GUPE8P)) and the vtable (0x8051FDEC) precede
+ * Player::Shadow::ShadowExecuter's file, which calls both copies. The constructor is called out
+ * of line at its use (0x800AF718); the reason is not established. ShadowExecuter passes the
+ * vector at 0x18 of the DamageCommand it handles. */
+class InitializeArgsDamage : public InitializeArgs {
+  public:
+    InitializeArgsDamage(const Fn8040Vector3 &vector) : InitializeArgs(0x1E), field_0x8(vector) {}
+    virtual ~InitializeArgsDamage() {}
+
+    /* 0x8 */ Fn8040Vector3 field_0x8;
+};
+CHECK_SIZEOF(InitializeArgsDamage, 0x14);
+
 /* Player::Behavior::Behavior (class name from RTTI): the base of the player behaviours (Super,
  * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C)
  * and destructor (0x80076B38) are defined with the class elsewhere.
