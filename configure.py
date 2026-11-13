@@ -2626,6 +2626,18 @@ config.libs = [
             # before RCPtr<CTexList>'s instead of at the end of the section.
             Object(NonMatching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBaseCharInfo.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800C961C, an
+            # ordinary member that Vine.cpp and other files call, into the kept copy of the inline
+            # fn_800C9484 (0x800C9484, USA) and still emits it as a function; with -inline noauto
+            # fn_800C961C stays a call, fn_800C9484 is expanded at fn_800C9178's two calls and in
+            # fn_800C9528's copy, and gets no copy of its own. Revisit if the original's flags or
+            # a declaration that reproduces both are found.
+            Object(
+                Matching,
+                "Game/MotionSequenceModule.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
             # Paired by symbol, 165 functions have the original's instructions (relocated fields
