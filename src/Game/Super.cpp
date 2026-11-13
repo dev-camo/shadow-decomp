@@ -34,11 +34,11 @@ Super::Super(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_n
 
 Super::~Super() {}
 
-bool Super::fn_802EB530() {
+bool Super::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Super::fn_802EB4B8() {
+void Super::fn_802EB4B8(int, const InitializeArgs &) {
     fn_8027AA78(fn_80078C88(), kSuperManagerEntry);
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(7);
@@ -48,7 +48,7 @@ void Super::fn_802EB4B8() {
     field_0x1C = 0;
 }
 
-void Super::fn_802EB454() {
+void Super::fn_802EB454(int) {
     fn_8027AA4C(fn_80078C88(), kSuperManagerEntry);
     m_player->field_0xA0.Reset(2);
     m_player->field_0xA0.Reset(7);

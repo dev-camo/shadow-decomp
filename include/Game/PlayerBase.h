@@ -16,6 +16,7 @@ class UnkPlayerHistory_800A83D0;
 class PickupCharInfo;
 
 class Target;
+class UnkPlayerOptions_800AAF64;
 
 /* The three-word bit set at PlayerBase offset 0xA8 (placeholder type; signatures inferred).
  * The constructor at 0x8007A4D4 clears its three words. PlayerBase constructs it at this+0xA8,
@@ -31,6 +32,7 @@ CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
 
 namespace Player {
 class Controller;
+class Executer;
 class PlayerMotion;
 class WeaponBase;
 class Attack;
@@ -69,6 +71,9 @@ class UnkTargetSource_80206574 {
      * and uses the vectors that slots 5, 6 and 9 (0x800B6834, 0x800B6804, 0x800B66E8) return as
      * target positions and an up direction (purposes inferred from those uses). The names are
      * placeholders, and the other slots are declared only to keep the order. */
+    /* Player::Executer's fn_800A7D78 calls it without arguments; Player::PlayerTargetBase's
+     * implementation is at 0x80206BB0 (USA (GUPE8P)), and Player::Shadow::PlayerTarget's override
+     * (0x800B68D8) calls that implementation first. */
     virtual void UnkSlot1();
     virtual bool UnkSlot2();
     virtual void UnkSlot3();
@@ -168,10 +173,6 @@ class UnkOwner_80079E64 {
 };
 CHECK_SIZEOF(UnkOwner_80079E64, 0x4);
 
-/* The object at PlayerBase offset 0x22C (placeholder name). fn_80074200 returns its shared
- * behaviour at 0x30; the remaining layout is not mapped here. */
-class UnkObject_800A78FC;
-
 namespace Player {
 
 /* Player::PlayerObject (class name from RTTI, with CharInfo as its only base): 0x68 bytes. Its
@@ -218,11 +219,13 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
  * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the owner at 0x218 (see
- * UnkOwner_80079E64) and the pointers at 0x224 (the Player::Controller task), 0x22C (see
- * UnkObject_800A78FC), 0x230 (see Player::PlayerMotion), 0x234 (Player::Attack), 0x238
+ * UnkOwner_80079E64) and the pointers at 0x224 (the Player::Controller task), 0x22C (the
+ * Player::Executer task), 0x230 (see Player::PlayerMotion), 0x234 (Player::Attack), 0x238
  * (Player::WeaponBase), 0x23C (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see
  * UnkObject_80079BA4), 0x248 (see UnkObject_80095BD4), 0x24C (see UnkTargetSource_80206574),
- * 0x250 (the owned history ring) and 0x278 (see UnkPlayerRecord_800A2FC8). Player::SoundBase's
+ * 0x250 (the owned history ring), 0x254 (see UnkPlayerOptions_800AAF64) and 0x278 (see
+ * UnkPlayerRecord_800A2FC8). The Player::Executer task also updates the vectors at 0xD0, 0xF4 and
+ * 0x100, the rotation at 0x10C and the matrices at 0x11C and 0x14C. Player::SoundBase's
  * constructor stores the new sound task at 0x240 and its destructor clears it. Player::Effect's
  * constructor stores the effect task at 0x23C and its destructor clears it. The motion task
  * dispatches events through the callback at 0x74 and mirrors its work flags at 0xB4.
@@ -294,12 +297,25 @@ class PlayerBase : public PlayerObject {
     /* Player::Shadow::ShadowMotion stores here how far the motion control moved the root this
      * frame (0x800B4A68), or the zero vector. */
     /* 0x0C4 */ Fn8040Vector3 field_0xC4;
-    /* 0x0D0 */ u8 field_0xD0[0xDC - 0xD0];
+    /* Player::Executer's fn_800A7D78 copies the position here near the end of its update, and its
+     * command handler stores a command's new position here, in the position and at 0xDC. */
+    /* 0x0D0 */ Fn8040Vector3 field_0xD0;
     /* 0x0DC */ Fn8040Vector3 field_0xDC;
     /* 0x0E8 */ Fn8040Vector3 field_0xE8;
-    /* Passed as the onto vector of fn_8040F990 by ShadowMotion's state function at 0x800B33D8. */
+    /* Passed as the onto vector of fn_8040F990 by ShadowMotion's state function at 0x800B33D8.
+     * Player::Executer's fn_800A7700 sets it to the vector at 0xE8, or through fn_800932B4 to the
+     * one at 0x1C8 or 0xE8, and turns the vector (0, 1, 0) onto it for the rotation at 0x10C. */
     /* 0x0F4 */ Fn8040Vector3 field_0xF4;
-    /* 0x100 */ u8 field_0x100[0x198 - 0x100];
+    /* Player::Executer's fn_800A7700 clears it and, while bit 0 of the bit set at 0xA8 is set,
+     * sets it to a multiple of the vector at 0xF4 or 0x1C8 and adds it to CharInfo's vector at
+     * 0x24. */
+    /* 0x100 */ Fn8040Vector3 field_0x100;
+    /* A quaternion (fn_800934FC's result), the matrix of its rotation (fn_8040B228) and that
+     * matrix's inverse (fn_8040BEF8), all three set by Player::Executer's fn_800A7700. */
+    /* 0x10C */ Fn8040Vector4 field_0x10C;
+    /* 0x11C */ Fn8040Matrix34 field_0x11C;
+    /* 0x14C */ Fn8040Matrix34 field_0x14C;
+    /* 0x17C */ u8 field_0x17C[0x198 - 0x17C];
     /* ShadowMotion copies it to the matrix at 0xA0 of Player::PlayerMotion before it turns it by
      * CharInfo::m_rotation (0x800B4834-0x800B4870). */
     /* 0x198 */ Fn8040Matrix34 field_0x198;
@@ -315,9 +331,10 @@ class PlayerBase : public PlayerObject {
      * (0x8009ED98). */
     /* 0x224 */ Controller *field_0x224;
     /* 0x228 */ u8 field_0x228[0x22C - 0x228];
-    /* May be null. The command handlers of Player::ExternalOption and Player::InternalOption pass
-     * it to fn_800A78FC with a command of type 0x1C. */
-    /* 0x22C */ UnkObject_800A78FC *field_0x22C;
+    /* May be null. The Player::Executer task stores itself here when it is constructed and clears
+     * it when it is destroyed. The command handlers of Player::ExternalOption and
+     * Player::InternalOption pass a command of type 0x1C to its fn_800A78FC. */
+    /* 0x22C */ Executer *field_0x22C;
     /* The constructor clears it; Player::PlayerMotion's destructor clears it too. */
     /* 0x230 */ PlayerMotion *field_0x230;
     /* 0x234 */ Attack *field_0x234;
@@ -337,7 +354,8 @@ class PlayerBase : public PlayerObject {
     /* 0x24C */ UnkTargetSource_80206574 *field_0x24C;
     /* Owned: fn_80079AB0 allocates this ring, and PlayerBase's destructor frees it. */
     /* 0x250 */ UnkPlayerHistory_800A83D0 *field_0x250;
-    /* 0x254 */ u8 field_0x254[0x274 - 0x254];
+    /* 0x254 */ UnkPlayerOptions_800AAF64 *field_0x254;
+    /* 0x258 */ u8 field_0x258[0x274 - 0x258];
     /* Game/PlayerEffect.cpp's camera demo lowers its camera matrix by it. */
     /* 0x274 */ float field_0x274;
     /* 0x278 */ UnkPlayerRecord_800A2FC8 *field_0x278;
@@ -357,7 +375,13 @@ CHECK_OFFSETOF(PlayerBase, field_0xA4, 0xA4);
 CHECK_OFFSETOF(PlayerBase, field_0xA8, 0xA8);
 CHECK_OFFSETOF(PlayerBase, field_0xB4, 0xB4);
 CHECK_OFFSETOF(PlayerBase, field_0xB8, 0xB8);
+CHECK_OFFSETOF(PlayerBase, field_0xD0, 0xD0);
 CHECK_OFFSETOF(PlayerBase, field_0xDC, 0xDC);
+CHECK_OFFSETOF(PlayerBase, field_0xF4, 0xF4);
+CHECK_OFFSETOF(PlayerBase, field_0x100, 0x100);
+CHECK_OFFSETOF(PlayerBase, field_0x10C, 0x10C);
+CHECK_OFFSETOF(PlayerBase, field_0x11C, 0x11C);
+CHECK_OFFSETOF(PlayerBase, field_0x14C, 0x14C);
 CHECK_OFFSETOF(PlayerBase, field_0x1C8, 0x1C8);
 CHECK_OFFSETOF(PlayerBase, field_0x1E4, 0x1E4);
 CHECK_OFFSETOF(PlayerBase, field_0x218, 0x218);
@@ -372,6 +396,7 @@ CHECK_OFFSETOF(PlayerBase, field_0x244, 0x244);
 CHECK_OFFSETOF(PlayerBase, field_0x248, 0x248);
 CHECK_OFFSETOF(PlayerBase, field_0x24C, 0x24C);
 CHECK_OFFSETOF(PlayerBase, field_0x250, 0x250);
+CHECK_OFFSETOF(PlayerBase, field_0x254, 0x254);
 CHECK_OFFSETOF(PlayerBase, field_0x274, 0x274);
 CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
 
@@ -434,8 +459,8 @@ CHECK_SIZEOF(UnkPlayerHistory_800A83D0, 0x20);
 extern "C" UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int index);
 
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
- * shared behaviour at offset 0x30 of the object at PlayerBase::field_0x22C. */
-extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(UnkObject_800A78FC *object);
+ * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
+extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
 /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls fn_80078C2C on
  * field_0x21C + 4 (0x80078C0C-14). Behaviour inferred. */
 extern "C" void fn_80078B54(Player::PlayerBase *player);
@@ -497,10 +522,6 @@ void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player, int arg1);
  * pointer for the object at 0x254 of the player (not tested here) and 1; otherwise an empty pointer
  * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */
 boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo);
-/* Takes the object at 0x22C of a player and a command and switches on the command's type; the rest
- * of its 0x3FC bytes is not described here. The void return is inferred: the two callers in
- * PlayerOption.cpp ignore the result. */
-void fn_800A78FC(UnkObject_800A78FC *object, CharCommand *command);
 /* Functions of the object at 0x248 of a player, which only pass on to functions of the 0x2C-byte
  * object it keeps (behaviour from their bodies; the void results are inferred). fn_80095A10
  * returns a copy of that object's weak pointer at 0x8 (fn_80095F9C); its three callers lock the
@@ -509,6 +530,11 @@ void fn_800A78FC(UnkObject_800A78FC *object, CharCommand *command);
 boost::weak_ptr<CharInfo> fn_80095A10(UnkObject_80095BD4 *object);
 void fn_80095A40(UnkObject_80095BD4 *object);
 void fn_80095A64(UnkObject_80095BD4 *object, const boost::weak_ptr<CharInfo> &info);
+/* Pass that 0x2C-byte object to fn_80096008 (fn_80095A88), fn_80096570 (fn_80095AD0) and
+ * fn_800965A4 (fn_80095AF4) (behaviour from their bodies). */
+void fn_80095A88(UnkObject_80095BD4 *object);
+void fn_80095AD0(UnkObject_80095BD4 *object);
+void fn_80095AF4(UnkObject_80095BD4 *object);
 }
 
 /* Player functions that Game/PlayerEffect.cpp and Player::Control::Bukuu call (names, the void and
@@ -530,8 +556,6 @@ void fn_8007939C(Player::PlayerBase *player, bool add);
  * described here). */
 Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
                           const Fn8040Vector3 &vector);
-/* True when the object at 0x30 of object exists and its word at 0x10 equals id. */
-bool fn_800A7EEC(UnkObject_800A78FC *object, int id);
 }
 
 /* Player functions that the state of the Player::Controller task calls (behaviour from their
@@ -547,6 +571,29 @@ void fn_800791BC(Player::PlayerBase *player);
  * vectors at 0x18 and 0xE8 (fn_8040CF90) is not greater than or equal to 0.0f (behaviour from
  * its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
+}
+
+/* Player functions that Player::Executer calls (names, the void returns and the parameter types
+ * are inferred; the behaviour comes from their bodies). */
+extern "C" {
+/* Passes the object at 0x250 of player to fn_800A82EC. */
+void fn_80078D34(Player::PlayerBase *player);
+/* When player has a motion task (0x230), stores two floats in the record that the task's
+ * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and
+ * otherwise the float at 0x288 or 0x28C. */
+void fn_80078E84(Player::PlayerBase *player);
+/* Stores value in the float at 0x288 + 4 * index of player. */
+void fn_80078F1C(Player::PlayerBase *player, int index, float value);
+/* While the float at 0x27C of player is positive, sets bit 0x18 of the bit set at 0xA8 and
+ * subtracts dt from the float; once it is no longer positive, sets it to 0.0f and clears that
+ * bit. */
+void fn_80078F64(Player::PlayerBase *player, float dt);
+/* Sets the player's vector at 0xF4 to the vector at 0x1C8 when fn_8009330C returns true for the
+ * player and to the vector at 0xE8 otherwise. */
+void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
+/* Returns the quaternion of the rotation that turns the vector (0, 1, 0) onto the direction of
+ * vector (about the x axis when the two are parallel). */
+Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector);
 }
 
 #endif

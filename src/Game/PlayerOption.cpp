@@ -5,6 +5,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerExecuter.h"
 #include "layout_check.h"
 
 namespace Player {
@@ -87,7 +88,7 @@ void InternalOption::fn_801DC980(CharCommand *command) {
 void InternalOption::fn_801DC97C(CharCommand *command) {
     if (m_player->field_0x22C != 0) {
         if (command->m_type == 0x1C) {
-            fn_800A78FC(m_player->field_0x22C, command);
+            m_player->field_0x22C->fn_800A78FC(command);
         }
         if (command->m_flags & 2) {
             return;
@@ -113,7 +114,7 @@ void ExternalOption::fn_801DC980(CharCommand *command) {
 void ExternalOption::fn_801DC97C(CharCommand *command) {
     if (m_player->field_0x22C != 0) {
         if (command->m_type == 0x1C) {
-            fn_800A78FC(m_player->field_0x22C, command);
+            m_player->field_0x22C->fn_800A78FC(command);
         }
         if (command->m_flags & 2) {
             return;

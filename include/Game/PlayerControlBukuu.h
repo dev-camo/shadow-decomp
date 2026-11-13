@@ -39,8 +39,8 @@ class Bukuu : public ControlBase {
     static const char *s_name;
 
     /* 0x14 */ boost::shared_ptr<UnkCameraModeEntry_801CCBF4> m_cameraEntry;
-    /* Bit 0 is set by the updates in which fn_800A7EEC returns true for the player's object at
-     * 0x22C and 0x20; fn_8009E1A4 clears it. */
+    /* Bit 0 is set by the updates in which the player's executer has a current behaviour whose id
+     * is 0x20 (Player::Executer::fn_800A7EEC); fn_8009E1A4 clears it. */
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
 };
 CHECK_SIZEOF(Bukuu, 0x20);

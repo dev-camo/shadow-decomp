@@ -677,6 +677,21 @@ class ScoreCommand : public CharCommand {
 };
 CHECK_SIZEOF(ScoreCommand, 0x28);
 
+/* SetLightCommand (class name from the RTTI of its vtable at 0x8053D1E8, with CharCommand as its
+ * only base); the constructor, the destructor and the vtable are elsewhere. The constructor
+ * (0x801DAA60) passes 0x18 and 4 to the base constructor and stores its argument at 0x14; the
+ * destructor (0x801DC064) frees 0x18 bytes. Player::Executer's command handler passes that word
+ * to fn_800AA638 of the player's motion task. The argument type is inferred. */
+class SetLightCommand : public CharCommand {
+  public:
+    SetLightCommand(int arg0);
+    virtual ~SetLightCommand();
+    virtual const char *fn_801D9CA8(); /* 0x801DAA54 */
+
+    /* 0x14 */ int field_0x14;
+};
+CHECK_SIZEOF(SetLightCommand, 0x18);
+
 /* ReadyCommand (class name from the RTTI of its vtable at 0x8053D350, with CharCommand as its
  * only base). Its constructor (0x801DB3C0) passes id 0xE and 4 to the base constructor and copies
  * a weak pointer to a character info to 0x14; the objects are 0x1C bytes. The ROCKET gadget's
