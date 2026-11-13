@@ -112,13 +112,22 @@ class CProject : public CResourceBase<Project>, public CBase {
      * scene (name inferred). */
     void SetFonts(const CFontListRef *fonts);
 
-    /* Builds from another CProject passed through its resource base: constructs the members,
-     * clears the fonts pointer and calls Copy (behaviour inferred from the game's copy at
-     * 0x800BFF30 in the USA release, which every caller in the game uses). The game allocates
-     * projects through CBase's operator new (AllocObject with csdBase.h and line 40) and the
-     * deleting destructor frees them through FreeObject, while CResourceBase<Project>'s type record
-     * names no base, so CBase is a base of CProject itself. */
-    explicit CProject(const CResourceBase<Project> &resource);
+    /* The copy constructor: constructs the members, calls fn_8036E39C and then Copy through the
+     * virtual table. Three of its seven calls copy a project that the caller's file created and
+     * loaded (USA 0x800BFD38 in GiHPGaugeEnemyImpl's constructor, 0x8032E480 and 0x8033B700),
+     * where a converting constructor from the resource base would lose to the implicit copy
+     * constructor, so it takes a CProject (inferred); the other four pass what fn_80012700
+     * returns. Inline: the game's copy at 0x800BFF30 in the USA release, which every caller in the
+     * game uses, follows its first caller, GiHPGaugeEnemyImpl's constructor, as the out-of-line
+     * copies of inline functions do.
+     * The game allocates projects through CBase's operator new (AllocObject with csdBase.h and
+     * line 40) and the deleting destructor frees them through FreeObject, while
+     * CResourceBase<Project>'s type record names no base, so CBase is a base of CProject
+     * itself. */
+    CProject(const CProject &other) {
+        fn_8036E39C();
+        Copy(other);
+    }
 
     /* Builds an empty project: constructs the members and calls fn_8036E39C. Inline: the game's
      * copy at 0x8003E808 in the USA release, which every caller in the game uses, is an out-of-line
