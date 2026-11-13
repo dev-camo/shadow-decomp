@@ -14,6 +14,7 @@ struct Fn8040DB6CEntry;
 class UnkPlayerHistory_800A83D0;
 
 class PickupCharInfo;
+class CharCommandUnit;
 
 class Target;
 class UnkPlayerOptions_800AAF64;
@@ -218,17 +219,18 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14), the vectors at
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
- * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the owner at 0x218 (see
- * UnkOwner_80079E64) and the pointers at 0x224 (the Player::Controller task), 0x22C (the
- * Player::Executer task), 0x230 (see Player::PlayerMotion), 0x234 (Player::Attack), 0x238
- * (Player::WeaponBase), 0x23C (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see
- * UnkObject_80079BA4), 0x248 (see UnkObject_80095BD4), 0x24C (see UnkTargetSource_80206574),
- * 0x250 (the owned history ring), 0x254 (see UnkPlayerOptions_800AAF64) and 0x278 (see
- * UnkPlayerRecord_800A2FC8). The Player::Executer task also updates the vectors at 0xD0, 0xF4 and
- * 0x100, the rotation at 0x10C and the matrices at 0x11C and 0x14C. Player::SoundBase's
- * constructor stores the new sound task at 0x240 and its destructor clears it. Player::Effect's
- * constructor stores the effect task at 0x23C and its destructor clears it. The motion task
- * dispatches events through the callback at 0x74 and mirrors its work flags at 0xB4.
+ * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the flags at 0x214, the owner at 0x218
+ * (see UnkOwner_80079E64), the command unit at 0x21C, the weak pointer at 0x260 and the pointers
+ * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
+ * Player::PlayerMotion), 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C
+ * (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see
+ * UnkObject_80095BD4), 0x24C (see UnkTargetSource_80206574), 0x250 (the owned history ring),
+ * 0x254 (see UnkPlayerOptions_800AAF64) and 0x278 (see UnkPlayerRecord_800A2FC8). The
+ * Player::Executer task also updates the vectors at 0xD0, 0xF4 and 0x100, the rotation at 0x10C
+ * and the matrices at 0x11C and 0x14C. Player::SoundBase's constructor stores the new sound task
+ * at 0x240 and its destructor clears it. Player::Effect's constructor stores the effect task at
+ * 0x23C and its destructor clears it. The motion task dispatches events through the callback at
+ * 0x74 and mirrors its work flags at 0xB4.
  *
  * Its vtable (0x80520310, 0x54 bytes) overrides the destructor and the first three CharInfo slots
  * and adds nine slots. The added slots are named after their implementations here, or, for the
@@ -324,9 +326,14 @@ class PlayerBase : public PlayerObject {
     /* 0x1D4 */ u8 field_0x1D4[0x1E4 - 0x1D4];
     /* Game/PlayerEffect.cpp's camera demo multiplies its camera matrix by it. */
     /* 0x1E4 */ Fn8040Matrix34 field_0x1E4;
-    /* 0x214 */ u8 field_0x214[0x218 - 0x214];
+    /* Player::Shadow::ShadowExecuter's fn_800AF2BC tests bit 1 of it. */
+    /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
     /* 0x218 */ UnkOwner_80079E64 field_0x218;
-    /* 0x21C */ u8 field_0x21C[0x224 - 0x21C];
+    /* The constructor assigns a new command unit to it (0x8007A0CC). The destructor passes its
+     * address to the shared pointer's destructor (0x80079BFC-0x80079C04), which releases the
+     * player's reference to the unit; the unit can still have other owners.
+     * Player::Shadow::ShadowExecuter's constructor binds its command handler to the unit. */
+    /* 0x21C */ boost::shared_ptr<CharCommandUnit> field_0x21C;
     /* The constructor clears it. Player::Controller's constructor stores the new task here
      * (0x8009ED98). */
     /* 0x224 */ Controller *field_0x224;
@@ -355,7 +362,11 @@ class PlayerBase : public PlayerObject {
     /* Owned: fn_80079AB0 allocates this ring, and PlayerBase's destructor frees it. */
     /* 0x250 */ UnkPlayerHistory_800A83D0 *field_0x250;
     /* 0x254 */ UnkPlayerOptions_800AAF64 *field_0x254;
-    /* 0x258 */ u8 field_0x258[0x274 - 0x258];
+    /* 0x258 */ u8 field_0x258[0x260 - 0x258];
+    /* The weak pointer that fn_80079720 locks; Player::Shadow::ShadowExecuter's command handler
+     * passes it to the commands' fn_801D9CFC. */
+    /* 0x260 */ boost::weak_ptr<PlayerBase> field_0x260;
+    /* 0x268 */ u8 field_0x268[0x274 - 0x268];
     /* Game/PlayerEffect.cpp's camera demo lowers its camera matrix by it. */
     /* 0x274 */ float field_0x274;
     /* 0x278 */ UnkPlayerRecord_800A2FC8 *field_0x278;
@@ -384,7 +395,9 @@ CHECK_OFFSETOF(PlayerBase, field_0x11C, 0x11C);
 CHECK_OFFSETOF(PlayerBase, field_0x14C, 0x14C);
 CHECK_OFFSETOF(PlayerBase, field_0x1C8, 0x1C8);
 CHECK_OFFSETOF(PlayerBase, field_0x1E4, 0x1E4);
+CHECK_OFFSETOF(PlayerBase, field_0x214, 0x214);
 CHECK_OFFSETOF(PlayerBase, field_0x218, 0x218);
+CHECK_OFFSETOF(PlayerBase, field_0x21C, 0x21C);
 CHECK_OFFSETOF(PlayerBase, field_0x224, 0x224);
 CHECK_OFFSETOF(PlayerBase, field_0x22C, 0x22C);
 CHECK_OFFSETOF(PlayerBase, field_0x230, 0x230);
@@ -397,6 +410,7 @@ CHECK_OFFSETOF(PlayerBase, field_0x248, 0x248);
 CHECK_OFFSETOF(PlayerBase, field_0x24C, 0x24C);
 CHECK_OFFSETOF(PlayerBase, field_0x250, 0x250);
 CHECK_OFFSETOF(PlayerBase, field_0x254, 0x254);
+CHECK_OFFSETOF(PlayerBase, field_0x260, 0x260);
 CHECK_OFFSETOF(PlayerBase, field_0x274, 0x274);
 CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
 
@@ -462,7 +476,8 @@ extern "C" UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int
  * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
 /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls fn_80078C2C on
- * field_0x21C + 4 (0x80078C0C-14). Behaviour inferred. */
+ * the address 0x4 bytes into the command unit that field_0x21C holds (0x80078C0C-14). Behaviour
+ * inferred. */
 extern "C" void fn_80078B54(Player::PlayerBase *player);
 /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
  * to the player's fn_801DC980 virtual function (behaviour inferred). */
@@ -573,10 +588,12 @@ void fn_800791BC(Player::PlayerBase *player);
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
-/* Player functions that Player::Executer calls (names, the void returns and the parameter types
- * are inferred; the behaviour comes from their bodies). */
+/* Player functions that Player::Executer and Player::Shadow::ShadowExecuter call (names, the void
+ * returns and the parameter types are inferred; the behaviour comes from their bodies). */
 extern "C" {
-/* Passes the object at 0x250 of player to fn_800A82EC. */
+/* Pass the history ring at 0x250 of player to its fn_800A82E8 (fn_80078D10) and fn_800A82EC
+ * (fn_80078D34). */
+void fn_80078D10(Player::PlayerBase *player);
 void fn_80078D34(Player::PlayerBase *player);
 /* When player has a motion task (0x230), stores two floats in the record that the task's
  * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and

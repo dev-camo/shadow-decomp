@@ -1,0 +1,197 @@
+/* Player::Shadow::ShadowExecuter (class name from RTTI): Shadow's executer. The file name is
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first).
+ *
+ * The player's command handler is a boost::function object built with
+ * boost::bind(&ShadowExecuter::fn_800AF53C, this, _1); its manager, invoker and copy functions
+ * come from the boost headers. */
+#include "Game/PlayerShadowExecuter.h"
+#include "Game/CharCommand.h"
+#include "Game/CharCommandUnit.h"
+#include "Game/Player.h"
+#include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommands.h"
+#include "Game/PlayerEffect.h"
+#include "Game/PlayerWeaponBase.h"
+#include "Game/UnkManager_80079808.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+namespace Player {
+namespace Shadow {
+
+ShadowExecuter::ShadowExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player)
+    : Executer(parent, player) {
+    m_name = "ShadowExecuter";
+    m_player->field_0x21C->m_handler =
+        CharCommandHandler(boost::bind(&ShadowExecuter::fn_800AF53C, this, _1));
+    field_0x50 = 0.0f;
+}
+
+ShadowExecuter::~ShadowExecuter() {}
+
+void ShadowExecuter::Update(float) {
+    fn_800AF480();
+    fn_800AF3D0();
+    fn_800AF2BC();
+    fn_800AF224();
+    fn_800A7D78();
+}
+
+/* Handles a command in steps, and before each step after the first returns when bit 1 of the
+ * command's flags is set:
+ * - for every command except ids 1 and 0x17 it first calls fn_80078D10 for the player, and
+ *   for id 0x106 it calls the player's effect task's fn_800A29E4 and sets the bit when bit 0x15
+ *   of the player's bit set at 0xA8 is set;
+ * - the current behaviour's fn_80072420, when there is a current behaviour;
+ * - Player::Executer's fn_800A78FC;
+ * - ids 7, 8, 0x108 and 0x115 to 0x117 below, which all set the bit;
+ * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
+ * Unless bit 0x17 or 0x18 of the bit set is set or the current behaviour's id is 0x1E (the
+ * behaviour is not tested for null), id 7 (DamageCommand) passes fn_800A7F14 the id 0x1F when
+ * the player's slot 18 (fn_80079770) returns true, and otherwise InitializeArgsDamage (id 0x1E)
+ * with the command's vector at 0x18. Ids 8 and 0x108 pass the ids 0x1F and 6. Ids 0x115, 0x116 and
+ * 0x117 call slots 8, 9 and 10 of the player's weapon (0x238) when bit 0x1F of the bit set is
+ * set. */
+void ShadowExecuter::fn_800AF53C(CharCommand &command) {
+    if (command.m_type != 1 && command.m_type != 0x17) {
+        fn_80078D10(m_player.get());
+    }
+    switch (command.m_type) {
+    case 0x106:
+        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+            fn_800A29E4(m_player->field_0x23C);
+            command.m_flags |= 2;
+        }
+        break;
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    if (m_behavior.get() != 0) {
+        boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
+        behavior->fn_80072420(&command);
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    fn_800A78FC(&command);
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    switch (command.m_type) {
+    case 7:
+        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x17) &&
+            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x18) && m_behavior->m_id != 0x1E) {
+            if (m_player->fn_80079770()) {
+                fn_800A7F14(Behavior::InitializeArgs(0x1F));
+            } else {
+                DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
+                fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
+            }
+        }
+        command.m_flags |= 2;
+        break;
+    case 8:
+        fn_800A7F14(Behavior::InitializeArgs(0x1F));
+        command.m_flags |= 2;
+        break;
+    case 0x108:
+        fn_800A7F14(Behavior::InitializeArgs(6));
+        command.m_flags |= 2;
+        break;
+    case 0x115:
+        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+            m_player->field_0x238->UnkSlot8();
+        }
+        command.m_flags |= 2;
+        break;
+    case 0x116:
+        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+            m_player->field_0x238->UnkSlot9();
+        }
+        command.m_flags |= 2;
+        break;
+    case 0x117:
+        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+            m_player->field_0x238->UnkSlot10();
+        }
+        command.m_flags |= 2;
+        break;
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    command.fn_801D9CFC(m_player->field_0x260);
+}
+
+void ShadowExecuter::fn_800AF480() {
+    boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
+    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1E) && player->fn_80073604().expired()) {
+        player->fn_800735FC();
+    }
+}
+
+void ShadowExecuter::fn_800AF3D0() {
+    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x10) &&
+        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x23) &&
+        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22)) {
+        UnkManager_80079808 *manager = fn_80079808();
+        if (manager->field_0x70C.field_0x0[1][0] >= manager->field_0x70C.field_0x0[1][1]) {
+            fn_800A2C00(m_player->field_0x23C);
+        } else if (manager->field_0x70C.field_0x0[0][0] >= manager->field_0x70C.field_0x0[0][1]) {
+            fn_800A2BD8(m_player->field_0x23C);
+        }
+    }
+}
+
+/* When bit 0x24 of the player's bit set at 0xA8 is set and fn_80079808's table has an entry for
+ * the player's word at 0x54: adds the float that the player's pointer at 0x60 refers to to
+ * field_0x50, and when that reaches 1, takes 1 off and, unless bit 1 of the player's flags at
+ * 0x214 is set, adds -1 to the entry's word at 0x28 (fn_8016F288). When that word is not
+ * positive, it passes fn_800A7F14 the id 0x1F when bit 0x25 is set, and otherwise calls the
+ * player's effect task's fn_800A2B44. */
+void ShadowExecuter::fn_800AF2BC() {
+    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
+        return;
+    }
+    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    if (entry == 0) {
+        return;
+    }
+
+    field_0x50 += *m_player->field_0x60;
+    if (field_0x50 >= 1.0f) {
+        field_0x50 -= 1.0f;
+        if (!m_player->field_0x214.Test(1)) {
+            fn_8016F288(&entry->field_0x28, -1);
+        }
+    }
+    if (fn_8016F280(&entry->field_0x28) <= 0) {
+        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x25)) {
+            fn_800A7F14(Behavior::InitializeArgs(0x1F));
+        } else {
+            fn_800A2B44(m_player->field_0x23C);
+        }
+    }
+}
+
+void ShadowExecuter::fn_800AF224() {
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+        if (fn_80079808()->field_0x70C.field_0x0[0][0] <= 0.0f ||
+            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22)) {
+            fn_800A29E4(m_player->field_0x23C);
+        }
+    }
+}
+
+} // namespace Shadow
+} // namespace Player
+
+Player::Executer *fn_800AF1D4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
+    return new Player::Shadow::ShadowExecuter(parent, player);
+}

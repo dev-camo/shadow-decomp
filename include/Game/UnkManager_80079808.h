@@ -93,6 +93,11 @@ void fn_803357F4(u32 *value);
 /* Returns the word that value points to (behaviour from its body). The SAVEPOINT gadget passes
  * the word at 0x28 of entry 0 of the table at 0x728. */
 s32 fn_8016F280(const s32 *value);
+/* Adds amount to *value. When the sum is 1000 or more, keeps the remainder of its division by 1000
+ * and returns the quotient; when it is negative, stores 0; otherwise leaves it. It returns 0 in the
+ * last two cases (behaviour from its body; the int result is inferred:
+ * Player::Shadow::ShadowExecuter, which passes the word at 0x28 of an entry and -1, ignores it). */
+s32 fn_8016F288(s32 *value, int amount);
 /* Returns the vector of entry index of row row (behaviour from its body). The rows start at 0xC
  * of the manager, 0x380 bytes apart, and hold 32 entries of 0x1C bytes; an entry holds a vector at
  * 0x0, three rotation floats at 0xC and a flag byte at 0x18. */
