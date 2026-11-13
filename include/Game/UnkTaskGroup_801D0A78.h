@@ -23,4 +23,9 @@ class UnkTaskGroup_801D0A78 {
 };
 CHECK_SIZEOF(UnkTaskGroup_801D0A78, 0xC);
 
+/* The pointer to the task group that the accessor at 0x800D51EC (USA (GUPE8P)) constructs on
+ * first use: the accessor stores the group's address here the first time and returns this pointer.
+ * No other code reads or writes it. Game/PlayerControlBukuu.cpp defines it (see there). */
+extern UnkTaskGroup_801D0A78 *lbl_805EE558;
+
 #endif

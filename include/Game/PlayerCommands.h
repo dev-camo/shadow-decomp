@@ -17,11 +17,16 @@ class Target;
  * the USA address of the override in a comment; the overrides are defined elsewhere. The
  * constructors and destructors are defined elsewhere too, together with the vtables, except the
  * constructors that are defined in their classes here (see the classes): those of
- * SetVelocityCommand, AccelerateCommand and SwitchCommand and, in Player, of
- * IgnoreInputCommand(int, float), TouchHangCommand, AddWeaponCommand, CancelBehaviorCommand,
- * StartExternalControlCommand, HomingJumpCommand, TouchLineCommand and InvincibleCommand. The
- * original has one copy of each of those, after the first function in the link that constructs the
- * command, where an inline function's out-of-line copy goes. None is expanded at its uses, because
+ * SetPositionCommand, SetVelocityCommand, ClrVelocityCommand, AccelerateCommand and SwitchCommand
+ * and, in Player, of IgnoreInputCommand(int, float), TouchHangCommand, AddWeaponCommand,
+ * CancelBehaviorCommand, StartExternalControlCommand (both), SetMotionCommand, HomingJumpCommand,
+ * TouchLineCommand, InvincibleCommand and EndExternalControlCommand. The original has one copy of
+ * each of those, after the first function in the link that constructs the command, where an
+ * inline function's out-of-line copy goes; for SetPositionCommand, ClrVelocityCommand,
+ * SetMotionCommand, the second StartExternalControlCommand constructor and
+ * EndExternalControlCommand that is Player::Control::Bukuu's file, whose functions are their lowest
+ * callers (the copies are at 0x8009E51C-0x8009E978 in USA (GUPE8P)). EndExternalControlCommand's
+ * destructor is the implicit one (see the class). None is expanded at its uses, because
  * each calls the inline constructor of its base class (Game/CharCommand.h). The argument meanings
  * are inferred from the stores in the constructors.
  * SetPositionCommand, SetVelocityCommand and LaunchCommand pass their last argument to the base
@@ -34,7 +39,8 @@ class Target;
  * would. */
 class SetPositionCommand : public CharCommand {
   public:
-    SetPositionCommand(const Fn8040Vector3 &position, int arg1);
+    SetPositionCommand(const Fn8040Vector3 &position, int arg1)
+        : CharCommand(2, arg1), m_position(position) {}
     virtual ~SetPositionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
     virtual UnkString_8004F888 fn_801D9CB0();                     /* 0x801DBD10 */
@@ -64,7 +70,7 @@ CHECK_SIZEOF(SetVelocityCommand, 0x20);
 /* Clears the velocity of the character info. */
 class ClrVelocityCommand : public CharCommand {
   public:
-    ClrVelocityCommand(int arg1);
+    ClrVelocityCommand(int arg1) : CharCommand(4, arg1) {}
     virtual ~ClrVelocityCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBAE4 */
     virtual const char *fn_801D9CA8();                            /* 0x801DBAD8 */
@@ -368,18 +374,19 @@ CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
  * defined in the class: its only copy (0x8014D730) sits among the functions that the NOBI_KUSA
  * gadget's file instantiates where its hit callback first uses them. That gadget sends it with the
  * point and the angles it carries the character at (meaning inferred from that use). Passing target
- * by value is inferred, as for TouchHangCommand. The second constructor (0x8009E8D8) passes 0x12B
- * and arg1 to the base constructor, default-constructs the weak pointer at 0x14, zeroes the words
- * at 0x1C and 0x20 and stores arg0 at 0x24. The ELEC_LIGHT gadget sends it with 0 and 2 to the
- * character info it catches and Player::EndExternalControlCommand when it lets it go (meanings
- * inferred from the names). */
+ * by value is inferred, as for TouchHangCommand. The second constructor (0x8009E8D8, also defined
+ * in the class) passes 0x12B and arg1 to the base constructor, default-constructs the weak pointer
+ * at 0x14, zeroes the words at 0x1C and 0x20 and stores arg0 at 0x24. The ELEC_LIGHT gadget
+ * sends it with 0 and 2 to the character info it catches and Player::EndExternalControlCommand
+ * when it lets it go (meanings inferred from the names). */
 class StartExternalControlCommand : public PlayerCommand {
   public:
     StartExternalControlCommand(boost::weak_ptr<CharInfo> target, const Fn8040Vector3 *position,
                                 const UnkRotation3 *angles, int arg3, int arg4)
         : PlayerCommand(0x12B, arg4), m_target(target), m_position(position), m_angles(angles),
           field_0x24(arg3) {}
-    StartExternalControlCommand(int arg0, int arg1);
+    StartExternalControlCommand(int arg0, int arg1)
+        : PlayerCommand(0x12B, arg1), m_position(0), m_angles(0), field_0x24(arg0) {}
     virtual ~StartExternalControlCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A414 */
 
@@ -391,13 +398,14 @@ class StartExternalControlCommand : public PlayerCommand {
 CHECK_SIZEOF(StartExternalControlCommand, 0x28);
 
 /* The command with the id 0x129 (class name from the RTTI of its vtable at 0x80520FCC). The
- * constructor at 0x8009E880 passes 0x129 and arg2 to the base constructor and stores arg0 at 0x14
- * and the float at 0x18; the bytes do not show where the float stands in the parameter list (it
- * arrives in f1). The NOBI_KUSA gadget sends it with 3, 0.0f and 4 and the ELEC_LIGHT gadget with
- * 0x26, 0.0f and 2 (meanings unknown). */
+ * constructor (defined in the class; its copy is at 0x8009E880) passes 0x129 and arg2 to the base
+ * constructor and stores arg0 at 0x14 and the float at 0x18; the bytes do not show where the float
+ * stands in the parameter list (it arrives in f1). The NOBI_KUSA gadget sends it with 3, 0.0f
+ * and 4 and the ELEC_LIGHT gadget with 0x26, 0.0f and 2 (meanings unknown). */
 class SetMotionCommand : public PlayerCommand {
   public:
-    SetMotionCommand(int arg0, float arg1, int arg2);
+    SetMotionCommand(int arg0, float arg1, int arg2)
+        : PlayerCommand(0x129, arg2), field_0x14(arg0), field_0x18(arg1) {}
     virtual ~SetMotionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A6EC */
 
@@ -470,12 +478,13 @@ CHECK_SIZEOF(ShowCommand, 0x18);
 
 } // namespace Npc
 
-/* The constructor at 0x8009E614 passes 0x12C as the command id and its argument to the base
- * constructor; it stores nothing else. */
+/* The constructor (defined in the class; its copy is at 0x8009E614) passes 0x12C as the command id
+ * and its argument to the base constructor; it stores nothing else. The destructor is the
+ * implicit one: its copy (0x8009EA44) and the vtable (0x80521668) are in Player::Control::Bukuu's
+ * file, the first in the link that constructs one. */
 class EndExternalControlCommand : public PlayerCommand {
   public:
-    EndExternalControlCommand(int arg1);
-    virtual ~EndExternalControlCommand();
+    EndExternalControlCommand(int arg1) : PlayerCommand(0x12C, arg1) {}
 };
 CHECK_SIZEOF(EndExternalControlCommand, 0x14);
 

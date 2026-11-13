@@ -189,7 +189,9 @@ void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode, const Fn804
 void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *start,
                  const Fn8040Vector3 *end);
 /* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
- * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0). */
+ * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
+ * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
+ * mode is passed to fn_802704F4 of the object that fn_8000D0F0 returns for arg2. */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
 fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
 /* Returns two floats computed from angle (through fn_8000F3F8, tan and cos; meaning unknown). */
@@ -202,6 +204,17 @@ int fn_80011B7C(const UnkCameraMotion_80012510 *motion, float *time, float *spee
  * inferred; the by-value pointer and the const qualifiers are inferred). */
 void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
                  const UnkCameraMotion_80012510 *motion, const Fn8040Matrix34 *matrix, float time);
+/* Functions that create and reset camera mode entries (behaviour from their bodies; names and
+ * argument meanings unknown, parameter types inferred). fn_8026F464 allocates a 0x18-byte record
+ * (constructor fn_8000ED58) that holds a copy of mode, arg1 at 0x8, arg2 at 0xC, fn_8000BAB4's
+ * result for arg2 and arg3 at 0x10 and arg4 at 0x14, passes it to fn_802701A4 of the object that
+ * fn_8000D0F0 returns for the mode's word at 0xA0 and returns the shared pointer that holds it.
+ * fn_8026F444 resets entry: fn_801CF6E4 swaps it with an empty shared pointer (fn_801CF72C) and
+ * destroys that one. */
+boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
+fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
+            int arg3, int arg4);
+void fn_8026F444(boost::shared_ptr<UnkCameraModeEntry_801CCBF4> &entry);
 }
 
 inline void SonicteamUSA::System::Camera::CameraMode::SetPoints(const Fn8040Vector3 &start,
