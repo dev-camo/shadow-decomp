@@ -79,8 +79,18 @@ CHECK_SIZEOF(UnkTargetSource_80206574, 0x14);
 
 /* The 0x88-byte object that PlayerBase's constructor creates for the owner at 0x218 (placeholder
  * name; USA, GUPE8P): it calls operator new(0x88) and fn_800A87C0 at 0x80079F8C-0x80079FA4.
- * fn_800A8784, its destructor, frees it when its flag is positive. Nothing else is recovered. */
-class UnkObject_80079F8C;
+ * fn_800A8784, its destructor, frees it when its flag is positive. Recovered view: only the
+ * members that Player::Control::Bukuu's Update reads are mapped. It scales the floats at 0x0 and
+ * 0x4 into the x and z of its movement and tests bits 0x80 and 0x10 of the word at 0x18. */
+class UnkObject_80079F8C {
+  public:
+    /* 0x00 */ float field_0x0;
+    /* 0x04 */ float field_0x4;
+    /* 0x08 */ u8 field_0x8[0x18 - 0x8];
+    /* 0x18 */ u32 field_0x18;
+    /* 0x1C */ u8 field_0x1C[0x88 - 0x1C];
+};
+CHECK_SIZEOF(UnkObject_80079F8C, 0x88);
 
 /* The object that the pointer at 0x244 of a Player::PlayerBase refers to (placeholder name;
  * defined in Game/PlayerEffect.h). */
@@ -393,9 +403,12 @@ void fn_80095A40(UnkObject_80095BD4 *object);
 void fn_80095A64(UnkObject_80095BD4 *object, const boost::weak_ptr<CharInfo> &info);
 }
 
-/* Player functions that Game/PlayerEffect.cpp calls (names, the void returns and the bool
- * parameters are inferred; the behaviour comes from their bodies). */
+/* Player functions that Game/PlayerEffect.cpp and Player::Control::Bukuu call (names, the void and
+ * bool returns, the bool parameters, fn_80093DD0's by-value result and the parameter and pointer
+ * types are inferred; the behaviour comes from their bodies). */
 extern "C" {
+/* Returns the object that the owner at 0x218 of player holds. */
+UnkObject_80079F8C *fn_8006F8D0(Player::PlayerBase *player);
 /* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280 of player. */
 void fn_80078F2C(Player::PlayerBase *player, int index, bool add);
 /* Add 1 to (add true) or subtract 1 from the counter at 0x84 (fn_80079334) or 0x80 (fn_8007939C)
@@ -403,6 +416,14 @@ void fn_80078F2C(Player::PlayerBase *player, int index, bool add);
  * the counter is positive and reset it otherwise. */
 void fn_80079334(Player::PlayerBase *player, bool add);
 void fn_8007939C(Player::PlayerBase *player, bool add);
+/* Returns vector rotated about the y axis (fn_8040D0AC) by an angle that it computes from a
+ * direction transformed by the inverse (fn_8040BEF8) of the player's matrix at 0x1E4 when bit 0 of
+ * the flags at 0xA0 is set, or of the one at 0x11C otherwise (how the direction is chosen is not
+ * described here). */
+Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
+                          const Fn8040Vector3 &vector);
+/* True when the object at 0x30 of object exists and its word at 0x10 equals id. */
+bool fn_800A7EEC(UnkObject_800A78FC *object, int id);
 }
 
 #endif

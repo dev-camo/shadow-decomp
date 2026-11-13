@@ -131,6 +131,14 @@ Game/PlayerControlApproach.cpp:
 	.sdata      start:0x805E47E8 end:0x805E4810
 	.sdata2     start:0x805F2AA8 end:0x805F2AB8
 
+Game/PlayerControlBukuu.cpp:
+	.text       start:0x8009E324 end:0x8009EB50
+	.rodata     start:0x804B2398 end:0x804B2460
+	.data       start:0x80521620 end:0x805216C0
+	.sdata      start:0x805E4810 end:0x805E4860
+	.sbss       start:0x805EE558 end:0x805EE560
+	.sdata2     start:0x805F2AB8 end:0x805F2AD0
+
 Game/PlayerEffect.cpp:
 	.text       start:0x800A25E0 end:0x800A72E4
 	.rodata     start:0x804B25B0 end:0x804B2AD8
