@@ -274,3 +274,6 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
 }
 
 void EnemyAIState_EggPawnAI_WeaponAttack::Exit() {}
+
+/* Matching workaround: placeholder storage, see UnkEnemyAIRecord (EnemyBaseAI.h). */
+static UnkEnemyAIRecord s_unkRecordsTail[12];

@@ -115,4 +115,7 @@ class EnemyAIState_EnemyWalkerAI_Caution : public TEnemyAIState {
 };
 CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_Caution, 0x8);
 
+/* Matching workaround: placeholder storage, see UnkEnemyAIRecord (EnemyBaseAI.h). */
+static UnkEnemyAIRecord s_unkRecords2[1];
+
 #endif

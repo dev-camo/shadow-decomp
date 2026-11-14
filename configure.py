@@ -1909,22 +1909,18 @@ config.libs = [
             # update's subtraction, 0.8 literal load and multiply-add use f1 and f2 the other way
             # round. Opcodes, relocations and load/store counts are identical.
             Object(NonMatching, "Game/FallRoad.cpp", cflags=cflags_game_cpp),
-            # 30 of the 36 functions have identical instructions; .rodata, .data, .sdata and .sdata2
-            # match up to trailing alignment. .bss and .sbss differ: the original's .bss is 0x1C8
-            # bytes (room for 38 twelve-byte records), of which this file's code addresses 7, the
-            # destructor records of its function-local statics, and this build has 20, those and
-            # the records of the 13 other state accessors declared in EnemyBaseAI.h and
-            # EnemyWalkerAI.h, which it reads; the original's .sbss holds only the three attack
-            # states' statics, and this build also defines the shared statics of the 17 states
-            # declared in those headers, which the DOL keeps in an earlier file.
-            # So fn_8019D4D8 adds other offsets to its .bss base (5 words), and the three state
-            # accessors and fn_8019D428 refer to records at other offsets. Seven times the original
-            # stores one float at 0x6C and 0x70 of the AI through a single load of m_ai (this build
-            # loads it again for the second store), and five times, in the three Update functions,
-            # it computes field_0x6C < 0.0f into a byte before branching (this build branches on the
-            # comparison): Update of WeaponAttack, TukiAttack and DashAttack is 0x234, 0x278 and
-            # 0x1F8 bytes (original 0x240, 0x290, 0x210), Enter of TukiAttack and DashAttack 0xE0
-            # (0xDC).
+            # 31 of the 36 functions have identical instructions, and the data matches up to
+            # trailing alignment once the linker-discarded definitions (the weak
+            # Fn8040Vector3::operator= copy and the shared states' weak instance statics) are set
+            # aside. Normal builds link the original object.
+            # Five functions differ: seven times the original stores one float at 0x6C and 0x70
+            # of the AI through a single load of m_ai (this build loads it again for the second
+            # store), and five times, in the three Update functions, it computes
+            # field_0x6C < 0.0f into a byte (li 0, li 1 when below zero, clrlwi.) before
+            # branching (this build branches on the comparison). Update of WeaponAttack (USA
+            # 0x8017DBD0), TukiAttack (0x8017DEBC) and DashAttack (0x8017E234) is 0x234, 0x278
+            # and 0x1F8 bytes (original 0x240, 0x290, 0x210), Enter of TukiAttack (0x8017E154)
+            # and DashAttack (0x8017E444) 0xE0 (0xDC).
             Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
             # All 60 functions have identical instructions and the data bytes match, but the 0.0f
             # and 120.0f literals are pooled in the opposite order. Linked from source as a
