@@ -16,8 +16,9 @@
  * 0x800FD424, 0x80107FD8, 0x80278448 and 0x80292BE4) all call fn_80021B08 first and discard its
  * result, then load the arguments in the same order, which suggests a shared inline wrapper that is
  * not recovered. The recovered callers among them (Bomb::Bomb::UpdateMotion at 0x800EE8DC,
- * Container::ContainerNormal::UpdateMotion at 0x800F7028, Container::ContainerWeapon::UpdateMotion
- * at 0x800FD424, HealingUnit::HealingUnit::UpdateMotion at 0x80107FD8,
+ * Container::ContainerNormal::UpdateMotion at 0x800F7028, Container::ContainerHard::UpdateMotion
+ * at 0x800FA110, Container::ContainerWeapon::UpdateMotion at 0x800FD424,
+ * HealingUnit::HealingUnit::UpdateMotion at 0x80107FD8,
  * Container::ContainerSecret::UpdateMotion at 0x80278448 and Parachute::Parachute::UpdateMotion at
  * 0x80292BE4) write the getter call as its own statement. */
 /* movement is not const: fn_801BFC68 passes it on to fn_801BFFD8, which zeroes it, adds to it and
