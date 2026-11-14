@@ -85,7 +85,11 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     virtual const Fn8040Vector3 *fn_8019B428();
     virtual float fn_8019B430();
     virtual Fn8040Vector3 fn_80196628(float);
-    virtual void fn_8017C680();
+    /* Calls slot 0x38. Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B50C,
+     * USA), among that file's copies for EggPawn's vtable. */
+    virtual void fn_8017C680() {
+        fn_8019D4D8();
+    }
     virtual ~EnemyBaseAI() {}
     virtual void fn_8019DC9C(CharCommand &command);
     virtual void fn_8019E798();

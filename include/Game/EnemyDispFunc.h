@@ -36,12 +36,16 @@ class EnemyDispFunc {
   public:
     /* 0x00 */ Fn8040Vector3 field_0x0;
 
-    virtual void fn_8019B3A0();                           // 0x08
-    virtual void fn_8019B3A4(float);                      // 0x0C
-    virtual void fn_8019B3A8(float);                      // 0x10
-    virtual const Fn8040Matrix34 *fn_8019B3AC();          // 0x14
-    virtual Unk802CD448Data *fn_8019B3B4();               // 0x18
-    virtual Unk801A4430 *fn_8017CC74();                   // 0x1C
+    virtual void fn_8019B3A0();                  // 0x08
+    virtual void fn_8019B3A4(float);             // 0x0C
+    virtual void fn_8019B3A8(float);             // 0x10
+    virtual const Fn8040Matrix34 *fn_8019B3AC(); // 0x14
+    virtual Unk802CD448Data *fn_8019B3B4();      // 0x18
+    // 0x1C; defined in the class: the DOL keeps the EggPawn file's copy (0x8017CC74, USA), which
+    // follows its first caller there; this class's vtable (0x8053A480, USA) lists it.
+    virtual Unk801A4430 *fn_8017CC74() {
+        return 0;
+    }
     virtual boost::shared_ptr<Unk802CD448> fn_80181038(); // 0x20
     virtual Fn8040Matrix34 *fn_8019448C(unsigned int);    // 0x24
     virtual Fn8040Vector3 fn_8019B3BC();                  // 0x28

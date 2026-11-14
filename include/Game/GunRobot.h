@@ -23,11 +23,11 @@ class GunRobot : public EnemyWalker {
     virtual float fn_8017C5CC(int);
     virtual int fn_8017C5A8(int);
     virtual float fn_8017C584(int);
-    virtual Fn8040Vector3 fn_8017C494(int);
-    virtual float fn_8017C48C();
+    virtual Fn8040Vector3 fn_8017C494(int) const;
+    virtual float fn_8017C48C() const;
     virtual int fn_8017C3D4(int);
     virtual int fn_8017C3CC();
-    virtual int fn_8017C70C();
+    virtual int fn_8017C70C() const;
     virtual int fn_80191A58();
     virtual bool fn_801A84AC();
     virtual void fn_801A84DC();

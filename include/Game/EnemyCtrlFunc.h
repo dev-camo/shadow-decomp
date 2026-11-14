@@ -19,13 +19,18 @@ class EnemyCtrlFunc {
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;
 
-    virtual void fn_8019B420();                 // 0x08
-    virtual void fn_8019B424(float);            // 0x0C
-    virtual const Fn8040Vector3 *fn_8017C3C8(); // 0x10
+    virtual void fn_8019B420();      // 0x08
+    virtual void fn_8019B424(float); // 0x0C
+    // 0x10 and 0x20 are defined in the class: the DOL keeps the EggPawn file's copies (0x8017C3C8
+    // and 0x8017C680, USA), which follow their first callers there, and this class's vtable
+    // (0x8053A4DC, USA) lists them.
+    virtual const Fn8040Vector3 *fn_8017C3C8() { // 0x10
+        return &field_0x0;
+    }
     virtual const Fn8040Vector3 *fn_8019B428(); // 0x14
     virtual float fn_8019B430();                // 0x18
     virtual Fn8040Vector3 fn_80196628(float);   // 0x1C
-    virtual void fn_8017C680();                 // 0x20
+    virtual void fn_8017C680() {}               // 0x20
 };
 CHECK_OFFSETOF(EnemyCtrlFunc, field_0xC, 0xC);
 CHECK_SIZEOF(EnemyCtrlFunc, 0x1C);

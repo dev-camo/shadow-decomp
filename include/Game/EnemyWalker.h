@@ -15,11 +15,15 @@ class EnemyWalker : public EnemyWalkerCommon {
     virtual float fn_8017C5CC(int) = 0;
     virtual int fn_8017C5A8(int) = 0;
     virtual float fn_8017C584(int) = 0;
-    virtual Fn8040Vector3 fn_8017C494(int) = 0;
-    virtual float fn_8017C48C() = 0;
+    /* const inferred for 0x244, 0x248 and 0x254: EggPawnBase's override of 0x244 (0x8017C494,
+     * USA) loads both offsets through this before it stores the first sum to its local vector;
+     * compiled with a non-const this it stores the sum before it loads the second offset. It calls
+     * 0x248, and EggPawnBase's const override of EnemyParaFunc's slot 0x20 calls 0x254. */
+    virtual Fn8040Vector3 fn_8017C494(int) const = 0;
+    virtual float fn_8017C48C() const = 0;
     virtual int fn_8017C3D4(int) = 0;
     virtual int fn_8017C3CC() = 0;
-    virtual int fn_8017C70C() = 0;
+    virtual int fn_8017C70C() const = 0;
 };
 CHECK_SIZEOF(EnemyWalker, 0x274);
 

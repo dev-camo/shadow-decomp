@@ -15,10 +15,10 @@ struct _stMtnPlayWork;
  * expanded inline.
  *
  * The members declared without a body are defined at 0x800C9178-0x800C9690, apart from the
- * constructor (see Vine.cpp); the kept copies of fn_800C954C and fn_800C9528 are there too. The
- * virtual functions are inline, so the vtable and the type record are emitted by each file that
- * needs them (the kept ones are in the FIRE_VINE file's data). Member names are placeholders
- * unless a comment says otherwise. */
+ * constructor (see Vine.cpp); the kept copies of the inline fn_800C9484, fn_800C9528 and
+ * fn_800C954C are there too. The virtual functions are inline, so the vtable and the type record
+ * are emitted by each file that needs them (the kept ones are in the FIRE_VINE file's data).
+ * Member names are placeholders unless a comment says otherwise. */
 class MotionSequenceModule {
   public:
     MotionSequenceModule();
@@ -48,18 +48,19 @@ class MotionSequenceModule {
      * entry state (no current motion, entry index 0) (behaviour inferred). */
     bool fn_800C961C(const UnkEnemyParaGroup_800C961C *group);
     /* When the table is not null and index is below its group count (a signed compare; a negative
-     * index is not rejected), does what SelectGroup does and returns fn_800C961C's result;
-     * otherwise returns false and changes nothing (behaviour inferred). */
-    bool fn_800C9484(int index);
-
-    /* Makes the table's group index the current group when the table is not null and index is
-     * below its group count, with no negative check (name inferred); fn_800C9484 does the same
-     * out of line. */
-    void SelectGroup(int index) {
+     * index is not rejected), records index in m_groupIndex, passes the table's group index to
+     * fn_800C961C and returns its result; otherwise returns false and changes nothing (behaviour
+     * inferred). Inline: Vine.cpp and EnemyStatusCommon::fn_8017B61C (0x8017B61C) expand it with
+     * a call to fn_800C961C, while the kept copy at 0x800C9484 (USA) has fn_800C961C expanded in
+     * it. The weak copy of fn_800C9528 that Vine.cpp's object has expands it too (0x60 bytes),
+     * where the kept copy (0x24 bytes) calls it. */
+    bool fn_800C9484(int index) {
+        bool selected = false;
         if (m_data != 0 && index < m_data->count) {
             m_groupIndex = index;
-            fn_800C961C(&m_data->groups[index]);
+            selected = fn_800C961C(&m_data->groups[index]);
         }
+        return selected;
     }
 
     /* 0x04 */ const UnkEnemyParaData_8017B8E4 *m_data;

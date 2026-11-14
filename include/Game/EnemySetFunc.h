@@ -18,10 +18,16 @@ class EnemySetFunc {
     /* 0x1C */ virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
     /* 0x20 */ virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
     /* 0x24 */ virtual void fn_8019B364(float);
-    /* 0x28 */ virtual int fn_8019B368();
+    /* bool inferred: TEnemySetBase's override (0x8017B554, USA) returns a comparison without the
+     * clrlwi this compiler adds when it converts a bool result to int. */
+    /* 0x28 */ virtual bool fn_8019B368();
     /* Returns null in the base; EnemyTemplate's override returns TEnemySetTask's field_0x2C, the
-     * gadget owner (the pointer return is inferred from that member's type). */
-    /* 0x2C */ virtual UnkGadgetOwner_800C9CD0 *fn_8017D788();
+     * gadget owner (the pointer return is inferred from that member's type). Defined in the class:
+     * the DOL keeps the EggPawn file's copy (0x8017D788, USA), after EggPawnBase's constructor,
+     * and the vtables of the bases that do not replace it list it. */
+    /* 0x2C */ virtual UnkGadgetOwner_800C9CD0 *fn_8017D788() {
+        return 0;
+    }
 };
 CHECK_SIZEOF(EnemySetFunc, 0x4);
 

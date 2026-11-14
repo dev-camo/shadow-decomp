@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMY_H
 #define GAME_ENEMY_H
 
+#include "Game/EnemyCharInfo.h"
 #include "Game/Unk8018A374.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -8,7 +9,6 @@
 #include "layout_check.h"
 
 class CharInfo;
-class EnemyCharInfo;
 class EnemyParaFunc;
 class EnemyStatFunc;
 class EnemyDispFunc;
@@ -95,13 +95,29 @@ CHECK_SIZEOF(Enemy, 0x100);
  * Pointer/reference and const qualifiers are inferred at this declaration boundary. */
 extern "C" {
 int fn_801A642C(const Enemy *enemy);
+/* Inferred inline helpers. The DOL's calls to fn_8017C3B0 and fn_8017D014 go to the copies in the
+ * EggPawn file (0x8017C3B0 and 0x8017D014, USA), among the copies that follow their first caller
+ * there (fn_801A7FA0 and EggPawnBase::fn_8019B3A0) and ahead of copies that caller needs, the
+ * place where this compiler emits an inline function's out-of-line copy. Matching workaround: a
+ * plain definition at that place in the file is emitted after those copies instead (measured for
+ * both). Revisit if a copy in another file is identified. The calls stay out of line because,
+ * with the game's inline options this compiler calls an inline function out of line when
+ * its body makes a further inline call (here the smart pointers' operator-> and copy
+ * constructor). */
+/* Returns the float that the word at 0x60 of the m_charInfo object points to (behaviour from its
+ * body). */
+inline float fn_8017C3B0(Enemy *enemy) {
+    return *enemy->m_charInfo->field_0x60;
+}
 UnkRotation3 *fn_8017C684(Enemy *enemy);
 Fn8040Vector3 *fn_8017C690(Enemy *enemy);
 /* Returns the address of the word at 0x30 of m_charInfo's object (0x80193714, behaviour from its
  * body), the rotation order that FlyerCommonBase::fn_80193460 passes to fn_8040F16C. */
 s32 *fn_80193714(Enemy *enemy);
 /* Returns a copy of field_0x38 (behaviour from its body). */
-boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy);
+inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
+    return enemy->field_0x38;
+}
 Fn8040Vector3 *fn_80181F0C(Enemy *enemy);
 float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */
@@ -116,11 +132,18 @@ void fn_8019AA40(Enemy *enemy, unsigned short id, bool flag);
  * between half of range and range and an angle, and corrects a point that m_boundary.fn_801A6944
  * rejects). */
 Fn8040Vector3 fn_8019AADC(Enemy *enemy, const Fn8040Vector3 *center, float range);
+/* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (fn_8040D0AC), where
+ * length is random up to range when range is above 0 and below fn_8018346C's value, and up to
+ * that value otherwise (behaviour from its body). */
+void fn_8019B000(const Enemy *enemy, Fn8040Vector3 *out, float range);
 /* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
 void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
 /* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
  * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
 void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
+/* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
+ * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
+float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
 
 /* Returns the address of field_0x60 (behaviour from its body). Defined here: the original calls
  * it out of line at four places, and the DOL keeps the FlyerCommonAI file's copy (0x80183EAC,
