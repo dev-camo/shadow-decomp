@@ -1502,6 +1502,7 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GadgetCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecurityLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Catapult.cpp", cflags=cflags_game_cpp),
