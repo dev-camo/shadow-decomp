@@ -87,13 +87,20 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
                                                 const Value *, const Value &> {
       public:
         const_iterator() {}
+        const_iterator(__tree_node_base *n) : node_(n) {}
         const_iterator(const iterator &x) : node_(x.node_) {}
         const Value &operator*() const {
             return static_cast<node *>(node_)->value_;
         }
+        const Value *operator->() const {
+            return &static_cast<node *>(node_)->value_;
+        }
         const_iterator &operator++() {
             fn_80012E90(node_);
             return *this;
+        }
+        bool operator==(const const_iterator &x) const {
+            return node_ == x.node_;
         }
         bool operator!=(const const_iterator &x) const {
             return node_ != x.node_;
@@ -123,8 +130,14 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     iterator end() {
         return iterator(end_node());
     }
+    const_iterator end() const {
+        return const_iterator(end_node());
+    }
 
     iterator find(const Key &k);
+    const_iterator find(const Key &k) const {
+        return const_cast<__tree *>(this)->find(k);
+    }
     iterator lower_bound(const Key &k);
     iterator upper_bound(const Key &k);
     pair<iterator, iterator> equal_range(const Key &k) {
@@ -152,6 +165,9 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     }
     __tree_node_base *end_node() {
         return reinterpret_cast<__tree_node_base *>(&header_.first());
+    }
+    __tree_node_base *end_node() const {
+        return reinterpret_cast<__tree_node_base *>(const_cast<__tree_end_node *>(&header_.first()));
     }
     __tree_node_base *&root() {
         return end_node()->left_;
@@ -394,6 +410,7 @@ class map {
 
   public:
     typedef typename tree_type::iterator iterator;
+    typedef typename tree_type::const_iterator const_iterator;
 
     map() : tree_(value_compare(), Allocator()) {}
 
@@ -409,7 +426,13 @@ class map {
     iterator end() {
         return tree_.end();
     }
+    const_iterator end() const {
+        return tree_.end();
+    }
     iterator find(const key_type &k) {
+        return tree_.find(k);
+    }
+    const_iterator find(const key_type &k) const {
         return tree_.find(k);
     }
     pair<iterator, bool> insert(const value_type &v) {
