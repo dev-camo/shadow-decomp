@@ -17,8 +17,8 @@ class TEnemyAIState {
     virtual void Enter() = 0;                   // 0x10
     virtual void Update() = 0;                  // 0x14
     virtual void Exit() = 0;                    // 0x18
-    // 0x1C; the states in EggPawnAI.cpp and EnemyWalkerAI.h keep this implementation. The DOL keeps
-    // one copy (0x8017EDDC, USA), which their vtables list.
+    // 0x1C; the states in EggPawnAI.cpp, EnemyBaseAI.h and EnemyWalkerAI.h keep this
+    // implementation. The DOL keeps one copy (0x8017EDDC, USA), which their vtables list.
     virtual const char *fn_8017EDDC() {
         return "none";
     }
