@@ -11,7 +11,7 @@ using namespace SonicteamUSA::System::CharaColli;
 boost::shared_ptr<CharInfo> lbl_805EE698;
 boost::shared_ptr<CharaColliAttack> lbl_805EE6A0;
 
-CharaColliBaseCharInfo::CharaColliBaseCharInfo(s16 arg0, s16 arg1, boost::weak_ptr<CharInfo> owner)
+CharaColliBaseCharInfo::CharaColliBaseCharInfo(u16 arg0, s16 arg1, boost::weak_ptr<CharInfo> owner)
     : CharaColliBase(arg0, arg1), m_owner(owner) {}
 
 CharaColliBaseCharInfo::~CharaColliBaseCharInfo() {

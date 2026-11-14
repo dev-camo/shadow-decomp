@@ -24,8 +24,9 @@ class CharaColliAttack;
 class CharaColliBaseCharInfo : public CharaColliBase {
   public:
     /* owner is passed by value: both callers (0x800C1578, 0x800C370C) copy their weak pointer into
-     * a temporary for the call. */
-    CharaColliBaseCharInfo(s16 arg0, s16 arg1, boost::weak_ptr<CharInfo> owner);
+     * a temporary for the call. arg0 and arg1 are passed on unchanged to CharaColliBase's
+     * constructor, whose comment covers their types. */
+    CharaColliBaseCharInfo(u16 arg0, s16 arg1, boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliBaseCharInfo();
     /* Slots 32 and 33 are null in this class's vtable (0x80522694) and implemented by
      * CharaColliBody (0x800C08B4, 0x800C132C) and CharaColliGeneral (0x800C1938, 0x800C30F0).

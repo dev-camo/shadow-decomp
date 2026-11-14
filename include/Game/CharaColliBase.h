@@ -6,14 +6,14 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* The 0x10-byte description of one range that CharaColliBase's factory reads (placeholder name;
+ * the factory selects the range class by the word at 0x0, and RangeSphere's constructor reads the
+ * words at 0x4, 0x8 and 0xC). CharaColliGeneral's constructor passes each entry of an array that
+ * ends with an entry whose word at 0x4 is null. */
+struct UnkRangeDesc_80037668;
+
 namespace SonicteamUSA {
 namespace System {
-namespace Range {
-/* The base class of the ranges RangeSphere, RangeBox, RangeCapsule, RangeCylinder and RangePlane
- * (class names from RTTI) that the factory at 0x80037668 creates. */
-class RangeBase;
-} // namespace Range
-
 namespace CharaColli {
 
 /* CharaColliBase (class name from RTTI, with no bases): the collision object that the probe
@@ -29,7 +29,13 @@ namespace CharaColli {
  * pure slots' signatures are not known unless a comment gives them. */
 class CharaColliBase {
   public:
-    CharaColliBase(s16 arg0, s16 arg1);
+    /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call
+     * CharaColliBody's and CharaColliBodyCharInfo's constructors, fn_800C3E04, fn_800C36D8 and
+     * fn_800C3B4C (0x800C8720, 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA
+     * (GUPE8P)), and every function between those calls and this constructor passes it on
+     * unchanged. It is stored at 0x4 with a halfword store. The bytes do not determine arg1's
+     * signedness: no caller extends it. */
+    CharaColliBase(u16 arg0, s16 arg1);
 
     /* The number of ranges the probe holds (type inferred): CharaColliGeneral returns its halfword
      * at 0x5C (0x800C18BC) and CharaColliBody returns 1 (0x800C07C8); the caller at 0x800C2434 uses
@@ -50,7 +56,8 @@ class CharaColliBase {
     /* A pointer to the probe's position (name and behaviour inferred from the CityLaser gadget,
      * which subtracts the nearest point of a segment from the vector it points to). */
     virtual const Fn8040Vector3 *GetPosition() = 0;
-    virtual void UnkSlot4() = 0;
+    /* CharaColliBody returns its rotation, the vector that its SetRotation stores (0x800C07D8). */
+    virtual const UnkRotation3 *UnkSlot4() = 0;
     /* Passes out0, out1 and out2 unchanged to the range that slot 8 (for a selector of -2) or
      * slot 9 returns (its vtable offset 0x18) and returns the range's word at 0x14, or -1 when
      * there is no such range (0x800375AC). The ranges store a float through each non-null pointer
@@ -73,7 +80,9 @@ class CharaColliBase {
      * index below slot 0's count (at most 16) and hands the result back with bit 0x100 set. The
      * signature is inferred from those calls. */
     virtual int UnkSlot10(int arg0) = 0;
-    virtual void UnkSlot11() = 0;
+    /* CharaColliBody returns its range's flags when the range's word at 0x20 equals selector,
+     * otherwise 0 (0x800C0814). */
+    virtual int UnkSlot11(int selector) = 0;
     /* Returns the float at 0x8 (0x80037358). */
     virtual float UnkSlot12();
     /* Moves the probe to position (behaviour inferred). */
@@ -97,8 +106,12 @@ class CharaColliBase {
      * sets the byte at 0x29 to 1 (behaviour inferred; the meaning of vector and selector is not
      * understood). */
     virtual void UnkSlot17(const Fn8040Vector3 *vector, int selector);
-    virtual void UnkSlot18() = 0;
-    virtual void UnkSlot19() = 0;
+    /* CharaColliBody returns slot 8's range for index 0 (0x800C0A20). */
+    virtual Range::RangeBase *UnkSlot18() = 0;
+    /* The creators at 0x800C81F4 and 0x800C86A8 pass a weak pointer made from the new object's own
+     * shared pointer (0x800C8290-0x800C82A8, 0x800C875C-0x800C8774), and CharaColliBody and
+     * CharaColliGeneral hand it to their ranges (name of the parameter inferred). */
+    virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner) = 0;
     /* The ElecBarrier gadget calls it with 0x30302 or 0x30301 (by barrier type) and -1,
      * GravityChangeZone with 0x140100 and -1 on its zone model's probe, ElecCircuitColli with 0x202
      * or 0x40000 and -1, and BombServer with 0x10302 or 0x50100 and -1. ElecCircuitColli and
@@ -108,11 +121,30 @@ class CharaColliBase {
      * index as arg1 and, as arg0, the word that UnkSlot10 returned for that index, first with bit
      * 0x100 set and later unchanged. */
     virtual void UnkSlot20(int arg0, int arg1) = 0;
-    virtual void UnkSlot21() = 0;
-    virtual void UnkSlot22() = 0;
-    virtual void UnkSlot23() = 0;
-    virtual void UnkSlot24() = 0;
-    virtual void UnkSlot25() = 0;
+    /* CharaColliBody stores arg0 as its range's flags when the range's word at 0x20 equals
+     * selector (0x800C089C). */
+    virtual void UnkSlot21(int arg0, int selector) = 0;
+    /* Tests against a segment (slots 22 and 23), a sphere (24) and a sphere moved along motion
+     * (25). CharaColliBody's implementations (0x800C11B8, 0x800C1044, 0x800C0ECC, 0x800C0D20)
+     * return null when a non-null predicate rejects the filter record built for their range or
+     * when the target lies farther away than their float at 0x8, plus the sphere's radius for
+     * slot 24 and twice that radius for slot 25; otherwise they return slot 8's range for index 0
+     * if the range's own test (its slot 10, 11, 12 or 13), which receives info, reports a hit, and
+     * null if not. The callers at 0x800C5088-0x800C61F8 pass as info a hit record they
+     * constructed (0x8001FF00), a pointer they were given or null, and may pass null as predicate
+     * and context; no call of slot 23 was found there. */
+    virtual Range::RangeBase *UnkSlot22(const UnkSegment_80020A20 *segment,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) = 0;
+    virtual Range::RangeBase *UnkSlot23(const UnkSegment_80020A20 *segment,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) = 0;
+    virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) = 0;
+    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere,
+                                        const Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info,
+                                        UnkProbePredicate predicate, void *context) = 0;
     /* Called without arguments right after slot 16 by the GravityChangeCollision gadget (purpose
      * unknown). */
     virtual void UnkSlot26() = 0;
@@ -120,8 +152,31 @@ class CharaColliBase {
     /* At 0x80037920 in the base class. */
     virtual ~CharaColliBase();
     virtual void UnkSlot29() = 0;
-    virtual void UnkSlot30() = 0;
+    /* Tests the probe's range against each of other's ranges (CharaColliBody, 0x800C0A50). For
+     * each pair it compares the two ranges' signed words at 0x14 (0x800C0AB4-0x800C0AC8): the
+     * range with the higher value receives the virtual test, this probe's range when they are
+     * equal. On the first hit it stores this probe's range through range and other's through
+     * otherRange, whichever range received the test, and returns true. A side asks for a hit
+     * record when its byte at 0x2C is set and its range's word at 0x14 is 0: hit then receives a
+     * new hit made from the record filled for this probe if it asked, and otherHit one for other
+     * if it asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC and the
+     * three like it). The slot of a side that did not ask is not written. When neither side
+     * asked, each of hit and otherHit that is not null receives null. The caller at
+     * 0x800C71DC-0x800C720C passes four zeroed slots. */
+    virtual bool UnkSlot30(CharaColliBase *other, Range::RangeBase **range,
+                           Range::RangeBase **otherRange, UnkProbeHit_8001E9BC **hit,
+                           UnkProbeHit_8001E9BC **otherHit) = 0;
     virtual void UnkSlot31() = 0;
+
+    /* Creates the range that desc describes at position and rotation (behaviour inferred; name
+     * not recovered): a RangeSphere, RangeBox, RangeCapsule, RangeCylinder or RangePlane for the
+     * values 0 to 4 of desc's word at 0x0, null for another value. For a supported value it skips
+     * the construction and returns null when the allocation fails (0x800376C0-0x800376C8 for the
+     * sphere, the same test for the other four). This object is passed but not used. CharaColliBody
+     * passes 0 as arg3 and CharaColliGeneral the constructor argument that it stores at 0x58. The
+     * bytes do not distinguish pointer from reference parameters. */
+    Range::RangeBase *fn_80037668(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
+                                  const UnkRotation3 &rotation, int arg3);
 
     /* The list of the objects the probe touched (name inferred). */
     Collision::CollisionResultList *GetHits() {
