@@ -102,6 +102,10 @@ class CameraMode {
     /* 0xA4 */ int field_0xA4;
     /* 0xA8: vtable */
 
+    /* 0x8000E9BC: copies params into m_params when it is not null and stores arg1 in field_0xA0
+     * (the parameter names are inferred). */
+    CameraMode(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+
     /* Returns a constant per class: -0x3FF in CameraModeMtnViewer (0x80008D40), -0x400 in
      * CameraModeStop (0x800092CC) and -0x3FE in CameraModeUser (0x80009610). The caller at
      * 0x801CA5C8 compares the results of two modes for equality. */
@@ -115,9 +119,12 @@ class CameraMode {
     /* fn_8000E88C decrements the word at 0xA4 when it is positive and calls this when the word
      * becomes 0. */
     virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry) = 0;
-    /* Does nothing (0x80008D48). The callers at 0x801CAECC and 0x801CAEF4 pass a mask whose bits
-     * 0 and 1 come from two flag tests. */
-    virtual void UnkSlot4(int flags);
+    /* Does nothing. The callers at 0x801CAECC and 0x801CAEF4 pass a mask whose bits 0 and 1 come
+     * from two flag tests. Defined in the class (inferred): its copy (0x80008D48) is emitted
+     * with CameraModeMtnViewer's vtable, after that class's UnkSlot0 (0x80008D40), while this
+     * class's own vtable (0x8051C598), which its constructor and destructor store, is elsewhere. */
+    virtual void UnkSlot4(int flags) {}
+    /* 0x8000E954. */
     virtual ~CameraMode();
 
     /* Passes start and end to fn_8000A5D4 (name inferred).

@@ -13,14 +13,13 @@ Sections:
 	.sdata2     type:rodata align:32
 	.sbss2      type:bss align:32
 
-Game/fn_80008D48.c:
-	.text       start:0x80008D48 end:0x80008D4C
-
-Game/fn_80008DA4.c:
-	.text       start:0x80008DA4 end:0x80008DA8
-
-Game/fn_80008DA8.cpp:
-	.text       start:0x80008DA8 end:0x80009208
+Game/CameraModeMtnViewer.cpp:
+	.text       start:0x80008D40 end:0x800092CC
+	.rodata     start:0x804AA6E0 end:0x804AA740
+	.data       start:0x8051CAA0 end:0x8051CAD0
+	.bss        start:0x8056F3C0 end:0x8056F488
+	.sdata      start:0x805E3A60 end:0x805E3A70
+	.sbss       start:0x805EE580 end:0x805EE594
 	.sdata2     start:0x805F1D00 end:0x805F1D28
 
 Game/fn_8000A950.cpp:

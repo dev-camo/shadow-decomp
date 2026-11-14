@@ -25,7 +25,7 @@ void UnkObject_80079F8C::fn_800A871C(int index) {
     field_0x14 = fn_80051734()->field_0x11C[index];
     u32 entry = field_0x14;
     if (entry < 2) {
-        field_0x10 = fn_8040DB6C(fn_80009208(), entry);
+        field_0x10 = fn_8040DB6C(fn_80009208()->m_entries, entry);
     } else {
         field_0x10 = 0;
     }
