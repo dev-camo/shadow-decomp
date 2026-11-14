@@ -42,7 +42,7 @@ CHECK_SIZEOF(EnemyWalkerAI, 0x80);
 
 /* Original RTTI names: states that the walking enemies' AI classes share. Each has one instance,
  * constructed on first use by its accessor (name inferred); the constructors and slots 0x0C-0x18
- * are defined elsewhere (USA 0x80199968-0x8019A890). */
+ * are defined in EnemyWalkerAI.cpp. */
 class EnemyAIState_EnemyWalkerAI_ReturnHome : public TEnemyAIState {
   public:
     EnemyAIState_EnemyWalkerAI_ReturnHome();
