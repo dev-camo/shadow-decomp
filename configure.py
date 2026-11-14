@@ -1912,9 +1912,11 @@ config.libs = [
             # 30 of the 36 functions have identical instructions; .rodata, .data, .sdata and .sdata2
             # match up to trailing alignment. .bss and .sbss differ: the original's .bss is 0x1C8
             # bytes (room for 38 twelve-byte records), of which this file's code addresses 7, the
-            # destructor records of its function-local statics, and this build has only those 7;
-            # the original's .sbss holds only the three attack states' statics, and this build also
-            # defines the four shared walker-state statics, which the DOL keeps in an earlier file.
+            # destructor records of its function-local statics, and this build has 8, those and
+            # the record of EnemyBaseAI's Caution accessor, whose declaration it reads; the
+            # original's .sbss holds only the three attack states' statics, and this build also
+            # defines the shared statics of the four walker states and of EnemyBaseAI's Caution
+            # state, which the DOL keeps in an earlier file.
             # So fn_8019D4D8 adds other offsets to its .bss base (5 words), and the three state
             # accessors and fn_8019D428 refer to records at other offsets. Seven times the original
             # stores one float at 0x6C and 0x70 of the AI through a single load of m_ai (this build
