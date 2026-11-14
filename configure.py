@@ -2318,6 +2318,45 @@ config.libs = [
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
+            # definitions only this build has (21 weak function copies: the destructors of
+            # SoldierCommonAI, TEnemyAIState and SoldierCommonAI's two states, TEnemyAIState's slot
+            # 0x1C function, EnemyBaseAI's fn_8017C680, two Fn8040Vector3 members, four members each
+            # of EnemyStatFunc and EnemyParaFunc, EnemyDispFunc's slot 0x3C, EnemySetFunc's slot
+            # 0x10, Enemy's fn_8017DE10, fn_8000A980 and fabsf; the weak vtables of SoldierCommonAI
+            # and TEnemyAIState; sqrtf's two constants; the guard and flags of EnemyStatFunc's
+            # fn_8017B83C; the guard and instance statics of the fourteen header-declared states and
+            # the destructor records of the twelve EnemyBaseAI states in .bss; and the .sdata2
+            # literal that only the excluded copy of TEnemyAIState's slot 0x1C function refers to):
+            # 71 of the 76 functions have identical instructions and relocation targets, with
+            # relocation targets compared by object, and the function order is the original's; the
+            # retained contents of .rodata, .data, .sdata and .sdata2 have the original's bytes and
+            # relocations and .bss and .sbss the original's layout. The original's .rodata ends with
+            # one zero byte of padding (0x3B8 bytes, 0x3B7 here) and its .bss and .sbss with 4 bytes
+            # of padding, and this build's .sdata2 is writable where the original's is read-only.
+            # Five functions differ where the original stores one float at 0x6C and 0x70 of the AI
+            # through a single load of m_ai (this build loads it again for the second store) or
+            # computes field_0x6C < 0.0f into a byte (li 0, li 1 when below zero, clrlwi.) before
+            # branching (this build branches on the comparison): Update of Attack (USA 0x80186B1C,
+            # two stores and two tests), Thanks (0x801875F4) and Hinshi (0x80187960, one of each) is
+            # 0x31C, 0x210 and 0x98 bytes (original 0x334, 0x21C and 0xA4; 175, 63 and 24 differing
+            # words), and Enter of Attack (0x80186EFC) and Hinshi (0x80187A04, one store each) 0xC0
+            # and 0x108 (original 0xBC and 0x104; 9 and 7). The same holds in Japan (GUPJ8P) and PAL
+            # (GUPP8P).
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto). The original calls each of its nine states' Instance() out of
+            # line, emits the copies of the eight this source defines in the class after the first
+            # caller in the emitted order, which is the reverse of the definition order (for example
+            # 0x8018699C after GoHome's Update at 0x801868B0, USA) and emits each constructor at its
+            # definition, after its SetOwner (Caution's at 0x80188630). With Instance() defined in
+            # the class, that needs the constructors to be auto-inline candidates: under -inline
+            # noauto, plain constructors let every Instance() defined in the class be expanded into
+            # its callers. Revisit if the original's flags are found.
+            Object(
+                NonMatching,
+                "Game/GunSoldierAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
+            # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (19 weak function copies: the destructors of
             # SoldierCommonAI, EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's slot
             # 0x1C function, EnemyBaseAI's fn_8017C680, two Fn8040Vector3 members, two members each
