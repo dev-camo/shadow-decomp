@@ -1229,6 +1229,15 @@ Game/CameraModeTestPlayerNoRot.cpp:
 	.sdata      start:0x805E8738 end:0x805E8750
 	.sdata2     start:0x805F5C90 end:0x805F5CA8
 
+Game/PJSCameraCollision.cpp:
+	.text       start:0x801C68E8 end:0x801C72B8
+	.ctors      start:0x804A9DCC end:0x804A9DD0
+	.rodata     start:0x804CEE10 end:0x804CF060
+	.data       start:0x8053C240 end:0x8053C2E0
+	.sdata      start:0x805E8750 end:0x805E8790
+	.sbss       start:0x805EF908 end:0x805EF918
+	.sdata2     start:0x805F5CA8 end:0x805F5CB0
+
 Game/fn_801D455C.cpp:
 	.text       start:0x801D455C end:0x801D45C4
 

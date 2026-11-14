@@ -1,0 +1,42 @@
+#ifndef GAME_FN_801C7A20_H
+#define GAME_FN_801C7A20_H
+
+#include "Game/CameraModeUser.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/fn_8040_vector_types.h"
+
+extern "C" {
+/* Two collision helpers of the camera code that follows the PJSCamera collision processes
+ * (USA (GUPE8P) 0x801C7A20 and 0x801C7C70; behaviour inferred from their bodies, parameter names
+ * and the bool result inferred).
+ *
+ * fn_801C7C70 returns the node of the accepted hit nearest to from on the segment from from to to,
+ * or null: without a test when the two points are equal, or when there is no accepted hit. It
+ * calls fn_80021E24 on the world of fn_80020D40 with flags 1, arg3 13 and the predicate at
+ * 0x801C7D20, which rejects a record when its flags word (0xC) has any bit of 0x00100108 set.
+ * Its three callers (fn_801C282C at 0x801C2968, fn_801C7A20 and
+ * ProcessDeltaMoveNoLook::fn_801C6A98) manage the returned node with a shared_ptr and
+ * checked_deleter. The deleter deletes the node when that shared pointer is destroyed before the
+ * caller returns. When the 0x14-byte count block cannot be allocated, the count constructor calls
+ * the deleter instead, before the shared pointer's construction completes, and then calls
+ * boost::throw_exception with a std::bad_alloc. That function is empty in this build, so the
+ * shared pointer keeps the node's address after the deletion, with a null count (for example in
+ * fn_801C778C, the count constructor that the shared pointer constructor fn_801C7730 calls: the
+ * deleter call at 0x801C77F0 and the throw_exception call at 0x801C7800).
+ *
+ * fn_801C7A20, with dir the direction from first to the mode's start point normalised by
+ * fn_8040CEE8 (the zero vector when the two points are too close), tests with fn_801C7C70 the
+ * segment from first to the start point plus dir * margin. When that returns null it returns 0.
+ * Otherwise, with near = the node's hit vector (fn_8001E9BC) - dir * margin and
+ * k = |near - first| / |start point - first| (the division has no zero check), it takes
+ * c = second + (first - second) * k, normalises c minus the mode's end point in place
+ * (fn_8040CE74) and sets the new start point to c plus that direction times |near - first|. It
+ * tests the segment from near to the new start point with fn_801C7C70, replaces the new start
+ * point with the hit vector of the node it returns, if any, passes the new start point and the
+ * mode's end point to fn_8000A5D4 and returns 1. */
+bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *first,
+                 const Fn8040Vector3 *second, float margin);
+UnkProbeNode_80021FE4 *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to);
+}
+
+#endif
