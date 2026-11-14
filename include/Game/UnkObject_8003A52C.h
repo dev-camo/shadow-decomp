@@ -26,6 +26,12 @@ extern UnkObject_8003A52C *lbl_8051CE88[4];
  * body; the original name is unknown). */
 extern "C" void fn_8003A52C(UnkObject_8003A52C *object);
 
+/* Returns whether a 16-bit value at 0x48 + 2 * index is non-zero: with mode 1 in the 0x150-byte
+ * record of object that the word at 0x44 selects, with mode 0 in either of the first two records;
+ * other modes return false (behaviour from its body; the original name is unknown, and the
+ * parameter names and types are inferred). */
+extern "C" bool fn_8003AA30(UnkObject_8003A52C *object, int index, int mode);
+
 /* Stores value in the word at 0x2E8 + 4 * index of object (behaviour inferred from its body; the
  * original name is unknown, and the parameter types and the void result are inferred). The
  * BlockChange gadget passes its "BLOCK" values as index and 1 or 2 as value. */

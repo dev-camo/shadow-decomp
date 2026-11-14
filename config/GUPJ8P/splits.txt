@@ -972,6 +972,15 @@ Game/GadgetPickup.cpp:
 	.sbss       start:0x805EF840 end:0x805EF848
 	.sdata2     start:0x805F5178 end:0x805F5190
 
+Game/TFogSet.cpp:
+	.text       start:0x8016A4B0 end:0x8016AD88
+	.rodata     start:0x804C3668 end:0x804C3680
+	.data       start:0x8052BDC0 end:0x8052BDE0
+	.bss        start:0x805807F0 end:0x80580820
+	.sdata      start:0x805E6D38 end:0x805E6D50
+	.sbss       start:0x805EF858 end:0x805EF868
+	.sdata2     start:0x805F51B0 end:0x805F51E8
+
 Game/CountMission.cpp:
 	.text       start:0x8016AE38 end:0x8016B2E0
 	.rodata     start:0x804C3680 end:0x804C36B0

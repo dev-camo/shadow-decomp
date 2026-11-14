@@ -54,12 +54,23 @@ struct UnkRecord_8027DE0C {
 };
 CHECK_SIZEOF(UnkRecord_8027DE0C, 0x18);
 
+/* The colour at the start of lbl_8057D6A0 (placeholder name): TFogSet stores the blue, green and
+ * red bytes of its RwRGBA fog colour here in this order (member names inferred from that use). */
+struct UnkColor_8057D6A0 {
+    /* 0x0 */ u8 blue;
+    /* 0x1 */ u8 green;
+    /* 0x2 */ u8 red;
+    /* 0x3 */ u8 field_0x3;
+};
+CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
+
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
- * unknown). More than 400 functions across the game read it. Only the words at 0x18, 0x20, 0x24,
- * 0x28, 0x30, 0x44, 0x48, 0x58, 0x90, 0x94 and 0x98, the bytes at 0x84, 0x125 and 0x148 and the
- * records at 0x60 and 0xA8 are mapped. */
+ * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
+ * 0x18, 0x20, 0x24, 0x28, 0x30, 0x44, 0x48, 0x58, 0x90, 0x94 and 0x98, the bytes at 0x84, 0x125
+ * and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
-    /* 0x00 */ u8 field_0x0[0x18];
+    /* 0x00 */ UnkColor_8057D6A0 field_0x0;
+    /* 0x04 */ u8 field_0x4[0x18 - 0x4];
     /* RollCircle divides the vector it passes to an attacked object by it, and
      * HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its field_0x10 while
      * BossVarParam::field_0x18 is non-zero (meaning unknown). */
