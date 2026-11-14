@@ -1270,6 +1270,13 @@ Game/CameraModeSetCamEdit.cpp:
 	.sdata      start:0x805E86F0 end:0x805E8708
 	.sdata2     start:0x805F5C38 end:0x805F5C50
 
+Game/CameraModeSetEditor.cpp:
+	.text       start:0x801C5D50 end:0x801C6068
+	.rodata     start:0x804CECD0 end:0x804CED38
+	.data       start:0x8053C180 end:0x8053C1C0
+	.sdata      start:0x805E8708 end:0x805E8720
+	.sdata2     start:0x805F5C50 end:0x805F5C68
+
 Game/CameraModeTestPlayer.cpp:
 	.text       start:0x801C6068 end:0x801C64AC
 	.rodata     start:0x804CED38 end:0x804CEDA0
