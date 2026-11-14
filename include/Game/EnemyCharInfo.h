@@ -7,11 +7,10 @@
 #include "layout_check.h"
 
 /* Original RTTI name, with CharInfo as its only base: the character info of an enemy
- * (Enemy::m_charInfo). Its constructor (0x801A0280; the caller at 0x801A0048 allocates 0xBC bytes
- * for it) installs the vtable at 0x38 and initialises members from 0x64 through 0xB8, and its
- * destructor (0x801A0218) releases the shared pointer at 0x64. Besides that pointer, the vector at
- * 0x6C and the floats at 0xAC and 0xB4 are mapped; the rest of 0x78 through 0xB8 is not recovered
- * here. */
+ * (Enemy::m_charInfo). Its constructor (0x801A0280; fn_801A0030 allocates 0xBC bytes for it)
+ * installs the vtable at 0x38 and initialises every member from 0x64 through 0xB8, and its
+ * destructor (0x801A0218) releases the shared pointer at 0x64. The meanings of the members from
+ * 0x78 are unknown. */
 class EnemyCharInfo : public CharInfo {
   public:
     EnemyCharInfo(int arg0);
@@ -27,19 +26,42 @@ class EnemyCharInfo : public CharInfo {
     /* Returns a float that depends on fn_802039D8 for lbl_8057D6A0's record at 0xA8 (0x8019FFE0);
      * EggLastMech uses it as its update time (behaviour inferred). */
     float fn_8019FFE0();
+    /* Passes command to the handler of the command unit at 0x64 through fn_8019FEF8, which calls
+     * the handler only when it is set (0x8019FED0; behaviour from its body, name a placeholder).
+     * fn_801DC980 calls it for a command of type 0x1A. */
+    void fn_8019FED0(CharCommand *command);
 
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> field_0x64;
     /* The constructor copies the position here; EggLastMech's update copies it here before it
      * moves (meaning inferred). */
     /* 0x6C */ Fn8040Vector3 field_0x6C;
-    /* 0x78 */ u8 field_0x78[0xAC - 0x78];
-    /* 0xAC */ float field_0xAC; /* EggLastMech's constructor stores 700 */
-    /* 0xB0 */ u8 field_0xB0[0xB4 - 0xB0];
-    /* 0xB4 */ float field_0xB4; /* EggLastMech's constructor stores 2 */
-    /* 0xB8 */ u8 field_0xB8[0xBC - 0xB8];
+    /* The constructor stores 0, 0, -1, 0, 1, 0, 1, 1 and 1 in the nine floats from 0x78. */
+    /* 0x78 */ float field_0x78;
+    /* 0x7C */ float field_0x7C;
+    /* 0x80 */ float field_0x80;
+    /* 0x84 */ float field_0x84;
+    /* 0x88 */ float field_0x88;
+    /* 0x8C */ float field_0x8C;
+    /* 0x90 */ float field_0x90;
+    /* 0x94 */ float field_0x94;
+    /* 0x98 */ float field_0x98;
+    /* 0x9C */ Fn8040Vector3 field_0x9C; /* the constructor copies the zero vector lbl_805E07A0 */
+    /* 0xA8 */ float field_0xA8;         /* the constructor stores 10 */
+    /* 0xAC */ float field_0xAC;         /* the constructor stores 50, EggLastMech's 700 */
+    /* 0xB0 */ float field_0xB0;         /* the constructor stores 50 */
+    /* 0xB4 */ float field_0xB4;         /* the constructor stores 6, EggLastMech's 2 */
+    /* 0xB8 */ float field_0xB8;         /* the constructor stores 30 degrees in radians */
 };
+CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
+CHECK_OFFSETOF(EnemyCharInfo, field_0x9C, 0x9C);
+CHECK_OFFSETOF(EnemyCharInfo, field_0xA8, 0xA8);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xAC, 0xAC);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xB4, 0xB4);
+CHECK_OFFSETOF(EnemyCharInfo, field_0xB8, 0xB8);
 CHECK_SIZEOF(EnemyCharInfo, 0xBC);
+
+/* Returns a new EnemyCharInfo built with arg0 (0x801A0030; behaviour from its body, name a
+ * placeholder). */
+extern "C" boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0);
 
 #endif

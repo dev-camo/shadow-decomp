@@ -120,6 +120,9 @@ extern const char *lbl_8051D528[6];
 extern "C" {
 bool fn_802039C8(const UnkRecord_802039C8 *record);
 bool fn_802039E8(const UnkRecord_802039C8 *record);
+/* Returns the record's byte at 0x22 (behaviour from its body; bool and constness inferred:
+ * EnemyCharInfo::fn_8019FFE0 tests only the low byte of the result). */
+bool fn_802039D8(const UnkRecord_802039C8 *record);
 /* Sets (set true) or clears the record's field_0x20 and returns true when that changed it
  * (behaviour inferred from its body). */
 bool fn_80203970(UnkRecord_802039C8 *record, bool set);
