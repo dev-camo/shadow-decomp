@@ -88,6 +88,9 @@ bool fn_800C9870(UnkGadgetOwner_800C9CD0 *owner);
 /* Sets bit 0x20000000 of the word at 0x18 of the record that owner points to (behaviour inferred
  * from its body). */
 void fn_800C9690(UnkGadgetOwner_800C9CD0 *owner);
+/* Stores 100 times the unsigned byte at 0x23 of the record that owner points to in *value
+ * (behaviour from its body). */
+void fn_800C9E18(UnkGadgetOwner_800C9CD0 *owner, float *value);
 }
 
 /* Gadget (class name from RTTI): a stage object task registered with an owner object. */

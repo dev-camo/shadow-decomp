@@ -42,6 +42,10 @@ bool fn_8004EAC0(Task *task);
 /* Adds the number of the task's descendants (children, their children and so on) to *count
  * (behaviour inferred from its body). */
 void fn_8004EAEC(Task *task, int *count);
+/* Unlinks task from its parent's children when it has a parent, stores parent as its parent and
+ * appends it to parent's children, or, when parent is null, makes it its own m_prev with no m_next
+ * (behaviour from its body). */
+void fn_8004EB80(Task *task, Task *parent);
 }
 
 #endif

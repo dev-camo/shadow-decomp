@@ -963,6 +963,15 @@ Game/fn_80162804.cpp:
 Game/fn_80165EFC.cpp:
 	.text       start:0x801662E0 end:0x80166360
 
+Game/GadgetPickup.cpp:
+	.text       start:0x80168968 end:0x80168E34
+	.ctors      start:0x804AADE8 end:0x804AADEC
+	.rodata     start:0x804C3EA0 end:0x804C3F30
+	.data       start:0x8052C6D0 end:0x8052C798
+	.sdata      start:0x805E7780 end:0x805E77C0
+	.sbss       start:0x805F02E0 end:0x805F02E8
+	.sdata2     start:0x805F5BF8 end:0x805F5C10
+
 Game/CountMission.cpp:
 	.text       start:0x8016AE74 end:0x8016B31C
 	.rodata     start:0x804C40B8 end:0x804C40E8
