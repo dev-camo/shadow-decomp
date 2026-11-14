@@ -224,7 +224,7 @@ void Controller::Update(float dt) {
             boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
 
             if (mission.get() != 0) {
-                fn_8016B270(mission.get());
+                mission->fn_8016B270();
             }
             m_state = STATE_DONE;
         }

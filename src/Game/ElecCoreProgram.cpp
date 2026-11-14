@@ -126,7 +126,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);
-                fn_8016B2A4(mission.get());
+                mission->fn_8016B2A4();
             }
 
             fn_8034DE08(9, &m_charInfo->m_position, -2);

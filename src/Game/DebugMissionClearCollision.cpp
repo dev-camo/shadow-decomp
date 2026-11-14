@@ -122,7 +122,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);
-                fn_8016B2A4(mission.get());
+                mission->fn_8016B2A4();
                 fn_800C9B34(m_owner);
                 m_flags |= 1;
                 return;

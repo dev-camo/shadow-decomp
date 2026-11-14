@@ -37,8 +37,8 @@ class Controller : public Task {
      *   places the model and goes on to moving;
      * - moving, while the object pointer is not null and the wait time is not above 0: updates
      *   the path control unless flag 0 is set, then places the model and updates the object. When
-     *   the path control reported the end of its path and its NextRoute returns false, the
-     *   mission that fn_800740E4 returns for 2 is passed to fn_8016B270 if it exists, and the
+     *   the path control reported the end of its path and its NextRoute returns false,
+     *   fn_8016B270 is called on the mission that fn_800740E4 returns for 2 if it exists, and the
      *   state becomes done. When the object's IsFinished returns true, the state becomes finished
      *   (also right after it became done);
      * - finished: updates the object if the pointer is not null, calls fn_8016B224(1, 0) on that

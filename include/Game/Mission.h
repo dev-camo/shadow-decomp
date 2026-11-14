@@ -40,10 +40,11 @@ class Mission {
      * (fn_8016B224) or storing it (fn_8016B220):
      * - which 0: for a negative value the counter at 0x18 becomes 0 (storing) or the sum clamped
      *   to 0 (adding), and nothing else happens; otherwise the counter is updated and passed with
-     *   this + 0x28 to fn_802ED4E0, and when it is at least the word at 0x8 the word at 0x0 goes
-     *   to fn_8016B2A4;
-     * - any other which: nothing happens while the word at 0xC is 0; otherwise the counter at 0x1C
-     *   is updated, and when it is at least the word at 0xC the word at 0x0 goes to fn_8016B270.
+     *   this + 0x28 to fn_802ED4E0, and when it is at least its word at 0x8 fn_8016B2A4 is
+     *   called on the Mission part;
+     * - any other which: nothing happens while its word at 0xC is 0; otherwise the counter at 0x1C
+     *   is updated, and when it is at least its word at 0xC fn_8016B270 is called on the Mission
+     *   part.
      * fn_8016B21C sets the word at 0x8 or 0xC. */
     virtual void fn_8016B224(int value, int which);
     virtual void fn_8016B220(int value, int which);
@@ -62,6 +63,17 @@ class Mission {
     /* Empty here; a TimerMission passes the float at 0xA0 of lbl_8057D6A0 to its message manager
      * (fn_802EF224) and may then call fn_8016B270. */
     virtual void fn_8016AA98();
+
+    /* Declared as members (inferred): CountMission's fn_8016B220 and fn_8016B224 (USA
+     * 0x8016AB90, 0x8016AC28) pass them their virtual base Mission pointer without the null test
+     * that converting the this pointer to Mission * adds, as a member call on the Mission part
+     * does.
+     *
+     * Stores 1 in the word at 0xC and calls fn_8016B058 (behaviour inferred from its body). */
+    void fn_8016B2A4();
+    /* Unless the word at 0xC is 1, stores 2 there and calls fn_8016AF4C (behaviour inferred from
+     * its body). */
+    void fn_8016B270();
 
     /* Matching workaround: calling these inline accessors through the smart pointer (Field0xCEquals
      * as an if condition, possibly negated) leaves the smart pointer's operator-> out of line, as
