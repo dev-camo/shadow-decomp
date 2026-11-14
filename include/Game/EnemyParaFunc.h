@@ -36,7 +36,11 @@ class EnemyParaFunc {
     /* 0x44 */ virtual const UnkEnemyParaData_8017B8E4 *fn_8019B4C0();
     // const is inferred: BkWormBase's override (0x80192B68) matches only with a const this (its
     // first load through this is scheduled above the link-register save).
-    /* 0x48 */ virtual int fn_8017E14C() const;
+    // Defined in the class like slot 0x3C: the DOL keeps the EggPawnAI file's copy (0x8017E14C),
+    // which follows its first caller there.
+    /* 0x48 */ virtual int fn_8017E14C() const {
+        return -1;
+    }
     /* 0x4C */ virtual int fn_8017EE98();
     /* 0x50 */ virtual int fn_8019B4C8();
     /* 0x54 */ virtual int fn_8018019C();

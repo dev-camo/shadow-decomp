@@ -6,6 +6,37 @@
 #include "layout_check.h"
 
 class CharCommand;
+class EnemyBaseAI;
+class TEnemyAIState;
+
+/* The state holder at EnemyBaseAI 0x28 (placeholder type name). EnemyBaseAI's constructor
+ * (0x8019EE18) clears the words at 0x0-0x8, then fn_8019F16C stores the AI at 0x0. */
+struct Unk8019F944 {
+    /* Unless the byte at 0xC is set: when a state is stored at 0x4, passes the word at 0x0 to its
+     * slot 0x0C and calls its slot 0x18; then, when state is not null, moves the word at 0x4 to 0x8,
+     * stores state at 0x4, passes the word at 0x0 to its slot 0x0C and calls its slot 0x10. */
+    void fn_8019F944(TEnemyAIState *state);
+
+    /* 0x0 */ EnemyBaseAI *field_0x0;
+    /* 0x4 */ TEnemyAIState *field_0x4;
+    /* 0x8 */ TEnemyAIState *field_0x8;
+    /* 0xC */ unsigned char field_0xC;
+};
+CHECK_SIZEOF(Unk8019F944, 0x10);
+
+/* The object at EnemyBaseAI 0x38 (placeholder type name; the constructor 0x8019F85C clears the
+ * word at 0x0 and the byte at 0x8). */
+struct Unk8019F85C {
+    /* When the byte at 0x8 is clear, both first refresh the object (0x8019F74C, which sets it).
+     * fn_8019F65C returns the address of the vector at 0xC and fn_8019F710 the float at 0x18
+     * (const of the returned vector inferred). */
+    const Fn8040Vector3 *fn_8019F65C();
+    float fn_8019F710();
+
+    // Unclassified storage.
+    /* 0x00 */ unsigned char field_0x0[0x28];
+};
+CHECK_SIZEOF(Unk8019F85C, 0x28);
 
 /* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
  * (0x24) and fifteen slots. Method placeholders name the base implementations in its original
@@ -41,9 +72,12 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     virtual void fn_8019CB4C();
 
     /* 0x20 */ float field_0x20; // slot 0x0C's override stores its argument here (0x8019E724)
-    // Unclassified storage: the constructor clears the words at 0x28-0x30 and constructs objects
-    // at 0x38 (0x8019F85C) and 0x60 (0x8019F2D4), whose types are not recovered.
-    /* 0x24 */ unsigned char field_0x24[0x48];
+    /* 0x24 */ int field_0x24;   // the EggPawnAI attack states keep their step here
+    /* 0x28 */ Unk8019F944 field_0x28;
+    /* 0x38 */ Unk8019F85C field_0x38;
+    // Unclassified storage: the constructor constructs an object here (0x8019F2D4) whose type is
+    // not recovered.
+    /* 0x60 */ unsigned char field_0x60[0xC];
     /* 0x6C */ float field_0x6C;
     /* 0x70 */ float field_0x70;
 };
