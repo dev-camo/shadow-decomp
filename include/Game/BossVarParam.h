@@ -44,8 +44,9 @@ struct UnkBossParamRecord {
 };
 CHECK_SIZEOF(UnkBossParamRecord, 0x24);
 
-/* An entry of the list at UnkBossParamTable::field_0x18. The BossTarget task's object (0x8017B238)
- * walks the list in steps of 0xC bytes and stops at the entry whose first word is 0. */
+/* An entry of the list at UnkBossParamTable::field_0x18. The constructor of the BossTarget task's
+ * object (0x8017B218) walks the list in steps of 0xC bytes and stops at a null list or at the
+ * entry whose first word is 0. */
 struct UnkBossParamRecord2 {
     /* 0x00 */ u32 field_0x0;
     /* 0x04 */ s32 field_0x4;
