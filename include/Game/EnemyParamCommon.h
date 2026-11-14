@@ -25,8 +25,14 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual float fn_8019AD04() const;
     virtual int fn_8019B4B4() const;
     virtual int fn_80192B58() const;
-    virtual void fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *data);
-    virtual const UnkEnemyParaData_8017B8E4 *fn_8019B4C0();
+    // Slots 0x40 and 0x44 are defined in the class: the DOL keeps the EggPawn file's copies
+    // (0x8017B8E4 and 0x8017B8EC, USA), among that file's copies for EggPawn's vtable.
+    virtual void fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *data) {
+        field_0x8 = data;
+    }
+    virtual const UnkEnemyParaData_8017B8E4 *fn_8019B4C0() {
+        return field_0x8;
+    }
     // Defined in the class like EnemyParaFunc's: the DOL keeps the FlyerCommonAI file's copy
     // (0x80183F5C, USA), which follows its first caller there.
     virtual int fn_8017E14C() const {

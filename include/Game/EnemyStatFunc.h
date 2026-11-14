@@ -30,32 +30,38 @@ class EnemyStatFunc {
     virtual bool fn_8017B61C(int, bool) {
         return false;
     }
-    virtual int fn_8017B6F8();            // 0x24
+    // 0x24; const inferred: EggPawnBase's const override of EnemyParaFunc's slot 0x20 calls it.
+    virtual int fn_8017B6F8() const;
     virtual unsigned char fn_8017B708();  // 0x28
     virtual unsigned char fn_8017B700() { // 0x2C
         return 0;
     }
-    virtual void fn_8017B710(unsigned char); // 0x30
-    virtual unsigned char fn_8017B720();     // 0x34
-    virtual void fn_801A7FA0();              // 0x38
-    virtual void fn_8017B718(unsigned char); // 0x3C
-    virtual unsigned char fn_8017B728();     // 0x40
-    virtual bool fn_801A8494();              // 0x44
-    virtual unsigned char fn_8017B730();     // 0x48
-    virtual unsigned char fn_8017B738();     // 0x4C
-    virtual unsigned char fn_8017B740();     // 0x50
-    virtual unsigned char fn_8017B748();     // 0x54
-    virtual unsigned char fn_8017B750();     // 0x58
-    virtual unsigned char fn_8017B758();     // 0x5C
-    virtual unsigned char fn_8017B760();     // 0x60
-    virtual unsigned char fn_8017B768();     // 0x64
-    virtual unsigned char fn_8017B770();     // 0x68
-    virtual unsigned char fn_8017B778();     // 0x6C
+    // 0x30, 0x3C and 0x74 are defined in the class like 0x20 and 0x2C: the DOL keeps the EggPawn
+    // file's copies (0x8017C3C4, 0x8017C3C0 and 0x8017C758, USA), which follow their first callers
+    // there.
+    virtual void fn_8017B710(unsigned char) {} // 0x30
+    virtual unsigned char fn_8017B720();       // 0x34
+    virtual void fn_801A7FA0();                // 0x38
+    virtual void fn_8017B718(unsigned char) {} // 0x3C
+    virtual unsigned char fn_8017B728();       // 0x40
+    virtual bool fn_801A8494();                // 0x44
+    virtual unsigned char fn_8017B730();       // 0x48
+    virtual unsigned char fn_8017B738();       // 0x4C
+    virtual unsigned char fn_8017B740();       // 0x50
+    virtual unsigned char fn_8017B748();       // 0x54
+    virtual unsigned char fn_8017B750();       // 0x58
+    virtual unsigned char fn_8017B758();       // 0x5C
+    virtual unsigned char fn_8017B760();       // 0x60
+    virtual unsigned char fn_8017B768();       // 0x64
+    virtual unsigned char fn_8017B770();       // 0x68
+    virtual unsigned char fn_8017B778();       // 0x6C
     // 0x70; the base (0x801A8020) locks the CharaColliAttack weak pointer at 0x0 of its argument,
     // stores 1 at 0x54 and reads the float at 0x50: an attack callback parameter (pointer rather
     // than reference is inferred).
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *);
-    virtual int fn_8017B780();                                     // 0x74
+    virtual int fn_8017B780() { // 0x74
+        return 0;
+    }
     virtual bool fn_801A8388(float);                               // 0x78
     virtual void fn_8017B7D8(unsigned char, unsigned char);        // 0x7C
     virtual void fn_8017B788(unsigned char);                       // 0x80
@@ -68,10 +74,17 @@ class EnemyStatFunc {
     virtual void fn_801A8504(const boost::shared_ptr<CharInfo> &); // 0x9C
     virtual void fn_801A84DC();                                    // 0xA0
     virtual void fn_801A84D8();                                    // 0xA4
-    virtual UnkBitFlags_80014E04 *fn_8017B83C();                   // 0xA8
-    virtual float fn_8017B844();                                   // 0xAC
-    virtual float fn_8017B84C();                                   // 0xB0
-    virtual void fn_8017B854(float);                               // 0xB4
+    // 0xA8; the base returns the address of a flags object of its own, constructed on first use.
+    // The DOL's copy of the function is at 0x801875B8 (USA); its guard and object are the first
+    // of the enemy headers' function-local statics in the EggPawn file's .sbss (0x805EF340 and
+    // 0x805EF344).
+    virtual UnkBitFlags_80014E04 *fn_8017B83C() {
+        static UnkBitFlags_80014E04 flags;
+        return &flags;
+    }
+    virtual float fn_8017B844();     // 0xAC
+    virtual float fn_8017B84C();     // 0xB0
+    virtual void fn_8017B854(float); // 0xB4
 };
 CHECK_SIZEOF(EnemyStatFunc, 0x4);
 

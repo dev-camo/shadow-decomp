@@ -34,10 +34,16 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual void fn_8019B3A0();
     virtual void fn_8019B3A4(float);
     virtual void fn_8019B3A8(float);
-    virtual const Fn8040Matrix34 *fn_8019B3AC();
+    // Slots 0x14, 0x20 and 0x58 are defined in the class: the DOL keeps the EggPawn file's copies
+    // (0x8017B5A8, 0x8017B5B0 and 0x8017B614, USA), among that file's copies for EggPawn's vtable.
+    virtual const Fn8040Matrix34 *fn_8019B3AC() {
+        return 0;
+    }
     virtual Unk802CD448Data *fn_8019B3B4();
     virtual Unk801A4430 *fn_8017CC74();
-    virtual boost::shared_ptr<Unk802CD448> fn_80181038();
+    virtual boost::shared_ptr<Unk802CD448> fn_80181038() {
+        return field_0x14;
+    }
     virtual Fn8040Matrix34 *fn_8019448C(unsigned int);
     virtual Fn8040Vector3 fn_8019B3BC();
     virtual Fn8040Vector3 fn_8019B3DC();
@@ -51,13 +57,15 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual void fn_801834D4();
     virtual void fn_801812C8();
     virtual void fn_8019B418();
-    virtual void fn_8019B41C(bool);
+    virtual void fn_8019B41C(bool flag) {
+        field_0x22 = flag;
+    }
     virtual void fn_801919C0() = 0;
 
     /* 0x14 */ boost::shared_ptr<Unk802CD448> field_0x14;
     /* 0x1C */ float field_0x1C;
-    // Flags (bool inferred); the constructor sets all three. Slots 0x3C and 0x58 store their
-    // arguments in 0x21 (0x801A0B10) and 0x22 (0x8017B614).
+    // Flags (bool inferred); the constructor sets all three. Slot 0x3C stores its argument in 0x21
+    // (0x801A0B10, USA) and slot 0x58 in 0x22.
     /* 0x20 */ bool field_0x20;
     /* 0x21 */ bool field_0x21;
     /* 0x22 */ bool field_0x22;
