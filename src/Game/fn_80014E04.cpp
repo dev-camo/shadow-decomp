@@ -5,8 +5,9 @@ bool UnkBitFlags_80014E04::Test(int bit) const {
     return (m_bits & (1U << bit)) != 0;
 }
 
-void UnkBitFlags_80014E04::Set(int bit) {
+UnkBitFlags_80014E04 &UnkBitFlags_80014E04::Set(int bit) {
     m_bits |= 1U << bit;
+    return *this;
 }
 
 void UnkBitFlags_80014E04::Clear() {
