@@ -1,0 +1,307 @@
+/* CharaColliBody (class described in Game/CharaColliBody.h). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/CharaColliBody.h"
+#include "Game/DebugDisp.h"
+#include "Game/UnkWorld_80021B08.h"
+
+using namespace SonicteamUSA::System::CharaColli;
+using namespace SonicteamUSA::System::Range;
+
+CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
+                               const UnkRotation3 &rotation, int arg3, u16 arg0, s16 arg1,
+                               boost::weak_ptr<CharInfo> owner)
+    : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
+      field_0x58(arg3) {
+    m_range = fn_80037668(desc, position, rotation, 0);
+    UnkSlot29();
+    UnkSlot31();
+}
+
+CharaColliBody::~CharaColliBody() {
+    delete m_range;
+}
+
+void CharaColliBody::UnkSlot19(boost::weak_ptr<CharaColliBase> owner) {
+    m_range->SetOwner(owner);
+}
+
+void CharaColliBody::UnkSlot15(const Fn8040Vector3 *vector) {
+    UnkSlot8(0)->UnkSlot7(vector);
+    UnkSlot31();
+    field_0x29 = 1;
+}
+
+void CharaColliBody::UnkSlot29() {
+    UnkSlot32();
+    UnkSlot33();
+}
+
+void CharaColliBody::UnkSlot33() {
+    if (field_0x28 != 0) {
+        UnkSlot8(0)->UnkSlot18(&m_position, &m_rotation, field_0x58);
+        field_0x29 = 1;
+        field_0x28 = 0;
+    }
+}
+
+RangeBase *CharaColliBody::UnkSlot22(const UnkSegment_80020A20 *segment,
+                                     UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                     void *context) {
+    UnkSlot32();
+    RangeBase *range = UnkSlot8(0);
+    float radius = field_0x8;
+
+    if (predicate != 0) {
+        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+        if (!predicate(&record)) {
+            return 0;
+        }
+    }
+
+    if (fn_8003C660(GetPosition(), segment, 0) > radius * radius) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (range->UnkSlot10(segment, info)) {
+        return UnkSlot8(0);
+    }
+    return 0;
+}
+
+RangeBase *CharaColliBody::UnkSlot23(const UnkSegment_80020A20 *segment,
+                                     UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                     void *context) {
+    UnkSlot32();
+    RangeBase *range = UnkSlot8(0);
+    float radius = field_0x8;
+
+    if (predicate != 0) {
+        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+        if (!predicate(&record)) {
+            return 0;
+        }
+    }
+
+    if (fn_8003C660(GetPosition(), segment, 0) > radius * radius) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (range->UnkSlot11(segment, info)) {
+        return UnkSlot8(0);
+    }
+    return 0;
+}
+
+RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
+                                     UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                     void *context) {
+    UnkSlot32();
+    RangeBase *range = UnkSlot8(0);
+    float radius = field_0x8 + sphere->m_radius;
+
+    if (predicate != 0) {
+        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+        if (!predicate(&record)) {
+            return 0;
+        }
+    }
+
+    if (fn_8040D180(GetPosition(), &sphere->m_center) > radius * radius) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (range->UnkSlot12(sphere, info)) {
+        return UnkSlot8(0);
+    }
+    return 0;
+}
+
+RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, const Fn8040Vector3 *motion,
+                                     UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                     void *context) {
+    UnkSlot32();
+    RangeBase *range = UnkSlot8(0);
+    float radius = field_0x8 + sphere->m_radius;
+
+    if (predicate != 0) {
+        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+        if (!predicate(&record)) {
+            return 0;
+        }
+    }
+
+    /* radius already includes the sphere's radius, which is added a second time here (as in the
+     * original). */
+    UnkSegment_80020A20 path(sphere->m_center, sphere->m_center + *motion);
+    if (fn_8003C660(GetPosition(), &path, 0) >
+        (radius + sphere->m_radius) * (radius + sphere->m_radius)) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (range->UnkSlot13(sphere, motion, info)) {
+        return UnkSlot8(0);
+    }
+    return 0;
+}
+
+bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBase **otherRange,
+                               UnkProbeHit_8001E9BC **hit, UnkProbeHit_8001E9BC **otherHit) {
+    /* Slot 8 returns m_range in this class; the original reads both. */
+    RangeBase *mine = UnkSlot8(0);
+    RangeBase *ownRange = m_range;
+
+    for (int i = 0; i < other->UnkSlot0(); i++) {
+        RangeBase *theirs = other->UnkSlot8(i);
+        RangeBase *first;
+        RangeBase *second;
+        bool wantHit;
+        bool wantOtherHit;
+
+        int value = mine->field_0x14;
+        int otherValue = theirs->field_0x14;
+
+        if (value >= otherValue) {
+            first = mine;
+            second = theirs;
+            wantHit = field_0x2C != 0 && value == 0;
+            wantOtherHit = other->field_0x2C != 0 && otherValue == 0;
+        } else {
+            first = theirs;
+            second = mine;
+            wantHit = other->field_0x2C != 0 && otherValue == 0;
+            wantOtherHit = field_0x2C != 0 && value == 0;
+        }
+
+        if (wantHit || wantOtherHit) {
+            UnkProbeHitPart_8001E9E8 info;
+            UnkProbeHitPart_8001E9E8 otherInfo;
+
+            UnkProbeHitPart_8001E9E8 *infoOut = 0;
+            UnkProbeHitPart_8001E9E8 *otherInfoOut = 0;
+            if (wantHit) {
+                infoOut = &info;
+            }
+            if (wantOtherHit) {
+                otherInfoOut = &otherInfo;
+            }
+            if (first->UnkSlot17(second, infoOut, otherInfoOut)) {
+                *range = ownRange;
+                *otherRange = theirs;
+                if (wantHit) {
+                    if (mine->field_0x14 >= theirs->field_0x14) {
+                        *hit = new UnkProbeHit_8001E9BC(theirs, info);
+                    } else {
+                        *otherHit = new UnkProbeHit_8001E9BC(ownRange, info);
+                    }
+                }
+                if (wantOtherHit) {
+                    if (mine->field_0x14 >= theirs->field_0x14) {
+                        *otherHit = new UnkProbeHit_8001E9BC(ownRange, otherInfo);
+                    } else {
+                        *hit = new UnkProbeHit_8001E9BC(theirs, otherInfo);
+                    }
+                }
+                return true;
+            }
+        } else if (first->UnkSlot16(second)) {
+            *range = ownRange;
+            *otherRange = theirs;
+            if (hit != 0) {
+                *hit = 0;
+            }
+            if (otherHit != 0) {
+                *otherHit = 0;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+RangeBase *CharaColliBody::UnkSlot18() {
+    return UnkSlot8(0);
+}
+
+void CharaColliBody::UnkSlot26() {
+    UnkSlot29();
+    UnkSlot8(0)->UnkSlot14();
+}
+
+void CharaColliBody::UnkSlot27() {
+    UnkSlot29();
+    UnkSlot8(0)->UnkSlot15();
+    if (field_0x8 != m_range->field_0x10) {
+        fn_802E0E84(GetPosition(), lbl_805F06D8, field_0x8);
+    }
+}
+
+void CharaColliBody::UnkSlot31() {
+    float rangeRadius = m_range->field_0x10;
+    float length = fn_8040CF50(m_range->UnkSlot1());
+    field_0x8 = length + rangeRadius;
+}
+
+void CharaColliBody::UnkSlot32() {}
+
+void CharaColliBody::UnkSlot21(int arg0, int selector) {
+    if (selector == m_range->field_0x20) {
+        m_range->flags = arg0;
+    }
+}
+
+void CharaColliBody::UnkSlot20(int arg0, int arg1) {
+    m_range->flags = arg0;
+}
+
+void CharaColliBody::SetRotation(const UnkRotation3 &rotation) {
+    m_rotation = rotation;
+    field_0x28 = 1;
+}
+
+void CharaColliBody::SetPosition(const Fn8040Vector3 *position) {
+    m_position = *position;
+    field_0x28 = 1;
+}
+
+int CharaColliBody::UnkSlot11(int selector) {
+    if (selector == m_range->field_0x20) {
+        return m_range->flags;
+    }
+    return 0;
+}
+
+int CharaColliBody::UnkSlot10(int arg0) {
+    return m_range->flags;
+}
+
+RangeBase *CharaColliBody::UnkSlot9(int selector) {
+    if (selector == m_range->field_0x20) {
+        return m_range;
+    }
+    return 0;
+}
+
+RangeBase *CharaColliBody::UnkSlot8(int index) {
+    return m_range;
+}
+
+int CharaColliBody::UnkSlot7() {
+    return field_0x58;
+}
+
+const UnkRotation3 *CharaColliBody::UnkSlot4() {
+    return &m_rotation;
+}
+
+const Fn8040Vector3 *CharaColliBody::GetPosition() {
+    return &m_position;
+}
+
+u16 CharaColliBody::UnkSlot0() {
+    return 1;
+}

@@ -282,6 +282,12 @@ Game/CharaColliBaseCharInfo.cpp:
 	.sdata      start:0x805E5290 end:0x805E52A0
 	.sbss       start:0x805EECA0 end:0x805EECB0
 
+Game/CharaColliBody.cpp:
+	.text       start:0x800C0B74 end:0x800C19D8
+	.rodata     start:0x804B6130 end:0x804B6228
+	.data       start:0x80522DC8 end:0x80522E78
+	.sdata      start:0x805E52A0 end:0x805E52B8
+
 Game/MotionSequenceModule.cpp:
 	.text       start:0x800C9524 end:0x800C9A3C
 	.sdata2     start:0x805F36B8 end:0x805F36C8
