@@ -15,25 +15,71 @@
  * members are not mapped. */
 struct UnkCameraModeEntry_801CCBF4;
 
+/* Three floats of the parameter block (placeholder name after the out-of-line copy of its member
+ * at USA (GUPE8P) 0x801C0F74; the original class is unknown). The component names are inferred:
+ * that member copies them to the x, y and z of a vector.
+ * Matching workaround: an inferred inline type and member for the out-of-line copies at
+ * 0x801C0F74 and 0x801C0F44 (UnkCameraModeParams_8000EBB0::fn_801C0F44, which calls it). The
+ * getter's copy keeps its result address in r31 across its call, as a function does that returns
+ * another call's result by value; a getter that returns the member through a copy constructor
+ * calls that constructor without saving r31 (measured). This member is not expanded into the
+ * getter because its body calls the inline three-float constructor (measured). Defined as
+ * ordinary members in CameraModeFixEye2's file, the two are emitted after the constructor's other
+ * inline copies (0x801C0F90 and Fn8040Vector3's copy constructor) instead of before them
+ * (measured). Revisit when the original classes are found. */
+struct UnkVector3_801C0F74 {
+    /* Returns the components as a vector (placeholder name). Defined in the class (inferred: its
+     * only copy lies in PJSCamera::CameraModeFixEye2's file, and CameraModeFixLook2's getter calls
+     * it too, at 0x801C17EC). */
+    Fn8040Vector3 fn_801C0F74() const {
+        return Fn8040Vector3(x, y, z);
+    }
+
+    /* 0x0 */ float x;
+    /* 0x4 */ float y;
+    /* 0x8 */ float z;
+};
+CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
+
 /* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
  * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with fn_8000B4AC (which copies
  * two vectors and a float from constants and the two floats at 0x1C from another), clears the
  * words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one constant in the six floats at
  * 0x34 and clears the 0x20 bytes at 0x4C; its destructor (0x8000EAE8) destroys the part at 0x0
- * (0x8000B428). Only the members that Game/PlayerEffect.cpp's camera demo writes are mapped: the
- * pair at 0x1C and the first six floats at 0x4C (meanings unknown). */
+ * (0x8000B428). Mapped are the members that Game/PlayerEffect.cpp's camera demo writes, the pair
+ * at 0x1C and the first six floats at 0x4C, and the two vectors at 0x34 and 0x40, which camera
+ * modes' constructors read through getters whose out-of-line copies are at 0x801C0F44 and
+ * 0x801C17D4 (meanings unknown). */
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
     ~UnkCameraModeParams_8000EBB0();
 
+    /* Returns field_0x34 as a vector (placeholder name after the out-of-line copy at USA
+     * (GUPE8P) 0x801C0F44, which PJSCamera::CameraModeFixEye2's constructor calls). Defined in
+     * the class (inferred: its only copy lies in that file, and CameraModeFixLook2's constructor
+     * calls it too, at 0x801C1790). */
+    Fn8040Vector3 fn_801C0F44() const {
+        return field_0x34.fn_801C0F74();
+    }
+
     /* 0x00 */ u8 field_0x0[0x1C];
     /* 0x1C */ Fn8040Vector2 field_0x1C;
-    /* 0x24 */ u8 field_0x24[0x4C - 0x24];
+    /* 0x24 */ u8 field_0x24[0x34 - 0x24];
+    /* 0x34 */ UnkVector3_801C0F74 field_0x34;
+    /* 0x40 */ UnkVector3_801C0F74 field_0x40;
     /* 0x4C */ float field_0x4C[6];
     /* 0x64 */ u8 field_0x64[0x6C - 0x64];
 };
 CHECK_SIZEOF(UnkCameraModeParams_8000EBB0, 0x6C);
+CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x34, 0x34);
+CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x40, 0x40);
+
+/* A vector in .bss that the record's default constructor (0x8000AA70, which also reads the two
+ * vectors after it from the same base) and the constructor at 0x801C0F90 in
+ * PJSCamera::CameraModeFixEye2's file copy (placeholder name; the type is inferred from the copy
+ * constructor's argument; how it is initialised is not recovered). */
+extern Fn8040Vector3 lbl_8056EE28;
 
 /* The record at the start of every camera mode (placeholder name after its default constructor at
  * 0x8000AA70; the original class is unknown). The default constructor copies the three vectors and
@@ -230,6 +276,9 @@ void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vec
 /* Copies up into the vector at 0x24 of the camera mode's record (behaviour from its body). The
  * Coaster gadget passes the up direction of the path that its follower moves along (inferred). */
 void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *up);
+/* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
+ * the function reads only the part at 0x0 of the block). */
+Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
 /* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
  * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
  * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
