@@ -2223,6 +2223,30 @@ config.libs = [
             # 0x0 and 0x4) after the shared states' weak statics, which its accessor addresses. The
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
+            # Normal builds link the original object. Compared with it, setting aside the
+            # definitions only this build has (19 weak function copies: the destructors of
+            # SoldierCommonAI, EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's slot
+            # 0x1C function, EnemyBaseAI's fn_8017C680, two Fn8040Vector3 members, two members each
+            # of EnemyStatFunc and EnemyParaFunc, EnemyDispFunc's slot 0x3C, Enemy's fn_8017DE10,
+            # the inline helper fn_8017C3B0, fn_8000A950, fn_8000A980 and fabsf; the weak vtables of
+            # SoldierCommonAI and TEnemyAIState; sqrtf's two constants; the guard and flags of
+            # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the fourteen
+            # header-declared states and their destructor records in .bss; and the .sdata2 literals
+            # that only the excluded copies of TEnemyAIState's slot 0x1C function and fn_8000A950
+            # refer to): 13 of the 15 functions have identical instructions and relocation targets,
+            # with relocation targets compared by object; .rodata, .data, .sdata and .sdata2 have
+            # the original's bytes and relocations, .sdata2 apart from its flags (writable here,
+            # read-only in the original), and the original's .rodata ends with 3 bytes of padding.
+            # This build emits the copy of EnemyDispFunc's slot 0x30 (USA 0x80188E0C) before
+            # fn_80188DF4 and fn_80188E04, where the original has it after them. Update of
+            # WaitAction_Standing (0x80188F54) is 0x2D8 bytes against 0x2EC (130 differing words)
+            # and Update of WaitAction_Moving (0x801887E4) 0x5F8 against 0x610 (255): the original
+            # stores one float at 0x6C and 0x70 of the AI through a single load of m_ai (three times
+            # in Standing, twice in Moving; this build loads m_ai again for the second store) and
+            # computes field_0x6C < 0.0f into a byte (li 0, li 1 when below zero, clrlwi.) before
+            # branching (twice in each; this build branches on the comparison). The same holds in
+            # Japan (GUPJ8P) and PAL (GUPP8P).
+            Object(NonMatching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
             # Matches once the 125 definitions the linker discards are set aside: 70 weak function
             # copies (among them the destructors of EnemyFlyerCommon, FlyerCommonAI and
             # BkWingSmallAI, UnkFlyerSetData_801907A8's constructor and boost's shared pointer and
