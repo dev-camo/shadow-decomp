@@ -1033,6 +1033,15 @@ Game/fn_80162804.cpp:
 Game/fn_80165EFC.cpp:
 	.text       start:0x80165EFC end:0x80165F7C
 
+Game/EggPawnAI.cpp:
+	.text       start:0x8017DBCC end:0x8017EDE4
+	.rodata     start:0x804C6828 end:0x804C6A68
+	.data       start:0x8052D320 end:0x8052D800
+	.bss        start:0x805803F8 end:0x805805C0
+	.sdata      start:0x805E6B48 end:0x805E6C48
+	.sbss       start:0x805EF428 end:0x805EF450
+	.sdata2     start:0x805F4FD8 end:0x805F5008
+
 Game/BkWingSmall.cpp:
 	.text       start:0x80191278 end:0x80191CF0
 	.rodata     start:0x804C9480 end:0x804C97A8
