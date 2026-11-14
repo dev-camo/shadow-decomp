@@ -24,7 +24,7 @@ CHECK_SIZEOF(EnemyWalkerAI, 0x80);
 
 /* Original RTTI names: states that the walking enemies' AI classes share. Each has one instance,
  * constructed on first use by its accessor (name inferred); the constructors and slots 0x0C-0x18
- * are defined elsewhere (USA 0x80199AD0-0x8019A890). */
+ * are defined elsewhere (USA 0x80199968-0x8019A890). */
 class EnemyAIState_EnemyWalkerAI_ReturnHome : public TEnemyAIState {
   public:
     EnemyAIState_EnemyWalkerAI_ReturnHome();
@@ -96,5 +96,23 @@ class EnemyAIState_EnemyWalkerAI_WaitAction_Moving : public TEnemyAIState {
     /* 0x4 */ EnemyWalkerAI *m_ai;
 };
 CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_WaitAction_Moving, 0x8);
+
+class EnemyAIState_EnemyWalkerAI_Caution : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyWalkerAI_Caution();
+    virtual ~EnemyAIState_EnemyWalkerAI_Caution() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyWalkerAI_Caution *Instance() {
+        static EnemyAIState_EnemyWalkerAI_Caution instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyWalkerAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_Caution, 0x8);
 
 #endif

@@ -86,9 +86,119 @@ CHECK_OFFSETOF(EnemyBaseAI, field_0x20, 0x20);
 CHECK_OFFSETOF(EnemyBaseAI, field_0x70, 0x70);
 CHECK_SIZEOF(EnemyBaseAI, 0x78);
 
-/* Original RTTI name: a state that the enemy AI classes share. It has one instance, constructed on
- * first use by its accessor (name inferred); the constructor (0x8019FB1C) and slots 0x0C-0x18
- * (0x8019FB0C, 0x8019C3C4, 0x8019C188, 0x8019C184) are defined elsewhere. */
+/* Original RTTI names: states that the enemy AI classes share, in the order of their instance
+ * statics in the DOL's .sbss (USA (GUPE8P) 0x805EF348-0x805EF3D8). Each has one instance,
+ * constructed on first use by its accessor (name inferred; the DOL keeps out-of-line copies of some
+ * accessors, for example Recover's at 0x8019CC04); the constructors and slots 0x0C-0x18 are defined
+ * elsewhere (USA 0x8019B500-0x8019FC78). */
+class EnemyAIState_EnemyBaseAI_None : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_None();
+    virtual ~EnemyAIState_EnemyBaseAI_None() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_None *Instance() {
+        static EnemyAIState_EnemyBaseAI_None instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_None, 0x8);
+
+class EnemyAIState_EnemyBaseAI_Idle : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_Idle();
+    virtual ~EnemyAIState_EnemyBaseAI_Idle() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_Idle *Instance() {
+        static EnemyAIState_EnemyBaseAI_Idle instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Idle, 0x8);
+
+class EnemyAIState_EnemyBaseAI_CaptureWait : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_CaptureWait();
+    virtual ~EnemyAIState_EnemyBaseAI_CaptureWait() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_CaptureWait *Instance() {
+        static EnemyAIState_EnemyBaseAI_CaptureWait instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_CaptureWait, 0x8);
+
+class EnemyAIState_EnemyBaseAI_WarpWait : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_WarpWait();
+    virtual ~EnemyAIState_EnemyBaseAI_WarpWait() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_WarpWait *Instance() {
+        static EnemyAIState_EnemyBaseAI_WarpWait instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_WarpWait, 0x8);
+
+class EnemyAIState_EnemyBaseAI_Wait : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_Wait();
+    virtual ~EnemyAIState_EnemyBaseAI_Wait() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_Wait *Instance() {
+        static EnemyAIState_EnemyBaseAI_Wait instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Wait, 0x8);
+
+class EnemyAIState_EnemyBaseAI_Guard : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_Guard();
+    virtual ~EnemyAIState_EnemyBaseAI_Guard() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_Guard *Instance() {
+        static EnemyAIState_EnemyBaseAI_Guard instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Guard, 0x8);
+
 class EnemyAIState_EnemyBaseAI_Caution : public TEnemyAIState {
   public:
     EnemyAIState_EnemyBaseAI_Caution();
@@ -106,5 +216,95 @@ class EnemyAIState_EnemyBaseAI_Caution : public TEnemyAIState {
     /* 0x4 */ EnemyBaseAI *m_ai;
 };
 CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Caution, 0x8);
+
+class EnemyAIState_EnemyBaseAI_GoHome : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_GoHome();
+    virtual ~EnemyAIState_EnemyBaseAI_GoHome() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_GoHome *Instance() {
+        static EnemyAIState_EnemyBaseAI_GoHome instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_GoHome, 0x8);
+
+class EnemyAIState_EnemyBaseAI_WaitFinishDamaged : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_WaitFinishDamaged();
+    virtual ~EnemyAIState_EnemyBaseAI_WaitFinishDamaged() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_WaitFinishDamaged *Instance() {
+        static EnemyAIState_EnemyBaseAI_WaitFinishDamaged instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_WaitFinishDamaged, 0x8);
+
+class EnemyAIState_EnemyBaseAI_WaitFinishFalling : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_WaitFinishFalling();
+    virtual ~EnemyAIState_EnemyBaseAI_WaitFinishFalling() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_WaitFinishFalling *Instance() {
+        static EnemyAIState_EnemyBaseAI_WaitFinishFalling instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_WaitFinishFalling, 0x8);
+
+class EnemyAIState_EnemyBaseAI_Dead : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_Dead();
+    virtual ~EnemyAIState_EnemyBaseAI_Dead() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_Dead *Instance() {
+        static EnemyAIState_EnemyBaseAI_Dead instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Dead, 0x8);
+
+class EnemyAIState_EnemyBaseAI_Recover : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_Recover();
+    virtual ~EnemyAIState_EnemyBaseAI_Recover() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_Recover *Instance() {
+        static EnemyAIState_EnemyBaseAI_Recover instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Recover, 0x8);
 
 #endif
