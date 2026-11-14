@@ -10,7 +10,6 @@ class EnemyReferer {
   public:
     EnemyReferer() : m_enemy(0) {}
 
-  protected:
     /* 0x00 */ Enemy *m_enemy;
 };
 CHECK_SIZEOF(EnemyReferer, 0x4);

@@ -56,6 +56,13 @@ class Enemy : public EnemyParamObjBase,
     virtual bool fn_8019AD0C();
     virtual bool fn_8019ABF4();
 
+    /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
+     * the DOL keeps the EggPawnAI file's copy (0x8017DE10, USA), which follows its first caller
+     * there. */
+    void fn_8017DE10(const Fn8040Vector3 &vector) {
+        field_0x6C = vector;
+    }
+
     /* 0x1C */ int field_0x1C;
     /* 0x20 */ int field_0x20;
     /* 0x24 */ int field_0x24;
@@ -100,6 +107,12 @@ Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
 void fn_8019A954(Enemy *enemy, unsigned short id, bool flag);
 void fn_8019A9DC(Enemy *enemy, unsigned short id, bool flag);
 void fn_8019AA40(Enemy *enemy, unsigned short id, bool flag);
+/* Returns center plus a random offset (behaviour inferred from the body, which draws a length
+ * between half of range and range and an angle, and corrects a point that m_boundary.fn_801A6944
+ * rejects). */
+Fn8040Vector3 fn_8019AADC(Enemy *enemy, const Fn8040Vector3 *center, float range);
+/* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
+void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
 }
 
 #endif

@@ -1,0 +1,100 @@
+#ifndef GAME_ENEMYWALKERAI_H
+#define GAME_ENEMYWALKERAI_H
+
+#include "Game/EnemyBaseAI.h"
+#include "Game/TEnemyAIState.h"
+#include "layout_check.h"
+
+class EnemyWalker;
+
+/* Original RTTI name. Replaces EnemyBaseAI slot 0x44 and the destructor. */
+class EnemyWalkerAI : public EnemyBaseAI {
+  public:
+    /* The original (0x8019A5E0) stores at 0x74 a dynamic_cast of the enemy's display component
+     * (m_display) to EnemyWalker. */
+    EnemyWalkerAI();
+    virtual ~EnemyWalkerAI();
+    virtual void fn_8019D278();
+
+    /* 0x74 */ EnemyWalker *field_0x74;
+    // Unclassified storage; no accesses are identified here.
+    /* 0x78 */ unsigned char field_0x78[0x4];
+};
+CHECK_SIZEOF(EnemyWalkerAI, 0x80);
+
+/* Original RTTI names: states that the walking enemies' AI classes share. Each has one instance,
+ * constructed on first use by its accessor (name inferred); the constructors and slots 0x0C-0x18
+ * are defined elsewhere (USA 0x80199AD0-0x8019A890). */
+class EnemyAIState_EnemyWalkerAI_ReturnHome : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyWalkerAI_ReturnHome();
+    virtual ~EnemyAIState_EnemyWalkerAI_ReturnHome() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyWalkerAI_ReturnHome *Instance() {
+        static EnemyAIState_EnemyWalkerAI_ReturnHome instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyWalkerAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_ReturnHome, 0x8);
+
+class EnemyAIState_EnemyWalkerAI_ReturnHomeDash : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyWalkerAI_ReturnHomeDash();
+    virtual ~EnemyAIState_EnemyWalkerAI_ReturnHomeDash() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyWalkerAI_ReturnHomeDash *Instance() {
+        static EnemyAIState_EnemyWalkerAI_ReturnHomeDash instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyWalkerAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_ReturnHomeDash, 0x8);
+
+class EnemyAIState_EnemyWalkerAI_WaitAction_Standing : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyWalkerAI_WaitAction_Standing();
+    virtual ~EnemyAIState_EnemyWalkerAI_WaitAction_Standing() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyWalkerAI_WaitAction_Standing *Instance() {
+        static EnemyAIState_EnemyWalkerAI_WaitAction_Standing instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyWalkerAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_WaitAction_Standing, 0x8);
+
+class EnemyAIState_EnemyWalkerAI_WaitAction_Moving : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyWalkerAI_WaitAction_Moving();
+    virtual ~EnemyAIState_EnemyWalkerAI_WaitAction_Moving() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyWalkerAI_WaitAction_Moving *Instance() {
+        static EnemyAIState_EnemyWalkerAI_WaitAction_Moving instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyWalkerAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyWalkerAI_WaitAction_Moving, 0x8);
+
+#endif

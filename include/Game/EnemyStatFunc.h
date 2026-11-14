@@ -23,12 +23,18 @@ class EnemyStatFunc {
     virtual void
     fn_801A83D8(float);         // 0x18; float supported by original single-precision arithmetic
     virtual void fn_801A833C(); // 0x1C
-    virtual bool
-    fn_8017B61C(int,
-                bool); // 0x20; bool flag supported; exact original bool/byte spelling not unique
-    virtual int fn_8017B6F8();               // 0x24
-    virtual unsigned char fn_8017B708();     // 0x28
-    virtual unsigned char fn_8017B700();     // 0x2C
+    // 0x20; bool flag supported; exact original bool/byte spelling not unique. Slots 0x20 and 0x2C
+    // are defined in the class: a unit that calls them through this class emits weak copies, and
+    // the DOL keeps the EggPawnAI file's (0x8017DE34 and 0x8017DE3C, USA), which follow their
+    // first caller there; this class's vtable lists them.
+    virtual bool fn_8017B61C(int, bool) {
+        return false;
+    }
+    virtual int fn_8017B6F8();            // 0x24
+    virtual unsigned char fn_8017B708();  // 0x28
+    virtual unsigned char fn_8017B700() { // 0x2C
+        return 0;
+    }
     virtual void fn_8017B710(unsigned char); // 0x30
     virtual unsigned char fn_8017B720();     // 0x34
     virtual void fn_801A7FA0();              // 0x38
