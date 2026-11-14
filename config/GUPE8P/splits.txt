@@ -1039,6 +1039,14 @@ Game/CountMission.cpp:
 	.data       start:0x8052B740 end:0x8052B7C8
 	.sdata      start:0x805E6730 end:0x805E6740
 
+Game/Mission.cpp:
+	.text       start:0x8016AF38 end:0x8016D89C
+	.rodata     start:0x804C3018 end:0x804C3590
+	.data       start:0x8052B7C8 end:0x8052B950
+	.sdata      start:0x805E6740 end:0x805E67D8
+	.sbss       start:0x805EF260 end:0x805EF280
+	.sdata2     start:0x805F4BC0 end:0x805F4BE0
+
 Game/EggPawnAI.cpp:
 	.text       start:0x8017DBCC end:0x8017EDE4
 	.rodata     start:0x804C6828 end:0x804C6A68

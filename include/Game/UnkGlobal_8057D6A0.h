@@ -56,8 +56,8 @@ CHECK_SIZEOF(UnkRecord_8027DE0C, 0x18);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the words at 0x18, 0x24, 0x28,
- * 0x30, 0x44, 0x48, 0x90, 0x94 and 0x98, the bytes at 0x84, 0x125 and 0x148 and the records at 0x60
- * and 0xA8 are mapped. */
+ * 0x30, 0x44, 0x48, 0x58, 0x90, 0x94 and 0x98, the bytes at 0x84, 0x125 and 0x148 and the records at
+ * 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ u8 field_0x0[0x18];
     /* RollCircle divides the vector it passes to an attacked object by it, and
@@ -78,7 +78,11 @@ struct UnkGlobal_8057D6A0 {
      * words (meaning unknown). */
     /* 0x44 */ s32 field_0x44;
     /* 0x48 */ s32 field_0x48;
-    /* 0x4C */ u8 field_0x4C[0x60 - 0x4C];
+    /* 0x4C */ u8 field_0x4C[0x58 - 0x4C];
+    /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C
+     * appends to the failure display's file name (meaning inferred from that use). */
+    /* 0x58 */ s32 field_0x58;
+    /* 0x5C */ u8 field_0x5C[0x60 - 0x5C];
     /* 0x60 */ UnkRecord_8027DE0C field_0x60;
     /* 0x78 */ u8 field_0x78[0x84 - 0x78];
     /* While it is set, the SAVEPOINT gadget's CanSave returns false and its PauseWatch task clears
@@ -106,6 +110,10 @@ struct UnkGlobal_8057D6A0 {
 CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 
 extern UnkGlobal_8057D6A0 lbl_8057D6A0;
+
+/* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
+ * 0x8051D528; name and defining file unknown), indexed by lbl_8057D6A0.field_0x58. */
+extern const char *lbl_8051D528[6];
 
 /* fn_802039C8 returns the record's byte at 0x23 and fn_802039E8 whether its byte at 0x21 or 0x23
  * is nonzero (behaviour inferred from their bodies; constness inferred). */
