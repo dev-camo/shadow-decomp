@@ -2,6 +2,7 @@
 #define GAME_UNKWORLDPROBE_80021FE4_H
 
 #include "Game/DebugDisp.h"
+#include "Game/RangeBase.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
@@ -26,7 +27,10 @@ struct UnkSphere_80021C04;
 /* The record supplied to probe predicates (names inferred from its producers). */
 struct UnkProbeFilterRecord {
     /* 0x00 */ RwV3d **vertices;
-    /* 0x04 */ u32 field_0x4;
+    /* The range about to be tested: CharaColliBody's tests store their range here before they
+     * call the predicate, while fn_8001EE0C, which supplies the vertices, leaves it null (its
+     * record template at 0x804AA848 is zero). */
+    /* 0x04 */ SonicteamUSA::System::Range::RangeBase *field_0x4;
     /* 0x08 */ SonicteamUSA::System::CharaColli::CharaColliBase *target;
     /* 0x0C */ u32 flags;
     /* 0x10 */ void *context;
@@ -34,63 +38,71 @@ struct UnkProbeFilterRecord {
 CHECK_SIZEOF(UnkProbeFilterRecord, 0x14);
 typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
 
-/* The part of a hit at 0xC (placeholder name; neither its type nor its size is known). The
- * original passes its address, the hit's plus 0xC, to fn_8001E9E8, which returns the float at
- * 0x10 of it (USA (GUPE8P) calls at 0x8001E8B8, 0x8017922C, 0x801A82E0 and 0x8026EFFC).
- * fn_8001E9BC returns the same address as the vector at 0xC of the hit, so the vector is declared
- * as this part's first member. Only what code reads is declared, as for the hit below. */
+/* The record that a collision test fills for one hit (placeholder name; the original type name is
+ * unknown). The callers of the collision objects' tests construct it (0x8001FF00: clears the word
+ * at 0x2C, sets 0x30 to -1 and 0x34 to 1) and pass its address; a hit copies one into its 0xC
+ * (0x800267F8 copies the 0x38 bytes member by member). The original passes the address of a hit's
+ * copy, the hit's plus 0xC, to fn_8001E9E8, which returns the float at 0x10 (USA (GUPE8P) calls at
+ * 0x8001E8B8, 0x8017922C, 0x801A82E0 and 0x8026EFFC); fn_8001E9BC returns the same address as the
+ * vector at 0x0. */
 struct UnkProbeHitPart_8001E9E8 {
+    UnkProbeHitPart_8001E9E8();
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ u8 field_0xC[0x10 - 0xC];
+    /* 0x0C */ float field_0xC;
     /* While this is negative, fn_8026EF38 adds the hit's vector at 0x20 times its negation; when
      * the hit's word at 0x38 is 0, 3 or 4, fn_8001E858 returns the vector of fn_8001E9C4 times
      * its negation. */
     /* 0x10 */ float field_0x10;
+    /* The hit's vector at 0x20: fn_800266D4 returns it, and fn_8001E9C4 does unless the hit's
+     * word at 0x38 is 1 or 2. */
+    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* The hit's vector at 0x2C: fn_8001E9C4 returns it when the hit's word at 0x38 is 1 or 2. */
+    /* 0x20 */ Fn8040Vector3 field_0x20;
+    /* The hit's word at 0x38, which fn_8001E9F0 returns. */
+    /* 0x2C */ int field_0x2C;
+    /* 0x30 */ int field_0x30;
+    /* The hit's word at 0x40, which fn_80099080 returns. */
+    /* 0x34 */ int field_0x34;
 };
 CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, field_0x10, 0x10);
-CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x14);
+CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, field_0x2C, 0x2C);
+CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x38);
 
 /* What a node's pointer at 0x14 refers to: one hit of a collision test (placeholder name; the
- * class is not identified). Layout from the accessors declared below, which return a member's
- * address or value. Only those members are declared: the checks cover this 0x44-byte view, and
- * the size of the complete object is unknown. */
+ * class is not identified). CharaColliBody's UnkSlot30 creates hits of 0x48 bytes. */
 struct UnkProbeHit_8001E9BC {
+    /* Takes the first block of the free list of fn_8001FD38's object, or, when that object's word
+     * at 0xC equals its word at 0x8 minus 1, a block from fn_80049B90; stores 0 or 1 in the
+     * block's byte at 0x8 depending on which, clears its words at 0x0 and 0x4 and returns it
+     * (behaviour inferred from its body, 0x8001FC88). */
+    static void *operator new(unsigned long size);
+    /* Copies info into 0xC and info's float at 0xC into 0x44 (0x8002686C); range is not used (its
+     * type comes from CharaColliBody's calls). */
+    UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
+                         const UnkProbeHitPart_8001E9E8 &info);
+    /* The probe node's destructor destroys its hit with this destructor's deleting form
+     * (0x800266DC, which does nothing else). */
+    ~UnkProbeHit_8001E9BC();
+    /* Unlinks the block through its words at 0x0 and 0x4, then returns it to the free list of
+     * fn_8001FD38's object when its byte at 0x8 is 0 and passes it to fn_80049B34 otherwise
+     * (behaviour inferred from its body, 0x80026718). */
+    static void operator delete(void *block);
+
+    /* Written by operator new and operator delete, not by the constructor. */
     /* 0x00 */ u8 field_0x0[0xC];
     /* 0x0C */ UnkProbeHitPart_8001E9E8 field_0xC;
-    /* 0x20: fn_800266D4 returns this vector, and fn_8001E9C4 does unless the word at 0x38 is 1
-     * or 2. */
-    /* 0x20 */ Fn8040Vector3 field_0x20;
-    /* 0x2C: fn_8001E9C4 returns this vector when the word at 0x38 is 1 or 2. */
-    /* 0x2C */ Fn8040Vector3 field_0x2C;
-    /* 0x38: returned by fn_8001E9F0. */
-    /* 0x38 */ int field_0x38;
-    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
-    /* 0x40: returned by fn_80099080. */
-    /* 0x40 */ int field_0x40;
+    /* 0x44 */ float field_0x44;
+
+  private:
+    /* Reconstruction safeguard: a memberwise copy would duplicate the allocator's links at 0x0
+     * and 0x4 and its byte at 0x8; the native copy and assignment are not recovered. */
+    UnkProbeHit_8001E9BC(const UnkProbeHit_8001E9BC &);
+    UnkProbeHit_8001E9BC &operator=(const UnkProbeHit_8001E9BC &);
 };
 CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0xC, 0xC);
-CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x20, 0x20);
-CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x40, 0x40);
-CHECK_SIZEOF(UnkProbeHit_8001E9BC, 0x44);
-
-/* The object that a node refers to at 0x0C (placeholder name; the class is not identified). The
- * node's destructor calls its vtable slot at 0x2C with 1 (a deleting destructor, inferred) when bit
- * 0x2 of the node's word at 0x20 is clear, the node's word at 0x10 is 0, the pointer is not null
- * and the object's word at 0x14 is -1. The word at 0x1C is a flags word: Meteors tests it with the
- * same bits as a record's flags. It may be the word that CharaColliBase::UnkSlot20 stores at 0x1C
- * of the object at the probe's 0x5C (inferred). Only the words that code reads are declared: the
- * checks cover this 0x20-byte view, and the size of the complete object is unknown. */
-struct UnkProbeObject_800265A4 {
-    /* 0x00 */ u8 field_0x0[0x14];
-    /* Compared with -1 by the node's destructor and fn_800F8E88, and with 1 by the code at
-     * 0x801B9E60. */
-    /* 0x14 */ s32 field_0x14;
-    /* 0x18 */ u8 field_0x18[0x1C - 0x18];
-    /* 0x1C */ u32 flags;
-};
-CHECK_OFFSETOF(UnkProbeObject_800265A4, field_0x14, 0x14);
-CHECK_OFFSETOF(UnkProbeObject_800265A4, flags, 0x1C);
-CHECK_SIZEOF(UnkProbeObject_800265A4, 0x20);
+CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x44, 0x44);
+CHECK_SIZEOF(UnkProbeHit_8001E9BC, 0x48);
 
 struct UnkProbeNode_80021FE4 {
     /* 0x800265A4: releases the hit's objects and the weak pointer; delete also frees the node with
@@ -110,7 +122,9 @@ struct UnkProbeNode_80021FE4 {
 
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target;
     /* 0x08 */ u8 field_0x8[0xC - 0x8];
-    /* 0x0C */ UnkProbeObject_800265A4 *field_0xC;
+    /* The range that was hit. The destructor deletes it when bit 0x2 of the word at 0x20 is clear,
+     * the word at 0x10 is 0, the pointer is not null and the range's word at 0x14 is -1. */
+    /* 0x0C */ SonicteamUSA::System::Range::RangeBase *field_0xC;
     /* 0x10: a non-owning pointer to the object of the weak pointer at 0x00. The node constructor
      * (0x800C53F0) copies that weak pointer and, unless it has expired, locks it, stores the raw
      * pointer here and destroys the temporary shared pointer; otherwise it stores 0. */
