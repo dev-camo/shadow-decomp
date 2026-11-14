@@ -1429,6 +1429,7 @@ config.libs = [
             Object(Matching, "Game/CameraModeLookFront.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayerNoRot.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
