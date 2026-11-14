@@ -12,11 +12,11 @@ class BossCtrlUnit;
 class BossRender;
 class UnkBossCharaColliImpl_8017956C;
 class UnkBossTargetImpl_8017B218;
-class UnkCtrlUnitList_802A451C;
 class UnkSphere_80035CEC;
 struct RpClump;
 struct Unk801A35ACParameters;
 struct _stMtnPlayWork;
+template <class T> class UnkPtrList_80028B30;
 
 /* The parameter tables that a boss's Init stores in BossVarParam::field_0x4 (placeholder names;
  * most of the code that reads them is not reconstructed, so the fields are mostly unnamed). */
@@ -140,7 +140,9 @@ class BossVarParam {
     /* 0x60 */ float field_0x60;
     /* The object of the BossTarget task, which stores itself here (0x8017B2B8). */
     /* 0x64 */ UnkBossTargetImpl_8017B218 *field_0x64;
-    /* 0x68 */ UnkCtrlUnitList_802A451C *m_ctrlUnits;
+    /* The control unit list of BossCtrl's object, which stores its address here (0x8017A13C) and
+     * clears it in its destructor (0x80179FE0). */
+    /* 0x68 */ UnkPtrList_80028B30<BossCtrlUnit> *m_ctrlUnits;
     /* The pointee type is inferred: boss code converts this pointer to a shared pointer to
      * EffectLaunchInfo for EffectManager::Create, and each boss's Init copies the shared launcher
  * (lbl_805F0240) into it. */
