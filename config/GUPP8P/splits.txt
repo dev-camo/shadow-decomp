@@ -983,6 +983,13 @@ Game/RingMission.cpp:
 	.data       start:0x8052CA90 end:0x8052CB30
 	.sdata      start:0x805E78B0 end:0x805E78C8
 
+Game/TPjsEventFolder.cpp:
+	.text       start:0x8017484C end:0x801748E8
+	.rodata     start:0x804C4E98 end:0x804C4EA8
+	.data       start:0x8052CC48 end:0x8052CC68
+	.sdata      start:0x805E7920 end:0x805E7938
+	.sdata2     start:0x805F5E70 end:0x805F5E78
+
 Game/EggPawn.cpp:
 	.text       start:0x8017B8C0 end:0x8017DF80
 	.rodata     start:0x804C7150 end:0x804C78D8
