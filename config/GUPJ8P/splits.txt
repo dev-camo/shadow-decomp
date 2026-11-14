@@ -1129,6 +1129,15 @@ Game/GunRobotAI.cpp:
 	.sbss       start:0x805EFBD8 end:0x805EFBE8
 	.sdata2     start:0x805F5750 end:0x805F5760
 
+Game/GunSoldierAI.cpp:
+	.text       start:0x80186AB0 end:0x80188B1C
+	.rodata     start:0x804C8418 end:0x804C87D0
+	.data       start:0x80530340 end:0x80530908
+	.bss        start:0x80580FB0 end:0x80581038
+	.sdata      start:0x805E7A58 end:0x805E7B88
+	.sbss       start:0x805EFBE8 end:0x805EFC58
+	.sdata2     start:0x805F5760 end:0x805F5790
+
 Game/SoldierCommonAI.cpp:
 	.text       start:0x80188B1C end:0x80189828
 	.rodata     start:0x804C87D0 end:0x804C89F8
