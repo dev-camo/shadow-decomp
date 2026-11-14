@@ -1,0 +1,178 @@
+#ifndef GAME_ATTACKOBJECT_H
+#define GAME_ATTACKOBJECT_H
+
+#include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBase.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+struct UnkProbeHit_8001E9BC;
+
+/* The block that AttackObject's constructor copies to its m_params (name inferred; the original
+ * type is unknown). Its implicit copy constructor is the out-of-line copy at USA (GUPE8P)
+ * 0x801997F0. */
+struct AttackObjectParams {
+    /* The time after which the object's timer calls fn_80198D58 (see fn_80198D84); the
+     * constructor replaces a negative value with 1/60. */
+    /* 0x00 */ float field_0x0;
+    /* The collision data for the probe: the constructor creates m_probe from it with fn_800C86A8
+     * when it is not null. */
+    /* 0x04 */ void *field_0x4;
+    /* 0x08 */ int field_0x8;    /* fn_800C86A8's arg4 */
+    /* 0x0C */ int field_0xC;    /* fn_800C86A8's arg5 */
+    /* 0x10 */ float field_0x10; /* arg1 of the attack object's fn_80054DD0 */
+    /* 0x14 */ int field_0x14;   /* arg0 of the attack object's fn_80054DD0 */
+    /* 0x18 */ int field_0x18;   /* arg2 of the attack object's fn_80054DD0 */
+    /* The attack object's fn_80096B64 receives this and the third callback unless it is 6. */
+    /* 0x1C */ int field_0x1C;
+    /* 0x20 */ Fn8040Vector3 field_0x20; /* the initial position */
+    /* 0x2C */ UnkRotation3 field_0x2C;  /* the initial rotation */
+};
+CHECK_OFFSETOF(AttackObjectParams, field_0x10, 0x10);
+CHECK_OFFSETOF(AttackObjectParams, field_0x1C, 0x1C);
+CHECK_OFFSETOF(AttackObjectParams, field_0x20, 0x20);
+CHECK_OFFSETOF(AttackObjectParams, field_0x2C, 0x2C);
+CHECK_SIZEOF(AttackObjectParams, 0x38);
+
+/* AttackObject (class name from RTTI): an object with a position, a rotation and a probe whose
+ * attack object calls back into it. FlyingObject derives from it, and BkWingLargeAirCutter's
+ * vtable extends FlyingObject's. The original's copies of the inline functions declared here are
+ * in BkWingLarge's file, at USA (GUPE8P) 0x80190C04-0x80191028. The method names are
+ * placeholders. */
+class AttackObject {
+  public:
+    /* Stores zero rotations at 0x1C and 0x28 and copies params to m_params, where a negative
+     * field_0x0 is replaced with 1/60. Clears the timer and field_0x70 to field_0x74 and sets both
+     * positions to m_params.field_0x20 and both rotations to m_params.field_0x2C. When
+     * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
+     * (fn_800C86A8 with field_0x8 and field_0xC) for the character info lbl_805EE698. When the
+     * probe exists and its attack object (fn_800C4374) locks, the attack object gets the callbacks
+     * fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and,
+     * unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
+    AttackObject(const AttackObjectParams &params);
+    /* Releases the probe (fn_80198F24). */
+    virtual ~AttackObject();
+    virtual void fn_80190F94() {
+        field_0x70 = true;
+    }
+    /* The bool result is inferred, as for field_0x70. */
+    virtual bool fn_80190C04() {
+        return field_0x70;
+    }
+    /* The first callback of the probe's attack object: stores param.field_0x18 minus m_position,
+     * normalised (fn_8040CEE8), in param.field_0x34 and calls fn_80190FA0. */
+    virtual void fn_80198EB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The second callback of the probe's attack object; it does nothing. */
+    virtual void fn_80198EB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The third callback of the probe's attack object: stores 5 in param.field_0x54 and calls
+     * fn_80190FCC. */
+    virtual void fn_80198E80(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and 6). When it meets
+     * something, returns fn_80190FF8 for the nearest hit and fn_80026588 of its node and deletes
+     * the node; otherwise returns 0. The int result is inferred. */
+    virtual int fn_80198DD8();
+    /* Adds the float at 0x20 of lbl_8057D6A0 to the timer and calls fn_80198D58 once the timer is
+     * greater than m_params.field_0x0. The empty parameter list is inferred. */
+    virtual void fn_80198D84();
+    /* Calls fn_80190F94. */
+    virtual void fn_80198D58();
+    virtual void fn_80190FA0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+        fn_80198D58();
+    }
+    virtual void fn_80190FCC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+        fn_80198D58();
+    }
+    /* The int result and the parameter types follow fn_80198DD8's call (inferred). */
+    virtual int fn_80190FF8(UnkProbeHit_8001E9BC *hit, u32 arg1) {
+        fn_80198D58();
+        return 1;
+    }
+    virtual void fn_80198BE0(float dt) = 0;
+
+    /* Resets the probe through fn_800C78B0 when there is one. */
+    void fn_80198F24();
+
+    /* 0x04 */ Fn8040Vector3 m_position; /* name inferred: passed to the probe's SetPosition */
+    /* The position before the last move (inferred: FlyingObject copies m_position here first). */
+    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x1C */ UnkRotation3 m_rotation; /* name inferred: passed to the probe's SetRotation */
+    /* 0x28 */ UnkRotation3 field_0x28;
+    /* 0x34 */ AttackObjectParams m_params;
+    /* 0x6C */ float field_0x6C; /* the timer of fn_80198D84 */
+    /* 0x70 */ bool field_0x70;  /* bool inferred: only 0 and 1 are stored */
+    /* 0x71 */ u8 field_0x71;
+    /* 0x72 */ u8 field_0x72;
+    /* 0x74 */ int field_0x74;
+    /* The probe (name inferred). */
+    /* 0x78 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+
+  private:
+    /* Reconstruction safeguard: the probe's attack object keeps callbacks bound to this object's
+     * address, so copying is declared private and left undefined. */
+    AttackObject(const AttackObject &);
+    AttackObject &operator=(const AttackObject &);
+};
+CHECK_OFFSETOF(AttackObject, m_position, 0x04);
+CHECK_OFFSETOF(AttackObject, field_0x10, 0x10);
+CHECK_OFFSETOF(AttackObject, m_rotation, 0x1C);
+CHECK_OFFSETOF(AttackObject, field_0x28, 0x28);
+CHECK_OFFSETOF(AttackObject, m_params, 0x34);
+CHECK_OFFSETOF(AttackObject, field_0x6C, 0x6C);
+CHECK_OFFSETOF(AttackObject, field_0x70, 0x70);
+CHECK_OFFSETOF(AttackObject, field_0x71, 0x71);
+CHECK_OFFSETOF(AttackObject, field_0x72, 0x72);
+CHECK_OFFSETOF(AttackObject, field_0x74, 0x74);
+CHECK_OFFSETOF(AttackObject, m_probe, 0x78);
+CHECK_SIZEOF(AttackObject, 0x80);
+
+/* The 0x18-byte block that FlyingObject's constructor copies to 0x8C (name inferred). The
+ * constructor (0x80190E50, in BkWingLarge's file) copies six words, and
+ * BkWingLargeAirCutter's factory passes the constant block at 0x80532428. */
+struct FlyingObjectParams {
+    /* 0x00 */ float field_0x0; /* returned by fn_80190F8C */
+    /* 0x04 */ u8 field_0x4[0xC - 0x4];
+    /* 0x0C */ float field_0xC; /* fn_80198BE0 subtracts it times dt from m_position.y */
+    /* 0x10 */ u32 field_0x10;  /* fn_80198BE0 calls fn_80198DD8 when bit 0 is set */
+    /* 0x14 */ int field_0x14;  /* fn_80198BE0 calls fn_80190F88 when it is not negative */
+};
+CHECK_OFFSETOF(FlyingObjectParams, field_0xC, 0xC);
+CHECK_OFFSETOF(FlyingObjectParams, field_0x10, 0x10);
+CHECK_OFFSETOF(FlyingObjectParams, field_0x14, 0x14);
+CHECK_SIZEOF(FlyingObjectParams, 0x18);
+
+/* FlyingObject (class name from RTTI, with AttackObject as its only base). Its constructor is not
+ * recovered (the original's is at 0x80190E50 in BkWingLarge's file). The constructor's
+ * copy of the block ends at 0xA4; whether members follow is unknown. */
+class FlyingObject : public AttackObject {
+  public:
+    /* dt is inferred to be the frame time: it scales the move. Calls fn_80198D84, and
+     * fn_80190F88 when field_0x8C.field_0x14 is not negative, then copies m_position to field_0x10
+     * and moves m_position by (0, 0, -dt * fn_80190F8C()) turned about z, x and y by m_rotation
+     * (fn_8040D044, fn_8040D118, fn_8040D0AC); when field_0x8C.field_0xC is not 0, it subtracts
+     * that times dt from m_position.y. When bit 0 of field_0x8C.field_0x10 is set it calls
+     * fn_80198DD8. Last it passes m_position and m_rotation to the probe when there is one. */
+    virtual void fn_80198BE0(float dt);
+    virtual void fn_80190F88() {}
+    virtual float fn_80190F8C() {
+        return field_0x8C.field_0x0;
+    }
+
+    /* The constructor stores the same constant in the three floats (0x80190E8C-0x80190E94). */
+    /* 0x80 */ float field_0x80;
+    /* 0x84 */ float field_0x84;
+    /* 0x88 */ float field_0x88;
+    /* 0x8C */ FlyingObjectParams field_0x8C;
+
+  private:
+    /* Not recovered: the constructor and copying are declared private and left undefined. */
+    FlyingObject();
+    FlyingObject(const FlyingObject &);
+    FlyingObject &operator=(const FlyingObject &);
+};
+CHECK_OFFSETOF(FlyingObject, field_0x80, 0x80);
+CHECK_OFFSETOF(FlyingObject, field_0x8C, 0x8C);
+CHECK_SIZEOF(FlyingObject, 0xA4);
+
+#endif

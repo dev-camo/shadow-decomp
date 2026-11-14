@@ -146,10 +146,12 @@ fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, vo
 /* Builds one of two probe objects (100 or 108 bytes, chosen by the word at 0x14 of the loaded
  * collision data collision) at position and rotation for the character info that owner refers
  * to, registers it with the world and returns it (behaviour inferred; arg4, arg5 and arg6 are
- * passed on and not understood). */
+ * passed on and not understood). arg5 is a full word: AttackObject's constructor passes a word
+ * member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to 16 bits itself
+ * (0x800C8720). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C86A8(UnkWorld_80021B08 *world, void *collision, const Fn8040Vector3 *position,
-            const UnkRotation3 *rotation, int arg4, u16 arg5, int arg6,
+            const UnkRotation3 *rotation, int arg4, int arg5, int arg6,
             const boost::weak_ptr<CharInfo> &owner);
 /* Tests the segment from start to end against the world; when it meets something, stores the
  * point in hit (unless hit is null) and returns true (behaviour inferred from its body). */
