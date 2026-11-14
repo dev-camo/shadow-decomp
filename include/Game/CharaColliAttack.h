@@ -130,11 +130,14 @@ class CharaColliAttack {
   public:
     CharaColliAttack();
 
-    /* Stores arg0 at 0x38, arg1 at 0x40 and arg4 at 0x34, copies the two callbacks into the first
+    /* Stores arg0 at 0x38, arg1 at 0x34 and arg2 at 0x40, copies the two callbacks into the first
      * and third callback members and sets the byte at 0x54 (behaviour inferred; the arguments'
-     * meanings are unknown). */
-    void fn_80054DD0(int arg0, int arg1, AttackCallback callback0, AttackCallback callback1,
-                     float arg4);
+     * meanings are unknown). The float is the second parameter (its place in the parameter list
+     * is inferred): the body stores the three values in that order, and AttackObject's
+     * constructor, which passes three members, loads the float between the two words (USA
+     * (GUPE8P) 0x8019954C). */
+    void fn_80054DD0(int arg0, float arg1, int arg2, AttackCallback callback0,
+                     AttackCallback callback1);
     /* Sets the byte at 0x55, stores arg0 at 0x3C and assigns callback to the second callback
      * member (behaviour inferred from its body). */
     void fn_80096B64(int arg0, const AttackCallback &callback);

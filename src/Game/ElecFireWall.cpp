@@ -60,9 +60,9 @@ ElecFireWall::ElecFireWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
         if (attack.get() != 0) {
-            attack->fn_80054DD0(
-                1, 1, AttackCallback(boost::bind(&ElecFireWall::fn_801F6764, this, _1)),
-                AttackCallback(boost::bind(&ElecFireWall::fn_801F6760, this, _1)), 1.0f);
+            attack->fn_80054DD0(1, 1.0f, 1,
+                                AttackCallback(boost::bind(&ElecFireWall::fn_801F6764, this, _1)),
+                                AttackCallback(boost::bind(&ElecFireWall::fn_801F6760, this, _1)));
         }
     }
 

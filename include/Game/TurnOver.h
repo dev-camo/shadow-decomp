@@ -123,7 +123,7 @@ class TurnOverTask : public Gadget {
     /* Builds the probe of the model entry from its collision file (fn_801616CC) and its motion
      * control (fn_801602B4) with fn_800C7F7C, only when the file is not null and the motion
      * control still locks; when the probe's attack object exists, gives it the two callbacks above
-     * with 3, 0xBC0 and 999.0 (fn_80054DD0); then wraps the probe in the handle target (name
+     * with 3, 999.0f and 0xBC0 (fn_80054DD0); then wraps the probe in the handle target (name
      * inferred). */
     void CreateProbe();
     /* Releases the handle target (name inferred). */

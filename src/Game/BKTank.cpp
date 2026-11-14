@@ -82,8 +82,9 @@ void SetBKTank::Initialize() {
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->fn_80054DD0(1, 1, AttackCallback(boost::bind(&SetBKTank::fn_8031F908, this, _1)),
-                            AttackCallback(boost::bind(&SetBKTank::fn_8031F904, this, _1)), 1.0f);
+        attack->fn_80054DD0(1, 1.0f, 1,
+                            AttackCallback(boost::bind(&SetBKTank::fn_8031F908, this, _1)),
+                            AttackCallback(boost::bind(&SetBKTank::fn_8031F904, this, _1)));
     }
 
     boost::shared_ptr<CharaColliBase> probe = fn_800C7DEC(
@@ -95,8 +96,9 @@ void SetBKTank::Initialize() {
     attackRef = fn_800C4374(fn_80021B08(), m_handle->m_probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->fn_80054DD0(0, 1, AttackCallback(boost::bind(&SetBKTank::fn_8031F908, this, _1)),
-                            AttackCallback(boost::bind(&SetBKTank::fn_8031F904, this, _1)), 1.0f);
+        attack->fn_80054DD0(0, 1.0f, 1,
+                            AttackCallback(boost::bind(&SetBKTank::fn_8031F908, this, _1)),
+                            AttackCallback(boost::bind(&SetBKTank::fn_8031F904, this, _1)));
         attack->fn_80096B64(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
     }
 

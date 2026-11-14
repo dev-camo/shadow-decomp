@@ -226,9 +226,9 @@ void WeaponStickBaseImpl::CreateAttack() {
 
     if (m_attack.get() != 0) {
         m_attack->fn_80054DD0(
-            field_0x50, 0x80,
+            field_0x50, field_0x48, 0x80,
             AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B7C, this, _1)),
-            AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B0C, this, _1)), field_0x48);
+            AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B0C, this, _1)));
         m_attack->m_owner = m_stick->GetOwner();
         m_flags.Set(0);
     }
