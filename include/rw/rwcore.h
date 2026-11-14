@@ -1318,6 +1318,11 @@ CHECK_SIZEOF(RwMatrixTolerance, 0xC);
 /* optimises a matrix's flags, with a tolerance or the default one for NULL (inferred) */
 RwMatrix *fn_8047E990(RwMatrix *matrix, const RwMatrixTolerance *tolerance);
 
+/* Stores a camera's fog distance and yields the camera; the camera expression is evaluated a
+ * second time for the result (TFogSet's update calls fn_8000DCC0 again after the store and drops
+ * the result) */
+#define RwCameraSetFogDistance(camera, distance) (((camera)->fogPlane = (distance)), (camera))
+
 #define rwMATRIXTYPENORMAL 0x1
 #define rwMATRIXTYPEORTHOGONAL 0x2
 #define rwMATRIXTYPEORTHONORMAL (rwMATRIXTYPENORMAL | rwMATRIXTYPEORTHOGONAL)

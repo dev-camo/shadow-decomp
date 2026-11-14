@@ -5,8 +5,27 @@
 #include "layout_check.h"
 
 struct RpWorld;
-class UnkManager_8003A840;
 class LandDispManager;
+
+/* The object that fn_8003A840 returns (placeholder name; the original class is unknown). Only the
+ * byte at 0x1809 is mapped; the size is unknown. */
+class UnkManager_8003A840 {
+  public:
+    /* 0x0000 */ u8 field_0x0[0x1809];
+    /* TFogSet sets it to 1 when it applies a fog colour and clears it when no fog applies and
+     * when it is constructed or destroyed (meaning unknown). */
+    /* 0x1809 */ u8 field_0x1809;
+
+  private:
+    /* Reconstruction safeguard: this is a partial view of an object that fn_8003A840 owns, whose
+     * construction, copying and destruction are not recovered. */
+    UnkManager_8003A840();
+    UnkManager_8003A840(const UnkManager_8003A840 &);
+    UnkManager_8003A840 &operator=(const UnkManager_8003A840 &);
+    ~UnkManager_8003A840();
+};
+/* Checks only the mapped prefix, not the object's size. */
+CHECK_SIZEOF(UnkManager_8003A840, 0x180A);
 
 /* The original world table has fifteen records with a 0x18 stride. */
 struct UnkWorldEntry_8051D208 {

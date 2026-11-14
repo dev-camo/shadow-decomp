@@ -29,6 +29,21 @@ class UnkFileManager_800371D8 {
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkFileManager_800371D8, 0x8);
 
+/* A request for fn_80045044 (placeholder name; member names inferred). fn_800454F8, which
+ * fn_80045044 calls, copies its six words into a queue entry (USA (GUPE8P) 0x80045574-0x800455A4).
+ * The fog loader in Game/TFogSet.cpp fills in the path, its fog data object as userData and its
+ * callback, clears the words at 0x4 and 0x8 and leaves the word at 0x14 unset; the callback reads
+ * the file's data from data and the object from userData. */
+struct UnkFileRequest_80045044 {
+    /* 0x00 */ const char *path;
+    /* 0x04 */ void *data;
+    /* 0x08 */ u32 field_0x8;
+    /* 0x0C */ void *userData;
+    /* 0x10 */ void (*callback)(UnkFileRequest_80045044 *request);
+    /* 0x14 */ u32 field_0x14;
+};
+CHECK_SIZEOF(UnkFileRequest_80045044, 0x18);
+
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
 extern "C" {
@@ -45,6 +60,13 @@ void fn_80049B34(void *data);
  * its result; callers use the result as storage of size bytes and release it with fn_80049B34
  * (the parameter names and types are inferred). */
 void *fn_80049B90(u32 size, int kind);
+/* Calls the function pointer at 0x4 of manager with the request's path and, only when it returns
+ * true, returns fn_800454F8's result for the request and arg2; returns false otherwise. The fog
+ * loader in Game/TFogSet.cpp passes 1 as arg2. */
+bool fn_80045044(UnkFileManager_800371D8 *manager, UnkFileRequest_80045044 *request, int arg2);
+/* Reverses the byte order of each 32-bit word in the size bytes at data (size rounded up to whole
+ * words; nothing when size is not positive). */
+void fn_80043D0C(void *data, int size);
 }
 
 #endif

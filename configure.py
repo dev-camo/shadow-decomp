@@ -1380,6 +1380,15 @@ config.libs = [
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
             Object(Matching, "Game/fn_80015954.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80160B18.cpp", cflags=cflags_game_cpp),
+            # All 11 functions have the original's instruction words. In .sbss the original has the
+            # accessor's instance pointer at 0x0 and the creation guard at 0x8, with 4 bytes that
+            # nothing references between them; this source puts the guard at 0x4, so the two guard
+            # relocations in fn_8016A4C8 target 0x4 instead of 0x8; that is the whole residual.
+            # .sdata2 has the original's contents; its flags differ from the split object's (A
+            # there, WA here) as they do for Matching units such as Game/Task.cpp. A placeholder
+            # static for the 4 bytes gave the original .sbss layout in the USA object, but the USA
+            # link stripped it as unreferenced. The normal link retains the original object.
+            Object(NonMatching, "Game/TFogSet.cpp", cflags=cflags_game_cpp),
             # Part cleanup retains one extra element-address addi and register differences.
             Object(NonMatching, "Game/fn_80162804.cpp", cflags=cflags_game_cpp),
             # Only the constructor differs (239 words against 240): the model pointer is loaded
