@@ -120,7 +120,12 @@ class BossVarParam {
     /* A task constructed at 0x8017A880 (class BossRender from RTTI, with Task as its base; task
      * name "Render"). */
     /* 0x34 */ BossRender *field_0x34;
-    /* 0x38 */ u8 field_0x38[4];           /* not set by the constructor */
+    /* Not set by the constructor. The BossRender task's object sets it to 1 when it has created
+     * the clump at 0x2C (0x8017ABF8). While the object has its parameters (the pointer it also
+     * stores at 0x30), each of its updates subtracts the update's argument when field_0x1B is
+     * non-zero, setting a result below 0 to 0, and adds it otherwise, setting a result above 1 to
+     * 1, and copies the result to the parameters' alpha. */
+    /* 0x38 */ float field_0x38;
     /* 0x3C */ _stMtnPlayWork *field_0x3C; /* fn_8041B908's result (0x8017A704) */
     /* 0x40 */ float field_0x40;
     /* Not set by the constructor. The HEAVY_DOG_0410 and HEAVY_DOG_0510 mode units pass it plus 1
