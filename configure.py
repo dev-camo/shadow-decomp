@@ -2067,23 +2067,17 @@ config.libs = [
             # .sdata2. Relocatable comparison in USA, setting aside the 21 definitions only this
             # build has (19 weak function copies, among them the five slot functions that
             # FlyerCommonBase.h defines in the class, EnemyFlyerCommon's weak vtable and the 20.0f
-            # literal of fn_80183EB4's copy): 7 functions have identical instructions and relocation
+            # literal of fn_80183EB4's copy): 8 functions have identical instructions and relocation
             # targets, and the four data sections have the original's bytes and relocations (the
             # original's .rodata and .sdata2 end with 7 and 4 bytes of alignment padding, and its
-            # .sdata2 is read-only where this build's is writable), except that the four vtable
-            # slots at .data+0x40C, +0x484, +0x4F4 and +0x4F8 address the three destructor thunks
-            # and fn_801A7FA0 0x14 bytes lower, because fn_80193460 is shorter. The type records and
-            # local literals are unnamed in symbols.txt, so their symbol names differ; their bytes
-            # and relocations are compared by section offset. fn_80193460 is 168 words against 173:
-            # where it tests fn_80183AC4 and the attack window, the original builds the result as a
-            # byte (bne, li 1, b, li 0, clrlwi., bne), as an inline function's result is built, and
-            # this source branches on the condition directly (one inverted beq); six other branches
-            # differ in their displacement only. fn_80193790 has the original's 90 words, 8 of them
-            # different: m_enemy, from which fn_801A6688's position and rotation arguments are
-            # computed, is in r5 instead of r4 and the two addresses are computed in the other order
-            # (3 words), and the subtraction and multiplication of the attack time use f0, f1 and f2
-            # in another assignment, the multiplication taking field_0x268.field_0x58 as its first
-            # operand instead of the difference (5 words). The discarded weak copy of
+            # .sdata2 is read-only where this build's is writable). The type records and local
+            # literals are unnamed in symbols.txt, so their symbol names differ; their bytes and
+            # relocations are compared by section offset. fn_80193790 has the original's 90 words, 8
+            # of them different: m_enemy, from which fn_801A6688's position and rotation arguments
+            # are computed, is in r5 instead of r4 and the two addresses are computed in the other
+            # order (3 words), and the subtraction and multiplication of the attack time use f0, f1
+            # and f2 in another assignment, the multiplication taking field_0x268.field_0x58 as its
+            # first operand instead of the difference (5 words). The discarded weak copy of
             # FlyerCommonBase's destructor (57 words) differs from the kept one at 0x8019055C (36
             # words; see FlyerCommonBase.h). Normal builds link the original object.
             Object(NonMatching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
