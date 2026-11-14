@@ -1180,6 +1180,13 @@ Game/GunRobotAI.cpp:
 	.sbss       start:0x805EF5D0 end:0x805EF5E0
 	.sdata2     start:0x805F5128 end:0x805F5138
 
+Game/SoldierCommonAI.cpp:
+	.text       start:0x801887A4 end:0x801894B0
+	.rodata     start:0x804C8158 end:0x804C8380
+	.data       start:0x80530280 end:0x805305D0
+	.sdata      start:0x805E7578 end:0x805E7660
+	.sdata2     start:0x805F5168 end:0x805F5190
+
 Game/BkWingSmall.cpp:
 	.text       start:0x80191278 end:0x80191CF0
 	.rodata     start:0x804C9480 end:0x804C97A8
