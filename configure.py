@@ -1914,6 +1914,7 @@ config.libs = [
             # the tables and strings after it), 13 in .data and 26 in .sdata (pointers to those
             # strings) and 3 in .sdata2. The other four are BkWingSmall's.
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlApproach.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlBukuu.cpp", cflags=cflags_game_cpp),

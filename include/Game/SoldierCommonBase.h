@@ -1,0 +1,52 @@
+#ifndef GAME_SOLDIERCOMMONBASE_H
+#define GAME_SOLDIERCOMMONBASE_H
+
+#include "Game/EnemyWalkerCommon.h"
+#include "Game/fn_8040_vector_types.h"
+#include "layout_check.h"
+
+struct UnkParameters_8018ED00;
+
+/* One of the four records at SoldierCommonBase::field_0x288 (placeholder name; the original type
+ * name is unknown). Its constructor (0x8018EE4C) clears the vector and zeroes the other three
+ * members. */
+struct UnkSoldierEntry_8018EE4C {
+    UnkSoldierEntry_8018EE4C();
+
+    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ int field_0x14;
+};
+CHECK_SIZEOF(UnkSoldierEntry_8018EE4C, 0x18);
+
+/* Original RTTI name; BkSoldierBase and GunSoldier::GunSoldierBase derive from it. Its members
+ * follow EnemyWalkerCommon's and its constructor (0x8018ED74) initialises them. Its vtable adds
+ * six pure slots (0x238-0x24C); the first two are declared here, named after BkSoldierBase's
+ * implementations. The parameter lists of the other four (0x240-0x24C) are not recovered. */
+class SoldierCommonBase : public EnemyWalkerCommon {
+  public:
+    SoldierCommonBase(int kind);
+    virtual ~SoldierCommonBase();
+    /* Returns an int for the record field_0x288[index] (the BkSoldierBase and GunSoldierBase
+     * implementations switch on the record's field_0x14). */
+    virtual int fn_8018D6E4(int index) = 0;
+    /* Returns 0 to 3, derived from field_0x274 in both implementations; fn_801989D4 stores it in
+     * field_0x27C and selects by it the records it sets up. */
+    virtual int fn_8018D694() = 0;
+
+    void fn_801989D4(const UnkParameters_8018ED00 &parameters, const Fn8040Vector3 &position);
+    void fn_80198B5C();
+
+    /* 0x270 */ bool field_0x270;
+    /* 0x274 */ int field_0x274;
+    /* 0x278 */ int field_0x278;
+    /* 0x27C */ int field_0x27C;
+    // Index into field_0x288, set by the SoldierCommonAI WaitAction states.
+    /* 0x280 */ int field_0x280;
+    /* 0x284 */ float field_0x284;
+    /* 0x288 */ UnkSoldierEntry_8018EE4C field_0x288[4];
+};
+CHECK_SIZEOF(SoldierCommonBase, 0x2EC);
+
+#endif

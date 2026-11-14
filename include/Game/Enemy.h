@@ -92,6 +92,8 @@ Fn8040Vector3 *fn_8017C690(Enemy *enemy);
 boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy);
 Fn8040Vector3 *fn_80181F0C(Enemy *enemy);
 float fn_8018346C(const Enemy *enemy);
+/* Returns &enemy->field_0x48 (behaviour from its body). */
+Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
 /* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
  * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
  * the word at USA 0x8057D730 less field_0x2C, and otherwise stores that value. */

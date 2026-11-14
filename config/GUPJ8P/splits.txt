@@ -955,6 +955,10 @@ Game/BkWorm.cpp:
 	.sbss       start:0x805EFCA8 end:0x805EFCB0
 	.sdata2     start:0x805F59D8 end:0x805F5A70
 
+Game/fn_801989D4.cpp:
+	.text       start:0x80198D54 end:0x80198F60
+	.sdata2     start:0x805F5CD0 end:0x805F5CD8
+
 Game/fn_801A1FA0.cpp:
 	.text       start:0x801A2320 end:0x801A392C
 	.rodata     start:0x804CC7C0 end:0x804CC870
