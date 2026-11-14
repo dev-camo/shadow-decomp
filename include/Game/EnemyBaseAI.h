@@ -86,6 +86,33 @@ CHECK_OFFSETOF(EnemyBaseAI, field_0x20, 0x20);
 CHECK_OFFSETOF(EnemyBaseAI, field_0x70, 0x70);
 CHECK_SIZEOF(EnemyBaseAI, 0x78);
 
+/* Matching workaround: placeholder storage for 18 unidentified twelve-byte .bss slots of the
+ * EggPawnAI and GunRobotAI files (USA (GUPE8P) .bss 0x805803F8 and 0x80580780). Each file's .bss
+ * holds the destructor records of the state accessors' instance statics (12 bytes each, in
+ * declaration order), and the linker keeps it whole because the file's fn_8019D4D8 (0x8017E91C,
+ * 0x80186498) forms the address of the start of its .bss as a base. Nothing in the DOL reads or
+ * writes the 18 slots and nothing identifies what they hold; the element type only gives a slot's
+ * size (12 bytes) and alignment (4), those of the records around them. The code pins how many slots
+ * each span holds (both files lay out the same header records, so the GunRobotAI file's code also
+ * fixes the split around Caution for the EggPawnAI file): fn_8019D4D8 adds 0xCC for ReturnHome's
+ * record and offsets up to 0xF0 (Moving's) to the base, so 17 slots precede ReturnHome's;
+ * GunRobotAI's fn_8019D278 (0x80186318) registers EnemyBaseAI Caution's record at 0x6C, so 9
+ * precede it; each file's own states' records start at 0x114; and the .bss sizes (0x1C8, 0x1B0)
+ * leave 12 slots after them. Which records fill each span follows from declaration order: the 6
+ * states before Caution and 3 placeholders, Caution, the other 5 states below and 2 placeholders
+ * before ReturnHome's, and EnemyWalkerAI Caution's record and 1 placeholder between Moving's and
+ * the own records. Where the placeholders sit among the identified records within each span is not
+ * pinned, as no code addresses them: s_unkRecords0 precedes None, s_unkRecords1 follows Recover,
+ * s_unkRecords2 follows EnemyWalkerAI Caution and s_unkRecordsTail ends each file. The arrays need
+ * no construction. A file whose code does not address its .bss through such a base loses them, like
+ * its unreferenced records, at link time. Revisit when the objects these slots belong to are
+ * identified. */
+typedef void *UnkEnemyAIRecord[3];
+CHECK_SIZEOF(UnkEnemyAIRecord, 0xC);
+
+/* Matching workaround: placeholder storage, see UnkEnemyAIRecord. */
+static UnkEnemyAIRecord s_unkRecords0[3];
+
 /* Original RTTI names: states that the enemy AI classes share, in the order of their instance
  * statics in the DOL's .sbss (USA (GUPE8P) 0x805EF348-0x805EF3D8). Each has one instance,
  * constructed on first use by its accessor (name inferred; the DOL keeps out-of-line copies of some
@@ -306,5 +333,8 @@ class EnemyAIState_EnemyBaseAI_Recover : public TEnemyAIState {
     /* 0x4 */ EnemyBaseAI *m_ai;
 };
 CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Recover, 0x8);
+
+/* Matching workaround: placeholder storage, see UnkEnemyAIRecord. */
+static UnkEnemyAIRecord s_unkRecords1[2];
 
 #endif
