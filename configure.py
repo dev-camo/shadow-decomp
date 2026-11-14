@@ -2862,9 +2862,7 @@ config.libs = [
             # point's position into a local component by component, where this build calls the
             # vector's copy constructor).
             Object(NonMatching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),
-            Object(Matching, "Game/fn_80008D48.c"),
-            Object(Matching, "Game/fn_80008DA4.c"),
-            Object(Matching, "Game/fn_80008DA8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStickBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FallBuildingHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),

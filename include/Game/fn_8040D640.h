@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "Game/Singleton.h"
 #include "layout_check.h"
 
 namespace Sonicteam {
@@ -63,5 +64,19 @@ class Fn8040D640Owner {
 };
 CHECK_SIZEOF(Fn8040D640Owner, 0x3C);
 CHECK_OFFSETOF(Fn8040D640Owner, slots, 0x38);
+
+/* Returns the one Fn8040D640Owner, which CreateStatic::Create (Game/Singleton.h) constructs at its
+ * first call. The name is a placeholder after the out-of-line copy (USA (GUPE8P) 0x8034A1D4) that
+ * fn_80349F28 calls (0x8034A01C, 0x8034A04C). Defined inline (inferred from the place of its
+ * static pointer, see Game/CameraModeMtnViewer.cpp); the name of the pointer is inferred. */
+extern "C" inline Fn8040D640Owner *fn_8034A1D4(void) {
+    static Fn8040D640Owner *s_instance;
+
+    if (s_instance == 0) {
+        s_instance = Sonicteam::System::CreateStatic<Fn8040D640Owner>::Create();
+    }
+
+    return s_instance;
+}
 
 #endif /* GAME_FN_8040D640_H */
