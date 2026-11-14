@@ -1,0 +1,49 @@
+/* GadgetCommand::GadgetCommand's out-of-line members (class name from RTTI) and three effect
+ * helpers. The file name is inferred from the class and the file's place among the Gadget files.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/GadgetCommand.h"
+#include "Game/EffectElement.h"
+#include "Game/fn_8040_vector_types.h"
+
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Fn8040Vector3 *position,
+                                                           const Fn8040Vector3 *direction, int id) {
+    return fn_801D2AFC(0, position, direction, id, 0);
+}
+
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Fn8040Vector3 *position, int id) {
+    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    return fn_8015D7DC(position, &up, id);
+}
+
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D754(const Fn8040Matrix34 *matrix, int id) {
+    return fn_801D2B74(0, matrix, id, 0);
+}
+
+namespace GadgetCommand {
+
+/* The names of the commands, by id (0x301 to 0x304); the table's name is inferred. */
+static const struct {
+    int id;
+    const char *name;
+} s_commandNames[] = {
+    {0x301, "MoveStart"},
+    {0x302, "MoveEnd"},
+    {0x303, "AttackStart"},
+    {0x304, "AttackEnd"},
+};
+
+/* Returns the name of the command's id, or "Unknown GadgetCommand ?" for any other id. */
+const char *GadgetCommand::fn_801D9CA8() {
+    int type = m_type;
+    for (int i = 0; i < 4; i++) {
+        if (type == s_commandNames[i].id) {
+            return s_commandNames[i].name;
+        }
+    }
+    return "Unknown GadgetCommand ?";
+}
+
+GadgetCommand::~GadgetCommand() {}
+
+} // namespace GadgetCommand

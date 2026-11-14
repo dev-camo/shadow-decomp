@@ -146,6 +146,10 @@ void fn_80425D94(Effect::System::EffectElement *effect, const Fn8040Vector3 &rot
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int arg0, const Fn8040Vector3 *position,
                                                            const UnkRotation3 *rotation, int id,
                                                            const float *timeScale);
+/* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803055F8 with the
+ * other arguments and returns the effect it creates (behaviour inferred from its body). */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int arg0, const Fn8040Matrix34 *matrix,
+                                                           int id, const float *timeScale);
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803056F8 with id and
  * timeScale and returns the effect it creates (behaviour inferred from its body). */
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int arg0, int id,
