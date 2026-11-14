@@ -2925,6 +2925,7 @@ config.libs = [
             Object(NonMatching, "Game/DevilDoomModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumContainer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BaseDoor.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ContainerWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnergyCore.cpp", cflags=cflags_game_cpp),
