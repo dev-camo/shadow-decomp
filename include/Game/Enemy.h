@@ -128,6 +128,11 @@ Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
 void fn_8019A954(Enemy *enemy, unsigned short id, bool flag);
 void fn_8019A9DC(Enemy *enemy, unsigned short id, bool flag);
 void fn_8019AA40(Enemy *enemy, unsigned short id, bool flag);
+/* Stores value in field_0xF0 and sets the bit of field_0xF4 with the given number, or clears
+ * field_0xF4 when bit is negative (behaviour from its body). */
+void fn_8019AAA4(Enemy *enemy, float value, int bit);
+/* Stores value in field_0xEC (behaviour from its body). */
+void fn_8019AAD4(Enemy *enemy, float value);
 /* Returns center plus a random offset (behaviour inferred from the body, which draws a length
  * between half of range and range and an angle, and corrects a point that m_boundary.fn_801A6944
  * rejects). */
@@ -148,6 +153,9 @@ void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
+/* The length of the x and z components of the enemy's position (fn_8017C690) minus target
+ * (behaviour from its body). */
+float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target);
 
 /* Returns the address of field_0x60 (behaviour from its body). Defined here: the original calls
  * it out of line at four places, and the DOL keeps the FlyerCommonAI file's copy (0x80183EAC,

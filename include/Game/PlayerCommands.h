@@ -244,6 +244,11 @@ class VacuumCommand : public CharCommand {
 };
 CHECK_SIZEOF(VacuumCommand, 0x30);
 
+/* While the weak pointer at 0x1C of the command has not expired, locks it and returns what
+ * Weapon::WeaponBase::GetOwner returns for the object it points to; otherwise field_0x24 while that
+ * has not expired, or an empty pointer (behaviour from its body, 0x801DADFC). */
+extern "C" boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command);
+
 namespace Player {
 
 /* Makes the player ignore input for a time (the first member holds the time; the gadgets that

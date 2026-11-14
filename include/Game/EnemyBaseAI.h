@@ -10,60 +10,120 @@ class CharCommand;
 class EnemyBaseAI;
 class TEnemyAIState;
 
-/* The state holder at EnemyBaseAI 0x28 (placeholder type name). EnemyBaseAI's constructor
- * (0x8019EE18) clears the words at 0x0-0x8, then fn_8019F16C stores the AI at 0x0. */
+class Enemy;
+
+/* The state holder at EnemyBaseAI 0x28 (placeholder type name): the AI's current state (0x4) and
+ * the one before it (0x8); while the byte at 0xC is set, fn_8019F944 leaves the state unchanged.
+ * Each call of EnemyBaseAI's slot 0x0C passes the AI at 0x0 to the current state's slot 0x0C and
+ * calls its slot 0x14. */
 struct Unk8019F944 {
+    /* Clears the words at 0x0-0x8. The DOL has no copy: EnemyBaseAI's constructor has it expanded
+     * (0x8019EE60-0x8019EE68), before it constructs field_0x38. */
+    Unk8019F944();
+
+    /* Stores ai at 0x0, passes EnemyBaseAI's None state to fn_8019F944 (which tests the byte at
+     * 0xC; the EnemyBaseAI constructor has not written it at that point) and then clears that byte
+     * (0x8019F16C). */
+    void fn_8019F16C(EnemyBaseAI *ai);
+    /* True when a state is stored at 0x4 and it is state, which is not null (0x8019F86C). */
+    bool fn_8019F86C(TEnemyAIState *state);
+    /* Passes the state at 0x8 to fn_8019F944 (0x8019F898). */
+    void fn_8019F898();
     /* Unless the byte at 0xC is set: when a state is stored at 0x4, passes the word at 0x0 to its
      * slot 0x0C and calls its slot 0x18; then, when state is not null, moves the word at 0x4 to 0x8,
      * stores state at 0x4, passes the word at 0x0 to its slot 0x0C and calls its slot 0x10. */
     void fn_8019F944(TEnemyAIState *state);
+    /* Clear (0x8019F9F0) and set (0x8019F9FC) the byte at 0xC. */
+    void fn_8019F9F0();
+    void fn_8019F9FC();
 
     /* 0x0 */ EnemyBaseAI *field_0x0;
     /* 0x4 */ TEnemyAIState *field_0x4;
     /* 0x8 */ TEnemyAIState *field_0x8;
     /* 0xC */ unsigned char field_0xC;
+
+  private:
+    // Reconstruction safeguard: a copy would keep the pointer to the AI at 0x0.
+    Unk8019F944(const Unk8019F944 &);
+    Unk8019F944 &operator=(const Unk8019F944 &);
 };
 CHECK_SIZEOF(Unk8019F944, 0x10);
 
-/* The object at EnemyBaseAI 0x38 (placeholder type name; the constructor 0x8019F85C clears the
- * word at 0x0 and the byte at 0x8). EnemyBaseAI's constructor stores the enemy and the AI at 0x0
- * and 0x4 through fn_8019F160 (0x8019EEA0), and the refresh 0x8019F74C loads them for calls
- * (0x8019F768: the enemy as fn_8017C690's argument; 0x8019F774: the AI for a virtual call). */
+/* The object at EnemyBaseAI 0x38 (placeholder type name): values about the vector from the enemy's
+ * position (fn_8017C690) to the vector that the AI's slot 0x10 returns, which fn_8019F74C computes
+ * and the getters keep until the byte at 0x8 is cleared (EnemyBaseAI's slot 0x2C clears it). */
 struct Unk8019F85C {
-    /* When the byte at 0x8 is clear, both first refresh the object (0x8019F74C, which sets it).
-     * fn_8019F65C returns the address of the vector at 0xC and fn_8019F710 the float at 0x18
-     * (const of the returned vector inferred). */
+    /* Clears the word at 0x0 and the byte at 0x8 (0x8019F85C). */
+    Unk8019F85C();
+    /* Stores enemy at 0x0 and ai at 0x4 (0x8019F160). */
+    void fn_8019F160(Enemy *enemy, EnemyBaseAI *ai);
+    /* When the byte at 0x8 is clear, each first calls fn_8019F74C. fn_8019F65C returns the address
+     * of the vector at 0xC and fn_8019F698, fn_8019F6D4 and fn_8019F710 the floats at 0x20, 0x24
+     * and 0x18 (const of the returned vector inferred). */
     const Fn8040Vector3 *fn_8019F65C();
+    float fn_8019F698();
+    float fn_8019F6D4();
     float fn_8019F710();
+    /* Sets the byte at 0x8 and stores the vector in field_0xC and the length of its x and z
+     * components in field_0x18. When that length is above 0.1, also stores fn_8019B184 of the
+     * vector and of its negation (fn_80016284) in field_0x1C and field_0x20 and
+     * fn_80016260 of its negated x and z in field_0x24; otherwise 0, pi (lbl_805FAD38) and the y
+     * angle of the enemy's fn_8017C684 (0x8019F74C). */
+    void fn_8019F74C();
 
     /* 0x00 */ Enemy *field_0x0;
     /* 0x04 */ EnemyBaseAI *field_0x4;
-    // Unclassified storage.
-    /* 0x08 */ unsigned char field_0x8[0x20];
+    /* 0x08 */ unsigned char field_0x8;
+    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* 0x18 */ float field_0x18;
+    /* 0x1C */ float field_0x1C;
+    /* 0x20 */ float field_0x20;
+    /* 0x24 */ float field_0x24;
+
+  private:
+    // Reconstruction safeguard: a copy would keep the pointers to the enemy and the AI at 0x0
+    // and 0x4.
+    Unk8019F85C(const Unk8019F85C &);
+    Unk8019F85C &operator=(const Unk8019F85C &);
 };
 CHECK_OFFSETOF(Unk8019F85C, field_0x0, 0x0);
 CHECK_OFFSETOF(Unk8019F85C, field_0x4, 0x4);
+CHECK_OFFSETOF(Unk8019F85C, field_0x8, 0x8);
+CHECK_OFFSETOF(Unk8019F85C, field_0xC, 0xC);
+CHECK_OFFSETOF(Unk8019F85C, field_0x18, 0x18);
+CHECK_OFFSETOF(Unk8019F85C, field_0x1C, 0x1C);
+CHECK_OFFSETOF(Unk8019F85C, field_0x20, 0x20);
+CHECK_OFFSETOF(Unk8019F85C, field_0x24, 0x24);
 CHECK_SIZEOF(Unk8019F85C, 0x28);
 
-/* The object at EnemyBaseAI 0x60 (placeholder type name; the constructor 0x8019F2D4 clears the
- * word at 0x0). EnemyBaseAI's constructor stores the enemy and the AI at 0x0 and 0x4 through
- * fn_8019F114 (0x8019EEB4), and fn_8019F2E0 loads them (0x8019F370: the enemy as fn_8017C684's
- * argument; 0x8019F364: the AI, whose field_0x20 it reads). fn_8019F114 also stores a float at 0x8
- * (0x8019F148), which fn_8019F2E0 reads (0x8019F368). */
+/* The object at EnemyBaseAI 0x60 (placeholder type name). */
 struct Unk8019F2D4 {
-    /* Turns the three angles at the address fn_8017C684 returns for the enemy towards the two
-     * angles that fn_8040F760 computes from direction (the first clamped to +-45 degrees) and
-     * towards 0 (behaviour inferred from the body); returns a bool and only reads the vector
-     * (const inferred). */
+    /* Clears the word at 0x0 (0x8019F2D4). */
+    Unk8019F2D4();
+    /* Stores enemy at 0x0 and ai at 0x4 and the float that the enemy's parameter object's slot 0x34
+     * returns at 0x8 (0x8019F114). */
+    void fn_8019F114(Enemy *enemy, EnemyBaseAI *ai);
+    /* Turn the enemy's fn_8017C684 angles towards direction with fn_8012773C, which returns the
+     * target when it is within the step. The step is half the remaining difference, first capped
+     * at field_0x8 times the AI's field_0x20 and then raised to at least one degree (in
+     * fn_8019F53C, 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded.
+     * fn_8019F2E0 (0x8019F2E0) turns the x and y angles towards the two angles that fn_8040F760
+     * gives for direction, the first limited to 45 degrees either way, and the z angle towards 0
+     * by field_0x8 times field_0x20; it returns true when both the x and the y angle are within
+     * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards fn_80016260 of direction's
+     * negated x and z and returns true when it is within one degree. */
     bool fn_8019F2E0(const Fn8040Vector3 *direction);
-    /* Like fn_8019F2E0 for the yaw only, towards the angle fn_80016260 gives for the vector's -x and
-     * -z (behaviour inferred from the body); returns a bool and only reads the vector (const
-     * inferred). */
     bool fn_8019F53C(const Fn8040Vector3 *direction);
 
     /* 0x0 */ Enemy *field_0x0;
     /* 0x4 */ EnemyBaseAI *field_0x4;
     /* 0x8 */ float field_0x8;
+
+  private:
+    // Reconstruction safeguard: a copy would keep the pointers to the enemy and the AI at 0x0
+    // and 0x4.
+    Unk8019F2D4(const Unk8019F2D4 &);
+    Unk8019F2D4 &operator=(const Unk8019F2D4 &);
 };
 CHECK_OFFSETOF(Unk8019F2D4, field_0x0, 0x0);
 CHECK_OFFSETOF(Unk8019F2D4, field_0x4, 0x4);
@@ -71,18 +131,16 @@ CHECK_OFFSETOF(Unk8019F2D4, field_0x8, 0x8);
 CHECK_SIZEOF(Unk8019F2D4, 0xC);
 
 /* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
- * (0x24) and fifteen slots. Method placeholders name the base implementations in its original
- * vtable. Slot 0x28 is bound as a boost::function1<void, CharCommand &> handler (0x8019EF04); the
- * parameter lists and returns of the other added slots are not recovered. */
+ * (0x24) and fifteen slots. Method placeholders name the implementations in its original vtable.
+ * The constructor binds slot 0x28 as the command handler of the enemy's character info (a
+ * boost::function1<void, CharCommand &>); commands 0x201 to 0x20C call slots 0x34 to 0x60, each of
+ * which makes a state current (slot 0x38 through slot 0x3C) except the empty slot 0x5C. */
 class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
-    /* The original (0x8019EE18) also constructs the members and binds slot 0x28. */
-    EnemyBaseAI();
-
     virtual void fn_8019B420();
     virtual void fn_8019B424(float);
     virtual const Fn8040Vector3 *fn_8017C3C8();
-    virtual const Fn8040Vector3 *fn_8019B428();
+    virtual const UnkRotation3 *fn_8019B428();
     virtual float fn_8019B430();
     virtual Fn8040Vector3 fn_80196628(float);
     /* Calls slot 0x38. Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B50C,
@@ -107,8 +165,20 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     virtual void fn_8019CCB0();
     virtual void fn_8019CB4C();
 
-    /* 0x20 */ float field_0x20; // slot 0x0C's override stores its argument here (0x8019E724)
-    /* 0x24 */ int field_0x24;   // the EggPawnAI attack states keep their step here
+  protected:
+    /* The original (0x8019EE18) passes the enemy pointer to fn_8019F160, fn_8019F114 and
+     * fn_8017D014 (0x8019EEA0-0x8019EEC4) without a null test. Constructed as the most-derived
+     * class, it first zeroes the virtual EnemyReferer's pointer (0x8019EE40), so only a derived
+     * class that has already bound the enemy may construct it (protected); all ten calls in the
+     * DOL construct it as a base. */
+    EnemyBaseAI();
+
+  public:
+    // Slot 0x0C's override stores its argument here (0x8019E724); slot 0x2C lowers the countdown
+    // at 0x6C by it.
+    /* 0x20 */ float field_0x20;
+    // The step of the Dead, Wait and Caution states and of the EggPawnAI attack states.
+    /* 0x24 */ int field_0x24;
     /* 0x28 */ Unk8019F944 field_0x28;
     /* 0x38 */ Unk8019F85C field_0x38;
     /* 0x60 */ Unk8019F2D4 field_0x60;
@@ -133,9 +203,9 @@ CHECK_SIZEOF(UnkEnemyAIRecord, 0xC);
 
 /* Original RTTI names: states that the enemy AI classes share, in the order of their instance
  * statics in the DOL's .sbss (USA (GUPE8P) 0x805EF348-0x805EF3D8). Each has one instance,
- * constructed on first use by its accessor (name inferred; the DOL keeps out-of-line copies of some
+ * constructed on first use by its accessor (name inferred; the DOL keeps out-of-line copies of the
  * accessors, for example Recover's at 0x8019CC04); the constructors and slots 0x0C-0x18 are defined
- * elsewhere (USA 0x8019B500-0x8019FC78). */
+ * in EnemyBaseAI.cpp. */
 class EnemyAIState_EnemyBaseAI_None : public TEnemyAIState {
   public:
     EnemyAIState_EnemyBaseAI_None();

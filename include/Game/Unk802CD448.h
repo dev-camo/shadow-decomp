@@ -45,8 +45,16 @@ class Unk802CD448 {
     Fn8040Vector3 fn_802CD508(int frameId);
     /* The matrix of the frame with the given id. */
     Fn8040Matrix34 *fn_802CD560(int frameId);
+    /* Passes the address 0x28 bytes into the object at 0x0 to fn_802CD250 (behaviour from its
+     * body). */
+    void fn_802CD228();
     Unk801A4430 *fn_802CD588();
     Unk801A35AC *fn_802CD5AC();
+    /* Calls fn_801A3AFC of the object's Unk801A35AC (behaviour from its body). */
+    void fn_802CD5F0();
+    /* Passes motionId, 0 and blendFrames to fn_801A4898 of the object's Unk801A4430 (behaviour
+     * from its body). */
+    void fn_802CD68C(unsigned short motionId, float blendFrames);
     void fn_802CD638(float arg0);
     /* Places the model at position, turned by rotation. */
     void fn_802CD728(const Fn8040Vector3 &position, const UnkRotation3 &rotation);

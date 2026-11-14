@@ -122,6 +122,9 @@ void fn_8015CEA0(const CharInfo *info, Fn8040Matrix34 *matrix);
 /* Returns value (its body is a single blr). Weapon::ChaosSpear::ChaosSpear passes the rotation
  * order at 0x30 through it to fn_8040FFBC. */
 int fn_801DBD00(int value);
+/* True when the character info's field_0x5C is 1 and its field_0x50 is 1, 2 or 3 (defined in
+ * Meteor.cpp; behaviour from its body). */
+bool fn_8021C958(const boost::shared_ptr<CharInfo> &info);
 }
 
 #endif

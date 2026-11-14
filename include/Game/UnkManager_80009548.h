@@ -53,6 +53,12 @@ void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3,
 /* Returns the address of the vector 0x8 bytes into the entry with the given index (behaviour
  * inferred from its body, which looks the entry up with fn_8000D0F0). */
 Fn8040Vector3 *fn_80009370(UnkManager_80009548 *manager, int index);
+/* Returns position as projected for view, the address of an entry's vector at 0x8 (behaviour
+ * inferred: it builds a matrix from view and transforms position with it, then divides x and y by
+ * z times the tangents of the floats 0x1C and 0x20 bytes after view, each times lbl_805F1794, x
+ * negated, and by the two floats that fn_80272DB0 gives for arg2). EnemyBaseAI's slot 0x1C tests
+ * whether a result lies within -1 to 1 in x and y and not above 0 in z. */
+Fn8040Vector3 fn_8000F57C(const Fn8040Vector3 *view, const Fn8040Vector3 *position, int arg2);
 /* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
  * inferred). The BDTrue and HINTRING gadgets use them as rotation angles. */
 UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
