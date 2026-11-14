@@ -1390,6 +1390,7 @@ config.libs = [
             # extra blt.
             Object(NonMatching, "Game/Cage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CaptureCage.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801A04C0.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_801A1FA0.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P): 28 of the 32 functions have identical words. fn_801A35AC is 33 words
