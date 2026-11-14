@@ -2988,6 +2988,18 @@ config.libs = [
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRender.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossTarget.cpp", cflags=cflags_game_cpp),
+            # In each region the comparison with the original relocatable object excludes 46 extra
+            # definitions of this build (37 weak copies and 9 local definitions that a link of this
+            # object would discard). With them excluded the symbols, relocations and data match,
+            # except that the original's .rodata, .data and .sdata2 end in 5, 4 and 3 alignment
+            # padding bytes and its .sdata2 is allocatable only (A, where this build's is WA), and
+            # .text differs in 4 words, all in the constructor of the task's object (USA (GUPE8P)
+            # 0x8017956C, 165 words): in the argument setup of its first fn_800C7F7C call the
+            # original holds the variables' pointer in r3 and computes the owner temporary's address
+            # before the result's, where this build uses r5 and the other order. The normal link
+            # uses the original object, which supplies the retained
+            # shared_ptr<BossCharInfo>::operator->.
+            Object(NonMatching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
