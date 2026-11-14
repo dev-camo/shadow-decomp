@@ -297,6 +297,17 @@ void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vec
  * copies have the layout of the first 0x1C bytes of UnkCameraModePoints_8000AA70; whether the
  * manager's entry holds that class at 0x8 is not established. */
 void fn_8000A544(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *view);
+/* Adds offset to both points of the record (behaviour from its body, two calls of fn_8040CFF8).
+ * In USA (GUPE8P), CameraModeFree passes its own record (0x801C1BD0), fn_8000EFC0 a local copy
+ * of a record (0x8000F268), and three calls (0x801C2918, 0x801C29DC, 0x801C4018) the points
+ * record at 0x74 of the object that PJSCamera::CameraModeGeneral allocates separately; that
+ * object's constructor (0x801C4594) constructs points records at 0x74 and 0xA8. */
+void fn_8000A508(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *offset);
+/* Keeps the camera mode's start point and the distance of its end point from it, turns the
+ * direction to the end point to (0, 0, -1) rotated about the x axis by angles->x and then about
+ * the y axis by angles->y, and stores angles->z in the float after the points (behaviour from
+ * its body, which passes the points and the float to fn_8000A588). */
+void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotation3 *angles);
 /* Copies up into the vector at 0x24 of the camera mode's record (behaviour from its body). The
  * Coaster gadget passes the up direction of the path that its follower moves along (inferred). */
 void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *up);
