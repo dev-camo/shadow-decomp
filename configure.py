@@ -2925,6 +2925,31 @@ config.libs = [
             Object(NonMatching, "Game/DevilDoomModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumContainer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BaseDoor.cpp", cflags=cflags_game_cpp),
+            # Relocatable comparison with the split original object (local names paired by
+            # position), the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 81 of its 82
+            # functions have identical instruction words and relocation targets.
+            # - ContainerHard::OnCommand (USA 0x800FA378) is 232 words against 233, the residual of
+            #   ContainerNormal::OnCommand in Game/Container.cpp: in the VacuumCommand case the
+            #   original copies the command pointer (mr r29,r31 at OnCommand+0x2D4, before the
+            #   fn_80161880 call) and passes that copy to fn_80254384, where this build passes r31
+            #   itself. Positional: 62 of the 232 common words differ and 1 original word is
+            #   unpaired; aligned: 12 pairs differ (11 branch displacements across the missing word
+            #   and the register of that argument), 1 word is only in the original and none only in
+            #   this build. The other calls have the original's targets.
+            # Data, compared object by object; the relocatable-object comparison excludes 135
+            # compiled copies that the original object does not have (98 weak and 3 local functions,
+            # 6 weak vtables, 4 .data, 9 .rodata, 7 .sdata and 8 .sbss locals): every retained
+            # original object matches in bytes, and the relocations name the original's symbols with
+            # the original's addends (once the copies are excluded, the functions after OnCommand
+            # start 4 bytes lower). Without those copies the compiled .rodata, .data, .sbss and
+            # .sdata2 are 0x3C1, 0x1D4, 0x49 and 0x74 bytes and end without the original's
+            # section-end alignment (0x3C8, 0x1D8, 0x50 and 0x78), and the compiled .sdata2 is
+            # writable and allocatable (WA, 0x3) where the original's is allocatable (A, 0x2).
+            # Normal links use the original object. A USA link with the compiled object keeps the
+            # original's section addresses, and their sizes except that .text is 4 bytes smaller; in
+            # it the functions from SetTransform (0x800FA71C) on, and the code after this file,
+            # start 4 bytes earlier.
+            Object(NonMatching, "Game/ContainerHard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashRing.cpp", cflags=cflags_game_cpp),

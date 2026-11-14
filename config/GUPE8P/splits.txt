@@ -475,6 +475,14 @@ Game/ContainerBehavior.cpp:
 	.sdata      start:0x805E5578 end:0x805E5580
 	.sdata2     start:0x805F3708 end:0x805F3720
 
+Game/ContainerHard.cpp:
+	.text       start:0x800F95C0 end:0x800FBD94
+	.rodata     start:0x804BA358 end:0x804BA720
+	.data       start:0x80525570 end:0x80525748
+	.sdata      start:0x805E5580 end:0x805E55D0
+	.sbss       start:0x805EEA18 end:0x805EEA68
+	.sdata2     start:0x805F3720 end:0x805F3798
+
 Game/ContainerWeapon.cpp:
 	.text       start:0x800FC9E8 end:0x800FEFF0
 	.rodata     start:0x804BA830 end:0x804BABF0

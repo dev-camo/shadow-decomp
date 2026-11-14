@@ -1,0 +1,172 @@
+#ifndef GAME_CONTAINERHARD_H
+#define GAME_CONTAINERHARD_H
+
+#include "Game/CharCommand.h"
+#include "Game/CharaColliAttack.h"
+#include "Game/Container.h"
+#include "Game/ContainerBehavior.h"
+#include "Game/GadgetModelInfo.h"
+#include "Game/GadgetPickup.h"
+#include "Game/PickupCharInfo.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+class Target;
+class UnkGadgetOwner_800C9CD0;
+
+namespace Container {
+
+/* Container::ContainerHard (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
+ * and CharInfo as its bases): the HRD_CONTAINER gadget's container. It works like the CONTAINER
+ * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags, commands and
+ * parameter table ("model", "select" and "value", read into a ContainerParams) it shares, with
+ * these differences (behaviour inferred from the code):
+ * - Its model comes from the resource 0xCB.
+ * - Its event id (GetEventId) is 0xA, 0xC or 0xE for the models 0, 1 and 2.
+ * - OnAttack refuses an attack when any of bits 0 to 2 of the attack object's flags at 0x40 is
+ *   set, where ContainerNormal tests bit 1 only.
+ * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
+ * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
+ *   and float.
+ * - A ThrowCommand does not call the model's fn_80161880 before it hands the model to
+ *   fn_8027B338.
+ * - ReleaseModel calls the model's fn_80161880 and fn_80162804 without testing the model
+ *   pointer.
+ * The methods that Container.h describes for ContainerNormal do the same here unless their
+ * comments below say otherwise. Method, member and constant names are inferred, and so are the
+ * parameters' pointer, reference and const spellings. */
+class ContainerHard : public GadgetPickup::PickupBase {
+  public:
+    /* The values of m_state (names inferred from what each state does; the same values as
+     * ContainerNormal's). */
+    enum State {
+        /* Entered by Initialize and ResetFromOwner. */
+        STATE_START = 0,
+        STATE_WAITING = 1,
+        STATE_PICKED = 2,
+        STATE_HELD = 3,
+        /* Entered by a ThrowCommand; each update sets FLAG_DONE. */
+        STATE_THROWN = 4,
+        /* Entered by a CastCommand. */
+        STATE_FLYING = 5,
+        /* Entered by a VacuumCommand; each update sets FLAG_DONE. */
+        STATE_VACUUMED = 6,
+        /* Entered by OnAttack and by UpdateMotion's sweep test. */
+        STATE_BROKEN = 7
+    };
+
+    /* The bits of m_flags (names inferred; the same bits as ContainerNormal's). Initialize clears
+     * them all; nothing else clears one. */
+    enum Flag {
+        /* Set by a PickupCommand and a CastCommand; while it is set each update starts with
+         * UpdateMotion. */
+        FLAG_MOVING = 0,
+        /* Set by a PickupCommand; while it is set a PickupCommand is ignored. */
+        FLAG_PICKED = 1,
+        /* Set by every update in STATE_THROWN, STATE_VACUUMED and STATE_BROKEN. */
+        FLAG_DONE = 2,
+        /* Set by a CastCommand: UpdateMotion adds the acceleration. */
+        FLAG_ACCELERATE = 3,
+        /* Set by a CastCommand: UpdateMotion tests the movement. */
+        FLAG_SWEEP = 4
+    };
+
+    /* Builds the PickupBase with 4, zeroes m_params and calls fn_801DC984 with
+     * "ContainerHard". */
+    ContainerHard();
+    virtual ~ContainerHard();
+
+    /* As ContainerNormal::SetTransform. */
+    virtual void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    /* As ContainerNormal::Initialize, with "ContainerHard" as m_charInfo's name, except that it
+     * does not call fn_800C9DBC, so it loads the model of m_params.model as it stands (0 when
+     * Create calls it, right after the constructor). It does not use owner. */
+    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
+    /* As ContainerNormal::Update. */
+    virtual void Update(float dt);
+    /* As ContainerNormal::ResetFromOwner. */
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
+
+    /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize
+     * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
+     * task layer 11 (only when the allocation succeeds; the result is not kept). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* The id that the container passes to fn_8020642C when it breaks and to fn_8027B338 and
+     * fn_80254384: 0xA, 0xC or 0xE for the models 0, 1 and 2, and 0x27 for any other model (for
+     * which fn_8020642C returns 0). */
+    int GetEventId() const {
+        switch (m_params.model) {
+        case 0:
+            return 0xA;
+        case 1:
+            return 0xC;
+        case 2:
+            return 0xE;
+        default:
+            return 0x27;
+        }
+    }
+
+    /* Releases m_behavior and calls the model's fn_80161880 and fn_80162804, without testing the
+     * model pointer. */
+    void ReleaseModel();
+    /* As ContainerNormal::LoadModel, with the resource 0xCB. */
+    void LoadModel(int index);
+    /* As ContainerNormal::SpawnContents. */
+    void SpawnContents();
+    /* As ContainerNormal::UpdateMotion. */
+    void UpdateMotion(float dt);
+    /* The model's attack callback; as ContainerNormal::OnAttack, except that it stores 5 in
+     * param.field_0x54 when any of bits 0 to 2 of the attack object's flags at 0x40 is set (mask
+     * 7), not only bit 1. */
+    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* As ContainerNormal::SpawnDebris. */
+    void SpawnDebris();
+    /* As ContainerNormal::UpdateHeldPosition. */
+    void UpdateHeldPosition();
+    /* m_charInfo's grab position handler; as ContainerNormal::OnSetGrabPosition. */
+    void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
+    /* m_charInfo's command handler; as ContainerNormal::OnCommand, except:
+     * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
+     *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
+     *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
+     * - ThrowCommand (0x13), in STATE_HELD: does not call the model's fn_80161880. */
+    void OnCommand(CharCommand &command);
+
+    /* 0x70 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
+    /* 0x78 */ boost::shared_ptr<GadgetModelInfo> m_model;
+    /* 0x80 */ boost::shared_ptr<ContainerBehavior> m_behavior;
+    /* Only the constructor and the destructor touch it; nothing in this file assigns it. */
+    /* 0x88 */ boost::shared_ptr<Target> field_0x88;
+    /* 0x90 */ s32 m_modelIndex; /* the m_params.model last passed to LoadModel */
+    /* 0x94 */ s32 m_state;      /* a State */
+    /* 0x98 */ ContainerParams m_params;
+    /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
+    /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
+    /* 0xB4 */ float field_0xB4;         /* -320 after a throw or cast; scales field_0xB8 */
+    /* 0xB8 */ Fn8040Vector3 field_0xB8; /* the vector of the last of those commands */
+    /* 0xC4 */ Fn8040Vector3 m_previousPosition;
+    /* 0xD0 */ Fn8040Matrix34 m_grabMatrix;   /* the last matrix of the grab position handler */
+    /* 0x100 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
+    /* 0x104 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
+
+  private:
+    /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel
+     * binds OnAttack, to this object (in m_charInfo's handlers and the model's attack object), so
+     * a member-wise copy would share m_charInfo and m_model with handlers that still call the
+     * original. Declared and not defined. */
+    ContainerHard(const ContainerHard &);
+    ContainerHard &operator=(const ContainerHard &);
+};
+CHECK_SIZEOF(ContainerHard, 0x108);
+
+} // namespace Container
+
+#endif
