@@ -88,7 +88,7 @@ void MissionClearCollision::UpdateBody(float dt) {
                 fn_800740E4(fn_8006D6A8(), m_params.type).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(2) && !mission->Field0xCEquals(1)) {
-                fn_8016B2A4(mission.get());
+                mission->fn_8016B2A4();
                 fn_800C9B34(m_owner);
                 m_flags |= 1;
                 /* The original returns here: falling through instead shares the destructor calls
