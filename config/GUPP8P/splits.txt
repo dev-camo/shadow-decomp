@@ -1162,6 +1162,13 @@ Game/CameraModeLookFront.cpp:
 	.sbss       start:0x805F09A0 end:0x805F09B0
 	.sdata2     start:0x805F6CB0 end:0x805F6CE0
 
+Game/CameraModeSetCamEdit.cpp:
+	.text       start:0x801C5974 end:0x801C60F0
+	.rodata     start:0x804CFD18 end:0x804CFD80
+	.data       start:0x8053D248 end:0x8053D288
+	.sdata      start:0x805E97A0 end:0x805E97B8
+	.sdata2     start:0x805F6CE0 end:0x805F6CF8
+
 Game/CameraModeTestPlayer.cpp:
 	.text       start:0x801C6408 end:0x801C684C
 	.rodata     start:0x804CFDE8 end:0x804CFE50
