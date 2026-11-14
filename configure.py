@@ -1263,6 +1263,7 @@ config.libs = [
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80165EFC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/fn_8040D640.cpp",
