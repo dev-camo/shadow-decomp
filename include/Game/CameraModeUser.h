@@ -12,12 +12,16 @@
  * class is not established). Its first two words hold a shared pointer to the camera mode that the
  * manager calls with it: the manager loads the first word as the object it calls (for example at
  * 0x80270298), or copies the pointer with 0x80009804 (at 0x802706BC) and calls the copy.
- * Recovered view: only the word at 0xC is mapped (the shared pointer is not read through
+ * Recovered view: only the words at 0xC and 0x14 are mapped (the shared pointer is not read through
  * this view and is left as bytes); the size is not known. */
 struct UnkCameraModeEntry_801CCBF4 {
     /* 0x00 */ u8 field_0x0[0xC];
     /* PJSCamera::CameraModeTestPlayer's UnkSlot2 compares it with 0 as signed (0x801C60E4). */
     /* 0x0C */ int field_0xC;
+    /* 0x10 */ u8 field_0x10[0x14 - 0x10];
+    /* Flag bits: the UnkSlot2 of PJSCamera::CameraModeFixLook and CameraModeFixLook2 test 0x4 and
+     * then 0x8 (0x801C1054 and 0x801C1068, 0x801C139C and 0x801C13B0). */
+    /* 0x14 */ u32 field_0x14;
 
   private:
     /* Reconstruction safeguards: the native constructor, destructor, copy and assignment are not
@@ -28,8 +32,9 @@ struct UnkCameraModeEntry_801CCBF4 {
     ~UnkCameraModeEntry_801CCBF4();
 };
 CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0xC, 0xC);
+CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0x14, 0x14);
 /* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x10);
+CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x18);
 
 /* Three floats of the parameter block (placeholder name after the out-of-line copy of its member
  * at USA (GUPE8P) 0x801C0F74; the original class is unknown). The component names are inferred:
@@ -295,6 +300,9 @@ void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vec
 /* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
  * the function reads only the part at 0x0 of the block). */
 Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
+/* Returns the vector at 0xC of params (behaviour from its body; the parameter type is inferred
+ * as for fn_8000B398). */
+Fn8040Vector3 fn_8000B37C(const UnkCameraModeParams_8000EBB0 *params);
 /* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
  * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
  * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
