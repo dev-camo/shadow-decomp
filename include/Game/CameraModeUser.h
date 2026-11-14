@@ -67,10 +67,10 @@ CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
  * two vectors and a float from constants and the two floats at 0x1C from another), clears the
  * words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one constant in the six floats at
  * 0x34 and clears the 0x20 bytes at 0x4C; its destructor (0x8000EAE8) destroys the part at 0x0
- * (0x8000B428). Mapped are the members that Game/PlayerEffect.cpp's camera demo writes, the pair
- * at 0x1C and the first six floats at 0x4C, and the two vectors at 0x34 and 0x40, which camera
- * modes' constructors read through getters whose out-of-line copies are at 0x801C0F44 and
- * 0x801C17D4 (meanings unknown). */
+ * (0x8000B428). Mapped are the members that Game/PlayerEffect.cpp's camera demo writes and
+ * PJSCamera::CameraModeLookFront's constructor reads, the pair at 0x1C and the first six floats
+ * at 0x4C, and the two vectors at 0x34 and 0x40, which camera modes' constructors read through
+ * getters whose out-of-line copies are at 0x801C0F44 and 0x801C17D4 (meanings unknown). */
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
@@ -83,6 +83,15 @@ class UnkCameraModeParams_8000EBB0 {
     Fn8040Vector3 fn_801C0F44() const {
         return field_0x34.fn_801C0F74();
     }
+
+    /* Return field_0x1C as a pair (placeholder names after their addresses, USA (GUPE8P)
+     * 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one, which
+     * PJSCamera::CameraModeLookFront's constructor calls, returns the inner one's result. The
+     * inner one reads only 0x1C and 0x20 of the block, so it may instead be a member of the
+     * 0x24-byte part at 0x0 (which has its own constructor, see above), whose class is not
+     * mapped. */
+    Fn8040Vector2 fn_801C5194() const;
+    Fn8040Vector2 fn_801C51C0() const;
 
     /* 0x00 */ u8 field_0x0[0x1C];
     /* 0x1C */ Fn8040Vector2 field_0x1C;
@@ -310,6 +319,15 @@ Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
 /* Returns the vector at 0xC of params (behaviour from its body; the parameter type is inferred
  * as for fn_8000B398). */
 Fn8040Vector3 fn_8000B37C(const UnkCameraModeParams_8000EBB0 *params);
+/* Copies pair into the two floats at 0x1C of record (behaviour from its body). It takes the
+ * record, not the mode: the caller at 0x8000AF1C passes the record at 0x64 of its own object and
+ * the pair at 0x1C of its second argument, and PJSCamera::CameraModeLookFront's constructor
+ * passes its own record and the pair at 0x1C of its parameter block, returned by value
+ * (fn_8000D968 also calls it, passing its own two arguments on). The const
+ * reference is inferred (the code is that of a pointer parameter): declared with a pointer
+ * parameter and called with the address of a named const reference bound to the result,
+ * CameraModeLookFront's constructor sets up the two arguments in the other order (measured). */
+void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Fn8040Vector2 &pair);
 /* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
  * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
  * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
