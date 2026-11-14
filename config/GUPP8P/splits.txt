@@ -1035,6 +1035,13 @@ Game/BkWorm.cpp:
 	.sbss       start:0x805F0748 end:0x805F0750
 	.sdata2     start:0x805F6458 end:0x805F64F0
 
+Game/FlyerCommonBase.cpp:
+	.text       start:0x801937E8 end:0x80193DC0
+	.rodata     start:0x804CAB98 end:0x804CAD20
+	.data       start:0x80536950 end:0x80536E60
+	.sdata      start:0x805E8BE8 end:0x805E8CA0
+	.sdata2     start:0x805F64F0 end:0x805F6508
+
 Game/fn_801989D4.cpp:
 	.text       start:0x80198D90 end:0x80198F9C
 	.sdata2     start:0x805F6750 end:0x805F6758

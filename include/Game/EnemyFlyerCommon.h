@@ -15,7 +15,11 @@ class EnemyFlyerCommon : public TEnemyCommonBase,
                          public TEnemySetBase {
   public:
     EnemyFlyerCommon(int kind);
-    virtual ~EnemyFlyerCommon();
+    /* Defined in the class, like FlyerCommonBase's destructor: its copy (0x801905EC) directly
+     * follows FlyerCommonBase's (0x8019055C), which calls it (0x801905C0). Because
+     * FlyerCommonBase's destructor then calls an inline function, BkWingSmallBase's destructor
+     * calls it out of line (0x80191AB4) instead of expanding it. */
+    virtual ~EnemyFlyerCommon() {}
 };
 CHECK_SIZEOF(EnemyFlyerCommon, 0x26C);
 
