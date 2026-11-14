@@ -77,9 +77,9 @@ RollCircleObj::RollCircleObj(UnkGadgetOwner_800C9CD0 *owner, RollCircle *holder,
 
         if (attack.get() != 0) {
             attack->fn_80096B64(4, AttackCallback(boost::bind(&RollCircleObj::OnAttack, this, _1)));
-            attack->fn_80054DD0(
-                4, 1, AttackCallback(boost::bind(&RollCircleObj::fn_800D61C4, this, _1)),
-                AttackCallback(boost::bind(&RollCircleObj::fn_800D6170, this, _1)), 1.0f);
+            attack->fn_80054DD0(4, 1.0f, 1,
+                                AttackCallback(boost::bind(&RollCircleObj::fn_800D61C4, this, _1)),
+                                AttackCallback(boost::bind(&RollCircleObj::fn_800D6170, this, _1)));
         }
     }
 

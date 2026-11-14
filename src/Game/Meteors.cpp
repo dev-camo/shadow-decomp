@@ -144,8 +144,9 @@ Meteors::Meteors(Task *task, const Fn8040Vector3 &position, const UnkRotation3 &
     boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(4, AttackCallback(boost::bind(&Meteors::OnAttack, this, _1)));
-        attack->fn_80054DD0(1, 1, AttackCallback(boost::bind(&Meteors::fn_8021E4D8, this, _1)),
-                            AttackCallback(boost::bind(&Meteors::fn_8021E4A4, this, _1)), 3.0f);
+        attack->fn_80054DD0(1, 3.0f, 1,
+                            AttackCallback(boost::bind(&Meteors::fn_8021E4D8, this, _1)),
+                            AttackCallback(boost::bind(&Meteors::fn_8021E4A4, this, _1)));
     }
 }
 

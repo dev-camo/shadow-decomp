@@ -81,8 +81,9 @@ ArkLaser::ArkLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     {
         boost::shared_ptr<CharaColliAttack> attack = fn_800C4374(fn_80021B08(), m_probe).lock();
 
-        attack->fn_80054DD0(4, 0x100, AttackCallback(boost::bind(&ArkLaser::fn_8026DBB8, this, _1)),
-                            AttackCallback(boost::bind(&ArkLaser::fn_8026DBB4, this, _1)), 1.0f);
+        attack->fn_80054DD0(4, 1.0f, 0x100,
+                            AttackCallback(boost::bind(&ArkLaser::fn_8026DBB8, this, _1)),
+                            AttackCallback(boost::bind(&ArkLaser::fn_8026DBB4, this, _1)));
         attack->field_0x54 = 0;
         m_probe->UnkSlot2(-1);
     }

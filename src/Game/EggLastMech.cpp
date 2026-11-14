@@ -361,9 +361,9 @@ void EggLastMech::fn_802FBDE4() {
 
         boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(fn_80021B08(), m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->fn_80054DD0(
-                1, 1, AttackCallback(boost::bind(&EggLastMech::fn_802FBA28, this, _1)),
-                AttackCallback(boost::bind(&EggLastMech::fn_802FBA24, this, _1)), 1.0f);
+            attack->fn_80054DD0(1, 1.0f, 1,
+                                AttackCallback(boost::bind(&EggLastMech::fn_802FBA28, this, _1)),
+                                AttackCallback(boost::bind(&EggLastMech::fn_802FBA24, this, _1)));
             attack->fn_80096B64(1,
                                 AttackCallback(boost::bind(&EggLastMech::fn_802FB8DC, this, _1)));
         }

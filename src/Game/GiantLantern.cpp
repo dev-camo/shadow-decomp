@@ -76,9 +76,9 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
-            attack->fn_80054DD0(
-                1, 0x401, AttackCallback(boost::bind(&GiantLantern::fn_8023684C, this, _1)),
-                AttackCallback(boost::bind(&GiantLantern::fn_80236848, this, _1)), 1.0f);
+            attack->fn_80054DD0(1, 1.0f, 0x401,
+                                AttackCallback(boost::bind(&GiantLantern::fn_8023684C, this, _1)),
+                                AttackCallback(boost::bind(&GiantLantern::fn_80236848, this, _1)));
         }
     }
 

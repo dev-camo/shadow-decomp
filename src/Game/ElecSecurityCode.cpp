@@ -77,9 +77,9 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Fn8040Vector3 &position,
     m_attack = m_model->fn_80161428(m_type);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->fn_80054DD0(
-            1, 1, AttackCallback(boost::bind(&ElecSecurityCode::fn_80156344, this, _1)),
-            AttackCallback(boost::bind(&ElecSecurityCode::fn_80156340, this, _1)), 1.0f);
+        attack->fn_80054DD0(1, 1.0f, 1,
+                            AttackCallback(boost::bind(&ElecSecurityCode::fn_80156344, this, _1)),
+                            AttackCallback(boost::bind(&ElecSecurityCode::fn_80156340, this, _1)));
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSecurityCode::OnAttack, this, _1)));
         attack->field_0x54 = 0;
 

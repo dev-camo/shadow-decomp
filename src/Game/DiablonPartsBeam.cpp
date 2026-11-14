@@ -200,8 +200,9 @@ bool Beam::Probe(Fn8040Vector3 &position, Fn8040Vector3 &hitVector) {
 void Beam::CreateAttack() {
     m_attack = boost::shared_ptr<CharaColliAttack>(new CharaColliAttack);
     if (m_attack.get() != 0) {
-        m_attack->fn_80054DD0(4, 0x100, AttackCallback(boost::bind(&Beam::fn_8031C83C, this, _1)),
-                              AttackCallback(boost::bind(&Beam::fn_8031C838, this, _1)), 1.0f);
+        m_attack->fn_80054DD0(4, 1.0f, 0x100,
+                              AttackCallback(boost::bind(&Beam::fn_8031C83C, this, _1)),
+                              AttackCallback(boost::bind(&Beam::fn_8031C838, this, _1)));
         m_attack->m_owner = m_diablon;
     }
 }

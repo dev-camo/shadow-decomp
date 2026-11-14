@@ -79,8 +79,8 @@ Meteor::Meteor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&Meteor::OnAttack, this, _1)));
-        attack->fn_80054DD0(4, 1, AttackCallback(boost::bind(&Meteor::fn_8021CA5C, this, _1)),
-                            AttackCallback(boost::bind(&Meteor::fn_8021CA58, this, _1)), 5.0f);
+        attack->fn_80054DD0(4, 5.0f, 1, AttackCallback(boost::bind(&Meteor::fn_8021CA5C, this, _1)),
+                            AttackCallback(boost::bind(&Meteor::fn_8021CA58, this, _1)));
     }
 }
 

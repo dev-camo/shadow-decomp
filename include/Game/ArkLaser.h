@@ -46,7 +46,7 @@ class ArkLaser : public Gadget {
      * (fn_8015F800) and creates the probe: fn_800C7A84 with half the length and s_radius as the
      * floats, 0x140000, 7 and 0, the zero vector lbl_805E07A0, a rotation of 90 degrees about x
      * and 0. It then creates the probe's attack object (fn_800C4374), gives it the two callbacks
-     * (fn_80054DD0(4, 0x100, fn_8026DBB8, fn_8026DBB4, 1.0f)), clears its byte at 0x54, calls the
+     * (fn_80054DD0(4, 1.0f, 0x100, fn_8026DBB8, fn_8026DBB4)), clears its byte at 0x54, calls the
      * probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a null
      * test. */
     ArkLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner);

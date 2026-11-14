@@ -134,8 +134,9 @@ void Bomb::Explode() {
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
         if (attack.get() != 0) {
-            attack->fn_80054DD0(4, 0x100, AttackCallback(boost::bind(&Bomb::fn_8031DB90, this, _1)),
-                                AttackCallback(boost::bind(&Bomb::fn_8031DB8C, this, _1)), 1.0f);
+            attack->fn_80054DD0(4, 1.0f, 0x100,
+                                AttackCallback(boost::bind(&Bomb::fn_8031DB90, this, _1)),
+                                AttackCallback(boost::bind(&Bomb::fn_8031DB8C, this, _1)));
             attack->m_owner = m_diablon;
         }
     }

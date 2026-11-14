@@ -10,7 +10,7 @@ boost::shared_ptr<CharaColliAttack> fn_8005A300(int arg0, boost::weak_ptr<CharIn
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (attack.get() != 0) {
-        attack->fn_80054DD0(5, 0x40, callback0, callback1, arg4);
+        attack->fn_80054DD0(5, arg4, 0x40, callback0, callback1);
         attack->m_owner = owner;
     }
 
