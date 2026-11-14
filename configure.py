@@ -2159,6 +2159,45 @@ config.libs = [
             # bytes higher in .data. The same holds in Japan (GUPJ8P) and PAL (GUPP8P).
             Object(NonMatching, "Game/BkWormAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
+            # definitions only this build has (10 weak function copies: EnemyBaseAI's fn_8017C680,
+            # two Fn8040Vector3 members, Enemy's fn_8017DE10, EnemyStatFunc's slots 0x20 and 0x2C,
+            # fn_8000A980, fabsf, and TEnemyAIState's destructor and slot 0x1C function;
+            # TEnemyAIState's weak vtable; sqrtf's two constants; the guard and flags of
+            # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the twelve EnemyBaseAI
+            # states and the destructor records of eleven of them in .bss (all but GoHome's); and
+            # the .sdata2 literal that only the excluded copy of TEnemyAIState's slot 0x1C function
+            # refers to): 59 of the 63 functions both objects define have identical instructions and
+            # relocation targets, with relocation targets compared by object; the retained contents
+            # of .rodata, .data, .sdata and .sdata2 have the original's bytes and relocations and
+            # .bss and .sbss the original's layout. The original's .rodata ends with seven zero
+            # bytes of padding (0x2E0 bytes, 0x2D9 here) and its .sdata2 and .sbss with 4 bytes of
+            # padding, and this build's .sdata2 is writable where the original's is read-only. Four
+            # functions differ where the original stores one float at 0x6C and 0x70 of the AI
+            # through a single load of m_ai (this build loads it again for the second store) or
+            # computes field_0x6C < 0.0f into a byte (li 0, li 1 when below zero, clrlwi.) before
+            # branching (this build branches on the comparison): Update of AttackVacuum (USA
+            # 0x8017F238) and Attack (0x8017F6CC, two stores and two tests each) is 0x2D0 and 0x38C
+            # bytes (original 0x2E8 and 0x3A4; 155 and 203 differing words), and Enter of
+            # AttackVacuum (0x8017F5CC) and Attack (0x8017FA80, one store each) 0xB4 and 0xC0
+            # (original 0xB0 and 0xBC; 11 and 9). The copy of EnemyParaFunc's slot 0x4C (0x8017EE98)
+            # follows AppearHome's Enter instead of preceding its Exit, and the copy of
+            # EnemyStatFunc's slot 0x34 (0x801801A4, 8 bytes) is missing; none of the file's
+            # functions in the DOL calls slot 0x34. The same holds in Japan (GUPJ8P) and PAL
+            # (GUPP8P).
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto). The original calls each state's Instance() out of line, emits its
+            # copy after its first caller in the emitted order (for example 0x8017F0AC after
+            # GoHome's Update at 0x8017EFC0, USA) and emits each constructor at its definition,
+            # after its SetOwner (Caution's at 0x80180A10). With Instance() defined in the class,
+            # that needs the constructors to be auto-inline candidates: under -inline noauto, plain
+            # constructors let every Instance() defined in the class be expanded into its callers.
+            # Revisit if the original's flags are found.
+            Object(
+                NonMatching,
+                "Game/BkSoldierAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
+            # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
             # function, two Fn8040Vector3 constructors, std::sin, Enemy.h's fn_80181F0C,
