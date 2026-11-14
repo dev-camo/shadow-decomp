@@ -1259,7 +1259,7 @@ config.libs = [
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004EDAC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80165EFC.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
             # 13 of the 14 functions and all retained data match in USA (GUPE8P), Japan (GUPJ8P) and

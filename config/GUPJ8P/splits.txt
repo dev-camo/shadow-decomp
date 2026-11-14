@@ -1255,8 +1255,12 @@ Game/fn_80160B18.cpp:
 Game/fn_80162804.cpp:
 	.text       start:0x80162BAC end:0x80162C98
 
-Game/fn_80165EFC.cpp:
-	.text       start:0x801662A4 end:0x80166324
+Game/fn_80165770.cpp:
+	.text       start:0x80165B18 end:0x80166CB4
+	.rodata     start:0x804C31F0 end:0x804C32D0
+	.data       start:0x8052BBF8 end:0x8052BC20
+	.sdata      start:0x805E6CA0 end:0x805E6CC0
+	.sbss       start:0x805EF830 end:0x805EF838
 
 Game/GadgetPickup.cpp:
 	.text       start:0x8016892C end:0x80168DF8

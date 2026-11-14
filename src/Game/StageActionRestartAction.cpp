@@ -30,7 +30,6 @@ void fn_8004851C(UnkRenderManager_800289B0 *manager);
 void fn_80074CA8(UnkManager_8006F754 *manager);
 void fn_800CB798(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager);
-void fn_80165D4C(UnkSwitchCounter_801660A0 *counter);
 void fn_80178C54(UnkManager_80079808 *manager, int arg1);
 }
 
@@ -98,7 +97,7 @@ void RestartAction::fn_8017458C() {
             fn_80074470()->fn_80175EEC(2, true);
             fn_800CB798(fn_800C9B84());
             fn_8006D6A8()->fn_8016DEF4();
-            fn_80165D4C(UnkSwitchCounter_801660A0::GetInstance());
+            UnkSwitchCounter_801660A0::GetInstance()->fn_80165D4C();
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A2520();

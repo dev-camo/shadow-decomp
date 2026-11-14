@@ -2,28 +2,38 @@
 #define GAME_UNKSWITCHCOUNTER_801660A0_H
 
 #include <dolphin/types.h>
+/* boost/shared_ptr.hpp before <map>: the original's .sdata holds the tree's two bool constants
+ * (USA 0x805E6690) before checked_deleter<TrigerCounter>'s type record (0x805E6694), the order
+ * MWCC gives when the boost templates are declared first. */
+#include "boost/shared_ptr.hpp"
+#include <map>
 #include "layout_check.h"
 
+class TrigerCounter;
+
 /* The switch counter (placeholder name; its constructor is at 0x801660A0 and its destructor at
- * 0x80165F7C). It keeps, per com id, a record of three words: the count (0x0), the number to reach
- * (0x4) and a third word that starts equal to the count (behaviour inferred from fn_80165A08).
- * The methods are named after the functions that implement them. */
+ * 0x80165F7C). It keeps a TrigerCounter per id, the com id of the gadgets that use it (name
+ * inferred; see Game/fn_80165770.cpp). The methods are named after the functions that implement
+ * them. */
 class UnkSwitchCounter_801660A0 {
   public:
     UnkSwitchCounter_801660A0();
     ~UnkSwitchCounter_801660A0();
 
-    /* True when the id has a record (behaviour inferred). */
-    bool fn_80165944(u8 id);
-    /* Creates the record for id with the number to reach and the starting count (behaviour
-     * inferred). */
+    /* True when the id has a counter (behaviour inferred). */
+    bool fn_80165944(u8 id) const;
+    /* Adds a counter for id with the number to reach and the starting count, unless id already
+     * has one (behaviour inferred). */
     void fn_80165A08(u8 id, int target, int count);
-    /* Adds delta to the count of id and, once it reaches the target, sets state 1 of the id in the
-     * UnkManager_800CB69C (behaviour inferred). */
+    /* Adds delta to the count of id and, when the count is then at least the target, sets state 1
+     * of the id in the UnkManager_800CB69C (behaviour inferred). */
     void fn_801658AC(u8 id, int delta);
-    /* Removes every record and clears the byte at 0x10, when it is set (behaviour inferred). */
+    /* When the byte at 0x10 is set, puts every counter back to its starting count (behaviour
+     * inferred). */
+    void fn_80165D4C();
+    /* Removes every counter and clears the byte at 0x10, when it is set (behaviour inferred). */
     void fn_80165EFC();
-    /* Removes every record and sets the byte at 0x10, when it is clear (behaviour inferred). */
+    /* Removes every counter and sets the byte at 0x10, when it is clear (behaviour inferred). */
     void fn_80165F3C();
 
     /* The counter, constructed on first use: a function-local static whose address is cached in
@@ -33,14 +43,17 @@ class UnkSwitchCounter_801660A0 {
 
     static UnkSwitchCounter_801660A0 *s_instance;
 
-    /* 0x00 */ u8 field_0x0[0x10];
+  private:
+    /* The counters by id (CounterMap and m_counters: names inferred). */
+    typedef std::map<u8, boost::shared_ptr<TrigerCounter> > CounterMap;
+
+    /* Returns a copy of the counter of id. The lookup's result is used without a check against
+     * the end of the map. */
+    boost::shared_ptr<TrigerCounter> fn_80165770(u8 id) const;
+
+    /* 0x00 */ CounterMap m_counters;
     /* 0x10 */ u8 field_0x10;
-    /* 0x11 */ u8 field_0x11[0x14 - 0x11];
 };
 CHECK_SIZEOF(UnkSwitchCounter_801660A0, 0x14);
-
-/* Frees all tree nodes and resets the header when the container is nonempty (behaviour inferred).
- * Only the counter's 0x10-byte container prefix is accessed; its original type is unknown. */
-extern "C" void fn_80166424(UnkSwitchCounter_801660A0 *records);
 
 #endif

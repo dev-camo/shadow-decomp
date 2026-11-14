@@ -31,7 +31,6 @@ void fn_80074B58(UnkManager_8006F754 *manager);
 void fn_80074C10(UnkManager_8006F754 *manager);
 void fn_800CB654(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB758(UnkOwnerManager_800C9B84 *manager);
-void fn_80165D4C(UnkSwitchCounter_801660A0 *counter);
 void fn_80178B80(UnkManager_80079808 *manager);
 }
 
@@ -72,7 +71,7 @@ void ContinueAction::fn_8017458C() {
                 ->fn_8042E098(param);
             fn_800CB758(fn_800C9B84());
             fn_80074C10(fn_8006F754());
-            fn_80165D4C(UnkSwitchCounter_801660A0::GetInstance());
+            UnkSwitchCounter_801660A0::GetInstance()->fn_80165D4C();
             m_timer = 2;
             m_state = 1;
         }
