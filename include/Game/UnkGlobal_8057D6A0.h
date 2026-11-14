@@ -76,7 +76,9 @@ struct UnkGlobal_8057D6A0 {
      * BossVarParam::field_0x18 is non-zero (meaning unknown). */
     /* 0x18 */ float field_0x18;
     /* 0x1C */ u8 field_0x1C[0x20 - 0x1C];
-    /* AttackObject adds it to its timer in each fn_80198D84 (meaning unknown). */
+    /* AttackObject adds it to its timer in each fn_80198D84, and the Update functions of the boss
+     * tasks BossAfterCtrl, BossCharaColli, BossCtrl, BossMotion, BossRender and BossTarget pass it
+     * to their objects' updates (meaning unknown). */
     /* 0x20 */ float field_0x20;
     /* HeavyDog0410CtrlUnit_Dust gives its address to its effect as the source of the effect's
      * time scale (meaning otherwise unknown). */
