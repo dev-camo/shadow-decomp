@@ -7,6 +7,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+class UnkObject_800BED6C;
 class UnkObject_802B4254;
 
 namespace Effect {
@@ -60,21 +61,27 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     /* 0x20 */ bool field_0x20;
     /* 0x21 */ bool field_0x21;
     /* 0x22 */ bool field_0x22;
-    // A shared owner whose pointee is not recovered: the constructor clears both words
-    // (0x801A1D54) and the destructor releases its count (0x800BEE0C).
-    /* 0x24 */ unsigned char field_0x24[0x8];
+    // fn_8019B3A0 assigns it fn_800BED6C's result (0x801A1828). Its default constructor
+    // (0x801A1D54), assignment (0x801A19A8) and destructor (0x800BEE0C) are shared_ptr's, and
+    // fn_800BED6C releases its own temporary with the same destructor, so the pointee is the
+    // object fn_800BED6C creates.
+    /* 0x24 */ boost::shared_ptr<UnkObject_800BED6C> field_0x24;
     /* 0x2C */ boost::shared_ptr<UnkObject_802B4254> field_0x2C;
     /* 0x34 */ float field_0x34;
     /* 0x38 */ float field_0x38;
     /* 0x3C */ float field_0x3C; // slots 0x34 and 0x30 read and write it (0x801A0BAC, 0x801A0BB4)
 
   private:
-    // Not copyable while the owner at 0x24 is stored as bytes (declared only, as in C++03).
+    // Not copyable (declared only, as in C++03): the callback installed on the model at 0x14
+    // (USA 0x801A1814) is bound to this instance (0x801A17A4), so a memberwise copy would share
+    // the model while its callback still targets the original. The native copy contract is not
+    // recovered.
     EnemyDispCommon(const EnemyDispCommon &);
     EnemyDispCommon &operator=(const EnemyDispCommon &);
 };
 CHECK_OFFSETOF(EnemyDispCommon, field_0x1C, 0x1C);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x22, 0x22);
+CHECK_OFFSETOF(EnemyDispCommon, field_0x24, 0x24);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x2C, 0x2C);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x3C, 0x3C);
 CHECK_SIZEOF(EnemyDispCommon, 0x44);
