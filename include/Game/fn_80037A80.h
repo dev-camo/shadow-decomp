@@ -22,4 +22,8 @@ extern "C" void fn_800379E8(RpClump *clump, float value);
  * (behaviour inferred from its atomic callback at 0x80038B44). */
 extern "C" void fn_80038B18(RpClump *clump);
 
+/* Calls fn_80038A24 for each atomic of clump with value as its data (behaviour from its body; the
+ * meaning of the value is not known). */
+extern "C" void fn_800389F8(RpClump *clump, int value);
+
 #endif

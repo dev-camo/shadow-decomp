@@ -83,6 +83,8 @@ CHECK_SIZEOF(RpHAnimFrameExtension, 0x8);
 RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                               RwInt32 flags, RwInt32 maxInterpKeyFrameSize);
 RpHAnimHierarchy *fn_80447418(RpHAnimHierarchy *hierarchy);
+RpHAnimHierarchy *fn_804474D8(RpHAnimHierarchy *hierarchy); /* attaches to the frames by ID */
+RpHAnimHierarchy *fn_8044757C(RwFrame *frame);              /* the hierarchy of a frame */
 RwInt32 fn_8044758C(RwFrame *frame);
 
 /* the keyframe scheme */
