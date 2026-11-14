@@ -15,6 +15,55 @@
  * members are not mapped. */
 struct UnkCameraModeEntry_801CCBF4;
 
+/* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
+ * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with fn_8000B4AC (which copies
+ * two vectors and a float from constants and the two floats at 0x1C from another), clears the
+ * words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one constant in the six floats at
+ * 0x34 and clears the 0x20 bytes at 0x4C; its destructor (0x8000EAE8) destroys the part at 0x0
+ * (0x8000B428). Only the members that Game/PlayerEffect.cpp's camera demo writes are mapped: the
+ * pair at 0x1C and the first six floats at 0x4C (meanings unknown). */
+class UnkCameraModeParams_8000EBB0 {
+  public:
+    UnkCameraModeParams_8000EBB0();
+    ~UnkCameraModeParams_8000EBB0();
+
+    /* 0x00 */ u8 field_0x0[0x1C];
+    /* 0x1C */ Fn8040Vector2 field_0x1C;
+    /* 0x24 */ u8 field_0x24[0x4C - 0x24];
+    /* 0x4C */ float field_0x4C[6];
+    /* 0x64 */ u8 field_0x64[0x6C - 0x64];
+};
+CHECK_SIZEOF(UnkCameraModeParams_8000EBB0, 0x6C);
+
+/* The record at the start of every camera mode (placeholder name after its default constructor at
+ * 0x8000AA70; the original class is unknown). The default constructor copies the three vectors and
+ * the pair of floats at 0x1C from static objects (0x8056EE28, 0x805EDFA8), stores a constant float
+ * at 0x18 and constructs the flags at 0x30 with 0; fn_8000A9E8 builds it from two points, a pair of
+ * floats and the float (the vector at 0x24 from the static at 0x8056EE40). Records of this class
+ * also live on the stack (for example the one assigned at 0x802707B4). Only the two points that
+ * fn_8000A5D4 sets and the float after them are mapped. */
+class UnkCameraModePoints_8000AA70 {
+  public:
+    UnkCameraModePoints_8000AA70();
+    /* Builds the record from the two points, the float and the pair of floats at the start of
+     * params (0x8000B3B4, through fn_8000A9E8). The parameter class and the reference spelling are
+     * inferred: the function reads only the 0x24-byte part at 0x0 of the block, which has its own
+     * constructor (0x8000B4AC) and destructor (0x8000B428), so it may take that part's class. */
+    UnkCameraModePoints_8000AA70(const UnkCameraModeParams_8000EBB0 &params);
+    /* Empty (0x8000A9AC). */
+    ~UnkCameraModePoints_8000AA70();
+    /* Assigns every member (0x8000B074). */
+    UnkCameraModePoints_8000AA70 &operator=(const UnkCameraModePoints_8000AA70 &other);
+
+    /* The two points that fn_8000A5D4 sets (names inferred). */
+    /* 0x00 */ Fn8040Vector3 m_start;
+    /* 0x0C */ Fn8040Vector3 m_end;
+    /* CameraModeMtnViewer's UnkSlot2 stores 0 (0x80008DCC); not read in the recovered code. */
+    /* 0x18 */ float field_0x18;
+    /* 0x1C */ u8 field_0x1C[0x34 - 0x1C];
+};
+CHECK_SIZEOF(UnkCameraModePoints_8000AA70, 0x34);
+
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
@@ -25,8 +74,7 @@ namespace Camera {
  * pointer with __dynamic_cast, passing 0xA8 as the offset of the vtable pointer, and
  * CameraModeUser's constructor (0x80009CC0) stores its vtable at 0xA8 after it has called this
  * class's constructor (0x8000E9BC) and constructs its own first member at 0xAC, so this class ends
- * at 0xAC. Of the members before the vtable pointer, only the two points and the float after them
- * are mapped.
+ * at 0xAC.
  *
  * The virtual functions are declared in the order of this class's vtable (0x8051C598, stored by
  * the constructor and by the destructor at 0x8000E954): its first four entries are null (pure),
@@ -40,14 +88,18 @@ namespace Camera {
  * not use r3), the pointer spelling of the entry parameters and the parameter names. */
 class CameraMode {
   public:
-    /* The two points that fn_8000A5D4 sets (names inferred). They are placed in this class
-     * because that function is called for CameraModeUser and CameraModeMtnViewer objects alike;
-     * a base class of this one that owns them is not ruled out. */
-    /* 0x00 */ Fn8040Vector3 m_start;
-    /* 0x0C */ Fn8040Vector3 m_end;
-    /* CameraModeMtnViewer's UnkSlot2 stores 0 (0x80008DCC); not read in the recovered code. */
-    /* 0x18 */ float field_0x18;
-    /* 0x1C */ u8 field_0x1C[0x8C];
+    /* The constructor (0x8000E9BC) constructs this record first and the destructor (0x8000E954)
+     * destroys it last (name inferred). */
+    /* 0x00 */ UnkCameraModePoints_8000AA70 m_points;
+    /* The constructor copies its parameter block argument into this member when the argument is
+     * not null (name inferred). */
+    /* 0x34 */ UnkCameraModeParams_8000EBB0 m_params;
+    /* The constructor's int argument. PJSCamera::CameraModeFixEye passes it to fn_801C0B98 as the
+     * index of the manager's entry (0x801C0B58). */
+    /* 0xA0 */ int field_0xA0;
+    /* Cleared by the constructor; fn_8000E8D8 and fn_8000E88C count with it (see UnkSlot2 and
+     * UnkSlot3). */
+    /* 0xA4 */ int field_0xA4;
     /* 0xA8: vtable */
 
     /* Returns a constant per class: -0x3FF in CameraModeMtnViewer (0x80008D40), -0x400 in
@@ -141,26 +193,6 @@ typedef boost::function1<void, CameraUpdateEventArgs &> CameraUpdateCallback;
 typedef boost::function1<void, SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &>
     CameraSwitchCallback;
 
-/* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
- * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with fn_8000B4AC (which copies
- * two vectors and a float from constants and the two floats at 0x1C from another), clears the
- * words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one constant in the six floats at
- * 0x34 and clears the 0x20 bytes at 0x4C; its destructor (0x8000EAE8) destroys the part at 0x0
- * (0x8000B428). Only the members that Game/PlayerEffect.cpp's camera demo writes are mapped: the
- * pair at 0x1C and the first six floats at 0x4C (meanings unknown). */
-class UnkCameraModeParams_8000EBB0 {
-  public:
-    UnkCameraModeParams_8000EBB0();
-    ~UnkCameraModeParams_8000EBB0();
-
-    /* 0x00 */ u8 field_0x0[0x1C];
-    /* 0x1C */ Fn8040Vector2 field_0x1C;
-    /* 0x24 */ u8 field_0x24[0x4C - 0x24];
-    /* 0x4C */ float field_0x4C[6];
-    /* 0x64 */ u8 field_0x64[0x6C - 0x64];
-};
-CHECK_SIZEOF(UnkCameraModeParams_8000EBB0, 0x6C);
-
 /* A camera motion that fn_80012510 returns from the resources (placeholder name; the original
  * class is unknown). fn_80011B7C reads the flags at 0x0 and the times at 0x4 and 0x8; only those
  * are mapped. */
@@ -188,6 +220,9 @@ void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode, const Fn804
  * for their own object as well (0x80008DE0, 0x80009174). */
 void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *start,
                  const Fn8040Vector3 *end);
+/* Copies up into the vector at 0x24 of the camera mode's record (behaviour from its body). The
+ * Coaster gadget passes the up direction of the path that its follower moves along (inferred). */
+void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *up);
 /* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
  * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
  * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
