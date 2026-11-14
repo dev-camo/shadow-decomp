@@ -294,6 +294,13 @@ void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode, const Fn804
  * for their own object as well (0x80008DE0, 0x80009174). */
 void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *start,
                  const Fn8040Vector3 *end);
+/* Copies the vectors at 0x0 and 0xC and the float at 0x18 of view into the camera mode's start
+ * and end points and the float after them (behaviour from its body). PJSCamera::CameraModeFree,
+ * CameraModeTestPlayer and CameraModeTestPlayerNoRot pass the address that fn_80009370 returns
+ * for entry 0; view is typed as that vector, as for fn_8000A610 (inferred). The three members it
+ * copies have the layout of the first 0x1C bytes of UnkCameraModePoints_8000AA70; whether the
+ * manager's entry holds that class at 0x8 is not established. */
+void fn_8000A544(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *view);
 /* Copies up into the vector at 0x24 of the camera mode's record (behaviour from its body). The
  * Coaster gadget passes the up direction of the path that its follower moves along (inferred). */
 void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *up);

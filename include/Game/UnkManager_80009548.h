@@ -50,6 +50,9 @@ UnkManager_80009548 *fn_80009548(void);
 void fn_8000D8EC(UnkManager_80009548 *manager, float value, int arg2, int index);
 /* Behaviour inferred from the CityLaser gadget's call only: three floats and an integer (0). */
 void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3, float arg4);
+/* Returns the address of the vector 0x8 bytes into the entry with the given index (behaviour
+ * inferred from its body, which looks the entry up with fn_8000D0F0). */
+Fn8040Vector3 *fn_80009370(UnkManager_80009548 *manager, int index);
 /* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
  * inferred). The BDTrue and HINTRING gadgets use them as rotation angles. */
 UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
