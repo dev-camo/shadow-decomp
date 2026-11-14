@@ -58,8 +58,8 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     }
 
     Fn8040Vector3 offset;
-    Fn8040Vector3 start(m_start);
-    Fn8040Vector3 end(m_end);
+    Fn8040Vector3 start(m_points.m_start);
+    Fn8040Vector3 end(m_points.m_end);
 
     {
         float turnY = element->field_0x1C;
@@ -122,10 +122,10 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
  * Each new point is constructed in the argument of SetPoints, where the original calls the
  * out-of-line copy of the vector's constructor (0x80008DD0, 0x80008DF4). */
 void CameraModeMtnViewer::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
-    field_0x18 = 0.0f;
+    m_points.field_0x18 = 0.0f;
 
-    SetPoints(Fn8040Vector3(0.0f, 10.0f, 20.0f), m_end);
-    SetPoints(m_start, Fn8040Vector3(0.0f, 0.0f, 0.0f));
+    SetPoints(Fn8040Vector3(0.0f, 10.0f, 20.0f), m_points.m_end);
+    SetPoints(m_points.m_start, Fn8040Vector3(0.0f, 0.0f, 0.0f));
 }
 
 } // namespace Camera

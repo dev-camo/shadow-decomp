@@ -72,9 +72,6 @@ void fn_801CE9F4(UnkFollowerManager_80099954 *manager, boost::shared_ptr<CameraM
 /* Registers the follower with the manager (the numbers are not understood). */
 void fn_801CEA54(UnkFollowerManager_80099954 *manager, boost::shared_ptr<CameraMode>, int arg2,
                  const UnkCameraParams_8000B31C &params, int arg4, int arg5);
-/* Sets the up direction of the path that the follower moves along (fn_8000A5D4, declared in
- * Game/CameraModeUser.h, sets its start and end). */
-void fn_8000ACE4(CameraModeUser *follower, const Fn8040Vector3 *up);
 }
 
 /* One row of the table of stage settings (name inferred). The meaning of most members is not
