@@ -23,6 +23,10 @@ void fn_801690D0(UnkManager_800CB69C *manager, int id, u32 state);
 /* Sets bit 1 of the flag word of every entry whose bit 0 is set; does nothing when there is no
  * table (behaviour from its body). */
 void fn_801690F8(UnkManager_800CB69C *manager);
+/* Deletes the manager's table and clears its pointer; fn_801692A0 allocates a new table of 256
+ * entries, constructed by 0x80169310 (behaviour from their bodies). */
+void fn_80169258(UnkManager_800CB69C *manager);
+void fn_801692A0(UnkManager_800CB69C *manager);
 }
 
 #endif

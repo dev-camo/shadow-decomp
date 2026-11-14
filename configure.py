@@ -1504,6 +1504,7 @@ config.libs = [
             ),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommand.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GadgetCommonData.cpp", cflags=cflags_game_cpp),
             # 25 of the 28 functions have identical words and relocations in USA (GUPE8P), Japan
             # (GUPJ8P) and PAL (GUPP8P). The comparison of the compiled object sets aside 15 weak
             # functions, three weak objects and five local objects; the retained data bytes and
