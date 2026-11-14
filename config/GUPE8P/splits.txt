@@ -1084,6 +1084,13 @@ Game/StageAction.cpp:
 	.sdata      start:0x805E6878 end:0x805E6970
 	.sbss       start:0x805EF2D0 end:0x805EF310
 
+Game/BossCtrl.cpp:
+	.text       start:0x80179A34 end:0x8017A34C
+	.rodata     start:0x804C6060 end:0x804C6070
+	.data       start:0x8052BE80 end:0x8052BEA0
+	.sdata      start:0x805E69E8 end:0x805E69F8
+	.sdata2     start:0x805F4E90 end:0x805F4EA0
+
 Game/BossMotion.cpp:
 	.text       start:0x8017A34C end:0x8017A71C
 	.rodata     start:0x804C6070 end:0x804C6080
