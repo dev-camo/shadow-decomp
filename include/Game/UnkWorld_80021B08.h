@@ -166,13 +166,17 @@ bool fn_8015D61C(Fn8040Vector3 *hit, const Fn8040Vector3 &start, const Fn8040Vec
 void fn_800C46DC(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::CharaColliBase *probe);
 /* Builds a 0x70-byte probe (constructor at 0x800C3B4C) for the character info that owner refers
  * to from the collision data collision and the motion control motion, registers it with the world
- * and returns it (behaviour inferred from its body; arg4, which the constructor receives as a
- * 16-bit value, and arg5 are passed on and not understood). The TurnOver gadget passes the file
- * that GadgetModelInfo's fn_801616CC returns, the motion of the same part, 3 and 0. Passing owner
- * by const reference is inferred, as for fn_800C86A8. */
+ * and returns it (behaviour inferred from its body; arg4, which it converts to the 16-bit value
+ * the constructor receives (0x800C7FDC), and arg5 are passed on and not understood). arg4 is a
+ * word: BossCharaColli's object passes a word of its record without masking it (0x80179608). The
+ * TurnOver gadget passes the file that GadgetModelInfo's fn_801616CC returns, the motion of the
+ * same part, 3 and 0. Passing owner by const reference is inferred, as for fn_800C86A8. The
+ * collision data is const: BossCharaColli's object also passes the shape lists of the boss
+ * parameter tables (UnkBossParamRecord::field_0x0), which the boss files define as constant data
+ * in .rodata. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, void *collision,
-            _stMtnPlayWork *motion, u16 arg4, int arg5);
+fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, const void *collision,
+            _stMtnPlayWork *motion, int arg4, int arg5);
 }
 
 #endif
