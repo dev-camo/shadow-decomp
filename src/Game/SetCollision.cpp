@@ -14,6 +14,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -222,7 +223,7 @@ void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
 
 void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        fn_80175EEC(fn_80074470(), 6, false);
+        fn_80074470()->fn_80175EEC(6, false);
         m_state = 3;
     }
 }

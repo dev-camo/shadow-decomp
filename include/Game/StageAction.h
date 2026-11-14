@@ -1,27 +1,271 @@
 #ifndef GAME_STAGEACTION_H
 #define GAME_STAGEACTION_H
 
+#include <dolphin/types.h>
 #include "layout_check.h"
 
 namespace StageAction {
 
-/* StageAction::IAction (class name from RTTI): the only base of the StageAction classes. Its own
- * vtable and those of DeadAction, EndAction, EventAction, FlashbackAction, GoalAction, InitAction,
- * PauseAction, PlayAction, Result2PAction, SaveAction, ShowAction, TimeupAction and TryAgainAction
- * share its second virtual function (0x8013D37C), which returns false; ContinueAction and
- * RestartAction override it with a function that returns whether their word at 0x4 is 2. Its
- * meaning is unknown. Only the destructor and this function are declared. */
+/* StageAction::IAction (class name from RTTI): the only base of the StageAction classes. Its vtable
+ * (USA (GUPE8P) 0x80543CDC) has two slots and no destructor. The first, 0x8017458C, does nothing;
+ * every action class replaces it. The second, 0x8013D37C, returns false; ContinueAction and
+ * RestartAction each replace it with a function that returns whether their word at 0x4 is 2. The
+ * meaning of both is unknown. The destructor is implicit and therefore not virtual: the concrete
+ * destructors (for example InitAction's, 0x80205D10) store only their own vtable, as this compiler
+ * emits for a base without a declared destructor, while a declared protected ~IAction() {} adds a
+ * store of IAction's vtable (measured). The boost deleters in Game/StageAction.cpp destroy actions
+ * through their concrete classes. */
 class IAction {
   public:
-    virtual ~IAction();
+    virtual void fn_8017458C() {}
     virtual bool fn_8013D37C() {
         return false;
     }
 };
 
+/* The action classes (class names from RTTI) that the manager's fn_80174590 creates. Their
+ * constructors, destructors and overrides are defined elsewhere; the destructors are not virtual
+ * (the boost deleters call them directly). Every action's vtable replaces IAction's first function
+ * with its own (USA addresses in the comments); ContinueAction and RestartAction also
+ * replace the second. Sizes are the ones fn_80174590 allocates; the members are not recovered
+ * here. As safeguards for these partial views, copying and assignment are private and undefined;
+ * the original copy behaviour is not established. */
+class InitAction : public IAction {
+  public:
+    InitAction();
+    ~InitAction();
+
+    virtual void fn_8017458C(); /* 0x80205C70 */
+
+  private:
+    InitAction(const InitAction &);
+    InitAction &operator=(const InitAction &);
+};
+CHECK_SIZEOF(InitAction, 0x4);
+
+class PlayAction : public IAction {
+  public:
+    PlayAction();
+    ~PlayAction();
+
+    virtual void fn_8017458C(); /* 0x80205DDC */
+
+  private:
+    PlayAction(const PlayAction &);
+    PlayAction &operator=(const PlayAction &);
+};
+CHECK_SIZEOF(PlayAction, 0x4);
+
+class EventAction : public IAction {
+  public:
+    EventAction();
+    ~EventAction();
+
+    virtual void fn_8017458C(); /* 0x80204B20 */
+
+    /* Unclassified storage in the original 0x8-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0x8 - 0x4];
+
+  private:
+    EventAction(const EventAction &);
+    EventAction &operator=(const EventAction &);
+};
+CHECK_SIZEOF(EventAction, 0x8);
+
+class PauseAction : public IAction {
+  public:
+    PauseAction();
+    ~PauseAction();
+
+    virtual void fn_8017458C(); /* 0x80209024 */
+
+  private:
+    PauseAction(const PauseAction &);
+    PauseAction &operator=(const PauseAction &);
+};
+CHECK_SIZEOF(PauseAction, 0x4);
+
+class GoalAction : public IAction {
+  public:
+    GoalAction();
+    ~GoalAction();
+
+    virtual void fn_8017458C(); /* 0x8020523C */
+
+    /* Unclassified storage in the original 0x20-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0x20 - 0x4];
+
+  private:
+    GoalAction(const GoalAction &);
+    GoalAction &operator=(const GoalAction &);
+};
+CHECK_SIZEOF(GoalAction, 0x20);
+
+class RestartAction : public IAction {
+  public:
+    RestartAction();
+    ~RestartAction();
+
+    virtual void fn_8017458C(); /* 0x80205F28 */
+    virtual bool fn_8013D37C(); /* 0x80205F14 */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    RestartAction(const RestartAction &);
+    RestartAction &operator=(const RestartAction &);
+};
+CHECK_SIZEOF(RestartAction, 0xC);
+
+class ContinueAction : public IAction {
+  public:
+    ContinueAction();
+    ~ContinueAction();
+
+    virtual void fn_8017458C(); /* 0x802043AC */
+    virtual bool fn_8013D37C(); /* 0x80204398 */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    ContinueAction(const ContinueAction &);
+    ContinueAction &operator=(const ContinueAction &);
+};
+CHECK_SIZEOF(ContinueAction, 0xC);
+
+class DeadAction : public IAction {
+  public:
+    DeadAction();
+    ~DeadAction();
+
+    virtual void fn_8017458C(); /* 0x80204794 */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    DeadAction(const DeadAction &);
+    DeadAction &operator=(const DeadAction &);
+};
+CHECK_SIZEOF(DeadAction, 0xC);
+
+class SaveAction : public IAction {
+  public:
+    SaveAction();
+    ~SaveAction();
+
+    virtual void fn_8017458C(); /* 0x802E5C60 */
+
+    /* Unclassified storage in the original 0x10-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0x10 - 0x4];
+
+  private:
+    SaveAction(const SaveAction &);
+    SaveAction &operator=(const SaveAction &);
+};
+CHECK_SIZEOF(SaveAction, 0x10);
+
+class TryAgainAction : public IAction {
+  public:
+    TryAgainAction();
+    ~TryAgainAction();
+
+    virtual void fn_8017458C(); /* 0x802E5E0C */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    TryAgainAction(const TryAgainAction &);
+    TryAgainAction &operator=(const TryAgainAction &);
+};
+CHECK_SIZEOF(TryAgainAction, 0xC);
+
+class ShowAction : public IAction {
+  public:
+    ShowAction();
+    ~ShowAction();
+
+    virtual void fn_8017458C(); /* 0x8034897C */
+
+    /* Unclassified storage in the original 0x18-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0x18 - 0x4];
+
+  private:
+    ShowAction(const ShowAction &);
+    ShowAction &operator=(const ShowAction &);
+};
+CHECK_SIZEOF(ShowAction, 0x18);
+
+class FlashbackAction : public IAction {
+  public:
+    FlashbackAction();
+    ~FlashbackAction();
+
+    virtual void fn_8017458C(); /* 0x80353BF4 */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    FlashbackAction(const FlashbackAction &);
+    FlashbackAction &operator=(const FlashbackAction &);
+};
+CHECK_SIZEOF(FlashbackAction, 0xC);
+
+class Result2PAction : public IAction {
+  public:
+    Result2PAction();
+    ~Result2PAction();
+
+    virtual void fn_8017458C(); /* 0x803508EC */
+
+    /* Unclassified storage in the original 0x3C-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0x3C - 0x4];
+
+  private:
+    Result2PAction(const Result2PAction &);
+    Result2PAction &operator=(const Result2PAction &);
+};
+CHECK_SIZEOF(Result2PAction, 0x3C);
+
+class TimeupAction : public IAction {
+  public:
+    TimeupAction();
+    ~TimeupAction();
+
+    virtual void fn_8017458C(); /* 0x80351BDC */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    TimeupAction(const TimeupAction &);
+    TimeupAction &operator=(const TimeupAction &);
+};
+CHECK_SIZEOF(TimeupAction, 0xC);
+
+class EndAction : public IAction {
+  public:
+    EndAction();
+    ~EndAction();
+
+    virtual void fn_8017458C(); /* 0x80204950 */
+
+    /* Unclassified storage in the original 0xC-byte allocation. */
+    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+
+  private:
+    EndAction(const EndAction &);
+    EndAction &operator=(const EndAction &);
+};
+CHECK_SIZEOF(EndAction, 0xC);
+
 } // namespace StageAction
 
-/* The declared view only (a vtable pointer); the original base may hold more. */
+/* Only the vtable pointer: InitAction, PlayAction and PauseAction are 4-byte allocations. */
 CHECK_SIZEOF(StageAction::IAction, 0x4);
 
 #endif

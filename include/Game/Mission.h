@@ -90,7 +90,7 @@ class Mission {
      * to fn_8016D9D8. */
     void fn_8016AF4C();
     /* Unless the word at 0x8 of fn_80074470's manager is 9, passes 1 to the message manager's
-     * fn_802EBE68, then fn_80074470's manager, 6 and false to fn_80175EEC. */
+     * fn_802EBE68, then 6 and false to fn_80175EEC of fn_80074470's manager. */
     void fn_8016B058();
     /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
      * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages

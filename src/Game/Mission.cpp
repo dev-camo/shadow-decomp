@@ -216,7 +216,7 @@ void Mission::fn_8016B0AC() {
 void Mission::fn_8016B058() {
     if (fn_80074470()->field_0x8 != 9) {
         field_0x18.fn_802EBE68(1);
-        fn_80175EEC(fn_80074470(), 6, false);
+        fn_80074470()->fn_80175EEC(6, false);
     }
 }
 

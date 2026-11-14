@@ -1068,6 +1068,13 @@ Game/TPjsEventFolder.cpp:
 	.sdata      start:0x805E6860 end:0x805E6878
 	.sdata2     start:0x805F4DC8 end:0x805F4DD0
 
+Game/StageAction.cpp:
+	.text       start:0x80174504 end:0x80176BE4
+	.rodata     start:0x804C3DD8 end:0x804C47B8
+	.data       start:0x8052BB48 end:0x8052BDA8
+	.sdata      start:0x805E6878 end:0x805E6970
+	.sbss       start:0x805EF2D0 end:0x805EF310
+
 Game/EggPawn.cpp:
 	.text       start:0x8017B50C end:0x8017DBCC
 	.rodata     start:0x804C60A0 end:0x804C6828
