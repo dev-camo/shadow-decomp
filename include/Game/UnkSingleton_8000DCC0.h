@@ -4,25 +4,11 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The record that the object returned by fn_8000DCC0 points to (placeholder name; only the floats
- * at 0x68 and 0x6C, which RainEffect reads, and at 0x80 and 0x84 are mapped; the size is not
- * known). */
-struct UnkRecord_8000DCC0 {
-    /* 0x00 */ u8 field_0x0[0x68];
-    /* 0x68 */ float field_0x68;
-    /* 0x6C */ float field_0x6C;
-    /* 0x70 */ u8 field_0x70[0x80 - 0x70];
-    /* GiHPGaugeEnemyImpl does not draw its gauge when the gauge's depth is below field_0x80 or
-     * above field_0x84 (meanings unknown). */
-    /* 0x80 */ float field_0x80;
-    /* 0x84 */ float field_0x84;
-};
-CHECK_OFFSETOF(UnkRecord_8000DCC0, field_0x6C, 0x6C);
-CHECK_OFFSETOF(UnkRecord_8000DCC0, field_0x84, 0x84);
+struct RwCamera;
 
 /* The object that fn_8000DCC0 returns: a static object (at 0x8056EE5C in the USA release) that the
  * function constructs and registers for destruction on first use (behaviour inferred, as for
- * fn_80009548). Its first member points to the record above. The original class is unknown. */
+ * fn_80009548). The original class is unknown. */
 class UnkSingleton_8000DCC0 {
   public:
     /* Returns the int at 0x805F0174 in the USA release without reading the object: the index that
@@ -32,7 +18,9 @@ class UnkSingleton_8000DCC0 {
      * that fn_8000DCC0 returns, so it is declared as a member (inferred). */
     int fn_800623A0();
 
-    /* 0x00 */ UnkRecord_8000DCC0 *field_0x0;
+    /* A RenderWare camera: TFogSet passes it to the camera's near and far plane setters
+     * (fn_80485550 and fn_8048560C) and stores its fog distance at 0x88. */
+    /* 0x00 */ RwCamera *field_0x0;
 };
 
 extern "C" {

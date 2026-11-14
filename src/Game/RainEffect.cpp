@@ -23,6 +23,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
+#include "rw/rwcore.h"
 #include "layout_check.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -177,9 +178,8 @@ void RainEffect::UpdateProbe() {
 
 void RainEffect::UpdateModelMatrix() {
     /* The model takes the matrix of entry 0, moved by this distance from the matrix's translation
-     * towards the entry's vector at 0x14. Its x and y axes are scaled by twice the two floats of
-     * the fn_8000DCC0 record times the distance, so each float is a half extent per unit of
-     * distance (behaviour inferred). */
+     * towards the entry's vector at 0x14. Its x and y axes are scaled by twice the x and y of the
+     * view window of fn_8000DCC0's camera times the distance (behaviour inferred). */
     float distance = 1.1f;
     Fn8040Matrix34 matrix;
     Fn8040Vector3 matrixPosition;
@@ -192,10 +192,10 @@ void RainEffect::UpdateModelMatrix() {
     const Fn8040Vector3 &modelPosition = matrixPosition + direction;
     fn_8040FA20(&matrix, modelPosition);
 
-    UnkRecord_8000DCC0 *record = fn_8000DCC0()->field_0x0;
+    RwCamera *camera = fn_8000DCC0()->field_0x0;
 
-    fn_8040B720(&matrix, 2.0f * (record->field_0x68 * distance),
-                2.0f * (record->field_0x6C * distance), 1.0f);
+    fn_8040B720(&matrix, 2.0f * (camera->viewWindow.x * distance),
+                2.0f * (camera->viewWindow.y * distance), 1.0f);
     m_model->fn_801633DC(&matrix);
 }
 

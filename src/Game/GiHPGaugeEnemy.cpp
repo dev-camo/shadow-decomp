@@ -14,6 +14,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
+#include "rw/rwcore.h"
 
 using Chao::CSD::CNode;
 using Chao::CSD::CProject;
@@ -30,11 +31,11 @@ class GiHPGaugeEnemyImpl {
     ~GiHPGaugeEnemyImpl();
 
     /* Stores fn_8000F654's projection of the position in m_screenPosition. Returns false when its
-     * z is below field_0x80 or above field_0x84 of fn_8000DCC0's record, below the near distance
-     * or above the far distance, or when its x or y is outside the first rectangle of the screen's
-     * record (fn_80272E94). Otherwise it sets both scales to the scale distance divided by z,
-     * multiplies them by the first rectangle's width and height and divides them by the second
-     * rectangle's (fn_80272E7C), gives the scene the translation of the point from the first
+     * z is below the near plane or above the far plane of fn_8000DCC0's camera, below the near
+     * distance or above the far distance, or when its x or y is outside the first rectangle of the
+     * screen's record (fn_80272E94). Otherwise it sets both scales to the scale distance divided
+     * by z, multiplies them by the first rectangle's width and height and divides them by the
+     * second rectangle's (fn_80272E7C), gives the scene the translation of the point from the first
      * rectangle's corner and the two scales, and returns true. */
     bool PlaceScene(RCPtr<CScene> scene, int screen);
     /* Does nothing unless the scene has the nodes "outline", "outlinel" and "outliner". Otherwise
@@ -164,10 +165,10 @@ bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
 
     m_screenPosition = fn_8000F654(m_position, lbl_805F0170);
 
-    if (m_screenPosition.z < singleton->field_0x0->field_0x80) {
+    if (m_screenPosition.z < singleton->field_0x0->nearPlane) {
         return false;
     }
-    if (m_screenPosition.z > singleton->field_0x0->field_0x84) {
+    if (m_screenPosition.z > singleton->field_0x0->farPlane) {
         return false;
     }
     if (m_screenPosition.z < m_nearDistance) {
