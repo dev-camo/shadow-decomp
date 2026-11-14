@@ -11,9 +11,25 @@
  * name after 0x801CCBF4, where the manager copies the shared pointer that holds it; the original
  * class is not established). Its first two words hold a shared pointer to the camera mode that the
  * manager calls with it: the manager loads the first word as the object it calls (for example at
- * 0x80270298), or copies the pointer with 0x80009804 (at 0x802706BC) and calls the copy. Its other
- * members are not mapped. */
-struct UnkCameraModeEntry_801CCBF4;
+ * 0x80270298), or copies the pointer with 0x80009804 (at 0x802706BC) and calls the copy.
+ * Recovered view: only the word at 0xC is mapped (the shared pointer is not read through
+ * this view and is left as bytes); the size is not known. */
+struct UnkCameraModeEntry_801CCBF4 {
+    /* 0x00 */ u8 field_0x0[0xC];
+    /* PJSCamera::CameraModeTestPlayer's UnkSlot2 compares it with 0 as signed (0x801C60E4). */
+    /* 0x0C */ int field_0xC;
+
+  private:
+    /* Reconstruction safeguards: the native constructor, destructor, copy and assignment are not
+     * recovered. */
+    UnkCameraModeEntry_801CCBF4();
+    UnkCameraModeEntry_801CCBF4(const UnkCameraModeEntry_801CCBF4 &);
+    UnkCameraModeEntry_801CCBF4 &operator=(const UnkCameraModeEntry_801CCBF4 &);
+    ~UnkCameraModeEntry_801CCBF4();
+};
+CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0xC, 0xC);
+/* Checks only the recovered view; the complete native extent remains unknown. */
+CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x10);
 
 /* Three floats of the parameter block (placeholder name after the out-of-line copy of its member
  * at USA (GUPE8P) 0x801C0F74; the original class is unknown). The component names are inferred:
