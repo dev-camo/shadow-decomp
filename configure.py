@@ -2953,6 +2953,7 @@ config.libs = [
             # it the functions from SetTransform (0x800FA71C) on, and the code after this file,
             # start 4 bytes earlier.
             Object(NonMatching, "Game/ContainerHard.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ContainerUnbreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashRing.cpp", cflags=cflags_game_cpp),

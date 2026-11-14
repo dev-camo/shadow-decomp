@@ -1,0 +1,102 @@
+#ifndef GAME_CONTAINERUNBREAK_H
+#define GAME_CONTAINERUNBREAK_H
+
+#include "Game/CharCommand.h"
+#include "Game/ContainerBehavior.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetCharInfo.h"
+#include "Game/GadgetModelInfo.h"
+#include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+namespace Container {
+
+/* Container::ContainerUnbreak (class name from RTTI, with Task and Gadget as its bases; the
+ * gadget's descriptor is "UNBRK_CONTAINER"): a container that is a plain Gadget, not a
+ * GadgetPickup::PickupBase like ContainerNormal (see Game/Container.h). It passes its "kind"
+ * parameter to its model and moves the model with a ContainerBehavior (see
+ * Game/ContainerBehavior.h); its command handler only reacts to the SetTransparentCommand
+ * (behaviour inferred from the code). Method, member and constant names are inferred. */
+class ContainerUnbreak : public Gadget {
+  public:
+    /* The values of m_state (names inferred; the first two as in ContainerNormal). Only
+     * STATE_START and STATE_WAITING are entered by this class's code. */
+    enum State {
+        /* Entered by the constructor and ReadOwner. */
+        STATE_START = 0,
+        /* Entered by the update in STATE_START. */
+        STATE_WAITING = 1,
+        /* The update passes m_owner to fn_800C9B34 and sets Task flag 0x01 (the finished flag,
+         * inferred). */
+        STATE_FINISHED = 3
+    };
+
+    /* Zeroes m_kind and copies the owner's parameter block into it (fn_800C9DBC with 4 bytes, which
+     * copies only when the block has that size); builds m_charInfo (fn_8015CD90 with 4 and 4) and
+     * its command unit, installs OnCommand as the command unit's handler, loads the model from the
+     * resource 0xCD (fn_8015F9D8 with 0), copies m_kind to m_modelKind and passes it with 1 to the
+     * model's fn_80162A68, tries to attach m_charInfo to the model's "col" node (fn_80161F08; its
+     * result, false for example when the weak pointer has expired or no node has that name, is
+     * ignored), enters STATE_START and calls ReadOwner with m_owner and UpdateModelMatrix. */
+    ContainerUnbreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~ContainerUnbreak();
+    /* Advances the model when there is one, then by state: STATE_START, when m_behavior is null,
+     * allocates a ContainerBehavior and constructs it at m_charInfo's position (with a copy of the
+     * model pointer) only when the allocation succeeds, storing the result (null on failure) in
+     * m_behavior; when m_behavior exists it resets it to m_charInfo's position and rotation. Either
+     * way STATE_START then enters STATE_WAITING unconditionally. STATE_WAITING, while there
+     * is a behaviour, lowers m_charInfo's position y by 10, passes the position and rotation to the
+     * behaviour, updates it, copies its position back and raises y by 10 again; STATE_FINISHED
+     * passes m_owner to fn_800C9B34 and sets Task flag 0x01. Last it calls UpdateModelMatrix. */
+    virtual void UpdateBody(float dt);
+    /* Calls ReadOwner. When there is a model: if m_kind differs from m_modelKind, stores the
+     * model's fn_801625D8(m_kind, 0) in m_modelKind and in m_kind and passes m_kind to fn_800C9D68
+     * with 4 bytes, which writes it to the owner's parameter block only when the block has that
+     * size (and otherwise flags the owner); the two fields are updated either way. Then it calls
+     * UpdateModelMatrix and the model's fn_8016108C. */
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* The descriptor's factory: creates the gadget under task layer 11 (only when the allocation
+     * succeeds; the result is not kept). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Copies the owner's position and rotation (fn_800C9F14, fn_800C9ED4) to m_charInfo and its
+     * parameter block into m_kind (fn_800C9DBC with 4 bytes, as in the constructor), raises the
+     * position y by 10 and enters STATE_START. It does not test m_charInfo for null. */
+    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* When there is a model, places it at m_charInfo's position, turned about the y axis by the
+     * rotation's y (x and z are not used). */
+    void UpdateModelMatrix();
+    /* m_charInfo's command handler. A SetTransparentCommand (0x17) passes the model and its alpha
+     * to fn_8015FDD8 when the alpha is below 1, and the model to fn_8015FD10 otherwise (each only
+     * when there is a model); every other command is ignored. It does not set a bit in the
+     * command's flags. */
+    void OnCommand(CharCommand &command);
+
+    static const char *s_name;
+
+    /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
+    /* The gadget's one parameter, "kind" (name from its parameter table). The constructor passes
+     * it to the model's fn_80162A68 (a lookup by id; the result is not used) and ResetFromOwner
+     * to fn_801625D8 (an index, wrapped to the model's range). */
+    /* 0x40 */ s32 m_kind;
+    /* The kind last passed to the model (in ResetFromOwner, the index fn_801625D8 returned). */
+    /* 0x44 */ s32 m_modelKind;
+    /* 0x48 */ boost::shared_ptr<ContainerBehavior> m_behavior;
+    /* 0x50 */ s32 m_state; /* a State */
+
+  private:
+    /* Reconstruction safeguard: Task's constructor links the task into its parent's children (when
+     * it has a parent), and the constructor binds OnCommand to this object in m_charInfo's command
+     * unit, so a member-wise copy would keep the original's tree links and share m_charInfo, whose
+     * handler still calls the original. Declared and not defined. */
+    ContainerUnbreak(const ContainerUnbreak &);
+    ContainerUnbreak &operator=(const ContainerUnbreak &);
+};
+CHECK_SIZEOF(ContainerUnbreak, 0x58);
+
+} // namespace Container
+
+#endif

@@ -487,6 +487,14 @@ Game/ContainerHard.cpp:
 	.sbss       start:0x805EFAC0 end:0x805EFB10
 	.sdata2     start:0x805F47C8 end:0x805F4840
 
+Game/ContainerUnbreak.cpp:
+	.text       start:0x800FC17C end:0x800FCDD0
+	.rodata     start:0x804BB7F0 end:0x804BB900
+	.data       start:0x80526868 end:0x80526928
+	.sdata      start:0x805E6690 end:0x805E66B8
+	.sbss       start:0x805EFB10 end:0x805EFB28
+	.sdata2     start:0x805F4840 end:0x805F4868
+
 Game/ContainerWeapon.cpp:
 	.text       start:0x800FCDD0 end:0x800FF3D8
 	.rodata     start:0x804BB900 end:0x804BBCC0
