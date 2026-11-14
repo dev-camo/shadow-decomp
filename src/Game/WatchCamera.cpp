@@ -20,6 +20,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
+#include "rw/rwcore.h"
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -429,10 +430,10 @@ void Monitor::Update(float dt) {
         const Fn8040Vector3 &modelPosition = matrixPosition + direction;
         fn_8040FA20(&matrix, modelPosition);
 
-        UnkRecord_8000DCC0 *record = fn_8000DCC0()->field_0x0;
+        RwCamera *camera = fn_8000DCC0()->field_0x0;
 
-        fn_8040B720(&matrix, 2.0f * (record->field_0x68 * distance),
-                    2.0f * (record->field_0x6C * distance), 1.0f);
+        fn_8040B720(&matrix, 2.0f * (camera->viewWindow.x * distance),
+                    2.0f * (camera->viewWindow.y * distance), 1.0f);
         m_model->fn_801633DC(&matrix);
     }
 }
