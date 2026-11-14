@@ -33,7 +33,8 @@ extern "C" {
  * SECRET CONTAINER gadget's container (Game/ContainerSecret.h) calls it in the same way, with 0,
  * 6 and its "weapon" parameter in place of the three parameters, and the WEAPON_CONTAINER
  * gadget's container (Game/ContainerWeapon.h) with its "kind" parameter, 2 and its "weapon"
- * parameter. The result is not kept. */
+ * parameter. The HRD_CONTAINER gadget's container (Game/ContainerHard.h) calls it as the
+ * CONTAINER's does. The result is not kept. */
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
                  int value, const Fn8040Vector3 *position, const UnkRotation3 *angles,

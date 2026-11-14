@@ -68,8 +68,8 @@ class Container : public VacuumObject {
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The CONTAINER's or HRD_CONTAINER's "model", "select" and "value" parameters (see
-     * Container.h), 0, 6 and the "weapon" parameter (see ContainerSecret.h), or the "kind"
-     * parameter, 2 and the "weapon" parameter (see ContainerWeapon.h). */
+     * Container.h and ContainerHard.h), 0, 6 and the "weapon" parameter (see ContainerSecret.h), or
+     * the "kind" parameter, 2 and the "weapon" parameter (see ContainerWeapon.h). */
     /* 0x34 */ s32 m_modelIndex;
     /* 0x38 */ s32 m_select;
     /* 0x3C */ s32 m_value;
@@ -84,14 +84,14 @@ CHECK_SIZEOF(Container, 0x48);
 /* Builds a VacuumContainer::Container from command, model, modelIndex, select, value and eventId
  * and keeps it in a shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and
  * the calls below are still made through it); passes position and rotation to its virtual
- * fn_802382E0 and fn_80238268, passes 0x252 to its fn_802380C4, calls its ChooseAxes and creates
- * a VacuumObjectTask for it, which is constructed only when the task's own allocation succeeds
+ * fn_802382E0 and fn_80238268, passes 0x252 to its fn_802380C4, calls its ChooseAxes and creates a
+ * VacuumObjectTask for it, which is constructed only when the task's own allocation succeeds
  * (behaviour inferred from the body; the original name is unknown). The CONTAINER gadget's
  * container calls it for a VacuumCommand, with its "model", "select" and "value" parameters, its
- * own position and rotation and an id; the SECRET CONTAINER gadget's container
- * (Game/ContainerSecret.h) passes 0, 6 and its "weapon" parameter in place of the three
- * parameters, and the WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) its "kind"
- * parameter, 2 and its "weapon" parameter.
+ * own position and rotation and an id, and so does the HRD_CONTAINER gadget's container
+ * (Game/ContainerHard.h); the SECRET CONTAINER gadget's container (Game/ContainerSecret.h) passes
+ * 0, 6 and its "weapon" parameter in place of the three parameters, and the WEAPON_CONTAINER
+ * gadget's container (Game/ContainerWeapon.h) its "kind" parameter, 2 and its "weapon" parameter.
  *
  * The signature is inferred: the bytes give the eight integer register arguments, but not the
  * parameter types, the pointer or reference spellings or the const qualifiers. */
