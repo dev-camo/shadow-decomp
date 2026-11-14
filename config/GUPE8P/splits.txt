@@ -1033,6 +1033,12 @@ Game/fn_80162804.cpp:
 Game/fn_80165EFC.cpp:
 	.text       start:0x80165EFC end:0x80165F7C
 
+Game/CountMission.cpp:
+	.text       start:0x8016AA90 end:0x8016AF38
+	.rodata     start:0x804C2FE8 end:0x804C3018
+	.data       start:0x8052B740 end:0x8052B7C8
+	.sdata      start:0x805E6730 end:0x805E6740
+
 Game/EggPawnAI.cpp:
 	.text       start:0x8017DBCC end:0x8017EDE4
 	.rodata     start:0x804C6828 end:0x804C6A68

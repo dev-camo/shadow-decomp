@@ -26,8 +26,12 @@ class Mission {
     virtual ~Mission();
     /* Returns 0 here, 2 for a CountMission, 4 for a TimerMission and 6 for a TimerCountMission. */
     virtual int fn_8016AF38();
-    /* Returns 0 here and 1 for a TimerMission. */
-    virtual int fn_8016AA90();
+    /* Returns 0 here and 1 for a TimerMission. This and fn_8016AA98 are defined in the class: the
+     * linked copies (USA 0x8016AA90, 0x8016AA98) lie at the start of CountMission's code, where
+     * that object emits its own copies of them for its vtable. */
+    virtual int fn_8016AA90() {
+        return 0;
+    }
     /* Returns a float constant here and a TimerMission's float at 0x8. */
     virtual float fn_8016B228();
     /* Here, with which 0, whether the state at 0xC is 1, otherwise whether it is 2; a CountMission
@@ -62,7 +66,7 @@ class Mission {
     virtual void fn_8016AF48();
     /* Empty here; a TimerMission passes the float at 0xA0 of lbl_8057D6A0 to its message manager
      * (fn_802EF224) and may then call fn_8016B270. */
-    virtual void fn_8016AA98();
+    virtual void fn_8016AA98() {}
 
     /* Declared as members (inferred): CountMission's fn_8016B220 and fn_8016B224 (USA
      * 0x8016AB90, 0x8016AC28) pass them their virtual base Mission pointer without the null test
