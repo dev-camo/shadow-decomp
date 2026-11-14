@@ -59,7 +59,12 @@ class EnemyStatFunc {
     virtual unsigned char fn_8017B728();       // 0x40
     virtual bool fn_801A8494();                // 0x44
     virtual unsigned char fn_8017B730();       // 0x48
-    virtual unsigned char fn_8017B738();       // 0x4C
+    // 0x4C and 0x80 are defined in the class like 0x28: the DOL keeps the GunSoldierAI file's
+    // copies (0x80187810 and 0x8018795C, USA), which follow their first callers there; the copy
+    // of this class's vtable at 0x805316AC lists them.
+    virtual unsigned char fn_8017B738() {
+        return 0;
+    }
     virtual unsigned char fn_8017B740();       // 0x50
     virtual unsigned char fn_8017B748();       // 0x54
     virtual unsigned char fn_8017B750();       // 0x58
@@ -79,7 +84,7 @@ class EnemyStatFunc {
     // 0x7C and 0x90 are defined in the class: the DOL keeps the BkWormAI file's copies
     // (0x80182840 and 0x8018283C, USA), which follow their first caller there.
     virtual void fn_8017B7D8(unsigned char, unsigned char) {}      // 0x7C
-    virtual void fn_8017B788(unsigned char);                       // 0x80
+    virtual void fn_8017B788(unsigned char) {}                     // 0x80
     virtual void fn_8017B790(unsigned int);                        // 0x84; raw word setter
     virtual void fn_8017B7B4(unsigned int);                        // 0x88; raw word setter
     virtual void fn_8017B7FC(bool);                                // 0x8C; boolean choice

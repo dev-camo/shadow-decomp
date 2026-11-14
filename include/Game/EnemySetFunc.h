@@ -16,7 +16,10 @@ class EnemySetFunc {
     // follows its first caller there; this class's vtable lists it.
     /* 0x10 */ virtual void fn_80180BE4() {}
     /* 0x14 */ virtual void fn_8019B358();
-    /* 0x18 */ virtual void fn_80187CB8();
+    /* Defined in the class like slot 0x2C: the DOL keeps the GunSoldierAI file's copy
+     * (0x80187CB8, USA), which follows its first caller there; this class's vtable (0x8053A450,
+     * USA) lists it. */
+    /* 0x18 */ virtual void fn_80187CB8() {}
     /* 0x1C */ virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
     /* 0x20 */ virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
     /* 0x24 */ virtual void fn_8019B364(float);

@@ -10,7 +10,11 @@ class EnemyMoveFunc {
   public:
     /* 0x08 */ virtual void fn_8019B438();
     /* 0x0C */ virtual void fn_8019B43C(float deltaTime);
-    /* 0x10 */ virtual bool fn_80187CBC();
+    /* Defined in the class like slot 0x24: the DOL keeps the GunSoldierAI file's copy (0x80187CBC,
+     * USA), which follows its first caller there; this class's vtable lists it. */
+    /* 0x10 */ virtual bool fn_80187CBC() {
+        return false;
+    }
     /* 0x14 */ virtual bool fn_8019B440();
     /* 0x18 */ virtual bool fn_8019588C();
     /* 0x1C */ virtual bool fn_8019B448();
