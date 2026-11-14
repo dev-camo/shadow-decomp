@@ -5,9 +5,15 @@
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
+class CharCommand;
+class CharInfo;
 class SetAdapterState;
 class UnkGadgetOwner_800C9CD0;
 class UnkOwnerManager_800C9B84;
+
+namespace boost {
+template <class T> class shared_ptr;
+}
 
 extern "C" {
 /* Owner lists indexed by the byte id; original names are unknown. */
@@ -16,6 +22,9 @@ UnkGadgetOwner_800C9CD0 *fn_800CB560(UnkOwnerManager_800C9B84 *manager, int id);
 /* Passes the manager's word at 0x0 to fn_800CA098 when it is not null (behaviour from its body;
  * the SAVEPOINT gadget calls it when it saves). */
 void fn_800CB508(UnkOwnerManager_800C9B84 *manager);
+/* Passes id and owner on to the manager's field_0x0 when it is set; fn_800C9B34 calls it with
+ * the byte at 0x22 of the owner's record (behaviour from its body). */
+void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, UnkGadgetOwner_800C9CD0 *owner);
 /* Returns the unsigned 16-bit kind stored in the owner's record. */
 u16 fn_800C9D24(UnkGadgetOwner_800C9CD0 *owner);
 /* Copy the owner's position, its rotation converted from degrees to radians, and its byte at
@@ -88,9 +97,33 @@ bool fn_800C9870(UnkGadgetOwner_800C9CD0 *owner);
 /* Sets bit 0x20000000 of the word at 0x18 of the record that owner points to (behaviour inferred
  * from its body). */
 void fn_800C9690(UnkGadgetOwner_800C9CD0 *owner);
+/* Bit 0 of the flags object that fn_800C9A64 tests: fn_800C96CC sets it, fn_800C96A4 clears it,
+ * and fn_800C96F4 and fn_800C9718 clear every bit (behaviour from their bodies; code at
+ * 0x800C9F68-0x800CBC1C in USA (GUPE8P) calls them). */
+void fn_800C96A4();
+void fn_800C96CC();
+void fn_800C96F4();
+void fn_800C9718();
+/* Passes command to the owner's character info (m_charInfo) when it still exists, and deletes it
+ * otherwise; does nothing when command is null (behaviour from its body). */
+void fn_800C973C(UnkGadgetOwner_800C9CD0 *owner, CharCommand *command);
+/* Stores charInfo in the owner's m_charInfo (behaviour from its body). */
+void fn_800C97F8(UnkGadgetOwner_800C9CD0 *owner, boost::shared_ptr<CharInfo> charInfo);
+/* Clears the owner's m_record, m_prev, m_next and m_task, sets field_0x10 to -1, resets
+ * m_charInfo, and deletes m_adapterState and clears it when it is set (behaviour from its
+ * body). */
+void fn_800C99EC(UnkGadgetOwner_800C9CD0 *owner);
+/* Reads the type descriptor lbl_8052B080[field_0x10] without testing the index or the entry, so
+ * field_0x10 must index the table and name a descriptor that is not null. Returns null when that
+ * descriptor's params pointer is null; otherwise reads the owner's record (which must then be
+ * attached) and returns its parameter block, or null when the record has none (behaviour from
+ * its body). */
+void *fn_800C9D30(UnkGadgetOwner_800C9CD0 *owner);
 /* Stores 100 times the unsigned byte at 0x23 of the record that owner points to in *value
  * (behaviour from its body). */
 void fn_800C9E18(UnkGadgetOwner_800C9CD0 *owner, float *value);
+/* Clears bits in the word at 0x18 of the record that owner points to (behaviour from its body). */
+void fn_800C9E9C(UnkGadgetOwner_800C9CD0 *owner, u32 bits);
 }
 
 /* Gadget (class name from RTTI): a stage object task registered with an owner object. */

@@ -271,6 +271,16 @@ Game/MotionSequenceModule.cpp:
 	.text       start:0x800C9560 end:0x800C9A78
 	.sdata2     start:0x805F4138 end:0x805F4148
 
+Game/fn_800C9690.cpp:
+	.text       start:0x800C9A78 end:0x800CA350
+	.ctors      start:0x804AAD58 end:0x804AAD5C
+	.rodata     start:0x804B7758 end:0x804B7768
+	.data       start:0x80523D20 end:0x80523D30
+	.bss        start:0x8057B928 end:0x8057B938
+	.sdata      start:0x805E5E58 end:0x805E5E60
+	.sbss       start:0x805EF770 end:0x805EF788
+	.sdata2     start:0x805F4148 end:0x805F4160
+
 Game/FleetHolder.cpp:
 	.text       start:0x800CC004 end:0x800D2554
 	.ctors      start:0x804AAD60 end:0x804AAD64
