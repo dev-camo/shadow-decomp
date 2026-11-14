@@ -11,6 +11,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074470.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -91,7 +92,7 @@ bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
         MotionRange range;
         fn_80415D40(m_heavyDog0410Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            fn_80175EEC(fn_80074470(), 6, false);
+            fn_80074470()->fn_80175EEC(6, false);
             field_0x18 = 1;
         }
     }

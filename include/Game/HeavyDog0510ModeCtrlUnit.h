@@ -10,6 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -337,7 +338,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
 
             fn_80415D40(m_heavyDog0510Param->field_0x3C, 0, &range);
             if (range.currentFrame > range.endFrame - 60.0f) {
-                fn_80175EEC(fn_80074470(), 6, false);
+                fn_80074470()->fn_80175EEC(6, false);
                 field_0x10 = true;
             }
         }

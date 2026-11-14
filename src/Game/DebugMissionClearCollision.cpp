@@ -15,6 +15,7 @@
  * reproduces. */
 #include "Game/TNumEdit.h"
 #include "Game/UnkActor_800740E4.h"
+#include "Game/UnkManager_80074470.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -112,7 +113,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             u32 type = m_params.type;
 
             if (type == 3) {
-                fn_80175EEC(fn_80074470(), 6, false);
+                fn_80074470()->fn_80175EEC(6, false);
                 fn_800C9B34(m_owner);
                 m_flags |= 1;
                 return;

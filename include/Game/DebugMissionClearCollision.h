@@ -6,17 +6,6 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkManager_80074470;
-
-extern "C" {
-/* Returns the manager (behaviour inferred): constructs a function-local static manager on first
- * use, registers its destructor and caches its address in a static pointer, as fn_80074194 does. */
-UnkManager_80074470 *fn_80074470(void);
-/* Stores id in the manager's word at 0xC unless the byte at 0x17 + id is set, or the byte at 0x14
- * is set and flag is false (behaviour inferred from its body; the parameter types are inferred). */
-void fn_80175EEC(UnkManager_80074470 *manager, int id, bool flag);
-}
-
 /* The gadget parameter in the order of the descriptor's table. */
 struct DebugMissionClearCollisionParams {
     /* 0x0 */ u32 type; /* the parameter "0:DK 1:NM 2:HR 3:BOSS" */

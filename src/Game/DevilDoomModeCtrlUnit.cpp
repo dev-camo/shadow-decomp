@@ -10,6 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -49,7 +50,7 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
                 MotionRange range;
                 fn_80415D40(m_devilDoomParam->field_0x3C, 0, &range);
                 if (range.currentFrame > range.endFrame - 60.0f) {
-                    fn_80175EEC(fn_80074470(), 6, false);
+                    fn_80074470()->fn_80175EEC(6, false);
                     field_0xC = 1;
                 }
             }
