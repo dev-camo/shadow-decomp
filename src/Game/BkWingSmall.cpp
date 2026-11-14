@@ -49,12 +49,12 @@ int BkWingSmallBase::fn_80191A58() {
 void BkWingSmallBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = fn_800122D4();
     int key = Enemy::field_0x24;
-    void *resourceData = fn_80012684(resources, key, 4);
+    unsigned int resourceId = fn_80012684(resources, key, 4);
     u32 resourceValue = fn_80012608(resources, key, 6);
     Unk801A35ACDescriptor parts;
     parts.m_entries = lbl_805F5388;
     parts.m_count = 1;
-    EnemyDispCommon::field_0x14 = fn_802CDB08(key, &parts, resourceData, resourceValue);
+    EnemyDispCommon::field_0x14 = fn_802CDB08(key, &parts, resourceId, resourceValue);
 }
 
 void BkWingSmallBase::fn_8019B3A8(float dt) {

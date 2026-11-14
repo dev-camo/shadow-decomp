@@ -308,12 +308,12 @@ void EggPawnBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 void EggPawnBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = fn_800122D4();
     int key = Enemy::field_0x24;
-    void *resourceData = fn_80012684(resources, key, 5);
+    unsigned int resourceId = fn_80012684(resources, key, 5);
     u32 resourceValue = fn_80012608(resources, key, 7);
     Unk801A35ACDescriptor parts;
     parts.m_entries = lbl_805F4F48;
     parts.m_count = 1;
-    EnemyDispCommon::field_0x14 = fn_802CDB08(key, &parts, resourceData, resourceValue);
+    EnemyDispCommon::field_0x14 = fn_802CDB08(key, &parts, resourceId, resourceValue);
 }
 
 boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {

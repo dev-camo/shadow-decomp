@@ -420,7 +420,7 @@ void ShadowMotion::fn_800B4754() {
 void ShadowMotion::fn_800B44B4() {
     UnkResourceManager_800122D4 *manager = fn_800122D4();
     fn_80078C4C(m_owner.get());
-    void *pack =
+    unsigned int packId =
         fn_80012684(manager, field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
     field_0x3E0 =
         fn_80012608(manager, field_0x7EC.field_0x68.field_0x0, field_0x7EC.field_0x68.field_0x4);
@@ -434,7 +434,7 @@ void ShadowMotion::fn_800B44B4() {
         fn_80038198(clump, fn_800AA584());
     }
     /* The motion pack's resource value is the id of its bone data. */
-    field_0x3E8 = fn_8041B908(reinterpret_cast<unsigned int>(pack), 2);
+    field_0x3E8 = fn_8041B908(packId, 2);
     if (field_0x3E8 != 0) {
         if (clump != 0) {
             field_0x45C = new Unk80015A7C(clump, field_0x3E8);
