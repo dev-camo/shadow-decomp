@@ -1183,6 +1183,13 @@ Game/CameraModeFixEye.cpp:
 	.data       start:0x8053BF58 end:0x8053BF98
 	.sdata      start:0x805E8610 end:0x805E8628
 
+Game/CameraModeFixEye2.cpp:
+	.text       start:0x801C0C9C end:0x801C0FE0
+	.rodata     start:0x804CE8E8 end:0x804CE950
+	.data       start:0x8053BF98 end:0x8053BFD8
+	.sdata      start:0x805E8628 end:0x805E8640
+	.sdata2     start:0x805F5B50 end:0x805F5B58
+
 Game/CameraModeLookFront.cpp:
 	.text       start:0x801C4D60 end:0x801C55D4
 	.ctors      start:0x804A9DC8 end:0x804A9DCC
