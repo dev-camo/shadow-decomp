@@ -1039,6 +1039,15 @@ Game/fn_801989D4.cpp:
 	.text       start:0x80198D54 end:0x80198F60
 	.sdata2     start:0x805F5CD0 end:0x805F5CD8
 
+Game/EnemyCharInfo.cpp:
+	.text       start:0x801A00DC end:0x801A0840
+	.ctors      start:0x804AA3E8 end:0x804AA3EC
+	.rodata     start:0x804CC158 end:0x804CC218
+	.data       start:0x8053AF30 end:0x8053AF90
+	.sdata      start:0x805E8778 end:0x805E87A0
+	.sbss       start:0x805EFD10 end:0x805EFD20
+	.sdata2     start:0x805F5D88 end:0x805F5DB0
+
 Game/fn_801A04C0.cpp:
 	.text       start:0x801A0840 end:0x801A0854
 	.rodata     start:0x804CC218 end:0x804CC6D0
