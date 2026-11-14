@@ -38,7 +38,10 @@
 // args, arity, sig and arg1_type. The configuration macros are resolved for MWCC
 // (BOOST_NO_SFINAE), and BOOST_ASSERT is resolved for an NDEBUG build, so the
 // checks in the int constructor and assignment are left out. The bodies stay in the classes as in
-// Boost: the game's inlining depends on them (see cflags_game_cpp in configure.py).
+// Boost: the game's inlining depends on them (see cflags_game_cpp in configure.py). The exception
+// is operator(), which Boost defines after the class for compilers other than MSVC 6.0 and
+// earlier: the game emits its copies after a file's own functions, among the other template
+// functions it emits out of line.
 
 #include "boost/utility/addressof.hpp"
 #include "boost/throw_exception.hpp"
@@ -297,13 +300,7 @@ class function1 : public function_base {
         return *this;
     }
 
-    result_type operator()(T0 a0) const {
-        if (this->empty()) {
-            boost::throw_exception(bad_function_call());
-        }
-        internal_result_type result = invoker(this->functor, a0);
-        return static_cast<result_type>(result);
-    }
+    result_type operator()(T0 a0) const;
 
     void swap(function1 &other) {
         if (&other == this)
@@ -385,6 +382,16 @@ class function1 : public function_base {
 template <typename R, typename T0, typename Allocator>
 inline void swap(function1<R, T0, Allocator> &f1, function1<R, T0, Allocator> &f2) {
     f1.swap(f2);
+}
+
+template <typename R, typename T0, typename Allocator>
+typename function1<R, T0, Allocator>::result_type
+function1<R, T0, Allocator>::operator()(T0 a0) const {
+    if (this->empty()) {
+        boost::throw_exception(bad_function_call());
+    }
+    internal_result_type result = invoker(this->functor, a0);
+    return static_cast<result_type>(result);
 }
 
 // Poison comparisons between boost::function objects of the same type.
