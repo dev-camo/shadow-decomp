@@ -959,6 +959,11 @@ Game/fn_801989D4.cpp:
 	.text       start:0x80198D90 end:0x80198F9C
 	.sdata2     start:0x805F6750 end:0x805F6758
 
+Game/fn_801A04C0.cpp:
+	.text       start:0x801A087C end:0x801A0890
+	.rodata     start:0x804CCC50 end:0x804CD108
+	.sdata2     start:0x805F6830 end:0x805F6838
+
 Game/fn_801A1FA0.cpp:
 	.text       start:0x801A235C end:0x801A3968
 	.rodata     start:0x804CD1F8 end:0x804CD2A8
