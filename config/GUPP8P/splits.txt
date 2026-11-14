@@ -1036,6 +1036,13 @@ Game/BossRender.cpp:
 	.sdata      start:0x805E7AB8 end:0x805E7AC8
 	.sdata2     start:0x805F5F58 end:0x805F5F70
 
+Game/BossTarget.cpp:
+	.text       start:0x8017B010 end:0x8017B8C0
+	.rodata     start:0x804C7140 end:0x804C7150
+	.data       start:0x8052CFE8 end:0x8052D008
+	.sdata      start:0x805E7AC8 end:0x805E7AD8
+	.sdata2     start:0x805F5F70 end:0x805F5F80
+
 Game/EggPawn.cpp:
 	.text       start:0x8017B8C0 end:0x8017DF80
 	.rodata     start:0x804C7150 end:0x804C78D8
