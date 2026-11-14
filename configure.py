@@ -2984,6 +2984,7 @@ config.libs = [
             Object(Matching, "Game/Magma.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BossMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
