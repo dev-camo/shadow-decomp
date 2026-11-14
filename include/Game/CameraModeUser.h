@@ -308,6 +308,14 @@ void fn_8000A508(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *offs
  * the y axis by angles->y, and stores angles->z in the float after the points (behaviour from
  * its body, which passes the points and the float to fn_8000A588). */
 void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotation3 *angles);
+/* Returns the record's end point minus its start point, the vector at 0xC minus the vector at 0x0
+ * (behaviour from its body, which calls fn_8040CD74). The record type is inferred from the
+ * callers, for example in USA (GUPE8P): PJSCamera::CameraModeSetCamEdit passes its own record
+ * (0x801C5824, 0x801C59D4), fn_8000A304 its camera mode argument (0x8000A324) and fn_801C21D8
+ * the record at 0x74 of its first argument (0x801C2300), but fn_8000A610 passes on its vector
+ * pointer (0x8000A62C) and the caller at 0x80093F9C the address 0x9C bytes into the entry that
+ * fn_8000D0F0 returns. */
+Fn8040Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points);
 /* Copies up into the vector at 0x24 of the camera mode's record (behaviour from its body). The
  * Coaster gadget passes the up direction of the path that its follower moves along (inferred). */
 void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *up);
