@@ -54,11 +54,14 @@ class EnemyDispFunc {
     virtual Fn8040Matrix34 *fn_8019448C(unsigned int); // 0x24
     virtual Fn8040Vector3 fn_8019B3BC();               // 0x28
     virtual Fn8040Vector3 fn_8019B3DC();               // 0x2C
-    virtual void fn_80188E0C(float);                   // 0x30
-    virtual float fn_8019B3FC();                       // 0x34
+    // 0x30; slots 0x30 and 0x3C are defined in the class like 0x1C: the DOL keeps the
+    // SoldierCommonAI file's copy of 0x30 (0x80188E0C, USA) and the BkSoldierAI file's of 0x3C
+    // (0x8017F234), which follow their first callers there; this class's vtable lists them.
+    virtual void fn_80188E0C(float) {}
+    virtual float fn_8019B3FC(); // 0x34
     // 0x38; the second vector is taken by value: BkWingSmallBase copies it before the call.
     virtual void fn_8019B404(const Fn8040Vector3 &, UnkRotation3);
-    virtual void fn_8017F234(bool);                              // 0x3C
+    virtual void fn_8017F234(bool) {}                            // 0x3C
     virtual void fn_8019B408(EnemyMotionEventArg &event);        // 0x40
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event); // 0x44
     virtual void fn_8019B414();                                  // 0x48

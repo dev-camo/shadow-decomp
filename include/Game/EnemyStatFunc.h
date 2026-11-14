@@ -36,7 +36,12 @@ class EnemyStatFunc {
     virtual int fn_8017B6F8() const {
         return -1;
     }
-    virtual unsigned char fn_8017B708();  // 0x28
+    // 0x28; defined in the class like 0x20 and 0x2C: the DOL keeps the BkSoldierAI file's copy
+    // (0x8017FA70, USA), which follows its first caller there; the copy of this class's vtable at
+    // 0x805316AC lists it.
+    virtual unsigned char fn_8017B708() {
+        return 0;
+    }
     virtual unsigned char fn_8017B700() { // 0x2C
         return 0;
     }
@@ -44,7 +49,11 @@ class EnemyStatFunc {
     // file's copies (0x8017C3C4, 0x8017C3C0 and 0x8017C758, USA), which follow their first callers
     // there.
     virtual void fn_8017B710(unsigned char) {} // 0x30
-    virtual unsigned char fn_8017B720();       // 0x34
+    // 0x34; defined in the class like 0x28: the DOL keeps the BkSoldierAI file's copy (0x801801A4,
+    // USA), which the copy of this class's vtable at 0x805316AC lists.
+    virtual unsigned char fn_8017B720() {
+        return 0;
+    }
     virtual void fn_801A7FA0();                // 0x38
     virtual void fn_8017B718(unsigned char) {} // 0x3C
     virtual unsigned char fn_8017B728();       // 0x40
