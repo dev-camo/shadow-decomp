@@ -451,6 +451,14 @@ Game/ContainerBehavior.cpp:
 	.sdata      start:0x805E5B98 end:0x805E5BA0
 	.sdata2     start:0x805F3D30 end:0x805F3D48
 
+Game/ContainerWeapon.cpp:
+	.text       start:0x800FCD94 end:0x800FF39C
+	.rodata     start:0x804BAEC8 end:0x804BB288
+	.data       start:0x80525EA8 end:0x80526030
+	.sdata      start:0x805E5C18 end:0x805E5C68
+	.sbss       start:0x805EF088 end:0x805EF0C8
+	.sdata2     start:0x805F3DE8 end:0x805F3E20
+
 Game/DashPanel.cpp:
 	.text       start:0x800FF39C end:0x80100544
 	.rodata     start:0x804BB288 end:0x804BB418
