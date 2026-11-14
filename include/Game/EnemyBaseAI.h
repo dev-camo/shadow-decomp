@@ -3,6 +3,7 @@
 
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/EnemyReferer.h"
+#include "Game/TEnemyAIState.h"
 #include "layout_check.h"
 
 class CharCommand;
@@ -84,5 +85,26 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
 CHECK_OFFSETOF(EnemyBaseAI, field_0x20, 0x20);
 CHECK_OFFSETOF(EnemyBaseAI, field_0x70, 0x70);
 CHECK_SIZEOF(EnemyBaseAI, 0x78);
+
+/* Original RTTI name: a state that the enemy AI classes share. It has one instance, constructed on
+ * first use by its accessor (name inferred); the constructor (0x8019FB1C) and slots 0x0C-0x18
+ * (0x8019FB0C, 0x8019C3C4, 0x8019C188, 0x8019C184) are defined elsewhere. */
+class EnemyAIState_EnemyBaseAI_Caution : public TEnemyAIState {
+  public:
+    EnemyAIState_EnemyBaseAI_Caution();
+    virtual ~EnemyAIState_EnemyBaseAI_Caution() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_EnemyBaseAI_Caution *Instance() {
+        static EnemyAIState_EnemyBaseAI_Caution instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Caution, 0x8);
 
 #endif
