@@ -50,4 +50,8 @@ struct GadgetTypeInfo {
 };
 CHECK_SIZEOF(GadgetTypeInfo, 0x24);
 
+/* The central table of descriptors (0x480 bytes of pointers in .data, ending in null entries;
+ * defining file not recovered). fn_800C9D30 indexes it with the owner's field_0x10. */
+extern GadgetTypeInfo *lbl_8052B080[];
+
 #endif

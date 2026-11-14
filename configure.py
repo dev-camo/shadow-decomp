@@ -2638,6 +2638,7 @@ config.libs = [
                 "Game/MotionSequenceModule.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
+            Object(Matching, "Game/fn_800C9690.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
             # Paired by symbol, 165 functions have the original's instructions (relocated fields
