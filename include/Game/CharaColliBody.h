@@ -1,0 +1,98 @@
+#ifndef GAME_CHARACOLLIBODY_H
+#define GAME_CHARACOLLIBODY_H
+
+#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/RangeBase.h"
+#include "Game/fn_8040_vector_types.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+class CharInfo;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+
+/* CharaColliBody (class name from RTTI, with CharaColliBaseCharInfo and CharaColliBase as bases):
+ * a collision object with one range. Its constructor (0x800C1544) creates the range from desc at
+ * its position and rotation; most slots pass their work on to that range. The creator at
+ * 0x800C86A8 allocates 0x64 bytes for it (0x800C86EC). */
+class CharaColliBody : public CharaColliBaseCharInfo {
+  public:
+    /* desc, position and rotation are passed on to the range factory; arg3 is stored at 0x58,
+     * arg0, arg1 and owner are passed on unchanged to CharaColliBaseCharInfo's constructor. arg0 is
+     * unsigned: the creator functions zero-extend it (clrlwi) right before they call this
+     * constructor, CharaColliBodyCharInfo's, fn_800C3E04, fn_800C36D8 and fn_800C3B4C (USA names),
+     * which all pass it down unchanged; the clrlwi are at 0x800C8720, 0x800C8258, 0x800C8328,
+     * 0x800C87FC and 0x800C7FDC in USA (GUPE8P), 0x800C8ACC, 0x800C8604, 0x800C86D4, 0x800C8BA8
+     * and 0x800C8388 in Japan (GUPJ8P) and 0x800C8B08, 0x800C8640, 0x800C8710, 0x800C8BE4 and
+     * 0x800C83C4 in PAL (GUPP8P). The bytes do not determine arg1's signedness: no caller extends
+     * it. */
+    CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
+                   const UnkRotation3 &rotation, int arg3, u16 arg0, s16 arg1,
+                   boost::weak_ptr<CharInfo> owner);
+    virtual ~CharaColliBody();
+
+    virtual u16 UnkSlot0();
+    virtual const Fn8040Vector3 *GetPosition();
+    virtual const UnkRotation3 *UnkSlot4();
+    virtual int UnkSlot7();
+    virtual Range::RangeBase *UnkSlot8(int index);
+    virtual Range::RangeBase *UnkSlot9(int selector);
+    virtual int UnkSlot10(int arg0);
+    virtual int UnkSlot11(int selector);
+    virtual void SetPosition(const Fn8040Vector3 *position);
+    virtual void SetRotation(const UnkRotation3 &rotation);
+    virtual void UnkSlot15(const Fn8040Vector3 *vector);
+    virtual Range::RangeBase *UnkSlot18();
+    virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
+    virtual void UnkSlot20(int arg0, int arg1);
+    virtual void UnkSlot21(int arg0, int selector);
+    virtual Range::RangeBase *UnkSlot22(const UnkSegment_80020A20 *segment,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context);
+    virtual Range::RangeBase *UnkSlot23(const UnkSegment_80020A20 *segment,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context);
+    virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context);
+    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere,
+                                        const Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info,
+                                        UnkProbePredicate predicate, void *context);
+    virtual void UnkSlot26();
+    virtual void UnkSlot27();
+    virtual void UnkSlot29();
+    virtual bool UnkSlot30(CharaColliBase *other, Range::RangeBase **range,
+                           Range::RangeBase **otherRange, UnkProbeHit_8001E9BC **hit,
+                           UnkProbeHit_8001E9BC **otherHit);
+    virtual void UnkSlot31();
+    virtual void UnkSlot32();
+    virtual void UnkSlot33();
+
+    /* 0x40 */ Fn8040Vector3 m_position; /* name inferred from GetPosition and SetPosition */
+    /* 0x4C */ UnkRotation3 m_rotation;  /* name inferred from SetRotation */
+    /* CharaColliBodyCharInfo copies CharInfo::field_0x30 into it; UnkSlot33 passes it to the
+     * range's slot 18 after the position and the rotation. */
+    /* 0x58 */ int field_0x58;
+    /* The range that the factory creates in the constructor; the destructor deletes it (name
+     * inferred). */
+    /* 0x5C */ Range::RangeBase *m_range;
+    /* Not accessed by this class or CharaColliBodyCharInfo. */
+    /* 0x60 */ u32 field_0x60;
+
+  private:
+    /* Reconstruction safeguard: the destructor deletes the range at 0x5C, so a memberwise copy
+     * would delete it twice; the native copy and assignment are not recovered. */
+    CharaColliBody(const CharaColliBody &);
+    CharaColliBody &operator=(const CharaColliBody &);
+};
+CHECK_OFFSETOF(CharaColliBody, m_position, 0x40);
+CHECK_OFFSETOF(CharaColliBody, m_range, 0x5C);
+CHECK_SIZEOF(CharaColliBody, 0x64);
+
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
+
+#endif
