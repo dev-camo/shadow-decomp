@@ -2206,6 +2206,55 @@ config.libs = [
                 "Game/EnemyWalkerAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x8019B500-0x8019FD5C
+            # (139 functions: EnemyBaseAI, its twelve states and the objects it keeps at 0x28, 0x38
+            # and 0x60) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds link
+            # the original object. Compared with it, setting aside the 119 definitions only this
+            # build has (63 function copies: 59 weak ones, among them the destructors of
+            # EnemyBaseAI, TEnemyAIState and the Wait, GoHome and Caution states, TEnemyAIState's
+            # slot 0x1C function, EnemyBaseAI's fn_8017C680 and members of boost's smart pointers
+            # and counts, boost::function1, std::exception and boost::bad_weak_ptr, 3 local smart
+            # pointer converting constructors and the standalone copy of Unk8019F944's constructor,
+            # which the original has expanded in EnemyBaseAI's constructor and has no copy of; the
+            # weak vtables of TEnemyAIState, std::exception, boost::bad_weak_ptr and
+            # boost::detail::sp_counted_base; in .sbss the weak guard and instance statics of the
+            # twelve states and the guard and flags of EnemyStatFunc's fn_8017B83C; and 26 local
+            # data definitions to which nothing kept refers: the type information and names of
+            # std::exception, boost::bad_weak_ptr, boost::detail::sp_counted_base, CharInfo,
+            # Player::PlayerBase and Player::PlayerObject in .data, .rodata and .sdata,
+            # std::exception's "exception" string, the boost::bind placeholders _2 to _9 and another
+            # 1-byte local in .sbss and the slot function's "none" literal in .sdata2): 129 of the
+            # 139 functions have identical instructions and relocation targets; .rodata, .data,
+            # .bss, .sdata and .sbss have the original's bytes and relocations, with relocation
+            # targets compared by symbol, up to the 4 bytes of trailing alignment padding of the
+            # original's .data, and .sdata2 has its bytes up to 4 bytes of padding, apart from its
+            # flags (writable here, read-only in the original). This build emits the out-of-line
+            # copy of GoHome's Instance() (USA 0x8019BC58) after its only caller, Caution's Update,
+            # where the original has it after GoHome's Enter, before the Wait and Guard functions
+            # and Caution's Exit and Update. Ten functions differ where the original stores one
+            # float at 0x6C and 0x70 of the AI through a single load of m_ai (this build loads it
+            # again for the second store; six times) or computes field_0x6C < 0.0f into a byte (li
+            # 0, li 1 when below zero, clrlwi.) before branching (this build branches on the
+            # comparison; six times), and in WarpWait's Update the original loads the 0.0f literal
+            # again after the test, where this build keeps it in f1: Enter of Recover (0x8019B670),
+            # Dead (0x8019B874), Guard (0x8019C0B8), Caution (0x8019C3C4) and WarpWait (0x8019C588)
+            # is 0x120, 0x9C, 0xD0, 0xB0 and 0x184 bytes (original 0x11C, 0x98, 0xCC, 0xAC, 0x180),
+            # Update of the same states (0x8019B578, 0x8019B79C, 0x8019C014, 0x8019C188, 0x8019C518)
+            # 0xE8, 0xC8, 0x94, 0x220 and 0x5C (original 0xF8, 0xD8, 0xA4, 0x23C, 0x70). The same
+            # holds in Japan (GUPJ8P) and PAL (GUPP8P).
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto). The original keeps the twelve states' in-class Instance() out of
+            # line (for example Recover's copy at USA 0x8019CC04 follows its caller, fn_8019CB4C)
+            # and expands Unk8019F944's fn_8019F944, fn_8019F9F0 and fn_8019F9FC at their calls in
+            # this file, while other files call them. Under -inline noauto Instance() is expanded
+            # and the three and Unk8019F944's constructor are called: 89 of the 139 functions are
+            # identical and the twelve copies are missing. Revisit if the original's flags are
+            # found.
+            Object(
+                NonMatching,
+                "Game/EnemyBaseAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
             Object(Matching, "Game/EnemyCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlApproach.cpp", cflags=cflags_game_cpp),
