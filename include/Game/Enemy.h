@@ -132,6 +132,10 @@ void fn_8019AA40(Enemy *enemy, unsigned short id, bool flag);
  * between half of range and range and an angle, and corrects a point that m_boundary.fn_801A6944
  * rejects). */
 Fn8040Vector3 fn_8019AADC(Enemy *enemy, const Fn8040Vector3 *center, float range);
+/* Stores in field_0x40 the character info that fn_800A8A7C returns for fn_8017C690's position and
+ * returns whether it locks to a non-null pointer whose m_position m_boundary.fn_801A68C0 accepts
+ * (behaviour from its body). */
+bool fn_8019AF04(Enemy *enemy);
 /* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (fn_8040D0AC), where
  * length is random up to range when range is above 0 and below fn_8018346C's value, and up to
  * that value otherwise (behaviour from its body). */
