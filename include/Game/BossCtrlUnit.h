@@ -21,12 +21,17 @@ class BossCtrlUnit {
     /* Inline: HeavyDog0410CtrlUnit's destructor (0x8024EA8C) stores BossCtrlUnit's vtable for the
      * virtual base instead of calling this destructor. The copy the linker keeps is 0x80231EF0. */
     virtual ~BossCtrlUnit() {}
-    /* Pure (null in BossCtrlUnit's vtable). BossCtrl::Update calls it on each unit through
-     * 0x80179BB0, passing the float at 0x20 of the global at 0x8057D6A0 (meaning unknown), and
-     * tests the low byte of the result (name inferred). */
+    /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object calls it (0x80179C28) on the units of
+     * each of its update passes (see field_0x4), passing its update's argument, which
+     * BossCtrl::Update loads from 0x20 of lbl_8057D6A0 (meaning unknown), and tests the low byte
+     * of the result (name inferred). */
     virtual bool Update(float arg) = 0;
 
-    /* 0x04 */ s32 field_0x4; /* several derived constructors store a value of their own here */
+    /* Several derived constructors store a value of their own here. BossCtrl's object updates
+     * its units in three passes, those whose word here is 0, then 1, then 2 (0x80179C00); a unit
+     * with another value (BossCtrlUnit_StageObject and BossCtrlUnit_Shadow store 3) is not updated
+     * there. */
+    /* 0x04 */ s32 field_0x4;
     /* 0x08 */ BossVarParam *m_param;
 };
 CHECK_SIZEOF(BossCtrlUnit, 0xC);
