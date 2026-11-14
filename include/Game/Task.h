@@ -39,6 +39,9 @@ Task *fn_801EB304(UnkTaskManager_8001C4F8 *manager, int index);
 /* True when neither the task nor any of its parents has flag 0x01 set (behaviour inferred from
  * its body). */
 bool fn_8004EAC0(Task *task);
+/* Adds the number of the task's descendants (children, their children and so on) to *count
+ * (behaviour inferred from its body). */
+void fn_8004EAEC(Task *task, int *count);
 }
 
 #endif
