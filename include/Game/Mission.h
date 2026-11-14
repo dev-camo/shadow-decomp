@@ -1,6 +1,7 @@
 #ifndef GAME_MISSION_H
 #define GAME_MISSION_H
 
+#include "Game/BasicMessage.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -24,7 +25,8 @@ class Mission {
      * mission compares the word at 0x8 with 0 and 2). */
     Mission(int id, int index);
     virtual ~Mission();
-    /* Returns 0 here, 2 for a CountMission, 4 for a TimerMission and 6 for a TimerCountMission. */
+    /* Returns 0 here, 1 for a GoalMission, 2 for a CountMission, 3 for an EnemyMission, 4 for a
+     * TimerMission, 5 for a TimerGoalMission, 6 for a TimerCountMission and 7 for a RingMission. */
     virtual int fn_8016AF38();
     /* Returns 0 here and 1 for a TimerMission. This and fn_8016AA98 are defined in the class: the
      * linked copies (USA 0x8016AA90, 0x8016AA98) lie at the start of CountMission's code, where
@@ -78,6 +80,29 @@ class Mission {
     /* Unless the word at 0xC is 1, stores 2 there and calls fn_8016AF4C (behaviour inferred from
      * its body). */
     void fn_8016B270();
+    /* Returns at once when the word at 0x8 of fn_80074470's manager is 9. Otherwise passes
+     * fn_8006D6A8's manager and 1 to fn_8016DE3C when the word at 0x8 equals that manager's word
+     * at 0x20, clears the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When
+     * the manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the
+     * suffix that lbl_8051D528 holds for lbl_8057D6A0's word at 0x58, passes that name to
+     * fn_8035367C with "mf" and "Hero" when the word at 0x8 is 2 or "mf" and "Dark" when it is 0,
+     * and passes fn_80053164's object, 0x1028, 0 and 0 to fn_801D560C. Last it passes the manager
+     * to fn_8016D9D8. */
+    void fn_8016AF4C();
+    /* Unless the word at 0x8 of fn_80074470's manager is 9, passes 1 to the message manager's
+     * fn_802EBE68, then fn_80074470's manager, 6 and false to fn_80175EEC. */
+    void fn_8016B058();
+    /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
+     * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages
+     * (fn_8016B110), or copy 0xC and 0x14 to 0x10 and 0x15 and save the messages (fn_8016B170);
+     * each then makes the virtual call fn_8016AF48, fn_8016AF44 or fn_8016AF40 in that order.
+     * fn_8016DEF4, fn_8016DF7C and fn_8016DFF8 call them on each non-null mission at 0x8, 0x10
+     * and 0x18 of fn_8006D6A8's manager. */
+    void fn_8016B0AC();
+    void fn_8016B110();
+    void fn_8016B170();
+    /* Makes the virtual call fn_8016AA98 unless the word at 0xC is 1 or 2. */
+    void fn_8016B1D0();
 
     /* Matching workaround: calling these inline accessors through the smart pointer (Field0xCEquals
      * as an if condition, possibly negated) leaves the smart pointer's operator-> out of line, as
@@ -96,14 +121,13 @@ class Mission {
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int field_0x8;
-    /* 0x0C: 0 at construction; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it is not 1. */
+    /* 0x0C: 0 at construction and after fn_8016B0AC; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it
+     * is not 1, and fn_8016B110 restores it from 0x10. */
     /* 0x0C */ int field_0xC;
     /* 0x10 */ int field_0x10;
     /* 0x14 */ u8 field_0x14; /* a gadget stores 1 here */
     /* 0x15 */ u8 field_0x15;
-    /* A Mission::BasicMessageManage (Game/BasicMessage.h; the mission's constructor and destructor
-     * call its constructor and destructor); not mapped here. */
-    /* 0x18 */ u8 field_0x18[0x40 - 0x18];
+    /* 0x18 */ BasicMessageManage field_0x18;
 };
 CHECK_SIZEOF(Mission, 0x40);
 

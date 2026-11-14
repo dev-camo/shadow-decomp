@@ -1763,6 +1763,14 @@ config.libs = [
             # Normal builds link the original object.
             Object(NonMatching, "Game/Super.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
+            # fn_8016AF4C differs in 8 of its 67 words, its sprintf argument setup: the same
+            # instructions and relocation targets in another order and with other registers. The
+            # map's __tree::__destroy and its four helpers follow ~__tree here; the original has
+            # them in the end-of-object tree group, which starts with find (and its two comparisons
+            # and comp), __destroy, clear and insert where this build has insert (with comp), clear
+            # and find. Every other function of the original has identical words and relocation
+            # targets. Normal builds link the original object.
+            Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
             # all 71 functions have a counterpart in this object and 70 of them have identical words
