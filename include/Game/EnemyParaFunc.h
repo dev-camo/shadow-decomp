@@ -41,10 +41,19 @@ class EnemyParaFunc {
     /* 0x48 */ virtual int fn_8017E14C() const {
         return -1;
     }
-    /* 0x4C */ virtual int fn_8017EE98();
+    // Slots 0x4C, 0x54 and 0x58 are defined in the class like slot 0x48: the DOL keeps the
+    // BkSoldierAI file's copies (0x8017EE98, 0x8018019C and 0x8017FA78, USA), which this class's
+    // vtable (0x8053A538, USA) lists.
+    /* 0x4C */ virtual int fn_8017EE98() {
+        return -1;
+    }
     /* 0x50 */ virtual int fn_8019B4C8();
-    /* 0x54 */ virtual int fn_8018019C();
-    /* 0x58 */ virtual int fn_8017FA78();
+    /* 0x54 */ virtual int fn_8018019C() {
+        return -1;
+    }
+    /* 0x58 */ virtual int fn_8017FA78() {
+        return -1;
+    }
     /* 0x5C */ virtual int fn_8019B4D0();
     // Defined in the class like slot 0x3C: the DOL keeps the BkWingLargeAI file's copy
     // (0x80180C58, USA), which follows its first caller there.

@@ -66,8 +66,8 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0x18, 0x20, 0x24, 0x28, 0x30, 0x44, 0x48, 0x58, 0x90, 0x94 and 0x98, the bytes at 0x84, 0x125
- * and 0x148 and the records at 0x60 and 0xA8 are mapped. */
+ * 0x18, 0x20, 0x24, 0x28, 0x30, 0x44, 0x48, 0x58, 0x88, 0x90, 0x94 and 0x98, the bytes at 0x84,
+ * 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0x18 - 0x4];
@@ -103,7 +103,11 @@ struct UnkGlobal_8057D6A0 {
     /* While it is set, the SAVEPOINT gadget's CanSave returns false and its PauseWatch task clears
      * the gadget's flags 0 and 1; fn_801E2EDC clears it (meaning unknown). */
     /* 0x84 */ u8 field_0x84;
-    /* 0x85 */ u8 field_0x85[0x90 - 0x85];
+    /* 0x85 */ u8 field_0x85[0x88 - 0x85];
+    /* The BkSoldierAI NearAttack and Attack states store its bit 0 in BkSoldierBase::field_0x348
+     * (meaning unknown). */
+    /* 0x88 */ u32 field_0x88;
+    /* 0x8C */ u8 field_0x8C[0x90 - 0x8C];
     /* 0x90 */ u32 field_0x90;
     /* The ELEC_BAR gadget adds it to the times of its bars' cycles, and SpringPanel's colour
      * cycle follows its fractional part (meaning unknown). */
