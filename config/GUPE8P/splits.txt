@@ -1011,6 +1011,11 @@ Game/GadgetCommand.cpp:
 	.sdata      start:0x805E6600 end:0x805E6610
 	.sdata2     start:0x805F4A90 end:0x805F4AA0
 
+Game/GadgetCommonData.cpp:
+	.text       start:0x8015D820 end:0x8015D8E4
+	.rodata     start:0x804C2698 end:0x804C26D8
+	.data       start:0x8052AFC8 end:0x8052B010
+
 Game/GadgetCrash3D.cpp:
 	.text       start:0x8015D8E4 end:0x8015F5D8
 	.rodata     start:0x804C26D8 end:0x804C27B8

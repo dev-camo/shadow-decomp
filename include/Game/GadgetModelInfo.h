@@ -293,6 +293,8 @@ extern "C" {
  * a SetTransparentCommand to fn_8015FDD8. */
 void fn_8015FD10(GadgetModelInfo *model);
 void fn_8015FDD8(GadgetModelInfo *model, float fraction);
+/* Clears the bit flags at lbl_805EF210 and then sets bit 3 of them (behaviour from its body). */
+void fn_8015FA48(void);
 }
 
 /* Returns the word at 0xC of the object at 0x30 of the model, or 0 when there is none: the entry
