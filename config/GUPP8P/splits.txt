@@ -1108,6 +1108,12 @@ Game/fn_801A687C.cpp:
 Game/fn_801B1DB0.cpp:
 	.text       start:0x801B2150 end:0x801B2174
 
+Game/CameraModeFixEye.cpp:
+	.text       start:0x801C0E80 end:0x801C103C
+	.rodata     start:0x804CF930 end:0x804CF998
+	.data       start:0x8053D060 end:0x8053D0A0
+	.sdata      start:0x805E96C0 end:0x805E96D8
+
 Game/fn_801D455C.cpp:
 	.text       start:0x801D48FC end:0x801D4964
 
