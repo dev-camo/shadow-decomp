@@ -44,7 +44,16 @@ int fn_80012408(UnkResourceManager_800122D4 *manager, int key);
 /* Returns the resource's 32-bit indexed value, or zero when key is absent (inferred). */
 u32 fn_80012608(UnkResourceManager_800122D4 *manager, int key, int index);
 void *fn_8001277C(UnkResourceManager_800122D4 *manager, int key, int index);
-void *fn_80012684(UnkResourceManager_800122D4 *manager, int key, int index);
+/* Returns the motion pack id of the resource's indexed entry, or zero when key is absent. For a
+ * ResourceOneFile (slot 0x20, fn_8001483C) the entry is number index - 2 of its 0x3C-byte entries
+ * and the result is zero when it has no entries or the entry's word at 0x2C is not 1, otherwise
+ * the entry's word at 0x30: its loader stores 1 at 0x2C and the id that fn_804109C4 or
+ * fn_804108F0 returns for the loaded pack at 0x30 (0x80013ED8-0x80013EF4, 0x80013F78-0x80013F94).
+ * The BossMotion task's object passes it to
+ * fn_8041B908 as the id (0x8017A6F0); fn_802CDB08 passes it on through fn_802CD870, which gives a
+ * non-zero id to Unk801A4430::fn_801A4B30, and that passes it to fn_8041B908 when it has no
+ * control yet. */
+unsigned int fn_80012684(UnkResourceManager_800122D4 *manager, int key, int index);
 /* Unloads and removes the resource registered under key (behaviour inferred). */
 void fn_800127F8(UnkResourceManager_800122D4 *manager, int key);
 /* Registers resource when key is absent; returns whether it was inserted (inferred). */

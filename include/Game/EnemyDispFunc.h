@@ -17,7 +17,7 @@ struct Unk802CD448Data;
 /* Creates a model wrapper from two resource entries and a parts descriptor (behaviour inferred from
  * BkWingSmallBase's use; the descriptor is passed on to Unk801A35AC::fn_801A3CE4). */
 extern "C" boost::shared_ptr<Unk802CD448> fn_802CDB08(int key, const Unk801A35ACDescriptor *parts,
-                                                      void *resourceData,
+                                                      unsigned int resourceId,
                                                       unsigned int resourceValue);
 
 /* Argument of slot 0x44 (placeholder name); its implementations switch on the word at 0x0. */
