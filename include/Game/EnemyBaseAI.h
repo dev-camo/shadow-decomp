@@ -185,6 +185,20 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     /* 0x6C */ float field_0x6C;
     /* 0x70 */ float field_0x70;
 
+    /* Returns the float at 0x20 (name inferred; declared here because this class owns the float,
+     * although every original caller passes a BkWingSmallAI).
+     * Matching workaround: this inline member stands for an unknown original accessor. The
+     * original has one copy, at 0x80181F28 in USA (GUPE8P), 0x801822A0 in Japan (GUPJ8P) and
+     * 0x801822DC in PAL (GUPP8P), which BkWingSmallAI's Attack state calls three times in its
+     * Update (0x80181CE4, 0x80181DAC and 0x80181E68 in USA); its MoveOnPath state's Update
+     * (0x80181988) and FlyerCommonAI's (0x80183910) expand it. A plain member read leaves no copy,
+     * loads the float after field_0x74 in both MoveOnPath Updates and gives Attack's Update a
+     * 0x90-byte frame against the original's 0xB0. Revisit when the original accessor is
+     * identified. */
+    float GetField0x20() const {
+        return field_0x20;
+    }
+
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
     // (the constructor passes this AI to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores it at
