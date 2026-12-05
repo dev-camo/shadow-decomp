@@ -10,15 +10,26 @@ class EnemyWalker;
 /* Original RTTI name. Replaces EnemyBaseAI slot 0x44 and the destructor. */
 class EnemyWalkerAI : public EnemyBaseAI {
   public:
-    /* The original (0x8019A5E0) stores at 0x74 a dynamic_cast of the enemy's display component
-     * (m_display) to EnemyWalker. */
-    EnemyWalkerAI();
     virtual ~EnemyWalkerAI();
     virtual void fn_8019D278();
 
+  protected:
+    /* The original (0x8019A5E0) stores at 0x74 a dynamic_cast of the enemy's display component
+     * (m_display) to EnemyWalker, loading the enemy pointer without a null test. Constructed as the
+     * most-derived class, it first zeroes the virtual EnemyReferer's pointer (0x8019A5FC), so only
+     * a derived class that has already bound the enemy may construct it (protected). */
+    EnemyWalkerAI();
+
+  public:
     /* 0x74 */ EnemyWalker *field_0x74;
     // Unclassified storage; no accesses are identified here.
     /* 0x78 */ unsigned char field_0x78[0x4];
+
+  private:
+    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
+    // (EnemyBaseAI's constructor stores it at 0x8019EE7C-0x8019EE8C).
+    EnemyWalkerAI(const EnemyWalkerAI &);
+    EnemyWalkerAI &operator=(const EnemyWalkerAI &);
 };
 CHECK_SIZEOF(EnemyWalkerAI, 0x80);
 
