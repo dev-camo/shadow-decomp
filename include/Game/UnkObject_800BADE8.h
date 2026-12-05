@@ -27,7 +27,8 @@ class UnkObject_800BADE8 {
     /* WarpHole's ManagerTask sets it to 0 while it takes a character's control; its destructor
      * sets it to 1, and its update does so when fn_802E5810 returns false. The SAVEPOINT gadget
      * sets it to 0 when it opens a SavePointSelectTask and to 1 in that task's cancel callback
-     * (meaning unknown). folderPause opens while it is 2 or 3. */
+     * (meaning unknown). folderPause opens while it is 2 or 3 and folderStoryRoute while it is
+     * 4. */
     /* 0x30 */ s32 field_0x30;
     /* 0x34 */ UnkPair_800BADE8 field_0x34;
     /* 0x3C */ u8 field_0x3C[0x3D - 0x3C];

@@ -247,6 +247,14 @@ Game/folderPause.cpp:
 	.data       start:0x805235E8 end:0x805235F8
 	.sdata2     start:0x805F3E68 end:0x805F3F10
 
+Game/folderStoryRoute.cpp:
+	.text       start:0x800BB1D8 end:0x800BC384
+	.rodata     start:0x804B5808 end:0x804B61A8
+	.data       start:0x805235F8 end:0x80523610
+	.bss        start:0x80577A18 end:0x8057B8D0
+	.sbss       start:0x805EF6D0 end:0x805EF6D8 align:4
+	.sdata2     start:0x805F3F10 end:0x805F4080
+
 Game/fn_800BC7BC.cpp:
 	.text       start:0x800BCBA4 end:0x800BD38C
 	.sbss       start:0x805EF6D8 end:0x805EF6E0

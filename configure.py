@@ -2640,6 +2640,27 @@ config.libs = [
             # before RCPtr<CTexList>'s instead of at the end of the section.
             Object(NonMatching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/folderPause.cpp", cflags=cflags_game_cpp),
+            # Normal links use the original object, so this compares the compiled object with the
+            # original split in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). 19 of the 20
+            # functions have identical instruction words and relocations. fn_800BAF94 is 1064 bytes
+            # (the original 1056; 252 words differ by position) because it forms the address of a
+            # marker's record only on the branch that uses it: the original computes it before the
+            # test of lbl_8057D6A0.field_0xA8.field_0x0 that leads to the hiding branch, even when
+            # the entry's first word is -2 (as in the records of stages 0 to 3 and 5, 610 to 618,
+            # 710 and 800 and up), and keeps the table's address in one more saved register. The
+            # retained contents of .rodata, .data and .sdata2 match the original's (the original
+            # has 5 and 4 more bytes of trailing padding in .rodata and .sdata2). The compiled
+            # object also has 37 weak function copies, 6 weak vtables, 6 type-name strings and 7
+            # RTTI records that the original does not have (exclusions from the relocatable-object
+            # comparison). The original's .sdata2 is read-only where the compiled one is writable,
+            # and its .sbss is 8 bytes aligned to 4 where the compiled one is aligned to 8 and
+            # holds only the 1-byte guard of fn_800BB74C's static object. The order of the code
+            # differs: the compiled object has the string tree's __destroy and the five functions
+            # that follow it (the pair's destructor, the allocator's deallocate, __node_alloc, the
+            # allocator's destroy and __alloc; 0x1A8 bytes) directly after the tree's destructor,
+            # where the original has them at the end of the file's code (USA 0x800BBDF4), after
+            # root, end_node, the constructor and the flag test (0xE8 bytes).
+            Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an
             # ordinary member that folderTargetWindow and other files call, into fn_800BCC54 and
