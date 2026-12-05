@@ -495,13 +495,16 @@ void ShadowMotion::fn_800B4328() {
             case -2:
                 matrix = &field_0xA0;
                 break;
-            default:
-                matrix = &fn_80415E70(field_0x3E8, id)->matrix;
-                if (matrix == 0) {
+            default: {
+                MotionTransform *transform = fn_80415E70(field_0x3E8, id);
+                if (transform == 0) {
                     matrix = field_0x7E0->fn_800B0084(id);
                     owned = false;
+                } else {
+                    matrix = &transform->matrix;
                 }
                 break;
+            }
             }
             field_0xD0[i].field_0x0 = matrix;
             field_0xD0[i].field_0x34 = owned;
