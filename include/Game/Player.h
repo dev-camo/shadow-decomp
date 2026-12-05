@@ -4,6 +4,7 @@
 #include "Game/CharInfo.h"
 #include "Game/PlayerBase.h"
 #include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <dolphin/types.h>
 
@@ -14,13 +15,14 @@ namespace Player {
  * __dynamic_cast for it (0x805E47E0) names it, and so does the record at 0x805E4060 that its
  * vtable (0x805200AC) points to. Gadgets and player commands cast the shared CharInfo of the
  * character they look at to it, and the TornadoCollision gadget reads the bit set at 0xA8. Only
- * the shared pointer at 0x290 and the signed id at 0x298 are mapped here. The override at
- * 0x80076D24 returns a copy of that shared pointer. fn_80077294 stores the id. The loads at
- * 0x800A8BB4 and 0x800A8F50 precede cmpw at 0x800A8BB8 and 0x800A8F54. The full size is unknown.
+ * the weak pointer at 0x290 and the signed id at 0x298 are mapped here. The override at 0x80076D24
+ * copies the weak pointer, and the destructor calls its weak_ptr destructor at 0x800772CC.
+ * fn_80077294 stores the id. Loads at 0x800A8BB4 and 0x800A8F50 precede cmpw at 0x800A8BB8 and
+ * 0x800A8F54. The full size is unknown.
  * Construction, copying and destruction are not recovered through this view. */
 class Player : public PlayerBase {
   public:
-    /* 0x290 */ boost::shared_ptr<UnkPlayerShared_80076D24> field_0x290;
+    /* 0x290 */ boost::weak_ptr<PickupCharInfo> field_0x290;
     /* 0x298 */ s32 field_0x298;
 
   private:
@@ -32,6 +34,8 @@ class Player : public PlayerBase {
 };
 /* Checks only the recovered borrowed view. */
 CHECK_SIZEOF(Player, 0x29C);
+CHECK_OFFSETOF(Player, field_0x290, 0x290);
+CHECK_OFFSETOF(Player, field_0x298, 0x298);
 
 } // namespace Player
 
