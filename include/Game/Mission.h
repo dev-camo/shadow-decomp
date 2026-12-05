@@ -128,6 +128,12 @@ class Mission {
     /* 0x14 */ u8 field_0x14; /* a gadget stores 1 here */
     /* 0x15 */ u8 field_0x15;
     /* 0x18 */ BasicMessageManage field_0x18;
+
+  private:
+    /* Copying is disabled in this reconstructed interface because the copy contract is
+     * unrecovered (the destructor destroys the message manager at 0x18). */
+    Mission(const Mission &);
+    Mission &operator=(const Mission &);
 };
 CHECK_SIZEOF(Mission, 0x40);
 
