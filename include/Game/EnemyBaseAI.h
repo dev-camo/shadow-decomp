@@ -114,6 +114,13 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     /* 0x60 */ Unk8019F2D4 field_0x60;
     /* 0x6C */ float field_0x6C;
     /* 0x70 */ float field_0x70;
+
+  private:
+    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
+    // (the constructor passes this AI to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores it at
+    // 0x8019F180).
+    EnemyBaseAI(const EnemyBaseAI &);
+    EnemyBaseAI &operator=(const EnemyBaseAI &);
 };
 CHECK_OFFSETOF(EnemyBaseAI, field_0x20, 0x20);
 CHECK_OFFSETOF(EnemyBaseAI, field_0x70, 0x70);
