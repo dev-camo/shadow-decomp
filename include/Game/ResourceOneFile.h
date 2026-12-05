@@ -56,10 +56,13 @@ CHECK_SIZEOF(UnkResourceRequestList_80575EE4, 0xC);
 /* ResourceOneFileReq (class name from RTTI, with Resource as its only base): a one-file resource
  * built with a request list. The constructor (0x8006B2A4) stores the name in its string at 0x8,
  * clears the words at 0x4, 0x14 and 0x18 and adds each request of requests to its own list at 0x1C
- * (behaviour inferred from its body). */
+ * (behaviour inferred from its body). It only borrows requests and keeps no pointer to it; the
+ * object owns its list at 0x1C, which the destructor (0x8006B1D8) destroys (fn_8006B254) before
+ * the string at 0x8. */
 class ResourceOneFileReq : public Resource {
   public:
     ResourceOneFileReq(const char *name, UnkResourceRequestList_80575EE4 *requests);
+    virtual ~ResourceOneFileReq();
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
