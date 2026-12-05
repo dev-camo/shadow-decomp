@@ -45,6 +45,27 @@ CHECK_OFFSETOF(Unk8019F85C, field_0x0, 0x0);
 CHECK_OFFSETOF(Unk8019F85C, field_0x4, 0x4);
 CHECK_SIZEOF(Unk8019F85C, 0x28);
 
+/* The object at EnemyBaseAI 0x60 (placeholder type name; the constructor 0x8019F2D4 clears the
+ * word at 0x0). EnemyBaseAI's constructor stores the enemy and the AI at 0x0 and 0x4 through
+ * fn_8019F114 (0x8019EEB4), and fn_8019F2E0 loads them (0x8019F370: the enemy as fn_8017C684's
+ * argument; 0x8019F364: the AI, whose field_0x20 it reads). fn_8019F114 also stores a float at 0x8
+ * (0x8019F148), which fn_8019F2E0 reads (0x8019F368). */
+struct Unk8019F2D4 {
+    /* Turns the three angles at the address fn_8017C684 returns for the enemy towards the two
+     * angles that fn_8040F760 computes from direction (the first clamped to +-45 degrees) and
+     * towards 0 (behaviour inferred from the body); returns a bool and only reads the vector
+     * (const inferred). */
+    bool fn_8019F2E0(const Fn8040Vector3 *direction);
+
+    /* 0x0 */ Enemy *field_0x0;
+    /* 0x4 */ EnemyBaseAI *field_0x4;
+    /* 0x8 */ float field_0x8;
+};
+CHECK_OFFSETOF(Unk8019F2D4, field_0x0, 0x0);
+CHECK_OFFSETOF(Unk8019F2D4, field_0x4, 0x4);
+CHECK_OFFSETOF(Unk8019F2D4, field_0x8, 0x8);
+CHECK_SIZEOF(Unk8019F2D4, 0xC);
+
 /* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
  * (0x24) and fifteen slots. Method placeholders name the base implementations in its original
  * vtable. Slot 0x28 is bound as a boost::function1<void, CharCommand &> handler (0x8019EF04); the
@@ -82,9 +103,7 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     /* 0x24 */ int field_0x24;   // the EggPawnAI attack states keep their step here
     /* 0x28 */ Unk8019F944 field_0x28;
     /* 0x38 */ Unk8019F85C field_0x38;
-    // Unclassified storage: the constructor constructs an object here (0x8019F2D4) whose type is
-    // not recovered.
-    /* 0x60 */ unsigned char field_0x60[0xC];
+    /* 0x60 */ Unk8019F2D4 field_0x60;
     /* 0x6C */ float field_0x6C;
     /* 0x70 */ float field_0x70;
 };
