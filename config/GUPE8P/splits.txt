@@ -1162,6 +1162,15 @@ Game/GunBeetleAI.cpp:
 	.sbss       start:0x805EF578 end:0x805EF590
 	.sdata2     start:0x805F50E0 end:0x805F50F8
 
+Game/GunBigfootAI.cpp:
+	.text       start:0x80184794 end:0x80185F50
+	.rodata     start:0x804C78C8 end:0x804C7BA0
+	.data       start:0x8052F418 end:0x8052F850
+	.bss        start:0x80580728 end:0x80580780
+	.sdata      start:0x805E7258 end:0x805E7358
+	.sbss       start:0x805EF590 end:0x805EF5D0
+	.sdata2     start:0x805F50F8 end:0x805F5128
+
 Game/GunRobotAI.cpp:
 	.text       start:0x80185F50 end:0x80186738
 	.rodata     start:0x804C7BA0 end:0x804C7DA0
