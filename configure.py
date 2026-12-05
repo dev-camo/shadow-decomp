@@ -1504,6 +1504,21 @@ config.libs = [
             ),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommand.cpp", cflags=cflags_game_cpp),
+            # 25 of the 28 functions have identical words and relocations in USA (GUPE8P), Japan
+            # (GUPJ8P) and PAL (GUPP8P). The comparison of the compiled object sets aside 15 weak
+            # functions, three weak objects and five local objects; the retained data bytes and
+            # relocation targets then agree (the compiled .sdata2 is writable, and the original's
+            # ends with alignment after its last float). fn_8015F018 is 0x9C bytes against 0xA0: the original keeps operator new's
+            # result for the random number generator in r31 across the call to
+            # __ct__11Unk8040CB2CFUi (USA (GUPE8P) 0x8040CB2C) and stores that, where this build
+            # stores the call's returned this (no r31 save and restore, one mr more). The
+            # TObjEffCrash3DR constructor (0x8015E27C) is 0x2F8 bytes against 0x2F4: registers
+            # differ for the world and the node search's counter and hierarchy, the counter's offset
+            # starts from li instead of mr, and the found atomic is loaded into r0 and copied to r26
+            # (one mr more). The TObjEffCrash3DRChildObj constructor (0x8015DDA8) sets up the two
+            # arguments of fn_8040BAC4 in the other order (2 words). The 4-byte difference moves the
+            # functions from 0x8015E570 to 0x8015F018 by 4. Normal builds use the original object.
+            Object(NonMatching, "Game/GadgetCrash3D.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecurityLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Catapult.cpp", cflags=cflags_game_cpp),

@@ -1,0 +1,712 @@
+/* The GadgetCrash3D tasks (namespace and class names from RTTI) and their parameter blocks. The file
+ * name is inferred from the namespace and the file's place among the Gadget files. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/GadgetCrash3D.h"
+#include "Game/CharInfo.h"
+#include "Game/FrameRotationAxes.h"
+#include "Game/SetClumpWorld.h"
+#include "Game/SharedConstants.h"
+#include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/UnkTarget_80166AF4.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/fn_80037A80.h"
+#include "Game/fn_8003A840.h"
+#include "Game/fn_8040CB58.h"
+#include "Game/fn_80169350.h"
+#include "rw/rphanim.h"
+#include "rw/rpworld.h"
+
+using SonicteamUSA::System::Collision::CollisionResultList;
+
+/* The objects at 0x805EF1F0 and 0x805EF1F4 (USA (GUPE8P); placeholder class): fn_8015EF54 deletes
+ * them through the virtual destructor in the first slot of a vtable at offset 0. Nothing in the
+ * executable stores a non-null value to either pointer, so both stay null. */
+class UnkDeletable_8015EF54 {
+  public:
+    virtual ~UnkDeletable_8015EF54();
+
+  private:
+    /* This file only deletes the objects; their construction and copy contract are not
+     * recovered, so construction, copying and assignment are declared private and left
+     * undefined as safeguards for this view. */
+    UnkDeletable_8015EF54();
+    UnkDeletable_8015EF54(const UnkDeletable_8015EF54 &);
+    UnkDeletable_8015EF54 &operator=(const UnkDeletable_8015EF54 &);
+};
+
+namespace GadgetCrash3D {
+static RwFrame *fn_8015D9BC(RwFrame *frame, void *data);
+static RpAtomic *fn_8015E17C(RpAtomic *atomic, void *frame);
+} // namespace GadgetCrash3D
+
+/* The s_ names of this file's statics are inferred from their use in this file. */
+static Unk8040CB2C *s_random;
+/* The piece timing values that fn_8015F018 sets: a piece's time starts at s_baseTime updates plus
+ * up to s_randomTime more. A TObjEffCrash3DChildObj cuts its time to s_blinkTime once it has
+ * almost stopped; a TObjEffCrash3DRChildObj blinks for its last m_blinkTime updates (s_blinkTime,
+ * or a quarter of its time when that is shorter). */
+static int s_baseTime;
+static int s_blinkTime;
+static float s_randomTime;
+static UnkDeletable_8015EF54 *lbl_805EF1F0;
+static UnkDeletable_8015EF54 *lbl_805EF1F4;
+static UnkEffectParams_8015F4AC *s_crashParams;
+static UnkEffectParams_8015F0B8 *s_effectParams;
+/* The atomic that fn_8015E17C finds. */
+static RpAtomic *lbl_805EF200;
+
+namespace GadgetCrash3D {
+
+const char *TObjEffCrash3D::s_name = "TObjEffCrash3D";
+const char *TObjEffCrash3DChildObj::s_name = "TObjEffCrash3DChildObj";
+const char *TObjEffCrash3DR::s_name = "TObjEffCrash3DR";
+const char *TObjEffCrash3DRChildObj::s_name = "TObjEffCrash3DRChildObj";
+
+TObjEffCrash3D::~TObjEffCrash3D() {}
+
+} // namespace GadgetCrash3D
+
+UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC() {
+    field_0x0 = 0;
+    fn_8040CE60(&field_0x4);
+    fn_8040CE60(&field_0x10);
+    field_0x1C = 0.0f;
+    field_0x20 = 0;
+    field_0x24 = 0.0f;
+    field_0x28 = 0.0f;
+    field_0x2C = 0;
+    field_0x30 = 0;
+    field_0x34 = 0;
+    field_0x36 = 0;
+    field_0x38 = 0;
+}
+
+UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC(int kind) {
+    if (kind < 32) {
+        *this = s_crashParams[kind];
+    }
+    field_0x0 = fn_801EB304(fn_8001C4F8(), 11);
+    fn_8040CE60(&field_0x4);
+    fn_8040CE60(&field_0x10);
+}
+
+UnkEffectParams_8015F4AC &
+UnkEffectParams_8015F4AC::operator=(const UnkEffectParams_8015F4AC &other) {
+    field_0x0 = other.field_0x0;
+    field_0x4 = other.field_0x4;
+    field_0x10 = other.field_0x10;
+    field_0x1C = other.field_0x1C;
+    field_0x20 = other.field_0x20;
+    field_0x24 = other.field_0x24;
+    field_0x28 = other.field_0x28;
+    field_0x2C = other.field_0x2C;
+    field_0x30 = other.field_0x30;
+    field_0x34 = other.field_0x34;
+    field_0x36 = other.field_0x36;
+    field_0x38 = other.field_0x38;
+    return *this;
+}
+
+void UnkEffectParams_8015F4AC::fn_8015F358() {
+    Fn8040Vector3 start;
+    Fn8040Vector3 end;
+    start = end = field_0x4;
+    end.y -= 1000.0f;
+
+    UnkSegment_80020A20 segment(start, end);
+    CollisionResultList *hits = fn_80021FE4(fn_80020D40(), &segment, 1, 0, 0, 0);
+    if (hits != 0 && hits->field_0x4 > 0) {
+        Fn8040Vector3 point(*fn_8001E9BC(hits->fn_8002735C()->hit));
+        field_0x28 = point.y;
+        delete hits;
+    }
+}
+
+UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8() {
+    field_0x0 = 0;
+    fn_8040CE60(&field_0x4);
+    fn_8040CE60(&field_0x10);
+    fn_8040CE60(&field_0x1C);
+    field_0x28.x = field_0x28.y = field_0x28.z = 1.0f;
+    field_0x34 = 0.0f;
+    field_0x38 = 0;
+    field_0x3C = 0.0f;
+    field_0x40 = 0.0f;
+    field_0x44 = 0;
+    field_0x48 = 0;
+    field_0x4A = 0;
+    field_0x4C = 300;
+    field_0x50 = 0;
+    field_0x54 = 0;
+    field_0x58 = 0;
+}
+
+UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo) {
+    field_0x0 = fn_801EB304(fn_8001C4F8(), 11);
+    field_0x4 = charInfo->m_position;
+    field_0x10.x = charInfo->m_rotation.x;
+    field_0x10.y = charInfo->m_rotation.y;
+    field_0x10.z = charInfo->m_rotation.z;
+    fn_8040CE60(&field_0x1C);
+    field_0x28.x = field_0x28.y = field_0x28.z = 1.0f;
+    field_0x34 = 0.0f;
+    field_0x38 = 0;
+    field_0x3C = 0.0f;
+    field_0x40 = charInfo->m_position.y;
+    field_0x44 = 0;
+    field_0x48 = 0;
+    field_0x4A = 0;
+    field_0x4C = 300;
+    field_0x50 = 0;
+    field_0x54 = 0;
+    field_0x58 = charInfo->field_0x30;
+}
+
+UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo,
+                                                   int kind) {
+    if (kind < 32) {
+        *this = s_effectParams[kind];
+    }
+    field_0x0 = fn_801EB304(fn_8001C4F8(), 11);
+    field_0x4 = charInfo->m_position;
+    field_0x10.x = charInfo->m_rotation.x;
+    field_0x10.y = charInfo->m_rotation.y;
+    field_0x10.z = charInfo->m_rotation.z;
+    field_0x58 = charInfo->field_0x30;
+}
+
+void fn_8015F018(void) {
+    s_random = new Unk8040CB2C(0);
+    s_baseTime = 160;
+    s_blinkTime = 45;
+    s_randomTime = 55.0f;
+    s_crashParams = new UnkEffectParams_8015F4AC[32];
+    s_effectParams = new UnkEffectParams_8015F0B8[32];
+}
+
+void fn_8015EF54(void) {
+    if (lbl_805EF1F4 != 0) {
+        delete lbl_805EF1F4;
+        lbl_805EF1F4 = 0;
+    }
+    delete[] s_effectParams;
+    s_effectParams = 0;
+    if (lbl_805EF1F0 != 0) {
+        delete lbl_805EF1F0;
+        lbl_805EF1F0 = 0;
+    }
+    delete[] s_crashParams;
+    s_crashParams = 0;
+    if (s_random != 0) {
+        delete s_random;
+        s_random = 0;
+    }
+}
+
+namespace GadgetCrash3D {
+
+/* For each clump of params that is not null, creates the part's count of pieces from it. */
+TObjEffCrash3D::TObjEffCrash3D(UnkEffectParams_8015F4AC *params) : Task(params->field_0x0) {
+    m_name = s_name;
+    m_position = params->field_0x4;
+    m_rotation = params->field_0x10;
+    for (int i = 0; i < params->field_0x34; i++) {
+        if (params->field_0x2C[i] != 0) {
+            for (int j = 0; j < params->field_0x30[i].count; j++) {
+                new TObjEffCrash3DChildObj(this, &m_position, &m_rotation, params->field_0x2C[i],
+                                           params->field_0x1C, params->field_0x20,
+                                           params->field_0x24, params->field_0x28,
+                                           params->field_0x36, params->field_0x38);
+            }
+        }
+    }
+}
+
+/* Finishes once the task has no descendants left. */
+void TObjEffCrash3D::Update(float) {
+    int count = 0;
+    fn_8004EAEC(this, &count);
+    if (count == 0) {
+        m_flags |= 1;
+    }
+}
+
+/* Starts the piece with a random spin. For kind 0 and kind 1 it gives the piece a random rotation
+ * and moves it to (0, height, 0) in a frame at the origin that is turned about y by the rotation's
+ * y and then about y and about x by random angles (the two kinds use different ranges); any other
+ * kind keeps the rotation and stays at the origin. The velocity points away from the origin with
+ * length speed (zero at the origin). Then it clones clump, puts the clone in its world and passes
+ * arg5 to fn_800389F8 for it; without a clone the task finishes at once. */
+TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3 *origin,
+                                               const Fn8040Vector3 *rotation, RpClump *clump,
+                                               float speed, int kind, float height, float groundY,
+                                               s16 arg5, int rotationOrder)
+    : Task(parent) {
+    m_name = s_name;
+    m_position = *origin;
+    m_rotation = *rotation;
+    m_rotationOrder = rotationOrder;
+    float random = s_random->fn_8040CB58();
+    m_time = s_baseTime + (int)(random * s_randomTime);
+    field_0x58 = 1.0f;
+    m_groundY = groundY;
+    random = s_random->fn_8040CB58();
+    m_angularVelocity.x = 0.1f * (random - 0.5f) * (lbl_805FAD38 / 180.0f);
+    random = s_random->fn_8040CB58();
+    m_angularVelocity.y = 0.06f * (random - 0.5f) * (lbl_805FAD38 / 180.0f);
+    random = s_random->fn_8040CB58();
+    m_angularVelocity.z = 0.05f * (random - 0.5f) * (lbl_805FAD38 / 180.0f);
+
+    switch (kind) {
+    case 1: {
+        random = s_random->fn_8040CB58();
+        m_rotation.x = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (lbl_805FAD38 / 180.0f);
+        random = s_random->fn_8040CB58();
+        float yaw = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (lbl_805FAD38 / 180.0f);
+        m_rotation.y = rotation->y + yaw;
+        m_rotation.z = 0.0f;
+        Fn8040Matrix34 matrix;
+        fn_8040B6F8(&matrix);
+        fn_8040B59C(&matrix, m_position);
+        fn_8040B848(&matrix, rotation->y);
+        random = s_random->fn_8040CB58();
+        float angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        random = s_random->fn_8040CB58();
+        fn_8040B848(&matrix, angle + 16384.0f * (180.0f * (random - 0.5f)));
+        random = s_random->fn_8040CB58();
+        angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        random = s_random->fn_8040CB58();
+        fn_8040B884(&matrix, angle + 16384.0f * (180.0f * (random - 0.5f)));
+        Fn8040Vector3 offset(0.0f, height, 0.0f);
+        m_position = matrix * offset;
+        break;
+    }
+    case 0: {
+        random = s_random->fn_8040CB58();
+        m_rotation.x = 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        random = s_random->fn_8040CB58();
+        m_rotation.y = 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        m_rotation.z = 0.0f;
+        Fn8040Matrix34 matrix = fn_8040B034(m_position);
+        fn_8040B848(&matrix, rotation->y);
+        random = s_random->fn_8040CB58();
+        fn_8040B848(&matrix, 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
+        random = s_random->fn_8040CB58();
+        fn_8040B884(&matrix, 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
+        Fn8040Vector3 offset(0.0f, height, 0.0f);
+        m_position = matrix * offset;
+        break;
+    }
+    }
+
+    Fn8040Vector3 direction = m_position - *origin;
+    float length = fn_8040CF50(direction);
+    fn_8040CE38(&direction, length > 0.0f ? speed / length : 0.0f);
+    m_velocity = direction;
+    m_state = 1;
+
+    m_clump = fn_80457090(clump);
+    if (m_clump == 0) {
+        m_flags |= 1;
+        return;
+    }
+    int index = fn_80169350(fn_80169364(m_clump));
+    RpWorld *world = fn_800593D0(fn_8003A840(), index);
+    SetClumpWorld(world, m_clump);
+    fn_800389F8(m_clump, arg5);
+    fn_8015E734();
+}
+
+TObjEffCrash3DChildObj::~TObjEffCrash3DChildObj() {
+    if (m_clump != 0) {
+        RpWorld *world = fn_8046256C(m_clump);
+        if (world != 0) {
+            fn_804623EC(world, m_clump);
+        }
+        fn_80457468(m_clump);
+        m_clump = 0;
+    }
+}
+
+void TObjEffCrash3DChildObj::fn_8015E734() {
+    if (m_clump != 0) {
+        RwV3d translation;
+        translation.x = m_position.x;
+        translation.y = m_position.y;
+        translation.z = m_position.z;
+        RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
+        fn_804875B0(frame, &translation, rwCOMBINEREPLACE);
+        switch (m_rotationOrder) {
+        case 0:
+            fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            break;
+        case 1:
+            fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            break;
+        case 2:
+            fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            break;
+        }
+    }
+}
+
+/* Moves and spins the piece with drag and gravity. At m_groundY it bounces back up, and below a
+ * vertical speed of 0.445 it stops bouncing and spinning. Once its speed is below 0.01 (state 2),
+ * its time is cut to at most s_blinkTime. When the time or field_0x58 runs out it enters state 3,
+ * and the next update marks the task finished. */
+void TObjEffCrash3DChildObj::Update(float) {
+    fn_8040CFF8(&m_position, &m_velocity);
+    if (m_groundY >= m_position.y) {
+        m_velocity.x *= 0.989f;
+        m_velocity.z *= 0.989f;
+        m_position.y = m_groundY;
+        if (fn_8000A980(m_velocity.y) < 0.445f) {
+            m_velocity.y = 0.0f;
+            m_velocity.x *= 0.6f;
+            m_velocity.z *= 0.6f;
+            fn_8040CE60(&m_angularVelocity);
+        } else {
+            m_velocity.y *= -0.6f;
+            fn_8040CE38(&m_angularVelocity, 0.6f);
+        }
+    } else {
+        m_velocity.x *= 0.989f;
+        m_velocity.y = 0.989f * m_velocity.y - 0.089f;
+        m_velocity.z *= 0.989f;
+    }
+    fn_8040CFF8(&m_rotation, &m_angularVelocity);
+    fn_8040CE38(&m_angularVelocity, 0.989f);
+
+    switch (m_state) {
+    case 1:
+    case 2:
+        m_time--;
+        if (m_state != 2 && fn_8000A980(fn_8040CF50(m_velocity)) < 0.01f) {
+            m_state = 2;
+            if (m_time >= s_blinkTime) {
+                m_time = s_blinkTime;
+            }
+        }
+        if (field_0x58 <= 0.0f || m_time <= 0) {
+            m_state = 3;
+            m_time = 0;
+        }
+        fn_8015E734();
+        break;
+    case 3:
+        m_flags |= 1;
+        break;
+    }
+}
+
+/* Clones the clump of params and puts the clone in its world, then attaches the animation
+ * hierarchy of its frame or one found below it (fn_8015D9BC). For each node index from 1 up to
+ * the node count, it creates a piece for the frame with that index and the clone's atomic on that
+ * frame (no piece when no atomic has that frame); it stops at the first index without a frame. When
+ * field_0x54 of params is set, it also creates an UnkTarget_80166AF4 for the clone and calls its
+ * fn_80167448 with -1. Without a clone the task finishes at once. */
+TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params->field_0x0) {
+    m_name = s_name;
+    m_position = params->field_0x4;
+    m_rotation = params->field_0x10;
+    field_0x48 = params->field_0x50;
+    m_clump = fn_80457090(params->field_0x44);
+    if (m_clump == 0) {
+        m_flags |= 1;
+        return;
+    }
+    RwFrame *clumpFrame = static_cast<RwFrame *>(m_clump->object.parent);
+    RwMatrixSetIdentity(&clumpFrame->modelling);
+    int index = fn_80169350(fn_80169364(m_clump));
+    RpWorld *world = fn_800593D0(fn_8003A840(), index);
+    SetClumpWorld(world, m_clump);
+    fn_800389F8(m_clump, params->field_0x48);
+
+    RpClump *clump = m_clump;
+    RpHAnimHierarchy *hierarchy = 0;
+    hierarchy = fn_8044757C(static_cast<RwFrame *>(clump->object.parent));
+    if (hierarchy == 0) {
+        fn_8048752C(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC, &hierarchy);
+    }
+    m_hierarchy = hierarchy;
+    if (m_hierarchy != 0) {
+        fn_804474D8(m_hierarchy);
+    }
+
+    if (m_hierarchy != 0) {
+        for (int i = 1; i < m_hierarchy->numNodes; i++) {
+            /* The original tests the hierarchy again here. */
+            int node = -1;
+            if (m_hierarchy != 0) {
+                for (int j = 0; j < m_hierarchy->numNodes; j++) {
+                    if (i == m_hierarchy->pNodeInfo[j].nodeIndex) {
+                        node = j;
+                        break;
+                    }
+                }
+            }
+            RwFrame *frame;
+            if (node == -1) {
+                frame = 0;
+            } else {
+                frame = m_hierarchy->pNodeInfo[node].pFrame;
+            }
+            if (frame == 0) {
+                break;
+            }
+            lbl_805EF200 = 0;
+            fn_80456C54(m_clump, fn_8015E17C, frame);
+            RpAtomic *atomic = lbl_805EF200;
+            if (atomic != 0) {
+                new TObjEffCrash3DRChildObj(this, &m_position, &m_rotation, &params->field_0x1C,
+                                            &params->field_0x28, frame, atomic, params->field_0x34,
+                                            params->field_0x40, params->field_0x4A,
+                                            params->field_0x4C, params->field_0x58);
+            }
+        }
+    }
+
+    if (params->field_0x54 != 0) {
+        m_target = fn_8016690C(m_clump);
+        m_target->fn_80167448(-1);
+    }
+}
+
+TObjEffCrash3DR::~TObjEffCrash3DR() {
+    if (m_clump != 0) {
+        RpWorld *world = fn_8046256C(m_clump);
+        if (world != 0) {
+            fn_804623EC(world, m_clump);
+        }
+        fn_80457468(m_clump);
+        m_clump = 0;
+    }
+}
+
+/* Finishes once the task has no descendants left. */
+void TObjEffCrash3DR::Update(float) {
+    int count = 0;
+    fn_8004EAEC(this, &count);
+    if (count == 0) {
+        m_flags |= 1;
+    }
+}
+
+/* The atomic callback of the TObjEffCrash3DR constructor: stops at the atomic whose frame is
+ * frame and keeps it in lbl_805EF200. */
+static RpAtomic *fn_8015E17C(RpAtomic *atomic, void *frame) {
+    if (atomic->object.parent == frame) {
+        lbl_805EF200 = atomic;
+        return 0;
+    }
+    return atomic;
+}
+
+/* Starts the piece at the translation of the frame's modelling matrix, transformed by the
+ * translation to origin, the rotation (in the reverse of fn_8015DC68's order for rotationOrder)
+ * and the scale. The velocity points away
+ * from origin with length speed, plus velocityOffset; within 0.01 of the origin it is
+ * velocityOffset with speed added to its y. The time is the given one, or a random one when that
+ * is 0. */
+TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vector3 *origin,
+                                                 const Fn8040Vector3 *rotation,
+                                                 Fn8040Vector3 *velocityOffset,
+                                                 const Fn8040Vector3 *scale, RwFrame *frame,
+                                                 RpAtomic *atomic, float speed, float groundY,
+                                                 u8 bounce, s16 time, int rotationOrder)
+    : Task(parent) {
+    m_name = s_name;
+    m_scale = *scale;
+    m_bounce = bounce;
+    m_rotationOrder = rotationOrder;
+    m_state = 1;
+    if (time == 0) {
+        float random = s_random->fn_8040CB58();
+        m_time = s_baseTime + (int)(random * s_randomTime);
+    } else {
+        m_time = time;
+    }
+    if (m_time >= s_blinkTime * 4) {
+        m_blinkTime = s_blinkTime;
+    } else {
+        m_blinkTime = 0.25f * m_time;
+    }
+    field_0x64 = 1.0f;
+    m_groundY = groundY;
+    float random = s_random->fn_8040CB58();
+    m_angularVelocity.x = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
+    random = s_random->fn_8040CB58();
+    m_angularVelocity.y = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
+    random = s_random->fn_8040CB58();
+    m_angularVelocity.z = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
+
+    Fn8040Matrix34 matrix = fn_8040B034(*origin);
+    switch (m_rotationOrder) {
+    case 0:
+        fn_8040B80C(&matrix, rotation->z);
+        fn_8040B848(&matrix, rotation->y);
+        fn_8040B884(&matrix, rotation->x);
+        break;
+    case 1:
+        fn_8040B80C(&matrix, rotation->z);
+        fn_8040B884(&matrix, rotation->x);
+        fn_8040B848(&matrix, rotation->y);
+        break;
+    case 2:
+        fn_8040B848(&matrix, rotation->y);
+        fn_8040B884(&matrix, rotation->x);
+        fn_8040B80C(&matrix, rotation->z);
+        break;
+    }
+    fn_8040B790(&matrix, m_scale);
+    const Fn8040Matrix34 &frameMatrix = fn_800635A4(&frame->modelling);
+    fn_8040BAC4(&matrix, &frameMatrix);
+    Fn8040Vector3 point(0.0f, 0.0f, 0.0f);
+    m_position = matrix * point;
+    m_rotation = *rotation;
+
+    Fn8040Vector3 direction = m_position - *origin;
+    float length = fn_8040CF50(direction);
+    if (length <= 0.01f) {
+        direction.x = velocityOffset->x;
+        direction.y = speed + velocityOffset->y;
+        direction.z = velocityOffset->z;
+    } else {
+        fn_8040CE38(&direction, speed / length);
+        fn_8040CFF8(&direction, velocityOffset);
+    }
+    m_velocity = direction;
+    m_frame = frame;
+    m_atomic = atomic;
+    RwMatrixSetIdentity(&m_frame->modelling);
+    fn_8015DC68();
+    field_0x74 = 0;
+}
+
+void TObjEffCrash3DRChildObj::fn_8015DC68() {
+    if (m_frame != 0) {
+        RwV3d vector;
+        vector.x = m_position.x;
+        vector.y = m_position.y;
+        vector.z = m_position.z;
+        fn_804875B0(m_frame, &vector, rwCOMBINEREPLACE);
+        switch (m_rotationOrder) {
+        case 0:
+            fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            break;
+        case 1:
+            fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            break;
+        case 2:
+            fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            break;
+        }
+        vector.x = m_scale.x;
+        vector.y = m_scale.y;
+        vector.z = m_scale.z;
+        fn_8048764C(m_frame, &vector, rwCOMBINEPRECONCAT);
+    }
+}
+
+/* As TObjEffCrash3DChildObj::Update, with these differences: the piece meets m_groundY only when
+ * m_bounce is set (without it the piece keeps falling); with m_bounce its time is cut to
+ * m_blinkTime when it has almost stopped, and without it the piece enters state 2 once its time is
+ * down to m_blinkTime; in state 2 its atomic is drawn only when bit 1 of its time is clear; when it
+ * enters state 3 its atomic is hidden. */
+void TObjEffCrash3DRChildObj::Update(float) {
+    fn_8040CFF8(&m_position, &m_velocity);
+    if (m_bounce != 0 && m_groundY >= m_position.y) {
+        m_velocity.x *= 0.989f;
+        m_velocity.z *= 0.989f;
+        m_position.y = m_groundY;
+        if (fn_8000A980(m_velocity.y) < 0.445f) {
+            m_velocity.y = 0.0f;
+            m_velocity.x *= 0.6f;
+            m_velocity.z *= 0.6f;
+            fn_8040CE60(&m_angularVelocity);
+        } else {
+            m_velocity.y *= -0.6f;
+            fn_8040CE38(&m_angularVelocity, 0.6f);
+        }
+    } else {
+        m_velocity.x *= 0.989f;
+        m_velocity.y = 0.989f * m_velocity.y - 0.089f;
+        m_velocity.z *= 0.989f;
+    }
+    fn_8040CFF8(&m_rotation, &m_angularVelocity);
+    fn_8040CE38(&m_angularVelocity, 0.989f);
+
+    switch (m_state) {
+    case 1:
+    case 2:
+        m_time--;
+        if (m_bounce != 0) {
+            if (m_state != 2 && fn_8000A980(fn_8040CF50(m_velocity)) < 0.01f) {
+                m_state = 2;
+                if (m_time >= m_blinkTime) {
+                    m_time = m_blinkTime;
+                }
+            }
+        } else if (m_state != 2 && m_time <= m_blinkTime) {
+            m_state = 2;
+        }
+        if (field_0x64 <= 0.0f || m_time <= 0) {
+            m_state = 3;
+            m_atomic->object.flags &= ~rpATOMICRENDER;
+            m_time = 0;
+        }
+        if (m_state == 2) {
+            if (m_time & 2) {
+                m_atomic->object.flags &= ~rpATOMICRENDER;
+            } else {
+                m_atomic->object.flags |= rpATOMICRENDER;
+            }
+        }
+        fn_8015DC68();
+        break;
+    case 3:
+        m_flags |= 1;
+        break;
+    }
+}
+
+/* The frame callback of the TObjEffCrash3DR constructor: stores the animation hierarchy of the
+ * frame in data, or, when it has none, searches the frame's children in the same way. A find stops
+ * the search of that frame's children only, so a later child with a hierarchy replaces it. */
+static RwFrame *fn_8015D9BC(RwFrame *frame, void *data) {
+    RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
+    if (hierarchy == 0) {
+        fn_8048752C(frame, fn_8015D9BC, data);
+        return frame;
+    }
+    *static_cast<RpHAnimHierarchy **>(data) = hierarchy;
+    return 0;
+}
+
+} // namespace GadgetCrash3D
+
+void fn_8015D97C(UnkEffectParams_8015F4AC *params) {
+    new GadgetCrash3D::TObjEffCrash3D(params);
+}
+
+void fn_8015D93C(UnkEffectParams_8015F0B8 *params) {
+    new GadgetCrash3D::TObjEffCrash3DR(params);
+}
+
+namespace GadgetCrash3D {
+
+TObjEffCrash3DRChildObj::~TObjEffCrash3DRChildObj() {}
+
+} // namespace GadgetCrash3D
