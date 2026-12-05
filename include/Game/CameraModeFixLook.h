@@ -1,0 +1,62 @@
+#ifndef GAME_CAMERAMODEFIXLOOK_H
+#define GAME_CAMERAMODEFIXLOOK_H
+
+#include "Game/CameraModeUser.h"
+#include "Game/PJSCameraCollision.h"
+#include "Game/PJSCameraMode.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+namespace PJSCamera {
+
+/* PJSCamera::CameraModeFixLook (class name from RTTI): a camera mode that takes its end point from
+ * its copy of the parameter block and puts its start point on the line from the end point through
+ * a point offset from the object that fn_801C0B98 returns, at a signed distance from that point,
+ * then runs its collision process when it has one. Create allocates 0xBC bytes. The virtual
+ * functions are declared in the order of its vtable (0x8053BFF8). */
+class CameraModeFixLook : public PJSCameraMode {
+  public:
+    /* 0x801C12A0: sets field_0xAC and field_0xB0 to 60 and 0, replaces the record at 0x0 with one
+     * built from the mode's copy of the parameter block and then takes field_0xAC and field_0xB0
+     * from that copy's first two floats at 0x4C. */
+    CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    /* Creates a mode with new (0x801C0FE8; name inferred). PJSCameraFactory's constructor
+     * registers it with the id 8 and the name "FixLook" (0x801D05A8). */
+    static SonicteamUSA::System::Camera::CameraMode *
+    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+
+    /* Returns 8, the id of this mode in PJSCameraFactory (0x801C0FE0). */
+    virtual int UnkSlot0();
+    /* 0x801C1134. */
+    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    /* 0x801C103C. */
+    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    /* Does nothing (0x801C1038). */
+    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    /* 0x801C1238. */
+    virtual ~CameraModeFixLook();
+
+    /* UnkSlot1 sets the start point to its target point plus this times the unit direction from
+     * the end point to the target point (see UnkSlot1 for the zero-vector case). The constructor
+     * copies it from the parameter block without a sign check. */
+    /* 0xAC */ float field_0xAC;
+    /* UnkSlot1 adds the target's vector at 0x30 times this to the target's vector at 0x0. */
+    /* 0xB0 */ float field_0xB0;
+    /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result
+     * of a process factory (null when the factory's allocation failed), and UnkSlot1 runs the
+     * process when it is not null (name inferred). */
+    /* 0xB4 */ boost::shared_ptr<Collision::ProcessBase> m_process;
+
+  private:
+    /* Reconstruction safeguards: the native copy and assignment are not recovered. */
+    CameraModeFixLook(const CameraModeFixLook &);
+    CameraModeFixLook &operator=(const CameraModeFixLook &);
+};
+CHECK_OFFSETOF(CameraModeFixLook, field_0xAC, 0xAC);
+CHECK_OFFSETOF(CameraModeFixLook, field_0xB0, 0xB0);
+CHECK_OFFSETOF(CameraModeFixLook, m_process, 0xB4);
+CHECK_SIZEOF(CameraModeFixLook, 0xBC);
+
+} // namespace PJSCamera
+
+#endif
