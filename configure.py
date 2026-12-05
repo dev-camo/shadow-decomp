@@ -1929,10 +1929,11 @@ config.libs = [
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
             # Normal links use the original object, so this compares the compiled object with it
             # and no link of the compiled object is observed. 55 of the 56 functions have identical
-            # instruction words and relocation types; their relocation targets match once symbols
-            # are paired, including six one-byte local .sbss objects that are at 0x24-0x38 in the
-            # compiled section instead of 0x04-0x18. .data, .bss, .sdata and .sbss match once the
-            # weak copies and unreferenced objects that a link would strip are removed. The compiled
+            # instruction words (compared with relocation fields masked) and relocation types; their
+            # relocation targets match once symbols are paired, including six one-byte local .sbss
+            # objects that are at 0x24-0x38 in the compiled section instead of 0x04-0x18. .data,
+            # .bss, .sdata and .sbss match once the comparison sets aside the weak copies and
+            # unreferenced objects. The compiled
             # .sdata2 holds the same five bytes but is writable and five bytes long; the original's
             # is read-only and eight bytes with its alignment. LoadTextures is one instruction
             # shorter (0xDC, original 0xE0): the original copies the file manager's address into r4,
