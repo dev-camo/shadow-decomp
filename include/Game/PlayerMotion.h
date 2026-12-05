@@ -112,13 +112,15 @@ class PlayerMotion : public Task {
      * index 0xE and the object at its +0x4 has a motion registered at +0x230, it stores into that
      * motion what fn_80012608 returns for the key that fn_8027AB1C gives for index 0xE, with
      * index 0xE. Player::Shadow::ShadowMotion uses it as the base of the motion numbers it computes
-     * (0x800B27E4, 0x800B2814 and 0x800B2844). */
+     * (0x800B27E4, 0x800B2814 and 0x800B2844). Whether that store always comes before those reads
+     * is not established, so the field's value at its first read is an unresolved precondition. */
     /* 0x3E4 */ int field_0x3E4;
     /* 0x3E8 */ _stMtnPlayWork *field_0x3E8;
     /* Neither PlayerMotion's constructor nor ShadowMotion's sets field_0x3EC, and the only stores
      * with displacement 0x3EC into a motion task are increments that read it first: ShadowMotion at
      * USA (GUPE8P) 0x800B47B0, and the unrecovered fn_801FD4AC at 0x801FD508, whose object has
-     * PlayerMotion's layout but reads its owner from 0x458. Its initial value is unrecovered. */
+     * PlayerMotion's layout but reads its owner from 0x458. What sets it before the first increment is
+     * unrecovered, so its starting value is an unresolved precondition. */
     /* 0x3EC */ unsigned int field_0x3EC;
     /* 0x3F0 */ int field_0x3F0;
     /* 0x3F4 */ Unk801A35ACParameters field_0x3F4;
