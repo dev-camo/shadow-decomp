@@ -160,6 +160,12 @@ Game/fn_800A82C8.cpp:
 	.text       start:0x800A86B0 end:0x800A8998
 	.sdata2     start:0x805F3C90 end:0x805F3C98
 
+Game/fn_800A85B0.cpp:
+	.text       start:0x800A8998 end:0x800A8BF8
+	.rodata     start:0x804B3C00 end:0x804B3C58
+	.sdata      start:0x805E5A20 end:0x805E5A28
+	.sdata2     start:0x805F3C98 end:0x805F3CA8
+
 Game/PlayerManage.cpp:
 	.text       start:0x800A8BF8 end:0x800AA204
 	.rodata     start:0x804B3C58 end:0x804B3D80
