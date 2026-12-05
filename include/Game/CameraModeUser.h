@@ -36,25 +36,14 @@ CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0x14, 0x14);
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x18);
 
-/* Three floats of the parameter block (placeholder name after the out-of-line copy of its member
- * at USA (GUPE8P) 0x801C0F74; the original class is unknown). The component names are inferred:
- * that member copies them to the x, y and z of a vector.
- * Matching workaround: an inferred inline type and member for the out-of-line copies at
- * 0x801C0F74 and 0x801C0F44 (UnkCameraModeParams_8000EBB0::fn_801C0F44, which calls it). The
- * getter's copy keeps its result address in r31 across its call, as a function does that returns
- * another call's result by value; a getter that returns the member through a copy constructor
- * calls that constructor without saving r31 (measured). This member is not expanded into the
- * getter because its body calls the inline three-float constructor (measured). Defined as
- * ordinary members in CameraModeFixEye2's file, the two are emitted after the constructor's other
- * inline copies (0x801C0F90 and Fn8040Vector3's copy constructor) instead of before them
- * (measured). Revisit when the original classes are found. */
+/* Three floats of the parameter block (placeholder name after its member at USA (GUPE8P)
+ * 0x801C0F74; the original class is unknown). The component names are inferred: that member
+ * copies them to the x, y and z of a vector. */
 struct UnkVector3_801C0F74 {
-    /* Returns the components as a vector (placeholder name). Defined in the class (inferred: its
-     * only copy lies in PJSCamera::CameraModeFixEye2's file, and CameraModeFixLook2's getter calls
-     * it too, at 0x801C17EC). */
-    Fn8040Vector3 fn_801C0F74() const {
-        return Fn8040Vector3(x, y, z);
-    }
+    /* Returns the components as a vector (0x801C0F74, defined in PJSCamera::CameraModeFixEye2's
+     * file; placeholder name). The getter fn_801C0F44 calls it, and so does the block's getter for
+     * the vector at 0x40 (0x801C17D4, among CameraModeFixLook2's functions) at 0x801C17EC. */
+    Fn8040Vector3 fn_801C0F74() const;
 
     /* 0x0 */ float x;
     /* 0x4 */ float y;
@@ -70,19 +59,17 @@ CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
  * (0x8000B428). Mapped are the members that Game/PlayerEffect.cpp's camera demo writes and
  * PJSCamera::CameraModeLookFront's constructor reads, the pair at 0x1C and the first six floats
  * at 0x4C, and the two vectors at 0x34 and 0x40, which camera modes' constructors read through
- * getters whose out-of-line copies are at 0x801C0F44 and 0x801C17D4 (meanings unknown). */
+ * getters: fn_801C0F44 for 0x34, and the function at 0x801C17D4 among
+ * PJSCamera::CameraModeFixLook2's functions for 0x40 (meanings unknown). */
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
     ~UnkCameraModeParams_8000EBB0();
 
-    /* Returns field_0x34 as a vector (placeholder name after the out-of-line copy at USA
-     * (GUPE8P) 0x801C0F44, which PJSCamera::CameraModeFixEye2's constructor calls). Defined in
-     * the class (inferred: its only copy lies in that file, and CameraModeFixLook2's constructor
-     * calls it too, at 0x801C1790). */
-    Fn8040Vector3 fn_801C0F44() const {
-        return field_0x34.fn_801C0F74();
-    }
+    /* Returns field_0x34 as a vector (placeholder name after its address, USA (GUPE8P)
+     * 0x801C0F44, in PJSCamera::CameraModeFixEye2's file, where it is defined). The constructors
+     * of CameraModeFixEye2 and CameraModeFixLook2 (at 0x801C1790) call it. */
+    Fn8040Vector3 fn_801C0F44() const;
 
     /* Return field_0x1C as a pair (placeholder names after their addresses, USA (GUPE8P)
      * 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one, which

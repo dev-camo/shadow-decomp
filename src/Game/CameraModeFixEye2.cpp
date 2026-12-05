@@ -14,6 +14,14 @@ using SonicteamUSA::System::Camera::CameraMode;
 UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
     : field_0x0(lbl_8056EE28), field_0xC(lbl_8056EE28), field_0x18(0.0f) {}
 
+Fn8040Vector3 UnkVector3_801C0F74::fn_801C0F74() const {
+    return Fn8040Vector3(x, y, z);
+}
+
+Fn8040Vector3 UnkCameraModeParams_8000EBB0::fn_801C0F44() const {
+    return field_0x34.fn_801C0F74();
+}
+
 /* Replaces the record at 0x0 with one built from the mode's copy of the parameter block and sets
  * the segment's ends to that block's vector at 0x0 and its vector at 0x34. */
 CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
