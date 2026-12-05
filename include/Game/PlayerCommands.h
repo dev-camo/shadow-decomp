@@ -585,6 +585,12 @@ CHECK_SIZEOF(InvincibleCommand, 0x18);
  * at 0x80 of the vehicle. */
 class StartJumpCommand : public PlayerCommand {
   public:
+    /* The constructor at 0x8009C900 passes the same id and argument to the base constructor and
+     * stores direction scaled to length 1 (fn_8040CEE8) at 0x14, or clears that vector when the
+     * squared length of direction is below 0.0001 (behaviour from its body; the parameter name and
+     * the reference spelling are inferred). Among its callers, the BatteryBlackKiller vehicle
+     * sends it with 4. */
+    StartJumpCommand(const Fn8040Vector3 &direction, int arg1);
     StartJumpCommand(int arg1);
     virtual ~StartJumpCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C850 */
