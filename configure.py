@@ -2108,11 +2108,11 @@ config.libs = [
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
             # function, two Fn8040Vector3 constructors, std::sin, Enemy.h's fn_80181F0C,
-            # EnemyStatFunc::fn_8017B61C, EnemySetFunc::fn_80180BE4 and sqrtf's two constants, the
-            # weak copy of EnemyBaseAI's fn_8017C680, the weak guard and flags of EnemyStatFunc's
-            # fn_8017B83C, and the guard and instance statics and destructor records of the fourteen
-            # header-declared states, to which nothing in the object refers): 17 of the 20 functions
-            # have identical instructions and three differ;
+            # EnemyStatFunc::fn_8017B61C, EnemySetFunc::fn_80180BE4, EnemyDispFunc::fn_801834D4 and
+            # sqrtf's two constants, the weak copy of EnemyBaseAI's fn_8017C680, the weak guard and
+            # flags of EnemyStatFunc's fn_8017B83C, and the guard and instance statics and
+            # destructor records of the fourteen header-declared states, to which nothing in the
+            # object refers): 17 of the 20 functions have identical instructions and three differ;
             # .rodata, .data and .sdata have the original's bytes and relocations, with relocation
             # targets compared by symbol, and .sdata2 too, apart from its flags (writable here,
             # read-only in the original) and the excluded slot function's 5-byte "none" literal at
@@ -2244,7 +2244,7 @@ config.libs = [
             # definitions only this build has (weak copies of the shared states' instance statics
             # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
             # function, Fn8040Vector3::operator=, three Enemy and EnemyStatFunc members,
-            # EnemySetFunc's fn_80180BE4,
+            # EnemySetFunc's fn_80180BE4, EnemyDispFunc's fn_801834D4,
             # EnemyBaseAI's fn_8017C680 and the guard and flags of EnemyStatFunc's fn_8017B83C): 14
             # of the 15 functions have identical instructions (three of them refer to records at
             # other offsets, see below); .rodata, .data and .sdata have the original's bytes and
@@ -2382,10 +2382,11 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x8019B500-0x8019FD5C
             # (139 functions: EnemyBaseAI, its twelve states and the objects it keeps at 0x28, 0x38
             # and 0x60) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds link
-            # the original object. Compared with it, setting aside the 119 definitions only this
-            # build has (63 function copies: 59 weak ones, among them the destructors of
+            # the original object. Compared with it, setting aside the 122 definitions only this
+            # build has (66 function copies: 62 weak ones, among them the destructors of
             # EnemyBaseAI, TEnemyAIState and the Wait, GoHome and Caution states, TEnemyAIState's
-            # slot 0x1C function, EnemyBaseAI's fn_8017C680 and members of boost's smart pointers
+            # slot 0x1C function, EnemyBaseAI's fn_8017C680, EnemyStatFunc's fn_8017B7D8 and
+            # fn_801A7F64, EnemyDispFunc's fn_801834D4 and members of boost's smart pointers
             # and counts, boost::function1, std::exception and boost::bad_weak_ptr, 3 local smart
             # pointer converting constructors and the standalone copy of Unk8019F944's constructor,
             # which the original has expanded in EnemyBaseAI's constructor and has no copy of; the
