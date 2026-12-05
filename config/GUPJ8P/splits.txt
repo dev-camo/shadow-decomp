@@ -395,6 +395,15 @@ Game/BatteryArmy.cpp:
 	.sbss       start:0x805EEED8 end:0x805EEEF8
 	.sdata2     start:0x805F3AB8 end:0x805F3AF8
 
+Game/BatteryBlackKiller.cpp:
+	.text       start:0x800EACE8 end:0x800ECCF0
+	.ctors      start:0x804AA360 end:0x804AA364
+	.rodata     start:0x804B95F8 end:0x804B9880
+	.data       start:0x80524FA8 end:0x80525088
+	.sdata      start:0x805E58F0 end:0x805E5928
+	.sbss       start:0x805EEEF8 end:0x805EEF18
+	.sdata2     start:0x805F3AF8 end:0x805F3B28
+
 Game/BlastBreak.cpp:
 	.text       start:0x800ECCF0 end:0x800ED7EC
 	.rodata     start:0x804B9880 end:0x804B9980
