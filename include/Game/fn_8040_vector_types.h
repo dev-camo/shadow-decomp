@@ -391,6 +391,13 @@ float fn_80016260(float y, float x);
  * and the per-function units fn_8000A980.cpp, fn_8000A950.cpp and fn_8000B044.cpp, which keep
  * ordinary definitions, use it too. */
 float fn_8000A980(float value);
+/* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
+ * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F18, USA), which follows its
+ * first caller there. Its calls there sit in AddVector's argument, which keeps them calls (see
+ * AddVector). */
+inline float fn_80181F18(float a, float b) {
+    return a < b ? a : b;
+}
 /* Wraps an angle in radians by one turn: the fractional part (fn_8040EA40) of angle / (2 * pi)
  * times 2 * pi, plus 2 * pi when that is negative (behaviour from its body). */
 float fn_8040E9D8(float angle);

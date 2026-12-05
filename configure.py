@@ -2068,12 +2068,12 @@ config.libs = [
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
-            # function, two Fn8040Vector3 constructors, std::sin, EnemyStatFunc::fn_8017B61C,
-            # EnemySetFunc::fn_80180BE4 and
-            # sqrtf's two constants, the weak copy of EnemyBaseAI's fn_8017C680, the weak guard and
-            # flags of EnemyStatFunc's fn_8017B83C, and the guard and instance statics and
-            # destructor records of the fourteen header-declared states, to which nothing in the
-            # object refers): 17 of the 20 functions have identical instructions and three differ;
+            # function, two Fn8040Vector3 constructors, std::sin, Enemy.h's fn_80181F0C,
+            # EnemyStatFunc::fn_8017B61C, EnemySetFunc::fn_80180BE4 and sqrtf's two constants, the
+            # weak copy of EnemyBaseAI's fn_8017C680, the weak guard and flags of EnemyStatFunc's
+            # fn_8017B83C, and the guard and instance statics and destructor records of the fourteen
+            # header-declared states, to which nothing in the object refers): 17 of the 20 functions
+            # have identical instructions and three differ;
             # .rodata, .data and .sdata have the original's bytes and relocations, with relocation
             # targets compared by symbol, and .sdata2 too, apart from its flags (writable here,
             # read-only in the original) and the excluded slot function's 5-byte "none" literal at
@@ -2151,7 +2151,8 @@ config.libs = [
             # build has (weak copies of the destructors of EnemyBaseAI, TEnemyAIState and
             # EnemyBaseAI's GoHome state, TEnemyAIState's vtable and slot 0x1C function,
             # Fn8040Vector3's copy constructor, three-float constructor and assignment, std::sin,
-            # Enemy's fn_8017DE10 and Enemy.h's fn_8017C3B0 and fn_80183EAC, EnemyStatFunc's
+            # Enemy's fn_8017DE10 and Enemy.h's fn_8017C3B0, fn_80183EAC and fn_80181F0C,
+            # EnemyParaFunc's fn_80181F04, EnemyStatFunc's
             # fn_8017B61C and fn_8017B700 and EnemyBaseAI's fn_8017C680; the guard and flags of
             # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the twelve EnemyBaseAI
             # states; the destructor records of ten of them, all but the Wait and GoHome states', to
@@ -2274,8 +2275,8 @@ config.libs = [
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80193434-0x80193A0C (9
             # functions, the last three destructor thunks) with its .rodata, .data, .sdata and
-            # .sdata2. Relocatable comparison in USA, setting aside the 77 definitions only this
-            # build has (69 weak function copies, among them the five slot functions that
+            # .sdata2. Relocatable comparison in USA, setting aside the 79 definitions only this
+            # build has (71 weak function copies, among them the five slot functions that
             # FlyerCommonBase.h defines in the class and the enemy component classes' inline members
             # that EnemyFlyerCommon's vtable refers to, the weak vtables of EnemyFlyerCommon and
             # boost::detail::sp_counted_base with the latter's type record and name, the guard and

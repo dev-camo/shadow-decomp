@@ -118,7 +118,13 @@ s32 *fn_80193714(Enemy *enemy);
 inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
     return enemy->field_0x38;
 }
-Fn8040Vector3 *fn_80181F0C(Enemy *enemy);
+/* Returns the address of the vector at 0x9C of the character info (behaviour from its body).
+ * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F0C, USA), which follows its
+ * first caller there. The body calls the shared pointer's operator->, so the function is not
+ * expanded at its callers. */
+inline Fn8040Vector3 *fn_80181F0C(Enemy *enemy) {
+    return &enemy->m_charInfo->field_0x9C;
+}
 float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */
 Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
@@ -156,6 +162,9 @@ void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
+/* Returns the distance from the enemy's position (fn_8017C690) to point (behaviour from its
+ * body). */
+float fn_8019B24C(Enemy *enemy, const Fn8040Vector3 *point);
 /* The length of the x and z components of the enemy's position (fn_8017C690) minus target
  * (behaviour from its body). */
 float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target);

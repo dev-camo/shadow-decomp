@@ -21,9 +21,9 @@ class BkWingSmallBase : public FlyerCommonBase {
   public:
     BkWingSmallBase();
     virtual ~BkWingSmallBase();
-    // The DOL keeps one copy of this inline at 0x80181F30, outside this file and referenced only
-    // by this file's vtables; no build reproduces that placement yet. Settle the inline form and
-    // the copy's weak binding when the code around it is decompiled.
+    // Defined in the class: the DOL keeps the BkWingSmallAI file's copy (0x80181F30, USA), which
+    // follows the Attack state's Update, its first caller there in output order, and the other
+    // copies emitted after it (both callers there go through the vtable).
     virtual bool fn_80183ACC() {
         return m_setData.appearType == 1;
     }

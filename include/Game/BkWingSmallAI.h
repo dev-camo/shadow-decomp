@@ -24,8 +24,10 @@ class BkWingSmallAI : public FlyerCommonAI {
   public:
     // The constructor stores a dynamic_cast to BkWingSmallBase here.
     /* 0x8C */ BkWingSmallBase *field_0x8C;
-    // Unclassified storage; no accesses are identified here.
-    /* 0x90 */ unsigned char field_0x90[0xC];
+    /* The Attack state stores the enemy's field_0x6C minus its position here, passes it to
+     * field_0x60's fn_8019F2E0 and adds it, normalised and scaled, to the vector that
+     * fn_80181F0C returns. */
+    /* 0x90 */ Fn8040Vector3 field_0x90;
 };
 CHECK_SIZEOF(BkWingSmallAI, 0xA0);
 

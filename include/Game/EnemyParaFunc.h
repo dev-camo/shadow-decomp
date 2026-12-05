@@ -19,7 +19,11 @@ class EnemyParaFunc {
     /* 0x14 */ virtual const char *fn_8019B47C() const;
     /* 0x18 */ virtual const char *fn_8019B484() const;
     /* 0x1C */ virtual const float *fn_8019B48C() const;
-    /* 0x20 */ virtual float fn_80181F04() const;
+    // Defined in the class like slot 0x3C: the DOL keeps the BkWingSmallAI file's copy
+    // (0x80181F04, USA), which follows its first caller there (a virtual call).
+    /* 0x20 */ virtual float fn_80181F04() const {
+        return 0.0f;
+    }
     /* 0x24 */ virtual float fn_8019B494() const;
     /* 0x28 */ virtual float fn_8019B49C() const;
     /* 0x2C */ virtual float fn_8019B4A4() const;
