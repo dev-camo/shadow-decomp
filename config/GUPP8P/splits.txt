@@ -993,6 +993,13 @@ Game/EggPawnAI.cpp:
 	.sbss       start:0x805F04D0 end:0x805F04F8
 	.sdata2     start:0x805F6080 end:0x805F60B0
 
+Game/FlyerCommonAI.cpp:
+	.text       start:0x80183CB0 end:0x801844E8
+	.rodata     start:0x804C8548 end:0x804C8758
+	.data       start:0x8052FCE0 end:0x80530090
+	.sdata      start:0x805E8128 end:0x805E8210
+	.sdata2     start:0x805F6158 end:0x805F6188
+
 Game/GunBeetleAI.cpp:
 	.text       start:0x801844E8 end:0x80184B48
 	.rodata     start:0x804C8758 end:0x804C8978
