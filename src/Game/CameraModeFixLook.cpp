@@ -1,0 +1,71 @@
+/* PJSCamera::CameraModeFixLook (described in Game/CameraModeFixLook.h), USA (GUPE8P)
+ * 0x801C0FE0-0x801C1328. File name inferred from the class. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
+#include "Game/CameraModeFixLook.h"
+#include "Game/CameraModeUser.h"
+#include "Game/PJSCameraCollision.h"
+#include "Game/PJSCameraMode.h"
+#include "Game/UnkManager_80009548.h"
+#include "Game/fn_8040_vector_types.h"
+
+using PJSCamera::CameraModeFixLook;
+using SonicteamUSA::System::Camera::CameraMode;
+
+CameraModeFixLook::CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+    : PJSCameraMode(params, arg1), field_0xAC(60.0f), field_0xB0(0.0f) {
+    m_points = UnkCameraModePoints_8000AA70(m_params);
+    field_0xAC = m_params.field_0x4C[0];
+    field_0xB0 = m_params.field_0x4C[1];
+}
+
+CameraModeFixLook::~CameraModeFixLook() {}
+
+/* Sets the end point to the vector at 0xC of the mode's copy of the parameter block. The target
+ * point is the vector at 0x0 of the object that fn_801C0B98 returns for the index at 0xA0 plus
+ * that object's vector at 0x30 times field_0xB0; the start point is the target point plus
+ * field_0xAC times the unit direction from the end point to the target point. When the target
+ * point is less than 1e-6 from the end point, fn_8040CE74 sets the direction to the zero vector
+ * and the start point is the target point (for a finite field_0xAC). Then passes the object's
+ * vector at 0x30 to fn_8000ACE4 and, when the shared pointer to the collision process is not
+ * null, runs the process with the target point and the object's vector at 0x0. */
+void CameraModeFixLook::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+    SetPoints(m_points.m_start, fn_8000B37C(&m_params));
+
+    UnkEntryTarget_801C0B98 *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    Fn8040Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
+    Fn8040Vector3 offset(point - m_points.m_end);
+
+    fn_8040CE74(&offset);
+    fn_8040CE38(&offset, field_0xAC);
+    SetPoints(offset + point, m_points.m_end);
+    fn_8000ACE4(this, &target->field_0x30);
+
+    if (m_process) {
+        m_process->UnkSlot1(this, &point, &target->field_0x0);
+    }
+}
+
+/* With bit 0x4 of the entry's flags set, empties the shared pointer to the collision process;
+ * otherwise assigns it the shared pointer that fn_801C68E8 returns when bit 0x8 is set, or that
+ * fn_801C6EB0 returns when it is clear. These factories allocate a ProcessDeltaMoveNoLook and a
+ * ProcessRay2Eye; when the allocation fails they skip the constructor and return a shared pointer
+ * to null (USA 0x801C6908, 0x801C6ED0), and UnkSlot1 then runs no process. */
+void CameraModeFixLook::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
+    if (entry->field_0x14 & 0x4) {
+        m_process.reset();
+    } else if (entry->field_0x14 & 0x8) {
+        m_process = fn_801C68E8();
+    } else {
+        m_process = fn_801C6EB0();
+    }
+}
+
+void CameraModeFixLook::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+
+CameraMode *CameraModeFixLook::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+    return new CameraModeFixLook(params, arg1);
+}
+
+int CameraModeFixLook::UnkSlot0() {
+    return 8;
+}
