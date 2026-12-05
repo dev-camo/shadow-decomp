@@ -942,6 +942,14 @@ Game/GadgetCommand.cpp:
 	.sdata      start:0x805E76C0 end:0x805E76D0
 	.sdata2     start:0x805F5B38 end:0x805F5B48
 
+Game/GadgetCrash3D.cpp:
+	.text       start:0x8015DCC8 end:0x8015F9BC
+	.rodata     start:0x804C37A8 end:0x804C3888
+	.data       start:0x8052C130 end:0x8052C1A0
+	.sdata      start:0x805E76D0 end:0x805E7708
+	.sbss       start:0x805F0288 end:0x805F02B0
+	.sdata2     start:0x805F5B48 end:0x805F5BB8
+
 Game/fn_80160B18.cpp:
 	.text       start:0x80160EFC end:0x80160F84
 
