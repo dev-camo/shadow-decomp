@@ -13,8 +13,8 @@ class folderTargetWindow;
 struct RwTexDictionary;
 
 /* TGiPause (class name from RTTI): the task of the in-game display that shows the pause screen. It
- * loads the CSD projects of the pause screen and of the target window with a texture dictionary
- * for both, and drives the folderPause, folderStoryRoute and folderTargetWindow objects that work
+ * loads the CSD projects of the pause screen and of the target window, attempts to read a texture
+ * dictionary for both, and drives the folderPause, folderStoryRoute and folderTargetWindow objects that work
  * on them; a draw layer draws the projects and two of the folders. TGameInfomation's constructor
  * creates it. Member and method names are inferred. */
 class TGiPause : public Task {
