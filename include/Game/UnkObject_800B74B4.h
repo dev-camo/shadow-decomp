@@ -20,7 +20,8 @@ struct UnkRecord_80176C3C {
     /* Three entries of three words, which the pause screen indexes by 0, 1 and 2 (the order of
      * its "dark", "normal" and "hero" nodes). folderPause sets the pattern of an entry's node to 0
      * when the entry's second word is -1 and the entry's icon scene has that node, and draws its
-     * message only when the selected entry's second word is not -1 (meanings unknown; the
+     * message only when the selected entry's second word is not -1. folderStoryRoute takes an
+     * entry's first word as the index of a record in this table (meanings unknown; the
      * two-dimensional array is inferred). */
     /* 0x1C */ s32 field_0x1C[3][3];
     /* 0x40 */ u8 field_0x40[0x44 - 0x40];
@@ -29,6 +30,9 @@ struct UnkRecord_80176C3C {
     /* 0x48 */ u8 field_0x48[0x50 - 0x48];
 };
 CHECK_SIZEOF(UnkRecord_80176C3C, 0x50);
+
+/* The table of the 0x3B records (placeholder name; 0x804C4A18 in the USA release). */
+extern const UnkRecord_80176C3C lbl_804C4A18[0x3B];
 
 /* The names, the parameter types and the const qualifiers are not known (inferred); the behaviour
  * comes from the bodies. */
