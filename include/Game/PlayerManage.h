@@ -19,7 +19,8 @@ class Player;
  * id for index 0 in lbl_805EE588; fn_801D9964 passes it to fn_800A8B74, and fn_80176E84 also
  * reads it. */
 extern s32 lbl_805E4968;
-/* The id that callers pass to fn_800A8B74 (the meaning is unknown; 43 functions read it). */
+/* The id of the player created for index 0: fn_800AD298 stores fn_800A8F08's id for index 0 here
+ * (USA 0x800AD31C-24). Callers pass it to fn_800A8B74; 43 functions read it. */
 extern s32 lbl_805EE588;
 
 /* Signatures inferred from the original callers and bodies. */
@@ -41,9 +42,9 @@ boost::weak_ptr<CharInfo> fn_800A8810(UnkManager_80074194 *manager,
 /* Returns the listed character info whose object has the word id at 0x298, or an empty pointer
  * when there is none (behaviour inferred). */
 boost::weak_ptr<CharInfo> fn_800A8B74(UnkManager_80074194 *manager, s32 id);
-/* Returns the listed character info whose object (the pointer at 0x0 of the character info) has
- * the word id at 0x54, or an empty pointer when there is none (behaviour inferred from its body;
- * the mission clear gadgets pass 0). */
+/* Returns the listed character info whose player has the word id at 0x54, or an empty pointer
+ * when there is none (behaviour inferred from its body, which takes the player from the manager
+ * entry and reads 0x54 directly, USA 0x800A8C8C-94; the mission clear gadgets pass 0). */
 boost::weak_ptr<CharInfo> fn_800A8C54(UnkManager_80074194 *manager, s32 id);
 /* Erases from the list of the manager that fn_80074194 returns the first element whose pointee's
  * first word equals the pointer that player holds (behaviour from its body, which reads only the
