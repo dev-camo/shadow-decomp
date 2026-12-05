@@ -27,7 +27,8 @@ class EnemyWalkerAI : public EnemyBaseAI {
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
-    // (EnemyBaseAI's constructor stores it at 0x8019EE7C-0x8019EE8C).
+    // (EnemyBaseAI's constructor passes it to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores
+    // it at 0x8019F180).
     EnemyWalkerAI(const EnemyWalkerAI &);
     EnemyWalkerAI &operator=(const EnemyWalkerAI &);
 };
