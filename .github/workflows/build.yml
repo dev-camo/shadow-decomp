@@ -71,3 +71,62 @@ jobs:
       with:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
+
+  pages:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Download progress reports
+      uses: actions/download-artifact@v4
+      with:
+        pattern: "*_report"
+        path: reports
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: .github/pages/package-lock.json
+
+    - name: Install Pages dependencies
+      working-directory: .github/pages
+      run: npm ci
+
+    - name: Generate Pages data and SVGs
+      working-directory: .github/pages
+      run: |
+        npm run generate -- \
+          --reports-dir ../../reports \
+          --live-base-url "https://shadow.camo.dev"
+
+    - name: Build Pages site
+      working-directory: .github/pages
+      run: npm run build
+
+    - name: Configure Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: .github/pages/dist
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shadow the Hedgehog — Decompilation Progress</title>
+    <meta
+      name="description"
+      content="Live matching decompilation progress, code map, and commit history for Shadow the Hedgehog (GameCube)."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shadow.camo.dev/" />
+    <meta property="og:site_name" content="Shadow the Hedgehog Decomp" />
+    <meta property="og:title" content="Shadow the Hedgehog — Decompilation Progress" />
+    <meta
+      property="og:description"
+      content="Live matching decompilation progress, interactive code map, and commit history for Shadow the Hedgehog (GameCube)."
+    />
+    <meta property="og:image" content="https://shadow.camo.dev/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Shadow the Hedgehog decompilation progress treemap and match percentages" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Shadow the Hedgehog — Decompilation Progress" />
+    <meta
+      name="twitter:description"
+      content="Live matching decompilation progress, interactive code map, and commit history for Shadow the Hedgehog (GameCube)."
+    />
+    <meta name="twitter:image" content="https://shadow.camo.dev/og.png" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("status-theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (t === "dark" || (!t && prefersDark)) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-emerald-500/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
