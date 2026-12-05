@@ -1927,6 +1927,7 @@ config.libs = [
             # displacements) and 26 in four functions elsewhere that call the moved copies. Normal
             # builds use the original object.
             Object(NonMatching, "Game/PlayerController.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800A82C8.cpp", cflags=cflags_game_cpp),
             # Player::PlayerMotion: all 32 bodies have identical instructions and resolved
             # relocation targets in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The filename is
             # inferred from RTTI. With discarded copies set aside, .sdata2 starts with Task,
