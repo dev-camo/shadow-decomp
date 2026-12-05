@@ -65,9 +65,11 @@ class EnemyDispFunc {
     virtual void fn_8019B408(EnemyMotionEventArg &event);        // 0x40
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event); // 0x44
     virtual void fn_8019B414();                                  // 0x48
-    virtual void fn_801834D4();                                  // 0x4C
-    virtual void fn_801812C8() {}                                // 0x50
-    virtual void fn_8019B418();                                  // 0x54
+    // 0x4C; defined in the class: the DOL keeps the BkWormAI file's copy (0x801834D4, USA), which
+    // follows its first caller there.
+    virtual void fn_801834D4() {}
+    virtual void fn_801812C8() {}   // 0x50
+    virtual void fn_8019B418();     // 0x54
     virtual void fn_8019B41C(bool); // 0x58; its override stores a byte like 0x3C's (bool inferred)
 };
 CHECK_SIZEOF(EnemyDispFunc, 0x10);

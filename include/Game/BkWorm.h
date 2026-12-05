@@ -104,6 +104,12 @@ class BkWormBase : public EnemyWalkerCommon {
      * and 0x8018311C (USA). */
     void fn_801927CC(const Fn8040Vector3 *position, int index);
 
+    /* Returns m_setData.intervalSec (behaviour from its body). Defined in the class: the DOL keeps
+     * the BkWormAI file's copy (0x801832F8, USA), which follows its first caller there. */
+    float fn_801832F8() {
+        return m_setData.intervalSec;
+    }
+
     /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
     /* Effect 0x6D on frame 0xBBF: slot 0x10 starts it when the enemy's status slot 0x40 returns
      * false and the previous one has expired, and requests its stop when that slot returns true. */

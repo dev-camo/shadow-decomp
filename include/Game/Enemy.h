@@ -159,6 +159,8 @@ void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
 /* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
  * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
 void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
+/* Returns fn_80016260 of direction's x and z (behaviour from its body). */
+float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 *direction);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
