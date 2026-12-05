@@ -1921,7 +1921,17 @@ config.libs = [
             # 0x8017DBD0), TukiAttack (0x8017DEBC) and DashAttack (0x8017E234) is 0x234, 0x278
             # and 0x1F8 bytes (original 0x240, 0x290, 0x210), Enter of TukiAttack (0x8017E154)
             # and DashAttack (0x8017E444) 0xE0 (0xDC).
-            Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto). The original keeps the three Instance() functions out of line,
+            # each after its first caller fn_8019D1C8, with their guards and instances in class
+            # order. With Instance() defined in the class, this flag reproduces that; under
+            # -inline noauto Instance() is expanded into fn_8019D1C8. Revisit if the original's
+            # flags are found.
+            Object(
+                NonMatching,
+                "Game/EggPawnAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
             # All 60 functions have identical instructions and the data bytes match, but the 0.0f
             # and 120.0f literals are pooled in the opposite order. Linked from source as a
             # diagnostic together with BkWorm (normal builds link the original object), the USA
