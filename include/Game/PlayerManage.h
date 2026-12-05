@@ -14,6 +14,11 @@ namespace Player {
 class Player;
 }
 
+/* A player id, initialised to 1 by PlayerManage.cpp. In USA (GUPE8P), fn_800AD298 stores here
+ * (0x800AD334) the id that fn_800A8F08 gave the player it creates for index 1, as it stores the
+ * id for index 0 in lbl_805EE588; fn_801D9964 passes it to fn_800A8B74, and fn_80176E84 also
+ * reads it. */
+extern s32 lbl_805E4968;
 /* The id that callers pass to fn_800A8B74 (the meaning is unknown; 43 functions read it). */
 extern s32 lbl_805EE588;
 
@@ -45,6 +50,17 @@ boost::weak_ptr<CharInfo> fn_800A8C54(UnkManager_80074194 *manager, s32 id);
  * first word at player). The destructor of PlayerWatch.cpp's Watch task passes the address of its
  * shared pointer member; the reference to a shared pointer is inferred from that one caller. */
 void fn_800A8E5C(UnkManager_80074194 *manager, const boost::shared_ptr<Player::Player> &player);
+/* Assigns the lowest non-negative id that no listed player has to the player's signed word at
+ * 0x298 (fn_80077294), then appends a new PlayerManageUnit for the player (behaviour inferred). */
+void fn_800A8F08(UnkManager_80074194 *manager, const boost::shared_ptr<Player::Player> &player);
+/* Call each listed player's virtual fn_80073AA8 (fn_800A8DFC) or fn_80073A80 (fn_800A8D9C)
+ * (behaviour inferred). */
+void fn_800A8DFC(UnkManager_80074194 *manager);
+void fn_800A8D9C(UnkManager_80074194 *manager);
+/* Call fn_800794C8 (fn_800A8D48) or fn_80079404 (fn_800A8CF4) for each listed player
+ * (behaviour inferred). */
+void fn_800A8D48(UnkManager_80074194 *manager);
+void fn_800A8CF4(UnkManager_80074194 *manager);
 }
 
 #endif
