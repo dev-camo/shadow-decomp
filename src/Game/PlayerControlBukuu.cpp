@@ -58,7 +58,7 @@ void Bukuu::fn_8009E17C(int) {
  * the result by 60 * dt and sends the player a SetPositionCommand with the player's position plus
  * the result (the command is null when its allocation fails). */
 void Bukuu::Update(float dt) {
-    if (fn_8006CD78(m_player->field_0xA8, 0x2A)) {
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2A)) {
         return;
     }
 
@@ -72,8 +72,8 @@ void Bukuu::Update(float dt) {
 
     UnkObject_80079F8C *object = fn_8006F8D0(m_player.get());
     Fn8040Vector3 move;
-    move.x = 10.0f * object->field_0x0;
-    move.z = 10.0f * object->field_0x4;
+    move.x = 10.0f * object->field_0x0.x;
+    move.z = 10.0f * object->field_0x0.y;
     move.y = 0.0f;
     /* The products are statements of their own: the original adds and subtracts them with fadds
      * and fsubs, where `move.y += 10.0f * ...` compiles to a fused multiply-add. */
