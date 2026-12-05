@@ -26,7 +26,9 @@ struct Unk8019F944 {
 CHECK_SIZEOF(Unk8019F944, 0x10);
 
 /* The object at EnemyBaseAI 0x38 (placeholder type name; the constructor 0x8019F85C clears the
- * word at 0x0 and the byte at 0x8). */
+ * word at 0x0 and the byte at 0x8). EnemyBaseAI's constructor stores the enemy and the AI at 0x0
+ * and 0x4 through fn_8019F160 (0x8019EEA0), and the refresh 0x8019F74C loads them for calls
+ * (0x8019F768: the enemy as fn_8017C690's argument; 0x8019F774: the AI for a virtual call). */
 struct Unk8019F85C {
     /* When the byte at 0x8 is clear, both first refresh the object (0x8019F74C, which sets it).
      * fn_8019F65C returns the address of the vector at 0xC and fn_8019F710 the float at 0x18
@@ -34,9 +36,13 @@ struct Unk8019F85C {
     const Fn8040Vector3 *fn_8019F65C();
     float fn_8019F710();
 
+    /* 0x00 */ Enemy *field_0x0;
+    /* 0x04 */ EnemyBaseAI *field_0x4;
     // Unclassified storage.
-    /* 0x00 */ unsigned char field_0x0[0x28];
+    /* 0x08 */ unsigned char field_0x8[0x20];
 };
+CHECK_OFFSETOF(Unk8019F85C, field_0x0, 0x0);
+CHECK_OFFSETOF(Unk8019F85C, field_0x4, 0x4);
 CHECK_SIZEOF(Unk8019F85C, 0x28);
 
 /* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
