@@ -31,7 +31,11 @@ class EnemyStatFunc {
         return false;
     }
     // 0x24; const inferred: EggPawnBase's const override of EnemyParaFunc's slot 0x20 calls it.
-    virtual int fn_8017B6F8() const;
+    // Defined in the class like 0x20 and 0x2C: the DOL keeps the BkWingLargeAI file's copy
+    // (0x801811BC, USA), which follows its first caller there.
+    virtual int fn_8017B6F8() const {
+        return -1;
+    }
     virtual unsigned char fn_8017B708();  // 0x28
     virtual unsigned char fn_8017B700() { // 0x2C
         return 0;

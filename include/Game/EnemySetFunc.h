@@ -12,7 +12,9 @@ class EnemySetFunc {
   public:
     /* 0x08 */ virtual int fn_8018EBA0();
     /* 0x0C */ virtual int fn_8019B350();
-    /* 0x10 */ virtual void fn_80180BE4();
+    // Defined in the class: the DOL keeps the BkWingLargeAI file's copy (0x80180BE4, USA), which
+    // follows its first caller there; this class's vtable lists it.
+    /* 0x10 */ virtual void fn_80180BE4() {}
     /* 0x14 */ virtual void fn_8019B358();
     /* 0x18 */ virtual void fn_80187CB8();
     /* 0x1C */ virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);

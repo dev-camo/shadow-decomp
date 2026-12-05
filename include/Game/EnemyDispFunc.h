@@ -46,12 +46,16 @@ class EnemyDispFunc {
     virtual Unk801A4430 *fn_8017CC74() {
         return 0;
     }
-    virtual boost::shared_ptr<Unk802CD448> fn_80181038(); // 0x20
-    virtual Fn8040Matrix34 *fn_8019448C(unsigned int);    // 0x24
-    virtual Fn8040Vector3 fn_8019B3BC();                  // 0x28
-    virtual Fn8040Vector3 fn_8019B3DC();                  // 0x2C
-    virtual void fn_80188E0C(float);                      // 0x30
-    virtual float fn_8019B3FC();                          // 0x34
+    // 0x20 and 0x50 are defined in the class: the DOL keeps the BkWingLargeAI file's copies
+    // (0x80181038 and 0x801812C8, USA), each after its first caller there.
+    virtual boost::shared_ptr<Unk802CD448> fn_80181038() {
+        return boost::shared_ptr<Unk802CD448>();
+    }
+    virtual Fn8040Matrix34 *fn_8019448C(unsigned int); // 0x24
+    virtual Fn8040Vector3 fn_8019B3BC();               // 0x28
+    virtual Fn8040Vector3 fn_8019B3DC();               // 0x2C
+    virtual void fn_80188E0C(float);                   // 0x30
+    virtual float fn_8019B3FC();                       // 0x34
     // 0x38; the second vector is taken by value: BkWingSmallBase copies it before the call.
     virtual void fn_8019B404(const Fn8040Vector3 &, UnkRotation3);
     virtual void fn_8017F234(bool);                              // 0x3C
@@ -59,7 +63,7 @@ class EnemyDispFunc {
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event); // 0x44
     virtual void fn_8019B414();                                  // 0x48
     virtual void fn_801834D4();                                  // 0x4C
-    virtual void fn_801812C8();                                  // 0x50
+    virtual void fn_801812C8() {}                                // 0x50
     virtual void fn_8019B418();                                  // 0x54
     virtual void fn_8019B41C(bool); // 0x58; its override stores a byte like 0x3C's (bool inferred)
 };
