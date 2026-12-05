@@ -2104,6 +2104,60 @@ config.libs = [
             # .data+0x438, .data+0x464 and .data+0x490). The same holds in Japan (GUPJ8P) and PAL
             # (GUPP8P).
             Object(NonMatching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x8018252C-0x801838FC (54
+            # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
+            # link the original object. Compared with it, setting aside the definitions only this
+            # build has (weak copies of TEnemyAIState's destructor, vtable and slot 0x1C function,
+            # Fn8040Vector3's copy constructor and assignment, Enemy's fn_8017DE10, EnemyStatFunc's
+            # fn_8017B61C, fn_8017B700 and fn_8017B718, EnemyParaFunc's fn_8017E14C, EnemyDispFunc's
+            # fn_8017CC74, EnemySetFunc's fn_80180BE4 and EnemyBaseAI's fn_8017C680; the guard and
+            # flags of EnemyStatFunc's fn_8017B83C; the guard and instance statics of the twelve
+            # EnemyBaseAI states and their destructor records, to which nothing in the object
+            # refers; and the slot function's 5-byte "none" literal at the end of .sdata2): 43 of
+            # the 54 functions have identical instructions; .rodata has the original's bytes and
+            # relocations up to its 3 bytes of trailing padding, .data and .sdata have them in full,
+            # with relocation targets compared by symbol (the excluded TEnemyAIState vtable sits
+            # before the states' type records and vtables), and .sdata2 too, apart from its 4 bytes
+            # of trailing padding and its flags (writable here, read-only in the original). Two of
+            # the DOL's copies are missing: BkWormBase::fn_801832F8 (0x801832F8), which the
+            # original's WaitAppear::Enter (0x80183238) calls out of line for the timer value and
+            # this build expands, and fn_8018346C (0x8018346C), which Enemy.h declares out of line:
+            # fn_80183300 calls it as an external symbol, which the recorded map resolves only from
+            # the original BkWormAI object, so a link that replaces that object with this one still
+            # needs a definition of it. Six functions differ only where the original stores one
+            # float at 0x6C and 0x70 of the AI through a single load of m_ai (this build loads it
+            # again for the second store) or computes field_0x6C < 0.0f into a byte (li 0, li 1 when
+            # below zero, clrlwi.) before branching (this build branches on the comparison): this
+            # build's Enter of Move (0x80182844), AfterAttack (0x80182B08) and WaitStanding
+            # (0x80182D90) is 0xC4, 0x8C and 0x8C bytes against the original's 0xC0, 0x88 and 0x88
+            # (35, 24 and 24 raw differing words), its Update of AfterAttack (0x80182908) and
+            # WaitStanding (0x80182D08) 0x98 and 0x78 against 0xA8 and 0x88 (27 and 20), and its
+            # WaitAppear::Update (0x80183078) 0xF8 against 0x114 (47). Appear::Enter (0x80182F48)
+            # and WaitAppear::Enter load the state's AI pointer once for their first three status
+            # calls in the original and once per call here, and Appear::Enter loads the 1 it stores
+            # in m_enabled into r30 before the display call, where the original loads it into r4
+            # after the call: this build's Appear::Enter is 0x134 bytes against 0x12C (61 raw
+            # differing words) and its WaitAppear::Enter 0xC8 against 0xC0 (38), which also stores
+            # the timer through two loads of m_ai and has no call to the missing copy. Move::Update
+            # (0x801825B0) computes the address of the enemy's field_0x6C before the call to
+            # fn_8017C690 in the original and after it here (3 raw differing words). The original
+            # lays out the six states' guards, instances and destructor records in class order
+            # (WaitAppear, Appear, WaitStanding, Attack, AfterAttack, Move); this build has them
+            # after the excluded statics and records in the order of the Instance() definitions
+            # (Appear, WaitStanding, AfterAttack, Move, Attack, WaitAppear), so the six Instance()
+            # functions, whose instructions are identical, address other slots: WaitAppear's
+            # (0x80182790) .sbss+0xD4, .sbss+0xD8 and .bss+0xCC (original .sbss+0x0, .sbss+0x4 and
+            # .bss+0x0), Appear's (0x8018318C) .sbss+0x98, .sbss+0x9C and .bss+0x90 (original
+            # .sbss+0xC, .sbss+0x10 and .bss+0xC), WaitStanding's (0x80182E9C) .sbss+0xA4,
+            # .sbss+0xA8 and .bss+0x9C (original .sbss+0x18, .sbss+0x1C and .bss+0x18), Attack's
+            # (0x801829B0) .sbss+0xC8, .sbss+0xCC and .bss+0xC0 (original .sbss+0x24, .sbss+0x28 and
+            # .bss+0x24), AfterAttack's (0x80182C14) .sbss+0xB0, .sbss+0xB4 and .bss+0xA8 (original
+            # .sbss+0x30, .sbss+0x34 and .bss+0x30) and Move's (0x80182A5C) .sbss+0xBC, .sbss+0xC0
+            # and .bss+0xB4 (original .sbss+0x3C, .sbss+0x40 and .bss+0x3C). Because the excluded
+            # TEnemyAIState vtable precedes them, the six states' constructors and destructors
+            # address their vtables, and their type information in .sdata their type records, 0x20
+            # bytes higher in .data. The same holds in Japan (GUPJ8P) and PAL (GUPP8P).
+            Object(NonMatching, "Game/BkWormAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C

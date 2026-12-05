@@ -1086,6 +1086,15 @@ Game/BkWingSmallAI.cpp:
 	.sbss       start:0x805EFB10 end:0x805EFB38
 	.sdata2     start:0x805F5680 end:0x805F56A0
 
+Game/BkWormAI.cpp:
+	.text       start:0x801828A4 end:0x80183C74
+	.rodata     start:0x804C7890 end:0x804C7B10
+	.data       start:0x8052EE00 end:0x8052F260
+	.bss        start:0x80580D30 end:0x80580D78
+	.sdata      start:0x805E7580 end:0x805E7688
+	.sbss       start:0x805EFB38 end:0x805EFB80
+	.sdata2     start:0x805F56A0 end:0x805F56D8
+
 Game/FlyerCommonAI.cpp:
 	.text       start:0x80183C74 end:0x801844AC
 	.rodata     start:0x804C7B10 end:0x804C7D20
