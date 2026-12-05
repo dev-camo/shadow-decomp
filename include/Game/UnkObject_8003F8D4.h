@@ -3,6 +3,7 @@
 
 namespace Chao {
 namespace CSD {
+class CNode;
 class CProject;
 class CScene;
 template <class T> class RCPtr;
@@ -36,5 +37,9 @@ const char *fn_800423B8(UnkObject_8003F8D4 *object, const char *name, int arg2);
 /* A scene pointer that holds no scene (placeholder name): fn_800424A8 assigns it a pointer made
  * from a null scene, and the game's files compare the scenes they look up with it. */
 extern Chao::CSD::RCPtr<Chao::CSD::CScene> lbl_805EE118;
+
+/* A node pointer that holds no node (placeholder name): fn_800424A8 assigns it a pointer made from
+ * a null node, and the pause screen's files compare the nodes they look up with it. */
+extern Chao::CSD::RCPtr<Chao::CSD::CNode> lbl_805EE11C;
 
 #endif

@@ -9,14 +9,24 @@ class UnkObject_800B74B4;
 
 /* One of the 0x3B records of 0x50 bytes in the constant table that fn_80176C3C searches (at
  * 0x804C4A18 in the USA release; placeholder name, the original type is unknown). Only the words
- * at 0x0 and 0x8 are mapped. */
+ * at 0x0, 0x8 and 0x44 and the entries at 0x1C are mapped. */
 struct UnkRecord_80176C3C {
     /* 0x00 */ s32 field_0x0; /* the number fn_80176C3C looks for */
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];
     /* TGiPause loads the pause project "CsdFiles/pause/pauseBoss" when the record of
      * lbl_8057D6A0.field_0xA8.field_0x0 has bit 0x10 or bit 0x4 set (meanings unknown). */
     /* 0x08 */ u32 field_0x8;
-    /* 0x0C */ u8 field_0xC[0x50 - 0xC];
+    /* 0x0C */ u8 field_0xC[0x1C - 0xC];
+    /* Three entries of three words, which the pause screen indexes by 0, 1 and 2 (the order of
+     * its "dark", "normal" and "hero" nodes). folderPause sets the pattern of an entry's node to 0
+     * when the entry's second word is -1 and the entry's icon scene has that node, and draws its
+     * message only when the selected entry's second word is not -1 (meanings unknown; the
+     * two-dimensional array is inferred). */
+    /* 0x1C */ s32 field_0x1C[3][3];
+    /* 0x40 */ u8 field_0x40[0x44 - 0x40];
+    /* folderPause passes it to fn_80049BC0 as the first number when it is above 0. */
+    /* 0x44 */ s32 field_0x44;
+    /* 0x48 */ u8 field_0x48[0x50 - 0x48];
 };
 CHECK_SIZEOF(UnkRecord_80176C3C, 0x50);
 
