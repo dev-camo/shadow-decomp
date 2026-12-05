@@ -122,6 +122,13 @@ struct UnkProbeNode_80021FE4 {
      * it took the memory. When bit 0x2 is set, the destructor leaves the objects at 0x0C and 0x14
      * alone (inferred: the node does not own them). What sets that bit is not known. */
     /* 0x20 */ u32 field_0x20;
+
+  private:
+    // Reconstruction safeguard: unless bit 0x2 of the word at 0x20 is set (tested at USA
+    // 0x80026610), the destructor destroys the hit at 0x14 with deleting flag 1 (0x80026628), so
+    // a memberwise copy would share the hit and both nodes would destroy it.
+    UnkProbeNode_80021FE4(const UnkProbeNode_80021FE4 &);
+    UnkProbeNode_80021FE4 &operator=(const UnkProbeNode_80021FE4 &);
 };
 /* Both producers allocate 0x24 bytes per node (0x80021890, 0x800C5C3C). */
 CHECK_SIZEOF(UnkProbeNode_80021FE4, 0x24);
