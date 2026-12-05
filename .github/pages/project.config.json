@@ -1,0 +1,23 @@
+{
+  "name": "Shadow the Hedgehog",
+  "owner": "dev-camo",
+  "repo": "shadow-decomp",
+  "repoUrl": "https://github.com/dev-camo/shadow-decomp",
+  "siteUrl": "https://shadow.camo.dev",
+  "seedHistoryUrlTemplate": "https://decomp.dev/dev-camo/shadow-decomp/{version}.json?mode=history",
+  "defaultVersion": "GUPE8P",
+  "versions": [
+    { "id": "GUPE8P", "label": "GUPE8P", "region": "USA (Rev 0)" },
+    { "id": "GUPJ8P", "label": "GUPJ8P", "region": "Japan (Rev 0)" },
+    { "id": "GUPP8P", "label": "GUPP8P", "region": "Europe / Australia (Rev 0)" }
+  ],
+  "badges": [
+    { "slug": "code", "label": "Code", "measure": "matched_code_percent", "color": "#10b981" },
+    { "slug": "data", "label": "Data", "measure": "matched_data_percent", "color": "#0ea5e9" },
+    { "slug": "fuzzy", "label": "Fuzzy Match", "measure": "fuzzy_match_percent", "color": "#0ea5e9" },
+    { "slug": "linked-code", "label": "Linked Code", "measure": "complete_code_percent", "color": "#059669" },
+    { "slug": "linked-data", "label": "Linked Data", "measure": "complete_data_percent", "color": "#0284c7" },
+    { "slug": "linked-units", "label": "Linked Units", "measure": "complete_units_percent", "color": "#8b5cf6" },
+    { "slug": "functions", "label": "Functions", "measure": "matched_functions_percent", "color": "#8b5cf6" }
+  ]
+}
