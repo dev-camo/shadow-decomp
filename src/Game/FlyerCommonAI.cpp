@@ -145,7 +145,7 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
         break;
     }
     }
-    m_ai->field_0x74->fn_80193460(m_ai->field_0x20);
+    m_ai->field_0x74->fn_80193460(m_ai->GetField0x20());
 }
 
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Exit() {
