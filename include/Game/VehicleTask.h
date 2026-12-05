@@ -12,8 +12,8 @@ class TVehicleBase;
 
 /* Vehicle::VehicleTask (class name from RTTI, with Task as its only base): the task that runs a
  * vehicle. The layout comes from the constructor at 0x801B5DF8; only the methods that the
- * SET_VEHICLE gadget calls are declared (placeholder names, behaviour inferred from their
- * bodies). */
+ * SET_VEHICLE gadget and the BkWingLargeAI file call are declared (placeholder names, behaviour
+ * inferred from their bodies). */
 class VehicleTask : public Task {
   public:
     virtual ~VehicleTask();
@@ -21,6 +21,9 @@ class VehicleTask : public Task {
 
     /* Returns the vehicle's type (fn_801B6938 of the vehicle). */
     int fn_801B5B08();
+    /* When m_vehicle holds a vehicle, sets bit 3 of the bit flags at its 0x70 (behaviour from its
+     * body). */
+    void fn_801B5CE8();
     /* Stores value in field_0x30. */
     void fn_801B5D1C(float value);
     /* Passes position and rotation to a virtual function of the vehicle. */

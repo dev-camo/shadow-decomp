@@ -22,9 +22,9 @@ struct Unk802CD448Data;
  * can construct, copy or destroy a wrapper. Owners hold it through the boost::shared_ptr that the
  * factory returns.
  *
- * The member functions declared are the ones the EggLastMech boss calls (placeholder names). The
- * descriptions are inferred from the boss's use unless they cite the function's body; the
- * reference spellings are inferred. */
+ * The member functions declared are the ones the EggLastMech boss and the BkWingLargeAI states
+ * call (placeholder names). The descriptions are inferred from the boss's use unless they cite the
+ * function's body; the reference spellings are inferred. */
 class Unk802CD448 {
   private:
     Unk802CD448();
@@ -33,6 +33,9 @@ class Unk802CD448 {
     ~Unk802CD448();
 
   public:
+    /* Stores value as the float at 0x38 of the object that field_0x0 points to (behaviour from its
+     * body). */
+    void fn_802CD21C(float value);
     /* Installs the callback of the model's motion events. */
     void fn_802CD270(const boost::function1<void, EnemyMotionEventArg &> &callback);
     /* The motion control that the boss passes to fn_800C7F7C for its probe. */

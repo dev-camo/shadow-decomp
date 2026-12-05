@@ -2016,7 +2016,8 @@ config.libs = [
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
-            # function, two Fn8040Vector3 constructors, std::sin, EnemyStatFunc::fn_8017B61C and
+            # function, two Fn8040Vector3 constructors, std::sin, EnemyStatFunc::fn_8017B61C,
+            # EnemySetFunc::fn_80180BE4 and
             # sqrtf's two constants, the weak copy of EnemyBaseAI's fn_8017C680, the weak guard and
             # flags of EnemyStatFunc's fn_8017B83C, and the guard and instance statics and
             # destructor records of the fourteen header-declared states, to which nothing in the
@@ -2096,6 +2097,7 @@ config.libs = [
             # definitions only this build has (weak copies of the shared states' instance statics
             # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
             # function, Fn8040Vector3::operator=, three Enemy and EnemyStatFunc members,
+            # EnemySetFunc's fn_80180BE4,
             # EnemyBaseAI's fn_8017C680 and the guard and flags of EnemyStatFunc's fn_8017B83C): 14
             # of the 15 functions have identical instructions (three of them refer to records at
             # other offsets, see below); .rodata, .data and .sdata have the original's bytes and
