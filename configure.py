@@ -2098,18 +2098,18 @@ config.libs = [
             # 0x0 and 0x4) after the shared states' weak statics, which its accessor addresses. The
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
-            # Relocatable comparison, setting aside the linker-discarded copies (among them the
-            # 20.0f and 0.5f literals of discarded copies, which sit among this file's .sdata2
-            # literals): all 60 functions have identical instructions and the data bytes match, up
-            # to the 4 bytes of alignment padding at the end of the original's .data. Because the
-            # discarded definitions come first, 14 relocations address the same objects at other
-            # section offsets: the 8 in the constructors and destructors of BkWingSmallBase and
-            # EnemyTemplate<BkWingSmallBase, BkWingSmallAI> that address their vtables, and 6 that
-            # address .sdata2 literals. Linked from source as a diagnostic together with BkWorm
-            # (normal builds link the original object), the USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P) DOLs differ in 203 words each, none of them in this file's ranges; all are
-            # BkWorm's.
-            Object(NonMatching, "Game/BkWingSmall.cpp", cflags=cflags_game_cpp),
+            # Matches once the 125 definitions the linker discards are set aside: 70 weak function
+            # copies (among them the destructors of EnemyFlyerCommon, FlyerCommonAI and
+            # BkWingSmallAI, UnkFlyerSetData_801907A8's constructor and boost's shared pointer and
+            # count members), the weak vtables of EnemyFlyerCommon and
+            # boost::detail::sp_counted_base with the latter's type record and name, the guards and
+            # objects of 15 function-local statics in .sbss and 14 local records in .bss (no
+            # relocation in the object refers to either), and the 7 .sdata2 literals that only the
+            # discarded copies of FlyerCommonBase::fn_80183EB4, EnemyStatusCommon::fn_8017B8D4 and
+            # that constructor load. The original's .rodata ends with 6 bytes of alignment padding
+            # and its .data and .sdata with 4; its .sdata2 is allocatable only (A) where this
+            # build's is writable (WA).
+            Object(Matching, "Game/BkWingSmall.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80191CF0-0x80193434 (67
             # functions: the static initialiser at 0x80193314 and 29 adjustment thunks among them)
             # with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2. Relocatable
@@ -2117,12 +2117,11 @@ config.libs = [
             # by contents, with the linker-discarded copies set aside: .rodata has the BkWormBase
             # type name before the model tables, where this build places it among the other type
             # names. The compiled .sdata2 section is writable (WA) where the original's is
-            # allocatable only (A). Linked from source as a diagnostic together with BkWingSmall
-            # (normal builds link the original object), the USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P) DOLs differ in 203 words each, all in this file's ranges: 2 in .text (the
-            # loads of two tables that the type name moves), 162 in .rodata (the type name and the
-            # tables and strings after it), 13 in .data and 26 in .sdata (pointers to those
-            # strings).
+            # allocatable only (A). Linked from source as a diagnostic (normal builds link the
+            # original object), the USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) DOLs differ in 203
+            # words each, all in this file's ranges: 2 in .text (the loads of two tables that the
+            # type name moves), 162 in .rodata (the type name and the tables and strings after it),
+            # 13 in .data and 26 in .sdata (pointers to those strings).
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80193434-0x80193A0C (9
             # functions, the last three destructor thunks) with its .rodata, .data, .sdata and
