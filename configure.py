@@ -1697,6 +1697,7 @@ config.libs = [
             # original's .sdata2 is allocatable (A, 0x2) and this object's writable and
             # allocatable (WA, 0x3).
             Object(NonMatching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             # 8 of the 9 functions are identical in every word and relocation target. ProcessHits
             # has 136 words against the original's 138; by position 67 of the 136 common words

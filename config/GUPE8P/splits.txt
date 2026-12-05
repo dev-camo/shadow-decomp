@@ -410,6 +410,15 @@ Game/Balloon.cpp:
 	.sbss       start:0x805EE898 end:0x805EE8D0
 	.sdata2     start:0x805F3418 end:0x805F3490
 
+Game/BatteryArmy.cpp:
+	.text       start:0x800E8880 end:0x800EA93C
+	.ctors      start:0x804A9D1C end:0x804A9D20
+	.rodata     start:0x804B8CE8 end:0x804B8F60
+	.data       start:0x80524828 end:0x80524908
+	.sdata      start:0x805E5298 end:0x805E52D0
+	.sbss       start:0x805EE8D0 end:0x805EE8F0
+	.sdata2     start:0x805F3490 end:0x805F34D0
+
 Game/BlastBreak.cpp:
 	.text       start:0x800EC944 end:0x800ED440
 	.rodata     start:0x804B91E8 end:0x804B92E8

@@ -1,0 +1,475 @@
+/* The BatteryArmy vehicle (class described in Game/BatteryArmy.h). File name inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first).
+ *
+ * The callbacks it hands to the attack object and to the camera mode are boost::function objects
+ * built with boost::bind(&BatteryArmy::method, this, _1); their manager, invoker and copy functions
+ * come from the boost headers. */
+#include <cstdio>
+#include <cstring>
+#include "Game/BatteryArmy.h"
+#include "Game/AngleConversion.h"
+#include "Game/CharInfo.h"
+#include "Game/FrameRotationAxes.h"
+#include "Game/GadgetTypeInfo.h"
+#include "Game/PlayerCommands.h"
+#include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80009548.h"
+#include "Game/UnkObject_80169BB0.h"
+#include "Game/UnkParams_80051D10.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/UnkResult_80051B58.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkWorld_80021B08.h"
+#include "Game/VehicleTask.h"
+#include "Game/WeaponItem.h"
+#include "Game/fn_80221BA8.h"
+#include "Game/fn_8006_resource_list.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+using Effect::System::EffectElement;
+using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliBase;
+
+const char *Vehicle::BatteryArmy::s_name = "BatteryArmy";
+
+/* The ids of the frames that UpdateModel keeps in m_frames (name inferred). */
+static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
+
+namespace Vehicle {
+
+BatteryArmy::BatteryArmy(int type)
+    : TVehicleBase(type), m_angles(0.0f, 0.0f, 0.0f), m_state(0), m_shotTimer(0.0f) {
+    field_0x5C = 4;
+    m_damageTimer = 0.0f;
+    field_0x1D4 = 0;
+    m_cameraFrame = 0;
+}
+
+BatteryArmy::~BatteryArmy() {
+    if (!m_effect.expired()) {
+        boost::shared_ptr<EffectElement> effect = m_effect.lock();
+
+        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        m_effect.reset();
+    }
+
+    fn_801CEAD4(m_cameraRequest);
+    m_camera.reset();
+    m_flags.Reset(0);
+    m_shotTimer = 0.0f;
+}
+
+void BatteryArmy::fn_801B634C() {
+    fn_801B6570(10.0f);
+    fn_801B6504(10.0f);
+
+    field_0xA4 = 0;
+    memset(m_frames, 0, sizeof(m_frames));
+    memset(m_frameMatrices, 0, sizeof(m_frameMatrices));
+    fn_8040E970(&m_angles);
+    m_flags.Clear();
+
+    m_model = fn_8015F9D8(0, 0xC3);
+    m_model->fn_80162A68(0, 0);
+    UpdateModel();
+
+    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    void *collision = fn_8001277C(resources, 0, 0xEB);
+
+    fn_801B641C(collision);
+    fn_801B64B8(fn_8001277C(resources, 0, 0xEA));
+    SetUpAttack();
+}
+
+void BatteryArmy::SetUpAttack() {
+    boost::shared_ptr<CharaColliBase> probe = fn_801B6380();
+    boost::weak_ptr<CharaColliAttack> attackRef = fn_800C4374(fn_80021B08(), probe);
+
+    if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
+        attack->field_0x54 = 0;
+        attack->field_0x55 = 1;
+        attack->field_0x1C.field_0x0 =
+            AttackCallback(boost::bind(&BatteryArmy::OnAttack, this, _1));
+    }
+}
+
+void BatteryArmy::OnCommand(CharCommand *command) {
+    switch (command->m_type) {
+    case 1: /* AccelerateInputCommand */ {
+        AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
+        float rate = 20.0f * lbl_8057D6A0.field_0x20;
+
+        m_angles.x += rate * DegreesToRadians(input->m_vector.z);
+        m_angles.y -= rate * DegreesToRadians(2.0f * input->m_vector.x);
+
+        float minAngle = DegreesToRadians(-20.0f);
+        float maxAngle = DegreesToRadians(60.0f);
+
+        if (m_angles.x < minAngle) {
+            m_angles.x = minAngle;
+        } else if (m_angles.x > maxAngle) {
+            m_angles.x = maxAngle;
+        }
+
+        fn_801D53C4(fn_80053164(), 0x1013, 0, this, 2, 0, 2);
+        command->m_flags |= 2;
+        break;
+    }
+    case 0x15: /* ControlVehicleCommand */
+        switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
+        case 1:
+            SendStartJump();
+            command->m_flags |= 2;
+            break;
+        case 6:
+            m_flags.Set(0);
+            m_shotTimer = 0.0f;
+            command->m_flags |= 2;
+            break;
+        case 7:
+            m_flags.Reset(0);
+            command->m_flags |= 2;
+            break;
+        case 4:
+            SendStartJump();
+            command->m_flags |= 2;
+            break;
+        }
+        break;
+    }
+}
+
+void BatteryArmy::UpdateModel() {
+    if (!m_flags.Test(1) && m_model.get() != 0) {
+        UnkFrameSearch_80169E8C search;
+
+        for (int i = 0; i < 4; i++) {
+            search.id = s_frameIds[i];
+            search.frame = 0;
+            m_model->fn_8015FA78(fn_80169E8C, &search);
+            m_frames[i] = search.frame;
+            m_frameMatrices[i] = search.frame->modelling;
+        }
+
+        search.id = 0x7E4;
+        search.frame = 0;
+        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_cameraFrame = search.frame;
+
+        search.id = 0x7DA;
+        search.frame = 0;
+        m_model->fn_8015FA78(fn_80169E8C, &search);
+        field_0x1D4 = search.frame;
+
+        m_flags.Set(1);
+    }
+
+    if (m_model.get() != 0) {
+        Fn8040Matrix34 matrix;
+
+        fn_8040B6F8(&matrix);
+        fn_8040B59C(&matrix, m_position);
+        fn_8040B848(&matrix, m_rotation.y);
+        m_model->fn_801633DC(&matrix);
+    }
+
+    if (m_frames[0] != 0) {
+        fn_800E9CEC(m_frames[0], 0, m_angles.y);
+        fn_804876E8(m_frames[0], &m_frameMatrices[0], 2);
+    }
+
+    if (m_frames[1] != 0) {
+        fn_800E9C64(m_frames[1], 0, m_angles.x);
+        fn_804876E8(m_frames[1], &m_frameMatrices[1], 2);
+    }
+}
+
+void BatteryArmy::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+    TVehicleBase::SetPosition(position, rotation);
+}
+
+void BatteryArmy::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+    if (position != 0) {
+        RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
+
+        position->x = ltm->pos.x;
+        position->y = ltm->pos.y;
+        position->z = ltm->pos.z;
+    }
+
+    if (rotation != 0) {
+        rotation->y = m_angles.y;
+    }
+}
+
+void BatteryArmy::OnAttack(AttackCallbackParam &param) {
+    if (m_state == 1) {
+        if (m_damageTimer > 0.0f) {
+            param.field_0x54 = 5;
+            return;
+        }
+
+        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
+            if (attack->field_0x40 & 0x12) {
+                param.field_0x54 = 5;
+                return;
+            }
+
+            fn_801B6510(-param.field_0x50);
+
+            if (fn_801B64F8() <= 0.0f) {
+                if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
+                    fn_8020642C(owner, 0x12);
+                }
+                param.field_0x54 = 3;
+            } else if (param.field_0x50 > 0.9f) {
+                if (m_camera.get() != 0) {
+                    fn_8000D8EC(fn_80009548(), 0.5f, 1, 0);
+                }
+                if (m_model.get() != 0) {
+                    m_model->fn_8016268C(1.0f);
+                }
+                param.field_0x54 = 1;
+                m_damageTimer = 2.0f;
+            } else {
+                param.field_0x54 = 5;
+            }
+            return;
+        }
+    }
+
+    param.field_0x54 = 5;
+}
+
+void BatteryArmy::Update(float dt) {
+    if (m_damageTimer > 0.0f) {
+        m_damageTimer -= dt;
+
+        if (m_damageTimer <= 0.0f) {
+            m_damageTimer = 0.0f;
+        }
+    }
+
+    if (m_model.get() != 0) {
+        m_model->fn_80162FB0(dt);
+    }
+
+    switch (m_state) {
+    case 0:
+        m_state = 1;
+        break;
+    case 1:
+        UpdateShooting(dt);
+        break;
+    case 2:
+        Explode(dt);
+        break;
+    }
+
+    UpdateModel();
+}
+
+void BatteryArmy::fn_801B62C4() {
+    TVehicleBase::fn_801B62C4();
+
+    m_camera = fn_80009704(0, 0);
+    m_camera->m_callback =
+        CameraUpdateCallback(boost::bind(&BatteryArmy::OnCameraUpdate, this, _1));
+    m_cameraRequest = fn_801CED24(m_camera, 0, 0, 0, 0, 0, 0);
+
+    m_effect = fn_8015D794(&m_position, 0xCC);
+    m_flags.Reset(0);
+    m_shotTimer = 0.0f;
+}
+
+void BatteryArmy::fn_801B6254() {
+    TVehicleBase::fn_801B6254();
+
+    if (!m_effect.expired()) {
+        boost::shared_ptr<EffectElement> effect = m_effect.lock();
+
+        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        m_effect.reset();
+    }
+
+    fn_801CEAD4(m_cameraRequest);
+    m_camera.reset();
+    m_flags.Reset(0);
+    m_shotTimer = 0.0f;
+}
+
+float BatteryArmy::Shoot() {
+    if (m_frames[2] != 0) {
+        RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
+        RwV3d forward = {0.0f, 0.0f, 1.0f};
+
+        fn_80482504(&forward, &forward, ltm);
+
+        UnkParams_80051D10 params(
+            fn_801B66EC(), 0, Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+            Fn8040Vector3(forward.x, forward.y, forward.z), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+
+        fn_80051C34(0x1C, params);
+        fn_8005B84C(0x1C, fn_800635A4(ltm));
+        fn_80169BB0(fn_801B66EC(), 2);
+    }
+
+    return 0.2f;
+}
+
+void BatteryArmy::UpdateAimEffect() {
+    if (m_frames[2] != 0) {
+        RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
+        RwV3d forward = {0.0f, 0.0f, 1.0f};
+
+        fn_80482504(&forward, &forward, ltm);
+
+        UnkParams_80051D10 params(
+            fn_801B66EC(), 0, Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+            Fn8040Vector3(forward.x, forward.y, forward.z), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        UnkResult_80051B58 result = fn_80051AF0(0x1C, params, 5.0f);
+
+        if (result.field_0x34 != 0) {
+            if (!m_effect.expired()) {
+                boost::shared_ptr<EffectElement> effect = m_effect.lock();
+
+                effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+                fn_80425E4C(effect.get(), &result.field_0x0);
+            }
+        } else if (!m_effect.expired()) {
+            boost::shared_ptr<EffectElement> effect = m_effect.lock();
+
+            effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+        }
+    }
+}
+
+void BatteryArmy::SendStartJump() {
+    boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
+
+    if (character) {
+        character->fn_801DC980(new Player::StartJumpCommand(4));
+    }
+}
+
+void BatteryArmy::StartCrashEffect() {
+    RpClump *clump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0, 0xC));
+
+    if (clump != 0) {
+        boost::shared_ptr<TVehicleBase> self = GetSelf().lock();
+        UnkEffectParams_8015F0B8 effect(self);
+
+        effect.field_0x4.y += 12.0f;
+        effect.field_0x34 = 1.3f;
+        effect.field_0x44 = clump;
+        effect.field_0x54 = 1;
+        effect.field_0x4C = 150;
+        fn_8015D93C(&effect);
+        fn_8015D794(&effect.field_0x4, 0xA9);
+    }
+}
+
+void BatteryArmy::UpdateShooting(float dt) {
+    if (m_flags.Test(0)) {
+        m_shotTimer -= dt;
+
+        if (m_shotTimer <= 0.0f) {
+            m_shotTimer = Shoot();
+        }
+    }
+
+    if (fn_801B64F8() <= 0.0f) {
+        SendStartJump();
+        m_state = 2;
+    }
+}
+
+void BatteryArmy::Explode(float dt) {
+    StartCrashEffect();
+
+    Fn8040Vector3 position(m_position);
+
+    position.y += 20.0f;
+    fn_80221BA8(position, m_rotation, Fn8040Vector3(0.0f, 10.0f, 0.0f), 4, -1);
+    fn_801B6944();
+}
+
+void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
+    if (m_camera.get() != 0) {
+        RwMatrix *ltm = RwFrameGetLTM(m_cameraFrame);
+        Fn8040Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+
+        eye.y += 0.5f;
+        fn_8000DB78(m_camera.get(), &eye);
+
+        RwMatrix *aim = RwFrameGetLTM(m_frames[2]);
+        RwV3d forward = {0.0f, 0.0f, 1.0f};
+
+        fn_80482504(&forward, &forward, aim);
+        forward.x = 200.0f * forward.x;
+        forward.y = 200.0f * forward.y;
+        forward.z = 200.0f * forward.z;
+        forward.x += aim->pos.x;
+        forward.y += aim->pos.y;
+        forward.z += aim->pos.z;
+
+        Fn8040Vector3 target(forward.x, forward.y, forward.z);
+
+        fn_8000DB50(m_camera.get(), &target);
+        UpdateAimEffect();
+    }
+}
+
+void BatteryArmy::Initialize() {
+    printf("%s::Initialize\n", s_name);
+    fn_801B4850(10);
+    fn_8006B50C(0xC3, 1);
+    fn_8006B50C(0xC, 0);
+}
+
+void BatteryArmy::Finalize() {
+    printf("%s::Finalize\n", s_name);
+}
+
+TVehicleBase *BatteryArmy::Create(int type) {
+    return new BatteryArmy(type);
+}
+
+bool BatteryArmy::fn_801B623C() {
+    return false;
+}
+
+bool BatteryArmy::fn_801B6244() {
+    return true;
+}
+
+bool BatteryArmy::fn_801B624C() {
+    return true;
+}
+
+} // namespace Vehicle
+
+/* The descriptor of the gadget type "BatteryArmy" (layout in GadgetTypeInfo.h). Its name, like the
+ * name of the vehicle type record below, is copied in by the static initialiser. */
+GadgetTypeInfo lbl_80524840 = {
+    Vehicle::BatteryArmy::s_name,
+    Vehicle::BatteryArmy::Initialize,
+    Vehicle::BatteryArmy::Finalize,
+    0,
+    0,
+    0x80,
+    0x18,
+    4,
+    0,
+    0,
+    0,
+};
+
+/* The record of vehicle type 10. */
+Vehicle::VehicleTypeInfo lbl_805E52AC = {Vehicle::BatteryArmy::s_name,
+                                         Vehicle::BatteryArmy::Create};
