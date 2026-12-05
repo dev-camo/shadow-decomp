@@ -210,7 +210,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * 0x290 bytes. Its constructor (0x80079F04) initialises members from 0x68 through 0x28C, and a
  * derived class's constructor starts its own members at 0x290 (0x80077328-3C). Gadgets cast the
  * character info they act on to it. Few members are mapped: the flags at 0xA0 and 0xA4, the
- * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14 of the set), the vectors at
+ * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14), the vectors at
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
  * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the owner at 0x218 (see
@@ -414,10 +414,11 @@ extern "C" UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
  * shared behaviour at offset 0x30 of the object at PlayerBase::field_0x22C. */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(UnkObject_800A78FC *object);
-/* Cleans up the objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C (behaviour inferred). */
+/* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls fn_80078C2C on
+ * field_0x21C + 4 (0x80078C0C-14). Behaviour inferred. */
 extern "C" void fn_80078B54(Player::PlayerBase *player);
 /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
- * to fn_801DC980 (behaviour inferred). */
+ * to the player's fn_801DC980 virtual function (behaviour inferred). */
 extern "C" void fn_80079404(Player::PlayerBase *player);
 /* Resets bits 0x23 and 0x22 of the bit set at 0xA8 (behaviour inferred). */
 extern "C" void fn_800794C8(Player::PlayerBase *player);
