@@ -43,6 +43,19 @@ class MotionHand : public Task {
 
     /* 0x28 */ UnkMotionHandImpl_800B0C3C *field_0x28;
     /* 0x2C */ u8 field_0x2C[4]; /* Unrecovered storage. */
+
+  private:
+    /* The destructor (0x800B020C) destroys the member at 0x28 with 0x800B0274, which releases the
+     * object it points to, then runs Task's destructor. The task tree destroys the task through
+     * Task's virtual destructor, and this file never destroys one directly, so the reconstructed
+     * interface keeps it private. Declared and not defined here. */
+    virtual ~MotionHand();
+    /* Copying is disabled in this reconstructed interface because the copy contract is
+     * unrecovered: a memberwise copy would duplicate Task's tree links for a task that the tree
+     * does not list, and both destructors would release the object at 0x28. Declared and not
+     * defined. */
+    MotionHand(const MotionHand &);
+    MotionHand &operator=(const MotionHand &);
 };
 CHECK_SIZEOF(MotionHand, 0x30);
 
