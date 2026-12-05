@@ -2145,6 +2145,61 @@ config.libs = [
             # their type records at .data+0x458 and .data+0x484 (original .data+0x438 and
             # .data+0x464). The same holds in Japan and PAL.
             Object(NonMatching, "Game/GunBeetleAI.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x80184794-0x80185F50 (42
+            # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
+            # link the original object. Compared with it, setting aside the definitions only this
+            # build has (weak copies of the destructors of EnemyBaseAI, TEnemyAIState and
+            # EnemyBaseAI's GoHome state, TEnemyAIState's vtable and slot 0x1C function,
+            # Fn8040Vector3's copy constructor, three-float constructor and assignment, std::sin,
+            # Enemy's fn_8017DE10 and Enemy.h's fn_8017C3B0 and fn_80183EAC, EnemyStatFunc's
+            # fn_8017B61C and fn_8017B700 and EnemyBaseAI's fn_8017C680; the guard and flags of
+            # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the twelve EnemyBaseAI
+            # states; the destructor records of ten of them, all but the Wait and GoHome states', to
+            # which nothing in the object refers; sqrtf's two constants at the start of .sdata2 and
+            # the slot function's 5-byte "none" literal at its end): 38 of the 42 functions have
+            # identical instructions; .rodata has the original's bytes and relocations up to its 4
+            # bytes of trailing padding, .data up to its 4 bytes of trailing padding, with
+            # relocation targets compared by symbol (the excluded TEnemyAIState vtable sits before
+            # the states' type records and vtables), and .sdata and .sdata2 have them in full, apart
+            # from .sdata2's flags (writable here, read-only in the original). Three functions
+            # differ where the original stores one float at 0x6C and 0x70 of the AI through a single
+            # load of m_ai (this build loads it again for the second store) or computes field_0x6C <
+            # 0.0f into a byte (li 0, li 1 when below zero, clrlwi.) before branching (this build
+            # branches on the comparison): this build's HoverAttack::Enter (0x80184C44) is 0x34
+            # bytes against the original's 0x30 (5 raw differing words), its HoverAttack::Update
+            # (0x801847A8) 0x470 against 0x478 (212) and its GunAttack::Update (0x80184C88) 0x2D8
+            # against 0x2E4 (85). WaitHovering::Update (0x80185244) differs in 6 raw words: the
+            # original loads the y component of the rotation that fn_80183EAC returns right after
+            # that call, before the vector constructor call, where this build keeps the returned
+            # pointer in r30 and loads y afterwards (so it also saves and restores r30). The
+            # original lays out its five states' guards, instances and destructor records in the
+            # order WaitCrouching, WaitHovering, WaitActAttack, GunAttack, HoverAttack, after the
+            # Wait and GoHome states' records; this build has them after the excluded statics and
+            # records in the order WaitCrouching, WaitActAttack, WaitHovering, HoverAttack,
+            # GunAttack, so the Instance() functions, whose instructions are identical, address
+            # other slots: WaitCrouching's (0x80185B7C) .sbss+0x98, .sbss+0x9C and .bss+0x90
+            # (original .sbss+0x0, .sbss+0x4 and .bss+0x18), WaitHovering's (0x80185950) .sbss+0xB0,
+            # .sbss+0xB4 and .bss+0xA8 (original .sbss+0xC, .sbss+0x10 and .bss+0x24),
+            # WaitActAttack's (0x80185AD0) .sbss+0xA4, .sbss+0xA8 and .bss+0x9C (original
+            # .sbss+0x18, .sbss+0x1C and .bss+0x30), GunAttack's (0x80185714) .sbss+0xC8, .sbss+0xCC
+            # and .bss+0xC0 (original .sbss+0x24, .sbss+0x28 and .bss+0x3C) and HoverAttack's
+            # (0x801857C0) .sbss+0xBC, .sbss+0xC0 and .bss+0xB4 (original .sbss+0x30, .sbss+0x34 and
+            # .bss+0x48). With excluded definitions ahead of them (four records before the Wait
+            # state's record, six before the GoHome state's, sqrtf's constants at the start of
+            # .sdata2 and the TEnemyAIState vtable before the states' data), other relocations name
+            # the same objects at other section offsets: GunBigfootAI::fn_8019D428 (0x8018586C) and
+            # fn_8019D4D8 (0x801859FC) address the Wait and GoHome states' records at .bss+0x30 and
+            # .bss+0x54 (original .bss+0x0 and .bss+0xC); the five states' constructors and
+            # destructors address their vtables, and their type information in .sdata their type
+            # records, 0x20 bytes higher in .data; Enemy's type information addresses its name, and
+            # GunBigfootAI's constructor (0x80185C84), WaitActAttack::Update (0x80184FB0) and the
+            # four differing functions their literals, 0x10 bytes higher in .sdata2. fn_8019D4D8's
+            # GoHome record names this build's excluded copy of that state's destructor where the
+            # original names the DOL's (fn_8017FD94), and GunBigfootAI's destructor (0x80185C28),
+            # whose instructions are identical, addresses EnemyBaseAI's vtable as
+            # __vt__11EnemyBaseAI, which symbols.txt leaves unnamed (lbl_8053A5D0). The same holds
+            # in Japan (GUPJ8P) and PAL (GUPP8P).
+            Object(NonMatching, "Game/GunBigfootAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the shared states' instance statics
             # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
