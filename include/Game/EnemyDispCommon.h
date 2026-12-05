@@ -7,7 +7,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkObject_800BED6C;
+class GiHPGaugeEnemy;
 class UnkObject_802B4254;
 
 namespace Effect {
@@ -61,11 +61,11 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     /* 0x20 */ bool field_0x20;
     /* 0x21 */ bool field_0x21;
     /* 0x22 */ bool field_0x22;
-    // fn_8019B3A0 assigns it fn_800BED6C's result (0x801A1828). Its default constructor
-    // (0x801A1D54), assignment (0x801A19A8) and destructor (0x800BEE0C) are shared_ptr's, and
-    // fn_800BED6C releases its own temporary with the same destructor, so the pointee is the
-    // object fn_800BED6C creates.
-    /* 0x24 */ boost::shared_ptr<UnkObject_800BED6C> field_0x24;
+    // The enemy's HP gauge: fn_8019B3A0 assigns it the result of the gauge factory fn_800BED6C
+    // (0x801A182C-34), destroys the temporary as a shared_ptr<GiHPGaugeEnemy> (0x801A1840) and
+    // calls the gauge's SetEnabled with the member's pointee (0x801A1854). Its default
+    // constructor (0x801A1D54) and destructor (0x800BEE0C) are shared_ptr's.
+    /* 0x24 */ boost::shared_ptr<GiHPGaugeEnemy> field_0x24;
     /* 0x2C */ boost::shared_ptr<UnkObject_802B4254> field_0x2C;
     /* 0x34 */ float field_0x34;
     /* 0x38 */ float field_0x38;

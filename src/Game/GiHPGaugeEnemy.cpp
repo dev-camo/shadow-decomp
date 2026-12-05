@@ -68,7 +68,7 @@ class GiHPGaugeEnemyImpl {
         m_scaleDistance = distance;
     }
     /* The original calls an out-of-line copy of this member (0x800BF08C) from
-     * GiHPGaugeEnemy::SetPosition (0x800BF078). This compiler does not expand an inline function
+     * GiHPGaugeEnemy::SetPosition (0x800BF068; the call is at 0x800BF078). This compiler does not expand an inline function
      * whose body calls another inline function, here the vector's assignment. */
     void SetPosition(const Fn8040Vector3 &position) {
         m_position = position;
