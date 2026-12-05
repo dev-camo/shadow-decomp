@@ -41,8 +41,7 @@ CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x18);
  * copies them to the x, y and z of a vector. */
 struct UnkVector3_801C0F74 {
     /* Returns the components as a vector (0x801C0F74, defined in PJSCamera::CameraModeFixEye2's
-     * file; placeholder name). The getter fn_801C0F44 calls it, and so does the block's getter for
-     * the vector at 0x40 (0x801C17D4, among CameraModeFixLook2's functions) at 0x801C17EC. */
+     * file; placeholder name). The block's getters fn_801C0F44 and fn_801C17D4 call it. */
     Fn8040Vector3 fn_801C0F74() const;
 
     /* 0x0 */ float x;
@@ -59,8 +58,7 @@ CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
  * (0x8000B428). Mapped are the members that Game/PlayerEffect.cpp's camera demo writes and
  * PJSCamera::CameraModeLookFront's constructor reads, the pair at 0x1C and the first six floats
  * at 0x4C, and the two vectors at 0x34 and 0x40, which camera modes' constructors read through
- * getters: fn_801C0F44 for 0x34, and the function at 0x801C17D4 among
- * PJSCamera::CameraModeFixLook2's functions for 0x40 (meanings unknown). */
+ * getters: fn_801C0F44 for 0x34 and fn_801C17D4 for 0x40 (meanings unknown). */
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
@@ -70,6 +68,10 @@ class UnkCameraModeParams_8000EBB0 {
      * 0x801C0F44, in PJSCamera::CameraModeFixEye2's file, where it is defined). The constructors
      * of CameraModeFixEye2 and CameraModeFixLook2 (at 0x801C1790) call it. */
     Fn8040Vector3 fn_801C0F44() const;
+    /* Returns field_0x40 as a vector (placeholder name after its address, USA (GUPE8P)
+     * 0x801C17D4, in PJSCamera::CameraModeFixLook2's file, where it is defined). The constructor
+     * of CameraModeFixLook2 calls it (at 0x801C17AC). */
+    Fn8040Vector3 fn_801C17D4() const;
 
     /* Return field_0x1C as a pair (placeholder names after their addresses, USA (GUPE8P)
      * 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one, which
@@ -97,6 +99,10 @@ CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x40, 0x40);
  * PJSCamera::CameraModeFixEye2's file copy (placeholder name; the type is inferred from the copy
  * constructor's argument; how it is initialised is not recovered). */
 extern Fn8040Vector3 lbl_8056EE28;
+/* The vector after it in .bss, which the record's default constructor copies through the address
+ * of lbl_8056EE28 plus 0xC and the constructor at 0x801C1804 in PJSCamera::CameraModeFixLook2's
+ * file copies through its own address (placeholder name; the type is inferred in the same way). */
+extern Fn8040Vector3 lbl_8056EE34;
 
 /* The record at the start of every camera mode (placeholder name after its default constructor at
  * 0x8000AA70; the original class is unknown). The default constructor copies the three vectors and
