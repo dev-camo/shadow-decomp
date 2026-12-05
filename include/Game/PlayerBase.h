@@ -99,7 +99,8 @@ CHECK_SIZEOF(UnkTargetSource_80206574, 0x14);
  * at 0x80079F8C-0x80079FA4.
  * fn_800A8784, its destructor, frees it when its flag is positive. With an entry present, its
  * update copies the two vectors and maps the flags through the 22 masks; without an entry,
- * it clears both vectors and the current flag word at 0x18. */
+ * it clears both vectors and the current flag word at 0x18. Bukuu scales the first vector's x
+ * and y into the x and z of its movement and tests bits 0x80 and 0x10 of the word at 0x18. */
 class UnkObject_80079F8C {
   public:
     UnkObject_80079F8C();
@@ -120,6 +121,9 @@ class UnkObject_80079F8C {
     /* 0x84 */ float field_0x84;
 };
 CHECK_SIZEOF(UnkObject_80079F8C, 0x88);
+CHECK_OFFSETOF(UnkObject_80079F8C, field_0x0.x, 0x0);
+CHECK_OFFSETOF(UnkObject_80079F8C, field_0x0.y, 0x4);
+CHECK_OFFSETOF(UnkObject_80079F8C, field_0x18, 0x18);
 
 /* The object that the pointer at 0x244 of a Player::PlayerBase refers to (placeholder name;
  * defined in Game/PlayerEffect.h). */
