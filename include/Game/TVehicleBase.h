@@ -5,11 +5,20 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
+#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class CharCommand;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliBase;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
 
 namespace Vehicle {
 
@@ -79,11 +88,25 @@ class TVehicleBase : public CharInfo {
     virtual void fn_801B620C();
     virtual void fn_801B6208();
 
+    /* Returns what fn_801B6F78 returns for the object at 0x98 (0x801B6380): BatteryArmy passes it
+     * to fn_800C4374 as the probe whose attack object it sets up (return type inferred from that
+     * use). */
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6380();
     /* Passes the resource, with this vehicle, to the object at 0x98 (0x801B641C; the parameter
      * type is inferred). */
     void fn_801B641C(void *resource);
+    /* The same with fn_801B6D30 of the object at 0x98 in place of fn_801B6E54 (0x801B64B8; the
+     * parameter type is inferred). */
+    void fn_801B64B8(void *resource);
+    /* Returns the float at 0x8 of the object at 0x98 (0x801B64F8). */
+    float fn_801B64F8();
     /* Stores value at 0x8 of the object at 0x98 (0x801B6504). */
     void fn_801B6504(float value);
+    /* Adds value to the float at 0x8 of the object at 0x98 and clamps the sum between 0 and the
+     * float at 0x4 (fn_80070460) (0x801B6510). */
+    void fn_801B6510(float value);
+    /* Stores value at 0x4 of the object at 0x98 (0x801B6570). */
+    void fn_801B6570(float value);
     /* Return the weak pointers at 0x88 and 0x80 (0x801B66EC and 0x801B67C4; the const reference
      * spelling is inferred). */
     const boost::weak_ptr<CharInfo> &fn_801B66EC() const;
@@ -93,6 +116,8 @@ class TVehicleBase : public CharInfo {
     boost::weak_ptr<TVehicleBase> GetSelf() const {
         return m_self;
     }
+    /* Sets bit 0 of the 16-bit word at 0x4 of the object whose address is at 0x78 (0x801B6944). */
+    void fn_801B6944();
 
     /* 0x64 */ u8 field_0x64[0x70 - 0x64];
     /* Bit 0 is set by fn_801B62C4 and reset by fn_801B6254. */
