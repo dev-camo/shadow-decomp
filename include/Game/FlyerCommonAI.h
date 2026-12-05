@@ -11,10 +11,17 @@ class FlyerCommonBase;
 /* Original RTTI name. Replaces EnemyBaseAI slot 0x58 and the destructor. */
 class FlyerCommonAI : public EnemyBaseAI {
   public:
-    FlyerCommonAI();
     virtual ~FlyerCommonAI() {}
     virtual void fn_8019CCB4();
 
+  protected:
+    /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
+     * virtual EnemyReferer's pointer (USA 0x80183FEC) and then loads and dereferences it without a
+     * null test (0x8018401C-0x80184020). Its callers, fn_801816EC and the BkWingSmallAI and
+     * GunBeetleAI constructors, call it in base mode (0x80181720, 0x80182390 and 0x80184668). */
+    FlyerCommonAI();
+
+  public:
     // The constructor (0x80183FC4) stores a dynamic_cast to FlyerCommonBase, 1 and 0.0f here.
     /* 0x74 */ FlyerCommonBase *field_0x74;
     /* The floating state's swing: the offset and its direction flag (1 adds each step, 0
@@ -25,6 +32,13 @@ class FlyerCommonAI : public EnemyBaseAI {
     /* 0x7C */ float field_0x7C;
     /* Cleared by the floating state's Enter (fn_8040CE60). */
     /* 0x80 */ Fn8040Vector3 field_0x80;
+
+  private:
+    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
+    // (EnemyBaseAI's constructor passes it to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores
+    // it at 0x8019F180).
+    FlyerCommonAI(const FlyerCommonAI &);
+    FlyerCommonAI &operator=(const FlyerCommonAI &);
 };
 CHECK_OFFSETOF(FlyerCommonAI, field_0x78, 0x78);
 CHECK_OFFSETOF(FlyerCommonAI, field_0x7C, 0x7C);
