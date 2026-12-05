@@ -13,9 +13,10 @@
 //  Adapted from Boost 1.32 (boost/scoped_ptr.hpp): the include guard follows this project's
 //  naming. The debug hooks, the auto_ptr constructor, the conversion to bool and the free swap
 //  and get_pointer functions are left out because the reconstructed units use none of them.
-//  BOOST_ASSERT is resolved for an NDEBUG build, so the checks in reset(), operator* and
-//  operator-> are left out.
+//  BOOST_ASSERT has its expansion for a build without assertions (boost/assert.hpp). operator->
+//  keeps Boost's check; the checks in reset() and operator* are left out.
 
+#include "boost/assert.hpp"
 #include "boost/checked_delete.hpp"
 
 namespace boost {
@@ -60,6 +61,8 @@ class scoped_ptr // noncopyable
 
     T *operator->() const // never throws
     {
+        // Boost's check, ((void)0) in this build.
+        BOOST_ASSERT(ptr != 0);
         return ptr;
     }
 
