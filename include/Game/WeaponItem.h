@@ -60,6 +60,14 @@ extern "C" {
 /* Creates the weapon item of the type with the description's factory, stores the type in it, passes
  * arg1 to its fn_8005BBEC and returns it, or an empty pointer when the type is not available. */
 boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
+/* Reads the type's entry of the 0x48-entry description table without a range check (type must be
+ * 0 to 0x47), then passes matrix to the function at 0xC of the description when the description
+ * and that function are set (behaviour from its body). The reference is inferred: the BatteryArmy
+ * vehicle passes the matrix that fn_800635A4 returns straight to it (USA (GUPE8P)
+ * 0x800E9034-0x800E9040). Storing that result in a named matrix variable first adds a copy
+ * (fn_8040C148) and 0x30 bytes of stack frame that the original does not have (measured with
+ * that named variable). */
+void fn_8005B84C(int type, const Fn8040Matrix34 &matrix);
 /* Returns the type's flag byte. */
 bool fn_8005BF14(int type);
 /* Sets the type's flag byte to 1 (behaviour from its body); the weapon files' load hooks call it
