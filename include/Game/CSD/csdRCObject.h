@@ -68,10 +68,19 @@ template <class T> class RCPtr : public CBase {
         return field_0x0 == other.field_0x0;
     }
 
-    /* Signature and comparison inferred from fn_8036C8E0. */
+    /* Signature and comparison inferred from fn_8036C8E0, which reads this pointer's object
+     * first and keeps the result as a bool while it destroys the temporary it compared with.
+     * Matching workaround: the conditional that returns true or false. With the same two locals
+     * and `return object != otherObject;`, or with the comparison in a named bool, GC/2.7 keeps
+     * both objects and compares them after the temporary's destructor (fn_8036C8E0 is then 400
+     * bytes, the original 412); the conditional, like an if and else that return true and false,
+     * gives the bool before the destructor call. Revisit when the form of the original operator
+     * is known. */
     bool operator!=(const RCPtr &other) const {
-        return (other.field_0x0 != NULL ? other.field_0x0->m_pObject : NULL) !=
-               (field_0x0 != NULL ? field_0x0->m_pObject : NULL);
+        T *object = field_0x0 != NULL ? field_0x0->m_pObject : NULL;
+        T *otherObject = other.field_0x0 != NULL ? other.field_0x0->m_pObject : NULL;
+
+        return object != otherObject ? true : false;
     }
 
     /* Releases the held object and takes object, returning this pointer (names inferred; the
