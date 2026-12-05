@@ -66,8 +66,8 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0x18, 0x20, 0x24, 0x28, 0x30, 0x44, 0x48, 0x58, 0x88, 0x90, 0x94 and 0x98, the bytes at 0x84,
- * 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
+ * 0x18, 0x20, 0x24, 0x28, 0x30, 0x44, 0x48, 0x58, 0x88, 0x90, 0x94, 0x98 and 0xCC, the bytes at
+ * 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0x18 - 0x4];
@@ -116,7 +116,11 @@ struct UnkGlobal_8057D6A0 {
     /* 0x98 */ float field_0x98; /* ElecFan and Fan pass it to cos (meaning unknown) */
     /* 0x9C */ u8 field_0x9C[0xA8 - 0x9C];
     /* 0xA8 */ UnkRecord_802039C8 field_0xA8;
-    /* 0xCC */ u8 field_0xCC[0x125 - 0xCC];
+    /* folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
+     * scene only when this is 1 and bit 0x10 of the current record's
+     * UnkRecord_80176C3C::field_0x8 is clear (meaning unknown). */
+    /* 0xCC */ s32 field_0xCC;
+    /* 0xD0 */ u8 field_0xD0[0x125 - 0xD0];
     /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
      * CityBombBig passes 1 when it is set, otherwise 0 (meaning unknown). */
     /* 0x125 */ u8 field_0x125;
