@@ -119,6 +119,24 @@ class Mission {
         field_0x14 = value;
     }
 
+    /* Matching workaround: folderTargetWindow's fn_800BC0C0 reads these two fields through
+     * inline accessors called on the smart pointer (GetField0x14 as an if condition, GetField0x4
+     * as a switch operand). The original calls the smart pointer's operator-> out of line before
+     * each read (the bl instructions at 0x800BC148 and 0x800BC15C in the USA release, 0x800BC4F4
+     * and 0x800BC508 in the Japanese one and 0x800BC530 and 0x800BC544 in the PAL one, to the
+     * copy at 0x80073EA0, 0x80073F8C and 0x80073FC8); a plain field access expands operator-> in
+     * place. The original accessors are unknown. Revisit when they are identified.
+     *
+     * The byte at 0x14 (name inferred; its meaning is unknown). */
+    u8 GetField0x14() {
+        return field_0x14;
+    }
+
+    /* The word at 0x4, the constructor's id (name inferred). */
+    int GetField0x4() {
+        return field_0x4;
+    }
+
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int field_0x8;
     /* 0x0C: 0 at construction and after fn_8016B0AC; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it

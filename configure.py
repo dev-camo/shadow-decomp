@@ -2661,6 +2661,31 @@ config.libs = [
             # where the original has them at the end of the file's code (USA 0x800BBDF4), after
             # root, end_node, the constructor and the flag test (0xE8 bytes).
             Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_game_cpp),
+            # NonMatching: seven of the ten functions match. fn_800BC0C0 is 0x298 bytes (original
+            # 0x2A4; 160 words differ compared by position): the original computes the window's
+            # address (this + i * 28 + 4) apart from the this + i * 28 that it uses for the open and
+            # close motions, where this build computes one this + i * 28 for both; its loop keeps
+            # i * 4 in r27 and i * 28 in r26 (swapped here); at the two comparisons of the manager's
+            # word at 0x20 with the mission's word at 0x8 it loads the manager's word into r0 and
+            # the mission's into r3 (r3 and r0 here, with the cmpw operands following); and its last
+            # loop copies the count's zero into the loop counter instead of loading it. The other
+            # differing words follow from these: in this build the loop counter and the window
+            # pointer swap r31 and r30, the last loop keeps the count and the counter in r25 and r26
+            # (r26 and r27 in the original), and the window's members are reached at offsets 4
+            # higher. fn_800BC364 differs in two words (the mission id is in r31 in the original and
+            # r30 here). The constructor is 0xB0 bytes (original 0xA4; 31 words differ compared by
+            # position): this source also sets each window's field_0x5 to false, which the original
+            # leaves unset (see the constructor), and the original copies the zero of its stores and
+            # its offset from the loop counter's register, where this build loads it into the
+            # offset's register and copies it from there. The retained contents of .rodata, .data,
+            # .sdata and .sdata2 match (the original's .rodata ends with two padding bytes and its
+            # .sdata with four); the compiled .sdata2 is writable where the original's is read-only.
+            # The compiled object also holds 49 weak functions, one local function, seven vtables,
+            # five 0xC-byte base class lists in .data (at 0xD0, 0xEC, 0x104, 0x120 and 0x148, after
+            # the 0xD0 bytes of the original's .data), eight type records with their strings, and
+            # the strings of two assertions and of std::exception::what() that the original object
+            # lacks; they are exclusions from the relocatable-object comparison.
+            Object(NonMatching, "Game/folderTargetWindow.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an
             # ordinary member that folderTargetWindow and other files call, into fn_800BCC54 and

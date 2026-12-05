@@ -3,38 +3,62 @@
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
+#include "Game/UnkDigitFont_800BCF50.h"
+#include "Game/UnkSceneMotions_8003DD20.h"
 #include "layout_check.h"
 
 /* folderTargetWindow (class name from RTTI: the type records of
  * boost::checked_deleter<folderTargetWindow> and of its counted-pointer record in TGiPause's file):
- * a part of the pause screen that works on TGiPause's target window project ("CsdFiles/TWindow").
- * TGiPause creates it, updates it every frame and calls it from its draw callback. Its functions
- * are between 0x800BBF9C and 0x800BC7BC in the USA release, in a file of its own that has no source
- * yet; only what TGiPause uses is declared, only the member at 0x000 is mapped (the size is
- * TGiPause's allocation) and the method names are placeholders. The parameter types are inferred
- * from TGiPause's calls. */
+ * the part of the pause screen with the two target windows. Their scenes, "TargetDark" and
+ * "TargetHero", come from the "Root/TargetWindow" scene list of TGiPause's target window project
+ * ("CsdFiles/TWindow"). Each window belongs to one mission (the ids 0 and 2 of fn_800740E4); the
+ * window that is open shows two numbers of the mission as "count/total" (meaning inferred) in
+ * digits. TGiPause creates the folder, calls fn_800BC0C0 from its update and fn_800BBF9C from its
+ * draw callback. The method names are placeholders and the member names are inferred. */
 class folderTargetWindow {
   public:
     folderTargetWindow(Chao::CSD::CProject *project);
     ~folderTargetWindow();
 
-    /* TGiPause's update calls it every frame and ignores the result. The function adds the byte
-     * results of its two fn_8003D914 calls and returns the sum normalised to 0 or 1
-     * (0x800BC348-0x800BC34C in the USA release), hence the bool (inferred). */
+    /* TGiPause's update calls it and ignores the result. Updates the two windows' states, then
+     * calls fn_8003D914(false) on each window's UnkSceneMotions_8003DD20 and returns whether
+     * either call returned true. That call updates the window's CSD scene while a motion is
+     * playing or when it starts a queued one, and leaves the scene alone when the current motion
+     * is over and nothing is queued. */
     bool fn_800BC0C0();
-    /* TGiPause's draw callback calls it after the target window project's Draw. */
+    /* TGiPause's draw callback calls it after the target window project's Draw. Draws the counts
+     * of each window whose state is 2. */
     void fn_800BBF9C();
-
-    /* The constructor constructs it with fn_800435FC and the destructor destroys it with
-     * RCPtr<CSceneList>'s destructor (the call at 0x800BC668 in the USA release). */
-    /* 0x000 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> field_0x0;
-    /* 0x004 */ u8 field_0x4[0x51C - 0x4];
 
   private:
     /* Reconstruction safeguards: the native copy contract is unknown, so copying and assignment
      * are declared private and left undefined. */
     folderTargetWindow(const folderTargetWindow &);
     folderTargetWindow &operator=(const folderTargetWindow &);
+
+    void fn_800BC4D0(Chao::CSD::CProject *project);
+    void fn_800BC364(int index);
+    void fn_800BC040();
+    void fn_800BC004(float scale);
+    /* One target window (the struct's name is inferred; the original constructs and destroys the
+     * two as an array of 0x1C-byte objects). */
+    struct Window {
+        /* 0 closed, 1 opening, 2 open, 3 closing (meanings inferred from the motions that
+         * fn_800BC0C0 queues at each change). */
+        /* 0x00 */ int state;
+        /* Whether the mission's word at 0x8 equals the word at 0x20 of fn_8006D6A8's manager;
+         * updated only in the states 0 and 2, while the mission exists. */
+        /* 0x04 */ bool field_0x4;
+        /* Set from the mission's word at 0x4 while its byte at 0x14 is non-zero, cleared when
+         * the mission does not exist. The original constructor does not initialise it; this
+         * source's constructor sets it to false (see there). */
+        /* 0x05 */ bool field_0x5;
+        /* 0x08 */ UnkSceneMotions_8003DD20 scene;
+    };
+
+    /* 0x000 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/TargetWindow" */
+    /* 0x004 */ Window m_windows[2];
+    /* 0x03C */ UnkDigitFont_800BCF50 m_font;
 };
 CHECK_SIZEOF(folderTargetWindow, 0x51C);
 

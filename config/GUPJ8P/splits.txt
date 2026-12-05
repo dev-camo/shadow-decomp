@@ -255,6 +255,13 @@ Game/folderStoryRoute.cpp:
 	.sbss       start:0x805EEC30 end:0x805EEC38 align:4
 	.sdata2     start:0x805F3490 end:0x805F3600
 
+Game/folderTargetWindow.cpp:
+	.text       start:0x800BC348 end:0x800BCB68
+	.rodata     start:0x804B5770 end:0x804B57D8
+	.data       start:0x80522B90 end:0x80522C60
+	.sdata      start:0x805E5208 end:0x805E5218
+	.sdata2     start:0x805F3600 end:0x805F3618
+
 Game/fn_800BC7BC.cpp:
 	.text       start:0x800BCB68 end:0x800BD350
 	.sbss       start:0x805EEC38 end:0x805EEC40
