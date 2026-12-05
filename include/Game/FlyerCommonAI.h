@@ -3,6 +3,7 @@
 
 #include "Game/EnemyBaseAI.h"
 #include "Game/TEnemyAIState.h"
+#include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
 class FlyerCommonBase;
@@ -16,11 +17,18 @@ class FlyerCommonAI : public EnemyBaseAI {
 
     // The constructor (0x80183FC4) stores a dynamic_cast to FlyerCommonBase, 1 and 0.0f here.
     /* 0x74 */ FlyerCommonBase *field_0x74;
+    /* The floating state's swing: the offset and its direction flag (1 adds each step, 0
+     * subtracts it). The state stores the stepped offset and then compares it with field_0x74's
+     * field_0x2DC (USA 0x80183CBC and 0x80183CE8), so the offset can overshoot that width; once it
+     * crosses plus or minus the width, the flag reverses the following steps. */
     /* 0x78 */ unsigned char field_0x78;
     /* 0x7C */ float field_0x7C;
-    // Unclassified storage; no accesses are identified here.
-    /* 0x80 */ unsigned char field_0x80[0xC];
+    /* Cleared by the floating state's Enter (fn_8040CE60). */
+    /* 0x80 */ Fn8040Vector3 field_0x80;
 };
+CHECK_OFFSETOF(FlyerCommonAI, field_0x78, 0x78);
+CHECK_OFFSETOF(FlyerCommonAI, field_0x7C, 0x7C);
+CHECK_OFFSETOF(FlyerCommonAI, field_0x80, 0x80);
 CHECK_SIZEOF(FlyerCommonAI, 0x90);
 
 /* Original RTTI names: the two states that the flying enemies' AI classes share. Each has one
