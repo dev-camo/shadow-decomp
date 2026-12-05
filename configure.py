@@ -1933,11 +1933,13 @@ config.libs = [
             # fn_800B1FB0 and fn_800B21A8 differ in stack offsets, fn_800B1308 also in instruction
             # order, fn_800B23B0 also in size (two out-of-line operator-> calls, see the source)
             # and fn_800B36F8 in two registers swapped; all of them but fn_800B1838 and
-            # fn_800B1308 also load 1.0f from its moved slot. With the discarded copies set aside,
-            # the function1 operator() copy follows its first caller instead of the file's end, the
-            # std::exception and std::runtime_error names are in the opposite order, and the weak
-            # exception records at the end of .data are laid out differently. The normal link
-            # retains the original object.
+            # fn_800B1308 also load 1.0f from its moved slot. With the extra copies set aside as
+            # entries excluded from the object comparison, the function1 operator() copy follows
+            # its first caller instead of just before the static initialiser, the std::exception
+            # and std::runtime_error names are in the opposite order, the weak exception records at
+            # the end of .data are laid out differently, and the compiled .sdata2 is writable and
+            # 0x9C bytes where the original's is read-only and 0xA0 bytes. All recorded links use
+            # the original object.
             Object(NonMatching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWatch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
