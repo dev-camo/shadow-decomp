@@ -145,6 +145,9 @@ bool fn_8019AF04(Enemy *enemy);
  * length is random up to range when range is above 0 and below fn_8018346C's value, and up to
  * that value otherwise (behaviour from its body). */
 void fn_8019B000(const Enemy *enemy, Fn8040Vector3 *out, float range);
+/* Returns the length of the enemy's position (fn_8017C690) minus target with the y component
+ * replaced by 0.0f (behaviour from its body). */
+float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target);
 /* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
 void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
 /* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
