@@ -7,13 +7,19 @@
 class UnkGadgetOwner_800C9CD0;
 
 /* Original RTTI name; GunRobotAI's constructor casts the enemy's display component to it. Only
- * what GunRobotAI uses is declared, and its own storage is not classified. The overrides reached
- * through secondary bases are declared in the order of their entries appended to the primary
- * vtable (0x258-0x2A0 of the USA vtable 0x8053801C); each entry is identified by the adjustment
- * thunk in the secondary vtables that branches to the same function. Method names are the slot
- * placeholders of the classes that introduce them. */
+ * the destructor, the overrides and the member function GunRobotAI calls are declared, and its
+ * own storage is not classified. The overrides reached through secondary bases are declared in
+ * the order of their entries appended to the primary vtable (0x258-0x2A0 of the USA vtable
+ * 0x8053801C); each entry is identified by the adjustment thunk in the secondary vtables that
+ * branches to the same function. Method names are the slot placeholders of the classes that
+ * introduce them. */
 class GunRobot : public EnemyWalker {
   public:
+    /* The original (0x80196154, USA) deletes the object held at 0x2DC through its virtual
+     * destructor and clears the pointer. If the weak pointer to an effect element at 0x2F0 has
+     * not expired, it sets bit 0x10 of the element's word at 0x18 and zeroes its words at
+     * 0x48-0x50. It then destroys that weak pointer and runs EnemyWalker's destructor. */
+    virtual ~GunRobot();
     virtual float fn_8017C5CC(int);
     virtual int fn_8017C5A8(int);
     virtual float fn_8017C584(int);
