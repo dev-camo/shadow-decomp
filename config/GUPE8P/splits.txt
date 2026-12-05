@@ -241,6 +241,11 @@ Game/TGiPause.cpp:
 	.sbss       start:0x805EE608 end:0x805EE624
 	.sdata2     start:0x805F2DB8 end:0x805F2DC0
 
+Game/fn_800BC7BC.cpp:
+	.text       start:0x800BC7BC end:0x800BCFA4
+	.sbss       start:0x805EE630 end:0x805EE638
+	.sdata2     start:0x805F2FF0 end:0x805F3008
+
 Game/TGiHdGage.cpp:
 	.text       start:0x800BCFA4 end:0x800BD950
 	.rodata     start:0x804B5140 end:0x804B5250

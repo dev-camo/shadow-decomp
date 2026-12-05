@@ -2639,6 +2639,18 @@ config.libs = [
             # address), the type names of RCPtr<CScene>'s holder and of its functor base come
             # before RCPtr<CTexList>'s instead of at the end of the section.
             Object(NonMatching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an
+            # ordinary member that folderTargetWindow and other files call, into fn_800BCC54 and
+            # still emits it as a function (0x800BCB2C, USA); with -inline noauto it stays a call
+            # in fn_800BCC54 (0x200 bytes against 0x204), and declared inline it gets no copy of
+            # its own. Revisit if the original's flags or a declaration that reproduces both are
+            # found.
+            Object(
+                Matching,
+                "Game/fn_800BC7BC.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
             Object(Matching, "Game/CharaColliBaseCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBody.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBodyCharInfo.cpp", cflags=cflags_game_cpp),
