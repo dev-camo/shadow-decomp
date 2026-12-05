@@ -1427,6 +1427,7 @@ config.libs = [
             Object(Matching, "Game/CameraModeFixEye2.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFree.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixLook.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraModeFixLook2.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeLookFront.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayerNoRot.cpp", cflags=cflags_game_cpp),

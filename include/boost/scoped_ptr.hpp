@@ -14,7 +14,8 @@
 //  naming. The debug hooks, the auto_ptr constructor, the conversion to bool and the free swap
 //  and get_pointer functions are left out because the reconstructed units use none of them.
 //  BOOST_ASSERT has its expansion for a build without assertions (boost/assert.hpp). operator->
-//  keeps Boost's check; the checks in reset() and operator* are left out.
+//  keeps Boost's check (see the comment there); the checks in reset() and operator* are left
+//  out.
 
 #include "boost/assert.hpp"
 #include "boost/checked_delete.hpp"
@@ -61,7 +62,11 @@ class scoped_ptr // noncopyable
 
     T *operator->() const // never throws
     {
-        // Boost's check, ((void)0) in this build.
+        // Boost's check, ((void)0) in this build. The statement still changes the code: with it,
+        // PJSCamera::CameraModeFixLook2's constructor loads the state pointer before the float
+        // in each of its four copies into the state, and its UnkSlot1 loads the state's floats in
+        // the order 0x0, 0x8, 0xC, 0x4, as the original does; without it, the constructor loads
+        // each float first and UnkSlot1 loads 0x4 before 0xC (measured).
         BOOST_ASSERT(ptr != 0);
         return ptr;
     }
