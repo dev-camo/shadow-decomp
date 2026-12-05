@@ -1942,6 +1942,41 @@ config.libs = [
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
+            # definitions only this build has (weak copies of the guard and instance statics of the
+            # fourteen header-declared states, of FlyerCommonAI's and its two states' destructors
+            # and of TEnemyAIState's destructor, vtable and slot 0x1C function, the Fn8040Vector3
+            # copy constructor, and the twelve EnemyBaseAI states' destructor records; nothing in
+            # the object refers to the twelve states' statics or records): 15 of the 19 functions
+            # have identical instructions; .rodata has the original's bytes and relocations up to
+            # the original's 3 bytes of trailing padding, .data and .sdata have them in full, with
+            # relocation targets compared by symbol (in .data the excluded TEnemyAIState vtable sits
+            # before the Attack and Caution states' type records and vtables), and .sdata2 too,
+            # apart from its flags (writable here, read-only in the original) and the excluded slot
+            # function's 5-byte "none" literal at its end. Four functions differ where the original
+            # stores one float at 0x6C and 0x70 of the AI through a single load of m_ai (this build
+            # loads it again for the second store) or computes field_0x6C < 0.0f into a byte (li 0,
+            # li 1 when below zero, clrlwi.) before branching (this build branches on the
+            # comparison): Enter of Caution (USA 0x80184514) and Attack (0x8018437C) is 0x18 and
+            # 0x54 bytes (original 0x14, 0x50), Update of Caution (0x801843D0) and Attack
+            # (0x801841C0) 0x88 and 0x100 (original 0x98, 0x110). The original lays out the Caution
+            # state's guard, instance and destructor record before the Attack state's; this build
+            # has them the other way round, so the two states' Instance() functions (0x801842D0,
+            # 0x80184468) address each other's slots. Because the excluded definitions come first in
+            # .bss (the twelve records, 0x90 bytes) and .sbss and the excluded vtable (0x20 bytes)
+            # precedes the states' data, some relocations name the same objects at other section
+            # offsets: GunBeetleAI::fn_8019D428 (0x80184560), whose instructions are identical,
+            # addresses WaitFloating's and MoveOnPath's destructor records at .bss+0x90 and
+            # .bss+0x9C (original .bss+0x0 and .bss+0xC), and Attack::Update addresses
+            # WaitFloating's record at .bss+0x90; Caution's Instance() addresses its own slots at
+            # .sbss+0xB4, .sbss+0xB8 and .bss+0xB4 (original .sbss+0x0, .sbss+0x4, .bss+0x18) and
+            # Attack's at .sbss+0xA8, .sbss+0xAC and .bss+0xA8 (original .sbss+0xC, .sbss+0x10,
+            # .bss+0x24); the two states' constructors (0x80184700, 0x80184770) and destructors
+            # (0x801844B8, 0x80184320) address their vtables at .data+0x464 and .data+0x490
+            # (original .data+0x444 and .data+0x470), and their type information in .sdata addresses
+            # their type records at .data+0x458 and .data+0x484 (original .data+0x438 and
+            # .data+0x464). The same holds in Japan and PAL.
+            Object(NonMatching, "Game/GunBeetleAI.cpp", cflags=cflags_game_cpp),
+            # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the shared states' instance statics
             # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
             # function, Fn8040Vector3::operator= and three Enemy and EnemyStatFunc members): 14 of
