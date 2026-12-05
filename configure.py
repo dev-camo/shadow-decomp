@@ -1933,6 +1933,27 @@ config.libs = [
             # records sit 0x48 lower (from 0xCC, original 0x114), which their accessors address. The
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
+            # Normal builds link the original object. Compared with it, setting aside the
+            # definitions only this build has (weak copies of the shared states' instance statics
+            # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
+            # function, Fn8040Vector3::operator= and three Enemy and EnemyStatFunc members): 14 of
+            # the 15 functions have identical instructions (three of them refer to records at other
+            # offsets, see below); .rodata, .data and .sdata have the original's bytes and
+            # relocations up to the original's trailing alignment padding, and .sdata2 too, apart
+            # from its flags (writable here, read-only in the original) and its end: where the
+            # original has 4 bytes of padding, this build places the excluded slot function's
+            # 5-byte "none" literal. The .bss (destructor records) is 0x168 bytes (original 0x1B0):
+            # only the 12 slots at its end are filled with placeholders, so 3 unidentified slots
+            # before EnemyBaseAI Caution's record, 2 between it and ReturnHome's and 1 between
+            # Moving's and WeaponAttack's are missing. Caution's record sits 0x24 lower (0x48, original
+            # 0x6C), which fn_8019D278 addresses; ReturnHome's, Standing's and Moving's records sit
+            # 0x3C lower (ReturnHome's at 0x90, original 0xCC), so fn_8019D4D8 adds other offsets
+            # to its .bss base (4 words) and fn_8019D428 addresses Standing's and Moving's records
+            # at 0xA8 and 0xB4 (original 0xE4 and 0xF0); WeaponAttack's record sits 0x48 lower
+            # (0xCC, original 0x114), and its guard and instance sit at 0xCC and 0xD0 of .sbss
+            # (original 0x0 and 0x4) after the shared states' weak statics, which its accessor
+            # addresses. The same holds in Japan and PAL.
+            Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
             # All 60 functions have identical instructions and the data bytes match, but the 0.0f
             # and 120.0f literals are pooled in the opposite order. Linked from source as a
             # diagnostic together with BkWorm (normal builds link the original object), the USA

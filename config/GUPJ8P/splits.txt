@@ -979,6 +979,15 @@ Game/EggPawnAI.cpp:
 	.sbss       start:0x805EFA30 end:0x805EFA58
 	.sdata2     start:0x805F5600 end:0x805F5630
 
+Game/GunRobotAI.cpp:
+	.text       start:0x801862C8 end:0x80186AB0
+	.rodata     start:0x804C8218 end:0x804C8418
+	.data       start:0x8052FED8 end:0x80530340
+	.bss        start:0x80580E00 end:0x80580FB0
+	.sdata      start:0x805E7968 end:0x805E7A58
+	.sbss       start:0x805EFBD8 end:0x805EFBE8
+	.sdata2     start:0x805F5750 end:0x805F5760
+
 Game/BkWingSmall.cpp:
 	.text       start:0x801915F0 end:0x80192068
 	.rodata     start:0x804C9AF8 end:0x804C9E20
