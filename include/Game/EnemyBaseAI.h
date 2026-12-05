@@ -56,6 +56,10 @@ struct Unk8019F2D4 {
      * towards 0 (behaviour inferred from the body); returns a bool and only reads the vector
      * (const inferred). */
     bool fn_8019F2E0(const Fn8040Vector3 *direction);
+    /* Like fn_8019F2E0 for the yaw only, towards the angle fn_80016260 gives for the vector's -x and
+     * -z (behaviour inferred from the body); returns a bool and only reads the vector (const
+     * inferred). */
+    bool fn_8019F53C(const Fn8040Vector3 *direction);
 
     /* 0x0 */ Enemy *field_0x0;
     /* 0x4 */ EnemyBaseAI *field_0x4;

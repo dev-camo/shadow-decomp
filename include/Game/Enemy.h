@@ -73,7 +73,8 @@ class Enemy : public EnemyParamObjBase,
     /* 0x40 */ boost::weak_ptr<CharInfo> field_0x40;
     /* 0x48 */ Fn8040Vector3 field_0x48;
     /* 0x54 */ Fn8040Vector3 field_0x54;
-    /* 0x60 */ Fn8040Vector3 field_0x60;
+    /* FlyerCommonBase::fn_80193790 passes it to Unk801A6844::fn_801A6688 as the rotation. */
+    /* 0x60 */ UnkRotation3 field_0x60;
     /* 0x6C */ Fn8040Vector3 field_0x6C;
     /* 0x78 */ Fn8040Vector3 field_0x78;
     /* 0x84 */ Fn8040Vector3 field_0x84;
@@ -113,6 +114,16 @@ void fn_8019AA40(Enemy *enemy, unsigned short id, bool flag);
 Fn8040Vector3 fn_8019AADC(Enemy *enemy, const Fn8040Vector3 *center, float range);
 /* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
 void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
+/* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
+ * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
+void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
+
+/* Returns the address of field_0x60 (behaviour from its body). Defined here: the original calls
+ * it out of line at four places, and the DOL keeps the FlyerCommonAI file's copy (0x80183EAC,
+ * USA), which follows its first caller there. */
+inline UnkRotation3 *fn_80183EAC(Enemy *enemy) {
+    return &enemy->field_0x60;
+}
 }
 
 #endif
