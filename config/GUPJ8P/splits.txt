@@ -983,6 +983,15 @@ Game/RingMission.cpp:
 	.data       start:0x8052C010 end:0x8052C0B0
 	.sdata      start:0x805E6E10 end:0x805E6E28
 
+Game/EggPawn.cpp:
+	.text       start:0x8017B884 end:0x8017DF44
+	.rodata     start:0x804C6718 end:0x804C6EA0
+	.data       start:0x8052C588 end:0x8052D9A8
+	.bss        start:0x80580978 end:0x80580A78
+	.sdata      start:0x805E7038 end:0x805E7158
+	.sbss       start:0x805EF948 end:0x805EFA30
+	.sdata2     start:0x805F5500 end:0x805F5600
+
 Game/EggPawnAI.cpp:
 	.text       start:0x8017DF44 end:0x8017F15C
 	.rodata     start:0x804C6EA0 end:0x804C70E0

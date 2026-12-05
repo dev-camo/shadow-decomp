@@ -1924,6 +1924,53 @@ config.libs = [
             # update's subtraction, 0.8 literal load and multiply-add use f1 and f2 the other way
             # round. Opcodes, relocations and load/store counts are identical.
             Object(NonMatching, "Game/FallRoad.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
+            # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
+            # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its
+            # data, the .sbss from the enemy headers' function-local statics at 0x805EF340 on.
+            # Normal builds and the BkWingSmall and BkWorm diagnostic link the original object, so
+            # no link shows what happens to the definitions only this build has. Relocatable
+            # comparison, the same in USA, Japan (GUPJ8P) and PAL (GUPP8P), with those definitions
+            # set aside (22 weak function copies: boost's smart pointer and count members, the
+            # members of std::exception and boost::bad_weak_ptr and Fn8040Vector3's copy constructor
+            # and assignment; the contents of the weak vtables of std::exception,
+            # boost::bad_weak_ptr and boost::detail::sp_counted_base (the original has zero bytes of
+            # their sizes there) and the type records of the last two; the type records of
+            # CharaColliBaseCharInfo, TNumEditHex, TNumEditInt and TNumEditFloat at the start of
+            # .sdata; and 17 destructor records in .bss for the shared AI states' instances; nothing
+            # here refers to the last two groups): 163 of the 170 functions have identical
+            # instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
+            # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
+            # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
+            # EggPawnBase's slots fn_80180C58 and fn_8019B4D0 differ in 2 words each: the original
+            # loads m_status before the link register save, as this compiler does for a const this.
+            # fn_8019B3A0 (28 words) loads the weapon type after building the owner temporaries,
+            # where the original loads it first, and gives this and the two temporaries' flags other
+            # registers. fn_8017D22C (6 words) places its descriptor and its named copy in each
+            # other's stack slots. fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and
+            # .rodata at other offsets (see below). The original emits the set data's three
+            # accessors and fn_8017D810 after EnemySetFunc's and EnemyTemplate's fn_8017D788 copies,
+            # with the thunks; this build emits them before both. Data: the original's .rodata
+            # starts with 0x28 zero bytes that nothing here produces, and puts fn_8017D810's strings
+            # (the WaitActMoveType labels and its four entry names) after the type names, where this
+            # build has the labels before the AppearType labels and the four names before
+            # "std::exception"; its .data has the WaitActMoveType label table after the vtables
+            # (here before the AppearType table), and fn_8017D810's .sbss counter and .bss buffer
+            # follow fn_8017B8F4's (here they come first). So relocations name the same objects at
+            # other section offsets (this build minus the original): in .sdata the 202 pointers to
+            # the type records and s_name (+0x20, after the four extra records) and the 3 base-list
+            # pointers to TNumEdit's record (+0x8); in .data the 23 to the base lists, EggPawn's
+            # vtable and lbl_8052BF5C (+0x10), the 8 to the vtables of EggPawnBase and EnemyTemplate
+            # (+0x48), fn_8017D810's 2 to the WaitActMoveType label table (-0x13A8) and 2 to its
+            # jump table (-0x604); in .rodata the 66 to the 23 entry names of lbl_8052BF5C,
+            # "EGG_PAWN", the 29 type names, the 11 labels of the AppearType, Weapon and ActionType
+            # tables and fn_8017BA5C's string (+0x44), the 13 to the tables
+            # lbl_804C616C-lbl_804C62C4 and the CharaColliBase and TNumEdit type names (-0x28),
+            # std::exception's record's 1 to its name (+0x88) and the label table's 4 to the
+            # WaitActMoveType labels (-0x4C8); fn_8017D810's 16 to its .bss buffer (+0x4C) and 13 to
+            # its .sbss static and guard (-0x8), and fn_8017B8F4's 4 to its .bss buffer (+0x14C) and
+            # 5 to its .sbss static and guard (+0x8).
+            Object(NonMatching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (the weak Fn8040Vector3::operator= copy, the weak copy
             # of EnemyBaseAI's fn_8017C680, the shared states' weak instance statics and the weak
