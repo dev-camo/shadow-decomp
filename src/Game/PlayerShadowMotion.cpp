@@ -407,6 +407,14 @@ void ShadowMotion::fn_800B4754() {
     }
 }
 
+/* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is
+ * used without a check, although fn_80457090 has three paths that return null: a null clone would
+ * be passed to fn_80169364, fn_8046256C, fn_804622FC (and fn_804623EC when fn_8046256C returns
+ * another world) and fn_80038198. The only caller, fn_800B4B44, waits only until fn_80012408
+ * reports 3 (loaded, inferred) for the owner's resource key. When fn_8041B908 returns null (after
+ * reporting "Cannot find bone data.", "Illegal bonetype." or, through fn_8041B980, "Cannot get
+ * PlayWork."), no wrapper is made for a clone that is already in its world, and this object keeps
+ * no other pointer to it, so fn_800B442C neither removes it from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
     UnkResourceManager_800122D4 *manager = fn_800122D4();
     fn_80078C4C(m_owner.get());
