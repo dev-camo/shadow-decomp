@@ -1943,6 +1943,48 @@ config.libs = [
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
+            # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
+            # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
+            # function, two Fn8040Vector3 constructors, std::sin, EnemyStatFunc::fn_8017B61C and
+            # sqrtf's two constants, and the guard and instance statics and destructor records of
+            # the fourteen header-declared states, to which nothing in the object refers): 17 of the
+            # 20 functions have identical instructions and three differ; .rodata, .data and .sdata
+            # have the original's bytes and relocations, with relocation targets compared by symbol,
+            # and .sdata2 too, apart from its flags (writable here, read-only in the original) and
+            # the excluded slot function's 5-byte "none" literal at its end, where the original has
+            # 4 bytes of padding. This build emits FlyerCommonBase's weak fn_80183AD4 before
+            # fn_80183A5C, where the original has it after fn_80183ACC. MoveOnPath's Update (USA
+            # 0x80183910) is 0x14C bytes against 0x148 (55 raw differing words): the original
+            # stores fn_80183A5C's result at field_0x6C and field_0x70 through one load of m_ai,
+            # where this build loads m_ai again for the second store, and for the last call this
+            # build loads field_0x74 before field_0x20, keeping the AI pointer in r4 instead of r3.
+            # MoveOnPath's Enter (0x80183AD8) is 0xA8 bytes against 0xA0 (11): the original stores
+            # 1.0f at field_0x2F8 and field_0x2FC of field_0x74 through one load of that pointer,
+            # where this build loads m_ai and field_0x74 again for the second store. WaitFloating's
+            # Update (0x80183B7C) is 0x338 bytes against 0x330 (132): after storing the stepped
+            # offset at field_0x7C the original compares the value it stored with field_0x74's
+            # field_0x2DC without loading the value or m_ai again (it loads m_ai only before storing
+            # the direction flag), where this build loads m_ai and the stored value again before the
+            # comparison and reuses that pointer for the flag store; in the two side cases it loads the
+            # rotation's y as soon as fn_80183EAC returns, before the vector constructor call, where
+            # this build keeps the returned pointer in r30 (so it also saves r30) and loads y
+            # afterwards; this build keeps the frame time in f31, the original in f30; and the two
+            # multiplications (0x80183CA4 by the frame time, 0x80183D70 by the width) take their
+            # operands in the opposite order. Because the excluded sqrtf constants come first in
+            # .sdata2 (0x10 bytes) and the excluded TEnemyAIState vtable (0x20 bytes) precedes the
+            # two states' type records and vtables in .data, every relocation to a .sdata2 literal
+            # addresses it 0x10 bytes higher than in the original and every relocation to those type
+            # records and vtables 0x20 bytes higher. Outside the three differing functions these
+            # are: fn_80183A5C (0x80183A5C), fn_80183EB4 (0x80183EB4), WaitFloating's Enter
+            # (0x80183EBC) and FlyerCommonAI's constructor (0x80183FC4) address their literals at
+            # .sdata2+0x18, +0x38, +0x18 and +0x18 (original +0x8, +0x28, +0x8 and +0x8); the type
+            # information of Enemy in .sdata addresses its name at .sdata2+0x10 (original +0x0); the
+            # two states' constructors (0x801840A0, 0x80184110) address their vtables at .data+0x384
+            # and .data+0x3B0 (original .data+0x364 and .data+0x390); and their type information in
+            # .sdata addresses their type records at .data+0x378 and .data+0x3A4 (original .data+0x358
+            # and .data+0x384). The same holds in Japan and PAL.
+            Object(NonMatching, "Game/FlyerCommonAI.cpp", cflags=cflags_game_cpp),
+            # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the guard and instance statics of the
             # fourteen header-declared states, of FlyerCommonAI's and its two states' destructors
             # and of TEnemyAIState's destructor, vtable and slot 0x1C function, the Fn8040Vector3
