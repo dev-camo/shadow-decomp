@@ -2081,11 +2081,11 @@ config.libs = [
             # weak fn_80183AD4 before fn_80183A5C, where the original has it after fn_80183ACC.
             # MoveOnPath's Update (USA 0x80183910) is 0x14C bytes against 0x148 (55 raw differing
             # words): the original stores fn_80183A5C's result at field_0x6C and field_0x70 through
-            # one load of m_ai, where this build loads m_ai again for the second store, and for the
-            # last call this build loads field_0x74 before field_0x20, keeping the AI pointer in r4
-            # instead of r3. MoveOnPath's Enter (0x80183AD8) is 0xA8 bytes against 0xA0 (11): the
-            # original stores 1.0f at field_0x2F8 and field_0x2FC of field_0x74 through one load of
-            # that pointer, where this build loads m_ai and field_0x74 again for the second store.
+            # one load of m_ai, where this build loads m_ai again for the second store; that one
+            # extra word is the only instruction difference. MoveOnPath's Enter (0x80183AD8) is 0xA8
+            # bytes against 0xA0 (11): the original stores 1.0f at field_0x2F8 and field_0x2FC of
+            # field_0x74 through one load of that pointer, where this build loads m_ai and
+            # field_0x74 again for the second store.
             # WaitFloating's Update (0x80183B7C) is 0x338 bytes against 0x330 (132): after storing
             # the stepped offset at field_0x7C the original compares the value it stored with
             # field_0x74's field_0x2DC without loading the value or m_ai again (it loads m_ai only
