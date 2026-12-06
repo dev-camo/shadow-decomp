@@ -60,17 +60,6 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeUser;
 
-extern "C" {
-/* These two take a shared_ptr<CameraMode>: the callers build the argument with its converting
- * constructor (0x80131654) and destroy it with its destructor (0x80009844, which fn_80009704 also
- * calls on the CameraMode pointer it converts). */
-/* Releases the follower from the manager. */
-void fn_801CE9F4(UnkFollowerManager_80099954 *manager, boost::shared_ptr<CameraMode>);
-/* Registers the follower with the manager (the numbers are not understood). */
-void fn_801CEA54(UnkFollowerManager_80099954 *manager, boost::shared_ptr<CameraMode>, int arg2,
-                 const UnkCameraParams_8000B31C &params, int arg4, int arg5);
-}
-
 /* One row of the table of stage settings (name inferred). The meaning of most members is not
  * known; the comments say where the code uses them. */
 struct CoasterStage {
@@ -225,7 +214,7 @@ Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 Coaster::~Coaster() {
-    fn_801CE9F4(fn_80099954(), m_follower);
+    fn_80099954()->fn_801CE9F4(m_follower);
     m_sound.fn_801D455C();
 }
 
@@ -298,7 +287,7 @@ void Coaster::UpdateBody(float dt) {
 
         BuildMatrices();
         if (arrived) {
-            fn_801CE9F4(fn_80099954(), m_follower);
+            fn_80099954()->fn_801CE9F4(m_follower);
 
             Fn8040Vector3 launch;
 
@@ -668,7 +657,7 @@ void Coaster::OnCommand(CharCommand &command) {
             {
                 UnkCameraParams_8000B31C params(s_stage->field_0x24);
 
-                fn_801CEA54(fn_80099954(), m_follower, 2, params, 0, 1);
+                fn_80099954()->fn_801CEA54(m_follower, 2, &params, 0, 1);
             }
 
             UnkResource_80012700 *resource =
@@ -688,7 +677,7 @@ void Coaster::OnCommand(CharCommand &command) {
         break;
 
     case 0xC:
-        fn_801CE9F4(fn_80099954(), m_follower);
+        fn_80099954()->fn_801CE9F4(m_follower);
         m_state = 2;
         break;
 

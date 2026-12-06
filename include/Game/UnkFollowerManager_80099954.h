@@ -34,10 +34,12 @@ class UnkFollowerManager_80099954 {
     void InitStage(int stageId);
     /* Forwards mode to fn_801C9304 on the manager for mode->field_0xA0 (requires live mode). */
     void fn_801CE9F4(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
-    /* Forwards mode and parameters to fn_801C934C on the manager for mode->field_0xA0 (requires
-     * live mode). */
+    /* Forwards mode and the values to fn_801C934C on the manager for mode->field_0xA0 (requires
+     * live mode). The parameter types follow UnkCameraSources_801C9200::SetExternal
+     * (Game/fn_801C88A8.h), which receives them unchanged; the Coaster gadget passes 2, a camera
+     * parameter block, 0 and 1 (USA (GUPE8P) 0x801313F8). */
     void fn_801CEA54(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-                     int arg2, const UnkCameraParams_8000B31C *arg3, int arg4);
+                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
     void fn_801CF04C(u32 index);
 
     /* 0x00 */ int m_count;

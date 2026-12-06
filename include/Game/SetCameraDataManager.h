@@ -50,11 +50,15 @@ struct UnkSetCameraData_801C7D58 {
     ~UnkSetCameraData_801C7D58();
 
     /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u32 field_0x8;
+    /* Compared as signed: with 0 at 0x801C9BA8 and with a camera mode's UnkSlot0 result at
+     * 0x801CA6C8 and 0x801CA76C. */
+    /* 0x04 */ int field_0x4;
+    /* Compared as signed: with an int argument at 0x801C9E30 and with -1 at 0x801CA984. */
+    /* 0x08 */ int field_0x8;
     /* 0x0C */ u32 field_0xC;
     /* 0x10 */ UnkBitFlags_80014E04 field_0x10;
-    /* 0x14 */ u32 field_0x14;
+    /* Compared as signed with an int argument at 0x801C9D78. */
+    /* 0x14 */ int field_0x14;
     /* 0x18 */ u32 field_0x18;
     /* 0x1C */ UnkCameraShape_801C886C m_shape;
     /* 0x44 */ UnkCameraModeParams_8000EBB0 m_modeParams;

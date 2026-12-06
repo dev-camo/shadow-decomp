@@ -17,15 +17,26 @@ class PJSCameraFactory;
 /* The object that the word at 0xF4 of the manager's entry points to (placeholder name after
  * fn_801C0B98, which returns it; the original class is unknown). PJSCamera::CameraModeFixEye passes
  * the vector at 0x0 to fn_8000A5D4 as the end point and the vector at 0x30 to fn_8000ACE4. Only
- * those two vectors are mapped; the size is not known. */
+ * those two vectors, the bit set at 0x40 and the floats at 0x4C and 0x50 are mapped; the size is
+ * not known. */
 struct UnkEntryTarget_801C0B98 {
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ u8 field_0xC[0x30 - 0xC];
     /* 0x30 */ Fn8040Vector3 field_0x30;
+    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
+    /* A bit set of three words (bit n in word n / 32): the stage camera manager passes its address
+     * to fn_8006CD78 to test bits 2 (0x801CA04C) and 0x3C (0x801CB468). */
+    /* 0x40 */ u32 field_0x40[3];
+    /* The stage camera manager compares the sum of the squares of these two floats with 0.0001
+     * (0x801CB4D0-0x801CB4E8; meaning unknown). */
+    /* 0x4C */ float field_0x4C;
+    /* 0x50 */ float field_0x50;
 };
 CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x30, 0x30);
+CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x40, 0x40);
+CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x4C, 0x4C);
 /* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkEntryTarget_801C0B98, 0x3C);
+CHECK_SIZEOF(UnkEntryTarget_801C0B98, 0x54);
 
 /* The member at 0xF8 of the manager's entry, whose address fn_801CFA4C returns (placeholder name
  * after that function; the original class is unknown). PJSCamera::AdjustLinerLocal's UnkSlot1
