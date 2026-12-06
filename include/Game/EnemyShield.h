@@ -35,7 +35,11 @@ class EnemyShield {
     void fn_801A7508(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
 
     /* Creates the state with new, passing it owner, and stores it at 0x0 (0x801A7890, USA;
-     * fn_801A752C passes its owner). */
+     * fn_801A752C passes its owner). The state stores owner as a borrowed raw pointer while
+     * EnemyShieldTask holds a shared_ptr to the shield; while that pointer is retained, owner
+     * must remain live (attached updates read owner->field_0xEC for alpha and detachment reads
+     * fn_8017C684(owner) for rotation), or the shield must be detached (fn_801A74C4) or cleared
+     * (fn_801A7478) before owner teardown. */
     explicit EnemyShield(Enemy *owner);
     /* Destroys the scoped_ptr at 0x0 (0x801A77B0, USA). */
     ~EnemyShield();

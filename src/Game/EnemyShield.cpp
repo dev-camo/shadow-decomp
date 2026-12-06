@@ -33,6 +33,10 @@ struct UnkEnemyShieldState_801A7478 {
         m_owner = 0;
     }
 
+    /* Borrowed raw owner pointer; while retained, owner must remain live (fn_801A79F0 reads
+     * m_owner->field_0xEC in state 0 and fn_801A7B40 reads fn_8017C684(m_owner) on detachment),
+     * or the shield must be detached (fn_801A7C04) or cleared (fn_801A7478_inline) before owner
+     * teardown. */
     /* 0x00 */ Enemy *m_owner;
     /* 0x04 */ Unk801A35AC m_model;
     /* 0x0C */ s32 m_state;
@@ -65,11 +69,13 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
 }
 
 /* Loads the shield model and attaches it to the owner's frame id (requires non-null
- * m_owner->m_display when m_owner is non-null). */
+ * m_owner->m_display when m_owner is non-null). NonMatching residual: with Enemy::field_0x24 kept
+ * as int, MWCC loads m_owner->field_0x24 directly into r4 and saves parts in r0 at entry (mr r0,
+ * r4; lwz r4, 0x24(r3); mr r5, r0), whereas the original keeps parts in r4 across the null check
+ * and loads field_0x24 via r0 (lwz r0, 0x24(r3); mr r5, r4; ...; mr r4, r0). */
 void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &parts, int id) {
     if (m_owner != 0) {
-        Enemy::UnkResourceKey_801A7D90 key = m_owner->field_0x24;
-        m_model.fn_801A3CE4(key, parts, 0);
+        m_model.fn_801A3CE4(m_owner->field_0x24, parts, 0);
         Unk801A35AC *dispModel = m_owner->m_display->fn_8019B3B4();
         if (dispModel != 0) {
             RwFrame *frame = dispModel->fn_801A3704(id);
