@@ -1663,6 +1663,21 @@ config.libs = [
             # all three regions: 3 bytes of .rodata, 4 of .data, 4 of .sdata, 3 of .sbss, 1 of
             # .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
+            # 48 of the 53 functions have identical instruction words; USA, Japan and PAL alike: 19
+            # paired-differing words + 29 unpaired words in the original only + 9 in the candidate
+            # only, and the candidate also emits a weak copy of std::less::operator() (11 words);
+            # the original calls its copy in another file (0x801AC308). The original
+            # keeps three inline calls in the std::map template group that the candidate expands:
+            # allocator::destroy calls the value pair's destructor (8 + 2 in the candidate only),
+            # allocator::construct calls the pair's copy constructor (10 + 7 in the candidate only;
+            # its copy, 0x44 bytes, is missing) and __tree::erase(iterator) calls the iterator's
+            # increment (1 word; its copy, 0x30 bytes, is missing). The template group is in another
+            # order (the candidate emits __tree::__destroy right after __tree::~__tree, the original
+            # after comp, the same difference as in the other <map> users), and the library's two
+            # diagnostics are in the opposite order in .rodata, so allocate and __insert_node point
+            # at each other's string.
+            Object(NonMatching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): TObjBGM::fn_801D7088 20 + 8 in the

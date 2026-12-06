@@ -1,0 +1,37 @@
+#ifndef GAME_DELTAMORPHANIMMANAGERTASK_H
+#define GAME_DELTAMORPHANIMMANAGERTASK_H
+
+#include "Game/Task.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* DeltaMorphAnimManagerTask (class name from RTTI, base Task): the task whose Update passes the
+ * frame time to the clumps of the registry that fn_80130B2C returns (fn_801DE1F0). fn_801DDEF0
+ * creates it. */
+class DeltaMorphAnimManagerTask : public Task {
+  public:
+    DeltaMorphAnimManagerTask(Task *parent) : Task(parent) {
+        m_name = s_name;
+    }
+    virtual ~DeltaMorphAnimManagerTask();
+    virtual void Update(float dt);
+
+    static const char *s_name;
+};
+CHECK_SIZEOF(DeltaMorphAnimManagerTask, 0x28);
+
+/* The object that the singleton accessor at USA 0x801E60C4 constructs in place on first use
+ * (placeholder name; it has no members). Its constructor (fn_801DDE9C) clears the 0x34 bytes at
+ * lbl_80583860 in Game/DeltaMorphAnimManagerTask.cpp. */
+class UnkObject_801DDE9C {
+  public:
+    UnkObject_801DDE9C();
+};
+
+extern "C" {
+/* Creates DeltaMorphAnimManagerTask under the parent task of layer 0 (behaviour from its body;
+ * fn_801E2234 calls it). */
+void fn_801DDEF0(void);
+}
+
+#endif

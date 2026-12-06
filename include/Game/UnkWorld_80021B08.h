@@ -1,6 +1,7 @@
 #ifndef GAME_UNKWORLD_80021B08_H
 #define GAME_UNKWORLD_80021B08_H
 
+#include "Game/BitTable.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -8,9 +9,21 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct UnkWorldEntry_800C7768;
+
 /* The world object that owns the probes (placeholder name; see fn_80021B08). The functions below
- * create and query its probes, which are CharaColliBase objects. */
-class UnkWorld_80021B08;
+ * create and query its probes, which are CharaColliBase objects. Layout from its constructor (USA
+ * 0x800C8C2C, for the static object of 0x1C bytes that fn_80021B08 returns) and fn_800C76C0. */
+class UnkWorld_80021B08 {
+  public:
+    /* 0x00 */ UnkWorldEntry_800C7768 *field_0x0; /* field_0x4 entries (new[]) */
+    /* 0x04 */ u32 field_0x4;
+    /* A field_0x4 by field_0x4 table; fn_801DDDD4 fills it from the table in
+     * Game/fn_801DDDD4.cpp. */
+    /* 0x08 */ SonicteamUSA::System::BitTable field_0x8;
+};
+CHECK_SIZEOF(UnkWorld_80021B08, 0x1C);
+
 class UnkResult_80051B58;
 struct _stMtnPlayWork;
 namespace SonicteamUSA {
@@ -200,6 +213,10 @@ void fn_800C46DC(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::Cha
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, const void *collision,
             _stMtnPlayWork *motion, int arg4, int arg5);
+/* When count differs from field_0x4, stores it, replaces field_0x8 with a count by count table of
+ * clear bits, deletes the entries and creates count new ones (behaviour from its body; the void
+ * return is inferred). */
+void fn_800C76C0(UnkWorld_80021B08 *world, u32 count);
 }
 
 #endif

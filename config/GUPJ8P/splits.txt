@@ -1748,6 +1748,18 @@ Game/CommonBomb.cpp:
 	.sbss       start:0x805EFF90 end:0x805EFFA0
 	.sdata2     start:0x805F6540 end:0x805F6560
 
+Game/fn_801DDDD4.cpp:
+	.text       start:0x801DE138 end:0x801DE200
+	.rodata     start:0x804D1310 end:0x804D1458
+
+Game/DeltaMorphAnimManagerTask.cpp:
+	.text       start:0x801DE200 end:0x801DF098
+	.rodata     start:0x804D1458 end:0x804D14B0
+	.data       start:0x8053DC60 end:0x8053DC80
+	.bss        start:0x80583EE0 end:0x80583F18
+	.sdata      start:0x805E92A8 end:0x805E92C0
+	.sdata2     start:0x805F6560 end:0x805F6568
+
 Game/LineTarget.cpp:
 	.text       start:0x801E2CF4 end:0x801E314C
 	.rodata     start:0x804D17C8 end:0x804D1858

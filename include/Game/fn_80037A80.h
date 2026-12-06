@@ -8,6 +8,11 @@ struct RwRGBA;
  * when clump is null (behaviour inferred). */
 extern "C" void fn_80037A80(RpClump *clump, void *resource);
 
+/* Calls fn_80037B20 for each atomic of clump with the address of dt as its data; does nothing when
+ * clump is null (behaviour from its body; DeltaMorphAnimManagerTask passes the frame time to every
+ * registered clump through fn_801DE1F0). */
+extern "C" void fn_80037A48(RpClump *clump, float dt);
+
 /* Calls fn_80037BB0 for each atomic of clump with color as its data (behaviour inferred;
  * ElecFanDraw passes the colour it fades the clump with). */
 extern "C" void fn_80037B84(RpClump *clump, const RwRGBA *color);
