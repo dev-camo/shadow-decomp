@@ -5,6 +5,11 @@
  * Preconditions (unchecked):
  * - Update, fn_80239CEC, fn_80239CAC, fn_80277620, StartEffect, and PlayShootEffects require
  *   non-null field_0x1C with a valid frame 0 matrix (fn_80063234(field_0x1C, 0)).
+ * - m_muzzlePos is default-constructed with unset components and populated by Update; Update must
+ *   populate m_muzzlePos before any sound path (fn_80239CEC, fn_80239C8C, PlayShootEffects) reads
+ *   or binds it. fn_80239CEC passes &m_muzzlePos to fn_801D3DC8, which borrows it for the looping
+ *   sound until m_soundHandle.fn_801D455C() removes the handle (called by fn_80239CAC, fn_80239CEC
+ *   before re-binding, and ~VacuumPod).
  * - fn_80239C8C and PlayShootEffects require a live sound manager from fn_80053164().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or lbl_8057D6A0.field_0x1C when
@@ -70,6 +75,9 @@ CHECK_SIZEOF(Weapon::VacuumPod, 0x90);
 
 const char *VacuumPod::s_name = "VacuumPod";
 
+/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 200.0f
+ * vacuum radius in __sinit (same pattern as WeaponSpecialVacuumEgg.cpp). Revisit when the original
+ * startup float initializer is identified. */
 static float s_vacuumRadius = UnkStartupFloat_800E2570(200.0f).value;
 
 static const UnkWeaponModelSubPart_80063828 s_subParts1[3] = {
