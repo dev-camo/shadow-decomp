@@ -21,19 +21,6 @@
 /* Number of OSResumeThread attempts before the mwidle border is declared unreachable. */
 #define ADXM_BORDER_RETRY 200000000
 
-/* Thread priorities: the priority a locked caller (and a mwidle thread at its border) runs at,
- * then the priorities of the safe, vsync, fs and mwidle threads. The field at 0x10 is only stored,
- * never read, by the code in this executable. */
-typedef struct {
-    Sint32 lock;   /* 0x00 */
-    Sint32 safe;   /* 0x04 */
-    Sint32 vsync;  /* 0x08 */
-    Sint32 fs;     /* 0x0C */
-    Sint32 x10;    /* 0x10 */
-    Sint32 mwidle; /* 0x14 */
-} ADXM_TPRM;
-CHECK_SIZEOF(ADXM_TPRM, 0x18);
-
 typedef struct {
     void (*func)(void *obj);
     void *obj;
