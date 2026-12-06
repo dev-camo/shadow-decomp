@@ -69,9 +69,9 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0xC, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44, 0x48, 0x50, 0x58, 0x88, 0x90, 0x94,
- * 0x98 and 0xCC, the bytes at 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8 are
- * mapped. */
+ * 0xC, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44, 0x48, 0x50, 0x58, 0x5C, 0x78, 0x88,
+ * 0x90, 0x94, 0x98 and 0xCC, the bytes at 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8
+ * are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0xC - 0x4];
@@ -117,9 +117,17 @@ struct UnkGlobal_8057D6A0 {
     /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C
      * appends to the failure display's file name (meaning inferred from that use). */
     /* 0x58 */ s32 field_0x58;
-    /* 0x5C */ u8 field_0x5C[0x60 - 0x5C];
+    /* fn_801D80AC loads the voice archive only when this differs from the value it last recorded
+     * (this word after a successful load; 6 initially, after a failed load and after fn_801D83AC
+     * or fn_801D830C; meaning unknown). */
+    /* 0x5C */ s32 field_0x5C;
     /* 0x60 */ UnkRecord_8027DE0C field_0x60;
-    /* 0x78 */ u8 field_0x78[0x84 - 0x78];
+    /* fn_800CBB10 sets it up with fn_80305B34, which stores 1 when OSGetSoundMode returns 0
+     * (OS_SOUND_MODE_MONO) and 0 otherwise. fn_80305B88 stores its argument here and calls
+     * OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/TObjBGM.cpp
+     * take -150 as their target volume when it is 1, otherwise -100. */
+    /* 0x78 */ s32 field_0x78;
+    /* 0x7C */ u8 field_0x7C[0x84 - 0x7C];
     /* While it is set, the SAVEPOINT gadget's CanSave returns false and its PauseWatch task clears
      * the gadget's flags 0 and 1; fn_801E2EDC clears it (meaning unknown). */
     /* 0x84 */ u8 field_0x84;
