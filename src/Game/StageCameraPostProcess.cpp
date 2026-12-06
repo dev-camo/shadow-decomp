@@ -1,7 +1,7 @@
 #include "Game/StageCameraPostProcess.h"
 
 #include "Game/CameraModeUser.h"
-#include "Game/CharCommand.h"
+#include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkStartupFloat_800E2570.h"
@@ -14,17 +14,6 @@
 #include "layout_check.h"
 #include <algorithm>
 #include <vector>
-
-/* SetTransparentCommand (class name from RTTI, USA 0x804D09C4; constructor USA 0x801DAB3C). */
-class SetTransparentCommand : public CharCommand {
-  public:
-    SetTransparentCommand(bool enable, float alpha, int cameraIndex);
-
-    /* 0x14 */ bool m_enable;
-    /* 0x18 */ float m_alpha;
-    /* 0x1C */ int m_cameraIndex;
-};
-CHECK_SIZEOF(SetTransparentCommand, 0x20);
 
 extern "C" {
 int fn_801C94D4(PJSCamera::StageCameraManager *manager);
@@ -85,7 +74,7 @@ void StageCameraPostProcess::ResetTransparency() {
     m_enabled = false;
 }
 
-void StageCameraPostProcess::Update() {
+void StageCameraPostProcess::Update(float) {
     if (!m_enabled) {
         return;
     }
