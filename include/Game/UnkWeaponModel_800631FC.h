@@ -85,6 +85,9 @@ void fn_80063154(UnkWeaponModel_800631FC *model);
  * count (0x8006416C-0x80064174); a negative index is not rejected. The result points into that
  * array, which is destroyed with the model (0x8006461C-0x80064624). */
 Fn8040Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index);
+/* fn_80064178: forwards model->field_0x0 and arg1 (behaviour from its body; Weapon::EggBazooka
+ * and Weapon::EggGun pass 1 before playing shot effects). */
+void fn_80063258(UnkWeaponModel_800631FC *model, int arg1);
 /* fn_80064320: advances the model by dt (inferred). */
 void fn_800632A0(UnkWeaponModel_800631FC *model, float dt);
 /* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
