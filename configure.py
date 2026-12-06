@@ -1643,6 +1643,7 @@ config.libs = [
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
             # 51 of the 58 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): fn_801D6858, fn_801D6644, fn_801D6340 and
@@ -1654,6 +1655,7 @@ config.libs = [
             # all three regions: 3 bytes of .rodata, 4 of .data, 4 of .sdata, 3 of .sbss, 1 of
             # .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): TObjBGM::fn_801D7088 20 + 8 in the
             # original only (it switches on the state again inside case 1), TObjBGM::fn_801D71EC

@@ -112,7 +112,9 @@ class CharInfo {
     /* 0x4C */ u32 field_0x4C;
     /* 0x50 */ s32 field_0x50; /* the constructor's arg0 */
     /* 0x54 */ s32 field_0x54; /* set by fn_8007A4CC; PlayerBase compares it with 0 as signed */
-    /* 0x58 */ s32 field_0x58; /* initialized to -1 by the constructor */
+    /* Slot index in UnkCharInfoTable_800DDF20::field_0x0; initialized to -1 by the constructor,
+     * written by fn_801DCD8C, and read by fn_801DCCF4 (inferred from their bodies). */
+    /* 0x58 */ s32 field_0x58;
     /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
     /* The constructor stores the address of the float at 0x20 of lbl_8057D6A0 here; the
      * FootingMovable gadget adds the float it points to onto its sync time at every update. */

@@ -31,6 +31,18 @@ class PickupCharInfo : public CharInfo {
     /* The handler at 0x74 (name inferred). */
     typedef boost::function1<void, SetGrabPositionArgs &> SetGrabPositionHandler;
 
+    /* Wrapper around the grab-position callback (original name unknown, layout and methods
+     * inferred from PickupCharInfo.cpp). */
+    class SetGrabPositionCallback {
+      public:
+        SetGrabPositionCallback();
+        ~SetGrabPositionCallback();
+        bool fn_801E423C() const;
+        void fn_801E4210(SetGrabPositionArgs &args);
+
+        /* 0x0 */ SetGrabPositionHandler m_function;
+    };
+
     PickupCharInfo(int arg0);
     /* Defined elsewhere (0x801E429C). */
     virtual ~PickupCharInfo();
@@ -50,9 +62,10 @@ class PickupCharInfo : public CharInfo {
 
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* 0x6C */ boost::shared_ptr<Target> m_target;
-    /* 0x74 */ SetGrabPositionHandler m_grabHandler;
+    /* 0x74 */ SetGrabPositionCallback m_grabHandler;
 };
 CHECK_SIZEOF(PickupCharInfo, 0x80);
 CHECK_SIZEOF(PickupCharInfo::SetGrabPositionArgs, 0x4);
+CHECK_SIZEOF(PickupCharInfo::SetGrabPositionCallback, 0xC);
 
 #endif
