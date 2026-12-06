@@ -1949,6 +1949,14 @@ Game/WeaponGrenade.cpp:
 	.data       start:0x8051F108 end:0x8051F1B8
 	.sdata      start:0x805E4248 end:0x805E4268
 	.sdata2     start:0x805F25A8 end:0x805F25C8
+Game/WeaponAutoRifle.cpp:
+	.text       start:0x8005CB70 end:0x8005CF98
+	.ctors      start:0x804AA288 end:0x804AA28C
+	.rodata     start:0x804AD290 end:0x804AD350
+	.data       start:0x8051EC18 end:0x8051ECD0
+	.sdata      start:0x805E4170 end:0x805E4190
+	.sdata2     start:0x805F2498 end:0x805F24B8
+
 Game/WeaponBazooka.cpp:
 	.text       start:0x8005D268 end:0x8005D4F0
 	.ctors      start:0x804AA28C end:0x804AA290
