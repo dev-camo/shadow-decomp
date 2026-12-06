@@ -9,6 +9,7 @@ namespace Boss {
 namespace Diablon {
 
 class Diablon;
+struct UnkDiablonCtrl_802D9E4C;
 
 namespace Parts {
 
@@ -23,6 +24,18 @@ class Action {
     /* 0x4 */ s32 m_type;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Action, 0x8);
+
+/* Boss::Diablon::Parts::ActionMove (class name from RTTI, with Action as its only base): action
+ * message with kind 1 carrying a move direction (0 or 1; member name inferred). Constructor is
+ * 0x802D571C, destructor is 0x802D56C0. */
+class ActionMove : public Action {
+  public:
+    explicit ActionMove(s32 direction);
+    virtual ~ActionMove();
+
+    /* 0x8 */ s32 m_direction;
+};
+CHECK_SIZEOF(Boss::Diablon::Parts::ActionMove, 0xC);
 
 /* Boss::Diablon::Parts::PartsBase (class name from RTTI, with no bases): a part of the boss in a
  * tree of parts. The constructor (0x802D6180) appends the part to the end of the parent's child

@@ -3143,6 +3143,8 @@ config.libs = [
             # fn_80410098, this source after them; aligned, 3 of the words are identical, 1 is
             # original-only and 1 source-only. Normal builds link the original object.
             Object(NonMatching, "Game/LamborghiniCamera.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorMove.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonDesireMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBeam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBomb.cpp", cflags=cflags_game_cpp),
             # The part destructor has one extra pointer reload (164 versus 160 bytes).

@@ -2791,6 +2791,22 @@ Game/LamborghiniCamera.cpp:
 	.sbss       start:0x805F1B50 end:0x805F1B70
 	.sdata2     start:0x805FAB60 end:0x805FAB98
 
+Game/DiablonBehaviorMove.cpp:
+	.text       start:0x8031D008 end:0x8031D6CC
+	.rodata     start:0x8050DF38 end:0x8050E060
+	.data       start:0x8055D478 end:0x8055D4C0
+	.sdata      start:0x805EE288 end:0x805EE2B0
+	.sbss       start:0x805F1B70 end:0x805F1B78
+	.sdata2     start:0x805FAB98 end:0x805FABB0
+
+Game/DiablonDesireMove.cpp:
+	.text       start:0x8031D6CC end:0x8031DC1C
+	.rodata     start:0x8050E060 end:0x8050E190
+	.data       start:0x8055D4C0 end:0x8055D518
+	.sdata      start:0x805EE2B0 end:0x805EE2E0
+	.sbss       start:0x805F1B78 end:0x805F1B80
+	.sdata2     start:0x805FABB0 end:0x805FABC8
+
 Game/DiablonPartsBeam.cpp:
 	.text       start:0x8031DC1C end:0x8031F18C
 	.ctors      start:0x804AB058 end:0x804AB05C
