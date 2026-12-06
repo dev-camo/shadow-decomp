@@ -1452,6 +1452,14 @@ Game/fn_801A687C.cpp:
 Game/fn_801B1DB0.cpp:
 	.text       start:0x801B1DB0 end:0x801B1DD4
 
+Game/fn_801B4850.cpp:
+	.text       start:0x801B4850 end:0x801B4C44
+	.rodata     start:0x804CD640 end:0x804CD700
+	.data       start:0x8053B788 end:0x8053B820
+	.sdata      start:0x805E84B8 end:0x805E84D0
+	.sbss       start:0x805EF7E8 end:0x805EF7F0
+	.sdata2     start:0x805F5A30 end:0x805F5A38
+
 Game/CameraModeFixEye.cpp:
 	.text       start:0x801C0AE0 end:0x801C0C9C
 	.rodata     start:0x804CE880 end:0x804CE8E8
