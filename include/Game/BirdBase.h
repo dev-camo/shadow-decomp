@@ -98,12 +98,15 @@ extern "C" {
 /* Returns a matrix from the bird model for index arg1 (behaviour and return type inferred from
  * AirWing::GetPosition and AirWing::CreateModel). */
 Fn8040Matrix34 *fn_802C8FC4(Vehicle::BirdBase::BirdModelBase *model, int arg1);
+/* Initializes the bird model (model must be non-null; reads model->field_0x4 without a guard). */
 void fn_802C9044(Vehicle::BirdBase::BirdModelBase *model, int arg1);
 /* Empty helper called at the start of AirWing::~AirWing (0x802CAD5C). */
 void fn_802CAD5C(Vehicle::BirdBase::BirdBase *bird);
 /* Post-model setup called by AirWing::fn_801B634C (0x802CAD60). */
 void fn_802CAD60(Vehicle::BirdBase::BirdBase *bird);
-/* Passes the model matrix to TVehicleBase::field_0x74 when non-null (0x8034F250). */
+/* Stores the borrowed matrix pointer at 0x10 of the live inner object at 0x28 of arg0 (0x8034F250;
+ * arg0 and its 0x28 inner object must be non-null, and the consumer must stop using matrix before
+ * the model owning it is replaced or destroyed). */
 void fn_8034F250(void *arg0, Fn8040Matrix34 *matrix);
 }
 
