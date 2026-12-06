@@ -57,7 +57,7 @@ class RocketLauncher : public WeaponLockonBase {
      * lock-on shot state, and returns s_shotInterval. Requires a live field_0x1C model with usable
      * frame-0 storage, a non-negative (frameIndex + 2), and the PlayBackblastEffects and
      * PlayShotEffects preconditions. */
-    virtual float fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex);
+    virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create4(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem4();
@@ -162,9 +162,9 @@ void RocketLauncher::Update(float dt) {
     fn_8005FACC(dt);
 }
 
-float RocketLauncher::fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex) {
+float RocketLauncher::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, frameIndex + 2);
-    fn_80051C34(field_0x14, fn_800690E4(this, matrix, arg));
+    fn_80051C34(field_0x14, fn_800690E4(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(field_0x14, matrix, GetOwner());
     fn_8005F878(1);

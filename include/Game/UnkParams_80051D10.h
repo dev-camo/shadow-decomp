@@ -114,9 +114,16 @@ UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
  * return and the pointer and const spellings are inferred, as for fn_80069424). */
 /* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA 0x80051AC8). */
 float fn_80051AC8(int kind);
-/* Builds bullet parameters for a lock-on weapon from matrix and arg (USA 0x800690E4). */
+/* Initializes the 12-byte field_0x38 subobject of UnkParams_80051D10 (USA 0x80051EB4); requires
+ * non-null subobject pointing to at least 0xC bytes of writable storage. */
+void fn_80051EB4(void *subobject);
+/* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
+int fn_800690D8(void);
+void fn_800690E0(void);
+/* Builds bullet parameters for a lock-on weapon from matrix and target (USA 0x800690E4); requires
+ * non-null weapon and matrix (both are dereferenced unconditionally). */
 UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
-                               const Fn8040Vector3 &arg);
+                               const boost::shared_ptr<Weapon::LockonTarget> &target);
 /* Copies the 12-byte field_0x38 subobject between UnkParams_80051D10 / WeaponLaserBase (USA 0x80221160). */
 void fn_80221160(void *dst, const void *src);
 UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix);
