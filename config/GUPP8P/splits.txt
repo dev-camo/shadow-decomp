@@ -1887,6 +1887,13 @@ Game/BossAfterCtrl.cpp:
 	.sdata      start:0x805E9F50 end:0x805E9F60
 	.sdata2     start:0x805F7258 end:0x805F7260
 
+Game/AudioGCN.cpp:
+	.text       start:0x801F2134 end:0x801F2F7C
+	.rodata     start:0x804D3F08 end:0x804D4158
+	.data       start:0x8053F2B0 end:0x8053F4B8
+	.sdata      start:0x805E9F60 end:0x805E9F70
+	.sdata2     start:0x805F7260 end:0x805F7288
+
 Game/NpcControlFlyType.cpp:
 	.text       start:0x801F357C end:0x801F3C00
 	.rodata     start:0x804D41D8 end:0x804D4230

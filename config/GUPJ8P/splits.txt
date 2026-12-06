@@ -1894,6 +1894,13 @@ Game/BossAfterCtrl.cpp:
 	.sdata      start:0x805E94B0 end:0x805E94C0
 	.sdata2     start:0x805F67F8 end:0x805F6800
 
+Game/AudioGCN.cpp:
+	.text       start:0x801F2140 end:0x801F2F88
+	.rodata     start:0x804D34D0 end:0x804D3720
+	.data       start:0x8053E830 end:0x8053EA38
+	.sdata      start:0x805E94C0 end:0x805E94D0
+	.sdata2     start:0x805F6800 end:0x805F6828
+
 Game/PlayerBehaviorFly.cpp:
 	.text       start:0x801F2F88 end:0x801F33FC
 	.rodata     start:0x804D3720 end:0x804D3760
