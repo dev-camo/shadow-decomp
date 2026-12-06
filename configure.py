@@ -1521,6 +1521,7 @@ config.libs = [
             # pad bytes after the date and time strings (0x18 bytes in the original).
             Object(NonMatching, "Game/fn_801E45A4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RenderStatic.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponAntiAircraftRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponAntiTankMissile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBase.cpp", cflags=cflags_game_cpp),

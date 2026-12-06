@@ -2611,6 +2611,14 @@ Game/WeaponAntiTankMissile.cpp:
 	.sdata      start:0x805E4150 end:0x805E4170
 	.sdata2     start:0x805F2480 end:0x805F2498
 
+Game/WeaponAntiAircraftRifle.cpp:
+	.text       start:0x8005C1B8 end:0x8005C748
+	.ctors      start:0x804AA280 end:0x804AA284
+	.rodata     start:0x804AD0B8 end:0x804AD188
+	.data       start:0x8051EAB0 end:0x8051EB68
+	.sdata      start:0x805E4130 end:0x805E4150
+	.sdata2     start:0x805F2460 end:0x805F2480
+
 Game/WeaponAutoRifle.cpp:
 	.text       start:0x8005CB70 end:0x8005CF98
 	.ctors      start:0x804AA288 end:0x804AA28C
