@@ -1696,6 +1696,13 @@ Game/fn_801EB194.cpp:
 	.data       start:0x8053E2A0 end:0x8053E338
 	.sdata2     start:0x805F66D0 end:0x805F6740
 
+Game/BossAfterCtrl.cpp:
+	.text       start:0x801F1EC0 end:0x801F2140
+	.rodata     start:0x804D34B0 end:0x804D34D0
+	.data       start:0x8053E810 end:0x8053E830
+	.sdata      start:0x805E94B0 end:0x805E94C0
+	.sdata2     start:0x805F67F8 end:0x805F6800
+
 Game/GoalMission.cpp:
 	.text       start:0x801F3C0C end:0x801F3CA8
 	.rodata     start:0x804D37F8 end:0x804D3828

@@ -3666,6 +3666,7 @@ config.libs = [
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRender.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossTarget.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BossAfterCtrl.cpp", cflags=cflags_game_cpp),
             # In each region the comparison with the original relocatable object excludes 46 extra
             # definitions of this build (37 weak copies and 9 local definitions that a link of this
             # object would discard). With them excluded the symbols, relocations and data match,
