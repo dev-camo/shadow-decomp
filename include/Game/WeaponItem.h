@@ -96,7 +96,8 @@ Fn8040Vector2 fn_8005B898(int type);
  * when the type has none (behaviour from its body). */
 float fn_8005B904(int type);
 /* Returns the float at 0x2C of the type's description, or the float at USA (GUPE8P) 0x805F1E38
- * when the type has none (behaviour from its body). */
+ * when the type has none (behaviour from its body). Indexes the 0x48-entry table without a range
+ * check, so valid types are 0 through 0x47. */
 float fn_8005B8DC(int type);
 }
 
