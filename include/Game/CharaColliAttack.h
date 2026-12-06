@@ -77,11 +77,12 @@ typedef boost::function1<void, SonicteamUSA::System::CharaColli::AttackCallbackP
 CHECK_SIZEOF(AttackCallback, 0xC);
 
 extern "C" {
-/* The character info that made the attack described by param (behaviour inferred). */
+/* The character info that made the attack described by param (behaviour inferred; param must be
+ * non-null). */
 boost::shared_ptr<CharInfo>
 fn_8015D570(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
 /* True when the attacker of the attack described by param has the value 1, 2 or 3 in its word at
- * 0x50 (behaviour inferred). */
+ * 0x50 (behaviour inferred; param must be non-null). */
 bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
 }
 
