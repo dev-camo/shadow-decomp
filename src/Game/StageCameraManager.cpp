@@ -1,0 +1,837 @@
+/* PJSCamera::StageCameraManager (class name from RTTI) and its implementation object. File name
+ * inferred from the class. The implementation class, method, member and local names are inferred.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
+ * Addresses in comments are USA (GUPE8P) ones. */
+#include "Game/StageCameraManager.h"
+#include "Game/AngleConversion.h"
+#include "Game/CharInfo.h"
+#include "Game/GetTaskGroup.h"
+#include "Game/Player.h"
+#include "Game/PlayerManage.h"
+#include "Game/SetCameraDataManager.h"
+#include "Game/SharedConstants.h"
+#include "Game/StageCameraPostProcess.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkFollowerManager_80099954.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80009548.h"
+#include "Game/UnkManager_80074470.h"
+#include "Game/fn_801C88A8.h"
+#include "Game/fn_801CF36C.h"
+#include "Game/fn_801CF520.h"
+#include "boost/weak_ptr.hpp"
+#include <list>
+#include <vector>
+
+using PJSCamera::ExternalCameraRequest;
+using PJSCamera::StageCameraManager;
+using PJSCamera::StageCameraPostProcess;
+using SonicteamUSA::System::Camera::CameraMode;
+
+/* The implementation of PJSCamera::StageCameraManager (placeholder name after its constructor; the
+ * original class is unknown). m_state selects the camera: 0 the default (none of the others), 1 the
+ * camera sources (the default source, a set-data entry or the external source; see
+ * UnkCameraSources_801C9200), 2 the trigger in m_currentTrigger, 3 the external camera request in
+ * front of m_requests, 4 the camera used while fn_80074470's running action is 9. SetState builds
+ * the camera mode entry of the new state in m_entry. m_slot holds a second camera mode (mode 10)
+ * that is activated while the active camera's mode is of another kind (the kinds are compared
+ * through UnkSlot0) and released after a timeout. */
+class UnkStageCameraImpl_801CBB30 {
+  public:
+    /* 0x801CBB30. */
+    explicit UnkStageCameraImpl_801CBB30(int index);
+    /* 0x801CB8E8: releases everything with Clear and removes the owner from fn_80099954's
+     * manager. */
+    ~UnkStageCameraImpl_801CBB30();
+
+    /* 0x801C98D8: releases m_entry, clears m_currentTrigger and m_state, deletes the triggers and
+     * empties the vectors and m_requests. */
+    void Clear();
+    /* 0x801C9B00: empties m_requests and rebuilds the triggers: for each entry of the stage's
+     * SetCameraDataManager (the one in fn_80099954's manager) whose flags have bit 1 set when the
+     * byte at 0x125 of lbl_8057D6A0 is set, otherwise bit 0, it creates a trigger and keeps it in
+     * m_modeTriggers when the entry's word at 0x4 is not 0, otherwise in m_noModeTriggers.
+     * Unchecked preconditions: fn_80099954's manager must hold a SetCameraDataManager (its pointer
+     * is loaded at 0x801C9B20 and passed to GetDataCount without a check at 0x801C9B28), and each
+     * trigger allocation must succeed: a failed allocation only skips the constructor (the null
+     * test is at 0x801C9C08), and the null pointer is then dereferenced at 0x801C9C20. */
+    void BuildTriggers();
+    /* 0x801C9D38: the first trigger of m_noModeTriggers whose entry's word at 0x14 equals id and
+     * whose probe the character touches (CheckHit); the search stops at the first entry whose word
+     * is greater than id, so the triggers are assumed to be sorted by that word. Null when there is
+     * none. */
+    UnkCameraTrigger_801C8AD0 *FindNoModeTrigger(boost::shared_ptr<CharInfo> charInfo, int id,
+                                                 bool useSegment);
+    /* 0x801C9DF0: the first trigger of m_modeTriggers whose entry's word at 0x8 is at least
+     * minPriority and whose probe the character touches; the search stops at the first entry below
+     * minPriority, so the triggers are assumed to be sorted by that word in descending order. Null
+     * when there is none. */
+    UnkCameraTrigger_801C8AD0 *FindModeTrigger(boost::shared_ptr<CharInfo> charInfo,
+                                               int minPriority, bool useSegment);
+    /* 0x801C9EA4: releases m_entry, builds the camera mode entry of the new state and updates
+     * m_slot. trigger is the new trigger in state 2 and the set-data entry's trigger for state 1
+     * (may be null there); request is the external request that is being removed (may be null).
+     * Unchecked preconditions: m_postProcess must not be null when the old state is 0 (stored
+     * through at 0x801C9F14), when it is 3 with a request whose bit 2 is set (0x801C9F04), and
+     * for the new state 0 (passed to ResetTransparency at 0x801CA1AC) or 3 with a front request
+     * whose bit 2 is set (0x801CA13C). m_requests must not be empty for state 3 and for state 4
+     * from state 3 (front is called without a check at 0x801CA110, 0x801C9F54 and, while m_slot
+     * is active, 0x801CA584); for state 4 from state 3, the front request must not be empty (read
+     * at 0x801C9F68). For state 4 otherwise, m_target must not be null (passed to the
+     * UnkCameraModeParams_8000EBB0 constructor at 0x801CA03C and, plus 0x40, to fn_8006CD78 at
+     * 0x801CA04C). For state 2, trigger must not be null (read at 0x801CA360). While m_slot is
+     * active, the camera modes compared through UnkSlot0 must be live: m_slot's (read at
+     * 0x801CA5C8, 0x801CA6B0, 0x801CA758 and 0x801CA800), m_entry's in state 3 (0x801CA5E0) and,
+     * in state 1, the selected source's unless it is the set-data source or the external source
+     * with bit 0 of the sources' field_0x38 set (0x801CA818). */
+    void SetState(int state, UnkCameraTrigger_801C8AD0 *trigger, ExternalCameraRequest *request);
+    /* 0x801CA918: looks for a trigger of at least minPriority (FindModeTrigger). When there is one
+     * and it is not the current trigger, enters state 1 when its entry's word at 0x8 is -1,
+     * otherwise state 2, with request. Returns whether a trigger was found. */
+    bool TryTriggers(boost::shared_ptr<CharInfo> charInfo, int minPriority, bool useSegment,
+                     ExternalCameraRequest *request);
+    /* 0x801CA9D8: while m_slot is active, advances m_timer by dt until it passes 2. When m_slot
+     * holds an entry and no state change happened in this frame (bit 0 of m_flags), releases the
+     * slot once m_timer is past 2, the character moves (the squared length of charInfo's
+     * field_0x18, inferred to be its velocity, is at least 0.0001) and the directions of the slot's
+     * camera mode and of m_entry's camera mode are within 20 degrees of each other with their x and
+     * then their y component cleared; m_entry's object at 0x10 is then replaced for 2
+     * (fn_8000EC44). Otherwise releases the slot when bit 5 of m_flags is set. Releasing clears
+     * m_timer and sets bit 0 of m_flags. Unchecked preconditions: on the movement test, charInfo
+     * must not be empty (its pointer is read at 0x801CAA5C); on the direction test, m_slot's camera
+     * mode must be live (passed to fn_8000A3BC at 0x801CAA90), as must m_entry (passed to its
+     * GetMode at 0x801CAAA8) and m_entry's camera mode (passed to fn_8000A3BC at 0x801CAAB4). */
+    void UpdateSlotTimer(boost::shared_ptr<CharInfo> charInfo, float dt);
+    /* 0x801CABEC: when bit 1 of m_flags is set: while m_slot is not active, compares the kind of
+     * the slot's camera mode with the camera of the current state and marks the slot active when
+     * they are of the same kind, otherwise activates it and sets bit 0 of m_flags (a trigger or
+     * set-data entry with bit 3 of its flags ends the update). Then, while m_slot is active, passes
+     * bits 2 and 3 of m_flags as 0x1 and 0x2 to UnkSlot4 of the slot's camera mode when it holds
+     * an entry, otherwise of m_entry's, and clears m_timer. Unchecked preconditions: m_slot's
+     * camera mode must be live wherever it is compared or called (read at 0x801CAC70, 0x801CACE0,
+     * 0x801CAD60, 0x801CAE00 and 0x801CAECC); in state 1 the selected source's camera mode must be
+     * live (0x801CAD78); in state 3, m_requests must not be empty (front is called without a
+     * check at 0x801CADC4) and, for a request with bit 0 set, m_entry and its camera mode must be
+     * live (passed to GetMode at 0x801CADF4, read at 0x801CAE18); while m_slot is active without
+     * an entry, the same holds for m_entry (0x801CAEE8) and its camera mode (0x801CAEF4). */
+    void UpdateSlot();
+    /* 0x801CAF2C: passes mode to the camera sources' ClearExternal; when it cleared the external
+     * source in state 1, enters state 1 again to rebuild the camera. */
+    void ClearExternal(boost::shared_ptr<CameraMode> mode);
+    /* 0x801CAFA0: passes mode and the values to the camera sources' SetExternal and, in state 1,
+     * enters state 1 again to rebuild the camera. */
+    void SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
+                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
+    /* 0x801CB028, state 2: while the character is in the current trigger (always for a shape of
+     * type 4), looks for a trigger of higher priority; otherwise looks for any trigger and enters
+     * state 1 when there is none. Then updates the slot and its timer. m_currentTrigger must not
+     * be null (read at 0x801CB04C). */
+    void UpdateTriggerState(boost::shared_ptr<CharInfo> charInfo, float dt);
+    /* 0x801CB174, state 1: with the set-data source selected, looks for a trigger of higher
+     * priority while the character is in the current trigger (if any), otherwise for any trigger,
+     * and when none is found, a no-mode trigger with id 1 clears the set-data source and enters
+     * state 1. With another source, looks for any trigger. Then updates the slot and its timer. */
+    void UpdateSourceState(boost::shared_ptr<CharInfo> charInfo, float dt);
+    /* 0x801CB330, state 3: updates the slot and its timer. */
+    void UpdateExternalState(boost::shared_ptr<CharInfo> charInfo, float dt);
+    /* 0x801CB394, state 0: looks for a trigger and enters state 1 when there is none. dt is not
+     * used. */
+    void UpdateDefaultState(boost::shared_ptr<CharInfo> charInfo, float dt);
+    /* 0x801CB408: while fn_80074470's running action is 9, enters state 4 (setting bit 4 of
+     * m_flags) unless it is in state 4 already. Otherwise sets bits 1 and 3 of m_flags while bit
+     * 0x3C of the target's bit set is set, bits 1 and 2 while the target's floats at 0x4C and 0x50
+     * are not both near 0, and, outside state 4, bit 5 when neither holds any more and m_slot was
+     * not active when the bit-0x3C phase began. m_target must not be null (loaded at 0x801CB45C and
+     * passed, plus 0x40, to fn_8006CD78 at 0x801CB468). */
+    void UpdateFlags();
+    /* 0x801CB580: removes request from m_requests. When none is left, tries the triggers for the
+     * character and enters state 1 when there is none, or state 0 when the character info is
+     * gone; otherwise enters state 3 for the next request. */
+    void RemoveRequest(boost::shared_ptr<ExternalCameraRequest> request);
+    /* 0x801CB804: adds request in front of m_requests and enters state 3. */
+    void AddRequest(boost::shared_ptr<ExternalCameraRequest> request);
+    /* 0x801CB894: unless the state is 3, passes fn_80009548's manager and 0 to fn_8000D534 and
+     * enters state 0. */
+    void fn_801CB894();
+    /* Clears m_flags, the flags of one update (name inferred).
+     * Matching workaround: an inline member inferred from the call site. The original calls
+     * scoped_ptr's operator-> out of line for this statement only (USA 0x801C966C, copy at
+     * 0x801C969C) and then UnkBitFlags_80014E04::Clear on m_flags; the other m_impl-> calls in
+     * StageCameraManager::Update expand the operator. This compiler keeps the operator out of line
+     * only for the object argument of an inline call that is the whole statement; written as
+     * m_impl->m_flags.Clear() the operator is expanded. Revisit when the original member is
+     * known. */
+    void ClearFrameFlags() {
+        m_flags.Clear();
+    }
+
+    /* The index of the player and camera. */
+    /* 0x00 */ int m_index;
+    /* 0x04 */ StageCameraManager *m_owner;
+    /* fn_801C0B98's object for m_index. */
+    /* 0x08 */ UnkEntryTarget_801C0B98 *m_target;
+    /* 0x0C */ StageCameraPostProcess *m_postProcess;
+    /* The camera mode of the default camera source. */
+    /* 0x10 */ UnkModeHolder_801CF3C0 m_defaultMode;
+    /* 0x18 */ UnkCameraSources_801C9200 m_sources;
+    /* 0x54 */ UnkCamModeSlot_801CF664 m_slot;
+    /* 0x68 */ float m_timer;
+    /* 0x6C */ int m_state;
+    /* Cleared at the end of every update. Bit 0: the state changed or the slot was released; bit
+     * 1: UpdateSlot has work; bits 2 and 3: passed to UnkSlot4; bit 4: state 4 entered; bit 5:
+     * release the slot. */
+    /* 0x70 */ UnkBitFlags_80014E04 m_flags;
+    /* Bit 0: the phase of bit 0x3C of the target's bit set is running; bit 1: m_slot was active
+     * when it began. */
+    /* 0x74 */ UnkBitFlags_80014E04 m_flags2;
+    /* 0x78 */ UnkCameraTrigger_801C8AD0 *m_currentTrigger;
+    /* 0x7C */ boost::shared_ptr<UnkCameraModeEntry_801CCBF4> m_entry;
+    /* 0x84 */ std::list<boost::shared_ptr<ExternalCameraRequest> > m_requests;
+    /* The triggers of the entries with a camera mode (word at 0x4 not 0). */
+    /* 0x90 */ std::vector<UnkCameraTrigger_801C8AD0 *> m_modeTriggers;
+    /* The triggers of the entries without a camera mode. */
+    /* 0x9C */ std::vector<UnkCameraTrigger_801C8AD0 *> m_noModeTriggers;
+
+  private:
+    /* Reconstruction safeguards: the native copy and assignment are not recovered. */
+    UnkStageCameraImpl_801CBB30(const UnkStageCameraImpl_801CBB30 &);
+    UnkStageCameraImpl_801CBB30 &operator=(const UnkStageCameraImpl_801CBB30 &);
+};
+CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_sources, 0x18);
+CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_slot, 0x54);
+CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_timer, 0x68);
+CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_entry, 0x7C);
+CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_requests, 0x84);
+CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_modeTriggers, 0x90);
+CHECK_SIZEOF(UnkStageCameraImpl_801CBB30, 0xA8);
+
+/* Whether the squared length of v is below 0.0001 (name inferred).
+ * Matching workaround: an inline helper inferred from its call site. UpdateSlotTimer calls
+ * shared_ptr<CharInfo>'s operator-> out of line for this test (USA 0x801CAA58, copy at
+ * 0x80096434) and computes the squared length in place after it. This compiler keeps the
+ * operator out of line only for an argument of an inline call that is the whole condition; with
+ * the test written in place, or with a reference local bound to the vector, the operator is
+ * expanded. Revisit when the original function is known. */
+static inline bool IsNearZero(const Fn8040Vector3 &v) {
+    return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
+}
+
+const char *StageCameraManager::s_name = "StageCameraManager";
+
+UnkStageCameraImpl_801CBB30::UnkStageCameraImpl_801CBB30(int index)
+    : m_index(index), m_owner(0), m_target(0), m_postProcess(0), m_defaultMode(index), m_sources(),
+      m_slot(index), m_timer(0.0f), m_state(0), m_flags(0), m_flags2(0), m_currentTrigger(0),
+      m_entry(), m_requests(), m_modeTriggers(), m_noModeTriggers() {}
+
+/* Matching workaround: auto_inline around this destructor. The original keeps
+ * checked_delete<UnkStageCameraImpl_801CBB30> out of line (0x801C9784, called from scoped_ptr's
+ * destructor at 0x801C9738) and emits this destructor at its definition; with the stock GC/2.7
+ * compiler and -inline noauto that needs auto_inline here. A tooling constraint, not a claim about
+ * the original source; revisit if a destructor called from checked_delete turns out to be inlined
+ * in the original. */
+#pragma auto_inline on
+UnkStageCameraImpl_801CBB30::~UnkStageCameraImpl_801CBB30() {
+    Clear();
+    fn_80099954()->RemoveStageCameraManager(m_owner);
+}
+#pragma auto_inline reset
+
+void UnkStageCameraImpl_801CBB30::fn_801CB894() {
+    if (m_state != 3) {
+        fn_8000D534(fn_80009548(), 0);
+        SetState(0, 0, 0);
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::AddRequest(boost::shared_ptr<ExternalCameraRequest> request) {
+    m_requests.push_front(request);
+    SetState(3, 0, 0);
+}
+
+void UnkStageCameraImpl_801CBB30::RemoveRequest(boost::shared_ptr<ExternalCameraRequest> request) {
+    m_requests.remove(request);
+    if (m_requests.empty()) {
+        boost::shared_ptr<CharInfo> charInfo = fn_800A8C54(fn_80074194(), m_index).lock();
+        if (charInfo) {
+            if (!TryTriggers(charInfo, -1, false, request.get())) {
+                SetState(1, 0, request.get());
+            }
+        } else {
+            SetState(0, 0, request.get());
+        }
+    } else {
+        SetState(3, 0, request.get());
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateFlags() {
+    if (fn_80074470()->field_0x8 == 9) {
+        if (m_state != 4) {
+            m_flags.Set(4);
+            SetState(4, 0, 0);
+        }
+    } else if (fn_8006CD78(m_target->field_0x40, 0x3C)) {
+        m_flags.Set(1);
+        m_flags.Set(3);
+        if (!m_flags2.Test(0)) {
+            if (m_slot.m_active) {
+                m_flags2.Set(1);
+            }
+            m_flags2.Set(0);
+        }
+    } else if (!(m_target->field_0x4C * m_target->field_0x4C +
+                     m_target->field_0x50 * m_target->field_0x50 <
+                 0.0001f)) {
+        m_flags.Set(1);
+        m_flags.Set(2);
+        m_flags2.Reset(0);
+    } else if (m_flags2.Test(0)) {
+        if (!m_flags2.Test(1) && m_state != 4) {
+            m_flags.Set(5);
+        }
+        m_flags2.Reset(0);
+        m_flags2.Reset(1);
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateDefaultState(boost::shared_ptr<CharInfo> charInfo,
+                                                     float dt) {
+    if (!TryTriggers(charInfo, -1, false, 0)) {
+        SetState(1, 0, 0);
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateExternalState(boost::shared_ptr<CharInfo> charInfo,
+                                                      float dt) {
+    UpdateSlot();
+    UpdateSlotTimer(charInfo, dt);
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateSourceState(boost::shared_ptr<CharInfo> charInfo,
+                                                    float dt) {
+    if (m_sources.m_state == 1) {
+        bool inside = false;
+        if (m_currentTrigger != 0) {
+            inside = m_currentTrigger->CheckHit(charInfo, m_target, false);
+        }
+        if (inside) {
+            TryTriggers(charInfo, m_currentTrigger->m_data->field_0x8 + 1, true, 0);
+        } else if (!TryTriggers(charInfo, -1, true, 0)) {
+            if (FindNoModeTrigger(charInfo, 1, true)) {
+                m_sources.ClearData();
+                SetState(1, 0, 0);
+            }
+        }
+    } else {
+        TryTriggers(charInfo, -1, true, 0);
+    }
+    UpdateSlot();
+    UpdateSlotTimer(charInfo, dt);
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateTriggerState(boost::shared_ptr<CharInfo> charInfo,
+                                                     float dt) {
+    bool inside;
+    if (m_currentTrigger->m_data->m_shape.m_type != 4) {
+        inside = m_currentTrigger->CheckHit(charInfo, m_target, false);
+    } else {
+        inside = true;
+    }
+    if (inside) {
+        TryTriggers(charInfo, m_currentTrigger->m_data->field_0x8 + 1, true, 0);
+    } else if (!TryTriggers(charInfo, -1, true, 0)) {
+        SetState(1, 0, 0);
+    }
+    UpdateSlot();
+    UpdateSlotTimer(charInfo, dt);
+}
+
+void UnkStageCameraImpl_801CBB30::SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
+                                              const UnkCameraParams_8000B31C *params, u32 flags,
+                                              int arg4) {
+    m_sources.SetExternal(mode, arg1, params, flags, arg4);
+    if (m_state == 1) {
+        SetState(1, 0, 0);
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::ClearExternal(boost::shared_ptr<CameraMode> mode) {
+    if (m_sources.ClearExternal(mode) && m_state == 1) {
+        SetState(1, 0, 0);
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateSlot() {
+    if (!m_flags.Test(1)) {
+        return;
+    }
+    if (!m_slot.m_active) {
+        switch (m_state) {
+        case 2:
+            if (m_currentTrigger != 0) {
+                if (m_currentTrigger->m_data->field_0x10.Test(3)) {
+                    return;
+                }
+                if (m_currentTrigger->m_data->field_0x4 == m_slot.m_mode->UnkSlot0()) {
+                    m_slot.m_active = true;
+                } else {
+                    m_slot.Activate();
+                    m_flags.Set(0);
+                }
+            }
+            break;
+        case 1:
+            /* Original behaviour: with the set-data source selected, the comparison of the
+             * set-data entry's word at 0x4 is followed by the comparison of the selected source's
+             * camera mode, so both run (the branch at 0x801CAD04 goes on to the external-source
+             * test at 0x801CAD1C instead of leaving the switch). */
+            if (m_sources.m_state == 1) {
+                const UnkSetCameraData_801C7D58 *data = m_sources.m_data;
+                if (data->field_0x10.Test(3)) {
+                    return;
+                }
+                if (data->field_0x4 == m_slot.m_mode->UnkSlot0()) {
+                    m_slot.m_active = true;
+                } else {
+                    m_slot.Activate();
+                    m_flags.Set(0);
+                }
+            }
+            if (m_sources.m_state == 2 && (m_sources.field_0x38 & 1)) {
+                return;
+            }
+            {
+                boost::shared_ptr<CameraMode> mode = m_sources.GetMode();
+                if (mode->UnkSlot0() == m_slot.m_mode->UnkSlot0()) {
+                    m_slot.m_active = true;
+                } else {
+                    m_slot.Activate();
+                    m_flags.Set(0);
+                }
+            }
+            break;
+        case 3: {
+            boost::shared_ptr<ExternalCameraRequest> request = m_requests.front();
+            if (request && (request->field_0x8 & 1)) {
+                if (m_entry->GetMode()->UnkSlot0() == m_slot.m_mode->UnkSlot0()) {
+                    m_slot.m_active = true;
+                } else {
+                    m_slot.Activate();
+                    m_flags.Set(0);
+                }
+            }
+            break;
+        }
+        }
+    }
+    if (m_slot.m_active) {
+        int flags = 0;
+        if (m_flags.Test(2)) {
+            flags |= 1;
+        }
+        if (m_flags.Test(3)) {
+            flags |= 2;
+        }
+        if (m_slot.HasEntry()) {
+            m_slot.m_mode->UnkSlot4(flags);
+        } else {
+            m_entry->GetMode()->UnkSlot4(flags);
+        }
+        m_timer = 0.0f;
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> charInfo, float dt) {
+    if (m_slot.m_active && m_timer <= 2.0f) {
+        m_timer += dt;
+    }
+    if (m_slot.HasEntry() && !m_flags.Test(0)) {
+        if (m_timer > 2.0f) {
+            if (!IsNearZero(charInfo->field_0x18)) {
+                Fn8040Vector3 slotDirection = fn_8000A3BC(&m_slot.m_mode->m_points);
+                Fn8040Vector3 entryDirection = fn_8000A3BC(&m_entry->GetMode()->m_points);
+                Fn8040Vector3 a;
+                Fn8040Vector3 b;
+
+                a = slotDirection;
+                b = entryDirection;
+                a.x = 0.0f;
+                b.x = 0.0f;
+                float angleX = fn_8040F8FC(&a, &b);
+
+                a = slotDirection;
+                b = entryDirection;
+                a.y = 0.0f;
+                b.y = 0.0f;
+                float angleY = fn_8040F8FC(&a, &b);
+
+                float limit = DegreesToRadians(20.0f);
+                if (angleX < limit && angleY < limit) {
+                    UnkCameraParams_8000B31C params(2.0f);
+                    fn_8000EC44(m_entry.get(), 2, &params);
+                    m_slot.Deactivate();
+                    m_timer = 0.0f;
+                    m_flags.Set(0);
+                    return;
+                }
+            }
+        }
+        if (m_flags.Test(5)) {
+            m_slot.Deactivate();
+            m_timer = 0.0f;
+            m_flags.Set(0);
+        }
+    }
+}
+
+bool UnkStageCameraImpl_801CBB30::TryTriggers(boost::shared_ptr<CharInfo> charInfo, int minPriority,
+                                              bool useSegment, ExternalCameraRequest *request) {
+    UnkCameraTrigger_801C8AD0 *trigger = FindModeTrigger(charInfo, minPriority, useSegment);
+    if (trigger != 0) {
+        if (trigger != m_currentTrigger) {
+            if (trigger->m_data->field_0x8 == -1) {
+                SetState(1, trigger, request);
+            } else {
+                SetState(2, trigger, request);
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+void UnkStageCameraImpl_801CBB30::SetState(int state, UnkCameraTrigger_801C8AD0 *trigger,
+                                           ExternalCameraRequest *request) {
+    fn_8026F444(m_entry);
+
+    switch (m_state) {
+    case 3:
+        if (request != 0 && (request->field_0x8 & 4)) {
+            m_postProcess->m_enabled = true;
+        }
+        break;
+    case 0:
+        m_postProcess->m_enabled = true;
+        break;
+    }
+
+    switch (state) {
+    case 4:
+        if (m_state == 3) {
+            boost::shared_ptr<ExternalCameraRequest> front = m_requests.front();
+            if (front->field_0x8 & 8) {
+                boost::shared_ptr<CameraMode> mode =
+                    fn_8026F6A4(g_unk805F5D18, &lbl_805812E4, m_index);
+                m_entry = fn_8026F464(mode, 0x15, 0, 0, 1);
+                break;
+            }
+        }
+        {
+            UnkCameraModeParams_8000EBB0 modeParams(*fn_80010244(fn_80009548(), m_index),
+                                                    m_target->field_0x0, g_unk805F1708,
+                                                    g_unk805EDFA8, 0);
+            UnkCameraParams_8000B31C params(fn_8006CD78(m_target->field_0x40, 2) ? 1.0f : 0.2f);
+            boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
+            m_entry = fn_8026F464(mode, 0x15, 2, &params, 0);
+        }
+        break;
+    case 3: {
+        boost::shared_ptr<ExternalCameraRequest> front = m_requests.front();
+        if (front) {
+            if (front->field_0x8 & 4) {
+                m_postProcess->ResetTransparency();
+            }
+            m_entry =
+                fn_8026F464(front->GetCameraMode(), 0x13, front->field_0xC, &front->field_0x10, 0);
+        }
+        break;
+    }
+    case 0:
+        m_sources.Clear();
+        m_postProcess->ResetTransparency();
+        break;
+    case 1: {
+        int arg2;
+        const UnkCameraParams_8000B31C *params;
+        if (trigger != 0) {
+            m_sources.SetData(trigger->m_data, m_index);
+        }
+        boost::shared_ptr<CameraMode> mode = m_sources.GetMode();
+        u32 flags = m_sources.GetFlags() | 2;
+        if (m_state == 0) {
+            m_entry = fn_8026F464(mode, 1, 0, 0, flags | 1);
+            break;
+        }
+        if (m_state == 3 && request != 0 && request->field_0x3C != -1) {
+            flags |= request->field_0x6C;
+            m_entry = fn_8026F464(mode, 1, request->field_0x3C, &request->field_0x40, flags);
+            break;
+        }
+        arg2 = m_sources.fn_801C8D94();
+        params = m_sources.GetParams();
+        m_entry = fn_8026F464(mode, 1, arg2, params, flags);
+        break;
+    }
+    case 2: {
+        boost::shared_ptr<CameraMode> mode =
+            fn_8026F6A4(trigger->m_data->field_0x4, &trigger->m_data->m_modeParams, m_index);
+        u32 flags = 0;
+        const UnkBitFlags_80014E04 &dataFlags = trigger->m_data->field_0x10;
+        if (dataFlags.Test(5)) {
+            flags |= 1;
+        }
+        if (dataFlags.Test(7)) {
+            flags |= 4;
+        }
+        if (dataFlags.Test(8)) {
+            flags |= 8;
+        }
+        flags |= 2;
+        if (m_state == 0) {
+            m_entry = fn_8026F464(mode, trigger->m_data->field_0x8 + 2, 0, 0, flags | 1);
+            break;
+        }
+        if (m_state == 3 && request != 0 && request->field_0x3C != -1) {
+            flags |= request->field_0x6C;
+            m_entry = fn_8026F464(mode, trigger->m_data->field_0x8 + 2, request->field_0x3C,
+                                  &request->field_0x40, flags);
+            break;
+        }
+        m_entry = fn_8026F464(mode, trigger->m_data->field_0x8 + 2, trigger->m_data->field_0xC,
+                              &trigger->m_data->m_cameraParams, flags);
+        break;
+    }
+    }
+
+    if (m_slot.m_active) {
+        switch (state) {
+        case 0:
+            m_slot.Deactivate();
+            break;
+        case 3: {
+            boost::shared_ptr<ExternalCameraRequest> front = m_requests.front();
+            if (front && m_entry) {
+                if (front->field_0x8 & 2) {
+                    if (m_entry->GetMode()->UnkSlot0() == m_slot.m_mode->UnkSlot0()) {
+                        if (m_slot.HasEntry()) {
+                            m_slot.Deactivate();
+                            m_slot.m_active = true;
+                        }
+                    } else if (!m_slot.HasEntry()) {
+                        m_slot.Activate();
+                    }
+                } else {
+                    m_slot.Deactivate();
+                }
+            }
+            break;
+        }
+        case 2:
+            if (trigger != 0) {
+                if (trigger->m_data->field_0x10.Test(3) || trigger->m_data->field_0x10.Test(4)) {
+                    m_slot.Deactivate();
+                } else if (trigger->m_data->field_0x4 == m_slot.m_mode->UnkSlot0()) {
+                    if (m_slot.HasEntry()) {
+                        m_slot.Deactivate();
+                        m_slot.m_active = true;
+                    }
+                } else if (!m_slot.HasEntry()) {
+                    m_slot.Activate();
+                }
+            }
+            break;
+        case 1:
+            if (m_sources.m_state == 1) {
+                const UnkSetCameraData_801C7D58 *data = m_sources.m_data;
+                if (data->field_0x10.Test(3) || data->field_0x10.Test(4)) {
+                    m_slot.Deactivate();
+                } else if (data->field_0x4 == m_slot.m_mode->UnkSlot0()) {
+                    if (m_slot.HasEntry()) {
+                        m_slot.Deactivate();
+                        m_slot.m_active = true;
+                    }
+                } else if (!m_slot.HasEntry()) {
+                    m_slot.Activate();
+                }
+            } else if (m_sources.m_state == 2 && (m_sources.field_0x38 & 1)) {
+                m_slot.Deactivate();
+            } else {
+                boost::shared_ptr<CameraMode> mode = m_sources.GetMode();
+                if (mode->UnkSlot0() == m_slot.m_mode->UnkSlot0()) {
+                    if (m_slot.HasEntry()) {
+                        m_slot.Deactivate();
+                        m_slot.m_active = true;
+                    }
+                } else if (!m_slot.HasEntry()) {
+                    m_slot.Activate();
+                }
+            }
+            break;
+        }
+    }
+
+    m_currentTrigger = trigger;
+    m_state = state;
+    m_flags.Set(0);
+}
+
+UnkCameraTrigger_801C8AD0 *
+UnkStageCameraImpl_801CBB30::FindModeTrigger(boost::shared_ptr<CharInfo> charInfo, int minPriority,
+                                             bool useSegment) {
+    std::vector<UnkCameraTrigger_801C8AD0 *>::iterator it = m_modeTriggers.begin();
+    UnkCameraTrigger_801C8AD0 *found = 0;
+    for (; it != m_modeTriggers.end(); ++it) {
+        UnkCameraTrigger_801C8AD0 *trigger = *it;
+        if (trigger->m_data->field_0x8 < minPriority) {
+            break;
+        }
+        if (trigger->CheckHit(charInfo, m_target, useSegment)) {
+            found = trigger;
+            break;
+        }
+    }
+    return found;
+}
+
+UnkCameraTrigger_801C8AD0 *
+UnkStageCameraImpl_801CBB30::FindNoModeTrigger(boost::shared_ptr<CharInfo> charInfo, int id,
+                                               bool useSegment) {
+    std::vector<UnkCameraTrigger_801C8AD0 *>::iterator it = m_noModeTriggers.begin();
+    UnkCameraTrigger_801C8AD0 *found = 0;
+    for (; it != m_noModeTriggers.end(); ++it) {
+        UnkCameraTrigger_801C8AD0 *trigger = *it;
+        if (trigger->m_data->field_0x14 < id) {
+            continue;
+        }
+        if (trigger->m_data->field_0x14 > id) {
+            break;
+        }
+        if (trigger->CheckHit(charInfo, m_target, useSegment)) {
+            found = trigger;
+            break;
+        }
+    }
+    return found;
+}
+
+void UnkStageCameraImpl_801CBB30::BuildTriggers() {
+    std::vector<UnkSetCameraData_801C7D58 *>::iterator it;
+    m_requests.clear();
+    SetCameraDataManager *setData = fn_80099954()->m_setData;
+    int count = setData->GetDataCount();
+    m_modeTriggers.clear();
+    m_noModeTriggers.clear();
+    if (count > 0) {
+        int bit = lbl_8057D6A0.field_0x125 ? 1 : 0;
+        std::vector<UnkSetCameraData_801C7D58 *>::iterator begin = setData->GetDataBegin();
+        std::vector<UnkSetCameraData_801C7D58 *>::iterator end = setData->GetDataEnd();
+        int modeCount = 0;
+        int noModeCount = 0;
+
+        for (it = begin; it != end; ++it) {
+            if ((*it)->field_0x10.Test(bit)) {
+                if ((*it)->field_0x4 == 0) {
+                    noModeCount++;
+                } else {
+                    modeCount++;
+                }
+            }
+        }
+        m_modeTriggers.reserve(modeCount);
+        m_noModeTriggers.reserve(noModeCount);
+
+        for (it = begin; it != end; ++it) {
+            if ((*it)->field_0x10.Test(bit)) {
+                UnkCameraTrigger_801C8AD0 *trigger = new UnkCameraTrigger_801C8AD0(*it);
+                if (trigger->m_data->field_0x4 == 0) {
+                    m_noModeTriggers.push_back(trigger);
+                } else {
+                    m_modeTriggers.push_back(trigger);
+                }
+            }
+        }
+    }
+}
+
+void UnkStageCameraImpl_801CBB30::Clear() {
+    fn_8026F444(m_entry);
+    m_currentTrigger = 0;
+    m_state = 0;
+    for (std::vector<UnkCameraTrigger_801C8AD0 *>::iterator it = m_modeTriggers.begin();
+         it != m_modeTriggers.end(); ++it) {
+        delete *it;
+    }
+    m_modeTriggers.clear();
+    for (std::vector<UnkCameraTrigger_801C8AD0 *>::iterator it = m_noModeTriggers.begin();
+         it != m_noModeTriggers.end(); ++it) {
+        delete *it;
+    }
+    m_noModeTriggers.clear();
+    m_requests.clear();
+}
+
+StageCameraManager::StageCameraManager(Task *parent, int index)
+    : Task(parent), m_impl(new UnkStageCameraImpl_801CBB30(index)), field_0x2C(0) {
+    m_name = s_name;
+    m_impl->m_owner = this;
+    m_impl->m_postProcess = new StageCameraPostProcess(GetTaskGroup()->field_0x4, this);
+    m_impl->m_postProcess->ResetTransparency();
+    m_impl->m_target = fn_801C0B98(fn_80009548(), index);
+    m_impl->BuildTriggers();
+    m_impl->m_sources.SetDefault(m_impl->m_defaultMode.GetMode(), g_unk805E87D8, &lbl_8058135C, 0);
+}
+
+StageCameraManager::~StageCameraManager() {
+    if (field_0x2C != 0) {
+        delete field_0x2C;
+        field_0x2C = 0;
+    }
+}
+
+void StageCameraManager::Update(float dt) {
+    boost::shared_ptr<CharInfo> charInfo = fn_800A8C54(fn_80074194(), m_impl->m_index).lock();
+    if (!charInfo) {
+        return;
+    }
+    m_impl->UpdateFlags();
+    switch (m_impl->m_state) {
+    case 0:
+        m_impl->UpdateDefaultState(charInfo, dt);
+        break;
+    case 1:
+        m_impl->UpdateSourceState(charInfo, dt);
+        break;
+    case 2:
+        m_impl->UpdateTriggerState(charInfo, dt);
+        break;
+    case 3:
+        m_impl->UpdateExternalState(charInfo, dt);
+        break;
+    }
+    m_impl->ClearFrameFlags();
+}
+
+void StageCameraManager::fn_801C94E0() {
+    m_impl->fn_801CB894();
+}
+
+int StageCameraManager::GetIndex() {
+    return m_impl->m_index;
+}
+
+void StageCameraManager::AddRequest(boost::shared_ptr<ExternalCameraRequest> request) {
+    m_impl->AddRequest(request);
+}
+
+void StageCameraManager::RemoveRequest(boost::shared_ptr<ExternalCameraRequest> request) {
+    m_impl->RemoveRequest(request);
+}
+
+void StageCameraManager::SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
+                                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4) {
+    m_impl->SetExternal(mode, arg1, params, flags, arg4);
+}
+
+void StageCameraManager::ClearExternal(boost::shared_ptr<CameraMode> mode) {
+    m_impl->ClearExternal(mode);
+}

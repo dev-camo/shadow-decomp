@@ -30,9 +30,14 @@ struct binary_function {
     typedef Result result_type;
 };
 
+/* Matching workaround: the result of x == y is converted to bool explicitly. The out-of-line
+ * call operator for boost::shared_ptr<PJSCamera::ExternalCameraRequest> in
+ * Game/StageCameraManager.cpp (USA (GUPE8P) 0x801CBDA0) normalises the bool that operator==
+ * returns once more (clrlwi, addic, subfe, clrlwi after the call); `return x == y;` returns it
+ * unchanged (10 instructions against 14). Revisit with another instance of equal_to. */
 template <class T>
 struct equal_to : public binary_function<T, T, bool> {
-    bool operator()(const T& x, const T& y) const { return x == y; }
+    bool operator()(const T& x, const T& y) const { return static_cast<bool>(x == y); }
 };
 
 template <class Operation>

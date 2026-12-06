@@ -1583,6 +1583,14 @@ Game/fn_801C88A8.cpp:
 	.text       start:0x801C88A8 end:0x801C9304
 	.sdata2     start:0x805F5CC8 end:0x805F5CD0
 
+Game/StageCameraManager.cpp:
+	.text       start:0x801C9304 end:0x801CC2FC
+	.rodata     start:0x804CF130 end:0x804CF180
+	.data       start:0x8053C2E0 end:0x8053C300
+	.sdata      start:0x805E8790 end:0x805E87A8
+	.sbss       start:0x805EF920 end:0x805EF928
+	.sdata2     start:0x805F5CD0 end:0x805F5CF8
+
 Game/StageCameraPostProcess.cpp:
 	.text       start:0x801CC2FC end:0x801CE644
 	.ctors      start:0x804A9DD0 end:0x804A9DD4

@@ -54,8 +54,11 @@ class ExternalCameraRequest {
      * destroyed. */
     ~ExternalCameraRequest();
 
-    /* Returns a copy of the camera mode shared_ptr stored at +0x0 (name inferred; USA 0x801CA8D0). */
-    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetCameraMode();
+    /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8D0 follows the
+     * stage camera manager's state change (0x801C9EA4), its first caller. */
+    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetCameraMode() {
+        return m_mode;
+    }
 
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
     /* 0x08 */ int field_0x8;

@@ -3,6 +3,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
+#include "Game/StageCameraManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -16,7 +17,6 @@
 #include <vector>
 
 extern "C" {
-int fn_801C94D4(PJSCamera::StageCameraManager *manager);
 boost::shared_ptr<UnkCameraModeEntry_801CCBF4> fn_80270950(UnkEntry_8000D0F0 *entry);
 bool fn_801C7D04(const UnkProbeFilterRecord *record);
 }
@@ -55,10 +55,10 @@ StageCameraPostProcess::~StageCameraPostProcess() {}
 
 void StageCameraPostProcess::ResetTransparency() {
     if (m_playerFaded) {
-        int index = fn_801C94D4(m_manager);
+        int index = m_manager->GetIndex();
         boost::shared_ptr<CharInfo> player(fn_800A8C54(fn_80074194(), index).lock());
         if (player.get() != 0) {
-            player->fn_801DC980(new SetTransparentCommand(false, 1.0f, fn_801C94D4(m_manager)));
+            player->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
         }
         m_playerFaded = false;
     }
@@ -67,7 +67,7 @@ void StageCameraPostProcess::ResetTransparency() {
          it != m_fadedChars.end(); ++it) {
         boost::shared_ptr<CharInfo> target(it->lock());
         if (target.get() != 0) {
-            target->fn_801DC980(new SetTransparentCommand(false, 1.0f, fn_801C94D4(m_manager)));
+            target->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
         }
     }
     m_fadedChars.clear();
@@ -79,7 +79,7 @@ void StageCameraPostProcess::Update(float) {
         return;
     }
 
-    int index = fn_801C94D4(m_manager);
+    int index = m_manager->GetIndex();
     boost::shared_ptr<CharInfo> player(fn_800A8C54(fn_80074194(), index).lock());
     if (player.get() != 0) {
         boost::shared_ptr<UnkCameraModeEntry_801CCBF4> entry(
@@ -149,7 +149,7 @@ bool StageCameraPostProcess::RemoveIfNotOccluding(boost::weak_ptr<CharInfo> entr
         std::vector<boost::shared_ptr<CharInfo> >::iterator it =
             std::find(m_currentHits.begin(), m_currentHits.end(), target);
         if (it == m_currentHits.end()) {
-            target->fn_801DC980(new SetTransparentCommand(false, 1.0f, fn_801C94D4(m_manager)));
+            target->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
             return true;
         }
         return false;

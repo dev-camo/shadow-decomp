@@ -9,15 +9,29 @@
 
 class UnkCameraParams_8000B31C;
 
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+class CameraMode;
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
+
 /* The record that the camera manager passes to the camera mode's virtual functions (placeholder
  * name after 0x801CCBF4, where the manager copies the shared pointer that holds it; the original
  * class is not established). Its first two words hold a shared pointer to the camera mode that the
  * manager calls with it: the manager loads the first word as the object it calls (for example at
  * 0x80270298), or copies the pointer with 0x80009804 (at 0x802706BC) and calls the copy.
- * Recovered view: only the words at 0xC and 0x14 are mapped (the shared pointer is not read through
- * this view and is left as bytes); the size is not known. */
+ * Recovered view: only the camera mode pointer and the words at 0x8, 0xC and 0x14 are mapped; the
+ * size is not known. */
 struct UnkCameraModeEntry_801CCBF4 {
-    /* 0x00 */ u8 field_0x0[0x8];
+    /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8B0 follows the stage
+     * camera manager's state change (0x801C9EA4), its first caller. */
+    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetMode() {
+        return m_mode;
+    }
+
+    /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
     /* StageCameraPostProcess::Update compares it with 0 and 0x400 as signed (USA 0x801CC58C). */
     /* 0x08 */ int field_0x8;
     /* PJSCamera::CameraModeTestPlayer's UnkSlot2 compares it with 0 as signed (0x801C60E4). */
@@ -411,6 +425,12 @@ boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
 fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
             const UnkCameraParams_8000B31C *arg3, int arg4);
 void fn_8026F444(boost::shared_ptr<UnkCameraModeEntry_801CCBF4> &entry);
+/* Replaces the object at 0x10 of entry (behaviour from its body; names unknown, parameter types
+ * inferred; entry must not be null): returns 0 when that object exists and its first word is 1;
+ * otherwise destroys any object there (a virtual call with 1, slot 0x1C of the table at 0xAC),
+ * stores arg1 at 0xC and fn_8000BAB4's result for arg1 and params at 0x10, and returns 1. */
+int fn_8000EC44(UnkCameraModeEntry_801CCBF4 *entry, int arg1,
+                const UnkCameraParams_8000B31C *params);
 /* Resets mode: calls the shared pointer's reset (its out-of-line copy at 0x801C9298), which swaps
  * it with an empty shared pointer and destroys that one (behaviour from its body; the reference
  * spelling is inferred, as for fn_8026F444). */
