@@ -2776,6 +2776,13 @@ Game/DiablonBehaviorIdle.cpp:
 	.sbss       start:0x805F1738 end:0x805F1740
 	.sdata2     start:0x805F9F38 end:0x805F9F58
 
+Game/DiablonController.cpp:
+	.text       start:0x802D5EEC end:0x802D63B0
+	.rodata     start:0x805029E0 end:0x80502A08
+	.data       start:0x805597D8 end:0x805597F8
+	.sdata      start:0x805ED448 end:0x805ED458
+	.sdata2     start:0x805F9F58 end:0x805F9F60
+
 Game/DiablonDesireBase.cpp:
 	.text       start:0x802D63B0 end:0x802D6474
 	.rodata     start:0x80502A08 end:0x80502A50

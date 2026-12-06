@@ -9,6 +9,7 @@
 namespace Boss {
 namespace Diablon {
 
+class Controller;
 class Effect;
 struct UnkDiablonCtrl_802D9E4C;
 
@@ -120,7 +121,9 @@ class Diablon : public CharInfo {
     virtual ~Diablon();
     virtual void fn_801DC980(CharCommand *command);
 
-    /* 0x64 */ u32 field_0x64;
+    /* The Boss::Diablon::Controller task that stores itself here in its constructor and clears
+     * the pointer in its destructor (name inferred). */
+    /* 0x64 */ Controller *m_controller;
     /* Passed to fn_802D9E4C (parts action broadcast), fn_802D9E78 (behavior query), and
      * fn_802D9ED8 (behavior transition). */
     /* 0x68 */ UnkDiablonCtrl_802D9E4C *field_0x68;

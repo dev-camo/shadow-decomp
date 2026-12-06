@@ -2212,6 +2212,7 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/DiablonBehaviorIdle.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBeam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorWipe.cpp", cflags=cflags_game_cpp),
