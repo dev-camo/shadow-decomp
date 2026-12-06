@@ -16,10 +16,14 @@ class Resource {
     virtual ~Resource();
     virtual void UnkSlot1() = 0;
     virtual void UnkSlot2() = 0;
-    virtual void UnkSlot3() = 0;
-    virtual void UnkSlot4() = 0;
+    /* Returns field_0x4 (ResourceOneFile at USA (GUPE8P) 0x800149CC; ResourceOneFileReq at
+     * 0x8006B068; behaviour inferred from their bodies). */
+    virtual int UnkSlot3() = 0;
+    /* Looks up an entry by index and returns its pointer or null (ResourceOneFile at USA (GUPE8P)
+     * 0x80014980; ResourceOneFileReq at 0x8006AFEC; behaviour inferred from their bodies). */
+    virtual void *UnkSlot4(int index) = 0;
     /* Looks up a named entry in the resource (ResourceOneFile implementation at USA (GUPE8P)
-     * 0x800148E0; behaviour inferred from its body). */
+     * 0x800148E0; ResourceOneFileReq at 0x8006AF68; behaviour inferred from their bodies). */
     virtual void *UnkSlot5(const char *name) = 0;
 };
 CHECK_SIZEOF(Resource, 0x4);
@@ -30,8 +34,8 @@ class ResourceOneFile : public Resource {
     virtual ~ResourceOneFile();
     virtual void UnkSlot1();
     virtual void UnkSlot2();
-    virtual void UnkSlot3();
-    virtual void UnkSlot4();
+    virtual int UnkSlot3();
+    virtual void *UnkSlot4(int index);
     virtual void *UnkSlot5(const char *name);
 
     /* 0x04 */ int field_0x4;
@@ -78,8 +82,8 @@ class ResourceOneFileReq : public Resource {
     virtual ~ResourceOneFileReq();
     virtual void UnkSlot1();
     virtual void UnkSlot2();
-    virtual void UnkSlot3();
-    virtual void UnkSlot4();
+    virtual int UnkSlot3();
+    virtual void *UnkSlot4(int index);
     virtual void *UnkSlot5(const char *name);
 
     /* 0x04 */ int field_0x4;

@@ -42,6 +42,10 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
 
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *infoUSA =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
+    /* Original preconditions: once infoUSA and infoUSA->field_0x8 are non-null, definition->field_0x3C
+     * is dereferenced without a null check; when field_0x40 is set, field_0x0 must be a NUL-terminated
+     * resource name of at most 43 bytes so copying it and appending ".uva" fits in the 0x30-byte
+     * stack buffer. */
     if (infoUSA != 0 && infoUSA->field_0x8 != 0 && definition->field_0x3C->field_0x40 != 0) {
         char buf[0x30]; /* size inferred from the 0x28..0x5C stack frame */
         std::strcpy(buf, definition->field_0x3C->field_0x0);
@@ -49,7 +53,7 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
         fn_803B1F68(buf);
         field_0x128 = infoUSA->field_0x8->UnkSlot5(buf);
         if (field_0x128 != 0 && m_clump != 0) {
-            std::sprintf(buf, "%x", m_clump);
+            std::sprintf(buf, "%x", reinterpret_cast<unsigned int>(m_clump));
             m_key = UnkString_8004F888(buf);
             fn_8010A458()->fn_801EB660(UnkString_8004F888(m_key), m_clump);
         }
