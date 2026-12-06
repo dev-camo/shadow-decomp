@@ -53,6 +53,20 @@ void fn_801D5138(UnkSoundManager_80053164 *manager, const char *name);
  * it ignores manager (behaviour from its body; the return type is inferred). ActStageController
  * passes it ADX file names, among them the stage's song. */
 void fn_801D524C(UnkSoundManager_80053164 *manager, const char *name);
+/* Each of the following passes its arguments to one virtual function of the object at manager's
+ * word 0 when that word is not null, and does nothing otherwise (behaviour from their bodies; the
+ * purposes, the parameter types and the void returns are inferred from the callers in
+ * Game/fn_801D88EC.cpp, which pass the two numbers of a sound slot's voice as high and low). The
+ * slot in the vtable is given for each. */
+void fn_801D5D10(UnkSoundManager_80053164 *manager, s8 high, s8 low, s8 arg3, s8 arg4); /* 0x50 */
+void fn_801D5D48(UnkSoundManager_80053164 *manager, s8 high, s8 low);                   /* 0x48 */
+void fn_801D5D80(UnkSoundManager_80053164 *manager, s16 pitch, s8 high, s8 low);        /* 0x4C */
+void fn_801D5DB8(UnkSoundManager_80053164 *manager, s8 volume, s8 high, s8 low);        /* 0x38 */
+void fn_801D5DF0(UnkSoundManager_80053164 *manager, s8 rear, s8 high, s8 low);          /* 0x44 */
+void fn_801D5E28(UnkSoundManager_80053164 *manager, s8 pan, s8 high, s8 low);           /* 0x3C */
+void fn_801D5E60(UnkSoundManager_80053164 *manager, s8 high, s8 low);                   /* 0x30 */
+void fn_801D5E98(UnkSoundManager_80053164 *manager, s8 arg1, s8 arg2, u8 arg3, s8 high, s8 low,
+                 float arg6); /* 0x24 */
 }
 
 #endif

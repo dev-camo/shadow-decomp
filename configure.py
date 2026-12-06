@@ -1624,6 +1624,30 @@ config.libs = [
             # original's trailing zero padding (in all three regions: 6 bytes of .rodata, 4 of
             # .data, 4 of .sdata, 6 of .sbss, 7 of .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
+            # Game/fn_801D844C.cpp, Game/fn_801D88EC.cpp and Game/fn_801D9964.cpp are three files,
+            # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
+            # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at
+            # 0x805F5E04), 60.0f at 0x805F5E48 by a zero word, and the pool from 0x805F5E50 repeats
+            # 0.0f and 100.0f from the pool before it.
+            # 8 of the 9 functions are identical. UnkSoundData_801D8890::fn_801D852C differs in
+            # USA, Japan and PAL alike by 5 + 0 words (paired-differing + unpaired): the record's
+            # address and the zero-extended id have r5 and r6 exchanged. Data: the retained bytes
+            # and relocations agree, but the object lacks the original's trailing zero padding (in
+            # all three regions: 7 bytes of .rodata, 4 of .data, 7 of .sdata2), and its .sdata2 is
+            # writable.
+            Object(NonMatching, "Game/fn_801D844C.cpp", cflags=cflags_game_cpp),
+            # 14 of the 16 functions are identical. The others differ in USA, Japan and PAL alike
+            # (paired-differing words + unpaired words): UnkSound_801D9888::fn_801D898C 2 + 1 in
+            # the candidate only (the first volume adjustment loads the volume into r5 and copies
+            # it to r28, where the original loads it into r28 directly) and
+            # UnkSound_801D9888::fn_801D9688 0 + 2 in the original only (it tests bit 0x1 of flags
+            # again after the null test of position).
+            # Data: after the two weak sqrtf constants (16 bytes, discarded by the linker), the
+            # .sdata2 bytes agree, but the object lacks the original's 4 bytes of trailing padding
+            # and its .sdata2 is writable; its .rodata, .data and .sdata hold only the boost and
+            # std::exception copies' records and names, which the linker also discards.
+            Object(NonMatching, "Game/fn_801D88EC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801D9964.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LineTarget.cpp", cflags=cflags_game_cpp),
             # NonMatching: 16 of the 17 original function bodies match identically across GUPE8P,
             # GUPJ8P and GUPP8P; only fn_801E7094 differs at its trailing bit-0 return (candidate

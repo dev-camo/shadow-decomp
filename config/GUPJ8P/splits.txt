@@ -1668,6 +1668,20 @@ Game/TObjBGM.cpp:
 	.sbss       start:0x805EFF80 end:0x805EFF88
 	.sdata2     start:0x805F6410 end:0x805F6428
 
+Game/fn_801D844C.cpp:
+	.text       start:0x801D87B0 end:0x801D8C50
+	.rodata     start:0x804D0BC8 end:0x804D0EA8
+	.data       start:0x8053D5A8 end:0x8053D768
+	.sdata2     start:0x805F6428 end:0x805F6430
+
+Game/fn_801D88EC.cpp:
+	.text       start:0x801D8C50 end:0x801D9CC8
+	.sdata2     start:0x805F6430 end:0x805F6478
+
+Game/fn_801D9964.cpp:
+	.text       start:0x801D9CC8 end:0x801D9F70
+	.sdata2     start:0x805F6478 end:0x805F6490
+
 Game/fn_801D9C0C.cpp:
 	.text       start:0x801D9F70 end:0x801DAB68
 	.rodata     start:0x804D0EA8 end:0x804D0EE0
