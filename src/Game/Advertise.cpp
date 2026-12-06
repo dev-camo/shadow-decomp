@@ -109,6 +109,11 @@ bool Advertise::UnkSlot2() {
     return m_finished != 0;
 }
 
+/* Lifecycle prerequisite (unresolved): the original loads m_task unconditionally at USA 0x801D3044
+ * even though the constructor leaves m_task uninitialized and UnkSlot1 writes it only when
+ * lbl_8057D6A0.field_0x38 is 6..8. What guarantees a valid pointer or null before UnkSlot3 runs
+ * (e.g. caller zero-initialization or restricting entry to modes 6..8) is unresolved; native
+ * behavior is preserved. */
 bool Advertise::UnkSlot3() {
     if (m_task != 0) {
         m_task->m_flags |= 1;
