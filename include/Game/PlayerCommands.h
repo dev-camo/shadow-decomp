@@ -19,18 +19,18 @@ class Target;
  * constructors that are defined in their classes here (see the classes): those of
  * SetPositionCommand, SetVelocityCommand, ClrVelocityCommand, AccelerateCommand, SwitchCommand and
  * DeadCommand and, in Player, of IgnoreInputCommand(int, float), TouchHangCommand,
- * AddWeaponCommand, CancelBehaviorCommand, StartExternalControlCommand (both), SetMotionCommand,
- * HomingJumpCommand, TouchLineCommand, InvincibleCommand and EndExternalControlCommand. The
- * original has one copy of each of those, after the first function in the link that constructs
- * the command, where an inline function's out-of-line copy goes; for SetPositionCommand,
- * ClrVelocityCommand, SetMotionCommand, the second StartExternalControlCommand constructor and
- * EndExternalControlCommand that is Player::Control::Bukuu's file, whose functions are their lowest
- * callers (the copies are at 0x8009E51C-0x8009E978 in USA (GUPE8P)). EndExternalControlCommand's
- * destructor is the implicit one (see the class). None is expanded at its uses, because
- * each calls the inline constructor of its base class (Game/CharCommand.h). The argument meanings
- * are inferred from the stores in the constructors.
- * SetPositionCommand, SetVelocityCommand and LaunchCommand pass their last argument to the base
- * constructor as its second argument, and ClrVelocityCommand its only argument;
+ * AddWeaponCommand, GetItemCommand, CancelBehaviorCommand, StartExternalControlCommand (both),
+ * SetMotionCommand, HomingJumpCommand, TouchLineCommand, InvincibleCommand and
+ * EndExternalControlCommand. The original has one copy of each of those, after the first function
+ * in the link that constructs the command, where an inline function's out-of-line copy goes; for
+ * SetPositionCommand, ClrVelocityCommand, SetMotionCommand, the second
+ * StartExternalControlCommand constructor and EndExternalControlCommand that is
+ * Player::Control::Bukuu's file, whose functions are their lowest callers (the copies are at
+ * 0x8009E51C-0x8009E978 in USA (GUPE8P)). EndExternalControlCommand's destructor is the implicit
+ * one (see the class). None is expanded at its uses, because each calls the inline constructor of
+ * its base class (Game/CharCommand.h). The argument meanings are inferred from the stores in the
+ * constructors. SetPositionCommand, SetVelocityCommand and LaunchCommand pass their last argument
+ * to the base constructor as its second argument, and ClrVelocityCommand its only argument;
  * IgnoreInputCommand passes 0. Most callers pass 4 there (0 and 2 also occur). */
 
 /* Moves the character info to a position. The position is taken by const reference (inferred):
