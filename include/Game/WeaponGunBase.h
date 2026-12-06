@@ -25,13 +25,18 @@ class WeaponGunBase : public WeaponBase {
      * arg on as arg4 of the bullet parameters, whose meaning is unknown). */
     virtual float Shoot(const Fn8040Vector3 &arg) = 0;
     virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) = 0;
-    /* The base implementation returns 0; Weapon::ChaosSpear::ChaosSpear's fires its
-     * charged spear and passes arg on as arg4 of the bullet parameters. */
-    virtual float fn_8005C0CC(const Fn8040Vector3 &arg);
-    /* The base implementations do nothing; Weapon::ChaosSpear::ChaosSpear's start and stop its
-     * charge. */
-    virtual void fn_8005C0D4();
-    virtual void fn_8005C0D8();
+    /* The base implementation returns 0 (inline; first kept copy is in
+     * Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P) 0x8005C0CC);
+     * Weapon::ChaosSpear::ChaosSpear's fires its charged spear and passes arg on as arg4 of the
+     * bullet parameters. */
+    virtual float fn_8005C0CC(const Fn8040Vector3 &arg) {
+        return 0.0f;
+    }
+    /* The base implementations do nothing (inline; first kept copies are in
+     * Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P) 0x8005C0D4 and 0x8005C0D8);
+     * Weapon::ChaosSpear::ChaosSpear's start and stop its charge. */
+    virtual void fn_8005C0D4() {}
+    virtual void fn_8005C0D8() {}
 
     /* Adds count to field_0x38 (Weapon::HeavyShot passes 1 for each shot). */
     void fn_8005EB94(int count);

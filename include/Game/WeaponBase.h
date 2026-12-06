@@ -47,8 +47,11 @@ class WeaponBase {
      * type's description). */
     virtual float fn_8005CED4();
     virtual float fn_8005CEB0();
-    /* Returns 0. */
-    virtual int fn_8005C0DC();
+    /* Returns 0 (inline; first kept copy is in Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P)
+     * 0x8005C0DC). */
+    virtual int fn_8005C0DC() {
+        return 0;
+    }
 
     /* Copies m_position into position and the rotation at 0x2C to 0x34 into rotation, each unless
      * it is null (behaviour from its body; the pointer spellings and const are inferred). The
