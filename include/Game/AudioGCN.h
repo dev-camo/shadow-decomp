@@ -4,37 +4,63 @@
 #include "Game/IAudio.h"
 #include "layout_check.h"
 
+/* The state of the reverb effect that AudioGCN keeps on the sound library's aux bus A (placeholder
+ * class name, after its first function; the member names are inferred). */
+class UnkReverb_801F1E24 {
+  public:
+    UnkReverb_801F1E24() {
+        m_active = false;
+        field_0x1 = 0;
+        field_0x2 = 0;
+    }
+    void fn_801F1E24();
+    void fn_801F1E88();
+    /* Inferred helper with an inferred name (defined in Game/AudioGCN.cpp); the original has no
+     * out-of-line copy of it. */
+    inline void TurnOff();
+
+    /* 0x0 */ bool m_active; /* the effect is on the bus */
+    /* 0x1 */ u8 field_0x1;
+    /* 0x2 */ u8 field_0x2; /* fn_801F1E88 moves field_0x1 here */
+};
+CHECK_SIZEOF(UnkReverb_801F1E24, 0x3);
+
 /* AudioGCN (class name from RTTI, base IAudio): the sound back end that fn_801D6858 creates with new
- * (0x2C bytes) and its constructor at USA 0x801F2B48. Only what the audio manager needs is declared
- * here: the constructor and the overrides, whose vtable is at USA 0x8053E324; the members after the
- * vtable pointer are not recovered. */
+ * (0x2C bytes). It drives the sound library through eight of its sequence players. The functions
+ * that take a player and a channel treat players 3 to 7 as whole sequences, which they control
+ * through the library's player functions, and players 0 to 2 as sixteen MIDI channels each, to
+ * which they send MIDI messages (see Game/AudioGCN.cpp). The member names are inferred. */
 class AudioGCN : public IAudio {
   public:
     AudioGCN();
     virtual ~AudioGCN();
-    virtual void fn_801F29D4();
-    virtual void fn_801F2770(int kind, int arg2);
-    virtual void fn_801F271C(int kind);
-    virtual void fn_801F266C(s8 arg1, s8 arg2, u8 arg3, s8 high, s8 low, float arg6);
+    virtual bool fn_801F29D4(const char *path);
+    virtual bool fn_801F2770(int kind, int stage);
+    virtual bool fn_801F271C(int kind);
+    virtual void fn_801F266C(s8 bank, s8 song, u8 arg3, s8 player, s8 channel, float arg6);
     virtual void fn_801F2668();
     virtual void fn_801F2664();
-    virtual void fn_801F25E8(s8 high, s8 low);
+    virtual void fn_801F25E8(s8 player, s8 channel);
     virtual void fn_801F2594();
-    virtual void fn_801F24A4(s8 volume, s8 high, s8 low);
-    virtual void fn_801F23C4(s8 pan, s8 high, s8 low);
-    virtual void fn_801F2300();
-    virtual void fn_801F2298(s8 rear, s8 high, s8 low);
-    virtual void fn_801F21F8(s8 high, s8 low);
-    virtual void fn_801F214C(s16 pitch, s8 high, s8 low);
-    virtual void fn_801F1F60(s8 high, s8 low, s8 arg3, s8 arg4);
+    virtual void fn_801F24A4(s8 volume, s8 player, s8 channel);
+    virtual void fn_801F23C4(s8 pan, s8 player, s8 channel);
+    virtual void fn_801F2300(s8 value, s8 player, s8 channel);
+    virtual void fn_801F2298(s8 value, s8 player, s8 channel);
+    virtual void fn_801F21F8(s8 player, s8 channel);
+    virtual void fn_801F214C(s16 pitch, s8 player, s8 channel);
+    virtual void fn_801F1F60(s8 player, s8 channel, s8 bank, s8 program);
     virtual void fn_801F1FF4();
-    virtual void fn_801F1E9C(int mono);
-    virtual void fn_801F20F4(s8 high, s8 low);
+    virtual void fn_801F1E9C(int mode);
+    virtual void fn_801F20F4(s8 player, s8 channel);
     virtual void fn_801F20F0();
-    virtual void fn_801F20A4(s8 volume, s8 high, s8 low);
+    virtual void fn_801F20A4(s8 volume, s8 player, s8 channel);
     virtual void fn_801F20A0();
 
-    /* 0x04 */ u8 field_0x4[0x2C - 0x4];
+    /* The sound library's work area (0xE1000 bytes). */
+    /* 0x04 */ void *m_work;
+    /* The library's handles of the eight players. */
+    /* 0x08 */ void *m_players[8];
+    /* 0x28 */ UnkReverb_801F1E24 m_reverb;
 };
 CHECK_SIZEOF(AudioGCN, 0x2C);
 
