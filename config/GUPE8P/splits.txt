@@ -1864,6 +1864,12 @@ Game/fn_801EB194.cpp:
 	.data       start:0x8053DC18 end:0x8053DCB0
 	.sdata2     start:0x805F60A8 end:0x805F6118
 
+Game/TextureUVAnimManagerTask.cpp:
+	.text       start:0x801EB480 end:0x801EC2B4
+	.rodata     start:0x804D2820 end:0x804D2878
+	.data       start:0x8053DCB0 end:0x8053DCD0
+	.sdata      start:0x805E8DB8 end:0x805E8DD0
+	.sdata2     start:0x805F6118 end:0x805F6128
 Game/FlyTypeExecuter.cpp:
 	.text       start:0x801EC2B8 end:0x801ECC98
 	.rodata     start:0x804D2878 end:0x804D29D0

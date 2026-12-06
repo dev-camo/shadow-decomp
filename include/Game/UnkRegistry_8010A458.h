@@ -3,21 +3,28 @@
 
 #include "Game/UnkString_8004F888.h"
 #include <dolphin/types.h>
+#include <map>
 #include "layout_check.h"
 
-/* Partial storage view of the native container member. The word at +0 is its count;
- * the remaining storage includes the tree header, comparison and first position, whose
- * complete types are unrecovered. Native member construction/destruction owns their lifetimes. */
-struct UnkRegistryStorage_8010A458 {
-    /* 0x00 */ u32 count;
-    /* 0x04 */ u8 field_0x4[0xC];
+/* The value that UnkRegistry_8010A458 keeps for each name (placeholder name; member names
+ * inferred): the resource that the first user registered and the number of users. The registry
+ * passes the resource to fn_80039B94 as a clump, and HintRing and EffectObjectPJS register their
+ * clumps; fn_801EB660 keeps the untyped parameter that its callers' objects reference. */
+struct UnkRegistryEntry_8010A458 {
+    /* 0x0 */ void *m_resource;
+    /* 0x4 */ int m_count;
 };
-CHECK_SIZEOF(UnkRegistryStorage_8010A458, 0x10);
+CHECK_SIZEOF(UnkRegistryEntry_8010A458, 0x8);
 
-/* The distinct registry returned by fn_8010A458 (original type name unknown).
- * Native construction and destruction preserve its container subobject's lifetime. */
+/* The registry that fn_8010A458 returns (original type name unknown; it has no RTTI): a map from
+ * a name to the resource registered under it and its number of users. Its functions are in
+ * Game/TextureUVAnimManagerTask.cpp, whose task passes it its Update argument
+ * (fn_801EB764). */
 class UnkRegistry_8010A458 {
   public:
+    typedef std::map<UnkString_8004F888, UnkRegistryEntry_8010A458> EntryMap;
+
+    /* Both clear the map. */
     UnkRegistry_8010A458();
     ~UnkRegistry_8010A458();
     /* Releases one reference to the named entry and erases it after its last user (inferred). */
@@ -25,8 +32,10 @@ class UnkRegistry_8010A458 {
     /* Adds one reference to the named entry, or creates the entry for resource with one reference
      * when there is none; returns 1 when it created the entry and 0 otherwise (inferred). */
     int fn_801EB660(const UnkString_8004F888 &name, void *resource);
+    /* Calls fn_80039B94 for each entry's resource with dt and -1.0f, in key order. */
+    void fn_801EB764(float dt);
 
-    /* 0x00 */ UnkRegistryStorage_8010A458 field_0x0;
+    /* 0x00 */ EntryMap field_0x0;
 
   private:
     /* Registry copying has not been recovered. */
