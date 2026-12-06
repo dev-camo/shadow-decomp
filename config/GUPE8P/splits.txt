@@ -1894,6 +1894,22 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053E490 end:0x8053E530
 	.sdata      start:0x805E8F20 end:0x805E8F38
 
+Game/EggBazooka.cpp:
+	.text       start:0x801F3C08 end:0x801F3E88
+	.ctors      start:0x804A9DF0 end:0x804A9DF4
+	.rodata     start:0x804EB398 end:0x804EB488
+	.data       start:0x80541DA8 end:0x80541E58
+	.sdata      start:0x805E8F38 end:0x805E8F58
+	.sdata2     start:0x805F64A0 end:0x805F64B8
+
+Game/EggGun.cpp:
+	.text       start:0x801F3E88 end:0x801F42C8
+	.ctors      start:0x804A9DF4 end:0x804A9DF8
+	.rodata     start:0x804EB488 end:0x804EB568
+	.data       start:0x80541E58 end:0x80541F10
+	.sdata      start:0x805E8F58 end:0x805E8F78
+	.sdata2     start:0x805F64B8 end:0x805F64E0
+
 Game/fn_801F42C8.cpp:
 	.text       start:0x801F42C8 end:0x801F4498
 
