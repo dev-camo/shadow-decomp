@@ -2091,6 +2091,9 @@ config.libs = [
             # RTTI records, and the boost placeholders _2 to _9.
             Object(NonMatching, "Game/DefenseSystem.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ArkCannon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorBeam.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorBomb.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorWipe.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMeca511.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMeca411.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMeca310.cpp", cflags=cflags_game_cpp),

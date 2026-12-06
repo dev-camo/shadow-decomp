@@ -44,9 +44,15 @@ struct UnkDiablonParams_80558710 {
     /* 0x5C */ u8 field_0x5C[0x70 - 0x5C];
     /* 0x70 */ float field_0x70;
     /* 0x74 */ float field_0x74;
+    /* 0x78 */ u8 field_0x78[0xAC - 0x78];
+    /* Message/voice ids passed to fn_801FAF00 by Behavior::Wipe (0xAC), Behavior::Beam (0xB0),
+     * and Behavior::Bomb (0xB4) (roles inferred). */
+    /* 0xAC */ s32 field_0xAC;
+    /* 0xB0 */ s32 field_0xB0;
+    /* 0xB4 */ s32 field_0xB4;
 };
-/* Checks only the recovered view; the complete extent is not established. */
-CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0x78);
+/* Checks only the recovered view; the complete extent is not established (tables are 0xE4 apart). */
+CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xB8);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
  * character info. Its factory (0x802D9B18) allocates 0xD4 bytes; only the members that the parts

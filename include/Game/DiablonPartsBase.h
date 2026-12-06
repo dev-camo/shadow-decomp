@@ -19,7 +19,8 @@ namespace Parts {
  * The destructor is at 0x802D4944. */
 class Action {
   public:
-    virtual ~Action();
+    explicit Action(s32 type) : m_type(type) {}
+    virtual ~Action() {}
 
     /* 0x4 */ s32 m_type;
 };
