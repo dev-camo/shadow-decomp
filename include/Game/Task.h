@@ -31,7 +31,15 @@ CHECK_SIZEOF(Task, 0x28);
  * function-local static manager on the first call, registers its destructor and caches its address
  * in a static pointer. The E3 2005 prototype (G9SJ8P) expands this sequence in its callers (213
  * copies), which suggests a header inline accessor. */
-class UnkTaskManager_8001C4F8;
+class UnkTaskManager_8001C4F8 {
+  public:
+    UnkTaskManager_8001C4F8();
+    ~UnkTaskManager_8001C4F8();
+
+    /* 0x00 */ Task *m_root;
+    /* 0x04 */ Task *m_layers[19];
+};
+CHECK_SIZEOF(UnkTaskManager_8001C4F8, 0x50);
 
 extern "C" {
 UnkTaskManager_8001C4F8 *fn_8001C4F8(void);
@@ -49,6 +57,9 @@ void fn_8004EB80(Task *task, Task *parent);
 /* Walks task's child list and updates active children with dt (behaviour inferred from its body;
  * RenderDiv::Update calls it between the two split-screen passes). */
 void fn_8004EC68(Task *task, float dt);
+/* Recursively marks every descendant of task with flag 0x01 (finished) (behaviour inferred from
+ * its body). */
+void fn_8004EE88(Task *task);
 }
 
 #endif
