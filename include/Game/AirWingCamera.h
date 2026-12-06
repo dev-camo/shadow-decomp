@@ -19,9 +19,15 @@ class AirWingCameraImpl;
  * - targetPosition and pathFollower passed to the constructor are stored as raw borrowed pointers
  *   and dereferenced in camera enter/update callbacks without null checks (pathFollower on every
  *   callback entry, targetPosition whenever pathFollower->IsAttached() is true); both must remain
- *   non-null and alive while registered camera callbacks can fire.
- * - Both the impl allocation (new AirWingCameraImpl) and CameraModeUser creation
- *   (fn_80009704(0, 0)) must succeed; the constructor dereferences both unchecked.
+ *   non-null and alive while registered camera callbacks can fire. Enter and update also require
+ *   an initialized pathFollower whose attachment and populated pose remain valid from IsAttached()
+ *   through GetPose() (if the attachment disappears between those calls, GetPose() leaves its
+ *   stack outputs unset).
+ * - The outer constructor stores the result of new AirWingCameraImpl(...) in m_impl without
+ *   dereferencing it (a null allocation leaves m_impl empty and skips AirWingCameraImpl's
+ *   constructor). Inside AirWingCameraImpl's constructor, CameraModeUser creation
+ *   (fn_80009704(0, 0)) must succeed because its result is dereferenced unchecked to install the
+ *   callbacks.
  * - The constructor binds raw `this` pointers to AirWingCameraImpl::OnEnter/OnUpdate/OnLeave on
  *   the owned CameraModeUser. The destructor cancels the ExternalCameraRequest (fn_801CEAD4) and
  *   resets m_camera, so nothing may retain m_camera or invoke those callbacks after destruction. */
