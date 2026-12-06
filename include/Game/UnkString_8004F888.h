@@ -33,6 +33,9 @@ void fn_80014DA0(u32 *capacity, const std::allocator<char> &allocator);
 const char *fn_80014E50(const UnkString_8004F888 *string);
 int fn_8003C864(const UnkString_8004F888 *string, const char *text);
 void fn_80014CF4(UnkString_8004F888 *string, const char *text);
+/* Returns a copy of string with text appended (behaviour from its body: it copies string, appends
+ * text with fn_8004F634 and copy-constructs the result from the copy). */
+UnkString_8004F888 fn_8004F5DC(const UnkString_8004F888 &string, const char *text);
 }
 
 #endif
