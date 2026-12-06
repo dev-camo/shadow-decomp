@@ -1676,7 +1676,12 @@ config.libs = [
             # order (the candidate emits __tree::__destroy right after __tree::~__tree, the original
             # after comp, the same difference as in the other <map> users), and the library's two
             # diagnostics are in the opposite order in .rodata, so allocate and __insert_node point
-            # at each other's string.
+            # at each other's string. Raw sections (candidate against original, bytes; the same in
+            # all three regions): 52 function bodies against 53 (the two missing copies above,
+            # plus the extra std::less copy); .rodata 82 against 88, .data 28 against 32, .sdata 22
+            # against 24, .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
+            # original's trailing zero padding; the retained data agree apart from the swapped
+            # diagnostics, and the candidate's .sdata2 is writable.
             Object(NonMatching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
