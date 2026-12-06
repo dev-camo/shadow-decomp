@@ -1553,6 +1553,14 @@ Game/EffectLauncher.cpp:
 	.data       start:0x8053D340 end:0x8053D388
 	.bss        start:0x80581A08 end:0x80581A38
 
+Game/Advertise.cpp:
+	.text       start:0x801D3338 end:0x801D3B9C
+	.rodata     start:0x804D0950 end:0x804D09A8
+	.data       start:0x8053D388 end:0x8053D3B0
+	.bss        start:0x80581A38 end:0x80581A50
+	.sdata      start:0x805E90C0 end:0x805E90D0
+	.sbss       start:0x805EFF58 end:0x805EFF60
+
 Game/ActStageController.cpp:
 	.text       start:0x801D3B9C end:0x801D3F9C
 	.ctors      start:0x804AA41C end:0x804AA420
