@@ -1208,7 +1208,7 @@ Game/StageAction.cpp:
 Game/fn_80176BE4.cpp:
 	.text       start:0x80176BE4 end:0x80176C84
 	.rodata     start:0x804C47B8 end:0x804C5C88
-	.sdata2     start:0x805F4DD0 end:0x805F4E44
+	.sdata2     start:0x805F4DD0 end:0x805F4E48
 
 Game/fn_80176C84.cpp:
 	.text       start:0x80176C84 end:0x801773A8
@@ -1574,6 +1574,7 @@ Game/SetCameraDataManager.cpp:
 Game/fn_801C88A8.cpp:
 	.text       start:0x801C88A8 end:0x801C9304
 	.sdata2     start:0x805F5CC8 end:0x805F5CD0
+
 Game/StageCameraPostProcess.cpp:
 	.text       start:0x801CC2FC end:0x801CE644
 	.ctors      start:0x804A9DD0 end:0x804A9DD4
