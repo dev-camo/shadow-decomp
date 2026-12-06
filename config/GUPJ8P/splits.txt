@@ -2250,6 +2250,14 @@ Game/WeaponReflector.cpp:
 	.sdata      start:0x805EA070 end:0x805EA098
 	.sdata2     start:0x805F7490 end:0x805F74A8
 
+Game/WeaponSplitter.cpp:
+	.text       start:0x80225B44 end:0x80226030
+	.ctors      start:0x804AA4CC end:0x804AA4D0
+	.rodata     start:0x804F19C0 end:0x804F1B18
+	.data       start:0x80546B08 end:0x80546BE0
+	.sdata      start:0x805EA098 end:0x805EA0C0
+	.sdata2     start:0x805F74A8 end:0x805F74C0
+
 Game/ArkCannon.cpp:
 	.text       start:0x80226DA8 end:0x80228494
 	.ctors      start:0x804AA4D4 end:0x804AA4D8
