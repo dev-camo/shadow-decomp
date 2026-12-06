@@ -1779,6 +1779,12 @@ Game/fn_801EB194.cpp:
 	.data       start:0x8053DC18 end:0x8053DCB0
 	.sdata2     start:0x805F60A8 end:0x805F6118
 
+Game/GoalMission.cpp:
+	.text       start:0x801F38F0 end:0x801F398C
+	.rodata     start:0x804D3180 end:0x804D31B0
+	.data       start:0x8053E438 end:0x8053E490
+	.sdata      start:0x805E8F10 end:0x805E8F20
+
 Game/ElecCoreProgram.cpp:
 	.text       start:0x801F4498 end:0x801F6488
 	.ctors      start:0x804A9DF8 end:0x804A9DFC

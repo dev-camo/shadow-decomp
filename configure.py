@@ -1946,6 +1946,7 @@ config.libs = [
             Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
             # all 71 functions have a counterpart in this object and 70 of them have identical words
             # and relocation targets once the compiler's numbers of the string literals (@N) are set
