@@ -10,14 +10,19 @@
 /* The 0x2C-byte block that the constructors at 0x8000B31C, 0x8000B2C0 and 0x8000B264 build
  * (placeholder name; the original class is unknown). ExternalCameraRequest holds two of them, at
  * 0x10 and 0x40, and copies the blocks fn_801CED24 is given into them; the Coaster gadget passes
- * one to fn_801CEA54. The constructors store the floats at 0x0 and 0x4 (from fn_8000B31C's
- * constant, from the one argument twice, or from the two arguments), clear the word at 0x8 and the
- * 0x10 bytes at 0xC and at 0x1C; the destructor (0x8000B228) does nothing. The size is the
- * distance between two such blocks on the stack of Game/PlayerEffect.cpp's camera demo (USA
- * (GUPE8P) 0x800A5C74, at r1+0x30 and r1+0x5C). Only the two floats are mapped (meanings
- * unknown); the rest is not. */
+ * one to fn_801CEA54. The constructors store the floats at 0x0 and 0x4 (0.0, the one argument
+ * twice, or the two arguments), clear the word at 0x8 and clear the 0x10 bytes at 0xC and at 0x1C
+ * with one memset each; the destructor (0x8000B228) does nothing. The size is the distance between
+ * two such blocks on the stack of Game/PlayerEffect.cpp's camera demo (USA (GUPE8P) 0x800A5C74, at
+ * r1+0x30 and r1+0x5C). The meanings of all members are unknown. The split after the floats
+ * follows those constructors and the implicit copies in ExternalCameraRequest's constructor
+ * (0x801C8B9C) and UnkCameraSources_801C9200::SetExternal (0x801C9018), which copy the floats with
+ * floating-point loads and stores, then the word at 0x8 on its own and then each array in pairs of
+ * words. The arrays' element type is not known (byte arrays copy the same way). */
 class UnkCameraParams_8000B31C {
   public:
+    /* 0x8000B31C: stores 0.0 (the constant at 0x805F1740) in both floats. */
+    UnkCameraParams_8000B31C();
     UnkCameraParams_8000B31C(float value);
     UnkCameraParams_8000B31C(float value0, float value4);
     ~UnkCameraParams_8000B31C();
@@ -34,9 +39,37 @@ namespace PJSCamera {
 
 /* PJSCamera::ExternalCameraRequest (class name from the type name of its shared pointer's counter,
  * boost::detail::sp_counted_base_impl<PJSCamera::ExternalCameraRequest *, ...> at 0x804CF218): the
- * 0x70-byte object that fn_801CED24 creates. Its constructor (0x801C8B9C) keeps a copy of the
- * camera mode pointer at 0x0. Its members are not mapped. */
-class ExternalCameraRequest;
+ * 0x70-byte object that fn_801CED24 creates and the checked deleter at 0x801CEFF0 destroys. The
+ * members keep fn_801CED24's arguments in their order; their meanings are not understood. */
+class ExternalCameraRequest {
+  public:
+    /* 0x801C8B9C: stores the arguments and copies *arg3 and *arg5 into the blocks at 0x10 and
+     * 0x40 when they are not null; a null argument leaves its block as the default constructor
+     * built it. The parameter names and const qualifiers are inferred; the camera mode is taken
+     * by value (fn_801CED24 passes a copy and destroys it after the call). */
+    ExternalCameraRequest(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
+                          int arg1, int arg2, const UnkCameraParams_8000B31C *arg3, int arg4,
+                          const UnkCameraParams_8000B31C *arg5, int arg6);
+    /* 0x801C8B30: resets the camera mode pointer with fn_8026F684 before the members are
+     * destroyed. */
+    ~ExternalCameraRequest();
+
+    /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
+    /* 0x08 */ int field_0x8;
+    /* 0x0C */ int field_0xC;
+    /* 0x10 */ UnkCameraParams_8000B31C field_0x10;
+    /* 0x3C */ int field_0x3C;
+    /* 0x40 */ UnkCameraParams_8000B31C field_0x40;
+    /* 0x6C */ int field_0x6C;
+
+  private:
+    /* Reconstruction safeguards: the native copy and assignment are not recovered. */
+    ExternalCameraRequest(const ExternalCameraRequest &);
+    ExternalCameraRequest &operator=(const ExternalCameraRequest &);
+};
+CHECK_OFFSETOF(ExternalCameraRequest, field_0x10, 0x10);
+CHECK_OFFSETOF(ExternalCameraRequest, field_0x40, 0x40);
+CHECK_SIZEOF(ExternalCameraRequest, 0x70);
 
 } // namespace PJSCamera
 

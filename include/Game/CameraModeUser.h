@@ -96,6 +96,8 @@ class UnkCameraModeParams_8000EBB0 {
     /* 0x18 */ float field_0x18;
     /* 0x1C */ Fn8040Vector2 field_0x1C;
     /* 0x24 */ u32 field_0x24;
+    /* Cleared by the constructor. UnkCameraTrigger_801C8AD0::CheckHit passes it to fn_80293B60
+     * as the index of a direction (loaded at 0x801C891C, the call is at 0x801C8920). */
     /* 0x28 */ u32 field_0x28;
     /* 0x2C */ u32 field_0x2C[2];
     /* 0x34 */ UnkVector3_801C0F74 field_0x34;
@@ -103,6 +105,7 @@ class UnkCameraModeParams_8000EBB0 {
     /* 0x4C */ float field_0x4C[8];
 };
 CHECK_SIZEOF(UnkCameraModeParams_8000EBB0, 0x6C);
+CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x28, 0x28);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x34, 0x34);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x40, 0x40);
 
@@ -395,6 +398,10 @@ boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
 fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
             const UnkCameraParams_8000B31C *arg3, int arg4);
 void fn_8026F444(boost::shared_ptr<UnkCameraModeEntry_801CCBF4> &entry);
+/* Resets mode: calls the shared pointer's reset (its out-of-line copy at 0x801C9298), which swaps
+ * it with an empty shared pointer and destroys that one (behaviour from its body; the reference
+ * spelling is inferred, as for fn_8026F444). */
+void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
 }
 
 inline void SonicteamUSA::System::Camera::CameraMode::SetPoints(const Fn8040Vector3 &start,
