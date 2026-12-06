@@ -75,7 +75,9 @@ SatelliteLaser::~SatelliteLaser() {
 }
 
 /* fn_8005CFF0, Update, and fn_80276BE4 require non-null field_0x1C (successful model allocation
- * in the constructor). */
+ * in the constructor) and usable model frame storage (frame 1 in Update; in fn_80276BE4, a
+ * nonnegative frameIndex and usable storage for that frame, including frame 0 when fn_80063234
+ * falls back to it). */
 void SatelliteLaser::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
