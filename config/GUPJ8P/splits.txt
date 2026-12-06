@@ -2283,6 +2283,13 @@ Game/HeavyDog0410CtrlUnit.cpp:
 	.sbss       start:0x805F0728 end:0x805F0730
 	.sdata2     start:0x805F8418 end:0x805F8430
 
+Game/BlackBull0412CtrlUnit.cpp:
+	.text       start:0x8026D93C end:0x8026DFB4
+	.rodata     start:0x804F6C20 end:0x804F6CC8
+	.data       start:0x8054D080 end:0x8054D148
+	.sdata      start:0x805EAEF8 end:0x805EAF28
+	.sdata2     start:0x805F8430 end:0x805F8458
+
 Game/ArkLaser.cpp:
 	.text       start:0x8026DFB4 end:0x8026F29C
 	.ctors      start:0x804AA550 end:0x804AA554
