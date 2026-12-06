@@ -101,16 +101,20 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0xC, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44, 0x48, 0x50, 0x58, 0x5C, 0x78, 0x88,
- * 0x90, 0x94, 0x98 and 0xCC, the bytes at 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8
- * are mapped. */
+ * 0xC, 0x10, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x58, 0x5C,
+ * 0x78, 0x88, 0x90, 0x94, 0x98, 0xCC, 0x13C and 0x140, the bytes at 0x14, 0x54, 0x56, 0x57, 0x82,
+ * 0x84, 0x125, 0x126 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0xC - 0x4];
     /* EffectTask::Update clamps this signed word to at most field_0x34 and multiplies by
      * 60.0f / static_cast<float>(field_0x50) (meaning unknown). */
     /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ u8 field_0x10[0x18 - 0x10];
+    /* fn_801E1BD4 waits until this many frame periods have passed since the previous frame,
+     * unless field_0x14 is set (meaning otherwise unknown). */
+    /* 0x10 */ s32 field_0x10;
+    /* 0x14 */ u8 field_0x14;
+    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
     /* RollCircle divides the vector it passes to an attacked object by it, and
      * HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its field_0x10 while
      * BossVarParam::field_0x18 is non-zero (meaning unknown). */
@@ -142,10 +146,18 @@ struct UnkGlobal_8057D6A0 {
      * words (meaning unknown). */
     /* 0x44 */ s32 field_0x44;
     /* 0x48 */ s32 field_0x48;
-    /* 0x4C */ u8 field_0x4C[0x50 - 0x4C];
-    /* EffectTask::Update divides 60.0f by this signed word (meaning unknown). */
+    /* The current video mode's depth (fn_801E1EB8 and fn_801E2234 copy the mode's width and
+     * height to field_0x44 and field_0x48). */
+    /* 0x4C */ s32 field_0x4C;
+    /* The current video mode's refresh rate, or, when the mode gives 0, 50 when fn_80305BE8
+     * returns non-zero and 60 otherwise. EffectTask::Update divides 60.0f by this signed word. */
     /* 0x50 */ s32 field_0x50;
-    /* 0x54 */ u8 field_0x54[0x58 - 0x54];
+    /* Bits of the current video mode's flags: bit 0x1, whether bit 0x100 or 0x200 is set, and
+     * bit 0x4. */
+    /* 0x54 */ u8 field_0x54;
+    /* 0x55 */ u8 field_0x55[0x56 - 0x55];
+    /* 0x56 */ u8 field_0x56;
+    /* 0x57 */ u8 field_0x57;
     /* 0x58 */ UnkLanguage_801DF6A0 field_0x58;
     /* 0x60 */ UnkRecord_8027DE0C field_0x60;
     /* fn_800CBB10 sets it up with fn_80305B34, which stores 1 when OSGetSoundMode returns 0
@@ -153,7 +165,11 @@ struct UnkGlobal_8057D6A0 {
      * OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/TObjBGM.cpp
      * take -150 as their target volume when it is 1, otherwise -100. */
     /* 0x78 */ s32 field_0x78;
-    /* 0x7C */ u8 field_0x7C[0x84 - 0x7C];
+    /* 0x7C */ u8 field_0x7C[0x82 - 0x7C];
+    /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning
+     * unknown). */
+    /* 0x82 */ u8 field_0x82;
+    /* 0x83 */ u8 field_0x83[0x84 - 0x83];
     /* While it is set, the SAVEPOINT gadget's CanSave returns false and its PauseWatch task clears
      * the gadget's flags 0 and 1; fn_801E2EDC clears it (meaning unknown). */
     /* 0x84 */ u8 field_0x84;
@@ -196,6 +212,17 @@ struct UnkGlobal_8057D6A0 {
 CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 
 extern UnkGlobal_8057D6A0 lbl_8057D6A0;
+
+/* The records that fn_80203A10 and fn_80336FF8 receive (placeholder names, after those
+ * functions): fn_801E1BD4 passes the addresses of field_0xC and field_0x88 of lbl_8057D6A0.
+ * fn_80203A10 stores its count in the first word, raises it to at least 1 and stores the products
+ * of its time and the floats at 0x10 and 0x18 of the record in the floats at 0xC, 0x14, 0x1C and
+ * 0x20; fn_80336FF8 adds 1 to the first word and, when its flag is false, to the next two as
+ * well, and it also updates the floats at 0xC to 0x18 of its record (behaviour from their
+ * bodies). The records' members are declared directly in
+ * UnkGlobal_8057D6A0, so the two types stay incomplete. */
+struct UnkRecord_80203A10;
+struct UnkRecord_80336FF8;
 
 /* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
  * 0x8051D528; name and defining file unknown), indexed by lbl_8057D6A0.field_0x58.field_0x0. */

@@ -32,7 +32,14 @@ CHECK_SIZEOF(UnkResourceEntry_80208900, 0x10);
 
 /* The cached resource manager and the payload consumed by fn_80208848/80208888
  * (placeholder names; the original classes are unknown). */
-class UnkResourceManager_800122D4;
+class UnkResourceManager_800122D4 {
+  public:
+    /* 0x00 */ u8 field_0x0[0x14];
+    /* fn_801E2234 stores 0x17 here at start-up (meaning unknown). */
+    /* 0x14 */ s32 field_0x14;
+};
+/* Checks only the mapped prefix, not the object's size. */
+CHECK_SIZEOF(UnkResourceManager_800122D4, 0x18);
 class UnkResource_80012700;
 class Resource;
 
