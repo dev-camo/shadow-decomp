@@ -1050,6 +1050,9 @@ Game/GadgetCharInfo.cpp:
 	.sdata      start:0x805E6BF8 end:0x805E6C20
 	.sbss       start:0x805EF7E0 end:0x805EF7E8
 
+Game/fn_8015D2EC.cpp:
+	.text       start:0x8015D694 end:0x8015DA54
+
 Game/GadgetCommand.cpp:
 	.text       start:0x8015DA54 end:0x8015DBC8
 	.rodata     start:0x804C2CA8 end:0x804C2D30
