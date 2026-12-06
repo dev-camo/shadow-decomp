@@ -1914,6 +1914,14 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053EB18 end:0x8053EBB8
 	.sdata      start:0x805E9530 end:0x805E9548
 
+Game/WeaponGrenade.cpp:
+	.text       start:0x8005EA44 end:0x8005EC80
+	.ctors      start:0x804AA2A0 end:0x804AA2A4
+	.rodata     start:0x804AD990 end:0x804ADA40
+	.data       start:0x8051F108 end:0x8051F1B8
+	.sdata      start:0x805E4248 end:0x805E4268
+	.sdata2     start:0x805F25A8 end:0x805F25C8
+
 Game/EggBazooka.cpp:
 	.text       start:0x801F3F24 end:0x801F41A4
 	.ctors      start:0x804AA430 end:0x804AA434
