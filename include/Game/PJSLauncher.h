@@ -24,7 +24,7 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
     virtual ~Launcher();
 
     /* 0x0C */ int m_resourceKey;
-    /* 0x10 */ u32 field_0x10;
+    /* 0x10 */ int field_0x10;
 };
 CHECK_SIZEOF(Launcher, 0x14);
 
@@ -62,6 +62,9 @@ boost::shared_ptr<Effect::PJS::Launcher> fn_80304F40(const char *path);
 /* True when the launcher has its file data, that is when field_0x4 is not null (behaviour from its
  * body; fn_801D2C64 returns it for set entries of the table at lbl_80581394). */
 bool fn_803052B4(const Effect::PJS::Launcher *launcher);
+/* Returns fn_803052B4 for entry index of the table of shared pointers at lbl_80581394, or false
+ * when the entry is empty (behaviour from its body). */
+bool fn_801D2C64(int index);
 /* Returns a copy of entry index of the table of shared pointers at lbl_80581394 (behaviour
  * inferred from its body). The element type is inferred: the functions reading the table pass its
  * pointers to code in Launcher's part of the executable and to EffectManager::Create as launch

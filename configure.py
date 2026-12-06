@@ -1459,6 +1459,7 @@ config.libs = [
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
