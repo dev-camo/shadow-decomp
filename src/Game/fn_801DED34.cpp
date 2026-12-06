@@ -113,8 +113,9 @@ void TGameDefaultParam::fn_801E0258() {
  * returns null. Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the
  * end of the data, releases the data with fn_80049B34 and returns true; when field_0x0 is 5
  * (TGS) it also sets the text language to 0 and passes 0 and false to fn_801DF6A0. The data is not
- * terminated here: its last line must end within the data with a NUL, '\n' or '\r', since
- * fn_801DFFB4 scans each line up to one of those. */
+ * terminated here, and the first line is scanned before the end is checked: a successful read must
+ * return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or
+ * '\r', since fn_801DFFB4 scans each line up to one of those and writes there. */
 bool TGameDefaultParam::fn_801E0194(const char *path) {
     u32 size;
     char *data = (char *)fn_8004509C(fn_800371D8(), path, &size);
@@ -210,7 +211,9 @@ char *TGameDefaultParam::fn_801DFFB4() {
 
 /* Reads one decimal number from text into value and returns the address after it, or null when a
  * '\n' or a NUL comes before the first digit or '-'. A leading '-' negates the number; a number
- * that starts with "0x" is read in base 16, but only with the digits 0 to 9. */
+ * that starts with "0x" is read in base 16, but only with the digits 0 to 9. The digits are
+ * accumulated in the signed int before the sign is applied, so the magnitude must fit in an int
+ * even for a negative number. */
 const char *TGameDefaultParam::fn_801DFE78(int *value, const char *text) {
     while (!(*text >= '0' && *text <= '9') && *text != '-') {
         if (*text == '\n') {

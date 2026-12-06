@@ -1689,11 +1689,18 @@ config.libs = [
             # fn_801DF914 9 + 0, fn_801DFB0C 18 + 0 and fn_801DFFB4 15 + 1 original-only + 1
             # candidate-only (register choice; fn_801DFFB4 also stores the line end with stbx),
             # fn_801DFDEC 1 + 1 original-only (null test: cmplwi and mr against mr.) and
-            # fn_801E0194 2 + 2 original-only (the switch's branches). The data bytes are the original's. The object
-            # also has eight unreferenced boost placeholders (_2 to _9) at the start of .sbss
-            # (0x20 bytes), the bad_function_call RTTI at the end of .sdata and copies of library
-            # functions that the original calls elsewhere. In the original the three weak vtables
-            # in .data are zero-filled (no relocations), and .rodata and .data end with padding.
+            # fn_801E0194 2 + 2 original-only (the switch's branches). Raw object (the same in all
+            # three regions): the candidate defines 89 function bodies against the original's 74;
+            # the 15 extra are 14 weak copies of library functions that the original calls
+            # elsewhere (std::exception, std::runtime_error, the MSL string and _RefCountedPtr
+            # members, boost::bad_function_call and the boost::function helpers) and one local
+            # std::swap of boost's any_pointer. .sbss is 45 bytes against 16 (eight unreferenced
+            # boost placeholders _2 to _9, 0x20 bytes, come first, so the three guard bytes sit at
+            # 0x24-0x2C instead of 0x4-0xC), .sdata 32 against 24 (the bad_function_call RTTI at
+            # its end), and .sdata2 is writable where the original's is read-only. In the original
+            # the three weak vtables in .data are zero-filled (no relocations), and .rodata and
+            # .data end with padding. With relocated fields masked, the retained bytes of .rodata,
+            # .data, .sdata and .sdata2 are the original's.
             Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): TObjBGM::fn_801D7088 20 + 8 in the
