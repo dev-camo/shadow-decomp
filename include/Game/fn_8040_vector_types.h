@@ -422,10 +422,6 @@ UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction);
 void fn_8003B9E8(const Fn8040Vector3 *direction, float *pitch, float *yaw);
 /* Angle between two vectors, in radians. */
 float fn_8040F8FC(const Fn8040Vector3 *a, const Fn8040Vector3 *b);
-/* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
- * output may be null. onto is assumed to be of unit length; it is not normalised. */
-void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular, const Fn8040Vector3 *vector,
-                 const Fn8040Vector3 *onto);
 /* Reads the translation column of the matrix into a vector (fn_8040FAA0, and fn_8040FB08 that
  * returns it); fn_8040FA20 below writes it. */
 void fn_8040FAA0(Fn8040Vector3 *translation, Fn8040Matrix34 *matrix);
@@ -644,6 +640,13 @@ extern "C" void fn_8040B790(Fn8040Matrix34 *matrix, const Fn8040Vector3 &scale);
  * its named locals (0x8025588C); a temporary passed by reference fits that placement, and the
  * temporary is inferred as well. */
 extern "C" void fn_8040B59C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &offset);
+
+/* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
+ * output may be null. onto is assumed to be of unit length; it is not normalised. The const
+ * references are inferred (neither is null-checked, and VacuumEgg::Update at USA 0x80277AC0
+ * passes fn_8040B618's temporary directly as onto). */
+extern "C" void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular,
+                            const Fn8040Vector3 &vector, const Fn8040Vector3 &onto);
 
 /* Returns fn_8000A950(a - b): whether the two values are close enough to count as equal
  * (behaviour inferred from its body). */

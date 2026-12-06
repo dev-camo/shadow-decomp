@@ -798,7 +798,7 @@ void ShadowMotion::fn_800B33D8() {
     switch (field_0x450) {
     case 0: {
         Fn8040Vector3 direction;
-        fn_8040F990(0, &direction, &m_owner->field_0x18, &m_owner->field_0xF4);
+        fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->field_0xF4);
         fn_8040CE74(&direction);
         switch (fn_80093C60(m_owner, &direction)) {
         case 0:
@@ -1138,7 +1138,7 @@ void ShadowMotion::fn_800B2A18() {
 
 void ShadowMotion::fn_800B2844() {
     Fn8040Vector3 direction;
-    fn_8040F990(0, &direction, &m_owner->field_0x18, &m_owner->field_0x1C8);
+    fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->field_0x1C8);
     float length = fn_8040CF50(direction);
     if (length <= 15.0f) {
         field_0x450 = 0;

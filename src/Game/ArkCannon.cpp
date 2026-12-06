@@ -276,8 +276,8 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     forward = matrix * forward;
 
     /* Both directions are compared in the plane perpendicular to the up direction. */
-    fn_8040F990(0, &forward, &forward, &up);
-    fn_8040F990(0, &direction, &direction, &up);
+    fn_8040F990(0, &forward, forward, up);
+    fn_8040F990(0, &direction, direction, up);
     fn_8040CE74(&forward);
     fn_8040CE74(&direction);
 

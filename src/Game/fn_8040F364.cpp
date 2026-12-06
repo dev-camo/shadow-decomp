@@ -213,13 +213,13 @@ void fn_8040FA20(Fn8040Matrix34 *matrix, const Fn8040Vector3 &translation) {
     *fn_8040C17C(matrix, 2, 3) = translation.z;
 }
 
-void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular, const Fn8040Vector3 *vector,
-                 const Fn8040Vector3 *onto) {
-    float length = fn_8040CF90(*vector, *onto);
-    Fn8040Vector3 projection = *onto * length;
+void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular, const Fn8040Vector3 &vector,
+                 const Fn8040Vector3 &onto) {
+    float length = fn_8040CF90(vector, onto);
+    Fn8040Vector3 projection = onto * length;
 
     if (perpendicular) {
-        *perpendicular = *vector - projection;
+        *perpendicular = vector - projection;
     }
     if (parallel) {
         *parallel = projection;

@@ -2462,6 +2462,15 @@ Game/WeaponSpecialShadowRifle.cpp:
 	.sdata      start:0x805EAAF8 end:0x805EAB18
 	.sdata2     start:0x805F7FB8 end:0x805F7FD0
 
+Game/WeaponSpecialVacuumEgg.cpp:
+	.text       start:0x80277204 end:0x8027807C
+	.ctors      start:0x804A9F38 end:0x804A9F3C
+	.rodata     start:0x804F76D8 end:0x804F7818
+	.data       start:0x8054D5B0 end:0x8054D6A0
+	.sdata      start:0x805EAB18 end:0x805EAB58
+	.sbss       start:0x805F01D0 end:0x805F01D8
+	.sdata2     start:0x805F7FD0 end:0x805F8010
+
 Game/ContainerSecret.cpp:
 	.text       start:0x8027807C end:0x8027A5CC
 	.rodata     start:0x804F7818 end:0x804F7C30
