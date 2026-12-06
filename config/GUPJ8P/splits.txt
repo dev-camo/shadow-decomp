@@ -1399,6 +1399,13 @@ Game/fn_801A687C.cpp:
 	.text       start:0x801A6BFC end:0x801A6E7C
 	.sdata2     start:0x805F5E48 end:0x805F5E50
 
+Game/TEnemySetTask.cpp:
+	.text       start:0x801A6E7C end:0x801A77F8
+	.rodata     start:0x804CCEB0 end:0x804CCEF0
+	.data       start:0x8053B190 end:0x8053B200
+	.sdata      start:0x805E8818 end:0x805E8840
+	.sdata2     start:0x805F5E50 end:0x805F5E68
+
 Game/EnemyShield.cpp:
 	.text       start:0x801A77F8 end:0x801A82E4
 	.rodata     start:0x804CCEF0 end:0x804CCFA8

@@ -18,11 +18,11 @@ class EnemyStatFunc {
     virtual void fn_801A9138(); // 0x08
     virtual void fn_801A8CE8(); // 0x0C
     virtual void
-    fn_801A86A8(float);         // 0x10; float supported by original single-precision arithmetic
-    virtual void fn_801A8440(); // 0x14
+    fn_801A86A8(float); // 0x10; float supported by original single-precision arithmetic
+    virtual void fn_801A8440(float); // 0x14; float passed by TEnemySetBase::fn_8019B364
     virtual void
-    fn_801A83D8(float);         // 0x18; float supported by original single-precision arithmetic
-    virtual void fn_801A833C(); // 0x1C
+    fn_801A83D8(float); // 0x18; float supported by original single-precision arithmetic
+    virtual void fn_801A833C(float); // 0x1C; float passed by TEnemySetBase::fn_8019B364
     // 0x20; bool flag supported; exact original bool/byte spelling not unique. Slots 0x20 and 0x2C
     // are defined in the class: a unit that calls them through this class emits weak copies, and
     // the DOL keeps the EggPawnAI file's (0x8017DE34 and 0x8017DE3C, USA), which follow their
@@ -65,14 +65,14 @@ class EnemyStatFunc {
     virtual unsigned char fn_8017B738() {
         return 0;
     }
-    virtual unsigned char fn_8017B740();       // 0x50
-    virtual unsigned char fn_8017B748();       // 0x54
-    virtual unsigned char fn_8017B750();       // 0x58
-    virtual unsigned char fn_8017B758();       // 0x5C
-    virtual unsigned char fn_8017B760();       // 0x60
-    virtual unsigned char fn_8017B768();       // 0x64
-    virtual unsigned char fn_8017B770();       // 0x68
-    virtual unsigned char fn_8017B778();       // 0x6C
+    virtual unsigned char fn_8017B740(); // 0x50
+    virtual unsigned char fn_8017B748(); // 0x54
+    virtual unsigned char fn_8017B750(); // 0x58
+    virtual unsigned char fn_8017B758(); // 0x5C
+    virtual unsigned char fn_8017B760(); // 0x60
+    virtual unsigned char fn_8017B768(); // 0x64
+    virtual unsigned char fn_8017B770(); // 0x68
+    virtual unsigned char fn_8017B778(); // 0x6C
     // 0x70; the base (0x801A8020) locks the CharaColliAttack weak pointer at 0x0 of its argument,
     // stores 1 at 0x54 and reads the float at 0x50: an attack callback parameter (pointer rather
     // than reference is inferred).

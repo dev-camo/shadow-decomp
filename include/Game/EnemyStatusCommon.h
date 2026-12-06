@@ -86,9 +86,9 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual void fn_801A9138();
     virtual void fn_801A8CE8();
     virtual void fn_801A86A8(float);
-    virtual void fn_801A8440();
+    virtual void fn_801A8440(float);
     virtual void fn_801A83D8(float);
-    virtual void fn_801A833C();
+    virtual void fn_801A833C(float);
     // The members defined in the class have no out-of-line definition: the DOL keeps the EggPawn
     // file's copies (0x8017B61C-0x8017B8D4, USA), among that file's copies for EggPawn's vtable,
     // in the order in which they are declared here (the order the compiler emits them in).
