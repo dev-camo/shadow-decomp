@@ -66,7 +66,7 @@ class Unk801A35AC {
     void fn_801A35AC(const Unk801A35ACParameters &parameters, int index);
     Unk801A35ACParameters *fn_801A3634(int index);
     Unk801A35ACItem *fn_801A366C(int index);
-    void fn_801A367C(const Fn8040Vector3 &position, const Fn8040Vector3 &rotation);
+    void fn_801A367C(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
     RwFrame *fn_801A3704(int id);
     RwFrame *fn_801A3750();
     RpClump *fn_801A378C();
@@ -76,5 +76,7 @@ class Unk801A35AC {
     /* 0x04 */ int m_count;
 };
 CHECK_SIZEOF(Unk801A35AC, 0x8);
+
+extern "C" Fn8040Matrix34 fn_802C8068(RwFrame *frame);
 
 #endif

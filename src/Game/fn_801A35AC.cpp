@@ -321,7 +321,7 @@ RwFrame *Unk801A35AC::fn_801A3704(int id) {
     return 0;
 }
 
-void Unk801A35AC::fn_801A367C(const Fn8040Vector3 &position, const Fn8040Vector3 &rotation) {
+void Unk801A35AC::fn_801A367C(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
     if (m_count > 0) {
         Fn8040Matrix34 matrix;
         fn_8040C148(&matrix, &lbl_805E0720);
