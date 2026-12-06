@@ -300,6 +300,15 @@ Game/GiHPGaugeEnemy.cpp:
 	.sbss       start:0x805EEC78 end:0x805EEC90
 	.sdata2     start:0x805F3658 end:0x805F3698
 
+Game/TGameInfomation.cpp:
+	.text       start:0x800C0678 end:0x800C0A4C
+	.rodata     start:0x804B6098 end:0x804B60C0
+	.data       start:0x80522D08 end:0x80522D28
+	.bss        start:0x8057AE90 end:0x8057AED0
+	.sdata      start:0x805E5280 end:0x805E5290
+	.sbss       start:0x805EEC90 end:0x805EECA0
+	.sdata2     start:0x805F3698 end:0x805F36A0
+
 Game/CharaColliBaseCharInfo.cpp:
 	.text       start:0x800C0A4C end:0x800C0B74
 	.ctors      start:0x804AA334 end:0x804AA338
