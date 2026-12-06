@@ -18,6 +18,10 @@ class BossAfterCtrl : public Task {
   public:
     BossAfterCtrl(Task *parent, BossVarParam *param);
     virtual ~BossAfterCtrl();
+    /* Requires the object at 0x28 and the variables it borrows to be live, and the variables'
+     * control unit list to be installed: BossCtrl's object installs it (USA 0x8017A13C) before it
+     * constructs this task (0x8017A1A8) and clears the pointer in its destructor (0x80179FE0); the
+     * object's update loads it without a null test (0x801F1D3C, and again in its loop). */
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<UnkBossAfterCtrlImpl_801F1E1C> m_impl;
