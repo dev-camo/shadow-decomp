@@ -26,9 +26,13 @@ class EggGun : public WeaponGunBase {
   public:
     EggGun(const boost::weak_ptr<CharInfo> &owner);
     virtual ~EggGun();
+    /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
+    /* Requires a live field_0x1C model with usable frame 0 storage. */
     virtual float Shoot(const Fn8040Vector3 &arg);
+    /* Requires a live field_0x1C model with usable frame 0 storage. */
     virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -36,6 +40,10 @@ class EggGun : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
+    /* Triggers fn_80063258(field_0x1C, 1), plays sound 0x200E at frame 0, and spawns effects
+     * 0x147 at frame 0 and 0xD1 at frame 1. Requires a live field_0x1C model with usable frame
+     * storage: fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08, and frame 1 falls back
+     * to frame 0 in fn_80063234 when absent. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -99,8 +107,8 @@ void EggGun::PlayShotEffects() {
     fn_80063258(field_0x1C, 1);
 
     /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
-     * return value through r0 before setting up fn_8040FB08, as in HeavyShot.cpp. Revisit when
-     * another form with the same code is found. */
+     * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
+     * same code is found. */
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
 
@@ -147,8 +155,7 @@ GadgetTypeInfo lbl_80541E58 = {
 };
 
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit, as in HeavyShot.cpp. Revisit when the original initializer
- * is found. */
+ * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
 UnkWeaponDescription_8005B9D4 lbl_80541E7C = {
     Weapon::EggGun::s_name,
     Weapon::EggGun::Create,
