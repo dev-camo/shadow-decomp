@@ -1139,7 +1139,7 @@ Game/StageAction.cpp:
 Game/fn_80176BE4.cpp:
 	.text       start:0x80176F8C end:0x8017702C
 	.rodata     start:0x804C4E50 end:0x804C6320
-	.sdata2     start:0x805F53F8 end:0x805F546C
+	.sdata2     start:0x805F53F8 end:0x805F5470
 
 Game/fn_80176C84.cpp:
 	.text       start:0x8017702C end:0x80177720
@@ -1505,6 +1505,7 @@ Game/SetCameraDataManager.cpp:
 Game/fn_801C88A8.cpp:
 	.text       start:0x801C8C0C end:0x801C9668
 	.sdata2     start:0x805F62F0 end:0x805F62F8
+
 Game/StageCameraPostProcess.cpp:
 	.text       start:0x801CC660 end:0x801CE9A8
 	.ctors      start:0x804AA410 end:0x804AA414
@@ -1666,6 +1667,18 @@ Game/CommonBomb.cpp:
 	.sdata      start:0x805E9290 end:0x805E92A8
 	.sbss       start:0x805EFF90 end:0x805EFFA0
 	.sdata2     start:0x805F6540 end:0x805F6560
+
+Game/fn_801E45A4.cpp:
+	.text       start:0x801E48C0 end:0x801E4A64
+	.rodata     start:0x804D1898 end:0x804D18B0
+	.sdata2     start:0x805F6688 end:0x805F66A0
+
+Game/RenderStatic.cpp:
+	.text       start:0x801E4A64 end:0x801E528C
+	.rodata     start:0x804D18B0 end:0x804D1D04
+	.data       start:0x8053DFC8 end:0x8053E038
+	.sdata      start:0x805E9360 end:0x805E9388
+	.sdata2     start:0x805F66A0 end:0x805F66A8
 
 Game/ElecCoreProgram.cpp:
 	.text       start:0x801F47B4 end:0x801F67A4
@@ -4907,15 +4920,3 @@ rw/fn_804A869C.c:
 	.text       start:0x804A8CDC end:0x804A9738
 	.bss        start:0x805E38F8 end:0x805E3998
 	.sdata      start:0x805EE578 end:0x805EE580
-
-Game/fn_801E45A4.cpp:
-	.text       start:0x801E48C0 end:0x801E4A64
-	.rodata     start:0x804D1898 end:0x804D18B0
-	.sdata2     start:0x805F6688 end:0x805F66A0
-
-Game/RenderStatic.cpp:
-	.text       start:0x801E4A64 end:0x801E528C
-	.rodata     start:0x804D18B0 end:0x804D1D04
-	.data       start:0x8053DFC8 end:0x8053E038
-	.sdata      start:0x805E9360 end:0x805E9388
-	.sdata2     start:0x805F66A0 end:0x805F66A8
