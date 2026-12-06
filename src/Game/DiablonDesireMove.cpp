@@ -25,8 +25,8 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Move, 0x1C);
 
 Move::~Move() {}
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null (m_params->field_0x20 is
- * divided by on the in-cone, out-of-range branch without a zero check). */
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null; m_params->field_0x20 (fill
+ * time) must be nonzero on the in-cone, out-of-range branch (divided by without a zero check). */
 void Move::Update(float dt) {
     if (fn_802D58FC(&m_diablon->field_0x88, 0)) {
         if (IsTargetInCone()) {
