@@ -1585,6 +1585,12 @@ config.libs = [
             # original's trailing zero padding (in all three regions: 6 bytes of .rodata, 4 of
             # .data, 4 of .sdata, 6 of .sbss, 7 of .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/LineTarget.cpp", cflags=cflags_game_cpp),
+            # NonMatching: 16 of 17 functions match identically across GUPE8P, GUPJ8P and GUPP8P;
+            # only fn_801E7094 differs at its trailing bit-0 return (candidate 0x6C bytes uses
+            # addic/subfe/clrlwi where the original 0x74 bytes emits cmplwi/bne/li/b/li). Normal
+            # links use the original object.
+            Object(NonMatching, "Game/Target.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecBarrier.cpp", cflags=cflags_game_cpp),

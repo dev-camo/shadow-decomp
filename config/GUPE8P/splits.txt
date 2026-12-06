@@ -1759,6 +1759,20 @@ Game/RenderStatic.cpp:
 	.sdata      start:0x805E8D50 end:0x805E8D78
 	.sdata2     start:0x805F6078 end:0x805F6080
 
+Game/LineTarget.cpp:
+	.text       start:0x801E29D8 end:0x801E2E30
+	.rodata     start:0x804D1150 end:0x804D11E0
+	.data       start:0x8053D860 end:0x8053D8A0
+	.sdata      start:0x805E8CF0 end:0x805E8D18
+	.sdata2     start:0x805F6048 end:0x805F6050
+
+Game/Target.cpp:
+	.text       start:0x801E7094 end:0x801E769C
+	.rodata     start:0x804D26E0 end:0x804D2758
+	.data       start:0x8053DBA8 end:0x8053DBE0
+	.sdata      start:0x805E8D78 end:0x805E8D98
+	.sdata2     start:0x805F6088 end:0x805F6098
+
 Game/fn_801EB194.cpp:
 	.text       start:0x801EB194 end:0x801EB480
 	.rodata     start:0x804D27D8 end:0x804D2820
