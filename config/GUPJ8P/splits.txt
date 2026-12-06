@@ -1927,6 +1927,14 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053EB18 end:0x8053EBB8
 	.sdata      start:0x805E9530 end:0x805E9548
 
+Game/WeaponBlackBarrel.cpp:
+	.text       start:0x8005D770 end:0x8005D9E8
+	.ctors      start:0x804AA294 end:0x804AA298
+	.rodata     start:0x804AD5A8 end:0x804AD708
+	.data       start:0x8051EE60 end:0x8051EF10
+	.sdata      start:0x805E41D8 end:0x805E41F8
+	.sdata2     start:0x805F2500 end:0x805F2518
+
 Game/WeaponGrenade.cpp:
 	.text       start:0x8005EA44 end:0x8005EC80
 	.ctors      start:0x804AA2A0 end:0x804AA2A4
