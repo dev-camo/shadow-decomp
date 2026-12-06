@@ -88,9 +88,11 @@ void EffectGlobalParamUSA::Update(float dt) {
                 result.field_0x0 = 0;
             }
             if (result.field_0x4 != m_initial4.field_0x4) {
-                /* The original truncates the interpolated value of this int field to 8 bits. */
-                result.field_0x4 = static_cast<unsigned char>(
-                    result.field_0x4 * m_progress + m_initial4.field_0x4 * (1.0f - m_progress));
+                /* The original converts the interpolated value to a signed 32-bit integer and keeps
+                 * only its low 8 bits in this int field. The value must be finite with a truncated
+                 * result that fits in s32 (native conversion without a range check). */
+                result.field_0x4 = static_cast<unsigned char>(static_cast<s32>(
+                    result.field_0x4 * m_progress + m_initial4.field_0x4 * (1.0f - m_progress)));
             }
             if (result.field_0x8.red != m_initial4.field_0x8.red) {
                 result.field_0x8.red =
