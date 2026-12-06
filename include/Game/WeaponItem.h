@@ -95,6 +95,9 @@ Fn8040Vector2 fn_8005B898(int type);
 /* Returns the float at 0x28 of the type's description, or the float at USA (GUPE8P) 0x805F1E38
  * when the type has none (behaviour from its body). */
 float fn_8005B904(int type);
+/* Returns the float at 0x2C of the type's description, or the float at USA (GUPE8P) 0x805F1E38
+ * when the type has none (behaviour from its body). */
+float fn_8005B8DC(int type);
 }
 
 /* A weapon type's description, which the type table's records point to (placeholder name; the

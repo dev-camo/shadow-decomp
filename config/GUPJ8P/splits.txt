@@ -2020,6 +2020,13 @@ Game/WeaponAutoRifle.cpp:
 	.sdata      start:0x805E4170 end:0x805E4190
 	.sdata2     start:0x805F2498 end:0x805F24B8
 
+Game/WeaponBase.cpp:
+	.text       start:0x8005CF98 end:0x8005D268
+	.rodata     start:0x804AD350 end:0x804AD368
+	.data       start:0x8051ECD0 end:0x8051ED00
+	.sdata      start:0x805E4190 end:0x805E4198
+	.sdata2     start:0x805F24B8 end:0x805F24C8
+
 Game/WeaponBazooka.cpp:
 	.text       start:0x8005D268 end:0x8005D4F0
 	.ctors      start:0x804AA28C end:0x804AA290

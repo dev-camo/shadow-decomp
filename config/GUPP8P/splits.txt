@@ -1999,6 +1999,13 @@ Game/WeaponAutoRifle.cpp:
 	.sdata      start:0x805E4C10 end:0x805E4C30
 	.sdata2     start:0x805F2F18 end:0x805F2F38
 
+Game/WeaponBase.cpp:
+	.text       start:0x8005CFD4 end:0x8005D2A4
+	.rodata     start:0x804ADD88 end:0x804ADDA0
+	.data       start:0x8051F750 end:0x8051F780
+	.sdata      start:0x805E4C30 end:0x805E4C38
+	.sdata2     start:0x805F2F38 end:0x805F2F48
+
 Game/WeaponBazooka.cpp:
 	.text       start:0x8005D2A4 end:0x8005D52C
 	.ctors      start:0x804AACAC end:0x804AACB0
