@@ -29,9 +29,10 @@ class WeaponBase {
      * (behaviour inferred). Every weapon stick passes 5 as the third argument. */
     WeaponBase(const boost::weak_ptr<CharInfo> &owner, int arg1, int arg2);
     virtual ~WeaponBase();
-    /* Copies position into m_position and rotation into 0x2C to 0x34 (behaviour inferred). The
-     * rotation type is inferred: the overrides of Weapon::DarkHammer and Weapon::HeavyShot pass
-     * the same argument to fn_800632E8 of their model, which Weapon::Item passes a rotation. */
+    /* Copies position into m_position and rotation into 0x2C to 0x34 (behaviour inferred). Both
+     * position and rotation must be non-null (both are dereferenced unconditionally). The rotation
+     * type is inferred: the overrides of Weapon::DarkHammer and Weapon::HeavyShot pass the same
+     * argument to fn_800632E8 of their model, which Weapon::Item passes a rotation. */
     virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
     /* Per-frame entry point (name inferred); the base does nothing. */
     virtual void Update(float dt);
@@ -50,7 +51,10 @@ class WeaponBase {
     virtual int fn_8005C0DC();
 
     /* Copies m_position into position and the rotation at 0x2C to 0x34 into rotation, each unless
-     * it is null (behaviour from its body; the pointer spellings and const are inferred). */
+     * it is null (behaviour from its body; the pointer spellings and const are inferred). The
+     * constructor zero-initialises the rotation (0x2C to 0x34) but leaves m_position uninitialised,
+     * so m_position must be set (for example via fn_8005CFF0) before requesting a non-null
+     * position. */
     void fn_8005CF90(Fn8040Vector3 *position, UnkRotation3 *rotation) const;
 
     /* The character info that carries the weapon (name inferred). The out-of-line copy the linker
