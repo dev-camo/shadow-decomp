@@ -16,6 +16,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
+#include "Game/Singleton.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -26,6 +27,10 @@
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
+
+typedef Sonicteam::System::Singleton<
+    UnkLightColliManager_801EEA70, Sonicteam::System::CreateStatic<UnkLightColliManager_801EEA70> >
+    LightColliManager;
 
 /* The colour that fn_800CBC1C hands to the probe. */
 static UnkDebugColor_802E0E84 s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
@@ -43,12 +48,12 @@ LightColli::LightColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
 
     CreateCollision();
     CopyFromOwner(m_owner);
-    UnkLightColliManager_801EEA70::Instance()->m_colliders.push_back(this);
+    LightColliManager::Instance()->m_colliders.push_back(this);
     m_effect.reset();
 }
 
 LightColli::~LightColli() {
-    UnkLightColliManager_801EEA70::Instance()->m_colliders.remove(this);
+    LightColliManager::Instance()->m_colliders.remove(this);
 
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
@@ -72,7 +77,7 @@ void LightColli::UpdateBody(float) {
     CollisionResultList *hits = m_handle->m_probe->GetHits();
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
-    UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
+    UnkLightColliManager_801EEA70 *manager = LightColliManager::Instance();
 
     if (m_params.type == TYPE_AREA || m_params.type == TYPE_3) {
         m_inside.clear();
@@ -165,16 +170,16 @@ void LightColli::OnCommand(CharCommand &command) {}
 
 /* The LIGHT_COLI type's first hook: creates the master task when there is none. */
 extern "C" void fn_801EF034(void) {
-    if (UnkLightColliManager_801EEA70::Instance()->m_masterTask == 0) {
-        UnkLightColliManager_801EEA70::Instance()->m_masterTask =
+    if (LightColliManager::Instance()->m_masterTask == 0) {
+        LightColliManager::Instance()->m_masterTask =
             new LightColliMasterTask(fn_801EB304(fn_8001C4F8(), 15));
     }
 }
 
 /* The type's second hook: marks the master task finished when there is one. */
 extern "C" void fn_801EEFF4(void) {
-    if (UnkLightColliManager_801EEA70::Instance()->m_masterTask != 0) {
-        UnkLightColliManager_801EEA70::Instance()->m_masterTask->m_flags |= 1;
+    if (LightColliManager::Instance()->m_masterTask != 0) {
+        LightColliManager::Instance()->m_masterTask->m_flags |= 1;
     }
 }
 
@@ -314,7 +319,7 @@ UnkLightColliManager_801EEA70::UnkLightColliManager_801EEA70() {
 }
 
 LightColliMasterTask::~LightColliMasterTask() {
-    UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
+    UnkLightColliManager_801EEA70 *manager = LightColliManager::Instance();
 
     std::map<boost::weak_ptr<CharInfo>, int>::iterator entry;
 
@@ -323,7 +328,7 @@ LightColliMasterTask::~LightColliMasterTask() {
         fn_80047DD4(fn_800289B0(), 0, manager->GetDefaultLight(entry->first));
     }
 
-    UnkLightColliManager_801EEA70::Instance()->m_masterTask = 0;
+    LightColliManager::Instance()->m_masterTask = 0;
     manager->m_effects.clear();
     manager->m_currentLights.clear();
     manager->m_defaultLights.clear();
@@ -345,7 +350,7 @@ LightColliMasterTask::~LightColliMasterTask() {
  * none, pointing it at the gadget's matrix; and stops and forgets the character's effect when no
  * gadget is chosen. */
 void LightColliMasterTask::Update(float) {
-    UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
+    UnkLightColliManager_801EEA70 *manager = LightColliManager::Instance();
     std::list<LightColli *>::iterator it;
     std::map<boost::weak_ptr<CharInfo>, int> lights;
     std::map<boost::weak_ptr<CharInfo>, int> types;
@@ -445,7 +450,8 @@ void LightColliMasterTask::Update(float) {
 void UnkLightColliManager_801EEA70::LeaveSwitches(boost::weak_ptr<CharInfo> character) {
     std::list<LightColli *>::iterator it;
 
-    for (it = Instance()->m_colliders.begin(); it != Instance()->m_colliders.end(); it++) {
+    for (it = LightColliManager::Instance()->m_colliders.begin();
+         it != LightColliManager::Instance()->m_colliders.end(); it++) {
         if ((*it)->m_params.type == LightColli::TYPE_SWITCH_ON) {
             std::set<boost::weak_ptr<CharInfo> >::iterator found = (*it)->m_inside.find(character);
 

@@ -17,12 +17,15 @@
 #include "Game/TPauseManager.h"
 #include "Game/Task.h"
 #include "Game/TextureUVAnimManagerTask.h"
+#include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_8003F8D4.h"
+#include "Game/UnkObject_801E59B8.h"
+#include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkResource_80012700.h"
@@ -85,18 +88,6 @@ CHECK_SIZEOF(DebugDisp, 0x38);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* An 8-byte object (placeholder name, after its constructor, which clears the first word).
- * fn_801E5860 and fn_801E590C create the next GameSystem from it; fn_801E590C takes the kind of
- * GameSystem to create (parameter meaning inferred from its switch). */
-class UnkObject_801E59B8 {
-  public:
-    UnkObject_801E59B8();
-
-    /* 0x0 */ s32 field_0x0;
-    /* 0x4 */ u8 field_0x4[0x8 - 0x4];
-};
-CHECK_SIZEOF(UnkObject_801E59B8, 0x8);
-
 /* A 0x10-byte object (placeholder name, after its constructor): a 0x400-byte array allocated by
  * the constructor and released by the destructor, a word that the constructor clears and a
  * thread queue that fn_8035947C wakes up. */
@@ -108,38 +99,6 @@ class UnkObject_80359424 {
     /* 0x0 */ u8 field_0x0[0x10];
 };
 CHECK_SIZEOF(UnkObject_80359424, 0x10);
-
-/* The object that fn_802BE410 works on (placeholder name, after its constructor). In USA
- * (GUPE8P) it holds a Chao::CSD::CProject, so it has a destructor; in Japan (GUPJ8P) and PAL
- * (GUPP8P) the constructor only stores a float at 0x4 and clears the word at 0x8, and the object
- * is 0xC bytes with no destructor. */
-class UnkObject_802BE4C0 {
-  public:
-    UnkObject_802BE4C0();
-
-    /* 0x0 */ u8 field_0x0[0x4];
-    /* 0x4 */ float field_0x4;
-#if defined(VERSION_GUPE8P)
-    /* 0x8 */ Chao::CSD::CProject field_0x8;
-#else
-    /* 0x8 */ u32 field_0x8;
-#endif
-};
-#if defined(VERSION_GUPE8P)
-CHECK_SIZEOF(UnkObject_802BE4C0, 0x54);
-#else
-CHECK_SIZEOF(UnkObject_802BE4C0, 0xC);
-#endif
-
-/* The names of the game's files and the index that fn_801E2718 searches them with (USA (GUPE8P)
- * .data 0x8053E530, .sdata2 0x805F6498 and .bss 0x80583AF8; names and defining file unknown).
- * lbl_8053E530 holds g_unk805F6498 upper-case paths with their first letters in ascending
- * order. Once UnkFileIndex_801E2878 is constructed, lbl_80583AF8[n] is the index of the first
- * path that starts with the letter 'A' + n or a later one, and lbl_80583AF8[26] is the number of
- * paths. */
-extern const char *lbl_8053E530[];
-extern const int g_unk805F6498;
-extern int lbl_80583AF8[27];
 
 extern "C" {
 void fn_800436FC(void);
@@ -155,9 +114,6 @@ void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
 void *fn_80177F38(void);
-void fn_801E59C4(void);
-void fn_801E5860(UnkObject_801E59B8 *object);
-void fn_801E590C(UnkObject_801E59B8 *object, int kind);
 /* fn_80203A10 and fn_80336FF8 take the start of a record inside lbl_8057D6A0 whose type is not
  * recovered, so the parameter stays opaque (fn_801E1BD4 is the only caller in this build).
  * fn_80203A10's record starts at field_0xC and reaches its offset 0x20 (global 0xC-0x2F): it stores
@@ -219,32 +175,6 @@ GameSystem::~GameSystem() {
     g_unk805EF9A8 = 0;
     l_started = false;
 }
-
-/* The index of the game's file names by first letter (placeholder name, after the function that
- * constructs the only one). The object is empty: the constructor fills lbl_80583AF8. */
-class UnkFileIndex_801E2878 {
-  public:
-    UnkFileIndex_801E2878() {
-        memset(lbl_80583AF8, 0xFF, sizeof(lbl_80583AF8));
-
-        for (int i = g_unk805F6498 - 1; i >= 0; i--) {
-            char letter = lbl_8053E530[i][0];
-
-            if (letter >= 'A' && letter <= 'Z') {
-                lbl_80583AF8[letter - 'A'] = i;
-            }
-        }
-
-        lbl_80583AF8[26] = g_unk805F6498;
-
-        /* A letter that no path starts with takes the next letter's index. */
-        for (int i = 25; i >= 0; i--) {
-            if (lbl_80583AF8[i] < 0) {
-                lbl_80583AF8[i] = lbl_80583AF8[i + 1];
-            }
-        }
-    }
-};
 
 /* Returns whether path is one of the game's files. It copies at most 0x80 characters of path
  * into a 0x80-byte buffer, with lower-case letters made upper-case and '\\' replaced by '/', and
@@ -369,10 +299,9 @@ bool fn_801E2234(void) {
         fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), false);
     }
 
-    fn_801E590C(
-        Sonicteam::System::Singleton<
-            UnkObject_801E59B8, Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance(),
-        1);
+    Sonicteam::System::Singleton<UnkObject_801E59B8,
+                                 Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
+        ->fn_801E590C(1);
     fn_8003F8D4();
     fn_802BE410(
         Sonicteam::System::Singleton<
@@ -477,9 +406,9 @@ bool fn_801E1EB8(void) {
         fn_801EB370(fn_8001C4F8(), l_frameTime);
         fn_801EB370(fn_8001C4F8(), l_frameTime);
         fn_800436FC();
-        fn_801E5860(Sonicteam::System::Singleton<
-                    UnkObject_801E59B8,
-                    Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance());
+        Sonicteam::System::Singleton<
+            UnkObject_801E59B8, Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
+            ->fn_801E5860();
 
         TPauseManager *pause = fn_800BADE8();
 

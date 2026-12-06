@@ -1483,6 +1483,15 @@ config.libs = [
             Object(Matching, "Game/WeaponAntiTankMissile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_cpp),
+            # NonMatching: each of the 87 functions has the original's instruction words (relocations
+            # aside) in GUPE8P, GUPJ8P and GUPP8P, but 57 of them sit at other offsets. The original
+            # emits the __destroy functions of the five std::map/std::set trees (each with its
+            # deallocate, __node_alloc, destroy and __alloc copies, and the pair destructors of the
+            # two LightColli maps) as one group at the end (USA 0x801E6948-0x801E7004); the
+            # candidate emits each group right after its tree's destructor. Laid out in the
+            # candidate's order, 859 of the 1557 words differ (branch displacements included) in
+            # each region. Normal links use the original object.
+            Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggBazooka.cpp", cflags=cflags_game_cpp),

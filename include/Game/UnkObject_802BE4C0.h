@@ -1,0 +1,30 @@
+#ifndef GAME_UNKOBJECT_802BE4C0_H
+#define GAME_UNKOBJECT_802BE4C0_H
+
+#include "Game/CSD/csdmProject.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* The object that fn_802BE410 works on (placeholder name, after its constructor). In USA
+ * (GUPE8P) it holds a Chao::CSD::CProject, so it has a destructor; in Japan (GUPJ8P) and PAL
+ * (GUPP8P) the constructor only stores a float at 0x4 and clears the word at 0x8, and the object
+ * is 0xC bytes with no destructor. */
+class UnkObject_802BE4C0 {
+  public:
+    UnkObject_802BE4C0();
+
+    /* 0x0 */ u8 field_0x0[0x4];
+    /* 0x4 */ float field_0x4;
+#if defined(VERSION_GUPE8P)
+    /* 0x8 */ Chao::CSD::CProject field_0x8;
+#else
+    /* 0x8 */ u32 field_0x8;
+#endif
+};
+#if defined(VERSION_GUPE8P)
+CHECK_SIZEOF(UnkObject_802BE4C0, 0x54);
+#else
+CHECK_SIZEOF(UnkObject_802BE4C0, 0xC);
+#endif
+
+#endif
