@@ -1804,6 +1804,10 @@ Game/CharInfo.cpp:
 	.sbss       start:0x805EF980 end:0x805EF988
 	.sdata2     start:0x805F5F10 end:0x805F5F18
 
+Game/fn_801DCAF4.cpp:
+	.text       start:0x801DCAF4 end:0x801DD040
+	.sbss2      start:0x805FB518 end:0x805FB520
+
 Game/CommonBomb.cpp:
 	.text       start:0x801DD040 end:0x801DDDD4
 	.ctors      start:0x804A9DE4 end:0x804A9DE8
@@ -1812,6 +1816,13 @@ Game/CommonBomb.cpp:
 	.sdata      start:0x805E8C80 end:0x805E8C98
 	.sbss       start:0x805EF988 end:0x805EF998
 	.sdata2     start:0x805F5F18 end:0x805F5F38
+
+Game/PickupCharInfo.cpp:
+	.text       start:0x801E413C end:0x801E45A4
+	.rodata     start:0x804D1200 end:0x804D1220
+	.data       start:0x8053D900 end:0x8053D940
+	.sdata      start:0x805E8D40 end:0x805E8D50
+	.sbss       start:0x805EF9F8 end:0x805EFA00
 
 Game/fn_801E45A4.cpp:
 	.text       start:0x801E45A4 end:0x801E4748

@@ -46,7 +46,7 @@ void ContainerHard::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
     m_charInfo->fn_801DC984("ContainerHard");
     m_charInfo->SetField0x5C(4);
-    m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
+    m_charInfo->m_grabHandler.m_function = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerHard::OnSetGrabPosition, this, _1));
 
     m_modelIndex = m_params.model;

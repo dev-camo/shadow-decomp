@@ -10,11 +10,23 @@
  * character info, followed by the links to the next and the previous entry (prev inferred:
  * fn_801DCB14 stores the preceding entry there). The name is a placeholder. */
 struct UnkCharInfoNode_801DCB14 {
+    UnkCharInfoNode_801DCB14();
+    ~UnkCharInfoNode_801DCB14();
+    bool fn_801DCAF4() const;
+    void fn_801DCD6C();
+
     /* 0x00 */ boost::weak_ptr<CharInfo> charInfo;
     /* 0x08 */ UnkCharInfoNode_801DCB14 *next;
     /* 0x0C */ UnkCharInfoNode_801DCB14 *prev;
 };
 CHECK_SIZEOF(UnkCharInfoNode_801DCB14, 0x10);
+
+/* Free slot search result returned in r3/r4 by fn_801DCC28 (behaviour inferred from its body). */
+struct UnkCharInfoFreeSlot_801DCC28 {
+    /* 0x0 */ UnkCharInfoNode_801DCB14 *node;
+    /* 0x4 */ int index;
+};
+CHECK_SIZEOF(UnkCharInfoFreeSlot_801DCC28, 0x8);
 
 /* The table of 256 character infos that a function-local static of fn_800DDF20 holds (behaviour
  * inferred), with a placeholder name. The constructor (0x801DCF3C) constructs the three arrays,
@@ -27,6 +39,7 @@ class UnkCharInfoTable_800DDF20 {
   public:
     UnkCharInfoTable_800DDF20();
     ~UnkCharInfoTable_800DDF20();
+    UnkCharInfoFreeSlot_801DCC28 fn_801DCC28(UnkCharInfoNode_801DCB14 *nodes, int count);
 
     /* 0x0000 */ UnkCharInfoNode_801DCB14 field_0x0[256];
     /* 0x1000 */ UnkCharInfoNode_801DCB14 field_0x1000[8];
@@ -42,10 +55,15 @@ UnkCharInfoTable_800DDF20 *fn_800DDF20(void);
 UnkCharInfoNode_801DCB14 *fn_801DCB14(UnkCharInfoTable_800DDF20 *table, int value);
 /* Adds charInfo to the table, and removes it again (behaviour inferred; the Tornado and Monster
  * gadgets add their character info when they are constructed and remove it when they are
- * destroyed). fn_801DCD8C returns whether it added it, false when it finds no free entry
- * (inferred; the Monster gadget ignores the result). */
+ * destroyed). fn_801DCD8C requires charInfo->field_0x5C in [0, 7], writes the allocated slot index
+ * to charInfo->field_0x58, links the node at the tail of field_0x1000[field_0x5C], and returns
+ * false when no expired slot exists in field_0x0. fn_801DCCF4 requires charInfo->field_0x58 to
+ * index a linked node in field_0x0 (non-null prev) and charInfo->field_0x5C in [0, 7] when
+ * unlinking the tail. */
 bool fn_801DCD8C(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> charInfo);
 void fn_801DCCF4(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> charInfo);
+/* Resets every weak pointer in field_0x1080 (behaviour from its body). */
+void fn_801DCCA8(UnkCharInfoTable_800DDF20 *table);
 }
 
 #endif
