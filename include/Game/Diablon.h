@@ -12,6 +12,30 @@ namespace Diablon {
 class Effect;
 struct UnkDiablonCtrl_802D9E4C;
 
+/* Fixed-size bitset template (placeholder name; original class name unknown). Its weak
+ * instantiations for N=32 are kept in DiablonBehaviorEvent.cpp (Set at 0x802D4ED4, Clear at
+ * 0x802D4EF4) and DiablonBehaviorIdle.cpp (Test at 0x802D58FC). Method and member names are
+ * inferred. Precondition: bit < N (indexed without a bounds check). */
+template <u32 N> struct UnkBitset_802D4ED4 {
+    void Set(u32 bit);
+    void Clear(u32 bit);
+    bool Test(u32 bit) const;
+
+    /* 0x0 */ u32 m_words[(N + 31) / 32];
+};
+
+template <u32 N> void UnkBitset_802D4ED4<N>::Set(u32 bit) {
+    m_words[bit >> 5] |= (1u << (bit & 31));
+}
+
+template <u32 N> void UnkBitset_802D4ED4<N>::Clear(u32 bit) {
+    m_words[bit >> 5] &= ~(1u << (bit & 31));
+}
+
+template <u32 N> bool UnkBitset_802D4ED4<N>::Test(u32 bit) const {
+    return (m_words[bit >> 5] & (1u << (bit & 31))) != 0;
+}
+
 /* One of the three parameter tables at USA (GUPE8P) 0x80558710, 0x805587F4 and 0x805588D8
  * (placeholder name). The code at 0x802D8F54 passes one of them to the Diablon factory (0x802D9B18)
  * for Diablon::m_params: the first when the word at 0xA8 of lbl_8057D6A0 is 0x263, the second when
@@ -21,7 +45,15 @@ struct UnkDiablonCtrl_802D9E4C;
  * Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads 0x80
  * through 0x8C (roles inferred). */
 struct UnkDiablonParams_80558710 {
-    /* 0x00 */ u8 field_0x0[0x20];
+    /* 0x00 */ u8 field_0x0[0xC];
+    /* Idle initial timer (0x0C), capped timer when bit 5 triggers (0x10), facing-cone half-angle
+     * in degrees (0x14), yaw angular acceleration in deg/s^2 (0x18), and max yaw angular speed in
+     * deg/s (0x1C) (roles inferred). */
+    /* 0x0C */ float field_0x0C;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
+    /* 0x18 */ float field_0x18;
+    /* 0x1C */ float field_0x1C;
     /* Move desire fill time (0x20; must be nonzero on the in-cone, out-of-range path),
      * acceleration (0x24), damping (0x28), approach stop threshold (0x2C), direction threshold
      * used by Behavior::Move::Enter (0x30), retreat stop threshold used by Behavior::Move::Update
@@ -100,8 +132,8 @@ class Diablon : public CharInfo {
     /* The constructor and destructor also construct/destroy a weak CharInfo pointer here. */
     /* 0x78 */ boost::weak_ptr<CharInfo> field_0x78;
     /* 0x80 */ u8 field_0x80[0x88 - 0x80];
-    /* Bitset accessed by fn_802D4ED4 (set), fn_802D4EF4 (clear) and fn_802D58FC (test). */
-    /* 0x88 */ u32 field_0x88;
+    /* 32-bit state flag bitset (Set 0x802D4ED4, Clear 0x802D4EF4, Test 0x802D58FC). */
+    /* 0x88 */ UnkBitset_802D4ED4<32> field_0x88;
     /* The parameter table that the factory stores (name inferred). */
     /* 0x8C */ const UnkDiablonParams_80558710 *m_params;
     /* 0x90 */ u8 field_0x90[0xCC - 0x90];
@@ -126,11 +158,6 @@ CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
 } // namespace Boss
 
 extern "C" {
-/* Sets, clears, or tests bit `bit` in the Diablon state bitset at field_0x88 (behaviour from
- * their bodies; bit index is masked to 0..31 within each 32-bit word). */
-void fn_802D4ED4(u32 *flags, s32 bit);
-void fn_802D4EF4(u32 *flags, s32 bit);
-bool fn_802D58FC(const u32 *flags, s32 bit);
 /* Returns the horizontal (XZ) distance from diablon to its locked m_target, or 0.0f if m_target
  * is expired (behaviour from its body). */
 float fn_802D94B8(const Boss::Diablon::Diablon *diablon);

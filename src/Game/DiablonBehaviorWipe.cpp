@@ -24,13 +24,13 @@ Wipe::~Wipe() {}
 
 /* Precondition: m_diablon must be non-null. */
 void Wipe::Enter() {
-    fn_802D4ED4(&m_diablon->field_0x88, 7);
+    m_diablon->field_0x88.Set(7);
     m_state = 0;
 }
 
 /* Precondition: m_diablon must be non-null. */
 void Wipe::Exit() {
-    fn_802D4EF4(&m_diablon->field_0x88, 7);
+    m_diablon->field_0x88.Clear(7);
 }
 
 /* Preconditions: m_diablon, m_diablon->m_params, and m_diablon->field_0x68 must be non-null;
@@ -43,13 +43,13 @@ void Wipe::Update(float dt) {
         ++m_state;
         break;
     case 1:
-        if (fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_diablon->field_0x88.Test(4)) {
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(3));
             ++m_state;
         }
         break;
     case 2:
-        if (fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_diablon->field_0x88.Test(4)) {
             m_state = 100;
         }
         break;
@@ -58,7 +58,7 @@ void Wipe::Update(float dt) {
         ++m_state;
         break;
     case 101:
-        if (fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_diablon->field_0x88.Test(4)) {
             fn_802D9ED8(m_diablon->field_0x68, InitializeArgs(1));
             ++m_state;
         }

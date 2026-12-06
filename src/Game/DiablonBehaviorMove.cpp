@@ -31,9 +31,9 @@ Move::~Move() {}
 /* Preconditions: m_diablon, m_diablon->m_params, m_diablon->field_0x68, and the locked
  * m_diablon->m_target must be non-null (lock() result is dereferenced without a null check). */
 void Move::Enter() {
-    fn_802D4ED4(&m_diablon->field_0x88, 1);
-    fn_802D4ED4(&m_diablon->field_0x88, 3);
-    fn_802D4ED4(&m_diablon->field_0x88, 8);
+    m_diablon->field_0x88.Set(1);
+    m_diablon->field_0x88.Set(3);
+    m_diablon->field_0x88.Set(8);
     m_targetPos = m_diablon->m_target.lock()->m_position;
     if (GetTargetProjection() > m_diablon->m_params->field_0x30) {
         m_dir = 1.0f;
@@ -49,9 +49,9 @@ void Move::Enter() {
 
 /* Precondition: m_diablon must be non-null. */
 void Move::Exit() {
-    fn_802D4EF4(&m_diablon->field_0x88, 1);
-    fn_802D4EF4(&m_diablon->field_0x88, 3);
-    fn_802D4EF4(&m_diablon->field_0x88, 8);
+    m_diablon->field_0x88.Clear(1);
+    m_diablon->field_0x88.Clear(3);
+    m_diablon->field_0x88.Clear(8);
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null; Enter() must have initialized

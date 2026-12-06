@@ -2111,6 +2111,7 @@ config.libs = [
             Object(Matching, "Game/ArkCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonDesireBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBeam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorWipe.cpp", cflags=cflags_game_cpp),

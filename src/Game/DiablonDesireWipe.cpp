@@ -27,7 +27,7 @@ Wipe::~Wipe() {}
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null; m_params->field_0x80 (fill
  * time) must be nonzero on the in-range-and-cone branch (divided by without a zero check). */
 void Wipe::Update(float dt) {
-    if (!fn_802D58FC(&m_diablon->field_0x88, 0)) {
+    if (!m_diablon->field_0x88.Test(0)) {
         m_value = 0.0f;
         return;
     }

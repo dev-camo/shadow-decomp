@@ -40,8 +40,8 @@ void Beam::Update(float dt) {
         return;
     }
     if (IsTargetInRange()) {
-        float fillTime = fn_802D58FC(&m_diablon->field_0x88, 0) ? m_diablon->m_params->field_0x44
-                                                                : m_diablon->m_params->field_0x48;
+        float fillTime = m_diablon->field_0x88.Test(0) ? m_diablon->m_params->field_0x44
+                                                       : m_diablon->m_params->field_0x48;
         m_value += dt / fillTime;
     }
 }
@@ -71,7 +71,7 @@ bool Beam::IsTargetInRange() {
     if (params->field_0x64 < dist) {
         return false;
     }
-    if (fn_802D58FC(&m_diablon->field_0x88, 0)) {
+    if (m_diablon->field_0x88.Test(0)) {
         if (params->field_0x60 > dist) {
             return false;
         }
