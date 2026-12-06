@@ -31,7 +31,7 @@ void Bomb::Enter() {
     m_state = 0;
 }
 
-/* Precondition: m_diablon must be non-null. */
+/* Preconditions: m_diablon must be non-null; Enter() must have initialized m_active. */
 void Bomb::Exit() {
     fn_802D4EF4(&m_diablon->field_0x88, 7);
     if (m_active && m_diablon->field_0x68 != 0) {
