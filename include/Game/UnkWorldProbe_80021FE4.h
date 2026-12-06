@@ -157,6 +157,12 @@ struct UnkProbeIterator_80027374 {
     UnkProbeIterator_80027374() : node(0) {}
     UnkProbeIterator_80027374(UnkProbeNode_80021FE4 *start) : node(start) {}
 
+    /* Compares the iterator's current node against a sentinel node pointer such as
+     * CollisionResultList::fn_8001EDEC() (inferred from Game/fn_801C72B8.cpp). */
+    bool operator!=(UnkProbeNode_80021FE4 *other) const {
+        return node != other;
+    }
+
     /* 0x0 */ UnkProbeNode_80021FE4 *node;
 };
 CHECK_SIZEOF(UnkProbeIterator_80027374, 0x4);

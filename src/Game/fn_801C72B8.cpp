@@ -16,20 +16,6 @@ static inline bool VectorNotEqual(const Fn8040Vector3 &a, const Fn8040Vector3 &b
     return a.x != b.x || a.y != b.y || a.z != b.z;
 }
 
-/* Matching workaround: 2-arg 0-call inline helpers keep
- * boost::shared_ptr<CollisionResultList>::operator-> (USA 0x800CFDE4) out of line at level-1
- * inlining when list->fn_8001EE04()/fn_8001EDEC() is passed as their second argument, while
- * expanding the helper in place. Direct list->fn_8001EE04()->hit and it.node != list->fn_8001EDEC()
- * expand operator-> in place (shrinking fn_801C72B8 from 0x478 to 0x46C). Revisit when the original
- * UnkProbeIterator_80027374 inline operators are recovered. */
-static inline void LoadFirstHit(UnkProbeHit_8001E9BC *&out, UnkProbeNode_80021FE4 *node) {
-    out = node->hit;
-}
-
-static inline bool NodesNotEqual(UnkProbeNode_80021FE4 *a, UnkProbeNode_80021FE4 *b) {
-    return a != b;
-}
-
 extern "C" {
 
 bool fn_801C7D20(const UnkProbeFilterRecord *record) {
@@ -48,6 +34,9 @@ UnkProbeNode_80021FE4 *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector
     return 0;
 }
 
+/* Original preconditions: mode, first and second must be non-null; on the hit path, *first must
+ * differ from mode->m_points.m_start (the function divides by the distance between them at USA
+ * 0x801C7B74), and any non-null node returned by fn_801C7C70 must carry a non-null hit pointer. */
 bool fn_801C7A20(CameraMode *mode, const Fn8040Vector3 *first, const Fn8040Vector3 *second,
                  float margin) {
     Fn8040Vector3 offset = mode->m_points.m_start - *first;
@@ -104,8 +93,8 @@ bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vecto
         boost::shared_ptr<CollisionResultList> list(
             fn_80021934(fn_80020D40(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list) {
-            UnkProbeHit_8001E9BC *firstHit;
-            LoadFirstHit(firstHit, list->fn_8001EE04());
+            UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
+            UnkProbeHit_8001E9BC *firstHit = firstIt.node->hit;
             Fn8040Vector3 firstPos = *fn_8001E9BC(firstHit);
             Fn8040Vector3 *firstNormal = fn_800266D4(firstHit);
             Fn8040Vector3 backDir = *from - *to;
@@ -118,8 +107,8 @@ bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vecto
             Fn8040Vector3 pos = *from + motion;
             Fn8040Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(list->fn_8001EE04());
-                 NodesNotEqual(it.node, list->fn_8001EDEC()); fn_80027374(&it, 0)) {
+            for (UnkProbeIterator_80027374 it(list->fn_8001EE04()); it != list->fn_8001EDEC();
+                 fn_80027374(&it, 0)) {
                 UnkProbeHit_8001E9BC *hit = it.node->hit;
                 Fn8040Vector3 normal = *fn_800266D4(hit);
                 AddVector(&pos, normal * 0.0002f);
