@@ -2020,6 +2020,14 @@ Game/WeaponRingShot.cpp:
 	.sdata      start:0x805E4DB0 end:0x805E4DD0
 	.sdata2     start:0x805F30F8 end:0x805F3110
 
+Game/WeaponRocketLauncher.cpp:
+	.text       start:0x80064C64 end:0x80065300
+	.ctors      start:0x804AACD4 end:0x804AACD8
+	.rodata     start:0x804AEA60 end:0x804AEC38
+	.data       start:0x8051FF80 end:0x805200C0
+	.sdata      start:0x805E4DD0 end:0x805E4E08
+	.sdata2     start:0x805F3110 end:0x805F3128
+
 Game/WeaponTankCannon.cpp:
 	.text       start:0x80068F98 end:0x80069200
 	.ctors      start:0x804AACE4 end:0x804AACE8
