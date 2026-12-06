@@ -79,6 +79,20 @@ class CharInfo {
     void SetField0x60(const float *value) {
         field_0x60 = value;
     }
+    /* Returns the word at 0x50 (name inferred).
+     * Matching workaround: like SetField0x50, this inline member stands for an unknown original
+     * accessor. fn_801C067C switches on this word through a smart pointer: the original calls
+     * the smart pointer's operator-> out of line and reads the word in place (the bl at
+     * 0x801C0794 in the USA release, 0x801C0AF8 in the Japanese one and 0x801C0B34 in the PAL
+     * one, to the operator-> copy at 0x80096434, 0x800966E8 and 0x80096724). The not yet
+     * recovered switches on this word at 0x8009616C, 0x80096268, 0x80097178, 0x800A0D60 and
+     * 0x802C9878 (USA) call it out of line the same way. Switching on the member itself expands
+     * operator-> in place (fn_801C067C is then 3 words shorter); the other readers of the word
+     * compile the same with either spelling. No out-of-line copy of the accessor is known.
+     * Revisit when the original accessor is identified. */
+    s32 GetField0x50() const {
+        return field_0x50;
+    }
     /* Stores value in the word at 0x50 (name inferred).
      * Matching workaround: as SetField0x5C, this inline member stands for an unknown original
      * accessor; the Catapult gadget's command handler calls the operator-> of its character info

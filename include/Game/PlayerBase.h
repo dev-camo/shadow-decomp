@@ -537,6 +537,10 @@ void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player, int arg1);
  * pointer for the object at 0x254 of the player (not tested here) and 1; otherwise an empty pointer
  * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */
 boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo);
+/* Returns true when boost::dynamic_pointer_cast of the character info to Player::PlayerObject
+ * (0x800B8260) gives a player whose word at 0x64 is less than 0x10 (signed compare), otherwise
+ * false (behaviour from its body; the const reference is inferred). */
+bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
 /* Functions of the object at 0x248 of a player, which only pass on to functions of the 0x2C-byte
  * object it keeps (behaviour from their bodies; the void results are inferred). fn_80095A10
  * returns a copy of that object's weak pointer at 0x8 (fn_80095F9C); its three callers lock the
