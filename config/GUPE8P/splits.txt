@@ -2494,6 +2494,12 @@ Game/ContainerSecret.cpp:
 	.sbss       start:0x805F01D8 end:0x805F0218
 	.sdata2     start:0x805F8010 end:0x805F8040
 
+Game/fn_8027A5CC.cpp:
+	.text       start:0x8027A5CC end:0x8027AE9C
+	.rodata     start:0x804F7C30 end:0x804F7E20
+	.data       start:0x8054D8D8 end:0x8054DB28
+	.sdata2     start:0x805F8040 end:0x805F8090
+
 Game/BulletSatelliteLaser.cpp:
 	.text       start:0x8027AE9C end:0x8027B324
 	.ctors      start:0x804A9F3C end:0x804A9F40
