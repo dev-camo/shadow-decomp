@@ -3009,6 +3009,15 @@ Game/DiablonDesireWipe.cpp:
 	.sbss       start:0x805F0750 end:0x805F0758
 	.sdata2     start:0x805F9220 end:0x805F9230
 
+Game/DiablonPartsBarrier.cpp:
+	.text       start:0x802E8938 end:0x802E9700
+	.ctors      start:0x804A9FA0 end:0x804A9FA4
+	.rodata     start:0x805078B8 end:0x805079F8
+	.data       start:0x80559710 end:0x80559740
+	.sdata      start:0x805EC878 end:0x805EC890
+	.sbss       start:0x805F0758 end:0x805F0770
+	.sdata2     start:0x805F9230 end:0x805F9258
+
 Game/EggMeca511.cpp:
 	.text       start:0x802E9700 end:0x802EA398
 	.ctors      start:0x804A9FA4 end:0x804A9FA8

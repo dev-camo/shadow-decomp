@@ -46,7 +46,9 @@ template <u32 N> bool UnkBitset_802D4ED4<N>::Test(u32 bit) const {
  * Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads 0x80
  * through 0x8C (roles inferred). */
 struct UnkDiablonParams_80558710 {
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* 0x00 */ u8 field_0x0[0x8];
+    /* Parts::Barrier activation delay in seconds (role inferred). */
+    /* 0x08 */ float field_0x08;
     /* Idle initial timer (0x0C), remaining-timer lower bound applied via fn_80070494 when bit 5
      * triggers (returns field_0x10 when m_timer < field_0x10; keeps m_timer on unordered inputs)
      * (0x10), facing-cone half-angle in degrees (0x14), yaw angular acceleration in deg/s^2

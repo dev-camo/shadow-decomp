@@ -1,0 +1,118 @@
+#ifndef GAME_DIABLONPARTSBARRIER_H
+#define GAME_DIABLONPARTSBARRIER_H
+
+#include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBase.h"
+#include "Game/Diablon.h"
+#include "Game/DiablonPartsBase.h"
+#include "Game/EffectElement.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+namespace Boss {
+namespace Diablon {
+namespace Parts {
+
+/* Boss::Diablon::Parts::Barrier (class name from RTTI, with PartsBase as its only base): a part
+ * that fn_802E8938 creates around the matrix source it is given. Each Update tracks the translation
+ * of *m_matrixSrc shifted up by s_yOffset (15.0f), drives the barrier state machine from
+ * m_diablon->field_0x88 bit 3 (enabling/disabling m_probe and m_diablon->field_0x88 bit 2, and
+ * growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while bit 2 is
+ * set, and updates the hit effect timer. Behaviour inferred; method and member names are inferred
+ * unless they are placeholders, and so are the parameters' pointer, reference and const spellings. */
+class Barrier : public PartsBase {
+  public:
+    /* The values of m_state (names inferred); no other value is stored. */
+    enum State {
+        STATE_DISABLE = 0,
+        STATE_IDLE = 1,
+        STATE_DELAY = 100,
+        STATE_ENABLE = 101,
+        STATE_GROWING = 102,
+        STATE_ACTIVE = 103
+    };
+
+    /* Builds the PartsBase under parent with the name "Barrier", stores matrix in m_matrixSrc,
+     * creates the collision probe via CreateCollision, sets m_hitDir to (0, 1, 0), and zeroes
+     * m_effectTimer, m_state (STATE_DISABLE) and m_scale. Precondition: matrix must remain live
+     * for the lifetime of this Barrier (Update dereferences m_matrixSrc unconditionally);
+     * diablon must be non-null. */
+    Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
+    /* Calls DestroyCollision and clears ELEMENT_ACTIVE on m_effect when it has not expired. */
+    virtual ~Barrier();
+    /* Updates m_position from *m_matrixSrc plus s_yOffset on Y, advances m_state:
+     * - STATE_DISABLE: clears m_diablon->field_0x88 bit 2, disables m_probe (UnkSlot2(-1)), sets
+     *   m_scale to 0.0f and increments m_state to STATE_IDLE.
+     * - STATE_IDLE: when m_diablon->field_0x88 bit 3 is set, enters STATE_DELAY and loads
+     *   m_delayTimer from m_diablon->m_params->field_0x08.
+     * - STATE_DELAY: counts m_delayTimer down by dt and increments m_state to STATE_ENABLE when
+     *   m_delayTimer <= 0.0f.
+     * - STATE_ENABLE: sets m_diablon->field_0x88 bit 2, enables m_probe (UnkSlot1(-1)), sets
+     *   m_scale to 0.01f and increments m_state to STATE_GROWING.
+     * - STATE_GROWING: adds dt / 0.5f to m_scale; when m_scale >= 1.0f, clamps it to 1.0f and
+     *   increments m_state to STATE_ACTIVE; falls through to STATE_ACTIVE.
+     * - STATE_ACTIVE: when m_diablon->field_0x88 bit 3 is clear, resets m_state to STATE_DISABLE.
+     * Then calls UpdateCollision when m_diablon->field_0x88 bit 2 is set, and finally
+     * UpdateEffect(dt). Preconditions: m_matrixSrc, m_diablon, m_diablon->m_params (in
+     * STATE_IDLE when bit 3 is set) and m_probe (in STATE_DISABLE and STATE_ENABLE) must be
+     * non-null. */
+    virtual void Update(float dt);
+
+    /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.field_0x54,
+     * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18
+     * to m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->fn_802DC998
+     * when m_effect has expired, sets m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at
+     * m_diablon->m_position. Preconditions: m_diablon and m_diablon->m_effect (when m_effect has
+     * expired) must be non-null. */
+    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Resets m_probe when it is not null. */
+    void DestroyCollision();
+    /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
+     * s_baseRadius (40.0f) for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an
+     * uninitialised local Fn8040Vector3 as the initial position, which UpdateCollision overwrites
+     * at the end), sets the probe's byte at 0x2C (m_probe is dereferenced without a null test, so
+     * fn_800C7EA8 must succeed), registers an attack object via fn_800C4374 in m_attack, binds
+     * OnAttack through fn_80096B64(1, ...) when m_attack locks, and calls UpdateCollision. */
+    void CreateCollision();
+    /* When m_probe is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
+     * (with -2, 0.0f and 0.0f). */
+    void UpdateCollision();
+    /* Sets m_matrix to translation m_position, rotates it by the pitch and yaw from
+     * fn_8040F760(&m_hitDir) (Y then X), and scales it uniformly by m_scale. */
+    void UpdateMatrix();
+    /* When m_effect has not expired, calls UpdateMatrix, counts m_effectTimer down by dt, and when
+     * m_effectTimer <= 0.0f clamps it to 0.0f, requests the locked effect to stop (without a null
+     * test) and resets m_effect. */
+    void UpdateEffect(float dt);
+
+    /* 0x24 */ Fn8040Matrix34 *m_matrixSrc;
+    /* 0x28 */ Fn8040Vector3 m_position;
+    /* 0x34 */ Fn8040Matrix34 m_matrix;
+    /* 0x64 */ Fn8040Vector3 m_hitDir;
+    /* 0x70 */ float m_effectTimer;
+    /* 0x74 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x7C */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
+    /* 0x84 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
+    /* 0x8C */ float m_scale;
+    /* 0x90 */ s32 m_state; /* a State */
+    /* 0x94 */ float m_delayTimer;
+};
+CHECK_SIZEOF(Boss::Diablon::Parts::Barrier, 0x98);
+
+} // namespace Parts
+} // namespace Diablon
+} // namespace Boss
+
+extern "C" {
+/* Creates a Boss::Diablon::Parts::Barrier under parent tracking *matrix and returns it (null when
+ * the allocation fails). The body part calls it with itself, its m_diablon and a matrix pointer
+ * that stays live with the boss. The return type and pointer spellings are inferred. */
+Boss::Diablon::Parts::PartsBase *
+fn_802E8938(Boss::Diablon::Parts::PartsBase *parent,
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+}
+
+#endif
