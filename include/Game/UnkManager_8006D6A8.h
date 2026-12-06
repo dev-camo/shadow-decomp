@@ -1,12 +1,13 @@
 #ifndef GAME_UNKMANAGER_8006D6A8_H
 #define GAME_UNKMANAGER_8006D6A8_H
 
+#include "Game/UnkTable_8016C764.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 /* The manager that fn_8006D6A8 returns (placeholder name: the original class name is unknown;
- * fn_8006D6A8 is declared in UnkActor_800740E4.h). Only the words at 0x20 and 0x24 and the bytes
- * at 0x28 and 0x29 are mapped, and the size is not known. */
+ * fn_8006D6A8 is declared in UnkActor_800740E4.h). Only the words at 0x20 and 0x24, the bytes
+ * at 0x28 and 0x29 and the mission table at 0x30 are mapped, and the size is not known. */
 class UnkManager_8006D6A8 {
   public:
     /* 0x00 */ u8 field_0x0[0x20];
@@ -15,6 +16,9 @@ class UnkManager_8006D6A8 {
     /* 0x28 */ u8 field_0x28;
     /* Mission::Mission's fn_8016AF4C opens its failure display only while it is clear. */
     /* 0x29 */ u8 field_0x29;
+    /* 0x2A */ u8 field_0x2A[0x30 - 0x2A];
+    /* The mission table (TGameDefaultParam's MISSIONCOUNT keys replace entries in it). */
+    /* 0x30 */ UnkTable_8016C764 field_0x30;
 
   private:
     /* Reconstruction safeguards: the view is only borrowed through fn_8006D6A8 and covers only a
@@ -28,6 +32,7 @@ class UnkManager_8006D6A8 {
 };
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x20, 0x20);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x29, 0x29);
+CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x30, 0x30);
 
 /* Passes each non-null word at 0x8, 0x10 and 0x18 to fn_8016B170, calls fn_80336FB4 for the
  * address 0x88 bytes into lbl_8057D6A0 when the byte at 0x28 is set, and copies the word at 0x20
