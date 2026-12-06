@@ -223,7 +223,7 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
     return false;
 }
 
-RangeBase *CharaColliBody::UnkSlot18() {
+RangeBase *CharaColliBody::UnkSlot18(const UnkDebugColor_802E0E84 &) {
     return UnkSlot8(0);
 }
 

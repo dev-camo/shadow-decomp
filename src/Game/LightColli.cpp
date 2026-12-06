@@ -124,9 +124,7 @@ void LightColli::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void LightColli::fn_800CBC1C(float) {
     if (m_handle.get() != 0) {
-        /* The original also loads the address of s_debugColor as an argument of this call
-         * (0x801EF258), which CharaColliBase's declaration of the slot does not take. */
-        m_handle->m_probe->UnkSlot18();
+        m_handle->m_probe->UnkSlot18(s_debugColor);
         fn_8015BE64(m_handle.get());
     }
 }

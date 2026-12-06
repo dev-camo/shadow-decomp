@@ -44,7 +44,7 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     virtual void SetPosition(const Fn8040Vector3 *position);
     virtual void SetRotation(const UnkRotation3 &rotation);
     virtual void UnkSlot15(const Fn8040Vector3 *vector);
-    virtual Range::RangeBase *UnkSlot18();
+    virtual Range::RangeBase *UnkSlot18(const UnkDebugColor_802E0E84 &color);
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
     virtual void UnkSlot20(int arg0, int arg1);
     virtual void UnkSlot21(int arg0, int selector);
