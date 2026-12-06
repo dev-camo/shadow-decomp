@@ -3806,6 +3806,7 @@ config.libs = [
             Object(Matching, "Game/WeaponSpecialOmochaoGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialSatelliteLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerSecret.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8027A5CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletSatelliteLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/lbl_8054DB70.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThrowContainer.cpp", cflags=cflags_game_cpp),

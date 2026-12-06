@@ -372,7 +372,7 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
     m_motion = 0;
     UnkResourceManager_800122D4 *resources = fn_800122D4();
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
-        fn_80012510(resources, fn_8027AB1C(fn_80078C88(), 0xC), s_cameraDemoMotions[m_type]));
+        fn_80012510(resources, fn_80078C88()->GetResourceKey(0xC), s_cameraDemoMotions[m_type]));
     fn_800A6D4C();
     fn_80078F2C(m_player.get(), m_player->field_0x54, 1);
 }
@@ -546,7 +546,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     UnkResourceManager_800122D4 *resources = fn_800122D4();
     UnkManager_8003A840 *worlds = fn_8003A840();
     m_clumps[0] = static_cast<RpClump *>(
-        fn_80012700(resources, fn_8027AB1C(fn_80078C88(), 0xC), "SHADOW_FOOTEFF_R.DFF"));
+        fn_80012700(resources, fn_80078C88()->GetResourceKey(0xC), "SHADOW_FOOTEFF_R.DFF"));
     m_clumps[1] = 0;
     m_clumps[2] = 0;
     m_clumps[3] = 0;
@@ -743,7 +743,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     params = &s_awakeParams[m_type];
     UnkResourceManager_800122D4 *resources = fn_800122D4();
     RpClump *clump = static_cast<RpClump *>(
-        fn_80012700(resources, fn_8027AB1C(fn_80078C88(), 0xC), params->field_0x1C));
+        fn_80012700(resources, fn_80078C88()->GetResourceKey(0xC), params->field_0x1C));
     if (clump != 0 && motionWork != 0) {
         m_30 = new Unk80015A7C(clump, motionWork);
     }

@@ -24,8 +24,8 @@ static const float s_offsetLimit = UnkStartupFloat_800E2570(10.0f).value;
 namespace Player {
 namespace Behavior {
 
-/* The entry of fn_80078C88's manager that Super starts (fn_8027AA78), stops (fn_8027AA4C) and
- * waits for (fn_8027AAA4); placeholder name, the entry's meaning is unknown. */
+/* The entry of fn_80078C88's manager that Super adds a ref to (AddRef), releases (Release) and
+ * waits for (IsLoaded); placeholder name (character/supershadow.one at index 0xE). */
 static const int kSuperManagerEntry = 0xE;
 
 const char *Super::s_name = "Super";
@@ -39,7 +39,7 @@ bool Super::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Super::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_8027AA78(fn_80078C88(), kSuperManagerEntry);
+    fn_80078C88()->AddRef(kSuperManagerEntry);
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(7);
     m_player->field_0xA0.Set(9);
@@ -49,7 +49,7 @@ void Super::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void Super::fn_802EB454(int) {
-    fn_8027AA4C(fn_80078C88(), kSuperManagerEntry);
+    fn_80078C88()->Release(kSuperManagerEntry);
     m_player->field_0xA0.Reset(2);
     m_player->field_0xA0.Reset(7);
     m_player->field_0xA0.Reset(9);
@@ -78,7 +78,7 @@ void Super::fn_802EB3E0() {
 }
 
 void Super::fn_802EB39C() {
-    if (fn_8027AAA4(fn_80078C88(), kSuperManagerEntry)) {
+    if (fn_80078C88()->IsLoaded(kSuperManagerEntry)) {
         fn_802EB3E0();
     }
 }
