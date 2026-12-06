@@ -1549,6 +1549,11 @@ Game/PJSCameraCollision.cpp:
 	.sbss       start:0x805EF908 end:0x805EF918
 	.sdata2     start:0x805F5CA8 end:0x805F5CB0
 
+Game/fn_801C72B8.cpp:
+	.text       start:0x801C72B8 end:0x801C7D3C
+	.sbss       start:0x805EF918 end:0x805EF920
+	.sdata2     start:0x805F5CB0 end:0x805F5CC0
+
 Game/SetCameraDataManager.cpp:
 	.text       start:0x801C7D3C end:0x801C88A8
 	.rodata     start:0x804CF060 end:0x804CF130

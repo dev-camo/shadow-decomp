@@ -1460,6 +1460,7 @@ config.libs = [
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801C72B8.cpp", cflags=cflags_game_cpp),
             # NonMatching: after accounting for relocations, 27 instruction bodies match across
             # all three regions; the original has 2 extra weak std::vector::size wrappers (0x20
             # and 0x8 bytes, USA 0x801C81E4/0x801C8204) and places GetPos and
