@@ -17,6 +17,24 @@
  * long as the effect is updated (behaviour inferred from the bodies; the GunBattery and BKBattery
  * descriptions call it). */
 extern "C" {
+/* Resource setup/teardown hooks for WeaponDataStart/WeaponDataEnd (USA 0x8005E26C-0x8005E300,
+ * 0x8005E524-0x8005E528). */
+void fn_8005E26C(void);
+void fn_8005E2A0(void);
+void fn_8005E2FC(void);
+void fn_8005E300(void);
+void fn_8005E524(void);
+void fn_8005E528(void);
+/* Creates effect id at position/direction through fn_801D2AFC with arg0 (fn_8005E374) or 0
+ * (fn_8005E32C) and fn_8005E4B8(owner) as the time-scale source (USA 0x8005E32C, 0x8005E374).
+ * position and direction are forwarded to fn_801D2AFC; the returned effect keeps the float pointer
+ * from fn_8005E4B8 with the same lifetime requirement as fn_8005E418. */
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 *position,
+                                                           const Fn8040Vector3 *direction, int id,
+                                                           const boost::weak_ptr<CharInfo> &owner);
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Fn8040Vector3 *position,
+                                                           const Fn8040Vector3 *direction, int id,
+                                                           const boost::weak_ptr<CharInfo> &owner);
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E418(const Fn8040Matrix34 *matrix, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
 /* As fn_8005E418, calling fn_801D2C28 instead of fn_801D2B74 (USA 0x8005E468). */

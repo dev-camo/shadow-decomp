@@ -119,7 +119,9 @@ struct UnkGlobal_8057D6A0 {
      * HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its field_0x10 while
      * BossVarParam::field_0x18 is non-zero (meaning unknown). */
     /* 0x18 */ float field_0x18;
-    /* 0x1C */ u8 field_0x1C[0x20 - 0x1C];
+    /* Default time-scale float returned by fn_8005E4B8 when the owner weak_ptr has expired
+     * (behaviour from its body; meaning otherwise unknown). */
+    /* 0x1C */ float field_0x1C;
     /* AttackObject adds it to its timer in each fn_80198D84, the Update functions of the boss tasks
      * BossAfterCtrl, BossCharaColli, BossCtrl, BossMotion, BossRender and BossTarget pass it to
      * their objects' updates, and the BatteryArmy vehicle scales the angle changes of an
