@@ -58,6 +58,8 @@ class UnkWeaponModel_800631FC {
      * owner and desc are inferred. */
     UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
                             const UnkWeaponModelDesc_8006465C *desc);
+    /* Builds the object from kind and desc for an empty owner (USA 0x80063484). */
+    UnkWeaponModel_800631FC(int kind, const UnkWeaponModelDesc_8006465C *desc);
     /* Destroys the object at 0x0 (0x8006330C, through 0x80063358 and 0x800633A4). */
     ~UnkWeaponModel_800631FC();
 
@@ -78,6 +80,9 @@ extern "C" {
 void fn_80063130(UnkWeaponModel_800631FC *model);
 /* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */
 void fn_80063154(UnkWeaponModel_800631FC *model);
+/* Sets bit 1 of the owned object's flag word (USA 0x800631D0; Weapon::Item::fn_8005F09C calls
+ * it). */
+void fn_800631D0(UnkWeaponModel_800631FC *model);
 /* fn_8006414C: returns the matrix of the model's frame index (inferred from the callers, which
  * take the frame's position from it). The frames are 0x34-byte records with the matrix at 0x4,
  * in the array at 0xC of the owned object. fn_8006414C compares the signed index with the count
