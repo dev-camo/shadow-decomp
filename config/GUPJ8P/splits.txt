@@ -495,6 +495,14 @@ Game/AirWing.cpp:
 	.sdata      start:0x805E8A70 end:0x805E8AA0
 	.sdata2     start:0x805F6008 end:0x805F6028
 
+Game/AirWingCamera.cpp:
+	.text       start:0x801B33F0 end:0x801B4568
+	.rodata     start:0x804CD9B8 end:0x804CDBD0
+	.data       start:0x8053BDB0 end:0x8053BDF8
+	.sdata      start:0x805E8AA0 end:0x805E8AB8
+	.sbss       start:0x805EFDD0 end:0x805EFDF0
+	.sdata2     start:0x805F6028 end:0x805F6040
+
 Game/AirWingModel.cpp:
 	.text       start:0x801B4568 end:0x801B4644
 	.rodata     start:0x804CDBD0 end:0x804CDCB8

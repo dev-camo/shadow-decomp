@@ -2120,6 +2120,7 @@ config.libs = [
             Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWing.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
