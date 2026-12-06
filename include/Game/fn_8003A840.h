@@ -8,13 +8,16 @@ struct RpWorld;
 class LandDispManager;
 
 /* The object that fn_8003A840 returns (placeholder name; the original class is unknown). Only the
- * byte at 0x1809 is mapped; the size is unknown. */
+ * bytes at 0x1809 and 0x180A are mapped; the size is unknown. */
 class UnkManager_8003A840 {
   public:
     /* 0x0000 */ u8 field_0x0[0x1809];
     /* TFogSet sets it to 1 when it applies a fog colour and clears it when no fog applies and
      * when it is constructed or destroyed (meaning unknown). */
     /* 0x1809 */ u8 field_0x1809;
+    /* TPauseManager sets it when the pause opens and clears it when the pause ends (meaning
+     * unknown). */
+    /* 0x180A */ u8 field_0x180A;
 
   private:
     /* Reconstruction safeguard: this is a partial view of an object that fn_8003A840 owns, whose
@@ -25,7 +28,7 @@ class UnkManager_8003A840 {
     ~UnkManager_8003A840();
 };
 /* Checks only the mapped prefix, not the object's size. */
-CHECK_SIZEOF(UnkManager_8003A840, 0x180A);
+CHECK_SIZEOF(UnkManager_8003A840, 0x180B);
 
 /* The original world table has fifteen records with a 0x18 stride. */
 struct UnkWorldEntry_8051D208 {

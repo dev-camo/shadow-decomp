@@ -27,6 +27,15 @@ extern "C" {
 /* True when the float at 0x18 of the object that the manager's first word points to equals 0,
  * without a null check (behaviour inferred from its body; meaning unknown). */
 bool fn_802E5810(UnkManager_80117514 *manager);
+/* Stores id at 0x8 and arg2 and arg3 at 0x30 and 0x34 of the object that the manager's first word
+ * points to, for ids 0x45 to 0x48 always and for other ids only when its words at 0x8 and 0xC
+ * differ. Then it returns 2 when the word at 0x4 of the 0x24-byte entry id of the table at
+ * 0x805063C8 is not positive and the entry's word at 0x20 is 0; otherwise the object's word at
+ * 0x14 when its word at 0xC equals id, or 0 (behaviour from its body; parameter types and
+ * meanings inferred). id must be 0 to 0x4A (the 0xA8C-byte table holds 0x4B entries); it indexes
+ * the table unchecked at 0x802E591C (USA). The manager's first word must point to the object. TPauseManager passes 0x13 and 0x14 with its pad index and 0,
+ * and acts on the results 1 and 2. */
+int fn_802E58B4(UnkManager_80117514 *manager, int id, int arg2, int arg3);
 }
 
 #if !defined(VERSION_GUPE8P)

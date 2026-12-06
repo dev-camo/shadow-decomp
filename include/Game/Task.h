@@ -44,6 +44,11 @@ CHECK_SIZEOF(UnkTaskManager_8001C4F8, 0x50);
 extern "C" {
 UnkTaskManager_8001C4F8 *fn_8001C4F8(void);
 Task *fn_801EB304(UnkTaskManager_8001C4F8 *manager, int index);
+/* fn_801EB358 clears and fn_801EB364 sets the task system's flag at 0x805EE1DC, which
+ * fn_8004EC68, among others, reads; both ignore manager (behaviour from their bodies; every caller passes the
+ * manager from fn_8001C4F8). */
+void fn_801EB358(UnkTaskManager_8001C4F8 *manager);
+void fn_801EB364(UnkTaskManager_8001C4F8 *manager);
 /* True when neither the task nor any of its parents has flag 0x01 set (behaviour inferred from
  * its body). */
 bool fn_8004EAC0(Task *task);
