@@ -66,7 +66,7 @@ CHECK_SIZEOF(ControlBase, 0x14);
  * named after Player::Shadow::ShadowControl's implementation (0x800AECC8). The controller's
  * fn_8009F398 calls that slot with the id of the arguments it is given and makes the result its
  * current control, so the slot returns the new control for an id (parameter and result types
- * inferred from that call). The destructor and the vtable are elsewhere. */
+ * inferred from that call). The destructor and the vtable are in Game/PlayerShadowControl.cpp. */
 class Factory {
   public:
     virtual ~Factory();

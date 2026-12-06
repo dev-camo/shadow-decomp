@@ -3047,6 +3047,7 @@ config.libs = [
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowExecuter.cpp", cflags=cflags_game_cpp),
             # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the
             # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), 103 of the 110 bodies have

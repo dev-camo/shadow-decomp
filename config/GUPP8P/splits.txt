@@ -201,6 +201,13 @@ Game/PlayerShadowBehavior.cpp:
 	.sdata      start:0x805E5B10 end:0x805E5B48
 	.sbss       start:0x805EF668 end:0x805EF670
 
+Game/PlayerShadowControl.cpp:
+	.text       start:0x800AEEF8 end:0x800AF5BC
+	.rodata     start:0x804B4408 end:0x804B45D0
+	.data       start:0x80522EF0 end:0x80522F68
+	.sdata      start:0x805E5B48 end:0x805E5B80
+	.sbss       start:0x805EF670 end:0x805EF678
+
 Game/PlayerShadowExecuter.cpp:
 	.text       start:0x800AF5BC end:0x800B03D8
 	.rodata     start:0x804B45D0 end:0x804B4708
