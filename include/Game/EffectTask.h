@@ -30,8 +30,9 @@ CHECK_SIZEOF(EffectTask, 0x30);
 } // namespace Effect
 
 extern "C" {
-/* Allocates and returns a new Effect::PJS::EffectDrawFullScreenShimmerTask under parent
- * (behaviour from its body). */
+/* Allocates and returns a new Effect::PJS::EffectDrawFullScreenShimmerTask under parent, or returns
+ * 0 on allocation failure (the original tests the 0x30-byte allocation at USA (GUPE8P) 0x801D1E80
+ * and skips the constructor at 0x801D1E8C when null; behaviour from its body). */
 Effect::PJS::EffectDrawFullScreenShimmerTask *fn_801D1E64(Task *parent);
 }
 
