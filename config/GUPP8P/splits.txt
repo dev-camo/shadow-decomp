@@ -1755,6 +1755,13 @@ Game/LineTarget.cpp:
 	.sdata      start:0x805E9DA0 end:0x805E9DC8
 	.sdata2     start:0x805F70D0 end:0x805F70D8
 
+Game/PickupCharInfo.cpp:
+	.text       start:0x801E444C end:0x801E48B4
+	.rodata     start:0x804D22B0 end:0x804D22D0
+	.data       start:0x8053EA08 end:0x8053EA48
+	.sdata      start:0x805E9DF0 end:0x805E9E00
+	.sbss       start:0x805F0AA0 end:0x805F0AA8
+
 Game/fn_801E45A4.cpp:
 	.text       start:0x801E48B4 end:0x801E4A58
 	.rodata     start:0x804D22D0 end:0x804D22E8
@@ -5106,18 +5113,6 @@ Game/fn_801E2E30.cpp:
 	.sdata      start:0x805E9DC8 end:0x805E9DF0
 	.sbss       start:0x805F0A98 end:0x805F0AA0
 	.sdata2     start:0x805F70D8 end:0x805F70E8
-
-Game/PickupCharInfo.cpp:
-	.text       start:0x801E444C end:0x801E48B4
-	.rodata     start:0x804D22B0 end:0x804D22D0
-	.data       start:0x8053EA08 end:0x8053EA48
-	.sdata      start:0x805E9DF0 end:0x805E9E00
-	.sbss       start:0x805F0AA0 end:0x805F0AA8
-
-Game/fn_801E45A4.cpp:
-	.text       start:0x801E48B4 end:0x801E4A58
-	.rodata     start:0x804D22D0 end:0x804D22E8
-	.sdata2     start:0x805F70E8 end:0x805F7100
 
 Game/FlyTypeExecuter.cpp:
 	.text       start:0x801EC5C8 end:0x801ECFA8

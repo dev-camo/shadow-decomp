@@ -51,18 +51,19 @@ extern "C" {
 /* Returns the table, constructing it on first use (behaviour inferred). */
 UnkCharInfoTable_800DDF20 *fn_800DDF20(void);
 /* Returns the first entry of a list of the table's character infos whose word at 0x50 (the
- * constructor argument) equals value, or null when there is none (behaviour inferred). */
+ * constructor argument) equals value, or null when there is none (behaviour inferred). Requires
+ * a non-null table and assumes every unexpired entry locks to a non-null CharInfo. */
 UnkCharInfoNode_801DCB14 *fn_801DCB14(UnkCharInfoTable_800DDF20 *table, int value);
 /* Adds charInfo to the table, and removes it again (behaviour inferred; the Tornado and Monster
  * gadgets add their character info when they are constructed and remove it when they are
- * destroyed). fn_801DCD8C requires charInfo->field_0x5C in [0, 7], writes the allocated slot index
- * to charInfo->field_0x58, links the node at the tail of field_0x1000[field_0x5C], and returns
- * false when no expired slot exists in field_0x0. fn_801DCCF4 requires charInfo->field_0x58 to
- * index a linked node in field_0x0 (non-null prev) and charInfo->field_0x5C in [0, 7] when
- * unlinking the tail. */
+ * destroyed). Both require a non-null table and a non-null charInfo. fn_801DCD8C requires
+ * charInfo->field_0x5C in [0, 7], writes the allocated slot index to charInfo->field_0x58, links
+ * the node at the tail of field_0x1000[field_0x5C], and returns false when no expired slot exists
+ * in field_0x0. fn_801DCCF4 requires charInfo->field_0x58 to index a linked node in field_0x0
+ * (non-null prev) and charInfo->field_0x5C in [0, 7] when unlinking the tail. */
 bool fn_801DCD8C(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> charInfo);
 void fn_801DCCF4(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> charInfo);
-/* Resets every weak pointer in field_0x1080 (behaviour from its body). */
+/* Resets every weak pointer in field_0x1080 (behaviour from its body; requires non-null table). */
 void fn_801DCCA8(UnkCharInfoTable_800DDF20 *table);
 }
 
