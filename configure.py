@@ -3284,6 +3284,7 @@ config.libs = [
             Object(Matching, "Game/PJSLauncher.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiantLantern.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravityChangeSwitch.cpp", cflags=cflags_game_cpp),
             # 35 of 36 functions have identical words and relocations, and the data matches once

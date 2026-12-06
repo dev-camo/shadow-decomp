@@ -2,9 +2,19 @@
 #define GAME_UNKMANAGER_8006F754_H
 
 #include "boost/weak_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
 
 class CharInfo;
-class UnkManager_8006F754;
+
+/* Partial layout of UnkManager_8006F754 (placeholder name) covering field_0xC cleared by
+ * BlackBull0210CtrlUnit_MoveMotion::Update. */
+class UnkManager_8006F754 {
+  public:
+    /* 0x00 */ u8 field_0x0[0xC];
+    /* 0x0C */ u8 field_0xC;
+};
+CHECK_OFFSETOF(UnkManager_8006F754, field_0xC, 0xC);
 
 /* Character lookup interface; class and method names are unknown. */
 extern "C" {
