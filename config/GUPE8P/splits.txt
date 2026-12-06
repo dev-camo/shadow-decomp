@@ -1785,6 +1785,12 @@ Game/GoalMission.cpp:
 	.data       start:0x8053E438 end:0x8053E490
 	.sdata      start:0x805E8F10 end:0x805E8F20
 
+Game/EnemyMission.cpp:
+	.text       start:0x801F398C end:0x801F3C08
+	.rodata     start:0x804D31B0 end:0x804D31F8
+	.data       start:0x8053E490 end:0x8053E530
+	.sdata      start:0x805E8F20 end:0x805E8F38
+
 Game/ElecCoreProgram.cpp:
 	.text       start:0x801F4498 end:0x801F6488
 	.ctors      start:0x804A9DF8 end:0x804A9DFC
