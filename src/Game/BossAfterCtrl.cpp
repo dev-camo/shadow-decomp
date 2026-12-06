@@ -1,0 +1,54 @@
+/* BossAfterCtrl (class name from RTTI): a task that BossCtrl's object creates for a boss, with its
+ * object UnkBossAfterCtrlImpl_801F1E1C (placeholder name). File name inferred from the class.
+ * Method and member names are inferred. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
+#include "Game/BossAfterCtrl.h"
+#include "Game/BossCtrlUnit.h"
+#include "Game/BossVarParam.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkPtrList_80028B30.h"
+#include "boost/shared_ptr.hpp"
+
+/* Update walks the variables' control unit list and updates the units whose field_0x4 is 3, which
+ * BossCtrl's object does not update, removing each one whose Update returns true (behaviour
+ * inferred). It does not test the list pointer, which BossCtrl's object clears in its destructor. */
+class UnkBossAfterCtrlImpl_801F1E1C {
+  public:
+    UnkBossAfterCtrlImpl_801F1E1C(BossVarParam *param);
+    /* Empty, but declared: checked_delete<UnkBossAfterCtrlImpl_801F1E1C> (USA (GUPE8P) 0x801F1C88)
+     * tests the pointer before calling operator delete, as the compiler does here when the class
+     * has a destructor; without one it inlines a bare operator delete call into ~scoped_ptr. */
+    ~UnkBossAfterCtrlImpl_801F1E1C() {}
+    void Update(float arg);
+
+    /* 0x00 */ BossVarParam *m_param;
+};
+CHECK_SIZEOF(UnkBossAfterCtrlImpl_801F1E1C, 0x4);
+
+UnkBossAfterCtrlImpl_801F1E1C::UnkBossAfterCtrlImpl_801F1E1C(BossVarParam *param)
+    : m_param(param) {}
+
+void UnkBossAfterCtrlImpl_801F1E1C::Update(float arg) {
+    UnkPtrList_80028B30<BossCtrlUnit>::Iterator it(m_param->m_ctrlUnits->Begin());
+
+    while (it != m_param->m_ctrlUnits->End()) {
+        s32 unitPhase = (*it)->field_0x4;
+
+        if (unitPhase == 3 && (*it)->Update(arg)) {
+            m_param->m_ctrlUnits->Erase(it++);
+        } else {
+            it++;
+        }
+    }
+}
+
+BossAfterCtrl::BossAfterCtrl(Task *parent, BossVarParam *param)
+    : Task(parent), m_impl(new UnkBossAfterCtrlImpl_801F1E1C(param)) {
+    m_name = "AfterCtrl";
+}
+
+BossAfterCtrl::~BossAfterCtrl() {}
+
+void BossAfterCtrl::Update(float dt) {
+    m_impl->Update(lbl_8057D6A0.field_0x20);
+}
