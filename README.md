@@ -1,13 +1,13 @@
 Shadow the Hedgehog  
 [![Build Status]][actions] [![Code Progress]][progress] [![Data Progress]][progress]
 =============
-[<img src="https://dev-camo.github.io/shadow-decomp/svg/overview-512x256.svg" width="512" height="256">][progress]
+[<img src="https://shadow-decomp-r2.camo.dev/svg/overview-512x256.svg" width="512" height="256">][progress]
 =============
 
 [Build Status]: https://github.com/dev-camo/shadow-decomp/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/dev-camo/shadow-decomp/actions/workflows/build.yml
-[Code Progress]: https://dev-camo.github.io/shadow-decomp/svg/badges/code.svg
-[Data Progress]: https://dev-camo.github.io/shadow-decomp/svg/badges/data.svg
+[Code Progress]: https://shadow-decomp-r2.camo.dev/svg/badges/code.svg
+[Data Progress]: https://shadow-decomp-r2.camo.dev/svg/badges/data.svg
 [progress]: https://dev-camo.github.io/shadow-decomp/
 
 A work-in-progress decompilation of Shadow the Hedgehog.

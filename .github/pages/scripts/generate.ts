@@ -30,16 +30,22 @@ interface CliArgs {
   commitMessage?: string;
   commitTimestamp?: string;
   liveBaseUrl?: string;
+  reseed: boolean;
 }
 
 function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = {
     reportsDir: path.resolve(PAGES_ROOT, "..", "..", "build"),
     outDir: path.resolve(PAGES_ROOT, "public"),
+    reseed: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
+    if (flag === "--reseed") {
+      args.reseed = true;
+      continue;
+    }
     const next = argv[i + 1];
     if (!next) continue;
     switch (flag) {
@@ -259,7 +265,7 @@ async function main(): Promise<void> {
 
     const liveHistory = await fetchLiveHistory(args.liveBaseUrl, version.id);
     const seedHistory =
-      liveHistory.length === 0
+      args.reseed || liveHistory.length === 0
         ? await fetchSeedHistory(config.seedHistoryUrlTemplate, version.id)
         : [];
     const currentHistoryEntry: HistoryEntry = {

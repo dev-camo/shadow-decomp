@@ -1,5 +1,6 @@
 import { GitCommitHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import projectConfig from "../project.config.json";
 import { CategoryPanel } from "./components/CategoryPanel.tsx";
 import { CodeMapCanvas, type ExplorerTab } from "./components/CodeMapCanvas.tsx";
 import { Header } from "./components/Header.tsx";
@@ -15,6 +16,12 @@ import type {
   UnitFunctionsMap,
   VersionSummary,
 } from "./lib/types.ts";
+
+const DATA_BASE_URL = (
+  import.meta.env.VITE_DATA_BASE_URL ??
+  projectConfig.dataBaseUrl ??
+  "."
+).replace(/\/+$/, "");
 
 function getParam(key: string): string | null {
   return new URLSearchParams(window.location.search).get(key);
@@ -76,7 +83,7 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("./data/manifest.json")
+    fetch(`${DATA_BASE_URL}/data/manifest.json`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<SiteManifest>;
@@ -105,13 +112,13 @@ export function App() {
     setFunctionsMap(null);
 
     Promise.all([
-      fetch(`./data/${activeVersion}/summary.json`).then(
+      fetch(`${DATA_BASE_URL}/data/${activeVersion}/summary.json`).then(
         (r) => r.json() as Promise<VersionSummary>,
       ),
-      fetch(`./data/${activeVersion}/units.json`).then(
+      fetch(`${DATA_BASE_URL}/data/${activeVersion}/units.json`).then(
         (r) => r.json() as Promise<UnitEntry[]>,
       ),
-      fetch(`./data/${activeVersion}/history.json`).then(
+      fetch(`${DATA_BASE_URL}/data/${activeVersion}/history.json`).then(
         (r) => r.json() as Promise<HistoryEntry[]>,
       ),
     ])
@@ -135,7 +142,7 @@ export function App() {
     if (!selectedUnitName || !activeVersion || functionsMap !== null) return;
     let cancelled = false;
     setLoadingFunctions(true);
-    fetch(`./data/${activeVersion}/functions.json`)
+    fetch(`${DATA_BASE_URL}/data/${activeVersion}/functions.json`)
       .then((r) => r.json() as Promise<UnitFunctionsMap>)
       .then((data) => {
         if (!cancelled) {
