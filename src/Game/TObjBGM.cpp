@@ -122,8 +122,9 @@ static TObjBGM *s_bgm[2] = {0, 0};
 static void *s_bgmWork[2] = {0, 0};
 static TObjSERIF *s_serif[2] = {0, 0};
 static void *s_serifWork[2] = {0, 0};
-/* The value of lbl_8057D6A0.field_0x5C at fn_801D80AC's last successful load of the voice archive;
- * 6 initially and after a failed load, fn_801D83AC or fn_801D830C (name inferred). */
+/* The value of lbl_8057D6A0.field_0x58.field_0x4 at fn_801D80AC's last successful load of the
+ * voice archive; 6 initially and after a failed load, fn_801D83AC or fn_801D830C (name
+ * inferred). */
 static s32 s_loadedVoiceArchive = 6;
 static const char *s_voiceFileJ = "PRS_VOICE_J.afs";
 static const char *s_voiceFileE = "PRS_VOICE_E.afs";
@@ -178,7 +179,7 @@ void fn_801D80AC(void) {
      * fn_801D7DA0, fn_801D7B28, fn_801D76A0, fn_801D75B0, fn_801D756C) never run. */
     lbl_805EF978 = 0;
     lbl_805EF979 = 0;
-    if (s_loadedVoiceArchive != lbl_8057D6A0.field_0x5C) {
+    if (s_loadedVoiceArchive != lbl_8057D6A0.field_0x58.field_0x4) {
         if (lbl_8057D6A0.field_0x40 == 0) {
             ADXF_LoadPartitionNw(0, s_voiceFileJ, 0, s_voicePartition);
         } else {
@@ -188,7 +189,7 @@ void fn_801D80AC(void) {
         for (;;) {
             Sint32 stat = ADXF_GetPtStat(0);
             if (stat == ADXF_STAT_READEND) {
-                s_loadedVoiceArchive = lbl_8057D6A0.field_0x5C;
+                s_loadedVoiceArchive = lbl_8057D6A0.field_0x58.field_0x4;
                 break;
             }
             if (stat == ADXF_STAT_ERROR) {
