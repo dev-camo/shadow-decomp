@@ -7,6 +7,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class UnkCameraParams_8000B31C;
+
 /* The record that the camera manager passes to the camera mode's virtual functions (placeholder
  * name after 0x801CCBF4, where the manager copies the shared pointer that holds it; the original
  * class is not established). Its first two words hold a shared pointer to the camera mode that the
@@ -389,7 +391,7 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
  * destroys that one. */
 boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
 fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
-            int arg3, int arg4);
+            const UnkCameraParams_8000B31C *arg3, int arg4);
 void fn_8026F444(boost::shared_ptr<UnkCameraModeEntry_801CCBF4> &entry);
 }
 
