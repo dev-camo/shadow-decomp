@@ -1551,6 +1551,7 @@ config.libs = [
             # arguments of fn_8040BAC4 in the other order (2 words). The 4-byte difference moves the
             # functions from 0x8015E570 to 0x8015F018 by 4. Normal builds use the original object.
             Object(NonMatching, "Game/GadgetCrash3D.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8015F5D8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecurityLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Catapult.cpp", cflags=cflags_game_cpp),
