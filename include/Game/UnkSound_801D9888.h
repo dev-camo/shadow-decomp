@@ -69,8 +69,13 @@ class UnkSound_801D9888 {
     /* Stores voice in field_0x0 unless it is negative, and clears the rest of the slot (field_0x1
      * and field_0x2 to -1). */
     void fn_801D9888(s8 voice);
-    /* Clears the slot as fn_801D9888 does and keeps field_0x0. */
-    void fn_801D98FC();
+    /* Clears the slot as fn_801D9888 does and leaves field_0x0 unset. The audio manager passes it
+     * to __construct_new_array as the element constructor of its 43 slots (fn_801D6858). */
+    UnkSound_801D9888();
+    /* Empty (the copy at USA 0x801D681C in Game/AudioManagerTask.cpp). fn_801D6858 passes it to
+     * __construct_new_array and the delete[] in fn_801D6760 passes it to __destroy_new_array, so
+     * the class declares a destructor: without one the array would be built without a destructor. */
+    ~UnkSound_801D9888() {}
 
     /* The constant 0x80 that fn_801D898C ORs into field_0x9 when the sound starts (placeholder
      * name: what the bit means is not known). */
@@ -100,15 +105,15 @@ class UnkSound_801D9888 {
     /* 0x18 */ const void *field_0x18;
     /* Names inferred from their use: fn_801D956C and fn_801D9688 copy the position argument into
      * m_position, fn_801D9068, fn_801D9214, fn_801D93FC and fn_801D9608 measure from it, and
-     * fn_801D978C, fn_801D9888 and fn_801D98FC clear it. fn_801D978C stores the record it is given
-     * in m_entry; fn_801D898C, fn_801D95A4, fn_801D9608, fn_801D9688 and fn_801D9714 read it, and
-     * fn_801D88EC, fn_801D898C, fn_801D9888 and fn_801D98FC clear it. m_entry is a record of its
-     * group's list, valid while the group stays loaded (see UnkSoundData_801D8890::fn_801D8600). Of
-     * this class's functions only fn_801D9608 tests it for null; the other readers need a live
-     * record (USA addresses of the reads): fn_801D898C when the sound starts (0x801D8A78) and while
-     * it counts down, for a positioned sound (0x801D8C14, 0x801D8CB4) and a volume change
-     * (0x801D8D00); fn_801D9688 with bit 0x1 of flags and a position (0x801D96D4); fn_801D95A4 and
-     * fn_801D9714 with time 0 (0x801D95B0, 0x801D9720). */
+     * fn_801D978C, fn_801D9888 and the constructor clear it. fn_801D978C stores the record it is
+     * given in m_entry; fn_801D898C, fn_801D95A4, fn_801D9608, fn_801D9688 and fn_801D9714 read it,
+     * and fn_801D88EC, fn_801D898C, fn_801D9888 and the constructor clear it. m_entry is a record
+     * of its group's list, valid while the group stays loaded (see
+     * UnkSoundData_801D8890::fn_801D8600). Of this class's functions only fn_801D9608 tests it for
+     * null; the other readers need a live record (USA addresses of the reads): fn_801D898C when the
+     * sound starts (0x801D8A78) and while it counts down, for a positioned sound (0x801D8C14,
+     * 0x801D8CB4) and a volume change (0x801D8D00); fn_801D9688 with bit 0x1 of flags and a
+     * position (0x801D96D4); fn_801D95A4 and fn_801D9714 with time 0 (0x801D95B0, 0x801D9720). */
     /* 0x1C */ Fn8040Vector3 m_position;
     /* 0x28 */ float field_0x28;                /* the record's distance (fn_801D9BCC) */
     /* 0x2C */ float field_0x2C;                /* the last distance to player 0 (fn_801D9068) */

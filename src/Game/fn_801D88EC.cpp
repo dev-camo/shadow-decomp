@@ -13,7 +13,7 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
-void UnkSound_801D9888::fn_801D98FC() {
+UnkSound_801D9888::UnkSound_801D9888() {
     field_0x1 = -1;
     field_0x2 = -1;
     field_0x3 = 0;
