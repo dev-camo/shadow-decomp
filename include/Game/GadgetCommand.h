@@ -24,7 +24,7 @@ class GadgetCommand : public CharCommand {
   public:
     GadgetCommand(int id, int arg1) : CharCommand(id, arg1) {}
     virtual ~GadgetCommand();
-    virtual const char *fn_801D9CA8(); /* 0x8015D708 */
+    virtual const char *fn_801D9CA8() const; /* 0x8015D708 */
 };
 CHECK_SIZEOF(GadgetCommand, 0x14);
 
