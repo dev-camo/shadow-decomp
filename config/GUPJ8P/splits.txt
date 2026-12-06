@@ -1490,6 +1490,9 @@ Game/SetCameraDataManager.cpp:
 	.rodata     start:0x804CF6D8 end:0x804CF7A8
 	.sdata2     start:0x805F62E8 end:0x805F62F0
 
+Game/fn_801C88A8.cpp:
+	.text       start:0x801C8C0C end:0x801C9668
+	.sdata2     start:0x805F62F0 end:0x805F62F8
 Game/fn_801CF520.cpp:
 	.text       start:0x801CF884 end:0x801CFAB4
 	.sdata      start:0x805E8DF0 end:0x805E8DF8
