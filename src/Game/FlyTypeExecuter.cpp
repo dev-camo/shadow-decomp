@@ -40,7 +40,14 @@ void FlyTypeExecuter::Update(float) {
  * - Player::Executer's fn_800A78FC;
  * - ids 7, 8 and 0x101 set the bit; id 7 (DamageCommand) first passes fn_800A7F14
  *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18;
- * - the command's fn_801D9CFC with the player's weak pointer at 0x260. */
+ * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
+ * Commands with other ids are not marked by the last switch and reach the last step unless the bit
+ * was set on arrival or by an earlier step.
+ * A command with id 7 that gets to the last switch must be a DamageCommand or derived from it: the
+ * id does not establish its dynamic type, and the handler casts it with a reference dynamic_cast
+ * (__dynamic_cast with its reference flag, called at USA (GUPE8P) 0x801EC480) whose result it uses
+ * without a test. When the cast fails, the runtime throws (__throw at 0x803A0CF4) and the handler
+ * does not catch it. */
 void FlyTypeExecuter::fn_801EC308(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         fn_80078D10(m_player.get());
