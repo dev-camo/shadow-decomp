@@ -1536,6 +1536,14 @@ config.libs = [
             Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
+            # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
+            # (paired-differing words + unpaired words): TObjBGM::fn_801D7088 20 + 8 in the
+            # original only (it switches on the state again inside case 1), TObjBGM::fn_801D71EC
+            # 49 + 1 in the candidate only (the play-time table search), fn_801D78C4 61 + 1 in the
+            # candidate only (the priority test written out three times) and fn_801D7A50 11 + 0
+            # (r29 and r30 exchanged). Data: the retained bytes agree, but the object lacks the
+            # original's trailing zero padding (in all three regions: 6 bytes of .rodata, 4 of
+            # .data, 4 of .sdata, 6 of .sbss, 7 of .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),

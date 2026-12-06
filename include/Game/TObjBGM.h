@@ -27,7 +27,11 @@ void fn_801D80AC(void);
 void fn_801D7FF0(void);
 /* Resets the BGM and the voice tasks: stops them and restores their initial state. */
 void fn_801D7F74(void);
-/* Copies name into BGM task 0 and starts it. */
+/* Copies name into BGM task 0 and starts it.
+ * name is stored by TObjBGM::fn_801D7194: a null name skips the copy, so the start uses the file
+ * name the task already holds (nothing starts when that name is empty); a non-null name must be a
+ * terminated string of at most 31 characters (the strcpy at USA 0x801D71D0 copies it into a
+ * 0x20-byte member). */
 void fn_801D7F2C(const char *name);
 /* Returns the file name of BGM task 0, or null when there is no task or its name is empty. */
 const char *fn_801D7ED8(void);
@@ -35,7 +39,11 @@ const char *fn_801D7ED8(void);
 void fn_801D7EAC(void);
 /* Copies name into BGM task 1, starts it and switches BGM task 0 to state 6 with fn_801D7088
  * (muting it at once while it is still starting). When lbl_805EF978 is 1 it stops both tasks first
- * and leaves task 0 stopped instead. */
+ * and leaves task 0 stopped instead.
+ * name is stored by TObjBGM::fn_801D7194: a null name skips the copy, so the start uses the file
+ * name the task already holds (nothing starts when that name is empty); a non-null name must be a
+ * terminated string of at most 31 characters (the strcpy at USA 0x801D71D0 copies it into a
+ * 0x20-byte member). */
 void fn_801D7E10(const char *name);
 /* Stops BGM task 1 and, unless lbl_805EF978 is 1, switches BGM task 0 from fading out (state 6)
  * to fading in (state 5). */
@@ -75,7 +83,11 @@ void fn_801D76A0(void);
  * otherwise) and calls fn_801D80AC when BGM task 0 existed at entry. */
 void fn_801D763C(int mono);
 /* Copies name into BGM task 1 and starts it; when lbl_805EF978 is 1 it stops both tasks first.
- * Otherwise, unlike fn_801D7E10, it leaves task 0 as it is. */
+ * Otherwise, unlike fn_801D7E10, it leaves task 0 as it is.
+ * name is stored by TObjBGM::fn_801D7194: a null name skips the copy, so the start uses the file
+ * name the task already holds (nothing starts when that name is empty); a non-null name must be a
+ * terminated string of at most 31 characters (the strcpy at USA 0x801D71D0 copies it into a
+ * 0x20-byte member). */
 void fn_801D75B0(const char *name);
 /* Stops BGM task 1. */
 void fn_801D756C(void);
