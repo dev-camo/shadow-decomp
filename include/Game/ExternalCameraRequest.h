@@ -24,7 +24,9 @@ class UnkCameraParams_8000B31C {
 
     /* 0x00 */ float field_0x0;
     /* 0x04 */ float field_0x4;
-    /* 0x08 */ u8 field_0x8[0x2C - 0x8];
+    /* 0x08 */ u32 field_0x8;
+    /* 0x0C */ u32 field_0xC[4];
+    /* 0x1C */ u32 field_0x1C[4];
 };
 CHECK_SIZEOF(UnkCameraParams_8000B31C, 0x2C);
 

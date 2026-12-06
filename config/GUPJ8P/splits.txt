@@ -1480,6 +1480,11 @@ Game/PJSCameraCollision.cpp:
 	.sbss       start:0x805EFF10 end:0x805EFF20
 	.sdata2     start:0x805F62D0 end:0x805F62D8
 
+Game/SetCameraDataManager.cpp:
+	.text       start:0x801C80A0 end:0x801C8C0C
+	.rodata     start:0x804CF6D8 end:0x804CF7A8
+	.sdata2     start:0x805F62E8 end:0x805F62F0
+
 Game/AdjustLinerLocal.cpp:
 	.text       start:0x801CFAB4 end:0x801CFE8C
 	.rodata     start:0x804CF990 end:0x804CF9D8
