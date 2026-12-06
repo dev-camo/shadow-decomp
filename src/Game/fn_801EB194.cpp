@@ -20,8 +20,6 @@ void fn_801EB194(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB22C(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB2C4(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
-void fn_801EB358(void);
-void fn_801EB364(void);
 void fn_801EB370(UnkTaskManager_8001C4F8 *manager, float dt);
 }
 
@@ -50,11 +48,11 @@ void fn_801EB370(UnkTaskManager_8001C4F8 *manager, float dt) {
     }
 }
 
-void fn_801EB364(void) {
+void fn_801EB364(UnkTaskManager_8001C4F8 *) {
     lbl_805EE1DC = 1;
 }
 
-void fn_801EB358(void) {
+void fn_801EB358(UnkTaskManager_8001C4F8 *) {
     lbl_805EE1DC = 0;
 }
 

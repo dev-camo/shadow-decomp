@@ -1804,6 +1804,14 @@ Game/LineTarget.cpp:
 	.sdata      start:0x805E8CF0 end:0x805E8D18
 	.sdata2     start:0x805F6048 end:0x805F6050
 
+Game/fn_801E2E30.cpp:
+	.text       start:0x801E2E30 end:0x801E413C
+	.rodata     start:0x804D11E0 end:0x804D1200
+	.data       start:0x8053D8A0 end:0x8053D900
+	.sdata      start:0x805E8D18 end:0x805E8D40
+	.sbss       start:0x805EF9F0 end:0x805EF9F8
+	.sdata2     start:0x805F6050 end:0x805F6060
+
 Game/Target.cpp:
 	.text       start:0x801E7094 end:0x801E769C
 	.rodata     start:0x804D26E0 end:0x804D2758

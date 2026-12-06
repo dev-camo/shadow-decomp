@@ -1,0 +1,22 @@
+#ifndef GAME_FN_803560C8_H
+#define GAME_FN_803560C8_H
+
+#include <dolphin/types.h>
+
+/* Button tests of the file around 0x803560C8 (placeholder header and names; behaviour from their
+ * bodies, parameter types and meanings inferred). Both look up the three masks of entry set in
+ * the table that the pointer at 0x805F0E3C refers to (set indexes it without a range check; the
+ * valid range is unknown, TPauseManager passes 0 and 1) and test them against a word of element
+ * pad of fn_80051734's object (pad must be 0 to 5). Zero masks are skipped; a non-zero mask
+ * counts as pressed when all its bits are set in the word, or when its bits 0x3C0 or its bits
+ * 0x3C0000 are not zero and all set. */
+extern "C" {
+/* True when one of the masks is pressed in the element's word at 0x0. */
+bool fn_803560C8(int set, u32 pad);
+/* True when one of the masks is pressed in the element's word at 0x8. For set 1 it then also
+ * stores at 0x805F0E38 the index of each of elements 0 and 1 in which that mask is pressed (the
+ * last one wins). */
+bool fn_80356260(int set, u32 pad);
+}
+
+#endif

@@ -6,7 +6,7 @@
 #include "Game/Task.h"
 #include "layout_check.h"
 
-/* The two selection words at 0x34 of TPauseManager (placeholder name). They are one record: the
+/* The two selection words (placeholder name) at 0x34 of TPauseManager. They are one record: the
  * constructors of folderPause and folderStoryRoute copy it whole, loading both words before storing
  * either. The array member is inferred. */
 struct UnkPair_800BADE8 {
@@ -19,35 +19,66 @@ struct UnkPair_800BADE8 {
 };
 CHECK_SIZEOF(UnkPair_800BADE8, 0x8);
 
-/* TPauseManager (class name and bases from RTTI): the 0x58-byte task whose address fn_800BADE8
- * returns from a static pointer. fn_801E3F24, the only function that sets the pointer, allocates
+/* TPauseManager (class name and bases from RTTI): the 0x58-byte task that opens and runs the pause
+ * menu. fn_801E3F24, the only function that sets the static pointer fn_800BADE8 returns, allocates
  * it and runs its constructor (0x801E3FF4 in the USA release), which installs its vtable at 0x18
- * with HandleUser's part at 0x28. Only the word at 0x30, the record at 0x34 and the bytes at 0x3D
- * and 0x4D are mapped. */
+ * with HandleUser's part at 0x28. Update (0x801E3BBC) runs the state machine in field_0x30. Member
+ * names are placeholders; their meanings are inferred from the code that uses them. */
 class TPauseManager : public Task, public HandleUser {
   public:
     TPauseManager(Task *parent);
     virtual ~TPauseManager();
     virtual void Update(float dt);
 
-    /* WarpHole's ManagerTask sets it to 0 while it takes a character's control; its destructor
+    /* The state that Update switches on (it handles 0 to 9; other values only reach the per-frame
+     * resets). 0: calls fn_801E2E88 when the byte at 0x805EF9F0 is set; 1: opens the pause menu for
+     * the pad fn_801E3A28 returns; 2 and 3: the pause menu of the first or second pad
+     * (fn_801E3404); 4: back to 2 when fn_801E3260 returns true; 5 and 6: act on fn_801E31E8 and
+     * fn_801E3120; 7: calls fn_801E2E30 when the byte at 0x805EF9F0 is set, otherwise
+     * fn_801E30C4; 8: stores 1 in field_0x48 and goes to 7; 9: once fn_803560C8 returns false for
+     * set 1 and the pad in field_0x50, calls fn_801E2EDC, goes to 1 and requests action 3.
+     * WarpHole's ManagerTask sets it to 0 while it takes a character's control; its destructor
      * sets it to 1, and its update does so when fn_802E5810 returns false. The SAVEPOINT gadget
-     * sets it to 0 when it opens a SavePointSelectTask and to 1 in that task's cancel callback
-     * (meaning unknown). folderPause opens while it is 2 or 3 and folderStoryRoute while it is
-     * 4. */
+     * sets it to 0 when it opens a SavePointSelectTask and to 1 in that task's cancel callback.
+     * folderPause opens while it is 2 or 3 and folderStoryRoute while it is 4. */
     /* 0x30 */ s32 field_0x30;
     /* 0x34 */ UnkPair_800BADE8 field_0x34;
-    /* 0x3C */ u8 field_0x3C[0x3D - 0x3C];
-    /* When it is clear, folderPause hides the "restart" node of the pause text and places the
-     * "resume" and "quit" nodes for two entries (meaning unknown). */
+    /* While it is set, Update skips the state machine and the per-frame resets after it; the
+     * constructor clears it and nothing in this file sets it. */
+    /* 0x3C */ u8 field_0x3C;
+    /* fn_801E2F88 sets it when the byte at 0xB2 of lbl_8057D6A0 is clear and fn_8016EF84 returns a
+     * positive value for the address of the word at 0x20 of entry 0 of fn_80079808's manager, and
+     * clears it otherwise. While it is clear, fn_801E3404 skips entry 1 of the pause text, and folderPause
+     * hides the "restart" node of the pause text and places the "resume" and "quit" nodes for
+     * two entries. */
     /* 0x3D */ u8 field_0x3D;
-    /* 0x3E */ u8 field_0x3E[0x4D - 0x3E];
-    /* When its projects are loaded and the object exists, TGiPause's update sets it to 0 when the
-     * update of its folderPause or its folderStoryRoute returns true, otherwise to 1; without
-     * loaded projects the update only sets the task's finished flag and leaves it unchanged
-     * (meaning unknown). */
+    /* fn_801E2F88 clears it; Update plays sound 0xE000 and sets it once field_0x40 has counted down
+     * to 0 or less. */
+    /* 0x3E */ u8 field_0x3E;
+    /* The time left before that sound: fn_801E2F88 stores 0.2 and Update subtracts dt while
+     * field_0x3E is clear. */
+    /* 0x40 */ float field_0x40;
+    /* The constructor stores 0 and -1 in these halfwords; nothing in this file reads them. */
+    /* 0x44 */ u16 field_0x44;
+    /* 0x46 */ s16 field_0x46;
+    /* A request for fn_801E3EC4, which sets the task system's flag for 1, clears it for 2 and then
+     * stores 0. fn_801E2E88 and state 8 store 1; fn_801E2E30, fn_801E2EDC and fn_801E30C4 store
+     * 2. */
+    /* 0x48 */ s32 field_0x48;
+    /* fn_801E2F88 sets it; fn_801E2F28 plays sound 0xE001 when it is set and clears it. */
+    /* 0x4C */ u8 field_0x4C;
+    /* The constructor sets it. When its projects are loaded and the object exists, TGiPause's
+     * update sets it to 0 when the update of its folderPause or its folderStoryRoute returns true,
+     * otherwise to 1; without loaded projects the update only sets the task's finished flag and
+     * leaves it unchanged. fn_801E3404, fn_801E3A28 and fn_801E3260 read input only while it is
+     * set. */
     /* 0x4D */ u8 field_0x4D;
-    /* 0x4E */ u8 field_0x4E[0x58 - 0x4E];
+    /* The pad index (an element index of fn_80051734's object) of the menu: Update copies word 0
+     * or 1 of that object's field_0x11C here in states 2 and 3. */
+    /* 0x50 */ u32 field_0x50;
+    /* fn_801E3B40 stores 1 or 0 here; fn_801E3A28 returns it when it is not negative, and Update
+     * stores -1 at the end of each frame it runs the state machine. */
+    /* 0x54 */ s32 field_0x54;
 };
 CHECK_SIZEOF(TPauseManager, 0x58);
 
@@ -56,13 +87,71 @@ CHECK_SIZEOF(TPauseManager, 0x58);
 extern TPauseManager *lbl_805EF9F4;
 
 extern "C" {
+/* Returns lbl_805EF9F4 (placeholder name; defined in folderPause.cpp). */
 TPauseManager *fn_800BADE8(void);
-/* Clears byte 0x180A of the object fn_8003A840 returns and, when the byte at 0x4C is set, plays
- * sound 0xE001 through fn_801D560C and clears the byte (behaviour inferred from its body). */
-void fn_801E2F28(TPauseManager *manager);
-/* Stores 2 at 0x48, clears byte 0x84 of lbl_8057D6A0, calls fn_801D51EC with the sound manager
- * and clears byte 0xB5 of lbl_8057D6A0 (behaviour inferred from its body). */
+
+/* The functions of TPauseManager's file that are not members (placeholder names; behaviour from
+ * their bodies). Every one that takes the manager dereferences it without a null test. */
+/* Called by state 7: clears byte 0x84 of lbl_8057D6A0, stores 1 in field_0x30 and 2 in
+ * field_0x48, passes lbl_8057D6A0's record at 0xA8 and false to fn_80203970 and requests action
+ * 3. */
+void fn_801E2E30(TPauseManager *manager);
+/* Called by state 0: sets byte 0x84 of lbl_8057D6A0, stores 7 in field_0x30 and 1 in
+ * field_0x48, passes the record at 0xA8 and true to fn_80203970 and requests action 5. */
+void fn_801E2E88(TPauseManager *manager);
+/* Stores 2 in field_0x48, clears byte 0x84 of lbl_8057D6A0, calls fn_801D51EC with the sound
+ * manager and clears byte 0xB5 of lbl_8057D6A0. */
 void fn_801E2EDC(TPauseManager *manager);
+/* Clears byte 0x180A of the object fn_8003A840 returns and, when field_0x4C is set, plays sound
+ * 0xE001 through fn_801D560C and clears field_0x4C. */
+void fn_801E2F28(TPauseManager *manager);
+/* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
+ * sets the task system's flag, the bytes 0x84 and 0xB5 of lbl_8057D6A0 and 0x180A of
+ * fn_8003A840's object, starts the sound timer, calls fn_801D520C with the sound manager, sets
+ * field_0x4C and requests action 5. */
+void fn_801E2F88(TPauseManager *manager);
+/* Stores 2 in field_0x48 and 8 in field_0x30 when fn_8040D4AC returns an object for index 0 of
+ * fn_80177D1C's manager and that object's halfword at 0x2 is 0x47. */
+void fn_801E30C4(TPauseManager *manager);
+/* Asks fn_802E58B4 about id 0x14 for the pad in field_0x50. For the answer 2 it stores 2 in the
+ * word at 0x10 of fn_80074470's manager, requests action 10 (after copying a word into
+ * fn_800BB74C's object) when the byte at 0x125 of lbl_8057D6A0 is set and action 0x10 otherwise,
+ * and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
+int fn_801E3120(TPauseManager *manager);
+/* Asks fn_802E58B4 about id 0x13 for the pad in field_0x50: requests action 7 and returns 1 for
+ * the answer 2, returns 2 for the answer 1 and 0 otherwise. */
+int fn_801E31E8(TPauseManager *manager);
+/* True when field_0x4D is set and bit 0x10 of the word at 0x8 of the first pad's element is
+ * set. */
+bool fn_801E3260(TPauseManager *manager);
+/* Unless the byte at 0x125 of lbl_8057D6A0 is set, reads field_0x48 of the stage record
+ * fn_80176C3C returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
+ * field and the selected mission icon to fn_801FAF00. */
+void fn_801E32C4(TPauseManager *manager);
+/* Acts on the selected pause text entry (word 1 of field_0x34): returns 1 for entry 0 and 3 for
+ * entry 1; for entry 2 it does what fn_801E3120 does for the answer 2 and returns 4; other values
+ * return 1. */
+int fn_801E333C(const TPauseManager *manager);
+/* One frame of the pause menu for the pad of state 2 or 3: moves the selections and returns 0 to
+ * stay, 2 to go to state 4, or fn_801E333C's result (1, 3 or 4) for a confirmed entry. */
+int fn_801E3404(TPauseManager *manager);
+/* Returns -1 unless the word at 0x8 of fn_80074470's manager is 3, its word at 0xC is 0,
+ * fn_80044E10 returns 0 and field_0x30 is not 0. Then it returns 0 when field_0x4D is set and bit
+ * 0x400 of the first pad's word at 0x8 is set, 1 when the byte at 0xB2 of lbl_8057D6A0 and
+ * field_0x4D are set and that bit of the second pad's word is set, otherwise field_0x54 when it is
+ * not negative, or -1. */
+int fn_801E3A28(TPauseManager *manager);
+/* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
+ * equals the second pad's index (word 1 of fn_80051734's field_0x11C) and 0 otherwise. */
+void fn_801E3B40(TPauseManager *manager, u32 pad);
+/* Sets the task system's flag (fn_801EB364) when field_0x48 is 1, clears it (fn_801EB358) when it
+ * is 2, and stores 0 in field_0x48. */
+void fn_801E3EC4(TPauseManager *manager);
+/* Creates the manager under the task of layer 0 and stores it in lbl_805EF9F4 when that pointer is
+ * null. */
+void fn_801E3F24(void);
+/* Calls fn_801E2F28 and fn_801E2EDC and stores 0 in field_0x30. */
+void fn_801E4094(TPauseManager *manager);
 }
 
 #endif

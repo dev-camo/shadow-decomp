@@ -56,9 +56,13 @@ class UnkObject_800BB74C {
     /* Record numbers (the index of a UnkRecord_801E5684 and of a UnkRecord_80176C3C).
      * folderStoryRoute marks the stages whose number is among them. Its line code skips the
      * numbers above 0x1B and colours the line node between the stages of each two consecutive
-     * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown; the count of 0x1C
-     * words, the space up to field_0xA4, is inferred). */
-    /* 0x0034 */ s32 field_0x34[0x1C];
+     * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown; the count of 0x1B
+     * words, the space up to field_0xA0, is inferred). */
+    /* 0x0034 */ s32 field_0x34[0x1B];
+    /* TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and fn_801E333C (pause text entry 2)
+     * store the word at 0x20 of entry 0 of fn_80079808's manager here when the byte at 0x125 of
+     * lbl_8057D6A0 is set (meaning unknown). */
+    /* 0x00A0 */ s32 field_0xA0;
     /* The constructor of the object at 0x30 clears it with fn_801E57F8, as it does
      * field_0x1710 (the type is inferred from that). */
     /* 0x00A4 */ UnkFlags_800BBDD8 field_0xA4;
