@@ -2238,6 +2238,15 @@ Game/WeaponSplitter.cpp:
 	.sdata      start:0x805EAB38 end:0x805EAB60
 	.sdata2     start:0x805F7F08 end:0x805F7F20
 
+Game/WeaponVacuumPod.cpp:
+	.text       start:0x80226024 end:0x80226D9C
+	.ctors      start:0x804AAEF0 end:0x804AAEF4
+	.rodata     start:0x804F2550 end:0x804F26E8
+	.data       start:0x80547660 end:0x80547720
+	.sdata      start:0x805EAB60 end:0x805EAB88
+	.sbss       start:0x805F0EA0 end:0x805F0EA8
+	.sdata2     start:0x805F7F20 end:0x805F7F50
+
 Game/ArkCannon.cpp:
 	.text       start:0x80226D9C end:0x80228488
 	.ctors      start:0x804AAEF4 end:0x804AAEF8

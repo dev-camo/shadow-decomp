@@ -9,6 +9,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class VacuumObject;
+
 namespace Weapon {
 
 /* Weapon::WeaponVacuumBase (class name from RTTI, with Weapon::WeaponBase as its only direct
@@ -17,7 +19,7 @@ namespace Weapon {
 class WeaponVacuumBase : public WeaponBase {
   public:
     WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int weaponType);
-    virtual ~WeaponVacuumBase();
+    virtual ~WeaponVacuumBase() {}
     virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void fn_80239CEC();
@@ -26,7 +28,7 @@ class WeaponVacuumBase : public WeaponBase {
     virtual void fn_80239C8C(int arg);
     virtual void fn_80239A34();
     virtual const Fn8040Matrix34 *fn_80277620() = 0;
-    virtual void fn_80225CA0(int arg);
+    virtual void fn_80225CA0(int arg) {}
 
     /* Non-virtual helpers defined in the WeaponVacuumBase translation unit. */
     bool fn_80239E5C();
@@ -35,7 +37,7 @@ class WeaponVacuumBase : public WeaponBase {
 
     /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
     /* 0x3C */ int field_0x3C;
-    /* 0x40 */ u8 field_0x40[0x8];
+    /* 0x40 */ boost::weak_ptr<VacuumObject> field_0x40;
     /* 0x48 */ int field_0x48;
     /* 0x4C */ int field_0x4C;
     /* 0x50 */ int field_0x50;
