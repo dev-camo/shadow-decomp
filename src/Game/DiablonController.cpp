@@ -11,15 +11,18 @@
 #include "layout_check.h"
 
 /* Boss AI desire manager (placeholder name; original class name unknown). Its constructor
- * (0x80337510) and destructor (0x80337454) manage a 4-byte handle/pointer; fn_8033735C sets the
- * slot count, fn_80337328 registers a desire by index, fn_80337300 sets a flag bit, and
- * fn_803370C8 updates all desires (behaviour inferred from callers). */
+ * (0x80337510) allocates a 0xC-byte owned state object into m_state and its destructor (0x80337454)
+ * destroys it. fn_8033735C writes directly through m_state to allocate the slot array, fn_80337328
+ * registers a desire into that slot array by index, fn_80337300 sets a flag bit, and fn_803370C8
+ * updates all desires (behaviour inferred from callers). Preconditions: the state allocation in
+ * the constructor must succeed before calling fn_8033735C, and the slot allocation in fn_8033735C
+ * must succeed before calling fn_80337328. */
 class UnkDesireManager_80337510 {
   public:
     UnkDesireManager_80337510();
     ~UnkDesireManager_80337510();
 
-    /* 0x0 */ u32 field_0x0;
+    /* 0x0 */ void *m_state;
 };
 CHECK_SIZEOF(UnkDesireManager_80337510, 0x4);
 
@@ -60,8 +63,10 @@ class Controller : public Task {
         /* 0x8 */ UnkDesireManager_80337510 m_desires;
     };
 
-    /* Preconditions: diablon must be non-null; parent may be null (forwarded to Task::Task).
-     * Stores this in diablon->m_controller until ~Controller() clears it. */
+    /* Preconditions: diablon must be non-null; parent may be null (forwarded to Task::Task);
+     * allocation of Impl (and its UnkDesireManager_80337510 state/slots) must succeed because
+     * m_impl is dereferenced immediately to store this in diablon->m_controller until
+     * ~Controller() clears it. */
     Controller(Task *parent, const boost::shared_ptr<Diablon> &diablon);
     /* Preconditions: m_impl and m_impl->m_diablon must be non-null. */
     virtual ~Controller();
