@@ -2136,6 +2136,7 @@ config.libs = [
             # r30,4(r31); stmw/lmw r30) and passes it from there (mr r4,r30).
             # Normal builds link the original object.
             Object(NonMatching, "Game/Super.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
             # fn_8016AF4C differs in 8 of its 67 words, its sprintf argument setup: the same
             # instructions and relocation targets in another order and with other registers. The

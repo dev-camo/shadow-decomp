@@ -1109,6 +1109,9 @@ Game/TFogSet.cpp:
 	.sbss       start:0x805F02F8 end:0x805F0308
 	.sdata2     start:0x805F5C30 end:0x805F5C68
 
+Game/fn_8016A9E0.cpp:
+	.text       start:0x8016ADC4 end:0x8016AE74
+
 Game/CountMission.cpp:
 	.text       start:0x8016AE74 end:0x8016B31C
 	.rodata     start:0x804C40B8 end:0x804C40E8
