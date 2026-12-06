@@ -1136,6 +1136,18 @@ Game/StageAction.cpp:
 	.sdata      start:0x805E6E98 end:0x805E6F90
 	.sbss       start:0x805EF8D8 end:0x805EF918
 
+Game/fn_80176BE4.cpp:
+	.text       start:0x80176F8C end:0x8017702C
+	.rodata     start:0x804C4E50 end:0x804C6320
+	.sdata2     start:0x805F53F8 end:0x805F546C
+
+Game/fn_80176C84.cpp:
+	.text       start:0x8017702C end:0x80177720
+	.rodata     start:0x804C6320 end:0x804C6348
+	.data       start:0x8052C448 end:0x8052C480
+	.sdata      start:0x805E6F90 end:0x805E6FB0
+	.sdata2     start:0x805F5470 end:0x805F5488
+
 Game/BossCharaColli.cpp:
 	.text       start:0x80179170 end:0x80179DAC
 	.rodata     start:0x804C66B8 end:0x804C66D8

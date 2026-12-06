@@ -1272,6 +1272,8 @@ config.libs = [
             # difference). The normal link retains the original object.
             Object(NonMatching, "Game/GadgetStageData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80176BE4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80176C84.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/fn_8040D640.cpp",

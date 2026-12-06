@@ -31,6 +31,12 @@ CHECK_SIZEOF(UnkElement_8040DD24, 0x28);
  * indexes the two words at 0x11C. The other members and the native lifetime are not recovered. */
 class UnkObject_80051734 {
   public:
+    /* Returns element index of field_0x28 (name inferred; TStageKeyNoInput::Update queries
+     * element 4 through an inline accessor that evaluates fn_80051734() before loading 0.0f). */
+    const UnkElement_8040DD24 &GetElement(int index) const {
+        return field_0x28[index];
+    }
+
     /* 0x000 */ u8 field_0x0[0x28];
     /* 0x028 */ UnkElement_8040DD24 field_0x28[6];
     /* 0x118 */ u8 field_0x118[0x11C - 0x118];
