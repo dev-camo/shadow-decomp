@@ -1,0 +1,31 @@
+#ifndef GAME_EFFECTLOCUSUSA_H
+#define GAME_EFFECTLOCUSUSA_H
+
+#include "Game/EffectLocusRW3.h"
+#include "layout_check.h"
+
+namespace SonicteamUSA {
+namespace System {
+namespace Effect {
+
+/* Original RTTI name. Extends EffectLocusRW3 with saved field_0x30 state at 0x17C (written by
+ * Update when m_commandFlags bits 1 and 2 are set, and restored when bit 1 is set, bit 2 is clear,
+ * and field_0x30 == 5). */
+class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
+  public:
+    /* Requires non-null definition when m_flags bit 0 is set after base construction. */
+    EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definition,
+                   ::Effect::System::EffectLaunchInfo *info,
+                   ::Effect::System::EffectManager *manager);
+    virtual ~EffectLocusUSA() {}
+    virtual void Update(float dt);
+
+    /* 0x17C */ int field_0x17C;
+};
+CHECK_SIZEOF(EffectLocusUSA, 0x180);
+
+} // namespace Effect
+} // namespace System
+} // namespace SonicteamUSA
+
+#endif

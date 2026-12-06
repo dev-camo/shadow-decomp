@@ -6,6 +6,7 @@
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/EffectLensFlareRW3.h"
 #include "Game/EffectLocusRW3.h"
+#include "Game/EffectLocusUSA.h"
 #include "Game/EffectObjectPJS.h"
 #include "Game/EffectParticle3DPJS.h"
 #include "Game/EffectParticleRW3.h"
@@ -53,18 +54,6 @@ class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
     /* 0x138 */ u8 field_0x138[0x13C - 0x138];
 };
 CHECK_SIZEOF(EffectRayUSA, 0x13C);
-
-class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
-  public:
-    EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definition,
-                   ::Effect::System::EffectLaunchInfo *info,
-                   ::Effect::System::EffectManager *manager);
-    virtual ~EffectLocusUSA() {}
-    virtual void Update(float dt);
-
-    /* 0x17C */ u8 field_0x17C[0x180 - 0x17C];
-};
-CHECK_SIZEOF(EffectLocusUSA, 0x180);
 
 /* 0xC-byte record initialized by fn_8002893C in EffectGlobalParamUSA (placeholder name; original
  * type name unknown). */

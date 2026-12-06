@@ -1,0 +1,125 @@
+/* Unrecovered .SNN archive resource loader helper (0x8022873C-0x802289D8, USA). Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/UnkArchive_8004CA28.h"
+#include "Game/UnkFileManager_800371D8.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include <cstring>
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+extern "C" {
+int fn_80010648(void *data);
+void *fn_80011CE8(void *data, int arg1);
+int fn_8004883C(void *obj, float step);
+void fn_800489C0(void *obj, short flag);
+void *fn_80048A44(void *obj, void *data, int arg2, int arg3, int arg4);
+}
+
+/* Placeholder type for the .SNN loader object (original class name and full extent unknown;
+ * partial layout through the filename buffer beginning at 0x12). */
+struct UnkSnnLoader_8022873C {
+    void fn_802287C4();
+
+    /* 0x00 */ void *field_0x0;
+    /* 0x04 */ void *field_0x4;
+    /* 0x08 */ void *field_0x8;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ u8 field_0x10;
+    /* 0x11 */ u8 field_0x11;
+    /* 0x12 */ char field_0x12[2];
+};
+CHECK_OFFSETOF(UnkSnnLoader_8022873C, field_0x12, 0x12);
+
+extern "C" {
+/* Global .sdata2 string literal also referenced by fn_80170EC4 (placeholder name). */
+extern const char UnkSnnExtension_805F6F80[] = ".SNN";
+
+/* All functions below except fn_80228968 dereference self/user unchecked. fn_8022887C also
+ * requires a valid archive/index (fn_8004CA28 non-null) and sufficient space at field_0x12 for the
+ * archive entry's name; fn_802287C4 requires non-zero lbl_8057D6A0.field_0x50 when field_0xC >= 0. */
+void fn_802289B0(UnkSnnLoader_8022873C *self);
+UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag);
+void fn_8022890C(UnkSnnLoader_8022873C *self);
+bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkArchive_8004CA28 *archive, int index);
+u8 fn_80228874(UnkSnnLoader_8022873C *self);
+void fn_80228844(UnkSnnLoader_8022873C *self, float arg1);
+void fn_8022873C(void *data, void *user);
+
+void fn_802289B0(UnkSnnLoader_8022873C *self) {
+    self->field_0x0 = 0;
+    self->field_0x4 = 0;
+    self->field_0x8 = 0;
+    self->field_0xC = 0.0f;
+    self->field_0x10 = 0;
+    self->field_0x11 = 0;
+    self->field_0x12[0] = 0;
+}
+
+UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag) {
+    if (self != 0) {
+        fn_8022890C(self);
+        if (flag > 0) {
+            ::operator delete(self);
+        }
+    }
+    return self;
+}
+
+void fn_8022890C(UnkSnnLoader_8022873C *self) {
+    if (self->field_0x8 != 0) {
+        fn_800489C0(self->field_0x8, 1);
+        self->field_0x8 = 0;
+    }
+    if (self->field_0x4 != 0) {
+        fn_80049B34(self->field_0x4);
+        self->field_0x4 = 0;
+    }
+}
+
+bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkArchive_8004CA28 *archive, int index) {
+    if (HasExtension(fn_8004CA28(archive, index)->name, UnkSnnExtension_805F6F80)) {
+        self->field_0x11 = 1;
+        std::strcpy(self->field_0x12, fn_8004CA28(archive, index)->name);
+        fn_8004C358(archive, index, fn_8022873C, self);
+        return true;
+    }
+    return false;
+}
+
+u8 fn_80228874(UnkSnnLoader_8022873C *self) {
+    return self->field_0x11;
+}
+
+void fn_80228844(UnkSnnLoader_8022873C *self, float arg1) {
+    if (self->field_0x8 != 0) {
+        self->field_0xC = arg1;
+        self->fn_802287C4();
+    }
+}
+}
+
+void UnkSnnLoader_8022873C::fn_802287C4() {
+    if (field_0xC < 0.0f) {
+        return;
+    }
+    if (fn_8004883C(field_0x8, 1.0f / static_cast<float>(lbl_8057D6A0.field_0x50)) != 0) {
+        field_0x10 = 1;
+    }
+}
+
+extern "C" {
+void fn_8022873C(void *data, void *user) {
+    UnkSnnLoader_8022873C *self = static_cast<UnkSnnLoader_8022873C *>(user);
+    self->field_0x4 = data;
+    if (fn_80010648(self->field_0x4) != 0) {
+        self->field_0x0 = fn_80011CE8(self->field_0x4, 4);
+    }
+    void *mem = ::operator new(0x24);
+    if (mem != 0) {
+        mem = fn_80048A44(mem, self->field_0x0, 0, 0, 0);
+    }
+    self->field_0x8 = mem;
+    self->fn_802287C4();
+    self->field_0x11 = 0;
+}
+}
