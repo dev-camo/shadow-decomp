@@ -1842,6 +1842,7 @@ config.libs = [
             # compiled between ResetFromOwner and UpdateIdle reproduces the original order: the
             # original most likely compiled such a function there that the executable does not have
             # (its body is unknown), as in ElecBar.
+            Object(Matching, "Game/fn_801F42C8.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/ElecCoreProgram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801F6488.cpp", cflags=cflags_game_cpp),
             # 37 of the 38 functions have identical instructions and relocations in USA, Japan and
