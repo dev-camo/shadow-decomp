@@ -80,7 +80,7 @@ class TargetSearchList {
     void KeepFacing(const Fn8040Vector3 &position);
     /* Stores each kept target's squared distance to position in its field_0x4, then removes the
      * targets with field_0x4 greater than range * range. */
-    void KeepInRange(float range, const Fn8040Vector3 &position);
+    void KeepInRange(const Fn8040Vector3 &position, float range);
     /* Returns the kept target nearest to position (an empty weak pointer when none is kept). When
      * the first kept entry has expired it starts from the squared distance 999999.9f and replaces
      * that entry only with a live target strictly nearer than that, so it returns the expired first

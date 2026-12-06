@@ -3,6 +3,7 @@
 
 #include "Game/CharInfo.h"
 #include "Game/PlayerMotionEventArgs.h"
+#include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -18,6 +19,10 @@ class CharCommandUnit;
 
 class Target;
 class UnkPlayerOptions_800AAF64;
+
+namespace Vehicle {
+class TVehicleBase;
+}
 
 /* The three-word bit set at PlayerBase offset 0xA8 (placeholder type; signatures inferred).
  * The constructor at 0x8007A4D4 clears its three words. PlayerBase constructs it at this+0xA8,
@@ -50,55 +55,6 @@ class Behavior;
  * it with fn_80096954 and keeps it in its only word; the functions below pass that object on.
  * Declared incomplete: nothing recovered constructs, copies or destroys one. */
 class UnkObject_80095BD4;
-
-/* A partial view of the object at 0x24C of a Player::PlayerBase (placeholder name). The code at
- * 0x800AD4BC-0x800AD4C4 (USA) stores a Player::Shadow::PlayerTarget there, whose
- * constructor calls the Player::PlayerTargetBase constructor (0x80206E20; both class names from
- * RTTI). Which of the two this pointer's static type and fn_80206574's class are is not
- * established. fn_80206574 returns a weak pointer to the Target that it holds at 0xC (see
- * LockonTarget.h).
- *
- * The storage at 0x4 hides a strong owner that the native constructor and destructor copy and
- * release, so the view is only borrowed through pointers: construction, copying, assignment and
- * destruction are declared private and left undefined. */
-class UnkTargetSource_80206574 {
-  private:
-    /* Slot 0 (0x800B690C in PlayerTarget's vtable at 0x80522354). */
-    virtual ~UnkTargetSource_80206574();
-
-  public:
-    /* The virtual functions that Player::Shadow::ShadowMotion calls, in the slots of
-     * Player::Shadow::PlayerTarget's vtable: ShadowMotion tests the result of slot 2 (0x800B68B0)
-     * and uses the vectors that slots 5, 6 and 9 (0x800B6834, 0x800B6804, 0x800B66E8) return as
-     * target positions and an up direction (purposes inferred from those uses). The names are
-     * placeholders, and the other slots are declared only to keep the order. */
-    /* Player::Executer's fn_800A7D78 calls it without arguments; Player::PlayerTargetBase's
-     * implementation is at 0x80206BB0 (USA (GUPE8P)), and Player::Shadow::PlayerTarget's override
-     * (0x800B68D8) calls that implementation first. */
-    virtual void UnkSlot1();
-    virtual bool UnkSlot2();
-    virtual void UnkSlot3();
-    virtual void UnkSlot4();
-    virtual Fn8040Vector3 UnkSlot5();
-    virtual Fn8040Vector3 UnkSlot6();
-    virtual void UnkSlot7();
-    virtual void UnkSlot8();
-    virtual Fn8040Vector3 UnkSlot9(const Fn8040Vector3 &vector);
-
-    /* Returns a weak pointer built from the member at 0xC (fn_80206598, which constructs the
-     * weak count from that member's shared count; behaviour inferred). */
-    boost::weak_ptr<Target> fn_80206574();
-
-    /* 0x04 */ u8 field_0x4[0xC - 0x4];
-    /* 0x0C */ boost::shared_ptr<Target> field_0xC;
-
-  private:
-    UnkTargetSource_80206574();
-    UnkTargetSource_80206574(const UnkTargetSource_80206574 &);
-    UnkTargetSource_80206574 &operator=(const UnkTargetSource_80206574 &);
-};
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkTargetSource_80206574, 0x14);
 
 /* The 0x88-byte object that PlayerBase's constructor creates for the owner at 0x218 (placeholder
  * name; signatures inferred). In USA (GUPE8P), it calls operator new(0x88) and fn_800A87C0
@@ -224,7 +180,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
  * Player::PlayerMotion), 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C
  * (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see
- * UnkObject_80095BD4), 0x24C (see UnkTargetSource_80206574), 0x250 (the owned history ring),
+ * UnkObject_80095BD4), 0x24C (see PlayerTargetBase), 0x250 (the owned history ring),
  * 0x254 (see UnkPlayerOptions_800AAF64) and 0x278 (see UnkPlayerRecord_800A2FC8). The
  * Player::Executer task also updates the vectors at 0xD0, 0xF4 and 0x100, the rotation at 0x10C
  * and the matrices at 0x11C and 0x14C. Player::SoundBase's constructor stores the new sound task
@@ -358,11 +314,11 @@ class PlayerBase : public PlayerObject {
      * when it is not null, calls its destructor (fn_80095B18) with flag 1, freeing it, and clears
      * it (0x80078BA8-0x80078BC0). */
     /* 0x248 */ UnkObject_80095BD4 *field_0x248;
-    /* 0x24C */ UnkTargetSource_80206574 *field_0x24C;
+    /* 0x24C */ PlayerTargetBase *field_0x24C;
     /* Owned: fn_80079AB0 allocates this ring, and PlayerBase's destructor frees it. */
     /* 0x250 */ UnkPlayerHistory_800A83D0 *field_0x250;
     /* 0x254 */ UnkPlayerOptions_800AAF64 *field_0x254;
-    /* 0x258 */ u8 field_0x258[0x260 - 0x258];
+    /* 0x258 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x258;
     /* The weak pointer that fn_80079720 locks; Player::Shadow::ShadowExecuter's command handler
      * passes it to the commands' fn_801D9CFC. */
     /* 0x260 */ boost::weak_ptr<PlayerBase> field_0x260;

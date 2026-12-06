@@ -147,7 +147,7 @@ boost::weak_ptr<Target> TargetSearchList::FindNearest(const Fn8040Vector3 &posit
     return *nearest;
 }
 
-void TargetSearchList::KeepInRange(float range, const Fn8040Vector3 &position) {
+void TargetSearchList::KeepInRange(const Fn8040Vector3 &position, float range) {
     std::for_each(m_entries.begin(), m_end, boost::bind(StoreDistance, _1, position));
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsOutOfRange, _1, range * range));
 }
