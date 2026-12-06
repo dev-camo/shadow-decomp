@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct RpWorld;
 class UnkRenderManager_800289B0;
 
 extern "C" {
@@ -21,15 +22,19 @@ void fn_800482E0(UnkRenderManager_800289B0 *manager, s8 index);
 /* Copies the byte at 0x455 to 0x456 when it lies in 0..16, then calls fn_800477BC (behaviour
  * from its body; purpose unknown). */
 void fn_80047780(UnkRenderManager_800289B0 *manager);
+/* For each index 0 to 7: with a null world passes the manager and the index to fn_80047E70;
+ * otherwise passes them and world to fn_80047EC8 and then passes the manager to fn_80047780
+ * (behaviour from its body; purpose unknown). */
+void fn_80047DFC(UnkRenderManager_800289B0 *manager, RpWorld *world);
 }
 
 /* The object that fn_800289B0 returns (placeholder name; its size is unknown and only the byte
- * the gadgets read is mapped). The drawing code selects an index with fn_80048390 and applies it
- * with ApplyIndex, then restores it with fn_80047780. Besides the RING gadget and
- * ScatteringRing::OnDraw, eight functions (fn_800382DC, fn_800383B4, fn_800384F4, fn_800386C4,
- * fn_80038AB8, fn_801641EC, fn_80238A98 and fn_80357BF4) follow fn_80048390 with the same three
- * instructions (call fn_800289B0, load the byte at 0x456, call fn_800482E0), which
- * suggests the inline below. */
+ * the gadgets read and the world pointer at 0x45C are mapped). The drawing code selects an index
+ * with fn_80048390 and applies it with ApplyIndex, then restores it with fn_80047780. Besides
+ * the RING gadget and ScatteringRing::OnDraw, eight functions (fn_800382DC, fn_800383B4,
+ * fn_800384F4, fn_800386C4, fn_80038AB8, fn_801641EC, fn_80238A98 and fn_80357BF4) follow
+ * fn_80048390 with the same three instructions (call fn_800289B0, load the byte at 0x456, call
+ * fn_800482E0), which suggests the inline below. */
 class UnkRenderManager_800289B0 {
   public:
     /* Passes the index at 0x456 to fn_800482E0 (name inferred). */
@@ -39,9 +44,14 @@ class UnkRenderManager_800289B0 {
 
     /* 0x000 */ u8 field_0x0[0x456];
     /* 0x456 */ s8 field_0x456; /* the index that fn_80048390 stores */
+    /* 0x457 */ u8 field_0x457[0x45C - 0x457];
+    /* When it is not null, CameraRender::Update adds fn_8000DCC0's camera to this world and
+     * CameraRenderClose::Update removes it. */
+    /* 0x45C */ RpWorld *field_0x45C;
 };
 CHECK_OFFSETOF(UnkRenderManager_800289B0, field_0x456, 0x456);
+CHECK_OFFSETOF(UnkRenderManager_800289B0, field_0x45C, 0x45C);
 /* The size of the mapped view only; the full object may be larger. */
-CHECK_SIZEOF(UnkRenderManager_800289B0, 0x457);
+CHECK_SIZEOF(UnkRenderManager_800289B0, 0x460);
 
 #endif

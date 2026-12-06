@@ -1499,6 +1499,14 @@ Game/AdjustOnlyAov.cpp:
 	.data       start:0x8053D4B8 end:0x8053D4E8
 	.sdata      start:0x805E98B8 end:0x805E98C8
 
+Game/CameraRender.cpp:
+	.text       start:0x801D0144 end:0x801D079C
+	.rodata     start:0x804D04A0 end:0x804D0530
+	.data       start:0x8053D4E8 end:0x8053D5A8
+	.sdata      start:0x805E98C8 end:0x805E9910
+	.sbss       start:0x805F09F0 end:0x805F09F8
+	.sdata2     start:0x805F6DD0 end:0x805F6DD8
+
 Game/PJSCameraMode.cpp:
 	.text       start:0x801D0A78 end:0x801D0B0C
 	.rodata     start:0x804D0678 end:0x804D06C0

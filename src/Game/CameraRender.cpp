@@ -1,0 +1,131 @@
+/* The camera render tasks CameraMatrixChangeFor2D, RenderStop, RenderStart, CameraRenderClose and
+ * CameraRender (file name inferred from the class names). Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
+#include "Game/CameraRender.h"
+#include "CRI/mwsfd.h"
+#include "Game/TMovieManager.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/fn_80051A94.h"
+#include "Game/fn_8003A840.h"
+#include "rw/rpworld.h"
+#include "rw/rwcore.h"
+#include <dolphin/os.h>
+
+u8 lbl_805EF948;
+
+const char *CameraRender::s_name = "CameraRender";
+const char *CameraRenderClose::s_name = "CameraRenderClose";
+const char *RenderStart::s_name = "RenderStart";
+const char *RenderStop::s_name = "RenderStop";
+
+CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
+    m_name = s_name;
+    m_flags |= 0x100;
+    fn_80045A64(*this);
+    field_0x30 = flags;
+}
+
+void CameraRender::fn_801D01B4() {
+    fn_80046D58(fn_8003A840(), field_0x30, 0);
+}
+
+/* When the render manager has a world, adds fn_8000DCC0's camera to it. Then begins the camera's
+ * update and calls fn_801D01B4. Then, again only when there is a world, sets rpWORLDNORMALS and
+ * rpWORLDLIGHT in the world's flags and passes fn_800289B0's object and the world to
+ * fn_80047DFC. */
+void CameraRender::Update(float dt) {
+    RpWorld *world = fn_800289B0()->field_0x45C;
+
+    if (world != 0) {
+        fn_80462130(world, fn_8000DCC0()->field_0x0);
+    }
+    fn_804854DC(fn_8000DCC0()->field_0x0);
+    fn_801D01B4();
+
+    if (world != 0) {
+        world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
+        fn_80047DFC(fn_800289B0(), world);
+    }
+}
+
+CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
+    m_name = s_name;
+    m_flags |= 0x100;
+    fn_80045A64(*this);
+}
+
+/* Ends the update of fn_8000DCC0's camera, then removes the camera from the render manager's world
+ * when there is one. */
+void CameraRenderClose::Update(float dt) {
+    fn_804854B4(fn_8000DCC0()->field_0x0);
+
+    RpWorld *world = fn_800289B0()->field_0x45C;
+    if (world != 0) {
+        fn_80462184(world, fn_8000DCC0()->field_0x0);
+    }
+}
+
+RenderStart::RenderStart(Task *parent) : Task(parent) {
+    m_name = s_name;
+    m_flags |= 0x100;
+    lbl_805EF948 = 0;
+}
+
+extern "C" void fn_801CFFDC(int index) {
+    lbl_80573B78[index].field_0x8 = fn_80051A94();
+}
+
+/* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears
+ * the image and Z buffer of fn_8000DCC0's camera to the colour at the start of lbl_8057D6A0 and
+ * records the time in record 0. */
+void RenderStart::Update(float dt) {
+    OSYieldThread();
+    if (lbl_805EE0B0 != 0) {
+        fn_8040305C();
+    }
+    /* The colour record's byte names come from TFogSet's stores; the clear reads the same four
+     * bytes as an RwRGBA. */
+    fn_804857BC(fn_8000DCC0()->field_0x0, (RwRGBA *)&lbl_8057D6A0.field_0x0,
+                rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+    fn_801CFFDC(0);
+}
+
+RenderStop::RenderStop(Task *parent) : Task(parent) {
+    m_name = s_name;
+    m_flags |= 0x100;
+}
+
+extern "C" void fn_801CFEEC(int index) {
+    lbl_80573B78[index].field_0x0 = fn_80051A94() - lbl_80573B78[index].field_0x8;
+}
+
+/* Records in record 0 the time elapsed since RenderStart's update, then passes fn_8000DCC0's camera
+ * to fn_800519F0. */
+void RenderStop::Update(float dt) {
+    RwCamera *camera = fn_8000DCC0()->field_0x0;
+
+    fn_801CFEEC(0);
+    fn_800519F0(camera);
+}
+
+CameraMatrixChangeFor2D::CameraMatrixChangeFor2D(Task *parent, bool set2D) : Task(parent) {
+    m_flags |= 0x100;
+    m_set2D = set2D;
+    if (m_set2D) {
+        m_name = "CameraMatrix->Set2D";
+    } else {
+        m_name = "CameraMatrix->Reset2D";
+    }
+}
+
+void CameraMatrixChangeFor2D::Update(float dt) {
+    if (m_set2D) {
+        fn_8000DCC0()->fn_80271A68();
+    } else {
+        fn_8000DCC0()->fn_8027195C();
+    }
+}
+
+CameraMatrixChangeFor2D::~CameraMatrixChangeFor2D() {}
