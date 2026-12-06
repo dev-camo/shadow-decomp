@@ -2017,6 +2017,14 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053E490 end:0x8053E530
 	.sdata      start:0x805E8F20 end:0x805E8F38
 
+Game/WeaponBlackSword.cpp:
+	.text       start:0x8005D8FC end:0x8005E014
+	.ctors      start:0x804A9C58 end:0x804A9C5C
+	.rodata     start:0x804AD070 end:0x804AD160
+	.data       start:0x8051E870 end:0x8051E920
+	.sdata      start:0x805E3BD8 end:0x805E3BF8
+	.sdata2     start:0x805F1EF8 end:0x805F1F68
+
 Game/WeaponBlackBarrel.cpp:
 	.text       start:0x8005D684 end:0x8005D8FC
 	.ctors      start:0x804A9C54 end:0x804A9C58
