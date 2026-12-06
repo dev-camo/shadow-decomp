@@ -3,6 +3,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerShadowMotion.h"
+#include "Game/SetClumpWorld.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_80038E84.h"
@@ -14,25 +15,6 @@
 
 namespace Player {
 namespace Shadow {
-
-namespace {
-
-/* Moves clump into world when world is non-null and clump is not already in world (behaviour
- * inferred; matches PlayerShadowMotion.cpp's helper). */
-inline void SetClumpWorld(RpWorld *world, RpClump *&clump) {
-    if (world != 0) {
-        RpClump *target = clump;
-        RpWorld *current = fn_8046256C(target);
-        if (current != world) {
-            if (current != 0) {
-                fn_804623EC(current, target);
-            }
-            fn_804622FC(world, target);
-        }
-    }
-}
-
-} // namespace
 
 /* Eyelid blink animation subobject owned by UnkMotionEyeImpl_800B623C (0x2C bytes; placeholder
  * name, 0x800B6550 constructs it). Loads up to 5 eyelid clumps from resources.field_0x30[0..4],
@@ -139,7 +121,9 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
             m_clumps[i] = fn_80457090(m_clumps[i]);
             int index = fn_80169350(fn_80169364(m_clumps[i]));
             RpWorld *world = fn_800593D0(worlds, index);
-            SetClumpWorld(world, m_clumps[i]);
+            if (world != 0) {
+                SetClumpWorld(world, m_clumps[i]);
+            }
             fn_80038FC0(m_clumps[i]);
             fn_80038198(m_clumps[i], parameters);
         }
@@ -255,7 +239,9 @@ void UnkMotionEyeImpl_800B623C::Show() {
         if (m_eyeClumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_eyeClumps[i]));
             RpWorld *world = fn_800593D0(worlds, index);
-            SetClumpWorld(world, m_eyeClumps[i]);
+            if (world != 0) {
+                SetClumpWorld(world, m_eyeClumps[i]);
+            }
         }
     }
     m_blink->Show();
