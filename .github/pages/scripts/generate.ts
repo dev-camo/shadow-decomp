@@ -201,7 +201,19 @@ async function main(): Promise<void> {
 
     console.log(`[generate] Processing ${version.id} from ${reportPath}`);
     const raw = JSON.parse(fs.readFileSync(reportPath, "utf8")) as RawReport;
+
+    // Validate report structure
+    if (!raw.measures) {
+      console.error(`[generate] ${version.id}: report.json is missing 'measures' field`);
+      continue;
+    }
+
     const measures = normalizeMeasures(raw.measures);
+
+    // Validate that essential measures exist
+    if (measures.total_code <= 0 && measures.total_data <= 0) {
+      console.warn(`[generate] ${version.id}: report has no code or data measures (total_code=${measures.total_code}, total_data=${measures.total_data})`);
+    }
 
     const categories: CategorySummary[] = (raw.categories ?? []).map((cat) => ({
       id: cat.id,
@@ -215,7 +227,17 @@ async function main(): Promise<void> {
 
     for (const u of raw.units ?? []) {
       const um = normalizeMeasures(u.measures);
-      if (um.total_code <= 0) continue;
+
+      // Skip units with no code or data measures
+      if (um.total_code <= 0 && um.total_data <= 0) {
+        console.warn(`[generate] ${version.id} - "${u.name}": unit has no code or data measures, skipping`);
+        continue;
+      }
+
+      // Warn if unit has no measures at all
+      if (um.total_code === 0 && um.total_functions === 0) {
+        console.warn(`[generate] ${version.id} - "${u.name}": unit has zero code and functions, check report data`);
+      }
 
       const entry: UnitEntry = {
         name: u.name,
@@ -281,6 +303,31 @@ async function main(): Promise<void> {
     writeText(path.join(svgOut, version.id, "overview-512x256.svg"), overviewReadme);
 
     for (const badge of config.badges) {
+      // Check if the badge measure is valid; warn if not
+      const validMeasures = [
+        "code",
+        "matched_code_percent",
+        "data",
+        "matched_data_percent",
+        "fuzzy_match_percent",
+        "matched_functions_percent",
+        "complete_code_percent",
+        "complete_data_percent",
+        "complete_units_percent",
+        "matched_code_bytes",
+        "matched_code_size",
+        "matched_data_bytes",
+        "matched_data_size",
+        "complete_code_bytes",
+        "complete_code_size",
+        "complete_data_bytes",
+        "complete_data_size",
+        "matched_functions",
+        "complete_units",
+      ];
+      if (!validMeasures.includes(badge.measure)) {
+        console.warn(`[generate] ${version.id}: unknown badge measure "${badge.measure}", using fallback`);
+      }
       const svg = renderBadgeSvg({
         label: badge.label,
         value: formatMeasureBadgeValue(measures, badge.measure),

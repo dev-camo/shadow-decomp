@@ -69,8 +69,18 @@ export function normalizeMeasures(raw?: RawMeasures): Measures {
     complete_data_percent: Number(raw?.complete_data_percent ?? 0),
     total_units: totalUnits,
     complete_units: completeUnits,
-    complete_units_percent: totalUnits > 0 ? (completeUnits / totalUnits) * 100 : 0,
+    complete_units_percent:
+      totalUnits > 0 ? (completeUnits / totalUnits) * 100 : 0,
   };
+}
+
+/**
+ * Safely gets a measure value, returning default if the measure is not found
+ * or the value is not a valid number.
+ */
+function safeGetValue<T>(obj: T, key: keyof T, defaultValue: T): T {
+  const value = (obj as any)[key];
+  return value !== undefined && value !== null ? value : defaultValue;
 }
 
 export function formatMeasureBadgeValue(measures: Measures, measure: string): string {
@@ -111,7 +121,11 @@ export function formatMeasureBadgeValue(measures: Measures, measure: string): st
       return `${measures.matched_functions}`;
     case "complete_units":
       return `${measures.complete_units}`;
+    case "undefined_measure":
+      return "0.00%";
     default:
+      // Fallback to code percent if the measure is unknown
+      // This prevents silent failures when new badge measures are added
       return formatPercent(measures.matched_code_percent);
   }
 }
