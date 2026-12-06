@@ -23,11 +23,16 @@ struct UnkDebugColor_802E0E84 {
 };
 CHECK_SIZEOF(UnkDebugColor_802E0E84, 0x4);
 
+struct UnkSphere_80021C04;
+
 extern "C" {
 /* Creates a SonicteamUSA::System::DebugDispSphere (class name from RTTI) of the given radius at
  * center and queues it (behaviour inferred; the original function name is unknown). The colour is
  * passed by reference, so a caller may build it in a temporary at the call. */
 void fn_802E0E84(const Fn8040Vector3 *center, const UnkDebugColor_802E0E84 &color, float radius);
+/* Passes the sphere's centre, the colour and the sphere's radius to fn_802E0E84 (behaviour from
+ * its body). */
+void fn_802E0F3C(const UnkSphere_80021C04 *sphere, const UnkDebugColor_802E0E84 &color);
 /* Creates a SonicteamUSA::System::DebugDispLine (class name from RTTI) for the segment and queues
  * it (behaviour inferred). fn_802E0B58 below is its caller with 0.0f (the float at 0x805F90F8); the
  * float is handed on to the line's constructor, so it is probably a line property (not
