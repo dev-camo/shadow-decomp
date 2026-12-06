@@ -2042,6 +2042,14 @@ Game/WeaponSubMachineGun.cpp:
 	.sdata      start:0x805E4400 end:0x805E4420
 	.sdata2     start:0x805F2850 end:0x805F2870
 
+Game/WeaponVulcan.cpp:
+	.text       start:0x80069740 end:0x80069B8C
+	.ctors      start:0x804AA2C8 end:0x804AA2CC
+	.rodata     start:0x804AEEF8 end:0x804AEFBC
+	.data       start:0x80520018 end:0x805200D0
+	.sdata      start:0x805E4440 end:0x805E4460
+	.sdata2     start:0x805F2890 end:0x805F28B8
+
 Game/EggGun.cpp:
 	.text       start:0x801F41A4 end:0x801F45E4
 	.ctors      start:0x804AA434 end:0x804AA438
