@@ -113,8 +113,10 @@ UnkEntryPart_801CFA4C *fn_801CFA4C(UnkManager_80009548 *manager, int index);
  * with 0 when it is destroyed, after fn_8000D664 with 0 when it was created. */
 void fn_8000D534(UnkManager_80009548 *manager, int index);
 /* For each entry of the vector at 0x4 whose object has a non-zero first byte, passes the object and
- * dt to fn_80270618 (behaviour from its body; purpose unknown). PJSCamera::PJSCameraPostTask calls
- * it from its Update. */
+ * dt to fn_80270618 (behaviour from its body; purpose unknown). Every visited entry must hold a live
+ * object: the object pointer is read and its first byte tested without a null check, so an entry
+ * left null by a failed allocation in fn_8000D1E0 is not skipped. PJSCamera::PJSCameraPostTask
+ * calls it from its Update. */
 void fn_8000D170(UnkManager_80009548 *manager, float dt);
 /* When the word at 0x0 is null: stores factory there, adds two entries to the vector at 0x4
  * (through fn_8000D2B4, inferred to append), each a 0x144-byte object
