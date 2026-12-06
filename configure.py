@@ -1545,17 +1545,16 @@ config.libs = [
             # (USA 0x801D45C4-0x801D4B3C, still unsplit), and fn_801D455C keeps its own unit.
             Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
-            # Every function body matches; only data placement differs, and the Singleton accessor
-            # that four functions call is still named fn_8009978C in the symbol maps. The original
-            # has CharCommand's RTTI record before CharCommandManagerTask::s_name in .sdata and
+            # Every function body matches; only data placement differs. The original has
+            # CharCommand's RTTI record before CharCommandManagerTask::s_name in .sdata and
             # "CharCommand" before "CharCommandManagerTask" in .rodata, the order the compiler gives
             # when the record is created before s_name's definition (a dynamic_cast or typeid naming
             # CharCommand earlier in the file; none is known). Here the record is created with
             # CharCommand's vtable at the end of the file, after s_name. The original has 4 more
             # bytes before CharCommandUnit's name, vtable and RTTI record (USA 0x804D0858,
-            # 0x8053D118, 0x805E8B80). Linked in USA (GUPE8P) with that accessor given its Singleton
-            # name, 3 of 766 .text words (relocated addresses), 12 of 14 .rodata, 5 of 18 .data and
-            # 5 of 10 .sdata words differ, and the .data that follows moves by -8.
+            # 0x8053D118, 0x805E8B80). Linked in USA (GUPE8P), 3 of 766 .text words (relocated
+            # addresses), 12 of 14 .rodata, 5 of 18 .data and 5 of 10 .sdata words differ, and the
+            # .data that follows moves by -8.
             Object(NonMatching, "Game/fn_801D9C0C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike

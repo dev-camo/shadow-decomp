@@ -42,8 +42,8 @@ class CharCommandUnit {
 CHECK_SIZEOF(CharCommandUnit, 0x10);
 
 /* Passes command to the command manager's fn_801D9F3C with a copy of unit, 4 and 0xFE, on the
- * object that fn_8009978C returns (0x801D9C0C; behaviour from its body, name a placeholder; unit
- * is taken by value, as its callers pass a copy). */
+ * manager's Singleton instance (0x801D9C0C; behaviour from its body, name a placeholder; unit is
+ * taken by value, as its callers pass a copy). */
 extern "C" void fn_801D9C0C(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command);
 
 /* Calls handler with command when the handler is set (0x8019FEF8; behaviour from its body, name a
