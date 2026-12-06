@@ -1644,6 +1644,8 @@ config.libs = [
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorHide.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
             # 51 of the 58 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): fn_801D6858, fn_801D6644, fn_801D6340 and
