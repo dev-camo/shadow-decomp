@@ -1942,6 +1942,15 @@ Game/WakeupByRangeEventArgs.cpp:
 	.sdata      start:0x805E8E28 end:0x805E8E38
 	.sdata2     start:0x805F6148 end:0x805F6150
 
+Game/LightColli.cpp:
+	.text       start:0x801ED780 end:0x801F1BA4
+	.ctors      start:0x804A9DEC end:0x804A9DF0
+	.rodata     start:0x804D2B18 end:0x804D2E38
+	.data       start:0x8053DE18 end:0x8053E188
+	.sdata      start:0x805E8E38 end:0x805E8EA0
+	.sbss       start:0x805EFAA8 end:0x805EFAE0
+	.sdata2     start:0x805F6150 end:0x805F61D0
+
 Game/BossAfterCtrl.cpp:
 	.text       start:0x801F1BA4 end:0x801F1E24
 	.rodata     start:0x804D2E38 end:0x804D2E58

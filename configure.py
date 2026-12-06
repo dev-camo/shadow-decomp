@@ -1649,6 +1649,7 @@ config.libs = [
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/LightColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorHide.cpp", cflags=cflags_game_cpp),

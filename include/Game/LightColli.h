@@ -1,0 +1,147 @@
+#ifndef GAME_LIGHTCOLLI_H
+#define GAME_LIGHTCOLLI_H
+
+#include <list>
+#include <map>
+#include <set>
+#include "Game/CharInfo.h"
+#include "Game/EffectElement.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetCharInfo.h"
+#include "Game/Singleton.h"
+#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include "layout_check.h"
+
+class CharCommand;
+class LightColli;
+
+/* LightColliMasterTask (class name from RTTI, with Task as its only base): the task that applies
+ * the LIGHT_COLI gadgets to the characters inside them once a frame. The gadget type's first hook
+ * creates it when the manager below has none, and the second hook marks it finished. */
+class LightColliMasterTask : public Task {
+  public:
+    LightColliMasterTask(Task *parent) : Task(parent) {
+        m_name = s_name;
+    }
+    /* For every character with a current light, passes the character's default light number to
+     * the render manager's fn_80047DD4 with slot 0; then clears the manager's task pointer, its
+     * three maps and its list of gadgets. */
+    virtual ~LightColliMasterTask();
+    /* See the comment at the definition. */
+    virtual void Update(float dt);
+
+    /* The class name the constructor stores in m_name (name inferred). */
+    static const char *s_name;
+};
+CHECK_SIZEOF(LightColliMasterTask, 0x28);
+
+/* The object shared by the LIGHT_COLI gadgets and their master task (placeholder name: the binary
+ * does not name the class; the member and function names are inferred). The one instance is
+ * reached through Sonicteam::System::Singleton; its constructor is at USA (GUPE8P) 0x801EEA70. */
+class UnkLightColliManager_801EEA70 {
+  public:
+    UnkLightColliManager_801EEA70();
+
+    static UnkLightColliManager_801EEA70 *Instance() {
+        return Sonicteam::System::Singleton<
+            UnkLightColliManager_801EEA70,
+            Sonicteam::System::CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
+    }
+
+    /* The light number last recorded for the character, or -1 when none was recorded. */
+    int GetCurrentLight(boost::weak_ptr<CharInfo> character);
+    void SetCurrentLight(boost::weak_ptr<CharInfo> character, int light);
+    /* The light number the character returns to outside every gadget, or 0 when it has no
+     * entry. */
+    int GetDefaultLight(boost::weak_ptr<CharInfo> character);
+    /* Stores light as the character's default light number. With -1, only gives a character
+     * without an entry the default 0. */
+    void SetDefaultLight(boost::weak_ptr<CharInfo> character, int light);
+    /* Removes the character from the set of every SWITCH_ON gadget in the list. */
+    void LeaveSwitches(boost::weak_ptr<CharInfo> character);
+
+    /* 0x00 */ LightColliMasterTask *m_masterTask;
+    /* Every LIGHT_COLI gadget, from its constructor to its destructor. */
+    /* 0x04 */ std::list<LightColli *> m_colliders;
+    /* The effect that follows each character, started by the gadget that selected it. */
+    /* 0x10 */ std::map<boost::weak_ptr<CharInfo>, boost::weak_ptr<Effect::System::EffectElement> >
+        m_effects;
+    /* 0x20 */ std::map<boost::weak_ptr<CharInfo>, int> m_currentLights;
+    /* 0x30 */ std::map<boost::weak_ptr<CharInfo>, int> m_defaultLights;
+};
+CHECK_SIZEOF(UnkLightColliManager_801EEA70, 0x40);
+
+/* LightColli (class name from RTTI, with Gadget as its base; the type name is "LIGHT_COLI"): a
+ * box, sphere or cylinder that changes the light number of the characters that touch it and can
+ * attach an effect to them. Only character infos whose word at 0x5C is 1 and whose word at 0x50
+ * is 1 are taken. Method names marked "(name inferred)" and the member names are not original. */
+class LightColli : public Gadget {
+  public:
+    /* The values of the "Type" parameter, named after the labels the parameter editor shows.
+     * The editor offers 0 to 2; the code also handles 3, which has no label. */
+    enum Type {
+        TYPE_AREA = 0,       /* applies while the character is inside */
+        TYPE_SWITCH_ON = 1,  /* applies from the touch until another switch is touched */
+        TYPE_SWITCH_OFF = 2, /* takes the character out of every SWITCH_ON gadget */
+        /* As TYPE_AREA; when it is the first gadget found for a character, its light is the
+         * character's default light. */
+        TYPE_3 = 3
+    };
+
+    /* The values of the "Shape" parameter, named after the editor's labels. */
+    enum Shape { SHAPE_BOX = 0, SHAPE_SPHERE = 1, SHAPE_CYLINDER = 2 };
+
+    /* The owner's parameter block, in the order of the type's parameter table. */
+    struct Params {
+        /* 0x00 */ s32 type;
+        /* 0x04 */ s32 shape;
+        /* 0x08 */ s32 lightFlag;
+        /* 0x0C */ s32 lightNumber;
+        /* 0x10 */ s32 effectFlag;
+        /* 0x14 */ s32 effectNumber;
+        /* 0x18 */ float scaleX; /* the radius of a sphere or cylinder */
+        /* 0x1C */ float scaleY;
+        /* 0x20 */ float scaleZ; /* the length of a cylinder */
+    };
+
+    LightColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~LightColli();
+    /* Collects the characters that the probe touches (see the comment at the definition). */
+    virtual void UpdateBody(float dt);
+    /* When the handle exists, calls the probe's slot 18 and then passes the handle target to
+     * fn_8015BE64 (see the comment at the definition). */
+    virtual void fn_800CBC1C(float dt);
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* As Gadget::IsFinished, except that a SWITCH_ON gadget with characters in its set does not
+     * ask the owner's second query. */
+    virtual bool IsFinished();
+
+    /* The handler of the character info's command unit; it does nothing (name inferred). */
+    void OnCommand(CharCommand &command);
+    /* Reads the owner's position, rotation and parameters and rebuilds m_matrix from the
+     * position and rotation (name inferred). */
+    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* Creates the probe of the "Shape" parameter and its handle target (name inferred). */
+    void CreateCollision();
+
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    static const char *s_name;
+
+    /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x38 */ Params m_params;
+    /* The characters the gadget applies to. */
+    /* 0x5C */ std::set<boost::weak_ptr<CharInfo> > m_inside;
+    /* The effect the master task started from this gadget. */
+    /* 0x68 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* The gadget's placement, which the effect follows. */
+    /* 0x70 */ Fn8040Matrix34 m_matrix;
+    /* 0xA0 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+};
+CHECK_SIZEOF(LightColli::Params, 0x24);
+CHECK_SIZEOF(LightColli, 0xA8);
+
+#endif

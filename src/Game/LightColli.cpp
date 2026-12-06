@@ -1,0 +1,488 @@
+/* The LIGHT_COLI gadget, its master task and the object they share (classes described in
+ * Game/LightColli.h). File name inferred from the gadget class. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first).
+ *
+ * The gadget's command handler is a boost::function object built with
+ * boost::bind(&LightColli::OnCommand, this, _1); its manager, invoker and copy functions come from
+ * the boost headers, and the list, set and map functions from the library headers. */
+/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
+ * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
+ * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
+ * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/TNumEdit.h"
+#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/LightColli.h"
+#include "Game/CharCommandUnit.h"
+#include "Game/DebugDisp.h"
+#include "Game/GadgetTypeInfo.h"
+#include "Game/PlayerCommands.h"
+#include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/UnkWorld_80021B08.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+using Effect::System::EffectElement;
+using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultList;
+
+/* The colour that fn_800CBC1C hands to the probe. */
+static UnkDebugColor_802E0E84 s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
+
+const char *LightColli::s_name = "LightColli";
+
+LightColli::LightColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+    m_name = s_name;
+    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+
+    m_charInfo = fn_8015CB88(5, 4, "LightColli");
+    m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
+        CharCommandHandler(boost::bind(&LightColli::OnCommand, this, _1));
+
+    CreateCollision();
+    CopyFromOwner(m_owner);
+    UnkLightColliManager_801EEA70::Instance()->m_colliders.push_back(this);
+    m_effect.reset();
+}
+
+LightColli::~LightColli() {
+    UnkLightColliManager_801EEA70::Instance()->m_colliders.remove(this);
+
+    if (!m_effect.expired()) {
+        boost::shared_ptr<EffectElement> effect(m_effect.lock());
+
+        if (effect.get() != 0) {
+            effect->RequestStop();
+        }
+
+        m_effect.reset();
+    }
+}
+
+/* An AREA gadget (and type 3) forgets its characters first. Then, for each hit of the probe whose
+ * collision object and owning character info both still exist, when the character info's word at
+ * 0x5C is 1 and its word at 0x50 is 1:
+ * - AREA and type 3: adds the character to the set and gives it a default light entry;
+ * - SWITCH_ON: takes the character out of every SWITCH_ON gadget, then does the same as AREA;
+ * - SWITCH_OFF: takes the character out of every SWITCH_ON gadget. */
+void LightColli::UpdateBody(float) {
+    UnkProbeIterator_80027374 iterator;
+    CollisionResultList *hits = m_handle->m_probe->GetHits();
+    boost::weak_ptr<CharaColliBase> target;
+    boost::weak_ptr<CharInfo> ownerRef;
+    UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
+
+    if (m_params.type == TYPE_AREA || m_params.type == TYPE_3) {
+        m_inside.clear();
+    }
+
+    for (iterator = hits->fn_8001EE04(); iterator.node != hits->fn_8001EDEC();
+         fn_80027374(&iterator, 0)) {
+        target = fn_800587A0(&iterator.node->target);
+
+        if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
+            ownerRef = fn_800C4568(fn_80021B08(), collider);
+
+            if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
+                if (charInfo->field_0x5C == 1 && charInfo->field_0x50 == 1) {
+                    switch (m_params.type) {
+                    case TYPE_AREA:
+                    case TYPE_3:
+                        m_inside.insert(charInfo);
+                        manager->SetDefaultLight(charInfo, -1);
+                        break;
+                    case TYPE_SWITCH_ON:
+                        manager->LeaveSwitches(charInfo);
+                        m_inside.insert(charInfo);
+                        manager->SetDefaultLight(charInfo, -1);
+                        break;
+                    case TYPE_SWITCH_OFF:
+                        manager->LeaveSwitches(charInfo);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void LightColli::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    s32 shape = m_params.shape;
+
+    CopyFromOwner(owner);
+
+    if (m_handle.get() != 0) {
+        if (shape != m_params.shape) {
+            CreateCollision();
+        }
+
+        m_handle->m_probe->SetSize(m_params.scaleX, -2, m_params.scaleY, m_params.scaleZ);
+    }
+}
+
+void LightColli::fn_800CBC1C(float) {
+    if (m_handle.get() != 0) {
+        /* The original also loads the address of s_debugColor as an argument of this call
+         * (0x801EF258), which CharaColliBase's declaration of the slot does not take. */
+        m_handle->m_probe->UnkSlot18();
+        fn_8015BE64(m_handle.get());
+    }
+}
+
+void LightColli::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    fn_800C9F14(owner, &m_charInfo->m_position);
+    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+
+    fn_8040B6F8(&m_matrix);
+    fn_8040B59C(&m_matrix, m_charInfo->m_position);
+    fn_8040B848(&m_matrix, m_charInfo->m_rotation.y);
+    fn_8040B884(&m_matrix, m_charInfo->m_rotation.x);
+    fn_8040B80C(&m_matrix, m_charInfo->m_rotation.z);
+}
+
+bool LightColli::IsFinished() {
+    if (m_owner != 0) {
+        if (fn_800C9A64(m_owner)) {
+            m_flags |= 1;
+            return true;
+        }
+
+        if (m_params.type == TYPE_SWITCH_ON && m_inside.size() != 0) {
+            return false;
+        }
+
+        if (fn_800C996C(m_owner)) {
+            m_flags |= 1;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void LightColli::OnCommand(CharCommand &command) {}
+
+/* The LIGHT_COLI type's first hook: creates the master task when there is none. */
+extern "C" void fn_801EF034(void) {
+    if (UnkLightColliManager_801EEA70::Instance()->m_masterTask == 0) {
+        UnkLightColliManager_801EEA70::Instance()->m_masterTask =
+            new LightColliMasterTask(fn_801EB304(fn_8001C4F8(), 15));
+    }
+}
+
+/* The type's second hook: marks the master task finished when there is one. */
+extern "C" void fn_801EEFF4(void) {
+    if (UnkLightColliManager_801EEA70::Instance()->m_masterTask != 0) {
+        UnkLightColliManager_801EEA70::Instance()->m_masterTask->m_flags |= 1;
+    }
+}
+
+void LightColli::Create(UnkGadgetOwner_800C9CD0 *owner) {
+    new LightColli(fn_801EB304(fn_8001C4F8(), 11), owner);
+}
+
+void LightColli::CreateCollision() {
+    UnkWorld_80021B08 *world = fn_80021B08();
+
+    switch (m_params.shape) {
+    case SHAPE_BOX: {
+        Fn8040Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7C34(world, boost::weak_ptr<CharInfo>(m_charInfo), halfExtents, 0x40000, 10, 0,
+                        &lbl_805E07A0, &lbl_805E07B8, 0);
+
+        m_handle = fn_8015B8C4(probe);
+        break;
+    }
+    case SHAPE_SPHERE: {
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7DEC(world, boost::weak_ptr<CharInfo>(m_charInfo), 0x40000, 10, 0, &lbl_805E07A0,
+                        m_params.scaleX);
+
+        m_handle = fn_8015B8C4(probe);
+        break;
+    }
+    case SHAPE_CYLINDER: {
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7A84(world, boost::weak_ptr<CharInfo>(m_charInfo), m_params.scaleZ,
+                        m_params.scaleX, 0x40000, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+
+        m_handle = fn_8015B8C4(probe);
+        break;
+    }
+    }
+}
+
+/* The labels of the values of "Type", "Shape" and "LightNumber", the labels of "ScaleX",
+ * "ScaleY" and "ScaleZ" for each shape, and the labels of the two flags. */
+static const char *s_typeLabels[3] = {"AREA", "SWITCH_ON", "SWITCH_OFF"};
+static const char *s_shapeLabels[3] = {"BOX", "SPHERE", "CYLINDER"};
+static const char *s_lightLabels[16] = {
+    "LightNo:PLAYER_0", "LightNo:PLAYER_1", "LightNo:PLAYER_2", "LightNo:PLAYER_3",
+    "LightNo:OBJECT_0", "LightNo:OBJECT_1", "LightNo:OBJECT_2", "LightNo:OBJECT_3",
+    "LightNo:ENEMY_0",  "LightNo:ENEMY_1",  "LightNo:ENEMY_2",  "LightNo:ENEMY_3",
+    "LightNo:KAGE",     "LightNo:OTHER_0",  "LightNo:OTHER_1",  "LightNo:OTHER_2",
+};
+static const char *s_scaleXLabels[3] = {"Scale X", "Radius", "Radius"};
+static const char *s_scaleYLabels[3] = {"Scale Y", "DoNotUse", "DoNotUse"};
+static const char *s_scaleZLabels[3] = {"Scale Z", "DoNotUse", "Length"};
+static const char *s_lightFlagLabels[2] = {"Light OFF", "Light ON"};
+static const char *s_effectFlagLabels[2] = {"Effect OFF", "Effect ON"};
+
+/* The label callback of every entry of the parameter table. The entries are shown in table
+ * order, and the labels of the later ones follow the values last shown for the earlier ones:
+ * "LightNumber" and "EffectNumber" read "DoNotUse" when their flag is off or the type is
+ * SWITCH_OFF, and the scale labels follow the shape (behaviour inferred). The values index the
+ * label tables without a range check; the table limits them to 0 through 2 for "Type" and
+ * "Shape", 0 and 1 for the flags and 0 through 15 for "LightNumber". A stored shape outside 0
+ * through 2 is reset to 0 at the start of every call. */
+static s32 s_shape = 0;
+static s32 s_type = 0;
+static s32 s_lightFlag = 0;
+static s32 s_effectFlag = 0;
+
+static const char *fn_801EEB2C(UnkParamCursor_800CBC20 *cursor) {
+    if (s_shape < 0 || s_shape > 2) {
+        s_shape = 0;
+    }
+
+    static const char *s_effectNumberLabel = "EffectNumber";
+    static const char *s_unusedLabel = "DoNotUse";
+
+    switch (cursor->m_index) {
+    case 0:
+        s_type = cursor->m_value;
+        return s_typeLabels[cursor->m_value];
+    case 1:
+        s_shape = cursor->m_value;
+        return s_shapeLabels[s_shape];
+    case 2:
+        s_lightFlag = cursor->m_value;
+        return s_lightFlagLabels[cursor->m_value];
+    case 3: {
+        bool unused = s_lightFlag == 0 || s_type == LightColli::TYPE_SWITCH_OFF;
+
+        if (unused) {
+            return s_unusedLabel;
+        }
+        return s_lightLabels[cursor->m_value];
+    }
+    case 4:
+        s_effectFlag = cursor->m_value;
+        return s_effectFlagLabels[cursor->m_value];
+    case 5: {
+        bool unused = s_effectFlag == 0 || s_type == LightColli::TYPE_SWITCH_OFF;
+
+        if (unused) {
+            return s_unusedLabel;
+        }
+        return s_effectNumberLabel;
+    }
+    case 6:
+        return s_scaleXLabels[s_shape];
+    case 7:
+        return s_scaleYLabels[s_shape];
+    case 8:
+        return s_scaleZLabels[s_shape];
+    }
+
+    return 0;
+}
+
+static GadgetParamInfo s_paramInfo[] = {
+    {1, "Type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
+    {1, "Shape", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
+    {1, "LightFlag", 1, 0, 1, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
+    {1, "LightNumber", 0, 0, 15, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
+    {1, "EffectFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
+    {1, "EffectNumber", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
+    {4, "ScaleX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_801EEB2C, 0},
+    {4, "ScaleY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_801EEB2C, 0},
+    {4, "ScaleZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_801EEB2C, 0},
+    {0},
+};
+
+GadgetTypeInfo lbl_8053E060 = {
+    "LIGHT_COLI", fn_801EF034, fn_801EEFF4, LightColli::Create, 0, 0, 0x62, 1, 0, 10, s_paramInfo,
+};
+
+const char *LightColliMasterTask::s_name = "LightColliMasterTask";
+
+UnkLightColliManager_801EEA70::UnkLightColliManager_801EEA70() {
+    m_masterTask = 0;
+}
+
+LightColliMasterTask::~LightColliMasterTask() {
+    UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
+
+    std::map<boost::weak_ptr<CharInfo>, int>::iterator entry;
+
+    for (entry = manager->m_currentLights.begin(); entry != manager->m_currentLights.end();
+         entry++) {
+        fn_80047DD4(fn_800289B0(), 0, manager->GetDefaultLight(entry->first));
+    }
+
+    UnkLightColliManager_801EEA70::Instance()->m_masterTask = 0;
+    manager->m_effects.clear();
+    manager->m_currentLights.clear();
+    manager->m_defaultLights.clear();
+    manager->m_colliders.clear();
+}
+
+/* First goes through the characters of every gadget and chooses, for each character:
+ * - the gadget whose effect follows it, among those with "EffectFlag" set: the first one found,
+ *   replaced by a later one that is not SWITCH_ON when the chosen one is SWITCH_ON;
+ * - its light number, among the gadgets with "LightFlag" set: that of the first one found (the
+ *   character's default light for type 3), replaced by the light number of a later gadget that
+ *   is not SWITCH_ON when that number equals the character's current light (if it has one) or
+ *   the chosen gadget is SWITCH_ON. A later gadget of type 3 gives its own light number.
+ *
+ * Then, for every character with a default light entry: sends a SetLightCommand with the chosen
+ * light (the default light when no gadget chose one, or chose the default) when it differs from
+ * the current light, and records it (also when the character no longer exists and no command
+ * is sent); starts the chosen gadget's effect when that gadget has
+ * none, pointing it at the gadget's matrix; and stops and forgets the character's effect when no
+ * gadget is chosen. */
+void LightColliMasterTask::Update(float) {
+    UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
+    std::list<LightColli *>::iterator it;
+    std::map<boost::weak_ptr<CharInfo>, int> lights;
+    std::map<boost::weak_ptr<CharInfo>, int> types;
+    std::map<boost::weak_ptr<CharInfo>, LightColli *> effectSources;
+
+    for (it = manager->m_colliders.begin(); it != manager->m_colliders.end(); it++) {
+        std::set<boost::weak_ptr<CharInfo> >::iterator member;
+
+        for (member = (*it)->m_inside.begin(); member != (*it)->m_inside.end(); member++) {
+            if ((*it)->m_params.effectFlag != 0) {
+                if (effectSources.count(*member) == 0) {
+                    effectSources[*member] = *it;
+                } else if ((*it)->m_params.type != LightColli::TYPE_SWITCH_ON) {
+                    if (effectSources[*member]->m_params.type == LightColli::TYPE_SWITCH_ON) {
+                        effectSources[*member] = *it;
+                    }
+                }
+            }
+
+            if ((*it)->m_params.lightFlag != 0) {
+                if (lights.count(*member) == 0) {
+                    if ((*it)->m_params.type == LightColli::TYPE_3) {
+                        lights[*member] = manager->GetDefaultLight(*member);
+                    } else {
+                        lights[*member] = (*it)->m_params.lightNumber;
+                    }
+
+                    types[*member] = (*it)->m_params.type;
+                } else if ((*it)->m_params.type != LightColli::TYPE_SWITCH_ON) {
+                    if ((manager->m_currentLights.count(*member) != 0 &&
+                         (*it)->m_params.lightNumber == manager->m_currentLights[*member]) ||
+                        types[*member] == LightColli::TYPE_SWITCH_ON) {
+                        lights[*member] = (*it)->m_params.lightNumber;
+                        types[*member] = (*it)->m_params.type;
+                    }
+                }
+            }
+        }
+    }
+
+    std::map<boost::weak_ptr<CharInfo>, int>::iterator entry;
+
+    for (entry = manager->m_defaultLights.begin(); entry != manager->m_defaultLights.end();
+         entry++) {
+        boost::weak_ptr<CharInfo> target(entry->first);
+        int defaultLight = manager->GetDefaultLight(target);
+
+        if (lights.count(target) == 0 || defaultLight == lights[target]) {
+            if (manager->GetCurrentLight(target) != defaultLight) {
+                if (!target.expired()) {
+                    target.lock()->fn_801DC980(new SetLightCommand(defaultLight));
+                }
+
+                manager->SetCurrentLight(target, defaultLight);
+            }
+        } else if (manager->GetCurrentLight(target) != lights[target]) {
+            if (!target.expired()) {
+                target.lock()->fn_801DC980(new SetLightCommand(lights[target]));
+            }
+
+            manager->SetCurrentLight(target, lights[target]);
+        }
+
+        if (effectSources.count(target) != 0) {
+            LightColli *source = effectSources[target];
+
+            if (source->m_effect.expired()) {
+                Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+
+                source->m_effect = fn_80168C48(&source->m_charInfo->m_position, &direction,
+                                               source->m_params.effectNumber);
+
+                if (!source->m_effect.expired()) {
+                    boost::shared_ptr<EffectElement> effect(source->m_effect.lock());
+
+                    if (effect.get() != 0) {
+                        manager->m_effects[target] = effect;
+                        effect->SetMatrixSource(&source->m_matrix);
+                    }
+                }
+            }
+        } else if (!manager->m_effects[target].expired()) {
+            boost::shared_ptr<EffectElement> effect(manager->m_effects[target].lock());
+
+            if (effect.get() != 0) {
+                effect->RequestStop();
+            }
+
+            manager->m_effects[target].reset();
+        }
+    }
+}
+
+void UnkLightColliManager_801EEA70::LeaveSwitches(boost::weak_ptr<CharInfo> character) {
+    std::list<LightColli *>::iterator it;
+
+    for (it = Instance()->m_colliders.begin(); it != Instance()->m_colliders.end(); it++) {
+        if ((*it)->m_params.type == LightColli::TYPE_SWITCH_ON) {
+            std::set<boost::weak_ptr<CharInfo> >::iterator found = (*it)->m_inside.find(character);
+
+            if (found != (*it)->m_inside.end()) {
+                (*it)->m_inside.erase(found);
+            }
+        }
+    }
+}
+
+void UnkLightColliManager_801EEA70::SetDefaultLight(boost::weak_ptr<CharInfo> character,
+                                                    int light) {
+    if (light == -1) {
+        if (m_defaultLights.count(character) == 0) {
+            m_defaultLights[character] = 0;
+        }
+    } else {
+        m_defaultLights[character] = light;
+    }
+}
+
+int UnkLightColliManager_801EEA70::GetDefaultLight(boost::weak_ptr<CharInfo> character) {
+    if (m_defaultLights.count(character) == 0) {
+        return 0;
+    }
+
+    return m_defaultLights[character];
+}
+
+void UnkLightColliManager_801EEA70::SetCurrentLight(boost::weak_ptr<CharInfo> character,
+                                                    int light) {
+    m_currentLights[character] = light;
+}
+
+int UnkLightColliManager_801EEA70::GetCurrentLight(boost::weak_ptr<CharInfo> character) {
+    if (m_currentLights.count(character) == 0) {
+        return -1;
+    }
+
+    return m_currentLights[character];
+}
