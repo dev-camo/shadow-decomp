@@ -39,14 +39,17 @@ class ActionMove : public Action {
 CHECK_SIZEOF(Boss::Diablon::Parts::ActionMove, 0xC);
 
 /* Boss::Diablon::Parts::PartsBase (class name from RTTI, with no bases): a part of the boss in a
- * tree of parts. The constructor (0x802D6180) appends the part to the end of the parent's child
- * list when parent is not null. The destructor (0x802D60B4) deletes the children, each of which
- * unlinks itself on destruction, then unlinks the part from its parent when it has one. Update
- * (0x802D5F1C) and OnAction (0x802D5F20) do nothing here; UpdateChildren (0x802D5FB0) and
- * OnActionChildren (0x802D5F24) call them recursively for every part below the receiver (with
- * UpdateChildren deleting any child whose field_0x20 is nonzero after updating its subtree). Method
- * and member names are inferred, and so are the parameters' pointer, reference and const spellings.
- */
+ * tree of parts. The constructor (0x802D6180) appends the new part (detached, with m_next == 0) to
+ * the end of parent's child list when parent is not null. The destructor (0x802D60B4) deletes the
+ * children, each of which unlinks itself on destruction, then unlinks the part from m_parent when
+ * m_parent is not null; a non-null m_parent must still list this part in its child chain, as the
+ * unlink loop walks past null if that invariant is violated. Update (0x802D5F1C) and OnAction
+ * (0x802D5F20) do nothing here; UpdateChildren (0x802D5FB0) and OnActionChildren (0x802D5F24) call
+ * them recursively for every part below the receiver (with UpdateChildren deleting any child whose
+ * field_0x20 is nonzero after updating its subtree). Callbacks invoked during UpdateChildren or
+ * OnActionChildren must preserve the child and sibling links and nodes the walk will still visit.
+ * Method and member names are inferred, and so are the parameters' pointer, reference and const
+ * spellings. */
 class PartsBase {
   public:
     PartsBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon);
@@ -55,17 +58,6 @@ class PartsBase {
     virtual void OnAction(const Action &action);
     void UpdateChildren(float dt);
     void OnActionChildren(const Action &action);
-
-    /* Appends child to this part's child list and records this part as its parent (name
-     * inferred; child must be non-null). */
-    void AddChild(PartsBase *child) {
-        PartsBase **link = &m_child;
-        while (*link != 0) {
-            link = &(*link)->m_next;
-        }
-        *link = child;
-        child->m_parent = this;
-    }
 
     /* 0x04 */ boost::shared_ptr<Diablon> m_diablon;
     /* 0x0C */ const char *m_name; /* the derived class's name, for example "Bomb" */
