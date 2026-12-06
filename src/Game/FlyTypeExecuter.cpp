@@ -1,0 +1,107 @@
+/* Player::Npc::FlyType::FlyTypeExecuter (class name from RTTI): the executer of a flying NPC.
+ * The file name is inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first).
+ *
+ * The player's command handler is a boost::function object built with
+ * boost::bind(&FlyTypeExecuter::fn_801EC308, this, _1); its manager, invoker and copy functions
+ * come from the boost headers. */
+#include "Game/FlyTypeExecuter.h"
+#include "Game/CharCommand.h"
+#include "Game/CharCommandUnit.h"
+#include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommands.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+namespace Player {
+namespace Npc {
+namespace FlyType {
+
+FlyTypeExecuter::FlyTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc)
+    : Executer(parent, npc), m_npc(npc) {
+    m_name = "Npc::FlyTypeExecuter";
+    m_player->field_0x21C->m_handler.field_0x0 =
+        CharCommandHandler(boost::bind(&FlyTypeExecuter::fn_801EC308, this, _1));
+}
+
+FlyTypeExecuter::~FlyTypeExecuter() {}
+
+void FlyTypeExecuter::Update(float) {
+    m_npc->fn_80073AD0();
+    fn_800A7D78();
+}
+
+/* Handles a command in steps, and before each step after the first returns when bit 1 of the
+ * command's flags is set:
+ * - for every command except ids 1 and 6 it first calls fn_80078D10 for the player, and for id
+ *   0x11B, when the weak pointer that the NPC's fn_8007363C returns has not expired, it calls the
+ *   command's fn_801D9CFC with that pointer and sets the bit;
+ * - the current behaviour's fn_80072420, when there is a current behaviour;
+ * - Player::Executer's fn_800A78FC;
+ * - ids 7, 8 and 0x101 set the bit; id 7 (DamageCommand) first passes fn_800A7F14
+ *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18;
+ * - the command's fn_801D9CFC with the player's weak pointer at 0x260. */
+void FlyTypeExecuter::fn_801EC308(CharCommand &command) {
+    if (command.m_type != 1 && command.m_type != 6) {
+        fn_80078D10(m_player.get());
+    }
+    switch (command.m_type) {
+    case 0x11B:
+        if (!m_npc->fn_8007363C().expired()) {
+            command.fn_801D9CFC(m_npc->fn_8007363C());
+            command.m_flags |= 2;
+        }
+        break;
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    if (m_behavior.get() != 0) {
+        boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
+        behavior->fn_80072420(&command);
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    fn_800A78FC(&command);
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    switch (command.m_type) {
+    case 0x101:
+        command.m_flags |= 2;
+        break;
+    case 7: {
+        DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
+        fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
+        command.m_flags |= 2;
+        break;
+    }
+    case 8:
+        command.m_flags |= 2;
+        break;
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    command.fn_801D9CFC(m_player->field_0x260);
+    /* Every step is followed by the same test, the last one included: the original loads the
+     * flags and tests the bit after the last call too (USA (GUPE8P) 0x801EC504-0x801EC508), with
+     * nothing left to skip. Player::Shadow::ShadowExecuter's handler has the same shape (the test
+     * after its last call at USA 0x800AF8C8). */
+    if (command.m_flags & 2) {
+        return;
+    }
+}
+
+} // namespace FlyType
+} // namespace Npc
+} // namespace Player
+
+Player::Executer *fn_801EC2B8(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc) {
+    return new Player::Npc::FlyType::FlyTypeExecuter(parent, npc);
+}
