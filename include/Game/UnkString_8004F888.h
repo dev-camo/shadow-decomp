@@ -13,7 +13,9 @@ class UnkString_8004F888 {
     explicit UnkString_8004F888(const std::allocator<char> &allocator = std::allocator<char>());
     UnkString_8004F888(const char *chars,
                        const std::allocator<char> &allocator = std::allocator<char>());
+    UnkString_8004F888(const UnkString_8004F888 &other);
     ~UnkString_8004F888();
+    UnkString_8004F888 &operator=(const UnkString_8004F888 &other);
 
     /* 0x0 */ u32 field_0x0; // Length (inferred).
     /* 0x4 */ u32 field_0x4; // Capacity (inferred).

@@ -8,11 +8,19 @@
 struct UnkResourceOneFileRecord;
 class UnkFile_8004CFB0;
 
-/* Class names come from RTTI. Only the destructor interface used by these declarations is
- * represented; the other fourteen virtual methods are not called here. */
+/* Class names come from RTTI. Only the destructor and the virtual slots up to UnkSlot5 (vtable
+ * offset 0x1C, called by EffectObjectPJS to look up a named entry) are represented; the remaining
+ * virtual methods are not called here. */
 class Resource {
   public:
     virtual ~Resource();
+    virtual void UnkSlot1() = 0;
+    virtual void UnkSlot2() = 0;
+    virtual void UnkSlot3() = 0;
+    virtual void UnkSlot4() = 0;
+    /* Looks up a named entry in the resource (ResourceOneFile implementation at USA (GUPE8P)
+     * 0x800148E0; behaviour inferred from its body). */
+    virtual void *UnkSlot5(const char *name) = 0;
 };
 CHECK_SIZEOF(Resource, 0x4);
 
@@ -20,6 +28,11 @@ class ResourceOneFile : public Resource {
   public:
     ResourceOneFile(const char *name, bool asynchronous);
     virtual ~ResourceOneFile();
+    virtual void UnkSlot1();
+    virtual void UnkSlot2();
+    virtual void UnkSlot3();
+    virtual void UnkSlot4();
+    virtual void *UnkSlot5(const char *name);
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
@@ -63,6 +76,11 @@ class ResourceOneFileReq : public Resource {
   public:
     ResourceOneFileReq(const char *name, UnkResourceRequestList_80575EE4 *requests);
     virtual ~ResourceOneFileReq();
+    virtual void UnkSlot1();
+    virtual void UnkSlot2();
+    virtual void UnkSlot3();
+    virtual void UnkSlot4();
+    virtual void *UnkSlot5(const char *name);
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
