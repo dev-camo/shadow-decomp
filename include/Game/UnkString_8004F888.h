@@ -41,7 +41,9 @@ UnkString_8004F888 fn_8004F5DC(const UnkString_8004F888 &string, const char *tex
 int fn_801AC364(const UnkString_8004F888 *left, const UnkString_8004F888 *right);
 }
 
-/* Orders two strings by their characters (inferred). The USA release has a function with this
+/* Matching workaround: inline is inferred and chosen so that value_compare calls std::less out of
+ * line (revisit when the string's comparison is recovered). The bool return type is inferred too.
+ * Orders two strings by their characters (inferred). The USA release has a function with this
  * behaviour at 0x801AC340, which the copy of std::less for these strings (0x801AC308) calls.
  * Declaring it inline is inferred: declared but not inline, value_compare expands std::less,
  * where the original calls it out of line (0x801EBB40). The copy of std::less that this unit then

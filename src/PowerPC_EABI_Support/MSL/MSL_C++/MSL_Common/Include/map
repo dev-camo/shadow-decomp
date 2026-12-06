@@ -140,7 +140,9 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         return make_pair(lower_bound(k), upper_bound(k));
     }
     iterator insert_equal(const Value &v);
-    /* Declaration order chosen for the emission order of the copies: with this compiler it
+    /* Matching workaround: the declaration order below is inferred and chosen for the
+     * emission order of the copies (revisit when the library's declaration order is found or the
+     * __destroy placement is solved, see TextureUVAnimManagerTask.cpp). With this compiler it
      * changes the order in which a file's copies of insert, erase, clear, find and
      * __find_or_insert are emitted, and in the files named here they come out in the reverse of
      * this order, erase(const Key &) at the first erase declaration. This reproduces the relative
