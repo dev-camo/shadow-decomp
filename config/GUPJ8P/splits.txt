@@ -2011,6 +2011,14 @@ Game/EggBazooka.cpp:
 	.sdata      start:0x805E9548 end:0x805E9568
 	.sdata2     start:0x805F6AC8 end:0x805F6AE0
 
+Game/WeaponLightShot.cpp:
+	.text       start:0x8005F4FC end:0x8005F91C
+	.ctors      start:0x804AA2A8 end:0x804AA2AC
+	.rodata     start:0x804ADB48 end:0x804ADC40
+	.data       start:0x8051F2D8 end:0x8051F390
+	.sdata      start:0x805E42A0 end:0x805E42C0
+	.sdata2     start:0x805F2600 end:0x805F2618
+
 Game/WeaponRingShot.cpp:
 	.text       start:0x800647FC end:0x80064C28
 	.ctors      start:0x804AA2B0 end:0x804AA2B4
