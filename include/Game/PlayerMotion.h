@@ -28,7 +28,8 @@ struct IKEventArgs;
  * inferred. */
 struct UnkExternalMotionArgs_8009A6A4 {
     /* 0x0 */ int field_0x0;
-    /* 0x4 */ u8 field_0x4[8]; /* Unrecovered storage. */
+    /* 0x4 */ int field_0x4;
+    /* 0x8 */ int field_0x8;
 };
 CHECK_SIZEOF(UnkExternalMotionArgs_8009A6A4, 0xC);
 

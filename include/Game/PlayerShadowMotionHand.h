@@ -2,6 +2,7 @@
 #define GAME_PLAYERSHADOWMOTIONHAND_H
 
 #include "Game/Task.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <vector>
 #include "layout_check.h"
@@ -16,44 +17,59 @@ struct UnkExternalMotionArgs_8009A6A4;
 namespace Shadow {
 
 struct UnkMotionResources_800B0D3C;
-/* The 0x124-byte object that MotionHand's constructor creates (0x800B0C3C constructs it; type name
+/* The 0x124-byte implementation object owned by MotionHand (0x800B0C3C constructs it; type name
  * unknown). */
 class UnkMotionHandImpl_800B0C3C;
 
 /* Player::Shadow::MotionHand (class name and Task base from RTTI): a task that ShadowMotion creates
- * (0x800B4BA8) and forwards calls to. Only the functions that ShadowMotion calls are declared;
- * their names are placeholders and their signatures follow ShadowMotion's calls. */
+ * (0x800B4BA8) and forwards calls to. Method names are placeholders; parameter and return types
+ * follow ShadowMotion's calls and the recovered bodies. Preconditions: the owner shared_ptr passed
+ * to the constructor must be non-null, and the internal implementation allocation must succeed
+ * (all forwarding methods dereference m_impl without a null check). */
 class MotionHand : public Task {
   public:
     MotionHand(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                const UnkMotionResources_800B0D3C &resources);
 
+    /* Removes the active hand pair's clumps from their RenderWare worlds (behaviour inferred). */
     void fn_800AFFF0();
+    /* Attaches the active hand pair's clumps to their RenderWare worlds (behaviour inferred). */
     void fn_800B0014();
+    /* Writes the first two hand motion play works into first and second (behaviour from body). */
     void fn_800B0038(_stMtnPlayWork *&first, _stMtnPlayWork *&second);
-    /* A matrix for the motion node id, used where ShadowMotion's motion control has no node of
-     * that id (0x800B43F0). */
+    /* Returns the first non-null motion node matrix for nodeId across the 5 hand play works, or
+     * null when none matches (behaviour from body; used by ShadowMotion at 0x800B43F0). */
     Fn8040Matrix34 *fn_800B0084(int nodeId);
+    /* Sets the requested frame for the next update step (behaviour from body). */
     void fn_800B00F0(float arg0);
+    /* Applies external left/right hand motion IDs from arg0 (truncated to u16; arg1 is unused;
+     * behaviour from body). */
     void fn_800B0124(const UnkExternalMotionArgs_8009A6A4 &arg0, float arg1);
+    /* Requests hand motion state arg0 with blend duration arg1 when arg0 differs from the target
+     * state (behaviour from body). Precondition: arg0 must be in 0..14 (indexed into the 15-entry
+     * hand motion table without a bounds check). */
     void fn_800B0148(int arg0, float arg1);
+    /* Selects active hand pair index arg0, updates world attachment and poses, and detaches them
+     * again when owner->fn_80073A20() returns true (behaviour from body). Precondition: arg0 must
+     * be in 0..3 (indexed into the 4-entry pair array without a bounds check). */
     void fn_800B019C(int arg0);
+    /* Appends the active hand pair's non-null clump pointers to objects (behaviour from body). */
     void fn_800B01C0(std::vector<void *> &objects);
+    /* Steps the active hand pair's animations and advances state on completion (behaviour from
+     * body). Preconditions when active and owner->field_0x230 is non-null: owner->field_0x60 must
+     * point to at least 2 floats (reads index 1 as frame speed), and for any active hand without
+     * an animation controller whose clump is non-null, the motion record's matrix pointer and the
+     * clump's parent RwFrame must be non-null. */
     void fn_800B01E4();
 
-    /* 0x28 */ UnkMotionHandImpl_800B0C3C *field_0x28;
-    /* 0x2C */ u8 field_0x2C[4]; /* Unrecovered storage. */
+    virtual ~MotionHand();
+    virtual void Update(float dt);
+
+    /* 0x28 */ boost::scoped_ptr<UnkMotionHandImpl_800B0C3C> m_impl;
 
   private:
-    /* The destructor (0x800B020C) destroys the member at 0x28 with 0x800B0274, which releases the
-     * object it points to, then runs Task's destructor. The task tree destroys the task through
-     * Task's virtual destructor, and this file never destroys one directly, so the reconstructed
-     * interface keeps it private. Declared and not defined here. */
-    virtual ~MotionHand();
-    /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: a memberwise copy would duplicate Task's tree links for a task that the tree
-     * does not list, and both destructors would release the object at 0x28. Declared and not
-     * defined. */
+    /* Copying is disabled: Task's tree links and boost::scoped_ptr cannot be copied. Declared and
+     * not defined. */
     MotionHand(const MotionHand &);
     MotionHand &operator=(const MotionHand &);
 };

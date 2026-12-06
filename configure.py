@@ -3050,6 +3050,7 @@ config.libs = [
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowExecuter.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowMotionHand.cpp", cflags=cflags_game_cpp),
             # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the
             # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), 103 of the 110 bodies have
             # identical instruction words: 92 of them with the same relocation targets, and 11 that

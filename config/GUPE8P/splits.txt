@@ -216,6 +216,13 @@ Game/PlayerShadowExecuter.cpp:
 	.sbss       start:0x805EE5D0 end:0x805EE5E0
 	.sdata2     start:0x805F2C68 end:0x805F2C88
 
+Game/PlayerShadowMotionHand.cpp:
+	.text       start:0x800AFFF0 end:0x800B10CC
+	.rodata     start:0x804B3638 end:0x804B37C8
+	.data       start:0x80521E90 end:0x80521EB0
+	.sdata      start:0x805E4AF0 end:0x805E4B00
+	.sdata2     start:0x805F2C88 end:0x805F2CB0
+
 Game/PlayerShadowMotion.cpp:
 	.text       start:0x800B10CC end:0x800B5B90
 	.ctors      start:0x804A9CF0 end:0x804A9CF4
