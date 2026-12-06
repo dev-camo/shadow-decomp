@@ -107,9 +107,13 @@ class LightColli : public Gadget {
         /* 0x20 */ float scaleZ; /* the length of a cylinder */
     };
 
+    /* The character info (fn_8015CB88) and its command unit are used at once without a null test,
+     * so both allocations must succeed. */
     LightColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     virtual ~LightColli();
-    /* Collects the characters that the probe touches (see the comment at the definition). */
+    /* Collects the characters that the probe touches (see the comment at the definition). The hit
+     * list is read through m_handle and its probe without a null test, so CreateCollision must have
+     * created a handle with a live probe: the "Shape" parameter must be one of the three shapes. */
     virtual void UpdateBody(float dt);
     /* When the handle exists, calls the probe's slot 18 and then passes the handle target to
      * fn_8015BE64 (see the comment at the definition). */
@@ -124,7 +128,8 @@ class LightColli : public Gadget {
     /* Reads the owner's position, rotation and parameters and rebuilds m_matrix from the
      * position and rotation (name inferred). */
     void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Creates the probe of the "Shape" parameter and its handle target (name inferred). */
+    /* Creates the probe of the "Shape" parameter and its handle target (name inferred); any other
+     * shape leaves m_handle as it is. */
     void CreateCollision();
 
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
