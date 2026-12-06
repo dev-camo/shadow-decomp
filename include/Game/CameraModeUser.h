@@ -40,6 +40,9 @@ CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x18);
  * 0x801C0F74; the original class is unknown). The component names are inferred: that member
  * copies them to the x, y and z of a vector. */
 struct UnkVector3_801C0F74 {
+    UnkVector3_801C0F74() {}
+    UnkVector3_801C0F74(const UnkVector3_801C0F74 &other) : x(other.x), y(other.y), z(other.z) {}
+
     /* Returns the components as a vector (0x801C0F74, defined in PJSCamera::CameraModeFixEye2's
      * file; placeholder name). The block's getters fn_801C0F44 and fn_801C17D4 call it. */
     Fn8040Vector3 fn_801C0F74() const;
@@ -82,13 +85,20 @@ class UnkCameraModeParams_8000EBB0 {
     Fn8040Vector2 fn_801C5194() const;
     Fn8040Vector2 fn_801C51C0() const;
 
-    /* 0x00 */ u8 field_0x0[0x1C];
+    /* 0x00 */ float field_0x0;
+    /* 0x04 */ float field_0x4;
+    /* 0x08 */ float field_0x8;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
+    /* 0x18 */ float field_0x18;
     /* 0x1C */ Fn8040Vector2 field_0x1C;
-    /* 0x24 */ u8 field_0x24[0x34 - 0x24];
+    /* 0x24 */ u32 field_0x24;
+    /* 0x28 */ u32 field_0x28;
+    /* 0x2C */ u32 field_0x2C[2];
     /* 0x34 */ UnkVector3_801C0F74 field_0x34;
     /* 0x40 */ UnkVector3_801C0F74 field_0x40;
-    /* 0x4C */ float field_0x4C[6];
-    /* 0x64 */ u8 field_0x64[0x6C - 0x64];
+    /* 0x4C */ float field_0x4C[8];
 };
 CHECK_SIZEOF(UnkCameraModeParams_8000EBB0, 0x6C);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x34, 0x34);

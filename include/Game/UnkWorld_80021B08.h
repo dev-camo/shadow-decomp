@@ -98,6 +98,19 @@ fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 *position,
             const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
             int arg6, int arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
             const UnkRotation3 *arg10, int arg11);
+/* Creates a probe at position and rotation with two float dimensions (placeholder names; arg3 to
+ * arg6 and arg8 to arg10 are not understood; signature inferred from SetCameraDataManager's probe
+ * builder at 0x801C8470). */
+boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
+fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+            int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
+            const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
+            float arg12);
+boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
+fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+            int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
+            const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
+            float arg12);
 /* Whether the probe touches the sphere (behaviour inferred). It is false for an expired probe and
  * for one whose byte at 0x2A is zero; otherwise it calls the probe's virtual function at vtable
  * offset 0x7C without arguments and returns whether the one at offset 0x68 returns nonzero, called
