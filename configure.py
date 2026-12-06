@@ -1487,6 +1487,7 @@ config.libs = [
             Object(Matching, "Game/EggBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBlackBarrel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponFlashShot.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponBlackSword.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponGrenade.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSubMachineGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponHandGun.cpp", cflags=cflags_game_cpp),
