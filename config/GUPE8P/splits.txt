@@ -2019,6 +2019,14 @@ Game/WeaponGrenade.cpp:
 	.data       start:0x8051EA68 end:0x8051EB18
 	.sdata      start:0x805E3C28 end:0x805E3C48
 	.sdata2     start:0x805F1F88 end:0x805F1FA8
+Game/WeaponBazooka.cpp:
+	.text       start:0x8005D17C end:0x8005D404
+	.ctors      start:0x804A9C4C end:0x804A9C50
+	.rodata     start:0x804ACCD0 end:0x804ACDB0
+	.data       start:0x8051E660 end:0x8051E710
+	.sdata      start:0x805E3B78 end:0x805E3B98
+	.sdata2     start:0x805F1EA8 end:0x805F1EC8
+
 Game/WeaponBigBarrel.cpp:
 	.text       start:0x8005D404 end:0x8005D684
 	.ctors      start:0x804A9C50 end:0x804A9C54
