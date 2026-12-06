@@ -84,7 +84,7 @@ bool UnkFlags_800BBDD8::fn_800BBDD8(int bit) const {
  * the scenes from the project, puts each of the three scenes at the end of its motion and starts
  * in state 0. */
 folderStoryRoute::folderStoryRoute(CProject *project) : field_0x50(0) {
-    UnkObject_800BADE8 *object = fn_800BADE8();
+    TPauseManager *object = fn_800BADE8();
 
     field_0x44 = object->field_0x30;
     field_0x48 = object->field_0x34;

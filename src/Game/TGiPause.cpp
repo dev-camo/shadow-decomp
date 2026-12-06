@@ -11,7 +11,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_8003F8D4.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkObject_800BADE8.h"
+#include "Game/TPauseManager.h"
 #include "Game/folderPause.h"
 #include "Game/folderStoryRoute.h"
 #include "Game/folderTargetWindow.h"

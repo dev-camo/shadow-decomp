@@ -29,7 +29,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkManager_80117578.h"
-#include "Game/UnkObject_800BADE8.h"
+#include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
@@ -203,7 +203,7 @@ void SavePoint::UpdateBody(float dt) {
                      * is assigned, it gets r29 instead of the original's r31, and 3 words differ
                      * (the two mr and the stw at USA 0x80118000, 0x80118008 and 0x80118010).
                      * Revisit with the original form of this block. */
-                    UnkObject_800BADE8 *object;
+                    TPauseManager *object;
                     Task *parent = fn_801EB304(fn_8001C4F8(), 11);
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);

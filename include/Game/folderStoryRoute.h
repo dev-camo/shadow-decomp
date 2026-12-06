@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
-#include "Game/UnkObject_800BADE8.h"
+#include "Game/TPauseManager.h"
 #include "Game/UnkObject_801AC1B4.h"
 #include "Game/UnkSceneMotions_8003DD20.h"
 #include "layout_check.h"
