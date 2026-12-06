@@ -62,7 +62,8 @@ void TEnemySetBase::fn_801A724C(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 /* Advances the 4-stage enemy spawn/update state machine (cases 1 and 2 intentionally fall through
- * when ready; requires non-null m_enemy and its component pointers). */
+ * when ready; requires non-null m_enemy and its component pointers, plus a live owner from
+ * fn_8017D788() on the ready path of state 1 for fn_800C9F14 and on state 2 for fn_8019B360). */
 void TEnemySetBase::fn_8019B364(float dt) {
     switch (field_0x8) {
     case 1: {
@@ -153,8 +154,10 @@ TEnemySetTask::~TEnemySetTask() {
     }
 }
 
-/* Updates fade alpha and steps m_enemy->m_set using fn_8017C3B0(m_enemy) rather than dt (requires
- * non-null m_enemy and m_enemy->m_set, plus m_enemy->m_status when field_0x2C is non-null). */
+/* Updates fade alpha and steps m_enemy->m_set using fn_8017C3B0(m_enemy) rather than dt.
+ * fn_8017C3B0 runs before testing m_set->fn_8018EBA0(), so m_enemy, its m_charInfo, that
+ * CharInfo's field_0x60 float pointer, and m_enemy->m_set must be live (plus m_enemy->m_status
+ * when field_0x2C is non-null). */
 void TEnemySetTask::Update(float dt) {
     float step = fn_8017C3B0(m_enemy);
     if (m_enemy->m_set->fn_8018EBA0()) {
