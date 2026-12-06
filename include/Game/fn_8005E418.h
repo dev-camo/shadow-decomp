@@ -19,6 +19,9 @@
 extern "C" {
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E418(const Fn8040Matrix34 *matrix, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
+/* As fn_8005E418, calling fn_801D2C28 instead of fn_801D2B74 (USA 0x8005E468). */
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E468(const Fn8040Matrix34 *matrix, int id,
+                                                           const boost::weak_ptr<CharInfo> &owner);
 /* Creates effect id through fn_801D2BB0 and returns it: as fn_8005E418 without a matrix (0x8005E3D0
  * passes the result address, 0, id and fn_8005E4B8's pointer for owner; behaviour from its body).
  * BulletSatelliteLaser::SatelliteLaser sets the position of the returned effect itself. */

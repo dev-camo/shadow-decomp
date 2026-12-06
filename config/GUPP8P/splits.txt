@@ -1725,6 +1725,16 @@ Game/fn_801DA804.cpp:
 	.sdata      start:0x805E9C38 end:0x805E9D28
 	.sdata2     start:0x805F6F20 end:0x805F6FB8
 
+Game/CharInfo.cpp:
+	.text       start:0x801DCD1C end:0x801DCE94
+	.ctors      start:0x804AAE40 end:0x804AAE44
+	.rodata     start:0x804D1C08 end:0x804D1C18
+	.data       start:0x8053E648 end:0x8053E678
+	.bss        start:0x80584910 end:0x80584920
+	.sdata      start:0x805E9D28 end:0x805E9D30
+	.sbss       start:0x805F0A28 end:0x805F0A30
+	.sdata2     start:0x805F6FB8 end:0x805F6FC0
+
 Game/CommonBomb.cpp:
 	.text       start:0x801DD3E0 end:0x801DE174
 	.ctors      start:0x804AAE44 end:0x804AAE48
@@ -1733,6 +1743,13 @@ Game/CommonBomb.cpp:
 	.sdata      start:0x805E9D30 end:0x805E9D48
 	.sbss       start:0x805F0A30 end:0x805F0A40
 	.sdata2     start:0x805F6FC0 end:0x805F6FE0
+
+Game/LineTarget.cpp:
+	.text       start:0x801E2CE8 end:0x801E3140
+	.rodata     start:0x804D2200 end:0x804D2290
+	.data       start:0x8053E968 end:0x8053E9A8
+	.sdata      start:0x805E9DA0 end:0x805E9DC8
+	.sdata2     start:0x805F70D0 end:0x805F70D8
 
 Game/fn_801E45A4.cpp:
 	.text       start:0x801E48B4 end:0x801E4A58
@@ -1745,6 +1762,26 @@ Game/RenderStatic.cpp:
 	.data       start:0x8053EA48 end:0x8053EAB8
 	.sdata      start:0x805E9E00 end:0x805E9E28
 	.sdata2     start:0x805F7100 end:0x805F7108
+
+Game/Target.cpp:
+	.text       start:0x801E73A4 end:0x801E79AC
+	.rodata     start:0x804D3790 end:0x804D3808
+	.data       start:0x8053ECB0 end:0x8053ECE8
+	.sdata      start:0x805E9E28 end:0x805E9E48
+	.sdata2     start:0x805F7110 end:0x805F7120
+
+Game/fn_801EB194.cpp:
+	.text       start:0x801EB4A4 end:0x801EB790
+	.rodata     start:0x804D3888 end:0x804D38D0
+	.data       start:0x8053ED20 end:0x8053EDB8
+	.sdata2     start:0x805F7130 end:0x805F71A0
+
+Game/WakeupByRangeEventArgs.cpp:
+	.text       start:0x801ED720 end:0x801EDA90
+	.rodata     start:0x804D3B90 end:0x804D3BC8
+	.data       start:0x8053EEF8 end:0x8053EF20
+	.sdata      start:0x805E9ED8 end:0x805E9EE8
+	.sdata2     start:0x805F71D0 end:0x805F71D8
 
 Game/BossAfterCtrl.cpp:
 	.text       start:0x801F1EB4 end:0x801F2134
@@ -2227,6 +2264,23 @@ Game/WeaponSpecialKatana.cpp:
 	.sdata      start:0x805EBB38 end:0x805EBB58
 	.sbss       start:0x805F1268 end:0x805F1270
 	.sdata2     start:0x805F8FE8 end:0x805F9010
+
+Game/WeaponSpecialOmochaoGun.cpp:
+	.text       start:0x80276678 end:0x80276D80
+	.ctors      start:0x804AAF8C end:0x804AAF90
+	.rodata     start:0x804F8460 end:0x804F8548
+	.data       start:0x8054E488 end:0x8054E568
+	.sdata      start:0x805EBB58 end:0x805EBB80
+	.sdata2     start:0x805F9010 end:0x805F9028
+
+Game/WeaponSpecialSatelliteLaser.cpp:
+	.text       start:0x80276D80 end:0x802771EC
+	.ctors      start:0x804AAF90 end:0x804AAF94
+	.rodata     start:0x804F8548 end:0x804F8650
+	.data       start:0x8054E568 end:0x8054E620
+	.sdata      start:0x805EBB80 end:0x805EBBA8
+	.sbss       start:0x805F1270 end:0x805F1278
+	.sdata2     start:0x805F9028 end:0x805F9040
 
 Game/WeaponSpecialShadowRifle.cpp:
 	.text       start:0x802771EC end:0x802775F8
@@ -5025,23 +5079,6 @@ rw/fn_804A869C.c:
 	.text       start:0x804A96EC end:0x804AA148
 	.bss        start:0x805E4398 end:0x805E4438
 	.sdata      start:0x805EF018 end:0x805EF020
-Game/CharInfo.cpp:
-	.text       start:0x801DCD1C end:0x801DCE94
-	.ctors      start:0x804AAE40 end:0x804AAE44
-	.rodata     start:0x804D1C08 end:0x804D1C18
-	.data       start:0x8053E648 end:0x8053E678
-	.bss        start:0x80584910 end:0x80584920
-	.sdata      start:0x805E9D28 end:0x805E9D30
-	.sbss       start:0x805F0A28 end:0x805F0A30
-	.sdata2     start:0x805F6FB8 end:0x805F6FC0
-
-Game/LineTarget.cpp:
-	.text       start:0x801E2CE8 end:0x801E3140
-	.rodata     start:0x804D2200 end:0x804D2290
-	.data       start:0x8053E968 end:0x8053E9A8
-	.sdata      start:0x805E9DA0 end:0x805E9DC8
-	.sdata2     start:0x805F70D0 end:0x805F70D8
-
 Game/fn_801E2E30.cpp:
 	.text       start:0x801E3140 end:0x801E444C
 	.rodata     start:0x804D2290 end:0x804D22B0
@@ -5050,19 +5087,6 @@ Game/fn_801E2E30.cpp:
 	.sbss       start:0x805F0A98 end:0x805F0AA0
 	.sdata2     start:0x805F70D8 end:0x805F70E8
 
-Game/Target.cpp:
-	.text       start:0x801E73A4 end:0x801E79AC
-	.rodata     start:0x804D3790 end:0x804D3808
-	.data       start:0x8053ECB0 end:0x8053ECE8
-	.sdata      start:0x805E9E28 end:0x805E9E48
-	.sdata2     start:0x805F7110 end:0x805F7120
-
-Game/fn_801EB194.cpp:
-	.text       start:0x801EB4A4 end:0x801EB790
-	.rodata     start:0x804D3888 end:0x804D38D0
-	.data       start:0x8053ED20 end:0x8053EDB8
-	.sdata2     start:0x805F7130 end:0x805F71A0
-
 Game/FlyTypeExecuter.cpp:
 	.text       start:0x801EC5C8 end:0x801ECFA8
 	.rodata     start:0x804D3928 end:0x804D3A80
@@ -5070,10 +5094,3 @@ Game/FlyTypeExecuter.cpp:
 	.sdata      start:0x805E9E80 end:0x805E9EB0
 	.sbss       start:0x805F0B40 end:0x805F0B50
 	.sdata2     start:0x805F71B0 end:0x805F71B8
-
-Game/WakeupByRangeEventArgs.cpp:
-	.text       start:0x801ED720 end:0x801EDA90
-	.rodata     start:0x804D3B90 end:0x804D3BC8
-	.data       start:0x8053EEF8 end:0x8053EF20
-	.sdata      start:0x805E9ED8 end:0x805E9EE8
-	.sdata2     start:0x805F71D0 end:0x805F71D8

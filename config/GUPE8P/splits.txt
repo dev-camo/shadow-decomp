@@ -2383,6 +2383,23 @@ Game/WeaponSpecialKatana.cpp:
 	.sbss       start:0x805F01C0 end:0x805F01C8
 	.sdata2     start:0x805F7F60 end:0x805F7F88
 
+Game/WeaponSpecialOmochaoGun.cpp:
+	.text       start:0x80276284 end:0x8027698C
+	.ctors      start:0x804A9F2C end:0x804A9F30
+	.rodata     start:0x804F7390 end:0x804F7478
+	.data       start:0x8054D380 end:0x8054D460
+	.sdata      start:0x805EAAA8 end:0x805EAAD0
+	.sdata2     start:0x805F7F88 end:0x805F7FA0
+
+Game/WeaponSpecialSatelliteLaser.cpp:
+	.text       start:0x8027698C end:0x80276DF8
+	.ctors      start:0x804A9F30 end:0x804A9F34
+	.rodata     start:0x804F7478 end:0x804F7580
+	.data       start:0x8054D460 end:0x8054D518
+	.sdata      start:0x805EAAD0 end:0x805EAAF8
+	.sbss       start:0x805F01C8 end:0x805F01D0
+	.sdata2     start:0x805F7FA0 end:0x805F7FB8
+
 Game/WeaponSpecialShadowRifle.cpp:
 	.text       start:0x80276DF8 end:0x80277204
 	.ctors      start:0x804A9F34 end:0x804A9F38
