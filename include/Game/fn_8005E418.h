@@ -27,8 +27,10 @@ void fn_8005E524(void);
 void fn_8005E528(void);
 /* Creates effect id at position/direction through fn_801D2AFC with arg0 (fn_8005E374) or 0
  * (fn_8005E32C) and fn_8005E4B8(owner) as the time-scale source (USA 0x8005E32C, 0x8005E374).
- * position and direction are forwarded to fn_801D2AFC; the returned effect keeps the float pointer
- * from fn_8005E4B8 with the same lifetime requirement as fn_8005E418. */
+ * fn_801D2AFC indexes the four-entry s_launchers array directly with arg0 without a range check,
+ * so fn_8005E374 requires arg0 in 0..3 (fn_8005E32C fixes it to 0). position and direction are
+ * forwarded to fn_801D2AFC; the returned effect keeps the float pointer from fn_8005E4B8 with the
+ * same lifetime requirement as fn_8005E418. */
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
@@ -45,9 +47,11 @@ boost::weak_ptr<Effect::System::EffectElement> fn_8005E468(const Fn8040Matrix34 
  * BulletSatelliteLaser::SatelliteLaser sets the position of the returned effect itself. */
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E3D0(int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
-/* The time-scale source of the effects created for owner (see above): the pointer at 0x60 of the
- * owner's character info plus 4 bytes, or the address 0x1C bytes into lbl_8057D6A0 when the owner
- * has expired (behaviour from its body). */
+/* The time-scale source of the effects created for owner (see above): when owner has not expired,
+ * returns owner.lock()->field_0x60 + 1, requiring field_0x60 to be non-null and point to storage
+ * with a readable float 4 bytes past the base (the ordinary CharInfo constructor points field_0x60
+ * at lbl_8057D6A0.field_0x20, so this resolves to lbl_8057D6A0.field_0x24); when owner has expired,
+ * returns &lbl_8057D6A0.field_0x1C instead (behaviour from its body). */
 const float *fn_8005E4B8(const boost::weak_ptr<CharInfo> &owner);
 }
 
