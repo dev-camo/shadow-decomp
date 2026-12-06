@@ -26,8 +26,10 @@ class AirWing : public BirdBase {
   public:
     explicit AirWing(int type);
     virtual ~AirWing();
-    /* Reads the matrix of m_model (when non-null), writing its translation to position and its
-     * order-2 Euler angles (from transformed +Y and -Z axes) to rotation when non-null. */
+    /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
+     * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
+     * non-null. When either output is non-null, fn_802C8FC4(m_model, 0) must return a valid matrix
+     * pointer. */
     virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
     /* Resets health/max-health to 14.0f, creates the model, runs BirdBase setup (fn_802CAD60),
      * clears field_0x9C and field_0xEC, and registers collision resources 0x53 and 0x54. */
@@ -36,7 +38,11 @@ class AirWing : public BirdBase {
     virtual void OnCommand(CharCommand *command);
 
     /* Replaces m_model with a new AirWingModel, initializes it via fn_802C9044(0), and passes its
-     * matrix to field_0x74 via fn_8034F250 when field_0x74 is non-null (name inferred). */
+     * index-0 matrix to field_0x74 via fn_8034F250 when field_0x74 is non-null (name inferred).
+     * Model allocation must succeed (fn_802C9044 dereferences m_model without a null check). When
+     * field_0x74 is non-null, it must hold a live inner object at 0x28; fn_8034F250 stores the
+     * borrowed matrix pointer at 0x10 of that inner object, so that consumer must stop using it
+     * before m_model is replaced or destroyed. */
     void CreateModel();
 
     /* Prints "%s::Initialize\n", registers vehicle type 8 and AirWing model resources (0x53, 0x54)
