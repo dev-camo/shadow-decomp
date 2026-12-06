@@ -64,7 +64,7 @@ extern "C" boost::shared_ptr<Target> fn_801E72DC(int arg0) {
 /* Allocates a Target for info, wraps it in a shared_ptr with fn_801E7370 as deleter, registers it
  * with fn_80060058's manager via fn_801E7AF4 and returns it. Allocation failure passes a null
  * Target to fn_801E7AF4, which dereferences it without a null check. */
-extern "C" boost::shared_ptr<Target> fn_801E7128(boost::weak_ptr<CharInfo> info, int arg1) {
+extern "C" boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1) {
     boost::shared_ptr<Target> target(new Target(info, arg1), fn_801E7370);
     fn_801E7AF4(fn_80060058(), target);
     return target;

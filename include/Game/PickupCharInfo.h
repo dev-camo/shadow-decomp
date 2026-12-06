@@ -50,11 +50,13 @@ class PickupCharInfo : public CharInfo {
     virtual void fn_801DC980(CharCommand *command);
 
     /* Passes the target's address (the pointer at 0x6C) and position to fn_800CCE38 (behaviour
-     * inferred from its body; the pointer spelling is inferred). */
+     * inferred from its body; the pointer spelling is inferred). Requires m_target to be
+     * initialized (non-null) and position to be non-null. */
     void fn_801E413C(const Fn8040Vector3 *position);
     /* Stores in the target pointer at 0x6C the target that fn_801E7128 creates from owner and
      * flags | 0x2020, then stores value in the target's float at 0x20 (behaviour inferred from its
-     * body; the parameter names and the const reference are inferred). */
+     * body; the parameter names and the const reference are inferred). Requires fn_801E7128 to
+     * return a non-null target (the float store is unconditional). */
     void fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int flags, float value);
     /* Calls the grab position handler at 0x74 with matrix when the handler is set (behaviour
      * inferred from its body; the const is inferred). */
