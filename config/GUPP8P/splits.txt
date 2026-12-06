@@ -1943,6 +1943,12 @@ Game/WeaponFlashShot.cpp:
 	.sdata      start:0x805E4CC8 end:0x805E4CE8
 	.sdata2     start:0x805F3010 end:0x805F3028
 
+Game/WeaponGunBase.cpp:
+	.text       start:0x8005ECBC end:0x8005ED78
+	.rodata     start:0x804AE478 end:0x804AE4A8
+	.data       start:0x8051FC38 end:0x8051FC88
+	.sdata      start:0x805E4D08 end:0x805E4D18
+
 Game/WeaponHandGun.cpp:
 	.text       start:0x8005ED78 end:0x8005F1C4
 	.ctors      start:0x804AACC4 end:0x804AACC8
