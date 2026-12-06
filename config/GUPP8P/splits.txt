@@ -2221,6 +2221,14 @@ Game/DefenseSystem.cpp:
 	.sbss       start:0x805F0E80 end:0x805F0EA0
 	.sdata2     start:0x805F7EA8 end:0x805F7EF0
 
+Game/WeaponReflector.cpp:
+	.text       start:0x8022564C end:0x80225B38
+	.ctors      start:0x804AAEE8 end:0x804AAEEC
+	.rodata     start:0x804F22A0 end:0x804F23F8
+	.data       start:0x805474B0 end:0x80547588
+	.sdata      start:0x805EAB10 end:0x805EAB38
+	.sdata2     start:0x805F7EF0 end:0x805F7F08
+
 Game/ArkCannon.cpp:
 	.text       start:0x80226D9C end:0x80228488
 	.ctors      start:0x804AAEF4 end:0x804AAEF8
