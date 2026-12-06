@@ -69,7 +69,8 @@ extern Vehicle::VehicleTypeInfo lbl_805ED120;
 
 /* The vehicle types are looked up in an eight-byte table (the first word points to the type's
  * record, the byte at 0x4 is a flag); the original function names are unknown (placeholder names,
- * behaviour inferred from their bodies). */
+ * behaviour inferred from their bodies). The table has fourteen entries; the functions that take a
+ * type index it directly without a range check, so valid types are 0 through 13. */
 extern "C" {
 /* Sets the type's flag byte to 1 (behaviour from its body). */
 void fn_801B4850(int type);
@@ -83,9 +84,11 @@ const char *fn_801B4B34(int type);
 /* Returns the type's flag byte; fn_801B48D4 creates nothing when it is 0. */
 bool fn_801B4B5C(int type);
 /* When the type's flag byte is set and it has a record with a factory, creates a vehicle of the
- * type with the factory, then a Vehicle::CharaColliMove and a VehicleTask for it, both with the
- * task that fn_801EB304 returns for index 12 as their parent, and returns the task (null when its
- * allocation fails); otherwise returns null. */
+ * type with the factory, then allocates a Vehicle::CharaColliMove and a VehicleTask for it, both
+ * with the task that fn_801EB304 returns for index 12 as their parent, and returns the task. Each
+ * object is constructed only when its allocation succeeds: a failed CharaColliMove allocation skips
+ * that object and still allocates the VehicleTask, and a failed VehicleTask allocation returns
+ * null. Returns null when the flag is clear or the type has no record or no factory. */
 Vehicle::VehicleTask *fn_801B48D4(int type);
 }
 
