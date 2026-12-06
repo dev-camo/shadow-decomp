@@ -1493,7 +1493,6 @@ Game/SetCameraDataManager.cpp:
 Game/fn_801C88A8.cpp:
 	.text       start:0x801C8C48 end:0x801C96A4
 	.sdata2     start:0x805F6D70 end:0x805F6D78
-
 Game/StageCameraPostProcess.cpp:
 	.text       start:0x801CC69C end:0x801CE9E4
 	.ctors      start:0x804AAE30 end:0x804AAE34
@@ -1502,7 +1501,6 @@ Game/StageCameraPostProcess.cpp:
 	.sdata      start:0x805E9858 end:0x805E9870
 	.sbss       start:0x805F09D0 end:0x805F09E0
 	.sdata2     start:0x805F6DA8 end:0x805F6DC0
-
 
 Game/ExternalCameraRequest.cpp:
 	.text       start:0x801CE9E4 end:0x801CF70C
@@ -1517,6 +1515,7 @@ Game/fn_801CF36C.cpp:
 	.bss        start:0x80582398 end:0x80582448
 	.sdata      start:0x805E9888 end:0x805E9890
 	.sdata2     start:0x805F6DC0 end:0x805F6DC8
+
 Game/fn_801CF520.cpp:
 	.text       start:0x801CF8C0 end:0x801CFAF0
 	.sdata      start:0x805E9890 end:0x805E9898
@@ -1630,6 +1629,15 @@ Game/AudioLoopManagerTask.cpp:
 
 Game/fn_801D455C.cpp:
 	.text       start:0x801D48FC end:0x801D4964
+
+Game/TObjBGM.cpp:
+	.text       start:0x801D6CB4 end:0x801D87EC
+	.rodata     start:0x804D15B0 end:0x804D1600
+	.data       start:0x8053DFB8 end:0x8053E028
+	.bss        start:0x805824F0 end:0x80584910
+	.sdata      start:0x805E9BC0 end:0x805E9C10
+	.sbss       start:0x805F0A20 end:0x805F0A28
+	.sdata2     start:0x805F6E90 end:0x805F6EA8
 
 Game/CommonBomb.cpp:
 	.text       start:0x801DD3E0 end:0x801DE174
