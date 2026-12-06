@@ -2545,6 +2545,12 @@ Game/DiablonDesireBase.cpp:
 	.data       start:0x80558D78 end:0x80558D98
 	.sdata      start:0x805EC9B8 end:0x805EC9C8
 
+Game/DiablonPartsBase.cpp:
+	.text       start:0x802D6480 end:0x802D6778
+	.rodata     start:0x80502018 end:0x80502038
+	.data       start:0x80559048 end:0x80559060
+	.sdata      start:0x805EC9C8 end:0x805EC9D0
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC14 end:0x802DFF64
 	.rodata     start:0x80505EE0 end:0x80505F00
