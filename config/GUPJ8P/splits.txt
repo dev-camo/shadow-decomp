@@ -1801,6 +1801,14 @@ Game/FlyTypeExecuter.cpp:
 	.sbss       start:0x805F00A0 end:0x805F00B0
 	.sdata2     start:0x805F6750 end:0x805F6758
 
+Game/DoomsEyeMotion.cpp:
+	.text       start:0x801ECFB4 end:0x801ED72C
+	.ctors      start:0x804AA428 end:0x804AA42C
+	.rodata     start:0x804D3048 end:0x804D3158
+	.data       start:0x8053E3A0 end:0x8053E478
+	.sdata      start:0x805E9410 end:0x805E9438
+	.sdata2     start:0x805F6758 end:0x805F6770
+
 Game/WakeupByRangeEventArgs.cpp:
 	.text       start:0x801ED72C end:0x801EDA9C
 	.rodata     start:0x804D3158 end:0x804D3190

@@ -48,6 +48,11 @@ class Npc : public PlayerBase {
     /* Called from FlyTypeExecuter's Update (behaviour not recovered). The caller ignores any
      * result, so the void return is inferred. */
     void fn_80073AD0();
+    /* Unrecovered methods called by Player::Npc::DoomsEye::MotionImpl (signatures inferred from
+     * calls at USA 0x801ED07C, 0x801ED0D0, 0x801ED0EC). */
+    Fn8040Vector3 fn_8007378C();
+    Fn8040Matrix34 fn_80073844();
+    float fn_80073908();
 };
 /* Checks only the declared view (the PlayerBase part); the full size is unknown. */
 CHECK_SIZEOF(Npc, 0x290);
