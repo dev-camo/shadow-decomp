@@ -1881,6 +1881,14 @@ Game/Target.cpp:
 	.sdata      start:0x805E8D78 end:0x805E8D98
 	.sdata2     start:0x805F6088 end:0x805F6098
 
+Game/TargetManageTask.cpp:
+	.text       start:0x801E769C end:0x801EB194
+	.rodata     start:0x804D2758 end:0x804D27D8
+	.data       start:0x8053DBE0 end:0x8053DC18
+	.sdata      start:0x805E8D98 end:0x805E8DB8
+	.sbss       start:0x805EFA60 end:0x805EFA98
+	.sdata2     start:0x805F6098 end:0x805F60A8
+
 Game/fn_801EB194.cpp:
 	.text       start:0x801EB194 end:0x801EB480
 	.rodata     start:0x804D27D8 end:0x804D2820

@@ -1778,6 +1778,7 @@ config.libs = [
             # .data (0x38 -> 0x94) and .sdata (0x20 -> 0x38), and its .sdata2 (0x10) is writable.
             # Normal links use the original object.
             Object(NonMatching, "Game/Target.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/TargetManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecBarrier.cpp", cflags=cflags_game_cpp),

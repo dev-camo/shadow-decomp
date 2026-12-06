@@ -58,7 +58,7 @@ class Target {
         m_flags = flags;
     }
 
-    /* 0x04 */ u8 field_0x4[0x8 - 0x4];          /* Unrecovered. */
+    /* 0x04 */ float field_0x4;                  /* Squared distance (see TargetSearchList) */
     /* 0x08 */ Fn8040Vector3 m_position;         /* fn_800CCE38 sets it (name inferred) */
     /* 0x14 */ Fn8040Vector3 field_0x14;         /* (0, 0, -1) from ctors; set by fn_801E73B0 */
     /* 0x20 */ float field_0x20;                 /* -1.0f from the constructors (meaning unknown) */
