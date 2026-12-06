@@ -14,6 +14,8 @@ class UnkObject_8003A52C {
     /* 0x044 */ u8 field_0x44[0x978 - 0x44];
     /* WarpHole's ManagerTask also waits for it to be 0 (meaning unknown). */
     /* 0x978 */ u8 field_0x978;
+    /* Cleared by fn_8003A52C; TStageInitalizeTask waits for it to be non-zero. */
+    /* 0x979 */ u8 field_0x979;
 };
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkObject_8003A52C, 0x97C);

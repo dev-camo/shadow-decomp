@@ -14,6 +14,9 @@
  * destructor, so it counts as calling an inline function even though that call expands to
  * nothing. Revisit when the type and its other members are recovered. */
 struct UnkHandle_80039ED4 {
+    UnkHandle_80039ED4() {}
+    UnkHandle_80039ED4(const UnkHandle_80039ED4 &other)
+        : field_0x0(other.field_0x0), field_0x2(other.field_0x2) {}
     ~UnkHandle_80039ED4() {}
 
     /* 0x0 */ u16 field_0x0;

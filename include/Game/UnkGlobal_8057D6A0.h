@@ -153,7 +153,16 @@ struct UnkGlobal_8057D6A0 {
     /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
      * CityBombBig passes 1 when it is set, otherwise 0 (meaning unknown). */
     /* 0x125 */ u8 field_0x125;
-    /* 0x126 */ u8 field_0x126[0x148 - 0x126];
+    /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
+     * unknown). */
+    /* 0x126 */ u8 field_0x126;
+    /* 0x127 */ u8 field_0x127[0x13C - 0x127];
+    /* Passed to fn_800AD298 for players 0 and 1 by TStageInitalizeTask when bit 0x4 of the
+     * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; meaning
+     * otherwise unknown). */
+    /* 0x13C */ s32 field_0x13C;
+    /* 0x140 */ s32 field_0x140;
+    /* 0x144 */ u8 field_0x144[0x148 - 0x144];
     /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
      * 0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero (meaning
      * unknown). */
