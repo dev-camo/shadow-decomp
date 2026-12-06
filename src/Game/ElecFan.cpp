@@ -188,7 +188,7 @@ ElecFanDraw::ElecFanDraw(Task *parent, Fn8040Vector3 position, float angle, floa
       m_angle(angle) {
     m_name = s_name;
     m_clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "DE0403DENSIRYUU.DFF"));
-    m_layer = fn_8004DFB0(fn_80046178()->field_0x28, "ElecFan");
+    m_layer = fn_8004DFB0(fn_80046178()->m_levels[10], "ElecFan");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecFanDraw::OnDraw, this, _1));
     m_timer = 0.0f;
 

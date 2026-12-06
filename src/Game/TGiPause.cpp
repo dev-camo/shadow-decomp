@@ -26,7 +26,7 @@ TGiPause::TGiPause(Task *parent) : Task(parent) {
     m_texDict = 0;
 
     if (LoadProjects()) {
-        m_layer = fn_8004E24C(fn_80046178()->field_0x38);
+        m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
         m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiPause::OnDraw, this, _1));
         m_pause = boost::shared_ptr<folderPause>(new folderPause(&m_projects.pause));
         m_storyRoute = boost::shared_ptr<folderStoryRoute>(new folderStoryRoute(&m_projects.pause));

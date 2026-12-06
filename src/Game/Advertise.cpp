@@ -95,7 +95,7 @@ bool Advertise::UnkSlot1() {
     case 6:
     case 7:
     case 8:
-        m_task = new AdvReal::AdvFolder(fn_80046178()->field_0x38);
+        m_task = new AdvReal::AdvFolder(fn_80046178()->m_levels[14]);
         fn_802062FC(&lbl_8057D6A0.field_0xCC);
         break;
     }

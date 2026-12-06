@@ -74,7 +74,7 @@ ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     fn_80037A80(m_clump11, dma11);
     fn_80037A80(m_clump21, dma21);
 
-    m_layer = fn_8004DFB0(fn_80046178()->field_0x28, "ElecCoreWall");
+    m_layer = fn_8004DFB0(fn_80046178()->m_levels[10], "ElecCoreWall");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe = fn_800C7C34(

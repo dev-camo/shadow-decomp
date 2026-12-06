@@ -28,7 +28,7 @@ TGiHdGage::TGiHdGage(Task *parent) : Task(parent) {
     m_name = "TGiHdGage";
     m_flags |= 0x100;
     LoadProjects();
-    m_layer = fn_8004E24C(fn_80046178()->field_0x38);
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHdGage::OnDraw, this, _1));
 }
 

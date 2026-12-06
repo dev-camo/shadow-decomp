@@ -176,7 +176,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_probe = fn_800C7DEC(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0x40000, 10, 0,
                           &lbl_805E07A0, 10.0f);
 
-    m_layer = fn_8004DFB0(fn_80046178()->field_0x8, s_layerName);
+    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "JG0404STRETCH.DFF"));

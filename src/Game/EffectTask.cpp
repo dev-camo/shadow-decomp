@@ -152,7 +152,7 @@ CHECK_SIZEOF(EffectDrawGlobalLensFlareTask, 0x38);
 
 class EffectDrawGlobalLensFlareAnotherTask : public Task {
   public:
-    EffectDrawGlobalLensFlareAnotherTask() : Task(fn_80046178()->field_0x24) {
+    EffectDrawGlobalLensFlareAnotherTask() : Task(fn_80046178()->m_levels[9]) {
         m_name = "DrawGlobalLensFlare(another)";
         m_flags |= 0x100;
     }
@@ -311,33 +311,33 @@ extern "C" EffectDrawFullScreenShimmerTask *fn_801D1E64(Task *parent) {
     return new EffectDrawFullScreenShimmerTask(parent);
 }
 
-EffectPreGlareTask::EffectPreGlareTask() : Task(fn_80046178()->field_0x24) {
+EffectPreGlareTask::EffectPreGlareTask() : Task(fn_80046178()->m_levels[9]) {
     m_name = "PreGlare";
     m_flags |= 0x100;
 }
 
-EffectPostGlareTask::EffectPostGlareTask() : Task(fn_80046178()->field_0x2C) {
+EffectPostGlareTask::EffectPostGlareTask() : Task(fn_80046178()->m_levels[11]) {
     m_name = "PostGlare";
     m_flags |= 0x100;
 }
 
-EffectSaveScreenTask::EffectSaveScreenTask() : Task(fn_80046178()->field_0x58) {
+EffectSaveScreenTask::EffectSaveScreenTask() : Task(fn_80046178()->m_levels[22]) {
     m_name = "SaveScreen";
     m_flags |= 0x100;
 }
 
-EffectDrawBlurTask::EffectDrawBlurTask() : Task(fn_80046178()->field_0x2C) {
+EffectDrawBlurTask::EffectDrawBlurTask() : Task(fn_80046178()->m_levels[11]) {
     m_name = "DrawBlur";
     m_flags |= 0x100;
     m_saveScreenTask = new EffectSaveScreenTask();
 }
 
-EffectDrawScreenColorTask::EffectDrawScreenColorTask() : Task(fn_80046178()->field_0x58) {
+EffectDrawScreenColorTask::EffectDrawScreenColorTask() : Task(fn_80046178()->m_levels[22]) {
     m_name = "DrawScreenColor";
     m_flags |= 0x100;
 }
 
-EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask() : Task(fn_80046178()->field_0x24) {
+EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask() : Task(fn_80046178()->m_levels[9]) {
     m_name = "DrawGlobalLensFlare";
     m_flags |= 0x100;
     m_txd = 0;
@@ -345,42 +345,42 @@ EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask() : Task(fn_8004617
     m_resourceKey = fn_800128D8(fn_800122D4(), m_resource);
 }
 
-EffectDrawOpaqTask::EffectDrawOpaqTask() : Task(fn_80046178()->field_0x8) {
+EffectDrawOpaqTask::EffectDrawOpaqTask() : Task(fn_80046178()->m_levels[2]) {
     m_name = "EffectDrawOpaq";
     m_flags |= 0x100;
 }
 
-EffectDrawPunchTask::EffectDrawPunchTask() : Task(fn_80046178()->field_0x10) {
+EffectDrawPunchTask::EffectDrawPunchTask() : Task(fn_80046178()->m_levels[4]) {
     m_name = "EffectDrawPunch";
     m_flags |= 0x100;
 }
 
-EffectDrawTransTask::EffectDrawTransTask() : Task(fn_80046178()->field_0x18) {
+EffectDrawTransTask::EffectDrawTransTask() : Task(fn_80046178()->m_levels[6]) {
     m_name = "EffectDrawTrans";
     m_flags |= 0x100;
 }
 
-EffectDrawAddTask::EffectDrawAddTask() : Task(fn_80046178()->field_0x20) {
+EffectDrawAddTask::EffectDrawAddTask() : Task(fn_80046178()->m_levels[8]) {
     m_name = "EffectDrawAdd";
     m_flags |= 0x100;
 }
 
-EffectDrawSubTask::EffectDrawSubTask() : Task(fn_80046178()->field_0x20) {
+EffectDrawSubTask::EffectDrawSubTask() : Task(fn_80046178()->m_levels[8]) {
     m_name = "EffectDrawSub";
     m_flags |= 0x100;
 }
 
-EffectDrawGlareTask::EffectDrawGlareTask() : Task(fn_80046178()->field_0x24) {
+EffectDrawGlareTask::EffectDrawGlareTask() : Task(fn_80046178()->m_levels[9]) {
     m_name = "EffectDrawGlare";
     m_flags |= 0x100;
 }
 
-EffectDrawShimmerTask::EffectDrawShimmerTask() : Task(fn_80046178()->field_0x2C) {
+EffectDrawShimmerTask::EffectDrawShimmerTask() : Task(fn_80046178()->m_levels[11]) {
     m_name = "EffectDrawShimmer";
     m_flags |= 0x100;
 }
 
-EffectDeleteResourceTask::EffectDeleteResourceTask() : Task(fn_80046178()->field_0x0) {
+EffectDeleteResourceTask::EffectDeleteResourceTask() : Task(fn_80046178()->m_levels[0]) {
     m_name = "EffectDeleteResourceTask";
     m_flags |= 0x100;
 }

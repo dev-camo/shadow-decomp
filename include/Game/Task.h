@@ -46,6 +46,9 @@ void fn_8004EAEC(Task *task, int *count);
  * appends it to parent's children, or, when parent is null, makes it its own m_prev with no m_next
  * (behaviour from its body). */
 void fn_8004EB80(Task *task, Task *parent);
+/* Walks task's child list and updates active children with dt (behaviour inferred from its body;
+ * RenderDiv::Update calls it between the two split-screen passes). */
+void fn_8004EC68(Task *task, float dt);
 }
 
 #endif

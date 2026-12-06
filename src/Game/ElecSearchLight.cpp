@@ -94,7 +94,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_brightness = 1.0f;
     UpdateModelMatrix();
 
-    m_layer = fn_8004E24C(fn_80046178()->field_0x28);
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[10]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecSearchLight::OnDraw, this, _1));
 }
 

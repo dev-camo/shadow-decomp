@@ -121,7 +121,7 @@ ItemBox::ItemBox(int type, float delay) {
     m_model->fn_80162A68(1000, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_layer = fn_8004E24C(fn_80046178()->field_0x8);
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[2]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ItemBox::OnDraw, this, _1));
 
     LoadIcon();

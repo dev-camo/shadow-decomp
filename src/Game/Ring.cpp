@@ -269,7 +269,7 @@ void Ring::CreateRings(const RingParams &params) {
         }
 
         if (m_layer.get() == 0) {
-            m_layer = fn_8004DFB0(fn_80046178()->field_0x8, "SetRing");
+            m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "SetRing");
             m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
         }
     }

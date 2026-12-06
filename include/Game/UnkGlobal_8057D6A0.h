@@ -45,14 +45,16 @@ CHECK_SIZEOF(UnkRecord_802039C8, 0x24);
 
 /* The record at 0x60 of lbl_8057D6A0 (placeholder name, after the function that fn_800CBB10
  * calls on it when it sets up lbl_8057D6A0). The next member that fn_800CBB10 sets up starts at
- * 0x78, which bounds the size. Only the members that fn_8027DE0C stores are mapped. */
+ * 0x78, which bounds the size. */
 struct UnkRecord_8027DE0C {
-    /* The three words are signed (inferred): fn_801E4BE0 compares the first with 0 as a signed
-     * word, and fn_80205E28 stores 1, 0 and 1 in them (meanings unknown). */
+    /* Signed (inferred): RenderDiv::Update compares field_0x0 with 0, 1 and 2 as signed words,
+     * fn_80205E28 stores 1, 0 and 1 in field_0x0 and field_0x4[0..1], and RenderStatic::Update
+     * and RenderDiv::Update store 0..4 in field_0xC, advance field_0x10 across 0..1 and index
+     * field_0x4 by field_0x10 (meanings unknown). */
     /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ u8 field_0xC[0x14 - 0xC];
+    /* 0x04 */ s32 field_0x4[2];
+    /* 0x0C */ s32 field_0xC;
+    /* 0x10 */ s32 field_0x10;
     /* 0x14 */ float field_0x14;
 };
 CHECK_SIZEOF(UnkRecord_8027DE0C, 0x18);
