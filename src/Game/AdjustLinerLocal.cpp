@@ -37,8 +37,11 @@ void AdjustLinerLocal::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode
  * new end point is the start point plus field_0xBC * (1 - t) + normalised(mode end - mode start)
  * * t, normalised again and scaled to field_0xC8 * (1 - t) + |mode end - mode start| * t
  * (fn_8040CE74 gives the zero vector for a vector shorter than 1e-6). Otherwise the mode's start
- * and end points are used unchanged. In both cases the float after the points is interpolated by
- * t from the record at 0x30 to the mode, and the results go into the record at 0x64. */
+ * and end points are used unchanged, and fn_801C0B98 is not called. In both cases the float after
+ * the points is interpolated by t from the record at 0x30 to the mode, and the results go into the
+ * record at 0x64. The first path requires the manager to have a live entry for the mode's word at
+ * 0xA0 with a non-null target at 0xF4: fn_801C0B98 reads that stored target without a check and
+ * this function uses the returned pointer without a null check. */
 void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     Fn8040Vector3 start;
     Fn8040Vector3 direction;
