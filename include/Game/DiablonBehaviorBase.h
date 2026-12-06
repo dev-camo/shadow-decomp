@@ -1,0 +1,59 @@
+#ifndef GAME_DIABLONBEHAVIORBASE_H
+#define GAME_DIABLONBEHAVIORBASE_H
+
+#include "Game/Diablon.h"
+#include "Game/DiablonPartsBase.h"
+#include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+namespace Boss {
+namespace Diablon {
+namespace Behavior {
+
+/* Boss::Diablon::Behavior::InitializeArgs (class name from RTTI, with no bases): carries the
+ * next behavior id passed to fn_802D9ED8 (member name inferred). */
+class InitializeArgs {
+  public:
+    explicit InitializeArgs(s32 behaviorId) : m_behaviorId(behaviorId) {}
+    virtual ~InitializeArgs() {}
+
+    /* 0x4 */ s32 m_behaviorId;
+};
+CHECK_SIZEOF(Boss::Diablon::Behavior::InitializeArgs, 0x8);
+
+/* Boss::Diablon::Behavior::BehaviorBase (class name from RTTI, with no bases): abstract base for
+ * Diablon behaviors. Constructor 0x802D36E4 stores m_diablon, m_name, and m_id; destructor
+ * 0x802D3638 releases m_diablon. Method and member names are inferred. */
+class BehaviorBase {
+  public:
+    BehaviorBase(const boost::shared_ptr<Diablon> &diablon, const char *name, s32 id);
+    virtual ~BehaviorBase();
+    virtual void Enter() = 0;
+    virtual void Exit() = 0;
+    virtual void Update(float dt) = 0;
+
+    /* 0x04 */ boost::shared_ptr<Diablon> m_diablon;
+    /* 0x0C */ const char *m_name;
+    /* 0x10 */ s32 m_id;
+
+  private:
+    BehaviorBase(const BehaviorBase &);
+    BehaviorBase &operator=(const BehaviorBase &);
+};
+CHECK_SIZEOF(Boss::Diablon::Behavior::BehaviorBase, 0x14);
+
+} // namespace Behavior
+} // namespace Diablon
+} // namespace Boss
+
+extern "C" {
+/* Broadcasts action to Diablon's parts tree through ctrl (behaviour from 0x802D9E4C). */
+void fn_802D9E4C(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl,
+                 const Boss::Diablon::Parts::Action *action);
+/* Requests a Diablon behavior transition through ctrl (behaviour from 0x802D9ED8). */
+void fn_802D9ED8(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl,
+                 const Boss::Diablon::Behavior::InitializeArgs &args);
+}
+
+#endif
