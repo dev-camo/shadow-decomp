@@ -32,7 +32,9 @@ class Fly : public Behavior {
     virtual void fn_80072420(CharCommand *command);
     /* Applies acceleration from field_0xB8, updates movement flags and rotation toward velocity or
      * the NPC's target player, and sets the motion playback rate from speed (unchecked non-null
-     * m_player and field_0x230). */
+     * m_player and field_0x230; on the lower-speed branch when m_npc is non-null, fn_8007363C()
+     * dereferences m_npc's pointer at 0x290, so that target state must exist while the subsequent
+     * weak_ptr::lock() result is checked). */
     virtual void Update(float dt);
 
     /* Allocates a Fly for the player and constructs it when allocation succeeds (name inferred). */
