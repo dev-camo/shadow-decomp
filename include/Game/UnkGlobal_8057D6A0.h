@@ -165,7 +165,10 @@ struct UnkGlobal_8057D6A0 {
      * OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/TObjBGM.cpp
      * take -150 as their target volume when it is 1, otherwise -100. */
     /* 0x78 */ s32 field_0x78;
-    /* 0x7C */ u8 field_0x7C[0x82 - 0x7C];
+    /* UnkObject_800BB74C::fn_801E51E4 copies it to the byte at 0x24 of an object that it clears
+     * (meaning unknown). */
+    /* 0x7C */ u8 field_0x7C;
+    /* 0x7D */ u8 field_0x7D[0x82 - 0x7D];
     /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning
      * unknown). */
     /* 0x82 */ u8 field_0x82;

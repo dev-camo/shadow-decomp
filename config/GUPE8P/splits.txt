@@ -1872,7 +1872,7 @@ Game/fn_801E45A4.cpp:
 
 Game/RenderStatic.cpp:
 	.text       start:0x801E4748 end:0x801E4F70
-	.rodata     start:0x804D1238 end:0x804D168C
+	.rodata     start:0x804D1238 end:0x804D1690
 	.data       start:0x8053D940 end:0x8053D9B0
 	.sdata      start:0x805E8D50 end:0x805E8D78
 	.sdata2     start:0x805F6078 end:0x805F6080
@@ -1904,6 +1904,12 @@ Game/fn_801E2E30.cpp:
 	.sdata      start:0x805E8D18 end:0x805E8D40
 	.sbss       start:0x805EF9F0 end:0x805EF9F8
 	.sdata2     start:0x805F6050 end:0x805F6060
+
+Game/fn_801E4F70.cpp:
+	.text       start:0x801E4F70 end:0x801E5840
+	.rodata     start:0x804D1690 end:0x804D26E0
+	.data       start:0x8053D9B0 end:0x8053DBA8
+	.sdata2     start:0x805F6080 end:0x805F6088
 
 Game/Target.cpp:
 	.text       start:0x801E7094 end:0x801E769C
