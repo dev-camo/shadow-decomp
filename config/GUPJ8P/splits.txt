@@ -1081,6 +1081,15 @@ Game/GadgetPickup.cpp:
 	.sbss       start:0x805EF840 end:0x805EF848
 	.sdata2     start:0x805F5178 end:0x805F5190
 
+Game/GadgetStageData.cpp:
+	.text       start:0x80168DF8 end:0x801693F4
+	.ctors      start:0x804AA3CC end:0x804AA3D0
+	.rodata     start:0x804C34F8 end:0x804C3558
+	.data       start:0x8052BD18 end:0x8052BD60
+	.bss        start:0x805807E0 end:0x805807F0
+	.sbss       start:0x805EF848 end:0x805EF850
+	.sdata2     start:0x805F5190 end:0x805F5198
+
 Game/TFogSet.cpp:
 	.text       start:0x8016A4B0 end:0x8016AD88
 	.rodata     start:0x804C3668 end:0x804C3680

@@ -1264,6 +1264,14 @@ config.libs = [
             Object(Matching, "Game/fn_80165EFC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
+            # 13 of the 14 functions and all retained data match in USA (GUPE8P), Japan (GUPJ8P) and
+            # PAL (GUPP8P) once the comparison sets aside the weak copies and compiler locals that the
+            # linker discards. fn_80168E64 is 0xF4 bytes against 0xFC: at each of its two file
+            # checks the original copies fn_800371D8's result into r4, moves the path into r3 and
+            # then loads the function pointer at 0x4 from r4; this build loads the function pointer
+            # from r3 before it moves the path (Game/TGiPause.cpp's LoadTextures has the same
+            # difference). The normal link retains the original object.
+            Object(NonMatching, "Game/GadgetStageData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageAction.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
