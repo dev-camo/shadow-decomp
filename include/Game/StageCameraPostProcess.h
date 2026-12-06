@@ -23,7 +23,7 @@ class StageCameraPostProcess : public Task {
     virtual ~StageCameraPostProcess();
     /* Requires m_manager and fn_8000D0F0(fn_80009548(), index) to be live when m_enabled is set
      * (neither is checked for null). */
-    virtual void Update();
+    virtual void Update(float);
 
     /* Restores player and tracked-character transparency to 1.0f and clears m_fadedChars and
      * m_enabled (requires live m_manager when m_playerFaded or any tracked CharInfo is live). */

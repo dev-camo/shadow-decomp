@@ -99,6 +99,8 @@ CHECK_SIZEOF(AccelerateInputCommand, 0x20);
  * same choice by testing whether the float is below 1 and reads neither the byte nor the word. */
 class SetTransparentCommand : public CharCommand {
   public:
+    /* 0x801DAB3C: passes 0x17 and 4 to CharCommand and stores enable, alpha, and cameraIndex. */
+    SetTransparentCommand(bool enable, float alpha, int cameraIndex);
     virtual UnkString_8004F888 fn_801D9CB0(); /* 0x801DAAB8 */
     virtual const char *fn_801D9CA8();        /* 0x801DAAAC */
 

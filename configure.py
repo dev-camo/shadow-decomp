@@ -1492,13 +1492,17 @@ config.libs = [
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
             # NonMatching: after accounting for relocations, 103 of 105 original instruction bodies
             # match across all three regions (including constructor, destructor, ResetTransparency,
-            # RemoveIfNotOccluding, __sinit_StageCameraPostProcess_cpp, and 98 STL/boost helpers);
-            # StageCameraPostProcess::Update (0x4A4 vs 0x4A8) differs by a 3-way register rotation
-            # (r28/r29/r30) and one mr r28, r30 in the final hit loop, and std::remove_if (0x7C vs
-            # 0x7C) differs by a r3/r5 register swap around the predicate copy. The candidate also
-            # emits 44 extra weak/local functions (149 total) and support sections (.rodata 0x1FE
-            # vs 0x98, .data 0xB0 vs 0x28, .sdata 0x44 vs 0x18, .sbss 0x31 vs 0x10, .sdata2 0x1C
-            # vs 0x18). Normal links use the original object.
+            # RemoveIfNotOccluding, __sinit_StageCameraPostProcess_cpp, and 98 STL/boost helpers),
+            # and the StageCameraPostProcess vtable matches the original (4 entries with
+            # Update(float) in the Task::Update(float) slot). StageCameraPostProcess::Update(float)
+            # (0x4A8 original / 298 words vs 0x4A4 candidate / 297 words: 84 raw paired word
+            # differences, 1 original-only word, 0 candidate-only) differs by a 3-way register
+            # rotation (r28/r29/r30) and one mr r28, r30 in the final hit loop; std::remove_if
+            # (0x7C original / 31 words vs 0x7C candidate / 31 words: 16 raw paired word
+            # differences, 0 unpaired) differs by a r3/r5 register swap around the predicate copy.
+            # The candidate also emits 44 extra weak/local functions (149 total) and extra support
+            # data (.rodata 0x1FE vs 0x98, .data 0xAC vs 0x28, .sdata 0x44 vs 0x18, .sbss 0x31 vs
+            # 0x10, .sdata2 0x1C vs 0x18). Normal links use the original object.
             Object(NonMatching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 40 surviving instruction bodies and .data/.bss/.sdata/.sbss match
