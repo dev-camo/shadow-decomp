@@ -2014,6 +2014,14 @@ Game/EggBazooka.cpp:
 	.sdata      start:0x805E8F38 end:0x805E8F58
 	.sdata2     start:0x805F64A0 end:0x805F64B8
 
+Game/WeaponTankCannon.cpp:
+	.text       start:0x80068E70 end:0x800690D8
+	.ctors      start:0x804A9C84 end:0x804A9C88
+	.rodata     start:0x804AE788 end:0x804AE860
+	.data       start:0x8051F8C8 end:0x8051F978
+	.sdata      start:0x805E3E00 end:0x805E3E20
+	.sdata2     start:0x805F2250 end:0x805F2268
+
 Game/EggGun.cpp:
 	.text       start:0x801F3E88 end:0x801F42C8
 	.ctors      start:0x804A9DF4 end:0x804A9DF8
