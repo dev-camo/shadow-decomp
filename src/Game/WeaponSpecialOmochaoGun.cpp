@@ -69,6 +69,8 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 
 const char *OmochaoGun::s_name01 = "OmochaoGun01";
 const char *OmochaoGun::s_name02 = "OmochaoGun02";
 
+/* Calls RefreshEffect immediately after allocating field_0x1C; requires successful model
+ * allocation (field_0x1C != 0) and usable frame 0 storage (fn_80063234(field_0x1C, 0)). */
 OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int weaponType,
                        const UnkWeaponModelDesc_8006465C *modelDesc)
     : Weapon::WeaponLaserBase(owner, weaponType) {
@@ -78,6 +80,8 @@ OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int weaponType,
     RefreshEffect();
 }
 
+/* Destructor, Update, and RefreshEffect each test !m_effect.expired() before dereferencing
+ * m_effect.lock(), requiring a non-expired m_effect to lock to a non-null EffectElement. */
 OmochaoGun::~OmochaoGun() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
@@ -126,7 +130,8 @@ void OmochaoGun::fn_8005CF38() {
 }
 
 /* Shoot, ShootAt, RefreshEffect, and PlayShotSound require non-null field_0x1C (successful model
- * allocation in the constructor). */
+ * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
+ * frame 0 pointer via fn_8040FB08). */
 float OmochaoGun::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     fn_80221160(params.field_0x38, field_0x3C);
