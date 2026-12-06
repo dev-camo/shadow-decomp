@@ -139,7 +139,10 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
     }
 }
 
-/* Precondition: m_npcOwner must be non-null. */
+/* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
+ * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
+ * without a null check; and when fn_80073A20() remains false at the end of the update,
+ * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
 void MotionImpl::fn_801ED024(float dt) {
     field_0x60.Reset(2);
     fn_801FD4AC();
@@ -226,7 +229,11 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Precondition: m_npcOwner must be non-null; fn_800122D4() must return a valid resource manager. */
+/* Preconditions: m_npcOwner must be non-null and fn_800122D4() must return a valid resource
+ * manager. Setup invariant: whenever field_0x3E8 is created non-null, m_model must also be
+ * created non-null before reaching fn_801ED024 and UnkSlot3, because fn_801ED024 sets bit 2 of
+ * field_0x60 solely on field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit
+ * 2 is set. */
 void MotionImpl::fn_801ECD34() {
     UnkResourceManager_800122D4 *res = fn_800122D4();
     int key = fn_80078C4C(m_npcOwner.get());
