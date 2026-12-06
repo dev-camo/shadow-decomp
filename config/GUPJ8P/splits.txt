@@ -1942,6 +1942,14 @@ Game/WeaponBlackBarrel.cpp:
 	.sdata      start:0x805E41D8 end:0x805E41F8
 	.sdata2     start:0x805F2500 end:0x805F2518
 
+Game/WeaponFlashShot.cpp:
+	.text       start:0x8005E618 end:0x8005EA44
+	.ctors      start:0x804AA29C end:0x804AA2A0
+	.rodata     start:0x804AD868 end:0x804AD990
+	.data       start:0x8051F050 end:0x8051F108
+	.sdata      start:0x805E4228 end:0x805E4248
+	.sdata2     start:0x805F2590 end:0x805F25A8
+
 Game/WeaponHandGun.cpp:
 	.text       start:0x8005ED3C end:0x8005F188
 	.ctors      start:0x804AA2A4 end:0x804AA2A8
