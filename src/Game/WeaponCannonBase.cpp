@@ -1,0 +1,54 @@
+/* Weapon::WeaponCannonBase (class name from RTTI, with Weapon::WeaponBase as its only base):
+ * abstract base class of cannon weapons. File name inferred from the class. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/WeaponCannonBase.h"
+#include "Game/UnkParams_80051D10.h"
+#include "Game/UnkResult_80051B58.h"
+#include "Game/UnkWeaponModel_800631FC.h"
+
+namespace Weapon {
+
+WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int type,
+                                   const UnkWeaponModelDesc_8006465C *desc)
+    : WeaponBase(owner, type, 2) {
+    if (desc != 0) {
+        field_0x1C = new UnkWeaponModel_800631FC(owner, desc);
+    } else {
+        field_0x1C = 0;
+    }
+}
+
+WeaponCannonBase::~WeaponCannonBase() {
+    if (field_0x1C != 0) {
+        delete field_0x1C;
+    }
+}
+
+void WeaponCannonBase::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponBase::fn_8005CFF0(position, rotation);
+    if (field_0x1C != 0) {
+        fn_800632E8(field_0x1C, position, rotation);
+    }
+}
+
+void WeaponCannonBase::Update(float dt) {
+    field_0x38 = 0;
+    if (field_0x1C != 0) {
+        fn_800632A0(field_0x1C, dt);
+    }
+}
+
+/* Requires a live field_0x1C model with usable frame-0 storage (fn_80063234 is called unchecked). */
+float WeaponCannonBase::fn_8005E07C() {
+    fn_80051C34(field_0x14, fn_80069540(this, fn_80063234(field_0x1C, 0)));
+    PlayShotEffects();
+    field_0x38 += 1;
+    return 0.5f;
+}
+
+/* Requires a live field_0x1C model with usable frame-0 storage (fn_80063234 is called unchecked). */
+UnkResult_80051B58 WeaponCannonBase::fn_8005E014() {
+    return fn_80051AF0(field_0x14, fn_80069540(this, fn_80063234(field_0x1C, 0)), 2.0f);
+}
+
+} // namespace Weapon
