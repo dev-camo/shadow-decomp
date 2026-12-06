@@ -296,13 +296,26 @@ void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode, const Fn804
  * for their own object as well (0x80008DE0, 0x80009174). */
 void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *start,
                  const Fn8040Vector3 *end);
-/* Copies the vectors at 0x0 and 0xC and the float at 0x18 of view into the camera mode's start
- * and end points and the float after them (behaviour from its body). PJSCamera::CameraModeFree,
- * CameraModeTestPlayer and CameraModeTestPlayerNoRot pass the address that fn_80009370 returns
- * for entry 0; view is typed as that vector, as for fn_8000A610 (inferred). The three members it
- * copies have the layout of the first 0x1C bytes of UnkCameraModePoints_8000AA70; whether the
- * manager's entry holds that class at 0x8 is not established. */
-void fn_8000A544(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *view);
+/* Copies the vectors at 0x0 and 0xC and the float at 0x18 of view into the record's start and end
+ * points and the float after them (behaviour from its body). It takes the record, not the mode:
+ * PJSCamera::AdjustOnlyAov passes the record at 0x64 of its CameraAdjust base (0x801CFD2C), and
+ * PJSCamera::CameraModeFree, CameraModeTestPlayer and CameraModeTestPlayerNoRot pass their own
+ * record. Those three modes pass the address that fn_80009370 returns for entry 0 as view and
+ * AdjustOnlyAov passes its camera mode's start point; view is typed as that vector, as for
+ * fn_8000A610 (inferred). The three members it copies have the layout of the first 0x1C bytes of
+ * UnkCameraModePoints_8000AA70; whether the manager's entry holds that class at 0x8 is not
+ * established. */
+void fn_8000A544(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *view);
+/* Sets the record's start and end points and the float after them, the vectors at 0x0 and 0xC and
+ * the float at 0x18 (behaviour from its body). CameraAdjust's fn_8000ADD0 and the adjusters
+ * PJSCamera::AdjustLinerWorld, AdjustLinerLocal and AdjustCosRot pass the record at 0x64 of their
+ * CameraAdjust base; fn_8000A304 passes its camera mode and that mode's own start point
+ * (0x8000A3A4), so the two arguments can alias. The references are inferred from the code, which
+ * is that of pointer parameters: AdjustLinerWorld's UnkSlot2 builds the end point first, in the
+ * lower stack slot (USA (GUPE8P) 0x801CFC20), and two temporaries built in the call reproduce
+ * that order. */
+void fn_8000A588(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 &start,
+                 const Fn8040Vector3 &end, float value);
 /* Adds offset to both points of the record (behaviour from its body, two calls of fn_8040CFF8).
  * In USA (GUPE8P), CameraModeFree passes its own record (0x801C1BD0), fn_8000EFC0 a local copy
  * of a record (0x8000F268), and three calls (0x801C2918, 0x801C29DC, 0x801C4018) the points
