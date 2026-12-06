@@ -1942,6 +1942,14 @@ Game/WeaponGrenade.cpp:
 	.data       start:0x8051F108 end:0x8051F1B8
 	.sdata      start:0x805E4248 end:0x805E4268
 	.sdata2     start:0x805F25A8 end:0x805F25C8
+Game/WeaponBazooka.cpp:
+	.text       start:0x8005D268 end:0x8005D4F0
+	.ctors      start:0x804AA28C end:0x804AA290
+	.rodata     start:0x804AD368 end:0x804AD448
+	.data       start:0x8051ED00 end:0x8051EDB0
+	.sdata      start:0x805E4198 end:0x805E41B8
+	.sdata2     start:0x805F24C8 end:0x805F24E8
+
 Game/WeaponBigBarrel.cpp:
 	.text       start:0x8005D4F0 end:0x8005D770
 	.ctors      start:0x804AA290 end:0x804AA294
