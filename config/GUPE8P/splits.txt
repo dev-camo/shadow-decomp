@@ -1690,6 +1690,15 @@ Game/AudioLoopManagerTask.cpp:
 Game/fn_801D455C.cpp:
 	.text       start:0x801D455C end:0x801D45C4
 
+Game/CommonBomb.cpp:
+	.text       start:0x801DD040 end:0x801DDDD4
+	.ctors      start:0x804A9DE4 end:0x804A9DE8
+	.rodata     start:0x804D0B68 end:0x804D0C98
+	.data       start:0x8053D570 end:0x8053D5D8
+	.sdata      start:0x805E8C80 end:0x805E8C98
+	.sbss       start:0x805EF988 end:0x805EF998
+	.sdata2     start:0x805F5F18 end:0x805F5F38
+
 Game/ElecCoreProgram.cpp:
 	.text       start:0x801F4498 end:0x801F6488
 	.ctors      start:0x804A9DF8 end:0x804A9DFC
