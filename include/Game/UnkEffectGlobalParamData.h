@@ -59,6 +59,13 @@ struct UnkEffectGlobalParamData3 : UnkEffectGlobalParamData {
 };
 CHECK_SIZEOF(UnkEffectGlobalParamData3, 0x3C);
 
+struct UnkEffectGlobalParamData4 : UnkEffectGlobalParamData {
+    /* 0x08 */ int field_0x8;
+    /* Only red, green and blue are read. */
+    /* 0x0C */ RwRGBA field_0xC;
+};
+CHECK_SIZEOF(UnkEffectGlobalParamData4, 0x10);
+
 } // namespace System
 } // namespace Effect
 
