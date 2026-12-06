@@ -2058,6 +2058,14 @@ Game/EggBazooka.cpp:
 	.sdata      start:0x805E8F38 end:0x805E8F58
 	.sdata2     start:0x805F64A0 end:0x805F64B8
 
+Game/WeaponRingShot.cpp:
+	.text       start:0x80064710 end:0x80064B3C
+	.ctors      start:0x804A9C70 end:0x804A9C74
+	.rodata     start:0x804AD868 end:0x804AD990
+	.data       start:0x8051EDA8 end:0x8051EE60
+	.sdata      start:0x805E3CF0 end:0x805E3D10
+	.sdata2     start:0x805F2058 end:0x805F2070
+
 Game/WeaponTankCannon.cpp:
 	.text       start:0x80068E70 end:0x800690D8
 	.ctors      start:0x804A9C84 end:0x804A9C88
