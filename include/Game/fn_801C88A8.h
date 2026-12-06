@@ -26,19 +26,21 @@ class UnkCameraTrigger_801C8AD0 {
     /* 0x801C8A80. */
     ~UnkCameraTrigger_801C8AD0();
 
-    /* 0x801C88A8 (name inferred): whether the character touches the probe. False when bit 2 of the
-     * entry's flags is set and fn_8016904C does not report 1 for the entry's id, or when bit 6 is
-     * set and target's vector at 0x30 is not close to the direction that fn_80293B60 returns for
-     * the entry's index. Otherwise, for a shape of type 4, false unless useSegment is true, and
-     * then whether the segment from the vector at 0xC of the player's previous record (fn_80078CEC with
-     * 1) to the player's position touches the probe (fn_800C6174); for any other type, whether a
-     * sphere of radius 0 at the character's position touches it (fn_800C5878). Unchecked
-     * preconditions: when bit 6 is set, target must not be null and the word at 0x28 of the
-     * entry's block at 0x44 must be a valid index of fn_80293B60's table (0 through 5); when the
-     * position test is reached, charInfo must not be empty, and for type 4 it must hold a
-     * Player::Player (the cast is not checked). The parameter names are inferred. Not const: the
-     * original loads m_data only after the four argument moves; with a const this the compiler
-     * moves that load ahead of them. */
+    /* 0x801C88A8 (name inferred): whether the character touches the probe. False when bit 2 of
+     * the entry's flags is set and fn_8016904C does not report 1 for the entry's id, or when bit
+     * 6 is set and target's vector at 0x30 is not close to the direction that fn_80293B60
+     * returns for the entry's index. Otherwise, for a shape of type 4, false unless useSegment
+     * is true, and then whether the segment from the vector at 0xC of the player's previous
+     * record (fn_80078CEC with 1) to the player's position touches the probe (fn_800C6174); for
+     * any other type, whether a sphere of radius 0 at the character's position touches it
+     * (fn_800C5878). Unchecked preconditions: when bit 6 is set, target must not be null and the
+     * word at 0x28 of the entry's block at 0x44 must be a valid index of fn_80293B60's table (0
+     * through 5); when the position test is reached, charInfo must not be empty, and for type 4
+     * it must hold a Player::Player (the cast is not checked); for type 4 with useSegment true,
+     * fn_80078CEC must also return a live previous record for index 1, because its vector at 0xC
+     * is read without a null check (USA 0x801C8984). The parameter names are inferred. Not
+     * const: the original loads m_data only after the four argument moves; with a const this the
+     * compiler moves that load ahead of them. */
     bool CheckHit(boost::shared_ptr<CharInfo> charInfo, const UnkEntryTarget_801C0B98 *target,
                   bool useSegment);
 
