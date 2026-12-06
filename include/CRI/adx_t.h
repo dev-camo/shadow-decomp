@@ -145,6 +145,14 @@ void ADXT_SetTimeOfst(ADXT adxt, Sint32 ofst);
 Bool ADXT_IsHeader(Uint8 *data, Sint32 size, Sint32 *hdrsiz);
 Bool ADXT_IsEndcode(Uint8 *data, Sint32 size, Sint32 *ecsiz);
 Sint32 ADXT_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl);
+Sint32 ADXT_GetTimeReal(ADXT adxt);
+void ADXT_ClearErrCode(ADXT adxt);
+Sint32 ADXT_GetDecNumSmpl(ADXT adxt);
+void ADXT_SetOutputMono(Sint32 flag);
+
+/* adx_tlk2.c */
+void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid);
+void ADXT_StartFname(ADXT adxt, Char8 *fname);
 
 /* adx_gc.c */
 void ADXGC_SetAdjsfreqFlg(ADXT_OBJ *adxt, Sint32 flg);
