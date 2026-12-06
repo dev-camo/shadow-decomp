@@ -47,7 +47,7 @@ void Fly::Update(float dt) {
         boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
         if (target) {
             Fn8040Vector3 diff(target->m_position - m_npc->m_position);
-            fn_8040F990(0, &diff, &diff, &target->field_0xE8);
+            fn_8040F990(0, &diff, diff, target->field_0xE8);
             if (fn_8040CF2C(diff) > 25.0f) {
                 Fn8040Vector3 up(target->field_0xE8);
                 rot = fn_8040F364(fn_8040CEE8(diff), up);

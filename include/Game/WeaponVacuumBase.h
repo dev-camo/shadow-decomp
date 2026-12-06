@@ -1,0 +1,48 @@
+#ifndef GAME_WEAPONVACUUMBASE_H
+#define GAME_WEAPONVACUUMBASE_H
+
+#include "Game/Target.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/WeaponBase.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/weak_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+namespace Weapon {
+
+/* Weapon::WeaponVacuumBase (class name from RTTI, with Weapon::WeaponBase as its only direct
+ * base): base class for vacuum weapons. Layout and vtable (USA 0x80547AC4) come from its
+ * constructor (0x80239F34) and destructor (0x8022683C). */
+class WeaponVacuumBase : public WeaponBase {
+  public:
+    WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int weaponType);
+    virtual ~WeaponVacuumBase();
+    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void Update(float dt);
+    virtual void fn_80239CEC();
+    virtual void fn_80239CAC();
+    virtual void fn_80239C9C(int arg);
+    virtual void fn_80239C8C(int arg);
+    virtual void fn_80239A34();
+    virtual const Fn8040Matrix34 *fn_80277620() = 0;
+    virtual void fn_80225CA0(int arg);
+
+    /* Non-virtual helpers defined in the WeaponVacuumBase translation unit. */
+    bool fn_80239E5C();
+    boost::weak_ptr<Target> fn_80239604(float radius);
+    int GetType() const; /* 0x8023B548 */
+
+    /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
+    /* 0x3C */ int field_0x3C;
+    /* 0x40 */ u8 field_0x40[0x8];
+    /* 0x48 */ int field_0x48;
+    /* 0x4C */ int field_0x4C;
+    /* 0x50 */ int field_0x50;
+    /* 0x54 */ int field_0x54;
+};
+CHECK_SIZEOF(Weapon::WeaponVacuumBase, 0x58);
+
+} // namespace Weapon
+
+#endif

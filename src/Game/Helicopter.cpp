@@ -364,7 +364,7 @@ void Helicopter::UpdateTilt(float dt) {
         Fn8040Vector3 horizontal;
         Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
 
-        fn_8040F990(0, &horizontal, &m_charInfo->field_0x18, &up);
+        fn_8040F990(0, &horizontal, m_charInfo->field_0x18, up);
         if (!IsShort(horizontal)) {
             Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
 

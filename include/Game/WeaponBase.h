@@ -13,9 +13,7 @@ class UnkWeaponModel_800631FC;
 
 extern "C" void fn_800631FC(UnkWeaponModel_800631FC *model, int index, const Fn8040Vector3 *value);
 
-/* The object the weak pointer at 0x4 refers to (placeholder name: the original class is unknown;
- * only the pointer's constructor and destructor are seen, in Weapon::WeaponBase's). */
-class UnkWeaponTarget_8005D16C;
+/* Forward declarations for Weapon::WeaponBase. */
 
 namespace Weapon {
 
@@ -61,7 +59,7 @@ class WeaponBase {
         return m_owner;
     }
 
-    /* 0x04 */ boost::weak_ptr<UnkWeaponTarget_8005D16C> field_0x4;
+    /* 0x04 */ boost::weak_ptr<void> field_0x4;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;   /* name inferred */
     /* 0x14 */ int field_0x14;                      /* the constructor's arg1 */
     /* 0x18 */ int field_0x18;                      /* the constructor's arg2 */

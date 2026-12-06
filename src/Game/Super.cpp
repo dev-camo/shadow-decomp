@@ -132,7 +132,7 @@ void Super::fn_802EB0C4(float dt) {
 
     Fn8040Vector3 offset = m_player->field_0xDC - m_player->m_position;
     Fn8040Vector3 along;
-    fn_8040F990(&along, 0, &offset, &m_player->field_0x1C8);
+    fn_8040F990(&along, 0, offset, m_player->field_0x1C8);
     if (fn_8040CF2C(along) > s_offsetLimit * s_offsetLimit) {
         AddVector(&m_player->field_0x24, fn_8040CEE8(along) * 25.0f);
     }
