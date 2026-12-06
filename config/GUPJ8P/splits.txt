@@ -1518,6 +1518,13 @@ Game/EffectParticle3DPJS.cpp:
 	.data       start:0x8053CFD0 end:0x8053D048
 	.sdata      start:0x805E9000 end:0x805E9028
 
+Game/EffectTask.cpp:
+	.text       start:0x801D1870 end:0x801D2E60
+	.rodata     start:0x804D03F0 end:0x804D0810
+	.data       start:0x8053D048 end:0x8053D340
+	.sdata      start:0x805E9028 end:0x805E90C0
+	.sdata2     start:0x805F63C8 end:0x805F63E0
+
 Game/EffectLauncher.cpp:
 	.text       start:0x801D2E60 end:0x801D3338
 	.ctors      start:0x804AA418 end:0x804AA41C
