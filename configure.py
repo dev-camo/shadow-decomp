@@ -1463,6 +1463,7 @@ config.libs = [
             Object(Matching, "Game/AdjustLinerWorld.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustLinerLocal.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),

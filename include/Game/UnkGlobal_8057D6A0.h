@@ -20,7 +20,10 @@ struct UnkRecord_802039C8 {
     /* 0x09 */ u8 field_0x9;
     /* When it is set, fn_80169BE4 also tests the vector fn_80010244 returns for index 1. */
     /* 0x0A */ u8 field_0xA;
-    /* 0x0B */ u8 field_0xB[0x19 - 0xB];
+    /* 0x0B */ u8 field_0xB[0x18 - 0xB];
+    /* While it is non-zero, ActStageController's Update does not start the stage's song (meaning
+     * unknown). */
+    /* 0x18 */ u8 field_0x18;
     /* CityChaosEmerald and GoalRing (unless its colour is 7) set it to 1 in their collision
      * callbacks (meaning unknown). */
     /* 0x19 */ u8 field_0x19;
@@ -66,8 +69,8 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0x18, 0x20, 0x24, 0x28, 0x30, 0x44, 0x48, 0x58, 0x88, 0x90, 0x94, 0x98 and 0xCC, the bytes at
- * 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
+ * 0x18, 0x20, 0x24, 0x28, 0x30, 0x40, 0x44, 0x48, 0x58, 0x88, 0x90, 0x94, 0x98 and 0xCC, the bytes
+ * at 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0x18 - 0x4];
@@ -89,7 +92,10 @@ struct UnkGlobal_8057D6A0 {
     /* Player::Effect's slow task stores the same value here as in field_0x24 (meaning
      * unknown). */
     /* 0x30 */ float field_0x30;
-    /* 0x34 */ u8 field_0x34[0x44 - 0x34];
+    /* 0x34 */ u8 field_0x34[0x40 - 0x34];
+    /* ActStageController's fn_801D3888 takes the "_j" jingle file names when it is 0, otherwise
+     * the "_e" ones (meaning unknown). */
+    /* 0x40 */ s32 field_0x40;
     /* TPjsEventActionFade takes the width and the height of the rectangle it fills from these two
      * words (meaning unknown). */
     /* 0x44 */ s32 field_0x44;

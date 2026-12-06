@@ -1594,6 +1594,16 @@ Game/EffectLauncher.cpp:
 	.data       start:0x8053CCB8 end:0x8053CD00
 	.bss        start:0x80581388 end:0x805813B8
 
+Game/ActStageController.cpp:
+	.text       start:0x801D3838 end:0x801D3C38
+	.ctors      start:0x804A9DDC end:0x804A9DE0
+	.rodata     start:0x804D0330 end:0x804D04A8
+	.data       start:0x8053CD28 end:0x8053CDE0
+	.bss        start:0x805813D0 end:0x80581410
+	.sdata      start:0x805E8AC0 end:0x805E8AD8
+	.sbss       start:0x805EF958 end:0x805EF968
+	.sdata2     start:0x805F5DB8 end:0x805F5DC8
+
 Game/fn_801D455C.cpp:
 	.text       start:0x801D455C end:0x801D45C4
 
