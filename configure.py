@@ -1470,6 +1470,7 @@ config.libs = [
             # a writable 4-byte .sdata2 (original has 4 trailing zero bytes to 0x8), and .data
             # (0x18) / .sdata (0x8) support sections. Normal links use the original object.
             Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
