@@ -41,7 +41,7 @@ class AntiTankMissile : public WeaponLockonBase {
     /* Fires a missile from frame 2 (falling back to frame 0 when index 2 is out of range), plays
      * shot effects, and advances lock-on shot state. Requires a live field_0x1C model with usable
      * frame-0 storage and the PlayShotEffects preconditions. */
-    virtual float fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex);
+    virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -118,9 +118,9 @@ void AntiTankMissile::Update(float dt) {
     fn_8005FACC(dt);
 }
 
-float AntiTankMissile::fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex) {
+float AntiTankMissile::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     (void)frameIndex;
-    fn_80051C34(field_0x14, fn_800690E4(this, fn_80063234(field_0x1C, 2), arg));
+    fn_80051C34(field_0x14, fn_800690E4(this, fn_80063234(field_0x1C, 2), target));
     PlayShotEffects();
     fn_8005F878(1);
     return 0.25f;

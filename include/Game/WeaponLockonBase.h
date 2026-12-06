@@ -2,11 +2,14 @@
 #define GAME_WEAPONLOCKONBASE_H
 
 #include "Game/WeaponBase.h"
+#include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
 struct UnkDebugColor_802E0E84;
 
 namespace Weapon {
+
+class LockonTarget;
 
 /* Weapon::WeaponLockonBase (class name from RTTI, with Weapon::WeaponBase as its direct base).
  * Constructor (USA 0x8005FBEC) passes owner, weaponType and 3 to WeaponBase and allocates the
@@ -18,7 +21,7 @@ class WeaponLockonBase : public WeaponBase {
     virtual ~WeaponLockonBase();
     virtual void Update(float dt);
     virtual void fn_80276BB4() = 0;
-    virtual float fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex) = 0;
+    virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) = 0;
 
     void fn_8005F830(const UnkDebugColor_802E0E84 &color);
     void fn_8005F854(Fn8040Matrix34 *matrix, float range);

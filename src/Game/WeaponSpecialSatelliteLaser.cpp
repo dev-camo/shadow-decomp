@@ -27,7 +27,8 @@ class SatelliteLaser : public Weapon::WeaponLockonBase {
     virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void fn_80276BB4();
-    virtual float fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex);
+    virtual float fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
+                              int frameIndex);
 
     static Weapon::WeaponBase *Create01(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem01();
@@ -90,9 +91,10 @@ void SatelliteLaser::Update(float dt) {
     fn_8005FACC(dt);
 }
 
-float SatelliteLaser::fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex) {
+float SatelliteLaser::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
+                                  int frameIndex) {
     if (fn_8005F9C8() > 0) {
-        fn_80051C34(field_0x14, fn_800690E4(this, fn_80063234(field_0x1C, frameIndex), arg));
+        fn_80051C34(field_0x14, fn_800690E4(this, fn_80063234(field_0x1C, frameIndex), target));
         fn_8005F878(1);
     }
     return s_fireInterval;
