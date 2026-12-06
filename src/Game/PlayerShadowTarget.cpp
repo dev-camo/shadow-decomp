@@ -1,5 +1,6 @@
 #include "Game/PlayerShadowTarget.h"
 
+#include "Game/AngleConversion.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
@@ -21,7 +22,6 @@ UnkRotation3 fn_800576CC(const Fn8040Vector2 &angles);
 }
 
 extern UnkObject_800B74B4 *lbl_805EE01C;
-extern const float lbl_805FAD38;
 
 /* Singleton accessor emitted here (USA 0x800B74B4). Uses the shared pointer lbl_805EE01C and a
  * TU-local 4-byte static storage object. */
@@ -31,10 +31,6 @@ class UnkObject_800B74B4 {
 };
 
 static UnkObject_800B74B4 s_unkObject_805EE5F8;
-
-static inline float DegreesToRadians(float degrees) {
-    return degrees * (lbl_805FAD38 / 180.0f);
-}
 
 namespace Player {
 namespace Shadow {
@@ -227,6 +223,11 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
             searchList->KeepFlags(0x800);
             searchList->KeepInCone(m_owner->m_position, forward, 0.7071f);
 
+            /* Matching workaround: taking the address of each Fn8040Vector3 temporary directly
+             * (MWCC extension) places the argument temporary below fn_80079628's return slot
+             * (sp+0x90/sp+0x9C and sp+0x78/sp+0x84). Binding each temporary to a const reference
+             * first swaps those two stack slots across 12 instructions in SearchTargets. Revisit
+             * if fn_80079628 is migrated to take const Fn8040Vector3 &. */
             Fn8040Vector3 leftPlane =
                 fn_80079628(m_owner.get(), &Fn8040Vector3(0.9397f, 0.0f, -0.34202f));
             searchList->KeepInCone(m_owner->m_position, leftPlane, 0.0f);
