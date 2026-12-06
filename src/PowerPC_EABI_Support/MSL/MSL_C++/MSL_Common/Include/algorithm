@@ -157,6 +157,14 @@ const T& max(const T& a, const T& b) {
     return a < b ? b : a;
 }
 
+template <class InputIt, class Function>
+Function for_each(InputIt first, InputIt last, Function f) {
+    for (; first != last; ++first) {
+        f(*first);
+    }
+    return f;
+}
+
 template <class InputIt, class OutputIt, class Predicate>
 OutputIt remove_copy_if(InputIt first, InputIt last, OutputIt result, Predicate pred) {
     for (; first != last; ++first) {
