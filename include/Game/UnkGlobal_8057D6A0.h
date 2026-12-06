@@ -213,17 +213,6 @@ CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 
 extern UnkGlobal_8057D6A0 lbl_8057D6A0;
 
-/* The records that fn_80203A10 and fn_80336FF8 receive (placeholder names, after those
- * functions): fn_801E1BD4 passes the addresses of field_0xC and field_0x88 of lbl_8057D6A0.
- * fn_80203A10 stores its count in the first word, raises it to at least 1 and stores the products
- * of its time and the floats at 0x10 and 0x18 of the record in the floats at 0xC, 0x14, 0x1C and
- * 0x20; fn_80336FF8 adds 1 to the first word and, when its flag is false, to the next two as
- * well, and it also updates the floats at 0xC to 0x18 of its record (behaviour from their
- * bodies). The records' members are declared directly in
- * UnkGlobal_8057D6A0, so the two types stay incomplete. */
-struct UnkRecord_80203A10;
-struct UnkRecord_80336FF8;
-
 /* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
  * 0x8051D528; name and defining file unknown), indexed by lbl_8057D6A0.field_0x58.field_0x0. */
 extern const char *lbl_8051D528[6];
