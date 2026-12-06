@@ -81,8 +81,9 @@ UnkObjectInner_8027CB14::UnkObjectInner_8027CB14(UnkObjectParams_8027C3C4 &param
     }
 }
 
-/* Precondition: state 1 assumes m_targetOwner is non-null (state 0 only enters state 5/1 when
- * FindArgs locates a non-null owner). */
+/* Preconditions: state 0 stores a borrowed owner pointer in m_targetOwner and uses it on later
+ * frames after the delay timer expires; the found owner must remain live while the generator uses
+ * it. State 1 assumes m_targetOwner is non-null (unchecked), and states 2-4 only check for null. */
 void UnkObjectInner_8027CB14::Update(float dt) {
     switch (m_state) {
     case 0: {
@@ -255,7 +256,9 @@ SetGenerator::SetGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     ReadOwner(owner);
 }
 
-/* Precondition: when m_manager is non-null, m_owner must be non-null. */
+/* Preconditions: when m_manager is non-null, m_owner must be non-null; if m_owner->m_adapterState
+ * is non-null, it must be a SetGeneratorState and m_manager must hold a live inner implementation
+ * (field_0x0 non-null) to save the remaining count. */
 SetGenerator::~SetGenerator() {
     if (m_manager) {
         SetGeneratorState *state = static_cast<SetGeneratorState *>(m_owner->m_adapterState);
@@ -265,8 +268,11 @@ SetGenerator::~SetGenerator() {
     }
 }
 
-/* Preconditions: state 0 assumes non-null m_owner; state 1 assumes non-null m_manager (created
- * during state 0). */
+/* Preconditions: state 0 assumes non-null m_owner; if m_owner->m_adapterState is non-null it is
+ * cast to SetGeneratorState and read, otherwise a newly allocated SetGeneratorState is
+ * dereferenced without a null check. State 0 advances to state 1 after fn_8027C3C4 regardless of
+ * whether the outer Manager or its inner UnkObjectInner_8027CB14 allocation succeeded. State 1
+ * requires both m_manager and its inner implementation (field_0x0) to be non-null. */
 void SetGenerator::UpdateBody(float dt) {
     switch (m_state) {
     case 0: {
