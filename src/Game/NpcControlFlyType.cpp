@@ -21,11 +21,24 @@ using Player::Npc::Npc;
 namespace {
 
 /* NpcFlyType (class name from RTTI, with Player::Control::ControlBase as its only base): the
- * control with id 2, 0x34 bytes. Its player must be a Player::Npc::Npc: the updates use m_npc
- * without a null test. Each update moves a point near the player that the NPC's fn_8007363C
- * refers to (fn_801F34EC) and, while the NPC's fn_80073708 holds, sends the NPC an
+ * control with id 2, 0x34 bytes. Each update moves a point near the player that the NPC's
+ * fn_8007363C refers to (fn_801F34EC) and, while the NPC's fn_80073708 holds, sends the NPC an
  * AccelerateCommand derived from the followed player's movement and an AccelerateInputCommand
- * towards the point (fn_801F32B4). Member names are inferred. */
+ * towards the point (fn_801F32B4). Member names are inferred.
+ *
+ * The control tests none of the following (addresses are USA (GUPE8P) ones):
+ * - The constructor reads the player's character index at 0x64 (0x801F3898, 0x801F38B0,
+ *   0x801F38C8) and indexes the 20-record table at 0x804F1834 with it, so the player must be
+ *   live and the index must be 0 to 19.
+ * - Whenever Update gets past fn_801F42C8, the player must be a Player::Npc::Npc and the NPC's
+ *   state at 0x290 must be live: fn_801F34EC calls m_npc's fn_8007363C (0x801F3518), which loads
+ *   that state (0x80073648) and copies its weak pointer at 0x1C, without testing m_npc or
+ *   fn_80073708;
+ *   fn_801F32B4 calls m_npc's fn_80073708 (0x801F32D4), which reads the state (0x80073718).
+ * - When fn_801F32B4 sends the AccelerateCommand, the followed player's history at 0x250 must be
+ *   live: the pointer is loaded (0x801F33B0) and passed to fn_800A82C8 (0x801F33B4), which returns
+ *   a record of the history's array at 0x4, and the vector at 0x24 of that record goes to
+ *   fn_8040CD74 (0x801F33CC). */
 class NpcFlyType : public ControlBase {
   public:
     NpcFlyType(const boost::shared_ptr<PlayerBase> &player);
