@@ -12,6 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/fn_80014534.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
 #include <cstring>
@@ -46,8 +47,7 @@ class TGiRingChallenge : public Task {
 CHECK_SIZEOF(TGiRingChallenge, 0x30);
 
 extern "C" {
-void *fn_80014534(void);
-RwTexDictionary *fn_80039650(void *manager, const char *name);
+RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name);
 void fn_8009B6A0(void);
 void fn_802B4124(void);
 void fn_802B4194(int missionId);
