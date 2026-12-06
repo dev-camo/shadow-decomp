@@ -106,8 +106,8 @@ class CharInfo {
     void fn_801DC984(const char *name);
 
     /* The characters that fn_801DC984 stores. The constructor stores an empty string here and
-     * clears the word at 0x4C; fn_801DC984 copies at most 15 characters and clears byte 0x4C
-     * (index 16). */
+     * clears the word at 0x4C; fn_801DC984 copies at most 15 characters and clears the first byte
+     * of field_0x4C. */
     /* 0x3C */ char field_0x3C[0x10];
     /* 0x4C */ u32 field_0x4C;
     /* 0x50 */ s32 field_0x50; /* the constructor's arg0 */

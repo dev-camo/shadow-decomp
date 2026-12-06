@@ -28,11 +28,11 @@ CharInfo::CharInfo(int arg0) {
 
 CharInfo::~CharInfo() {}
 
-/* Copies at most 15 characters of name into field_0x3C and zeroes byte 0x4C (index 16, matching
- * the original store at 0x4C). Requires non-null name. */
+/* Copies at most 15 characters of name into field_0x3C and zeroes the first byte of field_0x4C
+ * (object offset 0x4C, preserving the remaining three bytes). Requires non-null name. */
 void CharInfo::fn_801DC984(const char *name) {
     std::strncpy(field_0x3C, name, 15);
-    field_0x3C[16] = '\0';
+    reinterpret_cast<char *>(&field_0x4C)[0] = '\0';
 }
 
 void CharInfo::fn_801DC980(CharCommand *command) {}
