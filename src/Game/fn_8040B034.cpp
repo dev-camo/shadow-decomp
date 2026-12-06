@@ -13,8 +13,8 @@ float *fn_8040C17C(Fn8040Matrix34 *matrix, int row, int column) {
     return &elements[row * 4 + column];
 }
 
-float fn_8040C168(Fn8040Matrix34 *matrix, int row, int column) {
-    float *elements = matrix->values[0];
+float fn_8040C168(const Fn8040Matrix34 *matrix, int row, int column) {
+    const float *elements = matrix->values[0];
     return elements[row * 4 + column];
 }
 

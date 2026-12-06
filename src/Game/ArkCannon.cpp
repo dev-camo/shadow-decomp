@@ -16,6 +16,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -295,9 +296,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     Fn8040Vector3 axis = fn_8040CFB8(forward, direction);
     fn_8040CE74(&axis);
 
-    Fn8040Matrix34 axisTurn;
-    fn_80049778(&axisTurn, axis, angle);
-    fn_8040C148(&turn, &axisTurn);
+    turn = fn_80049778(axis, angle);
 
     matrix = fn_8001E044(&turn, &matrix);
     fn_800494F8(&m_charInfo->m_rotation, &matrix);

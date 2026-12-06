@@ -269,7 +269,7 @@ void fn_800163F4(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source);
 /* Returns the address of the element at the given row and column. */
 float *fn_8040C17C(Fn8040Matrix34 *matrix, int row, int column);
 /* Returns the element at the given row and column. */
-float fn_8040C168(Fn8040Matrix34 *matrix, int row, int column);
+float fn_8040C168(const Fn8040Matrix34 *matrix, int row, int column);
 /* Builds a scale matrix from the components of the vector. */
 void fn_8040B07C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *scale);
 /* Build the rotation matrices about the z, y and x axes (the angle is passed to the sine and
@@ -336,17 +336,18 @@ Fn8040Matrix34 fn_8001E044(const Fn8040Matrix34 *left, const Fn8040Matrix34 *rig
  * order the rotation vector of a character info uses (fn_800493C4). */
 void fn_800494F8(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
 void fn_800493C4(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
-/* Stores the matrix's translation (its fourth column) in translation (behaviour from its body). */
+/* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
+ * Requires non-null translation and matrix. */
 void fn_80049690(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix);
 /* Returns the matrix's translation, read element by element with fn_8040C168 (behaviour from its
  * body; the by-value result is inferred: the HEALING_UNIT gadget's unit takes the destination's
- * address before the call and assigns the result to it). */
+ * address before the call and assigns the result to it). Requires non-null matrix. */
 Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 *matrix);
 /* Matrix-to-angle sibling with a different rotation order (description inferred). */
 void fn_80049290(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
 /* Blends angles using the wrapped difference and relative weights (description inferred). */
 float fn_8004924C(float from, float to, float a, float b);
-/* Builds the matrix that rotates by angle about axis. */
+/* Builds the matrix that rotates by angle about axis. Requires non-null matrix and axis. */
 void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 *axis, float angle);
 /* Quaternion, vector, interpolation and rotation-vector helpers used by the matrix and vector
  * math units, wherever they are defined. Their original names are unknown and the descriptions
@@ -698,12 +699,6 @@ extern "C" Fn8040Matrix34 fn_8040B034(const Fn8040Vector3 &translation);
  * passes vectors built for the call in place, for example the sum at USA (GUPE8P) 0x800B4974 and
  * the zero vector at 0x800B2080-0x800B2098. */
 extern "C" void fn_8040FA20(Fn8040Matrix34 *matrix, const Fn8040Vector3 &translation);
-
-/* Builds the same rotation as fn_800498A0, storing the elements directly instead of through
- * fn_8040C17C (behaviour inferred from its body). The const reference is inferred (the code is
- * that of a pointer parameter): Player::Shadow::ShadowMotion passes the normalised axis that
- * fn_8040CEE8 returns in place (USA (GUPE8P) 0x800B213C-0x800B2154). */
-extern "C" void fn_80049778(Fn8040Matrix34 *matrix, const Fn8040Vector3 &axis, float angle);
 
 /* result += value (name inferred).
  * Matching workaround: AddVector is an inline wrapper of fn_8040CFF8 so that the inline calls in
