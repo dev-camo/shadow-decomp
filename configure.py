@@ -2113,6 +2113,16 @@ config.libs = [
             Object(Matching, "Game/ArkCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonDesireBase.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
+            # has -inline noauto). UpdateChildren (0x104) and OnActionChildren (0x8C) each expand
+            # one recursive call to themselves while also keeping their out-of-line bodies; under
+            # -inline noauto MWCC leaves the self-calls out of line (0xA0 and 0x60). Revisit if the
+            # original's flags or an inline declaration that reproduces both are found.
+            Object(
+                Matching,
+                "Game/DiablonPartsBase.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+            ),
             Object(Matching, "Game/DiablonBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBeam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBomb.cpp", cflags=cflags_game_cpp),
