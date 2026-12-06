@@ -158,20 +158,13 @@ class UnkObject_802B585C {
 };
 CHECK_SIZEOF(UnkObject_802B585C, 0xC);
 
-/* The key and value types of UnkObject_8025BEEC's containers (placeholder names after the
- * containers' __destroy copies). The destructors do not depend on them; their 4-byte sizes are
- * inferred from the node sizes 0x14, 0x14 and 0x10 of the allocation copies at 0x8025CD14,
- * 0x8025CECC and 0x8025D07C, which are assumed to belong to these containers. */
-struct UnkKey_801E6C98 {
-    /* 0x0 */ u8 field_0x0[0x4];
-};
-CHECK_SIZEOF(UnkKey_801E6C98, 0x4);
+class UnkGadgetOwner_800C9CD0;
 
-struct UnkValue_801E6C98 {
-    /* 0x0 */ u8 field_0x0[0x4];
-};
-CHECK_SIZEOF(UnkValue_801E6C98, 0x4);
-
+/* The key and value types of UnkObject_8025BEEC's second and third containers (placeholder names
+ * after the containers' __destroy copies). The destructors do not depend on them; their 4-byte
+ * sizes are inferred from the node sizes 0x14 and 0x10 of the allocation copies at 0x8025CECC and
+ * 0x8025D07C, which are assumed to belong to these containers. The first container is
+ * std::multimap<u8, UnkGadgetOwner_800C9CD0 *> (shared with UnkOwnerSet_80260E48::~UnkOwnerSet_80260E48). */
 struct UnkKey_801E6DBC {
     /* 0x0 */ u8 field_0x0[0x4];
 };
@@ -193,7 +186,7 @@ class UnkObject_8025BEEC {
   public:
     UnkObject_8025BEEC();
 
-    /* 0x00 */ std::map<UnkKey_801E6C98, UnkValue_801E6C98> field_0x0;
+    /* 0x00 */ std::multimap<u8, UnkGadgetOwner_800C9CD0 *> field_0x0;
     /* 0x10 */ std::map<UnkKey_801E6DBC, UnkValue_801E6DBC> field_0x10;
     /* 0x20 */ std::set<UnkKey_801E6EE0> field_0x20;
     /* 0x2C */ u32 field_0x2C;

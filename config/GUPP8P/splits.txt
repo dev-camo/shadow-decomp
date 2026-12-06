@@ -1015,6 +1015,9 @@ Game/ElecSearchLight.cpp:
 	.sbss       start:0x805F01E8 end:0x805F0228
 	.sdata2     start:0x805F5958 end:0x805F5A08
 
+Game/UnkOwnerSet_80260E48.cpp:
+	.text       start:0x8026100C end:0x8026127C
+
 Game/ElecSecurityCode.cpp:
 	.text       start:0x801566F8 end:0x80157F94
 	.ctors      start:0x804AADD8 end:0x804AADDC

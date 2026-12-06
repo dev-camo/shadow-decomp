@@ -512,10 +512,17 @@ class multimap {
     typedef __tree<key_type, value_type, value_compare, Allocator> tree_type;
 
   public:
+    typedef typename tree_type::size_type size_type;
     typedef typename tree_type::iterator iterator;
 
     multimap() : tree_(value_compare(), Allocator()) {}
 
+    void clear() {
+        tree_.clear();
+    }
+    size_type size() const {
+        return tree_.size();
+    }
     iterator begin() {
         return tree_.begin();
     }
