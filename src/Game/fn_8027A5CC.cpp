@@ -32,6 +32,12 @@ struct UnkManagerEntry_8027AE84 {
     void Release();
     void Load();
     void Unload();
+    /* Inline getter on the encapsulated entry; called through UnkManager_80078C88::m_impl->, this
+     * puts boost::scoped_ptr::operator-> at inline depth 2 under GC/2.7 -inline level=1, matching
+     * the native out-of-line call at 0x8027AB1C -> 0x8027AB54 (USA). */
+    int GetResourceKey() const {
+        return m_resourceKey;
+    }
 
     /* 0x0 */ s32 m_id;
     /* 0x4 */ s32 m_resourceKey;
@@ -42,13 +48,6 @@ CHECK_SIZEOF(UnkManagerEntry_8027AE84, 0x10);
 
 struct UnkManagerImpl_8027AC84 {
     UnkManagerImpl_8027AC84();
-
-    /* Matching workaround: inline accessor leaves boost::scoped_ptr::operator-> out of line in
-     * UnkManager_80078C88::GetResourceKey (0x8027AB1C -> 0x8027AB54) under GC/2.7 -inline noauto.
-     * Revisit if the original Impl/Entry API is recovered. */
-    int GetResourceKey(int index) const {
-        return m_entries[index].m_resourceKey;
-    }
 
     /* 0x000 */ UnkManagerEntry_8027AE84 m_entries[kCharacterEntryCount];
 };
@@ -108,7 +107,7 @@ UnkManager_80078C88::~UnkManager_80078C88() {}
 
 /* Preconditions: m_impl must be non-null and index must be in 0..19. */
 int UnkManager_80078C88::GetResourceKey(int index) {
-    return m_impl->GetResourceKey(index);
+    return m_impl->m_entries[index].GetResourceKey();
 }
 
 /* Preconditions: m_impl must be non-null and index must be in 0..19. */
