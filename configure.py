@@ -1493,6 +1493,7 @@ config.libs = [
             Object(Matching, "Game/WeaponHandGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponTankCannon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponLightShot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponRingShot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
