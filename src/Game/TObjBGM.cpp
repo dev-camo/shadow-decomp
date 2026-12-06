@@ -26,12 +26,6 @@
 struct UnkBgmList_801D6914 {
     void fn_801D6914();
     void fn_801D69B4();
-    void fn_801D6A4C();
-    /* Matching workaround: an empty destructor (inferred). fn_801D6A4C tests the pointer for null
-     * before it calls operator delete (0x801D6A54-0x801D6A5C); MWCC emits that test for a class
-     * with a declared destructor and leaves it out for one without (then `delete this` is a bare
-     * call). Revisit when the list's real members or destructor are known. */
-    ~UnkBgmList_801D6914() {}
 
     /* 0x00 */ s8 field_0x0;  /* the index of the entered name, -1 for none */
     /* 0x01 */ s8 field_0x1;  /* the index of the next name */
@@ -39,6 +33,9 @@ struct UnkBgmList_801D6914 {
     /* 0x08 */ ADXT field_0x8;
     /* 0x0C */ Char8 field_0xC[9][0x20];
 };
+
+/* Deletes list unless it is null (behaviour from its body; whether it was a member is unknown). */
+extern "C" void fn_801D6A4C(UnkBgmList_801D6914 *list);
 
 /* TObjSERIF (class name from RTTI): plays files of the voice archive on an ADXT handle with one
  * channel. */
@@ -74,6 +71,11 @@ class TObjBGM : public Task {
     virtual void Update(float dt);
     void fn_801D7088();
     void fn_801D7128();
+    /* Stores name as the file name the next fn_801D71EC plays and returns true; returns false
+     * without touching it when name is null, so the previously stored name stays in use (and
+     * fn_801D71EC starts nothing when it is empty). A non-null name must be a terminated string of
+     * at most 31 characters: after clearing the 0x20-byte m_fileName, the strcpy at USA
+     * 0x801D71D0 copies it there. */
     bool fn_801D7194(const char *name);
     void fn_801D71EC();
     void fn_801D7394();
@@ -132,8 +134,8 @@ const char *TObjSERIF::s_name = "TObjSERIF";
 /* The partition information of the voice archive (name inferred). */
 static u8 s_voicePartition[0x2420];
 /* Only fn_801D80AC writes them, storing 0 (placeholder names). */
-static s8 lbl_805EF979;
 static s8 lbl_805EF978;
+static s8 lbl_805EF979;
 
 extern "C" {
 
@@ -656,7 +658,7 @@ TObjBGM::TObjBGM(Task *parent, s8 index, void *work) : Task(parent) {
 void TObjBGM::fn_801D7394() {
     fn_801D7128();
     if (field_0x4C) {
-        field_0x4C->fn_801D6A4C();
+        fn_801D6A4C(field_0x4C);
         field_0x4C = 0;
     }
     field_0x29 = 0;
@@ -681,7 +683,7 @@ void TObjBGM::fn_801D7394() {
 TObjBGM::~TObjBGM() {
     fn_801D7128();
     if (field_0x4C) {
-        field_0x4C->fn_801D6A4C();
+        fn_801D6A4C(field_0x4C);
     }
     if (m_adxt) {
         ADXT_Destroy(m_adxt);
@@ -959,8 +961,10 @@ void TObjSERIF::Update(float) {
     }
 }
 
-void UnkBgmList_801D6914::fn_801D6A4C() {
-    delete this;
+void fn_801D6A4C(UnkBgmList_801D6914 *list) {
+    if (list != 0) {
+        delete list;
+    }
 }
 
 void UnkBgmList_801D6914::fn_801D69B4() {
