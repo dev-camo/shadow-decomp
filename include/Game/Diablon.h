@@ -46,9 +46,10 @@ template <u32 N> bool UnkBitset_802D4ED4<N>::Test(u32 bit) const {
  * through 0x8C (roles inferred). */
 struct UnkDiablonParams_80558710 {
     /* 0x00 */ u8 field_0x0[0xC];
-    /* Idle initial timer (0x0C), capped timer when bit 5 triggers (0x10), facing-cone half-angle
-     * in degrees (0x14), yaw angular acceleration in deg/s^2 (0x18), and max yaw angular speed in
-     * deg/s (0x1C) (roles inferred). */
+    /* Idle initial timer (0x0C), remaining-timer lower bound applied via fn_80070494 when bit 5
+     * triggers (returns field_0x10 when m_timer < field_0x10; keeps m_timer on unordered inputs)
+     * (0x10), facing-cone half-angle in degrees (0x14), yaw angular acceleration in deg/s^2
+     * (0x18), and max yaw angular speed in deg/s (0x1C) (roles inferred). */
     /* 0x0C */ float field_0x0C;
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
