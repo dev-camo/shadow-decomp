@@ -37,7 +37,8 @@ void fn_801E46E4(UnkGameTime_801E45A4 *time) {
 }
 
 /* Stores seconds in m_totalSeconds and splits it into minutes, seconds and centiseconds
- * (requires non-null time). */
+ * (requires non-null time and finite seconds whose truncated value fits in s32; native fctiwz
+ * conversion without a range check). */
 void fn_801E4678(UnkGameTime_801E45A4 *time, float seconds) {
     s32 total = (s32)seconds;
     time->m_totalSeconds = seconds;
@@ -55,7 +56,8 @@ void fn_801E460C(UnkGameTime_801E45A4 *time, s8 minutes, s8 seconds, s8 centisec
 }
 
 /* Splits seconds into minutes, seconds and centiseconds without updating m_totalSeconds
- * (requires non-null time). */
+ * (requires non-null time and finite seconds whose truncated value fits in s32; native fctiwz
+ * conversion without a range check). */
 void fn_801E45A4(UnkGameTime_801E45A4 *time, float seconds) {
     s32 total = (s32)seconds;
     time->m_centiseconds = (s8)(100.0f * (seconds - (float)total));
