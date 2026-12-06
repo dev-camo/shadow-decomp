@@ -1574,6 +1574,12 @@ Game/PJSCameraMode.cpp:
 	.data       start:0x8053C4C0 end:0x8053C4F0
 	.sdata      start:0x805E8870 end:0x805E8880
 
+Game/EffectManagerPJS.cpp:
+	.text       start:0x801D0AFC end:0x801D1164
+	.rodata     start:0x804CF678 end:0x804CFBB0
+	.data       start:0x8053C528 end:0x8053C8C8
+	.sdata      start:0x805E88A0 end:0x805E89B8
+
 Game/EffectObjectPJS.cpp:
 	.text       start:0x801D1164 end:0x801D1418
 	.rodata     start:0x804CFBB0 end:0x804CFCB8

@@ -18,7 +18,7 @@ class EffectGlobalParam : public EffectElement {
                       EffectManager *manager);
     virtual ~EffectGlobalParam();
     virtual void Update(float deltaTime);
-    virtual void Render();
+    virtual void Render() {}
 
     /* 0xFC */ unsigned int m_definitionFlags;
     /* 0x100 */ float m_progress;
