@@ -10,7 +10,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_800CBAA4.h"
+#include "Game/TGameDefaultParam.h"
 #include "Game/UnkManager_80170D8C.h"
 
 const char lbl_805F9CA8[] = ".CEN";
