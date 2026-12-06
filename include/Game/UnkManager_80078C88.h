@@ -9,26 +9,34 @@ struct UnkManagerImpl_8027AC84;
 /* The object that fn_80078C88 returns (placeholder class name; the original class is unknown): a
  * static object (at 0x805EE37C in the USA release, GUPE8P) that the function constructs
  * (0x8027AC3C) on the first call, registering its destructor (0x8027AB5C), and caches in a static
- * pointer. Owns a 20-entry character .one archive table via boost::scoped_ptr. Method names are
- * inferred from their bodies. */
+ * pointer. Owns a 20-entry (indices 0..19) character .one archive table via boost::scoped_ptr.
+ * Method names are inferred from their bodies.
+ *
+ * Preconditions: the constructor allocates m_impl without a null check; all member functions below
+ * assume m_impl is non-null. All indexed member functions assume index is in 0..19 without bounds
+ * checking (note that fn_8027A994(0) returns 20, which is out of range and must not be passed). */
 class UnkManager_80078C88 {
   public:
     UnkManager_80078C88();
     ~UnkManager_80078C88();
 
-    /* True when fn_80012408 returns 3 for fn_800122D4's result and GetResourceKey(index). */
+    /* True when fn_80012408 returns 3 for fn_800122D4's result and GetResourceKey(index).
+     * Requires non-null m_impl and index in 0..19. */
     bool IsLoaded(int index);
     /* Decrement (Release, 0x8027AA4C) or increment (AddRef, 0x8027AA78) the reference count of
-     * entry index, releasing or creating its ResourceOneFile as needed. */
+     * entry index, releasing or creating its ResourceOneFile as needed. Require non-null m_impl
+     * and index in 0..19. */
     void Release(int index);
     void AddRef(int index);
-    /* Load (0x8027AA20) or unload (0x8027A9F4) entry index if its loaded flag is clear/set, or
-     * unload all 20 entries (UnloadAll, 0x8027A9A8). */
+    /* Load (0x8027AA20) or unload (0x8027A9F4) entry index if its loaded flag is clear/set
+     * (require non-null m_impl and index in 0..19), or unload all 20 entries (UnloadAll,
+     * 0x8027A9A8; requires non-null m_impl). */
     void Load(int index);
     void Unload(int index);
     void UnloadAll();
     /* Returns the word at 0x4 of entry index, which callers pass to fn_80012700 and fn_80012510
-     * as the resource key (behaviour from its body). */
+     * as the resource key (behaviour from its body). Requires non-null m_impl and index in
+     * 0..19. */
     int GetResourceKey(int index);
 
   private:
@@ -38,7 +46,9 @@ CHECK_SIZEOF(UnkManager_80078C88, 0x4);
 
 extern "C" {
 UnkManager_80078C88 *fn_80078C88(void);
-/* Maps a character kind index (0..19) to its entry index in UnkManager_80078C88 (0x8027A994). */
+/* Maps a character kind (0..19, unchecked) to a manager entry index (0x8027A994). Kind 0 maps to
+ * 20, which lies outside UnkManager_80078C88's 0..19 table and must not be passed to the indexed
+ * manager methods. */
 int fn_8027A994(int kind);
 }
 
