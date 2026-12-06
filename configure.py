@@ -1488,12 +1488,18 @@ config.libs = [
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
-            # Every function body is identical; 14 of the 25 functions in the split are placed
+            # The 25 functions of the split have identical bodies; 14 of them are placed
             # differently. The original has the list's clear, end, __tail and begin copies between
             # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
             # UnkSoundList_801D3CC8's constructor and end, __tail, operator* and begin follow
-            # fn_801D4110, which moves fn_801D4110 by -0xC8, operator* by -0x8C and the eight
-            # functions from fn_801D41F8 to the list constructor by -0x54. The source also defines
+            # fn_801D4110. With the object's three extra weak bodies before fn_801D4110 set aside
+            # (the Fn8040Vector3 copy constructor and assignment and the handle destructor, 0x74
+            # bytes, all linker-discarded), that moves fn_801D4110 by -0xC8, operator* by -0x8C and
+            # the eight functions from fn_801D41F8 to the list constructor by -0x54 (in the raw
+            # object fn_801D4110 is at 0x484, the original's at 0x4D8). Data: the object lacks the
+            # original's trailing padding (USA: 6 bytes of .rodata, 4 of .data, 4 of .sdata, 3 of
+            # .sdata2), its .sdata2 is writable, and its .sbss has the Singleton's instance pointer
+            # (4 bytes), which the original defines in an earlier unit. The source also defines
             # the std::list template functions that follow fn_801D455C in the original object
             # (USA 0x801D45C4-0x801D4B3C, still unsplit), and fn_801D455C keeps its own unit.
             Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
