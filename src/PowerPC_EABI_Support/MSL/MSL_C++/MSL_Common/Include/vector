@@ -54,8 +54,21 @@ template <class T, class Allocator> class __vector_imp {
     iterator end() {
         return __data() + size_;
     }
+    /* The game has an out-of-line copy (USA 0x801E865C, for TargetSearchList) with the data
+     * pointer read in place. */
+    const value_type *begin() const {
+        return __data();
+    }
     size_type size() const {
         return size_;
+    }
+    /* The game has out-of-line copies of these two (USA 0x8001BCFC and 0x8001BCC8), which
+     * assign calls. */
+    size_type capacity() const {
+        return __cap();
+    }
+    size_type max_size() const {
+        return __alloc().max_size();
     }
     /* Defined after the class and not inline: the game has one out-of-line copy (USA 0x801CF308)
      * in ExternalCameraRequest.cpp. */
@@ -65,6 +78,7 @@ template <class T, class Allocator> class __vector_imp {
     }
 
     void reserve(size_type n);
+    void assign(const value_type *first, const value_type *last);
     void insert(iterator position, size_type n, const value_type &x);
     void push_back(const value_type &x) {
         insert(end(), 1, x);
@@ -90,10 +104,19 @@ template <class T, class Allocator> class __vector_imp {
     T *&__data() {
         return data_;
     }
+    T *const &__data() const {
+        return data_;
+    }
     size_type &__cap() {
         return cap_.first();
     }
+    const size_type &__cap() const {
+        return cap_.first();
+    }
     Allocator &__alloc() {
+        return cap_.second();
+    }
+    const Allocator &__alloc() const {
         return cap_.second();
     }
 
@@ -116,6 +139,9 @@ template <class T> class __vector_ptr : private __vector_imp<void *, allocator<v
     iterator end() {
         return (iterator)base::end();
     }
+    T *const *begin() const {
+        return (T *const *)base::begin();
+    }
     size_type size() const {
         return base::size();
     }
@@ -131,6 +157,9 @@ template <class T> class __vector_ptr : private __vector_imp<void *, allocator<v
 
     void reserve(size_type n) {
         base::reserve(n);
+    }
+    void assign(T *const *first, T *const *last) {
+        base::assign((void *const *)first, (void *const *)last);
     }
     void push_back(T *const &x) {
         base::push_back((void *const &)x);
@@ -218,6 +247,34 @@ typename __vector_imp<T, Allocator>::value_type &__vector_imp<T, Allocator>::at(
         abort();
     }
     return data_[n];
+}
+
+/* Replaces the contents with [first, last). Storage too small for them is freed and replaced by
+ * storage of exactly last - first elements. The game's copies take iterators of two words and
+ * read the elements through a conversion (USA 0x801E9EE8 for TargetSearchList); this form takes
+ * plain pointers. */
+template <class T, class Allocator>
+void __vector_imp<T, Allocator>::assign(const value_type *first, const value_type *last) {
+    size_type n = last - first;
+    if (n > capacity()) {
+        if (n > max_size()) {
+            fprintf(stderr, "vector::assign length error\n");
+            abort();
+        }
+        size_ = 0;
+        if (data_ != 0) {
+            __alloc().deallocate(__data(), __cap());
+        }
+        data_ = 0;
+        __cap() = 0;
+        data_ = __alloc().allocate(n, 0);
+        __cap() = n;
+    }
+    T *destination = data_;
+    for (; first != last; ++first, ++destination) {
+        *destination = *first;
+    }
+    size_ = n;
 }
 
 template <class T, class Allocator>
@@ -581,11 +638,16 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     typedef size_t size_type;
     typedef T **iterator;
 
+    typedef T *const *const_iterator;
+
     iterator begin() {
         return base::begin();
     }
     iterator end() {
         return base::end();
+    }
+    const_iterator begin() const {
+        return base::begin();
     }
     size_type size() const {
         return base::size();
@@ -602,6 +664,9 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
 
     void reserve(size_type n) {
         base::reserve(n);
+    }
+    void assign(T *const *first, T *const *last) {
+        base::assign(first, last);
     }
     void push_back(T *const &x) {
         base::push_back(x);

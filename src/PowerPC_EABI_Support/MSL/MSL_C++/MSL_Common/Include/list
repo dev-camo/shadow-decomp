@@ -198,6 +198,30 @@ template <class T, class Allocator> class __list_obj_imp {
         __list_node_base *node_;
     };
 
+    class const_iterator {
+      public:
+        const_iterator() {}
+        const_iterator(const __list_node_base *n) : node_(n) {}
+        /* User-declared, as iterator's: TargetSearchList's constructor (USA 0x801E88FC) calls an
+         * out-of-line copy of the postfix increment (0x801E89F4). */
+        const_iterator(const const_iterator &x) : node_(x.node_) {}
+
+        const T &operator*() const {
+            return static_cast<const node *>(node_)->data_;
+        }
+        const_iterator operator++(int) {
+            const_iterator tmp(*this);
+            node_ = node_->next_;
+            return tmp;
+        }
+        bool operator!=(const const_iterator &other) const {
+            return node_ != other.node_;
+        }
+
+      private:
+        const __list_node_base *node_;
+    };
+
     __list_obj_imp();
     ~__list_obj_imp() {
         erase(begin(), end());
@@ -208,6 +232,15 @@ template <class T, class Allocator> class __list_obj_imp {
     }
     iterator end() {
         return iterator(__tail());
+    }
+    const_iterator begin() const {
+        return const_iterator(__tail()->next_);
+    }
+    const_iterator end() const {
+        return const_iterator(__tail());
+    }
+    size_type size() const {
+        return __size();
     }
     bool empty() const {
         return __size() == 0;
@@ -241,6 +274,9 @@ template <class T, class Allocator> class __list_obj_imp {
     __list_obj_imp &operator=(const __list_obj_imp &);
 
     __list_node_base *__tail() {
+        return &tail_.first();
+    }
+    const __list_node_base *__tail() const {
         return &tail_.first();
     }
     size_type &__size() {
