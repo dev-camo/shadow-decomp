@@ -41,6 +41,7 @@ class UnkParams_80051D10 {
                        const boost::shared_ptr<Weapon::LockonTarget> &target, int arg2,
                        const Fn8040Vector3 &position, const Fn8040Vector3 &direction,
                        const Fn8040Vector3 &arg4);
+    UnkParams_80051D10(const UnkParams_80051D10 &other);
     ~UnkParams_80051D10();
 
     /* 0x00 */ boost::weak_ptr<CharInfo> m_owner;
@@ -111,6 +112,13 @@ UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
 /* As fn_80069424 without arg: the same position, direction and arg2, passed to the constructor at
  * 0x80051FC8 (the third above), which fills 0x28 itself (behaviour from its body; the by-value
  * return and the pointer and const spellings are inferred, as for fn_80069424). */
+/* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA 0x80051AC8). */
+float fn_80051AC8(int kind);
+/* Builds bullet parameters for a lock-on weapon from matrix and arg (USA 0x800690E4). */
+UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
+                               const Fn8040Vector3 &arg);
+/* Copies the 12-byte field_0x38 subobject between UnkParams_80051D10 / WeaponLaserBase (USA 0x80221160). */
+void fn_80221160(void *dst, const void *src);
 UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix);
 }
 

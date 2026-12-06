@@ -1,0 +1,35 @@
+#ifndef GAME_WEAPONLOCKONBASE_H
+#define GAME_WEAPONLOCKONBASE_H
+
+#include "Game/WeaponBase.h"
+#include "layout_check.h"
+
+struct UnkDebugColor_802E0E84;
+
+namespace Weapon {
+
+/* Weapon::WeaponLockonBase (class name from RTTI, with Weapon::WeaponBase as its direct base).
+ * Constructor (USA 0x8005FBEC) passes owner, weaponType and 3 to WeaponBase and allocates the
+ * 0x58-byte lock-on helper stored at 0x38; destructor (USA 0x8005FB14) releases field_0x38 via
+ * fn_8005FB7C. */
+class WeaponLockonBase : public WeaponBase {
+  public:
+    WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType, int weaponType);
+    virtual ~WeaponLockonBase();
+    virtual void Update(float dt);
+    virtual void fn_80276BB4() = 0;
+    virtual float fn_80276BE4(const Fn8040Vector3 &arg, int frameIndex) = 0;
+
+    void fn_8005F830(const UnkDebugColor_802E0E84 &color);
+    void fn_8005F854(Fn8040Matrix34 *matrix, float range);
+    void fn_8005F878(int count);
+    int fn_8005F9C8();
+    void fn_8005FACC(float dt);
+
+    /* 0x38 */ void *field_0x38;
+};
+CHECK_SIZEOF(Weapon::WeaponLockonBase, 0x3C);
+
+} // namespace Weapon
+
+#endif

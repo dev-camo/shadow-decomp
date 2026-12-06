@@ -1744,6 +1744,13 @@ Game/CommonBomb.cpp:
 	.sbss       start:0x805EFF90 end:0x805EFFA0
 	.sdata2     start:0x805F6540 end:0x805F6560
 
+Game/LineTarget.cpp:
+	.text       start:0x801E2CF4 end:0x801E314C
+	.rodata     start:0x804D17C8 end:0x804D1858
+	.data       start:0x8053DEE8 end:0x8053DF28
+	.sdata      start:0x805E9300 end:0x805E9328
+	.sdata2     start:0x805F6670 end:0x805F6678
+
 Game/fn_801E45A4.cpp:
 	.text       start:0x801E48C0 end:0x801E4A64
 	.rodata     start:0x804D1898 end:0x804D18B0
@@ -1755,6 +1762,13 @@ Game/RenderStatic.cpp:
 	.data       start:0x8053DFC8 end:0x8053E038
 	.sdata      start:0x805E9360 end:0x805E9388
 	.sdata2     start:0x805F66A0 end:0x805F66A8
+
+Game/Target.cpp:
+	.text       start:0x801E73B0 end:0x801E79B8
+	.rodata     start:0x804D2D58 end:0x804D2DD0
+	.data       start:0x8053E230 end:0x8053E268
+	.sdata      start:0x805E9388 end:0x805E93A8
+	.sdata2     start:0x805F66B0 end:0x805F66C0
 
 Game/fn_801EB194.cpp:
 	.text       start:0x801EB4B0 end:0x801EB79C
@@ -2258,6 +2272,23 @@ Game/WeaponSpecialKatana.cpp:
 	.sdata      start:0x805EB098 end:0x805EB0B8
 	.sbss       start:0x805F07C8 end:0x805F07D0
 	.sdata2     start:0x805F8588 end:0x805F85B0
+
+Game/WeaponSpecialOmochaoGun.cpp:
+	.text       start:0x80276684 end:0x80276D8C
+	.ctors      start:0x804AA56C end:0x804AA570
+	.rodata     start:0x804F7A28 end:0x804F7B10
+	.data       start:0x8054DA08 end:0x8054DAE8
+	.sdata      start:0x805EB0B8 end:0x805EB0E0
+	.sdata2     start:0x805F85B0 end:0x805F85C8
+
+Game/WeaponSpecialSatelliteLaser.cpp:
+	.text       start:0x80276D8C end:0x802771F8
+	.ctors      start:0x804AA570 end:0x804AA574
+	.rodata     start:0x804F7B10 end:0x804F7C18
+	.data       start:0x8054DAE8 end:0x8054DBA0
+	.sdata      start:0x805EB0E0 end:0x805EB108
+	.sbss       start:0x805F07D0 end:0x805F07D8
+	.sdata2     start:0x805F85C8 end:0x805F85E0
 
 Game/WeaponSpecialShadowRifle.cpp:
 	.text       start:0x802771F8 end:0x80277604
@@ -5056,13 +5087,6 @@ rw/fn_804A869C.c:
 	.text       start:0x804A8CDC end:0x804A9738
 	.bss        start:0x805E38F8 end:0x805E3998
 	.sdata      start:0x805EE578 end:0x805EE580
-Game/LineTarget.cpp:
-	.text       start:0x801E2CF4 end:0x801E314C
-	.rodata     start:0x804D17C8 end:0x804D1858
-	.data       start:0x8053DEE8 end:0x8053DF28
-	.sdata      start:0x805E9300 end:0x805E9328
-	.sdata2     start:0x805F6670 end:0x805F6678
-
 Game/fn_801E2E30.cpp:
 	.text       start:0x801E314C end:0x801E4458
 	.rodata     start:0x804D1858 end:0x804D1878
@@ -5070,10 +5094,3 @@ Game/fn_801E2E30.cpp:
 	.sdata      start:0x805E9328 end:0x805E9350
 	.sbss       start:0x805EFFF8 end:0x805F0000
 	.sdata2     start:0x805F6678 end:0x805F6688
-
-Game/Target.cpp:
-	.text       start:0x801E73B0 end:0x801E79B8
-	.rodata     start:0x804D2D58 end:0x804D2DD0
-	.data       start:0x8053E230 end:0x8053E268
-	.sdata      start:0x805E9388 end:0x805E93A8
-	.sdata2     start:0x805F66B0 end:0x805F66C0
