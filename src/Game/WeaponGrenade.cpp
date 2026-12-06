@@ -27,8 +27,12 @@ class Grenade : public WeaponCannonBase {
     Grenade(const boost::weak_ptr<CharInfo> &owner);
     virtual ~Grenade();
     /* Plays sound 0x2013 at frame 0 (requiring a live sound manager from fn_80053164()) and spawns
-     * effect 0xF2 at frame 0. Requires a live field_0x1C model with usable frame-0 storage:
-     * fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08. */
+     * effect 0xF2 at frame 0 through fn_8005E418. Requires a live field_0x1C model with usable
+     * frame-0 storage (fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08). When m_owner is
+     * live, fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of the
+     * object at CharInfo::field_0x60 and releases the owner lock before returning; that float
+     * storage must remain valid while the effect is updated (an expired owner falls back to global
+     * storage). */
     virtual void PlayShotEffects();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
