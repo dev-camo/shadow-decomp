@@ -2065,6 +2065,13 @@ Game/WeaponTankCannon.cpp:
 	.data       start:0x8051F8C8 end:0x8051F978
 	.sdata      start:0x805E3E00 end:0x805E3E20
 	.sdata2     start:0x805F2250 end:0x805F2268
+Game/WeaponSubMachineGun.cpp:
+	.text       start:0x80068A48 end:0x80068E70
+	.ctors      start:0x804A9C80 end:0x804A9C84
+	.rodata     start:0x804AE6C0 end:0x804AE788
+	.data       start:0x8051F810 end:0x8051F8C8
+	.sdata      start:0x805E3DE0 end:0x805E3E00
+	.sdata2     start:0x805F2230 end:0x805F2250
 
 Game/EggGun.cpp:
 	.text       start:0x801F3E88 end:0x801F42C8
