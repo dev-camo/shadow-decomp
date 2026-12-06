@@ -1659,6 +1659,16 @@ Game/fn_801D9C0C.cpp:
 	.sdata      start:0x805E9170 end:0x805E9198
 	.sdata2     start:0x805F6490 end:0x805F64A0
 
+Game/CharInfo.cpp:
+	.text       start:0x801DCCE0 end:0x801DCE58
+	.ctors      start:0x804AA420 end:0x804AA424
+	.rodata     start:0x804D11D0 end:0x804D11E0
+	.data       start:0x8053DBC8 end:0x8053DBF8
+	.bss        start:0x80583ED0 end:0x80583EE0
+	.sdata      start:0x805E9288 end:0x805E9290
+	.sbss       start:0x805EFF88 end:0x805EFF90
+	.sdata2     start:0x805F6538 end:0x805F6540
+
 Game/CommonBomb.cpp:
 	.text       start:0x801DD3A4 end:0x801DE138
 	.ctors      start:0x804AA424 end:0x804AA428
@@ -1679,6 +1689,12 @@ Game/RenderStatic.cpp:
 	.data       start:0x8053DFC8 end:0x8053E038
 	.sdata      start:0x805E9360 end:0x805E9388
 	.sdata2     start:0x805F66A0 end:0x805F66A8
+
+Game/fn_801EB194.cpp:
+	.text       start:0x801EB4B0 end:0x801EB79C
+	.rodata     start:0x804D2E50 end:0x804D2E98
+	.data       start:0x8053E2A0 end:0x8053E338
+	.sdata2     start:0x805F66D0 end:0x805F6740
 
 Game/ElecCoreProgram.cpp:
 	.text       start:0x801F47B4 end:0x801F67A4

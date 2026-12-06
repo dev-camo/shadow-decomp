@@ -105,11 +105,14 @@ class CharInfo {
      * gadget's name; GadgetPickup::PickupBaseTask uses these characters as its task name. */
     void fn_801DC984(const char *name);
 
-    /* The characters that fn_801DC984 stores. */
-    /* 0x3C */ char field_0x3C[0x50 - 0x3C];
+    /* The characters that fn_801DC984 stores. The constructor stores an empty string here and
+     * clears the word at 0x4C; fn_801DC984 copies at most 15 characters and clears byte 0x4C
+     * (index 16). */
+    /* 0x3C */ char field_0x3C[0x10];
+    /* 0x4C */ u32 field_0x4C;
     /* 0x50 */ s32 field_0x50; /* the constructor's arg0 */
     /* 0x54 */ s32 field_0x54; /* set by fn_8007A4CC; PlayerBase compares it with 0 as signed */
-    /* 0x58 */ u8 field_0x58[0x5C - 0x58];
+    /* 0x58 */ s32 field_0x58; /* initialized to -1 by the constructor */
     /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
     /* The constructor stores the address of the float at 0x20 of lbl_8057D6A0 here; the
      * FootingMovable gadget adds the float it points to onto its sync time at every update. */
