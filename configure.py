@@ -1437,6 +1437,15 @@ config.libs = [
             # seven zero alignment bytes, where this unit emits a 9-byte array.
             Object(NonMatching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
+            # NonMatching: 29/30 original functions match byte-for-byte; fn_801A7D90 (140 bytes)
+            # differs in register allocation (with int Enemy::field_0x24, MWCC saves parts to r0 at
+            # entry and loads field_0x24 directly into r4 instead of loading field_0x24 via r0 and
+            # keeping parts in r4). Retained data matches; raw candidate vs original sizes differ
+            # only from 17 dead-stripped weak functions (10 boost::shared_ptr/detail, 5
+            # std::exception/bad_alloc, Fn8040Vector3::operator=, std::cos; .text 3804 vs 2796),
+            # their dead-stripped RTTI/vtables (.rodata 240 vs 184, .data 132 vs 64, .sdata 56 vs
+            # 40), .sbss alignment padding (1 vs 8), and two weak MSL sqrtf constants in .sdata2
+            # (68 vs 56, marked WA by MWCC).
             Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
