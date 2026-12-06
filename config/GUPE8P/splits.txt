@@ -1661,6 +1661,15 @@ Game/ActStageController.cpp:
 	.sbss       start:0x805EF958 end:0x805EF968
 	.sdata2     start:0x805F5DB8 end:0x805F5DC8
 
+Game/AudioLoopManagerTask.cpp:
+	.text       start:0x801D3C38 end:0x801D455C
+	.rodata     start:0x804D04A8 end:0x804D04E0
+	.data       start:0x8053CDE0 end:0x8053CE00
+	.bss        start:0x80581410 end:0x80581430
+	.sdata      start:0x805E8AD8 end:0x805E8AF0
+	.sbss       start:0x805EF968 end:0x805EF970
+	.sdata2     start:0x805F5DC8 end:0x805F5DD0
+
 Game/fn_801D455C.cpp:
 	.text       start:0x801D455C end:0x801D45C4
 
