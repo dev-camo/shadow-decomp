@@ -423,6 +423,9 @@ void LightColliMasterTask::Update(float) {
 
                     if (effect.get() != 0) {
                         manager->m_effects[target] = effect;
+                        /* The effect borrows the gadget's matrix: SetMatrixSource keeps only its
+                         * address. The gadget's destructor calls RequestStop on m_effect, which
+                         * clears that address before m_matrix goes away. */
                         effect->SetMatrixSource(&source->m_matrix);
                     }
                 }
