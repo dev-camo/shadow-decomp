@@ -20,7 +20,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_8003A52C.h"
-#include "Game/UnkObject_800BADE8.h"
+#include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -193,7 +193,7 @@ ManagerTask::ManagerTask(Task *parent, const Fn8040Vector3 &position,
 
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
 
-    UnkObject_800BADE8 *object = fn_800BADE8();
+    TPauseManager *object = fn_800BADE8();
 
     fn_801E2F28(object);
     fn_801E2EDC(object);

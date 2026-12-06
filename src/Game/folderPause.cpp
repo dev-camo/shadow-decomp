@@ -7,7 +7,7 @@
 #include "Game/UnkMessageData_80049E1C.h"
 #include "Game/UnkObject_8003F8D4.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkObject_800BADE8.h"
+#include "Game/TPauseManager.h"
 #include "Game/fn_80305BE8.h"
 
 using Chao::CSD::CNode;
@@ -22,14 +22,14 @@ static float lbl_805224C8[3] = {0.63f, 0.25f, 0.036f};
 /* Returns the static object pointer (placeholder name). Its code is the last of this file's range
  * (0x800BADE8 in the USA release), which this first definition gives; that it belongs to this
  * file and not to the next one is inferred. */
-UnkObject_800BADE8 *fn_800BADE8(void) {
+TPauseManager *fn_800BADE8(void) {
     return lbl_805EF9F4;
 }
 
 /* Copies field_0x30 and field_0x34 of the object of fn_800BADE8, takes the scenes from the
  * project, puts each of the nine scenes at the end of its motion and starts in state 0. */
 folderPause::folderPause(CProject *project) {
-    UnkObject_800BADE8 *object = fn_800BADE8();
+    TPauseManager *object = fn_800BADE8();
 
     field_0xC0 = object->field_0x30;
     field_0xC4 = object->field_0x34;
