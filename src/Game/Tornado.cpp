@@ -270,9 +270,9 @@ Tornado::Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
  * copy of an inline function (inferred): it sits among the functions that ~Tornado calls out of
  * line, before the converting constructor of the character info pointer (here it comes after
  * it), and its .sbss guard precedes its pointer (here it follows it). Defined inline here, it is
- * expanded into the constructor and the destructor, which the original keeps as calls; the
- * RainEffect gadget's GetTaskGroup is the same case. Revisit when the condition that keeps the
- * original out of line is found. */
+ * expanded into the constructor and the destructor, which the original keeps as calls. The task
+ * group's GetTaskGroup (Game/GetTaskGroup.h) is kept out of line by an inline creator it calls;
+ * the same form may apply here. */
 extern "C" UnkCharInfoTable_800DDF20 *fn_800DDF20(void) {
     static UnkCharInfoTable_800DDF20 *s_table;
 

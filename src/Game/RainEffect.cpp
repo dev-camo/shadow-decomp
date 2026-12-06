@@ -11,6 +11,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GetTaskGroup.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -98,26 +99,6 @@ extern "C" void fn_800D525C(void) {
 }
 
 extern "C" void fn_800D5258(void) {}
-
-/* The task group, constructed on first use and cached in a static pointer (name inferred).
- * Matching workaround: a unit-local copy of the original's accessor. The original at 0x800D51EC
- * is inferred to be a weak function with weak statics: seven functions in other units call this
- * one copy, and its statics lie outside the unit's sections. Here an inline definition is
- * expanded into Create (Create grows to 0x98 bytes), and a global non-inline one keeps the
- * statics local, so neither reproduces the original object; this copy has the original's
- * instructions, but the unit cannot replace the original object. Revisit when the shared header
- * of this accessor and the condition that keeps it out of line are found, for example when one of
- * the other seven callers is sourced. */
-static UnkTaskGroup_801D0A78 *GetTaskGroup() {
-    static UnkTaskGroup_801D0A78 *s_cache;
-
-    if (s_cache == 0) {
-        static UnkTaskGroup_801D0A78 s_group;
-        s_cache = &s_group;
-    }
-
-    return s_cache;
-}
 
 void RainEffect::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new RainEffect(GetTaskGroup()->field_0x4, owner);

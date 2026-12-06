@@ -33,6 +33,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/Target.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkHandleBTarget_8015BE64.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -59,11 +60,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeUser;
 
-class UnkFollowerManager_80099954;
-
 extern "C" {
-/* The follower manager (behaviour inferred). */
-UnkFollowerManager_80099954 *fn_80099954(void);
 /* These two take a shared_ptr<CameraMode>: the callers build the argument with its converting
  * constructor (0x80131654) and destroy it with its destructor (0x80009844, which fn_80009704 also
  * calls on the CameraMode pointer it converts). */

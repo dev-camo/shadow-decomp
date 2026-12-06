@@ -10,6 +10,10 @@
  * function names are unknown. */
 class UnkManager_80009548;
 
+namespace PJSCamera {
+class PJSCameraFactory;
+} // namespace PJSCamera
+
 /* The object that the word at 0xF4 of the manager's entry points to (placeholder name after
  * fn_801C0B98, which returns it; the original class is unknown). PJSCamera::CameraModeFixEye passes
  * the vector at 0x0 to fn_8000A5D4 as the end point and the vector at 0x30 to fn_8000ACE4. Only
@@ -108,6 +112,16 @@ UnkEntryPart_801CFA4C *fn_801CFA4C(UnkManager_80009548 *manager, int index);
  * (behaviour inferred from its body; purpose unknown). The Tornado gadget's towing task calls it
  * with 0 when it is destroyed, after fn_8000D664 with 0 when it was created. */
 void fn_8000D534(UnkManager_80009548 *manager, int index);
+/* For each entry of the vector at 0x4 whose object has a non-zero first byte, passes the object and
+ * dt to fn_80270618 (behaviour from its body; purpose unknown). PJSCamera::PJSCameraPostTask calls
+ * it from its Update. */
+void fn_8000D170(UnkManager_80009548 *manager, float dt);
+/* When the word at 0x0 is null: stores factory there, adds two entries to the vector at 0x4
+ * (through fn_8000D2B4, inferred to append), each a 0x144-byte object
+ * constructed by fn_8026FCFC with index 0 or 1 when its allocation succeeds (null otherwise), and
+ * passes 0 to fn_8000D270. Otherwise does nothing (behaviour from its body). The factory parameter
+ * type comes from the task group's constructor, its only caller here. */
+void fn_8000D1E0(UnkManager_80009548 *manager, PJSCamera::PJSCameraFactory *factory);
 /* Returns where position appears on the screen from the entry with the given index (behaviour
  * inferred from its body): it transforms position by the matrix at 0x3C of the entry
  * (fn_8000F808), divides the result's x and y by its z times the tangents of half the two angles of
