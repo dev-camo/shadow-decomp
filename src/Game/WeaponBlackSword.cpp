@@ -40,9 +40,10 @@ class BlackSword : public WeaponStickBase {
     virtual void fn_8005CF38();
     /* Creates a 7-point trail borrowing m_points[0..6] when m_trail is null and field_0x3C is
      * clear, immediately calls UpdateLine, and starts the base attack. Requires fn_8005CFF0 to
-     * have initialized field_0x40 and field_0x4C before the first active trail update (the
-     * constructor leaves them uninitialized); the trail borrows m_points[0..6] until ReleaseTrail
-     * detaches them (via EndAttack or ~BlackSword) or the trail task can no longer update. */
+     * have initialized field_0x40 before the first active trail update (the constructor leaves
+     * field_0x40 uninitialized while zeroing field_0x4C); the trail borrows m_points[0..6] until
+     * ReleaseTrail detaches them (via EndAttack or ~BlackSword) or the trail task can no longer
+     * update. */
     virtual void StartAttack();
     /* Releases m_trail (if non-null) and ends the base attack. */
     virtual void EndAttack();
@@ -55,8 +56,8 @@ class BlackSword : public WeaponStickBase {
     /* Sets the stick's line from model frames 0 and 1 (fn_80063234 falls back to frame 0 when
      * frame 1 is out of range; requires a live field_0x1C model with usable frame-0 storage). When
      * m_trail is non-null, updates m_points[0..6] from field_0x40, field_0x4C, and GetScale()
-     * while fn_8004EAC0(m_trail) is true (requiring fn_8005CFF0 to have populated field_0x40 and
-     * field_0x4C beforehand), and otherwise clears m_trail without releasing it. The trail borrows
+     * while fn_8004EAC0(m_trail) is true (requiring fn_8005CFF0 to have populated field_0x40
+     * beforehand), and otherwise clears m_trail without releasing it. The trail borrows
      * m_points[0..6] until ReleaseTrail detaches them or the trail task can no longer update. */
     void UpdateLine();
 
