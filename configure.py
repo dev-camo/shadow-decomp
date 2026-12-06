@@ -1859,6 +1859,7 @@ config.libs = [
             ),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCharInfo.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8015D2EC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommonData.cpp", cflags=cflags_game_cpp),
             # 25 of the 28 functions have identical words and relocations in USA (GUPE8P), Japan
