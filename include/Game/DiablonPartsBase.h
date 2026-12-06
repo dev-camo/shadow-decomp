@@ -27,12 +27,12 @@ class Action {
 CHECK_SIZEOF(Boss::Diablon::Parts::Action, 0x8);
 
 /* Boss::Diablon::Parts::ActionMove (class name from RTTI, with Action as its only base): action
- * message with kind 1 carrying a move direction (0 or 1; member name inferred). Constructor is
- * 0x802D571C, destructor is 0x802D56C0. */
+ * message with kind 1 carrying a move/turn direction (0/1 in Behavior::Move, 2/3 in
+ * Behavior::Idle; member name inferred). Constructor is 0x802D571C, destructor is 0x802D56C0. */
 class ActionMove : public Action {
   public:
-    explicit ActionMove(s32 direction);
-    virtual ~ActionMove();
+    explicit ActionMove(s32 direction) : Action(1), m_direction(direction) {}
+    virtual ~ActionMove() {}
 
     /* 0x8 */ s32 m_direction;
 };

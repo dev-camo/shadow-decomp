@@ -26,14 +26,14 @@ Bomb::~Bomb() {}
 
 /* Precondition: m_diablon must be non-null. */
 void Bomb::Enter() {
-    fn_802D4ED4(&m_diablon->field_0x88, 7);
+    m_diablon->field_0x88.Set(7);
     m_active = false;
     m_state = 0;
 }
 
 /* Preconditions: m_diablon must be non-null; Enter() must have initialized m_active. */
 void Bomb::Exit() {
-    fn_802D4EF4(&m_diablon->field_0x88, 7);
+    m_diablon->field_0x88.Clear(7);
     if (m_active && m_diablon->field_0x68 != 0) {
         Parts::Action action(10);
         fn_802D9E4C(m_diablon->field_0x68, action);
@@ -52,7 +52,7 @@ void Bomb::Update(float dt) {
         ++m_state;
         break;
     case 1:
-        if (fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_diablon->field_0x88.Test(4)) {
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(9));
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(14));
             m_timer = 0.0f;
@@ -61,7 +61,7 @@ void Bomb::Update(float dt) {
         break;
     case 2:
         m_timer += dt;
-        if (m_timer >= m_diablon->m_params->field_0x74 && fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_timer >= m_diablon->m_params->field_0x74 && m_diablon->field_0x88.Test(4)) {
             m_state = 100;
         }
         break;

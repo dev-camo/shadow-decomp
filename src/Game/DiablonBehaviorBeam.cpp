@@ -26,14 +26,14 @@ Beam::~Beam() {}
 
 /* Precondition: m_diablon must be non-null. */
 void Beam::Enter() {
-    fn_802D4ED4(&m_diablon->field_0x88, 7);
+    m_diablon->field_0x88.Set(7);
     m_active = false;
     m_state = 0;
 }
 
 /* Preconditions: m_diablon must be non-null; Enter() must have initialized m_active. */
 void Beam::Exit() {
-    fn_802D4EF4(&m_diablon->field_0x88, 7);
+    m_diablon->field_0x88.Clear(7);
     if (m_active && m_diablon->field_0x68 != 0) {
         Parts::Action action(7);
         fn_802D9E4C(m_diablon->field_0x68, action);
@@ -51,7 +51,7 @@ void Beam::Update(float dt) {
         ++m_state;
         break;
     case 1:
-        if (fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_diablon->field_0x88.Test(4)) {
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(6));
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(13));
             fn_801FAF00(fn_80109D64(), m_diablon->m_params->field_0xB0, 0, 1, 0);
@@ -61,7 +61,7 @@ void Beam::Update(float dt) {
         break;
     case 2:
         m_timer += dt;
-        if (m_timer >= m_diablon->m_params->field_0x58 && fn_802D58FC(&m_diablon->field_0x88, 4)) {
+        if (m_timer >= m_diablon->m_params->field_0x58 && m_diablon->field_0x88.Test(4)) {
             m_state = 100;
         }
         break;
