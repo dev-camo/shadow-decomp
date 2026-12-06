@@ -23,9 +23,22 @@ CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x30, 0x30);
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkEntryTarget_801C0B98, 0x3C);
 
+/* The member at 0xF8 of the manager's entry, whose address fn_801CFA4C returns (placeholder name
+ * after that function; the original class is unknown). PJSCamera::AdjustLinerLocal's UnkSlot1
+ * subtracts its vector at 0x40 from the adjuster's start point. Only that vector is mapped; the
+ * size is not known. */
+struct UnkEntryPart_801CFA4C {
+    /* 0x00 */ u8 field_0x0[0x40];
+    /* 0x40 */ Fn8040Vector3 field_0x40;
+};
+CHECK_OFFSETOF(UnkEntryPart_801CFA4C, field_0x40, 0x40);
+/* Checks only the recovered view; the complete native extent remains unknown. */
+CHECK_SIZEOF(UnkEntryPart_801CFA4C, 0x4C);
+
 /* The entry of the manager that fn_8000D0F0 looks up by index (placeholder name; the original class
  * is unknown). Only the two vectors whose addresses fn_80010244 and fn_800101F8 return, the
- * matrix at 0x6C and the pointer at 0xF4 are mapped here; the size is not known. */
+ * matrix at 0x6C, the pointer at 0xF4 and the member at 0xF8 are mapped here; the size is not
+ * known. */
 struct UnkEntry_8000D0F0 {
     /* 0x00 */ u8 field_0x0[0x8];
     /* 0x08 */ Fn8040Vector3 field_0x8;
@@ -35,11 +48,14 @@ struct UnkEntry_8000D0F0 {
     /* 0x9C */ u8 field_0x9C[0xF4 - 0x9C];
     /* Read by fn_801C0B98. */
     /* 0xF4 */ UnkEntryTarget_801C0B98 *field_0xF4;
+    /* fn_801CFA4C returns its address. */
+    /* 0xF8 */ UnkEntryPart_801CFA4C field_0xF8;
 };
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x8, 0x8);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x14, 0x14);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x6C, 0x6C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF4, 0xF4);
+CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF8, 0xF8);
 
 extern "C" {
 /* Returns the object, constructing it on first use. */
@@ -84,6 +100,10 @@ Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index);
  * functions of PJSCamera::AdjustLinerLocal (0x801CF838) and PJSCamera::AdjustCosRot (0x80358CE8)
  * call it too. */
 UnkEntryTarget_801C0B98 *fn_801C0B98(UnkManager_80009548 *manager, int index);
+/* Returns the address of the member at 0xF8 of the entry with the given index (behaviour from its
+ * body). It lies among PJSCamera::AdjustLinerLocal's functions; the UnkSlot1 of that class and of
+ * PJSCamera::AdjustCosRot (0x80358E24, call at 0x80358E44) call it. */
+UnkEntryPart_801CFA4C *fn_801CFA4C(UnkManager_80009548 *manager, int index);
 /* Passes the address of the member at 0xEC of the entry with the given index to fn_8000D578
  * (behaviour inferred from its body; purpose unknown). The Tornado gadget's towing task calls it
  * with 0 when it is destroyed, after fn_8000D664 with 0 when it was created. */

@@ -127,7 +127,8 @@ class UnkCameraModePoints_8000AA70 {
     /* The two points that fn_8000A5D4 sets (names inferred). */
     /* 0x00 */ Fn8040Vector3 m_start;
     /* 0x0C */ Fn8040Vector3 m_end;
-    /* CameraModeMtnViewer's UnkSlot2 stores 0 (0x80008DCC); not read in the recovered code. */
+    /* CameraModeMtnViewer's UnkSlot2 stores 0 (0x80008DCC), fn_8000A588 and fn_8000A544 set it,
+     * and AdjustLinerLocal's UnkSlot2 interpolates it. */
     /* 0x18 */ float field_0x18;
     /* 0x1C */ u8 field_0x1C[0x34 - 0x1C];
 };
