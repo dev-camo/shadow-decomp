@@ -50,11 +50,18 @@ class UnkStageCameraImpl_801CBB30 {
     /* 0x801C9B00: empties m_requests and rebuilds the triggers: for each entry of the stage's
      * SetCameraDataManager (the one in fn_80099954's manager) whose flags have bit 1 set when the
      * byte at 0x125 of lbl_8057D6A0 is set, otherwise bit 0, it creates a trigger and keeps it in
-     * m_modeTriggers when the entry's word at 0x4 is not 0, otherwise in m_noModeTriggers.
-     * Unchecked preconditions: fn_80099954's manager must hold a SetCameraDataManager (its pointer
-     * is loaded at 0x801C9B20 and passed to GetDataCount without a check at 0x801C9B28), and each
-     * trigger allocation must succeed: a failed allocation only skips the constructor (the null
-     * test is at 0x801C9C08), and the null pointer is then dereferenced at 0x801C9C20. */
+     * m_modeTriggers when the entry's word at 0x4 is not 0, otherwise in m_noModeTriggers. The
+     * vectors are emptied without deleting the triggers they held; the constructor is the only
+     * caller. Unchecked preconditions: fn_80099954's manager must hold a SetCameraDataManager (its
+     * pointer is loaded at 0x801C9B20 and passed to GetDataCount without a check at 0x801C9B28).
+     * Every entry pointer in it must be valid: each entry's flags at 0x10 are passed to Test at
+     * 0x801C9B94 and 0x801C9BF4, and the word at 0x4 of each selected entry is read at 0x801C9BA4.
+     * Each trigger allocation must succeed: a failed allocation only skips the constructor (the
+     * null test is at 0x801C9C08), and the null pointer is then dereferenced at 0x801C9C20. Each
+     * trigger keeps its entry's pointer (the trigger constructor at 0x801C8AD0 stores it and reads
+     * the entry's shape through it) and later reads the entry through it (FindNoModeTrigger at
+     * 0x801C9D74, FindModeTrigger at 0x801C9E2C), so the selected entries must stay alive until
+     * Clear, which the implementation's destructor calls (0x801CB904), deletes the triggers. */
     void BuildTriggers();
     /* 0x801C9D38: the first trigger of m_noModeTriggers whose entry's word at 0x14 equals id and
      * whose probe the character touches (CheckHit); the search stops at the first entry whose word

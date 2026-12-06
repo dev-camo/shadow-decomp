@@ -1495,11 +1495,33 @@ config.libs = [
             # support sections. Normal links use the original object.
             Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C88A8.cpp", cflags=cflags_game_cpp),
-            # NonMatching: with the 101 functions linked at their original addresses, 37 of the 3070
-            # .text words differ in each region, and 3 of the 10 .sdata2 words. 26 are register
-            # colouring (BuildTriggers 17, SetState 6, UpdateSlot 3). The other 11 are loads of 2.0,
-            # 0.0001 and 0.0 that differ only in their offsets: the compiled literal pool places 0.0
-            # after 2.0 and 0.0001, the original before them. Normal links use the original object.
+            # NonMatching: with the 101 functions linked at their original addresses, and the extra
+            # copies described below set aside with the data only they use, 37 of the 3070 .text
+            # words differ in each region (26 in the instruction, 11 only in a relocated field), and
+            # 3 of the 10 .sdata2 words. The 26 are register colouring (BuildTriggers 17, SetState
+            # 6, UpdateSlot 3). The 11 are loads of 2.0, 0.0001 and 0.0 whose offsets differ: the
+            # compiled literal pool places 0.0 after 2.0 and 0.0001, the original before them. As
+            # emitted (the same in all three regions), the object also defines 47 functions that the
+            # original's range does not hold (.text 0x39B0 in total against 0x2FF8): 46 weak copies
+            # of header functions (27 boost shared_ptr, weak_ptr and reference-count members, among
+            # them bad_weak_ptr's and std::exception's; 15 MSL vector members, six of them the
+            # set-data vector's accessors; GetTaskGroup; Fn8040Vector3's copy constructor and
+            # assignment; CameraMode::UnkSlot4) and a local copy of shared_ptr<CharInfo>'s
+            # constructor from a weak_ptr, which only the weak lock copy calls. 23 of them are
+            # called from the 101 functions, whose original calls go to copies outside this range.
+            # Data that only these copies use comes on top (the original's sizes in brackets):
+            # .rodata 0x9E (0x50; four strings of the boost and exception classes), .data 0x60
+            # (0x20; three vtables and a base-class list), .sdata 0x2C (0x18; three RTTI records),
+            # .bss 0x18 (none; CreateTaskGroup's static and its destructor-chain record) and .sbss
+            # 0x5 (0x8; CreateTaskGroup's one-byte guard at 0, which puts the one-byte object that
+            # list::insert copies at 4, where the original's is at 0). .sdata2 is 0x24 and writable
+            # here, 0x28 and read-only in the original. The original's .rodata, .data, .sdata and
+            # .sdata2 end in 2, 4, 4 and 4 bytes of padding. The other data the 101 functions use
+            # have the original's bytes and relocations at the original's offsets, apart from the
+            # three reordered literals and "Memory allocation failure" (0x84 here, after the extra
+            # strings; 0x34 in the original); as emitted, the two words that address that string and
+            # the one that addresses the .sbss object point at the moved offsets. Normal links use
+            # the original object.
             Object(NonMatching, "Game/StageCameraManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),

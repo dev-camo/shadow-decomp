@@ -38,9 +38,12 @@ class StageCameraManager : public Task {
      * the default camera source. Unchecked preconditions: both allocations must succeed. A failed
      * allocation only skips the constructor: the implementation pointer is then dereferenced at
      * 0x801C9808, and the null post-process pointer is loaded at 0x801C9840 and passed to
-     * ResetTransparency at 0x801C9844. fn_80099954's manager must hold a
-     * SetCameraDataManager (the trigger builder passes it to GetDataCount without a check at
-     * 0x801C9B28). */
+     * ResetTransparency at 0x801C9844. The trigger builder (called at 0x801C9860) adds its own:
+     * fn_80099954's manager must hold a SetCameraDataManager (passed to GetDataCount without a
+     * check at 0x801C9B28), every entry pointer of that manager must be valid, every trigger
+     * allocation must succeed (the null pointer is dereferenced at 0x801C9C20), and the entries
+     * that get a trigger must stay alive until this manager's destructor deletes the triggers,
+     * since the triggers keep and read them (see BuildTriggers). */
     StageCameraManager(Task *parent, int index);
     /* 0x801C96A4: deletes the object at 0x2C when there is one, then the implementation, whose
      * destructor removes this manager from fn_80099954's manager. */
