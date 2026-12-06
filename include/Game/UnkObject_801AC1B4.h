@@ -6,6 +6,8 @@
 #include "Game/UnkString_8004F888.h"
 #include "layout_check.h"
 
+class UnkObject_800BB74C;
+
 /* The three words that follow the string in a node of UnkObject_801AC1B4's tree (placeholder
  * name; meanings unknown). The copy of the string and value pair (0x801AC810 in the USA release)
  * copies the string and then these three words. */
@@ -23,8 +25,9 @@ CHECK_SIZEOF(UnkValue_801AC810, 0xC);
  * tree at 0x4 and, in each 0x24-byte node, the string at 0xC. */
 class UnkObject_801AC1B4 {
   public:
-    /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0). */
-    UnkObject_801AC1B4(int value);
+    /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; fn_802C8338
+     * passes fn_800BB74C()). */
+    UnkObject_801AC1B4(UnkObject_800BB74C *value);
 
     /* folderStoryRoute calls it when it opens (behaviour not recovered; the void result is
      * inferred from that call, which ignores it). */
@@ -36,7 +39,7 @@ class UnkObject_801AC1B4 {
     UnkObject_801AC1B4(const UnkObject_801AC1B4 &);
     UnkObject_801AC1B4 &operator=(const UnkObject_801AC1B4 &);
 
-    /* 0x00 */ int field_0x0;
+    /* 0x00 */ UnkObject_800BB74C *field_0x0;
     /* A tree of 0x10 bytes whose nodes hold a string and three words. That it is a std::map from
      * the string to the three words, with the default comparison, is inferred from the node's
      * layout and copy; no code that orders the keys is recovered. */
