@@ -136,6 +136,11 @@ VacuumEgg::~VacuumEgg() {
     m_soundHandle.fn_801D455C();
 }
 
+/* Preconditions: whenever field_0x1C is non-null, frame 0 (fn_80063234(field_0x1C, 0)) must be
+ * valid before any target or character check; on the non-expired target branch, targetWeak must
+ * not expire between expired() and lock() because the returned shared_ptr is dereferenced without
+ * a null check; and any non-null value locked from WeaponBase::field_0x4 must point to the
+ * WeaponBase subobject used by boost::static_pointer_cast<Weapon::WeaponBase>. */
 void VacuumEgg::Update(float dt) {
     Weapon::WeaponVacuumBase::Update(dt);
 

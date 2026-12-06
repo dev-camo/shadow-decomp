@@ -59,6 +59,8 @@ class WeaponBase {
         return m_owner;
     }
 
+    /* Type-erased self/owner weak pointer; any non-null value must point to the WeaponBase
+     * subobject used by boost::static_pointer_cast<Weapon::WeaponBase>. */
     /* 0x04 */ boost::weak_ptr<void> field_0x4;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;   /* name inferred */
     /* 0x14 */ int field_0x14;                      /* the constructor's arg1 */
