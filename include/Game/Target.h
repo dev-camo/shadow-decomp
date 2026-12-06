@@ -8,14 +8,16 @@
 #include "layout_check.h"
 
 class CharInfo;
+class UnkTargetManager_80060058;
 
 /* Target (class name from the RTTI record at 0x805E8D78, with no bases): the 0x38-byte object that
  * fn_801E72DC creates. Gadgets keep it in a shared_ptr and move it with their position. Its
  * constructors (0x801E7490, 0x801E752C) set the vtable at 0x8053DBA8 and initialise the position,
- * the floats at 0x14-0x24, the character pointer and the flag word; only the position, the float
- * at 0x20, the character pointer and the flag word are mapped. */
+ * field_0x14, field_0x20, field_0x24, the character pointer and the flag word. */
 class Target {
   public:
+    Target(int flags);
+    Target(const boost::weak_ptr<CharInfo> &info, int flags);
     /* The vtable slots in their original order: 0x801E73EC, then the destructor 0x801E7434.
      * fn_801E73EC returns a copy of the position (behaviour inferred from its body; name
      * unknown). Target's body does not use the point; LineTarget's override (0x801E2C4C) passes it
@@ -58,20 +60,34 @@ class Target {
 
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];          /* Unrecovered. */
     /* 0x08 */ Fn8040Vector3 m_position;         /* fn_800CCE38 sets it (name inferred) */
-    /* 0x14 */ u8 field_0x14[0x20 - 0x14];       /* Unrecovered (initialised floats). */
+    /* 0x14 */ Fn8040Vector3 field_0x14;         /* (0, 0, -1) from ctors; set by fn_801E73B0 */
     /* 0x20 */ float field_0x20;                 /* -1.0f from the constructors (meaning unknown) */
-    /* 0x24 */ u8 field_0x24[0x28 - 0x24];       /* Unrecovered (an initialised float). */
+    /* 0x24 */ float field_0x24;                 /* 0.0f from the constructors (meaning unknown) */
     /* 0x28 */ boost::weak_ptr<CharInfo> m_info; /* Set by 0x801E7490 (name inferred). */
     /* 0x30 */ u32 m_flags;                      /* Bit flags (name inferred). */
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];       /* Unrecovered. */
 };
 CHECK_SIZEOF(Target, 0x38);
 CHECK_OFFSETOF(Target, m_position, 0x8);
+CHECK_OFFSETOF(Target, field_0x14, 0x14);
 CHECK_OFFSETOF(Target, field_0x20, 0x20);
+CHECK_OFFSETOF(Target, field_0x24, 0x24);
 CHECK_OFFSETOF(Target, m_info, 0x28);
 CHECK_OFFSETOF(Target, m_flags, 0x30);
 
+/* Target-manager registration and cleanup helpers (USA 0x801E7AF4 and 0x801E7A20; C++ linkage
+ * avoids regional placeholder-name collisions in GUPJ8P/GUPP8P). */
+void fn_801E7AF4(UnkTargetManager_80060058 *manager, boost::shared_ptr<Target> target);
+void fn_801E7A20(UnkTargetManager_80060058 *manager);
+
 extern "C" {
+/* Returns the target manager singleton (USA 0x80060058; placeholder class name). */
+UnkTargetManager_80060058 *fn_80060058(void);
+/* True when weak is not expired and bit 0 of the locked target's m_flags is set (behaviour from
+ * its body). */
+bool fn_801E7094(const boost::weak_ptr<Target> &weak);
+/* Returns a copy of target->m_position (requires non-null target). */
+Fn8040Vector3 fn_801E7410(const Target *target);
 /* Creates the object (the meaning of the argument is unknown; the Chao and Cream gadgets pass
  * 0x2000, CircusBall and Spring 0x400 and PowerDeviceNaked 0x2800). */
 boost::shared_ptr<Target> fn_801E72DC(int arg0);
