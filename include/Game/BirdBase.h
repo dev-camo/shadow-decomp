@@ -68,6 +68,11 @@ CHECK_SIZEOF(Vehicle::BirdBase::UnkBirdModelDesc_804CD5E4, 0x1C);
  * allocation size (0x8) and destructor vtable call at slot 0x8. */
 class BirdModelBase {
   public:
+    /* Allocates a 0x14-byte inner state object and stores it in field_0x4 (null if allocation
+     * fails). Callers that immediately follow construction with fn_802C9044 (such as
+     * AirWing::CreateModel) require both the outer model allocation and this inner state allocation
+     * to succeed, since fn_802C9044 passes field_0x4 to a routine that writes through it without a
+     * null check. */
     BirdModelBase(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
