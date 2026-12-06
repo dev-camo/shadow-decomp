@@ -1485,8 +1485,9 @@ config.libs = [
             # candidate also emits 38 extra weak/local functions (84 total, including GetTaskGroup
             # and boost/vector/exception support), .rodata 0x149 vs 0x100, .data 0x84 vs 0x28,
             # .bss 0x18 vs none (CreateTaskGroup's static), .sdata 0x30 vs 0x18, and .sbss 0x5 vs
-            # 0x8 (1-byte checked_deleter padded to 8 in original plus 4-byte CreateTaskGroup
-            # guard in candidate). Normal links use the original object.
+            # 0x8 (1-byte checked_deleter padded to 8 in original; in candidate, 1-byte
+            # CreateTaskGroup guard at 0x0, 3 alignment bytes, and 1-byte checked_deleter local
+            # at 0x4). Normal links use the original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
