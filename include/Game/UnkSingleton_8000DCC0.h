@@ -29,6 +29,12 @@ class UnkSingleton_8000DCC0 {
 
 extern "C" {
 UnkSingleton_8000DCC0 *fn_8000DCC0(void);
+/* Configures the active screen/viewport and camera mode on fn_8000DCC0's singleton (behaviour
+ * inferred from their bodies and callers in RenderStatic.cpp; fn_80271D84 stores value at
+ * offset 0x20 of the singleton). */
+void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode);
+void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index);
+void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value);
 }
 
 #endif

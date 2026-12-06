@@ -42,7 +42,7 @@ CHECK_SIZEOF(TGiHPGaugeBossImpl, 0xC);
 TGiHPGaugeBossImpl::TGiHPGaugeBossImpl() {
     s_enabled = false;
     s_value = 1.0f;
-    m_layer = fn_8004E24C(fn_80046178()->field_0x38);
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiHPGaugeBossImpl::OnDraw, this, _1));
     m_project = new CProject;

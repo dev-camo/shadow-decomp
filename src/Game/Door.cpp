@@ -416,7 +416,7 @@ void SetMorphDoor::Init() {
     void *dmaResource = fn_80012700(fn_800122D4(), 1, m_dmaFile);
 
     fn_80037A80(m_clump, dmaResource);
-    m_layer = fn_8004DFB0(fn_80046178()->field_0x8, "MorphDoor");
+    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "MorphDoor");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
     m_model = fn_8015F800(1, "MORPHDOOR.BIN");

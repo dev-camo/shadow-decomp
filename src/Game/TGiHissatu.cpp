@@ -26,7 +26,7 @@ static const struct {
 TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
     m_name = "TGiHissatu";
     LoadProjects();
-    m_layer = fn_8004E24C(fn_80046178()->field_0x38);
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHissatu::OnDraw, this, _1));
 }
 

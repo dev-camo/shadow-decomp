@@ -25,7 +25,7 @@ ElecKyuu::ElecKyuu(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecKyuu");
     m_clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "DE0403KYUU1.DFF"));
-    m_layer = fn_8004DFB0(fn_80046178()->field_0x8, "ElecKyuu");
+    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "ElecKyuu");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe =

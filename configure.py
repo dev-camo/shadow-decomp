@@ -1456,6 +1456,11 @@ config.libs = [
             Object(Matching, "Game/CameraModeTestPlayerNoRot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraRender.cpp", cflags=cflags_game_cpp),
+            # NonMatching: all five functions (fn_801E45A4..fn_801E4700) are instruction-identical
+            # across all three regions, but the original .sdata2 places 0.0f before 100.0f (0x18
+            # bytes vs 0x1A bytes in the candidate).
+            Object(NonMatching, "Game/fn_801E45A4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RenderStatic.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),

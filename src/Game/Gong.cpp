@@ -322,7 +322,7 @@ void Gong::OnModel2Collision(ColliDetectArgs &args) {
 namespace CSD {
 
 GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
-    m_layer = fn_8004DFB0(fn_80046178()->field_0x38, "GongCSD");
+    m_layer = fn_8004DFB0(fn_80046178()->m_levels[14], "GongCSD");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
 
     UnkResourceManager_800122D4 *resources = fn_800122D4();
