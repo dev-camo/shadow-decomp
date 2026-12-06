@@ -22,8 +22,11 @@ extern "C" {
 void *fn_80177F38(void);
 void fn_8034B390(void *arg0);
 
-/* Sets the sound mode (0 = stereo, 1 = mono) and updates OS sound mode and the audio manager when
- * mode differs from self->mode (self must be non-null; behaviour inferred). */
+/* When mode differs from self->mode, stores mode in self->mode, passes OS_SOUND_MODE_MONO to
+ * OSSetSoundMode only when mode == 1 (and OS_SOUND_MODE_STEREO for any other value), and forwards
+ * the original stored mode value to fn_801D4D0C(fn_80053164(), self->mode). Requires a non-null
+ * self, and on the change path requires a live sound manager from fn_80053164() (fn_801D4D0C
+ * dereferences the manager without a null check; behaviour inferred). */
 void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode) {
     if (mode != self->mode) {
         self->mode = mode;
