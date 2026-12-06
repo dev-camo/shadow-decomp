@@ -2133,6 +2133,13 @@ Game/ElecCristalWallSwitch.cpp:
 	.sdata      start:0x805EA148 end:0x805EA168
 	.sdata2     start:0x805F7750 end:0x805F7768
 
+Game/EffectGlobalParamUSA.cpp:
+	.text       start:0x801FA5EC end:0x801FAA20
+	.rodata     start:0x804ECCD8 end:0x804ECDE8
+	.data       start:0x805436E8 end:0x80543758
+	.sdata      start:0x805EA168 end:0x805EA1A0
+	.sdata2     start:0x805F7768 end:0x805F7780
+
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021B0C0 end:0x8021C074
 	.rodata     start:0x804F1518 end:0x804F1628
