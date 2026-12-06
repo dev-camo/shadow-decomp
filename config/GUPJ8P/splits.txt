@@ -1507,6 +1507,13 @@ Game/CameraRender.cpp:
 	.sbss       start:0x805EFF50 end:0x805EFF58
 	.sdata2     start:0x805F6350 end:0x805F6358
 
+Game/PJSCameraFactory.cpp:
+	.text       start:0x801D0760 end:0x801D0A3C
+	.rodata     start:0x804CFAF8 end:0x804CFC40
+	.data       start:0x8053CB28 end:0x8053CB48
+	.sdata      start:0x805E8E70 end:0x805E8E80
+	.sdata2     start:0x805F6358 end:0x805F63B0
+
 Game/PJSCameraMode.cpp:
 	.text       start:0x801D0A3C end:0x801D0AD0
 	.rodata     start:0x804CFC40 end:0x804CFC88
