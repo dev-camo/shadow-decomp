@@ -44,6 +44,9 @@ class Npc : public PlayerBase {
      * fn_801F42C8, which tests the low byte). */
     bool fn_80073914();
     void fn_80073964();
+    /* Called from FlyTypeExecuter's Update (behaviour not recovered). The caller ignores any
+     * result, so the void return is inferred. */
+    void fn_80073AD0();
 };
 /* Checks only the declared view (the PlayerBase part); the full size is unknown. */
 CHECK_SIZEOF(Npc, 0x290);
