@@ -1708,6 +1708,13 @@ Game/TObjBGM.cpp:
 	.sbss       start:0x805EF978 end:0x805EF980
 	.sdata2     start:0x805F5DE8 end:0x805F5E00
 
+Game/fn_801D9C0C.cpp:
+	.text       start:0x801D9C0C end:0x801DA804
+	.rodata     start:0x804D0830 end:0x804D0868
+	.data       start:0x8053D0E0 end:0x8053D128
+	.sdata      start:0x805E8B60 end:0x805E8B88
+	.sdata2     start:0x805F5E68 end:0x805F5E78
+
 Game/CommonBomb.cpp:
 	.text       start:0x801DD040 end:0x801DDDD4
 	.ctors      start:0x804A9DE4 end:0x804A9DE8
