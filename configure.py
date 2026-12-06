@@ -3367,6 +3367,7 @@ config.libs = [
             Object(Matching, "Game/DarkSpinEntrance.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SuctionPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSLauncher.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80305AD8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
