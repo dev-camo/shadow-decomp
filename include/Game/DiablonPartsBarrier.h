@@ -37,11 +37,17 @@ class Barrier : public PartsBase {
 
     /* Builds the PartsBase under parent with the name "Barrier", stores matrix in m_matrixSrc,
      * creates the collision probe via CreateCollision, sets m_hitDir to (0, 1, 0), and zeroes
-     * m_effectTimer, m_state (STATE_DISABLE) and m_scale. Precondition: matrix must remain live
-     * for the lifetime of this Barrier (Update dereferences m_matrixSrc unconditionally);
-     * diablon must be non-null. */
+     * m_effectTimer, m_state (STATE_DISABLE) and m_scale. Because CreateCollision runs before the
+     * constructor sets m_scale and before the first Update populates m_position, the initial
+     * CreateCollision -> UpdateCollision call passes uninitialised m_position and m_scale; the
+     * first valid collision transform is established on Update (STATE_DISABLE clears m_scale to
+     * 0.0f and disables m_probe, and Update populates m_position before STATE_ENABLE/UpdateCollision
+     * updates the enabled probe). Precondition: matrix must remain live for the lifetime of this
+     * Barrier (Update dereferences m_matrixSrc unconditionally); diablon must be non-null. */
     Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
-    /* Calls DestroyCollision and clears ELEMENT_ACTIVE on m_effect when it has not expired. */
+    /* Calls DestroyCollision and, when m_effect has not expired, deactivates the effect by
+     * clearing ELEMENT_ACTIVE (without clearing its matrix source pointer, so the effect must not
+     * read m_matrix after this Barrier's storage is destroyed). */
     virtual ~Barrier();
     /* Updates m_position from *m_matrixSrc plus s_yOffset on Y, advances m_state:
      * - STATE_DISABLE: clears m_diablon->field_0x88 bit 2, disables m_probe (UnkSlot2(-1)), sets
@@ -64,18 +70,26 @@ class Barrier : public PartsBase {
     /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.field_0x54,
      * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18
      * to m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->fn_802DC998
-     * when m_effect has expired, sets m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at
-     * m_diablon->m_position. Preconditions: m_diablon and m_diablon->m_effect (when m_effect has
-     * expired) must be non-null. */
+     * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
+     * m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at m_diablon->m_position via
+     * fn_801D54F4(fn_80053164(), ...). Preconditions: this Barrier must still be alive when the
+     * callback runs, m_diablon and m_diablon->m_effect (when m_effect has expired) must be
+     * non-null, the sound manager must be initialised, and the spawned effect may only read
+     * m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop clears the
+     * matrix source when m_effectTimer expires; ~Barrier only deactivates the effect). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Resets m_probe when it is not null. */
     void DestroyCollision();
     /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
      * s_baseRadius (40.0f) for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an
-     * uninitialised local Fn8040Vector3 as the initial position, which UpdateCollision overwrites
-     * at the end), sets the probe's byte at 0x2C (m_probe is dereferenced without a null test, so
-     * fn_800C7EA8 must succeed), registers an attack object via fn_800C4374 in m_attack, binds
-     * OnAttack through fn_80096B64(1, ...) when m_attack locks, and calls UpdateCollision. */
+     * uninitialised local Fn8040Vector3 as the initial position), sets the probe's byte at 0x2C
+     * (m_probe is dereferenced without a null test, so fn_800C7EA8 must succeed), registers an
+     * attack object via fn_800C4374 in m_attack, binds a raw `this` Barrier pointer into OnAttack
+     * through fn_80096B64(1, ...) when m_attack locks (so the callback may only run while this
+     * Barrier is alive), and calls UpdateCollision. On the constructor path, UpdateCollision runs
+     * before m_scale is initialised and before the first Update populates m_position, so the first
+     * valid collision transform is established on Update (after m_position is set and STATE_DISABLE
+     * zeroes m_scale and disables m_probe). */
     void CreateCollision();
     /* When m_probe is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
      * (with -2, 0.0f and 0.0f). */
