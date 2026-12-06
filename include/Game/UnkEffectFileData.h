@@ -106,6 +106,14 @@ struct UnkEffectElementData3 : UnkEffectElementData {
 };
 CHECK_SIZEOF(UnkEffectElementData3, 0x3C);
 
+/* Accessed prefix of UnkEffectElementData4::field_0x3C (name string and flag byte read by
+ * EffectObjectPJS); the complete serialized extent is unknown. */
+struct UnkEffectElementData4Sub {
+    /* 0x00 */ char field_0x0[0x40];
+    /* 0x40 */ unsigned char field_0x40;
+};
+CHECK_SIZEOF(UnkEffectElementData4Sub, 0x41);
+
 /* Accessed prefix; the complete serialized extent is unknown. */
 struct UnkEffectElementData4 : UnkEffectElementData {
     /* 0x2C */ unsigned int field_0x2C;
@@ -113,7 +121,7 @@ struct UnkEffectElementData4 : UnkEffectElementData {
     /* 0x34 */ float field_0x34;
     /* 0x38 */ unsigned char field_0x38;
     /* 0x39 */ unsigned char field_0x39[3];
-    /* 0x3C */ void *field_0x3C;
+    /* 0x3C */ UnkEffectElementData4Sub *field_0x3C;
     /* 0x40 */ const UnkCommandData *field_0x40;
 };
 CHECK_SIZEOF(UnkEffectElementData4, 0x44);
