@@ -100,7 +100,7 @@ void CameraModeTestPlayerNoRot::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
     boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
 
     if (character) {
-        fn_8000A544(this, fn_80009370(fn_80009548(), 0));
+        fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
         field_0xAC = m_points.m_start - character->m_position;
     }
 }

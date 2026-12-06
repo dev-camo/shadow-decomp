@@ -98,7 +98,7 @@ void CameraModeFree::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
         character->fn_801DC980(new Player::IgnoreInputCommand(2, 0));
     }
 
-    fn_8000A544(this, fn_80009370(fn_80009548(), 0));
+    fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
 }
 
 void CameraModeFree::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {

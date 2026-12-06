@@ -101,7 +101,7 @@ void CameraModeTestPlayer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
  * of fn_80009548's manager into the mode's points (fn_8000A544). */
 void CameraModeTestPlayer::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
     if (entry->field_0xC != 0) {
-        fn_8000A544(this, fn_80009370(fn_80009548(), 0));
+        fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
     }
 }
 
