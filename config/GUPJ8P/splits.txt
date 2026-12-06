@@ -1979,6 +1979,14 @@ Game/WeaponGrenade.cpp:
 	.data       start:0x8051F108 end:0x8051F1B8
 	.sdata      start:0x805E4248 end:0x805E4268
 	.sdata2     start:0x805F25A8 end:0x805F25C8
+Game/WeaponAntiTankMissile.cpp:
+	.text       start:0x8005C748 end:0x8005CB70
+	.ctors      start:0x804AA284 end:0x804AA288
+	.rodata     start:0x804AD188 end:0x804AD290
+	.data       start:0x8051EB68 end:0x8051EC18
+	.sdata      start:0x805E4150 end:0x805E4170
+	.sdata2     start:0x805F2480 end:0x805F2498
+
 Game/WeaponAutoRifle.cpp:
 	.text       start:0x8005CB70 end:0x8005CF98
 	.ctors      start:0x804AA288 end:0x804AA28C
