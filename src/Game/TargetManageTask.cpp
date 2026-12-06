@@ -22,7 +22,8 @@
  * void-pointer vector's accessors, with their data: raw .text 0x4394 against 0x3AF8, .rodata 0xCD
  * against 0x80, .data 0x78 against 0x38, .sdata 0x38 against 0x20. .sbss holds the nine
  * placeholders and nine compiler temporaries (0x45 bytes) against the original's _1 and twelve
- * temporaries (0x38). .sdata2 is identical. */
+ * temporaries (0x38). .sdata2 has the original's 16 bytes but is writable, where the original's
+ * section is read-only. */
 #include "Game/TargetManageTask.h"
 #include "Game/DebugDisp.h"
 #include "Game/UnkWorld_80021B08.h"
