@@ -9,7 +9,11 @@
 
 /* A registered clump and the number of its users (placeholder name; member names inferred from
  * fn_801DE0EC, which registers a clump with one user, and fn_801DDFDC, which erases the entry when
- * the count reaches 0). */
+ * the count reaches 0). The registry neither copies nor frees the clump: the first registration
+ * under a name stores its pointer, and later registrations under that name only add to the count
+ * and keep that pointer. fn_801DE1F0 passes the stored pointer to fn_80037A48 on every update,
+ * without testing it, until fn_801DDFDC erases the entry at the name's last release, so a
+ * registered clump must stay valid until then (requirement inferred from these functions). */
 struct UnkClumpEntry_801DE0EC {
     /* 0x0 */ RpClump *m_clump;
     /* 0x4 */ int m_count;
