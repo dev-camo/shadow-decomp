@@ -106,7 +106,8 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
             return node_ != x.node_;
         }
 
-      private:
+        /* Public, like the mutable iterator's: the set's iterator builds a mutable iterator
+         * from it for erase. */
         __tree_node_base *node_;
     };
 
@@ -158,6 +159,10 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     iterator find(const Key &k);
     const_iterator find(const Key &k) const {
         return const_cast<__tree *>(this)->find(k);
+    }
+    /* 1 when the tree holds k, otherwise 0 (unique keys). */
+    size_type count_one(const Key &k) const {
+        return find(k) != end();
     }
     Value &__find_or_insert(const Key &k);
     size_type erase(const Key &k);
@@ -458,6 +463,9 @@ class map {
     }
     const_iterator find(const key_type &k) const {
         return tree_.find(k);
+    }
+    size_type count(const key_type &k) const {
+        return tree_.count_one(k);
     }
     pair<iterator, bool> insert(const value_type &v) {
         return tree_.insert(v);

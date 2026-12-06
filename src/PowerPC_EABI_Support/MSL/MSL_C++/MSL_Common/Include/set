@@ -23,6 +23,7 @@ template <class Key, class Compare = less<Key>, class Allocator = allocator<Key>
   public:
     typedef Key key_type;
     typedef Key value_type;
+    typedef typename tree_type::size_type size_type;
 
     class iterator {
       public:
@@ -36,6 +37,11 @@ template <class Key, class Compare = less<Key>, class Allocator = allocator<Key>
             iterator tmp(*this);
             ++i_;
             return tmp;
+        }
+
+        /* The tree's mutable iterator at the same element, for erase. */
+        operator tree_iterator() const {
+            return tree_iterator(i_.node_);
         }
 
         friend bool operator!=(const iterator &x, const iterator &y) {
@@ -60,6 +66,15 @@ template <class Key, class Compare = less<Key>, class Allocator = allocator<Key>
     }
     void clear() {
         tree_.clear();
+    }
+    size_type size() const {
+        return tree_.size();
+    }
+    iterator find(const key_type &x) {
+        return iterator(tree_.find(x));
+    }
+    void erase(iterator position) {
+        tree_.erase(position);
     }
 
   private:

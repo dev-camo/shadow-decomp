@@ -26,6 +26,9 @@ void fn_80047780(UnkRenderManager_800289B0 *manager);
  * otherwise passes them and world to fn_80047EC8 and then passes the manager to fn_80047780
  * (behaviour from its body; purpose unknown). */
 void fn_80047DFC(UnkRenderManager_800289B0 *manager, RpWorld *world);
+/* Stores index in the byte at 0x457 + slot when it lies in 0..16 (behaviour from its body; the
+ * meaning of the slot is unknown, and it is not range-checked). */
+void fn_80047DD4(UnkRenderManager_800289B0 *manager, s8 slot, s8 index);
 }
 
 /* The object that fn_800289B0 returns (placeholder name; its size is unknown and only the byte
