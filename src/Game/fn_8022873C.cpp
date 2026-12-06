@@ -15,8 +15,9 @@ void fn_800489C0(void *obj, short flag);
 void *fn_80048A44(void *obj, void *data, int arg2, int arg3, int arg4);
 }
 
-/* Placeholder type for the .SNN loader object (original class name and full extent unknown;
- * partial layout through the filename buffer beginning at 0x12). */
+/* Placeholder type for the .SNN loader object (original class name unknown; 0x54-byte extent
+ * bounded by enclosing constructor fn_80171A68 placing this member at 0x1E0 and the next member at
+ * 0x234, with a 0x40-byte filename buffer at 0x12 plus 2 bytes of tail alignment padding). */
 struct UnkSnnLoader_8022873C {
     void fn_802287C4();
 
@@ -26,17 +27,23 @@ struct UnkSnnLoader_8022873C {
     /* 0x0C */ float field_0xC;
     /* 0x10 */ u8 field_0x10;
     /* 0x11 */ u8 field_0x11;
-    /* 0x12 */ char field_0x12[2];
+    /* 0x12 */ char field_0x12[0x40];
 };
 CHECK_OFFSETOF(UnkSnnLoader_8022873C, field_0x12, 0x12);
+CHECK_SIZEOF(UnkSnnLoader_8022873C, 0x54);
 
 extern "C" {
 /* Global .sdata2 string literal also referenced by fn_80170EC4 (placeholder name). */
 extern const char UnkSnnExtension_805F6F80[] = ".SNN";
 
-/* All functions below except fn_80228968 dereference self/user unchecked. fn_8022887C also
- * requires a valid archive/index (fn_8004CA28 non-null) and sufficient space at field_0x12 for the
- * archive entry's name; fn_802287C4 requires non-zero lbl_8057D6A0.field_0x50 when field_0xC >= 0. */
+/* All functions below except fn_80228968 dereference self/user unchecked. fn_8022887C requires a
+ * valid archive/index (fn_8004CA28 non-null) and a name fitting in field_0x12[0x40]; fn_8004C358
+ * retains the self pointer until the asynchronous read completes, so self must remain live until
+ * fn_8022873C runs. On failure paths, the original preserves unchecked behavior: if fn_8004C358
+ * invokes fn_8022873C with null data after a failed read, data is passed unchecked to fn_80010648;
+ * if ::operator new(0x24) returns null, field_0x8 is stored as null and fn_802287C4 is still
+ * called, passing null field_0x8 to fn_8004883C (which reads offset 0x18) whenever field_0xC >= 0.
+ * fn_802287C4 also requires non-zero lbl_8057D6A0.field_0x50 when field_0xC >= 0. */
 void fn_802289B0(UnkSnnLoader_8022873C *self);
 UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag);
 void fn_8022890C(UnkSnnLoader_8022873C *self);
