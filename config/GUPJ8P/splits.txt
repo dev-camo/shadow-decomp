@@ -1960,6 +1960,11 @@ Game/WeaponCannonBase.cpp:
 	.sdata      start:0x805E4218 end:0x805E4228
 	.sdata2     start:0x805F2588 end:0x805F2590
 
+Game/fn_8005E26C.cpp:
+	.text       start:0x8005E358 end:0x8005E618
+	.rodata     start:0x804AD828 end:0x804AD868
+	.data       start:0x8051F008 end:0x8051F050
+
 Game/WeaponBlackBarrel.cpp:
 	.text       start:0x8005D770 end:0x8005D9E8
 	.ctors      start:0x804AA294 end:0x804AA298
