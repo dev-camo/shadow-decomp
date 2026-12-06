@@ -1488,6 +1488,15 @@ config.libs = [
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
+            # Every function body is identical; 14 of the 25 functions in the split are placed
+            # differently. The original has the list's clear, end, __tail and begin copies between
+            # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
+            # UnkSoundList_801D3CC8's constructor and end, __tail, operator* and begin follow
+            # fn_801D4110, which moves fn_801D4110 by -0xC8, operator* by -0x8C and the eight
+            # functions from fn_801D41F8 to the list constructor by -0x54. The source also defines
+            # the std::list template functions that follow fn_801D455C in the original object
+            # (USA 0x801D45C4-0x801D4B3C, still unsplit), and fn_801D455C keeps its own unit.
+            Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
