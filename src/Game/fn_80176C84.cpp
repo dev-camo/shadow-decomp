@@ -135,6 +135,13 @@ void TStageInitalizeTask::Update(float dt) {
     }
 }
 
+/* Polls block readiness and, when ready, optionally spawns players and updates the block target
+ * position. Native input requirements on the ready path:
+ * - When spawnPlayers is true, fn_80176C3C must return a non-null stage record for
+ *   lbl_8057D6A0.field_0xA8.field_0x0 (dereferenced immediately without a null check).
+ * - On the ready path in every region, lbl_8051CE88[0] must hold a live object: fn_8003ACA8
+ *   stores through its first argument without a null check, and in USA (GUPE8P) the readiness
+ *   check tests the handle-derived TBlockManage pointer rather than lbl_8051CE88[0]. */
 bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 #if defined(VERSION_GUPE8P)
     UnkHandle_80039ED4 handle = fn_80021C80(0);
