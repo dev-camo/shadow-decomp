@@ -16,10 +16,14 @@ class UnkObject_801E59B8 {
     /* Returns 4 and reads nothing (the parameter is inferred from the callers, which pass 0). */
     int fn_801E5850(int arg);
     void fn_801E5858(int kind);
-    /* Creates the GameSystem that field_0x0 selects and clears field_0x0. */
+    /* Creates the GameSystem that field_0x0 selects and clears field_0x0. Only kinds 1
+     * (WaitInitialize), 4 (Advertise) and 5 (StageSequence::Manager) construct anything; any other
+     * kind, 13 included, creates nothing, and field_0x0 is cleared in every case. The frame loop
+     * (fn_801E1EB8) calls it after deleting the ended GameSystem and uses the new current one on
+     * the next frame without a null test, so field_0x0 must hold 1, 4 or 5 by then. */
     void fn_801E5860();
-    /* Creates the GameSystem that kind selects and clears field_0x0 (parameter meaning inferred
-     * from its switch). */
+    /* The same for kind instead of field_0x0 (parameter meaning inferred from its switch);
+     * fn_801E2234 calls it with 1 to create the first GameSystem. */
     void fn_801E590C(int kind);
 
     /* 0x0 */ s32 field_0x0;
@@ -27,7 +31,10 @@ class UnkObject_801E59B8 {
 };
 CHECK_SIZEOF(UnkObject_801E59B8, 0x8);
 
-/* Calls the accessor of every singleton of the game once (fn_801E2234 calls it at start-up). */
+/* Calls 85 different singleton accessors and other start-up functions in a fixed order, 104 calls
+ * in all (fn_801E2234 calls it at start-up). Nineteen are called twice, among them the LightColli
+ * manager's accessor and UnkSwitchCounter_801660A0::GetInstance; each accessor creates its object
+ * on first use, so a repeated call returns the object the first call created. */
 extern "C" void fn_801E59C4(void);
 
 #endif
