@@ -14,7 +14,7 @@ using Chao::CSD::RCPtr;
 
 /* A stage or boss node of the "SRIconsBG" scene. A stage has the number of its record and -1
  * for the bit; a boss has -1 for the record and the number of its bit in
- * UnkObject_800BB74C::field_0x1710. */
+ * UnkObject_801E5614::field_0x16E0. */
 struct RouteIcon {
     /* 0x0 */ s32 record;
     /* 0x4 */ s32 bit;
@@ -110,7 +110,7 @@ void folderStoryRoute::fn_800BBA1C(CProject *project) {
 }
 
 /* Sets the pattern and the colour of each icon node that the "SRIconsBG" scene has. A stage whose
- * record number is among the object's words 0 to field_0x30 of field_0x34 gets pattern 1. Any
+ * record number is among the object's used record numbers (field_0x4) gets pattern 1. Any
  * other stage gets pattern 0, and colour 0x828296FF on its four corners when the byte at 0x0 of
  * all three parts of its record is clear. A boss gets pattern 0, and that colour when its bit is
  * clear. */
@@ -128,18 +128,19 @@ void folderStoryRoute::fn_800BB7A4() {
             if (icon->bit == -1) {
                 int index;
 
-                for (index = 0; index <= object->field_0x30; index++) {
-                    if (object->field_0x34[index] == icon->record) {
+                for (index = 0; index <= object->field_0x0.field_0x30.field_0x0; index++) {
+                    if (object->field_0x0.field_0x30.field_0x4[index] == icon->record) {
                         break;
                     }
                 }
 
-                if (index <= object->field_0x30) {
+                if (index <= object->field_0x0.field_0x30.field_0x0) {
                     node->SetPattern(1);
                 } else {
                     node->SetPattern(0);
 
-                    const UnkRecord_801E5684 *record = &object->field_0xA8[icon->record];
+                    const UnkRecord_801E5684 *record =
+                        &object->field_0x0.field_0x30.field_0x78[icon->record];
 
                     if (!record->field_0x4[2].field_0x0 && !record->field_0x4[1].field_0x0 &&
                         !record->field_0x4[0].field_0x0) {
@@ -151,7 +152,7 @@ void folderStoryRoute::fn_800BB7A4() {
             } else {
                 node->SetPattern(0);
 
-                if (!object->field_0x1710.fn_800BBDD8(icon->bit)) {
+                if (!object->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(icon->bit)) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, dimmed);
                     }
@@ -175,7 +176,7 @@ UnkObject_800BB74C *fn_800BB74C(void) {
 
 /* Colours the line nodes that the "StoryRoute" scene has: 0x5499DBC0 on the four corners when the
  * byte at 0x0 of the line's part of its record is non-zero or, for a line to a boss, when its
- * bit is set, otherwise 0x96969680. Then, for the object's words 0 to field_0x30 of field_0x34
+ * bit is set, otherwise 0x96969680. Then, for the object's used record numbers (field_0x4)
  * that are 0x1B or below, takes field_0x0 of the word's record in the constant table and, from
  * the second such word on, colours the node "line%3d-%3d", named by that value of the previous
  * such word and of this one, 0xFFFFFFC0 when the scene has it. */
@@ -192,7 +193,9 @@ void folderStoryRoute::fn_800BB3B4() {
 
         if (node != RCPtr<CNode>(0)) {
             if (line->bit == -1) {
-                if (object->field_0xA8[line->record].field_0x4[line->part].field_0x0) {
+                if (object->field_0x0.field_0x30.field_0x78[line->record]
+                        .field_0x4[line->part]
+                        .field_0x0) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, lit);
                     }
@@ -202,7 +205,7 @@ void folderStoryRoute::fn_800BB3B4() {
                     }
                 }
             } else {
-                if (object->field_0x1710.fn_800BBDD8(line->bit)) {
+                if (object->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(line->bit)) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, lit);
                     }
@@ -219,8 +222,8 @@ void folderStoryRoute::fn_800BB3B4() {
     int number;
     int previous = -1;
 
-    while (index <= object->field_0x30) {
-        number = object->field_0x34[index];
+    while (index <= object->field_0x0.field_0x30.field_0x0) {
+        number = object->field_0x0.field_0x30.field_0x4[index];
 
         if (number > 0x1B) {
             index++;

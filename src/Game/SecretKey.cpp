@@ -202,7 +202,8 @@ extern "C" void fn_8011BE14(void) {
 
     if (object != 0) {
         for (int i = 0; i < KEY_COUNT; i++) {
-            s_keys[i] = object->field_0xA8[lbl_8057D6A0.field_0xA8.field_0x4].field_0x4C[i];
+            s_keys[i] = object->field_0x0.field_0x30.field_0x78[lbl_8057D6A0.field_0xA8.field_0x4]
+                            .field_0x4C[i];
         }
     }
 }
@@ -216,7 +217,7 @@ extern "C" bool fn_8011BDA4(void) {
         s32 index = lbl_8057D6A0.field_0xA8.field_0x4;
 
         for (int i = 0; i < KEY_COUNT; i++) {
-            object->field_0xA8[index].field_0x4C[i] = s_keys[i];
+            object->field_0x0.field_0x30.field_0x78[index].field_0x4C[i] = s_keys[i];
         }
 
         return true;
