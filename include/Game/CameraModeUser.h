@@ -17,7 +17,9 @@ class UnkCameraParams_8000B31C;
  * Recovered view: only the words at 0xC and 0x14 are mapped (the shared pointer is not read through
  * this view and is left as bytes); the size is not known. */
 struct UnkCameraModeEntry_801CCBF4 {
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* 0x00 */ u8 field_0x0[0x8];
+    /* StageCameraPostProcess::Update compares it with 0 and 0x400 as signed (USA 0x801CC58C). */
+    /* 0x08 */ int field_0x8;
     /* PJSCamera::CameraModeTestPlayer's UnkSlot2 compares it with 0 as signed (0x801C60E4). */
     /* 0x0C */ int field_0xC;
     /* 0x10 */ u8 field_0x10[0x14 - 0x10];
@@ -33,6 +35,7 @@ struct UnkCameraModeEntry_801CCBF4 {
     UnkCameraModeEntry_801CCBF4 &operator=(const UnkCameraModeEntry_801CCBF4 &);
     ~UnkCameraModeEntry_801CCBF4();
 };
+CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0x8, 0x8);
 CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0xC, 0xC);
 CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0x14, 0x14);
 /* Checks only the recovered view; the complete native extent remains unknown. */
