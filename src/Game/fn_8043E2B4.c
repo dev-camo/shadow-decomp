@@ -60,7 +60,7 @@ static inline s32 gcaxSndCheckLoad(GcaxLoad *load) {
 }
 
 /* Sets up the library with the default work area, voice and ARAM sizes */
-s32 fn_8043FB24(void *buffer) {
+s32 fn_8043FB24(void *buffer, s32 arg1, s32 arg2) {
     fn_8043E6F4(buffer, 48, 0xE1000, 0x800000);
     return 0;
 }
@@ -291,7 +291,7 @@ s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...) {
 }
 
 /* Queues a MIDI message built by fn_8043F41C with a note priority */
-s32 fn_8043F35C(void *handle, u8 *msg, u8 priority) {
+s32 fn_8043F35C(void *handle, u8 *msg, char priority) {
     s32 result;
     GcaxPlayer *player = handle;
 
@@ -302,7 +302,7 @@ s32 fn_8043F35C(void *handle, u8 *msg, u8 priority) {
     if (result != 0) {
         return result;
     }
-    fn_8043E004(player, (msg[0] << 24) | (msg[1] << 16) | (msg[2] << 8) | priority);
+    fn_8043E004(player, (msg[0] << 24) | (msg[1] << 16) | (msg[2] << 8) | (u8)priority);
     return 0;
 }
 
@@ -319,7 +319,7 @@ s32 fn_8043F2F0(void) {
 }
 
 /* The same locked update attempt as fn_8043F2F0: player processing is skipped */
-s32 fn_8043F284(void) {
+s32 fn_8043F284(s32 arg0) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
@@ -330,7 +330,7 @@ s32 fn_8043F284(void) {
 }
 
 /* Puts the high-quality reverb on aux bus A */
-s32 fn_8043F240(void) {
+s32 fn_8043F240(s32 arg0, s32 arg1) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
@@ -380,7 +380,7 @@ s32 fn_8043F0D4(void) {
 }
 
 /* Starts song song of the sound data of bank bank with note priority priority */
-s32 fn_8043EFF0(void *handle, s8 bank, s8 song, s8 priority) {
+s32 fn_8043EFF0(void *handle, char bank, char song, char priority) {
     s32 result;
     GcaxPlayer *player = handle;
 
@@ -419,13 +419,13 @@ s32 fn_8043EF50(void *handle) {
     return 0;
 }
 
-s32 fn_8043EF48(void) {
+s32 fn_8043EF48(void *handle, char arg1, s32 arg2) {
     return 0;
 }
 
 /* Fades the player's pitch over time milliseconds to a shift of steps (256 per semitone;
  * fn_8043D318 applies them in pairs, so an odd count rounds down to the next lower even step) */
-s32 fn_8043EE74(void *handle, s16 steps, s32 time) {
+s32 fn_8043EE74(void *handle, s32 steps, s32 time) {
     s32 result;
     GcaxPlayer *player = handle;
 
@@ -436,12 +436,13 @@ s32 fn_8043EE74(void *handle, s16 steps, s32 time) {
     if (result != 0) {
         return result;
     }
-    fn_8043D7B4(player, fn_8043D318(steps), time);
+    /* only the low 16 bits of steps are used */
+    fn_8043D7B4(player, fn_8043D318((s16)steps), time);
     return 0;
 }
 
 /* Fades the player's volume to volume / 127 over time milliseconds */
-s32 fn_8043ED7C(void *handle, s8 volume, s32 time) {
+s32 fn_8043ED7C(void *handle, char volume, s32 time) {
     s32 result;
     GcaxPlayer *player = handle;
 
