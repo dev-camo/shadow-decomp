@@ -5,6 +5,7 @@
  * names come from RTTI; the names of the members (m_*), of the file's tables (s_*), of
  * CameraDemo::OnSwitch and OnUpdate and of Awake::End and Belt::Stop are inferred from their use. */
 #include "Game/PlayerEffect.h"
+#include "Game/ActStageController.h"
 #include "Game/CameraModeUser.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"

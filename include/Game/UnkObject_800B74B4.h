@@ -40,6 +40,9 @@ extern "C" {
 /* Returns the object, setting a static pointer to the 4-byte static object (at 0x805EE5F8 in the
  * USA release) on the first call. */
 UnkObject_800B74B4 *fn_800B74B4(void);
+/* Returns the index (0 to 0x3A) of the table's record whose field_0x0 is number, or -1 when there
+ * is none. The body does not read object. */
+int fn_80176C04(UnkObject_800B74B4 *object, int number);
 /* Returns the table's record whose field_0x0 is number, or null when there is none; -1 stands for
  * lbl_8057D6A0.field_0xA8.field_0x0. The body does not read object. */
 const UnkRecord_80176C3C *fn_80176C3C(UnkObject_800B74B4 *object, int number);
