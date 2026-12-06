@@ -24,6 +24,8 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
     virtual ~Launcher();
 
     /* 0x0C */ int m_resourceKey;
+    /* Signedness inferred: fn_801D2D14 compares field_0x10 == 0 with signed cmpwi r0, 0
+     * (typing it u32 emits unsigned cmplwi r0, 0). */
     /* 0x10 */ int field_0x10;
 };
 CHECK_SIZEOF(Launcher, 0x14);
