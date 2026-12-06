@@ -387,6 +387,8 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
  * (constructor fn_8000ED58) that holds a copy of mode, arg1 at 0x8, arg2 at 0xC, fn_8000BAB4's
  * result for arg2 and arg3 at 0x10 and arg4 at 0x14, passes it to fn_802701A4 of the object that
  * fn_8000D0F0 returns for the mode's word at 0xA0 and returns the shared pointer that holds it.
+ * Precondition: mode must hold a live CameraMode pointer (fn_8026F464 loads mode's pointer and
+ * reads its word at 0xA0 without a null check).
  * fn_8026F444 resets entry: fn_801CF6E4 swaps it with an empty shared pointer (fn_801CF72C) and
  * destroys that one. */
 boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
