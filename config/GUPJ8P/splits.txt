@@ -1045,6 +1045,16 @@ Game/ElecSearchLight.cpp:
 	.sbss       start:0x805EF748 end:0x805EF788
 	.sdata2     start:0x805F4ED8 end:0x805F4F88
 
+Game/CommandCollision.cpp:
+	.text       start:0x8026043C end:0x80261018
+	.ctors      start:0x804AA540 end:0x804AA544
+	.rodata     start:0x804F5BB8 end:0x804F5CD0
+	.data       start:0x8054C098 end:0x8054C0E8
+	.bss        start:0x805846D0 end:0x805846E0
+	.sdata      start:0x805EAC60 end:0x805EAC88
+	.sbss       start:0x805F0668 end:0x805F0678
+	.sdata2     start:0x805F8140 end:0x805F8168
+
 Game/UnkOwnerSet_80260E48.cpp:
 	.text       start:0x80261018 end:0x80261288
 

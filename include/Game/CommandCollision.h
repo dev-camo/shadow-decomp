@@ -20,6 +20,8 @@ namespace CommandCollision {
  * three to its box probe as the size; the gadgets' callbacks read the others (member names
  * inferred from the labels, placeholders for the two floats). */
 struct Params {
+    Params();
+
     /* 0x00 */ float m_x;
     /* 0x04 */ float m_y;
     /* 0x08 */ float m_z;
@@ -58,27 +60,46 @@ class UnkCallbackSlot_8025E1BC {
      * assignment with the slot as this). */
     UnkCallbackSlot_8025E1BC &fn_8025E1BC(const Callback &callback);
 
+    /* Returns true when no callback is installed (name inferred). */
+    bool IsEmpty() const;
+
+    /* Invokes m_callback with args when non-empty (name inferred). */
+    void Invoke(Args &args);
+
     /* 0x00 */ Callback m_callback;
 };
 CHECK_SIZEOF(UnkCallbackSlot_8025E1BC, 0xC);
 
 /* CommandCollision::CommandCollision (class name from RTTI, with Gadget as its base): a gadget
- * with a box probe of the size in its parameters. The collision callback that it installs on the
- * probe's handle target (0x8026003C) calls m_callback with an Args when m_callback is not empty
- * and bit 0 of m_flags is clear. Its file (vtable 0x8054BA3C) is not recovered: only what the
- * gadget files that create it use is declared, and the layout comes from its constructor
- * (0x80260668), which constructs or sets every member below except m_state and m_comId, from
- * the function it calls last (0x802600E8), which sets those two, and from its destructor
- * (0x802602B8). Member names are inferred. */
+ * with a box probe sized from its parameters. OnColliDetect (0x8026003C) forwards collision hits
+ * to m_callback with an Args struct pointing to the detect args, m_params and m_flags while
+ * m_callback is non-empty and bit 0 of m_flags is clear. UpdateBody advances m_state:
+ * - 0: advances to state 1.
+ * - 1: when m_comId > 0 and fn_8016904C(fn_800CB69C(), m_comId) == 1, sets bit 0 of m_flags;
+ *   when bit 0 of m_flags is set, advances to state 2.
+ * - 2: calls fn_8015A794(this) and sets bit 0 of Task::m_flags.
+ * Member and helper names are inferred. */
 class CommandCollision : public Gadget {
   public:
-    /* arg2 is passed on to fn_800C7C34, which creates the box probe (the E_P_COLI gadget passes
-     * 8, the E_B_COLI and BK_TANK_COLI gadgets 7; meaning unknown). */
+    /* Requires owner != 0 (passed directly to fn_800C9DBC and ReadOwner) and that fn_80021B08()
+     * returns a live probe world. arg2 is forwarded to fn_800C7C34 when creating the box probe
+     * (the E_P_COLI gadget passes 8, E_B_COLI and BK_TANK_COLI pass 7; meaning unknown). */
     CommandCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int arg2);
     virtual ~CommandCollision();
-    virtual void UpdateBody(float dt);                           /* 0x802601EC */
-    virtual void fn_800CBC1C(float dt);                          /* 0x802601C0 */
+    virtual void UpdateBody(float dt);  /* 0x802601EC */
+    virtual void fn_800CBC1C(float dt); /* 0x802601C0 */
+    /* Requires owner != 0 (forwarded to ReadOwner). If m_handle is non-null, requires
+     * m_handle->m_probe != 0 before resizing the box probe and refreshing the handle target. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner); /* 0x8026015C */
+
+    /* Copies position, rotation, m_params and m_comId from owner, resets m_state to 0 and clears
+     * m_flags (name inferred). Requires owner != 0 and m_charInfo != 0. */
+    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* Probe collision callback installed on m_handle (name inferred). Constructs a stack-local
+     * Args pointing to args, m_params and m_flags and passes it to m_callback while m_callback is
+     * non-empty and bit 0 of m_flags is clear. Borrowed pointers in Args remain valid only for
+     * the duration of the callback call. */
+    void OnColliDetect(ColliDetectArgs &args);
 
     /* 0x30 */ UnkCallbackSlot_8025E1BC m_callback;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
@@ -94,6 +115,8 @@ class CommandCollision : public Gadget {
      * in C++03). */
     CommandCollision(const CommandCollision &);
     CommandCollision &operator=(const CommandCollision &);
+
+    static const char *s_name;
 };
 CHECK_OFFSETOF(CommandCollision, m_callback, 0x30);
 CHECK_OFFSETOF(CommandCollision, m_params, 0x4C);
