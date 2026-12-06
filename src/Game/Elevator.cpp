@@ -33,7 +33,7 @@ Elevator::Elevator(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
 
     m_charInfo = fn_8015CD90(0x24, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Elevator::OnCommand, this, _1));
 
     ReadOwner(m_owner);

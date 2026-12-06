@@ -47,7 +47,7 @@ SetDoor::~SetDoor() {
 
 void SetDoor::Init() {
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&SetDoor::OnCommand, this, _1));
     ReadOwner(m_owner);
 

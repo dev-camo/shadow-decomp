@@ -207,7 +207,7 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     m_charInfo->m_rotation = m_parent->m_rotation;
 
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ElecBarSub::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(1, "BAR.BIN");

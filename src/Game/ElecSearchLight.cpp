@@ -69,7 +69,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_charInfo = fn_8015CB88(5, 4, "ElecSearchLight");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ElecSearchLight::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(1, "LIGHT.BIN");

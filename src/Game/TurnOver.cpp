@@ -45,7 +45,7 @@ TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int mod
     : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x25, 4, "TurnOver");
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&TurnOverTask::OnCommand, this, _1));
     ReadOwner(owner);
 

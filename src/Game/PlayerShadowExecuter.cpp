@@ -23,7 +23,7 @@ namespace Shadow {
 ShadowExecuter::ShadowExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Executer(parent, player) {
     m_name = "ShadowExecuter";
-    m_player->field_0x21C->m_handler =
+    m_player->field_0x21C->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ShadowExecuter::fn_800AF53C, this, _1));
     field_0x50 = 0.0f;
 }

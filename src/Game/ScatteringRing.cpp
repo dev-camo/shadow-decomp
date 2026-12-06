@@ -117,7 +117,7 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
     m_param = param;
     m_charInfo = fn_8015CD90(0x26, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ScatteringRing::OnCommand, this, _1));
     m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));

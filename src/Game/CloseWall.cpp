@@ -43,10 +43,10 @@ SetCloseWall::SetCloseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo[1] = fn_8015CD90(0x7B, 4);
 
     fn_8015CF7C(m_charInfo[0].get());
-    m_charInfo[0]->m_commandUnit->m_handler =
+    m_charInfo[0]->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&SetCloseWall::OnCommand, this, _1));
     fn_8015CF7C(m_charInfo[1].get());
-    m_charInfo[1]->m_commandUnit->m_handler =
+    m_charInfo[1]->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&SetCloseWall::OnCommand, this, _1));
 
     ReadOwner(owner);

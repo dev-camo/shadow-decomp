@@ -36,7 +36,7 @@ SuctionPillar::SuctionPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x90, 4);
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&SuctionPillar::OnCommand, this, _1));
     ReadOwner(owner);
     m_model = fn_8015F800(1, s_modelFile);

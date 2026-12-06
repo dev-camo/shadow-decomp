@@ -69,7 +69,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     fn_802B4510(m_object2.get(), 1);
 
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ElecCoreProgram::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(1, "CORE.BIN");

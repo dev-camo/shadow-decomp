@@ -49,7 +49,7 @@ BASwitch::BASwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8B, 4);
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&BASwitch::OnCommand, this, _1));
     CopyFromOwner(owner);
     SetupModels();

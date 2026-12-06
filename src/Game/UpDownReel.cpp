@@ -72,7 +72,7 @@ UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x18, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&UpDownReel::OnCommand, this, _1));
 
     m_models[0] = new GadgetModelInfo(0, s_resourceId);
