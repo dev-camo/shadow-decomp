@@ -57,6 +57,9 @@ template <class T, class Allocator> class __vector_imp {
     size_type size() const {
         return size_;
     }
+    /* Defined after the class and not inline: the game has one out-of-line copy (USA 0x801CF308)
+     * in ExternalCameraRequest.cpp. */
+    value_type &at(size_type n);
     value_type &back() {
         return *(__data() + size_ - 1);
     }
@@ -112,6 +115,15 @@ template <class T> class __vector_ptr : private __vector_imp<void *, allocator<v
     }
     iterator end() {
         return (iterator)base::end();
+    }
+    size_type size() const {
+        return base::size();
+    }
+    bool empty() const {
+        return base::size() == 0;
+    }
+    T *&at(size_type n) {
+        return (T *&)base::at(n);
     }
     T *&back() {
         return (T *&)base::back();
@@ -197,6 +209,15 @@ template <class T> inline void __fill_objects(T *first, size_t count, const T &v
     for (; count != 0; ++first, --count) {
         *first = value;
     }
+}
+
+template <class T, class Allocator>
+typename __vector_imp<T, Allocator>::value_type &__vector_imp<T, Allocator>::at(size_type n) {
+    if (n >= size_) {
+        fprintf(stderr, "vector::at index out of range");
+        abort();
+    }
+    return data_[n];
 }
 
 template <class T, class Allocator>
@@ -565,6 +586,15 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     }
     iterator end() {
         return base::end();
+    }
+    size_type size() const {
+        return base::size();
+    }
+    bool empty() const {
+        return base::empty();
+    }
+    T *&at(size_type n) {
+        return base::at(n);
     }
     T *&back() {
         return base::back();

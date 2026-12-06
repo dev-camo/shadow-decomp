@@ -54,6 +54,9 @@ class ExternalCameraRequest {
      * destroyed. */
     ~ExternalCameraRequest();
 
+    /* Returns a copy of the camera mode shared_ptr stored at +0x0 (name inferred; USA 0x801CA8D0). */
+    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetCameraMode();
+
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
     /* 0x08 */ int field_0x8;
     /* 0x0C */ int field_0xC;
@@ -72,6 +75,10 @@ CHECK_OFFSETOF(ExternalCameraRequest, field_0x40, 0x40);
 CHECK_SIZEOF(ExternalCameraRequest, 0x70);
 
 } // namespace PJSCamera
+
+extern const UnkCameraParams_8000B31C lbl_8058135C;
+extern int g_unk805E87D8;
+extern const int g_unk805F5D18;
 
 extern "C" {
 /* Creates an ExternalCameraRequest for the camera mode in a shared pointer. When fn_801CE644 finds

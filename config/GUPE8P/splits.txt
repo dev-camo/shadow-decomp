@@ -1562,6 +1562,20 @@ Game/SetCameraDataManager.cpp:
 Game/fn_801C88A8.cpp:
 	.text       start:0x801C88A8 end:0x801C9304
 	.sdata2     start:0x805F5CC8 end:0x805F5CD0
+
+Game/ExternalCameraRequest.cpp:
+	.text       start:0x801CE644 end:0x801CF36C
+	.rodata     start:0x804CF218 end:0x804CF318
+	.data       start:0x8053C328 end:0x8053C350
+	.sdata      start:0x805E87C0 end:0x805E87D8
+	.sbss       start:0x805EF940 end:0x805EF948
+
+Game/fn_801CF36C.cpp:
+	.text       start:0x801CF36C end:0x801CF520
+	.ctors      start:0x804A9DD4 end:0x804A9DD8
+	.bss        start:0x805812D8 end:0x80581388
+	.sdata      start:0x805E87D8 end:0x805E87E0
+	.sdata2     start:0x805F5D18 end:0x805F5D20
 Game/fn_801CF520.cpp:
 	.text       start:0x801CF520 end:0x801CF750
 	.sdata      start:0x805E87E0 end:0x805E87E8

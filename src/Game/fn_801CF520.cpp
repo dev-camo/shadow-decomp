@@ -10,13 +10,6 @@
 
 using SonicteamUSA::System::Camera::CameraMode;
 
-extern "C" {
-extern UnkCameraModeParams_8000EBB0 lbl_805812E4;
-extern int g_unk805F5D18;
-extern int g_unk805E87D8;
-void fn_8026F684(boost::shared_ptr<CameraMode> &mode);
-}
-
 static float s_unk805E87E0 = 0.25f;
 
 class UnkCamModeSlot_801CF664 {
