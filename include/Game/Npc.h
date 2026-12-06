@@ -31,10 +31,11 @@ class Npc : public PlayerBase {
      * HintController file passes the first to fn_801FAAC4 and compares the second as signed). */
     int fn_80073A08();
     int fn_800736FC();
-    /* Returns a copy of the weak pointer at 0x1C of the object at 0x290 (behaviour from its body).
-     * NpcControlFlyType and fn_801F42C8 lock the result into a shared pointer to a player that the
-     * NPC follows (purpose inferred); fn_801F42C8 and NpcControlFlyType's fn_801F32B4 call it only
-     * while fn_80073708 holds, NpcControlFlyType's fn_801F34EC without that test. */
+    /* Returns a copy of the weak pointer at 0x1C of the object at 0x290 (behaviour from its body;
+     * unchecked non-null pointer at 0x290). NpcControlFlyType and fn_801F42C8 lock the result into
+     * a shared pointer to a player that the NPC follows (purpose inferred); fn_801F42C8 and
+     * NpcControlFlyType's fn_801F32B4 call it only while fn_80073708 holds, NpcControlFlyType's
+     * fn_801F34EC without that test. */
     boost::weak_ptr<PlayerBase> fn_8007363C();
     /* Returns the float at 0xC of the object at 0x290, which fn_80073838 stores (behaviour from its
      * body). fn_801F42C8 compares squared distances with its square. */
