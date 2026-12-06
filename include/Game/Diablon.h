@@ -16,9 +16,10 @@ struct UnkDiablonCtrl_802D9E4C;
  * (placeholder name). The code at 0x802D8F54 passes one of them to the Diablon factory (0x802D9B18)
  * for Diablon::m_params: the first when the word at 0xA8 of lbl_8057D6A0 is 0x263, the second when
  * it is 0x265 and the third for any other value. The tables are 0xE4 bytes apart. Behavior::Move
- * and Desire::Move read the floats at 0x20 through 0x40; Parts::Beam reads the floats at 0x4C
- * through 0x58; Parts::Bomb grows its radius towards the float at 0x70 over the time at 0x74
- * (roles inferred). */
+ * and Desire::Move read the floats at 0x20 through 0x40; Desire::Beam reads 0x44, 0x48, and 0x5C
+ * through 0x68; Parts::Beam reads 0x4C through 0x58; Desire::Bomb reads 0x6C, 0x78, and 0x7C;
+ * Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads 0x80
+ * through 0x8C (roles inferred). */
 struct UnkDiablonParams_80558710 {
     /* 0x00 */ u8 field_0x0[0x20];
     /* Move desire fill time (0x20; must be nonzero on the in-cone, out-of-range path),
@@ -35,16 +36,38 @@ struct UnkDiablonParams_80558710 {
     /* 0x38 */ float field_0x38;
     /* 0x3C */ float field_0x3C;
     /* 0x40 */ float field_0x40;
-    /* 0x44 */ u8 field_0x44[0x4C - 0x44];
+    /* Beam desire fill times when Diablon::field_0x88 bit 0 is set (0x44) or clear (0x48); both
+     * must be nonzero on Desire::Beam::Update's in-cone, in-range path (roles inferred). */
+    /* 0x44 */ float field_0x44;
+    /* 0x48 */ float field_0x48;
     /* Beam's target-sampling delay, pitch limit, sweep angle and sweep duration (inferred). */
     /* 0x4C */ float field_0x4C;
     /* 0x50 */ float field_0x50;
     /* 0x54 */ float field_0x54;
     /* 0x58 */ float field_0x58;
-    /* 0x5C */ u8 field_0x5C[0x70 - 0x5C];
+    /* Beam desire forward-cone half-angle in degrees (0x5C), min target distance when field_0x88
+     * bit 0 is set (0x60), max target distance (0x64), and min target Y when bit 0 is clear
+     * (0x68) (roles inferred). */
+    /* 0x5C */ float field_0x5C;
+    /* 0x60 */ float field_0x60;
+    /* 0x64 */ float field_0x64;
+    /* 0x68 */ float field_0x68;
+    /* Bomb desire fill time (0x6C; must be nonzero on Desire::Bomb::Update's active path),
+     * Parts::Bomb target radius (0x70) and growth duration (0x74), and Bomb desire min/max target
+     * distances (0x78, 0x7C) (roles inferred). */
+    /* 0x6C */ float field_0x6C;
     /* 0x70 */ float field_0x70;
     /* 0x74 */ float field_0x74;
-    /* 0x78 */ u8 field_0x78[0xAC - 0x78];
+    /* 0x78 */ float field_0x78;
+    /* 0x7C */ float field_0x7C;
+    /* Wipe desire fill time (0x80; must be nonzero on Desire::Wipe::Update's active path),
+     * forward-cone half-angle in degrees (0x84), and min/max target distances (0x88, 0x8C)
+     * (roles inferred). */
+    /* 0x80 */ float field_0x80;
+    /* 0x84 */ float field_0x84;
+    /* 0x88 */ float field_0x88;
+    /* 0x8C */ float field_0x8C;
+    /* 0x90 */ u8 field_0x90[0xAC - 0x90];
     /* Message/voice ids passed to fn_801FAF00 by Behavior::Wipe (0xAC), Behavior::Beam (0xB0),
      * and Behavior::Bomb (0xB4) (roles inferred). */
     /* 0xAC */ s32 field_0xAC;
@@ -55,8 +78,8 @@ struct UnkDiablonParams_80558710 {
 CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xB8);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
- * character info. Its factory (0x802D9B18) allocates 0xD4 bytes; only the members that the parts
- * and behaviors use are mapped. The constructor (0x802D9878) clears m_effect and m_params. */
+ * character info. Its factory (0x802D9B18) allocates 0xD4 bytes; unmapped ranges remain raw byte
+ * padding. The constructor (0x802D9878) clears m_effect and m_params. */
 class Diablon : public CharInfo {
   public:
     /* Its vtable (0x80558C54) replaces the destructor (0x802D97EC) and fn_801DC980
@@ -65,7 +88,8 @@ class Diablon : public CharInfo {
     virtual void fn_801DC980(CharCommand *command);
 
     /* 0x64 */ u32 field_0x64;
-    /* Passed to fn_802D9E4C (parts action broadcast) and fn_802D9ED8 (behavior transition). */
+    /* Passed to fn_802D9E4C (parts action broadcast), fn_802D9E78 (behavior query), and
+     * fn_802D9ED8 (behavior transition). */
     /* 0x68 */ UnkDiablonCtrl_802D9E4C *field_0x68;
     /* The Boss::Diablon::Effect task that stores itself here in its constructor and clears the
      * pointer in its destructor (name inferred). */
@@ -80,16 +104,23 @@ class Diablon : public CharInfo {
     /* 0x88 */ u32 field_0x88;
     /* The parameter table that the factory stores (name inferred). */
     /* 0x8C */ const UnkDiablonParams_80558710 *m_params;
+    /* 0x90 */ u8 field_0x90[0xCC - 0x90];
+    /* Signed counter checked <= 0 by Desire::Event::Update and divided by m_params word 0x00 in
+     * fn_802D96FC (exact semantic name not yet established). */
+    /* 0xCC */ s32 field_0xCC;
+    /* Signed counter checked <= 0 / < 5 by Desire::Beam::Update and >= 5 by Desire::Bomb::Update
+     * (exact semantic name not yet established). */
+    /* 0xD0 */ s32 field_0xD0;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: the view ends at 0x90 of the 0xD4 bytes that the factory allocates, so a
-     * memberwise copy would leave out the rest of the object. Declared and not defined. */
+     * unrecovered and unmapped fields (0x80..0x87, 0x90..0xCB) may own resources. Declared and
+     * not defined. */
     Diablon(const Diablon &);
     Diablon &operator=(const Diablon &);
 };
-/* Checks only the recovered view; the factory's allocation gives a full size of 0xD4. */
-CHECK_SIZEOF(Boss::Diablon::Diablon, 0x90);
+/* Matches the factory's 0xD4 allocation size; unmapped internal ranges remain raw padding. */
+CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
 
 } // namespace Diablon
 } // namespace Boss
@@ -107,6 +138,10 @@ float fn_802D94B8(const Boss::Diablon::Diablon *diablon);
  * m_rotation.y with the normalized horizontal vector to m_target, or 1.0f if m_target is expired
  * (behaviour from its body). */
 float fn_802D9570(const Boss::Diablon::Diablon *diablon);
+/* Returns (float)diablon->field_0xCC / (float)(s32 word at diablon->m_params + 0x00), clamped
+ * through fn_800704AC with lbl_805EC480 (behaviour from 0x802D96FC; requires non-null diablon and
+ * m_params with nonzero word 0x00). */
+float fn_802D96FC(const Boss::Diablon::Diablon *diablon);
 }
 
 #endif

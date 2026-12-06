@@ -2542,6 +2542,38 @@ Game/DiablonBehaviorWipe.cpp:
 	.sbss       start:0x805F0D38 end:0x805F0D40
 	.sdata2     start:0x805F9800 end:0x805F9808
 
+Game/DiablonDesireBeam.cpp:
+	.text       start:0x802E7920 end:0x802E7EF0
+	.rodata     start:0x80507A30 end:0x80507B60
+	.data       start:0x80559C20 end:0x80559C78
+	.sdata      start:0x805ECDB8 end:0x805ECDE8
+	.sbss       start:0x805F0D40 end:0x805F0D48
+	.sdata2     start:0x805F9808 end:0x805F9820
+
+Game/DiablonDesireBomb.cpp:
+	.text       start:0x802E7EF0 end:0x802E83C0
+	.rodata     start:0x80507B60 end:0x80507C90
+	.data       start:0x80559C78 end:0x80559CD0
+	.sdata      start:0x805ECDE8 end:0x805ECE18
+	.sbss       start:0x805F0D48 end:0x805F0D50
+	.sdata2     start:0x805F9820 end:0x805F9830
+
+Game/DiablonDesireEvent.cpp:
+	.text       start:0x802E83C0 end:0x802E8998
+	.rodata     start:0x80507C90 end:0x80507E28
+	.data       start:0x80559CD0 end:0x80559D40
+	.sdata      start:0x805ECE18 end:0x805ECE58
+	.sbss       start:0x805F0D50 end:0x805F0D58
+	.sdata2     start:0x805F9830 end:0x805F9848
+
+Game/DiablonDesireWipe.cpp:
+	.text       start:0x802E8998 end:0x802E8E9C
+	.rodata     start:0x80507E28 end:0x80507F58
+	.data       start:0x80559D40 end:0x80559D98
+	.sdata      start:0x805ECE58 end:0x805ECE88
+	.sbss       start:0x805F0D58 end:0x805F0D60
+	.sdata2     start:0x805F9848 end:0x805F9858
+
 Game/EggMeca511.cpp:
 	.text       start:0x802E9C64 end:0x802EA8FC
 	.ctors      start:0x804AA5E4 end:0x804AA5E8
