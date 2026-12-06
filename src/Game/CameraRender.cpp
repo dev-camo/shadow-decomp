@@ -31,10 +31,11 @@ void CameraRender::fn_801D01B4() {
     fn_80046D58(fn_8003A840(), field_0x30, 0);
 }
 
-/* When the render manager has a world, adds fn_8000DCC0's camera to it. Then begins the camera's
- * update and calls fn_801D01B4. Then, again only when there is a world, sets rpWORLDNORMALS and
- * rpWORLDLIGHT in the world's flags and passes fn_800289B0's object and the world to
- * fn_80047DFC. */
+/* Requires fn_8000DCC0's object to hold a live camera: the camera is used without a null check.
+ * The render manager's world is optional. When the manager has a world, adds the camera to it.
+ * Then begins the camera's update and calls fn_801D01B4, with or without a world. Then, again only
+ * when there is a world, sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes
+ * fn_800289B0's object and the world to fn_80047DFC. */
 void CameraRender::Update(float dt) {
     RpWorld *world = fn_800289B0()->field_0x45C;
 
@@ -56,8 +57,9 @@ CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
     fn_80045A64(*this);
 }
 
-/* Ends the update of fn_8000DCC0's camera, then removes the camera from the render manager's world
- * when there is one. */
+/* Requires fn_8000DCC0's object to hold a live camera (used without a null check). Ends the
+ * camera's update before the world is checked, then removes the camera from the render manager's
+ * world only when there is one. */
 void CameraRenderClose::Update(float dt) {
     fn_804854B4(fn_8000DCC0()->field_0x0);
 
