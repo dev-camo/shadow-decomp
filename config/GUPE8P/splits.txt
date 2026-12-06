@@ -2257,6 +2257,13 @@ Game/EffectGlobalParamUSA.cpp:
 	.sdata      start:0x805E90B8 end:0x805E90F0
 	.sdata2     start:0x805F66E0 end:0x805F66F8
 
+Game/CameraModeFixLookChar.cpp:
+	.text       start:0x801FA710 end:0x801FAAA4
+	.rodata     start:0x804EBD18 end:0x804EBD88
+	.data       start:0x80542650 end:0x80542690
+	.sdata      start:0x805E90F0 end:0x805E9108
+	.sdata2     start:0x805F66F8 end:0x805F6700
+
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021AD3C end:0x8021BCF0
 	.rodata     start:0x804F0448 end:0x804F0558
