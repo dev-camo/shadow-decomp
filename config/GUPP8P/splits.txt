@@ -2490,6 +2490,18 @@ Game/DebugMissionClearCollision.cpp:
 	.sbss       start:0x805F1658 end:0x805F1688
 	.sdata2     start:0x805F9E28 end:0x805F9E50
 
+Game/DiablonBehaviorBase.cpp:
+	.text       start:0x802D3B90 end:0x802D3CCC
+	.rodata     start:0x80502458 end:0x80502480
+	.data       start:0x805595B8 end:0x805595D0
+	.sdata      start:0x805ED3A0 end:0x805ED3A8
+
+Game/DiablonDesireBase.cpp:
+	.text       start:0x802D63B0 end:0x802D6474
+	.rodata     start:0x80502A08 end:0x80502A50
+	.data       start:0x805597F8 end:0x80559818
+	.sdata      start:0x805ED458 end:0x805ED468
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC08 end:0x802DFF58
 	.rodata     start:0x80506918 end:0x80506938
@@ -2963,6 +2975,13 @@ Game/PjsEventCt.cpp:
 	.text       start:0x8032AB7C end:0x8032AC4C
 	.sdata      start:0x805EE480 end:0x805EE488
 	.sdata2     start:0x805FAD80 end:0x805FAD88
+
+Game/BossDesireBase.cpp:
+	.text       start:0x8032AC4C end:0x8032ACF0
+	.rodata     start:0x8050EBD0 end:0x8050EBF0
+	.data       start:0x8055E028 end:0x8055E040
+	.sdata      start:0x805EE488 end:0x805EE490
+	.sdata2     start:0x805FAD88 end:0x805FAD90
 
 Game/FallRoad.cpp:
 	.text       start:0x8032AD30 end:0x8032B52C

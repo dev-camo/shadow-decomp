@@ -2109,6 +2109,8 @@ config.libs = [
             # RTTI records, and the boost placeholders _2 to _9.
             Object(NonMatching, "Game/DefenseSystem.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ArkCannon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonDesireBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBeam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorWipe.cpp", cflags=cflags_game_cpp),
@@ -3224,6 +3226,7 @@ config.libs = [
             Object(NonMatching, "Game/TPjsEventActionFade.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PjsEventCen.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PjsEventCt.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BossDesireBase.cpp", cflags=cflags_game_cpp),
             # 218 of the 219 functions have identical instructions and relocations once the weak and
             # local copies that the linker discards are removed. The static initialiser differs in 5
             # words. Two are its first two constant loads in the other order: the original loads 30

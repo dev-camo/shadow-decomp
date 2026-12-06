@@ -17,7 +17,9 @@ class DesireBase {
   public:
     DesireBase(const char *name, s32 id);
     virtual ~DesireBase();
-    virtual void Update(float dt);
+    virtual void Update(float dt) {
+        (void)dt;
+    }
     virtual void OnSelect();
 
     /* Adds delta to m_value (name inferred). Three native Diablon desire updates (USA (GUPE8P)
