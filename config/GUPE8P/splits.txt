@@ -1766,6 +1766,13 @@ Game/fn_801D9C0C.cpp:
 	.sdata      start:0x805E8B60 end:0x805E8B88
 	.sdata2     start:0x805F5E68 end:0x805F5E78
 
+Game/fn_801DA804.cpp:
+	.text       start:0x801DA804 end:0x801DC97C
+	.rodata     start:0x804D0868 end:0x804D0B58
+	.data       start:0x8053D128 end:0x8053D540
+	.sdata      start:0x805E8B88 end:0x805E8C78
+	.sdata2     start:0x805F5E78 end:0x805F5F10
+
 Game/CharInfo.cpp:
 	.text       start:0x801DC97C end:0x801DCAF4
 	.ctors      start:0x804A9DE0 end:0x804A9DE4

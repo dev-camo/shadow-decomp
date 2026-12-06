@@ -113,10 +113,10 @@ extern "C" {
 /* Returns 1 (the body ignores command; purpose unknown). SetItem::VacuumItemBox passes its command
  * and hands the result to VacuumObject's constructor. */
 int fn_80237EDC(VacuumCommand *command);
-/* Returns 1 when fn_801DAFD0 of the command's member at 0x1C is false and the word at 0x14 of the
- * object that member leads to (fn_801DAEE0, fn_801AA958, fn_80237ED4) is 0x3D or 0x3E, otherwise
- * 2 (behaviour from its body; purpose unknown). VacuumContainer::Container passes its command
- * and hands the result to VacuumObject's constructor. */
+/* Returns 1 when the command's weapon (VacuumCommand::m_weapon) has not expired and the word at
+ * 0x14 of the object it leads to (through lock, the shared pointer's copy constructor and
+ * fn_80237ED4) is 0x3D or 0x3E, otherwise 2 (behaviour from its body; purpose unknown).
+ * VacuumContainer::Container passes its command and hands the result to VacuumObject's constructor. */
 int fn_80237E34(VacuumCommand *command);
 }
 

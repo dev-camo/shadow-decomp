@@ -1611,6 +1611,30 @@ config.libs = [
             # 5 of 18 .data and 5 of 10 .sdata words differ at the same addresses, and the .data
             # that follows moves by -8.
             Object(NonMatching, "Game/fn_801D9C0C.cpp", cflags=cflags_game_cpp),
+            # 109 of the 110 functions are identical in USA (GUPE8P), Japan (GUPJ8P) and PAL
+            # (GUPP8P). SetAngleCommand::fn_801D9CB0 (USA 0x801DBB70, 0x8C bytes on both sides)
+            # differs in 7 paired words and 0 unpaired words in each region: the original loads and
+            # multiplies the z angle first and keeps the degrees factor in f4, while this build
+            # converts x, y and z in argument order with the factor in f3 (a register and order
+            # difference only). Each conversion as an inline function call in the sprintf arguments
+            # reproduces the original order, but no out-of-line copy of such a radians-to-degrees
+            # helper exists in any region or prototype, so the plain expression stays. Object
+            # sections, the same in all three regions (compiled object vs original split): .text
+            # 0x2A3C vs 0x2178, the 38 extra functions (0x8C4 bytes) being 37 linker-discarded weak
+            # copies and one local template constructor that only one of them calls; .rodata 0x33B
+            # vs 0x2F0, .data 0x458 vs 0x418 and .sdata 0x108 vs 0xF0, the compiled object also
+            # holding the linker-discarded data of the weak std::exception, boost::bad_weak_ptr and
+            # boost::detail::sp_counted_base copies (their three type names and the "exception"
+            # string of std::exception::what, 0x50 bytes of .rodata with alignment; three vtables
+            # and bad_weak_ptr's base list, 0x44 bytes of .data; three RTTI records, 0x18 bytes of
+            # .sdata), and the original having 5 bytes of trailing padding in .rodata and 4 in
+            # .data; .sdata2 0x98 on both sides, writable (WA) here because the compiler marks
+            # .sdata2 so (the split marks it A). With those set aside, every retained object apart
+            # from SetAngleCommand::fn_801D9CB0 has the original's size, bytes and relocations, and
+            # each named vtable and RTTI record sits at the original's offset once the set-aside
+            # data is removed (raw offsets +0x44 in .data and +0x18 in .sdata after SpringCommand's,
+            # +0x50 in .rodata after "AccelerateInput").
+            Object(NonMatching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
