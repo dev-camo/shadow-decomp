@@ -1765,6 +1765,30 @@ config.libs = [
             # std::exception copies' records and names, which the linker also discards.
             Object(NonMatching, "Game/fn_801D88EC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D9964.cpp", cflags=cflags_game_cpp),
+            # GameSystem. NonMatching: 15 of the 16 function bodies of USA (GUPE8P) and 14 of the
+            # 15 of Japan (GUPJ8P) and PAL (GUPP8P) have the original's instructions in every
+            # word. The other one, CreateStatic<UnkFileIndex_801E2878>::Create (55 words), has 2
+            # paired differing words and no unpaired ones in each region: before the second loop
+            # of the inlined constructor the original stores the path count (stw r8,0x68(r4)) and
+            # then loads the loop's first offset (li r3,0x64), and the source has the two the
+            # other way round (USA 0x801E290C, Japan 0x801E2C28, PAL 0x801E2C1C).
+            # Extra bodies: the candidate object also defines six weak functions that the
+            # original object does not contain: Singleton<UnkManager_80117514>::Instance and
+            # Singleton<EffectManagerPJS>::Instance, which the original only calls, and what they
+            # pull in: CreateStatic<EffectManagerPJS>::Create, the constructor and destructor of
+            # EffectManagerPJS and the destructor of EffectManagerUSA. Their statics come with
+            # them, and the candidate also defines Singleton<UnkObject_801E59B8>::s_instance,
+            # which the original only references (.bss 0xF0 bytes against 0x80 in USA, .sbss 0x50
+            # against 0x40). The .bss and .sbss relocations of fn_801E1BD4, the four Singleton
+            # accessors and Create therefore differ from the original object's; these extras set
+            # aside, the remaining variables keep the original's order.
+            # Data: .rodata, .data, .sdata and .sdata2 agree with the original on every byte and
+            # relocation the candidate has; the original ends .rodata with 2, .data with 4 and
+            # .sdata2 with 4 bytes of padding, and the candidate's .sdata2 is writable.
+            Object(NonMatching, "Game/GameSystem.cpp", cflags=cflags_game_cpp),
+            # The constructor of UnkObject_801E29CC and its Singleton pointer; the original file
+            # name is unknown.
+            Object(Matching, "Game/fn_801E29CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LineTarget.cpp", cflags=cflags_game_cpp),
             # NonMatching: 23 of the 24 functions are identical in every word and relocation in USA
             # (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). fn_801E3404 (393 words) has 2 paired
