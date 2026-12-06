@@ -72,14 +72,14 @@ bool UnkCenFile_80329514::Update(float time) {
             } else if (lbl_8057D6A0.field_0xA8.field_0xA) {
                 lbl_80580218 = fn_800CBAA4()
                                    ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
-                                   .field_0x60[1]
+                                   .field_0x50[1]
                                    .position;
             } else {
                 int point =
                     lbl_8057D6A0.field_0xA8.field_0x9 ? 1 : lbl_8057D6A0.field_0xA8.field_0x1C;
                 lbl_80580218 = fn_800CBAA4()
                                    ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
-                                   .field_0x60[point]
+                                   .field_0x50[point]
                                    .position;
             }
         } else if (points != NULL) {

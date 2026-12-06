@@ -1,0 +1,670 @@
+/* TGameDefaultParam (class name from the boost::bind type name that its constructor records): the
+ * reader of a parameter file (behaviour in the header; its caller reads two in turn). No string
+ * in this unit names its source file, so it keeps a placeholder name. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first).
+ *
+ * The handlers that read a word from the line copy the text after the colon into a 0x20-byte
+ * buffer with strncpy and then search it with strstr: a value of 0x20 characters or more leaves
+ * the buffer without a terminator, so the file's values must be shorter. */
+#include "Game/TGameDefaultParam.h"
+#include <cstring>
+#include "Game/UnkActor_800740E4.h"
+#include "Game/UnkFileManager_800371D8.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkObject_800B74B4.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "boost/bind.hpp"
+#include <dolphin/os.h>
+
+/* Copies the value of the current line into buffer and returns true; returns false when the line
+ * has no ':' or the character right after the first ':' is a NUL or '\n' (a line end after spaces
+ * still gives true with that line end as the value). The value starts after the
+ * character that follows the first ':' and any spaces after that character; strncpy copies at
+ * most 0x20 characters of it (inferred helper: the handlers inline the same code). */
+inline bool ReadValue(const char *text, char *buffer) {
+    for (; *text != '\0'; text++) {
+        if (*text == ':') {
+            text++;
+
+            for (;;) {
+                if (*text == '\0') {
+                    return false;
+                }
+
+                if (*text == '\n') {
+                    return false;
+                }
+
+                if (*++text != ' ') {
+                    break;
+                }
+            }
+
+            strncpy(buffer, text, 0x20);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+TGameDefaultParam::TGameDefaultParam() {
+    typedef UnkHandler_801E19E0::Function Function;
+
+    fn_801E02BC(0, "ROM ", Function(boost::bind(&TGameDefaultParam::fn_801DFC2C, this, _1)));
+    fn_801E02BC(1, "DEBUGWHO ", Function(boost::bind(&TGameDefaultParam::fn_801DFC28, this, _1)));
+    fn_801E02BC(2, "PLAYER ", Function(boost::bind(&TGameDefaultParam::fn_801DFB0C, this, _1)));
+    fn_801E02BC(3, "PREDVDLIST ", Function(boost::bind(&TGameDefaultParam::fn_801DFAA8, this, _1)));
+    fn_801E02BC(4, "HEAPINFO ", Function(boost::bind(&TGameDefaultParam::fn_801DFA44, this, _1)));
+    fn_801E02BC(5, "LOGFILE ", Function(boost::bind(&TGameDefaultParam::fn_801DF9E0, this, _1)));
+    fn_801E02BC(6, "LOGREPORT ", Function(boost::bind(&TGameDefaultParam::fn_801DF9DC, this, _1)));
+    fn_801E02BC(7, "STARTSPD ", Function(boost::bind(&TGameDefaultParam::fn_801DF914, this, _1)));
+    fn_801E02BC(8, "STARTDEMO ", Function(boost::bind(&TGameDefaultParam::fn_801DF898, this, _1)));
+    fn_801E02BC(9, "LANGUAGE ", Function(boost::bind(&TGameDefaultParam::fn_801DF6F8, this, _1)));
+    fn_801E02BC(10, "SPEECH ", Function(boost::bind(&TGameDefaultParam::fn_801DF5A8, this, _1)));
+    fn_801E02BC(11, "RANK_H ", Function(boost::bind(&TGameDefaultParam::fn_801DF4F0, this, _1)));
+    fn_801E02BC(12, "RANK_N ", Function(boost::bind(&TGameDefaultParam::fn_801DF4C8, this, _1)));
+    fn_801E02BC(13, "RANK_D ", Function(boost::bind(&TGameDefaultParam::fn_801DF4A0, this, _1)));
+    fn_801E02BC(14, "GOALEVENTPOS_H ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF3B0, this, _1)));
+    fn_801E02BC(15, "GOALEVENTPOS_N ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF388, this, _1)));
+    fn_801E02BC(16, "GOALEVENTPOS_D ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF360, this, _1)));
+    fn_801E02BC(17, "GOALEVENTPOS_X ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF2A4, this, _1)));
+    fn_801E02BC(18, "START2P ", Function(boost::bind(&TGameDefaultParam::fn_801DF1E8, this, _1)));
+    fn_801E02BC(19, "MISSIONCOUNT_H ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF0A8, this, _1)));
+    fn_801E02BC(20, "MISSIONCOUNT_N ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF080, this, _1)));
+    fn_801E02BC(21, "MISSIONCOUNT_D ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF058, this, _1)));
+    fn_801E02BC(22, "CHECKSIZE ", Function(boost::bind(&TGameDefaultParam::fn_801DEFC0, this, _1)));
+    fn_801E02BC(23, "MIPMAPK ", Function(boost::bind(&TGameDefaultParam::fn_801DEF34, this, _1)));
+    fn_801E02BC(24, "REGION ", Function(boost::bind(&TGameDefaultParam::fn_801DEE34, this, _1)));
+    fn_801E02BC(25, "AREA ", Function(boost::bind(&TGameDefaultParam::fn_801DED34, this, _1)));
+    fn_801E02BC(26, "MISSIONCOUNT_HARD ",
+                Function(boost::bind(&TGameDefaultParam::fn_801DF030, this, _1)));
+}
+
+TGameDefaultParam::~TGameDefaultParam() {}
+
+/* Gives key index the name and the handler (index is not checked: 0 to 26). */
+void TGameDefaultParam::fn_801E02BC(int index, const char *name,
+                                    const UnkHandler_801E19E0::Function &function) {
+    field_0x2C54[index].m_name = name;
+    field_0x2C54[index].m_handler = function;
+}
+
+/* Clears the first 0x10 bytes and the records, then sets every record's field_0xA4 to
+ * lbl_805F1C08. */
+void TGameDefaultParam::fn_801E0258() {
+    memset(&field_0x0, 0, 0x10);
+    memset(field_0x10, 0, sizeof(field_0x10));
+
+    for (int i = 0; i < 59; i++) {
+        field_0x10[i].field_0xA4 = lbl_805F1C08;
+    }
+}
+
+/* Reads the file at path with fn_8004509C (fn_800371D8's manager) and returns false when that
+ * returns null. Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the
+ * end of the data, releases the data with fn_80049B34 and returns true; when field_0x0 is 5
+ * (TGS) it also sets the text language to 0 and passes 0 and false to fn_801DF6A0. The data is not
+ * terminated here: its last line must end within the data with a NUL, '\n' or '\r', since
+ * fn_801DFFB4 scans each line up to one of those. */
+bool TGameDefaultParam::fn_801E0194(const char *path) {
+    u32 size;
+    char *data = (char *)fn_8004509C(fn_800371D8(), path, &size);
+
+    if (data == 0) {
+        return false;
+    }
+
+    field_0x2E04 = data;
+
+    while (field_0x2E04 != 0) {
+        field_0x2E04 = fn_801DFFB4();
+
+        if (field_0x2E04 >= data + size) {
+            break;
+        }
+    }
+
+    fn_80049B34(data);
+
+    switch (field_0x0) {
+    case 5:
+        lbl_805EE180 = 0;
+        lbl_8057D6A0.field_0x58.field_0x0 = 0;
+        lbl_8057D6A0.field_0x58.fn_801DF6A0(0, false);
+        break;
+    }
+
+    return true;
+}
+
+/* Ends the current line at its first '\n' or '\r' (or keeps its NUL) and returns the address after
+ * that character. A line that starts with '[' selects the record: none for "[ALL]", otherwise the
+ * record whose stage name in lbl_804C4A18 equals the text between the '[' and the first ']' (none
+ * when no name matches). Any other line that does not start with '#' calls the handler of the
+ * first key whose name it contains. */
+char *TGameDefaultParam::fn_801DFFB4() {
+    char *line = field_0x2E04;
+    int length = 0;
+    char c;
+
+    /* Each character is stored back in place (the original's stb at USA (GUPE8P) 0x801DFFD8). */
+    for (char *p = line; (c = *p) != '\0' && c != '\n' && c != '\r'; p++) {
+        *p = c;
+        length++;
+    }
+
+    line[length] = '\0';
+    char *next = line + length + 1;
+
+    if (field_0x2E04[0] == '[') {
+        field_0x2C50 = -1;
+
+        if (strcmp(field_0x2E04, "[ALL]") != 0) {
+            for (char *text = field_0x2E04; *text != '\0'; text++) {
+                if (*text == ']') {
+                    *text = '\0';
+                    break;
+                }
+            }
+
+            for (int i = 0; i < 0x3B; i++) {
+                /* Matching workaround: a call of fn_800B74B4 whose result is unused and an
+                 * indexing of the table stand for a lookup through the object
+                 * (fn_800B74B4()->record(i), inferred), as in folderStoryRoute's fn_800BB3B4; the
+                 * original tests the record's address for null. Revisit when UnkObject_800B74B4
+                 * is defined. */
+                fn_800B74B4();
+                const UnkRecord_80176C3C *record = &lbl_804C4A18[i];
+
+                if (record != 0 && strcmp(field_0x2E04 + 1, record->field_0x4) == 0) {
+                    field_0x2C50 = i;
+                    return next;
+                }
+            }
+        }
+    } else {
+        for (int i = 0; i < 27; i++) {
+            if (field_0x2E04[0] != '#' && strstr(field_0x2E04, field_0x2C54[i].m_name) != 0) {
+                field_0x2C54[i].m_handler(this);
+                return next;
+            }
+        }
+
+        /* The result is not used. */
+        if (field_0x2E04[0] != '#') {
+            strstr(field_0x2E04, ":");
+        }
+    }
+
+    return next;
+}
+
+/* Reads one decimal number from text into value and returns the address after it, or null when a
+ * '\n' or a NUL comes before the first digit or '-'. A leading '-' negates the number; a number
+ * that starts with "0x" is read in base 16, but only with the digits 0 to 9. */
+const char *TGameDefaultParam::fn_801DFE78(int *value, const char *text) {
+    while (!(*text >= '0' && *text <= '9') && *text != '-') {
+        if (*text == '\n') {
+            return 0;
+        }
+
+        if (*text == '\0') {
+            return 0;
+        }
+
+        text++;
+    }
+
+    bool negative = false;
+
+    if (*text == '-') {
+        negative = true;
+        text++;
+    }
+
+    if (text[0] == '0' && text[1] == 'x') {
+        text += 2;
+        *value = 0;
+
+        while (*text >= '0' && *text <= '9') {
+            *value = *value * 16 + (*text - '0');
+            text++;
+        }
+
+        if (negative) {
+            *value *= -1;
+        }
+
+        return text;
+    }
+
+    *value = 0;
+
+    while (*text >= '0' && *text <= '9') {
+        *value = *value * 10 + (*text - '0');
+        text++;
+    }
+
+    if (negative) {
+        *value *= -1;
+    }
+
+    return text;
+}
+
+/* Reads count numbers after the first ':' of the current line into values; returns false when the
+ * line has no ':' or fewer numbers (values then holds the ones read). */
+bool TGameDefaultParam::fn_801DFDEC(int *values, int count) {
+    const char *text = strstr(field_0x2E04, ":");
+
+    if (text == 0) {
+        return false;
+    }
+
+    for (int i = 0; i < count; i++) {
+        text = fn_801DFE78(&values[i], text);
+
+        if (text == 0) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/* ROM */
+void TGameDefaultParam::fn_801DFC2C(TGameDefaultParam *param) {
+    char text[0x20];
+
+    if (ReadValue(field_0x2E04, text)) {
+        if (strstr(text, "DEVELOP") != 0) {
+            field_0x0 = 0;
+        } else if (strstr(text, "TEST") != 0) {
+            field_0x0 = 1;
+        } else if (strstr(text, "1ST") != 0) {
+            field_0x0 = 2;
+        } else if (strstr(text, "E3Media") != 0) {
+            field_0x0 = 3;
+        } else if (strstr(text, "E3Title") != 0) {
+            field_0x0 = 4;
+        } else if (strstr(text, "TGS") != 0) {
+            field_0x0 = 5;
+        } else if (strstr(text, "ALPHA") != 0) {
+            field_0x0 = 6;
+        } else if (strstr(text, "BETA") != 0) {
+            field_0x0 = 7;
+        } else if (strstr(text, "FINAL") != 0) {
+            field_0x0 = 8;
+        }
+    }
+}
+
+/* DEBUGWHO */
+void TGameDefaultParam::fn_801DFC28(TGameDefaultParam *param) {}
+
+/* PLAYER: the entry index (0 or 1, not checked) and six numbers for field_0x0 and field_0xC of the
+ * selected record's entry. */
+void TGameDefaultParam::fn_801DFB0C(TGameDefaultParam *param) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[7];
+
+    if (record != 0 && fn_801DFDEC(values, 7)) {
+        UnkStart_801E1A68 *start = &record->field_0x0[values[0]];
+
+        start->field_0x0.x = values[1];
+        start->field_0x0.y = values[2];
+        start->field_0x0.z = values[3];
+        start->field_0xC.x = values[4];
+        start->field_0xC.y = values[5];
+        start->field_0xC.z = values[6];
+    }
+}
+
+/* PREDVDLIST */
+void TGameDefaultParam::fn_801DFAA8(TGameDefaultParam *param) {
+    int value;
+
+    if (fn_801DFDEC(&value, 1)) {
+        if (value == 0) {
+            field_0xC = false;
+        } else if (value == 1) {
+            field_0xC = true;
+        }
+    }
+}
+
+/* HEAPINFO */
+void TGameDefaultParam::fn_801DFA44(TGameDefaultParam *param) {
+    int value;
+
+    if (fn_801DFDEC(&value, 1)) {
+        if (value == 0) {
+            field_0xD = false;
+        } else if (value == 1) {
+            field_0xD = true;
+        }
+    }
+}
+
+/* LOGFILE */
+void TGameDefaultParam::fn_801DF9E0(TGameDefaultParam *param) {
+    int value;
+
+    if (fn_801DFDEC(&value, 1)) {
+        if (value == 0) {
+            field_0xE = false;
+        } else if (value == 1) {
+            field_0xE = true;
+        }
+    }
+}
+
+/* LOGREPORT */
+void TGameDefaultParam::fn_801DF9DC(TGameDefaultParam *param) {}
+
+/* STARTSPD: the entry index (0 or 1, not checked) and three numbers for field_0x18 of the selected
+ * record's entry. */
+void TGameDefaultParam::fn_801DF914(TGameDefaultParam *param) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[4];
+
+    if (record != 0 && fn_801DFDEC(values, 4)) {
+        UnkStart_801E1A68 *start = &record->field_0x0[values[0]];
+
+        start->field_0x18.x = values[1];
+        start->field_0x18.y = values[2];
+        start->field_0x18.z = values[3];
+    }
+}
+
+/* STARTDEMO: the entry index (0 or 1, not checked) and whether field_0x24 of the selected record's
+ * entry is set (any number but 0). */
+void TGameDefaultParam::fn_801DF898(TGameDefaultParam *param) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[2];
+
+    if (record != 0 && fn_801DFDEC(values, 2)) {
+        record->field_0x0[values[0]].field_0x24 = values[1] != 0;
+    }
+}
+
+/* LANGUAGE: the text language, stored in lbl_805EE180 and at 0x58 of lbl_8057D6A0. The USA and
+ * Japan releases (USA (GUPE8P) 0x801DF6F8, Japan (GUPJ8P) 0x801DFA5C) take it from the value:
+ * 0 to 5 for JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN and ITALIAN. The PAL release (GUPP8P,
+ * 0x801DFA98) reads the value but takes the language from OSGetLanguage instead (ENGLISH for a
+ * language it does not list). */
+void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
+    char text[0x20];
+
+    if (ReadValue(field_0x2E04, text)) {
+#if defined(VERSION_GUPP8P)
+        /* OSGetLanguage's numbers: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian. */
+        switch (OSGetLanguage()) {
+        case 0:
+            lbl_805EE180 = 1;
+            lbl_8057D6A0.field_0x58.field_0x0 = 1;
+            break;
+        case 3:
+            lbl_805EE180 = 3;
+            lbl_8057D6A0.field_0x58.field_0x0 = 3;
+            break;
+        case 2:
+            lbl_805EE180 = 2;
+            lbl_8057D6A0.field_0x58.field_0x0 = 2;
+            break;
+        case 1:
+            lbl_805EE180 = 4;
+            lbl_8057D6A0.field_0x58.field_0x0 = 4;
+            break;
+        case 4:
+            lbl_805EE180 = 5;
+            lbl_8057D6A0.field_0x58.field_0x0 = 5;
+            break;
+        default:
+            lbl_805EE180 = 1;
+            lbl_8057D6A0.field_0x58.field_0x0 = 1;
+            break;
+        }
+#else
+        if (strstr(text, "JAPANESE") != 0) {
+            lbl_805EE180 = 0;
+            lbl_8057D6A0.field_0x58.field_0x0 = 0;
+        } else if (strstr(text, "ENGLISH") != 0) {
+            lbl_805EE180 = 1;
+            lbl_8057D6A0.field_0x58.field_0x0 = 1;
+        } else if (strstr(text, "SPANISH") != 0) {
+            lbl_805EE180 = 3;
+            lbl_8057D6A0.field_0x58.field_0x0 = 3;
+        } else if (strstr(text, "FRENCH") != 0) {
+            lbl_805EE180 = 2;
+            lbl_8057D6A0.field_0x58.field_0x0 = 2;
+        } else if (strstr(text, "GERMAN") != 0) {
+            lbl_805EE180 = 4;
+            lbl_8057D6A0.field_0x58.field_0x0 = 4;
+        } else if (strstr(text, "ITALIAN") != 0) {
+            lbl_805EE180 = 5;
+            lbl_8057D6A0.field_0x58.field_0x0 = 5;
+        }
+#endif
+    }
+}
+
+void UnkLanguage_801DF6A0::fn_801DF6A0(s32 voice, bool noReload) {
+    if (!noReload) {
+        fn_801D4C5C(fn_80053164());
+        fn_801D654C(fn_80053164());
+        field_0x4 = voice;
+        fn_801D656C(fn_80053164());
+    } else {
+        field_0x4 = voice;
+    }
+}
+
+/* SPEECH: the voice language, 0 for JAPANESE and 1 for ENGLISH (fn_801DF6A0 with noReload true). */
+void TGameDefaultParam::fn_801DF5A8(TGameDefaultParam *param) {
+    char text[0x20];
+
+    if (ReadValue(field_0x2E04, text)) {
+        if (strstr(text, "JAPANESE") != 0) {
+            lbl_8057D6A0.field_0x58.fn_801DF6A0(0, true);
+        } else if (strstr(text, "ENGLISH") != 0) {
+            lbl_8057D6A0.field_0x58.fn_801DF6A0(1, true);
+        }
+    }
+}
+
+/* Reads four numbers into field_0x0 of element index of the selected record's field_0x50 (index
+ * 0 to 2; the second parameter is not read). */
+void TGameDefaultParam::fn_801DF518(int index, int unused) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[4];
+
+    if (record != 0 && fn_801DFDEC(values, 4)) {
+        for (int i = 0; i < 4; i++) {
+            record->field_0x50[index].field_0x0[i] = values[i];
+        }
+    }
+}
+
+/* RANK_H */
+void TGameDefaultParam::fn_801DF4F0(TGameDefaultParam *param) {
+    fn_801DF518(2, 0xF);
+}
+
+/* RANK_N */
+void TGameDefaultParam::fn_801DF4C8(TGameDefaultParam *param) {
+    fn_801DF518(1, 0xF);
+}
+
+/* RANK_D */
+void TGameDefaultParam::fn_801DF4A0(TGameDefaultParam *param) {
+    fn_801DF518(0, 0x10);
+}
+
+/* Reads three numbers into the position of element index of the selected record's field_0x50
+ * (index 0 to 2; the second parameter is not read). */
+void TGameDefaultParam::fn_801DF3D8(int index, int unused) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[3];
+
+    if (record != 0 && fn_801DFDEC(values, 3)) {
+        record->field_0x50[index].position.x = values[0];
+        record->field_0x50[index].position.y = values[1];
+        record->field_0x50[index].position.z = values[2];
+    }
+}
+
+/* GOALEVENTPOS_H */
+void TGameDefaultParam::fn_801DF3B0(TGameDefaultParam *param) {
+    fn_801DF3D8(2, 0xF);
+}
+
+/* GOALEVENTPOS_N */
+void TGameDefaultParam::fn_801DF388(TGameDefaultParam *param) {
+    fn_801DF3D8(1, 0xF);
+}
+
+/* GOALEVENTPOS_D */
+void TGameDefaultParam::fn_801DF360(TGameDefaultParam *param) {
+    fn_801DF3D8(0, 0x10);
+}
+
+/* GOALEVENTPOS_X */
+void TGameDefaultParam::fn_801DF2A4(TGameDefaultParam *param) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[3];
+
+    if (record != 0 && fn_801DFDEC(values, 3)) {
+        record->field_0xA8.x = values[0];
+        record->field_0xA8.y = values[1];
+        record->field_0xA8.z = values[2];
+    }
+}
+
+/* START2P */
+void TGameDefaultParam::fn_801DF1E8(TGameDefaultParam *param) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int values[3];
+
+    if (record != 0 && fn_801DFDEC(values, 3)) {
+        record->field_0xB4.x = values[0];
+        record->field_0xB4.y = values[1];
+        record->field_0xB4.z = values[2];
+    }
+}
+
+/* Reads two numbers into the words at 0x8 and 0xC of an entry of fn_8006D6A8's mission table,
+ * when it has the entry. The mission id is the selected stage record's field_0x40 in lbl_804C4A18
+ * when id is 0x1A, otherwise the one that fn_80176BE4 returns for level (0 to 2) of that record. */
+void TGameDefaultParam::fn_801DF0D0(int level, int id) {
+    int values[2];
+
+    if ((field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50]) != 0 && fn_801DFDEC(values, 2)) {
+        int mission;
+        const UnkRecord_8016C508 *entry;
+
+        if (id != 0x1A) {
+            mission = fn_80176BE4(fn_800B74B4(), field_0x2C50, level);
+            entry = fn_8006D6A8()->field_0x30.fn_8016C3D8(mission);
+        } else {
+            /* Matching workaround: as in fn_801DFFB4, an unused call of fn_800B74B4 and an
+             * indexing of the table stand for a lookup through the object (inferred). Revisit
+             * when UnkObject_800B74B4 is defined. */
+            int stage = field_0x2C50;
+
+            fn_800B74B4();
+            mission = lbl_804C4A18[stage].field_0x40;
+            entry = fn_8006D6A8()->field_0x30.fn_8016C3D8(mission);
+        }
+
+        if (entry != 0) {
+            UnkRecord_8016C508 record = *entry;
+
+            record.field_0x8 = values[0];
+            record.field_0xC = values[1];
+            fn_8006D6A8()->field_0x30.fn_8016C2AC(mission, record);
+        }
+    }
+}
+
+/* MISSIONCOUNT_H */
+void TGameDefaultParam::fn_801DF0A8(TGameDefaultParam *param) {
+    fn_801DF0D0(2, 0x13);
+}
+
+/* MISSIONCOUNT_N */
+void TGameDefaultParam::fn_801DF080(TGameDefaultParam *param) {
+    fn_801DF0D0(1, 0x14);
+}
+
+/* MISSIONCOUNT_D */
+void TGameDefaultParam::fn_801DF058(TGameDefaultParam *param) {
+    fn_801DF0D0(0, 0x15);
+}
+
+/* MISSIONCOUNT_HARD */
+void TGameDefaultParam::fn_801DF030(TGameDefaultParam *param) {
+    fn_801DF0D0(1, 0x1A);
+}
+
+/* CHECKSIZE: only when no record is selected. */
+void TGameDefaultParam::fn_801DEFC0(TGameDefaultParam *param) {
+    int value;
+
+    if (field_0x2C50 == -1 && fn_801DFDEC(&value, 1)) {
+        if (value == 0) {
+            field_0xF = false;
+        } else if (value == 1) {
+            field_0xF = true;
+        }
+    }
+}
+
+/* MIPMAPK */
+void TGameDefaultParam::fn_801DEF34(TGameDefaultParam *param) {
+    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    int value;
+
+    if (record != 0 && fn_801DFDEC(&value, 1)) {
+        record->field_0xA4 = 0.1f * value;
+    }
+}
+
+/* REGION */
+void TGameDefaultParam::fn_801DEE34(TGameDefaultParam *param) {
+    char text[0x20];
+
+    if (ReadValue(field_0x2E04, text)) {
+        if (strstr(text, "NTSC") != 0) {
+            field_0x4 = 0;
+        } else if (strstr(text, "PAL60") != 0) {
+            field_0x4 = 1;
+        } else if (strstr(text, "PAL50") != 0) {
+            field_0x4 = 2;
+        }
+    }
+}
+
+/* AREA */
+void TGameDefaultParam::fn_801DED34(TGameDefaultParam *param) {
+    char text[0x20];
+
+    if (ReadValue(field_0x2E04, text)) {
+        if (strstr(text, "JP") != 0) {
+            field_0x8 = 0;
+        } else if (strstr(text, "US") != 0) {
+            field_0x8 = 1;
+        } else if (strstr(text, "EU") != 0) {
+            field_0x8 = 2;
+        }
+    }
+}

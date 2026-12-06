@@ -1748,6 +1748,14 @@ Game/CommonBomb.cpp:
 	.sbss       start:0x805EFF90 end:0x805EFFA0
 	.sdata2     start:0x805F6540 end:0x805F6560
 
+Game/fn_801DED34.cpp:
+	.text       start:0x801DF098 end:0x801E1F38
+	.rodata     start:0x804D14B0 end:0x804D1710
+	.data       start:0x8053DC80 end:0x8053DE18
+	.sdata      start:0x805E92C0 end:0x805E92D8
+	.sbss       start:0x805EFFA0 end:0x805EFFB0
+	.sdata2     start:0x805F6568 end:0x805F6650
+
 Game/fn_801DDDD4.cpp:
 	.text       start:0x801DE138 end:0x801DE200
 	.rodata     start:0x804D1310 end:0x804D1458
