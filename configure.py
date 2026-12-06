@@ -1460,6 +1460,12 @@ config.libs = [
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
+            # All 3 functions and .rodata[0x1C:]/.data/.sdata/.sdata2 match across all three
+            # regions; kept NonMatching solely for the unrecovered 0x1C-byte all-zero .rodata
+            # prefix before CharaColliBaseCharInfo's RTTI name (same shared residual as Gong,
+            # CircusPole, ElecCoreWall, StretchGrass and Vine), which shifts the 9 .rodata
+            # string-base immediates in PJSCameraFactory::PJSCameraFactory by +0x1C.
+            Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
