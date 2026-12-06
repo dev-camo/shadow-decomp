@@ -43,8 +43,17 @@ class UnkGameTime_801E45A4 {
 };
 CHECK_SIZEOF(UnkGameTime_801E45A4, 0xC);
 
-/* Formats the per-region build date and time strings into buffer and returns buffer. Requires
- * buffer to be non-null with room for at least 21 bytes (including NUL). */
-extern "C" char *fn_801E4700(char *buffer);
+/* A 0x40-byte text buffer holding the build date and time (placeholder name, after its
+ * constructor; the size is that of the static object in the game-data file). The constructor
+ * (USA (GUPE8P) 0x801E4700) formats the per-region date and time strings into m_text (20
+ * characters and the terminator). The game-data file constructs the only one as the static
+ * object of a singleton, which is what makes that function the constructor. */
+class UnkBuildDate_801E4700 {
+  public:
+    UnkBuildDate_801E4700();
+
+    /* 0x00 */ char m_text[0x40];
+};
+CHECK_SIZEOF(UnkBuildDate_801E4700, 0x40);
 
 #endif

@@ -1,12 +1,12 @@
 /* Advertise (base GameSystem; class and base names from RTTI; file name inferred from Advertise). */
-#include "Game/GameSystem.h"
+#include "Game/Advertise.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkLayer_8004DFB0.h"
+#include "Game/UnkManager_801D3140.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "layout_check.h"
-#include <vector>
 
 namespace AdvReal {
 
@@ -20,51 +20,12 @@ CHECK_SIZEOF(AdvFolder, 0x28);
 
 } // namespace AdvReal
 
-/* 0xC-byte POD entry stored in UnkManager_801D3140's std::vector (element size 0xC from
- * vector::max_size() = 0x15555555 and the 3-word copy in allocator::construct; fields unknown). */
-struct UnkEntry_801D3140 {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u32 field_0x8;
-};
-CHECK_SIZEOF(UnkEntry_801D3140, 0xC);
-
-/* 0xC-byte singleton container holding a std::vector<UnkEntry_801D3140> reserved to 16 entries
- * (placeholder name; original class name unknown). */
-class UnkManager_801D3140 {
-  public:
-    UnkManager_801D3140() {
-        m_entries.reserve(0x10);
-    }
-    ~UnkManager_801D3140() {}
-
-    /* 0x00 */ std::vector<UnkEntry_801D3140> m_entries;
-};
-CHECK_SIZEOF(UnkManager_801D3140, 0xC);
-
 extern "C" {
 void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
 void fn_802062FC(void *record);
 void fn_8025D6FC(UnkManager_801D3140 *manager);
 void fn_802BEB90(void);
 }
-
-/* Class name and GameSystem base from RTTI; member names are inferred. Note that the constructor
- * leaves m_task and m_finished uninitialized; UnkSlot1 clears m_finished and assigns m_task only
- * when lbl_8057D6A0.field_0x38 is in 6..8. */
-class Advertise : public GameSystem {
-  public:
-    Advertise();
-    virtual ~Advertise();
-    virtual bool UnkSlot1();
-    virtual int UnkSlot2();
-    virtual bool UnkSlot3();
-    virtual void UnkSlot4();
-
-    /* 0x04 */ Task *m_task;
-    /* 0x08 */ u8 m_finished;
-};
-CHECK_SIZEOF(Advertise, 0xC);
 
 Advertise::Advertise() {
     fn_802BEB90();

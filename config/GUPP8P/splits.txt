@@ -1834,6 +1834,11 @@ Game/fn_801E4F70.cpp:
 	.data       start:0x8053EAB8 end:0x8053ECB0
 	.sdata2     start:0x805F7108 end:0x805F7110
 
+Game/fn_801E5840.cpp:
+	.text       start:0x801E5B50 end:0x801E73A4
+	.bss        start:0x80584980 end:0x80584B60
+	.sbss       start:0x805F0AA8 end:0x805F0B08
+
 Game/Target.cpp:
 	.text       start:0x801E73A4 end:0x801E79AC
 	.rodata     start:0x804D3790 end:0x804D3808

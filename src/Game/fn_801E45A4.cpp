@@ -5,17 +5,14 @@
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
-/* Formats the per-region build date and time strings into buffer and returns buffer. Requires
- * buffer to be non-null with room for at least 21 bytes (including NUL). */
-extern "C" char *fn_801E4700(char *buffer) {
+UnkBuildDate_801E4700::UnkBuildDate_801E4700() {
 #if defined(VERSION_GUPE8P)
-    sprintf(buffer, "%s %s", "Oct 10 2005", "23:48:24");
+    sprintf(m_text, "%s %s", "Oct 10 2005", "23:48:24");
 #elif defined(VERSION_GUPJ8P)
-    sprintf(buffer, "%s %s", "Oct 16 2005", "15:45:51");
+    sprintf(m_text, "%s %s", "Oct 16 2005", "15:45:51");
 #elif defined(VERSION_GUPP8P)
-    sprintf(buffer, "%s %s", "Oct 20 2005", "11:17:41");
+    sprintf(m_text, "%s %s", "Oct 20 2005", "11:17:41");
 #endif
-    return buffer;
 }
 
 /* Zeroes all members. */
