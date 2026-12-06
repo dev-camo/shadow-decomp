@@ -158,12 +158,20 @@ void *fn_80177F38(void);
 void fn_801E59C4(void);
 void fn_801E5860(UnkObject_801E59B8 *object);
 void fn_801E590C(UnkObject_801E59B8 *object, int kind);
-void fn_80203A10(UnkRecord_80203A10 *record, int count, float time);
+/* fn_80203A10 and fn_80336FF8 take the start of a record inside lbl_8057D6A0 whose type is not
+ * recovered, so the parameter stays opaque (fn_801E1BD4 is the only caller in this build).
+ * fn_80203A10's record starts at field_0xC and reaches its offset 0x20 (global 0xC-0x2F): it stores
+ * its count in the first word, raises it to at least 1 and stores the products of its time and the
+ * floats at record 0x10 and 0x18 in the floats at 0xC, 0x14, 0x1C and 0x20. fn_80336FF8's record
+ * starts at field_0x88 and reaches its offset 0x18 (global 0x88-0xA3): it adds 1 to the first word
+ * and, when its flag is false, to the next two as well, and updates the floats at record 0xC to
+ * 0x18 (behaviour from their bodies). The global declares those members one by one. */
+void fn_80203A10(void *record, int count, float time);
 void fn_802BE410(UnkObject_802BE4C0 *object);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
 void fn_8032BB78(bool arg0);
-void fn_80336FF8(UnkRecord_80336FF8 *record, u8 flag);
+void fn_80336FF8(void *record, u8 flag);
 void fn_80349F24(UnkObject_80051734 *object);
 void fn_80349F28(UnkObject_80051734 *object);
 void fn_8034B4F4(void *object);
@@ -421,6 +429,9 @@ bool fn_801E21E4(void) {
  * manager and asks UnkSlot2 whether the GameSystem has ended; when it has, the GameSystem is
  * deleted, the tasks are updated three more times and fn_801E5860 creates the next one.
  *
+ * g_unk805EF9A8 is used without a null test, so a live current GameSystem must exist before the
+ * first call (fn_801E2234 has fn_801E590C create it).
+ *
  * Original behaviour: when UnkSlot3 returns false, the function loops forever. */
 bool fn_801E1EB8(void) {
     fn_8032BB78(lbl_8057D6A0.field_0x82 == 0);
@@ -494,7 +505,10 @@ static inline u64 RoundUpToPeriod(u64 time, int period) {
  * time since the previous call in l_measuredFrameTime, both in seconds, and replaces both with
  * l_fixedFrameTime when that is above 0. l_frameTime is then limited to the range from one period
  * to field_0x34 periods and passed to fn_80203A10 with the number of periods of the difference.
- * The first call takes the current time as the previous frame's time. */
+ * The first call takes the current time as the previous frame's time. field_0x50 must hold a
+ * valid refresh rate before the first call (above 0 and small enough to give a period of at least
+ * 1): the period is computed from 1 / field_0x50 and then used as an integer divisor, and
+ * UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
 void fn_801E1BD4(void) {
     /* Set until the first call has taken the current time as the previous frame's. */
     static bool first = true;
@@ -541,7 +555,6 @@ void fn_801E1BD4(void) {
         l_frameTime = min_time;
     }
 
-    fn_80203A10(reinterpret_cast<UnkRecord_80203A10 *>(&lbl_8057D6A0.field_0xC), elapsed / period,
-                l_frameTime);
-    fn_80336FF8(reinterpret_cast<UnkRecord_80336FF8 *>(&lbl_8057D6A0.field_0x88), lbl_805EE1DC);
+    fn_80203A10(&lbl_8057D6A0.field_0xC, elapsed / period, l_frameTime);
+    fn_80336FF8(&lbl_8057D6A0.field_0x88, lbl_805EE1DC);
 }
