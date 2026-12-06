@@ -99,19 +99,17 @@ void fn_80051C80(int kind);
 void fn_80051CC8(int kind);
 /* Build the parameters for a bullet of weapon from the position of matrix with the second
  * constructor above, arg as arg4 and arg2 0 when the weapon's owner locks and its field_0x5C is 1,
- * otherwise 1 (behaviour from their bodies). The direction is matrix applied to a constant vector
- * (fn_8040B618) for fn_80069424, and the normalised difference target - position for
- * fn_80069298. The by-value return, the pointer, const and reference spellings and the parameter
- * names are inferred. Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC
- * computes arg2 with the same rule in its own body, so the three may share an unidentified inline
- * helper. */
+ * otherwise 1 (behaviour from their bodies). Both require a non-null live weapon and a valid
+ * non-null matrix (both dereference matrix and call weapon->GetOwner() without null checks). The
+ * direction is matrix applied to a constant vector (fn_8040B618) for fn_80069424, and the
+ * normalised difference target - position for fn_80069298. The by-value return, the pointer, const
+ * and reference spellings and the parameter names are inferred.
+ * Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC computes arg2 with the same rule in its own body, so
+ * the three may share an unidentified inline helper. */
 UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const Fn8040Vector3 &arg);
 UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
-/* As fn_80069424 without arg: the same position, direction and arg2, passed to the constructor at
- * 0x80051FC8 (the third above), which fills 0x28 itself (behaviour from its body; the by-value
- * return and the pointer and const spellings are inferred, as for fn_80069424). */
 /* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA 0x80051AC8). */
 float fn_80051AC8(int kind);
 /* Initializes the 12-byte field_0x38 subobject of UnkParams_80051D10 (USA 0x80051EB4); requires
@@ -121,11 +119,15 @@ void fn_80051EB4(void *subobject);
 int fn_800690D8(void);
 void fn_800690E0(void);
 /* Builds bullet parameters for a lock-on weapon from matrix and target (USA 0x800690E4); requires
- * non-null weapon and matrix (both are dereferenced unconditionally). */
+ * a non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
 UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const boost::shared_ptr<Weapon::LockonTarget> &target);
 /* Copies the 12-byte field_0x38 subobject between UnkParams_80051D10 / WeaponLaserBase (USA 0x80221160). */
 void fn_80221160(void *dst, const void *src);
+/* As fn_80069424 without arg: the same position, direction and arg2, passed to the constructor at
+ * 0x80051FC8 (the third above), which fills 0x28 itself (behaviour from its body; the by-value
+ * return and the pointer and const spellings are inferred, as for fn_80069424). Requires a
+ * non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
 UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix);
 }
 
