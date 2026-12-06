@@ -15,6 +15,10 @@ static const Fn8040Vector3 s_defaultBoxSize(30.0f, 15.0f, 20.0f);
 
 namespace CommandCollision {
 
+/* Matching workaround: defined inline here rather than in include/Game/CommandCollision.h so
+ * CommandCollision.cpp emits the recovered weak/inline bodies without shifting anonymous @NNN
+ * numbering in other translation units that include CommandCollision.h (such as BKTankColi.cpp).
+ * Only CommandCollision.cpp calls these five methods; revisit if another TU calls them directly. */
 inline Params::Params()
     : m_x(1.0f), m_y(1.0f), m_z(1.0f), m_type(0), field_0x10(1.0f), field_0x14(0.0f) {}
 
