@@ -1489,8 +1489,17 @@ config.libs = [
             # deallocate, __node_alloc, destroy and __alloc copies, and the pair destructors of the
             # two LightColli maps) as one group at the end (USA 0x801E6948-0x801E7004); the
             # candidate emits each group right after its tree's destructor. Laid out in the
-            # candidate's order, 859 of the 1557 words differ (branch displacements included) in
-            # each region. Normal links use the original object.
+            # candidate's order, 859 of the 1557 words of those 87 functions differ (branch
+            # displacements included) in each region. The candidate object is also larger: it
+            # defines 83 more functions in GUPE8P (0x150C bytes) and 82 more in GUPJ8P and GUPP8P
+            # (0x14A8): weak copies of other units' singleton accessors, CreateStatic creators,
+            # constructors and destructors, and the vector, list, map and boost::shared_ptr helpers
+            # they expand, plus two local std::swap instances, whose kept copies come from earlier
+            # objects in the original link. Their function-local statics and guards add .bss (0x258
+            # in GUPE8P, 0x204 in GUPJ8P and GUPP8P) and .sbss (0x6C), and the helpers add three
+            # .rodata strings (0x57), the sp_counted_base vtable (.data 0x18) and its RTTI (.sdata
+            # 0x8). The storage named in the original's range is complete: .bss 0x1E0 and .sbss
+            # 0x55 of 0x60 in every region. Normal links use the original object.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),

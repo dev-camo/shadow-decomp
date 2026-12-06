@@ -1,6 +1,6 @@
 /* The second part of the game-data code (USA (GUPE8P) 0x801E5840 to 0x801E7094; the original
  * file name is unknown): UnkObject_801E59B8, which creates the next GameSystem, the start-up
- * function fn_801E59C4 that calls the game's singleton accessors once, and the out-of-line copies
+ * function fn_801E59C4 that calls the game's singleton accessors, and the out-of-line copies
  * of the accessors, destructors and container functions that fn_801E59C4 is the first in the link
  * to use.
  *
