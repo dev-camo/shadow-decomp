@@ -248,6 +248,14 @@ Game/PlayerShadowTarget.cpp:
 	.sbss       start:0x805EE5F8 end:0x805EE600
 	.sdata2     start:0x805F2D68 end:0x805F2D90
 
+Game/fn_800B75DC.cpp:
+	.text       start:0x800B75DC end:0x800B8310
+	.rodata     start:0x804B3D80 end:0x804B3DA8
+	.data       start:0x80522388 end:0x80522398
+	.sdata      start:0x805E4B60 end:0x805E4B70
+	.sbss       start:0x805EE600 end:0x805EE608
+	.sdata2     start:0x805F2D90 end:0x805F2D98
+
 Game/PlayerWatch.cpp:
 	.text       start:0x800B8310 end:0x800B861C
 	.rodata     start:0x804B3DA8 end:0x804B3E00
