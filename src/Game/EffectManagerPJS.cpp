@@ -66,6 +66,20 @@ class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
 };
 CHECK_SIZEOF(EffectLocusUSA, 0x180);
 
+/* 0xC-byte record initialized by fn_8002893C in EffectGlobalParamUSA (placeholder name; original
+ * type name unknown). */
+struct UnkRecord_8002893C {
+    /* 0x00 */ u8 field_0x0;
+    /* 0x01 */ u8 field_0x1;
+    /* 0x02 */ u8 field_0x2[2];
+    /* 0x04 */ u32 field_0x4;
+    /* 0x08 */ u8 field_0x8;
+    /* 0x09 */ u8 field_0x9;
+    /* 0x0A */ u8 field_0xA;
+    /* 0x0B */ u8 field_0xB;
+};
+CHECK_SIZEOF(UnkRecord_8002893C, 0xC);
+
 class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
   public:
     EffectGlobalParamUSA(::Effect::System::UnkEffectElementData8 *definition,
@@ -74,7 +88,8 @@ class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
     virtual ~EffectGlobalParamUSA();
     virtual void Update(float dt);
 
-    /* 0x1F4 */ u8 field_0x1F4[0x20C - 0x1F4];
+    /* 0x1F4 */ UnkRecord_8002893C field_0x1F4;
+    /* 0x200 */ UnkRecord_8002893C field_0x200;
 };
 CHECK_SIZEOF(EffectGlobalParamUSA, 0x20C);
 
@@ -160,6 +175,10 @@ class EffectShimmerPJS : public SonicteamUSA::System::Effect::EffectShimmerUSA {
 };
 CHECK_SIZEOF(EffectShimmerPJS, 0x1D8);
 
+/* Original preconditions: when info casts to EffectLaunchInfoUSA *, definition must be non-null
+ * and its dynamic type must match its field_0x20 tag (UnkEffectElementData2 through
+ * UnkEffectElementData10 for tags 2..10); each new expression returns 0 on allocation failure.
+ * Other tags and non-EffectLaunchInfoUSA calls forward to EffectManagerUSA::CreateElement. */
 System::EffectElement *EffectManagerPJS::CreateElement(System::UnkEffectElementData *definition,
                                                        System::EffectLaunchInfo *info) {
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *usaInfo =
