@@ -20,6 +20,7 @@
 #include "Game/fn_80038198.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8003A840.h"
+#include "Game/fn_8004962C.h"
 #include "Game/fn_8007A34C.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040C908.h"
@@ -1277,8 +1278,7 @@ static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-            Fn8040Matrix34 turn;
-            fn_80049778(&turn, fn_8040CEE8(axis), angle);
+            Fn8040Matrix34 turn(fn_80049778(fn_8040CEE8(axis), angle));
             matrix = fn_8001E044(&turn, &matrix);
         }
         fn_8040FA20(&matrix, position);
@@ -1313,8 +1313,7 @@ static void fn_800B21A8(MotionNodeCallbackData *data, int index) {
             if (dot < 0.99995f) {
                 float angle = record.field_0xD0 * fn_80015D68(dot);
                 Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-                Fn8040Matrix34 turn;
-                fn_80049778(&turn, fn_8040CEE8(axis), angle);
+                Fn8040Matrix34 turn(fn_80049778(fn_8040CEE8(axis), angle));
                 matrix = fn_8001E044(&turn, &matrix);
             }
         }
@@ -1349,8 +1348,7 @@ static void fn_800B1FB0(MotionNodeCallbackData *data, int index) {
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-            Fn8040Matrix34 turn;
-            fn_80049778(&turn, fn_8040CEE8(axis), angle);
+            Fn8040Matrix34 turn(fn_80049778(fn_8040CEE8(axis), angle));
             matrix = fn_8001E044(&turn, &matrix);
         }
         fn_8040FA20(&matrix, position);

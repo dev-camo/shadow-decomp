@@ -994,13 +994,11 @@ config.libs = [
                 cflags=cflags_game,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # The next three functions have identical instructions; each reads floats outside
-            # its split that other functions also read (0x805F1AF8; 0x805F1C80 and 0x805F1C84;
-            # 0x805F18E8), where these one-function units keep local copies.
-            # fn_8003B9E8 and fn_800498A0 also emit weak std::sin, std::cos and sqrtf constant
-            # copies, which the linker discards.
+            # The next two functions have identical instructions; each reads a float outside
+            # its split that other functions also read (0x805F1AF8; 0x805F18E8), where these
+            # one-function units keep local copies. fn_8003B9E8 also emits weak std::sin,
+            # std::cos and sqrtf constant copies, which the linker discards.
             Object(NonMatching, "Game/fn_8003B9E8.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_800498A0.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_8001E070.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8040CBF8.cpp"),
             Object(Matching, "Game/fn_8040CA84.c", cflags=cflags_game),
@@ -1258,6 +1256,7 @@ config.libs = [
             Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004EDAC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80165EFC.cpp", cflags=cflags_game_cpp),
