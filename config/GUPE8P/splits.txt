@@ -233,6 +233,13 @@ Game/PlayerShadowMotion.cpp:
 	.sbss       start:0x805EE5E0 end:0x805EE5F8
 	.sdata2     start:0x805F2CB0 end:0x805F2D50
 
+Game/PlayerShadowMotionEye.cpp:
+	.text       start:0x800B5B90 end:0x800B66A0
+	.rodata     start:0x804B3D18 end:0x804B3D40
+	.data       start:0x80522328 end:0x80522348
+	.sdata      start:0x805E4B38 end:0x805E4B48
+	.sdata2     start:0x805F2D50 end:0x805F2D68
+
 Game/PlayerWatch.cpp:
 	.text       start:0x800B8310 end:0x800B861C
 	.rodata     start:0x804B3DA8 end:0x804B3E00
