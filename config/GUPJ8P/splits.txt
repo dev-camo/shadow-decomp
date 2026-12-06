@@ -1063,6 +1063,9 @@ Game/GadgetCrash3D.cpp:
 	.sbss       start:0x805EF7E8 end:0x805EF810
 	.sdata2     start:0x805F50C8 end:0x805F5138
 
+Game/fn_8015F5D8.cpp:
+	.text       start:0x8015F980 end:0x8015FB64
+
 Game/fn_80160B18.cpp:
 	.text       start:0x80160EC0 end:0x80160F48
 

@@ -337,6 +337,26 @@ class AddWeaponCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(AddWeaponCommand, 0x1C);
 
+/* Gives an item to the player (id 0x11B; class name from RTTI; member names m_item and m_count
+ * inferred from callers and fn_8009B4CC, which switches on m_item for values 0 to 9 when the
+ * resolved player entry exists). The constructor passes 0x11B and arg3 to the base constructor,
+ * stores item and count at 0x14 and 0x18, and stores arg2 as a byte at 0x1C (field_0x1C meaning
+ * unknown; parameter types inferred from fn_8015F6EC and the callers at 0x80277764 and 0x80322DA4
+ * in USA (GUPE8P)). It is defined in the class: its kept copy (0x8015F760) follows fn_8015F6EC in
+ * fn_8015F5D8.cpp; the destructor (0x8009D3AC) and the vtable are elsewhere. */
+class GetItemCommand : public PlayerCommand {
+  public:
+    GetItemCommand(int item, int count, int arg2, int arg3)
+        : PlayerCommand(0x11B, arg3), m_item(item), m_count(count), field_0x1C(arg2) {}
+    virtual ~GetItemCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B4CC */
+
+    /* 0x14 */ int m_item;
+    /* 0x18 */ int m_count;
+    /* 0x1C */ u8 field_0x1C;
+};
+CHECK_SIZEOF(GetItemCommand, 0x20);
+
 /* The constructor at 0x80099BFC passes 0x134 as the command id and 4 to the base constructor,
  * stores the float at 0x14 and copy-constructs the vector at 0x18. The vector is passed
  * by address (the bytes do not show whether as a pointer or a reference; a pointer is declared).
