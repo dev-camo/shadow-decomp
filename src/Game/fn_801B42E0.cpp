@@ -58,9 +58,17 @@ class UnkPathFollower_801B42E0 {
     UnkPathFollower_801B42E0();
     ~UnkPathFollower_801B42E0();
 
+    /* Attaches to the nearest matching path via fn_8001CDA0; returns false if attachment fails, or
+     * the result of Advance(0.0f) if attachment succeeds (so a false return can still leave the
+     * follower attached). */
     bool AttachNearest(const Fn8040Vector3 &position);
-    /* Attaches to the named path (name forwarded to fn_80018150). */
+    /* Attaches to the named path via fn_80018150; returns false if attachment fails, or the result
+     * of Advance(0.0f) if attachment succeeds (so a false return can still leave the follower
+     * attached). */
     bool AttachByName(const char *name);
+    /* Advances along the attached path by distance and updates cached position/basis. Returns
+     * false when unattached, or true when fn_8001C91C returns false or fn_80018030 reports the
+     * path end (and false otherwise). */
     bool Advance(float distance);
     /* Copies cached position, forward, and/or up vectors when attached; each output pointer may
      * be null to skip that component. */
