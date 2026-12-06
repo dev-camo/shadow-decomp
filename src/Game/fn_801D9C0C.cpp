@@ -159,11 +159,11 @@ void CharCommandManagerTask::Update(float dt) {
 
 void CharCommand::fn_801D9CFC(boost::weak_ptr<CharInfo>) {}
 
-UnkString_8004F888 CharCommand::fn_801D9CB0() {
+UnkString_8004F888 CharCommand::fn_801D9CB0() const {
     return UnkString_8004F888(fn_801D9CA8());
 }
 
-const char *CharCommand::fn_801D9CA8() {
+const char *CharCommand::fn_801D9CA8() const {
     return "Unknown";
 }
 

@@ -26,17 +26,21 @@ class CharCommand {
         field_0x6 = 0;
     }
     virtual ~CharCommand() {}
-    /* The three slots after the destructor, named after CharCommand's implementations (their
-     * names and meanings are not known; the derived command classes declare the overrides that
-     * their original vtables hold). The first is empty here (0x801D9CFC); the EggLastMech boss's
-     * command handler calls it with a weak pointer to the boss when bit 1 of m_flags is clear. The
-     * second (0x801D9CB0) returns a UnkString_8004F888 built from the third's result. The third
+    /* The three slots after the destructor, named after CharCommand's implementations (their names
+     * and meanings are not known; the derived command classes declare the overrides that their
+     * original vtables hold). The first is empty here (0x801D9CFC); the EggLastMech boss's command
+     * handler calls it with a weak pointer to the boss when bit 1 of m_flags is clear. The second
+     * (0x801D9CB0) returns a UnkString_8004F888 built from the third's result. The third
      * (0x801D9CA8) returns a string from .sdata2; the boss's handler prints it with the command id
      * when bit 1 is still clear after that call. The parameter and return types are inferred from
-     * those uses. */
+     * those uses. The second and the third are const member functions: the print overrides schedule
+     * their member loads as in the original only when this is a pointer to const (measured with
+     * this compiler); ControlVehicleCommand's, for example, loads m_control before the register
+     * saves (0x801DAD54 in the override at 0x801DAD4C). The third is called through the second's
+     * this. */
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver);
-    virtual UnkString_8004F888 fn_801D9CB0();
-    virtual const char *fn_801D9CA8();
+    virtual UnkString_8004F888 fn_801D9CB0() const;
+    virtual const char *fn_801D9CA8() const;
 
     static void *operator new(size_t size);
     static void operator delete(void *command, size_t size);
@@ -69,7 +73,7 @@ class PlayerCommand : public CharCommand {
   public:
     PlayerCommand(int id, int arg1) : CharCommand(id, arg1) {}
     virtual ~PlayerCommand() {}
-    virtual const char *fn_801D9CA8(); /* 0x8009CCE4 */
+    virtual const char *fn_801D9CA8() const; /* 0x8009CCE4 */
 };
 CHECK_SIZEOF(PlayerCommand, 0x14);
 
