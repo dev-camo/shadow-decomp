@@ -36,6 +36,19 @@ void fn_80014CF4(UnkString_8004F888 *string, const char *text);
 /* Returns a copy of string with text appended (behaviour from its body: it copies string, appends
  * text with fn_8004F634 and copy-constructs the result from the copy). */
 UnkString_8004F888 fn_8004F5DC(const UnkString_8004F888 &string, const char *text);
+/* Compares the characters of left with those of right; a negative result orders left first
+ * (behaviour inferred from its callers). */
+int fn_801AC364(const UnkString_8004F888 *left, const UnkString_8004F888 *right);
+}
+
+/* Orders two strings by their characters (inferred). The USA release has a function with this
+ * behaviour at 0x801AC340, which the copy of std::less for these strings (0x801AC308) calls.
+ * Declaring it inline is inferred: declared but not inline, value_compare expands std::less,
+ * where the original calls it out of line (0x801EBB40). The copy of std::less that this unit then
+ * emits expands the call and differs from 0x801AC308, which converts the result of 0x801AC340
+ * from a byte to bool; the original return type is probably not bool and is not recovered. */
+inline bool operator<(const UnkString_8004F888 &left, const UnkString_8004F888 &right) {
+    return fn_801AC364(&left, &right) < 0;
 }
 
 #endif

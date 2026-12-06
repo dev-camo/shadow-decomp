@@ -134,21 +134,31 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         return const_iterator(end_node());
     }
 
-    iterator find(const Key &k);
-    const_iterator find(const Key &k) const {
-        return const_cast<__tree *>(this)->find(k);
-    }
     iterator lower_bound(const Key &k);
     iterator upper_bound(const Key &k);
     pair<iterator, iterator> equal_range(const Key &k) {
         return make_pair(lower_bound(k), upper_bound(k));
     }
     iterator insert_equal(const Value &v);
-    Value &__find_or_insert(const Key &k);
-    void clear();
-
+    /* Declaration order chosen for the emission order of the copies: with this compiler it
+     * changes the order in which a file's copies of insert, erase, clear, find and
+     * __find_or_insert are emitted, and in the files named here they come out in the reverse of
+     * this order, erase(const Key &) at the first erase declaration. This reproduces the relative
+     * order of find, clear and insert in Game/TextureUVAnimManagerTask.cpp (USA
+     * 0x801EBA80-0x801EBE70), of find, erase and insert in Game/CSD/csdTexList.cpp and of
+     * __find_or_insert and find in Game/fn_801A4430.cpp. It does not reproduce the position of
+     * erase(const Key &), which the original emits before find (0x801EBA04), and it is not a
+     * general rule: Game/fn_801A1FA0.cpp still differs from its original. The library's
+     * declaration order is not recovered. */
     pair<iterator, bool> insert(const Value &v);
     void erase(iterator position);
+    void clear();
+    iterator find(const Key &k);
+    const_iterator find(const Key &k) const {
+        return const_cast<__tree *>(this)->find(k);
+    }
+    Value &__find_or_insert(const Key &k);
+    size_type erase(const Key &k);
 
   private:
     size_type &__size() {
@@ -307,6 +317,17 @@ void __tree<Key, Value, Compare, Allocator>::erase(iterator position) {
 }
 
 template <class Key, class Value, class Compare, class Allocator>
+typename __tree<Key, Value, Compare, Allocator>::size_type
+__tree<Key, Value, Compare, Allocator>::erase(const Key &k) {
+    iterator i = find(k);
+    if (i == end()) {
+        return 0;
+    }
+    erase(i);
+    return 1;
+}
+
+template <class Key, class Value, class Compare, class Allocator>
 typename __tree<Key, Value, Compare, Allocator>::iterator
 __tree<Key, Value, Compare, Allocator>::find(const Key &k) {
     __tree_node_base *x = root();
@@ -409,6 +430,7 @@ class map {
     typedef __tree<key_type, value_type, value_compare, Allocator> tree_type;
 
   public:
+    typedef typename tree_type::size_type size_type;
     typedef typename tree_type::iterator iterator;
     typedef typename tree_type::const_iterator const_iterator;
 
@@ -440,6 +462,9 @@ class map {
     }
     void erase(iterator position) {
         tree_.erase(position);
+    }
+    size_type erase(const key_type &k) {
+        return tree_.erase(k);
     }
 
   private:

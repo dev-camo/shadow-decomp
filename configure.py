@@ -1641,6 +1641,11 @@ config.libs = [
             Object(NonMatching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
+            # 47 of the 52 functions are identical in USA, Japan and PAL. The std::map copies at
+            # the end differ: __destroy and its four helpers come early, erase(const Key &)
+            # late, and three helpers expand calls that the original makes out of line; .rodata
+            # has the two library messages swapped. See the comment at the top of the file.
+            Object(NonMatching, "Game/TextureUVAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
