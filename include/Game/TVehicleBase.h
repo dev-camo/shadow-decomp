@@ -122,7 +122,8 @@ class TVehicleBase : public CharInfo {
     /* 0x64 */ u8 field_0x64[0x70 - 0x64];
     /* Bit 0 is set by fn_801B62C4 and reset by fn_801B6254. */
     /* 0x70 */ UnkBitFlags_80014E04 field_0x70;
-    /* 0x74 */ u8 field_0x74[0x80 - 0x74];
+    /* 0x74 */ void *field_0x74;
+    /* 0x78 */ u8 field_0x78[0x80 - 0x78];
     /* 0x80 */ boost::weak_ptr<CharInfo> field_0x80;
     /* Passed as the owner of the shots by GunLift::Update (through fn_801B66EC). */
     /* 0x88 */ boost::weak_ptr<CharInfo> field_0x88;

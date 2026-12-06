@@ -1,0 +1,110 @@
+#ifndef GAME_BIRDBASE_H
+#define GAME_BIRDBASE_H
+
+#include "Game/TVehicleBase.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliAttack;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
+
+/* Parameter table passed to Vehicle::BirdBase::BirdBase::BirdBase (placeholder name; 23 floats,
+ * 0x5C bytes, stored at BirdBase::m_params). Individual field meanings are not yet recovered. */
+struct UnkBirdBaseParams_8053B5E8 {
+    /* 0x00 */ float field_0x00;
+    /* 0x04 */ float field_0x04;
+    /* 0x08 */ float field_0x08;
+    /* 0x0C */ float field_0x0C;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
+    /* 0x18 */ float field_0x18;
+    /* 0x1C */ float field_0x1C;
+    /* 0x20 */ float field_0x20;
+    /* 0x24 */ float field_0x24;
+    /* 0x28 */ float field_0x28;
+    /* 0x2C */ float field_0x2C;
+    /* 0x30 */ float field_0x30;
+    /* 0x34 */ float field_0x34;
+    /* 0x38 */ float field_0x38;
+    /* 0x3C */ float field_0x3C;
+    /* 0x40 */ float field_0x40;
+    /* 0x44 */ float field_0x44;
+    /* 0x48 */ float field_0x48;
+    /* 0x4C */ float field_0x4C;
+    /* 0x50 */ float field_0x50;
+    /* 0x54 */ float field_0x54;
+    /* 0x58 */ float field_0x58;
+};
+CHECK_SIZEOF(UnkBirdBaseParams_8053B5E8, 0x5C);
+
+namespace Vehicle {
+namespace BirdBase {
+
+/* Vehicle::BirdBase::BirdModelBase (class name from RTTI, with no bases): 0x8-byte base class for
+ * flying-vehicle model wrappers (e.g. Vehicle::AirWingModel). Layout inferred from AirWingModel's
+ * allocation size (0x8) and destructor vtable call at slot 0x8. */
+class BirdModelBase {
+  public:
+    virtual ~BirdModelBase();
+
+    /* 0x4 */ void *field_0x4;
+};
+CHECK_SIZEOF(Vehicle::BirdBase::BirdModelBase, 0x8);
+
+/* Vehicle::BirdBase::BirdBase (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
+ * bases): 0x120-byte base class for bird/flying vehicles such as AirWing. Layout comes from its
+ * constructor (0x802CC0E8) and AirWing's member accesses. */
+class BirdBase : public TVehicleBase {
+  public:
+    BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params);
+    virtual ~BirdBase();
+    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void OnCommand(CharCommand *command);
+    virtual void fn_801B6348();
+    virtual void Update(float dt);
+    virtual void fn_801B62C4();
+    virtual void fn_801B6254();
+    virtual bool fn_801B6244();
+    virtual bool fn_801B622C();
+    virtual float fn_801B6224();
+    virtual void fn_801B6208();
+
+    /* 0x09C */ UnkBitFlags_80014E04 field_0x9C;
+    /* 0x0A0 */ BirdModelBase *m_model; /* name inferred */
+    /* 0x0A4 */ u8 field_0xA4[0xEC - 0xA4];
+    /* 0x0EC */ float field_0xEC;
+    /* 0x0F0 */ u8 field_0xF0[0xF4 - 0xF0];
+    /* 0x0F4 */ const UnkBirdBaseParams_8053B5E8 *m_params; /* name inferred */
+    /* 0x0F8 */ u8 field_0xF8[0x10C - 0xF8];
+    /* 0x10C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> field_0x10C;
+    /* 0x114 */ UnkBitFlags_80014E04 field_0x114;
+    /* 0x118 */ float field_0x118;
+    /* 0x11C */ float field_0x11C;
+};
+CHECK_SIZEOF(Vehicle::BirdBase::BirdBase, 0x120);
+
+} // namespace BirdBase
+} // namespace Vehicle
+
+extern "C" {
+/* Returns a matrix from the bird model for index arg1 (behaviour and return type inferred from
+ * AirWing::GetPosition and AirWing::CreateModel). */
+Fn8040Matrix34 *fn_802C8FC4(Vehicle::BirdBase::BirdModelBase *model, int arg1);
+void fn_802C9044(Vehicle::BirdBase::BirdModelBase *model, int arg1);
+/* Empty helper called at the start of AirWing::~AirWing (0x802CAD5C). */
+void fn_802CAD5C(Vehicle::BirdBase::BirdBase *bird);
+/* Post-model setup called by AirWing::fn_801B634C (0x802CAD60). */
+void fn_802CAD60(Vehicle::BirdBase::BirdBase *bird);
+/* Passes the model matrix to TVehicleBase::field_0x74 when non-null (0x8034F250). */
+void fn_8034F250(void *arg0, Fn8040Matrix34 *matrix);
+}
+
+#endif

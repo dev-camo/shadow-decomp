@@ -448,6 +448,14 @@ Game/BatteryArmy.cpp:
 	.sbss       start:0x805EEED8 end:0x805EEEF8
 	.sdata2     start:0x805F3AB8 end:0x805F3AF8
 
+Game/AirWing.cpp:
+	.text       start:0x801B3004 end:0x801B33F0
+	.ctors      start:0x804AA3F4 end:0x804AA3F8
+	.rodata     start:0x804CD938 end:0x804CD9B8
+	.data       start:0x8053BC70 end:0x8053BDB0
+	.sdata      start:0x805E8A70 end:0x805E8AA0
+	.sdata2     start:0x805F6008 end:0x805F6028
+
 Game/BatteryBlackKiller.cpp:
 	.text       start:0x800EACE8 end:0x800ECCF0
 	.ctors      start:0x804AA360 end:0x804AA364
