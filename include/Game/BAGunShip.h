@@ -127,7 +127,7 @@ class BAGunShip : public Gadget {
      * subtracts the time from it and sets it to 0 only when the result is < 0 (a NaN stays). */
     /* 0x90 */ float m_hitTimer;
     /* 0x94 */ float m_health;
-    /* 0x98 */ boost::shared_ptr<UnkObject_8027C3C4> m_object8027C3C4;
+    /* 0x98 */ boost::shared_ptr<SetGenerator::Manager> m_object8027C3C4;
     /* 0xA0 */ float m_shotTimer;
     /* The model's frame with id 7, where shots start (name inferred). */
     /* 0xA4 */ RwFrame *m_muzzleFrame;
