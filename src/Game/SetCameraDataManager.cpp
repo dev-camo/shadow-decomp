@@ -79,7 +79,8 @@ SetCameraDataManager::~SetCameraDataManager() {
 
 void SetCameraDataManager::RequestFileLoad() {
     void *data = 0;
-    if (fn_800371D8()->FileExists(m_path)) {
+    UnkFileManager_800371D8 *manager = fn_800371D8();
+    if (manager->field_0x4(m_path)) {
         u32 size;
         data = fn_8004509C(fn_800371D8(), m_path, &size);
         fn_80043D0C(data, size);
@@ -95,6 +96,12 @@ void SetCameraDataManager::RequestFileLoad() {
     m_state = 2;
 }
 
+/* Original preconditions: when data is non-null, it must hold a full 0x18-byte SetCameraFileHeader
+ * followed by header->count complete 0xDC-byte UnkSetCameraData_801C7D58 entries (the version
+ * check warns on mismatch and still parses, and no buffer size is passed). Callers must also
+ * ensure m_data is empty or cleared via Clear() before re-parsing, because the initial
+ * m_data.clear() drops stored pointers without deleting their pointees. Native behavior is
+ * preserved. */
 bool SetCameraDataManager::ParseData(const void *data) {
     m_data.clear();
     if (data != 0) {

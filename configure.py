@@ -1460,6 +1460,14 @@ config.libs = [
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
+            # NonMatching: after accounting for relocations, 27 instruction bodies match across
+            # all three regions; the original has 2 extra weak std::vector::size wrappers (0x20
+            # and 0x8 bytes, USA 0x801C81E4/0x801C8204) and places GetPos and
+            # UnkCameraModeParams_8000EBB0's copy constructor before Clear (provenance inferred as
+            # unrecovered dead-stripped callers), while the candidate emits 22 extra weak/inline
+            # function bodies, a 31-byte RTTI string after the matching 0xD0-byte .rodata payload,
+            # a writable 4-byte .sdata2 (original has 4 trailing zero bytes to 0x8), and .data
+            # (0x18) / .sdata (0x8) support sections. Normal links use the original object.
             Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),

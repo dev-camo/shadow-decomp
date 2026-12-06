@@ -16,12 +16,6 @@ class UnkFileManager_800371D8 {
      * that fn_80051810 makes of a texture dictionary's path before it reads the file. */
     /* 0x4 */ bool (*field_0x4)(const char *path);
 
-    /* Inline wrapper inferred from SetCameraDataManager::RequestFileLoad (USA 0x801C8228), which
-     * binds the returned manager to a second register before loading field_0x4. */
-    bool FileExists(const char *path) {
-        return field_0x4(path);
-    }
-
   private:
     /* Reconstruction safeguards: the view is only borrowed through fn_800371D8's pointer. The
      * native constructor (fn_80045290) installs the function at 0x4 (the store at 0x80045298 in
