@@ -1684,6 +1684,17 @@ config.libs = [
             # diagnostics, and the candidate's .sdata2 is writable.
             Object(NonMatching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
+            # TGameDefaultParam. 68 of the 74 functions are identical. The others differ in USA,
+            # Japan and PAL alike (paired-differing words + unpaired words): fn_801DF0D0 3 + 0,
+            # fn_801DF914 9 + 0, fn_801DFB0C 18 + 0 and fn_801DFFB4 15 + 1 original-only + 1
+            # candidate-only (register choice; fn_801DFFB4 also stores the line end with stbx),
+            # fn_801DFDEC 1 + 1 original-only (null test: cmplwi and mr against mr.) and
+            # fn_801E0194 2 + 2 original-only (the switch's branches). The data bytes are the original's. The object
+            # also has eight unreferenced boost placeholders (_2 to _9) at the start of .sbss
+            # (0x20 bytes), the bad_function_call RTTI at the end of .sdata and copies of library
+            # functions that the original calls elsewhere. In the original the three weak vtables
+            # in .data are zero-filled (no relocations), and .rodata and .data end with padding.
+            Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): TObjBGM::fn_801D7088 20 + 8 in the
             # original only (it switches on the state again inside case 1), TObjBGM::fn_801D71EC
