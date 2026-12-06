@@ -20,10 +20,12 @@ class DesireBase {
     virtual void Update(float dt);
     virtual void OnSelect();
 
-    /* Matching workaround: this inline member stands in for an unknown original accessor on
-     * DesireBase (or Diablon::m_params) that leaves boost::shared_ptr<Diablon>::operator-> out of
-     * line in Boss::Diablon::Desire::Move::Update (same MWCC statement-argument rule as
-     * CharInfo::SetField0x5C). Revisit when the original accessor is identified. */
+    /* Adds delta to m_value (name inferred). Three native Diablon desire updates (USA (GUPE8P)
+     * fn_802E7C7C at 0x802E7CEC, fn_802E8774 at 0x802E87C8, and Boss::Diablon::Desire::Move::Update
+     * at 0x8031C440) all call boost::shared_ptr<Diablon>::operator->() out of line before loading
+     * m_value and m_params' fill time, dividing dt by fill time, adding, and storing to m_value;
+     * under GC/2.7 -inline noauto that out-of-line operator-> call occurs when the argument is
+     * passed to an inline statement-level helper rather than a direct += expression. */
     void AddValue(float delta) {
         m_value += delta;
     }
