@@ -1407,6 +1407,13 @@ Game/EnemyShield.cpp:
 	.sbss       start:0x805EFD30 end:0x805EFD38
 	.sdata2     start:0x805F5E68 end:0x805F5EA0
 
+Game/EnemyWalker.cpp:
+	.text       start:0x801AAA58 end:0x801AAB94
+	.rodata     start:0x804CD238 end:0x804CD3B8
+	.data       start:0x8053B380 end:0x8053B8A0
+	.sdata      start:0x805E88B8 end:0x805E8970
+	.sdata2     start:0x805F5EB0 end:0x805F5EB8
+
 Game/fn_801B1DB0.cpp:
 	.text       start:0x801B2114 end:0x801B2138
 

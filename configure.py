@@ -1447,6 +1447,7 @@ config.libs = [
             # 40), .sbss alignment padding (1 vs 8), and two weak MSL sqrtf constants in .sdata2
             # (68 vs 56, marked WA by MWCC).
             Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/fn_8040D180.cpp",
