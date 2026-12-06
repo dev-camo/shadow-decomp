@@ -9,7 +9,12 @@
 /* The value that UnkRegistry_8010A458 keeps for each name (placeholder name; member names
  * inferred): the resource that the first user registered and the number of users. The registry
  * passes the resource to fn_80039B94 as a clump, and HintRing and EffectObjectPJS register their
- * clumps; fn_801EB660 keeps the untyped parameter that its callers' objects reference. */
+ * clumps; fn_801EB660 keeps the untyped parameter that its callers' objects reference. The
+ * registry never frees the resource: the first registration under a name stores its pointer (even
+ * a null one), and later registrations under that name only add to the count and keep the first
+ * pointer, even when they pass a different one. The first-registered resource must therefore stay
+ * valid until the last release of the name erases the entry, because fn_801EB764 passes it to
+ * fn_80039B94 every Update until then (requirement inferred from the code). */
 struct UnkRegistryEntry_8010A458 {
     /* 0x0 */ void *m_resource;
     /* 0x4 */ int m_count;
