@@ -2415,6 +2415,15 @@ Game/Magma.cpp:
 	.sdata      start:0x805EB200 end:0x805EB220
 	.sdata2     start:0x805F86F8 end:0x805F8728
 
+Game/SetGenerator.cpp:
+	.text       start:0x8027C314 end:0x8027D150
+	.ctors      start:0x804AA588 end:0x804AA58C
+	.rodata     start:0x804F8540 end:0x804F8698
+	.data       start:0x8054E350 end:0x8054E518
+	.sdata      start:0x805EB220 end:0x805EB278
+	.sbss       start:0x805F0828 end:0x805F0830
+	.sdata2     start:0x805F8728 end:0x805F8760
+
 Game/ThrowObject.cpp:
 	.text       start:0x8027D150 end:0x8027E20C
 	.ctors      start:0x804AA58C end:0x804AA590
