@@ -5298,7 +5298,7 @@ Game/fn_801E2E30.cpp:
 	.sdata2     start:0x805F70D8 end:0x805F70E8
 
 Game/FlyTypeExecuter.cpp:
-	.text       start:0x801EC5C8 end:0x801ECFA8
+	.text       start:0x801EC5C4 end:0x801ECFA8
 	.rodata     start:0x804D3928 end:0x804D3A80
 	.data       start:0x8053EDD8 end:0x8053EE20
 	.sdata      start:0x805E9E80 end:0x805E9EB0
