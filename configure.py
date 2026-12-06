@@ -2120,6 +2120,7 @@ config.libs = [
             Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             # 8 of the 9 functions are identical in every word and relocation target. ProcessHits
             # has 136 words against the original's 138; by position 67 of the 136 common words
