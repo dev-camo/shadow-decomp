@@ -3070,6 +3070,7 @@ config.libs = [
             # bytes where the original's is read-only and 0xA0 bytes. All recorded links use the
             # original object.
             Object(NonMatching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowMotionEye.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWatch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
             # Normal links use the original object, so this compares the compiled object with it
