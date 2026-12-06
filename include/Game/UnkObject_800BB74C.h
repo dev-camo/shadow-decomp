@@ -193,7 +193,8 @@ class UnkObject_800BB74C {
      * sets the first record number to 5 and field_0x18 from lbl_8057D6A0. In both cases it then
      * resets the parts' field_0x4 and time and the five key words of every record of field_0x0,
      * and copies field_0x0 to field_0x1F5C. The parameter type is inferred from the size; the only
-     * known caller is the constructor. */
+     * known caller is the constructor. A non-null source must have 0x1F5C readable bytes that do
+     * not overlap field_0x0 (the copy is a plain byte copy). */
     void fn_801E51E4(const UnkObject_801E55E0 *source);
 
     /* 0x0000 */ UnkObject_801E55E0 field_0x0;
@@ -210,7 +211,8 @@ UnkObject_800BB74C *fn_800BB74C(void);
 /* For each of the 78 name and number pairs at USA 0x804D2470 whose name equals name, sets the bit
  * of the pair's number in field_0x0.field_0x30.field_0x16E4 of the object (the purpose and the
  * void return are inferred). The names in the table are BGM (.adx) and movie (.sfd) file names;
- * the audio manager's fn_801D524C passes it the BGM file name it also gives fn_801D7F2C. */
+ * the audio manager's fn_801D524C passes it the BGM file name it also gives fn_801D7F2C. Requires
+ * a live object and a NUL-terminated name (compared with strcmp). */
 void fn_801E4F70(UnkObject_800BB74C *object, const char *name);
 /* The BGM file name of number index, or null when index is 55 or more or fn_801E4F70 has not set
  * the number's bit. */
@@ -220,14 +222,15 @@ int fn_801E5038(void);
 /* The first of the 326 rows of the row table (USA 0x804D1690) whose seven entries all select, in
  * the seven tables at USA 0x8053D9B0, a record number that is among the object's used record
  * numbers; -1 when there is none. Record number 0x27 only counts for entry value 4 when
- * field_0x68 is 3 and for entry value 5 when field_0x68 is 5. */
+ * field_0x68 is 3 and for entry value 5 when field_0x68 is 5. Requires a live object whose
+ * used-record index (field_0x30.field_0x0) is at most 0x17, as for that member. */
 int fn_801E5040(UnkObject_800BB74C *object);
 /* The record number at index index of record number table table (USA 0x8053D9B0). Neither is range
  * checked: valid tables are 0 to 6 and valid indices 0 to 9. */
 int fn_801E5140(int table, int index);
 /* Copies the seven entries of row row of the row table to entries and returns whether the row's
  * bit is set in field_0x0.field_0x30.field_0x16A0; returns false without storing when row is not
- * in 0 to 325. */
+ * in 0 to 325. For rows 0 to 325 it requires a live object and room for seven entries. */
 bool fn_801E515C(UnkObject_800BB74C *object, s8 *entries, int row);
 }
 

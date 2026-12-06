@@ -28,7 +28,8 @@ class UnkGameTime_801E45A4 {
      * fn_801E45A4 with the stored value. No out-of-line copy of it exists. Measured
      * alternative: with the two sites written out and a user-defined assignment for
      * UnkPart_801E5684, the compiler expands the record's generated assignment into its caller,
-     * unlike the original. */
+     * unlike the original. Like fn_801E45A4, it requires other.m_totalSeconds to be finite with a
+     * truncated value that fits in s32. */
     UnkGameTime_801E45A4 &operator=(const UnkGameTime_801E45A4 &other) {
         m_totalSeconds = other.m_totalSeconds;
         fn_801E45A4(m_totalSeconds);

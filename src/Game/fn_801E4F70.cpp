@@ -239,11 +239,11 @@ UnkBits_801E57B8::UnkBits_801E57B8() {
 }
 
 void UnkBits_801E5734::fn_801E5798(u32 bit) {
-    field_0x0[bit >> 5] |= 1 << (bit & 0x1F);
+    field_0x0[bit >> 5] |= 1u << (bit & 0x1F);
 }
 
 bool UnkBits_801E5734::fn_801E5774(u32 bit) const {
-    return (field_0x0[bit >> 5] & (1 << (bit & 0x1F))) != 0;
+    return (field_0x0[bit >> 5] & (1u << (bit & 0x1F))) != 0;
 }
 
 UnkBits_801E5734 &UnkBits_801E5734::operator=(const UnkBits_801E5734 &other) {
