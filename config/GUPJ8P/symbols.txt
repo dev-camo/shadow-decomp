@@ -17545,10 +17545,10 @@ __ct<P15CharCommandUnit,Q25boost34checked_deleter<15CharCommandUnit>>__Q35boost6
 __ct__Q214PickupCharInfo23SetGrabPositionCallbackFv = .text:0x801E4808; // type:function size:0x30
 __ct__Q25boost96function1<v,RQ214PickupCharInfo19SetGrabPositionArgs,Q23std34allocator<Q25boost13function_base>>Fv = .text:0x801E4838; // type:function size:0x14 scope:weak
 __cl__Q25boost96function1<v,RQ214PickupCharInfo19SetGrabPositionArgs,Q23std34allocator<Q25boost13function_base>>CFRQ214PickupCharInfo19SetGrabPositionArgs = .text:0x801E484C; // type:function size:0x74 scope:weak
-fn_801E45A4 = .text:0x801E48C0; // type:function size:0x68
-fn_801E460C = .text:0x801E4928; // type:function size:0x6C
-fn_801E4678 = .text:0x801E4994; // type:function size:0x6C
-fn_801E46E4 = .text:0x801E4A00; // type:function size:0x1C
+fn_801E45A4__20UnkGameTime_801E45A4Ff = .text:0x801E48C0; // type:function size:0x68
+__ct__20UnkGameTime_801E45A4FScScSc = .text:0x801E4928; // type:function size:0x6C
+fn_801E4678__20UnkGameTime_801E45A4Ff = .text:0x801E4994; // type:function size:0x6C
+__ct__20UnkGameTime_801E45A4Fv = .text:0x801E4A00; // type:function size:0x1C
 fn_801E4700 = .text:0x801E4A1C; // type:function size:0x48
 __dt__12RenderStaticFv = .text:0x801E4A64; // type:function size:0x58
 __dt__24UnkLayerManager_80046178Fv = .text:0x801E4ABC; // type:function size:0x5C

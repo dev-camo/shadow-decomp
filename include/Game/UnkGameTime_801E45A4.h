@@ -1,0 +1,48 @@
+#ifndef GAME_UNKGAMETIME_801E45A4_H
+#define GAME_UNKGAMETIME_801E45A4_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* A 0xC-byte time (placeholder name after its lowest function; the original class and member
+ * names are unknown, the layout and signedness come from the bodies). */
+class UnkGameTime_801E45A4 {
+  public:
+    /* Zeroes every member (0x801E46E4 in the USA release). */
+    UnkGameTime_801E45A4();
+    /* Stores minutes, seconds and centiseconds and computes m_totalSeconds (0x801E460C). */
+    UnkGameTime_801E45A4(s8 minutes, s8 seconds, s8 centiseconds);
+
+    /* Stores seconds in m_totalSeconds and splits it into minutes, seconds and centiseconds
+     * (requires finite seconds whose truncated value fits in s32; native fctiwz conversion
+     * without a range check). */
+    void fn_801E4678(float seconds);
+    /* Splits seconds into minutes, seconds and centiseconds without updating m_totalSeconds
+     * (same requirements as fn_801E4678). */
+    void fn_801E45A4(float seconds);
+
+    /* Copies m_totalSeconds and splits it again instead of copying the other members. The
+     * operator is inferred: the copy assignment that the compiler generates for
+     * UnkPart_801E5684 (0x801E5540) and the assignment of a temporary in
+     * UnkObject_800BB74C::fn_801E51E4 (0x801E527C) both copy the float alone and then call
+     * fn_801E45A4 with the stored value. No out-of-line copy of it exists. Writing the two sites
+     * out instead needs a user-defined assignment for UnkPart_801E5684, and the compiler then
+     * expands the record's generated assignment into its caller, unlike the original. */
+    UnkGameTime_801E45A4 &operator=(const UnkGameTime_801E45A4 &other) {
+        m_totalSeconds = other.m_totalSeconds;
+        fn_801E45A4(m_totalSeconds);
+        return *this;
+    }
+
+    /* 0x0 */ s32 m_minutes;
+    /* 0x4 */ s8 m_seconds;
+    /* 0x5 */ s8 m_centiseconds;
+    /* 0x8 */ float m_totalSeconds;
+};
+CHECK_SIZEOF(UnkGameTime_801E45A4, 0xC);
+
+/* Formats the per-region build date and time strings into buffer and returns buffer. Requires
+ * buffer to be non-null with room for at least 21 bytes (including NUL). */
+extern "C" char *fn_801E4700(char *buffer);
+
+#endif
