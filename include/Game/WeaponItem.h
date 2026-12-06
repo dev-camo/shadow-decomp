@@ -15,16 +15,20 @@ namespace Weapon {
 class WeaponBase;
 
 /* Weapon::Item (class name from RTTI, with no bases): a weapon as an object of the stage, which the
- * weapon type table's records create. Its constructors (0x8005F314, 0x8005F380) store the vtable,
- * create the 4-byte model object at 0x4 and set the word at 0xC to -1; the creator stores the type
- * at 0x8. Only what the SET_WEAPON gadget uses is declared; the names are placeholders or inferred
- * from the bodies. */
+ * weapon type table's records create. Its constructors (USA 0x8005F318, 0x8005F384) store the
+ * vtable, allocate the 4-byte model object at 0x4 (owned and deleted by ~Item), leave m_type at
+ * 0x8 uninitialized (stored by fn_8005B9D4), and set field_0xC to -1. Method names are placeholders
+ * or inferred from the bodies. */
 class Item {
   public:
-    /* The constructor at 0x8005F380: builds the model from desc for an empty owner. The weapon
+    /* The constructor at USA 0x8005F384: builds the model from desc for an empty owner. The weapon
      * files' item factories pass their item model description. The const on desc and its pointer
      * spelling are inferred (the body only forwards the address, which a reference would too). */
     Item(const UnkWeaponModelDesc_8006465C *desc);
+    /* The constructor at USA 0x8005F318: builds the model from kind and desc via
+     * UnkWeaponModel_800631FC(int, const UnkWeaponModelDesc_8006465C *) (which passes an empty
+     * CharInfo weak_ptr to fn_8006465C). */
+    Item(int kind, const UnkWeaponModelDesc_8006465C *desc);
     virtual ~Item();
     /* Stores value at 0xC (the type table's creator passes its second argument here). */
     virtual void fn_8005BBEC(int value);
@@ -40,9 +44,14 @@ class Item {
     /* Passes the model to fn_800631D0, which sets bit 1 of a flag word of the object it refers to
      * (purpose unknown). */
     void fn_8005F09C();
-    /* Passes position and rotation to fn_800632E8 of the model, then a constant to
-     * fn_800632A0. */
+    /* Passes position and rotation to fn_800632E8 of the model, then 0.0f to fn_800632A0. */
     void fn_8005F274(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    /* Transforms inPosition/inRotation by frame 1 relative to frame 0 of m_model into
+     * outPosition/outRotation when m_model is non-null (requiring usable frame-0 storage;
+     * fn_80063234 falls back to frame 0 when index 1 is out of range), or copies inPosition and
+     * inRotation directly when m_model is null. Requires non-null pointers (USA 0x8005F0F4). */
+    void fn_8005F0F4(Fn8040Vector3 *outPosition, UnkRotation3 *outRotation,
+                     const Fn8040Vector3 *inPosition, const UnkRotation3 *inRotation);
 
     /* The weapon model object that the functions at 0x800631D0-0x80063484 work on, as at 0x1C of
      * Weapon::WeaponBase (type inferred from those functions; it is null when not created). */

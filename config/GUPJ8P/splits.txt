@@ -1990,6 +1990,13 @@ Game/WeaponHandGun.cpp:
 	.sdata      start:0x805E4278 end:0x805E4298
 	.sdata2     start:0x805F25C8 end:0x805F25F0
 
+Game/WeaponItem.cpp:
+	.text       start:0x8005F188 end:0x8005F4FC
+	.rodata     start:0x804ADB38 end:0x804ADB48
+	.data       start:0x8051F2C0 end:0x8051F2D8
+	.sdata      start:0x805E4298 end:0x805E42A0
+	.sdata2     start:0x805F25F0 end:0x805F2600
+
 Game/WeaponGrenade.cpp:
 	.text       start:0x8005EA44 end:0x8005EC80
 	.ctors      start:0x804AA2A0 end:0x804AA2A4
