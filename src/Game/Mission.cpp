@@ -235,7 +235,7 @@ void Mission::fn_8016AF4C() {
     if (manager->field_0x29 == 0) {
         char file[0x40];
         memset(file, 0, sizeof(file));
-        sprintf(file, "CsdFiles/MissionFailed%s", lbl_8051D528[lbl_8057D6A0.field_0x58]);
+        sprintf(file, "CsdFiles/MissionFailed%s", lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
         if (field_0x8 == 2) {
             fn_8035367C(file, "mf", "Hero");
         } else if (field_0x8 == 0) {

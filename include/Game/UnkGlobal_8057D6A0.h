@@ -4,6 +4,30 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* The two words at 0x58 of lbl_8057D6A0 (placeholder name): every call of fn_801DF6A0 (USA
+ * (GUPE8P) 0x801DF65C, 0x801DF68C, 0x801E023C and 0x802B8218) passes their address as this.
+ *
+ * Matching workaround: the record is inferred from those calls and its size from the member at
+ * 0x60; fn_801DF6A0 stores only to 0x4 of it, and the original type may be larger. Revisit when
+ * the original type is identified. */
+struct UnkLanguage_801DF6A0 {
+    /* Stores voice in field_0x4. When noReload is false, it first calls fn_801D4C5C and
+     * fn_801D654C and afterwards fn_801D656C, each with fn_80053164's manager (the parameter names
+     * are inferred). */
+    void fn_801DF6A0(s32 voice, bool noReload);
+
+    /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C
+     * appends to the failure display's file name; TGameDefaultParam's LANGUAGE key and
+     * fn_801E0194 set it (meaning inferred from those uses). */
+    /* 0x0 */ s32 field_0x0;
+    /* fn_801D80AC loads the voice archive only when this differs from the value it last recorded
+     * (this word after a successful load; 6 initially, after a failed load and after fn_801D83AC
+     * or fn_801D830C). The SPEECH key of TGameDefaultParam sets it to 0 for JAPANESE and 1 for
+     * ENGLISH (meaning inferred). */
+    /* 0x4 */ s32 field_0x4;
+};
+CHECK_SIZEOF(UnkLanguage_801DF6A0, 0x8);
+
 /* The record that starts at 0xA8 of lbl_8057D6A0 (placeholder name): every caller of fn_802039C8
  * and fn_802039E8 passes the address of lbl_8057D6A0 plus 0xA8. Its size is not known: 0x24 only
  * covers the bytes up to 0x23 that fn_802039C8 and fn_802039E8 read. */
@@ -122,13 +146,7 @@ struct UnkGlobal_8057D6A0 {
     /* EffectTask::Update divides 60.0f by this signed word (meaning unknown). */
     /* 0x50 */ s32 field_0x50;
     /* 0x54 */ u8 field_0x54[0x58 - 0x54];
-    /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C
-     * appends to the failure display's file name (meaning inferred from that use). */
-    /* 0x58 */ s32 field_0x58;
-    /* fn_801D80AC loads the voice archive only when this differs from the value it last recorded
-     * (this word after a successful load; 6 initially, after a failed load and after fn_801D83AC
-     * or fn_801D830C; meaning unknown). */
-    /* 0x5C */ s32 field_0x5C;
+    /* 0x58 */ UnkLanguage_801DF6A0 field_0x58;
     /* 0x60 */ UnkRecord_8027DE0C field_0x60;
     /* fn_800CBB10 sets it up with fn_80305B34, which stores 1 when OSGetSoundMode returns 0
      * (OS_SOUND_MODE_MONO) and 0 otherwise. fn_80305B88 stores its argument here and calls
@@ -180,7 +198,7 @@ CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 extern UnkGlobal_8057D6A0 lbl_8057D6A0;
 
 /* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
- * 0x8051D528; name and defining file unknown), indexed by lbl_8057D6A0.field_0x58. */
+ * 0x8051D528; name and defining file unknown), indexed by lbl_8057D6A0.field_0x58.field_0x0. */
 extern const char *lbl_8051D528[6];
 
 /* fn_802039C8 returns the record's byte at 0x23 and fn_802039E8 whether its byte at 0x21 or 0x23
