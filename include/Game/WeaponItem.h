@@ -71,7 +71,8 @@ void fn_8005B84C(int type, const Fn8040Matrix34 &matrix);
 /* Returns the type's flag byte. */
 bool fn_8005BF14(int type);
 /* Returns the byte at 0xC of the type's record (behaviour from its body; the meaning and the bool
- * result are inferred). */
+ * result are inferred). It indexes the 0x48-entry table of 0x10-byte records without a range check,
+ * so valid types are 0 through 0x47. */
 bool fn_8005B81C(int type);
 /* Sets the type's flag byte to 1 (behaviour from its body); the weapon files' load hooks call it
  * for their type. */

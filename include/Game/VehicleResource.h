@@ -61,8 +61,9 @@ void fn_801C05CC(void);
 void fn_801C067C(Vehicle::TVehicleBase *vehicle,
                  boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
 /* Allocates an attack object, constructed only when the allocation succeeds, and returns it in a
- * shared pointer, which is empty when the allocation failed. When it is not empty, first sets the
- * object up with fn_80054DD0 (3, 0.0f, 0x21 and the two callbacks) and stores owner as its owner.
+ * shared pointer. When the allocation fails, the shared pointer is still constructed from the null
+ * pointer (which allocates a shared count for it) and returned with a null pointee. When the pointee
+ * is not null, first sets the object up with fn_80054DD0 (3, 0.0f, 0x21 and the two callbacks) and stores owner as its owner.
  * If the shared count cannot be allocated, it deletes the object and reports std::bad_alloc
  * through boost::throw_exception. The parameter spellings follow fn_8005A300, which has the same
  * shape. */
