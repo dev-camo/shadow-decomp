@@ -2221,6 +2221,7 @@ config.libs = [
             Object(Matching, "Game/DiablonDesireBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonDesireEvent.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonDesireWipe.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonPartsBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMeca511.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMeca411.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMeca310.cpp", cflags=cflags_game_cpp),
