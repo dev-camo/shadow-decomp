@@ -2,16 +2,76 @@
 #define GAME_CAMERAMODEFIXLOOKCHAR_H
 
 #include "Game/CameraModeUser.h"
+#include "Game/PJSCameraCollision.h"
+#include "Game/PJSCameraMode.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include "layout_check.h"
 
-/* PJSCamera::CameraModeFixLookChar (class name from RTTI): the camera mode that PJSCameraFactory
- * registers under "FixLookChar" with the id 14. Its file is not recovered. */
+class CharInfo;
 
-extern "C" {
-/* Creates a CameraModeFixLookChar with new (0xD0 bytes, constructor 0x801FAA04) and returns it,
- * or null when the allocation fails (placeholder name; the create functions of the recovered modes
- * are named Create). */
-SonicteamUSA::System::Camera::CameraMode *fn_801FA718(const UnkCameraModeParams_8000EBB0 *params,
-                                                      int arg1);
-}
+namespace PJSCamera {
+
+/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its end point
+ * to a point fixed relative to one character info (field_0xB4) and its start point on the line
+ * from that end point through a point above a second character info, the one that fn_800A8C54
+ * returns for the mode's word at 0xA0; then it runs its collision process when it has one. Create
+ * allocates 0xD0 bytes. The virtual functions are declared in the order of its vtable
+ * (0x80542670). */
+class CameraModeFixLookChar : public PJSCameraMode {
+  public:
+    /* 0x801FAA04. */
+    CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    /* Creates a mode with new (0x801FA718; name inferred). PJSCameraFactory's constructor
+     * registers it with the id 0xE and the name "FixLookChar" (0x801D0634). */
+    static SonicteamUSA::System::Camera::CameraMode *
+    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+
+    /* Returns 0xE, the id of this mode in PJSCameraFactory (0x801FA710). */
+    virtual int UnkSlot0();
+    /* 0x801FA7F8. */
+    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    /* 0x801FA76C. */
+    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    /* Does nothing (0x801FA768). */
+    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    /* 0x801FA990. */
+    virtual ~CameraModeFixLookChar();
+
+    /* The distance beyond the target point (see field_0xB0) at which UnkSlot1 places the start
+     * point. The constructor sets it to 60 and then to the float at 0x4C of the mode's copy of
+     * the parameter block. */
+    /* 0xAC */ float field_0xAC;
+    /* The height that UnkSlot1 adds to the y of the second character info's position for the
+     * target point. The constructor sets it to 0 and then to the float at 0x50 of the mode's
+     * copy of the parameter block. */
+    /* 0xB0 */ float field_0xB0;
+    /* The character info that the end point follows. Empty after construction; this file never
+     * assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x802914B0, USA
+     * (GUPE8P)) after a dynamic cast of the camera mode that fn_8026F6A4 returns. While it is
+     * empty or expired, UnkSlot1 does nothing. */
+    /* 0xB4 */ boost::weak_ptr<CharInfo> field_0xB4;
+    /* The end point's offset from that character info's position before the rotation by that
+     * character info's rotation. Constructed from the zero vector lbl_805E07A0;
+     * BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x8029148C). */
+    /* 0xBC */ Fn8040Vector3 field_0xBC;
+    /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result
+     * of a process factory (null when the factory's allocation failed), and UnkSlot1 runs the
+     * process when it is not null (name inferred, as in CameraModeFixLook2). */
+    /* 0xC8 */ boost::shared_ptr<Collision::ProcessBase> m_process;
+
+  private:
+    /* Reconstruction safeguards: the native copy and assignment are not recovered. */
+    CameraModeFixLookChar(const CameraModeFixLookChar &);
+    CameraModeFixLookChar &operator=(const CameraModeFixLookChar &);
+};
+CHECK_OFFSETOF(CameraModeFixLookChar, field_0xAC, 0xAC);
+CHECK_OFFSETOF(CameraModeFixLookChar, field_0xB4, 0xB4);
+CHECK_OFFSETOF(CameraModeFixLookChar, field_0xBC, 0xBC);
+CHECK_OFFSETOF(CameraModeFixLookChar, m_process, 0xC8);
+CHECK_SIZEOF(CameraModeFixLookChar, 0xD0);
+
+} // namespace PJSCamera
 
 #endif
