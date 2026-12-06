@@ -246,7 +246,11 @@ CHECK_SIZEOF(VacuumCommand, 0x30);
 
 /* When the command's m_weapon has not expired, locks it and returns what
  * Weapon::WeaponBase::GetOwner returns for the weapon; otherwise a copy of field_0x24 when that has
- * not expired, or an empty weak pointer (behaviour from its body, 0x801DADFC). */
+ * not expired, or an empty weak pointer (behaviour from its body, 0x801DADFC).
+ * Requirements (unchecked): command must not be null, since the addresses of its m_weapon and
+ * field_0x24 go to the expiry checks without a check (0x801DAE18 and 0x801DAE50). When m_weapon
+ * has not expired, the locked pointer must not be null: it is passed to GetOwner without a check
+ * (0x801DAE38), which reads the weapon's owner through it. */
 extern "C" boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command);
 
 namespace Player {
@@ -541,6 +545,8 @@ CHECK_SIZEOF(HomingJumpCommand, 0x20);
  * const reference is inferred. */
 class RideCommand : public CharCommand {
   public:
+    /* vector must not be null: the constructor passes it to Fn8040Vector3's copy constructor
+     * without a check (0x801DB680). */
     RideCommand(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *vector);
     virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DB5C4 */
     virtual const char *fn_801D9CA8() const;        /* 0x801DB5BC */

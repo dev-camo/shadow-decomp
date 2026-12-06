@@ -3,7 +3,21 @@
  * AccelerateInputCommand, except SetAngleCommand's constructor, which is elsewhere (0x800B81F8).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first),
  * with the template functions where the compiler emitted them, and the implicit destructors at the
- * end of the file in the address order of their classes (descending command id). */
+ * end of the file in the address order of their classes (descending command id).
+ *
+ * The print overrides (fn_801D9CB0) format their values with sprintf into a 64-byte local buffer
+ * without a bound, so the text, including its terminator, must fit in 64 bytes; the widths in the
+ * formats are minimums. With " % 8.4f % 8.4f % 8.4f", each " % 8.4f" group, its leading space
+ * included, takes at most 21 characters when its value prints with at most 14 integer digits
+ * (magnitude below about 1e14), so the text fits when all three values do; larger finite values
+ * can overflow the buffer. That applies to the vectors of
+ * AccelerateInputCommand (sprintf at 0x801DBE44 in USA (GUPE8P)), SetPositionCommand (0x801DBD44),
+ * SetAngleCommand (the angles in degrees, 0x801DBBBC), SetVelocityCommand (0x801DBA10),
+ * AccelerateCommand (0x801DB908), WallJumpCommand (0x801DB6DC), RideCommand (0x801DB5F8) and
+ * LeaveCommand (0x801DB518). SetTransparentCommand's text (0x801DAAFC) fits when m_alpha prints
+ * with at most 30 integer digits (magnitude below about 1e30). The texts of SwitchCommand
+ * (0x801DB7AC), ControlVehicleCommand (0x801DAD74) and AnnounceAttackCommand (0x801DAC2C, whose
+ * name it cuts to at most 15 characters) always fit. */
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
