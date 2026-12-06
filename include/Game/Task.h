@@ -44,6 +44,9 @@ CHECK_SIZEOF(UnkTaskManager_8001C4F8, 0x50);
 extern "C" {
 UnkTaskManager_8001C4F8 *fn_8001C4F8(void);
 Task *fn_801EB304(UnkTaskManager_8001C4F8 *manager, int index);
+/* Passes dt to fn_8004EC68 on the manager's root task when there is one (behaviour from its body
+ * in Game/fn_801EB194.cpp). */
+void fn_801EB370(UnkTaskManager_8001C4F8 *manager, float dt);
 /* fn_801EB358 clears and fn_801EB364 sets the task system's flag at 0x805EE1DC, which
  * fn_8004EC68, among others, reads; both ignore manager (behaviour from their bodies; every caller passes the
  * manager from fn_8001C4F8). */

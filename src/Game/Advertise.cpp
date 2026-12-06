@@ -1,4 +1,5 @@
 /* Advertise (base GameSystem; class and base names from RTTI; file name inferred from Advertise). */
+#include "Game/GameSystem.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -18,21 +19,6 @@ class AdvFolder : public Task {
 CHECK_SIZEOF(AdvFolder, 0x28);
 
 } // namespace AdvReal
-
-/* Class name from RTTI. The constructor stores this in lbl_805EF9A8 and the destructor clears it;
- * virtual slot names are placeholders pending other GameSystem subclasses. */
-class GameSystem {
-  public:
-    GameSystem();
-    virtual ~GameSystem();
-    virtual bool UnkSlot1() = 0;
-    virtual bool UnkSlot2() = 0;
-    virtual bool UnkSlot3() = 0;
-};
-CHECK_SIZEOF(GameSystem, 0x4);
-
-/* Pointer to the active GameSystem instance (USA (GUPE8P) .sbss 0x805EF9A8; name unknown). */
-extern GameSystem *g_unk805EF9A8;
 
 /* 0xC-byte POD entry stored in UnkManager_801D3140's std::vector (element size 0xC from
  * vector::max_size() = 0x15555555 and the 3-word copy in allocator::construct; fields unknown). */
@@ -71,7 +57,7 @@ class Advertise : public GameSystem {
     Advertise();
     virtual ~Advertise();
     virtual bool UnkSlot1();
-    virtual bool UnkSlot2();
+    virtual int UnkSlot2();
     virtual bool UnkSlot3();
     virtual void UnkSlot4();
 
@@ -103,8 +89,8 @@ bool Advertise::UnkSlot1() {
     return true;
 }
 
-bool Advertise::UnkSlot2() {
-    return m_finished != 0;
+int Advertise::UnkSlot2() {
+    return m_finished ? 1 : 0;
 }
 
 /* Lifecycle prerequisite (unresolved): the original loads m_task unconditionally at USA 0x801D3044

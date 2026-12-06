@@ -20,7 +20,6 @@ void fn_801EB194(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB22C(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB2C4(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
-void fn_801EB370(UnkTaskManager_8001C4F8 *manager, float dt);
 }
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
