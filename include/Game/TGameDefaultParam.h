@@ -1,5 +1,5 @@
-#ifndef GAME_UNKMANAGER_800CBAA4_H
-#define GAME_UNKMANAGER_800CBAA4_H
+#ifndef GAME_TGAMEDEFAULTPARAM_H
+#define GAME_TGAMEDEFAULTPARAM_H
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
@@ -14,9 +14,8 @@ struct UnkPoint_800CBAA4 {
 };
 CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
 
-/* One of the 59 0xC0-byte records at 0x10 of the object that fn_800CBAA4 returns (placeholder
- * name, after the function that its constructor fn_801E0910 passes to __construct_array for
- * them). The .CEN reader indexes the records with the word at 0xAC of lbl_8057D6A0. Only the
+/* One of the 59 0xC0-byte records at 0x10 of TGameDefaultParam (placeholder name, after the
+ * function that its constructor fn_801E0910 passes to __construct_array for them). The .CEN reader indexes the records with the word at 0xAC of lbl_8057D6A0. Only the
  * members that it copies are mapped. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ u8 field_0x0[0x60];
@@ -29,21 +28,22 @@ struct UnkRecord_801E1A24 {
 };
 CHECK_SIZEOF(UnkRecord_801E1A24, 0xC0);
 
-/* The object that fn_800CBAA4 returns: a static object (at 0x8057A894 in the USA release,
- * GUPE8P) that the function constructs with fn_801E0910 on the first call and caches in a static
- * pointer (placeholder name; the original class is unknown). This is a view of the record array
- * only: the first 0x10 bytes and the bytes after the array are not mapped. */
-class UnkManager_800CBAA4 {
+/* TGameDefaultParam (class name from the boost::bind type name that its constructor's function
+ * objects record): the object that fn_800CBAA4 returns, a static object (at 0x8057A894 in the
+ * USA release, GUPE8P) that the function constructs with fn_801E0910 on the first call and caches
+ * in a static pointer. This is a view of the record array only: the first 0x10 bytes and the
+ * bytes after the array are not mapped. */
+class TGameDefaultParam {
   public:
     /* 0x00 */ u8 field_0x0[0x10];
     /* 0x10 */ UnkRecord_801E1A24 field_0x10[59];
 };
 /* Checks only the declared view, not the object's size. */
-CHECK_SIZEOF(UnkManager_800CBAA4, 0x2C50);
+CHECK_SIZEOF(TGameDefaultParam, 0x2C50);
 
 extern "C" {
 /* Returns the object, constructing it on first use (behaviour from its body). */
-UnkManager_800CBAA4 *fn_800CBAA4(void);
+TGameDefaultParam *fn_800CBAA4(void);
 }
 
 #endif
