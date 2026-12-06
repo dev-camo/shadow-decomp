@@ -30,7 +30,11 @@ class CameraModeFixLookChar : public PJSCameraMode {
 
     /* Returns 0xE, the id of this mode in PJSCameraFactory (0x801FA710). */
     virtual int UnkSlot0();
-    /* 0x801FA7F8. */
+    /* 0x801FA7F8. Once the owner's character info locks, it passes the player manager
+     * (fn_80074194) to fn_800A8C54, which reads the manager's player list at once, so a live
+     * player manager is required. When the second character info also locks, it divides by the
+     * length from the computed end point to the height-adjusted target, so the two points must be
+     * distinct with a finite, nonzero separation (the original does not check either). */
     virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
     /* 0x801FA76C. */
     virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
