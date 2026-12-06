@@ -75,8 +75,9 @@ Reflector::~Reflector() {
     delete field_0x1C;
 }
 
-/* fn_8005CFF0, Update, Shoot, ShootAt, and PlayShotEffects require non-null field_0x1C (successful
- * model allocation in the constructor) and usable frame 0 storage. */
+/* fn_8005CFF0 and Update require a non-null field_0x1C (successful model allocation in the
+ * constructor); fn_8005CFF0 also requires non-null position and rotation inputs (forwarded to
+ * WeaponBase::fn_8005CFF0 and fn_800632E8). */
 void Reflector::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
@@ -87,6 +88,11 @@ void Reflector::Update(float dt) {
     fn_800632A0(field_0x1C, dt);
 }
 
+/* Shoot, ShootAt, Fire, and PlayShotEffects require a non-null field_0x1C with usable frame 0
+ * storage (fn_80063234(field_0x1C, 0)), a live sound manager from fn_80053164() (passed directly
+ * to fn_801D53C4), and valid borrowed time-scale float storage from fn_8005E418(m_owner) for as
+ * long as the created effect updates (a live m_owner requires readable storage at field_0x60 + 1;
+ * an expired m_owner falls back to global storage at lbl_8057D6A0.field_0x1C). */
 float Reflector::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     fn_80221160(params.field_0x38, field_0x3C);
