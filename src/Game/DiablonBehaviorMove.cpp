@@ -38,11 +38,11 @@ void Move::Enter() {
     if (GetTargetProjection() > m_diablon->m_params->field_0x30) {
         m_dir = 1.0f;
         Parts::ActionMove action(0);
-        fn_802D9E4C(m_diablon->field_0x68, &action);
+        fn_802D9E4C(m_diablon->field_0x68, action);
     } else {
         m_dir = -1.0f;
         Parts::ActionMove action(1);
-        fn_802D9E4C(m_diablon->field_0x68, &action);
+        fn_802D9E4C(m_diablon->field_0x68, action);
     }
     m_state = 0;
 }

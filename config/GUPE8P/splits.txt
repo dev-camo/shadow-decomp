@@ -2620,6 +2620,30 @@ Game/TestNakazawa.cpp:
 	.sdata      start:0x805EC598 end:0x805EC5B0
 	.sdata2     start:0x805F90D0 end:0x805F90E0
 
+Game/DiablonBehaviorBeam.cpp:
+	.text       start:0x802E6254 end:0x802E685C
+	.rodata     start:0x80507018 end:0x80507140
+	.data       start:0x805594C0 end:0x80559508
+	.sdata      start:0x805EC730 end:0x805EC758
+	.sbss       start:0x805F0720 end:0x805F0728
+	.sdata2     start:0x805F91B8 end:0x805F91C8
+
+Game/DiablonBehaviorBomb.cpp:
+	.text       start:0x802E685C end:0x802E6E64
+	.rodata     start:0x80507140 end:0x80507268
+	.data       start:0x80559508 end:0x80559550
+	.sdata      start:0x805EC758 end:0x805EC780
+	.sbss       start:0x805F0728 end:0x805F0730
+	.sdata2     start:0x805F91C8 end:0x805F91D8
+
+Game/DiablonBehaviorWipe.cpp:
+	.text       start:0x802E6E64 end:0x802E73BC
+	.rodata     start:0x80507268 end:0x80507390
+	.data       start:0x80559550 end:0x80559598
+	.sdata      start:0x805EC780 end:0x805EC7A8
+	.sbss       start:0x805F0730 end:0x805F0738
+	.sdata2     start:0x805F91D8 end:0x805F91E0
+
 Game/EggMeca511.cpp:
 	.text       start:0x802E9700 end:0x802EA398
 	.ctors      start:0x804A9FA4 end:0x804A9FA8
