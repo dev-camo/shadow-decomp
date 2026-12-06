@@ -1463,6 +1463,13 @@ config.libs = [
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
+            # NonMatching: all 40 surviving functions and all data sections (.rodata, .data, .bss,
+            # .sdata, .sbss) match byte-for-byte once the discarded weak __dt__vector_obj (0x4C)
+            # and Singleton::s_instance copies are set aside, but std::swap<UnkEntry_801D3140, ...>
+            # (USA 0x801D3520, 0x20 bytes) is emitted STB_LOCAL under this build's inline <vector>
+            # template while the unsplit caller fn_8025D818 references it externally. Normal links
+            # use the original object.
+            Object(NonMatching, "Game/Advertise.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustLinerWorld.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustLinerLocal.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
