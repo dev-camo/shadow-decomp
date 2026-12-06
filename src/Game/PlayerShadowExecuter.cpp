@@ -127,6 +127,12 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     }
 
     command.fn_801D9CFC(m_player->field_0x260);
+    /* Each step that the comment above lists ends with the same test, the last one included: the
+     * original loads the flags and tests the bit after the last call too (USA (GUPE8P)
+     * 0x800AF8C8-0x800AF8CC), with nothing left to skip. */
+    if (command.m_flags & 2) {
+        return;
+    }
 }
 
 void ShadowExecuter::fn_800AF480() {
