@@ -20,10 +20,13 @@ class UnkMotionEyeImpl_800B623C;
 /* Player::Shadow::MotionEye (class name and Task base from RTTI): a task that ShadowMotion creates
  * (0x800B4BD0) and forwards calls to. Method names are placeholders; parameter and return types
  * follow ShadowMotion's calls and the recovered bodies. Preconditions: the owner shared_ptr passed
- * to the constructor must be non-null with a non-null owner->field_0x230, and both the internal
+ * to the constructor must be non-null with a non-null owner->field_0x230, both the internal
  * implementation and eyelid subobject allocations must succeed (the constructor calls
  * LoadResources -> Show, which dereferences the eyelid subobject without a null check, and all
- * forwarding methods dereference m_impl and its eyelid subobject without null checks). */
+ * forwarding methods dereference m_impl and its eyelid subobject without null checks), and for any
+ * non-null eyelid source clump in resources.field_0x30[0..4], fn_80457090 (clump clone) must
+ * succeed because the eyelid subobject constructor queries the clone's world index without a null
+ * check. */
 class MotionEye : public Task {
   public:
     MotionEye(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
@@ -49,8 +52,9 @@ class MotionEye : public Task {
     /* Updates the eye clump frames from the head motion record and steps the eyelid blink state
      * using *owner->field_0x60 (dt argument is unused; behaviour from body). Preconditions:
      * owner->field_0x60 must be non-null; any non-null eye or active eyelid clump must have a
-     * non-null parent RwFrame, and the cached head motion record and its matrix pointer must be
-     * non-null. */
+     * non-null parent RwFrame, and the head motion record cached from owner->field_0x230 at
+     * construction together with the matrix it addresses (field_0x0) must remain live and non-null
+     * for every clump update. */
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<UnkMotionEyeImpl_800B623C> m_impl;
