@@ -22,6 +22,18 @@ class InitializeArgs {
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::InitializeArgs, 0x8);
 
+/* Boss::Diablon::Behavior::InitializeArgsEvent (class name from RTTI, with InitializeArgs as its
+ * only base): carries the event id passed to Behavior::Event via fn_802D9ED8 (member name
+ * inferred). */
+class InitializeArgsEvent : public InitializeArgs {
+  public:
+    explicit InitializeArgsEvent(s32 eventId) : InitializeArgs(6), m_eventId(eventId) {}
+    virtual ~InitializeArgsEvent() {}
+
+    /* 0x8 */ s32 m_eventId;
+};
+CHECK_SIZEOF(Boss::Diablon::Behavior::InitializeArgsEvent, 0xC);
+
 /* Boss::Diablon::Behavior::BehaviorBase (class name from RTTI, with no bases): abstract base for
  * Diablon behaviors. Constructor 0x802D36E4 stores m_diablon, m_name, and m_id; destructor
  * 0x802D3638 releases m_diablon. Method and member names are inferred. */
@@ -51,6 +63,9 @@ extern "C" {
 /* Broadcasts action to Diablon's parts tree through ctrl (behaviour from 0x802D9E4C). */
 void fn_802D9E4C(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl,
                  const Boss::Diablon::Parts::Action &action);
+/* Inspects Diablon's active behavior slot through ctrl and returns an s32 behavior id
+ * (behaviour from 0x802D9E78; requires non-null ctrl). */
+s32 fn_802D9E78(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl);
 /* Requests a Diablon behavior transition through ctrl (behaviour from 0x802D9ED8). */
 void fn_802D9ED8(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl,
                  const Boss::Diablon::Behavior::InitializeArgs &args);
