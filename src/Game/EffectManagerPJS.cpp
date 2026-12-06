@@ -2,7 +2,7 @@
  * (file name inferred from EffectManagerPJS). */
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectArrangerRW3.h"
-#include "Game/EffectGlobalParamRW3.h"
+#include "Game/EffectGlobalParamUSA.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/EffectLensFlareRW3.h"
 #include "Game/EffectLocusRW3.h"
@@ -54,33 +54,6 @@ class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
     /* 0x138 */ u8 field_0x138[0x13C - 0x138];
 };
 CHECK_SIZEOF(EffectRayUSA, 0x13C);
-
-/* 0xC-byte record initialized by fn_8002893C in EffectGlobalParamUSA (placeholder name; original
- * type name unknown). */
-struct UnkRecord_8002893C {
-    /* 0x00 */ u8 field_0x0;
-    /* 0x01 */ u8 field_0x1;
-    /* 0x02 */ u8 field_0x2[2];
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u8 field_0x8;
-    /* 0x09 */ u8 field_0x9;
-    /* 0x0A */ u8 field_0xA;
-    /* 0x0B */ u8 field_0xB;
-};
-CHECK_SIZEOF(UnkRecord_8002893C, 0xC);
-
-class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
-  public:
-    EffectGlobalParamUSA(::Effect::System::UnkEffectElementData8 *definition,
-                         ::Effect::System::EffectLaunchInfo *info,
-                         ::Effect::System::EffectManager *manager);
-    virtual ~EffectGlobalParamUSA();
-    virtual void Update(float dt);
-
-    /* 0x1F4 */ UnkRecord_8002893C field_0x1F4;
-    /* 0x200 */ UnkRecord_8002893C field_0x200;
-};
-CHECK_SIZEOF(EffectGlobalParamUSA, 0x20C);
 
 class EffectShimmerUSA : public ::Effect::RW3::EffectShimmerRW3 {
   public:
