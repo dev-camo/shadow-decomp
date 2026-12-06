@@ -27,7 +27,9 @@ class EggBazooka : public WeaponCannonBase {
     EggBazooka(const boost::weak_ptr<CharInfo> &owner);
     virtual ~EggBazooka();
     /* Triggers fn_80063258(field_0x1C, 1), plays sound 0x2015 at frame 0, and spawns effects
-     * 0xF7 at frame 0 and 0xFD at frame 1. */
+     * 0xF7 at frame 0 and 0xFD at frame 1. Requires a live field_0x1C model with usable frame
+     * storage: fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08, and frame 1 falls back
+     * to frame 0 in fn_80063234 when absent. */
     virtual void PlayShotEffects();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -67,8 +69,8 @@ void EggBazooka::PlayShotEffects() {
     fn_80063258(field_0x1C, 1);
 
     /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
-     * return value through r0 before setting up fn_8040FB08, as in HeavyShot.cpp. Revisit when
-     * another form with the same code is found. */
+     * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
+     * same code is found. */
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
 
@@ -117,8 +119,7 @@ GadgetTypeInfo lbl_80541DA8 = {
 };
 
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit, as in HeavyShot.cpp. Revisit when the original initializer
- * is found. */
+ * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
 UnkWeaponDescription_8005B9D4 lbl_80541DCC = {
     Weapon::EggBazooka::s_name,
     Weapon::EggBazooka::Create,
