@@ -1647,6 +1647,7 @@ config.libs = [
             # has the two library messages swapped. See the comment at the top of the file.
             Object(NonMatching, "Game/TextureUVAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
