@@ -67,7 +67,7 @@ class TargetSearchList {
     void ExcludeTarget(boost::weak_ptr<Target> target);
     /* Removes the targets for which the dot product of the normalised direction from position
      * to the target's point (see fn_801E8DE0) with direction is not greater than limit. */
-    void KeepInCone(float limit, const Fn8040Vector3 &position, const Fn8040Vector3 &direction);
+    void KeepInCone(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float limit);
     /* Removes the targets whose character info has expired or whose character's word at 0x5C
      * differs from value. */
     void KeepField0x5C(s32 value);
