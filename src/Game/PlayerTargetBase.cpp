@@ -107,16 +107,16 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Fn8040Vector3 &direc
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
     if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x25)) {
-        list->KeepInCone(0.0f, m_owner->m_position, fn_80016284(fn_80079698(m_owner.get())));
+        list->KeepInCone(m_owner->m_position, fn_80016284(fn_80079698(m_owner.get())), 0.0f);
     }
 
     if (fn_8040CF2C(direction) > 0.09f) {
-        list->KeepInCone(0.0f, m_owner->m_position, fn_8040CEE8(direction));
+        list->KeepInCone(m_owner->m_position, fn_8040CEE8(direction), 0.0f);
         list->KeepInRange(m_owner->m_position, s_homingRange);
         list->KeepFacing(m_owner->m_position);
         boost::weak_ptr<Target> fallback(list->FindNearest(m_owner->m_position));
         float cos45 = std::cos(DegreesToRadians(45.0f));
-        list->KeepInCone(cos45, m_owner->m_position, fn_8040CEE8(direction));
+        list->KeepInCone(m_owner->m_position, fn_8040CEE8(direction), cos45);
         boost::weak_ptr<Target> result(list->FindNearest(m_owner->m_position));
         if (result.expired()) {
             result = fallback;
@@ -124,7 +124,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Fn8040Vector3 &direc
         return result;
     } else {
         float cos90 = std::cos(DegreesToRadians(90.0f));
-        list->KeepInCone(cos90, m_owner->m_position, fn_800796DC(m_owner.get()));
+        list->KeepInCone(m_owner->m_position, fn_800796DC(m_owner.get()), cos90);
         list->KeepInRange(m_owner->m_position, s_homingRange);
         list->KeepFacing(m_owner->m_position);
         boost::weak_ptr<Target> result(list->FindNearest(m_owner->m_position));
@@ -139,7 +139,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_802065D8(const Fn8040Vector3 &posit
     list.reset(fn_80060058()->CreateSearchList());
     list->KeepFlags(mask);
     list->ExcludeTarget(m_target);
-    list->KeepInCone(coneLimit, position, direction);
+    list->KeepInCone(position, direction, coneLimit);
     list->KeepFacing(m_owner->m_position);
     boost::weak_ptr<Target> result(list->FindNearest(position));
     return result;

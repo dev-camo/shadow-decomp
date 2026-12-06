@@ -3073,6 +3073,7 @@ config.libs = [
             # original object.
             Object(NonMatching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowMotionEye.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWatch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
             # Normal links use the original object, so this compares the compiled object with it

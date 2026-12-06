@@ -168,8 +168,8 @@ void TargetSearchList::KeepField0x5C(s32 value) {
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsOtherField0x5C, _1, value));
 }
 
-void TargetSearchList::KeepInCone(float limit, const Fn8040Vector3 &position,
-                                  const Fn8040Vector3 &direction) {
+void TargetSearchList::KeepInCone(const Fn8040Vector3 &position, const Fn8040Vector3 &direction,
+                                  float limit) {
     m_end = std::remove_if(m_entries.begin(), m_end,
                            boost::bind(IsOutsideCone, _1, position, direction, limit));
 }
