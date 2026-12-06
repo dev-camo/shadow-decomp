@@ -84,7 +84,8 @@ extern "C" {
 /* Returns the target manager singleton (USA 0x80060058; placeholder class name). */
 UnkTargetManager_80060058 *fn_80060058(void);
 /* True when weak is not expired and bit 0 of the locked target's m_flags is set (behaviour from
- * its body). */
+ * its body). Requires a non-expired weak pointer to lock to a non-null Target (the live path
+ * dereferences weak.lock() unconditionally). */
 bool fn_801E7094(const boost::weak_ptr<Target> &weak);
 /* Returns a copy of target->m_position (requires non-null target). */
 Fn8040Vector3 fn_801E7410(const Target *target);
