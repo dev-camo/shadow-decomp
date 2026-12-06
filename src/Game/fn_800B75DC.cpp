@@ -7,6 +7,13 @@
  * - fn_800B75DC: when charInfo resolves to a Player::PlayerBase, field_0x254 must be non-null.
  * - fn_800B7B58, fn_800B7BCC, fn_800B7D48: player must be non-null; fn_800B7BCC also requires
  *   player->field_0x240 to be non-null when a held PickupCharInfo is present.
+ * - fn_800B7D48: when bit 0x20 of player->field_0xA8 is set, both player->field_0x23C and its
+ *   implementation must be live (fn_800A28EC dereferences both unchecked). On the ring path,
+ *   count is capped only from above at fn_8016F280(&entry->field_0x28) (no lower clamp at 0);
+ *   ScatteringRing::Create is skipped when count <= 0, while fn_80178B20(entry, -count) is still
+ *   called with -count.
+ * - fn_800B7EF8: checks target.expired() and then dereferences target.lock() without a null test,
+ *   so the target must remain live between expired() and lock().
  * - fn_800B8000 (and fn_800B7F88): when target resolves to a Player::PlayerBase, field_0x22C,
  *   position, and rotation must be non-null (dereferenced unchecked). */
 #include "Game/CharCommand.h"
