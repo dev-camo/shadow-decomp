@@ -3052,7 +3052,10 @@ config.libs = [
             # fn_800B1FB0 and fn_800B21A8 differ in stack offsets, fn_800B1308 also in instruction
             # order, fn_800B23B0 also in size (two out-of-line operator-> calls, see the source)
             # and fn_800B36F8 in two registers swapped; all of them but fn_800B1838 and
-            # fn_800B1308 also load 1.0f from its moved slot. With the extra copies set aside as
+            # fn_800B1308 also load 1.0f from its moved slot. Binding fn_80049778's by-value return
+            # to a const reference preserves .text size (0x5590) while shifting 5, 5, and 9 paired
+            # instructions in fn_800B1FB0, fn_800B21A8, and fn_800B23B0 (stack-slot offsets and
+            # argument-setup order, e.g. swapping r1+0xE0 and r1+0x110 in the first two callbacks). With the extra copies set aside as
             # entries excluded from the object comparison, the function1 operator() copy is just
             # before the static initialiser as in the original, the std::exception and
             # std::runtime_error names are in the original's order, the weak exception records at
