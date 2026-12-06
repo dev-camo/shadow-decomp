@@ -1,6 +1,7 @@
 #ifndef MSL_LIST_H_
 #define MSL_LIST_H_
 
+#include <functional>
 #include <memory>
 #include "layout_check.h"
 
@@ -211,12 +212,24 @@ template <class T, class Allocator> class __list_obj_imp {
     bool empty() const {
         return __size() == 0;
     }
+    /* Reads the first node directly: the game's copy (the stage camera manager's, USA 0x801CA8F0)
+     * calls the sentinel accessor, not begin(). The list must not be empty. */
+    value_type &front() {
+        return static_cast<node *>(__tail()->next_)->data_;
+    }
     void clear() {
         erase(begin(), end());
+    }
+    void push_front(const value_type &x) {
+        insert(begin(), x);
     }
     void push_back(const value_type &x) {
         insert(end(), x);
     }
+    void remove(const value_type &x) {
+        remove_if(bind2nd(equal_to<value_type>(), x));
+    }
+    template <class Predicate> void remove_if(Predicate pred);
     iterator insert(iterator position, const value_type &x);
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last);
@@ -302,6 +315,31 @@ typename __list_obj_imp<T, Allocator>::iterator __list_obj_imp<T, Allocator>::er
         --__size();
     }
     return last;
+}
+
+/* Erases each run of elements for which pred holds with one range erase. */
+template <class T, class Allocator>
+template <class Predicate>
+void __list_obj_imp<T, Allocator>::remove_if(Predicate pred) {
+    iterator e = end();
+    iterator i = begin();
+    while (i != e) {
+        if (pred(*i)) {
+            iterator j = i;
+            ++j;
+            while (j != e) {
+                if (!pred(*j)) {
+                    break;
+                }
+                ++j;
+            }
+            i = erase(i, j);
+            if (i == e) {
+                break;
+            }
+        }
+        ++i;
+    }
 }
 
 /* The layer between a list of objects and its implementation: the game's code has three levels of

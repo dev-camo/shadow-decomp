@@ -1495,6 +1495,12 @@ config.libs = [
             # support sections. Normal links use the original object.
             Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C88A8.cpp", cflags=cflags_game_cpp),
+            # NonMatching: with the 101 functions linked at their original addresses, 37 of the 3070
+            # .text words differ in each region, and 3 of the 10 .sdata2 words. 26 are register
+            # colouring (BuildTriggers 17, SetState 6, UpdateSlot 3). The other 11 are loads of 2.0,
+            # 0.0001 and 0.0 that differ only in their offsets: the compiled literal pool places 0.0
+            # after 2.0 and 0.0001, the original before them. Normal links use the original object.
+            Object(NonMatching, "Game/StageCameraManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),

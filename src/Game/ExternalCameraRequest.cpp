@@ -2,6 +2,7 @@
 
 #include "Game/GetTaskGroup.h"
 #include "Game/SetCameraDataManager.h"
+#include "Game/StageCameraManager.h"
 #include "Game/Task.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkManager_80009548.h"
@@ -12,31 +13,6 @@
 #include "layout_check.h"
 #include <algorithm>
 #include <vector>
-
-namespace PJSCamera {
-
-class StageCameraManager : public Task {
-  public:
-    StageCameraManager(Task *parent, int index);
-
-    /* 0x28 */ u8 field_0x28[0x8];
-};
-CHECK_SIZEOF(StageCameraManager, 0x30);
-
-} // namespace PJSCamera
-
-extern "C" {
-void fn_801C9304(PJSCamera::StageCameraManager *manager,
-                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
-void fn_801C934C(PJSCamera::StageCameraManager *manager,
-                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-                 const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
-void fn_801C93B4(PJSCamera::StageCameraManager *manager,
-                 boost::shared_ptr<PJSCamera::ExternalCameraRequest> request);
-void fn_801C948C(PJSCamera::StageCameraManager *manager,
-                 boost::shared_ptr<PJSCamera::ExternalCameraRequest> request);
-void fn_801C94E0(PJSCamera::StageCameraManager *manager);
-}
 
 namespace {
 
@@ -55,7 +31,7 @@ UnkFollowerManager_80099954::~UnkFollowerManager_80099954() {}
 void UnkFollowerManager_80099954::fn_801CF04C(u32 index) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(index);
     if (manager != 0) {
-        fn_801C94E0(manager);
+        manager->fn_801C94E0();
     }
 }
 
@@ -67,7 +43,7 @@ fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, in
         new PJSCamera::ExternalCameraRequest(mode, arg1, arg2, arg3, arg4, arg5, arg6));
     PJSCamera::StageCameraManager *manager = fn_80099954()->GetStageCameraManager(mode->field_0xA0);
     if (manager != 0) {
-        fn_801C948C(manager, request);
+        manager->AddRequest(request);
         return boost::weak_ptr<PJSCamera::ExternalCameraRequest>(request);
     }
     request.reset();
@@ -80,7 +56,7 @@ extern "C" void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &r
         PJSCamera::StageCameraManager *manager =
             fn_80099954()->GetStageCameraManager(locked->GetCameraMode()->GetFieldA0());
         if (manager != 0) {
-            fn_801C93B4(manager, locked);
+            manager->RemoveRequest(locked);
         }
     }
     request.reset();
@@ -91,7 +67,7 @@ void UnkFollowerManager_80099954::fn_801CEA54(
     const UnkCameraParams_8000B31C *params, u32 flags, int arg4) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->field_0xA0);
     if (manager != 0) {
-        fn_801C934C(manager, mode, arg1, params, flags, arg4);
+        manager->SetExternal(mode, arg1, params, flags, arg4);
     }
 }
 
@@ -99,7 +75,7 @@ void UnkFollowerManager_80099954::fn_801CE9F4(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->field_0xA0);
     if (manager != 0) {
-        fn_801C9304(manager, mode);
+        manager->ClearExternal(mode);
     }
 }
 
