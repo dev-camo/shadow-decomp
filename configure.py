@@ -1861,6 +1861,7 @@ config.libs = [
             # Normal links use the original object.
             Object(NonMatching, "Game/Target.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TargetManageTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CommandCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkOwnerSet_80260E48.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingRoll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
