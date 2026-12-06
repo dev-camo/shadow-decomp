@@ -2030,6 +2030,13 @@ Game/WeaponBlackSword.cpp:
 	.sdata      start:0x805E3BD8 end:0x805E3BF8
 	.sdata2     start:0x805F1EF8 end:0x805F1F68
 
+Game/WeaponCannonBase.cpp:
+	.text       start:0x8005E014 end:0x8005E26C
+	.rodata     start:0x804AD160 end:0x804AD190
+	.data       start:0x8051E920 end:0x8051E968
+	.sdata      start:0x805E3BF8 end:0x805E3C08
+	.sdata2     start:0x805F1F68 end:0x805F1F70
+
 Game/WeaponBlackBarrel.cpp:
 	.text       start:0x8005D684 end:0x8005D8FC
 	.ctors      start:0x804A9C54 end:0x804A9C58
