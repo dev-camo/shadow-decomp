@@ -113,7 +113,7 @@ jobs:
       run: |
         npm run generate -- \
           --reports-dir ../../reports \
-          --live-base-url "https://shadow.camo.dev"
+          --live-base-url "https://dev-camo.github.io/shadow-decomp"
 
     - name: Build Pages site
       working-directory: .github/pages

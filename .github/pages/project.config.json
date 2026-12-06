@@ -3,7 +3,7 @@
   "owner": "dev-camo",
   "repo": "shadow-decomp",
   "repoUrl": "https://github.com/dev-camo/shadow-decomp",
-  "siteUrl": "https://shadow.camo.dev",
+  "siteUrl": "https://dev-camo.github.io/shadow-decomp",
   "seedHistoryUrlTemplate": "https://decomp.dev/dev-camo/shadow-decomp/{version}.json?mode=history",
   "defaultVersion": "GUPE8P",
   "versions": [
