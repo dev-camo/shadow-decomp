@@ -20,6 +20,10 @@ namespace CommandCollision {
  * three to its box probe as the size; the gadgets' callbacks read the others (member names
  * inferred from the labels, placeholders for the two floats). */
 struct Params {
+    /* Matching workaround: declared here and defined inline only in src/Game/CommandCollision.cpp
+     * so other translation units that include this header (such as BKTankColi.cpp) keep their
+     * original anonymous @NNN numbering. Other translation units must not call this constructor
+     * directly unless it is moved back to the header. Revisit if another caller needs it. */
     Params();
 
     /* 0x00 */ float m_x;
@@ -53,6 +57,11 @@ CHECK_SIZEOF(Callback, 0xC);
  * destructor (0x80260338) only destroys the function1 (0x8025E344), passing -1 as for a member. */
 class UnkCallbackSlot_8025E1BC {
   public:
+    /* Matching workaround: the constructor, destructor, IsEmpty and Invoke are declared here and
+     * defined inline only in src/Game/CommandCollision.cpp so other translation units including
+     * this header (such as BKTankColi.cpp) keep their original anonymous @NNN numbering; only
+     * CommandCollision.cpp calls them, and other translation units must not call them directly
+     * unless their definitions are moved into this header. Revisit if another caller needs them. */
     UnkCallbackSlot_8025E1BC();
     ~UnkCallbackSlot_8025E1BC();
 
@@ -82,8 +91,12 @@ CHECK_SIZEOF(UnkCallbackSlot_8025E1BC, 0xC);
 class CommandCollision : public Gadget {
   public:
     /* Requires owner != 0 (passed directly to fn_800C9DBC and ReadOwner) and that fn_80021B08()
-     * returns a live probe world. arg2 is forwarded to fn_800C7C34 when creating the box probe
-     * (the E_P_COLI gadget passes 8, E_B_COLI and BK_TANK_COLI pass 7; meaning unknown). */
+     * returns a live probe world. The creation calls fn_8015CB88 (m_charInfo), fn_800C7C34
+     * (box probe) and fn_8015B8C4 (m_handle, with non-null m_handle->m_probe) must all succeed
+     * because the constructor and ReadOwner dereference them without null checks. The collision
+     * callback installed on m_handle binds raw this, so it must only run while this
+     * CommandCollision instance is alive. arg2 is forwarded to fn_800C7C34 when creating the box
+     * probe (the E_P_COLI gadget passes 8, E_B_COLI and BK_TANK_COLI pass 7; meaning unknown). */
     CommandCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int arg2);
     virtual ~CommandCollision();
     virtual void UpdateBody(float dt);  /* 0x802601EC */
