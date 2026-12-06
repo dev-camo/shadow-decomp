@@ -347,7 +347,8 @@ Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 *matrix);
 void fn_80049290(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
 /* Blends angles using the wrapped difference and relative weights (description inferred). */
 float fn_8004924C(float from, float to, float a, float b);
-/* Builds the matrix that rotates by angle about axis. Requires non-null matrix and axis. */
+/* Builds the matrix that rotates by angle about axis. Requires non-null matrix and axis; assumes
+ * axis is unit-length (does not normalize axis) for callers expecting a rotation matrix. */
 void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 *axis, float angle);
 /* Quaternion, vector, interpolation and rotation-vector helpers used by the matrix and vector
  * math units, wherever they are defined. Their original names are unknown and the descriptions
