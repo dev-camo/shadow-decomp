@@ -1480,6 +1480,12 @@ Game/PJSCameraCollision.cpp:
 	.sbss       start:0x805EFF10 end:0x805EFF20
 	.sdata2     start:0x805F62D0 end:0x805F62D8
 
+Game/PJSCameraMode.cpp:
+	.text       start:0x801D0A3C end:0x801D0AD0
+	.rodata     start:0x804CFC40 end:0x804CFC88
+	.data       start:0x8053CB48 end:0x8053CB78
+	.sdata      start:0x805E8E80 end:0x805E8E90
+
 Game/EffectObjectPJS.cpp:
 	.text       start:0x801D14C8 end:0x801D177C
 	.rodata     start:0x804D0228 end:0x804D0330
