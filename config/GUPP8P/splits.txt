@@ -1391,6 +1391,13 @@ Game/fn_801B4850.cpp:
 	.sbss       start:0x805F0890 end:0x805F0898
 	.sdata2     start:0x805F6AD8 end:0x805F6AE0
 
+Game/VehicleResource.cpp:
+	.text       start:0x801C096C end:0x801C0E80
+	.rodata     start:0x804CF8F0 end:0x804CF930
+	.data       start:0x8053D018 end:0x8053D060
+	.sbss       start:0x805F0918 end:0x805F0920
+	.sdata2     start:0x805F6BF0 end:0x805F6BF8
+
 Game/CameraModeFixEye.cpp:
 	.text       start:0x801C0E80 end:0x801C103C
 	.rodata     start:0x804CF930 end:0x804CF998

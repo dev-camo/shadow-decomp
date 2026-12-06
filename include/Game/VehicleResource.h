@@ -1,12 +1,73 @@
 #ifndef GAME_VEHICLERESOURCE_H
 #define GAME_VEHICLERESOURCE_H
 
+#include "Game/CharaColliAttack.h"
+#include "Game/GadgetTypeInfo.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+
+class CharInfo;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliBase;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
+
+namespace Vehicle {
+class TVehicleBase;
+} // namespace Vehicle
+
 /* Helpers of the VehicleResource file that the vehicle type table calls (placeholder names). */
 extern "C" {
 /* Returns 0 (the return type is inferred). fn_801B48B4 calls it. */
 int fn_801C0AD4(void);
 /* Empty. fn_801B486C calls it before clearing the flags of the vehicle types. */
 void fn_801C0ADC(void);
+}
+
+/* The set-object types "VehicleDataStart" and "VehicleDataEnd" (names from their records). The
+ * set-object type table at 0x8052B080 (USA (GUPE8P)) lists the first record at 0x8052B49C and the
+ * second at 0x8052B4C4. */
+extern GadgetTypeInfo lbl_8053BF10;
+extern GadgetTypeInfo lbl_8053BF34;
+
+/* The original names are unknown (placeholder names); the behaviour comes from the bodies. */
+extern "C" {
+/* The hooks of the two records. VehicleDataStart's first hook resets the resource request list
+ * lbl_80575EE4 (fn_8006B5A0, behaviour inferred) and calls fn_801B48B4 of the vehicle type
+ * table; its second hook is empty. VehicleDataEnd's first hook allocates a ResourceOneFileReq for
+ * "common/vehicleResource.one" with lbl_80575EE4, constructed only when the allocation succeeds,
+ * and passes it (null when the allocation fails) to the resource manager's fn_8001299C with key
+ * 3; its second hook calls fn_800127F8 with key 3 and then fn_801B486C of the vehicle type
+ * table. */
+void fn_801C0658(void);
+void fn_801C0654(void);
+void fn_801C05F8(void);
+void fn_801C05CC(void);
+
+/* Does nothing unless the vehicle's character info (fn_801B67C4) still exists, probe holds a
+ * collision object and fn_800B7694 accepts that character info. Then, for each hit in the probe's
+ * hit list whose character info still exists and has 0x34 as its word at 0x50, it passes that
+ * character info's word at 0x34 to fn_8005B81C (a lookup in the weapon type table) and, when that
+ * returns true, passes the character info's fn_801DC980 a new UseCommand naming the vehicle (its
+ * GetSelf weak pointer) as the user. The command and the weak pointers for it are constructed only
+ * when the allocation succeeds; otherwise a null command is passed. The callers at 0x801AE8C4,
+ * 0x801B1CB8 and 0x802CBCB8 (USA (GUPE8P)) pass the probe that fn_801B4D84 returns and their own
+ * object as the vehicle; the one at 0x801BEA30 passes the probe of TVehicleBase's fn_801B6380 and
+ * its pointer at 0x264 as the vehicle. */
+void fn_801C067C(Vehicle::TVehicleBase *vehicle,
+                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
+/* Allocates an attack object, constructed only when the allocation succeeds, and returns it in a
+ * shared pointer, which is empty when the allocation failed. When it is not empty, first sets the
+ * object up with fn_80054DD0 (3, 0.0f, 0x21 and the two callbacks) and stores owner as its owner.
+ * If the shared count cannot be allocated, it deletes the object and reports std::bad_alloc
+ * through boost::throw_exception. The parameter spellings follow fn_8005A300, which has the same
+ * shape. */
+boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
+fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback callback0, AttackCallback callback1);
 }
 
 #endif

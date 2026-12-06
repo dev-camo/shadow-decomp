@@ -70,6 +70,9 @@ boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
 void fn_8005B84C(int type, const Fn8040Matrix34 &matrix);
 /* Returns the type's flag byte. */
 bool fn_8005BF14(int type);
+/* Returns the byte at 0xC of the type's record (behaviour from its body; the meaning and the bool
+ * result are inferred). */
+bool fn_8005B81C(int type);
 /* Sets the type's flag byte to 1 (behaviour from its body); the weapon files' load hooks call it
  * for their type. */
 void fn_8005B760(int type);
