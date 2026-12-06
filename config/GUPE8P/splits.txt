@@ -2019,6 +2019,14 @@ Game/WeaponBlackBarrel.cpp:
 	.sdata      start:0x805E3BB8 end:0x805E3BD8
 	.sdata2     start:0x805F1EE0 end:0x805F1EF8
 
+Game/WeaponFlashShot.cpp:
+	.text       start:0x8005E52C end:0x8005E958
+	.ctors      start:0x804A9C5C end:0x804A9C60
+	.rodata     start:0x804AD1D0 end:0x804AD2F8
+	.data       start:0x8051E9B0 end:0x8051EA68
+	.sdata      start:0x805E3C08 end:0x805E3C28
+	.sdata2     start:0x805F1F70 end:0x805F1F88
+
 Game/WeaponHandGun.cpp:
 	.text       start:0x8005EC50 end:0x8005F09C
 	.ctors      start:0x804A9C64 end:0x804A9C68
