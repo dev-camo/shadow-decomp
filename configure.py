@@ -1443,6 +1443,7 @@ config.libs = [
                 # The original keeps eight-byte extab and twelve-byte extabindex records.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            Object(Matching, "Game/fn_801B4850.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye2.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFree.cpp", cflags=cflags_game_cpp),

@@ -11,11 +11,12 @@ namespace Vehicle {
 class TVehicleBase;
 
 /* Vehicle::VehicleTask (class name from RTTI, with Task as its only base): the task that runs a
- * vehicle. The layout comes from the constructor at 0x801B5DF8; only the methods that the
- * SET_VEHICLE gadget and the BkWingLargeAI file call are declared (placeholder names, behaviour
- * inferred from their bodies). */
+ * vehicle. The layout comes from the constructor at 0x801B5DF8; only the constructor and the
+ * methods that the SET_VEHICLE gadget and the BkWingLargeAI file call are declared (placeholder
+ * names, behaviour inferred from their bodies). */
 class VehicleTask : public Task {
   public:
+    VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle);
     virtual ~VehicleTask();
     virtual void Update(float dt);
 
@@ -49,18 +50,42 @@ CHECK_SIZEOF(Vehicle::VehicleTypeInfo, 0x8);
 
 } // namespace Vehicle
 
+/* The records that the vehicle type table points to, in table order (types 1 to 13; placeholder
+ * names). The last four are defined in BatteryArmy.cpp, BatteryBlackKiller.cpp and GunLift.cpp,
+ * the others in files that are not reconstructed yet. */
+extern Vehicle::VehicleTypeInfo lbl_8053B96C;
+extern Vehicle::VehicleTypeInfo lbl_8053B998;
+extern Vehicle::VehicleTypeInfo lbl_8053B9C4;
+extern Vehicle::VehicleTypeInfo lbl_8053B9F0;
+extern Vehicle::VehicleTypeInfo lbl_805E83D8;
+extern Vehicle::VehicleTypeInfo lbl_805E83E4;
+extern Vehicle::VehicleTypeInfo lbl_805E8440;
+extern Vehicle::VehicleTypeInfo lbl_805E8464;
+extern Vehicle::VehicleTypeInfo lbl_805EC0E4;
+extern Vehicle::VehicleTypeInfo lbl_805E52AC;
+extern Vehicle::VehicleTypeInfo lbl_805E52E4;
+extern Vehicle::VehicleTypeInfo lbl_805ED118;
+extern Vehicle::VehicleTypeInfo lbl_805ED120;
+
 /* The vehicle types are looked up in an eight-byte table (the first word points to the type's
  * record, the byte at 0x4 is a flag); the original function names are unknown (placeholder names,
  * behaviour inferred from their bodies). */
 extern "C" {
 /* Sets the type's flag byte to 1 (behaviour from its body). */
 void fn_801B4850(int type);
+/* Calls fn_801C0ADC, then clears the flag bytes of all fourteen types. The second hook of the
+ * set-object type VehicleDataEnd calls it. */
+void fn_801B486C(void);
+/* Calls fn_801C0AD4. The first hook of the set-object type VehicleDataStart calls it. */
+void fn_801B48B4(void);
 /* Returns the name at the start of the type's record, or an empty string when the type has none. */
 const char *fn_801B4B34(int type);
 /* Returns the type's flag byte; fn_801B48D4 creates nothing when it is 0. */
 bool fn_801B4B5C(int type);
-/* Creates a vehicle of the type with the record's factory and a VehicleTask for it under task layer
- * 12, and returns the task, or null when the type is not available. */
+/* When the type's flag byte is set and it has a record with a factory, creates a vehicle of the
+ * type with the factory, then a Vehicle::CharaColliMove and a VehicleTask for it, both with the
+ * task that fn_801EB304 returns for index 12 as their parent, and returns the task (null when its
+ * allocation fails); otherwise returns null. */
 Vehicle::VehicleTask *fn_801B48D4(int type);
 }
 
