@@ -36,7 +36,8 @@ class UnkSound_801D9888 {
      * from the position fn_80010244 gives for index 0 (a camera, inferred), scaled down within a
      * distance of 50. It returns 0 in sound modes 1 and 2 and while field_0xA of
      * lbl_8057D6A0.field_0xA8 is set; in mode 2 it also stores 0 through rear when rear is not
-     * null. */
+     * null. Outside mode 1 and while that byte is clear, fn_80010244 must return a valid position:
+     * it is copied (USA 0x801D9290) before the test for mode 2 (0x801D92E0). */
     s8 fn_801D9214(s8 *rear);
     /* Returns the volume for the distance from fn_801D9964: -127 at or beyond field_0x28; otherwise
      * 0 within a distance of 60 and beyond it a fall from 0 (30 in sound mode 2), plus field_0x7,
@@ -59,7 +60,8 @@ class UnkSound_801D9888 {
     void fn_801D9714(u16 flags, s16 time);
     /* Sets the flags to 0x5 (start, then stop at the end of the count). */
     void fn_801D9780();
-    /* Sets the slot up for record entry with sound id and arg3 (stored as field_0x3). */
+    /* Sets the slot up for record entry with sound id and arg3 (stored as field_0x3). entry must
+     * be a live record: it is read without a null test (USA 0x801D97AC). */
     void fn_801D978C(u16 id, UnkSoundEntry_801D852C *entry, u8 arg3);
     /* Splits field_0x0 into the two numbers passed to the manager's voice functions: above 0x26,
      * field_0x0 - 0x23 and 0, otherwise its high and its low four bits. */
@@ -100,7 +102,13 @@ class UnkSound_801D9888 {
      * m_position, fn_801D9068, fn_801D9214, fn_801D93FC and fn_801D9608 measure from it, and
      * fn_801D978C, fn_801D9888 and fn_801D98FC clear it. fn_801D978C stores the record it is given
      * in m_entry; fn_801D898C, fn_801D95A4, fn_801D9608, fn_801D9688 and fn_801D9714 read it, and
-     * fn_801D88EC, fn_801D898C, fn_801D9888 and fn_801D98FC clear it. */
+     * fn_801D88EC, fn_801D898C, fn_801D9888 and fn_801D98FC clear it. m_entry is a record of its
+     * group's list, valid while the group stays loaded (see UnkSoundData_801D8890::fn_801D8600). Of
+     * this class's functions only fn_801D9608 tests it for null; the other readers need a live
+     * record (USA addresses of the reads): fn_801D898C when the sound starts (0x801D8A78) and while
+     * it counts down, for a positioned sound (0x801D8C14, 0x801D8CB4) and a volume change
+     * (0x801D8D00); fn_801D9688 with bit 0x1 of flags and a position (0x801D96D4); fn_801D95A4 and
+     * fn_801D9714 with time 0 (0x801D95B0, 0x801D9720). */
     /* 0x1C */ Fn8040Vector3 m_position;
     /* 0x28 */ float field_0x28;                /* the record's distance (fn_801D9BCC) */
     /* 0x2C */ float field_0x2C;                /* the last distance to player 0 (fn_801D9068) */
@@ -110,7 +118,9 @@ CHECK_SIZEOF(UnkSound_801D9888, 0x34);
 
 /* Returns the distance from position to player 0, or to the nearer of players 0 and 1 while
  * field_0xA of lbl_8057D6A0.field_0xA8 is set (9999999 for a player that is not there); 0 when
- * player 0 is not there while that byte is clear. */
+ * player 0 is not there while that byte is clear. position must be valid whenever a player is
+ * there: the subtraction for each player found reads it without a null test (the calls at USA
+ * 0x801D9A14, 0x801D9AAC and 0x801D9B5C). */
 extern "C" float fn_801D9964(const Fn8040Vector3 *position);
 
 #endif
