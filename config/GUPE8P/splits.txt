@@ -1831,6 +1831,13 @@ Game/BossAfterCtrl.cpp:
 	.sdata      start:0x805E8EA0 end:0x805E8EB0
 	.sdata2     start:0x805F61D0 end:0x805F61D8
 
+Game/NpcControlFlyType.cpp:
+	.text       start:0x801F326C end:0x801F38F0
+	.rodata     start:0x804D3128 end:0x804D3180
+	.data       start:0x8053E410 end:0x8053E438
+	.sdata      start:0x805E8EF0 end:0x805E8F10
+	.sdata2     start:0x805F6240 end:0x805F6268
+
 Game/GoalMission.cpp:
 	.text       start:0x801F38F0 end:0x801F398C
 	.rodata     start:0x804D3180 end:0x804D31B0

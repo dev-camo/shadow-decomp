@@ -598,6 +598,20 @@ extern "C" float fn_8040CF2C(const Fn8040Vector3 &vector);
  * order; bound to a const reference local, which a pointer parameter would need, its address is
  * loaded first (measured). */
 extern "C" float fn_8040CF90(const Fn8040Vector3 &left, const Fn8040Vector3 &right);
+/* The dot product as an inline function (name inferred): it returns fn_8040CF90(left, right).
+ * Matching workaround: the original has an out-of-line copy of such a function at USA (GUPE8P)
+ * 0x80221D94 (Japan (GUPJ8P) 0x80222124, PAL (GUPP8P) 0x80222118). That copy only calls
+ * fn_8040CF90 with its two arguments and returns its result, and it directly follows its first
+ * caller, fn_80221C20, which uses the result (call at 0x80221D48); fn_8023AD08 calls it as
+ * well (0x8023AE0C). NpcControlFlyType's fn_801F32B4 needs the inline call: the original loads the
+ * followed player's pointer for fn_800796DC right after the call of fn_8040CEE8 in the other
+ * argument (0x801F3348-0x801F334C), as this compiler does for the arguments of an inline call;
+ * with a direct call of fn_8040CF90 it loads the pointer that shared_ptr::get returns before that
+ * call, keeps it in r31 and copies it to r4 afterwards (one word longer, 0x23C bytes against
+ * 0x238). Revisit when the original vector header is identified. */
+inline float Dot(const Fn8040Vector3 &left, const Fn8040Vector3 &right) {
+    return fn_8040CF90(left, right);
+}
 
 /* The rotation vector of a forward and an up direction in order 2 (see fn_8040F5F4 above). The
  * references are inferred from VacuumContainer::Container::Update, which passes two temporaries

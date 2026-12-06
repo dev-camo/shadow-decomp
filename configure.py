@@ -2035,6 +2035,7 @@ config.libs = [
             Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyMission.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
