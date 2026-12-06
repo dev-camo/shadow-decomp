@@ -1437,7 +1437,7 @@ config.libs = [
             # seven zero alignment bytes, where this unit emits a 9-byte array.
             Object(NonMatching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/fn_8040D180.cpp",

@@ -64,15 +64,9 @@ class Enemy : public EnemyParamObjBase,
         field_0x6C = vector;
     }
 
-    /* Placeholder enum for the 4-byte resource-key field at 0x24 (compiled with -enum int).
-     * Enum type evidenced by UnkEnemyShieldState_801A7478::fn_801A7D90, where passing field_0x24
-     * to Unk801A35AC::fn_801A3CE4(int, ...) emits an enum-to-int conversion (lwz r0, 36(r3) ...
-     * mr r4, r0) instead of targeting r4 directly. */
-    enum UnkResourceKey_801A7D90 { UNK_RESOURCE_KEY_801A7D90_NONE = 0 };
-
     /* 0x1C */ int field_0x1C;
     /* 0x20 */ int field_0x20;
-    /* 0x24 */ UnkResourceKey_801A7D90 field_0x24;
+    /* 0x24 */ int field_0x24; // Resource key (Enemy::Enemy(int kind) stores kind + 7).
     /* 0x28 */ int field_0x28; // Registration id returned by fn_801A29B0.
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
