@@ -72,20 +72,15 @@ jobs:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
 
-  pages:
+  progress:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
     concurrency:
-      group: pages
+      group: progress-r2
       cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
     - name: Checkout
@@ -108,25 +103,18 @@ jobs:
       working-directory: .github/pages
       run: npm ci
 
-    - name: Generate Pages data and SVGs
+    - name: Generate progress data and SVGs
       working-directory: .github/pages
       run: |
         npm run generate -- \
           --reports-dir ../../reports \
-          --live-base-url "https://dev-camo.github.io/shadow-decomp"
+          --live-base-url "https://shadow-decomp-r2.camo.dev"
 
-    - name: Build Pages site
+    - name: Upload progress assets to R2
       working-directory: .github/pages
-      run: npm run build
-
-    - name: Configure Pages
-      uses: actions/configure-pages@v5
-
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v3
-      with:
-        path: .github/pages/dist
-
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
+      env:
+        R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+        R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      run: npm run upload-r2

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "generate": "tsx scripts/generate.ts",
+    "upload-r2": "tsx scripts/upload-r2.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"

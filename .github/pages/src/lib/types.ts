@@ -18,6 +18,7 @@ export interface ProjectConfig {
   repo: string;
   repoUrl: string;
   siteUrl: string;
+  dataBaseUrl?: string;
   seedHistoryUrlTemplate?: string;
   defaultVersion: string;
   versions: VersionConfig[];
