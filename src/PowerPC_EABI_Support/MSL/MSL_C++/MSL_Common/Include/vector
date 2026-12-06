@@ -12,9 +12,9 @@
  *
  * Every vector of pointers is implemented by one vector of void pointers, through private bases:
  * the GameCube code has, for each pointer type, an out-of-line copy of each member of vector<T *>
- * and of __vector_ptr<T>'s begin, end, back, push_back, pop_back, clear, constructor and
- * destructor, each calling the next layer. __vector_ptr's reserve and erase are inlined into
- * vector<T *>'s, and __vector_imp's pop_back and clear into __vector_ptr's. The names
+ * and of __vector_ptr<T>'s begin, end, size, empty, back, push_back, pop_back, clear, constructor
+ * and destructor, each calling the next layer. __vector_ptr's reserve, erase and at are inlined
+ * into vector<T *>'s, and __vector_imp's size, pop_back and clear into __vector_ptr's. The names
  * __vector_ptr and __vector_imp are placeholders: the library's names for these internal classes
  * are not recoverable from the game.
  *
