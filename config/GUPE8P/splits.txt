@@ -480,6 +480,13 @@ Game/AirWing.cpp:
 	.sdata      start:0x805E8460 end:0x805E8490
 	.sdata2     start:0x805F59E0 end:0x805F5A00
 
+Game/AirWingModel.cpp:
+	.text       start:0x801B4204 end:0x801B42E0
+	.rodata     start:0x804CD558 end:0x804CD640
+	.data       start:0x8053B770 end:0x8053B788
+	.sdata      start:0x805E84A8 end:0x805E84B8
+	.sdata2     start:0x805F5A18 end:0x805F5A20
+
 Game/BatteryBlackKiller.cpp:
 	.text       start:0x800EA93C end:0x800EC944
 	.ctors      start:0x804A9D20 end:0x804A9D24

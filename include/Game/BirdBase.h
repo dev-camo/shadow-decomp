@@ -48,11 +48,27 @@ CHECK_SIZEOF(UnkBirdBaseParams_8053B5E8, 0x5C);
 namespace Vehicle {
 namespace BirdBase {
 
+class BirdBase;
+
+/* Model resource descriptor passed to BirdModelBase's constructor (placeholder name; 0x1C bytes,
+ * layout inferred from AirWingModel's static descriptor at USA 0x804CD5E4). */
+struct UnkBirdModelDesc_804CD5E4 {
+    /* 0x00 */ const void *field_0x00;
+    /* 0x04 */ s32 field_0x04;
+    /* 0x08 */ const u32 *field_0x08;
+    /* 0x0C */ s32 field_0x0C;
+    /* 0x10 */ const u32 *field_0x10;
+    /* 0x14 */ s32 field_0x14;
+    /* 0x18 */ s32 field_0x18;
+};
+CHECK_SIZEOF(Vehicle::BirdBase::UnkBirdModelDesc_804CD5E4, 0x1C);
+
 /* Vehicle::BirdBase::BirdModelBase (class name from RTTI, with no bases): 0x8-byte base class for
  * flying-vehicle model wrappers (e.g. Vehicle::AirWingModel). Layout inferred from AirWingModel's
  * allocation size (0x8) and destructor vtable call at slot 0x8. */
 class BirdModelBase {
   public:
+    BirdModelBase(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
     /* 0x4 */ void *field_0x4;
