@@ -53,7 +53,7 @@ void ContainerSecret::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
     m_sweepFlags.Set(1);
 
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(4));
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ContainerSecret::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
     m_charInfo->fn_801DC984("ContainerSecret");

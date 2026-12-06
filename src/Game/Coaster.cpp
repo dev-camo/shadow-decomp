@@ -195,7 +195,7 @@ Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x43, 4);
     m_charInfo->field_0x30 = 1;
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Coaster::OnCommand, this, _1));
     ReadOwner(owner);
 

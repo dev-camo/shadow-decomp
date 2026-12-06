@@ -36,7 +36,7 @@ namespace SetWeapon {
 Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     m_charInfo = fn_8015CD90(0x34, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Arms::OnCommand, this, _1));
 
     m_model = fn_8015F9D8(0, kArmsModelId);

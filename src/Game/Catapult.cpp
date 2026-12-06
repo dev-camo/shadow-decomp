@@ -93,7 +93,7 @@ Catapult::Catapult(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     ReadOwner(owner);
 
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Catapult::OnCommand, this, _1));
 
     m_modelIndex = m_params.model;

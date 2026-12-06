@@ -64,7 +64,7 @@ PoisonGas::PoisonGas(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x19, 4, "PoisonGas");
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&PoisonGas::OnCommand, this, _1));
     ReadOwner(owner);
     m_effect = fn_8015D794(&m_charInfo->m_position, 0x8B);

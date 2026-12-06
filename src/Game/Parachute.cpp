@@ -63,7 +63,7 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider,
     : Task(parent), m_rider(rider), m_state(STATE_OPENING) {
     m_charInfo = fn_8015CB88(0x89, 4, "Parachute");
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Parachute::OnCommand, this, _1));
 
     m_charInfo->m_position = *position;

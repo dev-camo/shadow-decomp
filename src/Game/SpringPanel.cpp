@@ -124,7 +124,7 @@ SpringPanel::SpringPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
 
     m_charInfo = fn_8015CB88(5, 4, "SpringPanel");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&SpringPanel::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(1, "SPRINGPANEL.BIN");

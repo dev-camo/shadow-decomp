@@ -54,7 +54,7 @@ BreakWall::BreakWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_charInfo = fn_8015CD90(0x23, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&BreakWall::OnCommand, this, _1));
 
     m_loadedModelIndex = m_modelIndex;

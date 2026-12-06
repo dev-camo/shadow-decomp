@@ -57,7 +57,7 @@ Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) : m_hangAngles(0.0f, 0.0f
 
     m_charInfo = fn_8015CB88(0x1E, 4, "Rocket");
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Rocket::OnCommand, this, _1));
 
     if (boost::shared_ptr<CharInfo> base = m_owner.lock()) {
@@ -256,7 +256,7 @@ RocketBase::RocketBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x1E, 4, "RocketBase");
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&RocketBase::OnCommand, this, _1));
 
     ReadOwner(owner);

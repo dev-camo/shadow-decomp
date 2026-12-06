@@ -10,19 +10,34 @@
 typedef boost::function1<void, CharCommand &> CharCommandHandler;
 CHECK_SIZEOF(CharCommandHandler, 0xC);
 
+/* The class of CharCommandUnit's handler member (placeholder name: the binary does not name it).
+ * Its constructor (0x801DA7C0) only runs function1's default constructor (0x801DA7F0), and its
+ * destructor (0x801DA734) only destroys the function1 at offset 0, passing -1 as for a member
+ * rather than 0 as for a base class: the function1 is its one member.
+ *
+ * Matching workaround: the class is inferred from those two out-of-line functions. Its name, any
+ * member functions and whether its constructor and destructor are written or implicit are
+ * unknown. Revisit when the original class is identified. */
+class UnkCharCommandCallback_801DA7C0 {
+  public:
+    /* 0x0 */ CharCommandHandler field_0x0;
+};
+CHECK_SIZEOF(UnkCharCommandCallback_801DA7C0, 0xC);
+
 /* CharCommandUnit (class name from the RTTI of the vtable at 0x8053D118): the 0x10-byte object
  * that a GadgetCharInfo or an EnemyCharInfo holds in a shared pointer at 0x64. Its constructor at
- * 0x801DA780 sets the vtable and initialises the handler at 0x4. The whole object is mapped; the
- * last word of the vtable (after the destructor) is not explained. */
+ * 0x801DA780 sets the vtable and initialises the handler at 0x4. The whole object is mapped. The
+ * vtable holds only the destructor; the zero word after it pads the end of the file's data. */
 class CharCommandUnit {
   public:
     CharCommandUnit();
     virtual ~CharCommandUnit();
 
-    /* The command manager's dispatch loop (fn_801DA204) calls it with each queued command; the
-     * Coaster, FootingBreak and BombServer gadgets bind their command handlers to it (name
-     * inferred). */
-    /* 0x04 */ CharCommandHandler m_handler;
+    /* The command manager's dispatch loop (fn_801DA204) calls its function1 through fn_8019FEF8
+     * with each queued command that has bit 2 of its m_flags set and bit 0 clear. Gadgets and
+     * other object tasks, EnemyCharInfo::fn_8019FD64 and the ShadowExecuter constructor store
+     * their command handlers in it (name inferred). */
+    /* 0x04 */ UnkCharCommandCallback_801DA7C0 m_handler;
 };
 CHECK_SIZEOF(CharCommandUnit, 0x10);
 

@@ -114,7 +114,7 @@ ItemBox::ItemBox(int type, float delay) {
     m_icon.m_item = m_type;
     m_charInfo = fn_8015CB88(0x17, 4, "ItemBox");
     fn_8015CF7C(m_charInfo.get());
-    m_charInfo->m_commandUnit->m_handler =
+    m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&ItemBox::OnCommand, this, _1));
 
     m_model = fn_8015F9D8(0, kItemBoxModelId);
