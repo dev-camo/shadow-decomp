@@ -1649,6 +1649,23 @@ config.libs = [
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
+            # LightColli and LightColliMasterTask. 196 of the original's 204 functions are identical
+            # in USA, Japan and PAL once relocated fields are masked (18 of them reach a copy that the
+            # original keeps in an earlier unit under another name). The others: the parameter-label
+            # callback at USA 0x801EEB2C (22 of 109 words, two registers exchanged), UpdateBody (1
+            # paired-differing, 2 original-only and 2 candidate-only words of 187; one load scheduled
+            # earlier in the original), the three __find_or_insert copies (5, 5 and 2 paired words, 2
+            # original-only and 1 candidate-only each), the std::less<weak_ptr<CharInfo> > copy (4
+            # original-only words: the original converts a byte result to bool) and the set tree's
+            # erase (3 words: the original calls an out-of-line prefix ++ at 0x801F0F5C, which the
+            # candidate lacks). The candidate also emits 113 weak copies that the original's linker
+            # discarded; the original's first seven functions (map begin, end and iterator copies)
+            # precede everything the file defines, and the common functions change order at six
+            # places. Data: .data and .ctors agree in size; .rodata (0x443 against 0x320), .sdata
+            # (0xA8 against 0x68) and .sbss (0x60 against 0x38) are larger by the discarded copies'
+            # data and unused bind placeholders, the candidate has a 0x4C-byte .bss for the singleton
+            # that the original keeps elsewhere, and its .sdata2 is writable and 0x7B bytes against a
+            # read-only 0x80. The other data objects sit at the original's offsets in all regions.
             Object(NonMatching, "Game/LightColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
