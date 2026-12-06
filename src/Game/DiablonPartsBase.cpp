@@ -5,11 +5,24 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
+namespace {
+
+inline void AppendChild(PartsBase *parent, PartsBase *child) {
+    PartsBase **link = &parent->m_child;
+    while (*link != 0) {
+        link = &(*link)->m_next;
+    }
+    *link = child;
+    child->m_parent = parent;
+}
+
+} // namespace
+
 PartsBase::PartsBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon)
     : m_diablon(diablon), m_name(name), m_parent(parent), m_child(0), m_next(0), field_0x1C(0),
       field_0x20(0) {
     if (m_parent != 0) {
-        m_parent->AddChild(this);
+        AppendChild(m_parent, this);
     }
 }
 
