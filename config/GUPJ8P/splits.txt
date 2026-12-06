@@ -1392,6 +1392,14 @@ Game/fn_801A687C.cpp:
 	.text       start:0x801A6BFC end:0x801A6E7C
 	.sdata2     start:0x805F5E48 end:0x805F5E50
 
+Game/EnemyShield.cpp:
+	.text       start:0x801A77F8 end:0x801A82E4
+	.rodata     start:0x804CCEF0 end:0x804CCFA8
+	.data       start:0x8053B200 end:0x8053B240
+	.sdata      start:0x805E8840 end:0x805E8868
+	.sbss       start:0x805EFD30 end:0x805EFD38
+	.sdata2     start:0x805F5E68 end:0x805F5EA0
+
 Game/fn_801B1DB0.cpp:
 	.text       start:0x801B2114 end:0x801B2138
 

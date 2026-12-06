@@ -39,7 +39,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual const Fn8040Matrix34 *fn_8019B3AC() {
         return 0;
     }
-    virtual Unk802CD448Data *fn_8019B3B4();
+    virtual Unk801A35AC *fn_8019B3B4();
     virtual Unk801A4430 *fn_8017CC74();
     virtual boost::shared_ptr<Unk802CD448> fn_80181038() {
         return field_0x14;

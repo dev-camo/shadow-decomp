@@ -6,6 +6,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
+class Unk801A35AC;
 class Unk801A4430;
 struct Unk801A35ACDescriptor;
 /* Opaque model wrapper and its field0 pointee; original names not recovered.
@@ -40,7 +41,7 @@ class EnemyDispFunc {
     virtual void fn_8019B3A4(float);             // 0x0C
     virtual void fn_8019B3A8(float);             // 0x10
     virtual const Fn8040Matrix34 *fn_8019B3AC(); // 0x14
-    virtual Unk802CD448Data *fn_8019B3B4();      // 0x18
+    virtual Unk801A35AC *fn_8019B3B4();          // 0x18
     // 0x1C; defined in the class: the DOL keeps the EggPawn file's copy (0x8017CC74, USA), which
     // follows its first caller there; this class's vtable (0x8053A480, USA) lists it.
     virtual Unk801A4430 *fn_8017CC74() {
