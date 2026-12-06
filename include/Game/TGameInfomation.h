@@ -22,8 +22,10 @@ extern "C" {
  * selects and ".txd" into a 0x40-byte static buffer, replaces the buffer's contents with the copy
  * that fn_80051810 makes of them and returns the buffer (behaviour inferred from its body;
  * requires non-null name, lbl_8057D6A0.field_0x58.field_0x0 in [0, 5], non-null result from
- * fn_80051810, and both strings under 0x40 bytes including NUL; subsequent calls overwrite the
- * returned static buffer). */
+ * fn_80051810, the complete formatted path including its NUL terminator under 0x40 bytes -- with
+ * the 3-byte language suffix and 4-byte ".txd" extension, name can be at most 56 bytes -- and the
+ * normalized copy returned by fn_80051810 including NUL under 0x40 bytes; subsequent calls
+ * overwrite the returned static buffer). */
 const char *fn_800C02CC(const char *name);
 /* Marks the active TGiPause task (g_giPause) finished (m_flags |= 1), clears g_giPause, and
  * returns true; returns false when g_giPause is null (behaviour inferred). */

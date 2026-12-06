@@ -33,6 +33,7 @@
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFollowerManager_80099954.h"
+#include "Game/fn_80014534.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80009548.h"
@@ -236,7 +237,6 @@ extern "C" {
  * not known (fn_801E59C4 uses no result). */
 void fn_80013BC4(void);
 void fn_800144C8(void);
-void fn_80014534(void);
 void fn_8001FB68(void);
 void fn_8001FD38(void);
 void fn_80020054(void);
