@@ -34,7 +34,7 @@ UnkCameraShape_801C886C::~UnkCameraShape_801C886C() {}
  * fn_800C7D04 with const Fn8040Vector3 * for existing callers, whereas this unit passes the
  * rvalue temporary directly (as const Fn8040Vector3 &). */
 boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *shape) {
-    u32 type = shape->m_type;
+    int type = shape->m_type;
     boost::shared_ptr<CharaColliBase> probe;
     switch (type) {
     case 0:
@@ -132,7 +132,8 @@ void SetCameraDataManager::Clear() {
     m_state = 0;
 }
 
-UnkCameraFlag_801C7E80::UnkCameraFlag_801C7E80(const UnkCameraFlag_801C7E80 &other)
-    : field_0x0(other.field_0x0) {}
+/* Out-of-line copy of the flags' copy constructor (USA 0x801C7E80); this unit's .text covers it. */
+UnkBitFlags_80014E04::UnkBitFlags_80014E04(const UnkBitFlags_80014E04 &other)
+    : m_bits(other.m_bits) {}
 
 UnkSetCameraData_801C7D58::~UnkSetCameraData_801C7D58() {}
