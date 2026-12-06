@@ -32,7 +32,12 @@ class UnkCharCommandManager_8009978C {
     /* Calls fn_801DA0DC(index) when field_0x8 is 7 or when index is greater than field_0x8.
      * index is not checked: valid indices are 0 to 6. */
     void fn_801D9F00(int index);
-    /* Queues command (signature inferred from the only caller, fn_801D9C0C). */
+    /* Queues command (signature inferred from the only caller, fn_801D9C0C). The caller gives up
+     * command in both cases. While bit 0 of field_0xB4 is clear, command is deleted (a null command
+     * is left alone) and false is returned. Otherwise command must point to a live CharCommand,
+     * since its m_unit is addressed and assigned without a null check (USA (GUPE8P) 0x801D9FA4); it
+     * is queued and true is returned, and the manager owns it from then on (fn_801DA204 and
+     * fn_801DA0DC delete queued commands, fn_801D9E4C drops them without deleting). */
     bool fn_801D9F3C(CharCommand *command, boost::shared_ptr<CharCommandUnit> unit, u8 setBits,
                      u8 keepBits);
     /* Deletes the commands in queue index of the current set and empties that queue. index is not

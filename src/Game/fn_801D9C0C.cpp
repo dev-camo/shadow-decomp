@@ -83,11 +83,14 @@ void UnkCharCommandManager_8009978C::fn_801DA0DC(int index) {
     field_0xC[field_0x4][index].clear();
 }
 
-/* When bit 0 of field_0xB4 is clear (no CharCommandManagerTask has set it, or fn_801D9E4C has
- * cleared it), deletes command and returns false. Otherwise assigns unit to the command's weak
- * pointer m_unit, sets setBits in its m_flags and then keeps only keepBits, appends it to the
- * queue of its field_0x8 and returns true. That index is not checked: valid indices are 0 to 6.
- * While fn_801DA204 runs (field_0x0 set) the command goes to the other set. */
+/* When bit 0 of field_0xB4 is clear (no CharCommandManagerTask has set it, or the task's destructor
+ * or fn_801D9E4C has cleared it), deletes command and returns false; the delete expression skips a
+ * null command. Otherwise command must be live and not null: the address of its weak pointer m_unit
+ * is formed without a null check (USA (GUPE8P) 0x801D9FA4) and unit is assigned to it. setBits are
+ * then set in its m_flags and only keepBits kept, the command is appended to the queue of its
+ * field_0x8, the manager owns it from then on, and true is returned. That index is not checked:
+ * valid indices are 0 to 6. While fn_801DA204 runs (field_0x0 set) the command goes to the other
+ * set. */
 bool UnkCharCommandManager_8009978C::fn_801D9F3C(CharCommand *command,
                                                  boost::shared_ptr<CharCommandUnit> unit,
                                                  u8 setBits, u8 keepBits) {
