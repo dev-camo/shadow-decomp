@@ -2071,6 +2071,13 @@ Game/MissionClearCollision.cpp:
 	.sbss       start:0x805F04C0 end:0x805F04D0
 	.sdata2     start:0x805F77B0 end:0x805F77C8
 
+Game/BlackBull0210CtrlUnit.cpp:
+	.text       start:0x80231E98 end:0x802326B8
+	.rodata     start:0x804F2CA0 end:0x804F2D48
+	.data       start:0x805477D8 end:0x805478E8
+	.sdata      start:0x805EA2F8 end:0x805EA328
+	.sdata2     start:0x805F77C8 end:0x805F77E0
+
 Game/GiantLantern.cpp:
 	.text       start:0x80236BD8 end:0x80237D48
 	.ctors      start:0x804AA4FC end:0x804AA500

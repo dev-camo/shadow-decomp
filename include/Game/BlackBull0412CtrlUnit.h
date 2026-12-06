@@ -17,7 +17,10 @@ class BlackBullVarParam : public BossVarParam {
     /* 0x0B0 */ float field_0xB0;
     /* 0x0B4 */ u8 field_0xB4[0xE0 - 0xB4];
     /* 0x0E0 */ float field_0xE0;
-    /* 0x0E4 */ u8 field_0xE4[0x118 - 0xE4];
+    /* 0x0E4 */ u8 field_0xE4[0xF4 - 0xE4];
+    /* 0x0F4 */ float field_0xF4;
+    /* 0x0F8 */ float field_0xF8;
+    /* 0x0FC */ u8 field_0xFC[0x118 - 0xFC];
     /* 0x118 */ float field_0x118;
     /* 0x11C */ u8 field_0x11C[0x120 - 0x11C];
     /* 0x120 */ u8 field_0x120;
@@ -30,6 +33,8 @@ class BlackBullVarParam : public BossVarParam {
 CHECK_OFFSETOF(BlackBullVarParam, field_0x88, 0x88);
 CHECK_OFFSETOF(BlackBullVarParam, field_0xB0, 0xB0);
 CHECK_OFFSETOF(BlackBullVarParam, field_0xE0, 0xE0);
+CHECK_OFFSETOF(BlackBullVarParam, field_0xF4, 0xF4);
+CHECK_OFFSETOF(BlackBullVarParam, field_0xF8, 0xF8);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x118, 0x118);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x120, 0x120);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x121, 0x121);
@@ -43,8 +48,9 @@ class BlackBull0412VarParam : public BlackBullVarParam {};
  * are borrowed from the caller and must remain valid for the unit's lifetime. */
 class BlackBullCtrlUnit : public virtual BossCtrlUnit {
   public:
-    BlackBullCtrlUnit(BlackBullVarParam *param);
-    virtual ~BlackBullCtrlUnit();
+    BlackBullCtrlUnit(BlackBullVarParam *param)
+        : BossCtrlUnit(m_blackBullParam), m_blackBullParam(param) {}
+    virtual ~BlackBullCtrlUnit() {}
 
     /* 0x08 */ BlackBullVarParam *m_blackBullParam;
 };
