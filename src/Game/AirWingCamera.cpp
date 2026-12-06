@@ -121,6 +121,11 @@ void AirWingCameraImpl::UpdateCamera() {
     float perpFactor = fn_8040CF50(perpendicular) / 250.0f;
     float parallelFactor = fn_8040CF50(parallel) / 250.0f;
 
+    /* The original UpdateCamera (USA (GUPE8P) 0x801B31E4) divides by screenPos.x and screenPos.y
+     * without checking for zero (a centered target can place a projected coordinate at 0.0f). It
+     * then passes each quotient to fn_8000A980 and only scales the corresponding offset component
+     * when 1.0f - fn_8000A980(...) > 0.0f (false for NaN or -inf, leaving the component
+     * unscaled). */
     float perpScale = 1.0f - fn_8000A980(perpFactor / screenPos.x);
     float parallelScale = 1.0f - fn_8000A980(parallelFactor / screenPos.y);
 
