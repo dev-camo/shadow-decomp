@@ -4,19 +4,11 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharaColliBase.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include <vector>
 #include "layout_check.h"
-
-/* Placeholder struct for the 4-byte field at +0x10 of UnkSetCameraData_801C7D58; its copy
- * constructor (USA 0x801C7E80) copies the single word out of line. */
-struct UnkCameraFlag_801C7E80 {
-    UnkCameraFlag_801C7E80(const UnkCameraFlag_801C7E80 &other);
-
-    /* 0x00 */ u32 field_0x0;
-};
-CHECK_SIZEOF(UnkCameraFlag_801C7E80, 0x4);
 
 /* Collision-volume description embedded at +0x1C of each camera trigger entry (placeholder name;
  * USA destructor 0x801C886C, position getter 0x801C7D3C, rotation getter 0x801C8810). */
@@ -41,7 +33,7 @@ struct UnkCameraShape_801C886C {
         return rot;
     }
 
-    /* 0x00 */ u32 m_type;
+    /* 0x00 */ int m_type;
     /* 0x04 */ float m_posX;
     /* 0x08 */ float m_posY;
     /* 0x0C */ float m_posZ;
@@ -61,7 +53,7 @@ struct UnkSetCameraData_801C7D58 {
     /* 0x04 */ u32 field_0x4;
     /* 0x08 */ u32 field_0x8;
     /* 0x0C */ u32 field_0xC;
-    /* 0x10 */ UnkCameraFlag_801C7E80 field_0x10;
+    /* 0x10 */ UnkBitFlags_80014E04 field_0x10;
     /* 0x14 */ u32 field_0x14;
     /* 0x18 */ u32 field_0x18;
     /* 0x1C */ UnkCameraShape_801C886C m_shape;
