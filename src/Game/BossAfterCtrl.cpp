@@ -11,7 +11,8 @@
 
 /* Update walks the variables' control unit list and updates the units whose field_0x4 is 3, which
  * BossCtrl's object does not update, removing each one whose Update returns true (behaviour
- * inferred). It does not test the list pointer, which BossCtrl's object clears in its destructor. */
+ * inferred). It does not test the list pointer, which BossCtrl's object clears in its
+ * destructor. */
 class UnkBossAfterCtrlImpl_801F1E1C {
   public:
     UnkBossAfterCtrlImpl_801F1E1C(BossVarParam *param);
@@ -49,6 +50,9 @@ BossAfterCtrl::BossAfterCtrl(Task *parent, BossVarParam *param)
 
 BossAfterCtrl::~BossAfterCtrl() {}
 
+/* Valid only while m_impl, the variables it borrows and their control unit list are live: the list
+ * pointer that BossCtrl's object installs (USA 0x8017A13C) and clears in its destructor
+ * (0x80179FE0) is loaded without a null test (0x801F1D3C, and again in the loop). */
 void BossAfterCtrl::Update(float dt) {
     m_impl->Update(lbl_8057D6A0.field_0x20);
 }
