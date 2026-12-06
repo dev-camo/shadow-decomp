@@ -395,6 +395,10 @@ void MWSFSEE_ChkSupply(MWPLY mwply);
 void MWSFSEE_StartFnameSub1(MWPLY mwply, Sint32 ofst, Sint32 nsct);
 void MWSFSEE_StartFnameSub2(MWPLY mwply, Sint32 ofst, Sint32 nsct);
 
+/* fn_8040305C.c */
+/* Calls ADXM_WaitVsync. */
+void fn_8040305C(void);
+
 /* mwsfdsl.c */
 void MWSFLSC_SetFlowLimit(MWPLY mwply, Sint32 nsct);
 Bool MWSFLSC_IsFsStatErr(LSC lsc);

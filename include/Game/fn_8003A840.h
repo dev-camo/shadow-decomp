@@ -42,6 +42,11 @@ extern UnkWorldEntry_8051D208 lbl_8051D208[15];
 
 extern "C" {
 UnkManager_8003A840 *fn_8003A840();
+/* When world is not null: if bit 0x1 of flags is set, sets rpWORLDNORMALS and rpWORLDLIGHT in the
+ * world's flags and passes fn_800289B0's object and world to fn_80047DFC; otherwise clears the two
+ * flags and passes that object and null. Then sets further render state for other bits of flags
+ * (behaviour from the start of its body). */
+void fn_80046D58(UnkManager_8003A840 *manager, u32 flags, RpWorld *world);
 /* The original getter does not inspect the manager argument or bound the index. */
 inline RpWorld *fn_800593D0(UnkManager_8003A840 *, int index) {
     return lbl_8051D208[index].world;

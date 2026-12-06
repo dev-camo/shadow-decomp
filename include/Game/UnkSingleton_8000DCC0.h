@@ -17,6 +17,10 @@ class UnkSingleton_8000DCC0 {
      * (the current screen's, meaning inferred). Its three call sites call it through the object
      * that fn_8000DCC0 returns, so it is declared as a member (inferred). */
     int fn_800623A0();
+    /* CameraMatrixChangeFor2D::Update calls fn_80271A68 when m_set2D is set (the task named
+     * "CameraMatrix->Set2D") and fn_8027195C otherwise; names and return types not established. */
+    void fn_8027195C();
+    void fn_80271A68();
 
     /* A RenderWare camera: TFogSet passes it to the camera's near and far plane setters
      * (fn_80485550 and fn_8048560C) and stores its fog distance at 0x88. */

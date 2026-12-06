@@ -1456,6 +1456,7 @@ config.libs = [
             Object(Matching, "Game/CameraModeTestPlayer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayerNoRot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerPJS.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraRender.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticle3DPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),
