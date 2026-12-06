@@ -1,0 +1,19 @@
+#ifndef GAME_AUDIOMANAGERTASK_H
+#define GAME_AUDIOMANAGERTASK_H
+
+#include "Game/Task.h"
+#include "layout_check.h"
+
+/* AudioManagerTask (class name from RTTI, base Task): the task whose Update passes the frame time
+ * to the audio manager (fn_801D6094). fn_801E2234 creates it. */
+class AudioManagerTask : public Task {
+  public:
+    AudioManagerTask(Task *parent);
+    virtual ~AudioManagerTask();
+    virtual void Update(float dt);
+
+    static const char *s_name;
+};
+CHECK_SIZEOF(AudioManagerTask, 0x28);
+
+#endif

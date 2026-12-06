@@ -78,6 +78,12 @@ extern UnkObject_800BB74C *lbl_805EE014;
 extern "C" {
 /* Returns the object, constructing it on first use. */
 UnkObject_800BB74C *fn_800BB74C(void);
+/* For each of the 78 name and number pairs at USA 0x804D2470 whose name equals name, passes the
+ * address of the object's member at 0x1714 and the pair's number to fn_801E5798, which sets that
+ * bit in the words there (behaviour from the bodies; the purpose and the void return are inferred).
+ * The names in the table are .adx file names; the audio manager's fn_801D524C passes it the BGM
+ * file name it also gives fn_801D7F2C. */
+void fn_801E4F70(UnkObject_800BB74C *object, const char *name);
 }
 
 #endif

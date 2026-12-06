@@ -1728,6 +1728,14 @@ Game/AudioLoopManagerTask.cpp:
 Game/fn_801D455C.cpp:
 	.text       start:0x801D455C end:0x801D45C4
 
+Game/AudioManagerTask.cpp:
+	.text       start:0x801D4B3C end:0x801D6914
+	.rodata     start:0x804D04E0 end:0x804D0500
+	.data       start:0x8053CE00 end:0x8053CEB0
+	.sdata      start:0x805E8AF0 end:0x805E8B10
+	.sbss       start:0x805EF970 end:0x805EF978
+	.sdata2     start:0x805F5DD0 end:0x805F5DE8
+
 Game/TObjBGM.cpp:
 	.text       start:0x801D6914 end:0x801D844C
 	.rodata     start:0x804D0500 end:0x804D0550

@@ -57,8 +57,6 @@ class UnkManager_801D3140 {
 CHECK_SIZEOF(UnkManager_801D3140, 0xC);
 
 extern "C" {
-void fn_801D615C(UnkSoundManager_80053164 *manager, int unk);
-void fn_801D6340(UnkSoundManager_80053164 *manager, int unk1, int unk2, int unk3);
 void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
 void fn_802062FC(void *record);
 void fn_8025D6FC(UnkManager_801D3140 *manager);

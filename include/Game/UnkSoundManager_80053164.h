@@ -1,25 +1,58 @@
 #ifndef GAME_UNKSOUNDMANAGER_80053164_H
 #define GAME_UNKSOUNDMANAGER_80053164_H
 
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
+#include "layout_check.h"
 
-/* The manager returned by fn_80053164 (placeholder names: the original class and function names
- * are unknown). fn_80053164 constructs it on first use, registers its destructor and caches its
- * address in a static pointer (behaviour inferred). */
-class UnkSoundManager_80053164;
+class IAudio;
+class UnkSound_801D9888;
+class UnkSoundData_801D8890;
+struct UnkSoundEntry_801D852C;
+
+/* The audio manager returned by fn_80053164 (placeholder names: the original class and function
+ * names are unknown). fn_80053164 constructs it on first use, registers its destructor and caches
+ * its address in a static pointer (behaviour inferred). Its functions are defined in
+ * Game/AudioManagerTask.cpp. Sound ids are grouped by their bits 12 to 15 (see
+ * UnkSoundData_801D8890::fn_801D8498); group 0xE holds the system sounds. */
+class UnkSoundManager_80053164 {
+  public:
+    /* Clears field_0x0, field_0xC and field_0xD; the other members are set by fn_801D6858,
+     * fn_801D6644 and fn_801D615C. */
+    UnkSoundManager_80053164();
+    ~UnkSoundManager_80053164();
+
+    /* 0x00 */ IAudio *field_0x0;                /* the sound back end (fn_801D6858); may be null */
+    /* 0x04 */ UnkSound_801D9888 *field_0x4;     /* the 43 sound slots (new[] in fn_801D6858) */
+    /* 0x08 */ UnkSoundData_801D8890 *field_0x8; /* the sound records (fn_801D6644) */
+    /* 0x0C */ s8 field_0xC; /* the slot fn_801D5678 tries first among slots 0 to 31 */
+    /* 0x0D */ s8 field_0xD; /* the slot fn_801D5678 tries first among slots 38 to 42 */
+    /* The pause mode that fn_801D4FBC stores (0 when nothing is paused): in mode 1 only the
+     * system sounds of the first id table keep playing (see fn_801D4FBC), in mode 2 none. */
+    /* 0x10 */ s32 field_0x10;
+    /* Bit 0: set by fn_801D4FBC and cleared by fn_801D4EA0 (sounds paused); while it is set,
+     * the slot code treats only ids 0xE000 to 0xE005 as allowed. Bit 1: set by fn_801D4E78 and
+     * fn_801D4E20 and cleared by fn_801D4E50 and fn_801D4DF0; while it is set, only ids 0xE000 to
+     * 0xE009 can start or be found (fn_801D5B74, fn_801D5A64). */
+    /* 0x14 */ UnkBitFlags_80014E04 field_0x14;
+    /* The time left before fn_801D5300 plays its sound again; fn_801D6094 counts it down. */
+    /* 0x18 */ float field_0x18;
+};
+CHECK_SIZEOF(UnkSoundManager_80053164, 0x1C);
 
 extern "C" {
 UnkSoundManager_80053164 *fn_80053164(void);
-/* Plays sound id at position; returns false for id 0xFFFF (behaviour inferred; arg3 and arg4 are
- * passed on and not understood). The weapons pass ids from 0x2000 upwards. */
-bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position, int arg3,
-                 u16 arg4);
+/* Plays sound id at position; returns false for id 0xFFFF or when fn_801D5B74 gives no object
+ * (behaviour inferred; arg4 is passed on and not understood). owner is a key as in fn_801D53C4;
+ * every caller passes 0. The weapons pass ids from 0x2000 upwards. */
+bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
+                 const void *owner, u16 arg4);
 /* Another way to play sound id: gets an object from fn_801D5B74 (with 0 for its last two
- * arguments), passes it to fn_801D9780 and stores arg2 as its byte at 0x6 and arg3 as its word at
- * 0x18; returns false for id 0xFFFF or when there is no object (behaviour inferred; arg2 and arg3
- * are not understood). */
-bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, int arg3);
+ * arguments), passes it to fn_801D9780 and stores arg2 as its byte at 0x6 and owner as its word at
+ * 0x18; returns false for id 0xFFFF or when there is no object (behaviour inferred; arg2 is not
+ * understood). owner is a key as in fn_801D53C4; every caller passes 0. */
+bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void *owner);
 /* Plays sound id at position (behaviour inferred); returns false for id 0xFFFF or when fn_801D5B74
  * gives no object. owner is a key identifying the caller, not a typed object: it is only compared
  * with a sound object's word at 0x18 and stored there, and callers pass themselves, other values
@@ -37,7 +70,7 @@ bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 
  * RING gadget calls it when a ring is collected). It returns false without playing while the
  * float at 0x18 of manager is greater than the float at 0x805F5DD8, and when fn_801D5B74 returns
  * null; otherwise it sets that float to the float at 0x805F5DDC and gives the sound a byte from a
- * two-entry table at 0x8053CE14, taking the entries in turn. */
+ * 14-byte table at 0x8053CE14, taking its first two entries in turn. */
 bool fn_801D5300(UnkSoundManager_80053164 *manager);
 /* Passes id, arg2 and arg3 to fn_801D7A50 and ignores manager (behaviour from its body; purpose
  * unknown, the return type is inferred). Weapon::ChaosSpear::ChaosSpear passes 0xF and 0x10 with -1
@@ -67,6 +100,110 @@ void fn_801D5E28(UnkSoundManager_80053164 *manager, s8 pan, s8 high, s8 low);   
 void fn_801D5E60(UnkSoundManager_80053164 *manager, s8 high, s8 low);                   /* 0x30 */
 void fn_801D5E98(UnkSoundManager_80053164 *manager, s8 arg1, s8 arg2, u8 arg3, s8 high, s8 low,
                  float arg6); /* 0x24 */
+/* Each of the following ignores manager and calls the Game/TObjBGM.cpp function named after it
+ * (behaviour from their bodies; the return types are inferred): fn_801D4C18 fn_801D7500,
+ * fn_801D4C38 fn_801D7544, fn_801D50D4 fn_801D756C, fn_801D50F4 fn_801D75B0, fn_801D515C
+ * fn_801D77AC, fn_801D517C fn_801D7830, fn_801D51CC fn_801D7ED8 (returning its result),
+ * fn_801D51EC fn_801D7BE0, fn_801D520C fn_801D7CB8, fn_801D522C fn_801D7EAC, fn_801D654C
+ * fn_801D7FF0 and fn_801D656C fn_801D80AC. */
+void fn_801D4C18(UnkSoundManager_80053164 *manager);
+void fn_801D4C38(UnkSoundManager_80053164 *manager, int volume);
+void fn_801D50D4(UnkSoundManager_80053164 *manager);
+void fn_801D50F4(UnkSoundManager_80053164 *manager, const char *name);
+void fn_801D515C(UnkSoundManager_80053164 *manager);
+void fn_801D517C(UnkSoundManager_80053164 *manager, int fid);
+const char *fn_801D51CC(UnkSoundManager_80053164 *manager);
+void fn_801D51EC(UnkSoundManager_80053164 *manager);
+void fn_801D520C(UnkSoundManager_80053164 *manager);
+void fn_801D522C(UnkSoundManager_80053164 *manager);
+void fn_801D654C(UnkSoundManager_80053164 *manager);
+void fn_801D656C(UnkSoundManager_80053164 *manager);
+/* For every slot: clears its halfword at 0xC and m_entry, sets bit 2 of its word at 0x14, sets
+ * its byte at 0x6 to -128 when field_0x10 is not 0 and calls its fn_801D88EC; then sets field_0xC
+ * to 0 and field_0xD to 38, calls fn_801F2594 of field_0x0 when that is not null and clears
+ * field_0x10 (behaviour from its body). fn_801D4D0C, fn_801D615C and fn_801D6340 expand it in
+ * place. */
+void fn_801D4C5C(UnkSoundManager_80053164 *manager);
+/* Calls fn_801D4C5C, passes mono to fn_801F1E9C of field_0x0 (when not null) and to
+ * fn_801D763C, then calls fn_801D7F74 (behaviour from its body). */
+void fn_801D4D0C(UnkSoundManager_80053164 *manager, int mono);
+/* Clear (fn_801D4DF0) or set (fn_801D4E20) bit 1 of field_0x14 when arg1 is 0; fn_801D4E50 and
+ * fn_801D4E78 clear and set it unconditionally (behaviour from their bodies). */
+void fn_801D4DF0(UnkSoundManager_80053164 *manager, int arg1);
+void fn_801D4E20(UnkSoundManager_80053164 *manager, int arg1);
+void fn_801D4E50(UnkSoundManager_80053164 *manager);
+void fn_801D4E78(UnkSoundManager_80053164 *manager);
+/* Ends the pause that fn_801D4FBC started (behaviour from its body; the purpose is inferred):
+ * passes the byte at 0x6 and the voice of each slot with a record that fn_801D4FBC paused (all of
+ * them in mode 2, otherwise those whose id is not allowed) to fn_801F20A4 of field_0x0, then
+ * clears bit 0 of field_0x14 and field_0x10. field_0x0 is called without a null test, so it must
+ * be valid when such a slot exists. */
+void fn_801D4EA0(UnkSoundManager_80053164 *manager);
+/* Starts a pause (behaviour from its body; the purpose is inferred): sets bit 0 of field_0x14,
+ * stores mode in field_0x10 and passes the voice of each slot with a record to fn_801F20F4 of
+ * field_0x0: every such slot in mode 2, otherwise those whose id is not allowed (ids 0xE000 to
+ * 0xE005 keep playing). field_0x0 is called without a null test, so it must be valid when such a
+ * slot exists. */
+void fn_801D4FBC(UnkSoundManager_80053164 *manager, int mode);
+/* Sets bit 1 of *flags when the slot's record has bit 0 of its byte at 0xE set and bit 0 of
+ * *flags when the record has bit 2 set, but only when bit 6 of *flags is set; manager is unused
+ * (behaviour from its body). */
+void fn_801D5288(UnkSoundManager_80053164 *manager, UnkSound_801D9888 *sound, u16 *flags);
+/* Chooses a slot for a sound of record entry with the given priority and returns its index, or -1
+ * (behaviour from its body). With bit 1 of the record's byte at 0xE it searches slots 38 to 42
+ * from field_0xD, otherwise slots 0 to 31 from field_0xC, preferring a free slot, then one of
+ * lower priority, then one of equal priority (see the source for the exact order), and stores
+ * the slot after the chosen one for the next search. When a slot among 0 to 31 is chosen, its
+ * voice is passed to fn_801D5E60, and first to fn_801D5D48 when its bytes at 0x4 and 0x5 are not
+ * both 0 (they are then cleared). */
+s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry, u8 priority);
+/* Returns the slot playing id for owner (its word at 0x18), or null; while bit 1 of field_0x14 is
+ * set, only ids 0xE000 to 0xE009 are looked for (behaviour from its body). */
+UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner);
+/* Starts sound id (behaviour from its body): finds its record (fn_801D852C of field_0x8), gets a
+ * slot from fn_801D5678 and passes id, the record and the priority to the slot's fn_801D978C;
+ * returns that slot, or null when the id is not allowed (bit 1 of field_0x14), when field_0x8 or
+ * the record is missing, when fn_801D5678 finds no slot, or when bit 4 of the record's byte at 0xE
+ * is set, position is not null and fn_801D9964(position) is greater than the record's
+ * fn_801D9BCC. The priority becomes 0 when the record's byte at 0xF is 10, otherwise one more than
+ * the larger of that byte and the priority given. */
+UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
+                               const Fn8040Vector3 *position);
+/* Updates the slots (behaviour from its body): calls fn_801D844C of field_0x8 (when not null)
+ * and returns when field_0x10 is 2. Otherwise it calls fn_801D898C of each slot with a record,
+ * skipping in mode 1 those whose id is not allowed; while bit 1 of field_0x14 is set, a slot whose
+ * id is not allowed first gets its halfword at 0xC set to 10 when that is above 10 or negative.
+ * Finally it calls fn_801D6090 of field_0x0 (when not null). */
+void fn_801D5ED0(UnkSoundManager_80053164 *manager);
+/* Counts field_0x18 down by dt (not below 0), then calls fn_801D5ED0 and fn_801D82EC (behaviour
+ * from its body; AudioManagerTask::Update calls it every frame). */
+void fn_801D6094(UnkSoundManager_80053164 *manager, float dt);
+/* Behaviour from its body: expands fn_801D4C5C, calls fn_801F1FF4 of field_0x0 (when not null),
+ * passes every slot its index (fn_801D9888), clears field_0x14, field_0x10 and field_0x18, stops
+ * BGM task 0 (fn_801D7EAC) unless keepBgm is set, passes 7, 1, 2, 6, 4, 5 and 3 to fn_801F271C of
+ * field_0x0 (when not null) and 7 to fn_801D8600 of field_0x8 (when not null). */
+void fn_801D615C(UnkSoundManager_80053164 *manager, u8 keepBgm);
+/* Behaviour from its body: expands fn_801D4C5C, calls fn_801F1FF4 of field_0x0 (when not null),
+ * passes every slot its index (fn_801D9888) and stops BGM task 0 (fn_801D7EAC) unless keepBgm is
+ * set. When field_0x0 is not null and stage is not -1, it then passes 3, 5, 4, 6, 2, 1 and 7 with
+ * arg2 to fn_801F2770 of field_0x0 and stage with 7 to fn_801D8680 of field_0x8 (not tested for
+ * null). Finally it clears field_0x14, field_0x10 and field_0x18. */
+void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keepBgm);
+/* Passes 0 to fn_801F271C of field_0x0 (when not null) and, when field_0x8 is not null, passes
+ * 5, 4, 6, 1, 3, 2 and 0 to its fn_801D8600, deletes it and clears field_0x8 (behaviour from its
+ * body). */
+void fn_801D658C(UnkSoundManager_80053164 *manager);
+/* When field_0x0 is not null, passes 0 and 0 to its fn_801F2770, creates field_0x8 and passes -1
+ * with 0, 2, 3, 1, 6, 4 and 5 to its fn_801D8680; then calls fn_801F1FF4 of field_0x0 (when not
+ * null) and passes every slot its index (fn_801D9888) (behaviour from its body). */
+void fn_801D6644(UnkSoundManager_80053164 *manager);
+/* Deletes the slots (delete[]) and clears field_0x4, calls fn_801D830C, then deletes field_0x0
+ * and clears it (behaviour from its body). */
+void fn_801D6760(UnkSoundManager_80053164 *manager);
+/* Creates the back end (an AudioGCN) in field_0x0, calls fn_801D83AC, creates the 43 slots in
+ * field_0x4, calls fn_801F1FF4 of field_0x0 (when not null) and passes every slot its index
+ * (fn_801D9888) (behaviour from its body). */
+void fn_801D6858(UnkSoundManager_80053164 *manager);
 }
 
 #endif
