@@ -1900,6 +1900,13 @@ Game/WeaponGrenade.cpp:
 	.data       start:0x8051FB88 end:0x8051FC38
 	.sdata      start:0x805E4CE8 end:0x805E4D08
 	.sdata2     start:0x805F3028 end:0x805F3048
+Game/WeaponBigBarrel.cpp:
+	.text       start:0x8005D52C end:0x8005D7AC
+	.ctors      start:0x804AACB0 end:0x804AACB4
+	.rodata     start:0x804ADE80 end:0x804ADFE0
+	.data       start:0x8051F830 end:0x8051F8E0
+	.sdata      start:0x805E4C58 end:0x805E4C78
+	.sdata2     start:0x805F2F68 end:0x805F2F80
 
 Game/EggBazooka.cpp:
 	.text       start:0x801F3F18 end:0x801F4198
