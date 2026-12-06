@@ -1779,6 +1779,13 @@ Game/fn_801EB194.cpp:
 	.data       start:0x8053DC18 end:0x8053DCB0
 	.sdata2     start:0x805F60A8 end:0x805F6118
 
+Game/WakeupByRangeEventArgs.cpp:
+	.text       start:0x801ED410 end:0x801ED780
+	.rodata     start:0x804D2AE0 end:0x804D2B18
+	.data       start:0x8053DDF0 end:0x8053DE18
+	.sdata      start:0x805E8E28 end:0x805E8E38
+	.sdata2     start:0x805F6148 end:0x805F6150
+
 Game/BossAfterCtrl.cpp:
 	.text       start:0x801F1BA4 end:0x801F1E24
 	.rodata     start:0x804D2E38 end:0x804D2E58

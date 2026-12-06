@@ -1575,6 +1575,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_801D9C0C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
             # 36 of the 40 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): TObjBGM::fn_801D7088 20 + 8 in the
