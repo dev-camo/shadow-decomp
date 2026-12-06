@@ -69,11 +69,15 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
 /* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
  * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0x18, 0x20, 0x24, 0x28, 0x30, 0x40, 0x44, 0x48, 0x58, 0x88, 0x90, 0x94, 0x98 and 0xCC, the bytes
- * at 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
+ * 0xC, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x40, 0x44, 0x48, 0x50, 0x58, 0x88, 0x90, 0x94, 0x98
+ * and 0xCC, the bytes at 0x84, 0x125 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
-    /* 0x04 */ u8 field_0x4[0x18 - 0x4];
+    /* 0x04 */ u8 field_0x4[0xC - 0x4];
+    /* EffectTask::Update clamps this signed word to at most field_0x34 and multiplies by
+     * 60.0f / static_cast<float>(field_0x50) (meaning unknown). */
+    /* 0x0C */ s32 field_0xC;
+    /* 0x10 */ u8 field_0x10[0x18 - 0x10];
     /* RollCircle divides the vector it passes to an attacked object by it, and
      * HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its field_0x10 while
      * BossVarParam::field_0x18 is non-zero (meaning unknown). */
@@ -92,7 +96,9 @@ struct UnkGlobal_8057D6A0 {
     /* Player::Effect's slow task stores the same value here as in field_0x24 (meaning
      * unknown). */
     /* 0x30 */ float field_0x30;
-    /* 0x34 */ u8 field_0x34[0x40 - 0x34];
+    /* Upper bound used by EffectTask::Update when clamping field_0xC (meaning unknown). */
+    /* 0x34 */ s32 field_0x34;
+    /* 0x38 */ u8 field_0x38[0x40 - 0x38];
     /* ActStageController's fn_801D3888 takes the "_j" jingle file names when it is 0, otherwise
      * the "_e" ones (meaning unknown). */
     /* 0x40 */ s32 field_0x40;
@@ -100,7 +106,10 @@ struct UnkGlobal_8057D6A0 {
      * words (meaning unknown). */
     /* 0x44 */ s32 field_0x44;
     /* 0x48 */ s32 field_0x48;
-    /* 0x4C */ u8 field_0x4C[0x58 - 0x4C];
+    /* 0x4C */ u8 field_0x4C[0x50 - 0x4C];
+    /* EffectTask::Update divides 60.0f by this signed word (meaning unknown). */
+    /* 0x50 */ s32 field_0x50;
+    /* 0x54 */ u8 field_0x54[0x58 - 0x54];
     /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C
      * appends to the failure display's file name (meaning inferred from that use). */
     /* 0x58 */ s32 field_0x58;
