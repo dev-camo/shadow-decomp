@@ -58,7 +58,8 @@ class AudioGCN : public IAudio {
 
     /* The sound library's work area (0xE1000 bytes). */
     /* 0x04 */ void *m_work;
-    /* The library's handles of the eight players. */
+    /* The library's handles of the eight players (the constructor does not check that each one
+     * was obtained; see there). */
     /* 0x08 */ void *m_players[8];
     /* 0x28 */ UnkReverb_801F1E24 m_reverb;
 };

@@ -11,7 +11,9 @@
  * pure virtual functions carry the placeholder names of AudioGCN's overrides, and their parameters
  * and results are those of the overrides (Game/AudioGCN.cpp describes each one). The functions
  * that address one voice take the two numbers of a sound slot's voice as player and channel (names
- * inferred from AudioGCN's use of them). The bool results are inferred: AudioGCN returns 0 or 1
+ * inferred from AudioGCN's use of them). AudioGCN indexes its players with player and ORs channel
+ * into MIDI status bytes without a check or mask, so callers must pass a player from 0 to 7 and a
+ * channel from 0 to 15. The bool results are inferred: AudioGCN returns 0 or 1
  * and the audio manager ignores the results. */
 class IAudio {
   public:

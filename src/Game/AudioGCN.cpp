@@ -91,7 +91,10 @@ inline void UnkReverb_801F1E24::TurnOff() {
 /* Sets up the SDK's sound libraries and the sound library with a work area of 0xE1000 bytes. When
  * the library's setup returns 0, it takes the eight players and selects mono output if the
  * console's sound mode is mono (OSGetSoundMode returns 0) and stereo otherwise. The reverb is put
- * on in every case. The work area's allocation is not checked. */
+ * on in every case. The work area's allocation is not checked, fn_8043FB24 returns 0 in every
+ * case, and the eight fn_8043F6AC results are ignored (it leaves a handle untouched when none is
+ * free or the library is not set up), so normal use requires a valid work area and all eight
+ * players' handles. */
 AudioGCN::AudioGCN() {
     ARInit(lbl_8053E1A8, 4);
     ARQInit();
