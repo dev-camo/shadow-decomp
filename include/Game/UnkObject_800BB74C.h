@@ -51,17 +51,33 @@ class UnkObject_800BB74C {
 
     /* 0x0000 */ u8 field_0x0[0x30];
     /* The index of the last used word of field_0x34: folderStoryRoute reads the words 0 to this
-     * index (meaning unknown). */
+     * index (meaning unknown). fn_802D1118 (0x802D1174 in the USA release) and fn_802D20C0
+     * (0x802D2144) store 0 in one branch each; fn_80204D00 stores a record number at this index,
+     * adds 1 (0x80204D94) and stores another at the new index, with no upper bound check. The index
+     * must be at most 0x17: folderStoryRoute indexes field_0x34 with 0 to it unchecked (0x800BB5E0
+     * and 0x800BB8B4). */
     /* 0x0030 */ s32 field_0x30;
     /* Record numbers (the index of a UnkRecord_801E5684 and of a UnkRecord_80176C3C).
      * folderStoryRoute marks the stages whose number is among them. Its line code skips the
      * numbers above 0x1B and colours the line node between the stages of each two consecutive
-     * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown; the count of 0x1B
-     * words, the space up to field_0xA0, is inferred). */
-    /* 0x0034 */ s32 field_0x34[0x1B];
-    /* TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and fn_801E333C (pause text entry 2)
-     * store the word at 0x20 of entry 0 of fn_80079808's manager here when the byte at 0x125 of
-     * lbl_8057D6A0 is set (meaning unknown). */
+     * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown). The copy assignment
+     * of the object at 0x30 (fn_801E53C4) copies field_0x30 alone, these 0x18 words as one block
+     * (0x801E53F0) and then the four words at 0x94 to 0xA0 one by one (0x801E5404 to
+     * 0x801E5428). */
+    /* 0x0034 */ s32 field_0x34[0x18];
+    /* fn_80204D00 stores the word at 0x20 of entry 0 of fn_80079808's manager here (0x80204E40),
+     * in the branch where it also extends field_0x34: the word at 0xCC of lbl_8057D6A0 is 1 and
+     * bit 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
+    /* 0x0094 */ s32 field_0x94;
+    /* In the same branch, fn_80204D00 stores the word at 0x10 of fn_80074470's manager here when
+     * the byte at 0xB1 of lbl_8057D6A0 is clear (0x80204DE0; meaning unknown). */
+    /* 0x0098 */ s32 field_0x98;
+    /* fn_80204D00 adds 1 to it when the byte at 0x125 of lbl_8057D6A0 is set (0x80204E60; meaning
+     * unknown). */
+    /* 0x009C */ s32 field_0x9C;
+    /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and
+     * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of fn_80079808's manager
+     * here when the byte at 0x125 of lbl_8057D6A0 is set (meaning unknown). */
     /* 0x00A0 */ s32 field_0xA0;
     /* The constructor of the object at 0x30 clears it with fn_801E57F8, as it does
      * field_0x1710 (the type is inferred from that). */

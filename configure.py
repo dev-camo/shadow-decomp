@@ -1676,14 +1676,23 @@ config.libs = [
             # condition for returning 2 (Update's state 4), the source forms the address with addi
             # r0,r30,0x30 and lwzx where the original has add r3,r3,r30 and lwz r0,0x30(r3) (USA
             # 0x801E383C, Japan 0x801E3B58, PAL 0x801E3B4C).
+            # Extra bodies: the candidate object defines 50 functions in each region, the 24 original
+            # ones and 26 copies that the original object does not define: 9 that it calls or
+            # (fn_80039ED4) references from TPauseManager's vtable, and 17 that only those copies
+            # call or reference from their vtables. 25 are weak:
+            # Singleton<UnkManager_80117514>::Instance, fn_80177D1C, HandleUser's destructor and
+            # fn_80039ED4, seven boost::shared_ptr/weak_ptr<Mission::Mission> members, nine
+            # boost::detail shared_count/weak_count/sp_counted_base members, boost::bad_weak_ptr's
+            # constructor, destructor and what, and std::exception's destructor and what. One is
+            # local: the shared_ptr<Mission::Mission> constructor from a weak_ptr.
             # Data: the retained bytes and relocations agree in every region once the candidate-only
             # data is set aside: the weak vtables, local RTTI records and type-name strings of the
             # boost and exception copies the linker discards, the weak Singleton/CreateStatic
             # statics in .sbss and .bss, fn_80177D1C's weak static in .sbss (which moves the
             # original's two .sbss variables 4 bytes up) and two local 0xC-byte destructor records
-            # in .bss. The original ends .rodata with 5 and .data with 4 bytes of
-            # padding, ends .sdata with 4 bytes of padding after TPauseManager's 8-byte RTTI record,
-            # and its .sdata2 is not writable.
+            # in .bss. The original ends .rodata with 5 and .data with 4 bytes of padding, ends
+            # .sdata with 4 bytes of padding after TPauseManager's 8-byte RTTI record, and its
+            # .sdata2 is not writable.
             Object(NonMatching, "Game/fn_801E2E30.cpp", cflags=cflags_game_cpp),
             # NonMatching: 16 of the 17 original function bodies match identically across GUPE8P,
             # GUPJ8P and GUPP8P; only fn_801E7094 differs at its trailing bit-0 return (candidate
