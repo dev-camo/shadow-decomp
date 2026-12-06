@@ -67,6 +67,9 @@ CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
+    UnkCameraModeParams_8000EBB0(const Fn8040Vector3 &arg0, const Fn8040Vector3 &arg1, float arg2,
+                                 const Fn8040Vector2 &arg3, int arg4);
+    UnkCameraModeParams_8000EBB0(const UnkCameraModeParams_8000EBB0 &other);
     ~UnkCameraModeParams_8000EBB0();
 
     /* Returns field_0x34 as a vector (placeholder name after its address, USA (GUPE8P)
@@ -118,6 +121,9 @@ extern Fn8040Vector3 lbl_8056EE28;
  * of lbl_8056EE28 plus 0xC and the constructor at 0x801C1804 in PJSCamera::CameraModeFixLook2's
  * file copies through its own address (placeholder name; the type is inferred in the same way). */
 extern Fn8040Vector3 lbl_8056EE34;
+extern Fn8040Vector2 g_unk805EDFA8;
+extern const float g_unk805F1708;
+extern const UnkCameraModeParams_8000EBB0 lbl_805812E4;
 
 /* The record at the start of every camera mode (placeholder name after its default constructor at
  * 0x8000AA70; the original class is unknown). The default constructor copies the three vectors and
@@ -229,6 +235,9 @@ class CameraMode {
      * instruction longer: measured). Revisit when the original helper is identified. Defined
      * after fn_8000A5D4's declaration below. */
     inline void SetPoints(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
+    u32 GetFieldA0() const {
+        return field_0xA0;
+    }
 };
 CHECK_SIZEOF(CameraMode, 0xAC);
 
@@ -375,6 +384,7 @@ void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Fn8040Vector2 &pair
  * mode is passed to fn_802704F4 of the object that fn_8000D0F0 returns for arg2. */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
 fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
+void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
 /* Returns two floats computed from angle (through fn_8000F3F8, tan and cos; meaning unknown). */
 Fn8040Vector2 fn_8000F2E8(float angle);
 /* Advances time by speed within the motion's times (field_0x4 and field_0x8), by the mode in the

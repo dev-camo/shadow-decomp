@@ -124,6 +124,7 @@ void fn_8000D170(UnkManager_80009548 *manager, float dt);
  * passes 0 to fn_8000D270. Otherwise does nothing (behaviour from its body). The factory parameter
  * type comes from the task group's constructor, its only caller here. */
 void fn_8000D1E0(UnkManager_80009548 *manager, PJSCamera::PJSCameraFactory *factory);
+void fn_8000D270(UnkManager_80009548 *manager, int index);
 /* Returns where position appears on the screen from the entry with the given index (behaviour
  * inferred from its body): it transforms position by the matrix at 0x3C of the entry
  * (fn_8000F808), divides the result's x and y by its z times the tangents of half the two angles of

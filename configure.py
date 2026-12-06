@@ -1461,19 +1461,34 @@ config.libs = [
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C72B8.cpp", cflags=cflags_game_cpp),
-            # NonMatching: after accounting for relocations, 27 instruction bodies match across
+            # NonMatching: after accounting for relocations, 26 instruction bodies match across
             # all three regions; the original has 2 extra weak std::vector::size wrappers (0x20
-            # and 0x8 bytes, USA 0x801C81E4/0x801C8204) and places GetPos and
-            # UnkCameraModeParams_8000EBB0's copy constructor before Clear (provenance inferred as
-            # unrecovered dead-stripped callers), while the candidate emits 22 extra weak/inline
-            # function bodies, a 31-byte RTTI string after the matching 0xD0-byte .rodata payload,
-            # a writable 4-byte .sdata2 (original has 4 trailing zero bytes to 0x8), and .data
-            # (0x18) / .sdata (0x8) support sections. Normal links use the original object.
+            # and 0x8 bytes, USA 0x801C81E4/0x801C8204), emits UnkCameraModeParams_8000EBB0's
+            # 0xC0-byte copy constructor (declared out of line in CameraModeUser.h, so the
+            # candidate references it externally and the original fallback supplies it), and places
+            # GetPos before Clear (provenance inferred as unrecovered dead-stripped callers), while
+            # the candidate emits 22 extra weak/inline function bodies (48 total), a 31-byte RTTI
+            # string after the matching 0xD0-byte .rodata payload (0xEF total), a writable 4-byte
+            # .sdata2 (original has 4 trailing zero bytes to 0x8), and .data (0x18) / .sdata (0x8)
+            # support sections. Normal links use the original object.
             Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C88A8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),
+            # NonMatching: all 46 retained instruction bodies match across all three regions after
+            # accounting for relocations; the original places weak std::vector::end and
+            # std::vector::begin wrappers before RemoveStageCameraManager (provenance inferred as
+            # an unrecovered dead-stripped caller) and places __vector_imp<void *, allocator<void *>
+            # >::at after sp_counted_base_impl::dispose and get_deleter (reversing the final two
+            # .rodata strings: checked_deleter RTTI before "vector::at index out of range"). The
+            # candidate also emits 38 extra weak/local functions (84 total, including GetTaskGroup
+            # and boost/vector/exception support), .rodata 0x149 vs 0x100, .data 0x84 vs 0x28,
+            # .bss 0x18 vs none (CreateTaskGroup's static), .sdata 0x30 vs 0x18, and .sbss 0x5 vs
+            # 0x8 (1-byte checked_deleter padded to 8 in original plus 4-byte CreateTaskGroup
+            # guard in candidate). Normal links use the original object.
+            Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 40 surviving instruction bodies and .data/.bss/.sdata/.sbss match
             # once the discarded weak __dt__vector_obj (0x4C) and Singleton::s_instance copies are

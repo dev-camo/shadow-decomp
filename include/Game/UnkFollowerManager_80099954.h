@@ -1,9 +1,52 @@
 #ifndef GAME_UNKFOLLOWERMANAGER_80099954_H
 #define GAME_UNKFOLLOWERMANAGER_80099954_H
 
+#include "Game/CameraModeUser.h"
+#include "Game/ExternalCameraRequest.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+#include <vector>
+
+class SetCameraDataManager;
+
+namespace PJSCamera {
+class StageCameraManager;
+} // namespace PJSCamera
+
 /* The object that fn_80099954 returns (placeholder name): a function-local static that the
- * function constructs (fn_801CF160) and registers for destruction on the first call. */
-class UnkFollowerManager_80099954;
+ * function constructs (USA 0x801CF160) and registers for destruction on the first call. Holds the
+ * active stage camera count (1 or 2, -1 when uninitialized), the stage's SetCameraDataManager, and
+ * the vector of PJSCamera::StageCameraManager tasks (member and method names inferred). */
+class UnkFollowerManager_80099954 {
+  public:
+    UnkFollowerManager_80099954();
+    ~UnkFollowerManager_80099954();
+
+    PJSCamera::StageCameraManager *GetStageCameraManager(u32 index);
+    /* Erases manager from m_managers; when empty, deletes m_setData, clears entry 1's active byte
+     * in fn_80009548()'s manager when m_count == 2 (requires a live entry 1), and sets m_count to
+     * -1. */
+    void RemoveStageCameraManager(PJSCamera::StageCameraManager *manager);
+    /* Initializes m_count (2 when bit 2 of fn_80176C3C(fn_800B74B4(), -1)->field_0x8 is set,
+     * else 1), creates and loads SetCameraDataManager when m_setData is null (assumes allocation
+     * succeeds; no null check before RequestFileLoad), and spawns m_count StageCameraManager tasks
+     * under GetTaskGroup()->field_0x0 (assumes non-null task group and stage record). */
+    void InitStage(int stageId);
+    /* Forwards mode to fn_801C9304 on the manager for mode->field_0xA0 (requires live mode). */
+    void fn_801CE9F4(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
+    /* Forwards mode and parameters to fn_801C934C on the manager for mode->field_0xA0 (requires
+     * live mode). */
+    void fn_801CEA54(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
+                     int arg2, const UnkCameraParams_8000B31C *arg3, int arg4);
+    void fn_801CF04C(u32 index);
+
+    /* 0x00 */ int m_count;
+    /* 0x04 */ SetCameraDataManager *m_setData;
+    /* 0x08 */ std::vector<PJSCamera::StageCameraManager *> m_managers;
+};
+CHECK_SIZEOF(UnkFollowerManager_80099954, 0x14);
+CHECK_OFFSETOF(UnkFollowerManager_80099954, m_setData, 0x04);
+CHECK_OFFSETOF(UnkFollowerManager_80099954, m_managers, 0x08);
 
 extern "C" {
 /* The follower manager (behaviour inferred). */
