@@ -120,7 +120,7 @@ DashRing::~DashRing() {
 
 void DashRing::UpdateBody(float dt) {
     if (m_handle.get() != 0) {
-        fn_801697F0(m_handle.get());
+        fn_801697F0(m_handle.get(), dt);
     }
 
     if (m_model.get() != 0) {
