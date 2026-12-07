@@ -72,7 +72,7 @@ void TGiPause::Update(float dt) {
 const char *TGiPause::GetPauseProjectPath() {
     static char path[32];
 
-    if (lbl_8057D6A0.field_0xA8.field_0x9 || lbl_8057D6A0.field_0x125 ||
+    if (lbl_8057D6A0.field_0xA8.field_0x9 || lbl_8057D6A0.field_0xCC.field_0x59 ||
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) ||
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4)) {
         sprintf(path, "CsdFiles/pause/pauseBoss");
@@ -100,7 +100,7 @@ bool TGiPause::LoadProjects() {
     if (m_projects.loaded) {
         char name[32];
 
-        if (lbl_8057D6A0.field_0xA8.field_0x9 || lbl_8057D6A0.field_0x125 ||
+        if (lbl_8057D6A0.field_0xA8.field_0x9 || lbl_8057D6A0.field_0xCC.field_0x59 ||
             (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) ||
             (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4)) {
             sprintf(name, "CsdFiles/pause/pauseBoss");

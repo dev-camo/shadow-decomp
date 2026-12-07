@@ -59,7 +59,7 @@ Phase::Impl::Impl() : m_saveTask(0) {
         break;
     }
 
-    lbl_8057D6A0.field_0x125 = 1;
+    lbl_8057D6A0.field_0xCC.field_0x59 = 1;
     fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
         GetStageId(fn_800B74B4(), lbl_8055F600[save->field_0x0.field_0x30.field_0x6C]), false));

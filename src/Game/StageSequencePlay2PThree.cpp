@@ -88,7 +88,8 @@ void Phase::Impl::StartSet() {
             chosen = 0;
             count = 0;
             for (; chosen < 3; ++chosen) {
-                if (available[chosen] && chosen != m_stageOrder[lbl_8057D6A0.field_0x130 - 1]) {
+                if (available[chosen] &&
+                    chosen != m_stageOrder[lbl_8057D6A0.field_0xCC.field_0x64 - 1]) {
                     if (count == pick) {
                         break;
                     }
@@ -117,10 +118,10 @@ void Phase::Impl::StartSet() {
         new StageManager(lbl_80584720.field_0x10[m_stageOrder[0]], false));
     fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
     m_round = 1;
-    lbl_8057D6A0.field_0x12C = 3;
-    lbl_8057D6A0.field_0x130 = 0;
-    lbl_8057D6A0.field_0x138 = 0;
-    lbl_8057D6A0.field_0x134 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x60 = 3;
+    lbl_8057D6A0.field_0xCC.field_0x64 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x6C = 0;
+    lbl_8057D6A0.field_0xCC.field_0x68 = 0;
     lbl_8057D6A0.field_0x144 = -2;
     m_isFirstSet = false;
 }

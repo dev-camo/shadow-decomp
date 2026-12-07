@@ -174,7 +174,7 @@ void Researcher::OnCommand(CharCommand &command) {
     case 16:
         if (m_state == 0) {
             int missionId = 2;
-            if (lbl_8057D6A0.field_0x125 != 0) {
+            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 missionId = 1;
             }
 

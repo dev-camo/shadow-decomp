@@ -66,7 +66,7 @@ bool UnkCenFile_80329514::Update(float time) {
         break;
     default:
         if (fn_80074470()->field_0x8 == 6 || fn_80074470()->field_0x8 == 14) {
-            if (lbl_8057D6A0.field_0x125) {
+            if (lbl_8057D6A0.field_0xCC.field_0x59) {
                 lbl_80580218 =
                     fn_800CBAA4()->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4].field_0xA8;
             } else if (lbl_8057D6A0.field_0xA8.field_0xA) {

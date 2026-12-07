@@ -81,15 +81,15 @@ GoalAction::GoalAction() {
     mgr->field_0x14 = 1;
     fn_801D522C(fn_80053164());
     fn_802050A0();
-    m_savedField0xD1 = lbl_8057D6A0.field_0xD1;
-    lbl_8057D6A0.field_0xD1 = 0;
+    m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
+    lbl_8057D6A0.field_0xCC.field_0x5 = 0;
     lbl_8057D6A0.field_0xA8.field_0xD = 1;
     fn_801D3928();
 }
 
 GoalAction::~GoalAction() {
     fn_800A8DFC(fn_80074194());
-    lbl_8057D6A0.field_0xD1 = m_savedField0xD1;
+    lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
     fn_80047310(fn_8003A840());
     UnkManager_8003A840 *mgr = fn_8003A840();
     mgr->field_0x1810 = 1;
@@ -131,7 +131,8 @@ void GoalAction::fn_8017458C() {
             fn_80074CA8(fn_8006F754());
             fn_80078C88()->UnloadAll();
             int eventId;
-            if (lbl_8057D6A0.field_0x125 != 0 || lbl_8057D6A0.field_0xA8.field_0x0 == 0x2BC) {
+            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0 ||
+                lbl_8057D6A0.field_0xA8.field_0x0 == 0x2BC) {
                 eventId = 0x3D4;
             } else if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x8) != 0) {
                 eventId = 0x39E;
@@ -160,7 +161,7 @@ void GoalAction::fn_8017458C() {
                     break;
                 }
             }
-            if (lbl_8057D6A0.field_0x125 != 0) {
+            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 m_voiceId = 0x24E;
             } else {
                 UnkMessageEntry_80049BC0 *entry = 0;
@@ -221,7 +222,7 @@ void GoalAction::fn_8017458C() {
         }
         if (m_timer <= 0) {
             fn_801D524C(fn_80053164(), "sng_jin_roundclear.adx");
-            if (lbl_8057D6A0.field_0x125 != 0) {
+            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 m_state = 6;
                 m_timer = 0;
             } else if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) != 0) {
@@ -319,7 +320,7 @@ void GoalAction::fn_8017458C() {
     case 7:
         if (fn_80044E10() == 1) {
             if (m_timer == 0) {
-                lbl_8057D6A0.field_0xD1 = 1;
+                lbl_8057D6A0.field_0xCC.field_0x5 = 1;
                 fn_801742E0(fn_801723E0());
                 fn_80177FA4(Sonicteam::System::Singleton<
                             UnkManager_80117578,
@@ -374,7 +375,7 @@ void GoalAction::fn_8017458C() {
                 }
                 }
             }
-            lbl_8057D6A0.field_0xD1 = 1;
+            lbl_8057D6A0.field_0xCC.field_0x5 = 1;
             fn_801742E0(fn_801723E0());
             fn_80204D00();
             switch (lbl_8057D6A0.field_0x38) {
@@ -392,14 +393,14 @@ void GoalAction::fn_8017458C() {
                 case 0x2A:
                 case 0x2B:
                 case 0x2C:
-                    if (lbl_8057D6A0.field_0xCC == 1) {
+                    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
                         fn_80074470()->fn_80175EEC(0x10, true);
                     } else {
                         fn_80074470()->fn_80175EEC(0xA, true);
                     }
                     break;
                 case 0x1B:
-                    if (lbl_8057D6A0.field_0x125 != 0) {
+                    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                         fn_80074470()->fn_80175EEC(0x10, true);
                     } else {
                         fn_80074470()->fn_80175EEC(0xA, true);
@@ -467,9 +468,9 @@ void GoalAction::fn_80204D00() {
         return;
     }
     UnkObject_801E5614 *data = &save->field_0x0.field_0x30;
-    if (lbl_8057D6A0.field_0xCC == 1) {
+    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
         if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) != 0) {
-            lbl_8057D6A0.field_0x128 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
+            lbl_8057D6A0.field_0xCC.field_0x5C = fn_80178B5C(fn_80079808(), 0)->field_0x20;
         } else {
             data->field_0x4[data->field_0x0] = lbl_8057D6A0.field_0xA8.field_0x4;
             data->field_0x0++;
@@ -479,7 +480,7 @@ void GoalAction::fn_80204D00() {
                 data->field_0x68 = fn_80074470()->field_0x10;
             }
             for (int i = 0; i < 0x14; ++i) {
-                if (lbl_8057D6A0.field_0xD4[i] != 0) {
+                if (lbl_8057D6A0.field_0xCC.field_0x8[i] != 0) {
                     data->field_0x74.fn_801E5828(i);
                 } else {
                     data->field_0x74.fn_801E5810(i);
@@ -488,7 +489,7 @@ void GoalAction::fn_80204D00() {
             data->field_0x64 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
         }
     }
-    if (lbl_8057D6A0.field_0x125 != 0) {
+    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         data->field_0x6C++;
         data->field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
     } else {

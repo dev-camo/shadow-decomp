@@ -123,7 +123,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_timer = 0.5f;
             /* The original repeats the lookup in each branch (one lookup with the id chosen
              * first compiles to different code). */
-            if (lbl_8057D6A0.field_0x125 != 0) {
+            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 1).lock();
 
                 if (mission.get() != 0) {

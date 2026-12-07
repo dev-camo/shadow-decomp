@@ -729,7 +729,7 @@ void UnkStageCameraImpl_801CBB30::BuildTriggers() {
     m_modeTriggers.clear();
     m_noModeTriggers.clear();
     if (count > 0) {
-        int bit = lbl_8057D6A0.field_0x125 ? 1 : 0;
+        int bit = lbl_8057D6A0.field_0xCC.field_0x59 ? 1 : 0;
         std::vector<UnkSetCameraData_801C7D58 *>::iterator begin = setData->GetDataBegin();
         std::vector<UnkSetCameraData_801C7D58 *>::iterator end = setData->GetDataEnd();
         int modeCount = 0;
