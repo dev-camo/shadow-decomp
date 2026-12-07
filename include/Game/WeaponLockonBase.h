@@ -29,7 +29,19 @@ class WeaponLockonBase : public WeaponBase {
     /* Tests bit 1 of the lock-on helper's flag word at 0x4 (USA 0x8005F8C8; requires field_0x38
      * to be non-null). */
     bool fn_8005F8C8();
+    /* Returns the s32 at 0x48 of the lock-on helper (USA 0x8005F9A0; requires field_0x38 to be
+     * non-null). */
+    int fn_8005F9A0();
     int fn_8005F9C8();
+    /* Resets bit 0 of the lock-on helper's flag word at 0x4 (USA 0x8005FA38; requires field_0x38
+     * to be non-null). */
+    void fn_8005FA38();
+    /* Sets bit 0 of the lock-on helper's flag word at 0x4 (USA 0x8005FA68; requires field_0x38 to
+     * be non-null). */
+    void fn_8005FA68();
+    /* Sets bit 2 of the lock-on helper's flag word at 0x4 and returns 0.25f (USA 0x8005FA98;
+     * requires field_0x38 to be non-null). */
+    float fn_8005FA98();
     void fn_8005FACC(float dt);
 
     /* 0x38 */ void *field_0x38;

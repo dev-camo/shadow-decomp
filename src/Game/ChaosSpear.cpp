@@ -158,7 +158,7 @@ void ChaosSpear::UpdateMatrix() {
     if (charInfo.get() != 0) {
         m_matrix = fn_8040B034(charInfo->m_position);
 
-        m_matrix = fn_8040FFBC(&m_matrix, &charInfo->m_rotation, fn_801DBD00(charInfo->field_0x30));
+        m_matrix = fn_8040FFBC(m_matrix, &charInfo->m_rotation, fn_801DBD00(charInfo->field_0x30));
     }
 }
 

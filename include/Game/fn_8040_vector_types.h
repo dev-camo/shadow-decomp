@@ -438,16 +438,6 @@ Fn8040Vector3 fn_8040FC78(float *fraction, const UnkSegment_80020A20 *segment,
  * calls out of line: USA (GUPE8P) 0x8031D320 and 0x8031D338, Japan (GUPJ8P) 0x8031D8D0,
  * and PAL (GUPP8P) 0x8031E978. A plain output-pointer call expands them. */
 Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 *axis, float angle);
-/* Returns the matrix rotated by a rotation vector in the given rotation order. The by-value
- * result is inferred; the code is that of a result pointer. In USA (GUPE8P) 12 of its 13 call
- * sites pass a stack slot for the result and copy it with fn_8040C148 right after the call, for
- * example Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and 0x802F0B3C; the
- * thirteenth (0x80237FDC) passes on the result pointer it was given. In UpdateMatrix and in
- * Katana's RequestBullet (0x80275E50) the slot lies below the slot of fn_8040B034's result from
- * the statement before, which is where this compiler puts the temporary of a later statement. A
- * named matrix filled through a result pointer is placed above that temporary instead (measured:
- * 4 words differ in each of the two functions). */
-Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order);
 /* result = matrix rotated by the inverse of a rotation vector. */
 void fn_8040FEBC(Fn8040Matrix34 *result, const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation,
                  int order);
@@ -694,6 +684,18 @@ extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_8002
  * fn_8031E3B0 at 0x8031E440-0x8031E44C; a constructor call written as the argument gives that
  * code. */
 extern "C" Fn8040Matrix34 fn_8040B034(const Fn8040Vector3 &translation);
+
+/* Returns the matrix rotated by a rotation vector in the given rotation order. The by-value
+ * result and const reference on matrix are inferred (the body passes matrix directly to
+ * fn_8040C148 without a null check, and Vehicle::BirdBase::AirBolt::fn_802CC464 at USA 0x802CC4BC
+ * passes fn_8040B034's temporary directly as matrix). In USA (GUPE8P) 12 of its 13 call sites
+ * pass a stack slot for the result and copy it with fn_8040C148 right after the call, for example
+ * Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and 0x802F0B3C; the thirteenth
+ * (0x80237FDC) passes on the result pointer it was given. In UpdateMatrix and in Katana's
+ * RequestBullet (0x80275E50) the slot lies below the slot of fn_8040B034's result from the
+ * statement before, which is where this compiler puts the temporary of a later statement. */
+extern "C" Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 &matrix, const UnkRotation3 *rotation,
+                                      int order);
 
 /* Writes the translation column of the matrix from a vector (see fn_8040FAA0 above). The const
  * reference is inferred (the code is that of a pointer parameter): Player::Shadow::ShadowMotion

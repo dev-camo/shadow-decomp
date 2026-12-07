@@ -355,7 +355,7 @@ void BatteryBlackKiller::SendStartJump() {
     boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
     if (character) {
-        Fn8040Matrix34 matrix = fn_8040FFBC(&lbl_805E0720, &m_rotation, field_0x30);
+        Fn8040Matrix34 matrix = fn_8040FFBC(lbl_805E0720, &m_rotation, field_0x30);
 
         fn_8040B848(&matrix, m_angles.y);
 

@@ -90,9 +90,9 @@ Fn8040Vector3 fn_80410098(const Fn8040Vector3 &vector, const UnkRotation3 *rotat
     return rotated;
 }
 
-Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 &matrix, const UnkRotation3 *rotation, int order) {
     Fn8040Matrix34 rotated;
-    fn_8040C148(&rotated, matrix);
+    fn_8040C148(&rotated, &matrix);
 
     switch (order) {
     case 0:
