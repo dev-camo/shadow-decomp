@@ -2922,6 +2922,14 @@ Game/AirBoltModel.cpp:
 	.data       start:0x805584A8 end:0x805584C0
 	.sdata      start:0x805EC6C0 end:0x805EC6D0
 
+Game/AirBolt.cpp:
+	.text       start:0x802CC7FC end:0x802CD168
+	.ctors      start:0x804AA5C8 end:0x804AA5CC
+	.rodata     start:0x80500BF0 end:0x80500C70
+	.data       start:0x805585E0 end:0x80558720
+	.sdata      start:0x805EC6F0 end:0x805EC720
+	.sdata2     start:0x805F9428 end:0x805F9450
+
 Game/WeaponAirBolt.cpp:
 	.text       start:0x802CD168 end:0x802CD780
 	.ctors      start:0x804AA5CC end:0x804AA5D0

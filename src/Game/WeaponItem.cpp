@@ -47,7 +47,7 @@ void Item::fn_8005F0F4(Fn8040Vector3 *outPosition, UnkRotation3 *outRotation,
     if (m_model != 0) {
         Fn8040Matrix34 matrix;
         matrix = fn_8040B034(*inPosition);
-        matrix = fn_8040FFBC(&matrix, inRotation, 2);
+        matrix = fn_8040FFBC(matrix, inRotation, 2);
         const Fn8040Matrix34 &rel =
             MultiplyMatrix(*fn_80063234(m_model, 1), fn_8040BEF8(fn_80063234(m_model, 0)));
         fn_8040BAC4(&matrix, &rel);

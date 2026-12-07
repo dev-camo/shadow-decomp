@@ -92,9 +92,15 @@ class TVehicleBase : public CharInfo {
      * to fn_800C4374 as the probe whose attack object it sets up (return type inferred from that
      * use). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6380();
+    /* Calls fn_801B6E14 on the object at 0x98 (USA 0x801B63B0; requires field_0x98 to be
+     * non-null). */
+    void fn_801B63B0();
     /* Passes the resource, with this vehicle, to the object at 0x98 (0x801B641C; the parameter
      * type is inferred). */
     void fn_801B641C(void *resource);
+    /* Calls fn_801B6CF0 on the object at 0x98 (USA 0x801B644C; requires field_0x98 to be
+     * non-null). */
+    void fn_801B644C();
     /* The same with fn_801B6D30 of the object at 0x98 in place of fn_801B6E54 (0x801B64B8; the
      * parameter type is inferred). */
     void fn_801B64B8(void *resource);
@@ -107,6 +113,8 @@ class TVehicleBase : public CharInfo {
     void fn_801B6510(float value);
     /* Stores value at 0x4 of the object at 0x98 (0x801B6570). */
     void fn_801B6570(float value);
+    /* Non-virtual copy of m_position and m_rotation to the non-null arguments (USA 0x801B65DC). */
+    void fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation);
     /* Return the weak pointers at 0x88 and 0x80 (0x801B66EC and 0x801B67C4; the const reference
      * spelling is inferred). */
     const boost::weak_ptr<CharInfo> &fn_801B66EC() const;

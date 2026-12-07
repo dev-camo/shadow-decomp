@@ -2261,6 +2261,7 @@ config.libs = [
             Object(Matching, "Game/TimerMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBoltModel.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AirBolt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
