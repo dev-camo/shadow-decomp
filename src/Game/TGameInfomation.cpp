@@ -47,11 +47,9 @@ class TGiRingChallenge : public Task {
 CHECK_SIZEOF(TGiRingChallenge, 0x30);
 
 extern "C" {
-RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name);
 void fn_8009B6A0(void);
 void fn_802B4124(void);
 void fn_802B4194(int missionId);
-void fn_802E0600(RwTexDictionary *txd);
 void fn_80344F70(void);
 
 /* Singleton TGameInfomation task pointer (name inferred; USA 0x805EE688). */
