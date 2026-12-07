@@ -1,0 +1,40 @@
+#ifndef GAME_STAGESEQUENCEPLAY2PTHREE_H
+#define GAME_STAGESEQUENCEPLAY2PTHREE_H
+
+#include "Game/StageSequenceBase.h"
+#include "boost/scoped_ptr.hpp"
+#include "layout_check.h"
+
+namespace StageSequence {
+namespace Play2PThree {
+
+/* StageSequence::Play2PThree::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
+ * 0x8-byte phase that runs 3-round 2P sets via an opaque 0x1C-byte Impl holding a
+ * boost::shared_ptr<StageManager>, round counter, and shuffled 3-stage order. */
+class Phase : public StageSequenceBase {
+  public:
+    struct Impl;
+
+    /* Allocates the 0x1C-byte Impl (storing null on allocation failure). UnkSlot1() and UnkSlot2()
+     * dereference m_impl and its owned StageManager without null checks, so both allocations must
+     * succeed before polling this phase. */
+    Phase();
+    virtual ~Phase();
+    /* Polls m_impl's StageManager: returns true for status 1, false for status 2 or any status
+     * outside 1..6, advances to the next stage in the 3-stage set (or starts a newly shuffled set
+     * once all 3 rounds have run) for statuses 3..5, and starts a newly shuffled set for status 6.
+     * Requires m_impl and its StageManager to be non-null; when starting a subsequent set,
+     * lbl_8057D6A0.field_0x130 must be in 1..3 so m_stageOrder[field_0x130 - 1] stays in bounds. */
+    virtual bool UnkSlot1();
+    /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
+     * StageManager to be non-null). */
+    virtual void UnkSlot2();
+
+    /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
+};
+CHECK_SIZEOF(StageSequence::Play2PThree::Phase, 0x8);
+
+} // namespace Play2PThree
+} // namespace StageSequence
+
+#endif

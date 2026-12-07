@@ -3064,6 +3064,21 @@ Game/StageSequenceManager.cpp:
 	.sdata      start:0x805EC170 end:0x805EC210
 	.sbss       start:0x805F0600 end:0x805F0620
 
+Game/StageSequencePlay2POnce.cpp:
+	.text       start:0x802CF918 end:0x802CFFFC
+	.rodata     start:0x80500E60 end:0x80500F50
+	.data       start:0x805582E8 end:0x80558330
+	.sdata      start:0x805EC210 end:0x805EC238
+	.sbss       start:0x805F0620 end:0x805F0628
+
+Game/StageSequencePlay2PThree.cpp:
+	.text       start:0x802CFFFC end:0x802D0668
+	.rodata     start:0x80500F50 end:0x80500F98
+	.data       start:0x80558330 end:0x80558350
+	.sdata      start:0x805EC238 end:0x805EC248
+	.sbss       start:0x805F0628 end:0x805F0630
+	.sdata2     start:0x805F8E38 end:0x805F8E48
+
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3638 end:0x802D3774
 	.rodata     start:0x80501380 end:0x805013A8

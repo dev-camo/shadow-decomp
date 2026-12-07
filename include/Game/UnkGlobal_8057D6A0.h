@@ -204,13 +204,21 @@ struct UnkGlobal_8057D6A0 {
     /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
      * unknown). */
     /* 0x126 */ u8 field_0x126;
-    /* 0x127 */ u8 field_0x127[0x13C - 0x127];
+    /* 0x127 */ u8 field_0x127[0x12C - 0x127];
+    /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
+     * Play2PThree (1 or 3 rounds in field_0x12C, current round index in field_0x130, zeroed
+     * counters in field_0x134 and field_0x138). */
+    /* 0x12C */ s32 field_0x12C;
+    /* 0x130 */ s32 field_0x130;
+    /* 0x134 */ s32 field_0x134;
+    /* 0x138 */ s32 field_0x138;
     /* Passed to fn_800AD298 for players 0 and 1 by TStageInitalizeTask when bit 0x4 of the
      * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; meaning
      * otherwise unknown). */
     /* 0x13C */ s32 field_0x13C;
     /* 0x140 */ s32 field_0x140;
-    /* 0x144 */ u8 field_0x144[0x148 - 0x144];
+    /* Set to -2 by StageSequence::Play2POnce and Play2PThree when starting a 2P stage. */
+    /* 0x144 */ s32 field_0x144;
     /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
      * 0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero (meaning
      * unknown). */
@@ -247,6 +255,9 @@ void fn_8027DE0C(UnkRecord_8027DE0C *record);
  * their bodies; the bool type is inferred: Game/PlayerEffect.cpp passes 0 and 1). */
 void fn_802039C0(UnkRecord_802039C8 *record, bool value);
 void fn_802039D0(UnkRecord_802039C8 *record, bool value);
+/* Writes static_cast<u8>(value) to count consecutive bytes starting at dst (USA 0x800CBBFC;
+ * returns immediately when count == 0). */
+void fn_800CBBFC(u8 *dst, int value, u32 count);
 }
 
 /* A float -7 in .sdata2 (USA (GUPE8P) 0x805F1C08; name, meaning and defining file unknown).
