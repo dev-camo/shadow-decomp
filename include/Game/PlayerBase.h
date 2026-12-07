@@ -568,6 +568,10 @@ void fn_80078F64(Player::PlayerBase *player, float dt);
 /* Sets the player's vector at 0xF4 to the vector at 0x1C8 when fn_8009330C returns true for the
  * player and to the vector at 0xE8 otherwise. */
 void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
+/* Returns false when bit 0x1B of player->field_0xA8 is set; otherwise returns whether the dot
+ * product of player->field_0xE8 and player->field_0x1C8 exceeds std::cos of the slope threshold
+ * angle. player must be non-null (unchecked). */
+bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Returns the quaternion of the rotation that turns the vector (0, 1, 0) onto the direction of
  * vector (about the x axis when the two are parallel). */
 Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector);

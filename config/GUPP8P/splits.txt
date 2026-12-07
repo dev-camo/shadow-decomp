@@ -140,6 +140,13 @@ Game/PlayerBehaviorHomingJump.cpp:
 	.data       start:0x805218A8 end:0x805218E8
 	.sdata      start:0x805E53A8 end:0x805E53D0
 	.sdata2     start:0x805F37D0 end:0x805F37F0
+Game/PlayerBehaviorIdle.cpp:
+	.text       start:0x80086D38 end:0x8008721C
+	.rodata     start:0x804B15E8 end:0x804B1628
+	.data       start:0x805218E8 end:0x80521918
+	.sdata      start:0x805E53D0 end:0x805E53E8
+	.sdata2     start:0x805F37F0 end:0x805F3810
+
 Game/PlayerBehaviorLanding.cpp:
 	.text       start:0x80088E58 end:0x800891F8
 	.rodata     start:0x804B1928 end:0x804B196C
