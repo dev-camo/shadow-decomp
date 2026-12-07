@@ -27,14 +27,24 @@ class Result2PAction : public IAction {
      * from player death states and ring counts (requires fn_80074194() and fn_80079808() live, and
      * entries 0 and 1 of fn_80178B5C non-null when neither player is dead).
      *
+     * Initial state contract: m_state and m_result are assigned only if both player CharInfo
+     * handles (players 0 and 1) lock to non-null, so both players must be live at construction
+     * before the first fn_8017458C() update.
+     *
+     * Async-load ordering and ownership: both fn_80045044 requests carry raw `this` in userData,
+     * and the constructor clears each result slot (data, size, load-failed flag) immediately after
+     * queueing its request. Completions must therefore dispatch asynchronously after that
+     * initialization, and must either finish while this action is live or be prevented from
+     * dispatching after teardown begins. A rejected request or null completion leaves that buffer
+     * null (setting the corresponding *LoadFailed flag), causing fn_8017458C() to keep waiting for
+     * both buffers before creating m_project.
+     *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
-     * zeroed, and initializes m_timer only on the single-player-death path (state 4; state 7 also
-     * sets m_timer = 3.8f before states 9/10 read it). The render layer must not dispatch OnDraw
-     * until construction completes (single-threaded game loop: action creation runs before the
-     * frame's render pass). */
+     * zeroed. The render layer must not dispatch OnDraw until construction completes
+     * (single-threaded game loop: action creation runs before the frame's render pass). */
     Result2PAction();
     /* Restores lbl_8057D6A0.field_0xD1, resumes players via fn_800A8DFC, deletes m_project, and
-     * frees m_texListData and m_projectData via fn_80049B34 when non-null.
+     * frees delivered non-null m_texListData and m_projectData buffers via fn_80049B34.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
      * is released when member destructors run afterward (removing the layer entry once its last
@@ -46,8 +56,17 @@ class Result2PAction : public IAction {
     /* Drives the 12-state (0..11) 2P result sequence: creates m_project once both async loads
      * complete, plays "TimeUp"/"Draw"/"Winner" CSD motions, triggers the winner's victory event
      * and voice lines, and requests the next stage action (7 on draw, 11 on match end, 16 on next
-     * round). Requires live sound manager, non-null fn_80074194(), fn_80074470(), fn_801723E0(),
-     * live lbl_8051CE88[0] in state 7, and valid "Result"/"TimeUp" scenes in m_project. */
+     * round).
+     *
+     * Preconditions and original timer behavior: requires live sound manager, non-null
+     * fn_80074194(), fn_80074470(), fn_801723E0(), live lbl_8051CE88[0] in state 7, and valid
+     * "Result"/"TimeUp" scenes in m_project. When both async buffers arrive, both `new CProject()`
+     * and `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
+     * checks). State 5 indexes lbl_8057D6A0.field_0x13C with winner index 0 or 1 (field_0x144).
+     * Every call subtracts lbl_8057D6A0.field_0x18 from m_timer before switching on m_state, so
+     * the time-up (state 0) and double-death (state 2) paths read and decrement m_timer before any
+     * assignment; only states 4 (initialized to 1.0f in Result2PAction() on single-player death)
+     * and 9/10 (initialized to 3.8f in state 7) test m_timer < 0.0f to control a transition. */
     virtual void fn_8017458C(); /* 0x803508EC */
 
     /* Draws m_project when non-null (name inferred). */
