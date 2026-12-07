@@ -29,13 +29,23 @@ namespace PlayStory {
  *      completion), then waits for UnkManager_80117514 via fn_802E5810 before returning false.
  *
  * Preconditions and original quirks:
- * - Constructor requires fn_800BB74C() non-null; in continue mode (lbl_80584720.field_0x04 == 1),
- *   story->field_0x0 must be in 1..0x17 and both indexed stage records must be in 0..0x3A.
+ * - Constructor requires fn_800BB74C() non-null and lbl_80584720.field_0x04 in 0..2 (Impl::Impl()
+ *   assigns m_prevStageId and m_nextStageId only for modes 0, 1, and 2, and state 0 reads them
+ *   immediately). In continue mode (field_0x04 == 1), story->field_0x0 must be in 1..0x17 and both
+ *   indexed stage records must be in 0..0x3A.
+ * - UnkSlot2() dereferences m_impl and m_stage directly without null checks, even though
+ *   construction and several transitions leave m_stage empty; callers may invoke UnkSlot2() only
+ *   while m_stage holds a live stage, movie, route display, or staffroll.
  * - AdvanceStage requires lbl_8057D6A0.field_0xA8.field_0x4 in 0..0x3A and any non-(-2) next stage
  *   index in 0..0x3A.
- * - SelectStaffroll requires fn_800BB74C() non-null and routeId in 0..325 when field_0x04 != 2;
- *   when field_0x04 == 2 (Last Story), it returns 4 without writing *outFirstTime, so
- *   UpdatePostEvents forwards the uninitialized local int to StageStaffroll(4, firstTime).
+ * - SelectStaffroll requires fn_800BB74C() non-null and routeId in 0..325 when field_0x04 != 2.
+ *   For a normal route (field_0x04 != 2), SelectStaffroll calls fn_801E5828(ending) on the save
+ *   data's 16-bit ending-flags word BEFORE testing whether that returned word is zero: for any
+ *   ending in 0..9, this immediately sets the ending bit in save data (before StartSave later runs
+ *   and sets it again) and makes the zero check false, so *outFirstTime is written as 0 rather
+ *   than 1. When field_0x04 == 2 (Last Story), SelectStaffroll returns 4 without writing
+ *   *outFirstTime, so UpdatePostEvents forwards the uninitialized local int to
+ *   StageStaffroll(4, firstTime).
  * - StartSave / UpdateSave: requires fn_80046178() non-null; m_saveTask and its inner object must
  *   remain live until fn_802B8DF0(m_saveTask) returns true. If UnkSaveTask_802E3DBC allocation
  *   fails (null), UpdateSave polls fn_802E5810 on UnkManager_80117514 until completion. ~Impl()
