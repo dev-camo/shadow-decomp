@@ -3079,7 +3079,12 @@ config.libs = [
             Object(Matching, "Game/StageActionEndAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionEventAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionFlashbackAction.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 5/6 functions match; fn_80204D00 has 4-word r0/r3 swap at USA 0x80204EC8..0x80204ED8 (228/232 = 98.28% exact words).
+            # NonMatching: 5/6 paired functions match; fn_80204D00 has a 4-word r0/r3 swap
+            # at USA 0x80204EC8, 0x80204ECC, 0x80204ED0, 0x80204ED8 (228/232 = 98.28% exact
+            # words). Raw object vs. original split: 6 original vs. 73 compiled defined
+            # functions (67 dead-stripped helpers); section sizes .text 0xF70 -> 0x1E30,
+            # .rodata 0x48 -> 0xD2, .data 0x48 -> 0x9C, .sdata 0x10 -> 0x28, .bss 0x0 -> 0x80,
+            # .sbss 0x0 -> 0x14.
             Object(NonMatching, "Game/StageActionGoalAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionInitAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionPauseAction.cpp", cflags=cflags_game_cpp),
