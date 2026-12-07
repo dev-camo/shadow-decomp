@@ -1714,6 +1714,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorHide.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDead.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorOttotto.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
             # 51 of the 58 functions are identical. The others differ in USA, Japan and PAL alike
             # (paired-differing words + unpaired words): fn_801D6858, fn_801D6644, fn_801D6340 and
