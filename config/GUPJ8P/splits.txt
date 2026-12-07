@@ -5909,6 +5909,11 @@ Game/StageStaffroll.cpp:
 	.data       start:0x8055FC28 end:0x8055FC48
 	.sdata      start:0x805EE030 end:0x805EE040
 	.sdata2     start:0x805FAB78 end:0x805FAB80
+
+Game/fn_80353808.cpp:
+	.text       start:0x80353DE4 end:0x803540C4
+	.rodata     start:0x80512F00 end:0x80512F18
+	.sbss       start:0x805F1418 end:0x805F1420
 Game/StageActionPauseAction.cpp:
 	.text       start:0x802093B4 end:0x80209474
 	.rodata     start:0x804EE218 end:0x804EE250
