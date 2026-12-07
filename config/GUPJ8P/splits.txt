@@ -3561,6 +3561,15 @@ Game/ElecCircuitColli.cpp:
 	.sbss       start:0x805F1300 end:0x805F1310
 	.sdata2     start:0x805FA690 end:0x805FA6A8
 
+Game/BossSonicControlRestart.cpp:
+	.text       start:0x8033DD4C end:0x8033E26C
+	.ctors      start:0x804AA65C end:0x804AA660
+	.rodata     start:0x80511158 end:0x805111C8
+	.data       start:0x8055E1B8 end:0x8055E1E0
+	.bss        start:0x80585DB0 end:0x80585DE0
+	.sdata      start:0x805EDD68 end:0x805EDD80
+	.sdata2     start:0x805FA710 end:0x805FA728
+
 Game/ThrowVacuumBomb.cpp:
 	.text       start:0x8033F2C0 end:0x8033F6A8
 	.ctors      start:0x804AA660 end:0x804AA664
