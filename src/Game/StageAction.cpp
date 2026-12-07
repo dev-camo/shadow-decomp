@@ -4,6 +4,7 @@
  * (deferred inlining emits functions last-defined first). The boost::shared_ptr constructors,
  * counters and deleters for the fifteen action classes come from the boost headers. */
 #include "Game/UnkManager_80074470.h"
+#include "Game/StageActionShowAction.h"
 #include <cstring>
 
 using namespace StageAction;

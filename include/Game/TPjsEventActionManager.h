@@ -25,7 +25,10 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
 
     /* Event state polled by StageAction::GoalAction (5 = ready/playing; meaning inferred). */
     /* 0x28 */ s32 field_0x28;
-    /* 0x2C */ u8 field_0x2C[0x90 - 0x2C];
+    /* 0x2C */ u8 field_0x2C[0x4C - 0x2C];
+    /* Player index (0 or 1) stored by StageAction::ShowAction (meaning inferred). */
+    /* 0x4C */ s32 field_0x4C;
+    /* 0x50 */ u8 field_0x50[0x90 - 0x50];
 };
 CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 
