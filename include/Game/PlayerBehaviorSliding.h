@@ -43,13 +43,17 @@ class Sliding : public Behavior {
      * (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Requires fn_802EB4B8() to have initialized m_savedHeight, m_state, and m_slowFrames before
-     * the first call. Dispatches state 0 (fn_8008DA84) or state 1 (fn_8008DA10), mirrors player
-     * flag 2 onto field_0xA0 bit 1, and projects m_player->field_0x18 onto m_player->field_0x1C8
-     * via fn_8040F990; when the parallel component's squared length exceeds the perpendicular
-     * component's, requests Ground (InitializeArgsGround(false)) if player flag 2 is set or
-     * behaviour 2 (InitializeArgs(2)) otherwise (in either case the executer can decline, leaving
-     * Sliding active). m_player, m_player->field_0x22C (when a transition is requested), and
-     * sub-pointers used by fn_8008DA84/fn_8008DA10 must be non-null (unchecked). */
+     * the first call. Dispatches state 0 (fn_8008DA84) or state 1 (fn_8008DA10), then mirrors
+     * player flag 2 onto field_0xA0 bit 1 and projects m_player->field_0x18 onto
+     * m_player->field_0x1C8 via fn_8040F990; when the parallel component's squared length exceeds the
+     * perpendicular component's, requests Ground (InitializeArgsGround(false)) if player flag 2 is
+     * set or behaviour 2 (InitializeArgs(2)) otherwise (in either case the executer can decline,
+     * leaving Sliding active). In state 1, once height is restored, fn_8008DA10() requests Ground
+     * and returns to this tail, which still runs even when the first request succeeds (the executer
+     * holds a shared pointer to the running behaviour across Update()) and can therefore issue a
+     * second behaviour request in the same frame that supersedes the first; preserve this order.
+     * m_player, m_player->field_0x22C (when a transition is requested), and sub-pointers used by
+     * fn_8008DA84/fn_8008DA10 must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();
@@ -64,7 +68,9 @@ class Sliding : public Behavior {
      * speed^2 < 22500.0f, and fn_8008D888() is true) or clamps velocity to 150.0f. */
     void fn_8008DA84(float dt);
     /* State 1 update (standing up): raises collision height toward m_savedHeight; when complete,
-     * requests Ground (InitializeArgsGround(false)), then updates physics. */
+     * requests Ground (InitializeArgsGround(false)), then updates physics and returns to the rest
+     * of Sliding::Update(), where the velocity check still runs and may issue a second behaviour
+     * request in the same frame that supersedes the first. */
     void fn_8008DA10(float dt);
     /* Starts the slide trail effect (fn_800A2D54), sets player flag 0x35, and activates attack 6. */
     void fn_8008D9B0();

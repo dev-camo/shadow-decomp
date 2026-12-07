@@ -222,8 +222,11 @@ class PlayerBase : public PlayerObject {
      * 0 for that object. */
     virtual bool fn_80079770();
 
-    /* Sets field_0x274 (name inferred; inline setter keeps shared_ptr::operator->() out of line at
-     * call sites under -inline noauto,level=1,deferred, as in Player::Behavior::Sliding). */
+    /* Matching workaround: inline setter for field_0x274 (name inferred) so that call sites under
+     * -inline noauto,level=1,deferred keep boost::shared_ptr<PlayerBase>::operator->() out of line
+     * (measured in Game/PlayerBehaviorSliding.cpp: direct assignment shrinks fn_8008D8C4 from 0x9C
+     * to 0x64 bytes and fn_802EB454 from 0x80 to 0x6C bytes by inlining operator->()). Revisit when
+     * the original PlayerBase accessor or inline depth rule is established. */
     void SetField0x274(float value) {
         field_0x274 = value;
     }
