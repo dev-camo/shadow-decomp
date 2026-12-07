@@ -5986,6 +5986,12 @@ Game/StageActionRestartAction.cpp:
 	.sdata      start:0x805EA338 end:0x805EA348
 	.sdata2     start:0x805F79C0 end:0x805F79C8
 
+Game/fn_802062FC.cpp:
+	.text       start:0x80206680 end:0x802068F8
+	.ctors      start:0x804AAE70 end:0x804AAE74
+	.rodata     start:0x804EE8E0 end:0x804EE8F8
+	.sbss       start:0x805F0CD0 end:0x805F0CE0
+
 Game/StageActionGoalAction.cpp:
 	.text       start:0x80205010 end:0x80205F80
 	.rodata     start:0x804EE800 end:0x804EE848
