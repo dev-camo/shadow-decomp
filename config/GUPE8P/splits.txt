@@ -118,6 +118,15 @@ Game/WeaponStickBase.cpp:
 	.sbss       start:0x805EE2D0 end:0x805EE2E8
 	.sdata2     start:0x805F2208 end:0x805F2230
 
+Game/PlayerBehaviorDamage.cpp:
+	.text       start:0x8007C9A8 end:0x8007D030
+	.ctors      start:0x804A9CA4 end:0x804A9CA8
+	.rodata     start:0x804AFA30 end:0x804AFAC0
+	.data       start:0x80520488 end:0x805204C8
+	.sdata      start:0x805E4130 end:0x805E4158
+	.sbss       start:0x805EE3B8 end:0x805EE3C0
+	.sdata2     start:0x805F2530 end:0x805F2560
+
 Game/PlayerBehaviorDarkSpin.cpp:
 	.text       start:0x8007D030 end:0x8007D7A0
 	.ctors      start:0x804A9CA8 end:0x804A9CAC
