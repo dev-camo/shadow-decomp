@@ -22,10 +22,13 @@ class StageManager {
 CHECK_SIZEOF(StageManager, 0x2C);
 
 /* 0x230-byte global at USA .bss 0x80584720 (placeholder name; original type unknown).
- * StageSequence::Play2POnce reads field_0x0C as the selected 2P stage ID, and
- * StageSequence::Play2PThree reads field_0x10[0..2] as the three 2P stage IDs. */
+ * StageSequence::PlayOnce reads field_0x00, StageSequence::PlayEvent reads field_0x08,
+ * StageSequence::Play2POnce reads field_0x0C, and StageSequence::Play2PThree reads
+ * field_0x10[0..2] as the stage IDs to launch. */
 struct UnkGlobal_80584720 {
-    /* 0x00 */ u8 field_0x00[0x0C];
+    /* 0x00 */ s32 field_0x00;
+    /* 0x04 */ u8 field_0x04[0x08 - 0x04];
+    /* 0x08 */ s32 field_0x08;
     /* 0x0C */ s32 field_0x0C;
     /* 0x10 */ s32 field_0x10[3];
     /* 0x1C */ u8 field_0x1C[0x230 - 0x1C];
