@@ -185,13 +185,24 @@ CHECK_SIZEOF(SaveAction, 0x10);
 
 class TryAgainAction : public IAction {
   public:
+    /* Locks stage action requests, sets lbl_8057D6A0.field_0xA8 flag and field_0x1C = 0.0f,
+     * pauses the message manager (fn_801FAAB4), sets fn_80074470()->field_0x10 = 2, and calls
+     * fn_800A8CF4 on players. */
     TryAgainAction();
+    /* Restores lbl_8057D6A0.field_0x1C = 1.0f, resumes the message manager (fn_801FAAA4), unlocks
+     * stage action requests, and signals the try-again UI task to close via fn_802E3B3C(). */
     ~TryAgainAction();
 
+    /* When lbl_8057D6A0.field_0x125 is non-zero, clears fn_800BB74C()->field_0x0.field_0x30.field_0x6C,
+     * requests action 10, and sets field_0x10 = 2. Otherwise indexes lbl_804C4A18[0x3B] unchecked
+     * with lbl_8057D6A0.field_0xA8.field_0x4 (must be in 0..0x3A) and drives the try-again menu
+     * (requires live sound manager from fn_80053164() for menu sounds). State 0 enters state 1
+     * whenever fn_802E3B64() returns true, including when allocating the UI task fails and leaves
+     * lbl_805F06F4 null (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate null). */
     virtual void fn_8017458C(); /* 0x802E5E0C */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */
+    /* 0x8 */ bool m_selection; /* name inferred; true = retry, false = quit */
 
   private:
     TryAgainAction(const TryAgainAction &);
@@ -262,13 +273,20 @@ CHECK_SIZEOF(Result2PAction, 0x3C);
 
 class TimeupAction : public IAction {
   public:
+    /* Locks stage action requests, freezes players (fn_800A8D48 + fn_800A8CF4), and initializes
+     * m_state = 0 and m_timer = 1. */
     TimeupAction();
     ~TimeupAction();
 
+    /* Indexes lbl_804C4A18[0x3B] unchecked with lbl_8057D6A0.field_0xA8.field_0x4 (must be in
+     * 0..0x3A) and requests action 14 when bit 2 of field_0x8 is set; otherwise counts down
+     * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10() == 1
+     * requests action 11 when fn_80178B5C(fn_80079808(), 0)->field_0x20 == 0 (requires entry 0
+     * non-null) or action 7 otherwise. */
     virtual void fn_8017458C(); /* 0x80351BDC */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
+    /* 0x8 */ s32 m_timer; /* name inferred; initialized to 1 */
 
   private:
     TimeupAction(const TimeupAction &);
@@ -350,6 +368,21 @@ UnkStageManager_80177D14 *fn_80177D14(void);
 /* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
  * manager to be non-null). */
 void fn_80178778(UnkStageManager_80177D14 *manager);
+/* Marks the try-again UI task (lbl_805F06F4) as closing by setting bytes 0x3D and 0x3F if non-null
+ * (USA 0x802E3AEC). */
+void fn_802E3AEC(void);
+/* Stores selection in byte 0x3C of the try-again UI task (lbl_805F06F4) if non-null
+ * (USA 0x802E3B0C). */
+void fn_802E3B0C(bool selection);
+/* Returns byte 0x3F of the try-again UI task (lbl_805F06F4), or false if null (USA 0x802E3B20). */
+bool fn_802E3B20(void);
+/* Sets bit 0 of field_0x4 on the try-again UI task (lbl_805F06F4) and returns true, or false if
+ * null (USA 0x802E3B3C). */
+bool fn_802E3B3C(void);
+/* Returns false if the try-again UI task (lbl_805F06F4) is already active. Otherwise takes the
+ * creation path (attempting to allocate and start the 0x40-byte task) and returns true even if
+ * allocation fails and leaves lbl_805F06F4 null (USA 0x802E3B64). */
+bool fn_802E3B64(void);
 }
 
 /* Global counter checked by StageAction::EndAction::fn_8017458C (USA .sbss 0x805EE194; meaning
