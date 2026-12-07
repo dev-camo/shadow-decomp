@@ -47,19 +47,61 @@ class StageStaffroll : public StageBase::Base {
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);
 
+/* StageMovie (class name from RTTI, base StageBase::Base, vtable at USA 0x80558478): 0x58-byte
+ * SFD cutscene movie playback session (constructor USA 0x802D2E4C). */
+class StageMovie : public StageBase::Base {
+  public:
+    explicit StageMovie(const char *path);
+    virtual ~StageMovie();
+
+    /* 0x08 */ u8 field_0x08[0x58 - 0x08];
+};
+CHECK_SIZEOF(StageMovie, 0x58);
+
+/* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).
+ * When stageId == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise
+ * it launches StageManager(stageId, false). */
+struct FlashbackEntry {
+    /* 0x0 */ s32 eventId; /* name inferred */
+    /* 0x4 */ s32 stageId; /* name inferred */
+};
+CHECK_SIZEOF(FlashbackEntry, 0x8);
+
+/* 0x204-byte fixed-capacity FIFO queue at lbl_80584720 + 0x24 used by StageSequence::PlayFlashback
+ * and StageAction::FlashbackAction (type and method names inferred; methods defined in
+ * Game/fn_803546C0.cpp). */
+struct FlashbackQueue {
+    /* Returns pointer to m_entries[0] when m_count != 0, or null when empty. */
+    FlashbackEntry *Front();
+    /* Removes m_entries[0] by shifting remaining entries down when m_count != 0 and returns a
+     * pointer to a function-local static initialized once from the first popped entry (or null
+     * when empty). */
+    FlashbackEntry *Pop();
+    /* Appends entry unchecked (caller must ensure m_count < 64). */
+    void Push(FlashbackEntry &entry);
+    void Clear();
+
+    /* 0x000 */ FlashbackEntry m_entries[64];
+    /* 0x200 */ s32 m_count;
+};
+CHECK_SIZEOF(FlashbackQueue, 0x204);
+
 /* 0x230-byte global at USA .bss 0x80584720 (placeholder name; original type unknown).
  * StageSequence::PlayOnce reads field_0x00, StageSequence::PlayEvent reads field_0x08,
  * StageSequence::Play2POnce reads field_0x0C, StageSequence::Play2PThree reads field_0x10[0..2],
- * and StageSequence::PlayHard switches on field_0x20 (0 = new run, 1 = continue). */
+ * StageSequence::PlayHard switches on field_0x20 (0 = new run, 1 = continue), and
+ * StageSequence::PlayFlashback uses m_flashbackQueue (0x24) and route index field_0x228. */
 struct UnkGlobal_80584720 {
-    /* 0x00 */ s32 field_0x00;
-    /* 0x04 */ u8 field_0x04[0x08 - 0x04];
-    /* 0x08 */ s32 field_0x08;
-    /* 0x0C */ s32 field_0x0C;
-    /* 0x10 */ s32 field_0x10[3];
-    /* 0x1C */ u8 field_0x1C[0x20 - 0x1C];
-    /* 0x20 */ s32 field_0x20;
-    /* 0x24 */ u8 field_0x24[0x230 - 0x24];
+    /* 0x000 */ s32 field_0x00;
+    /* 0x004 */ u8 field_0x04[0x08 - 0x04];
+    /* 0x008 */ s32 field_0x08;
+    /* 0x00C */ s32 field_0x0C;
+    /* 0x010 */ s32 field_0x10[3];
+    /* 0x01C */ u8 field_0x1C[0x20 - 0x1C];
+    /* 0x020 */ s32 field_0x20;
+    /* 0x024 */ FlashbackQueue m_flashbackQueue; /* name inferred */
+    /* 0x228 */ s32 field_0x228;
+    /* 0x22C */ u8 field_0x22C[0x230 - 0x22C];
 };
 CHECK_SIZEOF(UnkGlobal_80584720, 0x230);
 
