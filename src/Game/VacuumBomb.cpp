@@ -37,8 +37,9 @@ class Bomb : public VacuumObject {
      * non-null. */
     virtual void Update(float dt);
     /* Sets bit 1 of the flags returned by fn_802380B8 and hands owner, m_model, m_kind, position,
-     * current rotation angles, target, lbl_805EFEE8, and s_scale to fn_8033ED10. */
-    virtual void fn_80238184(const Fn8040Vector3 *target);
+     * current rotation angles, velocity (required non-null initial velocity vector), lbl_805EFEE8,
+     * and s_scale to fn_8033ED10. */
+    virtual void fn_80238184(const Fn8040Vector3 *velocity);
     /* Returns VacuumObject's matrix (fn_80237F10) translated by (0, 0, 5) in its local frame. */
     virtual Fn8040Matrix34 fn_80237EE4();
 
@@ -106,7 +107,7 @@ void Bomb::Update(float dt) {
     }
 }
 
-void Bomb::fn_80238184(const Fn8040Vector3 *target) {
+void Bomb::fn_80238184(const Fn8040Vector3 *velocity) {
     fn_802380B8()->Set(1);
 
     Fn8040Matrix34 matrix;
@@ -118,7 +119,7 @@ void Bomb::fn_80238184(const Fn8040Vector3 *target) {
 
     fn_800494F8(&angles, &matrix);
 
-    fn_8033ED10(fn_80238058(), m_model, m_kind, fn_802382B0(), &angles, target, lbl_805EFEE8,
+    fn_8033ED10(fn_80238058(), m_model, m_kind, fn_802382B0(), &angles, velocity, lbl_805EFEE8,
                 s_scale);
 }
 

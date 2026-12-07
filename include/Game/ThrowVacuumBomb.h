@@ -13,8 +13,9 @@ extern "C" {
  * from owner, model, kind (0 = bomb blast via fn_800ED9E8, 1 = healing blast via fn_80107060;
  * other values do nothing on hit), position, angles, velocity, spin and scale (with swept-sphere
  * radius 5.0f, zero acceleration, and range 600.0f), and calls StartEffect(0x254) on it.
- * Allocation must succeed (StartEffect is called without a null check), and angles and velocity
- * must be non-null (dereferenced in the constructor).
+ * Both the Bomb allocation and the nested ThrowObjectImpl allocation in ThrowObject's constructor
+ * must succeed (both are dereferenced without null checks), and angles and velocity must be
+ * non-null (dereferenced in the constructor).
  *
  * Behaviour and signature inferred from the body (USA (GUPE8P) 0x8033ED10) and its caller in
  * Game/VacuumBomb.cpp. */
