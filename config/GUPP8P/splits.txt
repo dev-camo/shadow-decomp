@@ -1963,6 +1963,20 @@ Game/TargetManageTask.cpp:
 	.sbss       start:0x805F0B08 end:0x805F0B40
 	.sdata2     start:0x805F7120 end:0x805F7130
 
+Game/StageActionDeadAction.cpp:
+	.text       start:0x80204AA4 end:0x80204C60
+	.rodata     start:0x804EE768 end:0x804EE798
+	.data       start:0x80544DF8 end:0x80544E18
+	.sdata      start:0x805EA2D8 end:0x805EA2E8
+	.sdata2     start:0x805F7978 end:0x805F7980
+
+Game/StageActionEndAction.cpp:
+	.text       start:0x80204C60 end:0x80204E30
+	.rodata     start:0x804EE798 end:0x804EE7C8
+	.data       start:0x80544E18 end:0x80544E38
+	.sdata      start:0x805EA2E8 end:0x805EA2F8
+	.sdata2     start:0x805F7980 end:0x805F7988
+
 Game/StageActionInitAction.cpp:
 	.text       start:0x80205F80 end:0x802060EC
 	.rodata     start:0x804EE848 end:0x804EE878

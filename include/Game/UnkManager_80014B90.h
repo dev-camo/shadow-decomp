@@ -12,6 +12,9 @@ extern "C" {
 /* Returns the table (behaviour inferred): constructs the function-local static object at
  * 0x8056EF08 on first use and caches its address in a static pointer. */
 UnkManager_80014B90 *fn_80014B90(void);
+/* Returns true if any active record in manager has a matching arg2 value (USA 0x8025D104;
+ * requires manager to be non-null). */
+bool fn_8025D104(UnkManager_80014B90 *manager, int arg1);
 /* Takes the first free record, starting at the index at 0x1C00: sets its byte at 0x0 and stores
  * owner at 0x4 and arg2 at 0x8. Returns true, or false when all 128 records are taken (behaviour
  * from its body; no caller uses the result, so its type is inferred from the 1 and 0 it returns).
