@@ -46,6 +46,9 @@ Game/fn_80014E04.cpp:
 Game/fn_80014EC0.cpp:
 	.text       start:0x80014EC0 end:0x80014F14
 
+Game/fn_800150FC.cpp:
+	.text       start:0x800150FC end:0x80015344
+
 Game/fn_80015344.cpp:
 	.text       start:0x80015344 end:0x80015B60
 	.sbss       start:0x805EE000 end:0x805EE008
