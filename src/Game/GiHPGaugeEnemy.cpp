@@ -189,9 +189,9 @@ bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
 
     UnkRect_80272E94 *second = fn_80272E7C(screen);
 
-    m_scaleX = m_scaleX * first->width / second->width;
-    m_scaleY = m_scaleY * first->height / second->height;
-    scene->SetTranslation(m_screenPosition.x - first->x, m_screenPosition.y - first->y);
+    m_scaleX = m_scaleX * first->size.w / second->size.w;
+    m_scaleY = m_scaleY * first->size.h / second->size.h;
+    scene->SetTranslation(m_screenPosition.x - first->pos.x, m_screenPosition.y - first->pos.y);
     scene->SetScale(m_scaleX, m_scaleY);
     return true;
 }

@@ -5,6 +5,7 @@
 #include "layout_check.h"
 
 struct RwCamera;
+struct RwRaster;
 
 /* The object that fn_8000DCC0 returns: a static object (at 0x8056EE5C in the USA release) that the
  * function constructs and registers for destruction on first use (behaviour inferred, as for
@@ -25,6 +26,10 @@ class UnkSingleton_8000DCC0 {
     /* A RenderWare camera: TFogSet passes it to the camera's near and far plane setters
      * (fn_80485550 and fn_8048560C) and stores its fog distance at 0x88. */
     /* 0x00 */ RwCamera *field_0x0;
+    /* Main/parent frame and Z rasters used by UnkSubRaster_80272CB4 (offsets 0x04..0x0C). */
+    /* 0x04 */ RwRaster *field_0x4;
+    /* 0x08 */ RwRaster *field_0x8;
+    /* 0x0C */ RwRaster *field_0xC;
 };
 
 extern "C" {

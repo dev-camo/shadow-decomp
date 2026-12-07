@@ -5998,3 +5998,11 @@ Game/StageActionGoalAction.cpp:
 	.data       start:0x80544E58 end:0x80544EA0
 	.sdata      start:0x805EA308 end:0x805EA318
 	.sdata2     start:0x805F7990 end:0x805F79B0
+
+Game/fn_80272BFC.cpp:
+	.text       start:0x80272FF0 end:0x802737B8
+	.ctors      start:0x804AAF78 end:0x804AAF7C
+	.data       start:0x8054DDC8 end:0x8054DDD8
+	.bss        start:0x80585130 end:0x80585260
+	.sbss       start:0x805F1228 end:0x805F1240
+	.sdata2     start:0x805F8F30 end:0x805F8F58
