@@ -28,14 +28,17 @@ class StageRouteDisplay : public StageBase::Base {
      * nodes, then unhides visited stages and arrows along fn_800BB74C()->field_0x0.field_0x30
      * (requires fn_800BB74C() non-null, field_0x0 <= 0x17, and each record index in 0..0x3A),
      * positions the cursor on the latest visited stage, calls fn_802BEB90(), and starts fade-in
-     * via fn_80173834(0.0f, 1). */
+     * via fn_80173834(0.0f, 1). Leaves m_elapsedTime uninitialized (matching original
+     * initialization order). */
     explicit StageRouteDisplay(s32 stageId);
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */
     virtual ~StageRouteDisplay();
     /* Advances the route display (returns 1 while active, 2 when done):
      * - Returns 2 immediately if m_project is null.
-     * - Updates m_project and accumulates lbl_8057D6A0.field_0x18 into m_elapsedTime.
+     * - Updates m_project and accumulates lbl_8057D6A0.field_0x18 into m_elapsedTime before the
+     *   state switch (so state 0 reads and adds to the uninitialized m_elapsedTime before
+     *   resetting it to 0.0f at fade-in completion; state 1's cursor timing uses the reset value).
      * - state 0: waits for fn_80044E10() == 0, then starts "IconsBG", "Pics", and "Arrows" at
      *   speed 1.0f, resets m_elapsedTime = 0.0f, and enters state 1.
      * - state 1: shows "cursor" in "Pics" once m_elapsedTime > 2.0f; once "Pics", "IconsBG", and
