@@ -124,6 +124,13 @@ Game/fn_8007D624.cpp:
 Game/fn_8007D770.cpp:
 	.text       start:0x8007D8B4 end:0x8007D8D8
 
+Game/PlayerBehaviorDead.cpp:
+	.text       start:0x8007D8E4 end:0x8007DD58
+	.rodata     start:0x804B0BE0 end:0x804B0C20
+	.data       start:0x80521618 end:0x80521648
+	.sdata      start:0x805E5230 end:0x805E5240
+	.sdata2     start:0x805F3618 end:0x805F3624
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096E54 end:0x80096E8C
 
