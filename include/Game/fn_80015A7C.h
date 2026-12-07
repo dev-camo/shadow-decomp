@@ -8,11 +8,16 @@
 struct _stMtnPlayWork;
 struct Unk80015A7CNode;
 
-/* Original name unknown; the clump and motion control are borrowed. */
+/* Original name unknown; the clump and motion control are borrowed and must outlive the object.
+ * Both constructor arguments must be non-null and clump->object.parent must be a valid RwFrame
+ * (on null arguments the original constructor runs delete this, which calls ~Unk80015A7C() and
+ * dereferences field_0x0->object.parent). */
 class Unk80015A7C {
   public:
     Unk80015A7C(RpClump *clump, _stMtnPlayWork *control);
     ~Unk80015A7C();
+    /* Updates bound frame matrices and atomic world bounding spheres, optionally post-multiplying
+     * each frame LTM by *transform (when non-null) or translating by *offset (when non-null). */
     void fn_80015954(const Fn8040Matrix34 *transform);
     void fn_80015980(const Fn8040Vector3 *offset);
     void fn_800159AC();
@@ -29,5 +34,9 @@ class Unk80015A7C {
     void fn_800158C4();
 };
 CHECK_SIZEOF(Unk80015A7C, 0x1C);
+
+/* Toggles the bounding-sphere radius scale factor used by Unk80015A7C updates (100.0f when true,
+ * 1.4f when false) and returns the previous value. */
+extern "C" bool fn_80015344(bool flag);
 
 #endif

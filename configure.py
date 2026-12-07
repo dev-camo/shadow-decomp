@@ -1388,7 +1388,7 @@ config.libs = [
             # limit, are found.
             Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game, "-pragma \"inline_max_size(400)\""]),
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
-            Object(Matching, "Game/fn_80015954.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80160B18.cpp", cflags=cflags_game_cpp),
             # All 11 functions have the original's instruction words. In .sbss the original has the
             # accessor's instance pointer at 0x0 and the creation guard at 0x8, with 4 bytes that
