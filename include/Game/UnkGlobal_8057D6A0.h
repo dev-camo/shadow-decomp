@@ -188,7 +188,10 @@ struct UnkGlobal_8057D6A0 {
      * cycle follows its fractional part (meaning unknown). */
     /* 0x94 */ float field_0x94;
     /* 0x98 */ float field_0x98; /* ElecFan and Fan pass it to cos (meaning unknown) */
-    /* 0x9C */ u8 field_0x9C[0xA8 - 0x9C];
+    /* 0x9C */ u8 field_0x9C[0xA0 - 0x9C];
+    /* Remaining mission timer value read by TimerMission::fn_8016AA98 (meaning inferred). */
+    /* 0xA0 */ float field_0xA0;
+    /* 0xA4 */ u8 field_0xA4[0xA8 - 0xA4];
     /* 0xA8 */ UnkRecord_802039C8 field_0xA8;
     /* folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
      * scene only when this is 1 and bit 0x10 of the current record's

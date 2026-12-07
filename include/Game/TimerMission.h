@@ -20,8 +20,12 @@ class TimerMission : public virtual Mission {
     TimerMission(int id, int index, float time);
     virtual ~TimerMission();
     virtual int fn_8016AF38();
-    virtual int fn_8016AA90();
-    virtual float fn_8016B228();
+    virtual int fn_8016AA90() {
+        return 1;
+    }
+    virtual float fn_8016B228() {
+        return field_0x8;
+    }
     virtual void fn_8016AF40();
     virtual void fn_8016AF44();
     virtual void fn_8016AF48();

@@ -3007,6 +3007,18 @@ Game/DebugMissionClearCollision.cpp:
 	.sbss       start:0x805F05B0 end:0x805F05E0
 	.sdata2     start:0x805F8DA0 end:0x805F8DC8
 
+Game/TimerGoalMission.cpp:
+	.text       start:0x802C8AF4 end:0x802C8CD0
+	.rodata     start:0x80500278 end:0x805002C0
+	.data       start:0x80557D00 end:0x80557D90
+	.sdata      start:0x805EC080 end:0x805EC098
+
+Game/TimerMission.cpp:
+	.text       start:0x802C8CD0 end:0x802C8F14
+	.rodata     start:0x805002C0 end:0x805002F0
+	.data       start:0x80557D90 end:0x80557E10
+	.sdata      start:0x805EC098 end:0x805EC0A8
+
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3638 end:0x802D3774
 	.rodata     start:0x80501380 end:0x805013A8
