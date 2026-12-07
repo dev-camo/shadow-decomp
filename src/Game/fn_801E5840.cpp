@@ -251,7 +251,6 @@ void fn_8009B6A0(void);
 void fn_8016F990(void);
 void fn_80170234(void);
 void fn_801702E4(void);
-void fn_80178678(void);
 void fn_801B8828(void);
 void fn_802BEB90(void);
 void fn_802E05A8(void);

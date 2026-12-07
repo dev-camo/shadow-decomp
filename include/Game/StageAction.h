@@ -45,7 +45,14 @@ CHECK_SIZEOF(InitAction, 0x4);
 
 class PlayAction : public IAction {
   public:
+    /* Indexes lbl_804C4A18[0x3B] unchecked with lbl_8057D6A0.field_0xA8.field_0x4 (must be in
+     * 0..0x3A) to check bit 1 of the stage record's flags. On Japan and PAL builds, when bit 1 is
+     * set, also calls fn_8016F0B4 on fn_80079808()->field_0x70C for indices 0 and 1. */
     PlayAction();
+    /* On Japan and PAL builds (#if !defined(VERSION_GUPE8P)), repeats the unchecked
+     * lbl_804C4A18[0x3B] lookup on lbl_8057D6A0.field_0xA8.field_0x4 to call fn_8016F094 for
+     * indices 0 and 1 when bit 1 is set; field_0xA8.field_0x4 must remain in 0..0x3A and still
+     * identify the stage record whose flags governed setup. */
     ~PlayAction();
 
     virtual void fn_8017458C(); /* 0x80205DDC */
@@ -267,5 +274,17 @@ CHECK_SIZEOF(EndAction, 0xC);
 
 /* Only the vtable pointer: InitAction, PlayAction and PauseAction are 4-byte allocations. */
 CHECK_SIZEOF(StageAction::IAction, 0x4);
+
+/* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
+struct UnkManager_80178678;
+
+extern "C" {
+/* Lazily initializes and returns the static manager pointer at USA .sbss 0x805EF3E8 (never
+ * null). */
+UnkManager_80178678 *fn_80178678(void);
+/* Queries UnkManager_801D3140 and requests stage action 4 when active (USA 0x8025DBC0; requires
+ * manager to be non-null). */
+void fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
+}
 
 #endif
