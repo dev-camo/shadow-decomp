@@ -1301,6 +1301,13 @@ Game/Mission.cpp:
 	.sbss       start:0x805EF260 end:0x805EF280
 	.sdata2     start:0x805F4BC0 end:0x805F4BE0
 
+Game/MissionManagerTask.cpp:
+	.text       start:0x8016D89C end:0x8016ECF0
+	.rodata     start:0x804C3590 end:0x804C3620
+	.data       start:0x8052B950 end:0x8052B970
+	.sdata      start:0x805E67D8 end:0x805E67F0
+	.sdata2     start:0x805F4BE0 end:0x805F4BF0
+
 Game/RingMission.cpp:
 	.text       start:0x8016ECF0 end:0x8016EEC0
 	.rodata     start:0x804C3620 end:0x804C3668

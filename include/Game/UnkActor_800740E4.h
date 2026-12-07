@@ -46,10 +46,6 @@ int fn_801FAF00(UnkManager_80109D64 *manager, int id, int arg2, int arg3, int ar
  * times its word at 0x18, or the same sum of one of its queued records, and true otherwise. For a
  * negative id: true when fn_801FABD4 returns false (behaviour inferred from its body). */
 bool fn_801FAAC8(UnkManager_80109D64 *manager, int id);
-/* Calls fn_8016B2A4 on a mission of the manager and returns true, or returns false when none
- * qualifies (behaviour inferred from its body; the selection by the missions' state is not
- * understood). The GoalRing gadget calls it when a character touches the ring. */
-bool fn_8016DA34(UnkManager_8006D6A8 *manager);
 }
 
 #endif

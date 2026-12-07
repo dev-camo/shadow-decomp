@@ -1,54 +1,93 @@
 #ifndef GAME_UNKMANAGER_8006D6A8_H
 #define GAME_UNKMANAGER_8006D6A8_H
 
+#include "Game/Mission.h"
 #include "Game/UnkTable_8016C764.h"
+#include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The manager that fn_8006D6A8 returns (placeholder name: the original class name is unknown;
- * fn_8006D6A8 is declared in UnkActor_800740E4.h). Only the words at 0x20 and 0x24, the bytes
- * at 0x28 and 0x29 and the mission table at 0x30 are mapped, and the size is not known. */
+class Task;
+
+namespace Mission {
+class MissionManagerTask;
+}
+
+/* The mission manager that fn_8006D6A8 returns (placeholder name: the original class name is
+ * unknown; fn_8006D6A8 is declared in UnkActor_800740E4.h). Owns up to three active missions
+ * (dark, normal, hero at indices 0..2), tracks the selected and checkpoint-saved mission indices
+ * and timer-mission flags, and holds the mission table at 0x30. */
 class UnkManager_8006D6A8 {
   public:
-    /* 0x00 */ u8 field_0x0[0x20];
+    UnkManager_8006D6A8();
+    ~UnkManager_8006D6A8();
+
+    /* Resets field_0x4 to -1, releases all three mission slots, resets the timer record at
+     * &lbl_8057D6A0.field_0x88 via fn_80336FD0, and clears field_0x0 (called by
+     * ~MissionManagerTask). */
+    void fn_8016D89C();
+    /* Updates each non-null mission slot via Mission::fn_8016B1D0(dt) (called by
+     * MissionManagerTask::Update). */
+    void fn_8016D974(float dt);
+    /* Unless one of the missions in field_0x8[0..2] is non-null with field_0xC != 2, passes 15
+     * and false to fn_80175EEC with fn_80074470's manager. */
+    void fn_8016D9D8();
+    /* Collects goal and timer-goal missions (fn_8016AF38() == 5 or 1), calls fn_8016B2A4 on the
+     * first non-failed type-5 mission (field_0xC != 2) or else the first type-1 mission and
+     * returns true, or returns false when none qualifies. */
+    bool fn_8016DA34();
+    /* Returns false when lbl_8057D6A0.field_0xA8.field_0x9 is non-zero; otherwise returns true
+     * for index == 1, or field_0x8[index]->GetField0x14() != 0 when that slot is non-null (caller
+     * must pass index in [0, 2] when index != 1). */
+    u8 fn_8016DDC4(int index);
+    /* Stores index at field_0x20 and passes it to fn_800749FC with fn_8006F754's object; then,
+     * when field_0x28 is set and field_0x29 is clear, sets lbl_8057D6A0.field_0x14A to 1 when
+     * field_0x8[index] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0
+     * otherwise (caller must pass index in [0, 2] when field_0x28 && !field_0x29). */
+    void fn_8016DE3C(int index);
+    /* Resets each non-null mission via fn_8016B0AC, resets the timer at &lbl_8057D6A0.field_0x88
+     * to field_0x2C when field_0x28 is set, selects slot 1 via fn_8016DE3C(1), and runs
+     * fn_8016E070(). */
+    void fn_8016DEF4();
+    /* Restores each non-null mission via fn_8016B110, restores the timer at
+     * &lbl_8057D6A0.field_0x88 when field_0x28 is set, and restores the saved slot via
+     * fn_8016DE3C(field_0x24). */
+    void fn_8016DF7C();
+    /* Saves each non-null mission via fn_8016B170, saves the timer at &lbl_8057D6A0.field_0x88
+     * when field_0x28 is set, and copies field_0x20 to field_0x24. */
+    void fn_8016DFF8();
+    /* For each non-null mission whose field_0x4 == 0x1C, sets its field_0x14 and field_0x15 to 1
+     * and selects that slot in field_0x20, field_0x24, and fn_8016DE3C. */
+    void fn_8016E070();
+    /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
+     * into lbl_804C4A18), configures timer flags/duration and lbl_8057D6A0's timer record, runs
+     * fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0. */
+    void fn_8016E108(Task *parent, int stageIndex);
+
+    /* 0x00 */ Mission::MissionManagerTask *field_0x0;
+    /* 0x04 */ int field_0x4;
+    /* 0x08 */ boost::shared_ptr<Mission::Mission> field_0x8[3];
     /* 0x20 */ int field_0x20; /* the BDHologram gadget passes it to fn_801FAAC4 */
     /* 0x24 */ int field_0x24;
     /* 0x28 */ u8 field_0x28;
     /* Mission::Mission's fn_8016AF4C opens its failure display only while it is clear. */
     /* 0x29 */ u8 field_0x29;
-    /* 0x2A */ u8 field_0x2A[0x30 - 0x2A];
+    /* 0x2A */ u8 field_0x2A[2];
+    /* 0x2C */ float field_0x2C;
     /* The mission table (TGameDefaultParam's MISSIONCOUNT keys replace entries in it). */
     /* 0x30 */ UnkTable_8016C764 field_0x30;
 
   private:
-    /* Reconstruction safeguards: the view is only borrowed through fn_8006D6A8 and covers only a
-     * prefix of the object, and the native constructor, destructor and copy contract are not
-     * recovered, so construction, copying, assignment and destruction are declared private and
-     * left undefined. */
-    UnkManager_8006D6A8();
+    /* Copying is disabled in this reconstructed interface because the copy contract is
+     * unrecovered. */
     UnkManager_8006D6A8(const UnkManager_8006D6A8 &);
     UnkManager_8006D6A8 &operator=(const UnkManager_8006D6A8 &);
-    ~UnkManager_8006D6A8();
 };
+CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x8, 0x8);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x20, 0x20);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x29, 0x29);
+CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x2C, 0x2C);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x30, 0x30);
-
-/* Passes each non-null word at 0x8, 0x10 and 0x18 to fn_8016B170, calls fn_80336FB4 for the
- * address 0x88 bytes into lbl_8057D6A0 when the byte at 0x28 is set, and copies the word at 0x20
- * to 0x24 (behaviour from its body). */
-extern "C" {
-void fn_8016DFF8(UnkManager_8006D6A8 *manager);
-/* Unless one of the missions at 0x8, 0x10 and 0x18 is not null and has a word at 0xC other than
- * 2, passes 15 and false to fn_80175EEC with fn_80074470's manager (behaviour from its body; the
- * void return is inferred). */
-void fn_8016D9D8(UnkManager_8006D6A8 *manager);
-/* Stores index at 0x20 and passes it to fn_800749FC with fn_8006F754's object; then, when the byte
- * at 0x28 is set and the byte at 0x29 is clear, sets the byte at 0x14A of lbl_8057D6A0 to 1 when
- * the low byte of Mission::fn_8016AA90's result (a virtual call) for the mission at 0x8 + 8 * index
- * is non-zero and to 0 otherwise, or clears it when that mission is null (behaviour from its body; the parameter name and the void return are
- * inferred). */
-void fn_8016DE3C(UnkManager_8006D6A8 *manager, int index);
-}
+CHECK_SIZEOF(UnkManager_8006D6A8, 0x30 + sizeof(UnkTable_8016C764));
 
 #endif

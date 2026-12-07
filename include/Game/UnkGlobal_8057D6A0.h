@@ -212,7 +212,11 @@ struct UnkGlobal_8057D6A0 {
      * 0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero (meaning
      * unknown). */
     /* 0x148 */ u8 field_0x148;
-    /* 0x149 */ u8 field_0x149[0x150 - 0x149];
+    /* 0x149 */ u8 field_0x149;
+    /* Set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a timer
+     * mission, and cleared otherwise (meaning otherwise unknown). */
+    /* 0x14A */ u8 field_0x14A;
+    /* 0x14B */ u8 field_0x14B[0x150 - 0x14B];
 };
 CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 

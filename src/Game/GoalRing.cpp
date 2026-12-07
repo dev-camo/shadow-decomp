@@ -9,6 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_8006D6A8.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -25,7 +26,7 @@ static void fn_80106F48(boost::shared_ptr<CharInfo> hit, void *context) {
 
     if (touched != 0) {
         *touched = true;
-        fn_8016DA34(fn_8006D6A8());
+        fn_8006D6A8()->fn_8016DA34();
     }
 }
 
