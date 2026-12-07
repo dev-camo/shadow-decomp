@@ -3561,6 +3561,15 @@ Game/ElecCircuitColli.cpp:
 	.sbss       start:0x805F1300 end:0x805F1310
 	.sdata2     start:0x805FA690 end:0x805FA6A8
 
+Game/VacuumBomb.cpp:
+	.text       start:0x8033F6A8 end:0x80340150
+	.ctors      start:0x804AA664 end:0x804AA668
+	.rodata     start:0x80511230 end:0x80511308
+	.data       start:0x8055E298 end:0x8055E2F0
+	.sdata      start:0x805EDDA8 end:0x805EDDD8
+	.sbss       start:0x805F1340 end:0x805F1348
+	.sdata2     start:0x805FA790 end:0x805FA7A8
+
 Game/PlayerBarrierHeatEffect.cpp:
 	.text       start:0x80340150 end:0x80340BFC
 	.ctors      start:0x804AA668 end:0x804AA66C

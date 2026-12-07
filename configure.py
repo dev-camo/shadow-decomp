@@ -3103,6 +3103,7 @@ config.libs = [
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/VacuumBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionTimeupAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionTryAgainAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerTargetBase.cpp", cflags=cflags_game_cpp),
