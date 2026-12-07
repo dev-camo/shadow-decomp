@@ -44,6 +44,19 @@ class InitializeArgsDamage : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsDamage, 0x14);
 
+/* Player::Behavior::InitializeArgsJump (class name from RTTI at 0x804AF490, with
+ * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id 5,
+ * 0x14 bytes. The constructor (0x8007660C in USA (GUPE8P)) passes 5 to the base constructor and
+ * copies vector to 0x8; the destructor (0x800765B0) is out of line. */
+class InitializeArgsJump : public InitializeArgs {
+  public:
+    InitializeArgsJump(const Fn8040Vector3 &vector);
+    virtual ~InitializeArgsJump();
+
+    /* 0x8 */ Fn8040Vector3 field_0x8;
+};
+CHECK_SIZEOF(InitializeArgsJump, 0x14);
+
 /* Player::Behavior::Behavior (class name from RTTI): the base of the player behaviours (Super,
  * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C)
  * and destructor (0x80076B38) are defined with the class elsewhere.

@@ -6,6 +6,7 @@
 #include "layout_check.h"
 
 class CharInfo;
+struct Fn8040Vector3;
 
 namespace SonicteamUSA {
 namespace System {
@@ -41,10 +42,26 @@ struct UnkHandle_800ABCE8 {
 CHECK_SIZEOF(UnkHandle_800ABCE8, 0x8);
 
 extern "C" {
-/* Functions of the handle, which the Player::Controller file calls (behaviour from their bodies;
- * names unknown, result types inferred). fn_800ABB48 returns the word at 0x2C of the target, or 0
- * when the handle is empty. fn_800ABBD8 passes the handle and player to fn_800AB8BC and returns
- * what fn_800ACADC returns for the target. fn_8007684C passes the handle on to fn_8007686C. */
+/* Functions of the handle, which the Player::Controller and Player::Behavior::DarkSpin files call
+ * (behaviour from their bodies; names unknown, result and parameter types inferred).
+ * - fn_8007646C returns true when handle->m_ptr is non-null (handle must be non-null).
+ * - fn_80076A58 copies src's shared pointer into dst->m_ptr through fn_80076A88 and returns *dst
+ *   (dst must be non-null).
+ * - fn_800ABAA4 sets the byte at +0x30 of handle->m_ptr when non-null (handle must be non-null).
+ * - fn_800ABAE8 forwards handle->m_ptr, position, forward, and up to fn_800AC854 when non-null
+ *   (handle must be non-null; output pointers may be null when unused).
+ * - fn_800ABB14 forwards handle->m_ptr and distance to fn_800AC8D4 when non-null, otherwise
+ *   returns false (handle must be non-null).
+ * - fn_800ABB48 returns the word at 0x2C of the target, or 0 when the handle is empty.
+ * - fn_800ABBD8 passes the handle and player to fn_800AB8BC and returns what fn_800ACADC returns
+ *   for the target.
+ * - fn_8007684C passes the handle on to fn_8007686C. */
+bool fn_8007646C(const UnkHandle_800ABCE8 *handle);
+UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHandle_800ABCE8 &src);
+void fn_800ABAA4(UnkHandle_800ABCE8 *handle, bool flag);
+void fn_800ABAE8(UnkHandle_800ABCE8 *handle, Fn8040Vector3 *position, Fn8040Vector3 *forward,
+                 Fn8040Vector3 *up);
+bool fn_800ABB14(UnkHandle_800ABCE8 *handle, float distance);
 int fn_800ABB48(UnkHandle_800ABCE8 *handle);
 int fn_800ABBD8(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player);
 void fn_8007684C(UnkHandle_800ABCE8 *handle);
