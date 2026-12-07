@@ -118,11 +118,14 @@ Game/WeaponStickBase.cpp:
 	.sbss       start:0x805EF370 end:0x805EF388
 	.sdata2     start:0x805F32A8 end:0x805F32D0
 
-Game/fn_8007D624.cpp:
-	.text       start:0x8007D768 end:0x8007D7DC
-
-Game/fn_8007D770.cpp:
-	.text       start:0x8007D8B4 end:0x8007D8D8
+Game/PlayerBehaviorDarkSpin.cpp:
+	.text       start:0x8007D164 end:0x8007D8E4
+	.ctors      start:0x804AAD08 end:0x804AAD0C
+	.rodata     start:0x804B0B90 end:0x804B0BE0
+	.data       start:0x805215E8 end:0x80521618
+	.sdata      start:0x805E5218 end:0x805E5230
+	.sbss       start:0x805EF460 end:0x805EF464
+	.sdata2     start:0x805F3600 end:0x805F3614
 
 Game/PlayerBehaviorDead.cpp:
 	.text       start:0x8007D8E4 end:0x8007DD58
