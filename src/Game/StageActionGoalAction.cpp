@@ -1,10 +1,10 @@
 /* StageAction::GoalAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first).
  *
- * NonMatching residual: 5 of 6 functions (GoalAction::GoalAction, GoalAction::~GoalAction,
+ * NonMatching residual: 5 of 6 paired functions (GoalAction::GoalAction, GoalAction::~GoalAction,
  * GoalAction::fn_8017458C, fn_802051F8, GoalAction::fn_802050A0) match byte-for-byte;
- * GoalAction::fn_80204D00 matches 228/232 instructions (99.89%) with a single r0 <-> r3 register
- * swap on the rank update at USA 0x80204EC8..0x80204ED8. */
+ * GoalAction::fn_80204D00 matches 228/232 exact words (98.28%) with a single r0 <-> r3 register
+ * swap on the four-instruction rank update at USA 0x80204EC8..0x80204ED8. */
 #include "Game/ActStageController.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/Mission.h"
@@ -201,9 +201,7 @@ void GoalAction::fn_8017458C() {
         m_waitFrames++;
         if (m_waitFrames > 2) {
             UnkObject_8003A52C *obj = lbl_8051CE88[0];
-            /* Matching workaround: the original evaluates both flags and combines them with a
-             * bitwise OR (USA 0x80205568); logical || emits a branch between them. Revisit when
-             * the original helper or expression behind the or. is recovered. */
+            /* Evaluates both flags eagerly to match the original or. at USA 0x80205568. */
             if (!(obj->field_0x978 | (obj->field_0x40 != 0))) {
                 TPjsEventActionManager *ev = GetEventActionManager(fn_801723E0());
                 if (ev != 0) {
