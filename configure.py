@@ -3101,6 +3101,7 @@ config.libs = [
             Object(Matching, "Game/StageActionResult2PAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionSaveAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonicControlRestart.cpp", cflags=cflags_game_cpp),

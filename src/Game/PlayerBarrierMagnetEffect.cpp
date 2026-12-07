@@ -1,5 +1,6 @@
 /* Magnet barrier effect task (USA (GUPE8P) 0x8034064C..0x80340B58; file name and anonymous
  * MagnetEffect class name from RTTI at 0x80510DD0). */
+#include "Game/PlayerBarrierMagnetEffect.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
