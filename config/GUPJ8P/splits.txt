@@ -3577,6 +3577,18 @@ Game/PlayerBarrier.cpp:
 	.sdata      start:0x805EDD80 end:0x805EDD90
 	.sdata2     start:0x805FA728 end:0x805FA740
 
+Game/fn_8033E644.cpp:
+	.text       start:0x8033EBF4 end:0x8033EDD8
+	.rodata     start:0x805111F8 end:0x80511208
+	.data       start:0x8055E200 end:0x8055E218
+	.sdata2     start:0x805FA740 end:0x805FA750
+
+Game/fn_8033E828.cpp:
+	.text       start:0x8033EDD8 end:0x8033F2C0
+	.data       start:0x8055E218 end:0x8055E260
+	.sbss       start:0x805F1330 end:0x805F1338
+	.sdata2     start:0x805FA750 end:0x805FA778
+
 Game/ThrowVacuumBomb.cpp:
 	.text       start:0x8033F2C0 end:0x8033F6A8
 	.ctors      start:0x804AA660 end:0x804AA664
