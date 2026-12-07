@@ -3080,6 +3080,8 @@ config.libs = [
             Object(Matching, "Game/StageActionInitAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionPauseAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionPlayAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageActionTimeupAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageActionTryAgainAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerTargetBase.cpp", cflags=cflags_game_cpp),
             # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the
             # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), 103 of the 110 bodies have
