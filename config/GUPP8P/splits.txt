@@ -5901,3 +5901,18 @@ Game/StageActionContinueAction.cpp:
 	.data       start:0x80544DC8 end:0x80544DF8
 	.sdata      start:0x805EA2C8 end:0x805EA2D8
 	.sdata2     start:0x805F7970 end:0x805F7978
+
+Game/StageActionEventAction.cpp:
+	.text       start:0x80204E30 end:0x80205010
+	.rodata     start:0x804EE7C8 end:0x804EE800
+	.data       start:0x80544E38 end:0x80544E58
+	.sdata      start:0x805EA2F8 end:0x805EA308
+	.sbss       start:0x805F0CC0 end:0x805F0CC8
+	.sdata2     start:0x805F7988 end:0x805F7990
+
+Game/StageActionRestartAction.cpp:
+	.text       start:0x80206298 end:0x80206680
+	.rodata     start:0x804EE8A8 end:0x804EE8E0
+	.data       start:0x80544EE0 end:0x80544F00
+	.sdata      start:0x805EA338 end:0x805EA348
+	.sdata2     start:0x805F79C0 end:0x805F79C8
