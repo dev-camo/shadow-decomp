@@ -6322,6 +6322,15 @@ Game/StageRouteDisplay.cpp:
 	.sbss       start:0x805F0DE8 end:0x805F0DF8
 	.sdata2     start:0x805FA450 end:0x805FA548
 
+Game/CsdOneShot.cpp:
+	.text       start:0x80352E9C end:0x80353808
+	.rodata     start:0x805127A0 end:0x80512860
+	.data       start:0x8055F578 end:0x8055F5A0
+	.bss        start:0x80585898 end:0x805858B0
+	.sdata      start:0x805EDA08 end:0x805EDA20
+	.sbss       start:0x805F0DF8 end:0x805F0E08
+	.sdata2     start:0x805FA548 end:0x805FA550
+
 Game/StageActionTryAgainAction.cpp:
 	.text       start:0x802E5E0C end:0x802E6254
 	.rodata     start:0x80506FE0 end:0x80507018
