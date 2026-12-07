@@ -134,6 +134,13 @@ Game/PlayerBehaviorDead.cpp:
 	.sdata      start:0x805E4170 end:0x805E4180
 	.sdata2     start:0x805F2578 end:0x805F2584
 
+Game/PlayerBehaviorLanding.cpp:
+	.text       start:0x80088D14 end:0x800890B4
+	.rodata     start:0x804B0858 end:0x804B089C
+	.data       start:0x80520890 end:0x805208C0
+	.sdata      start:0x805E4380 end:0x805E4390
+	.sdata2     start:0x805F27C8 end:0x805F27E0
+
 Game/PlayerBehaviorOttotto.cpp:
 	.text       start:0x8008BC5C end:0x8008BE98
 	.rodata     start:0x804B0988 end:0x804B09CC
