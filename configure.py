@@ -2973,6 +2973,7 @@ config.libs = [
                 "Game/EnemyWalkerAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
+            Object(Matching, "Game/Enemy.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8019B500-0x8019FD5C
             # (139 functions: EnemyBaseAI, its twelve states and the objects it keeps at 0x28, 0x38
             # and 0x60) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds link
