@@ -51,7 +51,7 @@ RpUserDataArray *fn_80452C4C(RpWorldSector *sector, RwInt32 index);
 /* array accessors (inferred) */
 RwChar *fn_80452C78(RpUserDataArray *array);                /* name */
 RwInt32 fn_80452C80(RpUserDataArray *array);                /* format */
-RwChar *fn_80452C88(RpUserDataArray *array, RwInt32 index); /* string element */
+RwInt32 fn_80452C88(RpUserDataArray *array, RwInt32 index); /* int element */
 RwInt32 fn_80452C98(RwInt32 format);                        /* element size */
 
 /* attaches the plugin to the engine and all object types */

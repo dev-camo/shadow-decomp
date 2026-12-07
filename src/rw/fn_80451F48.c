@@ -436,8 +436,8 @@ RwInt32 fn_80452C80(RpUserDataArray *array) {
     return array->format;
 }
 
-RwChar *fn_80452C88(RpUserDataArray *array, RwInt32 index) {
-    return ((RwChar **)array->data)[index];
+RwInt32 fn_80452C88(RpUserDataArray *array, RwInt32 index) {
+    return ((RwInt32 *)array->data)[index];
 }
 
 RwInt32 fn_80452C98(RwInt32 format) {
