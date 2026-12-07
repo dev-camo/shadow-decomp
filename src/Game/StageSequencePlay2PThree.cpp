@@ -69,6 +69,10 @@ void Phase::Impl::UnkSlot2() {
     m_stage->UnkSlot2();
 }
 
+/* Shuffles the three 2P stages into m_stageOrder (excluding the previous set's last stage from
+ * slot 0 when !m_isFirstSet) and starts round 0. Preserves the original unchecked upper edge:
+ * fn_8040EE90() can round to 1.0f, in which case pick equals the eligible count and the scan
+ * exits with chosen == 3, writing past available[3] (and reading past field_0x10[3] for i == 0). */
 void Phase::Impl::StartSet() {
     bool available[3];
     for (int i = 0; i < 3; ++i) {

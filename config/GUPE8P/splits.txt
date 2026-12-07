@@ -106,136 +106,8 @@ Game/fn_8005A300.cpp:
 	.text       start:0x8005A300 end:0x8005A4F0
 	.sbss       start:0x805EE2A8 end:0x805EE2B0
 
-Game/WeaponAntiTankMissile.cpp:
-	.text       start:0x8005C65C end:0x8005CA84
-	.ctors      start:0x804A9C44 end:0x804A9C48
-	.rodata     start:0x804ACAF0 end:0x804ACBF8
-	.data       start:0x8051E4C8 end:0x8051E578
-	.sdata      start:0x805E3B30 end:0x805E3B50
-	.sdata2     start:0x805F1E60 end:0x805F1E78
-
-Game/WeaponAutoRifle.cpp:
-	.text       start:0x8005CA84 end:0x8005CEAC
-	.ctors      start:0x804A9C48 end:0x804A9C4C
-	.rodata     start:0x804ACBF8 end:0x804ACCB8
-	.data       start:0x8051E578 end:0x8051E630
-	.sdata      start:0x805E3B50 end:0x805E3B70
-	.sdata2     start:0x805F1E78 end:0x805F1E98
-
-Game/WeaponBase.cpp:
-	.text       start:0x8005CEAC end:0x8005D17C
-	.rodata     start:0x804ACCB8 end:0x804ACCD0
-	.data       start:0x8051E630 end:0x8051E660
-	.sdata      start:0x805E3B70 end:0x805E3B78
-	.sdata2     start:0x805F1E98 end:0x805F1EA8
-
-Game/WeaponBazooka.cpp:
-	.text       start:0x8005D17C end:0x8005D404
-	.ctors      start:0x804A9C4C end:0x804A9C50
-	.rodata     start:0x804ACCD0 end:0x804ACDB0
-	.data       start:0x8051E660 end:0x8051E710
-	.sdata      start:0x805E3B78 end:0x805E3B98
-	.sdata2     start:0x805F1EA8 end:0x805F1EC8
-
-Game/WeaponBigBarrel.cpp:
-	.text       start:0x8005D404 end:0x8005D684
-	.ctors      start:0x804A9C50 end:0x804A9C54
-	.rodata     start:0x804ACDB0 end:0x804ACF10
-	.data       start:0x8051E710 end:0x8051E7C0
-	.sdata      start:0x805E3B98 end:0x805E3BB8
-	.sdata2     start:0x805F1EC8 end:0x805F1EE0
-
-Game/WeaponBlackBarrel.cpp:
-	.text       start:0x8005D684 end:0x8005D8FC
-	.ctors      start:0x804A9C54 end:0x804A9C58
-	.rodata     start:0x804ACF10 end:0x804AD070
-	.data       start:0x8051E7C0 end:0x8051E870
-	.sdata      start:0x805E3BB8 end:0x805E3BD8
-	.sdata2     start:0x805F1EE0 end:0x805F1EF8
-
-Game/WeaponBlackSword.cpp:
-	.text       start:0x8005D8FC end:0x8005E014
-	.ctors      start:0x804A9C58 end:0x804A9C5C
-	.rodata     start:0x804AD070 end:0x804AD160
-	.data       start:0x8051E870 end:0x8051E920
-	.sdata      start:0x805E3BD8 end:0x805E3BF8
-	.sdata2     start:0x805F1EF8 end:0x805F1F68
-
-Game/WeaponCannonBase.cpp:
-	.text       start:0x8005E014 end:0x8005E26C
-	.rodata     start:0x804AD160 end:0x804AD190
-	.data       start:0x8051E920 end:0x8051E968
-	.sdata      start:0x805E3BF8 end:0x805E3C08
-	.sdata2     start:0x805F1F68 end:0x805F1F70
-
-Game/fn_8005E26C.cpp:
-	.text       start:0x8005E26C end:0x8005E52C
-	.rodata     start:0x804AD190 end:0x804AD1D0
-	.data       start:0x8051E968 end:0x8051E9B0
-
-Game/WeaponFlashShot.cpp:
-	.text       start:0x8005E52C end:0x8005E958
-	.ctors      start:0x804A9C5C end:0x804A9C60
-	.rodata     start:0x804AD1D0 end:0x804AD2F8
-	.data       start:0x8051E9B0 end:0x8051EA68
-	.sdata      start:0x805E3C08 end:0x805E3C28
-	.sdata2     start:0x805F1F70 end:0x805F1F88
-
-Game/WeaponGrenade.cpp:
-	.text       start:0x8005E958 end:0x8005EB94
-	.ctors      start:0x804A9C60 end:0x804A9C64
-	.rodata     start:0x804AD2F8 end:0x804AD3A8
-	.data       start:0x8051EA68 end:0x8051EB18
-	.sdata      start:0x805E3C28 end:0x805E3C48
-	.sdata2     start:0x805F1F88 end:0x805F1FA8
-
-Game/WeaponGunBase.cpp:
-	.text       start:0x8005EB94 end:0x8005EC50
-	.rodata     start:0x804AD3A8 end:0x804AD3D8
-	.data       start:0x8051EB18 end:0x8051EB68
-	.sdata      start:0x805E3C48 end:0x805E3C58
-
-Game/WeaponHandGun.cpp:
-	.text       start:0x8005EC50 end:0x8005F09C
-	.ctors      start:0x804A9C64 end:0x804A9C68
-	.rodata     start:0x804AD3D8 end:0x804AD4A0
-	.data       start:0x8051EB68 end:0x8051EC20
-	.sdata      start:0x805E3C58 end:0x805E3C78
-	.sdata2     start:0x805F1FA8 end:0x805F1FD0
-
-Game/WeaponItem.cpp:
-	.text       start:0x8005F09C end:0x8005F410
-	.rodata     start:0x804AD4A0 end:0x804AD4B0
-	.data       start:0x8051EC20 end:0x8051EC38
-	.sdata      start:0x805E3C78 end:0x805E3C80
-	.sdata2     start:0x805F1FD0 end:0x805F1FE0
-
-Game/WeaponLightShot.cpp:
-	.text       start:0x8005F410 end:0x8005F830
-	.ctors      start:0x804A9C68 end:0x804A9C6C
-	.rodata     start:0x804AD4B0 end:0x804AD5A8
-	.data       start:0x8051EC38 end:0x8051ECF0
-	.sdata      start:0x805E3C80 end:0x805E3CA0
-	.sdata2     start:0x805F1FE0 end:0x805F1FF8
-
 Game/fn_8006127C.cpp:
 	.text       start:0x8006127C end:0x80061294
-
-Game/WeaponRingShot.cpp:
-	.text       start:0x80064710 end:0x80064B3C
-	.ctors      start:0x804A9C70 end:0x804A9C74
-	.rodata     start:0x804AD868 end:0x804AD990
-	.data       start:0x8051EDA8 end:0x8051EE60
-	.sdata      start:0x805E3CF0 end:0x805E3D10
-	.sdata2     start:0x805F2058 end:0x805F2070
-
-Game/WeaponRocketLauncher.cpp:
-	.text       start:0x80064B3C end:0x800651D8
-	.ctors      start:0x804A9C74 end:0x804A9C78
-	.rodata     start:0x804AD990 end:0x804ADB68
-	.data       start:0x8051EE60 end:0x8051EFA0
-	.sdata      start:0x805E3D10 end:0x805E3D48
-	.sdata2     start:0x805F2070 end:0x805F2088
 
 Game/WeaponStickBase.cpp:
 	.text       start:0x80067870 end:0x80068A48
@@ -245,34 +117,6 @@ Game/WeaponStickBase.cpp:
 	.sdata      start:0x805E3DC8 end:0x805E3DE0
 	.sbss       start:0x805EE2D0 end:0x805EE2E8
 	.sdata2     start:0x805F2208 end:0x805F2230
-
-Game/WeaponSubMachineGun.cpp:
-	.text       start:0x80068A48 end:0x80068E70
-	.ctors      start:0x804A9C80 end:0x804A9C84
-	.rodata     start:0x804AE6C0 end:0x804AE788
-	.data       start:0x8051F810 end:0x8051F8C8
-	.sdata      start:0x805E3DE0 end:0x805E3E00
-	.sdata2     start:0x805F2230 end:0x805F2250
-
-Game/WeaponTankCannon.cpp:
-	.text       start:0x80068E70 end:0x800690D8
-	.ctors      start:0x804A9C84 end:0x804A9C88
-	.rodata     start:0x804AE788 end:0x804AE860
-	.data       start:0x8051F8C8 end:0x8051F978
-	.sdata      start:0x805E3E00 end:0x805E3E20
-	.sdata2     start:0x805F2250 end:0x805F2268
-
-Game/fn_800690D8.cpp:
-	.text       start:0x800690D8 end:0x80069654
-	.sdata2     start:0x805F2268 end:0x805F2270
-
-Game/WeaponVulcan.cpp:
-	.text       start:0x80069654 end:0x80069AA0
-	.ctors      start:0x804A9C88 end:0x804A9C8C
-	.rodata     start:0x804AE860 end:0x804AE924
-	.data       start:0x8051F978 end:0x8051FA30
-	.sdata      start:0x805E3E20 end:0x805E3E40
-	.sdata2     start:0x805F2270 end:0x805F2298
 
 Game/fn_8007D624.cpp:
 	.text       start:0x8007D624 end:0x8007D698
@@ -680,6 +524,29 @@ Game/BatteryArmy.cpp:
 	.sdata      start:0x805E5298 end:0x805E52D0
 	.sbss       start:0x805EE8D0 end:0x805EE8F0
 	.sdata2     start:0x805F3490 end:0x805F34D0
+
+Game/AirWing.cpp:
+	.text       start:0x801B2CA0 end:0x801B308C
+	.ctors      start:0x804A9DB4 end:0x804A9DB8
+	.rodata     start:0x804CD2C0 end:0x804CD340
+	.data       start:0x8053B5E8 end:0x8053B728
+	.sdata      start:0x805E8460 end:0x805E8490
+	.sdata2     start:0x805F59E0 end:0x805F5A00
+
+Game/AirWingCamera.cpp:
+	.text       start:0x801B308C end:0x801B4204
+	.rodata     start:0x804CD340 end:0x804CD558
+	.data       start:0x8053B728 end:0x8053B770
+	.sdata      start:0x805E8490 end:0x805E84A8
+	.sbss       start:0x805EF7C8 end:0x805EF7E8
+	.sdata2     start:0x805F5A00 end:0x805F5A18
+
+Game/AirWingModel.cpp:
+	.text       start:0x801B4204 end:0x801B42E0
+	.rodata     start:0x804CD558 end:0x804CD640
+	.data       start:0x8053B770 end:0x8053B788
+	.sdata      start:0x805E84A8 end:0x805E84B8
+	.sdata2     start:0x805F5A18 end:0x805F5A20
 
 Game/BatteryBlackKiller.cpp:
 	.text       start:0x800EA93C end:0x800EC944
@@ -1277,6 +1144,19 @@ Game/ElecSearchLight.cpp:
 	.sbss       start:0x805EF140 end:0x805EF180
 	.sdata2     start:0x805F48B0 end:0x805F4960
 
+Game/CommandCollision.cpp:
+	.text       start:0x8026003C end:0x80260C18
+	.ctors      start:0x804A9F00 end:0x804A9F04
+	.rodata     start:0x804F5520 end:0x804F5638
+	.data       start:0x8054BA10 end:0x8054BA60
+	.bss        start:0x805840A8 end:0x805840B8
+	.sdata      start:0x805EA650 end:0x805EA678
+	.sbss       start:0x805F0060 end:0x805F0070
+	.sdata2     start:0x805F7B18 end:0x805F7B40
+
+Game/UnkOwnerSet_80260E48.cpp:
+	.text       start:0x80260C18 end:0x80260E88
+
 Game/ElecSecurityCode.cpp:
 	.text       start:0x80156314 end:0x80157BB0
 	.ctors      start:0x804A9D78 end:0x804A9D7C
@@ -1739,29 +1619,6 @@ Game/EnemyWalker.cpp:
 Game/fn_801B1DB0.cpp:
 	.text       start:0x801B1DB0 end:0x801B1DD4
 
-Game/AirWing.cpp:
-	.text       start:0x801B2CA0 end:0x801B308C
-	.ctors      start:0x804A9DB4 end:0x804A9DB8
-	.rodata     start:0x804CD2C0 end:0x804CD340
-	.data       start:0x8053B5E8 end:0x8053B728
-	.sdata      start:0x805E8460 end:0x805E8490
-	.sdata2     start:0x805F59E0 end:0x805F5A00
-
-Game/AirWingCamera.cpp:
-	.text       start:0x801B308C end:0x801B4204
-	.rodata     start:0x804CD340 end:0x804CD558
-	.data       start:0x8053B728 end:0x8053B770
-	.sdata      start:0x805E8490 end:0x805E84A8
-	.sbss       start:0x805EF7C8 end:0x805EF7E8
-	.sdata2     start:0x805F5A00 end:0x805F5A18
-
-Game/AirWingModel.cpp:
-	.text       start:0x801B4204 end:0x801B42E0
-	.rodata     start:0x804CD558 end:0x804CD640
-	.data       start:0x8053B770 end:0x8053B788
-	.sdata      start:0x805E84A8 end:0x805E84B8
-	.sdata2     start:0x805F5A18 end:0x805F5A20
-
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B42E0 end:0x801B4850
 	.sdata2     start:0x805F5A20 end:0x805F5A30
@@ -2090,6 +1947,14 @@ Game/CommonBomb.cpp:
 	.sbss       start:0x805EF988 end:0x805EF998
 	.sdata2     start:0x805F5F18 end:0x805F5F38
 
+Game/fn_801DED34.cpp:
+	.text       start:0x801DED34 end:0x801E1BD4
+	.rodata     start:0x804D0E38 end:0x804D1098
+	.data       start:0x8053D5F8 end:0x8053D790
+	.sdata      start:0x805E8CB0 end:0x805E8CC8
+	.sbss       start:0x805EF998 end:0x805EF9A8
+	.sdata2     start:0x805F5F40 end:0x805F6028
+
 Game/fn_801DDDD4.cpp:
 	.text       start:0x801DDDD4 end:0x801DDE9C
 	.rodata     start:0x804D0C98 end:0x804D0DE0
@@ -2102,13 +1967,24 @@ Game/DeltaMorphAnimManagerTask.cpp:
 	.sdata      start:0x805E8C98 end:0x805E8CB0
 	.sdata2     start:0x805F5F38 end:0x805F5F40
 
-Game/fn_801DED34.cpp:
-	.text       start:0x801DED34 end:0x801E1BD4
-	.rodata     start:0x804D0E38 end:0x804D1098
-	.data       start:0x8053D5F8 end:0x8053D790
-	.sdata      start:0x805E8CB0 end:0x805E8CC8
-	.sbss       start:0x805EF998 end:0x805EF9A8
-	.sdata2     start:0x805F5F40 end:0x805F6028
+Game/PickupCharInfo.cpp:
+	.text       start:0x801E413C end:0x801E45A4
+	.rodata     start:0x804D1200 end:0x804D1220
+	.data       start:0x8053D900 end:0x8053D940
+	.sdata      start:0x805E8D40 end:0x805E8D50
+	.sbss       start:0x805EF9F8 end:0x805EFA00
+
+Game/fn_801E45A4.cpp:
+	.text       start:0x801E45A4 end:0x801E4748
+	.rodata     start:0x804D1220 end:0x804D1238
+	.sdata2     start:0x805F6060 end:0x805F6078
+
+Game/RenderStatic.cpp:
+	.text       start:0x801E4748 end:0x801E4F70
+	.rodata     start:0x804D1238 end:0x804D1690
+	.data       start:0x8053D940 end:0x8053D9B0
+	.sdata      start:0x805E8D50 end:0x805E8D78
+	.sdata2     start:0x805F6078 end:0x805F6080
 
 Game/GameSystem.cpp:
 	.text       start:0x801E1BD4 end:0x801E29CC
@@ -2138,25 +2014,6 @@ Game/fn_801E2E30.cpp:
 	.sbss       start:0x805EF9F0 end:0x805EF9F8
 	.sdata2     start:0x805F6050 end:0x805F6060
 
-Game/PickupCharInfo.cpp:
-	.text       start:0x801E413C end:0x801E45A4
-	.rodata     start:0x804D1200 end:0x804D1220
-	.data       start:0x8053D900 end:0x8053D940
-	.sdata      start:0x805E8D40 end:0x805E8D50
-	.sbss       start:0x805EF9F8 end:0x805EFA00
-
-Game/fn_801E45A4.cpp:
-	.text       start:0x801E45A4 end:0x801E4748
-	.rodata     start:0x804D1220 end:0x804D1238
-	.sdata2     start:0x805F6060 end:0x805F6078
-
-Game/RenderStatic.cpp:
-	.text       start:0x801E4748 end:0x801E4F70
-	.rodata     start:0x804D1238 end:0x804D1690
-	.data       start:0x8053D940 end:0x8053D9B0
-	.sdata      start:0x805E8D50 end:0x805E8D78
-	.sdata2     start:0x805F6078 end:0x805F6080
-
 Game/fn_801E4F70.cpp:
 	.text       start:0x801E4F70 end:0x801E5840
 	.rodata     start:0x804D1690 end:0x804D26E0
@@ -2183,6 +2040,15 @@ Game/TargetManageTask.cpp:
 	.sbss       start:0x805EFA60 end:0x805EFA98
 	.sdata2     start:0x805F6098 end:0x805F60A8
 
+Game/PlayerTargetBase.cpp:
+	.text       start:0x80206574 end:0x80206F20
+	.ctors      start:0x804A9E14 end:0x804A9E18
+	.rodata     start:0x804ED828 end:0x804ED848
+	.data       start:0x80543DF8 end:0x80543E28
+	.sdata      start:0x805E9298 end:0x805E92A8
+	.sbss       start:0x805EFC38 end:0x805EFC48
+	.sdata2     start:0x805F6940 end:0x805F6960
+
 Game/fn_801EB194.cpp:
 	.text       start:0x801EB194 end:0x801EB480
 	.rodata     start:0x804D27D8 end:0x804D2820
@@ -2195,7 +2061,6 @@ Game/TextureUVAnimManagerTask.cpp:
 	.data       start:0x8053DCB0 end:0x8053DCD0
 	.sdata      start:0x805E8DB8 end:0x805E8DD0
 	.sdata2     start:0x805F6118 end:0x805F6128
-
 Game/FlyTypeExecuter.cpp:
 	.text       start:0x801EC2B4 end:0x801ECC98
 	.rodata     start:0x804D2878 end:0x804D29D0
@@ -2275,6 +2140,109 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053E490 end:0x8053E530
 	.sdata      start:0x805E8F20 end:0x805E8F38
 
+Game/WeaponBlackSword.cpp:
+	.text       start:0x8005D8FC end:0x8005E014
+	.ctors      start:0x804A9C58 end:0x804A9C5C
+	.rodata     start:0x804AD070 end:0x804AD160
+	.data       start:0x8051E870 end:0x8051E920
+	.sdata      start:0x805E3BD8 end:0x805E3BF8
+	.sdata2     start:0x805F1EF8 end:0x805F1F68
+
+Game/WeaponCannonBase.cpp:
+	.text       start:0x8005E014 end:0x8005E26C
+	.rodata     start:0x804AD160 end:0x804AD190
+	.data       start:0x8051E920 end:0x8051E968
+	.sdata      start:0x805E3BF8 end:0x805E3C08
+	.sdata2     start:0x805F1F68 end:0x805F1F70
+
+Game/fn_8005E26C.cpp:
+	.text       start:0x8005E26C end:0x8005E52C
+	.rodata     start:0x804AD190 end:0x804AD1D0
+	.data       start:0x8051E968 end:0x8051E9B0
+
+Game/WeaponBlackBarrel.cpp:
+	.text       start:0x8005D684 end:0x8005D8FC
+	.ctors      start:0x804A9C54 end:0x804A9C58
+	.rodata     start:0x804ACF10 end:0x804AD070
+	.data       start:0x8051E7C0 end:0x8051E870
+	.sdata      start:0x805E3BB8 end:0x805E3BD8
+	.sdata2     start:0x805F1EE0 end:0x805F1EF8
+
+Game/WeaponFlashShot.cpp:
+	.text       start:0x8005E52C end:0x8005E958
+	.ctors      start:0x804A9C5C end:0x804A9C60
+	.rodata     start:0x804AD1D0 end:0x804AD2F8
+	.data       start:0x8051E9B0 end:0x8051EA68
+	.sdata      start:0x805E3C08 end:0x805E3C28
+	.sdata2     start:0x805F1F70 end:0x805F1F88
+
+Game/WeaponGunBase.cpp:
+	.text       start:0x8005EB94 end:0x8005EC50
+	.rodata     start:0x804AD3A8 end:0x804AD3D8
+	.data       start:0x8051EB18 end:0x8051EB68
+	.sdata      start:0x805E3C48 end:0x805E3C58
+
+Game/WeaponHandGun.cpp:
+	.text       start:0x8005EC50 end:0x8005F09C
+	.ctors      start:0x804A9C64 end:0x804A9C68
+	.rodata     start:0x804AD3D8 end:0x804AD4A0
+	.data       start:0x8051EB68 end:0x8051EC20
+	.sdata      start:0x805E3C58 end:0x805E3C78
+	.sdata2     start:0x805F1FA8 end:0x805F1FD0
+
+Game/WeaponItem.cpp:
+	.text       start:0x8005F09C end:0x8005F410
+	.rodata     start:0x804AD4A0 end:0x804AD4B0
+	.data       start:0x8051EC20 end:0x8051EC38
+	.sdata      start:0x805E3C78 end:0x805E3C80
+	.sdata2     start:0x805F1FD0 end:0x805F1FE0
+
+Game/WeaponGrenade.cpp:
+	.text       start:0x8005E958 end:0x8005EB94
+	.ctors      start:0x804A9C60 end:0x804A9C64
+	.rodata     start:0x804AD2F8 end:0x804AD3A8
+	.data       start:0x8051EA68 end:0x8051EB18
+	.sdata      start:0x805E3C28 end:0x805E3C48
+	.sdata2     start:0x805F1F88 end:0x805F1FA8
+Game/WeaponAntiTankMissile.cpp:
+	.text       start:0x8005C65C end:0x8005CA84
+	.ctors      start:0x804A9C44 end:0x804A9C48
+	.rodata     start:0x804ACAF0 end:0x804ACBF8
+	.data       start:0x8051E4C8 end:0x8051E578
+	.sdata      start:0x805E3B30 end:0x805E3B50
+	.sdata2     start:0x805F1E60 end:0x805F1E78
+
+Game/WeaponAutoRifle.cpp:
+	.text       start:0x8005CA84 end:0x8005CEAC
+	.ctors      start:0x804A9C48 end:0x804A9C4C
+	.rodata     start:0x804ACBF8 end:0x804ACCB8
+	.data       start:0x8051E578 end:0x8051E630
+	.sdata      start:0x805E3B50 end:0x805E3B70
+	.sdata2     start:0x805F1E78 end:0x805F1E98
+
+Game/WeaponBase.cpp:
+	.text       start:0x8005CEAC end:0x8005D17C
+	.rodata     start:0x804ACCB8 end:0x804ACCD0
+	.data       start:0x8051E630 end:0x8051E660
+	.sdata      start:0x805E3B70 end:0x805E3B78
+	.sdata2     start:0x805F1E98 end:0x805F1EA8
+
+Game/WeaponBazooka.cpp:
+	.text       start:0x8005D17C end:0x8005D404
+	.ctors      start:0x804A9C4C end:0x804A9C50
+	.rodata     start:0x804ACCD0 end:0x804ACDB0
+	.data       start:0x8051E660 end:0x8051E710
+	.sdata      start:0x805E3B78 end:0x805E3B98
+	.sdata2     start:0x805F1EA8 end:0x805F1EC8
+
+Game/WeaponBigBarrel.cpp:
+	.text       start:0x8005D404 end:0x8005D684
+	.ctors      start:0x804A9C50 end:0x804A9C54
+	.rodata     start:0x804ACDB0 end:0x804ACF10
+	.data       start:0x8051E710 end:0x8051E7C0
+	.sdata      start:0x805E3B98 end:0x805E3BB8
+	.sdata2     start:0x805F1EC8 end:0x805F1EE0
+
 Game/EggBazooka.cpp:
 	.text       start:0x801F3C08 end:0x801F3E88
 	.ctors      start:0x804A9DF0 end:0x804A9DF4
@@ -2282,6 +2250,58 @@ Game/EggBazooka.cpp:
 	.data       start:0x80541DA8 end:0x80541E58
 	.sdata      start:0x805E8F38 end:0x805E8F58
 	.sdata2     start:0x805F64A0 end:0x805F64B8
+
+Game/WeaponLightShot.cpp:
+	.text       start:0x8005F410 end:0x8005F830
+	.ctors      start:0x804A9C68 end:0x804A9C6C
+	.rodata     start:0x804AD4B0 end:0x804AD5A8
+	.data       start:0x8051EC38 end:0x8051ECF0
+	.sdata      start:0x805E3C80 end:0x805E3CA0
+	.sdata2     start:0x805F1FE0 end:0x805F1FF8
+
+Game/WeaponRingShot.cpp:
+	.text       start:0x80064710 end:0x80064B3C
+	.ctors      start:0x804A9C70 end:0x804A9C74
+	.rodata     start:0x804AD868 end:0x804AD990
+	.data       start:0x8051EDA8 end:0x8051EE60
+	.sdata      start:0x805E3CF0 end:0x805E3D10
+	.sdata2     start:0x805F2058 end:0x805F2070
+
+Game/WeaponRocketLauncher.cpp:
+	.text       start:0x80064B3C end:0x800651D8
+	.ctors      start:0x804A9C74 end:0x804A9C78
+	.rodata     start:0x804AD990 end:0x804ADB68
+	.data       start:0x8051EE60 end:0x8051EFA0
+	.sdata      start:0x805E3D10 end:0x805E3D48
+	.sdata2     start:0x805F2070 end:0x805F2088
+
+Game/WeaponTankCannon.cpp:
+	.text       start:0x80068E70 end:0x800690D8
+	.ctors      start:0x804A9C84 end:0x804A9C88
+	.rodata     start:0x804AE788 end:0x804AE860
+	.data       start:0x8051F8C8 end:0x8051F978
+	.sdata      start:0x805E3E00 end:0x805E3E20
+	.sdata2     start:0x805F2250 end:0x805F2268
+
+Game/fn_800690D8.cpp:
+	.text       start:0x800690D8 end:0x80069654
+	.sdata2     start:0x805F2268 end:0x805F2270
+
+Game/WeaponSubMachineGun.cpp:
+	.text       start:0x80068A48 end:0x80068E70
+	.ctors      start:0x804A9C80 end:0x804A9C84
+	.rodata     start:0x804AE6C0 end:0x804AE788
+	.data       start:0x8051F810 end:0x8051F8C8
+	.sdata      start:0x805E3DE0 end:0x805E3E00
+	.sdata2     start:0x805F2230 end:0x805F2250
+
+Game/WeaponVulcan.cpp:
+	.text       start:0x80069654 end:0x80069AA0
+	.ctors      start:0x804A9C88 end:0x804A9C8C
+	.rodata     start:0x804AE860 end:0x804AE924
+	.data       start:0x8051F978 end:0x8051FA30
+	.sdata      start:0x805E3E20 end:0x805E3E40
+	.sdata2     start:0x805F2270 end:0x805F2298
 
 Game/EggGun.cpp:
 	.text       start:0x801F3E88 end:0x801F42C8
@@ -2366,15 +2386,6 @@ Game/CameraModeFixLookChar.cpp:
 	.data       start:0x80542650 end:0x80542690
 	.sdata      start:0x805E90F0 end:0x805E9108
 	.sdata2     start:0x805F66F8 end:0x805F6700
-
-Game/PlayerTargetBase.cpp:
-	.text       start:0x80206574 end:0x80206F20
-	.ctors      start:0x804A9E14 end:0x804A9E18
-	.rodata     start:0x804ED828 end:0x804ED848
-	.data       start:0x80543DF8 end:0x80543E28
-	.sdata      start:0x805E9298 end:0x805E92A8
-	.sbss       start:0x805EFC38 end:0x805EFC48
-	.sdata2     start:0x805F6940 end:0x805F6960
 
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021AD3C end:0x8021BCF0
@@ -2706,19 +2717,6 @@ Game/GravitySignBoard.cpp:
 	.data       start:0x80549F40 end:0x80549FA8
 	.sdata      start:0x805EA500 end:0x805EA520
 	.sdata2     start:0x805F7788 end:0x805F77A8
-
-Game/CommandCollision.cpp:
-	.text       start:0x8026003C end:0x80260C18
-	.ctors      start:0x804A9F00 end:0x804A9F04
-	.rodata     start:0x804F5520 end:0x804F5638
-	.data       start:0x8054BA10 end:0x8054BA60
-	.bss        start:0x805840A8 end:0x805840B8
-	.sdata      start:0x805EA650 end:0x805EA678
-	.sbss       start:0x805F0060 end:0x805F0070
-	.sdata2     start:0x805F7B18 end:0x805F7B40
-
-Game/UnkOwnerSet_80260E48.cpp:
-	.text       start:0x80260C18 end:0x80260E88
 
 Game/FootingRoll.cpp:
 	.text       start:0x80260E88 end:0x80261DE8
