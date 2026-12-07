@@ -22,10 +22,22 @@ class ShowAction : public IAction {
     /* Sets lbl_8057D6A0.field_0xA8 flag, pauses sound in mode 1 (requires live sound manager),
      * clears lbl_8057D6A0.field_0x60.field_0x0 and field_0xD1, registers OnDraw on layer level 21
      * (requires fn_80046178() and its level-21 layer non-null), loads "CsdFiles/2P_Start", clears
-     * field_0x148, and stops BGM via fn_801D522C. */
+     * field_0x148, and stops BGM via fn_801D522C.
+     *
+     * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
+     * assigned and leaves m_sceneStarted uninitialized until the state-0 fn_8017458C() update sets
+     * it to false. The render layer must therefore not dispatch OnDraw until after both
+     * construction and the initial state-0 fn_8017458C() update complete (single-threaded game
+     * loop: action creation and update run before the frame's render pass). */
     ShowAction();
     /* Resumes sound (requires live sound manager), sets field_0xD1 = 1, deletes m_project, sets
-     * field_0x148 = 1, and starts "sng_stg0800.adx" via fn_801D524C. */
+     * field_0x148 = 1, and starts "sng_stg0800.adx" via fn_801D524C.
+     *
+     * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
+     * is released when member destructors run afterward (removing the layer entry once its last
+     * shared_ptr reference drops). Callers must not dispatch the render layer while ~ShowAction()
+     * is running, and no external owner may retain m_layer past ~ShowAction() with this callback
+     * installed. */
     ~ShowAction();
 
     /* Drives the 5-state 2P intro sequence (0..4): plays P1 intro event + "1P" CSD motion, then
