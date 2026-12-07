@@ -174,6 +174,15 @@ Game/PlayerBehaviorOttotto.cpp:
 	.sdata      start:0x805E43D8 end:0x805E43E8
 	.sdata2     start:0x805F2868 end:0x805F2874
 
+Game/PlayerBehaviorSliding.cpp:
+	.text       start:0x8008D838 end:0x8008E120
+	.ctors      start:0x804A9CCC end:0x804A9CD0
+	.rodata     start:0x804B0D08 end:0x804B0D50
+	.data       start:0x80520A20 end:0x80520A50
+	.sdata      start:0x805E4450 end:0x805E4468
+	.sbss       start:0x805EE4A0 end:0x805EE4A8
+	.sdata2     start:0x805F2898 end:0x805F28C0
+
 Game/PlayerBehaviorStream.cpp:
 	.text       start:0x8008F7C8 end:0x8008FA4C
 	.rodata     start:0x804B0DF8 end:0x804B0E40

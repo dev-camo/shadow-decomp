@@ -222,6 +222,12 @@ class PlayerBase : public PlayerObject {
      * 0 for that object. */
     virtual bool fn_80079770();
 
+    /* Sets field_0x274 (name inferred; inline setter keeps shared_ptr::operator->() out of line at
+     * call sites under -inline noauto,level=1,deferred, as in Player::Behavior::Sliding). */
+    void SetField0x274(float value) {
+        field_0x274 = value;
+    }
+
     /* 0x068 */ u8 field_0x68[0x74 - 0x68];
     /* The motion task dispatches its decoded events through this callback. */
     /* 0x074 */ MotionEventCallback field_0x74;
@@ -493,6 +499,9 @@ void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value);
 /* Starts by resetting bits 0 and 4 of the flags at 0xA4 of the player; the rest of its 0x714
  * bytes is not described here. */
 void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player, int arg1);
+/* Overhead clearance check for player with vertical offset/height arg1 (signature and bool return
+ * inferred from Player::Behavior::Sliding::fn_8008D888). player must be non-null (unchecked). */
+bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
 /* When the character info still exists and is a Player::PlayerBase, returns fn_800AADA4's weak
  * pointer for the object at 0x254 of the player (not tested here) and 1; otherwise an empty pointer
  * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */
