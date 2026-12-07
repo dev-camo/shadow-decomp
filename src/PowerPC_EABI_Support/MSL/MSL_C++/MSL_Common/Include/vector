@@ -547,8 +547,12 @@ void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, cons
  * (0x80224880), which calls the implementation's (0x802248B0). */
 template <class T, class Allocator> class __vector_obj : public __vector_obj_imp<T, Allocator> {
   public:
-    /* Inline forwarding wrapper so vector::clear() calls an inline function and stays out of line
-     * at level-1 inlining while __vector_obj_imp::clear() remains non-inline at end of TU. */
+    /* Matching workaround: inline forwarding wrapper so vector::clear() calls an inline function
+     * and stays out of line at level-1 inlining while __vector_obj_imp::clear() remains non-inline
+     * at end of TU. Without this wrapper, vector::clear() inlines into fn_8016DA34 (losing the
+     * 0x20-byte copy at 0x8016DC7C in USA); with __vector_obj_imp::clear() inline in the class, it
+     * emits inline-adjacent at 0x8016DC9C instead of 0x8016EBE8 between reserve() and
+     * ~__vector_obj_imp(). Revisit when the original MSL <vector> clear() structure is recovered. */
     void clear() {
         __vector_obj_imp<T, Allocator>::clear();
     }

@@ -61,7 +61,11 @@ class UnkManager_8006D6A8 {
     void fn_8016E070();
     /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
      * into lbl_804C4A18), configures timer flags/duration and lbl_8057D6A0's timer record, runs
-     * fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0. */
+     * fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0.
+     * Precondition: because fn_8016E108 overwrites field_0x0 and ~MissionManagerTask calls
+     * fn_8016D89C() on this same manager (clearing field_0x4, field_0x8[0..2], the timer record,
+     * and field_0x0), any previous MissionManagerTask must finish destruction before calling
+     * fn_8016E108 again. */
     void fn_8016E108(Task *parent, int stageIndex);
 
     /* 0x00 */ Mission::MissionManagerTask *field_0x0;
