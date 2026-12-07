@@ -13,6 +13,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "boost/shared_ptr.hpp"
+#include "Game/StageRouteDisplay.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
 #include <dolphin/types.h>

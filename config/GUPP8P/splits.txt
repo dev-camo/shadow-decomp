@@ -5922,6 +5922,14 @@ Game/StageActionTimeupAction.cpp:
 	.sdata      start:0x805EEA90 end:0x805EEAA0
 	.sdata2     start:0x805FB4B8 end:0x805FB4C0
 
+Game/StageRouteDisplay.cpp:
+	.text       start:0x80352BA8 end:0x80353CA4
+	.rodata     start:0x80513100 end:0x805138B8
+	.data       start:0x80560650 end:0x80560680
+	.sdata      start:0x805EEAA0 end:0x805EEAB8
+	.sbss       start:0x805F1E90 end:0x805F1EA0
+	.sdata2     start:0x805FB4C0 end:0x805FB5B8
+
 Game/StageActionTryAgainAction.cpp:
 	.text       start:0x802E6384 end:0x802E67CC
 	.rodata     start:0x805080D0 end:0x80508108
