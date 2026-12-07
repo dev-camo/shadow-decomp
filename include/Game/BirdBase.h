@@ -4,6 +4,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -64,19 +65,43 @@ struct UnkBirdModelDesc_804CD5E4 {
 CHECK_SIZEOF(Vehicle::BirdBase::UnkBirdModelDesc_804CD5E4, 0x1C);
 
 /* Vehicle::BirdBase::BirdModelBase (class name from RTTI, with no bases): 0x8-byte base class for
- * flying-vehicle model wrappers (e.g. Vehicle::AirWingModel). Layout inferred from AirWingModel's
- * allocation size (0x8) and destructor vtable call at slot 0x8. */
+ * flying-vehicle model wrappers (e.g. Vehicle::AirWingModel, Vehicle::AirBoltModel). Holds an
+ * opaque 0x14-byte Impl via boost::scoped_ptr at 0x4. */
 class BirdModelBase {
   public:
-    /* Allocates a 0x14-byte inner state object and stores it in field_0x4 (null if allocation
-     * fails). Callers that immediately follow construction with fn_802C9044 (such as
-     * AirWing::CreateModel) require both the outer model allocation and this inner state allocation
-     * to succeed, since fn_802C9044 passes field_0x4 to a routine that writes through it without a
-     * null check. */
+    struct Impl;
+
+    /* Allocates the 0x14-byte Impl and stores it in m_impl (null if allocation fails). The
+     * constructor also creates Impl's inner model object using owner and desc (owner is retained
+     * as a borrowed pointer for the lifetime of this model). Subsequent methods below require
+     * m_impl (and, where noted, its inner model) to be non-null. */
     BirdModelBase(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
-    /* 0x4 */ void *field_0x4;
+    /* Forwards arg0 to Impl's inner model (requires m_impl and its inner model to be non-null). */
+    void fn_802C8F14(int arg0);
+    /* Clears Impl's flag bit 1 and, if flag bit 0 is set, invokes the inner model's fn_8022EC6C and
+     * clears flag bit 0 (requires m_impl to be non-null, and its inner model non-null when bit 0 is
+     * set). */
+    void fn_802C8F3C();
+    /* Sets Impl's flag bit 1 (requires m_impl to be non-null). */
+    void fn_802C8F60();
+    /* Queries the float value from Impl's inner model (requires m_impl and its inner model to be
+     * non-null). */
+    float fn_802C8F98();
+    /* Returns a borrowed pointer to matrix index from Impl's inner model (requires m_impl and its
+     * inner model to be non-null; pointer remains valid only while the inner model is alive). */
+    Fn8040Matrix34 *fn_802C8FC4(int index);
+    /* Updates Impl's inner model transform from position and rotation (requires m_impl and its
+     * inner model to be non-null). */
+    void fn_802C9000(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    /* Sets Impl's state to state and resets its substate to 0 (requires m_impl to be non-null). */
+    void fn_802C9044(int state);
+    /* Advances Impl's state machine and updates its inner model by dt (requires m_impl and its
+     * inner model to be non-null; state 1 also reads owner->field_0x18). */
+    void fn_802C9068(float dt);
+
+    /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
 };
 CHECK_SIZEOF(Vehicle::BirdBase::BirdModelBase, 0x8);
 
@@ -116,11 +141,6 @@ CHECK_SIZEOF(Vehicle::BirdBase::BirdBase, 0x120);
 } // namespace Vehicle
 
 extern "C" {
-/* Returns a matrix from the bird model for index arg1 (behaviour and return type inferred from
- * AirWing::GetPosition and AirWing::CreateModel). */
-Fn8040Matrix34 *fn_802C8FC4(Vehicle::BirdBase::BirdModelBase *model, int arg1);
-/* Initializes the bird model (model must be non-null; reads model->field_0x4 without a guard). */
-void fn_802C9044(Vehicle::BirdBase::BirdModelBase *model, int arg1);
 /* Empty helper called at the start of AirWing::~AirWing (0x802CAD5C). */
 void fn_802CAD5C(Vehicle::BirdBase::BirdBase *bird);
 /* Post-model setup called by AirWing::fn_801B634C (0x802CAD60). */

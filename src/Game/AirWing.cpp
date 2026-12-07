@@ -52,7 +52,7 @@ AirWing::~AirWing() {
 
 void AirWing::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Fn8040Matrix34 *matrix = fn_802C8FC4(m_model, 0);
+        Fn8040Matrix34 *matrix = m_model->fn_802C8FC4(0);
         if (position != 0) {
             *position = fn_8040FB08(matrix);
         }
@@ -88,9 +88,9 @@ void AirWing::CreateModel() {
         DeleteModel();
     }
     m_model = new AirWingModel(this);
-    fn_802C9044(m_model, 0);
+    m_model->fn_802C9044(0);
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, fn_802C8FC4(m_model, 0));
+        fn_8034F250(field_0x74, m_model->fn_802C8FC4(0));
     }
 }
 
