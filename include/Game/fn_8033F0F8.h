@@ -7,17 +7,19 @@
 class CharCommand;
 class GadgetModelInfo;
 
-/* Creates a 0x3C-byte object from command, model and arg2 and wraps it in a shared pointer. The
- * object's constructor (0x8033FA30) passes command to fn_80237E34 and then, with that function's
- * result, to fn_80238424 (purposes unknown), keeps a copy of model and stores arg2 at 0x34.
+/* Creates a 0x3C-byte VacuumBomb::Bomb from command, model and arg2 and wraps it in a
+ * shared_ptr<VacuumObject>. Although the parameter is typed CharCommand *, the body downcasts it
+ * to VacuumCommand * and VacuumObject's constructor reads VacuumCommand fields, so command must
+ * point to a live VacuumCommand. position and rotation must be non-null (passed directly to
+ * fn_802382E0 and fn_80238268), and the bomb allocation must succeed (the returned pointer is
+ * immediately dereferenced through object and bomb without a null check).
  *
- * The function then calls the object's virtual functions at vtable offsets 0xC and 0x10 with
- * position and rotation and, among other calls, passes the shared pointer to the constructor of a
- * new 0x30-byte object (0x80237C90).
+ * The factory sets position and rotation before calling ChooseAxes() to select the axis frame used
+ * by Update(), sets effect id 0x252 via fn_802380C4, and creates a VacuumObjectTask that retains
+ * the shared_ptr<VacuumObject> (which in turn retains model).
  *
- * Callers: the BAMine gadget's command handler, the function at 0x800EEAF8 and
- * HealingUnit::OnCommand pass arg2 0, 0 and 1 and release their own model pointer right after the
- * call.
+ * Callers: the BAMine gadget's command handler, Bomb::OnCommand and HealingUnit::OnCommand pass
+ * arg2 0, 0 and 1 and release their own model pointer right after the call.
  *
  * Behaviour inferred from the body; the original name is unknown. The signature is inferred too:
  * the function forwards command, the model's address and arg2 to the constructor unchanged
