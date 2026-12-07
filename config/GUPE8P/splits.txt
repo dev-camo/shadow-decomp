@@ -3671,6 +3671,15 @@ Game/ElecCircuitColli.cpp:
 	.sbss       start:0x805F0CF8 end:0x805F0D08
 	.sdata2     start:0x805FA068 end:0x805FA080
 
+Game/PlayerBarrierHeatEffect.cpp:
+	.text       start:0x8033FBA0 end:0x8034064C
+	.ctors      start:0x804AA028 end:0x804AA02C
+	.rodata     start:0x80510C68 end:0x80510DD0
+	.data       start:0x8055DC68 end:0x8055DCA0
+	.sdata      start:0x805ED7C8 end:0x805ED7E0
+	.sbss       start:0x805F0D40 end:0x805F0D58
+	.sdata2     start:0x805FA180 end:0x805FA190
+
 Game/PlayerBarrierMagnetEffect.cpp:
 	.text       start:0x8034064C end:0x80340B58
 	.ctors      start:0x804AA02C end:0x804AA030
