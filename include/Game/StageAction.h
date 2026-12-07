@@ -68,13 +68,21 @@ CHECK_SIZEOF(PlayAction, 0x4);
 
 class EventAction : public IAction {
   public:
+    /* Freezes players/pause/sound/message managers (requires live sound manager from
+     * fn_80053164()), caches sound mode (fn_801723E0()->field_0x0 == 0) in file-local state
+     * (requires non-overlapping EventAction lifetimes), calls fn_8016F0B4 for indices 0 and 1 on
+     * fn_80079808()->field_0x70C, and saves/clears lbl_8057D6A0.field_0x148. */
     EventAction();
+    /* Calls fn_8016F094 for indices 0 and 1 on fn_80079808()->field_0x70C, restores sound via
+     * fn_801D4DF0(fn_80053164(), cachedMode) (requires live sound manager), restores
+     * lbl_8057D6A0.field_0x1C = 1.0f and field_0x148 = m_savedFlag, and unfreezes players and the
+     * message manager. */
     ~EventAction();
 
     virtual void fn_8017458C(); /* 0x80204B20 */
 
-    /* Unclassified storage in the original 0x8-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0x8 - 0x4];
+    /* 0x4 */ u8 m_savedFlag; /* name inferred; saved lbl_8057D6A0.field_0x148 */
+    /* 0x5 */ u8 field_0x5[0x8 - 0x5];
 
   private:
     EventAction(const EventAction &);
@@ -116,14 +124,27 @@ CHECK_SIZEOF(GoalAction, 0x20);
 
 class RestartAction : public IAction {
   public:
+    /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), sets
+     * lbl_8057D6A0.field_0xA8 flag and field_0x1C = 0.0f, calls fn_80058B38(fn_800522A8()), and
+     * initializes m_state/m_timer = 0. */
     RestartAction();
+    /* Unlocks stage action requests, restores lbl_8057D6A0.field_0x1C = 1.0f, and resets timer
+     * via fn_80336FE4(&lbl_8057D6A0.field_0x88). */
     ~RestartAction();
 
+    /* State 0: once fn_80044E10() == 1, clears messages/owners/effects and enters state 1
+     * (m_timer = 2).
+     * State 1: after countdown, resets stage entry via fn_80178C54(fn_80079808(), 0), respawns
+     * players (0..1) with useOffset = false, and enters state 2 (m_timer = 2).
+     * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
+     * owners/missions/switches/enemies/renderer/players, invokes stage record callback field_0x14
+     * if non-null, restores lbl_8057D6A0.field_0x30/0x1C/0x24 = 1.0f, and calls fn_80336FE4. */
     virtual void fn_8017458C(); /* 0x80205F28 */
+    /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80205F14 */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ s32 m_state; /* name inferred; 0=fade, 1=reset, 2=init */
+    /* 0x8 */ s32 m_timer; /* name inferred; countdown ticks */
 
   private:
     RestartAction(const RestartAction &);
