@@ -20,6 +20,10 @@ CHECK_SIZEOF(UnkManager_80044254, 0x18);
 
 extern "C" {
 UnkManager_80044254 *fn_80044254(void);
+/* Stores value at 0x0 of manager, sets field_0x14 to 0 when value == 0.0f or 1 when
+ * value == 1.0f, and updates the 40 colour entries (requires manager to be non-null; behaviour
+ * inferred from its body at USA 0x80044648). */
+void fn_80044648(UnkManager_80044254 *manager, float value);
 /* Stores arg2 at 0x444. When arg3 is nonzero it does nothing more if the word at 0x14 holds 1 or
  * 3; when arg3 is 0 it also stores 0.0f at 0x0 and never skips. WarpHole passes 1 for both (meanings
  * unknown). */

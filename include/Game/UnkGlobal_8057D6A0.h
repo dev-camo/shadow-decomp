@@ -197,7 +197,9 @@ struct UnkGlobal_8057D6A0 {
      * scene only when this is 1 and bit 0x10 of the current record's
      * UnkRecord_80176C3C::field_0x8 is clear (meaning unknown). */
     /* 0xCC */ s32 field_0xCC;
-    /* 0xD0 */ u8 field_0xD0[0x125 - 0xD0];
+    /* 0xD0 */ u8 field_0xD0[0x124 - 0xD0];
+    /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */
+    /* 0x124 */ u8 field_0x124;
     /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
      * CityBombBig passes 1 when it is set, otherwise 0 (meaning unknown). */
     /* 0x125 */ u8 field_0x125;
