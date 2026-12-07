@@ -5850,3 +5850,15 @@ Game/fn_801E2E30.cpp:
 	.sdata      start:0x805E9328 end:0x805E9350
 	.sbss       start:0x805EFFF8 end:0x805F0000
 	.sdata2     start:0x805F6678 end:0x805F6688
+Game/StageBase.cpp:
+	.text       start:0x802D2A70 end:0x802D2AD8
+	.rodata     start:0x805018F0 end:0x80501900
+	.data       start:0x80558AD0 end:0x80558AE8
+	.sdata      start:0x805EC8D0 end:0x805EC8D8
+
+Game/StageStaffroll.cpp:
+	.text       start:0x803540C4 end:0x803541D0
+	.rodata     start:0x80512F18 end:0x80512F38
+	.data       start:0x8055FC28 end:0x8055FC48
+	.sdata      start:0x805EE030 end:0x805EE040
+	.sdata2     start:0x805FAB78 end:0x805FAB80

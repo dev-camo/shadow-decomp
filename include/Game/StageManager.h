@@ -6,19 +6,20 @@
 
 namespace StageBase {
 
-/* StageBase::Base (class name from RTTI): 0x8-byte abstract base for stage sessions such as
- * StageManager and StageStaffroll (constructor USA 0x802D2560). */
+/* StageBase::Base (class name from RTTI): 0x8-byte base class for stage sessions such as
+ * StageManager, StageMovie, and StageStaffroll (constructor USA 0x802D2560). */
 class Base {
   public:
-    explicit Base(int arg0);
+    explicit Base(int kind);
     virtual ~Base();
-    /* Advances the stage session and returns a status code (1 = running, 2 = exit sequence,
-     * 3..6 = round/stage completion or restart outcomes, 8 = staffroll complete). */
+    /* Advances the stage session and returns a status code (base returns 0; derived sessions return
+     * 1 = running, 2 = exit sequence, 3..6 = round/stage completion or restart outcomes, 8 =
+     * staffroll complete). */
     virtual int UnkSlot1();
-    /* Per-frame secondary/draw callback (vtable slot +0x10). */
+    /* Per-frame secondary/draw callback (vtable slot +0x10; base is a no-op). */
     virtual void UnkSlot2();
 
-    /* 0x04 */ u8 field_0x04[0x08 - 0x04];
+    /* 0x04 */ int m_kind; /* name inferred; 1 = StageManager, 2 = StageMovie, 3 = StageStaffroll */
 };
 CHECK_SIZEOF(StageBase::Base, 0x8);
 
@@ -44,6 +45,9 @@ class StageStaffroll : public StageBase::Base {
   public:
     StageStaffroll(int arg0, bool arg1);
     virtual ~StageStaffroll();
+    /* Polls fn_80342388(); once non-zero, starts fade-out via fn_80173878(1.0f, 0, 1) and returns
+     * 8 when fn_80044E10() == 1, otherwise returns 1. */
+    virtual int UnkSlot1();
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);
 
