@@ -562,6 +562,13 @@ void fn_800791BC(Player::PlayerBase *player);
  * vectors at 0x18 and 0xE8 (fn_8040CF90) is not greater than or equal to 0.0f (behaviour from
  * its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
+/* Returns at once when player->field_0x54 is negative. When bit 0x20 of the bit set at 0xA8 is set,
+ * passes player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
+ * unchecked); when bit 0x24 or bit 1 of field_0x214 is set, or fn_80178B5C finds no entry, does
+ * nothing. Otherwise caps count at fn_8016F280(&entry->field_0x28), creates a ScatteringRing of
+ * count rings at the player's position when count > 0, and passes -count to fn_80178B20 (defined in
+ * Game/fn_800B75DC.cpp). player must be non-null (unchecked). */
+void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count);
 }
 
 /* Player functions that Player::Executer and Player::Shadow::ShadowExecuter call (names, the void
@@ -571,12 +578,18 @@ extern "C" {
  * (fn_80078D34). */
 void fn_80078D10(Player::PlayerBase *player);
 void fn_80078D34(Player::PlayerBase *player);
+/* Returns fn_800940D0(player->field_0x228) when player->field_0x228 is non-null, otherwise a copy
+ * of the zero vector at lbl_805E07A0. player must be non-null (unchecked). */
+Fn8040Vector3 fn_80078D58(Player::PlayerBase *player);
 /* When player has a motion task (0x230), stores two floats in the record that the task's
  * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and
  * otherwise the float at 0x288 or 0x28C. */
 void fn_80078E84(Player::PlayerBase *player);
 /* Stores value in the float at 0x288 + 4 * index of player. */
 void fn_80078F1C(Player::PlayerBase *player, int index, float value);
+/* Raises player->field_0x27C to duration when duration >= player->field_0x27C, and sets bit 0x18
+ * of player->field_0xA8 when player->field_0x27C > 0.0f. player must be non-null (unchecked). */
+void fn_80079028(Player::PlayerBase *player, float duration);
 /* While the float at 0x27C of player is positive, sets bit 0x18 of the bit set at 0xA8 and
  * subtracts dt from the float; once it is no longer positive, sets it to 0.0f and clears that
  * bit. */
