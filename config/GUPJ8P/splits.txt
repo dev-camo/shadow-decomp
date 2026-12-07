@@ -3570,6 +3570,13 @@ Game/BossSonicControlRestart.cpp:
 	.sdata      start:0x805EDD68 end:0x805EDD80
 	.sdata2     start:0x805FA710 end:0x805FA728
 
+Game/PlayerBarrier.cpp:
+	.text       start:0x8033E26C end:0x8033EBF4
+	.rodata     start:0x805111C8 end:0x805111F8
+	.data       start:0x8055E1E0 end:0x8055E200
+	.sdata      start:0x805EDD80 end:0x805EDD90
+	.sdata2     start:0x805FA728 end:0x805FA740
+
 Game/ThrowVacuumBomb.cpp:
 	.text       start:0x8033F2C0 end:0x8033F6A8
 	.ctors      start:0x804AA660 end:0x804AA664

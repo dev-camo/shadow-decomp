@@ -1,5 +1,6 @@
 /* Heat barrier effect task (USA (GUPE8P) 0x8033FBA0..0x8034064C; file name and anonymous
  * HeatEffect class name from RTTI at 0x80510D70). */
+#include "Game/PlayerBarrierHeatEffect.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
