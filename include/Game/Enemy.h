@@ -55,7 +55,9 @@ class Enemy : public EnemyParamObjBase,
     Enemy(int kind);
     /* Defined inline in Game/Enemy.cpp (matching USA (GUPE8P) 0x8018E9B0); marking the
      * declaration inline makes Enemy::fn_8019AD0C the key function so __vt__5Enemy is emitted in
-     * Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into other Enemy.h consumers. */
+     * Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into other Enemy.h consumers.
+     * Distinct from ordinary header-defined inlines: other units calling ~Enemy() rely on MWCC
+     * emitting and the linker resolving the linked weak copy. */
     inline virtual ~Enemy();
     virtual bool fn_8019AD0C();
     virtual bool fn_8019ABF4();
@@ -137,8 +139,9 @@ Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
 void fn_8019A954(Enemy *enemy, int id, bool flag);
 void fn_8019A9DC(Enemy *enemy, int id, bool flag);
 void fn_8019AA40(Enemy *enemy, int id, bool flag);
-/* Stores value in field_0xF0 and sets the bit of field_0xF4 with the given number, or clears
- * field_0xF4 when bit is negative (behaviour from its body). */
+/* Stores value in field_0xF0 and sets bit `bit` of field_0xF4 (bit must be in [0, 31]; values
+ * >= 32 are out of range in C++03 and produce 0 under PowerPC slw), or clears field_0xF4 when bit
+ * is negative (behaviour from its body). */
 void fn_8019AAA4(Enemy *enemy, float value, int bit);
 /* Stores value in field_0xEC (behaviour from its body). */
 void fn_8019AAD4(Enemy *enemy, float value);

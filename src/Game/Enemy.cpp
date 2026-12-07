@@ -65,7 +65,9 @@ static const char *s_enemyNames[16] = {
 /* Matching workaround: Enemy::~Enemy is defined inline here (matching USA (GUPE8P) 0x8018E9B0)
  * rather than in include/Game/Enemy.h so Enemy::fn_8019AD0C acts as the key function emitting
  * __vt__5Enemy and its RTTI in Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into the
- * 24 existing Enemy.h consumers. Revisit when Enemy.h consumers are updated together. */
+ * 24 existing Enemy.h consumers. Distinct from ordinary header-defined inlines: other units that
+ * call ~Enemy() rely on MWCC emitting and the linker resolving the linked weak copy. Revisit when
+ * Enemy.h consumers are updated together. */
 inline Enemy::~Enemy() {
     Sonicteam::System::Singleton<Unk801A2AF4,
                                  Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
@@ -102,6 +104,10 @@ extern "C" float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction) {
 }
 
 extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
+    /* Original behavior (USA (GUPE8P) 0x8019B0F8): mtx is default-constructed on the stack with
+     * uninitialized elements and passed directly to fn_8001E070 (which multiplies into mtx rather
+     * than initializing it to identity) before transforming forward. Preserved as in the original
+     * bytes rather than zero-initializing or identity-initializing mtx. */
     Fn8040Matrix34 mtx;
     Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
     fn_8001E070(&mtx, rotation, 2);
@@ -228,8 +234,9 @@ extern "C" void fn_8019AAD4(Enemy *enemy, float value) {
 
 extern "C" void fn_8019AAA4(Enemy *enemy, float value, int bit) {
     enemy->field_0xF0 = value;
+    /* bit must be in [0, 31] when non-negative; negative values clear field_0xF4. */
     if (bit >= 0) {
-        enemy->field_0xF4 |= (1 << bit);
+        enemy->field_0xF4 |= (1u << bit);
     } else {
         enemy->field_0xF4 = 0;
     }
@@ -290,7 +297,9 @@ extern "C" void *fn_8019A890(int key, int index) {
 /* Matching workaround: EnemyCtrlFunc::EnemyCtrlFunc and the trivial EnemyDispFunc / EnemyCtrlFunc /
  * EnemyMoveFunc / EnemyParaFunc base virtuals below are defined inline in this file so their weak
  * copies and vtables are emitted after __sinit in exact original order without changing unrelated
- * units that include those headers. Revisit when those headers are refactored to inline defaults. */
+ * units that include those headers. Distinct from ordinary header-defined inlines: other units
+ * that call them rely on MWCC emitting and the linker resolving the linked weak copies. Revisit
+ * when those headers are refactored to inline defaults. */
 inline EnemyCtrlFunc::EnemyCtrlFunc() {
     field_0xC.x = 0.0f;
     field_0xC.y = 0.0f;
