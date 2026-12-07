@@ -43,8 +43,9 @@ namespace {
  * the controller's return value.
  *
  * Preconditions (unchecked in the bytes): m_work is non-null, and m_work->m_npc locks to a live
- * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null (and whose field_0x22C
- * is non-null whenever field_0x260 resolves to a Player::PlayerBase). */
+ * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null; whenever
+ * npc->field_0x260 resolves to a Player::PlayerBase, that resolved player's field_0x22C must be
+ * non-null. */
 class ControlRestart : public ControlBase {
   public:
     ControlRestart(const boost::shared_ptr<BossSonicWork> &work);
