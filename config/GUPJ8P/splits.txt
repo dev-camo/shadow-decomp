@@ -155,10 +155,17 @@ Game/PlayerBehaviorIdle.cpp:
 
 Game/PlayerBehaviorLanding.cpp:
 	.text       start:0x80088E1C end:0x800891BC
-	.rodata     start:0x804B0EF0 end:0x804B0F34
+	.rodata     start:0x804B0EF0 end:0x804B0F38
 	.data       start:0x80520F30 end:0x80520F60
 	.sdata      start:0x805E49A0 end:0x805E49B0
 	.sdata2     start:0x805F2DE8 end:0x805F2E00
+
+Game/PlayerBehaviorLaunch.cpp:
+	.text       start:0x800891BC end:0x8008981C
+	.rodata     start:0x804B0F38 end:0x804B0F80
+	.data       start:0x80520F60 end:0x80520F90
+	.sdata      start:0x805E49B0 end:0x805E49C8
+	.sdata2     start:0x805F2E00 end:0x805F2E28
 
 Game/PlayerBehaviorOttotto.cpp:
 	.text       start:0x8008BE0C end:0x8008C048
