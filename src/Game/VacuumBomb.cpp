@@ -7,6 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ThrowContainer.h"
+#include "Game/ThrowVacuumBomb.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -15,15 +16,6 @@
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-extern "C" {
-/* Spawns the thrown-bomb object when a VacuumBomb::Bomb is released (USA 0x8033ED10; signature
- * inferred from the call in VacuumBomb::Bomb::fn_80238184). */
-void fn_8033ED10(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int kind,
-                 const Fn8040Vector3 &position, const UnkRotation3 *rotation,
-                 const Fn8040Vector3 *target, float spinRate, float scale);
-}
 
 /* The scale of the model (name inferred), set at startup by this file's static initializer. */
 static const float s_scale = lbl_805F72B0 / 10.0f;
