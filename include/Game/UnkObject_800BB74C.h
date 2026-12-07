@@ -236,6 +236,12 @@ int fn_801E5140(int table, int index);
  * bit is set in field_0x0.field_0x30.field_0x16A0; returns false without storing when row is not
  * in 0 to 325. For rows 0 to 325 it requires a live object and room for seven entries. */
 bool fn_801E515C(UnkObject_800BB74C *object, s8 *entries, int row);
+/* Tests bit in a 256-bit UnkBits_801E57B8 bitset without bounds checking (requires bits non-null
+ * and bit < 256; behavior from body). */
+bool fn_80174424(const UnkBits_801E57B8 *bits, u32 bit);
+/* Sets bit in a 256-bit UnkBits_801E57B8 bitset without bounds checking (requires bits non-null
+ * and bit < 256; behavior from body). */
+void fn_80174448(UnkBits_801E57B8 *bits, u32 bit);
 }
 
 #endif

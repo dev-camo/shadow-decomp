@@ -1,0 +1,64 @@
+#ifndef GAME_STAGEMOVIE_H
+#define GAME_STAGEMOVIE_H
+
+#include "Game/StageManager.h"
+#include "boost/scoped_ptr.hpp"
+#include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+class UnkLayer_8004DFB0;
+struct RednerDrawArgs;
+
+/* StageMovie (class name from RTTI, base StageBase::Base, vtable at USA 0x80558478): 0x58-byte
+ * SFD cutscene movie playback session (constructor USA 0x802D2E4C). */
+class StageMovie : public StageBase::Base {
+  public:
+    class SubtitlePlayer;
+
+    /* Constructs a movie playback session for path (must be a NUL-terminated string of at most 31
+     * bytes; copied into m_filename[32] via strcpy unchecked). Initializes m_startDelay = 2,
+     * m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading "Movie"
+     * message data and "event/event%04d.scr" via sscanf(path, "E%04d.sfd", &eventId) -- if path
+     * does not match "E%04d.sfd", eventId is left uninitialized; Draw() requires m_subtitles
+     * non-null), calls fn_802BEB90(), and sets fn_80109D64()->field_0x2D = 1 (requires
+     * fn_80109D64() non-null). */
+    explicit StageMovie(const char *path);
+    /* Marks any live TMovieManager finished (m_flags |= 1), clears fn_80109D64()->field_0x2D = 0,
+     * destroys m_subtitles (freeing any loaded script and calling fn_801FAFFC(fn_80109D64())), and
+     * releases m_layer. The bound draw callback holds a raw StageMovie * and must not outlive
+     * ~StageMovie(). */
+    virtual ~StageMovie();
+    /* Advances movie playback (states 0, 1, 4 return 1; states 2, 3, or any other return 7):
+     * - state 0: counts down m_startDelay to 0, then calls StartMovie(); on success enters state
+     *   1 (fading in via fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001
+     *   (0x3E9); on failure increments m_retryCount and enters state 2 once > 100.
+     * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
+     *   or (!m_unskippable && (fn_80051734()->field_0x28[4].field_0x8 & 0x400) == 0x400); once
+     *   lbl_805EE0B0 is null, enters state 3 and returns 7.
+     * - state 4: counts down m_fadeDelay by lbl_8057D6A0.field_0x20; when <= 0.0f, calls
+     *   fn_80173834(0.0f, 1) and enters state 1. */
+    virtual int UnkSlot1();
+    /* Requests early stop by setting m_forceStop = true (honored on the next state-1 update). */
+    virtual void UnkSlot2();
+
+  private:
+    bool StartMovie();
+    void Draw(RednerDrawArgs &args);
+
+    /* 0x08 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;  /* name inferred */
+    /* 0x10 */ s32 m_curFrame;                                /* name inferred */
+    /* 0x14 */ s32 m_prevFrame;                               /* name inferred */
+    /* 0x18 */ bool m_unskippable;                            /* name inferred */
+    /* 0x1C */ s32 m_eventId;                                 /* name inferred */
+    /* 0x20 */ char m_filename[0x20];                         /* name inferred */
+    /* 0x40 */ s32 m_startDelay;                              /* name inferred */
+    /* 0x44 */ s32 m_retryCount;                              /* name inferred */
+    /* 0x48 */ bool m_forceStop;                              /* name inferred */
+    /* 0x4C */ float m_fadeDelay;                             /* name inferred */
+    /* 0x50 */ s32 m_state;                                   /* name inferred */
+    /* 0x54 */ boost::scoped_ptr<SubtitlePlayer> m_subtitles; /* name inferred */
+};
+CHECK_SIZEOF(StageMovie, 0x58);
+
+#endif

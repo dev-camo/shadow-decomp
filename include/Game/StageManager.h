@@ -51,17 +51,6 @@ class StageStaffroll : public StageBase::Base {
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);
 
-/* StageMovie (class name from RTTI, base StageBase::Base, vtable at USA 0x80558478): 0x58-byte
- * SFD cutscene movie playback session (constructor USA 0x802D2E4C). */
-class StageMovie : public StageBase::Base {
-  public:
-    explicit StageMovie(const char *path);
-    virtual ~StageMovie();
-
-    /* 0x08 */ u8 field_0x08[0x58 - 0x08];
-};
-CHECK_SIZEOF(StageMovie, 0x58);
-
 /* StageRouteDisplay (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F560):
  * 0x1C-byte story route display session (constructor USA 0x80352448). */
 class StageRouteDisplay : public StageBase::Base {

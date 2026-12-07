@@ -1,19 +1,21 @@
 #ifndef GAME_TMOVIEMANAGER_H
 #define GAME_TMOVIEMANAGER_H
 
+#include "Game/Task.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* TMovieManager (class name from RTTI; vtable at USA (GUPE8P) 0x8051CDDC), a task. Only the
- * Sofdec frame-info fields read by StageSequence::MovieTest::phaseImpl::Draw (0xA4..0x12C in USA,
- * shifted by +0x8 to 0xAC..0x134 in Japan and PAL) are mapped; the full object size and native
- * lifetime are not recovered. */
-class TMovieManager {
+/* TMovieManager (class name from RTTI; vtable at USA (GUPE8P) 0x8051CDDC), a Task subclass. Beyond
+ * the Task base (0x00..0x28), only the Sofdec frame-info fields read by
+ * StageSequence::MovieTest::phaseImpl::Draw and StageMovie::Draw (0xA4..0x12C in USA, shifted by
+ * +0x8 to 0xAC..0x134 in Japan and PAL) are mapped; the full object size and native lifetime are
+ * not recovered. */
+class TMovieManager : public Task {
   public:
 #if defined(VERSION_GUPE8P)
-    /* 0x000 */ u8 field_0x000[0xA4];
+    /* 0x028 */ u8 field_0x028[0xA4 - 0x28];
 #else
-    /* 0x000 */ u8 field_0x000[0xAC];
+    /* 0x028 */ u8 field_0x028[0xAC - 0x28];
 #endif
     /* 0x0A4 (USA) / 0x0AC (JP/PAL) */ s32 m_frmid; /* name from MovieTest ("frmid") */
     /* 0x0A8 / 0x0B0 */ u8 field_0x0A8[0x4];
@@ -55,5 +57,13 @@ CHECK_SIZEOF(TMovieManager, 0x138);
  * (0x80036D68), fn_80036E78 and fn_8003727C store 0 here on other paths. Name and defining file
  * unknown. */
 extern TMovieManager *lbl_805EE0B0;
+
+extern "C" {
+/* Starts Sofdec playback of SFD file path (requires NUL-terminated path); returns true if a
+ * TMovieManager was created and stored in lbl_805EE0B0 (behavior inferred from callers). */
+bool fn_80036E78(const char *path, int arg1, int arg2, int arg3);
+/* Draws the active movie frame (requires lbl_805EE0B0 non-null; behavior inferred from callers). */
+void fn_80036570(int arg0, int arg1, float arg2, float arg3);
+}
 
 #endif

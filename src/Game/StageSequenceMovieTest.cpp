@@ -10,6 +10,7 @@
 #include "Game/UnkString_8004F888.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
+#include "Game/StageMovie.h"
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>

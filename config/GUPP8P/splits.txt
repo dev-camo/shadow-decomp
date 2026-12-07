@@ -5889,6 +5889,14 @@ Game/StageBase.cpp:
 	.data       start:0x80559550 end:0x80559568
 	.sdata      start:0x805ED370 end:0x805ED378
 
+Game/StageMovie.cpp:
+	.text       start:0x802D2ACC end:0x802D387C
+	.rodata     start:0x80502338 end:0x80502428
+	.data       start:0x80559568 end:0x80559598
+	.sdata      start:0x805ED378 end:0x805ED390
+	.sbss       start:0x805F1700 end:0x805F1718
+	.sdata2     start:0x805F9ED8 end:0x805F9EF0
+
 Game/StageStaffroll.cpp:
 	.text       start:0x803548F0 end:0x803549FC
 	.rodata     start:0x80513990 end:0x805139B0
