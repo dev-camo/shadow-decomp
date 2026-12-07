@@ -2901,6 +2901,15 @@ Game/AirBoltModel.cpp:
 	.data       start:0x80558F28 end:0x80558F40
 	.sdata      start:0x805ED160 end:0x805ED170
 
+Game/WeaponAirBolt.cpp:
+	.text       start:0x802CD15C end:0x802CD774
+	.ctors      start:0x804AAFEC end:0x804AAFF0
+	.rodata     start:0x805016A8 end:0x805017C0
+	.data       start:0x805591A0 end:0x80559220
+	.sdata      start:0x805ED1C0 end:0x805ED1F0
+	.sbss       start:0x805F1698 end:0x805F16A0
+	.sdata2     start:0x805F9EB0 end:0x805F9EB8
+
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3B90 end:0x802D3CCC
 	.rodata     start:0x80502458 end:0x80502480

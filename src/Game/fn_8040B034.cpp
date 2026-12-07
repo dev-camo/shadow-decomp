@@ -184,8 +184,7 @@ void fn_8040B884(Fn8040Matrix34 *matrix, float angle) {
 }
 
 void fn_8040B848(Fn8040Matrix34 *matrix, float angle) {
-    Fn8040Matrix34 rotation;
-    fn_8040B138(&rotation, angle);
+    const Fn8040Matrix34 &rotation = fn_8040B138(angle);
     fn_8040BAC4(matrix, &rotation);
 }
 
@@ -305,11 +304,12 @@ void fn_8040B1B0(Fn8040Matrix34 *matrix, float angle) {
     matrix->Set(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, cosine, -sine, 0.0f, 0.0f, sine, cosine, 0.0f);
 }
 
-void fn_8040B138(Fn8040Matrix34 *matrix, float angle) {
+Fn8040Matrix34 fn_8040B138(float angle) {
     float sine;
     float cosine;
     fn_80031568(&sine, &cosine, angle);
-    matrix->Set(cosine, 0.0f, sine, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -sine, 0.0f, cosine, 0.0f);
+    return Fn8040Matrix34(cosine, 0.0f, sine, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -sine, 0.0f, cosine,
+                          0.0f);
 }
 
 void fn_8040B0C0(Fn8040Matrix34 *matrix, float angle) {
