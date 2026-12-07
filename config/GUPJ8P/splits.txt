@@ -154,6 +154,13 @@ Game/PlayerBehaviorOttotto.cpp:
 	.sdata      start:0x805E49F8 end:0x805E4A08
 	.sdata2     start:0x805F2E88 end:0x805F2E94
 
+Game/PlayerBehaviorStream.cpp:
+	.text       start:0x8008FA7C end:0x8008FD00
+	.rodata     start:0x804B1490 end:0x804B14D8
+	.data       start:0x80521150 end:0x80521180
+	.sdata      start:0x805E4AB8 end:0x805E4AD0
+	.sdata2     start:0x805F2F30 end:0x805F2F40
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096E18 end:0x80096E50
 
