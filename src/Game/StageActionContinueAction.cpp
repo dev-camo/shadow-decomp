@@ -1,0 +1,135 @@
+/* StageAction::ContinueAction (file name inferred from the namespace/class name). Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/EffectManagerPJS.h"
+#include "Game/Gadget.h"
+#include "Game/GetTaskGroup.h"
+#include "Game/PlayerManage.h"
+#include "Game/Singleton.h"
+#include "Game/StageAction.h"
+#include "Game/TPjsEventActionManager.h"
+#include "Game/TStageInitalizeTask.h"
+#include "Game/Task.h"
+#include "Game/UnkActor_800740E4.h"
+#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80044254.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_8006F754.h"
+#include "Game/UnkManager_80074470.h"
+#include "Game/UnkManager_80079808.h"
+#include "Game/UnkObject_800B74B4.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/UnkSwitchCounter_801660A0.h"
+#include "Game/fn_801A1FA0.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+
+extern "C" {
+void fn_8004851C(UnkRenderManager_800289B0 *manager);
+void fn_80074B58(UnkManager_8006F754 *manager);
+void fn_80074C10(UnkManager_8006F754 *manager);
+void fn_800CB654(UnkOwnerManager_800C9B84 *manager);
+void fn_800CB758(UnkOwnerManager_800C9B84 *manager);
+void fn_80165D4C(UnkSwitchCounter_801660A0 *counter);
+void fn_80178B80(UnkManager_80079808 *manager);
+}
+
+namespace StageAction {
+
+ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
+    UnkManager_80074470 *mgr = fn_80074470();
+    mgr->field_0x14 = 1;
+    fn_80173878(1.0f, 0, 1);
+    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    lbl_8057D6A0.field_0x1C = 0.0f;
+}
+
+ContinueAction::~ContinueAction() {
+    UnkManager_80074470 *mgr = fn_80074470();
+    mgr->field_0x14 = 0;
+    lbl_8057D6A0.field_0x1C = 1.0f;
+}
+
+void ContinueAction::fn_8017458C() {
+    switch (m_state) {
+    case 0:
+        if (fn_80044E10() == 1) {
+            fn_801FABE4(fn_80109D64());
+            Sonicteam::System::Singleton<
+                Effect::PJS::EffectManagerPJS,
+                Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
+                ->Clear();
+            Effect::RW3::UnkEffectRW3Param1 param =
+                Sonicteam::System::Singleton<
+                    Effect::PJS::EffectManagerPJS,
+                    Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
+                    ->fn_8042E034();
+            param.field_0x0 = 0;
+            Sonicteam::System::Singleton<
+                Effect::PJS::EffectManagerPJS,
+                Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
+                ->fn_8042E098(param);
+            fn_800CB758(fn_800C9B84());
+            fn_80074C10(fn_8006F754());
+            fn_80165D4C(UnkSwitchCounter_801660A0::GetInstance());
+            m_timer = 2;
+            m_state = 1;
+        }
+        break;
+    case 1:
+        if (m_timer-- < 0) {
+            if (fn_80178B5C(fn_80079808(), 0)->field_0x20 == 0) {
+                fn_800CB654(fn_800C9B84());
+                fn_80074470()->fn_80175EEC(11, true);
+            } else {
+                fn_80178B80(fn_80079808());
+#if defined(VERSION_GUPE8P)
+                fn_8006D6A8()->fn_8016DF7C();
+#endif
+                fn_80074B58(fn_8006F754());
+                fn_80176E84(true);
+                for (int i = 0; i < 2; ++i) {
+                    boost::weak_ptr<CharInfo> wp = fn_800A8B74(fn_80074194(), i);
+                    boost::shared_ptr<CharInfo> sp = wp.lock();
+                    if (sp) {
+                        fn_800B7EF8(boost::weak_ptr<CharInfo>(sp));
+                    }
+                }
+                m_timer = 2;
+                m_state = 2;
+            }
+        }
+        break;
+    case 2:
+        if (m_timer-- < 0) {
+            fn_800CB654(fn_800C9B84());
+            new TStageInitalizeTask(fn_801EB304(fn_8001C4F8(), 3), 2);
+            fn_80074470()->fn_80175EEC(2, true);
+            Sonicteam::System::Singleton<Unk801A2AF4,
+                                         Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
+                ->fn_801A24EC();
+#if !defined(VERSION_GUPE8P)
+            fn_8006D6A8()->fn_8016DF7C();
+#endif
+            fn_8004851C(fn_800289B0());
+            const UnkRecord_80176C3C *record =
+                fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
+            if (record != 0 && record->field_0x10 != 0) {
+                record->field_0x10();
+            }
+            lbl_8057D6A0.field_0x30 = 1.0f;
+            lbl_8057D6A0.field_0x24 = 1.0f;
+        }
+        break;
+    }
+}
+
+bool ContinueAction::fn_8013D37C() {
+    if (m_state == 2) {
+        return true;
+    }
+    return false;
+}
+
+} // namespace StageAction

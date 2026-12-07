@@ -5,6 +5,7 @@
 #include "layout_check.h"
 
 struct FlashbackEntry;
+class UnkSaveTask_802E3DBC;
 
 namespace StageAction {
 
@@ -132,14 +133,26 @@ CHECK_SIZEOF(RestartAction, 0xC);
 
 class ContinueAction : public IAction {
   public:
+    /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), sets
+     * lbl_8057D6A0.field_0xA8 flag and field_0x1C = 0.0f, and initializes m_state/m_timer = 0. */
     ContinueAction();
+    /* Unlocks stage action requests and restores lbl_8057D6A0.field_0x1C = 1.0f. */
     ~ContinueAction();
 
+    /* State 0: once fn_80044E10() == 1, clears messages/effects/owners/switch counter and enters
+     * state 1 (m_timer = 2).
+     * State 1: after countdown, if fn_80178B5C(fn_80079808(), 0)->field_0x20 == 0 (requires entry 0
+     * non-null) requests action 11; otherwise resets stage state (including fn_8006D6A8()->fn_8016DF7C()
+     * on USA), respawns players (0..1), and enters state 2 (m_timer = 2).
+     * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
+     * enemies (and calls fn_8006D6A8()->fn_8016DF7C() on Japan/PAL)/renderer, calls stage record
+     * callback field_0x10 if non-null, and sets lbl_8057D6A0.field_0x30 = field_0x24 = 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
+    /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80204398 */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ s32 m_state; /* name inferred; 0=fade, 1=reset, 2=init */
+    /* 0x8 */ s32 m_timer; /* name inferred; countdown ticks */
 
   private:
     ContinueAction(const ContinueAction &);
@@ -169,13 +182,24 @@ CHECK_SIZEOF(DeadAction, 0xC);
 
 class SaveAction : public IAction {
   public:
+    /* Stops sound via fn_801D522C(fn_80053164()) (requires live sound manager), locks stage action
+     * requests, starts fade-out (fn_80173878(1.0f, 0, 1)), and initializes m_state = 0 and
+     * m_started = false. */
     SaveAction();
     ~SaveAction();
 
+    /* Waits for fn_80044E10() == 1, loads "Save" message data via fn_8017792C, spawns
+     * UnkSaveTask_802E3DBC under fn_80046178()->m_levels[16] (requires fn_80046178() non-null), and
+     * sets m_started = true. Once started with m_state == 0, polls fn_802B8DF0(m_saveTask)
+     * (requires task allocation to succeed and the task tree to keep the borrowed m_saveTask and
+     * its inner object at offset 0x28 alive until this action marks m_saveTask finished via
+     * m_flags |= 1). In m_state != 0, polls fn_802E5810 on UnkManager_80117514 (requires its inner
+     * object to be live) before requesting action 16. */
     virtual void fn_8017458C(); /* 0x802E5C60 */
 
-    /* Unclassified storage in the original 0x10-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0x10 - 0x4];
+    /* 0x4 */ UnkSaveTask_802E3DBC *m_saveTask; /* name inferred; borrowed task pointer */
+    /* 0x8 */ s32 m_state;                      /* name inferred; 0=saving, 1=finishing */
+    /* 0xC */ bool m_started;                   /* name inferred */
 
   private:
     SaveAction(const SaveAction &);
