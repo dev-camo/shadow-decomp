@@ -204,7 +204,8 @@ struct UnkGlobal_8057D6A0 {
     /* 0xCC */ s32 field_0xCC;
     /* 0xD0 */ u8 field_0xD0;
     /* Saved and cleared by StageAction::GoalAction::GoalAction, set before events/exit, and
-     * restored in ~GoalAction (meaning unknown). */
+     * restored in ~GoalAction; also cleared by StageAction::ShowAction::ShowAction and set to 1
+     * in ~ShowAction (meaning unknown). */
     /* 0xD1 */ u8 field_0xD1;
     /* 0xD2 */ u8 field_0xD2[0xD4 - 0xD2];
     /* Twenty flag inputs visited by StageAction::GoalAction::fn_80204D00 (indices 0..19) and

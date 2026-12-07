@@ -1,0 +1,229 @@
+/* StageAction::ShowAction (file name inferred from the namespace/class name). Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/StageActionShowAction.h"
+#include "Game/CSD/csdmProject.h"
+#include "Game/CSD/csdmScene.h"
+#include "Game/TGameInfomation.h"
+#include "Game/TPjsEventActionManager.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/UnkManager_80044254.h"
+#include "Game/UnkManager_80074470.h"
+#include "Game/UnkObject_8003F8D4.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+using Chao::CSD::CProject;
+using Chao::CSD::CScene;
+using Chao::CSD::RCPtr;
+
+extern "C" {
+/* Returns obj->field_0x0 when non-null, otherwise null; requires obj non-null. */
+TPjsEventActionManager *fn_80348F40(UnkObject_801723E0 *obj);
+}
+
+static inline const char *ResolveCsdName(UnkObject_8003F8D4 *obj, const char *name) {
+    (void)obj;
+    return fn_800C02CC(name);
+}
+
+static inline bool IsScenePaused(const CScene *scene) {
+    return scene->m_paused != 0;
+}
+
+namespace StageAction {
+
+ShowAction::ShowAction() : m_state(0) {
+    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    fn_801D4FBC(fn_80053164(), 1);
+    lbl_8057D6A0.field_0x60.field_0x0 = 0;
+    lbl_8057D6A0.field_0xD1 = 0;
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
+    m_project = new CProject();
+    if (m_project != 0) {
+        fn_800422A8(m_project, ResolveCsdName(fn_8003F8D4(), "CsdFiles/2P_Start"));
+        m_project->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/2P_Start", 0));
+        m_project->fn_8036D598(0);
+    }
+    lbl_8057D6A0.field_0x148 = 0;
+    fn_801D522C(fn_80053164());
+}
+
+ShowAction::~ShowAction() {
+    fn_801D4EA0(fn_80053164());
+    lbl_8057D6A0.field_0xD1 = 1;
+    if (m_project != 0) {
+        delete m_project;
+    }
+    lbl_8057D6A0.field_0x148 = 1;
+    fn_801D524C(fn_80053164(), "sng_stg0800.adx");
+}
+
+} // namespace StageAction
+
+extern "C" TPjsEventActionManager *fn_80348F40(UnkObject_801723E0 *obj) {
+    return obj->field_0x0 != 0 ? obj->field_0x0 : 0;
+}
+
+namespace StageAction {
+
+void ShowAction::fn_8017458C() {
+    RCPtr<CScene> scene;
+    switch (m_state) {
+    case 0: {
+        int eventId;
+        switch (lbl_8057D6A0.field_0x13C) {
+        case 0xE:
+            eventId = 0x3B6;
+            break;
+        case 0xF:
+            eventId = 0x3D2;
+            break;
+        case 0x10:
+            eventId = 0x3D0;
+            break;
+        case 0x11:
+            eventId = 0x3CA;
+            break;
+        case 0x12:
+            eventId = 0x3CE;
+            break;
+        case 0x13:
+            eventId = 0x3CC;
+            break;
+        default:
+            eventId = 0x3B6;
+            break;
+        }
+        fn_8017430C(fn_801723E0(), eventId);
+        TPjsEventActionManager *ev = fn_80348F40(fn_801723E0());
+        ev->field_0x4C = 0;
+        m_state = 1;
+        m_sceneStarted = false;
+        fn_8034888C(0);
+        break;
+    }
+    case 1:
+        if (!m_sceneStarted) {
+            if (fn_801723E0()->field_0x0 != 0 && fn_80044E10() != 0) {
+                break;
+            }
+            scene = m_project->GetScene("Start");
+            if (scene.Get() != 0) {
+                scene.Get()->SetMotion("1P");
+                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene.Get()->SetFrame(scene.Get()->GetMotionStart("1P"));
+                scene.Get()->Resume();
+            }
+            m_sceneStarted = true;
+        } else if (fn_801723E0()->field_0x0 == 0) {
+            int eventId;
+            switch (lbl_8057D6A0.field_0x140) {
+            case 0xE:
+                eventId = 0x3B6;
+                break;
+            case 0xF:
+                eventId = 0x3D2;
+                break;
+            case 0x10:
+                eventId = 0x3D0;
+                break;
+            case 0x11:
+                eventId = 0x3CA;
+                break;
+            case 0x12:
+                eventId = 0x3CE;
+                break;
+            case 0x13:
+                eventId = 0x3CC;
+                break;
+            default:
+                eventId = 0x3B6;
+                break;
+            }
+            fn_8017430C(fn_801723E0(), eventId);
+            TPjsEventActionManager *ev = fn_80348F40(fn_801723E0());
+            ev->field_0x4C = 1;
+            m_state = 2;
+            m_sceneStarted = false;
+            fn_8034888C(1);
+        }
+        break;
+    case 2:
+        if (!m_sceneStarted) {
+            if (fn_801723E0()->field_0x0 != 0 && fn_80044E10() != 0) {
+                break;
+            }
+            scene = m_project->GetScene("Start");
+            if (scene.Get() != 0) {
+                scene.Get()->SetMotion("2P");
+                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene.Get()->SetFrame(scene.Get()->GetMotionStart("2P"));
+                scene.Get()->Resume();
+            }
+            m_sceneStarted = true;
+        } else if (fn_801723E0()->field_0x0 == 0) {
+            fn_80173834(0.0f, 1);
+            lbl_8057D6A0.field_0x1C = 1.0f;
+            lbl_8057D6A0.field_0x60.field_0x0 = 1;
+            lbl_8057D6A0.field_0x60.field_0x4[0] = 0;
+            lbl_8057D6A0.field_0x60.field_0x4[1] = 1;
+            m_state = 3;
+            m_sceneStarted = false;
+            fn_801D4EA0(fn_80053164());
+        }
+        break;
+    case 3:
+        scene = m_project->GetScene("Start");
+        if (!m_sceneStarted) {
+            if (fn_80044E10() != 0) {
+                break;
+            }
+            scene = m_project->GetScene("Start");
+            if (scene.Get() != 0) {
+                scene.Get()->SetMotion("Start");
+                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene.Get()->SetFrame(scene.Get()->GetMotionStart("Start"));
+                scene.Get()->Resume();
+            }
+            m_sceneStarted = true;
+        } else if (IsScenePaused(scene.operator->())) {
+            m_state = 4;
+        }
+        break;
+    case 4:
+        fn_80074470()->fn_80175EEC(3, true);
+        break;
+    }
+    if (m_project != 0 && m_sceneStarted) {
+        m_project->fn_8036DAD4();
+    }
+}
+
+void ShowAction::OnDraw(RednerDrawArgs &args) {
+    if (m_project == 0 || !m_sceneStarted) {
+        return;
+    }
+    m_project->Draw();
+}
+
+void ShowAction::fn_8034888C(int player) {
+    if (lbl_8057D6A0.field_0x130 == 0) {
+        switch (player) {
+        case 0:
+            fn_801D51A0(fn_80053164(), 0x1B, -1, -1);
+            break;
+        case 1:
+            fn_801D51A0(fn_80053164(), 0x1D, -1, -1);
+            break;
+        }
+    } else if (lbl_8057D6A0.field_0x144 == player) {
+        fn_801D51A0(fn_80053164(), 0x1E, -1, -1);
+    } else {
+        fn_801D51A0(fn_80053164(), 0x20, -1, -1);
+    }
+}
+
+} // namespace StageAction

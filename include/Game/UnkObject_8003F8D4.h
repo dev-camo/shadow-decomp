@@ -25,6 +25,12 @@ UnkObject_8003F8D4 *fn_8003F8D4(void);
  * type is inferred). It takes no object: TGiPause calls fn_8003F8D4 before each call and discards
  * the result, as a call of a static member function through the object compiles (inferred). */
 int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
+/* When project is non-null, opens name via fn_80051810 and tests it through fn_800371D8(); if
+ * present, creates a '.RWT' (0x2E525754) texture list, loads the resolved path with
+ * CTexList::LoadFile, attaches it to project via CProject::SetTexList, releases the handle via
+ * fn_80051830, and returns true; otherwise returns false (return type bool inferred from 0/1
+ * returns). */
+bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
 /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns the
  * buffer (behaviour inferred from its body, which reads neither object nor arg2; the callers pass
  * 1 as arg2). */

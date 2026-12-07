@@ -286,21 +286,7 @@ class TryAgainAction : public IAction {
 };
 CHECK_SIZEOF(TryAgainAction, 0xC);
 
-class ShowAction : public IAction {
-  public:
-    ShowAction();
-    ~ShowAction();
-
-    virtual void fn_8017458C(); /* 0x8034897C */
-
-    /* Unclassified storage in the original 0x18-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0x18 - 0x4];
-
-  private:
-    ShowAction(const ShowAction &);
-    ShowAction &operator=(const ShowAction &);
-};
-CHECK_SIZEOF(ShowAction, 0x18);
+/* StageAction::ShowAction is declared in Game/StageActionShowAction.h. */
 
 class FlashbackAction : public IAction {
   public:
