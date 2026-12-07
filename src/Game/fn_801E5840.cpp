@@ -54,6 +54,8 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E29CC.h"
 #include "Game/UnkObject_801E59B8.h"
+#include "Game/UnkObject_802B585C.h"
+#include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkPtrList_80028B30.h"
@@ -126,39 +128,6 @@ class UnkObject_802BF214 {
     /* 0x8 */ u8 field_0x8[0xC - 0x8];
 };
 CHECK_SIZEOF(UnkObject_802BF214, 0xC);
-
-/* The object of the pointer at UnkObject_802B7534::field_0x8 (placeholder name after the
- * pointer's destructor copy at 0x801E5EBC; nothing else is known). */
-class UnkData_801E5EBC;
-
-/* The constructor (0x802B7534) constructs the pointer at 0x8 and stores 1 in the word at 0x0. */
-class UnkObject_802B7534 {
-  public:
-    UnkObject_802B7534();
-
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ u8 field_0x4[0x8 - 0x4];
-    /* 0x8 */ boost::shared_ptr<UnkData_801E5EBC> field_0x8;
-};
-CHECK_SIZEOF(UnkObject_802B7534, 0x10);
-
-/* An element of UnkObject_802B585C's vector (placeholder name after its destroy copy at
- * 0x801E7064): the vector's clear (0x801E7004) steps by 0x10 bytes and destroys each element
- * with the string's destructor at offset 0. */
-struct UnkEntry_801E7064 {
-    /* 0x0 */ UnkString_8004F888 field_0x0;
-    /* 0xC */ u8 field_0xC[0x10 - 0xC];
-};
-CHECK_SIZEOF(UnkEntry_801E7064, 0x10);
-
-/* The constructor (0x802B585C) constructs the vector and reserves 4 elements. */
-class UnkObject_802B585C {
-  public:
-    UnkObject_802B585C();
-
-    /* 0x0 */ std::vector<UnkEntry_801E7064> field_0x0;
-};
-CHECK_SIZEOF(UnkObject_802B585C, 0xC);
 
 class UnkGadgetOwner_800C9CD0;
 
