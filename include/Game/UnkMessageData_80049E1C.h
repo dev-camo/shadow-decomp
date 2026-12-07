@@ -5,26 +5,27 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The object that fn_80049E1C and fn_80049BC0 search (placeholder name; the original class is
- * unknown). UnkManager_80109D64 holds a weak pointer to it. Only the float at 0x64 is mapped and
- * the size is not known. */
+/* The 0x74-byte object that fn_80049E1C and fn_80049BC0 search (placeholder name; the original
+ * class is unknown). UnkManager_80109D64 holds a weak pointer to it. Only the float at 0x64 is
+ * mapped; StageSequence::PlayHard allocates 0x74 bytes via the constructor at USA 0x8004ABD0 and
+ * destroys it via USA 0x8004AB88. */
 class UnkMessageData_80049E1C {
   public:
+    UnkMessageData_80049E1C(const char *name, bool arg1);
+    ~UnkMessageData_80049E1C();
+
     /* 0x00 */ u8 field_0x0[0x64];
     /* folderPause stores a constant here before it calls fn_80049BC0 (meaning unknown). */
     /* 0x64 */ float field_0x64;
+    /* 0x68 */ u8 field_0x68[0x74 - 0x68];
 
   private:
-    /* Reconstruction safeguards: the view covers only a prefix of the object, whose native
-     * constructor, destructor and copy contract are not recovered, so construction, copying,
-     * assignment and destruction are declared private and left undefined. */
-    UnkMessageData_80049E1C();
+    /* Copy contract is not recovered, so copying and assignment are declared private and left
+     * undefined. */
     UnkMessageData_80049E1C(const UnkMessageData_80049E1C &);
     UnkMessageData_80049E1C &operator=(const UnkMessageData_80049E1C &);
-    ~UnkMessageData_80049E1C();
 };
-/* Checks only the mapped prefix, not the object's size. */
-CHECK_SIZEOF(UnkMessageData_80049E1C, 0x68);
+CHECK_SIZEOF(UnkMessageData_80049E1C, 0x74);
 
 /* An entry that fn_80049BC0 finds (placeholder name; 0x14 bytes, layout not recovered). */
 struct UnkMessageEntry_80049BC0;

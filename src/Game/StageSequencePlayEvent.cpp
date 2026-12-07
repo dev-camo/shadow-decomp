@@ -14,12 +14,13 @@ struct Phase::Impl {
     bool UnkSlot1();
     void UnkSlot2();
 
-    /* 0x0 */ boost::shared_ptr<StageManager> m_stage; /* name inferred */
+    /* 0x0 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::PlayEvent::Phase::Impl, 0x8);
 
 Phase::Impl::Impl()
-    : m_stage(boost::shared_ptr<StageManager>(new StageManager(lbl_80584720.field_0x08, false))) {}
+    : m_stage(
+          boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x08, false))) {}
 
 /* Matching workaround: #pragma auto_inline on/reset around Impl::~Impl() keeps
  * boost::checked_delete<Impl> out of line under -inline noauto (without it,

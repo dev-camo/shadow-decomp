@@ -10,7 +10,7 @@ namespace PlayEvent {
 
 /* StageSequence::PlayEvent::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
  * 0x8-byte phase that runs an event stage (lbl_80584720.field_0x08) via an opaque 0x8-byte Impl
- * holding a boost::shared_ptr<StageManager>. */
+ * holding a boost::shared_ptr<StageBase::Base> (populated with a StageManager). */
 class Phase : public StageSequenceBase {
   public:
     struct Impl;

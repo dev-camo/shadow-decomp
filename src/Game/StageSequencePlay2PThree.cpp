@@ -18,10 +18,10 @@ struct Phase::Impl {
     void UnkSlot2();
     void StartSet();
 
-    /* 0x00 */ boost::shared_ptr<StageManager> m_stage; /* name inferred */
-    /* 0x08 */ s32 m_round;                             /* name inferred */
-    /* 0x0C */ s32 m_stageOrder[3];                     /* name inferred */
-    /* 0x18 */ bool m_isFirstSet;                       /* name inferred */
+    /* 0x00 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
+    /* 0x08 */ s32 m_round;                                /* name inferred */
+    /* 0x0C */ s32 m_stageOrder[3];                        /* name inferred */
+    /* 0x18 */ bool m_isFirstSet;                          /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::Play2PThree::Phase::Impl, 0x1C);
 
@@ -50,7 +50,7 @@ bool Phase::Impl::UnkSlot1() {
     case 5:
         if (m_round < 3) {
             m_stage.reset();
-            m_stage = boost::shared_ptr<StageManager>(
+            m_stage = boost::shared_ptr<StageBase::Base>(
                 new StageManager(lbl_80584720.field_0x10[m_stageOrder[m_round]], false));
             fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
             m_round++;
@@ -113,7 +113,7 @@ void Phase::Impl::StartSet() {
     }
 
     m_stage.reset();
-    m_stage = boost::shared_ptr<StageManager>(
+    m_stage = boost::shared_ptr<StageBase::Base>(
         new StageManager(lbl_80584720.field_0x10[m_stageOrder[0]], false));
     fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
     m_round = 1;

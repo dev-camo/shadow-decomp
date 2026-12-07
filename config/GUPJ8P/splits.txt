@@ -3524,6 +3524,14 @@ Game/ElecCircuitColli.cpp:
 	.sbss       start:0x805F1300 end:0x805F1310
 	.sdata2     start:0x805FA690 end:0x805FA6A8
 
+Game/StageSequencePlayHard.cpp:
+	.text       start:0x80354D64 end:0x803556F8
+	.rodata     start:0x80512FC8 end:0x80513010
+	.data       start:0x8055FC88 end:0x8055FD08
+	.sdata      start:0x805EE068 end:0x805EE078
+	.sbss       start:0x805F1430 end:0x805F1440
+	.sdata2     start:0x805FAB88 end:0x805FAB90
+
 Game/CSD/csdMatrix.cpp:
 	.text       start:0x8035FE50 end:0x80360B5C
 	.rodata     start:0x80513588 end:0x805135A8

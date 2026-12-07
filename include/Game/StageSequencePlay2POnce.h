@@ -10,7 +10,7 @@ namespace Play2POnce {
 
 /* StageSequence::Play2POnce::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
  * 0x8-byte phase that runs single-match 2P stages via an opaque 0x8-byte Impl holding a
- * boost::shared_ptr<StageManager>. */
+ * boost::shared_ptr<StageBase::Base> holding a StageManager. */
 class Phase : public StageSequenceBase {
   public:
     struct Impl;

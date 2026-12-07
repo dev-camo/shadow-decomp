@@ -1,8 +1,11 @@
 #ifndef GAME_UNKMANAGER_80117514_H
 #define GAME_UNKMANAGER_80117514_H
 
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+class UnkMessageData_80049E1C;
 
 /* The 0x38-byte object that UnkManager_80117514 owns (placeholder name after its constructor at
  * 0x802E5B74); its layout is not mapped here. */
@@ -36,6 +39,13 @@ bool fn_802E5810(UnkManager_80117514 *manager);
  * the table unchecked at 0x802E591C (USA). The manager's first word must point to the object. TPauseManager passes 0x13 and 0x14 with its pad index and 0,
  * and acts on the results 1 and 2. */
 int fn_802E58B4(UnkManager_80117514 *manager, int id, int arg2, int arg3);
+/* Forwards manager->field_0x0 to fn_801FB040 (USA 0x802E5958; requires manager and
+ * manager->field_0x0 to be non-null). */
+void fn_802E5958(UnkManager_80117514 *manager);
+/* Forwards manager->field_0x0 and message to fn_801FB140 (USA 0x802E597C; requires manager and
+ * manager->field_0x0 to be non-null). */
+void fn_802E597C(UnkManager_80117514 *manager,
+                 const boost::weak_ptr<UnkMessageData_80049E1C> &message);
 }
 
 #if !defined(VERSION_GUPE8P)
