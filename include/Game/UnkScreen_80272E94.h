@@ -3,16 +3,40 @@
 
 #include "layout_check.h"
 
+/* 2D integer point and size stored in UnkRect_80272E94 (constructor USA 0x80045EFC; placeholder
+ * names, member names inferred). */
+struct UnkPoint_80272EDC {
+#ifdef __cplusplus
+    UnkPoint_80272EDC(int x_, int y_) : x(x_), y(y_) {}
+    UnkPoint_80272EDC(const UnkPoint_80272EDC &other) : x(other.x), y(other.y) {}
+#endif
+    /* 0x0 */ int x;
+    /* 0x4 */ int y;
+};
+CHECK_SIZEOF(UnkPoint_80272EDC, 0x8);
+
+struct UnkSize_80272EDC {
+#ifdef __cplusplus
+    UnkSize_80272EDC(int w_, int h_) : w(w_), h(h_) {}
+    UnkSize_80272EDC(const UnkSize_80272EDC &other) : w(other.w), h(other.h) {}
+#endif
+    /* 0x0 */ int w;
+    /* 0x4 */ int h;
+};
+CHECK_SIZEOF(UnkSize_80272EDC, 0x8);
+
 /* A rectangle (placeholder name; the original type is unknown). Each record of the table of
  * 0x30-byte records at 0x80584104 in the USA release holds two of them, at 0x8 and 0x18;
  * GiHPGaugeEnemyImpl compares projected screen coordinates with the first, so the records are
- * taken to describe screens (meaning inferred). The member names are inferred from the sums that
- * fn_80063018 and fn_80063008 return. */
+ * taken to describe screens (meaning inferred). The member names are inferred from fn_80045EFC
+ * and the sums that fn_80063018 and fn_80063008 return. */
 struct UnkRect_80272E94 {
-    /* 0x0 */ int x;
-    /* 0x4 */ int y;
-    /* 0x8 */ int width;
-    /* 0xC */ int height;
+#ifdef __cplusplus
+    UnkRect_80272E94(const UnkPoint_80272EDC &pos_, const UnkSize_80272EDC &size_);
+    UnkRect_80272E94(const UnkRect_80272E94 &other) : pos(other.pos), size(other.size) {}
+#endif
+    /* 0x0 */ UnkPoint_80272EDC pos;
+    /* 0x8 */ UnkSize_80272EDC size;
 };
 CHECK_SIZEOF(UnkRect_80272E94, 0x10);
 
@@ -21,10 +45,15 @@ CHECK_SIZEOF(UnkRect_80272E94, 0x10);
  * the entry index that fn_8000F654 projects with. */
 extern int lbl_805F0170;
 
+/* Full-screen dimensions (width, height) in .sbss (USA 0x805F0160; placeholder name), initialized
+ * by an earlier static constructor (USA 0x80272BB4). */
+extern UnkSize_80272EDC g_screenSize_805F0160;
+
 /* The names, the const qualifiers and the parameter types are not known (inferred); the behaviour
  * comes from the bodies. */
 extern "C" {
-/* Return the addresses of the rectangles 0x8 and 0x18 bytes into the table record of screen. */
+/* Return the addresses of the rectangles 0x8 and 0x18 bytes into the 5-entry screen table record
+ * for screen (requires 0 <= screen < 5). */
 UnkRect_80272E94 *fn_80272E94(int screen);
 UnkRect_80272E94 *fn_80272E7C(int screen);
 /* Return rect's x and its y (0x8000F850 and 0x8000F858 in the USA release). */
