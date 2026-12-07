@@ -6,14 +6,6 @@
 #include "Game/UnkManager_80074470.h"
 #include <dolphin/types.h>
 
-extern "C" {
-/* Lazily returns the static manager pointer at USA .sbss 0x805EF3E8 (never null). */
-void *fn_80178678(void);
-/* Queries UnkManager_801D3140 and requests stage action 4 when active (USA 0x8025DBC0; manager
- * must be non-null). */
-void fn_8025DBC0(void *manager, int arg1);
-}
-
 /* Stage init state read by InitAction::fn_8017458C and set to 1 by fn_80176C84.cpp. */
 s32 lbl_805EFC20;
 
