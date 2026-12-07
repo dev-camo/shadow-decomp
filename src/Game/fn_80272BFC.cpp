@@ -29,13 +29,17 @@ class UnkSubRaster_80272CB4 {
   public:
     /* For screen == 0, borrows fn_8000DCC0()->field_0x4 and field_0xC (not destroyed in the
      * destructor). For non-zero screen (requires 0 < screen < 5 and fn_8000DCC0() non-null with
-     * valid parent rasters at field_0x8 and field_0xC), creates sub-rasters clipped to
-     * *fn_80272E94(screen) via fn_80489E74 / fn_80489DC4. */
+     * valid parent rasters at field_0x8 and field_0xC), allocates camera and z-buffer rasters via
+     * fn_80489E74 and binds them as sub-rasters clipped to *fn_80272E94(screen) via fn_80489DC4.
+     * Both fn_80489E74 allocations must succeed (their results are passed directly to fn_80489DC4,
+     * which dereferences the destination raster), and both fn_80489DC4 bindings must succeed for a
+     * usable camera pair (their return values are ignored). Both the borrowed screen-0 rasters and
+     * the parent rasters backing split-screen sub-rasters must outlive camera use. */
     UnkSubRaster_80272CB4(int screen);
     /* For screen != 0, destroys m_frameBuffer and m_zBuffer via fn_80489BDC when m_frameBuffer is
-     * non-null (both sub-raster allocations in the constructor are assumed to succeed or fail
-     * together; instances with screen != 0 must not be copied), then clears both pointers. Callers
-     * must not leave the camera pointing at destroyed sub-rasters after destruction. */
+     * non-null (instances with screen != 0 own their sub-raster handles and must not be copied),
+     * then clears both pointers. Callers must not leave the camera pointing at destroyed
+     * sub-rasters after destruction. */
     ~UnkSubRaster_80272CB4();
     /* Installs m_frameBuffer and m_zBuffer on fn_8000DCC0()->field_0x0 (requires fn_8000DCC0()
      * and field_0x0 non-null). */
@@ -55,9 +59,10 @@ int fn_80272EC0(int mode, int index);
 /* Returns the player/slot index (field_0x0) of screen table entry `screen` (requires
  * 0 <= screen < 5). */
 int fn_80272EAC(int screen);
-/* Computes the 2D HUD/aspect scale for `screen`: writes (1.0f, 1.0f) when screen == -1, or
- * s_screens[screen].scale * s_aspectScale (further scaled by 1.25f via fn_80033934 when
- * screen != 0; requires 0 <= screen < 5 and out non-null). */
+/* Computes the 2D HUD/aspect scale for `screen`. Requires `out` non-null (written unconditionally,
+ * including for screen == -1). Writes (1.0f, 1.0f) when screen == -1; otherwise requires
+ * 0 <= screen < 5 and writes s_screens[screen].scale * s_aspectScale (further scaled by 1.25f via
+ * fn_80033934 when screen != 0). */
 void fn_80272DB0(Fn8040Vector2 *out, int screen);
 }
 
@@ -144,8 +149,8 @@ void fn_80272DB0(Fn8040Vector2 *out, int screen) {
 UnkSubRaster_80272CB4::UnkSubRaster_80272CB4(int screen)
     : m_screen(screen), m_frameBuffer(0), m_zBuffer(0) {
     if (m_screen != 0) {
-        m_frameBuffer = fn_80489E74(0, 0, 0, 2);
-        m_zBuffer = fn_80489E74(0, 0, 0, 1);
+        m_frameBuffer = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERA);
+        m_zBuffer = fn_80489E74(0, 0, 0, rwRASTERTYPEZBUFFER);
         RwRect rwRect = ToRwRect(*fn_80272E94(m_screen));
         fn_80489DC4(m_frameBuffer, fn_8000DCC0()->field_0x8, &rwRect);
         fn_80489DC4(m_zBuffer, fn_8000DCC0()->field_0xC, &rwRect);
