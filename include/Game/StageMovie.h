@@ -17,14 +17,15 @@ class StageMovie : public StageBase::Base {
     class SubtitlePlayer;
 
     /* Constructs a movie playback session for path (must be a NUL-terminated string of at most 31
-     * bytes matching "E%04d.sfd": copied into m_filename[32] via strcpy unchecked, and both
-     * SubtitlePlayer and StartMovie ignore the sscanf(path, "E%04d.sfd", ...) return value and
-     * subsequently use the scanned event ID; non-matching paths leave eventId/m_eventId
-     * uninitialized). Initializes m_startDelay = 2, m_unskippable = true, m_state = 0, allocates
-     * the 0xC-byte SubtitlePlayer (loading "Movie" message data and "event/event%04d.scr"; Draw()
-     * requires m_subtitles non-null and any loaded script buffer to contain `count` complete
-     * 0x80-byte entries starting at offset 0x188), calls fn_802BEB90(), and sets
-     * fn_80109D64()->field_0x2D = 1 (requires fn_80109D64() non-null). */
+     * bytes; intended format "E%04d.sfd"). path is copied into m_filename[32] via strcpy unchecked,
+     * and both SubtitlePlayer and StartMovie call sscanf(path, "E%04d.sfd", ...) without checking
+     * its return value, leaving eventId/m_eventId uninitialized when the scan makes no assignment
+     * (callers must pass a path for which the scan assigns the event ID). Initializes m_startDelay
+     * = 2, m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading
+     * "Movie" message data and "event/event%04d.scr"; Draw() requires m_subtitles non-null and any
+     * loaded script buffer to contain `count` complete 0x80-byte entries starting at offset 0x188),
+     * calls fn_802BEB90(), and sets fn_80109D64()->field_0x2D = 1 (requires fn_80109D64()
+     * non-null). */
     explicit StageMovie(const char *path);
     /* Marks any live TMovieManager finished (m_flags |= 1), clears fn_80109D64()->field_0x2D = 0,
      * destroys m_subtitles (freeing any loaded script and calling fn_801FAFFC(fn_80109D64())), and
