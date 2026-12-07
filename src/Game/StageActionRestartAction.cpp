@@ -32,7 +32,6 @@ void fn_800CB798(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager);
 void fn_80165D4C(UnkSwitchCounter_801660A0 *counter);
 void fn_80178C54(UnkManager_80079808 *manager, int arg1);
-void fn_80336FE4(u32 *timer);
 }
 
 namespace StageAction {

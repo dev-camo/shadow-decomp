@@ -260,6 +260,10 @@ void fn_802039D0(UnkRecord_802039C8 *record, bool value);
 /* Writes static_cast<u8>(value) to count consecutive bytes starting at dst (USA 0x800CBBFC;
  * returns immediately when count == 0). */
 void fn_800CBBFC(u8 *dst, int value, u32 count);
+/* Resets the timer record starting at timer (for example &lbl_8057D6A0.field_0x88), storing 0 to
+ * +0x8 (field_0x90) and 0.0f to +0xC (field_0x94) (USA 0x80336FE4; requires at least 0x10 writable
+ * bytes starting at timer). */
+void fn_80336FE4(void *timer);
 }
 
 /* A float -7 in .sdata2 (USA (GUPE8P) 0x805F1C08; name, meaning and defining file unknown).

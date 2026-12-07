@@ -20,7 +20,6 @@ void fn_80336F98(void *timer);
 void fn_80336FB4(void *timer);
 void fn_80336FC0(void *timer, float duration);
 void fn_80336FD0(void *timer);
-void fn_80336FE4(void *timer);
 }
 
 static inline const UnkRecord_80176C3C *GetStageRecord(UnkObject_800B74B4 *object, int index) {
