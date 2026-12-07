@@ -1,0 +1,358 @@
+/* StageAction::Result2PAction (file name inferred from the namespace/class name). Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/StageActionResult2PAction.h"
+#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdmProject.h"
+#include "Game/CSD/csdmScene.h"
+#include "Game/PlayerManage.h"
+#include "Game/TGameInfomation.h"
+#include "Game/TPjsEventActionManager.h"
+#include "Game/UnkFileManager_800371D8.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/UnkManager_80044254.h"
+#include "Game/UnkManager_80074470.h"
+#include "Game/UnkManager_80079808.h"
+#include "Game/UnkObject_8003A52C.h"
+#include "Game/UnkObject_8003F8D4.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/fn_80204874.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+using Chao::CSD::CProject;
+using Chao::CSD::CScene;
+using Chao::CSD::CTexList;
+using Chao::CSD::RCPtr;
+
+namespace StageAction {
+
+Result2PAction::Result2PAction() {
+    fn_800A8D48(fn_80074194());
+    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    m_savedField0xD1 = lbl_8057D6A0.field_0xD1;
+    UnkManager_80074470 *mgr = fn_80074470();
+    mgr->field_0x14 = 1;
+    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Result2PAction::OnDraw, this, _1));
+    m_project = 0;
+
+    UnkFileRequest_80045044 req;
+    req.path = fn_800C02CC("csdFiles/2P_Result");
+    req.data = 0;
+    req.field_0x8 = 0;
+    req.userData = this;
+    req.callback = &Result2PAction::OnTexListLoaded;
+    fn_80045044(fn_800371D8(), &req, 1);
+    m_texListData = 0;
+    m_texListSize = 0;
+    m_texListLoadFailed = false;
+
+    req.path = fn_800423B8(fn_8003F8D4(), "csdFiles/2P_Result", 0);
+    req.data = 0;
+    req.field_0x8 = 0;
+    req.userData = this;
+    req.callback = &Result2PAction::OnProjectLoaded;
+    fn_80045044(fn_800371D8(), &req, 1);
+    m_projectData = 0;
+    m_projectSize = 0;
+    m_projectLoadFailed = false;
+
+    boost::shared_ptr<CharInfo> p0 = fn_800A8C54(fn_80074194(), 0).lock();
+    boost::shared_ptr<CharInfo> p1 = fn_800A8C54(fn_80074194(), 1).lock();
+    if (p0.get() != 0 && p1.get() != 0) {
+        bool dead0 = fn_800B77A0(p0);
+        bool dead1 = fn_800B77A0(p1);
+        if (!dead0 && !dead1) {
+            s32 rings0 = fn_8016F280(&fn_80178B5C(fn_80079808(), 0)->field_0x28);
+            s32 rings1 = fn_8016F280(&fn_80178B5C(fn_80079808(), 1)->field_0x28);
+            if (rings0 == rings1) {
+                lbl_8057D6A0.field_0x144 = -1;
+                m_result = 0;
+            } else if (rings0 < rings1) {
+                lbl_8057D6A0.field_0x130++;
+                lbl_8057D6A0.field_0x138++;
+                lbl_8057D6A0.field_0x144 = 1;
+                m_result = 1;
+            } else {
+                lbl_8057D6A0.field_0x130++;
+                lbl_8057D6A0.field_0x134++;
+                lbl_8057D6A0.field_0x144 = 0;
+                m_result = 1;
+            }
+            m_state = 0;
+        } else if (dead0 && dead1) {
+            lbl_8057D6A0.field_0x144 = -1;
+            m_result = 0;
+            m_state = 2;
+        } else if (dead0) {
+            lbl_8057D6A0.field_0x130++;
+            lbl_8057D6A0.field_0x138++;
+            lbl_8057D6A0.field_0x144 = 1;
+            m_result = 1;
+            m_state = 4;
+            m_timer = 1.0f;
+        } else {
+            lbl_8057D6A0.field_0x130++;
+            lbl_8057D6A0.field_0x134++;
+            lbl_8057D6A0.field_0x144 = 0;
+            m_result = 1;
+            m_state = 4;
+            m_timer = 1.0f;
+        }
+    }
+}
+
+Result2PAction::~Result2PAction() {
+    lbl_8057D6A0.field_0xD1 = m_savedField0xD1;
+    fn_800A8DFC(fn_80074194());
+    if (m_project != 0) {
+        delete m_project;
+    }
+    if (m_texListData != 0) {
+        fn_80049B34(m_texListData);
+    }
+    if (m_projectData != 0) {
+        fn_80049B34(m_projectData);
+    }
+}
+
+void Result2PAction::fn_8017458C() {
+    RCPtr<CScene> scene;
+    if (m_project != 0) {
+        m_project->fn_8036DAD4();
+    } else if (m_texListData != 0 && m_projectData != 0) {
+        m_project = new CProject();
+        RCPtr<CTexList> texList(Chao::CSD::CreateTexList(0x2E525754));
+        texList.Get()->LoadInDirectory(m_texListData, m_texListSize, 0);
+        m_project->SetTexList(texList);
+        m_project->Load(static_cast<const u32 *>(m_projectData), m_projectSize, 0);
+        m_project->fn_8036D598(0);
+        scene = m_project->GetScene("Result");
+        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetSpeed(0.0f);
+        scene = m_project->GetScene("TimeUp");
+        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetSpeed(0.0f);
+    }
+
+    m_timer -= lbl_8057D6A0.field_0x18;
+
+    switch (m_state) {
+    case 0:
+        if (m_project != 0) {
+            scene = m_project->GetScene("TimeUp");
+            scene.Get()->SetMotion("Default");
+            scene.Get()->SetSpeed(1.0f);
+            m_state = 1;
+        }
+        break;
+    case 1:
+        if (m_project->GetScene("TimeUp").Get()->m_paused) {
+            if (m_result == 0) {
+                m_state = 2;
+            } else {
+                fn_801D522C(fn_80053164());
+                lbl_8057D6A0.field_0xD1 = 0;
+                s32 winsNeeded = lbl_8057D6A0.field_0x12C / 2 + 1;
+                if (lbl_8057D6A0.field_0x134 == winsNeeded ||
+                    lbl_8057D6A0.field_0x138 == winsNeeded) {
+                    static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
+                    fn_80204874(&kWhite);
+                    m_result = 2;
+                } else {
+                    static const RwRGBA kBlack = {0, 0, 0, 0};
+                    fn_80204874(&kBlack);
+                }
+                fn_80173878(1.0f, 0, 1);
+                m_state = 5;
+            }
+        }
+        break;
+    case 2:
+        if (m_project != 0) {
+            scene = m_project->GetScene("Result");
+            scene.Get()->SetMotion("Draw");
+            scene.Get()->SetSpeed(1.0f);
+            m_state = 3;
+        }
+        break;
+    case 3:
+        if (m_project->GetScene("Result").Get()->m_paused) {
+            static const RwRGBA kBlack = {0, 0, 0, 0};
+            fn_80204874(&kBlack);
+            fn_80173878(1.0f, 0, 1);
+            m_state = 11;
+        }
+        break;
+    case 4:
+        if (m_timer < 0.0f) {
+            fn_801D522C(fn_80053164());
+            lbl_8057D6A0.field_0xD1 = 0;
+            s32 winsNeeded = lbl_8057D6A0.field_0x12C / 2 + 1;
+            if (lbl_8057D6A0.field_0x134 == winsNeeded || lbl_8057D6A0.field_0x138 == winsNeeded) {
+                static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
+                fn_80204874(&kWhite);
+                m_result = 2;
+            } else {
+                static const RwRGBA kBlack = {0, 0, 0, 0};
+                fn_80204874(&kBlack);
+            }
+            fn_80173878(1.0f, 0, 1);
+            m_state = 5;
+        }
+        break;
+    case 5:
+        if (fn_80044E10() == 1) {
+            int eventId;
+            switch (lbl_8057D6A0.field_0x13C[lbl_8057D6A0.field_0x144]) {
+            case 0xE:
+                eventId = 0x3B7;
+                break;
+            case 0xF:
+                eventId = 0x3D3;
+                break;
+            case 0x10:
+                eventId = 0x3D1;
+                break;
+            case 0x11:
+                eventId = 0x3CB;
+                break;
+            case 0x12:
+                eventId = 0x3CF;
+                break;
+            case 0x13:
+                eventId = 0x3CD;
+                break;
+            default:
+                eventId = 0x3B6;
+                break;
+            }
+            fn_8017430C(fn_801723E0(), eventId);
+            lbl_8057D6A0.field_0x148 = 0;
+            fn_800A8D9C(fn_80074194());
+            m_state = 6;
+        }
+        break;
+    case 6: {
+        UnkObject_801723E0 *evMgr = fn_801723E0();
+        TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;
+        if (ev != 0) {
+            if (ev->field_0x28 != 5) {
+                break;
+            }
+            fn_80172F48(ev, true);
+            m_waitFrames = 0;
+            m_state = 7;
+        } else {
+            m_waitFrames = 0;
+            m_state = 7;
+        }
+        break;
+    }
+    case 7:
+        m_waitFrames++;
+        if (m_waitFrames > 2) {
+            UnkObject_8003A52C *obj = lbl_8051CE88[0];
+            if ((obj->field_0x978 | (obj->field_0x40 != 0)) == 0) {
+                UnkObject_801723E0 *evMgr = fn_801723E0();
+                TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;
+                if (ev != 0) {
+                    fn_80172F48(ev, false);
+                }
+                fn_80173834(0.0f, 1);
+                lbl_8057D6A0.field_0x60.field_0x0 = 0;
+                m_state = 8;
+                m_timer = 3.8f;
+            }
+        }
+        break;
+    case 8:
+        if (fn_80044E10() == 0 && m_project != 0) {
+            if (m_result == 2) {
+                scene = m_project->GetScene("Result");
+                scene.Get()->SetMotion("Winner");
+                scene.Get()->SetSpeed(1.0f);
+                m_state = 10;
+                if (lbl_8057D6A0.field_0x12C == 1) {
+                    fn_801D51A0(fn_80053164(), 0x28, -1, -1);
+                } else if (lbl_8057D6A0.field_0x12C == lbl_8057D6A0.field_0x130) {
+                    fn_801D51A0(fn_80053164(), 0x28, -1, -1);
+                } else {
+                    fn_801D51A0(fn_80053164(), 0x24, -1, -1);
+                }
+            } else {
+                m_state = 9;
+                if (lbl_8057D6A0.field_0x130 == 1) {
+                    fn_801D51A0(fn_80053164(), 0x22, -1, -1);
+                } else {
+                    fn_801D51A0(fn_80053164(), 0x26, -1, -1);
+                }
+            }
+        }
+        break;
+    case 9:
+        if (m_timer < 0.0f) {
+            static const RwRGBA kBlack = {0, 0, 0, 0};
+            fn_80204874(&kBlack);
+            fn_80173878(1.0f, 0, 1);
+            m_state = 11;
+        }
+        break;
+    case 10:
+        if (m_timer < 0.0f) {
+            static const RwRGBA kBlack = {0, 0, 0, 0};
+            fn_80204874(&kBlack);
+            fn_80173878(1.0f, 0, 1);
+            m_state = 11;
+        }
+        break;
+    case 11:
+        if (fn_80044E10() == 1) {
+            if (m_result == 0) {
+                fn_80074470()->fn_80175EEC(7, true);
+            } else {
+                lbl_8057D6A0.field_0xD1 = 1;
+                fn_801742E0(fn_801723E0());
+                if (m_result == 2) {
+                    fn_80074470()->fn_80175EEC(11, true);
+                } else {
+                    UnkManager_80074470 *mgr = fn_80074470();
+                    mgr->field_0x10 = 4;
+                    fn_80074470()->fn_80175EEC(16, true);
+                }
+            }
+        }
+        break;
+    }
+}
+
+void Result2PAction::OnDraw(RednerDrawArgs &args) {
+    if (m_project != 0) {
+        m_project->Draw();
+    }
+}
+
+void Result2PAction::OnTexListLoaded(UnkFileRequest_80045044 *request) {
+    void *data = request->data;
+    Result2PAction *self = static_cast<Result2PAction *>(request->userData);
+    u32 size = request->field_0x8;
+    self->m_texListData = data;
+    self->m_texListSize = size;
+    if (data == 0) {
+        self->m_texListLoadFailed = true;
+    }
+}
+
+void Result2PAction::OnProjectLoaded(UnkFileRequest_80045044 *request) {
+    void *data = request->data;
+    Result2PAction *self = static_cast<Result2PAction *>(request->userData);
+    u32 size = request->field_0x8;
+    self->m_projectData = data;
+    self->m_projectSize = size;
+    if (data == 0) {
+        self->m_projectLoadFailed = true;
+    }
+}
+
+} // namespace StageAction

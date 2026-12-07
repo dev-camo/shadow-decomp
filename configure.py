@@ -3090,6 +3090,7 @@ config.libs = [
             Object(Matching, "Game/StageActionPauseAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionPlayAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionRestartAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageActionResult2PAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionSaveAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionTimeupAction.cpp", cflags=cflags_game_cpp),

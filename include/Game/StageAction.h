@@ -317,21 +317,7 @@ class FlashbackAction : public IAction {
 };
 CHECK_SIZEOF(FlashbackAction, 0xC);
 
-class Result2PAction : public IAction {
-  public:
-    Result2PAction();
-    ~Result2PAction();
-
-    virtual void fn_8017458C(); /* 0x803508EC */
-
-    /* Unclassified storage in the original 0x3C-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0x3C - 0x4];
-
-  private:
-    Result2PAction(const Result2PAction &);
-    Result2PAction &operator=(const Result2PAction &);
-};
-CHECK_SIZEOF(Result2PAction, 0x3C);
+/* StageAction::Result2PAction is declared in Game/StageActionResult2PAction.h. */
 
 class TimeupAction : public IAction {
   public:

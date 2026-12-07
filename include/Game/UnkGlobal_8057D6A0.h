@@ -232,10 +232,9 @@ struct UnkGlobal_8057D6A0 {
     /* 0x134 */ s32 field_0x134;
     /* 0x138 */ s32 field_0x138;
     /* Passed to fn_800AD298 for players 0 and 1 by TStageInitalizeTask when bit 0x4 of the
-     * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; meaning
-     * otherwise unknown). */
-    /* 0x13C */ s32 field_0x13C;
-    /* 0x140 */ s32 field_0x140;
+     * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; indexed by
+     * field_0x144 in StageAction::Result2PAction; meaning otherwise unknown). */
+    /* 0x13C */ s32 field_0x13C[2];
     /* Set to -2 by StageSequence::Play2POnce and Play2PThree when starting a 2P stage. */
     /* 0x144 */ s32 field_0x144;
     /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,

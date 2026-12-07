@@ -74,7 +74,7 @@ void ShowAction::fn_8017458C() {
     switch (m_state) {
     case 0: {
         int eventId;
-        switch (lbl_8057D6A0.field_0x13C) {
+        switch (lbl_8057D6A0.field_0x13C[0]) {
         case 0xE:
             eventId = 0x3B6;
             break;
@@ -120,7 +120,7 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (fn_801723E0()->field_0x0 == 0) {
             int eventId;
-            switch (lbl_8057D6A0.field_0x140) {
+            switch (lbl_8057D6A0.field_0x13C[1]) {
             case 0xE:
                 eventId = 0x3B6;
                 break;
