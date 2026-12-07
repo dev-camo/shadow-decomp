@@ -35,9 +35,10 @@ class Result2PAction : public IAction {
      * and the constructor clears each result slot (data, size, load-failed flag) immediately after
      * queueing its request. Completions must therefore dispatch asynchronously after that
      * initialization, and must either finish while this action is live or be prevented from
-     * dispatching after teardown begins. A rejected request or null completion leaves that buffer
-     * null (setting the corresponding *LoadFailed flag), causing fn_8017458C() to keep waiting for
-     * both buffers before creating m_project.
+     * dispatching after teardown begins. A rejected request leaves that buffer null with its
+     * *LoadFailed flag false, while a null completion leaves that buffer null and sets its
+     * *LoadFailed flag; in either case fn_8017458C() keeps waiting for both buffers before
+     * creating m_project.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
      * zeroed. The render layer must not dispatch OnDraw until construction completes
