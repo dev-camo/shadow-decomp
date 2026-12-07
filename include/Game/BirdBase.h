@@ -71,34 +71,44 @@ class BirdModelBase {
   public:
     struct Impl;
 
-    /* Allocates the 0x14-byte Impl and stores it in m_impl (null if allocation fails). The
-     * constructor also creates Impl's inner model object using owner and desc (owner is retained
-     * as a borrowed pointer for the lifetime of this model). Subsequent methods below require
-     * m_impl (and, where noted, its inner model) to be non-null. */
+    /* Allocates the 0x14-byte Impl and stores it in m_impl (null if allocation fails). Impl's
+     * constructor allocates a 0x4-byte inner model wrapper (USA 0x8022F058), which separately
+     * allocates a 0x6C-byte underlying state object (storing null on allocation failure), using
+     * owner (retained as a borrowed pointer for the lifetime of this model) and desc. The
+     * wrapper's forwarding methods pass that underlying state through without a null check.
+     * Methods below that reach the wrapper therefore require m_impl, the wrapper, and its
+     * underlying 0x6C-byte state to be non-null; state-only methods (fn_802C8F60, fn_802C9044)
+     * require only m_impl to be non-null. */
     BirdModelBase(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
-    /* Forwards arg0 to Impl's inner model (requires m_impl and its inner model to be non-null). */
+    /* Forwards arg0 to Impl's inner model wrapper (requires m_impl, the wrapper, and its
+     * underlying 0x6C-byte state to be non-null). */
     void fn_802C8F14(int arg0);
-    /* Clears Impl's flag bit 1 and, if flag bit 0 is set, invokes the inner model's fn_8022EC6C and
-     * clears flag bit 0 (requires m_impl to be non-null, and its inner model non-null when bit 0 is
-     * set). */
+    /* Clears Impl's flag bit 1 and, if flag bit 0 is set, invokes the inner model wrapper's
+     * fn_8022EC6C and clears flag bit 0 (requires m_impl to be non-null, and both the wrapper and
+     * its underlying 0x6C-byte state to be non-null when bit 0 is set). */
     void fn_802C8F3C();
-    /* Sets Impl's flag bit 1 (requires m_impl to be non-null). */
+    /* Sets Impl's flag bit 1 (state-only; requires only m_impl to be non-null). */
     void fn_802C8F60();
-    /* Queries the float value from Impl's inner model (requires m_impl and its inner model to be
-     * non-null). */
+    /* Queries the float value from Impl's inner model wrapper (requires m_impl, the wrapper, and
+     * its underlying 0x6C-byte state to be non-null). */
     float fn_802C8F98();
-    /* Returns a borrowed pointer to matrix index from Impl's inner model (requires m_impl and its
-     * inner model to be non-null; pointer remains valid only while the inner model is alive). */
+    /* Returns a borrowed pointer to matrix index from Impl's inner model wrapper (requires m_impl,
+     * the wrapper, and its underlying 0x6C-byte state to be non-null). The callee at USA
+     * 0x8022FCE8 computes frames + index * 0x34 + 4 without a range check, so index must address
+     * an existing frame in the live frame array; the returned pointer remains valid only while the
+     * inner model is alive. */
     Fn8040Matrix34 *fn_802C8FC4(int index);
-    /* Updates Impl's inner model transform from position and rotation (requires m_impl and its
-     * inner model to be non-null). */
+    /* Updates Impl's inner model wrapper transform from position and rotation (requires m_impl,
+     * the wrapper, and its underlying 0x6C-byte state to be non-null). */
     void fn_802C9000(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
-    /* Sets Impl's state to state and resets its substate to 0 (requires m_impl to be non-null). */
+    /* Sets Impl's state to state and resets its substate to 0 (state-only; requires only m_impl to
+     * be non-null). */
     void fn_802C9044(int state);
-    /* Advances Impl's state machine and updates its inner model by dt (requires m_impl and its
-     * inner model to be non-null; state 1 also reads owner->field_0x18). */
+    /* Advances Impl's state machine and updates its inner model wrapper by dt (requires m_impl,
+     * the wrapper, and its underlying 0x6C-byte state to be non-null; state 1 also reads
+     * owner->field_0x18). */
     void fn_802C9068(float dt);
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
