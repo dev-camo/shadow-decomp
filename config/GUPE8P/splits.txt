@@ -131,6 +131,13 @@ Game/PlayerBehaviorDead.cpp:
 	.sdata      start:0x805E4170 end:0x805E4180
 	.sdata2     start:0x805F2578 end:0x805F2584
 
+Game/PlayerBehaviorOttotto.cpp:
+	.text       start:0x8008BC5C end:0x8008BE98
+	.rodata     start:0x804B0988 end:0x804B09CC
+	.data       start:0x80520950 end:0x80520980
+	.sdata      start:0x805E43D8 end:0x805E43E8
+	.sdata2     start:0x805F2868 end:0x805F2874
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096B64 end:0x80096B9C
 
