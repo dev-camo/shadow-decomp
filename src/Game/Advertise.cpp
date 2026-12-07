@@ -6,6 +6,7 @@
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkSoundManager_80053164.h"
+#include "Game/fn_802062FC.h"
 #include "layout_check.h"
 
 namespace AdvReal {
@@ -22,7 +23,6 @@ CHECK_SIZEOF(AdvFolder, 0x28);
 
 extern "C" {
 void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
-void fn_802062FC(void *record);
 void fn_802BEB90(void);
 }
 
