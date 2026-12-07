@@ -3671,6 +3671,14 @@ Game/StageActionShowAction.cpp:
 	.sbss       start:0x805F0D98 end:0x805F0DA8
 	.sdata2     start:0x805FA340 end:0x805FA358
 
+Game/StageActionResult2PAction.cpp:
+	.text       start:0x80350870 end:0x80351BDC
+	.rodata     start:0x80511E88 end:0x80511FB0
+	.data       start:0x8055F4D0 end:0x8055F528
+	.sdata      start:0x805ED9C8 end:0x805ED9E0
+	.sbss       start:0x805F0DD8 end:0x805F0DE8
+	.sdata2     start:0x805FA3F8 end:0x805FA448
+
 Game/StageSequencePlayFlashback.cpp:
 	.text       start:0x80353E50 end:0x803546C0
 	.rodata     start:0x805128D0 end:0x80512928

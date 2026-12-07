@@ -127,8 +127,8 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
             if ((record->field_0x8 & 4) == 0) {
                 fn_800AD298(0xE, 0, 0);
             } else {
-                s32 char0 = lbl_8057D6A0.field_0x13C;
-                s32 char1 = lbl_8057D6A0.field_0x140;
+                s32 char0 = lbl_8057D6A0.field_0x13C[0];
+                s32 char1 = lbl_8057D6A0.field_0x13C[1];
                 if (char0 > 0x13 || char0 < 0xE) {
                     char0 = 0xE;
                 }
