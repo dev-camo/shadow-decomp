@@ -7,9 +7,11 @@ namespace Player {
 class Attack;
 } // namespace Player
 
-/* Placeholder names and signatures inferred from the bodies and motion-event caller. */
+/* Placeholder names and signatures inferred from the bodies and callers. */
 extern "C" {
 void fn_8007792C(Player::Attack *attack);
+/* Forwards attack->field_0x28 and arg0 to fn_8007876C. attack must be non-null (unchecked). */
+void fn_80077950(Player::Attack *attack, int arg0);
 /* The event caller passes arg1; the body does not read it. */
 void fn_80077974(Player::Attack *attack, int arg0, int arg1, float arg2);
 }
