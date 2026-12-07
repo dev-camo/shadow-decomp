@@ -2910,6 +2910,19 @@ Game/WeaponAirBolt.cpp:
 	.sbss       start:0x805F1698 end:0x805F16A0
 	.sdata2     start:0x805F9EB0 end:0x805F9EB8
 
+Game/StageSequenceBase.cpp:
+	.text       start:0x802CE64C end:0x802CE6B0
+	.rodata     start:0x805018F0 end:0x80501918
+	.data       start:0x80559268 end:0x80559280
+	.sdata      start:0x805ED218 end:0x805ED220
+
+Game/StageSequenceManager.cpp:
+	.text       start:0x802CE6B0 end:0x802CFE70
+	.rodata     start:0x80501918 end:0x80501F38
+	.data       start:0x80559280 end:0x805593F0
+	.sdata      start:0x805ED220 end:0x805ED2C0
+	.sbss       start:0x805F16A8 end:0x805F16C8
+
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3B90 end:0x802D3CCC
 	.rodata     start:0x80502458 end:0x80502480
