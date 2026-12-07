@@ -1,0 +1,64 @@
+#ifndef GAME_PLAYERBEHAVIORDEAD_H
+#define GAME_PLAYERBEHAVIORDEAD_H
+
+#include "Game/PlayerBehavior.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include "layout_check.h"
+
+class CharCommand;
+
+namespace Effect {
+namespace System {
+class EffectElement;
+}
+} // namespace Effect
+
+namespace Player {
+namespace Behavior {
+
+/* Player::Behavior::Dead (class name from RTTI, with Player::Behavior::Behavior as its base):
+ * the player dead behaviour with id 0x1F (0x28 bytes). Parameter and private member names are
+ * inferred. */
+class Dead : public Behavior {
+  public:
+    Dead(const boost::shared_ptr<PlayerBase> &player);
+    /* Stops m_effect (via RequestStop) if not expired. */
+    virtual ~Dead();
+    /* Returns false if previousId == 0x1F or lbl_8057D6A0.field_0xA8.field_0xD is non-zero;
+     * otherwise returns true. */
+    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    /* Enters Dead: notifies player/weapon/effect, sets flags 0 and 0x12, plays motion 0x2A and
+     * sound 0x10/0x11, optionally starts stage-specific effect 0x272/0x276 when bit 0x13 is set,
+     * and clears m_requested. m_player, m_player->field_0x230, m_player->field_0x23C (when bit
+     * 0x24 or bit 0x13 with matching stage is set), and m_player->field_0x240 must be non-null
+     * (unchecked). */
+    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    /* Exits Dead: clears flags 0, 0x12, 0x13 and calls fn_800791BC. m_player must be non-null
+     * (unchecked). */
+    virtual void fn_802EB454(int nextId);
+    /* Marks command handled (m_flags |= 2) for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
+     * (and 0x15 in the switch). command must be non-null (unchecked). */
+    virtual void fn_80072420(CharCommand *command);
+    /* Once fn_80074470()'s manager is in state 3 with field_0xC == 0, requests action 9 once;
+     * updates player lock/flags and syncs m_effect base position if active. m_player must be
+     * non-null (unchecked). */
+    virtual void Update(float dt);
+
+    /* Allocates a Dead for the player and constructs it when allocation succeeds (name
+     * inferred). */
+    static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+
+  private:
+    /* 0x1C */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
+    /* 0x24 */ bool m_requested;
+};
+CHECK_SIZEOF(Dead, 0x28);
+
+} // namespace Behavior
+} // namespace Player
+
+/* Dead's behaviour record (placeholder name, USA GUPE8P address 0x804AFB10). */
+extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB10;
+
+#endif
