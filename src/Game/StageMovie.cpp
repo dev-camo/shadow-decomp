@@ -28,12 +28,16 @@ struct UnkEventScriptEntry_80173ED0 {
 };
 CHECK_SIZEOF(UnkEventScriptEntry_80173ED0, 0x80);
 
+/* Variable-length event script loaded from "event/event%04d.scr": a 0x188-byte header followed
+ * by `count` contiguous 0x80-byte UnkEventScriptEntry_80173ED0 records. Callers must ensure the
+ * loaded buffer holds at least `count` complete 0x80-byte entries starting at offset 0x188. */
 struct UnkEventScript_80173ED0 {
     /* 0x000 */ u8 field_0x000[0x4];
     /* 0x004 */ s32 count;
     /* 0x008 */ u8 field_0x008[0x188 - 0x008];
-    /* 0x188 */ UnkEventScriptEntry_80173ED0 entries[1];
+    /* 0x188 */ UnkEventScriptEntry_80173ED0 entries[];
 };
+CHECK_SIZEOF(UnkEventScript_80173ED0, 0x188);
 
 extern "C" {
 int fn_8025D280(s32 eventId);
