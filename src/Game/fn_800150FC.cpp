@@ -32,10 +32,12 @@ static void fn_80015294(void *block) {
 }
 }
 
-/* Original name unknown; constructed once as a static global to initialize and tear down the
- * motion/pack allocator hooks, MatrixStack singleton, and name/motion playback subsystems.
- * Note: ~UnkMotionSystem_800151EC deletes lbl_805F13A8 unconditionally (original assumes
- * construction succeeded and lbl_805F13A8 is non-null). */
+/* Original name unknown; initializes and tears down the motion/pack allocator hooks, MatrixStack
+ * singleton, and name/motion playback subsystems (the sole recovered caller fn_80170234 constructs
+ * it lazily as a function-local static registered with __register_global_object).
+ * Note: during construction, MatrixStack(100) allocates its backing matrix array without a null
+ * check and immediately initializes the first entry, so allocation failure is unchecked there.
+ * On teardown, delete lbl_805F13A8 calls MatrixStack::~MatrixStack(), which checks for null. */
 class UnkMotionSystem_800151EC {
   public:
     UnkMotionSystem_800151EC();
