@@ -16,9 +16,13 @@ class Manager : public GameSystem {
   public:
     Manager();
     virtual ~Manager();
-    /* Resets m_phase and, for s_nextMode in 0..7, records field_0x4 / s_currentMode /
-     * lbl_8057D6A0.field_0xCC and creates the corresponding StageSequence::*::Phase in m_phase;
-     * for s_nextMode == -1 resets m_phase only. Always returns true. */
+    /* Dispatches on s_nextMode and always returns true. For s_nextMode == -1, clears m_phase only
+     * and leaves field_0x4 and s_currentMode unchanged. For s_nextMode in 0..7, clears m_phase,
+     * records field_0x4 / s_currentMode / lbl_8057D6A0.field_0xCC, and replaces m_phase with a
+     * newly allocated StageSequence::*::Phase; if that allocation fails, m_phase remains empty
+     * even though the mode was recorded and this slot returns true, causing UnkSlot2 to return 1
+     * and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves m_phase
+     * and the recorded modes unchanged. */
     virtual bool UnkSlot1();
     /* Returns 0 when m_phase is non-null and m_phase->UnkSlot1() returns true; otherwise returns
      * 1. */
