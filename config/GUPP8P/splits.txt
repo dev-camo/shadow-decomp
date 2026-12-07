@@ -134,6 +134,12 @@ Game/PlayerBehaviorDead.cpp:
 	.sdata      start:0x805E5230 end:0x805E5240
 	.sdata2     start:0x805F3618 end:0x805F3624
 
+Game/PlayerBehaviorExternalControl.cpp:
+	.text       start:0x80080218 end:0x80080720
+	.rodata     start:0x804B0DF0 end:0x804B0EA0
+	.data       start:0x805216C0 end:0x80521700
+	.sdata      start:0x805E5290 end:0x805E52B0
+
 Game/PlayerBehaviorHomingJump.cpp:
 	.text       start:0x800868DC end:0x80086D38
 	.rodata     start:0x804B1540 end:0x804B15E8

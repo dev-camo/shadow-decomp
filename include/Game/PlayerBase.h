@@ -572,6 +572,9 @@ void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
  * product of player->field_0xE8 and player->field_0x1C8 exceeds std::cos of the slope threshold
  * angle. player must be non-null (unchecked). */
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player);
+/* Updates player orientation/basis from vec (behaviour and signature inferred from
+ * Player::Behavior::ExternalControl::Update). player and vec must be non-null (unchecked). */
+void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Fn8040Vector3 *vec);
 /* Returns the quaternion of the rotation that turns the vector (0, 1, 0) onto the direction of
  * vector (about the x axis when the two are parallel). */
 Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector);
