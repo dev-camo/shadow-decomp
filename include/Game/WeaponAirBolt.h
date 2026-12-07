@@ -21,19 +21,23 @@ class AirBolt : public WeaponLockonBase {
      * array matrices (must remain valid for the lifetime of this weapon and have at least 7
      * entries). Calls fn_8005F830 with the unit's lock-on color. */
     AirBolt(const boost::weak_ptr<CharInfo> &owner, Fn8040Matrix34 *matrices);
-    /* Clears flag bit 0 on m_lockonEffect if still alive. */
+    /* Clears flag bit 0 on m_lockonEffect if still alive (without clearing the effect's borrowed
+     * m_matrixSource pointer; this object's m_effectMatrix storage must remain valid while any
+     * spawned effect can still read it). */
     virtual ~AirBolt();
     /* Updates the base lock-on weapon, tracks lock-on from m_muzzleMatrices[6] using
-     * lbl_8051DD8C.field_0x10 as range, and spawns/stops effect 0x21B at m_effectMatrix (which is
-     * borrowed by the effect while alive; the destructor clears bit 0 on the effect). Requires
-     * m_muzzleMatrices to be non-null with at least 7 entries. */
+     * lbl_8051DD8C.field_0x10 as range, and spawns/stops effect 0x21B at m_effectMatrix. When
+     * lock-on ends, sets flag 0x10 directly and resets m_lockonEffect without clearing the
+     * effect's borrowed m_matrixSource pointer (unlike RequestStop); m_effectMatrix storage must
+     * therefore remain valid while any such effect can still read it, including after Update drops
+     * its weak_ptr. Requires m_muzzleMatrices to be non-null with at least 7 entries. */
     virtual void Update(float dt);
     /* Plays lock-on sound 0x2020 (requires a live sound manager from fn_80053164()). */
     virtual void fn_80276BB4();
     /* Fires a shot from m_muzzleMatrices[frameIndex] via lbl_8051DD8C.create, plays shot sound
-     * 0x201E at that matrix's translation, calls fn_8005F878(1), and returns 0.25f. Requires
-     * m_muzzleMatrices to be non-null with frameIndex in bounds and lbl_8051DD8C.create to be
-     * non-null. */
+     * 0x201E at that matrix's translation via fn_802CCDDC, calls fn_8005F878(1), and returns
+     * 0.25f. Requires m_muzzleMatrices to be non-null with frameIndex in bounds,
+     * lbl_8051DD8C.create to be non-null, and a live sound manager from fn_80053164(). */
     virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     /* Plays shot sound 0x201E at matrix's translation (requires non-null matrix and a live sound
