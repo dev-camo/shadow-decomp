@@ -38,22 +38,28 @@ CHECK_SIZEOF(InitializeArgsDarkSpin, 0x10);
  * member names are inferred. */
 class DarkSpin : public Behavior {
   public:
+    /* Leaves m_speed and m_state uninitialized; fn_802EB4B8() must run before Update(). */
     DarkSpin(const boost::shared_ptr<PlayerBase> &player);
     virtual ~DarkSpin();
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); m_player and its
-     * field_0x230 (PlayerMotion) and field_0x240 (SoundBase) must be non-null (unchecked). */
+    /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path
+     * handle, starts the loop sound, and initializes m_speed and m_state = 0 (required before
+     * Update() reads m_state). m_player and its field_0x230 (PlayerMotion) and field_0x240
+     * (SoundBase) must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Exits DarkSpin: restores player flags/pitch-roll, releases m_handle, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Advances the 3-state DarkSpin loop (0: start effect, 1: advance along m_handle, 2: exit into
-     * Jump) and mirrors m_player->fn_80073A20() onto m_effect's ELEMENT_FLAG_8. m_player,
-     * m_player->field_0x22C, m_player->field_0x23C, and m_player->field_0x240 must be non-null
-     * when reached (unchecked). */
+    /* Requires fn_802EB4B8() to have initialized m_state before the first call. Advances the
+     * 3-state DarkSpin loop (0: start effect and move to 1; 1: advance along m_handle and move to
+     * 2 when finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via
+     * fn_800A7F14 -- if the executer declines, m_state remains 2 and a later Update() can repeat
+     * this completion path) and mirrors m_player->fn_80073A20() onto m_effect's ELEMENT_FLAG_8 on
+     * states other than 2. m_player, m_player->field_0x22C, m_player->field_0x23C, and
+     * m_player->field_0x240 must be non-null when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();
