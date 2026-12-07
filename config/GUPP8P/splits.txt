@@ -3540,6 +3540,16 @@ Game/ElecCircuitColli.cpp:
 	.sbss       start:0x805F1D98 end:0x805F1DA8
 	.sdata2     start:0x805FB0D8 end:0x805FB0F0
 
+Game/ThrowVacuumBomb.cpp:
+	.text       start:0x8033FAEC end:0x8033FED4
+	.ctors      start:0x804AB080 end:0x804AB084
+	.rodata     start:0x80511C80 end:0x80511CA8
+	.data       start:0x8055ECE0 end:0x8055ED18
+	.bss        start:0x80586880 end:0x80586890
+	.sdata      start:0x805EE830 end:0x805EE848
+	.sbss       start:0x805F1DD0 end:0x805F1DD8
+	.sdata2     start:0x805FB1C0 end:0x805FB1D8
+
 Game/VacuumBomb.cpp:
 	.text       start:0x8033FED4 end:0x8034097C
 	.ctors      start:0x804AB084 end:0x804AB088
