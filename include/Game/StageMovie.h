@@ -17,12 +17,14 @@ class StageMovie : public StageBase::Base {
     class SubtitlePlayer;
 
     /* Constructs a movie playback session for path (must be a NUL-terminated string of at most 31
-     * bytes; copied into m_filename[32] via strcpy unchecked). Initializes m_startDelay = 2,
-     * m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading "Movie"
-     * message data and "event/event%04d.scr" via sscanf(path, "E%04d.sfd", &eventId) -- if path
-     * does not match "E%04d.sfd", eventId is left uninitialized; Draw() requires m_subtitles
-     * non-null), calls fn_802BEB90(), and sets fn_80109D64()->field_0x2D = 1 (requires
-     * fn_80109D64() non-null). */
+     * bytes matching "E%04d.sfd": copied into m_filename[32] via strcpy unchecked, and both
+     * SubtitlePlayer and StartMovie ignore the sscanf(path, "E%04d.sfd", ...) return value and
+     * subsequently use the scanned event ID; non-matching paths leave eventId/m_eventId
+     * uninitialized). Initializes m_startDelay = 2, m_unskippable = true, m_state = 0, allocates
+     * the 0xC-byte SubtitlePlayer (loading "Movie" message data and "event/event%04d.scr"; Draw()
+     * requires m_subtitles non-null and any loaded script buffer to contain `count` complete
+     * 0x80-byte entries starting at offset 0x188), calls fn_802BEB90(), and sets
+     * fn_80109D64()->field_0x2D = 1 (requires fn_80109D64() non-null). */
     explicit StageMovie(const char *path);
     /* Marks any live TMovieManager finished (m_flags |= 1), clears fn_80109D64()->field_0x2D = 0,
      * destroys m_subtitles (freeing any loaded script and calling fn_801FAFFC(fn_80109D64())), and
@@ -30,12 +32,17 @@ class StageMovie : public StageBase::Base {
      * ~StageMovie(). */
     virtual ~StageMovie();
     /* Advances movie playback (states 0, 1, 4 return 1; states 2, 3, or any other return 7):
-     * - state 0: counts down m_startDelay to 0, then calls StartMovie(); on success enters state
-     *   1 (fading in via fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001
-     *   (0x3E9); on failure increments m_retryCount and enters state 2 once > 100.
+     * - state 0: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId
+     *   from m_filename without checking sscanf; on fn_80036E78 success requires live save data
+     *   fn_800BB74C(), a live render layer from fn_8004E24C(fn_80046178()->m_levels[19]), and on
+     *   the tracked-movie path fn_8025D280(m_eventId) != -1 requires 0 <= movieBit < 256 for
+     *   unchecked 256-bit bitset indexing); on success enters state 1 (fading in via
+     *   fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
+     *   increments m_retryCount and enters state 2 once > 100.
      * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
-     *   or (!m_unskippable && (fn_80051734()->field_0x28[4].field_0x8 & 0x400) == 0x400); once
-     *   lbl_805EE0B0 is null, enters state 3 and returns 7.
+     *   or (!m_unskippable && (fn_80051734()->field_0x28[4].field_0x8 & 0x400) == 0x400; requires
+     *   fn_80051734() non-null when skippable); once lbl_805EE0B0 is null, enters state 3 and
+     *   returns 7.
      * - state 4: counts down m_fadeDelay by lbl_8057D6A0.field_0x20; when <= 0.0f, calls
      *   fn_80173834(0.0f, 1) and enters state 1. */
     virtual int UnkSlot1();

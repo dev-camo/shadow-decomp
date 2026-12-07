@@ -37,7 +37,9 @@ class Phase : public StageSequenceBase {
      *   requires a populated selection (0 <= m_selectedIndex < m_movieCount and a valid
      *   StageMovie allocation): with m_movieCount == 0, the initial index 0 passes an empty
      *   string to StageMovie, and pressing Down (0x80) clamps m_selectedIndex to -1 (which would
-     *   read m_movieNames[-1] out of bounds if confirmed). Returns true.
+     *   read m_movieNames[-1] out of bounds if confirmed). CollectMovieFiles() only filters for a
+     *   ".sfd" substring, whereas StageMovie scans "E%04d.sfd" without checking sscanf; launching
+     *   a non-matching ".sfd" filename leaves StageMovie's event ID uninitialized. Returns true.
      * - state 1 (playing): polls m_stage->UnkSlot1() (requires m_stage non-null); when it returns
      *   anything other than 1, resets m_stage and returns to state 0. Returns true.
      * - Any other state returns false. */
