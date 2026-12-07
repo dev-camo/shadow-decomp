@@ -15,5 +15,8 @@ class CharInfo;
  * values directly, and the SET_CHARACTOR gadget passes its reference parameter without a copy). */
 extern "C" void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 &position,
                             const UnkRotation3 &rotation);
+/* Looks up playerIndex via fn_800A8B74(fn_80074194(), playerIndex) and forwards to fn_800B8000. */
+extern "C" void fn_800B7F88(int playerIndex, const Fn8040Vector3 &position,
+                            const UnkRotation3 &rotation);
 
 #endif

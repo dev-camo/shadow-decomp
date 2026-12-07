@@ -34,12 +34,17 @@ namespace {
 /* ControlRestart (class name from RTTI, with Player::Control::ControlBase as its only base): the
  * control with id 4 and name "BossSonicRestart", 0x1C bytes. On entry (fn_8009E1A4) it sets bit 2
  * of the NPC's state flags (fn_80073964). While active (Update), once the NPC's fn_80073908()
- * reaches 1.0f it places the NPC at the restart position farthest from m_work->m_target (or
- * s_restartPositions[0] when m_target has expired) with zero rotation via fn_800B8000, clears bit 2
- * (fn_8007393C), and requests control id 2 through the NPC's controller (field_0x224).
+ * reaches 1.0f it passes npc->field_0x260, the restart position farthest from m_work->m_target
+ * (or s_restartPositions[0] when m_target has expired), and zero rotation to fn_800B8000 (which
+ * operates on the character reached through field_0x260, skips command dispatch if that weak
+ * pointer cannot resolve to a Player::PlayerBase, and requires a live field_0x22C behavior object
+ * when it does). Regardless of whether fn_800B8000 dispatches, Update then clears bit 2
+ * (fn_8007393C) and requests control id 2 through the NPC's controller (field_0x224), ignoring
+ * the controller's return value.
  *
  * Preconditions (unchecked in the bytes): m_work is non-null, and m_work->m_npc locks to a live
- * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null. */
+ * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null (and whose field_0x22C
+ * is non-null whenever field_0x260 resolves to a Player::PlayerBase). */
 class ControlRestart : public ControlBase {
   public:
     ControlRestart(const boost::shared_ptr<BossSonicWork> &work);
@@ -48,9 +53,11 @@ class ControlRestart : public ControlBase {
     virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void fn_8009E17C(int nextId);
-    /* When npc->fn_80073908() >= 1.0f, teleports the NPC to SelectRestartPosition() with zero
-     * rotation, clears bit 2 (fn_8007393C), and switches the controller to control id 2. The
-     * argument is not read. */
+    /* When npc->fn_80073908() >= 1.0f, calls fn_800B8000(npc->field_0x260,
+     * SelectRestartPosition(), zero rotation) (skipped internally if field_0x260 does not resolve
+     * to a Player::PlayerBase; requires a live field_0x22C when it does), then unconditionally
+     * clears bit 2 (fn_8007393C) and calls npc->field_0x224->fn_8009EBA4(InitializeArgs(2))
+     * (ignoring its return value). The argument is not read. */
     virtual void Update(float dt);
 
     /* Returns the entry of s_restartPositions with the largest squared distance (fn_8040D180)

@@ -2,6 +2,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/TStageInitalizeTask.h"
 #include "Game/Task.h"
+#include "Game/fn_800B8000.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -32,7 +33,6 @@ extern "C" {
 int fn_802BEB68(void);
 void fn_802BEB90(void);
 const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
-void fn_800B7F88(s32 playerId, const Fn8040Vector3 &pos, const Fn8040Vector3 &rot);
 void fn_800B7E44(s32 playerId);
 void fn_800AD298(s32 charId, s32 playerIdx, s32 unk);
 void fn_8003ACA8(UnkObject_8003A52C *object, const Fn8040Vector3 *pos);
@@ -43,7 +43,7 @@ HandleUser *fn_80045A98(const UnkHandle_80039ED4 &handle);
 #endif
 }
 
-const Fn8040Vector3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
+const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
 
 extern s32 lbl_805EFC20;
 
