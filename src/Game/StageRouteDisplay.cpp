@@ -50,17 +50,17 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     RCPtr<CScene> scene;
     scene = m_project->GetScene("IconsBG");
     scene.Get()->SetMotion("Open");
-    scene.Get()->fn_803659DC(static_cast<Chao::CSD::MotionEndAction>(0));
+    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
     scene.Get()->SetSpeed(0.0f);
 
     scene = m_project->GetScene("Pics");
     scene.Get()->SetMotion("Open");
-    scene.Get()->fn_803659DC(static_cast<Chao::CSD::MotionEndAction>(0));
+    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
     scene.Get()->SetSpeed(0.0f);
 
     scene = m_project->GetScene("Arrows");
     scene.Get()->SetMotion("Open");
-    scene.Get()->fn_803659DC(static_cast<Chao::CSD::MotionEndAction>(0));
+    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
     scene.Get()->SetSpeed(0.0f);
 
     const char *stageNames[22] = {
