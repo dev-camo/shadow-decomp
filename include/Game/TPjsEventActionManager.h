@@ -41,6 +41,9 @@ extern "C" {
 /* Returns the address of the object at USA 0x80580208, which it stores in a static pointer on the
  * first call (behaviour inferred from its body). */
 UnkObject_801723E0 *fn_801723E0(void);
+/* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
+ * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
+void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
 /* Calls fn_800447B8 on fn_80044254's manager with value and arg2. The float and the integer
  * arrive in different registers, so the code does not show which parameter comes first. */
 void fn_80173834(float value, int arg2);

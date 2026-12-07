@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct FlashbackEntry;
+
 namespace StageAction {
 
 /* StageAction::IAction (class name from RTTI): the only base of the StageAction classes. Its vtable
@@ -81,7 +83,10 @@ CHECK_SIZEOF(EventAction, 0x8);
 
 class PauseAction : public IAction {
   public:
+    /* Sets the flag on lbl_8057D6A0.field_0xA8 via fn_80203970 and pauses sound in mode 1 via
+     * fn_801D4FBC(fn_80053164(), 1) (requires live sound manager). */
     PauseAction();
+    /* Resumes sound via fn_801D4EA0(fn_80053164()) (requires live sound manager). */
     ~PauseAction();
 
     virtual void fn_8017458C(); /* 0x80209024 */
@@ -212,13 +217,26 @@ CHECK_SIZEOF(ShowAction, 0x18);
 
 class FlashbackAction : public IAction {
   public:
+    /* Freezes players/pause/sound/message managers (requires live sound manager from
+     * fn_80053164()), sets lbl_8057D6A0.field_0x1C = 0.0f and clears field_0x60.field_0x0, and
+     * initializes m_state to 0. */
     FlashbackAction();
+    /* Releases sound restriction via fn_801D4E50(fn_80053164()) (requires live sound manager),
+     * restores lbl_8057D6A0.field_0x1C = 1.0f, and unfreezes players and the message manager. */
     ~FlashbackAction();
 
+    /* State 0: when no TPjsEventActionManager is active (fn_801723E0()->field_0x0 == 0), peeks
+     * lbl_80584720.m_flashbackQueue.Front() into m_entry (borrowed pointer to queue slot 0). If
+     * non-null and entry->stageId matches lbl_8057D6A0.field_0xA8.field_0x0 (and is non-zero),
+     * transitions to state 1; otherwise requests action 16.
+     * State 1: when fn_80177CB8() returns true, launches m_entry->eventId via fn_8017430C, pops
+     * the queue, and returns to state 0. The selected entry must remain at the front of
+     * lbl_80584720.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between state 0 and
+     * state 1 so m_entry still refers to the same entry when launched and popped. */
     virtual void fn_8017458C(); /* 0x80353BF4 */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ s32 m_state;             /* name inferred; 0 = poll queue, 1 = wait to launch */
+    /* 0x8 */ FlashbackEntry *m_entry; /* name inferred; borrowed pointer from m_flashbackQueue */
 
   private:
     FlashbackAction(const FlashbackAction &);
@@ -287,6 +305,9 @@ CHECK_SIZEOF(EndAction, 0xC);
 /* Only the vtable pointer: InitAction, PlayAction and PauseAction are 4-byte allocations. */
 CHECK_SIZEOF(StageAction::IAction, 0x4);
 
+/* Opaque manager returned by fn_800522A8 (placeholder name; original class and size unknown). */
+struct UnkManager_800522A8;
+
 /* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
 struct UnkManager_80178678;
 
@@ -305,6 +326,14 @@ CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x14, 0x14);
 CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x29, 0x29);
 
 extern "C" {
+/* Lazily initializes and returns the static manager pointer (USA 0x800522A8). */
+UnkManager_800522A8 *fn_800522A8(void);
+/* Calls fn_80058E9C on the pointer at offset 0 of manager (USA 0x80058B38; requires manager to be
+ * non-null). */
+void fn_80058B38(UnkManager_800522A8 *manager);
+/* Returns whether the stage-action readiness check passes (checks lbl_805EF320 and lbl_805EF318,
+ * calling fn_8004CAF8 when both are non-null) (USA 0x80177CB8). */
+bool fn_80177CB8(void);
 /* Lazily initializes and returns the static manager pointer at USA .sbss 0x805EF3E8 (never
  * null). */
 UnkManager_80178678 *fn_80178678(void);

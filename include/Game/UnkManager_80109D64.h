@@ -40,9 +40,14 @@ class UnkManager_80109D64 {
     /* 0x24 */ s32 field_0x24;
     /* fn_801FAF00 returns -1 when the found entry's word at 0x8 is less than this word. */
     /* 0x28 */ s32 field_0x28;
+    /* Set to 1 by StageAction::FlashbackAction::FlashbackAction (purpose unknown). */
+    /* 0x2C */ u8 field_0x2C;
+    /* Set to 1 by StageAction::FlashbackAction::FlashbackAction and cleared to 0 in its
+     * destructor (purpose unknown). */
+    /* 0x2D */ u8 field_0x2D;
     /* The size is the extent of the static object in .bss (0x8057FA58-0x8057FA90 in the USA build);
      * whether its last bytes are padding is not established. */
-    /* 0x2C */ u8 field_0x2C[0x38 - 0x2C];
+    /* 0x2E */ u8 field_0x2E[0x38 - 0x2E];
 
   private:
     /* Copying has not been recovered. */
@@ -54,5 +59,7 @@ CHECK_OFFSETOF(UnkManager_80109D64, field_0x14, 0x14);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x18, 0x18);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x24, 0x24);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x28, 0x28);
+CHECK_OFFSETOF(UnkManager_80109D64, field_0x2C, 0x2C);
+CHECK_OFFSETOF(UnkManager_80109D64, field_0x2D, 0x2D);
 
 #endif
