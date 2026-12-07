@@ -10,15 +10,15 @@ class UnkGameTime_801E45A4 {
   public:
     /* Zeroes every member (0x801E46E4 in the USA release). */
     UnkGameTime_801E45A4();
+    /* Stores seconds in m_totalSeconds and splits it into minutes, seconds and centiseconds
+     * (0x801E4678; requires finite seconds whose truncated value fits in s32; native fctiwz
+     * conversion without a range check). */
+    UnkGameTime_801E45A4(float seconds);
     /* Stores minutes, seconds and centiseconds and computes m_totalSeconds (0x801E460C). */
     UnkGameTime_801E45A4(s8 minutes, s8 seconds, s8 centiseconds);
 
-    /* Stores seconds in m_totalSeconds and splits it into minutes, seconds and centiseconds
-     * (requires finite seconds whose truncated value fits in s32; native fctiwz conversion
-     * without a range check). */
-    void fn_801E4678(float seconds);
     /* Splits seconds into minutes, seconds and centiseconds without updating m_totalSeconds
-     * (same requirements as fn_801E4678). */
+     * (same requirements as UnkGameTime_801E45A4(float)). */
     void fn_801E45A4(float seconds);
 
     /* Copies m_totalSeconds and splits it again instead of copying the other members. The

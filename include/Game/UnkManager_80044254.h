@@ -14,7 +14,11 @@ struct RwRGBA;
  * (behaviour inferred). Only the word at 0x14 is mapped; the size is unknown. */
 class UnkManager_80044254 {
   public:
-    /* 0x00 */ u8 field_0x0[0x14];
+    /* 0x00 */ u8 field_0x0[0x4];
+    /* Fade duration/scale and its reciprocal stored by fn_802051F8 (meanings inferred). */
+    /* 0x04 */ float field_0x4;
+    /* 0x08 */ float field_0x8;
+    /* 0x0C */ u8 field_0xC[0x14 - 0xC];
     /* 0x14 */ s32 field_0x14; /* WarpHole's ManagerTask waits for 1 here (meaning unknown) */
 };
 /* Checks only the mapped prefix, not the object's size. */

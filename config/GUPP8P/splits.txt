@@ -5916,3 +5916,10 @@ Game/StageActionRestartAction.cpp:
 	.data       start:0x80544EE0 end:0x80544F00
 	.sdata      start:0x805EA338 end:0x805EA348
 	.sdata2     start:0x805F79C0 end:0x805F79C8
+
+Game/StageActionGoalAction.cpp:
+	.text       start:0x80205010 end:0x80205F80
+	.rodata     start:0x804EE800 end:0x804EE848
+	.data       start:0x80544E58 end:0x80544EA0
+	.sdata      start:0x805EA308 end:0x805EA318
+	.sdata2     start:0x805F7990 end:0x805F79B0

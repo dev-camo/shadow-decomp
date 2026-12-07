@@ -50,7 +50,11 @@ struct UnkRecord_802039C8 {
     /* TPauseManager sets it when the pause opens and clears it when the pause ends (meaning
      * unknown). */
     /* 0x0D */ u8 field_0xD;
-    /* 0x0E */ u8 field_0xE[0x18 - 0xE];
+    /* 0x0E */ u8 field_0xE[0x10 - 0xE];
+    /* High score / clear score compared against UnkPart_801E5684::field_0x14 (meaning inferred). */
+    /* 0x10 */ s32 field_0x10;
+    /* Rank value compared against UnkPart_801E5684::field_0x4 (0 = A rank; meaning inferred). */
+    /* 0x14 */ s32 field_0x14;
     /* While it is non-zero, ActStageController's Update does not start the stage's song (meaning
      * unknown). */
     /* 0x18 */ u8 field_0x18;
@@ -182,7 +186,8 @@ struct UnkGlobal_8057D6A0 {
     /* The BkSoldierAI NearAttack and Attack states store its bit 0 in BkSoldierBase::field_0x348
      * (meaning unknown). */
     /* 0x88 */ u32 field_0x88;
-    /* 0x8C */ u8 field_0x8C[0x90 - 0x8C];
+    /* Copied to UnkRecord_801E51E4::field_0x10 (offset 0x28 of UnkObject_800BB74C) on stage goal. */
+    /* 0x8C */ u32 field_0x8C;
     /* 0x90 */ u32 field_0x90;
     /* The ELEC_BAR gadget adds it to the times of its bars' cycles, and SpringPanel's colour
      * cycle follows its fractional part (meaning unknown). */
@@ -197,7 +202,13 @@ struct UnkGlobal_8057D6A0 {
      * scene only when this is 1 and bit 0x10 of the current record's
      * UnkRecord_80176C3C::field_0x8 is clear (meaning unknown). */
     /* 0xCC */ s32 field_0xCC;
-    /* 0xD0 */ u8 field_0xD0[0x124 - 0xD0];
+    /* 0xD0 */ u8 field_0xD0;
+    /* Saved and cleared by StageAction::GoalAction::GoalAction, set before events/exit, and
+     * restored in ~GoalAction (meaning unknown). */
+    /* 0xD1 */ u8 field_0xD1;
+    /* 0xD2 */ u8 field_0xD2[0xD4 - 0xD2];
+    /* Twenty flag words copied into UnkObject_801E5614::field_0x74 bits 0..19 on stage goal. */
+    /* 0xD4 */ s32 field_0xD4[0x14];
     /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */
     /* 0x124 */ u8 field_0x124;
     /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
@@ -206,7 +217,10 @@ struct UnkGlobal_8057D6A0 {
     /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
      * unknown). */
     /* 0x126 */ u8 field_0x126;
-    /* 0x127 */ u8 field_0x127[0x12C - 0x127];
+    /* 0x127 */ u8 field_0x127;
+    /* Stored from entry 0 of fn_80079808's manager (+0x20) on stage goal when field_0xCC == 1 and
+     * bit 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
+    /* 0x128 */ s32 field_0x128;
     /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
      * Play2PThree (1 or 3 rounds in field_0x12C, current round index in field_0x130, zeroed
      * counters in field_0x134 and field_0x138). */

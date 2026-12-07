@@ -17,10 +17,14 @@ class UnkManager_80117578 {
 CHECK_SIZEOF(UnkManager_80117578, 0x4);
 
 extern "C" {
+/* Releases/closes the ResultTask held by manager (USA 0x80177FA4; requires manager non-null). */
+void fn_80177FA4(UnkManager_80117578 *manager);
 /* Returns true when the task at 0x0 is null or is not a ResultTask (class name from RTTI);
  * otherwise whether the ResultTask's word at 0xA0 is 5 or 7 (behaviour from its body; the result
  * type is inferred). */
 bool fn_8020261C(UnkManager_80117578 *manager);
+/* Spawns the ResultTask for mode on manager (USA 0x80202688; requires manager non-null). */
+void fn_80202688(UnkManager_80117578 *manager, int mode);
 }
 
 #endif

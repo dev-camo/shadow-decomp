@@ -26,7 +26,7 @@ UnkGameTime_801E45A4::UnkGameTime_801E45A4() {
 /* Stores seconds in m_totalSeconds and splits it into minutes, seconds and centiseconds
  * (requires finite seconds whose truncated value fits in s32; native fctiwz
  * conversion without a range check). */
-void UnkGameTime_801E45A4::fn_801E4678(float seconds) {
+UnkGameTime_801E45A4::UnkGameTime_801E45A4(float seconds) {
     s32 total = (s32)seconds;
     m_totalSeconds = seconds;
     m_centiseconds = (s8)(100.0f * (seconds - (float)total));

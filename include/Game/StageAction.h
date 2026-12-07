@@ -108,13 +108,38 @@ CHECK_SIZEOF(PauseAction, 0x4);
 
 class GoalAction : public IAction {
   public:
+    /* Freezes players, sets lbl_8057D6A0.field_0xA8 flag, locks stage action requests, stops
+     * sound (requires live sound manager), runs fn_802050A0(), saves/clears field_0xD1, sets
+     * field_0xA8.field_0xD, and calls fn_801D3928(). */
     GoalAction();
+    /* Unfreezes players, restores field_0xD1, calls fn_80047310(fn_8003A840()), sets
+     * fn_8003A840()->field_0x1810 = 1, clears field_0xA8.field_0xD, resumes message manager, and
+     * stops all sounds via fn_801D4C5C(fn_80053164()) (requires live sound manager). */
     ~GoalAction();
 
+    /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
+     * screen, optional post-stage event, save-data update (fn_80204D00), and next action request
+     * (10 or 16). Requires live sound manager, live lbl_8051CE88[0], and a matching stage record
+     * from fn_80176C3C(fn_800B74B4(), -1). */
     virtual void fn_8017458C(); /* 0x8020523C */
 
-    /* Unclassified storage in the original 0x20-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0x20 - 0x4];
+    /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
+     * m_missionType (0..2) from completed missions (or save-data field_0x68 when
+     * lbl_8057D6A0.field_0xA8.field_0x9 is set), and stores m_missionType in
+     * lbl_8057D6A0.field_0xA8.field_0x1C. */
+    void fn_802050A0(); /* 0x802050A0 */
+    /* Commits stage completion, route progression (unchecked field_0x0 index, must be < 0x17),
+     * rank/score/time records, secret keys, and A-rank count to fn_800BB74C(). */
+    void fn_80204D00(); /* 0x80204D00 */
+
+    /* 0x04 */ s32 m_timer;         /* name inferred; countdown/elapsed ticks */
+    /* 0x08 */ s32 m_prevTimer;     /* name inferred; m_timer from previous update */
+    /* 0x0C */ s32 m_waitFrames;    /* name inferred; frames waited in state 2 */
+    /* 0x10 */ s32 m_missionType;   /* name inferred; 0=dark, 1=normal, 2=hero */
+    /* 0x14 */ u8 m_savedField0xD1; /* name inferred; saved lbl_8057D6A0.field_0xD1 */
+    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
+    /* 0x18 */ s32 m_voiceId; /* name inferred; clear voice ID or -1 */
+    /* 0x1C */ s32 m_state;   /* name inferred; 0..10 */
 
   private:
     GoalAction(const GoalAction &);
@@ -400,9 +425,10 @@ bool fn_80177CB8(void);
 /* Lazily initializes and returns the static manager pointer at USA .sbss 0x805EF3E8 (never
  * null). */
 UnkManager_80178678 *fn_80178678(void);
-/* Queries UnkManager_801D3140 and requests stage action 4 when active (USA 0x8025DBC0; requires
- * manager to be non-null). */
-void fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
+/* Pops an event matching arg1 from UnkManager_801D3140; when found, requests stage action 4,
+ * launches the event, and returns true (USA 0x8025DBC0; returns false if no matching entry;
+ * requires manager non-null). */
+bool fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
 /* Lazily initializes and returns the static manager pointer (USA 0x8004B13C). */
 UnkManager_8004B13C *fn_8004B13C(void);
 /* Queries whether manager has finished pending work (USA 0x8004D4D4; requires manager to be
