@@ -479,6 +479,10 @@ void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player,
  * vector at 0x1C8 (fn_8040F990) and calls fn_80093BA0 with it and rate unless its squared length
  * is less than the square of the float at 0x805E4598 (10.0f). */
 void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate);
+/* Computes a target rotation from the player and two direction vectors (signature inferred from
+ * Player::Behavior::Launch::Update). player must be non-null (unchecked). */
+UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player,
+                         const Fn8040Vector3 &arg1, const Fn8040Vector3 &arg2);
 /* Returns 0 to 3 for the direction relative to the player; Player::Shadow::ShadowMotion picks a
  * motion by the result (behaviour inferred from that use). */
 int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player,

@@ -1717,6 +1717,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorHomingJump.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorOttotto.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorLaunch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorStream.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
