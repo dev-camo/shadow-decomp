@@ -44,10 +44,27 @@ struct UnkFileRequest_80045044 {
 };
 CHECK_SIZEOF(UnkFileRequest_80045044, 0x18);
 
+/* Directory entry record populated by fn_80044EAC (placeholder name; member names inferred).
+ * fn_80044EAC allocates an array of these records via fn_80049B90 (caller frees with fn_80049B34),
+ * copying each DVDDirEntry name into name, setting flags to 1 (size -1) for subdirectories or 2
+ * for regular files. */
+struct UnkDirEntry_80044EAC {
+    /* 0x000 */ char name[0x100];
+    /* 0x100 */ s32 size;
+    /* 0x104 */ u32 flags;
+};
+CHECK_SIZEOF(UnkDirEntry_80044EAC, 0x108);
+
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
 extern "C" {
 UnkFileManager_800371D8 *fn_800371D8(void);
+/* Enumerates DVD directory dirPath (optionally filtering names by strstr(name, filter) when
+ * filter is non-null), allocating an array of UnkDirEntry_80044EAC records with fn_80049B90,
+ * storing the array pointer in *outEntries (or null on DVDOpenDir failure), and returning the
+ * entry count. Caller releases a non-null *outEntries with fn_80049B34. Does not read manager. */
+int fn_80044EAC(UnkFileManager_800371D8 *manager, UnkDirEntry_80044EAC **outEntries,
+                const char *dirPath, const char *filter);
 /* Opens the file at path with fn_800513E0 (mode "rb"), reads it into a buffer allocated with
  * fn_80049B90 and returns the buffer; when size is not null it also stores the file's size (the
  * word at 0x4 of the file record) times the count that fn_8047A3E0 returns in *size. It returns

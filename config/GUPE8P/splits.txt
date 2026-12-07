@@ -3707,6 +3707,14 @@ Game/StageSequencePlayHard.cpp:
 	.sbss       start:0x805F0E20 end:0x805F0E30
 	.sdata2     start:0x805FA560 end:0x805FA568
 
+Game/StageSequenceMovieTest.cpp:
+	.text       start:0x8032FD00 end:0x80330CB0
+	.rodata     start:0x8050F138 end:0x8050F374
+	.data       start:0x8055D278 end:0x8055D2A4
+	.sdata      start:0x805ED498 end:0x805ED4B0
+	.sbss       start:0x805F0C20 end:0x805F0C38
+	.sdata2     start:0x805F9E50 end:0x805F9EC8
+
 Game/CSD/csdAccess.cpp:
 	.text       start:0x8035BA28 end:0x8035C5CC
 	.ctors      start:0x804AA040 end:0x804AA044
