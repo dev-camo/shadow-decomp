@@ -59,13 +59,16 @@ static float s_radius = UnkStartupFloat_800E2570(20.0f).value;
 class HeatEffect : public Task {
   public:
     /* Requires player, player->field_0x254, and fn_80021B08() to be non-null; fn_800C7EA8 must
-     * return a non-null probe (m_collision->SetField0x2C(1) dereferences it without a null check).
-     * When m_attack.lock() is non-null, also requires player->field_0x248 to be non-null for
-     * fn_800959B0. Binds raw `this` pointers into CharaColliAttack's callbacks, so this task must
-     * outlive any callback invocations on its probe/attack (m_collision is reset on destruction,
-     * and external references must not invoke callbacks after ~HeatEffect()). */
+     * return a non-null probe (m_collision->SetField0x2C(1) dereferences it immediately without a
+     * null check). When m_attack.lock() is non-null, also requires player->field_0x248 to be
+     * non-null for fn_800959B0. Binds raw `this` pointers into CharaColliAttack's callbacks, so
+     * attack dispatch must stop before teardown starts (resetting m_collision leaves any
+     * externally retained attack alive while ~HeatEffect() destroys m_hitList and this task). */
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-    /* Requires m_player non-null (clears bit 0x21 in m_player->field_0xA8 without a null check). */
+    /* Requires m_player non-null (clears bit 0x21 in m_player->field_0xA8 without a null check).
+     * Attack dispatch must stop before ~HeatEffect() runs, since DestroyCollision() only releases
+     * this task's probe reference and ~HeatEffect() then destroys m_hitList accessed by
+     * OnAttack(). */
     virtual ~HeatEffect();
 
     /* Updates the probe position from m_player->field_0x230->fn_800AA760(1) if both motion and
@@ -89,9 +92,12 @@ class HeatEffect : public Task {
     /* 0x28 */ boost::shared_ptr<Player::PlayerBase> m_player;
     /* 0x30 */ boost::shared_ptr<CharaColliBase> m_collision;
     /* 0x38 */ boost::weak_ptr<CharaColliAttack> m_attack;
+
+  public:
     /* 0x40 */ UnkHitList_803555CC m_hitList;
 };
 CHECK_SIZEOF(HeatEffect, 0x50);
+CHECK_OFFSETOF(HeatEffect, m_hitList, 0x40);
 
 HeatEffect::HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player)
     : Task(parent), m_player(player), m_collision(), m_attack() {
@@ -155,9 +161,11 @@ void HeatEffect::UpdateCollisionPosition() {
 } // namespace
 
 /* Factory for HeatEffect (USA (GUPE8P) 0x8033FBA0). Allocates and attaches a new HeatEffect task
- * to parent via Task(parent); caller owns the task via the Task tree (returns null on allocation
- * failure). Requires player, player->field_0x254, player->field_0x248, and fn_80021B08() to be
- * non-null. */
+ * to parent via Task(parent); caller owns the task via the Task tree (returns null on outer task
+ * allocation failure). When allocation succeeds, requires player, player->field_0x254, and
+ * fn_80021B08() to be non-null, requires probe creation via fn_800C7EA8 to succeed (the
+ * constructor dereferences the returned probe immediately), and requires player->field_0x248 to
+ * be non-null whenever m_attack.lock() succeeds. */
 extern "C" Task *fn_8033FBA0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
     return new HeatEffect(parent, player);
 }
