@@ -1270,6 +1270,8 @@ config.libs = [
             # from r3 before it moves the path (Game/TGiPause.cpp's LoadTextures has the same
             # difference). The normal link retains the original object.
             Object(NonMatching, "Game/GadgetStageData.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8016904C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GadgetUtility.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80176BE4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80176C84.cpp", cflags=cflags_game_cpp),

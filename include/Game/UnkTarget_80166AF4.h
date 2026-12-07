@@ -55,6 +55,10 @@ class UnkTarget_80166AF4 {
      * EffectManagerPJS::Instance when there is no element (behaviour inferred from its body). */
     void fn_801672E4(int arg0);
 
+    /* Registers clump with this target during model-part traversal (fn_80169D00; member form,
+     * parameter type and void return inferred from the call site). */
+    void fn_80166FDC(RpClump *clump);
+
     /* 0x00 */ u8 field_0x0[0x10];
 };
 CHECK_SIZEOF(UnkTarget_80166AF4, 0x10);
