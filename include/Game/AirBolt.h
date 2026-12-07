@@ -56,9 +56,10 @@ class AirBolt : public BirdBase {
      * set; state 1 waits for bit 0 to clear, calls fn_8005FA38(), records fn_8005FA98() into
      * m_cooldown and enters state 2; state 2 transitions to 100 once m_weapon->fn_8005F9C8() <= 0;
      * state 100 returns to 0. When m_weapon->fn_8005F9A0() > 0 and fn_801B67C4() has not expired,
-     * calls fn_8034DF48(2, owner->field_0x54). Then refreshes m_weaponMatrices via fn_802CC464()
-     * and calls m_weapon->Update(dt). Requires m_model (and its underlying model/frames) and
-     * m_weapon's lock-on helper to be non-null when m_weapon is non-null. */
+     * calls fn_8034DF48(2, owner->field_0x54); the owner must remain live from that expiry check
+     * through the unchecked lock()->field_0x54 dereference. Then refreshes m_weaponMatrices via
+     * fn_802CC464() and calls m_weapon->Update(dt). Requires m_model (and its underlying
+     * model/frames) and m_weapon's lock-on helper to be non-null when m_weapon is non-null. */
     void fn_802CC588(float dt);
     /* Rebuilds m_weaponMatrices[6] from the index-0 model translation, the vehicle's rotation
      * (order 2) and a 180-degree Y rotation, then copies m_weaponMatrices[6] into entries 0..5
@@ -68,8 +69,9 @@ class AirBolt : public BirdBase {
     void fn_802CC464();
     /* Creates a Weapon::AirBolt::AirBolt bound to fn_801B66EC() and m_weaponMatrices, storing it
      * in m_weapon and resetting m_weaponState to 0 and m_cooldown to 0.0f. Because the weapon
-     * borrows m_weaponMatrices, m_weapon must be released before this AirBolt is destroyed (as
-     * ~AirBolt and fn_801B6254 do via fn_802CC364). */
+     * borrows m_weaponMatrices, resetting m_weapon (as ~AirBolt and fn_801B6254 do via
+     * fn_802CC364) only drops this vehicle's shared reference; no surviving shared owner of the
+     * weapon may access m_weaponMatrices after this AirBolt's storage expires. */
     void fn_802CC400();
     /* Resets m_weapon when non-null. */
     void fn_802CC364();

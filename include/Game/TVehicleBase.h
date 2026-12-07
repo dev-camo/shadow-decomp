@@ -113,7 +113,9 @@ class TVehicleBase : public CharInfo {
     void fn_801B6510(float value);
     /* Stores value at 0x4 of the object at 0x98 (0x801B6570). */
     void fn_801B6570(float value);
-    /* Non-virtual copy of m_position and m_rotation to the non-null arguments (USA 0x801B65DC). */
+    /* Non-virtual copy of m_position and m_rotation (USA 0x801B65DC). Either output pointer may be
+     * null (omitted); position and rotation are checked independently and written only when
+     * non-null. */
     void fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation);
     /* Return the weak pointers at 0x88 and 0x80 (0x801B66EC and 0x801B67C4; the const reference
      * spelling is inferred). */
