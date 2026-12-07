@@ -1,0 +1,17 @@
+/* StageSequence::StageSequenceBase (file name inferred from the class name). Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/StageSequenceBase.h"
+
+namespace StageSequence {
+
+StageSequenceBase::StageSequenceBase() {}
+
+StageSequenceBase::~StageSequenceBase() {}
+
+bool StageSequenceBase::UnkSlot1() {
+    return false;
+}
+
+void StageSequenceBase::UnkSlot2() {}
+
+} // namespace StageSequence
