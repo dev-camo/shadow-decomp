@@ -133,7 +133,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
 
         fn_800C9F14(owner, &position);
         fn_800C9ED4(owner, &rotation);
-        fn_800B8000(charInfo, &position, &rotation);
+        fn_800B8000(charInfo, position, rotation);
         npc->fn_80073770(10.0f * params.contactRange);
 
         if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {

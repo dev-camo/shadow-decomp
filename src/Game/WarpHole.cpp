@@ -241,7 +241,7 @@ void ManagerTask::Update(float dt) {
             boost::shared_ptr<Player::Player> user = m_user.lock();
 
             if (user.get() != 0) {
-                fn_800B8000(m_user, &m_position, &user->m_rotation);
+                fn_800B8000(m_user, m_position, user->m_rotation);
 
                 if (lbl_8051CE88[0] != 0) {
                     lbl_8051CE88[0]->field_0x40 = 2;
@@ -283,7 +283,7 @@ void ManagerTask::Update(float dt) {
             m_state = 5;
             m_warpFlags.Set(1);
         } else if (user.get() != 0) {
-            fn_800B8000(m_user, &m_position, &user->m_rotation);
+            fn_800B8000(m_user, m_position, user->m_rotation);
         }
         break;
     }

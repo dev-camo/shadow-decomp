@@ -14,8 +14,8 @@
  *   called with -count.
  * - fn_800B7EF8: checks target.expired() and then dereferences target.lock() without a null test,
  *   so the target must remain live between expired() and lock().
- * - fn_800B8000 (and fn_800B7F88): when target resolves to a Player::PlayerBase, field_0x22C,
- *   position, and rotation must be non-null (dereferenced unchecked). */
+ * - fn_800B8000: when target resolves to a Player::PlayerBase, field_0x22C must be non-null
+ *   (dereferenced unchecked); fn_800B7F88 also requires position and rotation to be non-null. */
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/PickupCharInfo.h"
@@ -86,15 +86,15 @@ SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, int order, int arg1
 
 extern "C" {
 
-void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 *position,
-                 const UnkRotation3 *rotation) {
+void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 &position,
+                 const UnkRotation3 &rotation) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
     if (player.get() != 0) {
         player->field_0x22C->fn_800A7F14(Player::Behavior::InitializeArgs(0));
         player->fn_801DC980(new ClrVelocityCommand(0));
-        player->fn_801DC980(new SetPositionCommand(*position, 0));
-        player->fn_801DC980(new SetAngleCommand(*rotation, 2, 0));
+        player->fn_801DC980(new SetPositionCommand(position, 0));
+        player->fn_801DC980(new SetAngleCommand(rotation, 2, 0));
         player->fn_801DC980(new Player::ResetCameraCommand(0));
         player->fn_801DC980(new Player::CancelActingCommand(0));
     }
@@ -102,7 +102,7 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 *p
 
 void fn_800B7F88(int playerIndex, const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
     boost::weak_ptr<CharInfo> charInfo = fn_800A8B74(fn_80074194(), playerIndex);
-    fn_800B8000(charInfo, position, rotation);
+    fn_800B8000(charInfo, *position, *rotation);
 }
 
 void fn_800B7EF8(const boost::weak_ptr<CharInfo> &target) {
