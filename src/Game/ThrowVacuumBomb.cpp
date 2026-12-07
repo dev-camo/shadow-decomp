@@ -35,8 +35,9 @@ class Bomb : public ThrowObject {
          const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, float spin, float scale,
          float range);
     virtual ~Bomb();
-    /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the
-     * model (UpdateModel) and, when there is a model, passes dt to its fn_80162FB0. */
+    /* ThrowObject's update (its sweep computes 1.0f / dt on a hit, so dt must be nonzero on that
+     * path); then turns m_rotation about its x axis by m_spin * dt, places the model (UpdateModel)
+     * and, when there is a model, passes dt to its fn_80162FB0. */
     virtual void Update(float dt);
     /* No-op when range expires. */
     virtual void OnRangeOver();
