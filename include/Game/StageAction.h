@@ -147,10 +147,14 @@ class DeadAction : public IAction {
     DeadAction();
     ~DeadAction();
 
+    /* Indexes lbl_804C4A18[0x3B] unchecked with lbl_8057D6A0.field_0xA8.field_0x4 (must be in
+     * 0..0x3A) and requests action 14 when bit 2 of field_0x8 is set; otherwise counts down
+     * m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and requests action 8
+     * once fn_80044E10() returns 1. */
     virtual void fn_8017458C(); /* 0x80204794 */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
+    /* 0x8 */ s32 m_timer; /* name inferred; initialized to 30 */
 
   private:
     DeadAction(const DeadAction &);
@@ -256,13 +260,21 @@ CHECK_SIZEOF(TimeupAction, 0xC);
 
 class EndAction : public IAction {
   public:
+    /* Starts fade-out (fn_80173878(1.0f, 0, 1)), locks stage action requests, closes pause via
+     * fn_800BADE8() (requires non-null TPauseManager), sets fn_8003A840()->field_0x1810 = 1,
+     * and restricts sound via fn_801D4E78(fn_80053164()) (requires live sound manager). */
     EndAction();
+    /* Releases sound restriction via fn_801D4E50(fn_80053164()) (requires live sound manager),
+     * clears lbl_8057D6A0.field_0x60.field_0x0, and calls fn_80178778(fn_80177D14()). */
     ~EndAction();
 
+    /* Once fn_80044E10() == 1, waits for fn_8025D104(fn_80014B90(), 2) == false,
+     * fn_8004D4D4(fn_8004B13C()) == true, and lbl_805EE194 == 0, then counts down m_timer from
+     * 10 before requesting action 1 and unlocking stage action requests. */
     virtual void fn_8017458C(); /* 0x80204950 */
 
-    /* Unclassified storage in the original 0xC-byte allocation. */
-    /* 0x4 */ u8 field_0x4[0xC - 0x4];
+    /* 0x4 */ u8 m_flag;   /* name inferred */
+    /* 0x8 */ s32 m_timer; /* name inferred; initialized to 10 */
 
   private:
     EndAction(const EndAction &);
@@ -278,6 +290,20 @@ CHECK_SIZEOF(StageAction::IAction, 0x4);
 /* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
 struct UnkManager_80178678;
 
+/* Opaque manager returned by fn_8004B13C (placeholder name; original class and size unknown). */
+struct UnkManager_8004B13C;
+
+/* Placeholder view of the manager returned by fn_80177D14 (USA 0x80177D14). Only the bytes at
+ * 0x14 and 0x29 are mapped; full size and class name are not established. */
+struct UnkStageManager_80177D14 {
+    /* 0x00 */ u8 field_0x0[0x14];
+    /* 0x14 */ u8 field_0x14;
+    /* 0x15 */ u8 field_0x15[0x29 - 0x15];
+    /* 0x29 */ u8 field_0x29;
+};
+CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x14, 0x14);
+CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x29, 0x29);
+
 extern "C" {
 /* Lazily initializes and returns the static manager pointer at USA .sbss 0x805EF3E8 (never
  * null). */
@@ -285,6 +311,20 @@ UnkManager_80178678 *fn_80178678(void);
 /* Queries UnkManager_801D3140 and requests stage action 4 when active (USA 0x8025DBC0; requires
  * manager to be non-null). */
 void fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
+/* Lazily initializes and returns the static manager pointer (USA 0x8004B13C). */
+UnkManager_8004B13C *fn_8004B13C(void);
+/* Queries whether manager has finished pending work (USA 0x8004D4D4; requires manager to be
+ * non-null). */
+bool fn_8004D4D4(UnkManager_8004B13C *manager);
+/* Returns the stage manager singleton (USA 0x80177D14). */
+UnkStageManager_80177D14 *fn_80177D14(void);
+/* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
+ * manager to be non-null). */
+void fn_80178778(UnkStageManager_80177D14 *manager);
 }
+
+/* Global counter checked by StageAction::EndAction::fn_8017458C (USA .sbss 0x805EE194; meaning
+ * unknown). */
+extern s32 lbl_805EE194;
 
 #endif

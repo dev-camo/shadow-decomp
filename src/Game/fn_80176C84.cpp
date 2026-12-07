@@ -10,17 +10,6 @@
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
-/* Placeholder view of the manager returned by fn_80177D14 (USA 0x80177D14). Only the bytes
- * at 0x14 and 0x29 are accessed here; full size and class name are not established. */
-struct UnkStageManager_80177D14 {
-    /* 0x00 */ u8 field_0x0[0x14];
-    /* 0x14 */ u8 field_0x14;
-    /* 0x15 */ u8 field_0x15[0x29 - 0x15];
-    /* 0x29 */ u8 field_0x29;
-};
-CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x14, 0x14);
-CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x29, 0x29);
-
 #if defined(VERSION_GUPE8P)
 /* TBlockManage (class name from RTTI; inherits Task at +0x0 and HandleUser at +0x28).
  * Recovered view covering the fields checked by TStageInitalizeTask::fn_80176FE8. */
@@ -41,7 +30,6 @@ extern "C" {
 /* External helpers (signatures inferred from call sites and callee bodies). */
 int fn_802BEB68(void);
 void fn_802BEB90(void);
-UnkStageManager_80177D14 *fn_80177D14(void);
 const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 void fn_800B7F88(s32 playerId, const Fn8040Vector3 &pos, const Fn8040Vector3 &rot);
 void fn_800B7E44(s32 playerId);

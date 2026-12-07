@@ -18,6 +18,9 @@ class UnkManager_8003A840 {
     /* TPauseManager sets it when the pause opens and clears it when the pause ends (meaning
      * unknown). */
     /* 0x180A */ u8 field_0x180A;
+    /* 0x180B */ u8 field_0x180B[0x1810 - 0x180B];
+    /* Set to 1 by StageAction::EndAction::EndAction (meaning unknown). */
+    /* 0x1810 */ u8 field_0x1810;
 
   private:
     /* Reconstruction safeguard: this is a partial view of an object that fn_8003A840 owns, whose
@@ -28,7 +31,7 @@ class UnkManager_8003A840 {
     ~UnkManager_8003A840();
 };
 /* Checks only the mapped prefix, not the object's size. */
-CHECK_SIZEOF(UnkManager_8003A840, 0x180B);
+CHECK_SIZEOF(UnkManager_8003A840, 0x1811);
 
 /* The original world table has fifteen records with a 0x18 stride. */
 struct UnkWorldEntry_8051D208 {

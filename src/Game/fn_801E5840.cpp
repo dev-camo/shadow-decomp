@@ -244,7 +244,6 @@ void fn_800218E4(void);
 void fn_800264A8(void);
 void fn_80045A00(void);
 void fn_80045AD0(void);
-void fn_8004B13C(void);
 void fn_800522A8(void);
 void fn_8005A91C(void);
 void fn_8009B6A0(void);

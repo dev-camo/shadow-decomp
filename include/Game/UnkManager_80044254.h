@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct RwRGBA;
+
 /* The manager that fn_80044254 returns (placeholder name; the original class and function names
  * are unknown). fn_80044254 constructs it on first use, registers its destructor and caches its
  * address in a static pointer. Unless they skip (see below), fn_800446D0 sets the word at 0x14 to
@@ -20,6 +22,9 @@ CHECK_SIZEOF(UnkManager_80044254, 0x18);
 
 extern "C" {
 UnkManager_80044254 *fn_80044254(void);
+/* Copies the four bytes of color to 0x10 of manager and refills the 40 colour entries (USA
+ * 0x800445D0; requires manager and color to be non-null). */
+void fn_800445D0(UnkManager_80044254 *manager, const RwRGBA *color);
 /* Stores value at 0x0 of manager, sets field_0x14 to 0 when value == 0.0f or 1 when
  * value == 1.0f, and updates the 40 colour entries (requires manager to be non-null; behaviour
  * inferred from its body at USA 0x80044648). */
