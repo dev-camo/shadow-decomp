@@ -52458,7 +52458,7 @@ __vt__Q35boost6detail117sp_counted_base_impl<PQ313StageSequence9MovieTest5Phase,
 lbl_8055829C = .data:0x8055829C; // type:object size:0xC scope:local
 __vt__Q35boost6detail115sp_counted_base_impl<PQ313StageSequence8PlayHard5Phase,Q25boost49checked_deleter<Q313StageSequence8PlayHard5Phase>> = .data:0x805582A8; // type:object size:0x18 scope:weak
 lbl_805582C0 = .data:0x805582C0; // type:object size:0xC scope:local
-__vt__Q35boost6detail127sp_counted_base_impl<PQ313StageSequence13PlayFlashback5Phase,Q25boost55checked_deleter<Q313StageSequence13PlayFlashback5Phase>> = .data:0x805582CC; // type:object size:0x1C scope:weak
+__vt__Q35boost6detail127sp_counted_base_impl<PQ313StageSequence13PlayFlashback5Phase,Q25boost55checked_deleter<Q313StageSequence13PlayFlashback5Phase>> = .data:0x805582CC; // type:object size:0x18 scope:weak
 lbl_805582E8 = .data:0x805582E8; // type:object size:0xC
 lbl_805582F4 = .data:0x805582F4; // type:object size:0x14
 lbl_80558308 = .data:0x80558308; // type:object size:0xC
