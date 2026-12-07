@@ -50,6 +50,11 @@ CHECK_SIZEOF(phaseImpl, 0x320);
 
 namespace {
 
+/* Matching workaround: duplicated mask checks in IsPadUp and IsPadDown reproduce the original
+ * two-branch bne / bool-materialization sequence in phaseImpl::Update (USA 0x80330378..0x803303A4
+ * and 0x803303D0..0x803303FC; likely two input flag constants that map to the same bit on GC).
+ * Simplifying to a single test removes both second branches and shrinks Update from 0x1C4 bytes.
+ * Revisit if the original pad input flag constants or helper are recovered. */
 inline bool IsPadUp() {
     u32 bits = fn_80051734()->field_0x28[0].field_0x8;
     if ((bits & 0x40) == 0x40) {
@@ -211,9 +216,5 @@ void Phase::UnkSlot2() {
     m_impl->Finish();
 }
 
-static void DrawMovieStat(const char *label, s32 value, int row);
-
 } // namespace MovieTest
-static void DrawMovieStat(const char *label, s32 value, int row);
-
 } // namespace StageSequence

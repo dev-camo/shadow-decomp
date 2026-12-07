@@ -18,22 +18,26 @@ class Phase : public StageSequenceBase {
   public:
     /* Allocates the 0x320-byte phaseImpl (storing null on allocation failure). phaseImpl::phaseImpl
      * scans "." via fn_80044EAC(fn_800371D8(), ...) for regular files containing ".sfd" (at most
-     * 64 entries are expected; more than 64 overflows the fixed 64-entry array unchecked), creates
-     * a render layer under fn_80046178()->m_levels[16] via fn_8004E24C (requires fn_80046178() and
-     * the returned layer to be non-null), and binds phaseImpl::Draw to that layer's draw callback.
-     * UnkSlot1() and UnkSlot2() dereference m_impl without null checks, and the bound draw
-     * callback holds a raw pointer to phaseImpl that remains live until m_layer is released in
-     * ~phaseImpl() (so no external owner may keep the layer or callback alive past ~Phase()). */
+     * 64 entries are expected; more than 64 overflows the fixed 64-entry array unchecked, and the
+     * menu draw path formats each name into a 64-byte buffer with a 2-byte prefix and trailing
+     * NUL, requiring each filename to be at most 61 bytes), creates a render layer under
+     * fn_80046178()->m_levels[16] via fn_8004E24C (requires fn_80046178() and the returned layer
+     * to be non-null), and binds phaseImpl::Draw to that layer's draw callback. UnkSlot1() and
+     * UnkSlot2() dereference m_impl without null checks, and the bound draw callback holds a raw
+     * pointer to phaseImpl that remains live until m_layer is released in ~phaseImpl() (so no
+     * external owner may keep the layer or callback alive past ~Phase()). */
     Phase();
     virtual ~Phase();
     /* Drives the 2-state movie test phase:
      * - If m_isFinished is set (via UnkSlot2), resets m_stage and returns false.
      * - state 0 (menu): polls pad 0's trigger word (fn_80051734()->field_0x28[0].field_0x8;
      *   requires fn_80051734() non-null): bit 0x40 decrements selection (clamped >= 0), bit 0x80
-     *   increments selection (clamped < m_movieCount; requires m_movieCount > 0 so clamping does
-     *   not produce -1), bit 0x400 launches StageMovie for m_movieNames[m_selectedIndex] (requires
-     *   m_selectedIndex in 0..63 and a valid StageMovie allocation) and enters state 1. Returns
-     *   true.
+     *   increments selection (clamped to m_movieCount - 1 when >= m_movieCount), bit 0x400
+     *   launches StageMovie for m_movieNames[m_selectedIndex] and enters state 1. Launching
+     *   requires a populated selection (0 <= m_selectedIndex < m_movieCount and a valid
+     *   StageMovie allocation): with m_movieCount == 0, the initial index 0 passes an empty
+     *   string to StageMovie, and pressing Down (0x80) clamps m_selectedIndex to -1 (which would
+     *   read m_movieNames[-1] out of bounds if confirmed). Returns true.
      * - state 1 (playing): polls m_stage->UnkSlot1() (requires m_stage non-null); when it returns
      *   anything other than 1, resets m_stage and returns to state 0. Returns true.
      * - Any other state returns false. */
