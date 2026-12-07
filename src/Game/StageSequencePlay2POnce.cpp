@@ -15,12 +15,12 @@ struct Phase::Impl {
     bool UnkSlot1();
     void UnkSlot2();
 
-    /* 0x0 */ boost::shared_ptr<StageManager> m_stage; /* name inferred */
+    /* 0x0 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::Play2POnce::Phase::Impl, 0x8);
 
 Phase::Impl::Impl() {
-    m_stage = boost::shared_ptr<StageManager>(new StageManager(lbl_80584720.field_0x0C, false));
+    m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
     fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
     lbl_8057D6A0.field_0x12C = 1;
     lbl_8057D6A0.field_0x130 = 0;
@@ -46,7 +46,8 @@ bool Phase::Impl::UnkSlot1() {
     case 5:
     case 6:
         m_stage.reset();
-        m_stage = boost::shared_ptr<StageManager>(new StageManager(lbl_80584720.field_0x0C, false));
+        m_stage =
+            boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
         lbl_8057D6A0.field_0x12C = 1;
         lbl_8057D6A0.field_0x130 = 0;
         lbl_8057D6A0.field_0x138 = 0;

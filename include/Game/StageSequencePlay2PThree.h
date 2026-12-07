@@ -10,7 +10,7 @@ namespace Play2PThree {
 
 /* StageSequence::Play2PThree::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
  * 0x8-byte phase that runs 3-round 2P sets via an opaque 0x1C-byte Impl holding a
- * boost::shared_ptr<StageManager>, round counter, and shuffled 3-stage order. */
+ * boost::shared_ptr<StageBase::Base> holding a StageManager, round counter, and shuffled 3-stage order. */
 class Phase : public StageSequenceBase {
   public:
     struct Impl;
