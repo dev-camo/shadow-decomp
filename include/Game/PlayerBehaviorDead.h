@@ -22,6 +22,7 @@ namespace Behavior {
  * inferred. */
 class Dead : public Behavior {
   public:
+    /* Leaves m_requested uninitialized; fn_802EB4B8() must run before Update(). */
     Dead(const boost::shared_ptr<PlayerBase> &player);
     /* Stops m_effect (via RequestStop) if not expired. */
     virtual ~Dead();
@@ -30,9 +31,9 @@ class Dead : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Dead: notifies player/weapon/effect, sets flags 0 and 0x12, plays motion 0x2A and
      * sound 0x10/0x11, optionally starts stage-specific effect 0x272/0x276 when bit 0x13 is set,
-     * and clears m_requested. m_player, m_player->field_0x230, m_player->field_0x23C (when bit
-     * 0x24 or bit 0x13 with matching stage is set), and m_player->field_0x240 must be non-null
-     * (unchecked). */
+     * and clears m_requested (required before Update() reads it). m_player, m_player->field_0x230,
+     * m_player->field_0x23C (when bit 0x24 or bit 0x13 with matching stage is set), and
+     * m_player->field_0x240 must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Exits Dead: clears flags 0, 0x12, 0x13 and calls fn_800791BC. m_player must be non-null
      * (unchecked). */
@@ -40,9 +41,13 @@ class Dead : public Behavior {
     /* Marks command handled (m_flags |= 2) for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Once fn_80074470()'s manager is in state 3 with field_0xC == 0, requests action 9 once;
-     * updates player lock/flags and syncs m_effect base position if active. m_player must be
-     * non-null (unchecked). */
+    /* Requires fn_802EB4B8() to have initialized m_requested to false before the first call.
+     * While m_requested is false, dereferences fn_80074470() without a null check; when that
+     * manager is in state 3 with field_0xC == 0, sets m_requested = true before calling
+     * fn_80175EEC(9, false), making at most a single attempt per entry (even if fn_80175EEC
+     * declines the request when action 9 is blocked or the manager is locked). Always updates
+     * player lock/flags and syncs m_effect base position if active. m_player must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Dead for the player and constructs it when allocation succeeds (name
