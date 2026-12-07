@@ -62,4 +62,14 @@ CHECK_OFFSETOF(UnkManager_80109D64, field_0x28, 0x28);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x2C, 0x2C);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x2D, 0x2D);
 
+extern "C" {
+/* Marks manager's task at offset 0x30 finished (m_flags |= 1) and clears that pointer when
+ * non-null, then resets manager->field_0xC (requires manager non-null; behavior from body). */
+void fn_801FAFFC(UnkManager_80109D64 *manager);
+/* Calls fn_801FAFFC(manager), assigns msg to manager->field_0xC, allocates and stores a 0x40-byte
+ * task at offset 0x30, and resets manager's state words (requires manager non-null; behavior from
+ * body). */
+void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<UnkMessageData_80049E1C> &msg);
+}
+
 #endif

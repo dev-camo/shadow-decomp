@@ -3,6 +3,7 @@
 #include "Game/StageSequencePlayStory.h"
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
+#include "Game/StageMovie.h"
 #include "Game/StageSequencePlayHard.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkLayer_8004DFB0.h"
