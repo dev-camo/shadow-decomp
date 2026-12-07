@@ -34,7 +34,7 @@ TryAgainAction::~TryAgainAction() {
 }
 
 void TryAgainAction::fn_8017458C() {
-    if (lbl_8057D6A0.field_0x125 != 0) {
+    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         UnkObject_800BB74C *save = fn_800BB74C();
         save->field_0x0.field_0x30.field_0x6C = 0;
         fn_80074470()->fn_80175EEC(10, true);

@@ -139,7 +139,7 @@ void CityBombBig::UpdateBody(float dt) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(fn_8006D6A8(), lbl_8057D6A0.field_0x125 ? 1 : 0).lock();
+                    fn_800740E4(fn_8006D6A8(), lbl_8057D6A0.field_0xCC.field_0x59 ? 1 : 0).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);

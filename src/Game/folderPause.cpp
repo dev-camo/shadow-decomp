@@ -50,7 +50,7 @@ folderPause::~folderPause() {}
 
 /* Creates the "Root/Pause" scenes and, when that gives a scene list, takes the nine scenes from
  * it, "SRText" among them whatever field_0x4 becomes. field_0x4 becomes true only when
- * lbl_8057D6A0.field_0xCC is 1 and bit 0x10 of the current record's field_0x8 is clear; when the
+ * lbl_8057D6A0.field_0xCC.field_0x0 is 1 and bit 0x10 of the current record's field_0x8 is clear; when the
  * word is 1 the record is read without a check that the lookup found it. Then the record is looked
  * up again and, when it is found, for each of its three entries whose second word is -1 the
  * "dark", "normal" or "hero" node of that entry's icon scene is looked up and its pattern set to 0
@@ -70,7 +70,8 @@ void folderPause::fn_800BA734(CProject *project) {
         m_srText.fn_800BAC10(m_scenes->fn_8036F470("SRText"));
     }
 
-    if (lbl_8057D6A0.field_0xCC != 1 || (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10)) {
+    if (lbl_8057D6A0.field_0xCC.field_0x0 != 1 ||
+        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10)) {
         field_0x4 = false;
     } else {
         field_0x4 = true;
@@ -291,7 +292,7 @@ bool folderPause::fn_800B9D04() {
 void folderPause::fn_800B9B2C() {
     switch (m_state) {
     case 2:
-        if (!lbl_8057D6A0.field_0x125) {
+        if (!lbl_8057D6A0.field_0xCC.field_0x59) {
             const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
 
             if (record->field_0x1C[lbl_805EF9F4->field_0x34.field_0x0[0]][1] != -1) {

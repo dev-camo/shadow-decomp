@@ -28,7 +28,7 @@ void InitAction::fn_8017458C() {
     case 1:
         if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
             fn_80074470()->fn_80175EEC(12, true);
-        } else if (lbl_8057D6A0.field_0x126 != 0) {
+        } else if (lbl_8057D6A0.field_0xCC.field_0x5A != 0) {
             fn_80074470()->fn_80175EEC(13, true);
         } else {
             fn_80074470()->fn_80175EEC(3, true);

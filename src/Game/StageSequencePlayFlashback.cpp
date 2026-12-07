@@ -38,7 +38,7 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayFlashback::Phase::Impl, 0x90);
 
 Phase::Impl::Impl() : m_isCancelling(false) {
-    lbl_8057D6A0.field_0x126 = 1;
+    lbl_8057D6A0.field_0xCC.field_0x5A = 1;
     BuildQueue();
 }
 
@@ -48,7 +48,7 @@ Phase::Impl::Impl() : m_isCancelling(false) {
  * inline trigger is found. */
 #pragma auto_inline on
 Phase::Impl::~Impl() {
-    lbl_8057D6A0.field_0x126 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x5A = 0;
 }
 #pragma auto_inline reset
 

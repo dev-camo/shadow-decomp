@@ -51,7 +51,7 @@ void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
     field_0x20 = 1;
     fn_8016DE3C(field_0x20);
 
-    if (lbl_8057D6A0.field_0x125 != 0) {
+    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         field_0x8[1] =
             fn_8016B384(&field_0x30, GetStageRecord(fn_800B74B4(), stageIndex)->field_0x40, 1);
     } else {

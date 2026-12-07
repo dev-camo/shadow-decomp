@@ -89,7 +89,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         UnkObject_800BB74C *resetSave = fn_800BB74C();
         resetSave->field_0x0.field_0x30.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
-            lbl_8057D6A0.field_0xD4[i] = 0;
+            lbl_8057D6A0.field_0xCC.field_0x8[i] = 0;
         }
         break;
     }
@@ -98,7 +98,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         m_nextStageId = GetStageId(fn_800B74B4(), story->field_0x4[story->field_0x0]);
         m_prevStageId = GetStageId(fn_800B74B4(), story->field_0x4[story->field_0x0 - 1]);
         for (int i = 0; i < 0x14; i++) {
-            lbl_8057D6A0.field_0xD4[i] = story->field_0x74.fn_800BBDD8(i);
+            lbl_8057D6A0.field_0xCC.field_0x8[i] = story->field_0x74.fn_800BBDD8(i);
         }
         break;
     }
@@ -108,7 +108,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         UnkObject_800BB74C *resetSave = fn_800BB74C();
         resetSave->field_0x0.field_0x30.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
-            lbl_8057D6A0.field_0xD4[i] = 1;
+            lbl_8057D6A0.field_0xCC.field_0x8[i] = 1;
         }
         break;
     }

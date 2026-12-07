@@ -22,10 +22,10 @@ CHECK_SIZEOF(StageSequence::Play2POnce::Phase::Impl, 0x8);
 Phase::Impl::Impl() {
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
     fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
-    lbl_8057D6A0.field_0x12C = 1;
-    lbl_8057D6A0.field_0x130 = 0;
-    lbl_8057D6A0.field_0x138 = 0;
-    lbl_8057D6A0.field_0x134 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x60 = 1;
+    lbl_8057D6A0.field_0xCC.field_0x64 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x6C = 0;
+    lbl_8057D6A0.field_0xCC.field_0x68 = 0;
     lbl_8057D6A0.field_0x144 = -2;
 }
 
@@ -48,10 +48,10 @@ bool Phase::Impl::UnkSlot1() {
         m_stage.reset();
         m_stage =
             boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
-        lbl_8057D6A0.field_0x12C = 1;
-        lbl_8057D6A0.field_0x130 = 0;
-        lbl_8057D6A0.field_0x138 = 0;
-        lbl_8057D6A0.field_0x134 = 0;
+        lbl_8057D6A0.field_0xCC.field_0x60 = 1;
+        lbl_8057D6A0.field_0xCC.field_0x64 = 0;
+        lbl_8057D6A0.field_0xCC.field_0x6C = 0;
+        lbl_8057D6A0.field_0xCC.field_0x68 = 0;
         lbl_8057D6A0.field_0x144 = -2;
         return true;
     case 1:

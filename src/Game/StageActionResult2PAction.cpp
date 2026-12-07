@@ -30,7 +30,7 @@ namespace StageAction {
 Result2PAction::Result2PAction() {
     fn_800A8D48(fn_80074194());
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    m_savedField0xD1 = lbl_8057D6A0.field_0xD1;
+    m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
     UnkManager_80074470 *mgr = fn_80074470();
     mgr->field_0x14 = 1;
     m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
@@ -70,13 +70,13 @@ Result2PAction::Result2PAction() {
                 lbl_8057D6A0.field_0x144 = -1;
                 m_result = 0;
             } else if (rings0 < rings1) {
-                lbl_8057D6A0.field_0x130++;
-                lbl_8057D6A0.field_0x138++;
+                lbl_8057D6A0.field_0xCC.field_0x64++;
+                lbl_8057D6A0.field_0xCC.field_0x6C++;
                 lbl_8057D6A0.field_0x144 = 1;
                 m_result = 1;
             } else {
-                lbl_8057D6A0.field_0x130++;
-                lbl_8057D6A0.field_0x134++;
+                lbl_8057D6A0.field_0xCC.field_0x64++;
+                lbl_8057D6A0.field_0xCC.field_0x68++;
                 lbl_8057D6A0.field_0x144 = 0;
                 m_result = 1;
             }
@@ -86,15 +86,15 @@ Result2PAction::Result2PAction() {
             m_result = 0;
             m_state = 2;
         } else if (dead0) {
-            lbl_8057D6A0.field_0x130++;
-            lbl_8057D6A0.field_0x138++;
+            lbl_8057D6A0.field_0xCC.field_0x64++;
+            lbl_8057D6A0.field_0xCC.field_0x6C++;
             lbl_8057D6A0.field_0x144 = 1;
             m_result = 1;
             m_state = 4;
             m_timer = 1.0f;
         } else {
-            lbl_8057D6A0.field_0x130++;
-            lbl_8057D6A0.field_0x134++;
+            lbl_8057D6A0.field_0xCC.field_0x64++;
+            lbl_8057D6A0.field_0xCC.field_0x68++;
             lbl_8057D6A0.field_0x144 = 0;
             m_result = 1;
             m_state = 4;
@@ -104,7 +104,7 @@ Result2PAction::Result2PAction() {
 }
 
 Result2PAction::~Result2PAction() {
-    lbl_8057D6A0.field_0xD1 = m_savedField0xD1;
+    lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
     fn_800A8DFC(fn_80074194());
     if (m_project != 0) {
         delete m_project;
@@ -153,10 +153,10 @@ void Result2PAction::fn_8017458C() {
                 m_state = 2;
             } else {
                 fn_801D522C(fn_80053164());
-                lbl_8057D6A0.field_0xD1 = 0;
-                s32 winsNeeded = lbl_8057D6A0.field_0x12C / 2 + 1;
-                if (lbl_8057D6A0.field_0x134 == winsNeeded ||
-                    lbl_8057D6A0.field_0x138 == winsNeeded) {
+                lbl_8057D6A0.field_0xCC.field_0x5 = 0;
+                s32 winsNeeded = lbl_8057D6A0.field_0xCC.field_0x60 / 2 + 1;
+                if (lbl_8057D6A0.field_0xCC.field_0x68 == winsNeeded ||
+                    lbl_8057D6A0.field_0xCC.field_0x6C == winsNeeded) {
                     static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                     fn_80204874(&kWhite);
                     m_result = 2;
@@ -188,9 +188,10 @@ void Result2PAction::fn_8017458C() {
     case 4:
         if (m_timer < 0.0f) {
             fn_801D522C(fn_80053164());
-            lbl_8057D6A0.field_0xD1 = 0;
-            s32 winsNeeded = lbl_8057D6A0.field_0x12C / 2 + 1;
-            if (lbl_8057D6A0.field_0x134 == winsNeeded || lbl_8057D6A0.field_0x138 == winsNeeded) {
+            lbl_8057D6A0.field_0xCC.field_0x5 = 0;
+            s32 winsNeeded = lbl_8057D6A0.field_0xCC.field_0x60 / 2 + 1;
+            if (lbl_8057D6A0.field_0xCC.field_0x68 == winsNeeded ||
+                lbl_8057D6A0.field_0xCC.field_0x6C == winsNeeded) {
                 static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                 fn_80204874(&kWhite);
                 m_result = 2;
@@ -205,7 +206,7 @@ void Result2PAction::fn_8017458C() {
     case 5:
         if (fn_80044E10() == 1) {
             int eventId;
-            switch (lbl_8057D6A0.field_0x13C[lbl_8057D6A0.field_0x144]) {
+            switch (lbl_8057D6A0.field_0xCC.field_0x70[lbl_8057D6A0.field_0x144]) {
             case 0xE:
                 eventId = 0x3B7;
                 break;
@@ -274,16 +275,17 @@ void Result2PAction::fn_8017458C() {
                 scene.Get()->SetMotion("Winner");
                 scene.Get()->SetSpeed(1.0f);
                 m_state = 10;
-                if (lbl_8057D6A0.field_0x12C == 1) {
+                if (lbl_8057D6A0.field_0xCC.field_0x60 == 1) {
                     fn_801D51A0(fn_80053164(), 0x28, -1, -1);
-                } else if (lbl_8057D6A0.field_0x12C == lbl_8057D6A0.field_0x130) {
+                } else if (lbl_8057D6A0.field_0xCC.field_0x60 ==
+                           lbl_8057D6A0.field_0xCC.field_0x64) {
                     fn_801D51A0(fn_80053164(), 0x28, -1, -1);
                 } else {
                     fn_801D51A0(fn_80053164(), 0x24, -1, -1);
                 }
             } else {
                 m_state = 9;
-                if (lbl_8057D6A0.field_0x130 == 1) {
+                if (lbl_8057D6A0.field_0xCC.field_0x64 == 1) {
                     fn_801D51A0(fn_80053164(), 0x22, -1, -1);
                 } else {
                     fn_801D51A0(fn_80053164(), 0x26, -1, -1);
@@ -312,7 +314,7 @@ void Result2PAction::fn_8017458C() {
             if (m_result == 0) {
                 fn_80074470()->fn_80175EEC(7, true);
             } else {
-                lbl_8057D6A0.field_0xD1 = 1;
+                lbl_8057D6A0.field_0xCC.field_0x5 = 1;
                 fn_801742E0(fn_801723E0());
                 if (m_result == 2) {
                     fn_80074470()->fn_80175EEC(11, true);

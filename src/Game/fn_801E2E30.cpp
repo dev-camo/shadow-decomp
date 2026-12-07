@@ -406,8 +406,9 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
         }
     }
 
-    if (lbl_8057D6A0.field_0xCC == 1 && lbl_8057D6A0.field_0xA8.field_0x9 == 0 &&
-        lbl_8057D6A0.field_0x125 == 0 && (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) == 0 &&
+    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1 && lbl_8057D6A0.field_0xA8.field_0x9 == 0 &&
+        lbl_8057D6A0.field_0xCC.field_0x59 == 0 &&
+        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) == 0 &&
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4) == 0 &&
         (fn_80051734()->field_0x28[pad].field_0x8 & 0x10) == 0x10) {
         if (lbl_8057D6A0.field_0x38 >= 6 || lbl_8057D6A0.field_0x38 < 3) {
@@ -450,7 +451,7 @@ extern "C" int fn_801E333C(const TPauseManager *manager) {
     case 2: {
         UnkManager_80074470 *stage = fn_80074470();
         stage->field_0x10 = 2;
-        if (lbl_8057D6A0.field_0x125) {
+        if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E33B8, USA). */
             UnkObject_800BB74C *route = fn_800BB74C();
             route->field_0x0.field_0x30.field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
@@ -465,7 +466,7 @@ extern "C" int fn_801E333C(const TPauseManager *manager) {
 }
 
 extern "C" void fn_801E32C4(TPauseManager *manager) {
-    if (lbl_8057D6A0.field_0x125 == 0) {
+    if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
         /* The record is used without a null test (0x801E32FC, USA). */
         const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
         if (record->field_0x48 > 0) {
@@ -507,7 +508,7 @@ extern "C" int fn_801E3120(TPauseManager *manager) {
     case 2: {
         UnkManager_80074470 *stage = fn_80074470();
         stage->field_0x10 = 2;
-        if (lbl_8057D6A0.field_0x125) {
+        if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E3194, USA). */
             UnkObject_800BB74C *route = fn_800BB74C();
             route->field_0x0.field_0x30.field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20;

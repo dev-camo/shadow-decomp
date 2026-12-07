@@ -108,6 +108,50 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
  * 0xC, 0x10, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x58, 0x5C,
  * 0x78, 0x88, 0x90, 0x94, 0x98, 0xCC, 0x13C and 0x140, the bytes at 0x14, 0x54, 0x56, 0x57, 0x82,
  * 0x84, 0x125, 0x126 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
+/* The 0x78-byte stage/score state record at 0xCC of lbl_8057D6A0 (placeholder name): Advertise
+ * passes &lbl_8057D6A0.field_0xCC to fn_802062FC (which resets offsets 0x05..0x5F), and
+ * fn_80206354 performs the same reset plus storing 14 and 15 into field_0x70[0..1]. */
+struct UnkRecord_802062FC {
+    /* folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
+     * scene only when this is 1 and bit 0x10 of the current record's
+     * UnkRecord_80176C3C::field_0x8 is clear (meaning unknown). */
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ u8 field_0x4;
+    /* Saved and cleared by StageAction::GoalAction::GoalAction, set before events/exit, and
+     * restored in ~GoalAction; also cleared by StageAction::ShowAction::ShowAction and set to 1
+     * in ~ShowAction (meaning unknown). */
+    /* 0x05 */ u8 field_0x5;
+    /* 0x06 */ u8 field_0x6[0x08 - 0x06];
+    /* Twenty flag inputs visited by StageAction::GoalAction::fn_80204D00 (indices 0..19) and
+     * passed to UnkObject_801E5614::field_0x74 (a 16-bit UnkFlags_800BBDD8); bits 0..15 update the
+     * stored u16, while indices 16..19 shift past bit 15 and narrow back to the same u16 value. */
+    /* 0x08 */ s32 field_0x8[0x14];
+    /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */
+    /* 0x58 */ u8 field_0x58;
+    /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
+     * CityBombBig passes 1 when it is set, otherwise 0 (meaning unknown). */
+    /* 0x59 */ u8 field_0x59;
+    /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
+     * unknown). */
+    /* 0x5A */ u8 field_0x5A;
+    /* 0x5B */ u8 field_0x5B;
+    /* Stored from entry 0 of fn_80079808's manager (+0x20) on stage goal when field_0x0 == 1 and
+     * bit 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
+    /* 0x5C */ s32 field_0x5C;
+    /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
+     * Play2PThree (1 or 3 rounds in field_0x60, current round index in field_0x64, zeroed
+     * counters in field_0x68 and field_0x6C). */
+    /* 0x60 */ s32 field_0x60;
+    /* 0x64 */ s32 field_0x64;
+    /* 0x68 */ s32 field_0x68;
+    /* 0x6C */ s32 field_0x6C;
+    /* Passed to fn_800AD298 for players 0 and 1 by TStageInitalizeTask when bit 0x4 of the
+     * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; indexed by
+     * field_0x144 in StageAction::Result2PAction; meaning otherwise unknown). */
+    /* 0x70 */ s32 field_0x70[2];
+};
+CHECK_SIZEOF(UnkRecord_802062FC, 0x78);
+
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0xC - 0x4];
@@ -198,43 +242,7 @@ struct UnkGlobal_8057D6A0 {
     /* 0xA0 */ float field_0xA0;
     /* 0xA4 */ u8 field_0xA4[0xA8 - 0xA4];
     /* 0xA8 */ UnkRecord_802039C8 field_0xA8;
-    /* folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
-     * scene only when this is 1 and bit 0x10 of the current record's
-     * UnkRecord_80176C3C::field_0x8 is clear (meaning unknown). */
-    /* 0xCC */ s32 field_0xCC;
-    /* 0xD0 */ u8 field_0xD0;
-    /* Saved and cleared by StageAction::GoalAction::GoalAction, set before events/exit, and
-     * restored in ~GoalAction; also cleared by StageAction::ShowAction::ShowAction and set to 1
-     * in ~ShowAction (meaning unknown). */
-    /* 0xD1 */ u8 field_0xD1;
-    /* 0xD2 */ u8 field_0xD2[0xD4 - 0xD2];
-    /* Twenty flag inputs visited by StageAction::GoalAction::fn_80204D00 (indices 0..19) and
-     * passed to UnkObject_801E5614::field_0x74 (a 16-bit UnkFlags_800BBDD8); bits 0..15 update the
-     * stored u16, while indices 16..19 shift past bit 15 and narrow back to the same u16 value. */
-    /* 0xD4 */ s32 field_0xD4[0x14];
-    /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */
-    /* 0x124 */ u8 field_0x124;
-    /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
-     * CityBombBig passes 1 when it is set, otherwise 0 (meaning unknown). */
-    /* 0x125 */ u8 field_0x125;
-    /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
-     * unknown). */
-    /* 0x126 */ u8 field_0x126;
-    /* 0x127 */ u8 field_0x127;
-    /* Stored from entry 0 of fn_80079808's manager (+0x20) on stage goal when field_0xCC == 1 and
-     * bit 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
-    /* 0x128 */ s32 field_0x128;
-    /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
-     * Play2PThree (1 or 3 rounds in field_0x12C, current round index in field_0x130, zeroed
-     * counters in field_0x134 and field_0x138). */
-    /* 0x12C */ s32 field_0x12C;
-    /* 0x130 */ s32 field_0x130;
-    /* 0x134 */ s32 field_0x134;
-    /* 0x138 */ s32 field_0x138;
-    /* Passed to fn_800AD298 for players 0 and 1 by TStageInitalizeTask when bit 0x4 of the
-     * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; indexed by
-     * field_0x144 in StageAction::Result2PAction; meaning otherwise unknown). */
-    /* 0x13C */ s32 field_0x13C[2];
+    /* 0xCC */ UnkRecord_802062FC field_0xCC;
     /* Set to -2 by StageSequence::Play2POnce and Play2PThree when starting a 2P stage. */
     /* 0x144 */ s32 field_0x144;
     /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,

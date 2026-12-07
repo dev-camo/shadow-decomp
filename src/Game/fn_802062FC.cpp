@@ -6,27 +6,11 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkFileManager_800371D8.h"
+#include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkTable_8040E61C.h"
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* View of the 0x78-byte stage/score state block at lbl_8057D6A0 + 0xCC (placeholder name). */
-struct UnkScoreRecord_802062FC {
-    /* 0x00 */ u8 field_0x0[0x05];
-    /* 0x05 */ u8 field_0x5;
-    /* 0x06 */ u8 field_0x6[0x08 - 0x06];
-    /* 0x08 */ u8 field_0x8[0x50];
-    /* 0x58 */ u8 field_0x58;
-    /* 0x59 */ u8 field_0x59;
-    /* 0x5A */ u8 field_0x5A;
-    /* 0x5B */ u8 field_0x5B;
-    /* 0x5C */ s32 field_0x5C;
-    /* 0x60 */ u8 field_0x60[0x70 - 0x60];
-    /* 0x70 */ s32 field_0x70;
-    /* 0x74 */ s32 field_0x74;
-};
-CHECK_SIZEOF(UnkScoreRecord_802062FC, 0x78);
 
 /* Five-word score payload copied from an entry of ScoreData.bin and forwarded to
  * ScoreCommand::ScoreCommand(int, int, int, int, int) (placeholder name; member meanings
@@ -88,10 +72,11 @@ void fn_80206494(void) {
     }
 }
 
-/* Dispatches row `id` from common/ScoreData.bin to charInfo (returns 0 without reading
- * s_scoreRows when id == 0x27). For any other id, requires fn_802064E4() to have loaded a valid
- * table (not subsequently unloaded via fn_80206494), id to be within the loaded table's bounds,
- * and charInfo to hold a non-null CharInfo pointer. */
+/* Dispatches row `id` from common/ScoreData.bin to charInfo. Sentinel id 0x27 returns 0 without
+ * reading s_scoreRows (even before load or after fn_80206494() unloads). For any other id,
+ * requires fn_802064E4() to have loaded a valid table (not subsequently unloaded via
+ * fn_80206494()), id to be within the loaded table's bounds, and charInfo to hold a non-null
+ * CharInfo pointer. */
 int fn_8020642C(const boost::shared_ptr<CharInfo> &charInfo, int id) {
     if (id == 0x27) {
         return 0;
@@ -110,24 +95,22 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
     return 1;
 }
 
-void fn_80206354(void *record) {
-    UnkScoreRecord_802062FC *rec = static_cast<UnkScoreRecord_802062FC *>(record);
-    memset(rec->field_0x8, 0, sizeof(rec->field_0x8));
-    rec->field_0x5 = 1;
-    rec->field_0x58 = 0;
-    rec->field_0x59 = 0;
-    rec->field_0x5A = 0;
-    rec->field_0x5C = 5;
-    rec->field_0x70 = 14;
-    rec->field_0x74 = 15;
+void fn_80206354(UnkRecord_802062FC *record) {
+    memset(record->field_0x8, 0, sizeof(record->field_0x8));
+    record->field_0x5 = 1;
+    record->field_0x58 = 0;
+    record->field_0x59 = 0;
+    record->field_0x5A = 0;
+    record->field_0x5C = 5;
+    record->field_0x70[0] = 14;
+    record->field_0x70[1] = 15;
 }
 
-void fn_802062FC(void *record) {
-    UnkScoreRecord_802062FC *rec = static_cast<UnkScoreRecord_802062FC *>(record);
-    memset(rec->field_0x8, 0, sizeof(rec->field_0x8));
-    rec->field_0x5 = 1;
-    rec->field_0x58 = 0;
-    rec->field_0x59 = 0;
-    rec->field_0x5A = 0;
-    rec->field_0x5C = 5;
+void fn_802062FC(UnkRecord_802062FC *record) {
+    memset(record->field_0x8, 0, sizeof(record->field_0x8));
+    record->field_0x5 = 1;
+    record->field_0x58 = 0;
+    record->field_0x59 = 0;
+    record->field_0x5A = 0;
+    record->field_0x5C = 5;
 }

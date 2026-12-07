@@ -38,7 +38,7 @@ ShowAction::ShowAction() : m_state(0) {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     fn_801D4FBC(fn_80053164(), 1);
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
-    lbl_8057D6A0.field_0xD1 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x5 = 0;
     m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
@@ -53,7 +53,7 @@ ShowAction::ShowAction() : m_state(0) {
 
 ShowAction::~ShowAction() {
     fn_801D4EA0(fn_80053164());
-    lbl_8057D6A0.field_0xD1 = 1;
+    lbl_8057D6A0.field_0xCC.field_0x5 = 1;
     if (m_project != 0) {
         delete m_project;
     }
@@ -74,7 +74,7 @@ void ShowAction::fn_8017458C() {
     switch (m_state) {
     case 0: {
         int eventId;
-        switch (lbl_8057D6A0.field_0x13C[0]) {
+        switch (lbl_8057D6A0.field_0xCC.field_0x70[0]) {
         case 0xE:
             eventId = 0x3B6;
             break;
@@ -120,7 +120,7 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (fn_801723E0()->field_0x0 == 0) {
             int eventId;
-            switch (lbl_8057D6A0.field_0x13C[1]) {
+            switch (lbl_8057D6A0.field_0xCC.field_0x70[1]) {
             case 0xE:
                 eventId = 0x3B6;
                 break;
@@ -210,7 +210,7 @@ void ShowAction::OnDraw(RednerDrawArgs &args) {
 }
 
 void ShowAction::fn_8034888C(int player) {
-    if (lbl_8057D6A0.field_0x130 == 0) {
+    if (lbl_8057D6A0.field_0xCC.field_0x64 == 0) {
         switch (player) {
         case 0:
             fn_801D51A0(fn_80053164(), 0x1B, -1, -1);

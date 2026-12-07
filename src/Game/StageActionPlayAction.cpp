@@ -34,7 +34,7 @@ PlayAction::PlayAction() {
     if (lbl_805EF9F4 != 0) {
         lbl_805EF9F4->field_0x30 = 1;
     }
-    lbl_8057D6A0.field_0x124 = 0;
+    lbl_8057D6A0.field_0xCC.field_0x58 = 0;
 }
 
 PlayAction::~PlayAction() {
