@@ -124,8 +124,8 @@ Game/PlayerBehaviorDarkSpin.cpp:
 	.rodata     start:0x804B0158 end:0x804B01A8
 	.data       start:0x80520B68 end:0x80520B98
 	.sdata      start:0x805E4778 end:0x805E4790
-	.sbss       start:0x805EE9C0 end:0x805EE9C4
-	.sdata2     start:0x805F2B80 end:0x805F2B94
+	.sbss       start:0x805EE9C0 end:0x805EE9C8
+	.sdata2     start:0x805F2B80 end:0x805F2B98
 
 Game/PlayerBehaviorDead.cpp:
 	.text       start:0x8007D8A8 end:0x8007DD1C
