@@ -12,8 +12,14 @@ extern "C" {
  * if present, allocates and constructs a 0x138-byte CsdOneShot under task group 3
  * (fn_801EB304(fn_8001C4F8(), 3)) and returns it (null on allocation failure or when the file
  * check fails). Requires file, scene, and motion to be non-null NUL-terminated strings shorter
- * than 0x20 bytes each, and requires the file/CSD/render/task managers to be live. Note that the
- * async load reuses a single file-scope UnkFileRequest_80045044 with raw `this` in userData. */
+ * than 0x20 bytes each, and requires the file/CSD/render/task managers to be live.
+ *
+ * Returning non-null only means the file check and allocation succeeded; it does not establish
+ * that fn_80045044 accepted the async load request (StartLoad ignores the queue return value,
+ * leaving the task in state 2 and still registering it with fn_80014B90()). The shared file-scope
+ * UnkFileRequest_80045044 must remain undisturbed while fn_80045044 copies it into its queue, the
+ * completion callback must dispatch only after StartLoad finishes and while the task is live, and
+ * the draw callback must neither run before construction finishes nor after teardown starts. */
 CsdOneShot *fn_8035367C(const char *file, const char *scene, const char *motion);
 }
 

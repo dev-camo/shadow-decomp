@@ -23,14 +23,26 @@
 class CsdOneShot : public Task {
   public:
     /* Constructs the task under parent, creates a draw layer on fn_80046178()->m_levels[14]
-     * (requires fn_80046178() and the returned layer non-null), copies fileName, sceneName, and
-     * motionName into the 0x20-byte member buffers (each must be a non-null NUL-terminated string
-     * shorter than 0x20 bytes), and queues the async load via StartLoad().
+     * (requires fn_80046178() and the returned layer non-null), binds a raw `this` draw callback
+     * into m_layer->m_drawCallback, copies fileName, sceneName, and motionName into the 0x20-byte
+     * member buffers (each must be a non-null NUL-terminated string shorter than 0x20 bytes), and
+     * queues the async load via StartLoad().
      *
-     * Async-load lifetime: StartLoad() submits a file-scope UnkFileRequest_80045044 with raw
-     * `this` in userData to fn_80045044 (requires fn_8003F8D4(), fn_800371D8(), and fn_80014B90()
-     * non-null). Overlapping requests before the previous one is queued or destroying this task
-     * before OnLoadComplete runs would corrupt the shared request or leave userData dangling. */
+     * Draw-callback lifetime: m_layer->m_drawCallback is bound before StartLoad() initializes
+     * m_state (which OnDraw() reads immediately), so the callback must not dispatch until
+     * construction completes. ~CsdOneShot() has an empty body and member destruction destroys
+     * m_project and m_csd before releasing m_layer, so no retained layer or callback copy may
+     * dispatch once teardown starts or after the task is destroyed.
+     *
+     * Async-load ordering and rejection: StartLoad() fills a file-scope UnkFileRequest_80045044
+     * with raw `this` in userData and calls fn_80045044 before setting m_state = 2 and calling
+     * fn_8025D1C4 (requires fn_8003F8D4(), fn_800371D8(), and fn_80014B90() non-null).
+     * fn_80045044 copies the request into its queue, so the shared request must stay undisturbed
+     * through that copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise
+     * m_state = 2 and fn_8025D1C4 would overwrite the callback's state and unregister), and the
+     * task must remain live until OnLoadComplete returns. If fn_80045044 rejects the request,
+     * StartLoad() still sets m_state = 2 and attempts registration (unlike a delivered buffer that
+     * fails TPjsCsd::fn_8003E750, which enters state 4, frees request->data, and unregisters). */
     CsdOneShot(Task *parent, const char *fileName, const char *sceneName, const char *motionName);
     virtual ~CsdOneShot();
 
