@@ -43,7 +43,7 @@ CHECK_SIZEOF(StageManager, 0x2C);
  * credits/staffroll session (constructor USA 0x80353B90). */
 class StageStaffroll : public StageBase::Base {
   public:
-    StageStaffroll(int arg0, bool arg1);
+    StageStaffroll(int arg0, int arg1);
     virtual ~StageStaffroll();
     /* Polls fn_80342388(); once non-zero, starts fade-out via fn_80173878(1.0f, 0, 1) and returns
      * 8 when fn_80044E10() == 1, otherwise returns 1. */
@@ -61,6 +61,17 @@ class StageMovie : public StageBase::Base {
     /* 0x08 */ u8 field_0x08[0x58 - 0x08];
 };
 CHECK_SIZEOF(StageMovie, 0x58);
+
+/* StageRouteDisplay (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F560):
+ * 0x1C-byte story route display session (constructor USA 0x80352448). */
+class StageRouteDisplay : public StageBase::Base {
+  public:
+    explicit StageRouteDisplay(s32 stageId);
+    virtual ~StageRouteDisplay();
+
+    /* 0x08 */ u8 field_0x08[0x1C - 0x08];
+};
+CHECK_SIZEOF(StageRouteDisplay, 0x1C);
 
 /* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).
  * When stageId == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise
@@ -97,7 +108,9 @@ CHECK_SIZEOF(FlashbackQueue, 0x204);
  * StageSequence::PlayFlashback uses m_flashbackQueue (0x24) and route index field_0x228. */
 struct UnkGlobal_80584720 {
     /* 0x000 */ s32 field_0x00;
-    /* 0x004 */ u8 field_0x04[0x08 - 0x04];
+    /* Story-mode selection read by StageSequence::PlayStory (0 = new, 1 = continue, 2 = last
+     * story; meaning inferred). */
+    /* 0x004 */ s32 field_0x04;
     /* 0x008 */ s32 field_0x08;
     /* 0x00C */ s32 field_0x0C;
     /* 0x010 */ s32 field_0x10[3];

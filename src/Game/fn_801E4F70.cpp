@@ -208,8 +208,9 @@ static const UnkNameNumber_801E4F70 l_nameNumbers[78] = {
     {"sng_EV_music3.adx", 54},
 };
 
-void UnkFlags_800BBDD8::fn_801E5828(int bit) {
+UnkFlags_800BBDD8 &UnkFlags_800BBDD8::fn_801E5828(int bit) {
     field_0x0 |= 1 << bit;
+    return *this;
 }
 
 void UnkFlags_800BBDD8::fn_801E5810(int bit) {

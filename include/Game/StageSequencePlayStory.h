@@ -1,0 +1,60 @@
+#ifndef GAME_STAGESEQUENCEPLAYSTORY_H
+#define GAME_STAGESEQUENCEPLAYSTORY_H
+
+#include "Game/StageSequenceBase.h"
+#include "boost/scoped_ptr.hpp"
+#include "layout_check.h"
+
+namespace StageSequence {
+namespace PlayStory {
+
+/* StageSequence::PlayStory::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
+ * 0x8-byte story-mode sequence controller holding a boost::scoped_ptr<Impl> Pimpl.
+ *
+ * State machine (0..6):
+ * - 0: clears UnkManager_801D3140 entry flags via fn_8025D38C(..., 0), populates transition
+ *      events/movies between m_prevStageId and m_nextStageId via fn_8025D504, and enters state 1.
+ * - 1: plays pre-stage events/movies (filter=0) until none remain or the next entry matches
+ *      m_nextStageId, then launches StageRouteDisplay(m_nextStageId) and enters state 2.
+ * - 2: polls StageRouteDisplay until completion, then launches StageManager(m_nextStageId, false)
+ *      and enters state 3.
+ * - 3: polls StageManager; on stage completion (status 3..6), computes the next stage from
+ *      lbl_804C4A18 and enters state 4; on exit/abort (status 2, 7, 9), ends the sequence.
+ * - 4: plays post-stage events/movies (filter=1); once drained, enters state 0 if another stage
+ *      follows (m_nextStageId >= 0), or launches StageStaffroll and enters state 5 at story end.
+ * - 5: polls StageStaffroll until status 8, records completed route/ending bits, unlocks Last
+ *      Story when >= 10 endings are set, starts the save UI + UnkSaveTask_802E3DBC, and enters
+ *      state 6.
+ * - 6: polls UnkSaveTask_802E3DBC via fn_802B8DF0 (marking it done and nulling m_saveTask on
+ *      completion), then waits for UnkManager_80117514 via fn_802E5810 before returning false.
+ *
+ * Preconditions and original quirks:
+ * - Constructor requires fn_800BB74C() non-null; in continue mode (lbl_80584720.field_0x04 == 1),
+ *   story->field_0x0 must be in 1..0x17 and both indexed stage records must be in 0..0x3A.
+ * - AdvanceStage requires lbl_8057D6A0.field_0xA8.field_0x4 in 0..0x3A and any non-(-2) next stage
+ *   index in 0..0x3A.
+ * - SelectStaffroll requires fn_800BB74C() non-null and routeId in 0..325 when field_0x04 != 2;
+ *   when field_0x04 == 2 (Last Story), it returns 4 without writing *outFirstTime, so
+ *   UpdatePostEvents forwards the uninitialized local int to StageStaffroll(4, firstTime).
+ * - StartSave / UpdateSave: requires fn_80046178() non-null; m_saveTask and its inner object must
+ *   remain live until fn_802B8DF0(m_saveTask) returns true. If UnkSaveTask_802E3DBC allocation
+ *   fails (null), UpdateSave polls fn_802E5810 on UnkManager_80117514 until completion. ~Impl()
+ *   always notifies UnkManager_80117514 via fn_802E5958. */
+class Phase : public StageSequenceBase {
+  public:
+    Phase();
+    virtual ~Phase();
+    virtual bool UnkSlot1();
+    virtual void UnkSlot2();
+
+  private:
+    struct Impl;
+
+    /* 0x04 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
+};
+CHECK_SIZEOF(StageSequence::PlayStory::Phase, 0x8);
+
+} // namespace PlayStory
+} // namespace StageSequence
+
+#endif
