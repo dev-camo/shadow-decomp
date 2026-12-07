@@ -2989,6 +2989,14 @@ Game/StageSequencePlayOnce.cpp:
 	.sdata      start:0x805ED308 end:0x805ED318
 	.sbss       start:0x805F16E0 end:0x805F16E8
 
+Game/StageSequencePlayStory.cpp:
+	.text       start:0x802D1350 end:0x802D2A64
+	.rodata     start:0x80502100 end:0x80502328
+	.data       start:0x80559498 end:0x8055954C
+	.sdata      start:0x805ED318 end:0x805ED370
+	.sbss       start:0x805F16E8 end:0x805F1700
+	.sdata2     start:0x805F9ED0 end:0x805F9ED8
+
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3B90 end:0x802D3CCC
 	.rodata     start:0x80502458 end:0x80502480

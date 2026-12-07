@@ -10,10 +10,10 @@ void fn_802BEB90(void);
 int fn_80342388(void);
 /* Allocates and constructs the staffroll singleton (lbl_805F0D60) if null, forwarding (arg0, arg1)
  * to its constructor (USA 0x80342398). */
-void fn_80342398(int arg0, bool arg1);
+void fn_80342398(int arg0, int arg1);
 }
 
-StageStaffroll::StageStaffroll(int arg0, bool arg1) : StageBase::Base(3) {
+StageStaffroll::StageStaffroll(int arg0, int arg1) : StageBase::Base(3) {
     fn_802BEB90();
     fn_80173834(0.0f, 1);
     fn_80342398(arg0, arg1);

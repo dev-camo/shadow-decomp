@@ -49,8 +49,9 @@ class UnkFlags_800BBDD8 {
     bool fn_800BBDD8(int bit) const;
     /* Clears the bit (0x801E5810; the name is unknown). The bit number is not range checked. */
     void fn_801E5810(int bit);
-    /* Sets the bit (0x801E5828; the name is unknown). The bit number is not range checked. */
-    void fn_801E5828(int bit);
+    /* Sets the bit and returns *this (0x801E5828; the name is unknown). The bit number is not
+     * range checked. */
+    UnkFlags_800BBDD8 &fn_801E5828(int bit);
 
     /* 0x0 */ u16 field_0x0;
 };

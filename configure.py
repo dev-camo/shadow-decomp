@@ -2268,6 +2268,7 @@ config.libs = [
             Object(Matching, "Game/StageSequencePlay2PThree.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayEvent.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayOnce.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageSequencePlayStory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageStaffroll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayFlashback.cpp", cflags=cflags_game_cpp),

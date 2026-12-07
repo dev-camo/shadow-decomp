@@ -111,7 +111,7 @@ void Phase::Impl::UpdatePlaying() {
                 false));
         } else {
             m_stage.reset();
-            m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(4, true));
+            m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(4, 1));
             m_state = 1;
             save->field_0x0.field_0x30.field_0x6C = 0;
         }
