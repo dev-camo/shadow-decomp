@@ -4,8 +4,11 @@
  * Preconditions:
  * - UnkManager_800CB69C helpers (fn_8016904C..fn_801692A0): manager must be non-null; fn_801692A0
  *   overwrites manager->m_entries without freeing any prior table (call fn_80169258 first).
- * - fn_80169350: index must be in [0, 13] (s_worldTable is indexed unchecked).
- * - fn_80169364, fn_80169448: clump must be non-null for fn_80456C54. */
+ * - fn_80169350: index must be in [0, 13] (s_worldTable is indexed unchecked; callers passing the
+ *   world attribute returned by fn_80169364 must ensure the attribute value lies in [0, 13]).
+ * - fn_80169364, fn_80169448: clump must be non-null for fn_80456C54, and any matching
+ *   rpINTUSERDATA ("ATTR_WORLDPARM.ATTR_WORLDPARM" / "ATTR_OBJPARM.ATTR_OBJPARM") array must have
+ *   at least one element with non-null data (element 0 is read unchecked). */
 #include <cstdio>
 #include <cstring>
 
@@ -51,9 +54,9 @@ static RpAtomic *fn_80169474(RpAtomic *atomic, void *userData) {
         RwInt32 count = fn_80452B90(geometry);
         for (RwInt32 i = 0; i < count; ++i) {
             RpUserDataArray *array = fn_80452BD8(geometry, i);
-            if (array != 0 && fn_80452C80(array) == 1 &&
+            if (array != 0 && fn_80452C80(array) == rpINTUSERDATA &&
                 strcmp(fn_80452C78(array), s_attrObjParm) == 0) {
-                if ((reinterpret_cast<int>(fn_80452C88(array, 0)) & 1) != 0) {
+                if ((fn_80452C88(array, 0) & 1) != 0) {
                     geometry->flags &= ~0x20;
                 }
                 return atomic;
@@ -73,9 +76,9 @@ static RpAtomic *fn_8016939C(RpAtomic *atomic, void *userData) {
         RwInt32 count = fn_80452B90(geometry);
         for (RwInt32 i = 0; i < count; ++i) {
             RpUserDataArray *array = fn_80452BD8(geometry, i);
-            if (array != 0 && fn_80452C80(array) == 1 &&
+            if (array != 0 && fn_80452C80(array) == rpINTUSERDATA &&
                 strcmp(fn_80452C78(array), s_attrWorldParm) == 0) {
-                *static_cast<int *>(userData) = reinterpret_cast<int>(fn_80452C88(array, 0));
+                *static_cast<int *>(userData) = fn_80452C88(array, 0);
                 return 0;
             }
         }
