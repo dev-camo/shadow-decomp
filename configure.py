@@ -2273,6 +2273,7 @@ config.libs = [
             Object(Matching, "Game/StageMovie.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealMovie.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageRouteDisplay.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CsdOneShot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageStaffroll.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayFlashback.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_803546C0.cpp", cflags=cflags_game_cpp),
