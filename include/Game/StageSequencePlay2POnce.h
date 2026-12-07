@@ -1,0 +1,39 @@
+#ifndef GAME_STAGESEQUENCEPLAY2PONCE_H
+#define GAME_STAGESEQUENCEPLAY2PONCE_H
+
+#include "Game/StageSequenceBase.h"
+#include "boost/scoped_ptr.hpp"
+#include "layout_check.h"
+
+namespace StageSequence {
+namespace Play2POnce {
+
+/* StageSequence::Play2POnce::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
+ * 0x8-byte phase that runs single-match 2P stages via an opaque 0x8-byte Impl holding a
+ * boost::shared_ptr<StageManager>. */
+class Phase : public StageSequenceBase {
+  public:
+    struct Impl;
+
+    /* Allocates the 0x8-byte Impl (storing null on allocation failure). UnkSlot1() and UnkSlot2()
+     * dereference m_impl and its owned StageManager without null checks, so both allocations must
+     * succeed before polling this phase. */
+    Phase();
+    virtual ~Phase();
+    /* Polls m_impl's StageManager: returns true for status 1, false for status 2 or any status
+     * outside 1..6, and recreates the StageManager for lbl_80584720.field_0x0C (resetting the 2P
+     * progress words in lbl_8057D6A0) and returns true for statuses 3..6. Requires m_impl and its
+     * StageManager to be non-null. */
+    virtual bool UnkSlot1();
+    /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
+     * StageManager to be non-null). */
+    virtual void UnkSlot2();
+
+    /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
+};
+CHECK_SIZEOF(StageSequence::Play2POnce::Phase, 0x8);
+
+} // namespace Play2POnce
+} // namespace StageSequence
+
+#endif
