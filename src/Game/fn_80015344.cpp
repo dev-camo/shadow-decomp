@@ -1,15 +1,13 @@
 /* Clump frame-hierarchy motion binding and world bounding-sphere updates (behaviour inferred). */
 #include "Game/fn_80015A7C.h"
 
+#include "Game/fn_80015B60.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "rw/rphanim.h"
 #include "rw/rpskin.h"
 #include "rw/rwcore.h"
 
 extern "C" {
-/* Copies a row-major 3x4 motion transform into an RwMatrix's right/up/at/pos vectors. */
-void fn_80016390(RwMatrix *dst, const MotionTransform *src);
-
 static RpAtomic *fn_80015354(RpAtomic *atomic, void *data);
 static RwFrame *fn_80015470(RwFrame *frame, void *data);
 static RwFrame *fn_80015570(RwFrame *frame, void *data);
@@ -122,7 +120,7 @@ static inline RwMatrix ToRwMatrix(const Fn8040Matrix34 &src) {
 static void fn_80015740(Unk80015A7C *self) {
     RwMatrix *ltm = RwFrameGetLTM(self->field_0xC->frame);
     if (self->field_0xC->transform != 0) {
-        fn_80016390(ltm, self->field_0xC->transform);
+        fn_80016390(ltm, &self->field_0xC->transform->matrix);
     } else if (self->field_0xC->parentMatrix != 0) {
         fn_8047EBB8(ltm, &self->field_0xC->frame->modelling, self->field_0xC->parentMatrix);
     }
