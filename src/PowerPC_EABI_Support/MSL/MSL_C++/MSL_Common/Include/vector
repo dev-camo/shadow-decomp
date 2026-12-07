@@ -310,6 +310,10 @@ template <class T, class Allocator> class __vector_obj_imp {
      * object twice, having the implicit destructor of __vector_obj expanded in it, and that
      * destructor is expanded only when it calls no inline function. */
     ~__vector_obj_imp();
+    /* Declared between ~__vector_obj_imp() and reserve() and defined out of line: MWCC emits
+     * out-of-line template members in reverse declaration order, placing clear() between reserve()
+     * and ~__vector_obj_imp() as in MissionManagerTask and BasicMessage. */
+    void clear();
 
     /* Matching workaround: begin(), end() and back() read the data pointer through __data(), as
      * __vector_imp's do: the game calls them out of line (begin() 0x8022400C and end() 0x80223FD8
@@ -346,14 +350,6 @@ template <class T, class Allocator> class __vector_obj_imp {
     }
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last);
-    void clear() {
-        iterator first = data_;
-        iterator last = data_ + size_;
-        while (last > first) {
-            __alloc().destroy(--last);
-        }
-        size_ = 0;
-    }
 
     /* reserve and insert exchange the new storage through swap(x, y) below, which calls this
      * (0x80224DA4 and 0x80224DC4). */
@@ -404,6 +400,15 @@ template <class T, class Allocator> __vector_obj_imp<T, Allocator>::~__vector_ob
     if (__data() != 0) {
         __alloc().deallocate(__data(), __cap());
     }
+}
+
+template <class T, class Allocator> void __vector_obj_imp<T, Allocator>::clear() {
+    iterator first = data_;
+    iterator last = data_ + size_;
+    while (last > first) {
+        __alloc().destroy(--last);
+    }
+    size_ = 0;
 }
 
 template <class T, class Allocator>
@@ -540,7 +545,14 @@ void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, cons
 /* The layer between a vector of objects and its implementation (placeholder name), as for the lists
  * of objects: the game's vector constructor (0x80224850 in the USA release) calls this layer's
  * (0x80224880), which calls the implementation's (0x802248B0). */
-template <class T, class Allocator> class __vector_obj : public __vector_obj_imp<T, Allocator> {};
+template <class T, class Allocator> class __vector_obj : public __vector_obj_imp<T, Allocator> {
+  public:
+    /* Inline forwarding wrapper so vector::clear() calls an inline function and stays out of line
+     * at level-1 inlining while __vector_obj_imp::clear() remains non-inline at end of TU. */
+    void clear() {
+        __vector_obj_imp<T, Allocator>::clear();
+    }
+};
 
 template <class T, class Allocator = allocator<T> > class vector;
 

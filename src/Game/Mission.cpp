@@ -184,7 +184,8 @@ int Mission::fn_8016B214() {
 
 void Mission::fn_8016B210() {}
 
-void Mission::fn_8016B1D0() {
+void Mission::fn_8016B1D0(float dt) {
+    (void)dt;
     if (field_0xC != 2 && field_0xC != 1) {
         fn_8016AA98();
     }
@@ -227,7 +228,7 @@ void Mission::fn_8016AF4C() {
 
     UnkManager_8006D6A8 *manager = fn_8006D6A8();
     if (field_0x8 == manager->field_0x20) {
-        fn_8016DE3C(manager, 1);
+        manager->fn_8016DE3C(1);
     }
     field_0x14 = 0;
     field_0x18.fn_802EBE68(2);
@@ -244,7 +245,7 @@ void Mission::fn_8016AF4C() {
         fn_801D560C(fn_80053164(), 0x1028, 0, 0);
     }
 
-    fn_8016D9D8(manager);
+    manager->fn_8016D9D8();
 }
 
 void Mission::fn_8016AF48() {}

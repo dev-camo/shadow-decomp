@@ -430,7 +430,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
                 fn_801D560C(fn_80053164(), 0xE005, 0, 0);
             } else {
-                fn_8016DE3C(fn_8006D6A8(), manager->field_0x34.field_0x0[0]);
+                fn_8006D6A8()->fn_8016DE3C(manager->field_0x34.field_0x0[0]);
                 fn_801D560C(fn_80053164(), 0xE003, 0, 0);
                 return fn_801E333C(manager);
             }

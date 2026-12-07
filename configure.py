@@ -2254,6 +2254,7 @@ config.libs = [
             # and find. Every other function of the original has identical words and relocation
             # targets. Normal builds link the original object.
             Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),

@@ -119,7 +119,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
 
         fn_80074AEC(fn_8006F754());
-        fn_8016DFF8(fn_8006D6A8());
+        fn_8006D6A8()->fn_8016DFF8();
         fn_800CB508(fn_800C9B84());
         Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A23F4();
         fn_801690F8(fn_800CB69C());

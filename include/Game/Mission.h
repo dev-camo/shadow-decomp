@@ -101,8 +101,9 @@ class Mission {
     void fn_8016B0AC();
     void fn_8016B110();
     void fn_8016B170();
-    /* Makes the virtual call fn_8016AA98 unless the word at 0xC is 1 or 2. */
-    void fn_8016B1D0();
+    /* Makes the virtual call fn_8016AA98 unless the word at 0xC is 1 or 2. UnkManager_8006D6A8's
+     * fn_8016D974 passes the task update delta time in dt; the current body does not read dt. */
+    void fn_8016B1D0(float dt);
 
     /* Matching workaround: calling these inline accessors through the smart pointer (Field0xCEquals
      * as an if condition, possibly negated) leaves the smart pointer's operator-> out of line, as
