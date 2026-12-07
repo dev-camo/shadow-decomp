@@ -1713,6 +1713,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorHide.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDead.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorHomingJump.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorOttotto.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
