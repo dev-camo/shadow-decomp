@@ -5,23 +5,14 @@
 #include "Game/TMovieManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkObject_800BB74C.h"
+#include "Game/UnkObject_802B585C.h"
+#include "Game/UnkObject_802B7534.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
-
-/* Minimal class views for singletons instantiated in Game/fn_801E5840.cpp. */
-class UnkObject_802B585C {
-  public:
-    void fn_802B57FC();
-};
-
-class UnkObject_802B7534 {
-  public:
-    void fn_802B7528(int arg);
-};
 
 extern "C" {
 void fn_80036244(void);
