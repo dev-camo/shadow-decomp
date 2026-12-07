@@ -23,7 +23,6 @@ CHECK_SIZEOF(AdvFolder, 0x28);
 extern "C" {
 void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
 void fn_802062FC(void *record);
-void fn_8025D6FC(UnkManager_801D3140 *manager);
 void fn_802BEB90(void);
 }
 

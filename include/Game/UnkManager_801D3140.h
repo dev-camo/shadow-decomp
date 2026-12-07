@@ -27,4 +27,16 @@ class UnkManager_801D3140 {
 };
 CHECK_SIZEOF(UnkManager_801D3140, 0xC);
 
+extern "C" {
+/* Clears manager->m_entries (USA 0x8025D6FC; requires manager to be non-null). */
+void fn_8025D6FC(UnkManager_801D3140 *manager);
+/* Populates manager->m_entries for the transition from prevStage to nextStage (USA 0x8025D504;
+ * requires manager to be non-null). */
+void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage);
+/* Searches manager->m_entries for an entry matching filter, copies it to outEntry (erasing it
+ * when pop is true), and returns true if found (USA 0x8025D41C; requires manager and outEntry to
+ * be non-null). */
+bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop);
+}
+
 #endif
