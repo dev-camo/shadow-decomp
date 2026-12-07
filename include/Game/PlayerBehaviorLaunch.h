@@ -58,14 +58,17 @@ class Launch : public Behavior {
      * fn_80079720(m_player.get()) and fn_8009728C(m_player, 0). When m_player->field_0xA4 bit 8 is
      * set, sets player flag 0x40; otherwise, if the dot product of normalized m_player->field_0x18
      * and m_launchDir is <= cos(45 deg), requests behaviour 2 via fn_800A7F14(InitializeArgs(2))
-     * and returns; else if player flag 2 is set, requests behaviour 3 via
-     * fn_800A7F14(InitializeArgs(3)) and returns (in either case the executer can decline, leaving
-     * Launch active). If still in Launch: enables motion mode when
+     * and returns immediately regardless of whether the executer accepts or declines; else if
+     * player flag 2 is set, requests behaviour 3 via fn_800A7F14(InitializeArgs(3)) and returns
+     * immediately regardless of the executer's result. Only frames that reach this tail without
+     * requesting a transition run the motion and rotation updates: enables motion mode when
      * m_player->field_0x230->fn_800AA640() is true; when m_flags bit 0 is set, calls
-     * fn_80093AF8(m_player, 12.0f * dt) if player flag 0x1B is set; otherwise blends
-     * m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate 12.0f * dt via
-     * fn_8040F16C. m_player, m_player->field_0x230, and m_player->field_0x22C (when a transition
-     * is requested) must be non-null (unchecked). */
+     * fn_80093AF8(m_player, 12.0f * dt) if player flag 0x1B is set; otherwise computes up from
+     * fn_80079698(m_player.get()) (substituting fn_800796DC(m_player.get()) when dot(up, forward)
+     * < -0.998f, or its negation fn_80016284(fn_800796DC(m_player.get())) when dot(up, forward)
+     * > 0.998f) and blends m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate
+     * 12.0f * dt via fn_8040F16C. m_player, m_player->field_0x230, and m_player->field_0x22C (when
+     * a transition is requested) must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Launch for the player and constructs it when allocation succeeds (name
