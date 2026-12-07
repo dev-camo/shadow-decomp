@@ -51,17 +51,6 @@ class StageStaffroll : public StageBase::Base {
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);
 
-/* StageRouteDisplay (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F560):
- * 0x1C-byte story route display session (constructor USA 0x80352448). */
-class StageRouteDisplay : public StageBase::Base {
-  public:
-    explicit StageRouteDisplay(s32 stageId);
-    virtual ~StageRouteDisplay();
-
-    /* 0x08 */ u8 field_0x08[0x1C - 0x08];
-};
-CHECK_SIZEOF(StageRouteDisplay, 0x1C);
-
 /* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).
  * When stageId == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise
  * it launches StageManager(stageId, false). */
