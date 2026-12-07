@@ -5862,3 +5862,15 @@ Game/StageStaffroll.cpp:
 	.data       start:0x8055FC28 end:0x8055FC48
 	.sdata      start:0x805EE030 end:0x805EE040
 	.sdata2     start:0x805FAB78 end:0x805FAB80
+Game/StageActionPauseAction.cpp:
+	.text       start:0x802093B4 end:0x80209474
+	.rodata     start:0x804EE218 end:0x804EE250
+	.data       start:0x80544818 end:0x80544838
+	.sdata      start:0x805E9938 end:0x805E9948
+
+Game/StageActionFlashbackAction.cpp:
+	.text       start:0x803541D0 end:0x8035442C
+	.rodata     start:0x80512F38 end:0x80512F70
+	.data       start:0x8055FC48 end:0x8055FC68
+	.sdata      start:0x805EE040 end:0x805EE050
+	.sdata2     start:0x805FAB80 end:0x805FAB88

@@ -20,6 +20,7 @@
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
+#include "Game/StageAction.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TFogSet.h"
 #include "Game/TGameDefaultParam.h"
@@ -244,7 +245,6 @@ void fn_800218E4(void);
 void fn_800264A8(void);
 void fn_80045A00(void);
 void fn_80045AD0(void);
-void fn_800522A8(void);
 void fn_8005A91C(void);
 void fn_8009B6A0(void);
 void fn_8016F990(void);
