@@ -3079,6 +3079,7 @@ config.libs = [
             Object(Matching, "Game/StageActionEndAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionEventAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionFlashbackAction.cpp", cflags=cflags_game_cpp),
+            # NonMatching: 5/6 functions match; fn_80204D00 has 4-word r0/r3 swap at USA 0x80204EC8..0x80204ED8 (228/232 = 98.28% exact words).
             Object(NonMatching, "Game/StageActionGoalAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionInitAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionPauseAction.cpp", cflags=cflags_game_cpp),
