@@ -2909,6 +2909,19 @@ Game/TimerMission.cpp:
 	.data       start:0x80558418 end:0x80558498
 	.sdata      start:0x805EC6A8 end:0x805EC6B8
 
+Game/BirdModelBase.cpp:
+	.text       start:0x802C9478 end:0x802C9C04
+	.rodata     start:0x80500990 end:0x805009B8
+	.data       start:0x80558498 end:0x805584A8
+	.sdata      start:0x805EC6B8 end:0x805EC6C0
+	.sdata2     start:0x805F93F0 end:0x805F9408
+
+Game/AirBoltModel.cpp:
+	.text       start:0x802C9C04 end:0x802C9CE0
+	.rodata     start:0x805009B8 end:0x80500AB8
+	.data       start:0x805584A8 end:0x805584C0
+	.sdata      start:0x805EC6C0 end:0x805EC6D0
+
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3B9C end:0x802D3CD8
 	.rodata     start:0x80501A20 end:0x80501A48
