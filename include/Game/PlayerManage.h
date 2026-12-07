@@ -62,6 +62,11 @@ void fn_800A8D9C(UnkManager_80074194 *manager);
  * (behaviour inferred). */
 void fn_800A8D48(UnkManager_80074194 *manager);
 void fn_800A8CF4(UnkManager_80074194 *manager);
+/* Respawns active players using the stage spawn data (USA 0x80176E84). */
+void fn_80176E84(bool useOffset);
+/* Resets/updates the player referenced by target when not expired (USA 0x800B7EF8; dereferences
+ * target.lock() without a null check after checking expired()). */
+void fn_800B7EF8(const boost::weak_ptr<CharInfo> &target);
 }
 
 #endif

@@ -1,5 +1,6 @@
 #include "Game/HandleUser.h"
 #include "Game/PlayerManage.h"
+#include "Game/TStageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
@@ -48,26 +49,7 @@ extern s32 lbl_805EFC20;
 
 const char *lbl_805E6970 = "TStageInitalizeTask";
 
-/* TStageInitalizeTask (class name from RTTI, original spelling): waits for TBlockManage to
- * finish loading, spawns players, and marks stage initialization complete. Member names are
- * placeholders/inferred. */
-class TStageInitalizeTask : public Task {
-  public:
-    TStageInitalizeTask(Task *parent, u32 pendingMask);
-    virtual ~TStageInitalizeTask();
-    virtual void Update(float dt);
-
-    bool fn_80176FE8(bool spawnPlayers);
-
-    /* 0x28 */ u32 m_pendingMask;
-    /* 0x2C */ s32 m_waitFrames;
-    /* 0x30 */ s32 m_countdown;
-    /* 0x34 */ Fn8040Vector3 m_startPos;
-    /* 0x40 */ u8 m_blockTriggered;
-};
-CHECK_SIZEOF(TStageInitalizeTask, 0x48);
-
-extern "C" void fn_80176E84(bool useOffset);
+/* Defined below; declared in Game/PlayerManage.h. */
 
 TStageInitalizeTask::~TStageInitalizeTask() {}
 

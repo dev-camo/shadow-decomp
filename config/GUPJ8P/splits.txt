@@ -5887,3 +5887,16 @@ Game/StageActionTryAgainAction.cpp:
 	.data       start:0x80559B28 end:0x80559B48
 	.sdata      start:0x805ECD30 end:0x805ECD40
 	.sdata2     start:0x805F97D8 end:0x805F97E0
+Game/StageActionSaveAction.cpp:
+	.text       start:0x802E61C4 end:0x802E6370
+	.rodata     start:0x80507650 end:0x80507680
+	.data       start:0x80559B08 end:0x80559B28
+	.sdata      start:0x805ECD20 end:0x805ECD30
+	.sdata2     start:0x805F97C8 end:0x805F97D8
+
+Game/StageActionContinueAction.cpp:
+	.text       start:0x802046B4 end:0x80204AB0
+	.rodata     start:0x804EDCF8 end:0x804EDD30
+	.data       start:0x80544348 end:0x80544378
+	.sdata      start:0x805E9828 end:0x805E9838
+	.sdata2     start:0x805F6F10 end:0x805F6F18
