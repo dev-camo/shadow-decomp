@@ -19,11 +19,13 @@ CHECK_OFFSETOF(UnkManager_8006F754, field_0xC, 0xC);
 /* Character lookup interface; class and method names are unknown. */
 extern "C" {
 UnkManager_8006F754 *fn_8006F754();
+int fn_800746E0(UnkManager_8006F754 *manager, int missionType);
 int fn_800747E0(UnkManager_8006F754 *manager);
 boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id);
 /* Passes the object of each entry of the manager's list to fn_800739E0 (behaviour inferred from
  * its body). */
 void fn_80074AEC(UnkManager_8006F754 *manager);
+void fn_80074CA8(UnkManager_8006F754 *manager);
 }
 
 #endif

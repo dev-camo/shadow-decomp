@@ -27,15 +27,26 @@ class UnkMessageData_80049E1C {
 };
 CHECK_SIZEOF(UnkMessageData_80049E1C, 0x74);
 
-/* An entry that fn_80049BC0 finds (placeholder name; 0x14 bytes, layout not recovered). */
-struct UnkMessageEntry_80049BC0;
+/* An entry that fn_80049BC0 and fn_80049E1C find (placeholder name; 0x14 bytes, only field_0x10
+ * mapped). */
+struct UnkMessageEntry_80049BC0 {
+    /* 0x00 */ u8 field_0x0[0x10];
+    /* Voice/sound ID read by StageAction::GoalAction (meaning inferred). */
+    /* 0x10 */ s32 field_0x10;
+};
+CHECK_SIZEOF(UnkMessageEntry_80049BC0, 0x14);
 
 extern "C" {
+/* Loads message data by name (or clears when name is null) and returns a shared pointer to it
+ * (USA 0x8017792C). */
+boost::shared_ptr<UnkMessageData_80049E1C> fn_8017792C(const char *name);
 /* Returns a copy of the shared pointer at 0x20 of the object that the pointer at 0x805EF320 (USA)
  * holds, or an empty pointer when that pointer is null (behaviour from its body; the pointee type
  * is inferred: the copy is made by the copy constructor that fn_801FAC44 uses on the locked weak
  * pointer of UnkManager_80109D64). */
 boost::shared_ptr<UnkMessageData_80049E1C> fn_80177C80(void);
+/* Looks up an entry in data by id/arg2/arg3 (USA 0x80049E1C; returns null if not found). */
+UnkMessageEntry_80049BC0 *fn_80049E1C(UnkMessageData_80049E1C *data, int id, int arg2, int arg3);
 /* Returns null at once when byte 0xA of lbl_8057D6A0 is clear. Otherwise it passes data, arg1,
  * arg2, arg3, 0 and arg4 to fn_80049D38, and when that returns null and arg2 is not 0, calls it
  * again with 0 for arg2 and goes on with arg2 as 0. It returns null when the lookup found nothing;

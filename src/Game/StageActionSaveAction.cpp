@@ -12,11 +12,6 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "boost/shared_ptr.hpp"
 
-extern "C" {
-/* Loads the message data for name and returns a shared pointer to it (USA 0x8017792C). */
-boost::shared_ptr<UnkMessageData_80049E1C> fn_8017792C(const char *name);
-}
-
 namespace StageAction {
 
 SaveAction::SaveAction() : m_state(0), m_started(false) {

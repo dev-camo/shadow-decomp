@@ -33,6 +33,8 @@ void fn_8025D6FC(UnkManager_801D3140 *manager);
 /* Populates manager->m_entries for the transition from prevStage to nextStage (USA 0x8025D504;
  * requires manager to be non-null). */
 void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage);
+/* Looks up the goal event ID for the given parameter (USA 0x8025D2C4; requires manager non-null). */
+int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1);
 /* Searches manager->m_entries for an entry matching filter, copies it to outEntry (erasing it
  * when pop is true), and returns true if found (USA 0x8025D41C; requires manager and outEntry to
  * be non-null). */

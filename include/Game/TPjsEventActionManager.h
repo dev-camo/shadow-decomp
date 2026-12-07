@@ -23,7 +23,9 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     virtual ~TPjsEventActionManager();
     virtual void Update(float dt);
 
-    /* 0x28 */ u8 field_0x28[0x90 - 0x28];
+    /* Event state polled by StageAction::GoalAction (5 = ready/playing; meaning inferred). */
+    /* 0x28 */ s32 field_0x28;
+    /* 0x2C */ u8 field_0x2C[0x90 - 0x2C];
 };
 CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 
@@ -44,6 +46,10 @@ UnkObject_801723E0 *fn_801723E0(void);
 /* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
  * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
 void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
+/* Stops/clears the active TPjsEventActionManager on obj (USA 0x801742E0; requires obj non-null). */
+void fn_801742E0(UnkObject_801723E0 *obj);
+/* Sets pause/hold state on a TPjsEventActionManager (USA 0x80172F48; requires manager non-null). */
+void fn_80172F48(TPjsEventActionManager *manager, bool arg1);
 /* Calls fn_800447B8 on fn_80044254's manager with value and arg2. The float and the integer
  * arrive in different registers, so the code does not show which parameter comes first. */
 void fn_80173834(float value, int arg2);
