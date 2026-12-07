@@ -8,10 +8,14 @@
 struct _stMtnPlayWork;
 struct Unk80015A7CNode;
 
-/* Original name unknown; the clump and motion control are borrowed and must outlive the object.
- * Both constructor arguments must be non-null and clump->object.parent must be a valid RwFrame
- * (on null arguments the original constructor runs delete this, which calls ~Unk80015A7C() and
- * dereferences field_0x0->object.parent). */
+/* Original name unknown; the clump and motion control are borrowed and must outlive the object,
+ * along with all cached RwFrame, parent RwMatrix, and MotionTransform storage referenced by the
+ * binding list. Both constructor arguments must be non-null and clump->object.parent must be a
+ * valid RwFrame (on null arguments the original constructor runs delete this, which calls
+ * ~Unk80015A7C() and dereferences field_0x0->object.parent). Construction requires successful
+ * Unk80015A7CNode allocations (a failed append leaves field_0x8 non-null and field_0xC null, so a
+ * subsequent append dereferences the null tail), and every atomic attached to clump must have a
+ * valid parent RwFrame for bounding-sphere updates. */
 class Unk80015A7C {
   public:
     Unk80015A7C(RpClump *clump, _stMtnPlayWork *control);
