@@ -631,8 +631,7 @@ void Jet::fn_800A53D0() {
             m_angles[i] += fn_8040EC80(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
             UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
             RwFrame *frame = m_frames[i];
-            Fn8040Matrix34 rotation;
-            fn_8040B138(&rotation, m_angles[i]);
+            const Fn8040Matrix34 &rotation = fn_8040B138(m_angles[i]);
             frame->modelling = fn_800591F0(fn_8001E044(record->field_0x0, &rotation));
             fn_8048722C(m_frames[i]);
         }

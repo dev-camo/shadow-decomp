@@ -26,6 +26,9 @@ class WeaponLockonBase : public WeaponBase {
     void fn_8005F830(const UnkDebugColor_802E0E84 &color);
     void fn_8005F854(Fn8040Matrix34 *matrix, float range);
     void fn_8005F878(int count);
+    /* Tests bit 1 of the lock-on helper's flag word at 0x4 (USA 0x8005F8C8; requires field_0x38
+     * to be non-null). */
+    bool fn_8005F8C8();
     int fn_8005F9C8();
     void fn_8005FACC(float dt);
 

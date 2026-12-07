@@ -275,7 +275,7 @@ void fn_8040B07C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *scale);
 /* Build the rotation matrices about the z, y and x axes (the angle is passed to the sine and
  * cosine helper fn_80031568). */
 void fn_8040B0C0(Fn8040Matrix34 *matrix, float angle);
-void fn_8040B138(Fn8040Matrix34 *matrix, float angle);
+Fn8040Matrix34 fn_8040B138(float angle);
 void fn_8040B1B0(Fn8040Matrix34 *matrix, float angle);
 /* Builds the rotation matrix of a quaternion (x, y, z, w). */
 void fn_8040B228(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion);

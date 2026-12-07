@@ -10,8 +10,7 @@ extern "C" void fn_8001E070(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation
             fn_8040BAC4(matrix, &temporary);
         }
         if (rotation->y != 0.0f) {
-            Fn8040Matrix34 temporary;
-            fn_8040B138(&temporary, rotation->y);
+            const Fn8040Matrix34 &temporary = fn_8040B138(rotation->y);
             fn_8040BAC4(matrix, &temporary);
         }
         if (rotation->x != 0.0f) {
@@ -32,15 +31,13 @@ extern "C" void fn_8001E070(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation
             fn_8040BAC4(matrix, &temporary);
         }
         if (rotation->y != 0.0f) {
-            Fn8040Matrix34 temporary;
-            fn_8040B138(&temporary, rotation->y);
+            const Fn8040Matrix34 &temporary = fn_8040B138(rotation->y);
             fn_8040BAC4(matrix, &temporary);
         }
         break;
     case 2:
         if (rotation->y != 0.0f) {
-            Fn8040Matrix34 temporary;
-            fn_8040B138(&temporary, rotation->y);
+            const Fn8040Matrix34 &temporary = fn_8040B138(rotation->y);
             fn_8040BAC4(matrix, &temporary);
         }
         if (rotation->x != 0.0f) {
