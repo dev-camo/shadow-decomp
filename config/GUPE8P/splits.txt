@@ -1510,6 +1510,16 @@ Game/EnemyWalkerAI.cpp:
 	.sdata      start:0x805E7F80 end:0x805E8080
 	.sdata2     start:0x805F56B8 end:0x805F56D0
 
+Game/Enemy.cpp:
+	.text       start:0x8019A890 end:0x8019B500
+	.ctors      start:0x804A9DA4 end:0x804A9DA8
+	.rodata     start:0x804CB6C8 end:0x804CB848
+	.data       start:0x8053A3C8 end:0x8053A5B0
+	.bss        start:0x80580F78 end:0x80580FA8
+	.sdata      start:0x805E8080 end:0x805E80E0
+	.sbss       start:0x805EF6E8 end:0x805EF6F8
+	.sdata2     start:0x805F56D0 end:0x805F5710
+
 Game/EnemyBaseAI.cpp:
 	.text       start:0x8019B500 end:0x8019FD5C
 	.rodata     start:0x804CB848 end:0x804CBAE0

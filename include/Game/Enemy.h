@@ -53,7 +53,10 @@ class Enemy : public EnemyParamObjBase,
               public EnemySetObjBase {
   public:
     Enemy(int kind);
-    virtual ~Enemy();
+    /* Defined inline in Game/Enemy.cpp (matching USA (GUPE8P) 0x8018E9B0); marking the
+     * declaration inline makes Enemy::fn_8019AD0C the key function so __vt__5Enemy is emitted in
+     * Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into other Enemy.h consumers. */
+    inline virtual ~Enemy();
     virtual bool fn_8019AD0C();
     virtual bool fn_8019ABF4();
 
@@ -131,9 +134,9 @@ Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
 /* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
  * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
  * the word at USA 0x8057D730 less field_0x2C, and otherwise stores that value. */
-void fn_8019A954(Enemy *enemy, unsigned short id, bool flag);
-void fn_8019A9DC(Enemy *enemy, unsigned short id, bool flag);
-void fn_8019AA40(Enemy *enemy, unsigned short id, bool flag);
+void fn_8019A954(Enemy *enemy, int id, bool flag);
+void fn_8019A9DC(Enemy *enemy, int id, bool flag);
+void fn_8019AA40(Enemy *enemy, int id, bool flag);
 /* Stores value in field_0xF0 and sets the bit of field_0xF4 with the given number, or clears
  * field_0xF4 when bit is negative (behaviour from its body). */
 void fn_8019AAA4(Enemy *enemy, float value, int bit);
