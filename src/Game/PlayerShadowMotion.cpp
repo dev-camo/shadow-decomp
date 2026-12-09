@@ -1279,7 +1279,7 @@ static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
             const Fn8040Matrix34 &turn = fn_80049778(fn_8040CEE8(axis), angle);
-            matrix = fn_8001E044(&turn, &matrix);
+            matrix = fn_8001E044(turn, matrix);
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);
@@ -1314,7 +1314,7 @@ static void fn_800B21A8(MotionNodeCallbackData *data, int index) {
                 float angle = record.field_0xD0 * fn_80015D68(dot);
                 Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
                 const Fn8040Matrix34 &turn = fn_80049778(fn_8040CEE8(axis), angle);
-                matrix = fn_8001E044(&turn, &matrix);
+                matrix = fn_8001E044(turn, matrix);
             }
         }
         fn_8040FA20(&matrix, position);
@@ -1349,7 +1349,7 @@ static void fn_800B1FB0(MotionNodeCallbackData *data, int index) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
             const Fn8040Matrix34 &turn = fn_80049778(fn_8040CEE8(axis), angle);
-            matrix = fn_8001E044(&turn, &matrix);
+            matrix = fn_8001E044(turn, matrix);
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);

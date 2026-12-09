@@ -84,7 +84,7 @@ void Bomb::Update(float dt) {
 
     fn_8040B884(&turn, m_spin * dt);
 
-    m_rotation = fn_8001E044(&m_rotation, &turn);
+    m_rotation = fn_8001E044(m_rotation, turn);
 
     UpdateModel();
 
@@ -113,7 +113,7 @@ void Bomb::UpdateModel() {
         Fn8040Vector3 position = GetPosition();
         Fn8040Matrix34 matrix = fn_8040B034(position);
 
-        matrix = fn_8001E044(&matrix, &m_rotation);
+        matrix = fn_8001E044(matrix, m_rotation);
         fn_8040B720(&matrix, m_scale, m_scale, m_scale);
         m_model->fn_801633DC(&matrix);
     }

@@ -6,15 +6,14 @@
 
 namespace {
 
-/* Matching workaround: fn_8001E044 is declared in Game/fn_8040_vector_types.h with pointer
- * parameters, so C++03 cannot pass the temporary returned by fn_8040BEF8 directly without binding
- * a named const reference local; that local spills its address to r31 across fn_80063234(m_model,
- * 1) (+4 bytes) and swaps the two temporary stack slots (r1+0x68 and r1+0x98). Wrapping the call
- * in an inline const-reference helper lets MWCC inline it to bl fn_8001E044 with the original
- * stack order and register allocation. Revisit when fn_8001E044 takes const references or
- * Fn8040Matrix34 defines operator* in Game/fn_8040_vector_types.h. */
+/* Matching workaround: the original makes this product through an inline call: a direct
+ * fn_8001E044 call (now taking const references) passing fn_8040BEF8's temporary compiles
+ * differently, and binding that temporary to a named const reference local spills its address to
+ * r31 across fn_80063234(m_model, 1) (+4 bytes) and swaps the two temporary stack slots (r1+0x68
+ * and r1+0x98). The inline helper gives bl fn_8001E044 with the original stack order and register
+ * allocation. Revisit when Fn8040Matrix34's original operator* is identified. */
 inline Fn8040Matrix34 MultiplyMatrix(const Fn8040Matrix34 &left, const Fn8040Matrix34 &right) {
-    return fn_8001E044(&left, &right);
+    return fn_8001E044(left, right);
 }
 
 } // namespace

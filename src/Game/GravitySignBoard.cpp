@@ -165,12 +165,12 @@ void GravitySignBoard::UpdateModelMatrix() {
     fn_8040B848(&rotation, m_charInfo->m_rotation.y);
     fn_8040B884(&rotation, m_charInfo->m_rotation.x);
     fn_8040B80C(&rotation, m_charInfo->m_rotation.z);
-    rotation = fn_8001E044(&m_turn, &rotation);
+    rotation = fn_8001E044(m_turn, rotation);
     fn_800494F8(&m_charInfo->m_rotation, &rotation);
 
     fn_8040C148(&placed, &lbl_805E0720);
     fn_8040B59C(&placed, m_charInfo->m_position);
-    placed = fn_8001E044(&placed, &rotation);
+    placed = fn_8001E044(placed, rotation);
     m_model->fn_801633DC(&placed);
 }
 

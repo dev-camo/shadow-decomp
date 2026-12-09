@@ -13,13 +13,12 @@
 
 namespace {
 
-/* Matching workaround: fn_8001E044 is declared in Game/fn_8040_vector_types.h with pointer
- * parameters, so passing the temporary returned by fn_8040B138 without binding a named reference
- * local requires an inline const-reference wrapper (same pattern as WeaponItem.cpp); binding a
- * named local swaps the two temporary stack slots (r1+0x18 and r1+0x48). Revisit when fn_8001E044
- * takes const references or Fn8040Matrix34 defines operator*. */
+/* Matching workaround: as in WeaponItem.cpp, the original makes this product through an inline
+ * call: a direct fn_8001E044 call passing fn_8040B138's temporary compiles differently, and
+ * binding a named local swaps the two temporary stack slots (r1+0x18 and r1+0x48). Revisit when
+ * Fn8040Matrix34's original operator* is identified. */
 inline Fn8040Matrix34 MultiplyMatrix(const Fn8040Matrix34 &left, const Fn8040Matrix34 &right) {
-    return fn_8001E044(&left, &right);
+    return fn_8001E044(left, right);
 }
 
 } // namespace
