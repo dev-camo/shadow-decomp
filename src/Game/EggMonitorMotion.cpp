@@ -91,11 +91,13 @@ static inline const UnkMotionState_804EC138 *FindMotionState(int state) {
     return &s_motionStates[0];
 }
 
-/* NonMatching: the loop's registers differ from the original in 9 words. The original sets the
- * counter to 0 first and copies it into the offset and the stored null (li r29,0; mr r31,r29;
- * mr r30,r29); this code gives the offset its own li, copies the null from it and loads the
- * counter separately, so the counter, offset and address registers are swapped inside the loop.
- * Counter types, loop forms and a reference to the element did not reproduce the original. */
+/* NonMatching: 9 words differ from the original (same 0xA0 bytes). The original loads the
+ * counter's 0 into r29 before the vtable store and copies it into the byte offset (r31) and the
+ * stored null (r30), with the element address in r28. This code loads the offset's 0 into r31,
+ * then the counter's 0 into r28, writes the vtable after that second load, copies the null from
+ * the offset, and puts the element address in r29; the counter and address registers are
+ * therefore exchanged through the loop. Counter types, loop forms and a reference to the element
+ * did not reproduce the original. */
 MotionImpl::~MotionImpl() {
     for (int i = 0; i < 5; i++) {
         NpcMotion::fn_801FCFD4(m_models[i]);
@@ -164,8 +166,8 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
  * without a null check; and when fn_80073A20() remains false at the end of the update,
  * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
-/* Each frame it also calls fn_80039B94 with dt and -1.0f for every model whose clump is
- * non-null. */
+/* Update calls this only in state 1. Unless the owner's first fn_80073A20 check returns early,
+ * it ends by calling fn_80039B94 with dt and -1.0f for every model whose clump is non-null. */
 void MotionImpl::fn_801FDA7C(float dt) {
     field_0x60.Reset(2);
     fn_801FD4AC();
@@ -244,6 +246,9 @@ void MotionImpl::fn_801FD944() {
     }
 }
 
+/* UnkSlot13 and UnkSlot14 check each model but pass its clump straight to fn_80038F94 or
+ * fn_80038FC0, whose traversal reads the clump's word at 0x8 (USA 0x80456C70): every non-null
+ * model must hold a live clump. */
 void MotionImpl::UnkSlot13() {
     if (field_0x60.Test(3)) {
         field_0x60.Reset(3);
@@ -267,7 +272,8 @@ void MotionImpl::UnkSlot14() {
 }
 
 /* Preconditions: m_npcOwner must be non-null and fn_800122D4() must return a valid resource
- * manager. NpcMotion::fn_801FD030 may return null for a model; every other use checks it. */
+ * manager. NpcMotion::fn_801FD030 may return null for a model: the uses in this file check the
+ * model, and the destructor passes it to NpcMotion::fn_801FCFD4, which checks it itself. */
 void MotionImpl::fn_801ECD34() {
     UnkResourceManager_800122D4 *res = fn_800122D4();
     int key = fn_80078C4C(m_npcOwner.get());
