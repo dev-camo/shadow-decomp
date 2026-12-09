@@ -1,9 +1,8 @@
 /* The task that throws a weapon item out and lets it fall (class name "Impl" from the RTTI name
  * "@unnamed@ScatteringWeapon_cpp@::Impl", which also gives the file name; the task's own name is
  * "ScatteringWeapon"). It moves the item under gravity and turns it towards a rotation computed
- * from its start rotation. Once the sweep (fn_801BFC68) reports ground, an item whose field_0xC is
- * not 0 is put down there (fn_8011E630) and the task finishes; an item whose field_0xC is 0 is
- * only kept for 0.8 seconds or until ground. Member and method names are inferred from the code.
+ * from its start rotation; Update sets the task's finished flag on the conditions described there.
+ * Member and method names are inferred from the code.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/Task.h"
@@ -94,6 +93,12 @@ Impl::Impl(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rota
 
 Impl::~Impl() {}
 
+/* All time comparisons are strict. When the item's field_0xC is 0, the item gets fn_8005F09C once
+ * m_time exceeds 0.4 seconds, and the finished flag is set once the sweep reports ground or m_time
+ * exceeds 0.8 seconds. Otherwise, when the sweep reports ground, the item is put down (PutDown)
+ * and the finished flag is set. In both cases the flag is also set once m_time exceeds 10
+ * seconds. Setting the flag does not end this update: the item, when present, still gets the
+ * transform and its own Update below. */
 void Impl::Update(float dt) {
     m_time += dt;
     Move(dt);
