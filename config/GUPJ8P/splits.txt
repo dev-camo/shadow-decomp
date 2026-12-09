@@ -1661,6 +1661,19 @@ Game/TVehicleCamera.cpp:
 	.sbss       start:0x805EFE20 end:0x805EFE40
 	.sdata2     start:0x805F6078 end:0x805F6080
 
+Game/TVehicleCar.cpp:
+	.text       start:0x801B8AE8 end:0x801B9B90
+	.rodata     start:0x804CE170 end:0x804CE8E8
+	.data       start:0x8053BFD0 end:0x8053C148
+	.sdata      start:0x805E8B40 end:0x805E8B70
+	.sbss       start:0x805EFE40 end:0x805EFE50
+	.sdata2     start:0x805F6080 end:0x805F6088
+
+Game/fn_801B982C.cpp:
+	.text       start:0x801B9B90 end:0x801B9CC0
+	.rodata     start:0x804CE8E8 end:0x804CEA08
+	.bss        start:0x805816D8 end:0x805816E8
+
 Game/VehicleResource.cpp:
 	.text       start:0x801C0930 end:0x801C0E44
 	.rodata     start:0x804CEEB8 end:0x804CEEF8

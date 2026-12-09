@@ -1,0 +1,492 @@
+/* Vehicle::TVehicleCar, the car vehicles (vehicle types 1 to 4), with their type data and the
+ * descriptors of their gadget and vehicle types. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
+#include "Game/TVehicleCar.h"
+
+#include "Game/CharCommand.h"
+#include "Game/SetClumpWorld.h"
+#include "Game/TVehicleCarMove.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/UnkString_8004F888.h"
+#include "Game/fn_80015A7C.h"
+#include "Game/fn_8003A840.h"
+#include "Game/fn_8006_resource_list.h"
+#include "Game/fn_8040_random.h"
+#include "Game/fn_804157E8_motion_control.h"
+#include "boost/shared_ptr.hpp"
+#include "rw/rpworld.h"
+#include <cstdio>
+#include <cstring>
+
+using namespace Vehicle;
+
+namespace Vehicle {
+
+const VehicleCarTypeData lbl_804CDAF8[4] = {
+    {
+        0x60,
+        {8},
+        {{34, 6, -1, -1, true, false}, {38, 6, -1, -1, true, false}, {-1, 6, -1, -1, true, false}},
+        {
+            {{31, 6, -1, -1, true, true},
+             {35, 13, -1, -1, true, false},
+             {39, 11, -1, -1, true, false}},
+            {{32, 6, 8, 1, true, true},
+             {36, 13, -1, -1, true, false},
+             {40, 11, -1, -1, true, false}},
+            {{33, 6, 9, 2, true, true},
+             {37, 13, -1, -1, true, false},
+             {41, 11, -1, -1, true, false}},
+        },
+        {{true, 1, 2},
+         {true, 1, 1},
+         {true, 1, 4},
+         {true, 1, 3},
+         {true, 1, 12},
+         {true, 1, 11},
+         {true, 1, 14},
+         {true, 1, 13},
+         {true, 0, 15},
+         {true, 0, 10},
+         {false, 1, 20},
+         {true, -1, -1}},
+    },
+    {
+        0x63,
+        {13},
+        {{51, 6, -1, -1, true, false}, {55, 6, -1, -1, true, false}, {-1, 6, -1, -1, true, false}},
+        {
+            {{48, 6, -1, -1, true, true},
+             {52, 13, -1, -1, true, false},
+             {56, 11, -1, -1, true, false}},
+            {{49, 6, 13, 1, true, true},
+             {53, 13, -1, -1, true, false},
+             {57, 11, -1, -1, true, false}},
+            {{50, 6, 14, 2, true, true},
+             {54, 13, -1, -1, true, false},
+             {58, 11, -1, -1, true, false}},
+        },
+        {{true, 1, 2},
+         {true, 1, 1},
+         {true, 1, 4},
+         {true, 1, 3},
+         {true, 1, 12},
+         {true, 1, 11},
+         {true, 1, 14},
+         {true, 1, 13},
+         {true, 0, 15},
+         {true, 0, 10},
+         {false, 1, 20},
+         {true, -1, -1}},
+    },
+    {
+        0x62,
+        {18},
+        {{71, 4, -1, -1, true, false}, {75, 6, -1, -1, true, false}, {-1, 6, -1, -1, true, false}},
+        {
+            {{68, 6, -1, -1, true, true},
+             {72, 13, -1, -1, true, false},
+             {-1, 11, -1, -1, true, false}},
+            {{69, 6, 18, 1, true, true},
+             {73, 13, -1, -1, true, false},
+             {-1, 11, -1, -1, true, false}},
+            {{70, 6, 19, 2, true, true},
+             {74, 13, -1, -1, true, false},
+             {-1, 11, -1, -1, true, false}},
+        },
+        {{true, 1, 2},
+         {true, 1, 1},
+         {true, 1, 4},
+         {true, 1, 3},
+         {true, 1, 12},
+         {true, 1, 11},
+         {true, 1, 14},
+         {true, 1, 13},
+         {true, 0, 15},
+         {true, 0, 10},
+         {false, 1, 20},
+         {true, -1, -1}},
+    },
+    {
+        0x5E,
+        {20},
+        {{76, 6, -1, -1, true, false}, {80, 6, -1, -1, true, false}, {77, 13, -1, -1, true, false}},
+        {
+            {{-1, 13, -1, -1, true, true},
+             {79, 13, -1, -1, true, false},
+             {78, 11, -1, -1, true, false}},
+            {{-1, 13, -1, -1, true, true},
+             {79, 13, -1, -1, true, false},
+             {78, 11, -1, -1, true, false}},
+            {{-1, 13, -1, -1, true, true},
+             {79, 13, -1, -1, true, false},
+             {78, 11, -1, -1, true, false}},
+        },
+        {{true, 1, 2},
+         {true, 1, 1},
+         {true, 1, 4},
+         {true, 1, 3},
+         {true, 1, 12},
+         {true, 1, 11},
+         {true, 1, 14},
+         {true, 1, 13},
+         {true, 0, 15},
+         {true, 0, 10},
+         {false, 1, 20},
+         {true, 0, 7}},
+    },
+};
+
+static void fn_801B8AD0();
+static void fn_801B8AA4();
+static void fn_801B8A78();
+static void fn_801B8A4C();
+static void fn_801B88E4();
+static void fn_801B88C0();
+static void fn_801B889C();
+static void fn_801B8878();
+
+} // namespace Vehicle
+
+/* The gadget type descriptors (layout in GadgetTypeInfo.h) and vehicle type records of the car
+ * types. The descriptor of type 1 is named "Noraml Car", its record "Normal Car". */
+VehicleCarTypeInfo lbl_8053B948[4] = {
+    {
+        {"Noraml Car", fn_801B8AD0, fn_801B88E4, 0, 0, 0, 0x46, 1, 0, 0xA, 0},
+        {"Normal Car", TVehicleCar::Create},
+    },
+    {
+        {"Open Car", fn_801B8AA4, fn_801B88C0, 0, 0, 0, 0x47, 1, 0, 0xA, 0},
+        {"Open Car", TVehicleCar::Create},
+    },
+    {
+        {"Armed Car", fn_801B8A78, fn_801B889C, 0, 0, 0, 0x48, 1, 0, 0xA, 0},
+        {"Armed Car", TVehicleCar::Create},
+    },
+    {
+        {"Bike", fn_801B8A4C, fn_801B8878, 0, 0, 0, 0x49, 1, 0, 0xA, 0},
+        {"Bike", TVehicleCar::Create},
+    },
+};
+
+namespace Vehicle {
+
+TVehicleCar::TVehicleCar(int type) : TVehicleBase(type), m_started(0) {
+    memset(&m_models, 0, sizeof(m_models));
+    fn_801B91A4();
+    m_move = boost::shared_ptr<TVehicleCarMove>(
+        new TVehicleCarMove(this, TVehicleCarMove::fn_801BA558(type)));
+    field_0x30 = 1;
+}
+
+TVehicleCar::~TVehicleCar() {
+    fn_801B9184();
+}
+
+void TVehicleCar::OnCommand(CharCommand *command) {
+    /* The command's text is copied into name and never used; the call (USA (GUPE8P) 0x801B93CC),
+     * the copy and the destructions remain in the code. */
+    UnkString_8004F888 name = command->fn_801D9CB0();
+
+    m_move->fn_801BDD84(command);
+    if ((command->m_flags & 2) != 0) {
+        return;
+    }
+    fn_801B6860(command);
+}
+
+void TVehicleCar::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+    TVehicleBase::SetPosition(position, rotation);
+    m_move->fn_801BABF8(position, rotation);
+}
+
+void TVehicleCar::Update(float dt) {
+    if (m_started == 0) {
+        m_move->fn_801BF52C();
+        m_started = 1;
+    }
+
+    m_move->fn_801BE8B0(dt);
+    m_move->fn_801BDFA8();
+    TVehicleBase::SetPosition(&m_move->field_0x8, &m_move->field_0x14);
+}
+
+void TVehicleCar::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+    if (position != 0) {
+        *position = m_move->field_0x284.m_position;
+    }
+    if (rotation != 0) {
+        *rotation = m_move->fn_801B92D8()->m_rotation;
+    }
+}
+
+void TVehicleCar::fn_801B62C4() {
+    TVehicleBase::fn_801B62C4();
+    m_move->fn_801BEE58(2, 0);
+}
+
+void TVehicleCar::fn_801B6254() {
+    TVehicleBase::fn_801B6254();
+    m_move->fn_801BEE58(1, 0);
+}
+
+void TVehicleCar::fn_801B91A4() {
+    fn_801B9184();
+    field_0x170 = fn_8040EA90(5);
+    fn_801B90FC();
+    fn_801B90C0(0);
+}
+
+void TVehicleCar::fn_801B9184() {
+    fn_801B9078();
+}
+
+void TVehicleCar::fn_801B90FC() {
+    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
+
+    if (data.m_motionBanks[0] >= 0) {
+        m_models.m_motionBanks[0] = fn_80012684(resources, 3, data.m_motionBanks[0]);
+    }
+    if (data.m_motionData > 0) {
+        m_models.m_motionBase = fn_80012608(resources, 3, data.m_motionData);
+    }
+}
+
+void TVehicleCar::fn_801B90C0(int row) {
+    fn_801B8E90();
+    fn_801B8C68(row);
+}
+
+void TVehicleCar::fn_801B9078() {
+    fn_801B8BB4();
+    for (int row = 0; row < 3; row++) {
+        fn_801B8AFC(row);
+    }
+}
+
+void TVehicleCar::fn_801B8F04(int index) {
+    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
+
+    if (m_models.m_body[index].m_clump == 0) {
+        if (data.m_body[index].m_model >= 0) {
+            RpClump *clump =
+                static_cast<RpClump *>(fn_8001277C(resources, 3, data.m_body[index].m_model));
+            if (clump != 0) {
+                m_models.m_body[index].m_clump = fn_80457090(clump);
+                m_models.m_body[index].m_world =
+                    fn_800593D0(fn_8003A840(), data.m_body[index].m_world);
+                SetClumpWorld(m_models.m_body[index].m_world, m_models.m_body[index].m_clump);
+
+                if (data.m_body[index].m_motion >= 0) {
+                    u32 motion = m_models.m_motionBase + data.m_body[index].m_motion;
+                    /* Original bug: the bank is indexed with the model's index (see
+                     * VehicleCarModels). */
+                    m_models.m_body[index].m_motion = fn_8041B908(m_models.m_motionBanks[index], 1);
+                    fn_80417568(m_models.m_body[index].m_motion, motion);
+                    m_models.m_body[index].m_animator = new Unk80015A7C(
+                        m_models.m_body[index].m_clump, m_models.m_body[index].m_motion);
+                } else {
+                    m_models.m_body[index].m_animator = 0;
+                    m_models.m_body[index].m_motion = 0;
+                }
+            }
+        }
+    }
+}
+
+void TVehicleCar::fn_801B8E90() {
+    const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
+
+    for (int index = 0; index < 3; index++) {
+        if (data.m_body[index].m_enabled) {
+            fn_801B8F04(index);
+        }
+    }
+}
+
+void TVehicleCar::fn_801B8CEC(int row, int index) {
+    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
+
+    if (m_models.m_parts[row][index].m_clump == 0) {
+        if (data.m_parts[row][index].m_model >= 0) {
+            RpClump *clump =
+                static_cast<RpClump *>(fn_8001277C(resources, 3, data.m_parts[row][index].m_model));
+            if (clump != 0) {
+                m_models.m_parts[row][index].m_clump = fn_80457090(clump);
+                m_models.m_parts[row][index].m_world =
+                    fn_800593D0(fn_8003A840(), data.m_parts[row][index].m_world);
+                SetClumpWorld(m_models.m_parts[row][index].m_world,
+                              m_models.m_parts[row][index].m_clump);
+
+                if (data.m_parts[row][index].m_motion >= 0) {
+                    u32 motion = m_models.m_motionBase + data.m_parts[row][index].m_motion;
+                    /* Original bug: the bank is indexed with the model's index (see
+                     * VehicleCarModels). */
+                    m_models.m_parts[row][index].m_motion =
+                        fn_8041B908(m_models.m_motionBanks[index], 1);
+                    fn_80417568(m_models.m_parts[row][index].m_motion, motion);
+                    m_models.m_parts[row][index].m_animator =
+                        new Unk80015A7C(m_models.m_parts[row][index].m_clump,
+                                        m_models.m_parts[row][index].m_motion);
+                } else {
+                    m_models.m_parts[row][index].m_animator = 0;
+                    m_models.m_parts[row][index].m_motion = 0;
+                }
+            }
+        }
+    }
+}
+
+void TVehicleCar::fn_801B8C68(int row) {
+    const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
+
+    for (int index = 0; index < 3; index++) {
+        if (data.m_parts[row][index].m_enabled) {
+            fn_801B8CEC(row, index);
+        }
+    }
+}
+
+void TVehicleCar::fn_801B8BB4() {
+    for (int index = 0; index < 3; index++) {
+        if (m_models.m_body[index].m_clump == 0) {
+            continue;
+        }
+
+        if (m_models.m_body[index].m_animator != 0) {
+            delete m_models.m_body[index].m_animator;
+            m_models.m_body[index].m_animator = 0;
+        }
+        if (m_models.m_body[index].m_motion != 0) {
+            fn_8041B884(m_models.m_body[index].m_motion);
+            m_models.m_body[index].m_motion = 0;
+        }
+        m_models.m_body[index].m_world = 0;
+
+        RpWorld *world = fn_8046256C(m_models.m_body[index].m_clump);
+        if (world != 0) {
+            fn_804623EC(world, m_models.m_body[index].m_clump);
+        }
+        fn_80457468(m_models.m_body[index].m_clump);
+        m_models.m_body[index].m_clump = 0;
+    }
+}
+
+void TVehicleCar::fn_801B8AFC(int row) {
+    for (int index = 0; index < 3; index++) {
+        if (m_models.m_parts[row][index].m_clump == 0) {
+            continue;
+        }
+
+        if (m_models.m_parts[row][index].m_animator != 0) {
+            delete m_models.m_parts[row][index].m_animator;
+            m_models.m_parts[row][index].m_animator = 0;
+        }
+        if (m_models.m_parts[row][index].m_motion != 0) {
+            fn_8041B884(m_models.m_parts[row][index].m_motion);
+            m_models.m_parts[row][index].m_motion = 0;
+        }
+        m_models.m_parts[row][index].m_world = 0;
+
+        RpWorld *world = fn_8046256C(m_models.m_parts[row][index].m_clump);
+        if (world != 0) {
+            fn_804623EC(world, m_models.m_parts[row][index].m_clump);
+        }
+        fn_80457468(m_models.m_parts[row][index].m_clump);
+        m_models.m_parts[row][index].m_clump = 0;
+    }
+}
+
+/* The first hooks of the car types' descriptors (placeholder names). */
+static void fn_801B8AD0() {
+    TVehicleCarMove::fn_801BF7C0(1);
+    TVehicleCar::Initialize(1);
+}
+
+static void fn_801B8AA4() {
+    TVehicleCarMove::fn_801BF7C0(2);
+    TVehicleCar::Initialize(2);
+}
+
+static void fn_801B8A78() {
+    TVehicleCarMove::fn_801BF7C0(3);
+    TVehicleCar::Initialize(3);
+}
+
+static void fn_801B8A4C() {
+    TVehicleCarMove::fn_801BF7C0(4);
+    TVehicleCar::Initialize(4);
+}
+
+void TVehicleCar::Initialize(int type) {
+    int i;
+    int index;
+    int row;
+
+    printf("%s::Initialize\n", lbl_8053B948[type - 1].m_gadget.name);
+    fn_801B4850(type);
+    UnkCarResources::Instance()->fn_801B98F0();
+
+    /* Original bug: m_motionBanks has one element (see VehicleCarTypeData). */
+    for (i = 0; i < 3; i++) {
+        if (lbl_804CDAF8[type - 1].m_motionBanks[i] >= 0) {
+            fn_8006B50C(lbl_804CDAF8[type - 1].m_motionBanks[i], 0);
+        }
+    }
+    fn_8006B50C(lbl_804CDAF8[type - 1].m_motionData, 0);
+
+    for (row = 0; row < 3; row++) {
+        for (index = 0; index < 3; index++) {
+            s32 model = lbl_804CDAF8[type - 1].m_parts[row][index].m_model;
+            if (model >= 0) {
+                fn_8006B50C(model, 0);
+            }
+            s32 motionResource = lbl_804CDAF8[type - 1].m_parts[row][index].m_motionResource;
+            if (motionResource >= 0) {
+                fn_8006B50C(motionResource, 0);
+            }
+        }
+    }
+
+    for (index = 0; index < 3; index++) {
+        s32 model = lbl_804CDAF8[type - 1].m_body[index].m_model;
+        if (model >= 0) {
+            fn_8006B50C(model, 0);
+        }
+    }
+}
+
+/* The second hooks of the car types' descriptors (placeholder names). */
+static void fn_801B88E4() {
+    TVehicleCar::Finalize(1);
+}
+
+static void fn_801B88C0() {
+    TVehicleCar::Finalize(2);
+}
+
+static void fn_801B889C() {
+    TVehicleCar::Finalize(3);
+}
+
+static void fn_801B8878() {
+    TVehicleCar::Finalize(4);
+}
+
+void TVehicleCar::Finalize(int type) {
+    UnkCarResources::Instance()->fn_801B98E4();
+    printf("%s::Finalize\n", lbl_8053B948[type - 1].m_gadget.name);
+}
+
+TVehicleBase *TVehicleCar::Create(int type) {
+    return new TVehicleCar(type);
+}
+
+bool TVehicleCar::fn_801B6234() {
+    return true;
+}
+
+} // namespace Vehicle

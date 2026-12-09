@@ -6,6 +6,7 @@
  * first). */
 #include "Game/VehicleTask.h"
 #include "Game/TVehicleBase.h"
+#include "Game/TVehicleCar.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/VehicleResource.h"
 
@@ -21,10 +22,10 @@ CHECK_SIZEOF(VehicleTypeEntry, 0x8);
 /* Indexed by vehicle type; type 0 has no record (name inferred). */
 static VehicleTypeEntry s_vehicleTypes[] = {
     {0, false},
-    {&lbl_8053B96C, false},
-    {&lbl_8053B998, false},
-    {&lbl_8053B9C4, false},
-    {&lbl_8053B9F0, false},
+    {&lbl_8053B948[0].m_vehicle, false},
+    {&lbl_8053B948[1].m_vehicle, false},
+    {&lbl_8053B948[2].m_vehicle, false},
+    {&lbl_8053B948[3].m_vehicle, false},
     {&lbl_805E83D8, false},
     {&lbl_805E83E4, false},
     {&lbl_805E8440, false},
