@@ -95,13 +95,13 @@ void Splitter::Update(float dt) {
  * an expired m_owner falls back to global storage at lbl_8057D6A0.field_0x1C). */
 float Splitter::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
-    fn_80221160(params.field_0x38, field_0x3C);
+    params.field_0x38 = field_0x3C;
     return Fire(params);
 }
 
 float Splitter::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
     UnkParams_80051D10 params = fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target);
-    fn_80221160(params.field_0x38, field_0x3C);
+    params.field_0x38 = field_0x3C;
     return Fire(params);
 }
 

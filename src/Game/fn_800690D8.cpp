@@ -36,9 +36,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, i
                                        const Fn8040Vector3 &position,
                                        const Fn8040Vector3 &direction, const Fn8040Vector3 &arg4)
     : m_owner(owner), m_target(), field_0x10(position), field_0x1C(direction), field_0x28(arg4),
-      field_0x34(arg2) {
-    fn_80051EB4(field_0x38);
-}
+      field_0x34(arg2) {}
 
 UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
@@ -59,9 +57,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
                                        int arg2, const Fn8040Vector3 &position,
                                        const Fn8040Vector3 &direction, const Fn8040Vector3 &arg4)
     : m_owner(owner), m_target(target), field_0x10(position), field_0x1C(direction),
-      field_0x28(arg4), field_0x34(arg2) {
-    fn_80051EB4(field_0x38);
-}
+      field_0x28(arg4), field_0x34(arg2) {}
 
 UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const boost::shared_ptr<Weapon::LockonTarget> &target) {

@@ -2,16 +2,36 @@
 #define GAME_UNKPARAMS_80051D10_H
 
 #include "Game/fn_8040_vector_types.h"
+#include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class CharInfo;
+class UnkBulletMotion_80052390;
+/* The 0x84-byte record that USA (GUPE8P) 0x80220F14 builds for UnkMotionCallback_80051EB4's
+ * function (placeholder name; the original type is unknown): copies of a hit result at 0x0 and of
+ * two bullet motions at 0x3C and 0x60. */
+struct UnkLaserHit_80220F14;
 namespace Weapon {
 class LockonTarget;
 class WeaponBase;
 } // namespace Weapon
+
+/* A 12-byte holder of one boost::function1 (placeholder names; the original type is unknown). The
+ * function maps a laser hit to the bullet's next motion: the laser bullet's code at USA (GUPE8P)
+ * 0x80220E88 calls it with the record that 0x80220F14 builds when it is set, and takes the
+ * default UnkBulletMotion_80052390 when it is empty. That the function is a member and not a base
+ * follows from the holder's destructor (0x80051DBC), which destroys it with the member flag -1,
+ * and from its assignment (0x80221160), which only forwards to boost::function1's. The const
+ * reference argument is inferred: the call at 0x802213CC passes the record's address through.
+ * The special members are implicit; their copies are at 0x80051EB4 (default constructor),
+ * 0x80051DBC (destructor), 0x80221160 (assignment) and 0x80221808 (copy constructor). */
+struct UnkMotionCallback_80051EB4 {
+    boost::function1<UnkBulletMotion_80052390, const UnkLaserHit_80220F14 &> function;
+};
+CHECK_SIZEOF(UnkMotionCallback_80051EB4, 0xC);
 
 /* The 0x44-byte block that the constructors at 0x80051D10 and 0x800693AC build (placeholder name;
  * the original class is unknown). The first copies the owner and the lock-on target, stores the
@@ -50,10 +70,9 @@ class UnkParams_80051D10 {
     /* 0x1C */ Fn8040Vector3 field_0x1C;
     /* 0x28 */ Fn8040Vector3 field_0x28;
     /* 0x34 */ int field_0x34;
-    /* An object that fn_80051EB4 constructs (its constructor, 0x80051EE4, clears three words) and
-     * fn_80051DBC destroys (type unknown). BkWormBase's stack frame at 0x80192608 leaves 0x44
-     * bytes for the block (the other users' code is the same with 0x44 and 0x48). */
-    /* 0x38 */ u8 field_0x38[0xC];
+    /* BkWormBase's stack frame at 0x80192608 leaves 0x44 bytes for the block (the other users'
+     * code is the same with 0x44 and 0x48). */
+    /* 0x38 */ UnkMotionCallback_80051EB4 field_0x38;
 };
 CHECK_SIZEOF(UnkParams_80051D10, 0x44);
 
@@ -113,9 +132,6 @@ UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
                                const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
 /* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA 0x80051AC8). */
 float fn_80051AC8(int kind);
-/* Initializes the 12-byte field_0x38 subobject of UnkParams_80051D10 (USA 0x80051EB4); requires
- * non-null subobject pointing to at least 0xC bytes of writable storage. */
-void fn_80051EB4(void *subobject);
 /* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
 int fn_800690D8(void);
 void fn_800690E0(void);
@@ -123,8 +139,6 @@ void fn_800690E0(void);
  * a non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
 UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const boost::shared_ptr<Weapon::LockonTarget> &target);
-/* Copies the 12-byte field_0x38 subobject between UnkParams_80051D10 / WeaponLaserBase (USA 0x80221160). */
-void fn_80221160(void *dst, const void *src);
 /* As fn_80069424 without arg: the same position, direction and arg2, passed to the constructor at
  * 0x80051FC8 (the third above), which fills 0x28 itself (behaviour from its body; the by-value
  * return and the pointer and const spellings are inferred, as for fn_80069424). Requires a
