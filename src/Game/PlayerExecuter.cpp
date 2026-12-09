@@ -185,7 +185,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         fn_8040B884(&matrix, m_player->m_rotation.x);
         fn_8040B80C(&matrix, m_player->m_rotation.z);
         Fn8040Matrix34 inverse = fn_8040BEF8(&m_player->field_0x1E4);
-        matrix = fn_8001E044(&inverse, &matrix);
+        matrix = fn_8001E044(inverse, matrix);
         Fn8040Vector3 forward;
         Fn8040Vector3 up;
         forward = matrix * Fn8040Vector3(0.0f, 0.0f, -1.0f);

@@ -274,10 +274,14 @@ float fn_8040C168(const Fn8040Matrix34 *matrix, int row, int column);
 /* Builds a scale matrix from the components of the vector. */
 void fn_8040B07C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *scale);
 /* Build the rotation matrices about the z, y and x axes (the angle is passed to the sine and
- * cosine helper fn_80031568). */
-void fn_8040B0C0(Fn8040Matrix34 *matrix, float angle);
+ * cosine helper fn_80031568). All three return the matrix by value (inferred; the code is that of
+ * a result pointer): fn_8040B0C0's and fn_8040B1B0's bodies match the original only in that form
+ * (the pointer form differs by two instructions each), Player::Behavior::Fall (USA (GUPE8P)
+ * 0x80080784) receives fn_8040B1B0's result in a temporary of its matrix product, and
+ * fn_8001E070's three rotation orders multiply each result straight in. */
+Fn8040Matrix34 fn_8040B0C0(float angle);
 Fn8040Matrix34 fn_8040B138(float angle);
-void fn_8040B1B0(Fn8040Matrix34 *matrix, float angle);
+Fn8040Matrix34 fn_8040B1B0(float angle);
 /* Builds the rotation matrix of a quaternion (x, y, z, w). */
 void fn_8040B228(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion);
 /* Builds the matrix that looks from eye towards target with the given up direction. */
@@ -324,15 +328,6 @@ void fn_8001E070(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order
  * (behaviour inferred from its body). */
 void fn_800193B8(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order);
 /* Matrix helpers below 0x80050000 called by game units (descriptions inferred from the callers). */
-/* Returns left * right, applying right first. The by-value result is inferred; the code is that
- * of a result pointer, which the function passes on to fn_8040B8FC. In USA (GUPE8P) all 55
- * call sites pass a stack slot for the result: 49 copy it with fn_8040C148 right after the call
- * and the other 6 pass it on to another call. In ThrowContainer::Container's UpdateModel that slot
- * (0x8027B508) lies below the slot of fn_8040B034's result from the statement before
- * (0x8027B4F0), which is where this compiler puts the temporary of a later statement. A named
- * matrix filled through a result pointer is placed above that temporary instead (measured: 4
- * words differ). */
-Fn8040Matrix34 fn_8001E044(const Fn8040Matrix34 *left, const Fn8040Matrix34 *right);
 /* Stores the angles of the matrix's rotation in angles (fn_800494F8), and the same angles in the
  * order the rotation vector of a character info uses (fn_800493C4). */
 void fn_800494F8(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
@@ -504,6 +499,19 @@ extern "C" Fn8040Matrix34 fn_800635A4(const RwMatrix *matrix);
  * Game/PlayerEffect.cpp's Jet passes the product that fn_8001E044 returns, from the slot above its
  * rotation matrix, and copies the result into a frame's modelling matrix. */
 extern "C" RwMatrix fn_800591F0(const Fn8040Matrix34 &matrix);
+
+/* Returns left * right, applying right first. The by-value result is inferred; the code is that
+ * of a result pointer, which the function passes on to fn_8040B8FC. In USA (GUPE8P) all 55
+ * call sites pass a stack slot for the result: 49 copy it with fn_8040C148 right after the call
+ * and the other 6 pass it on to another call. In ThrowContainer::Container's UpdateModel that slot
+ * (0x8027B508) lies below the slot of fn_8040B034's result from the statement before
+ * (0x8027B4F0), which is where this compiler puts the temporary of a later statement. A named
+ * matrix filled through a result pointer is placed above that temporary instead (measured: 4
+ * words differ). The const references are inferred: Player::Behavior::Fall (USA 0x80080784)
+ * passes the results of fn_8040B034, fn_8040B1B0 and the inner product straight on as
+ * temporaries of one statement, which reference parameters reproduce without named copies; the
+ * code is the same as that of pointer parameters. */
+extern "C" Fn8040Matrix34 fn_8001E044(const Fn8040Matrix34 &left, const Fn8040Matrix34 &right);
 
 /* The matrix applied to vector, with the translation, returned by value (inferred; fn_8040B618
  * below applies only the rotation). The inline operator* below wraps it, and the operator's

@@ -553,16 +553,16 @@ void Coaster::BuildMatrices() {
         axis.Set(0.0f, 0.0f, 1.0f);
         axis = m_matrix * axis;
         fn_800498A0(&rotation, &axis, m_roll);
-        m_matrix = fn_8001E044(&rotation, &m_matrix);
-        m_matrix2 = fn_8001E044(&rotation, &m_matrix2);
+        m_matrix = fn_8001E044(rotation, m_matrix);
+        m_matrix2 = fn_8001E044(rotation, m_matrix2);
     }
 
     fn_800493C4(&m_charInfo->m_rotation, &m_matrix);
 
     fn_8040C148(&translation, &lbl_805E0720);
     fn_8040B59C(&translation, m_charInfo->m_position);
-    m_matrix = fn_8001E044(&translation, &m_matrix);
-    m_matrix2 = fn_8001E044(&translation, &m_matrix2);
+    m_matrix = fn_8001E044(translation, m_matrix);
+    m_matrix2 = fn_8001E044(translation, m_matrix2);
 
     origin.Set(0.0f, s_stage->field_0x4, 0.0f);
     m_position = m_matrix * origin;
