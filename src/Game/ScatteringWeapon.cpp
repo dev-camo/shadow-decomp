@@ -88,7 +88,7 @@ Impl::Impl(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rota
     } else {
         fn_8040CE74(&axis);
     }
-    m_targetRotation = fn_800576CC(fn_8040F760(&axis));
+    m_targetRotation = fn_800576CC(fn_8040F760(axis));
 }
 
 Impl::~Impl() {}

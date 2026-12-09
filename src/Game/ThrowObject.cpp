@@ -178,7 +178,7 @@ void ThrowObjectImpl::SetDirection(const Fn8040Vector3 &direction) {
         return;
     }
 
-    Fn8040Vector2 angles = fn_8040F760(&direction);
+    Fn8040Vector2 angles = fn_8040F760(direction);
 
     m_rotation.x = angles.x;
     m_rotation.y = angles.y;

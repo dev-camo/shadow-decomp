@@ -183,10 +183,10 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
 
             m_generator->m_codes.push_back(
                 new ElecSecurityCode(m_type + 1, m_charInfo->m_position + direction * 5.0f,
-                                     m_generator, fn_8040F760(&direction), 1));
+                                     m_generator, fn_8040F760(direction), 1));
             m_generator->m_codes.push_back(
                 new ElecSecurityCode(m_type + 1, m_charInfo->m_position - direction * 5.0f,
-                                     m_generator, fn_8040F760(&direction), 2));
+                                     m_generator, fn_8040F760(direction), 2));
 
             m_generator->field_0x3C = nearest;
             return false;
@@ -235,7 +235,7 @@ void ElecSecurityCode::Chase(float dt) {
     /* nearest is used without a null test, as in the original. */
     Fn8040Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
-    Fn8040Vector2 rotation = fn_8040F760(&toNearest);
+    Fn8040Vector2 rotation = fn_8040F760(toNearest);
 
     m_rotation.x = fn_8012773C(rotation.x, m_rotation.x, s_turnStep);
     m_rotation.y = fn_8012773C(rotation.y, m_rotation.y, s_turnStep);
@@ -260,7 +260,7 @@ void ElecSecurityCode::MoveApart(float dt) {
     /* nearest is used without a null test, as in the original. */
     Fn8040Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
-    Fn8040Vector2 rotation = fn_8040F760(&toNearest);
+    Fn8040Vector2 rotation = fn_8040F760(toNearest);
 
     switch (m_splitSide) {
     case 1:

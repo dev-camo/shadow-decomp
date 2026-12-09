@@ -229,7 +229,7 @@ bool Unk8019F2D4::fn_8019F53C(const Fn8040Vector3 *direction) {
 }
 
 bool Unk8019F2D4::fn_8019F2E0(const Fn8040Vector3 *direction) {
-    Fn8040Vector2 angles = fn_8040F760(direction);
+    Fn8040Vector2 angles = fn_8040F760(*direction);
     if (angles.x > DegreesToRadians(45.0f)) {
         angles.x = DegreesToRadians(45.0f);
     } else if (angles.x < DegreesToRadians(-45.0f)) {

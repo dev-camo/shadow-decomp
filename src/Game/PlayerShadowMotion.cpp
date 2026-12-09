@@ -1573,7 +1573,7 @@ void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
         local = fn_8040BEF8(&matrix) * position;
         Fn8040Vector3 direction;
         direction = fn_8040CEE8(local);
-        angles = fn_8040F760(&direction);
+        angles = fn_8040F760(direction);
         angles.x = fn_80070460(angles.x, -40.0f * (lbl_805FAD38 / 180.0f),
                                45.0f * (lbl_805FAD38 / 180.0f));
         angles.y = fn_80070460(angles.y, -45.0f * (lbl_805FAD38 / 180.0f),

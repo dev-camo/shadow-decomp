@@ -112,7 +112,7 @@ void Barrier::UpdateEffect(float dt) {
 
 void Barrier::UpdateMatrix() {
     m_matrix = fn_8040B034(m_position);
-    Fn8040Vector2 angles = fn_8040F760(&m_hitDir);
+    Fn8040Vector2 angles = fn_8040F760(m_hitDir);
     fn_8040B848(&m_matrix, angles.y);
     fn_8040B884(&m_matrix, angles.x);
     fn_8040B720(&m_matrix, m_scale, m_scale, m_scale);

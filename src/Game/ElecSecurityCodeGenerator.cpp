@@ -51,7 +51,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             const Fn8040Vector3 &direction =
                 fn_8040CEE8(nearest->m_position - m_charInfo->m_position);
 
-            Fn8040Vector2 rotation = fn_8040F760(&direction);
+            Fn8040Vector2 rotation = fn_8040F760(direction);
 
             m_codes.push_back(
                 new ElecSecurityCode(m_loadedType, m_charInfo->m_position, this, rotation, 0));

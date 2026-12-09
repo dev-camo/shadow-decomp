@@ -410,10 +410,9 @@ float fn_801B1DB0(float value);
  * value. */
 UnkRotation3 fn_8040F450(const Fn8040Vector3 *forward, const Fn8040Vector3 *up);
 UnkRotation3 fn_8040F5F4(const Fn8040Vector3 *forward, const Fn8040Vector3 *up, int order);
-/* Pitch and yaw of a direction, by two conventions (fn_8040F664, declared below for C++ only, as
- * it takes a reference, and fn_8040F760), and the first of them with a zero roll added
+/* Pitch and yaw of a direction, by two conventions (fn_8040F664 and fn_8040F760, declared below
+ * for C++ only, as they take references), and the first of them with a zero roll added
  * (fn_8040F7F8). */
-Fn8040Vector2 fn_8040F760(const Fn8040Vector3 *direction);
 UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction);
 /* Stores the pitch and the yaw of a direction (behaviour inferred from its body, which takes
  * atan2 of the x and z components and corrects the quadrant). */
@@ -636,6 +635,12 @@ extern "C" UnkRotation3 fn_8040F364(const Fn8040Vector3 &forward, const Fn8040Ve
  * 0x80087624, 0x800A4128, 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh
  * (0x800AC5AC) passes a member. */
 extern "C" Fn8040Vector2 fn_8040F664(const Fn8040Vector3 &direction);
+/* Pitch and yaw of a direction by the other convention (see above). The reference is inferred
+ * (the code is that of a pointer parameter): the laser bullet's Update (USA (GUPE8P) 0x80220DC4)
+ * and fn_8005A228 (0x8005A290) pass the vector that fn_80016284 returns in place, its temporary
+ * in the slot below the expression's result as for an argument bound to a reference; a named
+ * vector passed by address takes the slots the other way round (measured on the laser bullet). */
+extern "C" Fn8040Vector2 fn_8040F760(const Fn8040Vector3 &direction);
 
 /* The rotation vector (angles.x, angles.y, 0): pitch and yaw with a zero roll (behaviour from its
  * body, USA (GUPE8P) 0x800576CC; the by-value result and the reference are inferred, the code is
