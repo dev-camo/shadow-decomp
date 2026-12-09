@@ -9,6 +9,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
+#include "Game/UnkHitList_803555CC.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -22,28 +23,11 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-struct UnkHitList_803555CC;
-
 extern "C" {
 /* Returns a weak pointer to the attack object owned by player's field_0x248 (USA 0x800959B0;
  * requires obj non-null). */
 boost::weak_ptr<CharaColliAttack> fn_800959B0(UnkObject_80095BD4 *obj);
-/* Out-of-line methods of the 0x10-byte hit-cooldown list embedded at HeatEffect+0x40 (USA
- * 0x803555CC..0x8035511C; placeholder names). */
-void fn_803555CC(UnkHitList_803555CC *list);
-void fn_80355478(UnkHitList_803555CC *list, int dtorFlags);
-bool fn_803553E8(UnkHitList_803555CC *list, const boost::weak_ptr<CharaColliAttack> &other);
-void fn_803552DC(UnkHitList_803555CC *list, const boost::weak_ptr<CharaColliAttack> &other);
-void fn_80355260(UnkHitList_803555CC *list, int step);
-void fn_8035511C(UnkHitList_803555CC *list);
 }
-
-/* 0x10-byte multi-hit tracking list embedded in HeatEffect (placeholder name; constructed via
- * fn_803555CC and destroyed via fn_80355478). */
-struct UnkHitList_803555CC {
-    /* 0x00 */ u8 field_0x0[0x10];
-};
-CHECK_SIZEOF(UnkHitList_803555CC, 0x10);
 
 namespace {
 
@@ -102,7 +86,6 @@ CHECK_OFFSETOF(HeatEffect, m_hitList, 0x40);
 
 HeatEffect::HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player)
     : Task(parent), m_player(player), m_collision(), m_attack() {
-    fn_803555CC(&m_hitList);
     m_name = "HeatEffect";
     CreateCollision();
     fn_80076CA8(m_player->field_0xA8.field_0x0, 0x21);
@@ -111,21 +94,20 @@ HeatEffect::HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase>
 HeatEffect::~HeatEffect() {
     fn_80076CC8(m_player->field_0xA8.field_0x0, 0x21);
     DestroyCollision();
-    fn_80355478(&m_hitList, -1);
 }
 
 void HeatEffect::Update(float /*dt*/) {
     UpdateCollisionPosition();
-    fn_80355260(&m_hitList, 1);
-    fn_8035511C(&m_hitList);
+    m_hitList.fn_80355260(1);
+    m_hitList.fn_8035511C();
 }
 
 void HeatEffect::OnAttack(AttackCallbackParam &param) {
     if (!param.field_0x8.expired()) {
-        if (fn_803553E8(&m_hitList, param.field_0x8)) {
+        if (m_hitList.fn_803553E8(param.field_0x8)) {
             param.field_0x30 = 1;
         }
-        fn_803552DC(&m_hitList, param.field_0x8);
+        m_hitList.fn_803552DC(param.field_0x8);
     }
 }
 
