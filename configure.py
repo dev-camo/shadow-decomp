@@ -4029,18 +4029,16 @@ config.libs = [
             # of its vehicle test past the `||`, where the source loads both again, and r26 and r27
             # swap; 223 of its 413 paired words differ in place (the source comment has the
             # details). The candidate also carries 149 weak template and library copies (boost
-            # shared_ptr, function and bind, the CSD RCPtr functors, std::bad_alloc), their
-            # vtables and type records in .data and .sdata, and boost::bind's placeholders _1-_9
-            # with four guard bytes in .sbss (0x31 bytes). .rodata equals the original's first 0x5FD
-            # bytes (the original pads to 0x600); .sdata2 has the original's bytes, but the
-            # candidate's section is writable (flags WA against the original's A). The 41 paired
-            # bodies and 12 paired data objects have the original's relocation offsets and types,
-            # and in each region 279 of their 284 relocations reach the original's destination:
-            # 41 of those through the candidate's own weak copies of 20 functions and vtables the
-            # original references outside the unit. The other 5 are SDA references where the
-            # candidate uses its own .sbss objects (the placeholder _1 and four guard bytes) and the
-            # original uses .sbss outside the unit (USA 0x805EFBB0-0x805EFBC8). Normal builds link
-            # the original object.
+            # shared_ptr, function and bind, the CSD RCPtr functors, std::bad_alloc) and their
+            # vtables and type records in .data and .sdata, which the original link kept from other
+            # units, and boost::bind's unused placeholders _2-_9 in .sbss, which the link drops.
+            # .rodata equals the original's first 0x5FD bytes (the original pads to 0x600);
+            # .sdata2 has the original's bytes, but the candidate's section is writable (flags WA
+            # against the original's A). The 41 paired bodies and 16 paired data objects have the
+            # original's relocation offsets and types, and in each region all 284 of their
+            # relocations reach the original's destinations, 41 of them through the candidate's own
+            # weak copies of 20 functions and vtables that the original references outside the
+            # unit. Normal builds link the original object.
             Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
