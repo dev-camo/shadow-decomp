@@ -257,11 +257,11 @@ UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction) {
     return rotation;
 }
 
-Fn8040Vector2 fn_8040F760(const Fn8040Vector3 *direction) {
+Fn8040Vector2 fn_8040F760(const Fn8040Vector3 &direction) {
     Fn8040Vector2 rotation;
-    float horizontalLength = std::sqrt(direction->x * direction->x + direction->z * direction->z);
-    float yaw = fn_80016260(-direction->x, -direction->z);
-    float pitch = fn_80016260(direction->y, horizontalLength);
+    float horizontalLength = std::sqrt(direction.x * direction.x + direction.z * direction.z);
+    float yaw = fn_80016260(-direction.x, -direction.z);
+    float pitch = fn_80016260(direction.y, horizontalLength);
     rotation.x = pitch;
     rotation.y = yaw;
     return rotation;

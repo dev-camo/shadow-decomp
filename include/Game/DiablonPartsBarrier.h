@@ -95,7 +95,7 @@ class Barrier : public PartsBase {
      * (with -2, 0.0f and 0.0f). */
     void UpdateCollision();
     /* Sets m_matrix to translation m_position, rotates it by the pitch and yaw from
-     * fn_8040F760(&m_hitDir) (Y then X), and scales it uniformly by m_scale. */
+     * fn_8040F760(m_hitDir) (Y then X), and scales it uniformly by m_scale. */
     void UpdateMatrix();
     /* When m_effect has not expired, calls UpdateMatrix, counts m_effectTimer down by dt, and when
      * m_effectTimer <= 0.0f clamps it to 0.0f, requests the locked effect to stop (without a null

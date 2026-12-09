@@ -179,7 +179,7 @@ UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Fn8040Vector3 &targ
     }
 
     m_localAimDir = fn_80079508(m_owner.get(), desiredDir + m_owner->m_position);
-    m_aimRotation = fn_800576CC(fn_8040F760(&m_localAimDir));
+    m_aimRotation = fn_800576CC(fn_8040F760(m_localAimDir));
 
     return m_owner->m_position + desiredDir * dist;
 }
