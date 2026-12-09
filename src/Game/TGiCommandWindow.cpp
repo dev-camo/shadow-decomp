@@ -29,9 +29,17 @@ using Chao::CSD::RCPtr;
  * through a draw layer, with a number display for each player's count.
  *
  * How it must be used (from what the functions check and what they do not):
- * - The constructor requires live fn_80046178() and fn_8003F8D4() objects, and lbl_805EE68C (the
+ * - The constructor requires live fn_80046178() and fn_8003F8D4() objects, a non-null draw layer
+ *   from fn_8004E24C, and the projects' scenes "Window", "Weapon", "Car_BCom" and "CarMeter":
+ *   InitScenes uses each lookup without a null check, and the constructor uses the new projects
+ *   and number displays without one (operator new is assumed to succeed). lbl_805EE68C (the
  *   "number.txd" dictionary that TGameInfomation loads) is passed to the number displays as it
  *   is.
+ * - The draw callback holds the raw `this`: the layer must not draw after the object is
+ *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
+ * - The constructor leaves the windows' field_0x14 unset, as the original does: Update adds the
+ *   frame time to whatever the allocation held until UpdateWindow first resets it. No function
+ *   reads it.
  * - Update and the draw callback require a live fn_80079808() manager. In two-player play its
  *   entries 0 and 1 and both projects must be non-null; otherwise entry 0 and project 0 are used.
  *   Update reads the window scenes "Weapon" and "Car_BCom" only after checking them, but the
@@ -99,7 +107,10 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
     m_projects[1] = 0;
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         m_projects[1] = new CProject;
-        fn_800422A8(m_projects[0], ResolveCsdName(fn_8003F8D4(), "CsdFiles/2P_CommnandWindow"));
+        /* Matching workaround: as in TGiPause, two statements stand for a call of a static member
+         * function through the object (fn_8003F8D4()->fn_800422A8(...), inferred). */
+        fn_8003F8D4();
+        fn_800422A8(m_projects[0], fn_800C02CC("CsdFiles/2P_CommnandWindow"));
         m_projects[1]->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/2P_CommandWindow", 0));
         m_projects[1]->fn_8036D598(0);
         InitScenes(m_projects[1]);
@@ -313,13 +324,15 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry
  * shown; and the window opens while any icon is shown and closes when none is.
  *
  * Residual (NonMatching): this function compiles to 0x67C bytes against the original's 0x674 (USA
- * 0x801FE09C), with the original's frame. The original keeps the vehicle icon of next (in r26)
- * and the window's vehicle icon (in r4) from the first comparison of the vehicle test and reuses
- * them after the `||`, where this source loads both again (lwz r0,0x4C(r1) and lwz r0,0x8(r31));
- * the GC/2.7 value numbering works within one extended basic block, so the original holds them in
- * variables. r26 and r27 also swap between `this` with showMeter and that icon. Because of the two
- * extra loads, 223 of the original's 413 words differ in place. Named locals for the two icons
- * split next into registers and change the frame (94.91% in the oracle's comparison). */
+ * 0x801FE09C), with the original's frame. Observed: after the first comparison of the vehicle
+ * test, the original reuses the vehicle icon of next (in r26) and the window's vehicle icon (in
+ * r4) past the `||`, where this source loads both again (lwz r0,0x4C(r1) and lwz r0,0x8(r31));
+ * r26 and r27 also swap between `this` with showMeter and that icon. The two extra loads shift
+ * the rest, so 223 of the 413 paired words differ in place and the candidate has two more.
+ * Inferred: GC/2.7's value numbering works within one extended basic block and does not carry
+ * the loads across that join, so the original probably held the two icons in variables; named
+ * locals for them here split next into registers and change the frame (94.91% in the compiler
+ * trace's comparison). */
 void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *entry,
                                         PlayerWindow *window) {
     RCPtr<CScene> scene;
