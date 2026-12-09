@@ -29,7 +29,7 @@ class NpcTarget : public PlayerTargetBase {
     /* Steps PlayerTargetBase::UnkSlot1() and searches for the nearest target. */
     virtual void UnkSlot1();
     /* Returns the target that the last UnkSlot1 found (empty before the first search or when
-     * none was found). */
+     * none was found). It is a weak pointer: the target can expire after the search. */
     virtual boost::weak_ptr<Target> UnkSlot8();
 
   private:
