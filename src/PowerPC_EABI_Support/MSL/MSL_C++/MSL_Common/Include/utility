@@ -2,6 +2,14 @@
 #define MSL_UTILITY_H_
 
 namespace std {
+/* Declared without inline before the inline definition (the order is inferred from the bytes).
+ * This compiler takes an instance's linkage from the first declaration: swap instances that are
+ * not expanded in place are then weak, not local. The game has one copy of
+ * swap<boost::detail::function::any_pointer> (USA (GUPE8P) 0x80019164), which every surviving
+ * boost::function1::swap calls, for example the laser bullet's (0x802211E8). That function still
+ * expands the pointer exchanges in place, which a definition without inline would not allow. */
+template <class T> void swap(T &a, T &b);
+
 template <class T> inline void swap(T &a, T &b) {
     T tmp = a;
     a = b;
