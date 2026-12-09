@@ -2192,6 +2192,7 @@ config.libs = [
             # Constructor temporary cleanup and literal/weak metadata layout differ.
             Object(NonMatching, "Game/ElecRollHexa.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WatchCamera.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BulletLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponLaserRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ScatteringWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseShield.cpp", cflags=cflags_game_cpp),

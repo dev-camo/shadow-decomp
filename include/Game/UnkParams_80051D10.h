@@ -12,7 +12,8 @@ class CharInfo;
 class UnkBulletMotion_80052390;
 /* The 0x84-byte record that USA (GUPE8P) 0x80220F14 builds for UnkMotionCallback_80051EB4's
  * function (placeholder name; the original type is unknown): copies of a hit result at 0x0 and of
- * two bullet motions at 0x3C and 0x60. */
+ * two bullet motions at 0x3C and 0x60. It is defined in BulletLaser.cpp, the only code that builds
+ * it. */
 struct UnkLaserHit_80220F14;
 namespace Weapon {
 class LockonTarget;
@@ -33,6 +34,20 @@ class WeaponBase;
  * The special members are implicit; their copies are at 0x80051EB4 (default constructor),
  * 0x80051DBC (destructor), 0x80221160 (assignment) and 0x80221808 (copy constructor). */
 struct UnkMotionCallback_80051EB4 {
+    /* Whether the function is set (names inferred). The original has two levels here: the laser
+     * bullet calls the copy at USA (GUPE8P) 0x80220F64, which only calls the one at 0x80220F84,
+     * which tests the function's manager. */
+    bool IsSet() const {
+        return HasFunction();
+    }
+    bool HasFunction() const {
+        return !function.empty();
+    }
+    /* Returns the function's result for hit, or a default-constructed motion when the function is
+     * empty (name inferred; USA (GUPE8P) 0x80220E88). Defined in BulletLaser.cpp, its only user,
+     * because UnkBulletMotion_80052390 is not complete here. */
+    UnkBulletMotion_80052390 Call(const UnkLaserHit_80220F14 &hit) const;
+
     boost::function1<UnkBulletMotion_80052390, const UnkLaserHit_80220F14 &> function;
 };
 CHECK_SIZEOF(UnkMotionCallback_80051EB4, 0xC);

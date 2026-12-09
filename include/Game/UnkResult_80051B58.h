@@ -45,6 +45,31 @@ extern "C" {
 UnkResult_80051B58
 fn_8005AFE4(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
+/* As fn_8005AFE4, with one more argument (USA (GUPE8P) 0x8005A9D0): when stopAtHit is nonzero, it
+ * sets the result's field_0x34 once the callbacks for a hit have run (0x8005AD1C-0x8005AD28), so
+ * that the test stops at the first object it hits (behaviour from its body; the parameter's name
+ * and its bool type, read with clrlwi 24, are inferred). The laser bullet passes true. */
+UnkResult_80051B58
+fn_8005A9D0(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
+            const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack,
+            bool stopAtHit);
+/* Returns a result built by the constructor at 0x80051B58 with 0 when the owner in params has
+ * expired. Otherwise it calls fn_8005AFE4 with arg0 and attack on the segment that ends at
+ * params' field_0x10 and starts at the point of the line through field_0x10 along field_0x1C
+ * (normalised) nearest to the locked owner's position, so that it tests what lies between the
+ * owner and the muzzle (USA (GUPE8P) 0x8005B1F8; behaviour from its body, the references are
+ * inferred). */
+UnkResult_80051B58
+fn_8005B1F8(const UnkParams_80051D10 &params, int arg0,
+            const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
+/* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose
+ * field_0x2C is nonzero without bit 0x20000: the id is the entry of lbl_804FDD38 at index
+ * field_0x30 for kind 1, and 0x199, 0x257, 0x25B and 0x25C for kinds 2 to 5; other kinds request
+ * nothing. The effect is placed at field_0x0 along field_0xC, with a weak pointer made from the
+ * shared pointer at lbl_805EF980 as its owner, and is not kept
+ * (USA (GUPE8P) 0x802B3FE8; behaviour from its body, the void return and the reference are
+ * inferred). */
+void fn_802B3FE8(int kind, const UnkResult_80051B58 &hit);
 /* Returns the result of the function at 0xC of the record that fn_80051C34 uses for kind, called
  * with params and arg2, when the pointer and that function are set, and otherwise a result built
  * by the constructor at 0x80051B58 with 0 (behaviour from its body). The GunLift vehicle passes
