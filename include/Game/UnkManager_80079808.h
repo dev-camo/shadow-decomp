@@ -110,6 +110,9 @@ s32 fn_8016EEC8(const UnkEntry_80178B5C *entry);
 s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
 /* Returns the count's field_0x0 (behaviour from its body). */
 s32 fn_8016EF84(const UnkCount_8016EF8C *count);
+/* Returns the count's field_0x4, the frame of its last nonzero adjustment (behaviour from its
+ * body). TGiRingChallenge shows its lives display for 180 frames after it. */
+u32 fn_8016EF7C(const UnkCount_8016EF8C *count);
 /* Returns at once when amount is 0. Otherwise adds amount to field_0x0[index] when index is 0 to
  * 2, then, for any index, copies the word at 0x90 of the global at 0x8057D6A0 into
  * field_0xC[index] (behaviour inferred from its body). The attack callback of FallBuildingHolder
@@ -118,6 +121,13 @@ void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount);
 /* Stores the word at 0x90 of the global at 0x8057D6A0 in *value (behaviour inferred from its
  * body). */
 void fn_803357F4(u32 *value);
+/* Returns *value (behaviour from its body). TGiRingChallenge passes the manager's field_0x724,
+ * which fn_803357F4 stamped when a key was last added. */
+u32 fn_803357B0(const u32 *value);
+/* Returns 0 when the byte at 0xB1 of the global at 0x8057D6A0 is set, otherwise the count that
+ * fn_8011BE9C returns: the number of keys held (behaviour from its body; the parameter is unused, and
+ * TGiRingChallenge passes the manager's field_0x724). */
+u32 fn_803357B8(const u32 *value);
 /* Returns the word that value points to (behaviour from its body). The SAVEPOINT gadget passes
  * the word at 0x28 of entry 0 of the table at 0x728. */
 s32 fn_8016F280(const s32 *value);
