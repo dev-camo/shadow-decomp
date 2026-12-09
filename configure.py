@@ -4023,6 +4023,13 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorFirstMeet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcMotion.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EggMonitorMotion.cpp", cflags=cflags_game_cpp),
+            # Game/TGiCommandWindow.cpp: TGiCommandWindowImpl::UpdateWindow (USA 0x801FE09C, 0x674
+            # bytes) compiles 8 bytes longer: the original keeps the vehicle icons from the first
+            # comparison of its vehicle test in registers and reuses them after the `||`, where the
+            # source loads both again, and r26 and r27 swap; 223 of its 413 words differ in place
+            # (the source comment has the details). Every other function of the unit has the
+            # original's bytes. Normal builds link the original object.
+            Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecWakka.cpp", cflags=cflags_game_cpp),
