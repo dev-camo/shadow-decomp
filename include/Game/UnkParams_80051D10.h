@@ -26,6 +26,10 @@ class WeaponBase;
  * follows from the holder's destructor (0x80051DBC), which destroys it with the member flag -1,
  * and from its assignment (0x80221160), which only forwards to boost::function1's. The const
  * reference argument is inferred: the call at 0x802213CC passes the record's address through.
+ * The record lives only for the call: the caller builds it in its stack frame (0x80220D24),
+ * passes its address to 0x80220E88 (0x80220D34) and destroys it once the returned motion is
+ * assigned (0x80220D4C), so the function may read it during the call, and anything it keeps must
+ * be copied.
  * The special members are implicit; their copies are at 0x80051EB4 (default constructor),
  * 0x80051DBC (destructor), 0x80221160 (assignment) and 0x80221808 (copy constructor). */
 struct UnkMotionCallback_80051EB4 {
