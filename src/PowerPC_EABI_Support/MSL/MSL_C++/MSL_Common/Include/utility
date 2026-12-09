@@ -2,12 +2,16 @@
 #define MSL_UTILITY_H_
 
 namespace std {
-/* Declared without inline before the inline definition (the order is inferred from the bytes).
- * This compiler takes an instance's linkage from the first declaration: swap instances that are
- * not expanded in place are then weak, not local. The game has one copy of
- * swap<boost::detail::function::any_pointer> (USA (GUPE8P) 0x80019164), which every surviving
- * boost::function1::swap calls, for example the laser bullet's (0x802211E8). That function still
- * expands the pointer exchanges in place, which a definition without inline would not allow. */
+/* Matching workaround: swap is declared without inline before its inline definition (the order
+ * is inferred from the bytes). This compiler takes an instance's linkage from the first
+ * declaration. Measured with this compiler: with only the inline definition, a swap instance that
+ * is not expanded in place is a local copy in every object; declared first without inline, it is
+ * weak, and the pointer swaps are still expanded in place; defined without inline, it is weak but
+ * nothing is expanded. The game has one copy of swap<boost::detail::function::any_pointer>
+ * (USA (GUPE8P) 0x80019164); the laser bullet's boost::function1::swap calls it at 0x80221220 and
+ * exchanges its two pointers in place, which only the declaration-first form gives. Revisit when
+ * the original <utility> or <algorithm> is found, or when another out-of-line instance of swap
+ * contradicts the weak binding. */
 template <class T> void swap(T &a, T &b);
 
 template <class T> inline void swap(T &a, T &b) {
