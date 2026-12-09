@@ -2526,6 +2526,7 @@ Game/TGiCommandWindow.cpp:
 	.rodata     start:0x804EC1E0 end:0x804EC7E0
 	.data       start:0x805428A8 end:0x80542928
 	.sdata      start:0x805E9188 end:0x805E91B8
+	.sbss       start:0x805EFBB0 end:0x805EFBC8
 	.sdata2     start:0x805F6750 end:0x805F67B8
 
 Game/ElecSmallCube.cpp:
