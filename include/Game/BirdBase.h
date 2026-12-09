@@ -3,6 +3,7 @@
 
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkModel_8022F058.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -51,19 +52,6 @@ namespace BirdBase {
 
 class BirdBase;
 
-/* Model resource descriptor passed to BirdModelBase's constructor (placeholder name; 0x1C bytes,
- * layout inferred from AirWingModel's static descriptor at USA 0x804CD5E4). */
-struct UnkBirdModelDesc_804CD5E4 {
-    /* 0x00 */ const void *field_0x00;
-    /* 0x04 */ s32 field_0x04;
-    /* 0x08 */ const u32 *field_0x08;
-    /* 0x0C */ s32 field_0x0C;
-    /* 0x10 */ const u32 *field_0x10;
-    /* 0x14 */ s32 field_0x14;
-    /* 0x18 */ s32 field_0x18;
-};
-CHECK_SIZEOF(Vehicle::BirdBase::UnkBirdModelDesc_804CD5E4, 0x1C);
-
 /* Vehicle::BirdBase::BirdModelBase (class name from RTTI, with no bases): 0x8-byte base class for
  * flying-vehicle model wrappers (e.g. Vehicle::AirWingModel, Vehicle::AirBoltModel). Holds an
  * opaque 0x14-byte Impl via boost::scoped_ptr at 0x4. */
@@ -79,7 +67,7 @@ class BirdModelBase {
      * Methods below that reach the wrapper therefore require m_impl, the wrapper, and its
      * underlying 0x6C-byte state to be non-null; state-only methods (fn_802C8F60, fn_802C9044)
      * require only m_impl to be non-null. */
-    BirdModelBase(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc);
+    BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
     /* Forwards arg0 to Impl's inner model wrapper (requires m_impl, the wrapper, and its
