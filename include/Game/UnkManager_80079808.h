@@ -111,7 +111,8 @@ s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
 /* Returns the count's field_0x0 (behaviour from its body). */
 s32 fn_8016EF84(const UnkCount_8016EF8C *count);
 /* Returns the count's field_0x4, the frame of its last nonzero adjustment (behaviour from its
- * body). TGiRingChallenge shows its lives display for 180 frames after it. */
+ * body). TGiRingChallenge's draw callback tests frame - field_0x4 < 180 (unsigned) as one of
+ * the three conditions that ask its paused Zanki scene to open. */
 u32 fn_8016EF7C(const UnkCount_8016EF8C *count);
 /* Returns at once when amount is 0. Otherwise adds amount to field_0x0[index] when index is 0 to
  * 2, then, for any index, copies the word at 0x90 of the global at 0x8057D6A0 into
