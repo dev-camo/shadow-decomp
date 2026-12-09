@@ -92,6 +92,14 @@ bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
  * rather than 0 as for a base class: the function1 is its one member. */
 class UnkAttackCallback_8005A98C {
   public:
+    /* Inline members, defined in AttackImpl.cpp (names inferred). */
+    /* True when no callback is set (out-of-line copy at 0x800C402C). */
+    bool IsEmpty() const;
+    /* Calls the callback with param when one is set (out-of-line copy at 0x800C6538). */
+    void Invoke(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Removes the callback (out-of-line copy at 0x801B50E8). */
+    void Clear();
+
     /* 0x0 */ AttackCallback field_0x0;
 };
 CHECK_SIZEOF(UnkAttackCallback_8005A98C, 0xC);
