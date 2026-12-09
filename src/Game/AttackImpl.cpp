@@ -74,10 +74,11 @@ class AttackImpl {
     /* Pass param to the first (0x801B507C) and second (0x801B5034) callback when it is set. */
     void fn_801B507C(AttackCallbackParam &param);
     void fn_801B5034(AttackCallbackParam &param);
-    /* Stores 8 in param's word at 0x54 instead of passing param on when the attacker of the hit
-     * (the owner of param's attack object) has the same word at 0x54 as field_0x0 or has 2 as its
-     * word at 0x5C; otherwise passes param to the third callback when it is set (0x801B4F04).
-     * field_0x0 must be null or point to a live character info; it is tested for null only. */
+    /* When param's attack object and its owner (the attacker) still lock and field_0x0 is not
+     * null: if the attacker's word at 0x54 equals field_0x0's or the attacker's word at 0x5C is 2,
+     * stores 8 in param's word at 0x54 and returns without calling the third callback. In every
+     * other case, calls the third callback with param when one is set (0x801B4F04). field_0x0
+     * must be null or point to a live character info; it is tested for null only. */
     void fn_801B4F04(AttackCallbackParam &param);
 
     /* 0x00 */ CharInfo *field_0x0;
