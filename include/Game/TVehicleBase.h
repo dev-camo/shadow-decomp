@@ -12,6 +12,7 @@
 
 class CharCommand;
 class Task;
+struct UnkProbeIterator_80027374;
 
 namespace SonicteamUSA {
 namespace System {
@@ -70,8 +71,10 @@ class TVehicleBase : public CharInfo {
     /* Pure (name inferred). 0x801B6EDC calls it on the vehicle that the object at 0x98 keeps at
      * its 0xC, passing its own second argument; GunLift's implementation handles commands. */
     virtual void OnCommand(CharCommand *command) = 0;
-    /* Empty here (0x801B6348). */
-    virtual void fn_801B6348();
+    /* Empty here (0x801B6348). The parameter is inferred from its uses: the ground sweep at USA
+     * (GUPE8P) 0x801BFFD8 calls this slot with a copy of the iterator of a hit (the call at
+     * 0x801C0220), and BirdBase's override (0x802CBD70) reads the hit's node through it. */
+    virtual void fn_801B6348(UnkProbeIterator_80027374 hit);
     /* Pure. Vehicle::VehicleTask's update (0x801B5B2C) passes the float that the vehicle's
      * field_0x60 points to (name inferred). */
     virtual void Update(float dt) = 0;
