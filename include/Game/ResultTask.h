@@ -61,8 +61,10 @@ class ResultTask : public Task {
     /* 0x74 */ UnkSceneMotions_8003DD20 m_main;
     /* 0x88 */ UnkSceneMotions_8003DD20 m_rank;
     /* 0x9C */ s32 m_type;
-    /* 0 while the project loads, 1 once loaded, 2 while the lines appear, 3 after the rank, 4
-     * while it waits, 5 when done, 7 when the project or its scenes are missing. */
+    /* 0 while the project loads (and for good when the request was not queued), 1 once loaded, 2
+     * while the lines appear, 3 after the rank, 4 while it waits, 5 when done, 7 when the request
+     * had no data or the project no scene list. ShowRank also sets 7 when the "Rank" scene has no
+     * "rank_alphabet" node, but Update sets 3 right after it. */
     /* 0xA0 */ s32 m_state;
     /* 0xA4 */ u8 field_0xA4[0xA8 - 0xA4];
     /* 0xA8 */ ResultItem *m_items;

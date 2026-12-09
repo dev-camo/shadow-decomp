@@ -499,14 +499,27 @@ static UnkFileRequest_80045044 s_request;
 
 /* How it must be used (from what the functions check and what they do not):
  * - Init requires live fn_8003F8D4() and fn_800371D8() objects and a language index in
- *   lbl_8057D6A0.field_0x58 that selects one of the six suffixes. The load request holds the raw
- *   `this`: the request must complete, or be dropped, before the task is destroyed. Only one
- *   result screen may load at a time, since the request is a single static object.
- * - Update does nothing until the project has loaded. It draws the project only while
- *   lbl_8057D6A0.field_0x149 is set, and uses the number display created by Init without a
- *   check.
+ *   lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the static request
+ *   (whose user data is the raw `this`) and passes it to fn_80045044, ignoring the result: when the
+ *   request is not queued, OnLoaded is never called and the task stays in state 0. The file queue
+ *   takes the request's words, including the raw task pointer, so the task must outlive the
+ *   queued load (nothing here cancels it). The descriptor is one static object that every Init
+ *   overwrites; nothing checks that a previous request is still queued, so a caller must not
+ *   start a second result screen while one is loading.
+ * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
+ *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
+ *   and ShowRank then use both scenes.
+ * - Update does nothing in state 0. It draws the project only while lbl_8057D6A0.field_0x149 is
+ *   set, and uses the number display created by Init without a check.
  * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a
- *   line of type -1 before RevealNext passes its end. */
+ *   line of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690
+ *   must be 0 or 1 (it is not checked).
+ * - Player 0's entry (fn_80178B5C(fn_80079808(), 0)) must exist whenever DrawItems shows a score
+ *   or ring line and when ComputeTotal runs for types 0 to 2. ShowRank reads the static
+ *   TGameDefaultParam object's records with lbl_8057D6A0.field_0xA8.field_0x4 as the index,
+ *   which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set. The
+ *   stage time lbl_8057D6A0.field_0x94 must be finite with a truncated value that fits in s32
+ *   (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
     Init();
@@ -544,6 +557,8 @@ void ResultTask::Update(float dt) {
     case 2:
         DrawItems();
         if (RevealNext(dt)) {
+            /* ShowRank sets state 7 when the "Rank" scene has no "rank_alphabet" node, but the
+             * state then becomes 3 here all the same. */
             ShowRank();
             m_state = 3;
         }
@@ -640,7 +655,9 @@ void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
  * player 0's entry (hero, dark and normal score), the stage time, the rings of player 0's ring
  * count record, the time bonus and the total in lbl_8057D6A0.field_0xA8.field_0x10. */
 void ResultTask::DrawItems() {
-    /* Sizes 29 to 36 give the original frame (measured); the longest text is 11 characters. */
+    /* Sizes 29 to 36 give the original frame (measured). An integer field is at most 11
+     * characters; the time text is 8 for a non-negative time (minutes below 100, or the fixed
+     * "99:59:99"). */
     char text[32];
 
     for (int i = 0; i < m_count; i++) {
@@ -730,14 +747,15 @@ bool ResultTask::RevealNext(float dt) {
     return false;
 }
 
-/* Shows the rank: the index of the first of the four thresholds of the stage's record (the
- * TGameDefaultParam record selected by lbl_8057D6A0.field_0xA8.field_0x4) that the total reaches,
- * or 4 when it reaches none; it sets the "rank_alphabet" node's pattern, plays "RankOpen" and
- * stores the rank in lbl_8057D6A0.field_0xA8.field_0x14. While field_0x9 of that record at 0xA8
- * is set (StageActionGoalAction then creates type 3, whose only line is the time), the total
- * must be at most the RANK_N threshold; otherwise it must be at least the threshold of the
- * type's element. Sets state 7 instead when the "Rank" scene has no "rank_alphabet" node. kind is
- * left unset for type 3 while field_0x9 is clear, which StageActionGoalAction does not create. */
+/* Shows the rank (called from Update in state 2, which sets state 3 afterwards): the index of
+ * the first of the four thresholds of the stage's record (the TGameDefaultParam record selected
+ * by lbl_8057D6A0.field_0xA8.field_0x4, which must be 0 to 58) that the total reaches, or 4 when
+ * it reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank
+ * in lbl_8057D6A0.field_0xA8.field_0x14. While field_0x9 of the record at 0xA8 is set
+ * (StageActionGoalAction then creates type 3, whose only line is the time), the total must be at
+ * most the RANK_N threshold; otherwise it must be at least the threshold of the type's element.
+ * It sets state 7 and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
+ * for type 3 while field_0x9 is clear, so type 3 must reach it with field_0x9 set. */
 void ResultTask::ShowRank() {
     RCPtr<CNode> node = m_rank.fn_8003CBEC()->fn_803666B4("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
@@ -783,12 +801,13 @@ void ResultTask::ShowRank() {
     lbl_8057D6A0.field_0xA8.field_0x14 = rank;
 }
 
-/* Computes the time bonus (50000, less 80 for each second from 90 seconds on, not below 0) and the
- * total for the type: a hero result adds the hero score and subtracts the dark score, a dark one
- * the reverse, both then add the normal score and the bonus; a normal result adds the normal score
- * and the bonus; a boss result is the time in whole seconds with no bonus. The total is not below
- * 0. Both use the minutes and seconds of the stage time, lbl_8057D6A0.field_0x94. The total goes
- * to lbl_8057D6A0.field_0xA8.field_0x10. */
+/* Computes the time bonus and the total. With the stage time's whole seconds (minutes * 60 +
+ * seconds of lbl_8057D6A0.field_0x94), the bonus is 50000 below 90 seconds and otherwise
+ * 50000 - 80 * seconds, not below 0 (so it drops to 42800 at 90 seconds). A hero result adds the
+ * hero score and subtracts the dark score, a dark one the reverse, and both then add the normal
+ * score and the bonus; a normal result adds the normal score and the bonus; a boss result (type 3)
+ * is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
+ * lbl_8057D6A0.field_0xA8.field_0x10. */
 void ResultTask::ComputeTotal() {
     UnkManager_80079808 *manager = fn_80079808();
     lbl_8057D6A0.field_0xA8.field_0x10 = 0;
