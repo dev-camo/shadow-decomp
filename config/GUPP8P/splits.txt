@@ -2480,6 +2480,14 @@ Game/Meteors.cpp:
 	.sbss       start:0x805F0E18 end:0x805F0E48
 	.sdata2     start:0x805F7DD0 end:0x805F7E18
 
+Game/WeaponLaserRifle.cpp:
+	.text       start:0x80221864 end:0x80221E8C
+	.ctors      start:0x804AAEDC end:0x804AAEE0
+	.rodata     start:0x804F1CB8 end:0x804F1E08
+	.data       start:0x80547248 end:0x80547360
+	.sdata      start:0x805EAA60 end:0x805EAA88
+	.sdata2     start:0x805F7E30 end:0x805F7E48
+
 Game/ScatteringWeapon.cpp:
 	.text       start:0x80221E8C end:0x802226EC
 	.ctors      start:0x804AAEE0 end:0x804AAEE4
