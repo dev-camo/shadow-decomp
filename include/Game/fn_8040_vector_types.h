@@ -137,6 +137,7 @@ typedef struct Fn8040Matrix34 {
     Fn8040Matrix34() {}
     Fn8040Matrix34(const Fn8040Matrix34 &other);
     Fn8040Matrix34 &operator=(const Fn8040Matrix34 &other);
+    Fn8040Matrix34 &operator*=(const Fn8040Matrix34 &other);
     /* Stores the elements itself: delegating to Set changes the startup code of the identity and
      * zero matrices (37 instead of 29 instructions). */
     Fn8040Matrix34(float m00, float m01, float m02, float m03, float m10, float m11, float m12,
@@ -473,6 +474,20 @@ inline Fn8040Matrix34::Fn8040Matrix34(const Fn8040Matrix34 &other) {
  * two callers are the inner assignment of a chained one at 0x80324FD0 and fn_8040B6F8. */
 inline Fn8040Matrix34 &Fn8040Matrix34::operator=(const Fn8040Matrix34 &other) {
     fn_8040C148(this, &other);
+    return *this;
+}
+
+/* this = this * other, applying other first (name and the returned reference inferred from
+ * fn_8040BAC4's behaviour; callers discard the result).
+ * Matching workaround: no out-of-line copy of this operator is known. It stands for the inline
+ * call the original code makes here: an inline call that is a whole statement keeps a smart
+ * pointer's operator-> in its argument out of line, as the original does at USA (GUPE8P)
+ * 0x801FBF40-0x801FBF50 (Player::Behavior::FirstMeet's fn_801FBF00: operator->, then addi
+ * r4,r3,0x1E4 and the fn_8040BAC4 call; a direct call inlines operator-> and the function is 0xDC
+ * bytes instead of 0xE0), and the same sequence is at 0x800A6E34-0x800A6E44 (CameraDemo's
+ * fn_800A6DF4 in Game/PlayerEffect.cpp). Revisit when the original matrix API is identified. */
+inline Fn8040Matrix34 &Fn8040Matrix34::operator*=(const Fn8040Matrix34 &other) {
+    fn_8040BAC4(this, &other);
     return *this;
 }
 
