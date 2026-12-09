@@ -15,7 +15,8 @@ class UnkMessageData_80049E1C {
     ~UnkMessageData_80049E1C();
 
     /* 0x00 */ u8 field_0x0[0x64];
-    /* folderPause stores a constant here before it calls fn_80049BC0 (meaning unknown). */
+    /* folderPause and MessageTask store a value from a float table here before they call
+     * fn_80049BC0 (meaning unknown). */
     /* 0x64 */ float field_0x64;
     /* 0x68 */ u8 field_0x68[0x74 - 0x68];
 
@@ -27,11 +28,22 @@ class UnkMessageData_80049E1C {
 };
 CHECK_SIZEOF(UnkMessageData_80049E1C, 0x74);
 
-/* An entry that fn_80049BC0 and fn_80049E1C find (placeholder name; 0x14 bytes, only field_0x10
- * mapped). */
+/* An entry of the sorted table at 0x5C of UnkMessageData_80049E1C (placeholder name): fn_80049E1C
+ * and fn_80049BC0 return one, and fn_80049E1C steps through the table in 0x14-byte strides. */
 struct UnkMessageEntry_80049BC0 {
-    /* 0x00 */ u8 field_0x0[0x10];
-    /* Voice/sound ID read by StageAction::GoalAction (meaning inferred). */
+    /* 0x00 */ u8 field_0x0[0x4];
+    /* The key fn_80049E1C searches for: 1000 times the first number plus 100 times the second
+     * plus the third. */
+    /* 0x04 */ s32 field_0x4;
+    /* MessageTask compares it between entries and stores the shown entry's value in the
+     * manager's field_0x28, which fn_801FAC44 and fn_801FAF00 compare it with (meaning unknown). */
+    /* 0x08 */ s32 field_0x8;
+    /* MessageTask ends the shown message once its elapsed time reaches this value divided by 60,
+     * or 180 divided by 60 when it is 0. */
+    /* 0x0C */ s32 field_0xC;
+    /* fn_80049BC0 stores it through its arg4 when arg4 is not null; MessageTask passes it to
+     * fn_801D51A0 when it is not negative, and StageAction::GoalAction reads it as a voice/sound id
+     * (meaning inferred). */
     /* 0x10 */ s32 field_0x10;
 };
 CHECK_SIZEOF(UnkMessageEntry_80049BC0, 0x14);
@@ -45,17 +57,23 @@ boost::shared_ptr<UnkMessageData_80049E1C> fn_8017792C(const char *name);
  * is inferred: the copy is made by the copy constructor that fn_801FAC44 uses on the locked weak
  * pointer of UnkManager_80109D64). */
 boost::shared_ptr<UnkMessageData_80049E1C> fn_80177C80(void);
-/* Looks up an entry in data by id/arg2/arg3 (USA 0x80049E1C; returns null if not found). */
-UnkMessageEntry_80049BC0 *fn_80049E1C(UnkMessageData_80049E1C *data, int id, int arg2, int arg3);
+/* Returns the entry of the table at 0x5C of data whose field_0x4 is 1000 times arg1 plus 100
+ * times arg2 plus arg3 (a binary search over the count in the table's first word), or null when
+ * the table pointer is null or has no such entry (behaviour from its body; the names are not
+ * known). */
+UnkMessageEntry_80049BC0 *fn_80049E1C(UnkMessageData_80049E1C *data, int arg1, int arg2, int arg3);
 /* Returns null at once when byte 0xA of lbl_8057D6A0 is clear. Otherwise it passes data, arg1,
  * arg2, arg3, 0 and arg4 to fn_80049D38, and when that returns null and arg2 is not 0, calls it
  * again with 0 for arg2 and goes on with arg2 as 0. It returns null when the lookup found nothing;
- * otherwise it passes arg6 and arg7 to fn_8004A074 and returns the entry of the table at 0x5C of
+ * otherwise it passes arg5 and arg6 to fn_8004A074 and returns the entry of the table at 0x5C of
  * data whose word at 0x4 is 1000 times arg1 plus 100 times arg2 plus arg3, or null when the table
- * pointer is null or has no such entry (behaviour from its body, which does not read arg5; the
- * parameter order between the integers and the floats and the meanings are not known). */
+ * pointer is null or has no such entry (behaviour from its body, which does not read arg7; the
+ * meanings are not known). fn_80049D38 stores the field_0x10 of the entry it finds through arg4
+ * when arg4 is not null; folderPause passes null and MessageTask the address of a local. arg7
+ * follows the floats: MessageTask's call loads its byte argument after both floats (USA (GUPE8P)
+ * 0x801FB514), the order that declaration order gives. */
 UnkMessageEntry_80049BC0 *fn_80049BC0(UnkMessageData_80049E1C *data, int arg1, int arg2, int arg3,
-                                      int arg4, int arg5, float arg6, float arg7);
+                                      s32 *arg4, float arg5, float arg6, int arg7);
 }
 
 #endif

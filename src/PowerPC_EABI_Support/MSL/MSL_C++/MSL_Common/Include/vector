@@ -411,6 +411,8 @@ template <class T, class Allocator> void __vector_obj_imp<T, Allocator>::clear()
     size_ = 0;
 }
 
+/* The last element is destroyed through __data(): the copy for MessageTask's record queue (USA
+ * (GUPE8P) 0x801FB708) calls it out of line before it decrements the size. */
 template <class T, class Allocator>
 typename __vector_obj_imp<T, Allocator>::iterator
 __vector_obj_imp<T, Allocator>::erase(iterator position) {
@@ -418,7 +420,7 @@ __vector_obj_imp<T, Allocator>::erase(iterator position) {
     if (old_end - position - 1 != 0) {
         __copy_objects(position + 1, old_end, position);
     }
-    __alloc().destroy(data_ + --size_);
+    __alloc().destroy(__data() + --size_);
     return position;
 }
 

@@ -6,6 +6,7 @@
 #include <vector>
 #include "layout_check.h"
 
+class MessageTask;
 class UnkMessageData_80049E1C;
 
 /* A 12-byte record of the manager's vector (placeholder name). fn_801FAF00 passes records holding
@@ -32,22 +33,33 @@ class UnkManager_80109D64 {
     /* 0x00 */ std::vector<UnkMessageRequest_801FAF00> field_0x0;
     /* fn_801FAF00 locks it and passes the object to fn_80049E1C (type inferred). */
     /* 0x0C */ boost::weak_ptr<UnkMessageData_80049E1C> field_0xC;
-    /* fn_801FAAC8 compares ids with 1000 times this word plus 100 times the next one. */
+    /* The three words of the record MessageTask shows; -1 in field_0x14 when none is shown.
+     * fn_801FAAC8 compares ids with 1000 times field_0x14 plus 100 times field_0x18. */
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ s32 field_0x18;
-    /* 0x1C */ u8 field_0x1C[0x24 - 0x1C];
-    /* fn_801FAF00 returns -1 when this word is non-zero. */
+    /* 0x1C */ s32 field_0x1C;
+    /* The id fn_801FABE4 and MessageTask pass to fn_801D517C, and MessageTask's last id for
+     * fn_801D51A0 (-1 after fn_801FB0BC). */
+    /* 0x20 */ s32 field_0x20;
+    /* fn_801FAC44 and fn_801FAF00 return -1 when this word is non-zero; fn_801FAAA4 decrements it
+     * and fn_801FAAB4 increments it. */
     /* 0x24 */ s32 field_0x24;
     /* fn_801FAF00 returns -1 when the found entry's word at 0x8 is less than this word. */
     /* 0x28 */ s32 field_0x28;
-    /* Set to 1 by StageAction::FlashbackAction::FlashbackAction (purpose unknown). */
+    /* MessageTask's constructor and StageAction::FlashbackAction::FlashbackAction set it to 1;
+     * while it is set, MessageTask shows records with fn_80049BC0 instead of only looking them up
+     * with fn_80049E1C. */
     /* 0x2C */ u8 field_0x2C;
-    /* Set to 1 by StageAction::FlashbackAction::FlashbackAction and cleared to 0 in its
-     * destructor (purpose unknown). */
+    /* While it is set, MessageTask uses the third row of its placement table (meaning unknown).
+     * StageAction::FlashbackAction::FlashbackAction sets it to 1, and its destructor and
+     * fn_801FB0BC clear it. */
     /* 0x2D */ u8 field_0x2D;
+    /* The task fn_801FB0BC creates; fn_801FAFFC marks it finished (flag 0x01) and clears this
+     * pointer. */
+    /* 0x30 */ MessageTask *field_0x30;
     /* The size is the extent of the static object in .bss (0x8057FA58-0x8057FA90 in the USA build);
      * whether its last bytes are padding is not established. */
-    /* 0x2E */ u8 field_0x2E[0x38 - 0x2E];
+    /* 0x34 */ u8 field_0x34[0x38 - 0x34];
 
   private:
     /* Copying has not been recovered. */
@@ -61,15 +73,18 @@ CHECK_OFFSETOF(UnkManager_80109D64, field_0x24, 0x24);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x28, 0x28);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x2C, 0x2C);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x2D, 0x2D);
+CHECK_OFFSETOF(UnkManager_80109D64, field_0x30, 0x30);
 
 extern "C" {
-/* Marks manager's task at offset 0x30 finished (m_flags |= 1) and clears that pointer when
- * non-null, then resets manager->field_0xC (requires manager non-null; behavior from body). */
+/* Marks the manager's MessageTask finished (flag 0x01) and forgets it when there is one, then
+ * resets the manager's weak pointer (requires manager non-null; behaviour from its body). */
 void fn_801FAFFC(UnkManager_80109D64 *manager);
-/* Calls fn_801FAFFC(manager), assigns msg to manager->field_0xC, allocates and stores a 0x40-byte
- * task at offset 0x30, and resets manager's state words (requires manager non-null; behavior from
- * body). */
-void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<UnkMessageData_80049E1C> &msg);
+/* Calls fn_801FAFFC, stores data in the manager's weak pointer, creates a MessageTask under the
+ * task at m_levels[21] of fn_80046178's manager and resets the manager's state words (requires
+ * manager non-null; behaviour from its body; the parameter type follows the weak_ptr copy
+ * assignment it calls). */
+void fn_801FB0BC(UnkManager_80109D64 *manager,
+                 const boost::weak_ptr<UnkMessageData_80049E1C> &data);
 }
 
 #endif
