@@ -32,6 +32,8 @@ using Chao::CSD::RCPtr;
  * "Zanki" and the continue action's test of the count for 0).
  *
  * How it must be used (from what the functions check and what they do not):
+ * - TGiRingChallenge's constructor assumes that allocating this object succeeds: this object's
+ *   constructor sets up the draw callback, so the display exists only through it.
  * - The constructor requires live fn_80046178() and fn_8003F8D4() objects and a non-null draw
  *   layer from fn_8004E24C, and uses the new project and number displays without a null check
  *   (operator new is assumed to succeed). It checks each scene lookup.
@@ -184,8 +186,12 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
                 m_numbers[2]->fn_800BC7BC(text, 1, 78.0f, 266.0f);
             }
 
-            /* Show the lives and keys while the flag at 0x84 is set or for 180 counts after a key
-             * was last added or the lives count last adjusted; hide them otherwise. */
+            /* Once the Zanki scene has stopped, the numbers above are drawn first (while it stands
+             * open), then its motion is changed. It is asked to open when any of three tests
+             * holds: the flag at 0x84 is set, a key was added less than 180 counts ago, or the
+             * lives count was adjusted less than 180 counts ago. An expired stamp only fails its
+             * own test. When none holds, it is asked to close. Each request plays the scene in its
+             * direction and is made only while the scene points the other way. */
             bool show = false;
             if (lbl_8057D6A0.field_0x84 ||
                 lbl_8057D6A0.field_0x90 - fn_803357B0(&fn_80079808()->field_0x724) < 180 ||
