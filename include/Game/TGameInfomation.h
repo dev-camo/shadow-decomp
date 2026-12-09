@@ -17,7 +17,12 @@ class TGameInfomation : public Task {
 };
 CHECK_SIZEOF(TGameInfomation, 0x28);
 
+struct RwTexDictionary;
+
 extern "C" {
+/* The "number.txd" texture dictionary that TGameInfomation's constructor loads and its destructor
+ * releases (USA 0x805EE68C); null while no TGameInfomation exists. */
+extern RwTexDictionary *lbl_805EE68C;
 /* Formats name, the language suffix ("_JP", "_EN", ...) that lbl_8057D6A0.field_0x58.field_0x0
  * selects and ".txd" into a 0x40-byte static buffer, replaces the buffer's contents with the copy
  * that fn_80051810 makes of them and returns the buffer (behaviour inferred from its body;

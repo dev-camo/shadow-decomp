@@ -4,6 +4,7 @@
 
 #include "Game/GiHPGaugeEnemy.h"
 #include "Game/Mission.h"
+#include "Game/TGiCommandWindow.h"
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/TGiHdGage.h"
 #include "Game/TGiHissatu.h"
@@ -19,17 +20,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct RwTexDictionary;
-
 /* Child HUD tasks created by TGameInfomation (class names from RTTI; each allocates 0x30 bytes). */
-class TGiCommandWindow : public Task {
-  public:
-    explicit TGiCommandWindow(Task *parent);
-
-    /* 0x28 */ u8 field_0x28[0x30 - 0x28];
-};
-CHECK_SIZEOF(TGiCommandWindow, 0x30);
-
 class TGiScoreDisplay : public Task {
   public:
     explicit TGiScoreDisplay(Task *parent);
