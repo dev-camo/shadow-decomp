@@ -31,7 +31,7 @@ void fn_80344F70(void);
 TGameInfomation *g_gameInfomation;
 /* Shared "number.txd" texture dictionary loaded by TGameInfomation (USA 0x805EE68C). */
 RwTexDictionary *lbl_805EE68C;
-/* Read at 0x80202BDC (purpose unknown; placeholder name; USA 0x805EE690). */
+/* Read at 0x80202BDC, by ResultTask (purpose unknown; placeholder name; USA 0x805EE690). */
 u32 g_gameInfomationUnk_805EE690;
 /* Active TGiPause child task pointer (name inferred; USA 0x805EE694). */
 TGiPause *g_giPause;

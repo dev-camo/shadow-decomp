@@ -23,8 +23,10 @@ void fn_80177FA4(UnkManager_80117578 *manager);
  * otherwise whether the ResultTask's word at 0xA0 is 5 or 7 (behaviour from its body; the result
  * type is inferred). */
 bool fn_8020261C(UnkManager_80117578 *manager);
-/* Spawns the ResultTask for mode on manager (USA 0x80202688; requires manager non-null). */
-void fn_80202688(UnkManager_80117578 *manager, int mode);
+/* Closes the manager's task (fn_80177FA4) and stores a new ResultTask of type mode, under
+ * fn_80046178()->m_levels[14], in it; returns true (USA 0x80202688; requires manager non-null;
+ * the result type is inferred from the constant). */
+bool fn_80202688(UnkManager_80117578 *manager, int mode);
 }
 
 #endif
