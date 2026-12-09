@@ -3122,6 +3122,7 @@ config.libs = [
             Object(Matching, "Game/StageActionTryAgainAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerTargetBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcTarget.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HintCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CrashInfoCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageTitleTask.cpp", cflags=cflags_game_cpp),
             # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the

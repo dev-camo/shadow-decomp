@@ -1,0 +1,109 @@
+#ifndef GAME_HINTCOLLISION_H
+#define GAME_HINTCOLLISION_H
+
+#include "Game/Gadget.h"
+#include "Game/GadgetCharInfo.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+class Target;
+
+namespace HintCollision {
+
+/* The gadget parameters in the order of the descriptor's table (names from the table's strings
+ * and value labels). The constructor stores the defaults the gadget starts with. */
+struct SetHintCollisionParams {
+    SetHintCollisionParams()
+        : form(0), x(1.0f), y(1.0f), z(1.0f), messageId(0), brunch(-1), range(10.0f), sec(0.0f),
+          flag(7), appear(0) {}
+
+    /* 0x00 */ s32 form;      /* 0 "Sphere", 1 "Box", 2 "Cylinder" */
+    /* 0x04 */ float x;       /* labelled "Radius" for a sphere or cylinder, "Width" for a box */
+    /* 0x08 */ float y;       /* labelled "Height" for a box, "Not in Used" otherwise */
+    /* 0x0C */ float z;       /* "Depth" for a box, "Height" for a cylinder, else "Not in Used" */
+    /* 0x10 */ s32 messageId; /* "Message Id": the message the collision callback plays */
+    /* "Brunch": the branch passed with the message, labelled "Brunch Id"; a negative value is
+     * labelled "Brunch Id -> Auto" and takes the branch from the mission manager */
+    /* 0x14 */ s32 brunch;
+    /* 0x18 */ float range; /* "range": passed through fn_8005AE20 to the Target's field_0x20 */
+    /* 0x1C */ float sec;   /* "sec": not read by this file */
+    /* "flag": 0 "H", 1 "D", 2 "E", 3 "H+D", 4 "H+E", 5 "D+E", 6 "H+D+E", 7 "None" (see
+     * CreateTarget) */
+    /* 0x20 */ s32 flag;
+    /* 0x24 */ s32 appear; /* 0 "Disappear", 1 "Appear" */
+};
+CHECK_SIZEOF(SetHintCollisionParams, 0x28);
+
+/* HintCollision::SetHintCollision (class name from RTTI; the gadget's descriptor is "HINT
+ * COLLISION"): a probe without a model, a sphere, box or cylinder by the parameter "form", sized by
+ * "X", "Y" and "Z", that plays a message (fn_801FAF00) once its hit test reports true, and
+ * optionally a Target with the bits that "flag" selects. Behaviour inferred; method names are
+ * inferred.
+ *
+ * Each update first runs the handle target (fn_8015BE9C), when there is one; then: state 0
+ * becomes state 2 for "appear" 0 and state 1 otherwise; in state 1, once fn_8016904C reports 1 for
+ * m_comId, it becomes state 2, calls the probe's UnkSlot1(-1) when there is a handle target and
+ * sets bit 0 of the Target's flags when there is a Target; in state 2 with "appear" 0 it becomes
+ * state 3 once fn_8016904C reports 1 for m_comId; in state 3 it passes itself to fn_8015A794 and
+ * sets Task flag 0x01. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when there is
+ * a handle target and clears bit 0 of the Target's flags when there is a Target. */
+class SetHintCollision : public Gadget {
+  public:
+    SetHintCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    /* Releases the Target from the target manager (fn_801E7108) before the members go. */
+    virtual ~SetHintCollision();
+    virtual void UpdateBody(float dt);
+    /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
+    virtual void fn_800CBC1C(float);
+    /* Copies the owner's settings (CopyFromOwner) and moves the Target to the character info's
+     * position; creates the probe again when "form" changed and the Target when "flag" changed;
+     * then passes "X", -2, "Y" and "Z" to the probe's SetSize when there is a handle target. */
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Creates the gadget under task layer 11. */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* The handle target's callback: unless a message already played (bit 1 of m_hintFlags), when
+     * fn_8015B1C4 (bit 0 of m_hintFlags set) or fn_8015AC84 (bit 0 clear) reports true for the
+     * hits, plays "Message Id" with "Brunch" through fn_801FAF00, or with a negative "Brunch" with
+     * the branch that the mission manager's field_0x20 holds (0-2; other values play nothing); then
+     * sets bit 1 of m_hintFlags and the state 3. */
+    void OnCollision(ColliDetectArgs &args);
+    /* Releases the Target and sets bit 0 of m_hintFlags; then creates a Target (fn_801E72DC) whose
+     * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for
+     * 1 and 5, 0x600000 for 3 and 6, none for 2; for 7 and values outside 0-7 it creates none
+     * and clears bit 0 of m_hintFlags ("E" changes nothing here). When there is a Target, its
+     * field_0x20 is set from "range" through fn_8005AE20. */
+    void CreateTarget();
+    /* Moves the Target, when there is one, to the character info's position (the character info
+     * must exist). */
+    void UpdateTargetPosition();
+    /* Copies the owner's position and rotation into the character info, when there is one, its
+     * byte 0x22 into m_comId and the parameters when the owner's parameter block has their size
+     * (fn_800C9DBC); then sets the state 0 and clears m_hintFlags. */
+    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), stores 0 at 0x50
+     * of the character info when there is one, wraps the probe in a new handle target, binds
+     * OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. */
+    void CreateCollision();
+
+    static const char *s_name;
+
+    /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x38 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle; /* of the probe */
+    /* 0x40 */ boost::shared_ptr<Target> m_target;
+    /* 0x48 */ SetHintCollisionParams m_params;
+    /* 0 after construction, 1 waiting for m_comId, 2 active, 3 finishing (inferred). */
+    /* 0x70 */ s32 m_state;
+    /* 0x74 */ s32 m_comId; /* byte 0x22 of the owner's record (fn_800C9E50) */
+    /* Bit 0: the hit test is fn_8015B1C4 instead of fn_8015AC84; bit 1: the message played. */
+    /* 0x78 */ UnkBitFlags_80014E04 m_hintFlags;
+    /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */
+};
+CHECK_SIZEOF(SetHintCollision, 0x80);
+
+} // namespace HintCollision
+
+#endif
