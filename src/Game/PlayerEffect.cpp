@@ -629,6 +629,8 @@ void Jet::fn_800A53D0() {
             color.blue = -1.0f;
             fn_80039114(m_clumps[i], &color);
             m_angles[i] += fn_8040EC80(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
+            /* Precondition (unchecked, matching the original): record and record->field_0x0 must
+             * point to live objects so *record->field_0x0 binds a valid matrix reference. */
             UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
             RwFrame *frame = m_frames[i];
             const Fn8040Matrix34 &rotation = fn_8040B138(m_angles[i]);

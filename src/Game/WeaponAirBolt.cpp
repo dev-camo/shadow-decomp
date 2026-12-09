@@ -13,10 +13,13 @@
 
 namespace {
 
-/* Matching workaround: as in WeaponItem.cpp, the original makes this product through an inline
- * call: a direct fn_8001E044 call passing fn_8040B138's temporary compiles differently, and
- * binding a named local swaps the two temporary stack slots (r1+0x18 and r1+0x48). Revisit when
- * Fn8040Matrix34's original operator* is identified. */
+/* Matching workaround: as in WeaponItem.cpp, an inline helper is inferred for this product.
+ * Measured control with a direct fn_8001E044(m_muzzleMatrices[6], fn_8040B138(fn_8000AB90(180.0f)))
+ * call (GUPE8P) keeps the 304-byte size and stack layout but swaps the two argument-setup
+ * instructions before the m_effectMatrix assignment at +0x80/+0x84 (addi r4, r1, 0x48 before
+ * addi r3, r31, 0x40 instead of r3 before r4). Binding a named local also swaps the two temporary
+ * stack slots (r1+0x18 and r1+0x48). Revisit when Fn8040Matrix34's original operator* is
+ * identified. */
 inline Fn8040Matrix34 MultiplyMatrix(const Fn8040Matrix34 &left, const Fn8040Matrix34 &right) {
     return fn_8001E044(left, right);
 }

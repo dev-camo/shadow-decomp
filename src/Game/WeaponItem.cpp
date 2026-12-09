@@ -6,12 +6,13 @@
 
 namespace {
 
-/* Matching workaround: the original makes this product through an inline call: a direct
- * fn_8001E044 call (now taking const references) passing fn_8040BEF8's temporary compiles
- * differently, and binding that temporary to a named const reference local spills its address to
- * r31 across fn_80063234(m_model, 1) (+4 bytes) and swaps the two temporary stack slots (r1+0x68
- * and r1+0x98). The inline helper gives bl fn_8001E044 with the original stack order and register
- * allocation. Revisit when Fn8040Matrix34's original operator* is identified. */
+/* Matching workaround: an inline helper is inferred for this product. Measured control with a
+ * direct fn_8001E044(*fn_80063234(m_model, 1), fn_8040BEF8(fn_80063234(m_model, 0))) call
+ * (GUPE8P) keeps the 384-byte size and stack layout but swaps the two argument-setup instructions
+ * before fn_8040BAC4 at +0x98/+0x9C (addi r4, r1, 0x98 before addi r3, r1, 0x128 instead of r3
+ * before r4). Binding fn_8040BEF8's temporary to a named const reference local also spills its
+ * address to r31 across fn_80063234(m_model, 1) (+4 bytes) and swaps the temporary stack slots.
+ * Revisit when Fn8040Matrix34's original operator* is identified. */
 inline Fn8040Matrix34 MultiplyMatrix(const Fn8040Matrix34 &left, const Fn8040Matrix34 &right) {
     return fn_8001E044(left, right);
 }
