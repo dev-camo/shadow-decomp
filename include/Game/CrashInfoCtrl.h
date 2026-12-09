@@ -43,26 +43,33 @@ namespace GadgetBuilder {
 class CrashInfoCtrl {
   public:
     /* Keeps resource and selects its last crash record whose id equals id; selects none when
-     * resource is null or no record has that id. resource is borrowed: it must outlive the
-     * object. */
+     * resource is null, its record count is zero or negative, or no record has that id. A
+     * positive count needs the record table valid for that many entries. resource is borrowed:
+     * it must outlive the object, and the selected record, the strings the accessors return and
+     * the entries the searches return all point into its storage. */
     CrashInfoCtrl(UnkResource_80012700 *resource, int id);
-    /* Empty, but declared: checked_delete<CrashInfoCtrl> (USA 0x80208B5C) tests the pointer
-     * before calling operator delete and stays out of line, as the compiler does when the class
-     * has a destructor; without one it inlines a bare operator delete call into
-     * checked_deleter<CrashInfoCtrl>::operator(). */
+    /* Matching workaround: empty, but declared. checked_delete<CrashInfoCtrl> (USA 0x80208B5C)
+     * tests the pointer before calling operator delete and stays out of line, as the compiler
+     * does when the class has a destructor; with the implicit destructor it inlines a bare
+     * operator delete call into checked_deleter<CrashInfoCtrl>::operator() (measured). Revisit
+     * if the class turns out to have members or a base with a destructor. */
     ~CrashInfoCtrl() {}
     /* Nullable strings at +0xC and +0x8 of the selected record; constness is inferred. */
     const char *fn_802087BC() const;
     const char *fn_802087D8() const;
     /* The first table entry whose name equals the string at 0x18 of the selected record, or null
-     * (behaviour inferred from its body). Not const: the body reloads both members after each
+     * (behaviour inferred from its body); null without a resource, a selected record or that
+     * string, or when the count is zero or negative. Otherwise a positive count needs the table
+     * valid for that many entries, and every entry it compares needs a valid NUL-terminated name,
+     * as does the record's string (strcmp). Not const: the body reloads both members after each
      * strcmp, which the compiler does here only when `this` is not const (measured). */
     const UnkCrashEntry_802086C0 *fn_802086C0();
     /* The nullable string at +0x10 of the selected record; constness is inferred. */
     const char *fn_802087A0() const;
     /* The first entry of the resource's table at 0x30 whose name equals the string at 0x1C of
      * the selected record, or null (behaviour inferred from its body, which searches as
-     * fn_802086C0 does; not const for the same reason). */
+     * fn_802086C0 does, with the same null cases and table and name requirements; not const for
+     * the same reason). */
     const UnkResourceRecord_80208848 *fn_80208618();
     /* The nullable string at +0x14 of the selected record; constness is inferred. */
     const char *fn_80208784() const;

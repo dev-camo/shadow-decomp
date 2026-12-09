@@ -96,16 +96,18 @@ void *fn_80012700(UnkResourceManager_800122D4 *manager, int arg1, const char *na
  * (behaviour inferred from its body). */
 void *fn_80012510(UnkResourceManager_800122D4 *manager, int arg1, int id);
 /* fn_80208848, fn_80208888 and fn_80208900 are defined in Game/CrashInfoCtrl.cpp; each returns
- * null when resource is null. The tables are read without a check: a non-zero count needs its
- * table pointer valid for that many entries.
+ * null when resource is null or the table's count is zero or negative (the loops compare it as
+ * signed). The tables are read without a check: a positive count needs its table pointer valid
+ * for that many entries. A returned entry borrows the resource's storage.
  * Returns the first record of resource whose word at 0x4 equals id, or null (behaviour
  * inferred). */
 UnkResourceRecord_80208848 *fn_80208848(UnkResource_80012700 *resource, int id);
-/* Returns the first record whose name equals name (strcmp; name must not be null), or null
- * (behaviour inferred). */
+/* Returns the first record whose name equals name, or null (behaviour inferred). Each compared
+ * entry's name and name itself must be valid NUL-terminated strings (strcmp); name is not read
+ * when the loop compares nothing. */
 UnkResourceRecord_80208848 *fn_80208888(UnkResource_80012700 *resource, const char *name);
-/* Returns the first entry of the table at 0x8 whose name equals name (strcmp; name must not be
- * null), or null (behaviour inferred). */
+/* Returns the first entry of the table at 0x8 whose name equals name, or null (behaviour
+ * inferred), with the same name requirements as fn_80208888. */
 UnkResourceEntry_80208900 *fn_80208900(UnkResource_80012700 *resource, const char *name);
 }
 
