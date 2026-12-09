@@ -25,9 +25,10 @@ struct UnkModelPart_804CD594 {
 CHECK_SIZEOF(UnkModelPart_804CD594, 0xC);
 
 /* One clump of the model (0x14 bytes). field_0x4 is the resource index of the clump, which the
- * constructor clones; field_0x0 is the id of the frame of the first clump that it is attached to
- * (negative: the model's root frame); field_0x8 is the resource index of its motion set (negative:
- * not animated); field_0xC and field_0x10 are its motions and their count. */
+ * constructor clones; field_0x0 is the id of the frame of the first clump that it is attached to.
+ * A negative id skips the lookup, and an id whose lookup finds no frame gets the same fallback:
+ * the clump is attached to the model's root frame. field_0x8 is the resource index of its motion
+ * set (negative: not animated); field_0xC and field_0x10 are its motions and their count. */
 struct UnkModelGroup_804CD5D0 {
     /* 0x00 */ s32 field_0x00;
     /* 0x04 */ s32 field_0x04;
@@ -49,9 +50,12 @@ CHECK_SIZEOF(UnkModelCommand_804CD558, 0xC);
 
 /* The model descriptor (0x1C bytes). field_0x00/field_0x04 are the clumps and their count;
  * field_0x08/field_0x0C are frame ids of the first clump and their count, which the model looks
- * up; field_0x10 has one command entry per motion; the resource offset added to the commands is
- * fn_80012608's result for field_0x14 less field_0x18. The bird vehicles' models and the vehicle
- * code at USA (GUPE8P) 0x8020E5B0 each pass their own static descriptor. */
+ * up. field_0x10 has one command entry per motion; it may be null (no commands). The model keeps
+ * the pointer without copying the table (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay
+ * alive as long as the model and have an entry for every motion index the model plays. Only when
+ * it is set does the constructor compute the resource offset added to the commands: fn_80012608's
+ * result for field_0x14 less field_0x18. The bird vehicles' models and the vehicle code at USA
+ * (GUPE8P) 0x8020E5B0 each pass their own static descriptor. */
 struct UnkModelDesc_804CD5E4 {
     /* 0x00 */ const UnkModelGroup_804CD5D0 *field_0x00;
     /* 0x04 */ s32 field_0x04;
