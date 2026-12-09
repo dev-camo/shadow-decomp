@@ -11,6 +11,7 @@
 #include "layout_check.h"
 
 class CharCommand;
+class Task;
 
 namespace SonicteamUSA {
 namespace System {
@@ -22,11 +23,16 @@ class CharaColliBase;
 
 namespace Vehicle {
 
-/* The 0x2C-byte object that TVehicleBase's constructor allocates and constructs with the vehicle
- * type (0x801B7338) and keeps at 0x98 (placeholder name). fn_801B6504 stores a float at its 0x8,
- * fn_801B6254 clears the float at its 0x28, and fn_801B6958 stores the vehicle at its 0xC. Its
- * layout is not mapped. */
-class UnkVehicleState_801B7338;
+class CharaColliMove;
+class UnkCharaColliMoveRecord_803334A4;
+class UnkCharaColliMoveValue_80094738;
+class VehicleTask;
+
+/* Vehicle::VehicleBaseImpl: the 0x2C-byte object that TVehicleBase's constructor allocates and
+ * constructs with the vehicle type (0x801B7338) and keeps at 0x98. The class name comes from the
+ * type name of the boost::bind object that its constructor makes from one of its member
+ * functions; it is defined in TVehicleBase.cpp. */
+class VehicleBaseImpl;
 
 /* Vehicle::TVehicleBase (class name from RTTI, with CharInfo as its only base): the 0x9C-byte base
  * class of the vehicles. The layout comes from its constructor (0x801B6C4C) and destructor
@@ -88,22 +94,51 @@ class TVehicleBase : public CharInfo {
     virtual void fn_801B620C();
     virtual void fn_801B6208();
 
+    /* True unless one of the players (the first, and the second when the global flag at 0xB2 of
+     * lbl_8057D6A0 is set) is nearer to the vehicle's position than radius (0x801B5EE4).
+     * Vehicle::VehicleTask's update passes its field_0x30. */
+    bool fn_801B5EE4(float radius);
+    /* Sends a new DeadCommand (with 4) to the character info at 0x80 unless it has expired
+     * (0x801B5FA4). */
+    void fn_801B5FA4();
+    /* Sends a new Player::StartJumpCommand (with 4, and the direction when it is not null) to the
+     * character info at 0x80 unless it has expired (0x801B6030). */
+    void fn_801B6030(const Fn8040Vector3 *direction);
+    /* Returns fn_80334DA8 of the CharaColliMove at 0x7C, or lbl_805E07A0 when there is none
+     * (0x801B6108). */
+    Fn8040Vector3 fn_801B6108() const;
+    /* Returns fn_80334DD0 of the CharaColliMove at 0x7C, or null when there is none
+     * (0x801B6150). */
+    UnkCharaColliMoveRecord_803334A4 *fn_801B6150() const;
+    /* Call fn_80334DDC, fn_80334E24 and fn_80335264 of the CharaColliMove at 0x7C when there is
+     * one (0x801B6184, 0x801B61B0 and 0x801B61DC). */
+    void fn_801B6184();
+    void fn_801B61B0(const UnkCharaColliMoveRecord_803334A4 &record);
+    void fn_801B61DC(const UnkCharaColliMoveValue_80094738 &value);
+    /* Returns a copy of the probe at 0x10 of the object at 0x98 (0x801B6350). */
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6350() const;
     /* Returns what fn_801B6F78 returns for the object at 0x98 (0x801B6380): BatteryArmy passes it
      * to fn_800C4374 as the probe whose attack object it sets up (return type inferred from that
      * use). */
-    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6380();
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6380() const;
     /* Calls fn_801B6E14 on the object at 0x98 (USA 0x801B63B0; requires field_0x98 to be
      * non-null). */
     void fn_801B63B0();
+    /* Stores probe at 0x10 of the object at 0x98 (0x801B63D4). */
+    void fn_801B63D4(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
     /* Passes the resource, with this vehicle, to the object at 0x98 (0x801B641C; the parameter
      * type is inferred). */
     void fn_801B641C(void *resource);
     /* Calls fn_801B6CF0 on the object at 0x98 (USA 0x801B644C; requires field_0x98 to be
      * non-null). */
     void fn_801B644C();
+    /* Stores probe at 0x18 of the object at 0x98 (0x801B6470). */
+    void fn_801B6470(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
     /* The same with fn_801B6D30 of the object at 0x98 in place of fn_801B6E54 (0x801B64B8; the
      * parameter type is inferred). */
     void fn_801B64B8(void *resource);
+    /* Copies the float at 0x4 of the object at 0x98 to its 0x8 (0x801B64E8). */
+    void fn_801B64E8();
     /* Returns the float at 0x8 of the object at 0x98 (0x801B64F8). */
     float fn_801B64F8();
     /* Stores value at 0x8 of the object at 0x98 (0x801B6504). */
@@ -111,36 +146,66 @@ class TVehicleBase : public CharInfo {
     /* Adds value to the float at 0x8 of the object at 0x98 and clamps the sum between 0 and the
      * float at 0x4 (fn_80070460) (0x801B6510). */
     void fn_801B6510(float value);
+    /* Returns the float at 0x4 of the object at 0x98 (0x801B6564). */
+    float fn_801B6564();
     /* Stores value at 0x4 of the object at 0x98 (0x801B6570). */
     void fn_801B6570(float value);
     /* Non-virtual copy of m_position and m_rotation (USA 0x801B65DC). Either output pointer may be
      * null (omitted); position and rotation are checked independently and written only when
      * non-null. */
-    void fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    void fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation) const;
+    /* Tests bit 4 of field_0x70 (0x801B6684). */
+    bool fn_801B6684();
+    /* Sets bit 4 of field_0x70 when value is true and resets it otherwise (0x801B66AC). */
+    void fn_801B66AC(bool value);
     /* Return the weak pointers at 0x88 and 0x80 (0x801B66EC and 0x801B67C4; the const reference
      * spelling is inferred). */
     const boost::weak_ptr<CharInfo> &fn_801B66EC() const;
     const boost::weak_ptr<CharInfo> &fn_801B67C4() const;
+    /* Stores owner in the weak pointer at 0x88 (0x801B66F4). */
+    void fn_801B66F4(const boost::weak_ptr<CharInfo> &owner);
+    /* When character refers to the same character info as the weak pointer at 0x80, resets both
+     * weak pointers and points field_0x60 at the float at 0x20 of lbl_8057D6A0 (0x801B6718). */
+    void fn_801B6718(const boost::weak_ptr<CharInfo> &character);
+    /* When the weak pointer at 0x80 has expired, stores character in it, resets the one at 0x88,
+     * copies the character's field_0x60 unless character has expired too, and returns true;
+     * otherwise returns false (0x801B67CC). */
+    bool fn_801B67CC(const boost::weak_ptr<CharInfo> &character);
+    /* Sets bit 1 of the command's flag byte at 0x7 for the command types 0xB, 0xC, 0x101,
+     * 0x121, 0x122, 0x12B and 0x12C; then, unless that bit is set, passes the command to
+     * fn_801DC97C of the character info at 0x80 when it has not expired and sets the bit
+     * (0x801B6860). */
+    void fn_801B6860(CharCommand *command);
+    /* Returns the vehicle type, the word at 0x0 of the object at 0x98 (0x801B6938). */
+    int fn_801B6938();
     /* Returns a copy of m_self (name inferred). The game calls a copy that the linker kept from
      * another unit (0x800E8CD4). */
     boost::weak_ptr<TVehicleBase> GetSelf() const {
         return m_self;
     }
-    /* Sets bit 0 of the 16-bit word at 0x4 of the object whose address is at 0x78 (0x801B6944). */
+    /* Sets bit 0 of the m_flags of the Vehicle::VehicleTask at 0x78 (0x801B6944). */
     void fn_801B6944();
+    /* Clears field_0x70, stores self in m_self and this vehicle at 0xC of the object at 0x98,
+     * then calls fn_801B634C (0x801B6958). */
+    void fn_801B6958(const boost::weak_ptr<TVehicleBase> &self);
 
     /* 0x64 */ u8 field_0x64[0x70 - 0x64];
     /* Bit 0 is set by fn_801B62C4 and reset by fn_801B6254. */
     /* 0x70 */ UnkBitFlags_80014E04 field_0x70;
-    /* 0x74 */ void *field_0x74;
-    /* 0x78 */ u8 field_0x78[0x80 - 0x78];
+    /* Each of these tasks stores itself here in its constructor; Vehicle::VehicleTask's
+     * destructor clears field_0x78. field_0x74 holds the vehicle's Vehicle::Effect task, declared
+     * as a Task: a Vehicle::Effect declaration here would hide the global Effect namespace from
+     * the vehicles that use Effect::System. */
+    /* 0x74 */ Task *field_0x74;
+    /* 0x78 */ VehicleTask *field_0x78;
+    /* 0x7C */ CharaColliMove *field_0x7C;
     /* 0x80 */ boost::weak_ptr<CharInfo> field_0x80;
     /* Passed as the owner of the shots by GunLift::Update (through fn_801B66EC). */
     /* 0x88 */ boost::weak_ptr<CharInfo> field_0x88;
     /* A weak pointer to this vehicle: Vehicle::VehicleTask's constructor (0x801B5DF8) passes one
      * made from its shared pointer to fn_801B6958, which stores it here (name inferred). */
     /* 0x90 */ boost::weak_ptr<TVehicleBase> m_self;
-    /* 0x98 */ boost::scoped_ptr<UnkVehicleState_801B7338> field_0x98;
+    /* 0x98 */ boost::scoped_ptr<VehicleBaseImpl> field_0x98;
 };
 CHECK_SIZEOF(Vehicle::TVehicleBase, 0x9C);
 

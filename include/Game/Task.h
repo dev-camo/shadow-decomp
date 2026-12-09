@@ -20,6 +20,16 @@ class Task {
     virtual ~Task();
     /* Per-frame entry point (name inferred). */
     virtual void Update(float dt);
+    /* Sets flag 0x01, which marks the task finished (name inferred).
+     * Matching workaround: an inline member. The destructor of Vehicle::VehicleTask (0x801B5D54)
+     * and the functions at 0x802D8CAC (twice) and 0x80339300 (USA) call a smart pointer's
+     * operator-> out of line where they set this flag on a task that the pointed-to object holds
+     * (a Vehicle::TVehicleBase, a Boss::Diablon::Diablon and a Player::Npc::Npc), which this
+     * compiler does only for the arguments of an inline call that is a whole statement; a plain
+     * flag update expands operator-> in place. Revisit if the original accessor is identified. */
+    void Finish() {
+        m_flags |= 1;
+    }
 
     /* 0x1C */ u32 field_0x1C;
     /* 0x20 */ UnkTick field_0x20;
