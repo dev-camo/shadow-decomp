@@ -4023,6 +4023,7 @@ config.libs = [
             Object(Matching, "Game/EffectGlobalParamUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MessageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFirstMeet.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/EggMonitorMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecWakka.cpp", cflags=cflags_game_cpp),
