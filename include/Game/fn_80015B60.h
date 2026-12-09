@@ -40,6 +40,9 @@ float fn_80015EC8(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 
 /* Copies a row-major Fn8040Matrix34 into RwMatrix right/up/at/pos without modifying flags/pad
  * words (both pointers must be non-null). */
 void fn_80016390(RwMatrix *dst, const Fn8040Matrix34 *src);
+/* Copies RwMatrix right/up/at/pos into a row-major Fn8040Matrix34 (both pointers must be
+ * non-null). */
+void fn_80016414(Fn8040Matrix34 *dst, const RwMatrix *src);
 }
 
 #endif

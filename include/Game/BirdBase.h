@@ -70,9 +70,10 @@ class BirdModelBase {
     BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
-    /* Forwards arg0 to Impl's inner model wrapper (requires m_impl, the wrapper, and its
-     * underlying 0x6C-byte state to be non-null). */
-    void fn_802C8F14(int arg0);
+    /* Forwards parameters to Impl's inner model wrapper (UnkModel_8022F058::fn_8022EC24, which
+     * keeps the pointer; requires m_impl, the wrapper, and its underlying 0x6C-byte state to be
+     * non-null). */
+    void fn_802C8F14(const Unk801A35ACParameters *parameters);
     /* Clears Impl's flag bit 1 and, if flag bit 0 is set, invokes the inner model wrapper's
      * fn_8022EC6C and clears flag bit 0 (requires m_impl to be non-null, and both the wrapper and
      * its underlying 0x6C-byte state to be non-null when bit 0 is set). */

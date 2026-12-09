@@ -2612,6 +2612,11 @@ Game/SuperComputer.cpp:
 	.sbss       start:0x805F0F38 end:0x805F0F50
 	.sdata2     start:0x805F8178 end:0x805F81A8
 
+Game/UnkModel_8022F058.cpp:
+	.text       start:0x8022EFA8 end:0x802308C0
+	.rodata     start:0x804F3528 end:0x804F3558
+	.sdata2     start:0x805F81A8 end:0x805F81B8
+
 Game/ElecKyuu.cpp:
 	.text       start:0x802308C0 end:0x8023131C
 	.rodata     start:0x804F3558 end:0x804F3638
