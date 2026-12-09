@@ -1706,6 +1706,14 @@ Game/fn_801B4850.cpp:
 	.sbss       start:0x805EF7E8 end:0x805EF7F0
 	.sdata2     start:0x805F5A30 end:0x805F5A38
 
+Game/AttackImpl.cpp:
+	.text       start:0x801B4C44 end:0x801B5AA4
+	.rodata     start:0x804CD700 end:0x804CD7E8
+	.data       start:0x8053B820 end:0x8053B848
+	.sdata      start:0x805E84D0 end:0x805E84D8
+	.sbss       start:0x805EF7F0 end:0x805EF800
+	.sdata2     start:0x805F5A38 end:0x805F5A40
+
 Game/TVehicleBase.cpp:
 	.text       start:0x801B5AA4 end:0x801B7790
 	.rodata     start:0x804CD7E8 end:0x804CD8F0

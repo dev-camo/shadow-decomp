@@ -1460,6 +1460,7 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "Game/fn_801B4850.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AttackImpl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TVehicleBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleResource.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye.cpp", cflags=cflags_game_cpp),
