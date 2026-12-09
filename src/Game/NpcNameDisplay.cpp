@@ -24,8 +24,9 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     /* Constructs the task under parent, stores the instance, starts loading the project of
      * character (StartLoad), creates a draw layer on fn_80046178()->m_levels[14] with a raw
      * `this` draw callback and registers the task with fn_80014B90() as "NpcName". Requires
-     * fn_80046178(), its layer, fn_8003F8D4(), fn_800371D8() and fn_80014B90() to be live, and
-     * character to be 1 to 12 (fn_80204240). The draw callback reads m_state, which is set
+     * fn_80046178(), fn_8003F8D4(), fn_800371D8() and fn_80014B90() to be live, the layer that
+     * fn_8004E24C returns to be non-null (the callback is stored through it without a check),
+     * and character to be 1 to 12 (fn_80204240). The draw callback reads m_state, which is set
      * before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
     /* Forgets the instance when it is this one and unregisters the task from fn_80014B90(), then
@@ -39,24 +40,28 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * loads. */
     virtual void Update(f32 deltaTime);
 
-    /* Draws the project (fn_8003FDF4) once it has loaded. */
+    /* In state 2 calls fn_8003FDF4, which draws only when the project exists and the global CSD
+     * draw flag (USA 0x805E3780) is set. */
     void OnDraw(RednerDrawArgs &args);
 
-    /* Fills the file-scope request with the path of s_projectPaths[character] (through
-     * fn_800423B8), the raw `this` and OnLoadComplete, passes it to fn_80045044 and sets state 1.
-     * The result of fn_80045044 is ignored: when the request is not queued the task stays in
-     * state 1, never draws and never finishes, even after fn_80204214. The queue takes the
-     * request's words, including the task pointer, so the task must outlive the queued load. The
-     * request is a single static object that every StartLoad overwrites, and nothing checks for
-     * a load still queued: fn_80204240 creates an instance only while there is none, but after
-     * fn_80204214 a new one may start loading while the old load is still queued, which a caller
-     * must avoid. */
+    /* Fills the file-scope request with the path of s_projectPaths[character], the raw `this`
+     * and OnLoadComplete, passes it to fn_80045044 and sets state 1. The path is the static
+     * buffer that fn_800423B8 formats ("<name>.gncp"), and every later call to it overwrites
+     * it; fn_80045044 copies the request's six words into its queue entry and the path string
+     * into the entry's own 0x40-byte buffer before it returns, so neither the static request nor
+     * the static path has to outlive the call (the path must fit that buffer, which the longest
+     * name here does). The queued copy keeps the raw task pointer: the task must stay live until
+     * OnLoadComplete runs, and nothing cancels the load when it is destroyed. The result of
+     * fn_80045044 is ignored: when the request is not queued the task stays in state 1, never
+     * draws and never finishes, even after fn_80204214. */
     void StartLoad(int character);
 
     /* File-load callback: loads the delivered buffer into the project (fn_8003E750), frees the
-     * buffer (fn_80049B34), selects the "MissionCharacters" scene, queues and starts motion 0
-     * and sets state 2. The result of fn_8003E750 is not checked: the calls after it assume the
-     * project loaded. Requires request->userData to be a live NpcNameDisplay. */
+     * buffer (fn_80049B34), selects the "MissionCharacters" scene, queues motion 0 and starts
+     * it (fn_8003E414, fn_8003FB10), then sets state 2. The result of fn_8003E750 is not
+     * checked, but the load must succeed: without a project fn_8003FB10 finds no scene and
+     * calls CProject::CreateScene through the null project pointer. State 2 only means this
+     * callback reached its last store. Requires request->userData to be a live NpcNameDisplay. */
     static void OnLoadComplete(UnkFileRequest_80045044 *request);
 
     /* 0x7C */ s32 m_state;    /* 1 while the project loads, 2 once it has loaded */
