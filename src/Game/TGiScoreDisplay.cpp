@@ -25,13 +25,16 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The time display. It draws, through a draw layer in its draw callback:
- * - the stage time (lbl_8057D6A0.field_0x94) with m_numbers[0];
- * - while lbl_8057D6A0.field_0x9C is positive, the time in field_0xA0: fn_8020114C then colours
- *   m_numbers[4] and updates its step state and pulse on every such call, and the time is drawn
- *   (and a step plays sound 0xE016) only while field_0x14A is also set. In two-player play
- *   (lbl_8057D6A0.field_0xA8.field_0xA set) that drawing replaces the stage time at (320, 41);
- *   in one-player play the stage time is drawn as well, and this time goes below it;
+/* The time display, drawn through a draw layer in its draw callback. The callback returns at once
+ * while lbl_8057D6A0.field_0x148 is clear, and in one-player play also when entry 0 of the
+ * fn_80079808() manager is null. Otherwise:
+ * - while lbl_8057D6A0.field_0x9C is positive, it processes the time in field_0xA0: fn_8020114C
+ *   colours m_numbers[4], updates the step state and pulse, and at a step asks for sound 0xE016
+ *   when field_0x14A is set. The time itself is drawn only while field_0x14A is set too;
+ * - it draws the stage time (field_0x94) with m_numbers[0], except in two-player play
+ *   (lbl_8057D6A0.field_0xA8.field_0xA set) when the time in field_0xA0 was just drawn: that
+ *   time then takes its place at (320, 41). In one-player play both are drawn, the time in
+ *   field_0xA0 below the stage time;
  * - in one-player play, the three counters of player 0's entry (field_0x2C.field_0x0[0..2]);
  * - in two-player play, the CSD project 2P_Star, whose star nodes star1P_1 and star1P_2 are shown
  *   while field_0xCC.field_0x68 is above 0 and 1, and star2P_1 and star2P_2 while
@@ -54,6 +57,8 @@ using Chao::CSD::RCPtr;
  *   measured against the time of the last call that reached fn_8020114C, starting from the zero
  *   time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
+ * - The sound request uses fn_80053164(), which constructs its manager on first use, and ignores
+ *   the result of fn_801D560C, which can return false without playing anything.
  * - The times are split by UnkGameTime_801E45A4, which requires finite values whose truncated
  *   seconds fit in s32. A time of 100 minutes or more is shown as 99:59:99. The text buffer
  *   assumes times that are not negative; see its comment. */
@@ -69,10 +74,13 @@ class TGiScoreDisplayImpl {
 
     /* Shrinks the pulse by dt, down to 1 (name inferred).
      * Matching workaround: an inline member, because TGiScoreDisplay::Update calls the scoped
-     * pointer's operator-> out of line (USA (GUPE8P) 0x80201008), as happens under
-     * -inline noauto,level=1,deferred where the member called through it is inline; writing the
-     * arithmetic in Update expands the operator in place. Whether the original had a member of
-     * this shape is unknown; revisit if another build shows it. */
+     * pointer's operator-> out of line (USA (GUPE8P) 0x80201008, 0x58 bytes for Update), as
+     * happens under -inline noauto,level=1,deferred where the member called through it is inline
+     * (as for SetScale, whose second caller is in the next file). Measured direct forms in Update
+     * (the arithmetic through m_impl->, through a pointer from m_impl.operator->() or
+     * m_impl.get(), through a reference to *m_impl or to the member) all expand the operator in
+     * place, giving a 0x28-byte Update without the out-of-line accessor. No other code supports
+     * this member's boundary or name; revisit if another build or caller shows it. */
     void UpdatePulse(float dt) {
         m_pulse -= dt;
         if (m_pulse < 1.0f) {

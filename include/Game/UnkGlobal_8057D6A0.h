@@ -237,8 +237,10 @@ struct UnkGlobal_8057D6A0 {
      * cycle follows its fractional part (meaning unknown). */
     /* 0x94 */ float field_0x94;
     /* 0x98 */ float field_0x98; /* ElecFan and Fan pass it to cos (meaning unknown) */
-    /* While it is positive, TGiScoreDisplay colours its digits for the time in field_0xA0 and
-     * draws that time when field_0x14A is also set (meaning unknown). */
+    /* While it is positive, TGiScoreDisplay's draw callback (when it runs: field_0x148 set and,
+     * in one-player play, entry 0 present) colours its digits for the time in field_0xA0,
+     * updates their step state and pulse, and draws that time when field_0x14A is also set
+     * (meaning unknown). */
     /* 0x9C */ float field_0x9C;
     /* Remaining mission timer value read by TimerMission::fn_8016AA98 (meaning inferred). */
     /* 0xA0 */ float field_0xA0;
