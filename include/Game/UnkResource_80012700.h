@@ -40,8 +40,27 @@ class UnkResourceManager_800122D4 {
 };
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkResourceManager_800122D4, 0x18);
-class UnkResource_80012700;
 class Resource;
+struct UnkCrashEntry_802086C0;
+struct UnkCrashRecord_802087F4;
+
+/* A gadget model resource as the CrashInfoCtrl functions read it (placeholder name; the payload
+ * that fn_80012700 returns for some files). Each table is a pointer to its first entry and a
+ * count; only the members that those functions read are mapped. */
+class UnkResource_80012700 {
+  public:
+    /* 0x00 */ UnkCrashEntry_802086C0 *m_crashEntries; /* searched by name (fn_802086C0) */
+    /* 0x04 */ s32 m_crashEntryCount;
+    /* 0x08 */ UnkResourceEntry_80208900 *m_entries; /* searched by name (fn_80208900) */
+    /* 0x0C */ s32 m_entryCount;
+    /* 0x10 */ u8 field_0x10[0x28 - 0x10];
+    /* 0x28 */ UnkCrashRecord_802087F4 *m_crashRecords; /* searched by id (CrashInfoCtrl) */
+    /* 0x2C */ s32 m_crashRecordCount;
+    /* 0x30 */ UnkResourceRecord_80208848 *m_records; /* searched by id and by name */
+    /* 0x34 */ s32 m_recordCount;
+};
+/* Checks only the mapped prefix, not the object's size. */
+CHECK_SIZEOF(UnkResource_80012700, 0x38);
 
 extern "C" {
 UnkResourceManager_800122D4 *fn_800122D4(void);
@@ -76,12 +95,17 @@ void *fn_80012700(UnkResourceManager_800122D4 *manager, int arg1, const char *na
 /* As fn_80012700, but returns the payload with the given id through resource virtual slot 0x30
  * (behaviour inferred from its body). */
 void *fn_80012510(UnkResourceManager_800122D4 *manager, int arg1, int id);
-/* Returns the record of resource whose word at 0x4 equals id, or null (behaviour inferred). */
-UnkResourceRecord_80208848 *fn_80208848(UnkResource_80012700 *resource, int id);
-/* Returns the record whose name equals name (strcmp), or null (behaviour inferred). */
-UnkResourceRecord_80208848 *fn_80208888(UnkResource_80012700 *resource, const char *name);
-/* Returns the entry of the table at 0x8 whose name equals name (strcmp), or null (behaviour
+/* fn_80208848, fn_80208888 and fn_80208900 are defined in Game/CrashInfoCtrl.cpp; each returns
+ * null when resource is null. The tables are read without a check: a non-zero count needs its
+ * table pointer valid for that many entries.
+ * Returns the first record of resource whose word at 0x4 equals id, or null (behaviour
  * inferred). */
+UnkResourceRecord_80208848 *fn_80208848(UnkResource_80012700 *resource, int id);
+/* Returns the first record whose name equals name (strcmp; name must not be null), or null
+ * (behaviour inferred). */
+UnkResourceRecord_80208848 *fn_80208888(UnkResource_80012700 *resource, const char *name);
+/* Returns the first entry of the table at 0x8 whose name equals name (strcmp; name must not be
+ * null), or null (behaviour inferred). */
 UnkResourceEntry_80208900 *fn_80208900(UnkResource_80012700 *resource, const char *name);
 }
 
