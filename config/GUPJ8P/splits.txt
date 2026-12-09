@@ -2429,6 +2429,13 @@ Game/PlayerBehaviorFirstMeet.cpp:
 	.sbss       start:0x805F0198 end:0x805F01B8
 	.sdata2     start:0x805F6D40 end:0x805F6D48
 
+Game/NpcMotion.cpp:
+	.text       start:0x801FD2F0 end:0x801FD998
+	.rodata     start:0x804EC720 end:0x804EC750
+	.data       start:0x80542DF0 end:0x80542E58
+	.sdata      start:0x805E9758 end:0x805E9770
+	.sdata2     start:0x805F6D48 end:0x805F6D60
+
 Game/EggMonitorMotion.cpp:
 	.text       start:0x801FD998 end:0x801FE258
 	.ctors      start:0x804AA44C end:0x804AA450
