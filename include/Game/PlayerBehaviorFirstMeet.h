@@ -26,8 +26,11 @@ namespace Behavior {
  * CameraModeUser that follows the NPC, requested from the stage camera manager, which takes the
  * camera only when that manager is found) and calls fn_80204240 with the NPC's character id. When the camera motion
  * ends (or there is none), Update requests behaviour 0 from the Executer (fn_800A7F14); the NPC
- * stays in FirstMeet, and Update repeats the request next frame, when the factory returns no
- * behaviour for id 0 or the new behaviour's fn_802EB530 refuses entry. Leaving the behaviour after
+ * stays in FirstMeet when the factory returns no behaviour for id 0 or the new behaviour's
+ * fn_802EB530 refuses entry. Update repeats the request only on a frame where the condition holds
+ * again: every frame while the motion is null, but fn_80011B7C can wrap a looping motion's time
+ * (USA 0x80011BF8) while reporting the end, so the next request waits until the end is reached
+ * again. Leaving the behaviour after
  * the demo started withdraws the camera request and calls fn_80175EEC with 3 and fn_80204214. The member names m_motion,
  * m_time, m_speed and m_cameraMode follow the same camera demo in Game/PlayerEffect.cpp; the
  * method names other than the base's are inferred or placeholders.
