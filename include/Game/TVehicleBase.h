@@ -165,11 +165,16 @@ class TVehicleBase : public CharInfo {
     /* Stores owner in the weak pointer at 0x88 (0x801B66F4). */
     void fn_801B66F4(const boost::weak_ptr<CharInfo> &owner);
     /* When character refers to the same character info as the weak pointer at 0x80, resets both
-     * weak pointers and points field_0x60 at the float at 0x20 of lbl_8057D6A0 (0x801B6718). */
+     * weak pointers and points field_0x60 at the float at 0x20 of lbl_8057D6A0 (0x801B6718). The
+     * comparison locks both weak pointers, so when both have expired they compare equal (both
+     * null) and the reset is done too. */
     void fn_801B6718(const boost::weak_ptr<CharInfo> &character);
     /* When the weak pointer at 0x80 has expired, stores character in it, resets the one at 0x88,
      * copies the character's field_0x60 unless character has expired too, and returns true;
-     * otherwise returns false (0x801B67CC). */
+     * otherwise returns false (0x801B67CC). The vehicle then borrows the rider's float: field_0x60
+     * keeps pointing at it when the rider expires, until fn_801B6718 resets it or a later call
+     * replaces it, and Vehicle::VehicleTask's update reads it every frame, so the float must stay
+     * readable until then. */
     bool fn_801B67CC(const boost::weak_ptr<CharInfo> &character);
     /* Sets bit 1 of the command's flag byte at 0x7 for the command types 0xB, 0xC, 0x101,
      * 0x121, 0x122, 0x12B and 0x12C; then, unless that bit is set, passes the command to
