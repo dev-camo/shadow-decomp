@@ -71,14 +71,15 @@ class TVehicleBase : public CharInfo {
     /* Pure (name inferred). 0x801B6EDC calls it on the vehicle that the object at 0x98 keeps at
      * its 0xC, passing its own second argument; GunLift's implementation handles commands. */
     virtual void OnCommand(CharCommand *command) = 0;
-    /* Empty here (0x801B6348). The parameter is inferred from its uses: the ground sweep at USA
-     * (GUPE8P) 0x801BFFD8 calls this slot with a copy of the iterator of a hit (the call at
-     * 0x801C0220), and BirdBase's override (0x802CBD70) reads the hit's node through it.
-     * Only the iterator is copied: its node and the node's hit belong to the sweep's collision
-     * list, which the sweep deletes before it returns (0x801C0508, 0x801C051C). An override may
-     * read them during the call (BirdBase at 0x802CBD8C-0x802CBD94) and must copy what it needs
-     * afterwards. */
-    virtual void fn_801B6348(UnkProbeIterator_80027374 hit);
+    /* Empty here (0x801B6348). The parameter is inferred from its uses. The ground sweep
+     * (fn_801BFFD8 in Game/fn_801BFB70.cpp, USA (GUPE8P) 0x801C0208-0x801C0220) keeps the node
+     * of a hit in a register, stores it in one stack word and passes that word's address, which a
+     * const reference bound to an iterator built from the node gives with this compiler; a
+     * by-value parameter adds a second store of the node. BirdBase's override (0x802CBD70) reads
+     * the node through it. The node and its hit belong to the sweep's collision list, which the
+     * sweep deletes before it returns (0x801C0508, 0x801C051C). An override may read them during
+     * the call (BirdBase at 0x802CBD8C-0x802CBD94) and must copy what it needs afterwards. */
+    virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
     /* Pure. Vehicle::VehicleTask's update (0x801B5B2C) passes the float that the vehicle's
      * field_0x60 points to (name inferred). */
     virtual void Update(float dt) = 0;
