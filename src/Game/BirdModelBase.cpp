@@ -3,30 +3,10 @@
 #include "Game/BirdBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkModel_8022F058.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* Opaque 0x4-byte inner vehicle model wrapper (placeholder name; constructor 0x8022F058,
- * destructor 0x8022EF9C). Its methods forward through a 0x6C-byte inner object at 0x0. */
-class UnkModel_8022F058 {
-  public:
-    UnkModel_8022F058(Vehicle::TVehicleBase *owner, int arg1, const void *desc);
-    ~UnkModel_8022F058();
-
-    void fn_8022EC24(int arg0);
-    bool fn_8022EC48();
-    void fn_8022EC6C();
-    void fn_8022EC90();
-    float fn_8022EEC4();
-    Fn8040Matrix34 *fn_8022EEE8(int index);
-    void fn_8022EF30(int anim, float blend);
-    void fn_8022EF54(float dt);
-    void fn_8022EF78(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
-
-    /* 0x0 */ void *field_0x0;
-};
-CHECK_SIZEOF(UnkModel_8022F058, 0x4);
 
 namespace Vehicle {
 namespace BirdBase {
@@ -38,7 +18,7 @@ struct BirdModelBase::Impl {
     /* 0x0C */ UnkBitFlags_80014E04 m_flags; /* name inferred */
     /* 0x10 */ BirdBase *m_owner;            /* borrowed, name inferred */
 
-    Impl(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc);
+    Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
     ~Impl();
 
     void fn_802C9510(float dt);
@@ -49,7 +29,7 @@ struct BirdModelBase::Impl {
     void fn_802C9308(float dt);
     void fn_802C92B4(float dt);
     void fn_802C9230(float dt);
-    void fn_802C91BC(const UnkBirdModelDesc_804CD5E4 *desc);
+    void fn_802C91BC(const UnkModelDesc_804CD5E4 *desc);
 
     void DestroyModel() {
         if (m_model != 0) {
@@ -90,7 +70,7 @@ struct BirdModelBase::Impl {
 };
 CHECK_SIZEOF(Vehicle::BirdBase::BirdModelBase::Impl, 0x14);
 
-BirdModelBase::Impl::Impl(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc)
+BirdModelBase::Impl::Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
     : m_model(0), m_flags(), m_owner(owner) {
     m_flags.Clear();
     fn_802C91BC(desc);
@@ -213,14 +193,14 @@ void BirdModelBase::Impl::fn_802C9230(float dt) {
     }
 }
 
-void BirdModelBase::Impl::fn_802C91BC(const UnkBirdModelDesc_804CD5E4 *desc) {
+void BirdModelBase::Impl::fn_802C91BC(const UnkModelDesc_804CD5E4 *desc) {
     if (m_model != 0) {
         DestroyModel();
     }
     m_model = new UnkModel_8022F058(m_owner, 3, desc);
 }
 
-BirdModelBase::BirdModelBase(BirdBase *owner, const UnkBirdModelDesc_804CD5E4 *desc)
+BirdModelBase::BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
     : m_impl(new Impl(owner, desc)) {}
 
 BirdModelBase::~BirdModelBase() {}
