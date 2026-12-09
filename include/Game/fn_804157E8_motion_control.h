@@ -114,6 +114,7 @@ typedef struct MotionTransform {
     /* 0x30 */ MotionTransformState state;
 } MotionTransform;
 CHECK_SIZEOF(MotionTransform, 0x70);
+CHECK_OFFSETOF(MotionTransform, matrix, 0x0);
 
 /* What a node holds for one player (the entries of a node are indexed by the index of the player).
  * The floats are pairs of a factor 1 and a value 0 when the entry is reset. */
