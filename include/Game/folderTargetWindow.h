@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
-#include "Game/UnkDigitFont_800BCF50.h"
+#include "Game/TGiNumberDisplay.h"
 #include "Game/UnkSceneMotions_8003DD20.h"
 #include "layout_check.h"
 
@@ -58,7 +58,7 @@ class folderTargetWindow {
 
     /* 0x000 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/TargetWindow" */
     /* 0x004 */ Window m_windows[2];
-    /* 0x03C */ UnkDigitFont_800BCF50 m_font;
+    /* 0x03C */ TGiNumberDisplay m_font;
 };
 CHECK_SIZEOF(folderTargetWindow, 0x51C);
 

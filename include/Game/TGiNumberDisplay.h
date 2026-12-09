@@ -1,18 +1,21 @@
-#ifndef GAME_UNKDIGITFONT_800BCF50_H
-#define GAME_UNKDIGITFONT_800BCF50_H
+#ifndef GAME_TGINUMBERDISPLAY_H
+#define GAME_TGINUMBERDISPLAY_H
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-/* A 0x4E0-byte object that draws a string of digits with 2D immediate mode quads cut from one
- * texture (placeholder name: the original class name is unknown; the class has no virtual
- * functions and its file holds no strings). It keeps one four-vertex strip for each of twelve
+/* TGiNumberDisplay: a 0x4E0-byte object that draws a string of digits with 2D immediate mode
+ * quads cut from one texture. The class has no virtual functions and its own file holds no
+ * strings; its name comes from the type record of the shared_ptr counted base that the
+ * TGiCommandWindow file creates for it, "boost::detail::sp_counted_base_impl<TGiNumberDisplay *,
+ * boost::checked_deleter<TGiNumberDisplay>>" (USA (GUPE8P) 0x804EC5D4, reached from the vtable
+ * that the counted base's constructor at 0x801FF934 stores). It keeps one four-vertex strip for each of twelve
  * glyphs, which the texture holds in a grid: the digits 0 to 9, then ':' and '/'.
  * folderTargetWindow owns one, and other files use it too (for example the callers at 0x801FE930
  * and 0x803538BC in the USA release). Member names are inferred, and so are the bool return
  * types (the functions return 0 or 1). */
-class UnkDigitFont_800BCF50 {
+class TGiNumberDisplay {
   public:
     /* One vertex's colour as four words. */
     struct Color {
@@ -57,8 +60,8 @@ class UnkDigitFont_800BCF50 {
      *
      * Clears the raster pointer, the style and the vertices. It does not set m_texture or the
      * character size at 0x4D8 and 0x4DC. */
-    UnkDigitFont_800BCF50();
-    ~UnkDigitFont_800BCF50();
+    TGiNumberDisplay();
+    ~TGiNumberDisplay();
 
     /* Returns false at once for a null dictionary. Otherwise clears m_raster, then, for each
      * texture of the dictionary whose name contains name, stores the texture and its raster
@@ -97,9 +100,9 @@ class UnkDigitFont_800BCF50 {
     /* Reconstruction safeguards: the native copy contract is unknown (the object keeps pointers
      * to a raster and a texture that it does not release), so copying and assignment are
      * declared private and left undefined. */
-    UnkDigitFont_800BCF50(const UnkDigitFont_800BCF50 &);
-    UnkDigitFont_800BCF50 &operator=(const UnkDigitFont_800BCF50 &);
+    TGiNumberDisplay(const TGiNumberDisplay &);
+    TGiNumberDisplay &operator=(const TGiNumberDisplay &);
 };
-CHECK_SIZEOF(UnkDigitFont_800BCF50, 0x4E0);
+CHECK_SIZEOF(TGiNumberDisplay, 0x4E0);
 
 #endif

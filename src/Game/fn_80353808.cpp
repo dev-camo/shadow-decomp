@@ -19,7 +19,7 @@ bool UnkDigitFontLoader_80353AB0::fn_803538BC() {
     if (m_txd == 0) {
         return false;
     }
-    m_font = boost::shared_ptr<UnkDigitFont_800BCF50>(new UnkDigitFont_800BCF50());
+    m_font = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay());
     m_font->fn_800BCEA8(m_txd, "ad_hpasc1");
     m_font->fn_800BCC54(64, 64, 16, 18, 4);
     return true;

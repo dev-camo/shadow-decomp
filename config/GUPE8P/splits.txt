@@ -381,7 +381,7 @@ Game/folderTargetWindow.cpp:
 	.sdata      start:0x805E4BE8 end:0x805E4BF8
 	.sdata2     start:0x805F2FD8 end:0x805F2FF0
 
-Game/fn_800BC7BC.cpp:
+Game/TGiNumberDisplay.cpp:
 	.text       start:0x800BC7BC end:0x800BCFA4
 	.sbss       start:0x805EE630 end:0x805EE638
 	.sdata2     start:0x805F2FF0 end:0x805F3008

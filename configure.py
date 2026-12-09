@@ -3218,7 +3218,7 @@ config.libs = [
             # found.
             Object(
                 Matching,
-                "Game/fn_800BC7BC.cpp",
+                "Game/TGiNumberDisplay.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/CharaColliBaseCharInfo.cpp", cflags=cflags_game_cpp),
