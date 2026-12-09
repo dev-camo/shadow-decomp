@@ -51,8 +51,9 @@ class TPjsCsd {
      * fails it calls fn_8003E490 and returns false, otherwise it clears field_0x0 and field_0x50
      * and returns true (result type inferred: the body returns 0 or 1). */
     bool fn_8003FA08(const char *name);
-    /* As fn_8003FA08, but also loads the textures of the file textures into the new project
-     * (fn_800422A8) once the project file has loaded (result type inferred: the body returns 0
+    /* As fn_8003FA08, but once the project file has loaded it also attaches the textures of the
+     * file textures to the new project (fn_800422A8) and returns true whatever that attachment
+     * returns: true means only that the project loaded (result type inferred: the body returns 0
      * or 1). */
     bool fn_8003F938(const char *name, const char *textures);
     /* Appends a request for the motion of that name to the list (the type of flag is inferred

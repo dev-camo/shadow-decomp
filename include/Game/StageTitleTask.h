@@ -14,23 +14,29 @@
  * storing a vtable pointer first. Method and member names are inferred. */
 class UnkObject_80208D4C {
   public:
-    /* Constructs the project and clears the state. */
+    /* Constructs the project and clears the state. It does not write m_task: the singleton's
+     * static storage, zero before construction, supplies its initial null. */
     UnkObject_80208D4C();
 
     /* With the state 0: sets the state 4, then, unless lbl_8057D6A0.field_0xA8.field_0x9 is set,
      * formats the texture file name "csdFiles/stageTitle/StageTitle%04d%s.txd" from stage and the
      * language suffix, and when fn_800371D8() has that file loads the project with those
      * textures, queues motions 1 and 2 on the "StageTitle" scene, starts motion 1 and sets the
-     * state 1. Returns true when the project loaded; false otherwise, and at once in any other
-     * state. A failed attempt leaves the state 4, so the title cannot load again until Reset. */
+     * state 1. Returns true when the project loaded, whether or not attaching the textures
+     * succeeded (fn_8003F938 ignores that result); false otherwise, and at once in any other
+     * state. A failed attempt leaves the state 4, so the title cannot load again until Reset.
+     * fn_800371D8() must return a live file manager with a non-null lookup function at 0x4. */
     bool Load(int stage);
     /* With the state not 0: sets the state 2 and creates the StageTitleTask under render level
-     * 15 when there is none (an allocation failure leaves none). It does not check that Load
+     * 15 when there is none (an allocation failure leaves none); creating it reads level 15 of
+     * the live task-group object that fn_80046178() returns. It does not check that Load
      * succeeded: after a failed Load (state 4) the next Update calls fn_8003FB10 without a
      * project, so callers start the title only after Load returned true. */
     void Start();
-    /* State 1: advances and draws the project. State 2: starts the next queued motion (motion 2)
-     * and sets the state 3, then continues as in state 3. State 3: resets once the project's
+    /* State 1: advances and draws the project. State 2: asks the project to start the next
+     * queued motion, which is motion 2 unless a state-1 advance already started it at the end of
+     * motion 1 (then nothing is queued and nothing starts), and sets the state 3 either way, then
+     * continues as in state 3. State 3: resets once the project's
      * field_0x50 is clear (its motion ended with nothing queued, as of the last advance),
      * otherwise advances and draws the project. State 4 does nothing. Returns false in state 0,
      * true otherwise. */
