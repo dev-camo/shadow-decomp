@@ -18,11 +18,16 @@ class UnkNpcTargetImpl_802074E0 {
     UnkNpcTargetImpl_802074E0();
     ~UnkNpcTargetImpl_802074E0();
 
-    /* Keeps parent and npc, and when the parent's own Target exists, gives it the target kind of
-     * the NPC and sets the flags that Update keeps targets by (behaviour from the body). */
+    /* Keeps parent and npc, and when the parent's own Target can be locked, gives it the target
+     * kind of the NPC and assembles m_searchFlags (behaviour from the body). When the lock fails,
+     * m_searchFlags stays 0 and Update's first filter keeps no target. On the locked path npc must
+     * be live, and so must the object at 0x290 of the NPC, which fn_80073A08 reads without a null
+     * check. */
     void Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc);
-    /* Finds the target nearest to the NPC whose flags share a bit with m_searchFlags, other than
-     * the parent's own Target and targets with bit 0x80000 (behaviour from the body). */
+    /* Finds the target nearest to the NPC (behaviour from the body): one filter keeps the
+     * targets whose flags share any bit with m_searchFlags (so a target sharing only bit 0x8
+     * passes), then the targets with bit 0x80000 and the parent's own Target are excluded. Keeps
+     * the result as a weak pointer, which can expire after the search. */
     void Update();
 
     /* 0x00 */ NpcTarget *m_parent;
@@ -68,8 +73,8 @@ void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<
         flags |= kind;
         target->SetFlagWord(flags);
 
-        /* Looks for targets of the other kinds, and for 0x8 and one of 0x400000 and 0x200000 by
-         * fn_80073A08. */
+        /* The search mask: the other kind bits of 0x78000, bit 0x8, and 0x400000 or 0x200000
+         * by fn_80073A08. Update keeps a target that has any one of these bits. */
         m_searchFlags = 0x78000;
         m_searchFlags &= ~kind;
         m_searchFlags |= 0x8;
