@@ -10,9 +10,8 @@ struct Unk80015A7C;
 namespace Player {
 namespace Npc {
 
-/* Player::Npc::NpcMotion (class name from RTTI, base Player::PlayerMotion): 0x460 bytes.
- * Constructor, destructor, and non-virtual helpers are defined in an unrecovered translation unit;
- * placeholder names keep their USA (GUPE8P) addresses. */
+/* Player::Npc::NpcMotion (class name from RTTI, base Player::PlayerMotion): 0x460 bytes, defined
+ * in Game/NpcMotion.cpp. Placeholder names keep their USA (GUPE8P) addresses. */
 class NpcMotion : public PlayerMotion {
   public:
     NpcMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
@@ -21,15 +20,14 @@ class NpcMotion : public PlayerMotion {
 
     void fn_801FD348(const int *nodeIds);
     bool fn_801FD3F0();
-    void fn_801FD4AC();
+    bool fn_801FD4AC();
     void fn_801FD1C4(const Fn8040Vector3 &vec);
     void fn_801FD130(const Fn8040Vector3 &vec);
 
-    /* Unrecovered helpers in NpcMotion's translation unit (signatures inferred from calls in
-     * Player::Npc::DoomsEye::MotionImpl). */
+    /* Model helpers used by the derived motions (signatures from their bodies). */
     static void fn_801FCFD4(Unk80015A7C *model);
     static Unk80015A7C *fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
-                                    int resourceKey, int arg3);
+                                    int resourceKey, int index);
 
     /* 0x458 */ boost::shared_ptr<Npc> m_npcOwner;
 };
