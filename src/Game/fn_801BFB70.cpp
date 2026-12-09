@@ -73,13 +73,24 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * - counts one of maxHits and stores the hit object's owner in hitOwner.
  * When more than one hit pushed the sphere out by depth, the average of those pushes is taken
  * back off (the division is by that count, so it is at least 2). Another pass follows while
- * motion is left (squared length above 0.001) and maxHits stays positive. It stores the sphere's
- * final centre in position and returns whether any pass hit something.
+ * motion is left (squared length above 0.001) and maxHits stays positive. maxHits is tested only
+ * there: a pass handles every hit in its list, so the count of hits handled can exceed maxHits.
+ * It stores the sphere's final centre in position and returns whether any pass hit something.
  *
- * vehicle and hitOwner may be null; position and movement must be valid. hitOwner ends up with
- * the owner of the last hit of the last pass that hit something, empty when that object is gone
- * or has no owner, and is reset at the start of every pass. The nodes and hits the vehicle sees
- * belong to the pass's list, which is deleted before this function returns.
+ * vehicle and hitOwner may be null; position and movement must be valid. hitOwner is reset at the
+ * start of every pass and then takes the owner of each hit in turn, so it ends up with the owner
+ * of the last hit of the last pass, and empty when that last pass hit nothing (a pass that follows
+ * a pass with hits may find none) or the last hit's object is gone or has no owner. The cast of a
+ * live hit object to CharaColliBaseCharInfo is not tested: the owner is read through the result
+ * (fn_800586EC), so every collision object that the tests can return must be one. The nodes and
+ * hits the vehicle sees belong to the pass's list, which is deleted before this function returns.
+ *
+ * Not matching: two non-volatile registers are swapped. The original keeps the context pointer in
+ * r17 and the hit pointer (probeHit) in r18; this source gives them the other way round, which
+ * changes 7 of the function's 358 instruction words in all three regions (instructions that use
+ * those two values; every other word and every relocation match). Declaring probeHit, the context pointer
+ * or the loops' other locals in other orders or scopes, naming the result of fn_80099080 and
+ * writing the kind test as a switch did not swap them.
  *
  * Source shape, from the original's registers: the context pointer is a local (the original keeps
  * it and the predicate's address in registers from before the loop; with the address written in
@@ -181,8 +192,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
                 boost::shared_ptr<CharaColliBase> colli = fn_800587A0(&node->target).lock();
                 boost::weak_ptr<CharInfo> owner;
                 if (colli) {
-                    /* The cast is not tested: every collision object that the tests return is
-                     * taken to be a CharaColliBaseCharInfo. */
+                    /* The cast is not tested (see the function comment). */
                     boost::shared_ptr<CharaColliBaseCharInfo> info =
                         boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colli);
 
@@ -261,7 +271,7 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint
     return -1.0f;
 }
 
-/* The owner that the sweep reports is not used. The down vector is a named local: the original
+/* The owner that the sweep reports is not used. The up vector is a named local: the original
  * builds (0, 1, 0) in the slot above the scaled copy (0x801BFCFC-0x801BFD1C), where this compiler
  * places a local declared first; the second (0, 1, 0), for the dot product, is built anew. */
 bool fn_801BFC68(Fn8040Vector3 *hitPoint, Fn8040Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,

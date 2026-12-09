@@ -22,12 +22,14 @@ extern "C" bool fn_801BFB70(const UnkSegment_80020A20 *segment);
  *
  * fn_801BFC28 passes 0, 0 and its arguments to USA (GUPE8P) fn_801BFC68 (0x801BFC68; Japan
  * (GUPJ8P) 0x801BFFCC, PAL (GUPP8P) 0x801C0008). That clears bit 0 of flags, passes bit 1 as the
- * sweep's slide flag, moves position along movement with up to 8 hits and sets bit 0 again when the
+ * sweep's slide flag, moves position along movement with a budget of 8 hits (checked only between
+ * the sweep's passes, so the last pass handles all of its hits) and sets bit 0 again when the
  * segment from the new position to 1.5 * radius below it hits something with a positive distance
- * and movement's y component is at most 0.1. It returns whether the moving sphere hit anything. The HEALING_UNIT gadget's unit
- * passes 0 for vehicle and mask, the address of a copy of its previous position, its movement since
- * then and 10 for radius; Vehicle::BirdBase::Update (0x802CB9F0) passes its own object as vehicle,
- * whose collision objects (TVehicleBase::fn_801B6350 and fn_801B6380) the tests then skip.
+ * and movement's y component is at most 0.1. It returns whether the moving sphere hit anything.
+ * The HEALING_UNIT gadget's unit passes 0 for vehicle and mask, the address of a copy of its
+ * previous position, its movement since then and 10 for radius; Vehicle::BirdBase::Update
+ * (0x802CB9F0) passes its own object as vehicle, whose collision objects (TVehicleBase::fn_801B6350
+ * and fn_801B6380) the tests then skip.
  *
  * The seven callers that pass 0 for vehicle (the calls at USA 0x800EE8DC, 0x800F7028, 0x800FA110,
  * 0x800FD424, 0x80107FD8, 0x80278448 and 0x80292BE4) all call fn_80021B08 first and discard its
