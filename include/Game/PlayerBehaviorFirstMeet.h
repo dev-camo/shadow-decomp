@@ -21,8 +21,10 @@ namespace Behavior {
  * the NPC behaviour with id 0x24 that plays a camera motion when the NPC is first met. Its
  * constructor stores the dynamic_pointer_cast of the player to Player::Npc::Npc at 0x1C. Once the
  * object that fn_80074470 returns reports state 3 with a clear word at 0xC, Update starts the
- * demo: it calls fn_80175EEC with 4, sets motion 0x2E, takes over the camera with a CameraModeUser
- * that follows the NPC and calls fn_80204240 with the NPC's character id. When the camera motion
+ * demo: it calls fn_80175EEC with 4, sets motion 0x2E, sets up the camera (fn_801FC614: nothing
+ * when the motion table's entry for the NPC's character id is negative; otherwise a
+ * CameraModeUser that follows the NPC, requested from the stage camera manager, which takes the
+ * camera only when that manager is found) and calls fn_80204240 with the NPC's character id. When the camera motion
  * ends (or there is none), Update requests behaviour 0 from the Executer (fn_800A7F14); the NPC
  * stays in FirstMeet, and Update repeats the request next frame, when the factory returns no
  * behaviour for id 0 or the new behaviour's fn_802EB530 refuses entry. Leaving the behaviour after
