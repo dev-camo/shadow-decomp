@@ -29,7 +29,8 @@ int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
  * present, creates a '.RWT' (0x2E525754) texture list, loads the resolved path with
  * CTexList::LoadFile, attaches it to project via CProject::SetTexList, releases the handle via
  * fn_80051830, and returns true; otherwise returns false (return type bool inferred from 0/1
- * returns). */
+ * returns). StageActionShowAction, StageRouteDisplay and TGiCommandWindow call fn_8003F8D4 just
+ * before it and discard the result, as for fn_800421BC. */
 bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
 /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns the
  * buffer (behaviour inferred from its body, which reads neither object nor arg2; the callers pass

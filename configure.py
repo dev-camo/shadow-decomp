@@ -4023,12 +4023,21 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorFirstMeet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcMotion.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EggMonitorMotion.cpp", cflags=cflags_game_cpp),
-            # Game/TGiCommandWindow.cpp: TGiCommandWindowImpl::UpdateWindow (USA 0x801FE09C, 0x674
-            # bytes) compiles 8 bytes longer: the original keeps the vehicle icons from the first
-            # comparison of its vehicle test in registers and reuses them after the `||`, where the
-            # source loads both again, and r26 and r27 swap; 223 of its 413 words differ in place
-            # (the source comment has the details). Every other function of the unit has the
-            # original's bytes. Normal builds link the original object.
+            # Game/TGiCommandWindow.cpp: of the original's 42 function bodies, 41 have byte-identical
+            # counterparts. TGiCommandWindowImpl::UpdateWindow (USA 0x801FE09C, 0x674 bytes)
+            # compiles 8 bytes longer: the original reuses the vehicle icons of the first comparison
+            # of its vehicle test past the `||`, where the source loads both again, and r26 and r27
+            # swap; 223 of its 413 paired words differ in place (the source comment has the
+            # details). The candidate also carries 149 weak template and library copies (boost
+            # shared_ptr, function and bind, the CSD RCPtr functors, std::bad_alloc), their
+            # vtables and type records in .data and .sdata, and boost::bind's placeholders _1-_9
+            # with four guard bytes in .sbss (0x31 bytes). The original object has no .sbss; where
+            # the candidate's bodies use these guard bytes, the original's use .sbss at USA
+            # 0x805EFBB4-0x805EFBC8, outside this unit.
+            # .rodata equals the original's first 0x5FD bytes (the original pads to 0x600) and
+            # .sdata2 has the original's bytes. The 41 paired bodies have the original's relocation
+            # offsets and types; their targets are not compared by name, since the compiler-local
+            # and weak symbols have no USA names. Normal builds link the original object.
             Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
