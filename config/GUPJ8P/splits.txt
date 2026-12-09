@@ -2076,6 +2076,14 @@ Game/PlayerTargetBase.cpp:
 	.sbss       start:0x805F0240 end:0x805F0250
 	.sdata2     start:0x805F6F68 end:0x805F6F88
 
+Game/NpcTarget.cpp:
+	.text       start:0x802072B0 end:0x802078AC
+	.rodata     start:0x804EDEE0 end:0x804EDF18
+	.data       start:0x805444B0 end:0x805444F0
+	.sdata      start:0x805E98B8 end:0x805E98C8
+	.sbss       start:0x805F0250 end:0x805F0258
+	.sdata2     start:0x805F6F88 end:0x805F6F90
+
 Game/fn_801EB194.cpp:
 	.text       start:0x801EB4B0 end:0x801EB79C
 	.rodata     start:0x804D2E50 end:0x804D2E98
