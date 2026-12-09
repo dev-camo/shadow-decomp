@@ -35,14 +35,25 @@ class UnkEntry_80178B5C {
      * its dark display while it is 1 (meaning unknown; signed because TGiHissatu compares it as
      * a signed word). */
     /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ u8 field_0x10[0x20 - 0x10];
+    /* TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1 (meaning
+     * unknown). */
+    /* 0x10 */ s32 field_0x10;
+    /* 0x14 */ u8 field_0x14[0x18 - 0x14];
+    /* TGiCommandWindowImpl picks the vehicle icon from it while fn_8016EEC8 returns 11 or 12
+     * (meaning unknown). */
+    /* 0x18 */ s32 field_0x18;
+    /* TGiCommandWindowImpl's draw callback shows it with three digits (meaning unknown). */
+    /* 0x1C */ s32 field_0x1C;
     /* fn_8016EF84 returns it; fn_8016EF8C adds to it. The EggLastMech boss tests it for entry 0
      * (meaning unknown). */
     /* 0x20 */ s32 field_0x20;
     /* 0x24 */ u8 field_0x24[0x28 - 0x24];
     /* 0x28 */ s32 field_0x28; /* fn_8016F280 returns it */
     /* 0x2C */ UnkCounters_8016F5B8 field_0x2C;
-    /* 0x44 */ u8 field_0x44[0x4C - 0x44];
+    /* TGiCommandWindowImpl sets the frame of the CarMeter scene from 1 less field_0x44 divided
+     * by field_0x48, without a zero check (meanings unknown). */
+    /* 0x44 */ float field_0x44;
+    /* 0x48 */ float field_0x48;
 };
 CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
 
@@ -80,6 +91,11 @@ UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
+/* Return the entry's word at 0x8 (fn_8016EEC8) and its first word (fn_8016EED0) (behaviour from
+ * their bodies; the parameter types are inferred from TGiCommandWindowImpl, which passes the
+ * entry that fn_80178B5C returns). */
+s32 fn_8016EEC8(const UnkEntry_80178B5C *entry);
+s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
 /* Returns *value (behaviour from its body). */
 s32 fn_8016EF84(const s32 *value);
 /* Returns at once when amount is 0. Otherwise adds amount to field_0x0[index] when index is 0 to
