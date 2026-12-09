@@ -2585,6 +2585,15 @@ Game/Meteors.cpp:
 	.sbss       start:0x805EFD70 end:0x805EFDA0
 	.sdata2     start:0x805F6D48 end:0x805F6D90
 
+Game/ScatteringWeapon.cpp:
+	.text       start:0x80221B08 end:0x80222368
+	.ctors      start:0x804A9E80 end:0x804A9E84
+	.rodata     start:0x804F0D38 end:0x804F0D78
+	.data       start:0x80546258 end:0x80546278
+	.sdata      start:0x805E99D8 end:0x805E99F0
+	.sbss       start:0x805EFDC0 end:0x805EFDC8
+	.sdata2     start:0x805F6DC0 end:0x805F6E00
+
 Game/DefenseShield.cpp:
 	.text       start:0x80222368 end:0x80223414
 	.rodata     start:0x804F0D78 end:0x804F0EB0
