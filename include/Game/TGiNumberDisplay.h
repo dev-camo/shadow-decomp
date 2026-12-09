@@ -88,6 +88,18 @@ class TGiNumberDisplay {
      * character draws glyph (character - '0') when that is not negative; the index has no
      * upper bound check. */
     bool fn_800BC7BC(const char *text, int align, float x, float y);
+    /* Sets the two scales (name inferred).
+     * Matching workaround: an inline member, because the callers store the scales after calling
+     * the shared pointer's operator-> out of line (USA (GUPE8P) 0x80201308), as happens under
+     * -inline noauto,level=1,deferred where the member called through it is inline; two plain
+     * stores expand the operator in place. TGiScoreDisplayImpl's fn_8020114C passes one value
+     * for both, and fn_80202BA0 (the next file) stores two different values, hence two
+     * parameters. Whether the original had such a member is unknown; revisit if another build
+     * shows it. */
+    void SetScale(float scaleX, float scaleY) {
+        m_style.scaleX = scaleX;
+        m_style.scaleY = scaleY;
+    }
 
     /* 0x000 */ RwRaster *m_raster;
     /* 0x004 */ RwTexture *m_texture;

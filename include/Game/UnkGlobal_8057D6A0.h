@@ -237,7 +237,9 @@ struct UnkGlobal_8057D6A0 {
      * cycle follows its fractional part (meaning unknown). */
     /* 0x94 */ float field_0x94;
     /* 0x98 */ float field_0x98; /* ElecFan and Fan pass it to cos (meaning unknown) */
-    /* 0x9C */ u8 field_0x9C[0xA0 - 0x9C];
+    /* While it is positive, TGiScoreDisplay colours its digits for the time in field_0xA0 and
+     * draws that time when field_0x14A is also set (meaning unknown). */
+    /* 0x9C */ float field_0x9C;
     /* Remaining mission timer value read by TimerMission::fn_8016AA98 (meaning inferred). */
     /* 0xA0 */ float field_0xA0;
     /* 0xA4 */ u8 field_0xA4[0xA8 - 0xA4];
