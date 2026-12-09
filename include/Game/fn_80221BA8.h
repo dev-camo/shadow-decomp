@@ -16,9 +16,12 @@ extern "C" {
  * without named objects. */
 void fn_80221BA8(const Fn8040Vector3 &position, const UnkRotation3 &rotation,
                  const Fn8040Vector3 &arg2, int itemType, int arg4);
-/* As fn_80221BA8, but first moves copies of position and arg2 for a surface on the line from
- * origin through position (Game/ScatteringWeapon.cpp, ClipToSurface): the task starts on the
- * surface, and arg2 is reflected on it when it points into it. Only assembly callers so far. */
+/* As fn_80221BA8, but first adjusts copies of position and arg2 (Game/ScatteringWeapon.cpp,
+ * ClipToSurface): it probes the segment from origin to position plus twice the unit direction from
+ * origin to position. When the probe returns no list, both copies stay unchanged. Otherwise the
+ * position copy moves to the first hit, offset along the hit's vector at 0x20, and the arg2 copy
+ * is reflected on that vector only when their dot product is negative. Only assembly callers so
+ * far. */
 void fn_80221B08(const Fn8040Vector3 &origin, const Fn8040Vector3 &position,
                  const UnkRotation3 &rotation, const Fn8040Vector3 &arg2, int itemType, int arg4);
 }
