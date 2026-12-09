@@ -81,12 +81,17 @@ CHECK_SIZEOF(UnkModelDesc_804CD5E4, 0x1C);
 
 /* A vehicle model (placeholder name; the original class is unknown): the clumps, motions and
  * frames that a descriptor lists, owned through a 0x6C-byte implementation object (defined in
- * UnkModel_8022F058.cpp, with the code). Its methods forward to that object. */
+ * UnkModel_8022F058.cpp, with the code). Its methods forward to that object without checking it:
+ * nothing handles a failed allocation, so they rely on the constructor having succeeded. */
 class UnkModel_8022F058 {
   public:
     class Impl;
 
-    /* Builds the model from desc with the resources under resourceKey; owner must outlive it. */
+    /* Builds the model from desc with the resources under resourceKey; owner must outlive it.
+     * Nothing is checked: the allocations must succeed, the resource and world managers must
+     * exist, the world index of each cloned clump must name an existing world, and the first
+     * group's clump must exist whenever a group or the frame list gives a frame id (those
+     * lookups search it). A group with a motion set needs its clump and motion resources. */
     UnkModel_8022F058(Vehicle::TVehicleBase *owner, int resourceKey,
                       const UnkModelDesc_804CD5E4 *desc);
     ~UnkModel_8022F058();
@@ -97,7 +102,7 @@ class UnkModel_8022F058 {
      * (behaviour from USA (GUPE8P) 0x8022FB20 and 0x80230030). */
     void fn_8022EC24(const Unk801A35ACParameters *parameters);
     /* Whether the first clump's motion has ended: false when the first clump has no motion
-     * (behaviour from 0x8022FB54). */
+     * (behaviour from 0x8022FB54). Reads the first group directly, so desc needs one. */
     bool fn_8022EC48();
     void fn_8022EC6C();
     void fn_8022EC90();
@@ -106,15 +111,22 @@ class UnkModel_8022F058 {
     Impl *fn_8022ECB4() const;
     /* Empties the motion event callback. */
     void fn_8022ECBC();
-    /* Sets the motion event callback to a copy of callback. */
+    /* Sets the motion event callback to a copy of callback. The callback gets the event on the
+     * stack and its payload pointer as the motion data lends it: both are valid only during the
+     * call. */
     void fn_8022ED14(const Vehicle::MotionEventCallback &callback);
-    /* The current frame of the first clump's motion, or 0.0 when it has none. */
+    /* The current frame of the first clump's motion, or 0.0 when it has none. Reads the first
+     * group directly, so desc needs one. */
     float fn_8022EEC4() const;
     /* The matrix of the frame at index in the descriptor's frame list; index is not checked. */
     Fn8040Matrix34 *fn_8022EEE8(int index);
     /* The index of the current motion. */
     int fn_8022EF0C();
+    /* Starts motion (see Impl::SetMotion): motion must be nonnegative and below the motion count
+     * of every clump with a motion set, and so must the next motion each of them names. */
     void fn_8022EF30(int motion, float blend);
+    /* Advances the model by dt. While the owner's character lives, the pointer at its offset 0x60
+     * must reach at least two readable floats (the second is the motion speed). */
     void fn_8022EF54(float dt);
     void fn_8022EF78(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
 

@@ -115,7 +115,11 @@ class UnkModel_8022F058::Impl {
 
     /* One frame of the descriptor's frame list with a copy of its matrix (0x34 bytes; the
      * constructor at 0x8022F2D8 is implicit). The array allocation passes a destructor
-     * (0x8022F29C), although no member has one, so the class declares it. */
+     * (0x8022F29C), although no member has one, so the class declares it.
+     * Matching workaround: the empty destructor. Without it (control built for PAL) the
+     * object has no Joint destructor copy (0x3C bytes at USA 0x8022F29C), CreateJoints is 0xB8
+     * bytes instead of 0xBC and scoped_array<Joint>'s destructor 0x58 instead of 0x54. Revisit if
+     * Joint turns out to have a member or base with a destructor. */
     struct Joint {
         ~Joint() {}
 
@@ -226,7 +230,8 @@ void UnkModel_8022F058::Impl::SetTransform(const Fn8040Vector3 *position,
 
 /* Advances the motions at the speed of the owner's character (the global speed once it is
  * gone), follows each motion's next motion when it ends, handles the motion events, and copies
- * the source parameters when they are set. */
+ * the source parameters when they are set. A live character's pointer at 0x60 must reach two
+ * readable floats; the next motion must be valid for SetMotion. */
 void UnkModel_8022F058::Impl::Update(float dt) {
     boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
     float speed;
@@ -264,8 +269,9 @@ void UnkModel_8022F058::Impl::Update(float dt) {
 }
 
 /* Starts motion on every animated clump, blending over blend frames when it is positive; when
- * motion is already the current motion, restarts it from its first frame instead. motion must
- * be below every animated clump's motion count. */
+ * motion is already the current motion, restarts it from its first frame instead. motion indexes
+ * each animated clump's motion table unchecked: it must be nonnegative and below every animated
+ * clump's motion count. */
 void UnkModel_8022F058::Impl::SetMotion(int motion, float blend) {
     m_blend = blend;
     if (m_motion != motion) {
@@ -299,6 +305,7 @@ Fn8040Matrix34 *UnkModel_8022F058::Impl::GetJointMatrix(int index) {
     return &m_joints[index].matrix;
 }
 
+/* Reads part 0 unchecked: the descriptor must have at least one group. */
 float UnkModel_8022F058::Impl::GetFrame() const {
     if (m_parts[0].control != 0) {
         MotionRange range;
@@ -330,6 +337,7 @@ void UnkModel_8022F058::Impl::fn_8022FBA4() {
     }
 }
 
+/* Reads part 0 unchecked: the descriptor must have at least one group. */
 bool UnkModel_8022F058::Impl::IsMotionFinished() {
     if (m_parts[0].control != 0 && stMtnControlWorkFlag(m_parts[0].control, 0, 3, 1) != 0) {
         return true;
@@ -372,9 +380,13 @@ void UnkModel_8022F058::Impl::SendMotionCommand() {
     }
 }
 
-/* Handles the events of control's motion: events 0x5003 and 0xD004 play the sound (0x5003 at the
- * owner's position, 0xD004 without a position) and 0x5003 also creates the effect, of the table
- * entry that the payload selects; every event is then passed to the callback when it is set. */
+/* Handles the events of control's motion: events 0x5003 and 0xD004 request the sound (0x5003 at
+ * the owner's position, 0xD004 without a position) of the table entry that the payload selects,
+ * and 0x5003 also requests its effect when the entry has one and the owner's character is still
+ * alive; every event is then passed to the callback when it is set. For those two events the
+ * payload must point at a readable int from 0 to 5 (the table has six entries; unchecked). The
+ * callback gets the event on this function's stack and the payload as the motion data lends it,
+ * both valid only during the call. */
 void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
     unsigned short eventId;
     void *payload;
@@ -410,7 +422,10 @@ void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
 
 /* Clones the clump of each group into the stage's world and attaches it to the frame of the
  * first clump with the group's frame id (the root frame when there is none), then creates its
- * motions. A group whose clump resource is missing keeps a null clump and frame. */
+ * motions. A group whose clump resource is missing keeps a null clump and frame. Unchecked: the
+ * part array allocation, the resource and world managers, the world index of each clone (it
+ * must name an existing world), and the first clump, which must exist when a group has a
+ * nonnegative frame id. */
 void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc) {
     m_partCount = desc->field_0x04;
     m_parts.reset(new Part[m_partCount]);
@@ -460,7 +475,8 @@ void UnkModel_8022F058::Impl::DestroyParts() {
 }
 
 /* Resolves the group's motion ids and, when the group has a motion set, creates the motion
- * control and its frame binding for part's clump (which must then be set) and starts motion 0. */
+ * control and its frame binding for part's clump (which must then be set) and starts motion 0.
+ * The motion set resource must exist and the allocations must succeed (unchecked). */
 void UnkModel_8022F058::Impl::CreateMotions(int resourceKey, Part *part,
                                             const UnkModelGroup_804CD5D0 *group) {
     part->motionCount = group->field_0x10;
