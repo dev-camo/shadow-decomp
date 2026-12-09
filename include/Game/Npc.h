@@ -40,6 +40,9 @@ class Npc : public PlayerBase {
     /* Returns the float at 0xC of the object at 0x290, which fn_80073838 stores (behaviour from its
      * body). fn_801F42C8 compares squared distances with its square. */
     float fn_8007382C();
+    /* Returns the float at 0x14 of the object at 0x290 (behaviour from its body; unchecked
+     * non-null pointer at 0x290). */
+    float fn_80073814();
     /* fn_80073914 returns UnkBitFlags_80014E04::Test(2), fn_8007393C calls Reset(2) and
      * fn_80073964 calls Set(2), with the pointer at 0x290 as the flags object (behaviour from
      * their bodies; bool inferred from fn_801F42C8, which tests the low byte). */
