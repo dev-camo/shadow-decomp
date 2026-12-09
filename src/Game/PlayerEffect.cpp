@@ -406,7 +406,7 @@ void CameraDemo::Update(float dt) {
 void CameraDemo::fn_800A6DF4() {
     if (m_motion != 0) {
         Fn8040Matrix34 matrix = fn_8040B034(m_player->m_position);
-        fn_8040BAC4(&matrix, &m_player->field_0x1E4);
+        matrix *= m_player->field_0x1E4;
         fn_8040B848(&matrix, m_player->m_rotation.y);
         fn_8040B884(&matrix, m_player->m_rotation.x);
         fn_8040B80C(&matrix, m_player->m_rotation.z);

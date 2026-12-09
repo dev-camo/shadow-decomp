@@ -3239,10 +3239,10 @@ config.libs = [
             Object(Matching, "Game/fn_800C9690.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
-            # Paired by symbol, 165 functions have the original's instructions (relocated fields
-            # aside); 163 of them also have its relocation targets, while the two boost::function1
+            # Paired by symbol, 166 functions have the original's instructions (relocated fields
+            # aside); 164 of them also have its relocation targets, while the two boost::function1
             # swap functions call this object's local copy of std::swap for boost's any_pointer,
-            # where the original calls the external one at 0x80019164. Seven functions differ (raw
+            # where the original calls the external one at 0x80019164. Six functions differ (raw
             # differing words, the same in all three regions): Awake's constructor (33: this, the
             # player reference and the slot pointer are kept in other registers),
             # Jet::fn_800A530C (22, one word longer: the original stores m_visible = false from
@@ -3250,9 +3250,7 @@ config.libs = [
             # register), Jet::fn_800A53D0 (47: 21 address the rotation, product and RwMatrix
             # temporaries in other stack slots, and 26 hold the loop counter, the array pointer
             # and the frame pointer in rotated registers), Jet's constructor (2: this build
-            # finishes loading a string address one instruction earlier), CameraDemo::fn_800A6DF4
-            # (41, one word shorter: the original calls shared_ptr's operator-> to pass the
-            # player's matrix at 0x1E4, which this build expands) and the two boost::function1
+            # finishes loading a string address one instruction earlier) and the two boost::function1
             # assignment operators (20 each: the original's are 0x30-byte wrappers that call
             # 0x58-byte bodies at 0x800A676C and 0x800A6A54; this build compiles each operator as
             # one 0x58-byte function with the body's code, and has no separate wrapper and body).
@@ -3265,7 +3263,7 @@ config.libs = [
             # placeholders _2 to _9 and the singleton's weak instance pointer, which the
             # original's object lacks, and its .sdata2 is writable where the original's is
             # read-only. As objects, the counterparts of the original's functions and the local
-            # std::swap total 0x4CC4 bytes of code, 0x40 fewer than the original's 0x4D04; the
+            # std::swap total 0x4CC8 bytes of code, 0x3C fewer than the original's 0x4D04; the
             # normal link uses the original object, so no later code moves.
             Object(NonMatching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A72E4-0x800A82C8
