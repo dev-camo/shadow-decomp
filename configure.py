@@ -4028,17 +4028,19 @@ config.libs = [
             # compiles 8 bytes longer: the original reuses the vehicle icons of the first comparison
             # of its vehicle test past the `||`, where the source loads both again, and r26 and r27
             # swap; 223 of its 413 paired words differ in place (the source comment has the
-            # details). The candidate also carries 149 weak template and library copies (boost
-            # shared_ptr, function and bind, the CSD RCPtr functors, std::bad_alloc) and their
-            # vtables and type records in .data and .sdata, which the original link kept from other
-            # units, and boost::bind's unused placeholders _2-_9 in .sbss, which the link drops.
-            # .rodata equals the original's first 0x5FD bytes (the original pads to 0x600);
-            # .sdata2 has the original's bytes, but the candidate's section is writable (flags WA
-            # against the original's A). The 41 paired bodies and 16 paired data objects have the
-            # original's relocation offsets and types, and in each region all 284 of their
-            # relocations reach the original's destinations, 41 of them through the candidate's own
-            # weak copies of 20 functions and vtables that the original references outside the
-            # unit. Normal builds link the original object.
+            # details). The candidate also carries 149 template and library bodies the original
+            # object lacks (147 weak; two local: the CSD RCPtr<unsigned char>::Assign helper
+            # instance and std::swap<boost::detail::function::any_pointer>) with their vtables and
+            # type records in .data and .sdata. Its .sbss is 0x31 bytes against the split's 0x18:
+            # bind's unused placeholders _2-_9 have no original counterpart, and the last guard
+            # byte is 1 byte where the original's label is 8. .rodata equals the original's first
+            # 0x5FD bytes (the original pads to 0x600); .sdata2 has the original's bytes, but the
+            # candidate's section is writable (flags WA against the original's A). The 41 paired
+            # bodies and 16 paired data objects have the original's relocation offsets and types,
+            # and in each region all 284 of their relocations reach the original's destinations.
+            # 41 of them go through the candidate's own weak copies of 20 functions and vtables,
+            # where the original references the same functions and vtables outside the unit.
+            # Normal builds link the original object.
             Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
