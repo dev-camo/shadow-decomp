@@ -1465,6 +1465,7 @@ config.libs = [
             Object(Matching, "Game/TVehicleCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TVehicleCar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B982C.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_801BFB70.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleResource.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye2.cpp", cflags=cflags_game_cpp),

@@ -251,6 +251,9 @@ Fn8040Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit);
 float fn_8001E9E8(UnkProbeHitPart_8001E9E8 *part);
 /* The word at 0x40 of the hit. */
 int fn_80099080(UnkProbeHit_8001E9BC *hit);
+/* The float at 0x18 of the hit (0x80097D0C). fn_800979E8 and fn_801BFDD0 return it as the hit's
+ * distance when it is positive and -1.0f otherwise (name and meaning inferred). */
+float fn_80097D0C(UnkProbeHit_8001E9BC *hit);
 /* A weak pointer to the object a node refers to, built from the weak pointer at the node's start
  * (behaviour inferred). */
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
