@@ -23,8 +23,10 @@ namespace Behavior {
  * object that fn_80074470 returns reports state 3 with a clear word at 0xC, Update starts the
  * demo: it calls fn_80175EEC with 4, sets motion 0x2E, takes over the camera with a CameraModeUser
  * that follows the NPC and calls fn_80204240 with the NPC's character id. When the camera motion
- * ends (or there is none), Update changes the NPC to behaviour 0; leaving the behaviour withdraws
- * the camera request and calls fn_80175EEC with 3 and fn_80204214. The member names m_motion,
+ * ends (or there is none), Update requests behaviour 0 from the Executer (fn_800A7F14); the NPC
+ * stays in FirstMeet, and Update repeats the request next frame, when the factory returns no
+ * behaviour for id 0 or the new behaviour's fn_802EB530 refuses entry. Leaving the behaviour after
+ * the demo started withdraws the camera request and calls fn_80175EEC with 3 and fn_80204214. The member names m_motion,
  * m_time, m_speed and m_cameraMode follow the same camera demo in Game/PlayerEffect.cpp; the
  * method names other than the base's are inferred or placeholders.
  *
@@ -32,7 +34,13 @@ namespace Behavior {
  * live while the behaviour updates, and fn_80074470 and fn_800122D4 must return live objects. The
  * camera code dereferences m_npc without a check, so the player must be a Player::Npc::Npc whenever
  * the demo starts or the camera calls back, and its character id (field_0x64) must be 0 to 19,
- * the size of the motion table that fn_801FC614 indexes. The constructor leaves field_0x30, m_time
+ * the size of the motion table that fn_801FC614 indexes. fn_801FBF00 calls fn_80073814, which
+ * reads the NPC's pointer at 0x290 without a check. The motion that fn_80012510 returns is not
+ * owned: it must stay live while Update and the callbacks read it. fn_801FC614 requests the camera
+ * even when fn_80009704 returns an empty mode (it only skips installing the callbacks), and
+ * fn_801CED24 reads the mode's word at 0xA0 without a check, so the mode must be non-null; the
+ * request is registered only when fn_801CED24 finds the stage camera manager for that word, and
+ * fn_801CEAD4 removes it only when it is still live and that manager is found. The constructor leaves field_0x30, m_time
  * and m_speed uninitialised, so fn_802EB4B8 must run before Update (Player::Executer calls it when
  * it changes to the behaviour). The callbacks bind the raw this pointer: the camera mode in
  * m_cameraMode must not call them after the behaviour is destroyed (the destructor only releases
@@ -52,7 +60,8 @@ class FirstMeet : public Behavior {
     /* Starts the demo when it has not started and fn_801FCBC0 returns true, runs the player's
      * per-frame updates (fn_80079720, fn_8009728C), sets m_speed to 60 * dt and, while the demo
      * runs, advances m_time with fn_80011B7C; when the motion is null or reaches its end, it
-     * changes the player to behaviour 0. */
+     * requests behaviour 0 through the Executer's fn_800A7F14, which may refuse it (see the class
+     * comment). */
     virtual void Update(float dt);
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the
@@ -62,11 +71,14 @@ class FirstMeet : public Behavior {
     /* The camera callbacks; both call fn_801FBF00 (names inferred from the event types). */
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
     void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
-    /* Looks up the camera motion for the NPC's character id (none for a negative table entry,
-     * which leaves the camera untouched), creates m_cameraMode with both callbacks, starts
-     * m_time at the motion's start time and requests the camera with fn_801CED24. */
+    /* Looks up the camera motion for the NPC's character id; a negative table entry returns at
+     * once and leaves the camera untouched. Otherwise it stores the motion, creates m_cameraMode
+     * (installing both callbacks only when it is non-null), starts m_time at the motion's start
+     * time when the motion is non-null (m_time is left unchanged otherwise) and requests the
+     * camera with fn_801CED24 (see the class comment for the mode it needs). */
     void fn_801FC614();
-    /* When the demo runs: clears field_0x30, withdraws the camera request (fn_801CEAD4) and calls
+    /* Only when the demo started (field_0x30): clears field_0x30, withdraws the camera request
+     * (fn_801CEAD4, which removes it only when it is live and its manager is found) and calls
      * fn_80175EEC with 3 and false and fn_80204214. */
     void fn_801FCAFC();
     /* Sets field_0x30, calls fn_80175EEC with 4 and false, sets motion 0x2E, calls fn_801FC614
