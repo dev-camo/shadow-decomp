@@ -11,8 +11,12 @@ namespace Vehicle {
 
 class TVehicleCar;
 
-/* A position with its rotation, as Vehicle::TVehicleCarMove keeps it at 0x284 (placeholder name;
- * the layout comes from Vehicle::TVehicleCar::GetPosition, the only reader reconstructed). */
+/* A position with its rotation, as Vehicle::TVehicleCarMove keeps it at 0x284 (placeholder name).
+ * Matching workaround (inferred layout): the accessor's out-of-line copy (0x801B92D8) returns the
+ * address of a member at 0x284, and Vehicle::TVehicleCar::GetPosition, the only reader
+ * reconstructed, copies a vector from its start and a rotation from 0xC. Its end is inferred:
+ * this sub-object stops after the two values the car reads, and the car's code does not depend on
+ * it. Revisit when the car move's file is reconstructed. */
 struct UnkCarMoveTransform_801B92D8 {
     /* 0x0 */ Fn8040Vector3 m_position;
     /* 0xC */ UnkRotation3 m_rotation;
@@ -36,7 +40,7 @@ class TVehicleCarMove {
     static void fn_801BF7C0(int type);
 
     /* The car passes its new position and rotation here after storing them; the car move's own
-     * code passes two null pointers (0x801BF55C). */
+     * code passes two null pointers (0x801BF568). */
     void fn_801BABF8(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
     /* The car passes every command here before its own handling. */
     void fn_801BDD84(CharCommand *command);

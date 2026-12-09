@@ -213,7 +213,7 @@ void TVehicleCar::Update(float dt) {
 
 void TVehicleCar::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
     if (position != 0) {
-        *position = m_move->field_0x284.m_position;
+        *position = m_move->fn_801B92D8()->m_position;
     }
     if (rotation != 0) {
         *rotation = m_move->fn_801B92D8()->m_rotation;
@@ -438,6 +438,8 @@ void TVehicleCar::Initialize(int type) {
     }
     fn_8006B50C(lbl_804CDAF8[type - 1].m_motionData, 0);
 
+    /* Unlike the loaders, the original reads each s32 field once here (into a register), so these
+     * copy it to a local (see VehicleCarModelData). */
     for (row = 0; row < 3; row++) {
         for (index = 0; index < 3; index++) {
             s32 model = lbl_804CDAF8[type - 1].m_parts[row][index].m_model;

@@ -22,15 +22,20 @@ class Unk801B8828 {
     /* Clears m_loaded. */
     Unk801B8828();
     /* Unless m_loaded is set, adds the resources 0x64 and 0x5E to the resource list
-     * (fn_8006B50C), sets m_loaded and returns true; otherwise returns false. */
+     * (fn_8006B50C), sets m_loaded and returns true; otherwise returns false. m_loaded is a request
+     * latch: it records that the two were added to the list, not that they are loaded, and nothing
+     * here checks that they are. */
     bool fn_801B98F0();
-    /* Clears m_loaded; nothing is removed from the resource list. */
+    /* Clears the request latch; nothing is removed from the resource list. */
     void fn_801B98E4();
     /* Returns the three motions of slot (0 to 5) for the car move's index (0 to 3; neither is
      * checked) from a table, each offset by the motion data of resource 0x5E for index 3 and of
-     * resource 0x64 otherwise. The result is a static object that the next call overwrites. */
+     * resource 0x64 otherwise. The result is a static object that the next call overwrites.
+     * Unchecked: the resource manager (fn_800122D4) must exist, and the resource is not checked
+     * to be loaded. */
     const UnkCarMotions_804CE270 *fn_801B982C(int index, int slot);
 
+    /* Set by fn_801B98F0 once it has requested the resources (name inferred). */
     /* 0x0 */ bool m_loaded;
 };
 CHECK_SIZEOF(Unk801B8828, 0x1);

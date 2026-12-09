@@ -21,20 +21,25 @@ namespace Vehicle {
 class TVehicleCarMove;
 
 /* One model of a car type (placeholder name; the field names are inferred from the loaders in
- * Game/TVehicleCar.cpp). The indices are those of resource key 3 (fn_8001277C), and each one that
- * is not negative is added to the resource list when the type is initialised. The fields are
- * s32 (long), not int (type inferred from the code): the loaders test m_model and m_motion, then
- * read them again where they use them as int or u32 (USA (GUPE8P) 0x801B8D5C and 0x801B8DF4).
- * This compiler reads a long field again for such a conversion but would reuse a tested int. */
+ * Game/TVehicleCar.cpp). Only m_model and m_motionResource are resource indices (key 3):
+ * Vehicle::TVehicleCar::Initialize adds m_model of every model and m_motionResource of the parts
+ * to the resource list when they are not negative. m_world selects a world and m_motion is an
+ * offset from the car's motion base; neither is a resource, although the original bug at
+ * VehicleCarTypeData::m_motionBanks adds m_body[0]'s m_model and m_world as two more.
+ * m_model and m_motion are s32 (long; type inferred from the code): the loaders test them and read
+ * them again where they use them (USA (GUPE8P) 0x801B8D5C and 0x801B8DF4), which this compiler
+ * does for long fields and not for int ones (measured). m_world and m_motionResource are s32 like
+ * them; the code does not determine their type (int gives the same code). */
 struct VehicleCarModelData {
-    /* The resource index of the clump, or -1 for none. */
+    /* The resource index of the clump, or -1 for none (the loaders load no model then). */
     /* 0x00 */ s32 m_model;
-    /* The entry of lbl_8051D208 whose world the clump is put in. */
+    /* The entry of lbl_8051D208 whose world the clump is put in (not a resource index). */
     /* 0x04 */ s32 m_world;
-    /* The resource index of the model's motion, or -1 for none; only added to the resource
-     * list. */
+    /* The resource index of the model's motion, or -1 for none. Only Initialize reads it, for the
+     * parts, to add it to the resource list. */
     /* 0x08 */ s32 m_motionResource;
-    /* The motion, added to the car's m_motionBase, or -1 for no motion control. */
+    /* The motion as an offset from the car's m_models.m_motionBase, or -1 for no motion control
+     * (not a resource index). */
     /* 0x0C */ s32 m_motion;
     /* The car loads the model only when it is set (name inferred). */
     /* 0x10 */ bool m_enabled;
@@ -96,19 +101,23 @@ CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
  * "Bike"). It loads the models of its type from lbl_804CDAF8 and leaves the movement to a
  * Vehicle::TVehicleCarMove, which it creates in its constructor and keeps for its lifetime.
  * The method names marked "(name inferred)" and the member names that are not placeholders are
- * inferred. */
+ * inferred.
+ * Unchecked contracts: m_move holds the car move from the constructor on and is empty only when
+ * its allocation failed; Update, SetPosition, GetPosition, OnCommand, fn_801B62C4 and fn_801B6254
+ * use it without a check. Rows and model indices must be 0 to 2; nothing checks them. */
 class TVehicleCar : public TVehicleBase {
   public:
     /* type must be 1 to 4: it indexes lbl_804CDAF8 without a check. */
     explicit TVehicleCar(int type);
     virtual ~TVehicleCar();
 
-    /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. */
+    /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. Neither
+     * may be null: TVehicleBase's copies both without a check. */
     virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
-    /* Copies the car move's field_0x284 position and rotation to the non-null arguments. */
+    /* Copies the car move's position and rotation (fn_801B92D8) to the non-null arguments. */
     virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
     /* Passes the command to the car move's fn_801BDD84, then to TVehicleBase's fn_801B6860 unless
-     * bit 1 of its m_flags is set by then. */
+     * bit 1 of its m_flags is set by then. command must not be null. */
     virtual void OnCommand(CharCommand *command);
     /* On the first update calls the car move's fn_801BF52C; then updates the car move with dt
      * (fn_801BE8B0, fn_801BDFA8) and stores its field_0x8 and field_0x14 as the position and the
@@ -123,9 +132,12 @@ class TVehicleCar : public TVehicleBase {
 
     /* The hooks of the car types' descriptors call these with their type: they print
      * "<descriptor name>::Initialize" or "<descriptor name>::Finalize". Initialize also sets the
-     * flag byte of the vehicle type (fn_801B4850), adds the common resources (fn_801B98F0) and
-     * adds every resource of the type's data to the resource list; Finalize clears the common
-     * resources' flag (fn_801B98E4). type must be 1 to 4. */
+     * flag byte of the vehicle type (fn_801B4850), requests the common resources (fn_801B98F0)
+     * and adds the type's resources to the resource list: its motion bank, its motion data, the
+     * m_model of each body model and the m_model and m_motionResource of each part, each one when
+     * it is not negative except the motion data (see VehicleCarModelData and the original bug at
+     * VehicleCarTypeData::m_motionBanks). Finalize clears the common resources' request latch
+     * (fn_801B98E4). type must be 1 to 4. */
     static void Initialize(int type);
     static void Finalize(int type);
     /* Allocates a car for the vehicle type and constructs it when the allocation succeeds (name
@@ -149,7 +161,9 @@ class TVehicleCar : public TVehicleBase {
     /* Loads m_models.m_body[index] from the type's data unless it has a clump: a copy of the
      * resource's clump put in the world of its entry of lbl_8051D208 and, when the model has a
      * motion, a motion control from bank m_models.m_motionBanks[index] set to the motion and an
-     * Unk80015A7C for the two. */
+     * Unk80015A7C for the two. Unchecked: the resource manager (fn_800122D4) must exist; when the
+     * resource has a clump, its copy (fn_80457090), the world (fn_800593D0) and, for a model with
+     * a motion, the motion control (fn_8041B908) are used without a null check. */
     void fn_801B8F04(int index);
     /* Calls fn_801B8F04 for each enabled model of the body. */
     void fn_801B8E90();
