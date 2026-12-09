@@ -3,12 +3,12 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorFirstMeet.h"
 #include "Game/Npc.h"
+#include "Game/NpcNameDisplay.h"
 #include "Game/Player.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_80204214.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 

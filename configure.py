@@ -4062,6 +4062,7 @@ config.libs = [
             # against the original's A). The item tables, the .bss request and the vtable have the
             # original's bytes. Normal builds link the original object.
             Object(NonMatching, "Game/ResultTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcNameDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecWakka.cpp", cflags=cflags_game_cpp),
