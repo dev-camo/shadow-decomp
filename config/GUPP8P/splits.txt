@@ -2400,6 +2400,14 @@ Game/MessageTask.cpp:
 	.sdata      start:0x805EA1B8 end:0x805EA1D0
 	.sdata2     start:0x805F7788 end:0x805F77A0
 
+Game/PlayerBehaviorFirstMeet.cpp:
+	.text       start:0x801FC1C4 end:0x801FD2E4
+	.rodata     start:0x804ECED0 end:0x804ED158
+	.data       start:0x80543828 end:0x80543870
+	.sdata      start:0x805EA1D0 end:0x805EA1F8
+	.sbss       start:0x805F0C38 end:0x805F0C58
+	.sdata2     start:0x805F77A0 end:0x805F77A8
+
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021B0C0 end:0x8021C074
 	.rodata     start:0x804F1518 end:0x804F1628
