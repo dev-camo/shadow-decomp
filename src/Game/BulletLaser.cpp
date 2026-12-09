@@ -30,10 +30,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt);
 
-/* The 0x84-byte record that a reflecting hit passes to the parameters' motion callback
- * (placeholder name; the original type is unknown): the hit result and the motions before and
- * after the step (USA (GUPE8P) 0x80220D24). Its constructor (0x80220F14) copies the three, and its
- * destructor (0x80220EC8) destroys the hit result. */
+/* The 0x84-byte record that a hit passes to the parameters' motion callback (placeholder name;
+ * the original type is unknown; built at USA (GUPE8P) 0x80220D24): the hit result, the shot's
+ * motion before the step, and that motion moved to the hit's position. Its constructor
+ * (0x80220F14) copies the three, and its destructor (0x80220EC8) destroys the hit result. */
 struct UnkLaserHit_80220F14 {
     UnkLaserHit_80220F14(const UnkResult_80051B58 &hit, const UnkBulletMotion_80052390 &motion,
                          const UnkBulletMotion_80052390 &next)
@@ -71,22 +71,26 @@ class Laser : public Weapon::Bullet::BulletBase {
     Laser(const UnkParams_80051D10 &params, int type);
     virtual ~Laser();
     /* Moves the motion by velocity * dt, adds the step's length to m_distance and tests the
-     * attack along the step with fn_8005A9D0, which stops at the first hit. At a hit it plays
-     * the hit effect and moves the shot to the hit's position; a reflecting hit (the result's
-     * field_0x35) counts against maxReflections and destroys the shot when that is reached.
-     * The new velocity comes from the motion callback when it is set, and is otherwise reflected
-     * off the hit's normal (field_0xC); the effect is restarted along it and, for a reflecting
-     * hit, the attack object is recreated. The shot is destroyed once m_distance reaches
-     * m_range. */
+     * attack along the step with fn_8005A9D0, which stops at the first hit. At any hit (the
+     * result's field_0x34) it requests the hit effects and takes the previous motion moved to the
+     * hit's position. When the result's field_0x35 is also set, the hit counts against
+     * maxReflections and destroys the shot when that is reached. For every hit that remains, the
+     * new motion comes from the motion callback when it is set; otherwise the velocity is
+     * reflected off the hit's normal (field_0xC). The effect is then restarted along the new
+     * velocity, and only for field_0x35 is the attack object recreated. The shot is destroyed
+     * once m_distance reaches m_range. */
     virtual void Update(float dt);
 
-    /* Requests the type's hit effect, when it has one, at the hit's position along its normal
-     * and passes the type's hitKind and the hit to fn_802B3FE8. */
+    /* Requests the type's hit effect, when it has one, at the hit's position along its normal,
+     * and passes the type's hitKind and the hit to fn_802B3FE8, which may request another. */
     void PlayHitEffect(const UnkResult_80051B58 &hit);
-    /* Creates the attack object with the two callbacks and the type's field_0x0. */
+    /* Creates the attack object with the two callbacks and the type's field_0x0. The callbacks
+     * hold this raw Laser pointer: the shot must stay alive while the attack object can run
+     * them. */
     void StartAttack();
     /* Stops the current effect and requests effect id at the motion's position along its
-     * velocity, keeping the returned weak reference. */
+     * velocity, keeping the returned weak reference. The effect keeps the time-scale float that
+     * fn_8005E32C takes from m_owner, which must stay alive while the effect is updated. */
     void StartEffect(int id);
     /* When the effect has not expired, requests its stop and releases it. */
     void StopEffect();
@@ -160,7 +164,9 @@ Laser::Laser(const UnkParams_80051D10 &params, int type) : BulletBase(params), m
     StartEffect(info.effectId);
     StartAttack();
 
-    /* A shot that starts inside an object hits it at once. */
+    /* fn_8005B1F8 tests the segment from the line point nearest the owner's position to the
+     * muzzle (params.field_0x10); its result is empty when the owner has expired. A hit there
+     * destroys the shot at once. */
     UnkResult_80051B58 hit = fn_8005B1F8(params, field_0x34, m_attack);
 
     if (hit.field_0x34) {
@@ -179,10 +185,17 @@ Laser::~Laser() {
 } // namespace
 
 /* Residual (NonMatching): the original (USA (GUPE8P) 0x80220E88) saves r31 and copies the result
- * pointer into it before it loads the function's manager; this compiles the load first, since
- * the scheduler puts the load, compare and branch chain ahead of the copy in the same block.
- * The instructions, registers and size (0x40) are the same. The if/else, conditional-operator,
- * empty(), operator! and safe-bool forms all compile to the same order. */
+ * pointer into it before it loads the function's manager; this compiles the load first, ahead
+ * of both, since the scheduler puts the load, compare and branch chain ahead of the copy in the
+ * same block. Three of the 16 words differ (0x80220E94-0x80220E9C); the instructions, registers,
+ * branch targets and size (0x40) are the same. The if/else, conditional-operator, empty(),
+ * operator! and safe-bool forms all compile to the same order. The rest of the object agrees:
+ * the other 45 functions match. What the compiled object has beyond the original's is all
+ * discarded by the linker: 60 weak functions and a local shared_ptr constructor (0xFB4 bytes of
+ * .text), and unreferenced locals (0xCA bytes of .rodata, 0x20 of .sdata, eight .sbss bytes,
+ * with their alignment). .data has the original's size and bytes; the linker resolves its five
+ * weak vtables to earlier copies and keeps the bytes in place. Linked in place of the original,
+ * the unit's sections differ from the USA DOL only in those three words. */
 inline UnkBulletMotion_80052390 UnkMotionCallback_80051EB4::Call(const UnkLaserHit_80220F14 &hit) const {
     if (function.empty()) {
         return UnkBulletMotion_80052390();
