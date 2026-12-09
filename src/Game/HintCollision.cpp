@@ -256,7 +256,9 @@ static const char *s_brunchLabels[2] = {"Brunch Id", "Brunch Id -> Auto"};
 static const char *s_appearLabels[2] = {"Disappear", "Appear"};
 
 /* The label callback of the descriptor's "form", "X", "Y", "Z", "Brunch", "flag" and "appear"
- * entries: the labels of "X", "Y" and "Z" follow the form last shown (behaviour inferred). */
+ * entries: the labels of "X", "Y" and "Z" follow the form last shown (behaviour inferred). The
+ * tables are indexed without checks: the values must stay in the descriptor's ranges, 0-2 for
+ * "form" (so also the remembered form), 0-7 for "flag" and 0-1 for "appear". */
 static const char *fn_8020751C(UnkParamCursor_800CBC20 *cursor) {
     static s32 s_form = 0;
 
