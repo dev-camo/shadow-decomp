@@ -2480,6 +2480,15 @@ Game/Meteors.cpp:
 	.sbss       start:0x805F0E18 end:0x805F0E48
 	.sdata2     start:0x805F7DD0 end:0x805F7E18
 
+Game/BulletLaser.cpp:
+	.text       start:0x802204FC end:0x80221864
+	.ctors      start:0x804AAED8 end:0x804AAEDC
+	.rodata     start:0x804F1B18 end:0x804F1CB8
+	.data       start:0x80547070 end:0x80547248
+	.sdata      start:0x805EAA30 end:0x805EAA60
+	.sbss       start:0x805F0E48 end:0x805F0E68
+	.sdata2     start:0x805F7E18 end:0x805F7E30
+
 Game/WeaponLaserRifle.cpp:
 	.text       start:0x80221864 end:0x80221E8C
 	.ctors      start:0x804AAEDC end:0x804AAEE0
