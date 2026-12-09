@@ -65,7 +65,8 @@ class UnkParams_80051D10 {
                        const boost::shared_ptr<Weapon::LockonTarget> &target, int arg2,
                        const Fn8040Vector3 &position, const Fn8040Vector3 &direction,
                        const Fn8040Vector3 &arg4);
-    UnkParams_80051D10(const UnkParams_80051D10 &other);
+    /* The copy constructor is implicit: its out-of-line copy follows its first caller, the laser
+     * rifle's ShootAt (USA (GUPE8P) 0x80221790). */
     ~UnkParams_80051D10();
 
     /* 0x00 */ boost::weak_ptr<CharInfo> m_owner;
