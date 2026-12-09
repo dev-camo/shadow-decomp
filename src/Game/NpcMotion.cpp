@@ -92,15 +92,9 @@ void NpcMotion::fn_801FD348(const int *nodeIds) {
                 if (transform == 0) {
                     owned = false;
                 }
-                /* Matching workaround: matrix is the transform's first member, so a null
-                 * transform gives a null matrix here. The original tests the result of
-                 * fn_80415E70 (USA 0x801FD3B0) and stores that same result whether or not it is
-                 * null (0x801FD3C4). Assigning null explicitly on the missing-transform path
-                 * compiles this function to 0xB0 bytes and a conditional expression to 0xBC,
-                 * against the original's 0xA8. Revisit if a well-defined form that stores the
-                 * result unconditionally is found (for example the original return type of
-                 * fn_80415E70). */
-                matrix = &transform->matrix;
+                /* matrix is MotionTransform's first member (CHECK_OFFSETOF in its header), so
+                 * the pointer converts directly and a null transform gives a null matrix. */
+                matrix = reinterpret_cast<Fn8040Matrix34 *>(transform);
                 break;
             }
             }
@@ -161,7 +155,8 @@ void NpcMotion::fn_801FD130(const Fn8040Vector3 &vec) {
  * manager. On the attach path the clone goes to the wrapper's constructor (which dereferences
  * it), the world functions and fn_80038198 without a check, although fn_80457090 can return null;
  * and fn_80169350 must give a world index of 0 to 14, because fn_800593D0 indexes its 15-entry
- * world table without a bounds check. */
+ * world table without a bounds check, and the indexed world must be live when SetClumpWorld adds
+ * the clone to it. */
 Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
     RpClump *clump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), resourceKey, index));
