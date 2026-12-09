@@ -24,9 +24,10 @@ class UnkCounters_8016F5B8 {
 };
 CHECK_SIZEOF(UnkCounters_8016F5B8, 0x18);
 
-/* A count and the frame at which it last changed (placeholder name): fn_8016EF8C adds an amount
- * to field_0x0, keeps it between 0 and 99, stores the word at 0x90 of the global at 0x8057D6A0
- * (the frame count) in field_0x4 and returns field_0x0; fn_8016EF84 returns field_0x0 and
+/* A count and the frame of its last nonzero adjustment (placeholder name). fn_8016EF8C returns
+ * field_0x0 at once for an amount of 0; otherwise it adds the amount, keeps field_0x0 between 0
+ * and 99 (a clamp can leave it unchanged), stores the word at 0x90 of the global at 0x8057D6A0
+ * (the frame count) in field_0x4 and returns field_0x0. fn_8016EF84 returns field_0x0 and
  * fn_8016EF7C field_0x4 (behaviour from their bodies, which all take its address). */
 class UnkCount_8016EF8C {
   public:
