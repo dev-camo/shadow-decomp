@@ -13,6 +13,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/VehicleEffect.h"
@@ -367,7 +368,7 @@ boost::shared_ptr<CharaColliBase> TVehicleBase::fn_801B6350() const {
 
 void TVehicleBase::fn_801B634C() {}
 
-void TVehicleBase::fn_801B6348() {}
+void TVehicleBase::fn_801B6348(UnkProbeIterator_80027374 hit) {}
 
 void TVehicleBase::fn_801B62C4() {
     field_0x70.Set(0);
