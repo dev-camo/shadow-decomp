@@ -54,7 +54,8 @@ MessageTask::~MessageTask() {
  * Otherwise it stores field_0x3C in the message data's field_0x64 and passes the shown record to
  * fn_80049BC0 while the manager's field_0x2C is set (which stores the entry's id in id when it
  * returns an entry), or looks it up with fn_80049E1C and reads the entry's field_0x10 as id without
- * checking the entry for null. Without an entry the shown record ends (field_0x14 = -1). With one,
+ * checking the entry for null: with the manager's field_0x2C clear and a record shown, that record
+ * must resolve to an entry. Without an entry the shown record ends (field_0x14 = -1). With one,
  * the manager's field_0x28 takes the entry's field_0x8, dt is added to the elapsed time and the
  * record ends once the elapsed time reaches the entry's field_0xC (180 when 0) divided by 60. When
  * the record replaced the shown one in this update and id is not negative, the manager's previous

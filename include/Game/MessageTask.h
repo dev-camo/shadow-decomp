@@ -20,7 +20,10 @@ class MessageTask : public Task {
     /* Set when the shown record's first word differs from the previous one; passed to
      * fn_80049BC0 as arg5 (meaning unknown). */
     /* 0x2C */ u8 field_0x2C;
-    /* The entry of the shown record, null when the lookup found none. */
+    /* The entry of the shown record, null when the lookup found none. It points into the message
+     * data's entry table, which Update holds through a shared pointer only for the current update;
+     * a later update compares this entry's field_0x8 before it looks the record up again, so the
+     * table storage must still be valid whenever the cached pointer is reused. */
     /* 0x30 */ UnkMessageEntry_80049BC0 *field_0x30;
     /* The two floats Update passes to fn_80049BC0 (meaning unknown). */
     /* 0x34 */ float field_0x34;
