@@ -306,10 +306,10 @@ void folderPause::fn_800B9B2C() {
 
                         if (fn_80305BE8()) {
                             fn_80049BC0(data.get(), number, lbl_805EF9F4->field_0x34.field_0x0[0],
-                                        0, 0, 0, lbl_805224C8[0], 1.24f * lbl_805224C8[1]);
+                                        0, 0, lbl_805224C8[0], 1.24f * lbl_805224C8[1], 0);
                         } else {
                             fn_80049BC0(data.get(), number, lbl_805EF9F4->field_0x34.field_0x0[0],
-                                        0, 0, 0, lbl_805224C8[0], lbl_805224C8[1]);
+                                        0, 0, lbl_805224C8[0], lbl_805224C8[1], 0);
                         }
                     }
                 }
