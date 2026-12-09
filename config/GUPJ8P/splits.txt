@@ -6149,6 +6149,14 @@ Game/StageActionSaveAction.cpp:
 	.sdata      start:0x805ECD20 end:0x805ECD30
 	.sdata2     start:0x805F97C8 end:0x805F97D8
 
+Game/TGiScoreDisplay.cpp:
+	.text       start:0x802012CC end:0x80202938
+	.rodata     start:0x804ED420 end:0x804EDA30
+	.data       start:0x80542FD8 end:0x80543000
+	.sdata      start:0x805E97E0 end:0x805E97F8
+	.sbss       start:0x805F01E8 end:0x805F0200
+	.sdata2     start:0x805F6E48 end:0x805F6E90
+
 Game/StageActionContinueAction.cpp:
 	.text       start:0x802046B4 end:0x80204AB0
 	.rodata     start:0x804EDCF8 end:0x804EDD30
