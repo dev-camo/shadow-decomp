@@ -2529,6 +2529,14 @@ Game/TGiCommandWindow.cpp:
 	.sbss       start:0x805EFBB0 end:0x805EFBC8
 	.sdata2     start:0x805F6750 end:0x805F67B8
 
+Game/TGiRingChallenge.cpp:
+	.text       start:0x801FFC8C end:0x80200FB0
+	.rodata     start:0x804EC7E0 end:0x804ECD88
+	.data       start:0x80542928 end:0x80542950
+	.sdata      start:0x805E91B8 end:0x805E91D0
+	.sbss       start:0x805EFBC8 end:0x805EFBE0
+	.sdata2     start:0x805F67B8 end:0x805F6820
+
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021AD3C end:0x8021BCF0
 	.rodata     start:0x804F0448 end:0x804F0558
