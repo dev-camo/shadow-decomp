@@ -23,9 +23,11 @@ NpcMotion::NpcMotion(Task *parent, const boost::shared_ptr<Npc> &owner)
 
 NpcMotion::~NpcMotion() {}
 
-/* Calls UnkSlot13, or UnkSlot14 while the owner's fn_80073A20 is true and, while status bit 0x18
- * is set, on every other call; returns true when it called UnkSlot13 (behaviour from the code,
- * as ShadowMotion's fn_800B4754). */
+/* Calls UnkSlot14 when the owner's fn_80073A20 is true, or when status bit 0x18 is set and
+ * incrementing field_0x3EC gives an odd value; otherwise calls UnkSlot13. Returns true when it
+ * called UnkSlot13 (behaviour from the code, as ShadowMotion's fn_800B4754). m_npcOwner must be
+ * non-null. The increment reads field_0x3EC, which no constructor sets (see PlayerMotion.h), so
+ * its value on the bit 0x18 path is an unresolved precondition. */
 bool NpcMotion::fn_801FD4AC() {
     bool slot13 = true;
     if (m_npcOwner->fn_80073A20()) {
@@ -47,8 +49,10 @@ bool NpcMotion::fn_801FD4AC() {
 /* Once fn_80012408 gives 3 for the owner's resource key (loaded, inferred), sets up the derived
  * motion (fn_801ECD34), sets bits 0x47 and 0x46 of the owner's status bits, enters state 0x30 and
  * returns true; returns false until then. m_npcOwner must be non-null and fn_800122D4 must
- * return a live manager. Entering state 0x30 stores it before the virtual fn_8006CB7C runs, which
- * is passed the previous state. */
+ * return a live manager. Only when the previous state is not 0x30 does it store 0x30 in
+ * field_0x42C and then call the virtual fn_8006CB7C with the previous state; the DoomsEye and
+ * EggMonitor overrides then record 0x30 as the previous state (field_0x428) and store the old
+ * state back into field_0x42C. */
 bool NpcMotion::fn_801FD3F0() {
     UnkResourceManager_800122D4 *manager = fn_800122D4();
     if (fn_80012408(manager, fn_80078C4C(m_npcOwner.get())) == 3) {
@@ -67,7 +71,8 @@ bool NpcMotion::fn_801FD3F0() {
 
 /* Points the 14 motion records at their matrices: id -1 is field_0x70, id -2 is field_0xA0, and
  * any other id is the transform of that node of the motion work. For a node without a transform
- * the record gets a null matrix and is marked as not owned. Does nothing without motion work.
+ * the record gets a null matrix and is marked as not owned (the original stores the null result
+ * of fn_80415E70). Does nothing without motion work.
  * nodeIds must hold 14 ids. */
 void NpcMotion::fn_801FD348(const int *nodeIds) {
     if (field_0x3E8 != 0) {
@@ -87,6 +92,14 @@ void NpcMotion::fn_801FD348(const int *nodeIds) {
                 if (transform == 0) {
                     owned = false;
                 }
+                /* Matching workaround: matrix is the transform's first member, so a null
+                 * transform gives a null matrix here. The original tests the result of
+                 * fn_80415E70 (USA 0x801FD3B0) and stores that same result whether or not it is
+                 * null (0x801FD3C4). Assigning null explicitly on the missing-transform path
+                 * compiles this function to 0xB0 bytes and a conditional expression to 0xBC,
+                 * against the original's 0xA8. Revisit if a well-defined form that stores the
+                 * result unconditionally is found (for example the original return type of
+                 * fn_80415E70). */
                 matrix = &transform->matrix;
                 break;
             }
@@ -144,9 +157,11 @@ void NpcMotion::fn_801FD130(const Fn8040Vector3 &vec) {
 /* Loads the clump that fn_8001277C gives for resourceKey and index, clones it, wraps the clone
  * with work, puts it in its world and, when the owner has a motion task at 0x230, passes the
  * clone and that task's parameters (fn_800AA584) to fn_80038198. Returns the wrapper, or null
- * when work or the resource is null. owner must be non-null. The clone goes to the wrapper's
- * constructor (which dereferences it), the world functions and fn_80038198 without a check,
- * although fn_80457090 can return null. */
+ * when work or the resource is null. owner must be non-null and fn_800122D4 must return a live
+ * manager. On the attach path the clone goes to the wrapper's constructor (which dereferences
+ * it), the world functions and fn_80038198 without a check, although fn_80457090 can return null;
+ * and fn_80169350 must give a world index of 0 to 14, because fn_800593D0 indexes its 15-entry
+ * world table without a bounds check. */
 Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
     RpClump *clump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), resourceKey, index));
