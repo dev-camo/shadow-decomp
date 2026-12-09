@@ -6109,6 +6109,14 @@ Game/fn_80353808.cpp:
 	.text       start:0x80354610 end:0x803548F0
 	.rodata     start:0x80513978 end:0x80513990
 	.sbss       start:0x805F1EB0 end:0x805F1EB8
+Game/HintCollision.cpp:
+	.text       start:0x802078A0 end:0x80208980
+	.rodata     start:0x804EE950 end:0x804EEB10
+	.data       start:0x80544F70 end:0x80545250
+	.sdata      start:0x805EA368 end:0x805EA3B0
+	.sbss       start:0x805F0CF8 end:0x805F0D10
+	.sdata2     start:0x805F79F0 end:0x805F7AA0
+
 Game/CrashInfoCtrl.cpp:
 	.text       start:0x80208980 end:0x80209054
 	.rodata     start:0x804EEB10 end:0x804EEBE8
