@@ -3,6 +3,7 @@
 #include "Game/StageActionShowAction.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
+#include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -21,15 +22,6 @@ using Chao::CSD::RCPtr;
 extern "C" {
 /* Returns obj->field_0x0 when non-null, otherwise null; requires obj non-null. */
 TPjsEventActionManager *fn_80348F40(UnkObject_801723E0 *obj);
-}
-
-static inline const char *ResolveCsdName(UnkObject_8003F8D4 *obj, const char *name) {
-    (void)obj;
-    return fn_800C02CC(name);
-}
-
-static inline bool IsScenePaused(const CScene *scene) {
-    return scene->m_paused != 0;
 }
 
 namespace StageAction {

@@ -4,6 +4,7 @@
 #include "Game/CSD/csdm.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
+#include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -23,11 +24,6 @@ using Chao::CSD::RCPtr;
 
 extern "C" {
 void fn_802BEB90(void);
-}
-
-static inline const char *ResolveCsdName(UnkObject_8003F8D4 *obj, const char *name) {
-    (void)obj;
-    return fn_800C02CC(name);
 }
 
 StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_project(0) {
@@ -138,10 +134,6 @@ StageRouteDisplay::~StageRouteDisplay() {
     if (m_project != 0) {
         delete m_project;
     }
-}
-
-static inline bool IsScenePaused(const CScene *scene) {
-    return scene->m_paused != 0;
 }
 
 int StageRouteDisplay::UnkSlot1() {
