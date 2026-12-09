@@ -2393,6 +2393,13 @@ Game/CameraModeFixLookChar.cpp:
 	.sdata      start:0x805EA1A0 end:0x805EA1B8
 	.sdata2     start:0x805F7780 end:0x805F7788
 
+Game/MessageTask.cpp:
+	.text       start:0x801FADB4 end:0x801FC1C4
+	.rodata     start:0x804ECE58 end:0x804ECED0
+	.data       start:0x80543798 end:0x80543828
+	.sdata      start:0x805EA1B8 end:0x805EA1D0
+	.sdata2     start:0x805F7788 end:0x805F77A0
+
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021B0C0 end:0x8021C074
 	.rodata     start:0x804F1518 end:0x804F1628
