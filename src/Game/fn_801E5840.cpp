@@ -22,6 +22,7 @@
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
 #include "Game/StageSequenceManager.h"
+#include "Game/StageTitleTask.h"
 #include "Game/TFogSet.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsCsd.h"
@@ -183,19 +184,6 @@ class UnkObject_8001C5C8 {
     /* 0x9 */ u8 field_0x9[0xC - 0x9];
 };
 CHECK_SIZEOF(UnkObject_8001C5C8, 0xC);
-
-/* The constructor (0x80208D4C) constructs the TPjsCsd and clears the word at 0x54. The TPjsCsd
- * is a member, not a base: the destructor copy (0x801E6858) calls TPjsCsd's destructor without
- * storing a vtable pointer first. */
-class UnkObject_80208D4C {
-  public:
-    UnkObject_80208D4C();
-
-    /* 0x00 */ TPjsCsd field_0x0;
-    /* 0x54 */ u32 field_0x54;
-    /* 0x58 */ u8 field_0x58[0x5C - 0x58];
-};
-CHECK_SIZEOF(UnkObject_80208D4C, 0x5C);
 
 /* An empty class: the static object is one byte without a constructor (placeholder name after
  * its accessor). */
