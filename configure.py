@@ -1072,7 +1072,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_8040CAF8.cpp"),
             Object(Matching, "Game/fn_8040E310.c"),
             Object(Matching, "Game/fn_8040E38C.c"),
-            # Registers/scheduling differ; the literals continue the preceding functions' pool.
+            # The code matches; the literals continue the preceding functions' pool.
             # This one-function unit's 8-aligned pool cannot begin at 0x805F1984 (4 mod 8).
             Object(NonMatching, "Game/fn_80027D5C.cpp", cflags=cflags_game_cpp),
             # The palette object of a scene (CMotionPalette, which owns the palette block
