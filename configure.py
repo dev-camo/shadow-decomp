@@ -4031,13 +4031,16 @@ config.libs = [
             # details). The candidate also carries 149 weak template and library copies (boost
             # shared_ptr, function and bind, the CSD RCPtr functors, std::bad_alloc), their
             # vtables and type records in .data and .sdata, and boost::bind's placeholders _1-_9
-            # with four guard bytes in .sbss (0x31 bytes). The original object has no .sbss; where
-            # the candidate's bodies use these guard bytes, the original's use .sbss at USA
-            # 0x805EFBB4-0x805EFBC8, outside this unit.
-            # .rodata equals the original's first 0x5FD bytes (the original pads to 0x600) and
-            # .sdata2 has the original's bytes. The 41 paired bodies have the original's relocation
-            # offsets and types; their targets are not compared by name, since the compiler-local
-            # and weak symbols have no USA names. Normal builds link the original object.
+            # with four guard bytes in .sbss (0x31 bytes). .rodata equals the original's first 0x5FD
+            # bytes (the original pads to 0x600); .sdata2 has the original's bytes, but the
+            # candidate's section is writable (flags WA against the original's A). The 41 paired
+            # bodies and 12 paired data objects have the original's relocation offsets and types,
+            # and in each region 279 of their 284 relocations reach the original's destination:
+            # 41 of those through the candidate's own weak copies of 20 functions and vtables the
+            # original references outside the unit. The other 5 are SDA references where the
+            # candidate uses its own .sbss objects (the placeholder _1 and four guard bytes) and the
+            # original uses .sbss outside the unit (USA 0x805EFBB0-0x805EFBC8). Normal builds link
+            # the original object.
             Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
