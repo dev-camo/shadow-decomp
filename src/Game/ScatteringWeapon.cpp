@@ -29,10 +29,6 @@ namespace {
  * original initializer is found. */
 static const float s_gravity = UnkStartupFloat_800E2570(-60.0f).value;
 
-/* The upper bound of the turning step (name inferred). It is a variable in .sdata, which
- * fn_800704AC takes by reference. */
-static float s_maxTurnStep = 1.0f;
-
 class Impl : public Task {
   public:
     /* Requires a live task manager from fn_8001C4F8() when called through the creation functions
@@ -40,7 +36,9 @@ class Impl : public Task {
     Impl(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
          const Fn8040Vector3 &velocity, int itemType, int arg4);
     virtual ~Impl();
-    /* Requires m_item to be set (the first test reads its field_0xC without a null check). */
+    /* Requires m_item to be set (the first test reads its field_0xC without a null check). The
+     * constructor sets the finished flag when it gets no item; that Update is then not called for
+     * the task is an assumption about the task manager, not established here. */
     virtual void Update(float dt);
 
     void Move(float dt);
@@ -48,9 +46,13 @@ class Impl : public Task {
     void PutDown();
 
     /* 0x28 */ boost::shared_ptr<Weapon::Item> m_item;
-    /* 0x30 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC68; bit 0 = ground found */
-    /* 0x34 */ Fn8040Vector3 m_landPosition;      /* filled by fn_801BFC68, passed to fn_8011E630 */
-    /* 0x40 */ Fn8040Vector3 m_landDirection;     /* filled by fn_801BFC68, passed to fn_8011E630 */
+    /* Passed to fn_801BFC68, which clears bit 0 and can set it again; Update reads bit 0 as
+     * "ground found" (inferred). */
+    /* 0x30 */ UnkBitFlags_80014E04 m_sweepFlags;
+    /* fn_801BFC68 passes both to fn_801BFDD0, which assigns its probe's hit point and the hit's
+     * vector at 0x20 to them when the probe hits; PutDown passes them to fn_8011E630. */
+    /* 0x34 */ Fn8040Vector3 m_landPosition;
+    /* 0x40 */ Fn8040Vector3 m_landDirection;
     /* 0x4C */ Fn8040Vector3 m_position;
     /* 0x58 */ Fn8040Vector3 m_velocity;
     /* 0x64 */ UnkRotation3 m_rotation;
@@ -133,7 +135,7 @@ void Impl::Move(float dt) {
 
 void Impl::Turn(float dt) {
     float step = 4.0f * dt;
-    step = fn_800704AC(step, s_maxTurnStep);
+    step = fn_800704AC(step, 1.0f);
     m_rotation = fn_8040F16C(&m_rotation, &m_targetRotation, 2, step);
 }
 
@@ -144,7 +146,8 @@ void Impl::PutDown() {
     }
 }
 
-/* The probe's filter: keeps the hits whose flags have none of the bits 0x18 and 0xC0000. */
+/* The probe's predicate: true for records whose flags have none of the bits 0x18 and 0xC0000
+ * (that true keeps the record is inferred). */
 bool IsScatterTarget(const UnkProbeFilterRecord *record) {
     return (record->flags & 0xC0018) == 0;
 }

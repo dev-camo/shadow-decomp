@@ -25,9 +25,10 @@
  * assigns it on some paths (USA (GUPE8P) 0x801C0240, 0x801C02B0 and 0x801C02C0). */
 extern "C" bool fn_801BFC28(void *arg0, Fn8040Vector3 *position, Fn8040Vector3 *movement,
                             UnkBitFlags_80014E04 *flags, int arg4, float radius);
-/* The function fn_801BFC28 calls, with its first two arguments, which fn_801BFC68 passes on to
- * fn_801BFDD0 (the pointer types are inferred from ScatteringWeapon's task, which passes two
- * vector members and later puts its item down at the first, facing the second). */
+/* The function fn_801BFC28 calls, with its first two arguments. fn_801BFC68 passes them on to
+ * fn_801BFDD0, which assigns its probe's hit point to arg0 and the hit's vector at 0x20 to arg1
+ * when the probe hits, skipping a null pointer (behaviour from its body); the vector pointer
+ * types follow from those assignments. */
 extern "C" bool fn_801BFC68(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1, void *arg2,
                             Fn8040Vector3 *position, Fn8040Vector3 *movement,
                             UnkBitFlags_80014E04 *flags, int arg6, float radius);
