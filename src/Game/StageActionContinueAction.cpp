@@ -79,7 +79,7 @@ void ContinueAction::fn_8017458C() {
         break;
     case 1:
         if (m_timer-- < 0) {
-            if (fn_80178B5C(fn_80079808(), 0)->field_0x20 == 0) {
+            if (fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0 == 0) {
                 fn_800CB654(fn_800C9B84());
                 fn_80074470()->fn_80175EEC(11, true);
             } else {

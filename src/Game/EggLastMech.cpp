@@ -447,9 +447,9 @@ void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
 }
 
 /* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1
- * calls field_0xEC's fn_80314004 with 0 when entry 0 of fn_80079808's table exists and its
- * field_0x20 is 0, and with 1 otherwise; with the first word 2 it fires a shot (fn_802FADB4) of
- * field_0xEC's field_0x18 from the frame the second word selects. Events 0x5003 and 0xD004 pass
+ * calls field_0xEC's fn_80314004 with 0 when entry 0 of fn_80079808's table exists and the
+ * count in its field_0x20 is 0, and with 1 otherwise; with the first word 2 it fires a shot
+ * (fn_802FADB4) of field_0xEC's field_0x18 from the frame the second word selects. Events 0x5003 and 0xD004 pass
  * 0x7F2E to field_0xFC's fn_80336B58 for the first word 0x24 (without a test of field_0xFC) and
  * create object 7 (fn_8034DF48) for 0x21. Events without a payload are ignored. */
 void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {

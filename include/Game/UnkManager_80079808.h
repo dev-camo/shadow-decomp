@@ -24,8 +24,19 @@ class UnkCounters_8016F5B8 {
 };
 CHECK_SIZEOF(UnkCounters_8016F5B8, 0x18);
 
+/* A count and the frame at which it last changed (placeholder name): fn_8016EF8C adds an amount
+ * to field_0x0, keeps it between 0 and 99, stores the word at 0x90 of the global at 0x8057D6A0
+ * (the frame count) in field_0x4 and returns field_0x0; fn_8016EF84 returns field_0x0 and
+ * fn_8016EF7C field_0x4 (behaviour from their bodies, which all take its address). */
+class UnkCount_8016EF8C {
+  public:
+    /* 0x0 */ s32 field_0x0;
+    /* 0x4 */ u32 field_0x4;
+};
+CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
+
 /* An entry of the table of 0x4C-byte entries at 0x728 (placeholder name). Four members are
- * mapped: the word at 0xC that fn_8016EEC0 returns, the word at 0x20 that fn_8016EF84 returns, the
+ * mapped: the word at 0xC that fn_8016EEC0 returns, the count at 0x20 that fn_8016EF84 returns, the
  * word at 0x28 that fn_8016F280 returns (the SAVEPOINT gadget reads it for entry 0) and the
  * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
 class UnkEntry_80178B5C {
@@ -44,10 +55,9 @@ class UnkEntry_80178B5C {
     /* 0x18 */ s32 field_0x18;
     /* TGiCommandWindowImpl's draw callback shows it with three digits (meaning unknown). */
     /* 0x1C */ s32 field_0x1C;
-    /* fn_8016EF84 returns it; fn_8016EF8C adds to it. The EggLastMech boss tests it for entry 0
-     * (meaning unknown). */
-    /* 0x20 */ s32 field_0x20;
-    /* 0x24 */ u8 field_0x24[0x28 - 0x24];
+    /* fn_8016EF84 returns its count; fn_8016EF8C adds to it. The EggLastMech boss tests the count
+     * for entry 0, and the continue and time-up actions test it for 0 (meaning unknown). */
+    /* 0x20 */ UnkCount_8016EF8C field_0x20;
     /* 0x28 */ s32 field_0x28; /* fn_8016F280 returns it */
     /* 0x2C */ UnkCounters_8016F5B8 field_0x2C;
     /* TGiCommandWindowImpl sets the frame of the CarMeter scene from 1 less field_0x44 divided
@@ -55,6 +65,7 @@ class UnkEntry_80178B5C {
     /* 0x44 */ float field_0x44;
     /* 0x48 */ float field_0x48;
 };
+CHECK_OFFSETOF(UnkEntry_80178B5C, field_0x20, 0x20);
 CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
 
 /* The object that fn_80079808 returns: a static object (at 0x80575FBC in the USA release) that the
@@ -96,8 +107,8 @@ s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
  * entry that fn_80178B5C returns). */
 s32 fn_8016EEC8(const UnkEntry_80178B5C *entry);
 s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
-/* Returns *value (behaviour from its body). */
-s32 fn_8016EF84(const s32 *value);
+/* Returns the count's field_0x0 (behaviour from its body). */
+s32 fn_8016EF84(const UnkCount_8016EF8C *count);
 /* Returns at once when amount is 0. Otherwise adds amount to field_0x0[index] when index is 0 to
  * 2, then, for any index, copies the word at 0x90 of the global at 0x8057D6A0 into
  * field_0xC[index] (behaviour inferred from its body). The attack callback of FallBuildingHolder
