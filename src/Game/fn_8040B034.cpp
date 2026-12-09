@@ -178,15 +178,18 @@ void fn_8040B8C0(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion) {
 }
 
 void fn_8040B884(Fn8040Matrix34 *matrix, float angle) {
-    *matrix *= fn_8040B1B0(angle);
+    const Fn8040Matrix34 &rotation = fn_8040B1B0(angle);
+    fn_8040BAC4(matrix, &rotation);
 }
 
 void fn_8040B848(Fn8040Matrix34 *matrix, float angle) {
-    *matrix *= fn_8040B138(angle);
+    const Fn8040Matrix34 &rotation = fn_8040B138(angle);
+    fn_8040BAC4(matrix, &rotation);
 }
 
 void fn_8040B80C(Fn8040Matrix34 *matrix, float angle) {
-    *matrix *= fn_8040B0C0(angle);
+    const Fn8040Matrix34 &rotation = fn_8040B0C0(angle);
+    fn_8040BAC4(matrix, &rotation);
 }
 
 void fn_8040B790(Fn8040Matrix34 *matrix, const Fn8040Vector3 &scale) {
