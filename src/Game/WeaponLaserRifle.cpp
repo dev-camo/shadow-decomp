@@ -23,7 +23,8 @@ const int kLaserRifleType = 0x19;
 
 class LaserRifle : public Weapon::WeaponLaserBase {
   public:
-    LaserRifle(const boost::weak_ptr<CharInfo> &owner, const UnkWeaponModelDesc_8006465C *modelDesc);
+    LaserRifle(const boost::weak_ptr<CharInfo> &owner,
+               const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~LaserRifle();
     virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -63,7 +64,7 @@ const int s_itemNumbers[2] = {0x2328, 0x801};
 const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
 
 LaserRifle::LaserRifle(const boost::weak_ptr<CharInfo> &owner,
-                     const UnkWeaponModelDesc_8006465C *modelDesc)
+                       const UnkWeaponModelDesc_8006465C *modelDesc)
     : Weapon::WeaponLaserBase(owner, kLaserRifleType) {
     field_0x18 = 6;
     field_0x1C = new UnkWeaponModel_800631FC(owner, modelDesc);
@@ -86,11 +87,16 @@ void LaserRifle::Update(float dt) {
     fn_800632A0(field_0x1C, dt);
 }
 
-/* Shoot, ShootAt, Fire, and PlayShotEffects require a non-null field_0x1C with usable frame 0
- * storage (fn_80063234(field_0x1C, 0)), a live sound manager from fn_80053164() (passed directly
- * to fn_801D53C4), and valid borrowed time-scale float storage from fn_8005E418(m_owner) for as
- * long as the created effect updates (a live m_owner requires readable storage at field_0x60 + 1;
- * an expired m_owner falls back to global storage at lbl_8057D6A0.field_0x1C). */
+/* Shoot and ShootAt build the shot's parameters, copy field_0x3C into them and pass them to Fire.
+ * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for
+ * type 0x19 and its creation function exist; whatever happens there, Fire then requests the sound
+ * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
+ * non-null field_0x1C with usable frame 0 storage (fn_80063234(field_0x1C, 0)) and a live sound
+ * manager from fn_80053164() (passed directly to fn_801D53C4). The effect that fn_8005E418 creates
+ * borrows its time-scale float from fn_8005E4B8(m_owner): for a live owner, the float 4 bytes into
+ * the object that the word at 0x60 of the owner's character info points to; for an expired owner,
+ * the global one 0x1C bytes into lbl_8057D6A0. Nothing keeps that object alive, so its float must
+ * stay valid for as long as the effect is updated. */
 float LaserRifle::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     params.field_0x38 = field_0x3C;
