@@ -4042,6 +4042,7 @@ config.libs = [
             # where the original references the same functions and vtables outside the unit.
             # Normal builds link the original object.
             Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TGiRingChallenge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecWakka.cpp", cflags=cflags_game_cpp),
