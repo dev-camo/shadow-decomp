@@ -37,9 +37,9 @@ using Chao::CSD::RCPtr;
  *   is.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is
  *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
- * - The constructor leaves the windows' field_0x14 unset, as the original does: Update adds the
- *   frame time to whatever the allocation held until UpdateWindow first resets it. No function
- *   reads it.
+ * - The constructor leaves the windows' field_0x14 unset, as the original does: Update reads it
+ *   to add the frame time, so it can be read before UpdateWindow first resets it. No other code
+ *   uses the accumulated value.
  * - Update and the draw callback require a live fn_80079808() manager. In two-player play its
  *   entries 0 and 1 and both projects must be non-null; otherwise entry 0 and project 0 are used.
  *   Update reads the window scenes "Weapon" and "Car_BCom" only after checking them, but the
@@ -62,8 +62,8 @@ class TGiCommandWindowImpl {
          * loop). */
         /* 0x00 */ Patterns patterns[2];
         /* 0x10 */ bool open;
-        /* Set to 0 while the window scene plays; Update adds the frame time to it. No function of
-         * the class reads it. */
+        /* Set to 0 while the window scene plays; Update adds the frame time to it. No other code
+         * uses the accumulated value. */
         /* 0x14 */ float field_0x14;
     };
 
