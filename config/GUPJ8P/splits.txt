@@ -1674,6 +1674,12 @@ Game/fn_801B982C.cpp:
 	.rodata     start:0x804CE8E8 end:0x804CEA08
 	.bss        start:0x805816D8 end:0x805816E8
 
+Game/fn_801BFB70.cpp:
+	.text       start:0x801BFED4 end:0x801C0930
+	.ctors      start:0x804AA3FC end:0x804AA400
+	.sbss       start:0x805EFE70 end:0x805EFE78
+	.sdata2     start:0x805F6148 end:0x805F6170
+
 Game/VehicleResource.cpp:
 	.text       start:0x801C0930 end:0x801C0E44
 	.rodata     start:0x804CEEB8 end:0x804CEEF8
