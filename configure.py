@@ -2192,6 +2192,7 @@ config.libs = [
             # Constructor temporary cleanup and literal/weak metadata layout differ.
             Object(NonMatching, "Game/ElecRollHexa.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WatchCamera.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ScatteringWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseShield.cpp", cflags=cflags_game_cpp),
             # 72 of the 73 functions have identical instructions and relocations once the weak and
             # local copies the linker discards are removed and local symbols are paired by the data

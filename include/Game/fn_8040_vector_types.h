@@ -637,6 +637,11 @@ extern "C" UnkRotation3 fn_8040F364(const Fn8040Vector3 &forward, const Fn8040Ve
  * (0x800AC5AC) passes a member. */
 extern "C" Fn8040Vector2 fn_8040F664(const Fn8040Vector3 &direction);
 
+/* The rotation vector (angles.x, angles.y, 0): pitch and yaw with a zero roll (behaviour from its
+ * body, USA (GUPE8P) 0x800576CC; the by-value result and the reference are inferred, the code is
+ * that of pointer parameters). */
+extern "C" UnkRotation3 fn_800576CC(const Fn8040Vector2 &angles);
+
 /* The matrix's rotation applied to vector, without the translation, returned by value
  * (inferred). The const references are inferred too: the ELEC_SEARCHLIGHT and HEALING_UNIT
  * gadgets build the vector in a stack slot below the result's, where this compiler places an

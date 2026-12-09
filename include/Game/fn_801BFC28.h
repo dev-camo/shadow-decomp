@@ -4,11 +4,11 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 
-/* Passes 0, 0 and its arguments to USA (GUPE8P) fn_801BFC68 (0x801BFC68; Japan's fn_801BFC68 is a
- * different function), which clears bit 0 of flags, reads bit 1, passes position and movement on to
- * its own tests and can set bit 0 again (behaviour inferred from the bodies; what the tests do and
- * the original name are unknown). The HEALING_UNIT gadget's unit passes 0 for arg0 and arg4, the
- * address of a copy of its previous position, its movement since then and 10 for radius;
+/* Passes 0, 0 and its arguments to USA (GUPE8P) fn_801BFC68 (0x801BFC68; Japan (GUPJ8P) 0x801BFFCC,
+ * PAL (GUPP8P) 0x801C0008), which clears bit 0 of flags, reads bit 1, passes position and movement
+ * on to its own tests and can set bit 0 again (behaviour inferred from the bodies; what the tests
+ * do and the original name are unknown). The HEALING_UNIT gadget's unit passes 0 for arg0 and arg4,
+ * the address of a copy of its previous position, its movement since then and 10 for radius;
  * fn_802CB9F0 passes its own object as arg0, whose pointee type is not established. The parameter
  * types, names and pointer spellings are inferred.
  *
@@ -25,5 +25,11 @@
  * assigns it on some paths (USA (GUPE8P) 0x801C0240, 0x801C02B0 and 0x801C02C0). */
 extern "C" bool fn_801BFC28(void *arg0, Fn8040Vector3 *position, Fn8040Vector3 *movement,
                             UnkBitFlags_80014E04 *flags, int arg4, float radius);
+/* The function fn_801BFC28 calls, with its first two arguments, which fn_801BFC68 passes on to
+ * fn_801BFDD0 (the pointer types are inferred from ScatteringWeapon's task, which passes two
+ * vector members and later puts its item down at the first, facing the second). */
+extern "C" bool fn_801BFC68(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1, void *arg2,
+                            Fn8040Vector3 *position, Fn8040Vector3 *movement,
+                            UnkBitFlags_80014E04 *flags, int arg6, float radius);
 
 #endif
