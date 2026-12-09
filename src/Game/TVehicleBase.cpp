@@ -40,8 +40,10 @@ namespace Vehicle {
 /* The object that a vehicle keeps at 0x98: the vehicle type, two floats that fn_801B6510 keeps
  * the second of between 0 and the first, the vehicle, its two collision probes, its command unit
  * and the time without a rider (names inferred). The constructor leaves m_vehicle and m_idleTime
- * unset: fn_801B6958 stores the vehicle and fn_801B6254 clears the time before it sets bit 2 of
- * the vehicle's field_0x70, which the task's update tests before it reads the time. */
+ * unset. fn_801B6958 stores the vehicle. The task's update reads the time only when bit 2 of the
+ * vehicle's field_0x70 is set and there is no rider, so the time must be cleared before such an
+ * update runs: fn_801B6254 sets bit 2 and then clears the time in the same call, and any other code
+ * that sets bit 2 has to clear the time as well. */
 class VehicleBaseImpl {
   public:
     explicit VehicleBaseImpl(int type);
@@ -66,8 +68,10 @@ class VehicleBaseImpl {
      * Matching workaround: an inline member. fn_801B6958 calls the scoped pointer's operator-> out
      * of line where it stores the vehicle (the copy at 0x801B69B8, right after it), which this
      * compiler does only for the object of an inline call that is a whole statement; a plain
-     * member store expands operator-> in place (fn_801B6958 0x5C bytes against 0x60). Revisit if
-     * the original setter is identified. */
+     * member store expands operator-> in place (fn_801B6958 0x5C bytes against 0x60). The direct
+     * forms through operator->, get(), operator* and a named operator->() result all give 0x5C
+     * and no out-of-line copy. CharInfo::SetField0x60 is an inline setter of the same kind.
+     * Revisit if the original setter is identified. */
     void SetVehicle(TVehicleBase *vehicle) {
         m_vehicle = vehicle;
     }
@@ -83,6 +87,10 @@ class VehicleBaseImpl {
 };
 CHECK_SIZEOF(Vehicle::VehicleBaseImpl, 0x2C);
 
+/* The command unit is dereferenced right after its allocation, which must succeed. Its handler
+ * holds this object's raw pointer, so the unit must not dispatch a command after this object is
+ * destroyed (copies of m_unit included), and fn_801B6958 must have stored the vehicle before the
+ * first dispatch (see OnCommand). */
 VehicleBaseImpl::VehicleBaseImpl(int type) : m_type(type), field_0x4(0.0f), field_0x8(0.0f) {
     m_unit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_unit->m_handler.field_0x0 =
@@ -487,8 +495,8 @@ bool TVehicleBase::fn_801B5EE4(float radius) {
     return true;
 }
 
-/* vehicle must hold a vehicle: the constructor and every member except fn_801B5CE8 dereference
- * m_vehicle unchecked. The Vehicle::Effect is kept by the task tree under this task, not here;
+/* vehicle must hold a vehicle: the constructor and every member except fn_801B5CE8 (which tests
+ * it) and fn_801B5D1C (which only stores the task's own float) dereference m_vehicle unchecked. The Vehicle::Effect is kept by the task tree under this task, not here;
  * when its allocation fails, no effect task is made. field_0x34 is left unset. */
 VehicleTask::VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
     : Task(parent), m_vehicle(vehicle), field_0x30(-1.0f) {
@@ -520,12 +528,14 @@ void VehicleTask::fn_801B5CE8() {
     }
 }
 
-/* Updates the vehicle with the float that its field_0x60 points to, which must be readable. A
- * vehicle with bit 3 set and no rider finishes the task once field_0x30 is positive and no player
- * is within that distance. With bit 2 set, the time without a rider counts while fn_801B6234
- * allows it: from lbl_805E84D8 the vehicle's fn_801B6220 is called (unless fn_801B6214), from
- * lbl_805E84DC the task finishes; a rider calls fn_801B621C (when fn_801B6214) and resets the
- * time. */
+/* Updates the vehicle with the float that its field_0x60 points to, which must be readable (see
+ * TVehicleBase::fn_801B67CC). A vehicle with bit 3 set and no rider finishes the task once
+ * field_0x30 is positive and no player is within that distance; this exit takes precedence, and
+ * only when it is not taken is bit 2 tested. With bit 2 set and no rider, the time without a rider
+ * counts while fn_801B6234 allows it: at lbl_805E84DC (30) or more the task is marked finished; from
+ * lbl_805E84D8 (25) up to but excluding lbl_805E84DC the vehicle's fn_801B6220 is called unless
+ * fn_801B6214 is true. With bit 2 set and a rider, fn_801B621C is called when fn_801B6214 is true
+ * and the time is reset. The time must have been cleared before (see VehicleBaseImpl). */
 void VehicleTask::Update(float dt) {
     m_vehicle->Update(*m_vehicle->field_0x60);
 
