@@ -2408,6 +2408,14 @@ Game/PlayerBehaviorFirstMeet.cpp:
 	.sbss       start:0x805F0C38 end:0x805F0C58
 	.sdata2     start:0x805F77A0 end:0x805F77A8
 
+Game/EggMonitorMotion.cpp:
+	.text       start:0x801FD98C end:0x801FE24C
+	.ctors      start:0x804AAE6C end:0x804AAE70
+	.rodata     start:0x804ED188 end:0x804ED2B0
+	.data       start:0x805438D8 end:0x805439B0
+	.sdata      start:0x805EA210 end:0x805EA238
+	.sdata2     start:0x805F77C0 end:0x805F77D8
+
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021B0C0 end:0x8021C074
 	.rodata     start:0x804F1518 end:0x804F1628
