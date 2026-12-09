@@ -368,7 +368,7 @@ boost::shared_ptr<CharaColliBase> TVehicleBase::fn_801B6350() const {
 
 void TVehicleBase::fn_801B634C() {}
 
-void TVehicleBase::fn_801B6348(UnkProbeIterator_80027374 hit) {}
+void TVehicleBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {}
 
 void TVehicleBase::fn_801B62C4() {
     field_0x70.Set(0);
