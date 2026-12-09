@@ -18,7 +18,7 @@ class MessageTask : public Task {
     /* The time since the shown record started; Update adds dt each frame. */
     /* 0x28 */ float field_0x28;
     /* Set when the shown record's first word differs from the previous one; passed to
-     * fn_80049BC0 as arg5 (meaning unknown). */
+     * fn_80049BC0 as its last argument, arg7, after both floats (meaning unknown). */
     /* 0x2C */ u8 field_0x2C;
     /* The entry of the shown record, null when the lookup found none. It points into the message
      * data's entry table, which Update holds through a shared pointer only for the current update;
