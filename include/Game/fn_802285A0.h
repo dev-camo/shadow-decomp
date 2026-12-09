@@ -5,10 +5,11 @@
 #include "layout_check.h"
 
 /* A 0x2C-byte record of the character table at 0x804F1834 (placeholder name), defined in
- * Game/fn_802285A0.cpp. The users read: the id at 0x0 (fn_802285A0), the three floats at 0xC that
- * NpcControlFlyType's constructor copies, and the belt's effect id at 0x1C and the three
- * components of its colour at 0x20 (Game/PlayerEffect.cpp). The other fields are typed from the
- * table's values only (meanings unknown). */
+ * Game/fn_802285A0.cpp. The users read: the id at 0x0 (fn_802285A0), the byte at 0xA that
+ * Player::Behavior::Fall tests, the three floats at 0xC that NpcControlFlyType's constructor
+ * copies, and the belt's effect id at 0x1C and the three components of its colour at 0x20
+ * (Game/PlayerEffect.cpp). The other fields are typed from the table's values only (meanings
+ * unknown). */
 struct UnkCharacterRecord_804F1834 {
     /* 0x00 */ s32 field_0x0;
     /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
@@ -16,6 +17,7 @@ struct UnkCharacterRecord_804F1834 {
     /* Four bytes of 0 or 1 (the last one is always 0). */
     /* 0x08 */ u8 field_0x8;
     /* 0x09 */ u8 field_0x9;
+    /* Player::Behavior::Fall shows its trail effect (id field_0x1C) only when this byte is set. */
     /* 0x0A */ u8 field_0xA;
     /* 0x0B */ u8 field_0xB;
     /* 0x0C */ float field_0xC;

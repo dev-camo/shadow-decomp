@@ -122,6 +122,7 @@ struct UnkPlayerRecord_800A2FC8 {
 
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* A flag word; Player::Behavior::Fall tests bit 0 (0x80080A54 in USA (GUPE8P)). */
     /* 0x18 */ u32 field_0x18;
     /* 0x1C */ s32 field_0x1C;
     /* 0x20 */ float field_0x20;
@@ -252,6 +253,9 @@ class PlayerBase : public PlayerObject {
     void SetField0x274(float value) {
         field_0x274 = value;
     }
+    /* Returns field_0x274 (name unknown; out of line at 0x8007E514 in USA (GUPE8P), where
+     * Player::Behavior::Fall calls it through the smart pointer's operator->). */
+    float fn_8007E514();
 
     /* 0x068 */ u8 field_0x68[0x74 - 0x68];
     /* The motion task dispatches its decoded events through this callback. */
@@ -595,6 +599,19 @@ void fn_800791BC(Player::PlayerBase *player);
  * vectors at 0x18 and 0xE8 (fn_8040CF90) is not greater than or equal to 0.0f (behaviour from
  * its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
+/* Returns a float derived from the record at player->field_0x278: when its byte at 0x24 is set,
+ * fn_8000A980 of the dot product of player->field_0x18 and the record's vector at 0xC divided by
+ * the float at 0x805EE504, otherwise the constant at 0x805F29A4; either way multiplied by the float
+ * at 0x805EE500 (USA (GUPE8P) addresses; behaviour from its body, meaning unknown). player and
+ * player->field_0x278 must be non-null (unchecked). */
+float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
+/* Searches around player for a hold point (Player::Behavior::Fall then requests behaviour 0xC
+ * with the results); returns whether one was found and then fills out0, out1 and target (meaning
+ * of the outputs inferred only from that use). offsets->x is added to player->field_0x274 to scale
+ * fn_800796DC's vector, and offsets->y scales the vector at 0xE8. player must be non-null
+ * (unchecked). */
+bool fn_80097EB0(Fn8040Vector3 *out0, Fn8040Vector3 *out1, boost::weak_ptr<CharInfo> *target,
+                 const boost::shared_ptr<Player::PlayerBase> &player, const Fn8040Vector2 *offsets);
 /* Returns at once when player->field_0x54 is negative. When bit 0x20 of the bit set at 0xA8 is set,
  * passes player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
  * unchecked); when bit 0x24 or bit 1 of field_0x214 is set, or fn_80178B5C finds no entry, does

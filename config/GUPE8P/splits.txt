@@ -199,6 +199,15 @@ Game/PlayerBehaviorExternalControl.cpp:
 	.data       start:0x805205A0 end:0x805205E0
 	.sdata      start:0x805E41D0 end:0x805E41F0
 
+Game/PlayerBehaviorFall.cpp:
+	.text       start:0x800805DC end:0x80081030
+	.ctors      start:0x804A9CB4 end:0x804A9CB8
+	.rodata     start:0x804AFDD0 end:0x804AFE60
+	.data       start:0x805205E0 end:0x80520628
+	.sdata      start:0x805E41F0 end:0x805E4218
+	.sbss       start:0x805EE3E8 end:0x805EE3F0
+	.sdata2     start:0x805F25E8 end:0x805F2610
+
 Game/PlayerBehaviorHomingJump.cpp:
 	.text       start:0x80086798 end:0x80086BF4
 	.rodata     start:0x804B0470 end:0x804B0518
