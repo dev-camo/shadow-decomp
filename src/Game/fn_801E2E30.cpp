@@ -454,7 +454,8 @@ extern "C" int fn_801E333C(const TPauseManager *manager) {
         if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E33B8, USA). */
             UnkObject_800BB74C *route = fn_800BB74C();
-            route->field_0x0.field_0x30.field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
+            route->field_0x0.field_0x30.field_0x70 =
+                fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
             fn_80074470()->fn_80175EEC(10, true);
         } else {
             fn_80074470()->fn_80175EEC(0x10, true);
@@ -511,7 +512,8 @@ extern "C" int fn_801E3120(TPauseManager *manager) {
         if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E3194, USA). */
             UnkObject_800BB74C *route = fn_800BB74C();
-            route->field_0x0.field_0x30.field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
+            route->field_0x0.field_0x30.field_0x70 =
+                fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
             fn_80074470()->fn_80175EEC(10, true);
         } else {
             fn_80074470()->fn_80175EEC(0x10, true);

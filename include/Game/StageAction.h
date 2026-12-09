@@ -135,7 +135,7 @@ class GoalAction : public IAction {
      * lbl_8057D6A0.field_0xA8.field_0x4 must be in 0..0x3A (indexes 59 rows unchecked),
      * m_missionType must be in 0..2 when field_0xA8.field_0x9 == 0, and lbl_8057D6A0.field_0x94
      * must be finite with a truncated value fitting in s32 for UnkGameTime_801E45A4(float); paths
-     * reading fn_80178B5C(fn_80079808(), 0)->field_0x20 require a non-null entry 0. */
+     * reading fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0 require a non-null entry 0. */
     void fn_80204D00(); /* 0x80204D00 */
 
     /* 0x04 */ s32 m_timer;         /* name inferred; countdown/elapsed ticks */
@@ -193,7 +193,7 @@ class ContinueAction : public IAction {
 
     /* State 0: once fn_80044E10() == 1, clears messages/effects/owners/switch counter and enters
      * state 1 (m_timer = 2).
-     * State 1: after countdown, if fn_80178B5C(fn_80079808(), 0)->field_0x20 == 0 (requires entry 0
+     * State 1: after countdown, if fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0 == 0 (requires entry 0
      * non-null) requests action 11; otherwise resets stage state (including fn_8006D6A8()->fn_8016DF7C()
      * on USA), respawns players (0..1), and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
@@ -329,7 +329,7 @@ class TimeupAction : public IAction {
     /* Indexes lbl_804C4A18[0x3B] unchecked with lbl_8057D6A0.field_0xA8.field_0x4 (must be in
      * 0..0x3A) and requests action 14 when bit 2 of field_0x8 is set; otherwise counts down
      * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10() == 1
-     * requests action 11 when fn_80178B5C(fn_80079808(), 0)->field_0x20 == 0 (requires entry 0
+     * requests action 11 when fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0 == 0 (requires entry 0
      * non-null) or action 7 otherwise. */
     virtual void fn_8017458C(); /* 0x80351BDC */
 

@@ -470,7 +470,8 @@ void GoalAction::fn_80204D00() {
     UnkObject_801E5614 *data = &save->field_0x0.field_0x30;
     if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
         if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) != 0) {
-            lbl_8057D6A0.field_0xCC.field_0x5C = fn_80178B5C(fn_80079808(), 0)->field_0x20;
+            lbl_8057D6A0.field_0xCC.field_0x5C =
+                fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
         } else {
             data->field_0x4[data->field_0x0] = lbl_8057D6A0.field_0xA8.field_0x4;
             data->field_0x0++;
@@ -486,12 +487,12 @@ void GoalAction::fn_80204D00() {
                     data->field_0x74.fn_801E5810(i);
                 }
             }
-            data->field_0x64 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
+            data->field_0x64 = fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
         }
     }
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         data->field_0x6C++;
-        data->field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20;
+        data->field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
     } else {
         int slot = (lbl_8057D6A0.field_0xA8.field_0x9 != 0) ? 1 : m_missionType;
         UnkRecord_801E5684 *stageRec =
