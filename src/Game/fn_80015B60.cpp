@@ -12,9 +12,6 @@ extern "C" {
 /* Arc tangent of x returning float (behaviour inferred). */
 float fn_8000F3F8(float x);
 
-/* Copies RwMatrix right/up/at/pos into a row-major Fn8040Matrix34 (both pointers must be
- * non-null). */
-void fn_80016414(Fn8040Matrix34 *dst, const RwMatrix *src);
 /* Law-of-cosines angle between sides a and b opposite side c (a * b must be non-zero; original
  * performs an unchecked division). */
 float fn_800162AC(float a, float b, float c, int flip);

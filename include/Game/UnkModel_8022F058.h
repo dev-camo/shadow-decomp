@@ -1,12 +1,34 @@
 #ifndef GAME_UNKMODEL_8022F058_H
 #define GAME_UNKMODEL_8022F058_H
 
+#include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/function.hpp"
+#include "boost/scoped_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct Unk801A35ACParameters;
+
 namespace Vehicle {
 class TVehicleBase;
+
+/* The argument of the callback that UnkModel_8022F058 calls for each event of its motions (type
+ * name from the RTTI of the walker model's callback binder, which binds a member of
+ * Vehicle::WalkerModelImpl taking it by reference). The model builds it from the event's id and
+ * payload pointer (USA (GUPE8P) 0x8022F91C-0x8022F930); member names are inferred. */
+struct MotionEventArgs {
+    MotionEventArgs(u16 id, void *data) : field_0x0(id), field_0x4(data) {}
+
+    /* 0x0 */ u16 field_0x0;
+    /* 0x4 */ void *field_0x4;
+};
+/* Checks the accessed view; the full extent of the type is unknown. */
+CHECK_SIZEOF(MotionEventArgs, 0x8);
+
+typedef boost::function1<void, MotionEventArgs &> MotionEventCallback;
+CHECK_SIZEOF(MotionEventCallback, 0xC);
+
 } // namespace Vehicle
 
 /* The descriptor records that UnkModel_8022F058's constructor reads (placeholder names, after the
@@ -38,16 +60,6 @@ struct UnkModelGroup_804CD5D0 {
 };
 CHECK_SIZEOF(UnkModelGroup_804CD5D0, 0x14);
 
-/* Three values for one motion (0xC bytes): when the motion changes, the model passes the entry for
- * the new motion to the owner's character in a command, adding the descriptor's resource offset to
- * each value that is not negative. */
-struct UnkModelCommand_804CD558 {
-    /* 0x0 */ s32 field_0x0;
-    /* 0x4 */ s32 field_0x4;
-    /* 0x8 */ s32 field_0x8;
-};
-CHECK_SIZEOF(UnkModelCommand_804CD558, 0xC);
-
 /* The model descriptor (0x1C bytes). field_0x00/field_0x04 are the clumps and their count;
  * field_0x08/field_0x0C are frame ids of the first clump and their count, which the model looks
  * up. field_0x10 has one command entry per motion; it may be null (no commands). The model keeps
@@ -67,24 +79,46 @@ struct UnkModelDesc_804CD5E4 {
 };
 CHECK_SIZEOF(UnkModelDesc_804CD5E4, 0x1C);
 
-/* Opaque 0x4-byte inner vehicle model wrapper (placeholder name; constructor 0x8022F058,
- * destructor 0x8022EF9C). Its methods forward through a 0x6C-byte inner object at 0x0. */
+/* A vehicle model (placeholder name; the original class is unknown): the clumps, motions and
+ * frames that a descriptor lists, owned through a 0x6C-byte implementation object (defined in
+ * UnkModel_8022F058.cpp, with the code). Its methods forward to that object. */
 class UnkModel_8022F058 {
   public:
-    UnkModel_8022F058(Vehicle::TVehicleBase *owner, int arg1, const UnkModelDesc_804CD5E4 *desc);
+    class Impl;
+
+    /* Builds the model from desc with the resources under resourceKey; owner must outlive it. */
+    UnkModel_8022F058(Vehicle::TVehicleBase *owner, int resourceKey,
+                      const UnkModelDesc_804CD5E4 *desc);
     ~UnkModel_8022F058();
 
-    void fn_8022EC24(int arg0);
+    /* Keeps parameters (not a copy); every update copies them into the model's own parameters,
+     * which its clumps use, so they must stay alive until a later call replaces them. Null stops
+     * the copying and sets the first two values of field_0x10 of the model's parameters to 1.0
+     * (behaviour from USA (GUPE8P) 0x8022FB20 and 0x80230030). */
+    void fn_8022EC24(const Unk801A35ACParameters *parameters);
+    /* Whether the first clump's motion has ended: false when the first clump has no motion
+     * (behaviour from 0x8022FB54). */
     bool fn_8022EC48();
     void fn_8022EC6C();
     void fn_8022EC90();
-    float fn_8022EEC4();
+    /* Returns the implementation object (an out-of-line member at USA (GUPE8P) 0x8022ECB4; its
+     * only caller is fn_8022EF0C, while the other methods use m_impl directly). */
+    Impl *fn_8022ECB4() const;
+    /* Empties the motion event callback. */
+    void fn_8022ECBC();
+    /* Sets the motion event callback to a copy of callback. */
+    void fn_8022ED14(const Vehicle::MotionEventCallback &callback);
+    /* The current frame of the first clump's motion, or 0.0 when it has none. */
+    float fn_8022EEC4() const;
+    /* The matrix of the frame at index in the descriptor's frame list; index is not checked. */
     Fn8040Matrix34 *fn_8022EEE8(int index);
-    void fn_8022EF30(int anim, float blend);
+    /* The index of the current motion. */
+    int fn_8022EF0C();
+    void fn_8022EF30(int motion, float blend);
     void fn_8022EF54(float dt);
     void fn_8022EF78(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
 
-    /* 0x0 */ void *field_0x0;
+    /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 };
 CHECK_SIZEOF(UnkModel_8022F058, 0x4);
 

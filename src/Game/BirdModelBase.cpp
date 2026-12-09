@@ -233,8 +233,8 @@ void BirdModelBase::fn_802C8F3C() {
     m_impl->fn_802C94A4();
 }
 
-void BirdModelBase::fn_802C8F14(int arg0) {
-    m_impl->m_model->fn_8022EC24(arg0);
+void BirdModelBase::fn_802C8F14(const Unk801A35ACParameters *parameters) {
+    m_impl->m_model->fn_8022EC24(parameters);
 }
 
 } // namespace BirdBase
