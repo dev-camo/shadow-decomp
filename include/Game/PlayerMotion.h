@@ -119,9 +119,9 @@ class PlayerMotion : public Task {
     /* 0x3E8 */ _stMtnPlayWork *field_0x3E8;
     /* Neither PlayerMotion's constructor nor ShadowMotion's sets field_0x3EC, and the only stores
      * with displacement 0x3EC into a motion task are increments that read it first: ShadowMotion at
-     * USA (GUPE8P) 0x800B47B0, and the unrecovered fn_801FD4AC at 0x801FD508, whose object has
-     * PlayerMotion's layout but reads its owner from 0x458. What sets it before the first increment is
-     * unrecovered, so its starting value is an unresolved precondition. */
+     * USA (GUPE8P) 0x800B47B0, and Player::Npc::NpcMotion::fn_801FD4AC (Game/NpcMotion.cpp) at
+     * 0x801FD508. What sets it before the first increment is unrecovered, so its starting value
+     * is an unresolved precondition. */
     /* 0x3EC */ unsigned int field_0x3EC;
     /* 0x3F0 */ int field_0x3F0;
     /* 0x3F4 */ Unk801A35ACParameters field_0x3F4;
