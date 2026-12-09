@@ -23,8 +23,8 @@ struct WindowText {
     /* 0x04 */ int y;
     /* 0x08 */ float scaleX;
     /* 0x0C */ float scaleY;
-    /* 0x10 */ UnkDigitFont_800BCF50::Color colors[4];
-    /* 0x50 */ float z; /* passed to UnkDigitFont_800BCF50::fn_800BCB2C, which does not read it */
+    /* 0x10 */ TGiNumberDisplay::Color colors[4];
+    /* 0x50 */ float z; /* passed to TGiNumberDisplay::fn_800BCB2C, which does not read it */
     /* 0x54 */ float spacing;
     /* 0x58 */ int field_0x58; /* 1 in both entries; no code reads it */
 };

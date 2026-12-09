@@ -1,8 +1,8 @@
-/* UnkDigitFont_800BCF50: draws strings of digits with 2D immediate mode quads cut from one
- * texture. The original file name is unknown (the file holds no strings and the class has no type
- * record), so the unit is named after its first function. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
-#include "Game/UnkDigitFont_800BCF50.h"
+/* TGiNumberDisplay (class name from the type record of its shared_ptr counted base; see the
+ * header): draws strings of digits with 2D immediate mode quads cut from one texture. File name
+ * inferred from the class (the file holds no strings). Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
+#include "Game/TGiNumberDisplay.h"
 #include <cstring>
 
 /* A byte that is 1 in the executable's data; TPjsCsd's fn_8003FDF4 draws its project only while
@@ -16,15 +16,15 @@ static RwTexture **s_foundTexture;
 
 static RwTexture *FindTextureCallback(RwTexture *texture, void *data);
 
-UnkDigitFont_800BCF50::UnkDigitFont_800BCF50() {
+TGiNumberDisplay::TGiNumberDisplay() {
     m_raster = NULL;
     memset(&m_style, 0, sizeof(m_style));
     memset(m_vertices, 0, sizeof(m_vertices));
 }
 
-UnkDigitFont_800BCF50::~UnkDigitFont_800BCF50() {}
+TGiNumberDisplay::~TGiNumberDisplay() {}
 
-bool UnkDigitFont_800BCF50::fn_800BCEA8(RwTexDictionary *dict, const char *name) {
+bool TGiNumberDisplay::fn_800BCEA8(RwTexDictionary *dict, const char *name) {
     if (dict != NULL) {
         m_raster = NULL;
         s_foundRaster = &m_raster;
@@ -47,8 +47,8 @@ static RwTexture *FindTextureCallback(RwTexture *texture, void *data) {
     return texture;
 }
 
-bool UnkDigitFont_800BCF50::fn_800BCC54(int textureWidth, int textureHeight, int charWidth,
-                                        int charHeight, int columns) {
+bool TGiNumberDisplay::fn_800BCC54(int textureWidth, int textureHeight, int charWidth,
+                                   int charHeight, int columns) {
     if (m_raster == NULL) {
         return false;
     }
@@ -86,7 +86,7 @@ bool UnkDigitFont_800BCF50::fn_800BCC54(int textureWidth, int textureHeight, int
     return true;
 }
 
-void UnkDigitFont_800BCF50::fn_800BCB7C(const Color *colors) {
+void TGiNumberDisplay::fn_800BCB7C(const Color *colors) {
     if (colors != NULL) {
         for (int i = 0; i < 4; i++) {
             m_style.colors[i].red = colors[i].red;
@@ -113,7 +113,7 @@ void UnkDigitFont_800BCF50::fn_800BCB7C(const Color *colors) {
     }
 }
 
-void UnkDigitFont_800BCF50::fn_800BCB2C(float z) {
+void TGiNumberDisplay::fn_800BCB2C(float z) {
     float nearZ = RwIm2DGetNearScreenZ();
     m_style.field_0x8 = 1.0f / nearZ;
 
@@ -124,7 +124,7 @@ void UnkDigitFont_800BCF50::fn_800BCB2C(float z) {
     }
 }
 
-bool UnkDigitFont_800BCF50::fn_800BC7BC(const char *text, int align, float x, float y) {
+bool TGiNumberDisplay::fn_800BC7BC(const char *text, int align, float x, float y) {
     if (!lbl_805E3780) {
         return true;
     }
