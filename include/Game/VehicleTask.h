@@ -50,13 +50,10 @@ CHECK_SIZEOF(Vehicle::VehicleTypeInfo, 0x8);
 
 } // namespace Vehicle
 
-/* The records that the vehicle type table points to, in table order (types 1 to 13; placeholder
- * names). The last four are defined in BatteryArmy.cpp, BatteryBlackKiller.cpp and GunLift.cpp,
- * the others in files that are not reconstructed yet. */
-extern Vehicle::VehicleTypeInfo lbl_8053B96C;
-extern Vehicle::VehicleTypeInfo lbl_8053B998;
-extern Vehicle::VehicleTypeInfo lbl_8053B9C4;
-extern Vehicle::VehicleTypeInfo lbl_8053B9F0;
+/* The records that the vehicle type table points to, in table order (types 5 to 13; placeholder
+ * names). The records of types 1 to 4 are the m_vehicle members of lbl_8053B948 (TVehicleCar.h).
+ * The last four are defined in BatteryArmy.cpp, BatteryBlackKiller.cpp and GunLift.cpp, the others
+ * in files that are not reconstructed yet. */
 extern Vehicle::VehicleTypeInfo lbl_805E83D8;
 extern Vehicle::VehicleTypeInfo lbl_805E83E4;
 extern Vehicle::VehicleTypeInfo lbl_805E8440;

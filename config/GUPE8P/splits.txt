@@ -1730,6 +1730,19 @@ Game/TVehicleCamera.cpp:
 	.sbss       start:0x805EF818 end:0x805EF838
 	.sdata2     start:0x805F5A50 end:0x805F5A58
 
+Game/TVehicleCar.cpp:
+	.text       start:0x801B8784 end:0x801B982C
+	.rodata     start:0x804CDAF8 end:0x804CE270
+	.data       start:0x8053B948 end:0x8053BAC0
+	.sdata      start:0x805E8530 end:0x805E8560
+	.sbss       start:0x805EF838 end:0x805EF848
+	.sdata2     start:0x805F5A58 end:0x805F5A60
+
+Game/fn_801B982C.cpp:
+	.text       start:0x801B982C end:0x801B995C
+	.rodata     start:0x804CE270 end:0x804CE390
+	.bss        start:0x80581058 end:0x80581068
+
 Game/VehicleResource.cpp:
 	.text       start:0x801C05CC end:0x801C0AE0
 	.rodata     start:0x804CE840 end:0x804CE880
