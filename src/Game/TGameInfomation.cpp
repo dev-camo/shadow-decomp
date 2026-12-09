@@ -10,6 +10,7 @@
 #include "Game/TGiHissatu.h"
 #include "Game/TGiPause.h"
 #include "Game/TGiRingChallenge.h"
+#include "Game/TGiScoreDisplay.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFilePath_80051810.h"
@@ -19,16 +20,6 @@
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>
-#include "layout_check.h"
-
-/* Child HUD tasks created by TGameInfomation (class names from RTTI; each allocates 0x30 bytes). */
-class TGiScoreDisplay : public Task {
-  public:
-    explicit TGiScoreDisplay(Task *parent);
-
-    /* 0x28 */ u8 field_0x28[0x30 - 0x28];
-};
-CHECK_SIZEOF(TGiScoreDisplay, 0x30);
 
 extern "C" {
 void fn_8009B6A0(void);
