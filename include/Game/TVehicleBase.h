@@ -73,7 +73,11 @@ class TVehicleBase : public CharInfo {
     virtual void OnCommand(CharCommand *command) = 0;
     /* Empty here (0x801B6348). The parameter is inferred from its uses: the ground sweep at USA
      * (GUPE8P) 0x801BFFD8 calls this slot with a copy of the iterator of a hit (the call at
-     * 0x801C0220), and BirdBase's override (0x802CBD70) reads the hit's node through it. */
+     * 0x801C0220), and BirdBase's override (0x802CBD70) reads the hit's node through it.
+     * Only the iterator is copied: its node and the node's hit belong to the sweep's collision
+     * list, which the sweep deletes before it returns (0x801C0508, 0x801C051C). An override may
+     * read them during the call (BirdBase at 0x802CBD8C-0x802CBD94) and must copy what it needs
+     * afterwards. */
     virtual void fn_801B6348(UnkProbeIterator_80027374 hit);
     /* Pure. Vehicle::VehicleTask's update (0x801B5B2C) passes the float that the vehicle's
      * field_0x60 points to (name inferred). */
