@@ -100,6 +100,13 @@ class TGiNumberDisplay {
         m_style.scaleX = scaleX;
         m_style.scaleY = scaleY;
     }
+    /* Sets the spacing (name inferred).
+     * Matching workaround: an inline member for the same reason as SetScale: ResultTask's
+     * DrawItems stores the spacing after calling the shared pointer's operator-> out of line
+     * (USA (GUPE8P) 0x80201308). */
+    void SetSpacing(float spacing) {
+        m_style.spacing = spacing;
+    }
 
     /* 0x000 */ RwRaster *m_raster;
     /* 0x004 */ RwTexture *m_texture;

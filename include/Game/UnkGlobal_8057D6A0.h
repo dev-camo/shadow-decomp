@@ -51,9 +51,11 @@ struct UnkRecord_802039C8 {
      * unknown). */
     /* 0x0D */ u8 field_0xD;
     /* 0x0E */ u8 field_0xE[0x10 - 0xE];
-    /* High score / clear score compared against UnkPart_801E5684::field_0x14 (meaning inferred). */
+    /* High score / clear score compared against UnkPart_801E5684::field_0x14 (meaning inferred).
+     * ResultTask stores the stage's total in it. */
     /* 0x10 */ s32 field_0x10;
-    /* Rank value compared against UnkPart_801E5684::field_0x4 (0 = A rank; meaning inferred). */
+    /* Rank value compared against UnkPart_801E5684::field_0x4 (0 = A rank; meaning inferred).
+     * ResultTask's ShowRank stores the rank it shows in it. */
     /* 0x14 */ s32 field_0x14;
     /* While it is non-zero, ActStageController's Update does not start the stage's song (meaning
      * unknown). */

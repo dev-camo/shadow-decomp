@@ -36,6 +36,15 @@ struct UnkPoint_800CBAA4 {
 };
 CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
 
+/* The index of an element of field_0x50 of UnkRecord_801E1A24 (placeholder type name; the
+ * enumerator names are the keys that fill the elements). ResultTask's ShowRank reads element
+ * RANK_H for a hero result, RANK_D for a dark one and RANK_N for a normal or boss one.
+ * Matching workaround: ShowRank's index has this enum type. With int, unsigned int, s16, u8 or
+ * s8 the compiler folds the constant RANK_N into the boss branch's address (the function is
+ * 8 bytes shorter); with the enum it multiplies the variable as the original does. Revisit when
+ * the original type of the index is known. */
+enum UnkRankIndex { RANK_D, RANK_N, RANK_H };
+
 /* One of the 59 0xC0-byte records at 0x10 of TGameDefaultParam (placeholder name, after the
  * function that its constructor fn_801E0910 passes to __construct_array for them): the values
  * that a "[name]" section of the parameter file sets for the stage record of that name in
