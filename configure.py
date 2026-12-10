@@ -2207,6 +2207,7 @@ config.libs = [
             # 0x213 (0x1C8), and .sdata2 is writable where the original's is read-only. Normal
             # builds link the original object.
             Object(NonMatching, "Game/BASwitch.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_802285A0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLocusUSA.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline off keeps the out-of-line call to HasExtension matching
             # the original (see include/Game/UnkArchive_8004CA28.h). Revisit when the original

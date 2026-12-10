@@ -4,17 +4,25 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A 0x2C-byte record of the character table at 0x804F1834 (placeholder name). Only the words that
- * fn_802285A0, Game/PlayerEffect.cpp's belt and NpcControlFlyType read are mapped: the id at 0x0,
- * the three floats at 0xC that NpcControlFlyType's constructor copies, the belt's effect id at
- * 0x1C and the three components of its colour at 0x20. */
+/* A 0x2C-byte record of the character table at 0x804F1834 (placeholder name), defined in
+ * Game/fn_802285A0.cpp. The users read: the id at 0x0 (fn_802285A0), the three floats at 0xC that
+ * NpcControlFlyType's constructor copies, and the belt's effect id at 0x1C and the three
+ * components of its colour at 0x20 (Game/PlayerEffect.cpp). The other fields are typed from the
+ * table's values only (meanings unknown). */
 struct UnkCharacterRecord_804F1834 {
     /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ u8 field_0x4[0xC - 0x4];
+    /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
+    /* 0x04 */ float field_0x4;
+    /* Four bytes of 0 or 1 (the last one is always 0). */
+    /* 0x08 */ u8 field_0x8;
+    /* 0x09 */ u8 field_0x9;
+    /* 0x0A */ u8 field_0xA;
+    /* 0x0B */ u8 field_0xB;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
-    /* 0x18 */ u8 field_0x18[0x1C - 0x18];
+    /* Always field_0x1C minus 1. */
+    /* 0x18 */ s32 field_0x18;
     /* 0x1C */ s32 field_0x1C;
     /* 0x20 */ s32 field_0x20;
     /* 0x24 */ s32 field_0x24;
@@ -24,7 +32,8 @@ CHECK_SIZEOF(UnkCharacterRecord_804F1834, 0x2C);
 CHECK_OFFSETOF(UnkCharacterRecord_804F1834, field_0xC, 0xC);
 CHECK_OFFSETOF(UnkCharacterRecord_804F1834, field_0x1C, 0x1C);
 
-/* The character table, indexed by the character (twenty records). */
+/* The character table, indexed by the character (twenty records, in the order of the names that
+ * fn_802285D4 returns). */
 extern const UnkCharacterRecord_804F1834 lbl_804F1834[20];
 
 /* Lookups in the character tables (original names unknown; behaviour inferred from their bodies).
@@ -34,8 +43,8 @@ extern "C" {
  * that it returns 2 for character 11 while the word at 0xA8 of lbl_8057D6A0 is 0x192. The gadget
  * passes the result to fn_800740E4 as the id. */
 int fn_802285A0(int character);
-/* Returns the entry at index in the table of 20 string pointers at 0x80546768, without a range
- * check (the gadget's parameter shows these strings as the character names). */
+/* Returns the name of character index ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),
+ * without a range check: index must be 0 to 19. */
 const char *fn_802285D4(int index);
 }
 

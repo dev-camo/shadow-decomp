@@ -2946,6 +2946,12 @@ Game/GrindGadget.cpp:
 	.sdata      start:0x805E9B08 end:0x805E9B28
 	.sdata2     start:0x805F6F18 end:0x805F6F30
 
+Game/fn_802285A0.cpp:
+	.text       start:0x802285A0 end:0x802285E8
+	.rodata     start:0x804F17C0 end:0x804F1BA8
+	.data       start:0x80546768 end:0x805467B8
+	.sdata2     start:0x805F6F30 end:0x805F6F80
+
 Game/EffectLocusUSA.cpp:
 	.text       start:0x802285E8 end:0x8022873C
 	.rodata     start:0x804F1BA8 end:0x804F1C30
