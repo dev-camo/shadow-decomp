@@ -38,13 +38,9 @@ CHECK_OFFSETOF(NpcMotion, m_npcOwner, 0x458);
 } // namespace Player
 
 extern "C" {
-/* Creates Knuckles's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name; a 0x488-byte class derived from NpcMotion, whose vtable at
- * USA (GUPE8P) 0x805443DC the inlined constructor stores; result type inferred, NpcKnuckles
- * ignores it). */
-Player::Npc::NpcMotion *fn_8020D394(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
-/* The same for Sonic's motion task (placeholder name; a 0x488-byte class derived from NpcMotion,
- * vtable at USA (GUPE8P) 0x8051FBB8; result type inferred, NpcSonic ignores it). */
+/* Creates Sonic's motion task for owner under parent and returns it, or null when the allocation
+ * fails (placeholder name; a 0x488-byte class derived from NpcMotion, whose vtable at USA (GUPE8P)
+ * 0x8051FBB8 the inlined constructor stores; result type inferred, NpcSonic ignores it). */
 Player::Npc::NpcMotion *fn_8006C0B0(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
 }
 

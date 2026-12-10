@@ -1,7 +1,7 @@
 #include "Game/NpcKnuckles.h"
 
 #include "Game/Npc.h"
-#include "Game/NpcMotion.h"
+#include "Game/KnucklesMotion.h"
 #include "Game/NpcSonicType.h"
 #include "Game/NpcSound.h"
 #include "Game/NpcTarget.h"
