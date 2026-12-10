@@ -18,6 +18,11 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "boost/shared_ptr.hpp"
 
+/* The character name (name inferred). The original has one "Sonic" (USA (GUPE8P) 0x805F6AE0) for
+ * both the constructor and the task name, a 6-byte object in .sdata2, where a string literal would
+ * not be placed. */
+static const char s_name[] = "Sonic";
+
 /* The value that the constructor stores in the float at 0x274 and passes to fn_80073820 (name
  * inferred).
  * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
@@ -25,11 +30,6 @@
  * stores it to .sbss; a constant initialiser would give initialised data and no store. As in
  * Game/CameraModeLookFront.cpp, the float itself is a plain const float, so the constructor loads
  * it once, before the vtable store. Revisit when the original initialiser expression is found. */
-/* The character name (name inferred). The original has one "Sonic" (USA (GUPE8P) 0x805F6AE0) for
- * both the constructor and the task name, a 6-byte object in .sdata2, where a string literal would
- * not be placed. */
-static const char s_name[] = "Sonic";
-
 static const float s_startValue = UnkStartupFloat_800E2570(5.0f).value;
 
 namespace Player {
