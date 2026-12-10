@@ -286,7 +286,7 @@ HeavyDog0410CtrlUnit_Dust::HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
         effect->SetTranslationSource(&m_heavyDog0410Param->m_charInfo->m_position);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0x24);
+        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
 }
 

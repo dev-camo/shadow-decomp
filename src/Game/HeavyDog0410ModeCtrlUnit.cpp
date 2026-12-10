@@ -133,7 +133,7 @@ HeavyDog0410ModeCtrlUnit_GET_ATK::~HeavyDog0410ModeCtrlUnit_GET_ATK() {
 
 bool HeavyDog0410ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_heavyDog0410Param->field_0x18 != 0) {
-        field_0x10 += lbl_8057D6A0.field_0x18;
+        field_0x10 += lbl_8057D6A0.field_0xC.field_0xC;
         if (field_0x10 > m_heavyDog0410Param->m_params.field_0x24) {
             m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
         }

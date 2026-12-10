@@ -19,7 +19,7 @@ namespace StageAction {
 PlayAction::PlayAction() {
     fn_80173834(0.0f, 1);
     fn_80203970(&lbl_8057D6A0.field_0xA8, false);
-    lbl_8057D6A0.field_0x1C = 1.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     if ((GetStageRecord(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x4).field_0x8 & 2) != 0) {
         lbl_8057D6A0.field_0x60.field_0x0 = 1;
         lbl_8057D6A0.field_0x60.field_0x4[0] = 0;

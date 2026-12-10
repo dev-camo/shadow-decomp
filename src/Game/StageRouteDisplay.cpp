@@ -144,7 +144,7 @@ int StageRouteDisplay::UnkSlot1() {
         return 2;
     }
     m_project->fn_8036DAD4();
-    m_elapsedTime += lbl_8057D6A0.field_0x18;
+    m_elapsedTime += lbl_8057D6A0.field_0xC.field_0xC;
     RCPtr<CScene> scene;
     switch (m_state) {
     case 0:

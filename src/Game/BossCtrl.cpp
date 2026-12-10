@@ -81,5 +81,5 @@ BossCtrl::BossCtrl(Task *parent, BossVarParam *varParam)
 BossCtrl::~BossCtrl() {}
 
 void BossCtrl::Update(float dt) {
-    m_impl->Update(lbl_8057D6A0.field_0x20);
+    m_impl->Update(lbl_8057D6A0.field_0xC.field_0x14);
 }

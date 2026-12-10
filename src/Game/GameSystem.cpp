@@ -114,15 +114,11 @@ void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
 void *fn_80177F38(void);
-/* fn_80203A10 and fn_80336FF8 take the start of a record inside lbl_8057D6A0 whose type is not
- * recovered, so the parameter stays opaque (fn_801E1BD4 is the only caller in this build).
- * fn_80203A10's record starts at field_0xC and reaches its offset 0x20 (global 0xC-0x2F): it stores
- * its count in the first word, raises it to at least 1 and stores the products of its time and the
- * floats at record 0x10 and 0x18 in the floats at 0xC, 0x14, 0x1C and 0x20. fn_80336FF8's record
- * starts at field_0x88 and reaches its offset 0x18 (global 0x88-0xA3): it adds 1 to the first word
- * and, when its flag is false, to the next two as well, and updates the floats at record 0xC to
- * 0x18 (behaviour from their bodies). The global declares those members one by one. */
-void fn_80203A10(void *record, int count, float time);
+/* fn_80336FF8 takes the start of a record inside lbl_8057D6A0 whose type is not recovered, so
+ * the parameter stays opaque (fn_801E1BD4 is the only caller in this build). Its record starts at
+ * field_0x88 and reaches its offset 0x18 (global 0x88-0xA3): it adds 1 to the first word and,
+ * when its flag is false, to the next two as well, and updates the floats at record 0xC to 0x18
+ * (behaviour from its body). The global declares those members one by one. */
 void fn_802BE410(UnkObject_802BE4C0 *object);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
@@ -381,7 +377,7 @@ bool fn_801E1EB8(void) {
     lbl_805EE1A8 = l_measuredFrameTime;
     Chao::CSD::fn_803649F8(l_frameTime);
 
-    int frames = lbl_8057D6A0.field_0xC;
+    int frames = lbl_8057D6A0.field_0xC.field_0x0;
 
     if (frames > lbl_8057D6A0.field_0x34) {
         frames = lbl_8057D6A0.field_0x34;
@@ -425,16 +421,16 @@ static inline u64 RoundUpToPeriod(u64 time, int period) {
 }
 
 /* Measures the frame time. The frame period in microseconds is 1000000 divided by the refresh
- * rate (field_0x50 of lbl_8057D6A0), truncated. Unless field_0x14 is set, the function first
- * waits until field_0x10 periods separate the current time, rounded up to a period, from the
- * previous frame's time rounded up the same way. It stores that difference in l_frameTime and the
- * time since the previous call in l_measuredFrameTime, both in seconds, and replaces both with
- * l_fixedFrameTime when that is above 0. l_frameTime is then limited to the range from one period
- * to field_0x34 periods and passed to fn_80203A10 with the number of periods of the difference.
- * The first call takes the current time as the previous frame's time. field_0x50 must hold a
- * valid refresh rate before the first call (above 0 and small enough to give a period of at least
- * 1): the period is computed from 1 / field_0x50 and then used as an integer divisor, and
- * UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
+ * rate (field_0x50 of lbl_8057D6A0), truncated. Unless field_0xC.field_0x8 is set, the function
+ * first waits until field_0xC.field_0x4 periods separate the current time, rounded up to a
+ * period, from the previous frame's time rounded up the same way. It stores that difference in
+ * l_frameTime and the time since the previous call in l_measuredFrameTime, both in seconds, and
+ * replaces both with l_fixedFrameTime when that is above 0. l_frameTime is then limited to the
+ * range from one period to field_0x34 periods and passed to fn_80203A10 with the number of periods
+ * of the difference. The first call takes the current time as the previous frame's time. field_0x50
+ * must hold a valid refresh rate before the first call (above 0 and small enough to give a period
+ * of at least 1): the period is computed from 1 / field_0x50 and then used as an integer divisor,
+ * and UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
 void fn_801E1BD4(void) {
     /* Set until the first call has taken the current time as the previous frame's. */
     static bool first = true;
@@ -459,8 +455,8 @@ void fn_801E1BD4(void) {
         fn_8040305C();
     }
 
-    if (!lbl_8057D6A0.field_0x14) {
-        while (elapsed < lbl_8057D6A0.field_0x10 * period) {
+    if (!lbl_8057D6A0.field_0xC.field_0x8) {
+        while (elapsed < lbl_8057D6A0.field_0xC.field_0x4 * period) {
             now = fn_80051A94();
             elapsed = RoundUpToPeriod(now, period) - start;
         }

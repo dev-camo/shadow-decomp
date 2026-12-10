@@ -80,6 +80,45 @@ struct UnkRecord_802039C8 {
 };
 CHECK_SIZEOF(UnkRecord_802039C8, 0x24);
 
+/* The frame-time record that starts at 0xC of lbl_8057D6A0 (placeholder name): fn_801E1BD4
+ * passes its address to fn_80203A10 once a frame, which writes the word at 0x0 and the floats
+ * from 0xC to 0x20. Its size is not known: 0x24 only covers the bytes from the first word to the
+ * last float fn_80203A10 writes. Offsets below are relative to the record; add 0xC for the
+ * global's. */
+struct UnkRecord_80203A10 {
+    /* The number of frame periods the last frame took, at least 1 (fn_80203A10). EffectTask::Update
+     * clamps it to at most the global's field_0x34 and multiplies it by
+     * 60.0f / static_cast<float>(field_0x50) (meaning otherwise unknown). */
+    /* 0x00 */ s32 field_0x0;
+    /* fn_801E1BD4 waits until this many frame periods have passed since the previous frame,
+     * unless field_0x8 is set (meaning otherwise unknown). */
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ u8 field_0x8;
+    /* 0x09 */ u8 field_0x9[0xC - 0x9];
+    /* The frame time times field_0x10 (fn_80203A10). RollCircle divides the vector it passes to
+     * an attacked object by it, and HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its
+     * field_0x10 while BossVarParam::field_0x18 is non-zero (meaning unknown). */
+    /* 0x0C */ float field_0xC;
+    /* Default time-scale float returned by fn_8005E4B8 when the owner weak_ptr has expired
+     * (behaviour from its body; meaning otherwise unknown). */
+    /* 0x10 */ float field_0x10;
+    /* The frame time times field_0x18 (fn_80203A10). AttackObject adds it to its timer in each
+     * fn_80198D84, the Update functions of the boss tasks BossAfterCtrl, BossCharaColli,
+     * BossCtrl, BossMotion, BossRender and BossTarget pass it to their objects' updates, and the
+     * BatteryArmy vehicle scales the angle changes of an AccelerateInputCommand by 20 times it
+     * (meaning unknown). */
+    /* 0x14 */ float field_0x14;
+    /* HeavyDog0410CtrlUnit_Dust gives its address to its effect as the source of the effect's
+     * time scale (meaning otherwise unknown). */
+    /* 0x18 */ float field_0x18;
+    /* The frame time times field_0x10, like field_0xC (fn_80203A10). Coaster multiplies it by
+     * 540 (meaning unknown). */
+    /* 0x1C */ float field_0x1C;
+    /* The frame time times field_0x18, like field_0x14 (fn_80203A10; no reader known). */
+    /* 0x20 */ float field_0x20;
+};
+CHECK_SIZEOF(UnkRecord_80203A10, 0x24);
+
 /* The record at 0x60 of lbl_8057D6A0 (placeholder name, after the function that fn_800CBB10
  * calls on it when it sets up lbl_8057D6A0). The next member that fn_800CBB10 sets up starts at
  * 0x78, which bounds the size. */
@@ -158,35 +197,12 @@ CHECK_SIZEOF(UnkRecord_802062FC, 0x78);
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0xC - 0x4];
-    /* EffectTask::Update clamps this signed word to at most field_0x34 and multiplies by
-     * 60.0f / static_cast<float>(field_0x50) (meaning unknown). */
-    /* 0x0C */ s32 field_0xC;
-    /* fn_801E1BD4 waits until this many frame periods have passed since the previous frame,
-     * unless field_0x14 is set (meaning otherwise unknown). */
-    /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ u8 field_0x14;
-    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
-    /* RollCircle divides the vector it passes to an attacked object by it, and
-     * HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its field_0x10 while
-     * BossVarParam::field_0x18 is non-zero (meaning unknown). */
-    /* 0x18 */ float field_0x18;
-    /* Default time-scale float returned by fn_8005E4B8 when the owner weak_ptr has expired
-     * (behaviour from its body; meaning otherwise unknown). */
-    /* 0x1C */ float field_0x1C;
-    /* AttackObject adds it to its timer in each fn_80198D84, the Update functions of the boss tasks
-     * BossAfterCtrl, BossCharaColli, BossCtrl, BossMotion, BossRender and BossTarget pass it to
-     * their objects' updates, and the BatteryArmy vehicle scales the angle changes of an
-     * AccelerateInputCommand by 20 times it (meaning unknown). */
-    /* 0x20 */ float field_0x20;
-    /* HeavyDog0410CtrlUnit_Dust gives its address to its effect as the source of the effect's
-     * time scale (meaning otherwise unknown). */
-    /* 0x24 */ float field_0x24;
-    /* 0x28 */ float field_0x28; /* Coaster multiplies it by 540 (meaning unknown) */
-    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
-    /* Player::Effect's slow task stores the same value here as in field_0x24 (meaning
+    /* 0x0C */ UnkRecord_80203A10 field_0xC;
+    /* Player::Effect's slow task stores the same value here as in field_0xC.field_0x18 (meaning
      * unknown). */
     /* 0x30 */ float field_0x30;
-    /* Upper bound used by EffectTask::Update when clamping field_0xC (meaning unknown). */
+    /* Upper bound used by EffectTask::Update when clamping field_0xC.field_0x0 (meaning
+     * unknown). */
     /* 0x34 */ s32 field_0x34;
     /* Advertise creates its AdvReal::AdvFolder task only when this is in [6, 9) (meaning
      * unknown). */
@@ -288,6 +304,11 @@ void fn_8027DE0C(UnkRecord_8027DE0C *record);
  * their bodies; the bool type is inferred: Game/PlayerEffect.cpp passes 0 and 1). */
 void fn_802039C0(UnkRecord_802039C8 *record, bool value);
 void fn_802039D0(UnkRecord_802039C8 *record, bool value);
+/* Stores count in the record's field_0x0, raised to at least 1, and the frame time times
+ * field_0x10 in field_0xC and field_0x1C and times field_0x18 in field_0x14 and field_0x20
+ * (behaviour from its body; fn_801E1BD4 passes the global's field_0xC, the number of frame
+ * periods and the frame time in seconds). */
+void fn_80203A10(UnkRecord_80203A10 *record, int count, float time);
 /* Writes static_cast<u8>(value) to count consecutive bytes starting at dst (USA 0x800CBBFC;
  * returns immediately when count == 0). */
 void fn_800CBBFC(u8 *dst, int value, u32 count);

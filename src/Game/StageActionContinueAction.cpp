@@ -41,13 +41,13 @@ ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 0, 1);
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    lbl_8057D6A0.field_0x1C = 0.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
 }
 
 ContinueAction::~ContinueAction() {
     UnkManager_80074470 *mgr = fn_80074470();
     mgr->field_0x14 = 0;
-    lbl_8057D6A0.field_0x1C = 1.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
 }
 
 void ContinueAction::fn_8017458C() {
@@ -118,7 +118,7 @@ void ContinueAction::fn_8017458C() {
                 record->field_0x10();
             }
             lbl_8057D6A0.field_0x30 = 1.0f;
-            lbl_8057D6A0.field_0x24 = 1.0f;
+            lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
         }
         break;
     }

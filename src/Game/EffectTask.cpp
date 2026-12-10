@@ -288,7 +288,7 @@ EffectTask::~EffectTask() {}
 
 /* Original precondition: assumes lbl_8057D6A0.field_0x50 is non-zero. */
 void EffectTask::Update(float dt) {
-    s32 step = lbl_8057D6A0.field_0xC;
+    s32 step = lbl_8057D6A0.field_0xC.field_0x0;
     if (step > lbl_8057D6A0.field_0x34) {
         step = lbl_8057D6A0.field_0x34;
     }

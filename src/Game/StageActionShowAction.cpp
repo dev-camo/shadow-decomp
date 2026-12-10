@@ -161,7 +161,7 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (fn_801723E0()->field_0x0 == 0) {
             fn_80173834(0.0f, 1);
-            lbl_8057D6A0.field_0x1C = 1.0f;
+            lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
             lbl_8057D6A0.field_0x60.field_0x0 = 1;
             lbl_8057D6A0.field_0x60.field_0x4[0] = 0;
             lbl_8057D6A0.field_0x60.field_0x4[1] = 1;
