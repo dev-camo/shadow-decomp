@@ -692,7 +692,7 @@ void Walker::fn_801ACB94() {
         }
     }
 
-    m_model = new UnkObject_8020E39C(this);
+    m_model = new WalkerModel(this);
     if (fn_801B6938() == 6) {
         Fn8040Matrix34 *frame = m_model->fn_8020E1F4(3);
         m_cannon = new UnkObject_80347A18(this, frame);
@@ -721,7 +721,7 @@ void Walker::fn_801ACAB0(float dt) {
 void Walker::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(5);
-    UnkObject_8020E39C::fn_8020DFD0();
+    WalkerModel::fn_8020DFD0();
     fn_8006B50C(0x2E, 0);
     fn_8006B50C(0x2F, 0);
 }
@@ -737,7 +737,7 @@ TVehicleBase *Walker::Create(int type) {
 void WalkerCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(6);
-    UnkObject_8020E39C::fn_8020DF48();
+    WalkerModel::fn_8020DF48();
     fn_8006B50C(0x2E, 0);
     fn_8006B50C(0x2F, 0);
 }

@@ -7,7 +7,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkHitList_803555CC.h"
-#include "Game/UnkObject_8020E39C.h"
+#include "Game/WalkerModel.h"
 #include "Game/UnkObject_8033377C.h"
 #include "Game/UnkObject_80347A18.h"
 #include "Game/VehicleAttack.h"
@@ -76,7 +76,7 @@ class Walker : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
      * Initialize also sets the flag byte of vehicle type 5 and adds the model's resources
-     * (UnkObject_8020E39C::fn_8020DFD0) and the resources 0x2E and 0x2F to the resource list. */
+     * (WalkerModel::fn_8020DFD0) and the resources 0x2E and 0x2F to the resource list. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle type and constructs it when the allocation succeeds
@@ -139,7 +139,7 @@ class Walker : public TVehicleBase {
     void fn_801ACE34(float dt);
 
     /* 0x09C */ UnkObject_80347A18 *m_cannon;
-    /* 0x0A0 */ UnkObject_8020E39C *m_model;
+    /* 0x0A0 */ WalkerModel *m_model;
     /* 0x0A4 */ UnkVehicleAttack_801B4EBC field_0xA4;
     /* 0x0A8 */ UnkObject_8033377C *field_0xA8;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
@@ -177,8 +177,8 @@ CHECK_SIZEOF(Vehicle::Walker, 0x118);
  * and creation function, which no RTTI names (struct and member names inferred). */
 struct WalkerCannon {
     /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also sets the
-     * flag byte of vehicle type 6 and adds the model's resources (UnkObject_8020E39C::
-     * fn_8020DF48) and the resources 0x2E and 0x2F to the resource list. */
+     * flag byte of vehicle type 6 and adds the model's resources (WalkerModel::fn_8020DF48) and
+     * the resources 0x2E and 0x2F to the resource list. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle type and constructs it when the allocation succeeds
