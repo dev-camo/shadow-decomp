@@ -1,11 +1,18 @@
 #ifndef GAME_UNKMANAGER_8006F754_H
 #define GAME_UNKMANAGER_8006F754_H
 
+#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class CharInfo;
+
+namespace Player {
+namespace Npc {
+class Npc;
+} // namespace Npc
+} // namespace Player
 
 /* Partial layout of UnkManager_8006F754 (placeholder name) covering field_0xC cleared by
  * BlackBull0210CtrlUnit_MoveMotion::Update. */
@@ -26,6 +33,9 @@ boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id);
  * its body). */
 void fn_80074AEC(UnkManager_8006F754 *manager);
 void fn_80074CA8(UnkManager_8006F754 *manager);
+/* Called by each NPC file's factory with the new NPC (behaviour not recovered; it allocates an
+ * 8-byte object). */
+void fn_80074D94(UnkManager_8006F754 *manager, const boost::shared_ptr<Player::Npc::Npc> &npc);
 }
 
 #endif
