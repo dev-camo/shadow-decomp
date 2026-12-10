@@ -1,36 +1,179 @@
 #ifndef GAME_TVEHICLECARMOVE_H
 #define GAME_TVEHICLECARMOVE_H
 
+#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkHitList_803555CC.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class CharCommand;
+class CollisionEffect;
+struct RpClump;
+struct RwFrame;
+struct UnkSphere_80021C04;
+class UnkVehicleAttack_801B4EBC;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class AttackCallbackParam;
+class CharaColliBase;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
 
 namespace Vehicle {
 
 class TVehicleCar;
+class TVehicleBase;
+class TVehicleCamera;
 
-/* A position with its rotation, as Vehicle::TVehicleCarMove keeps it at 0x284 (placeholder name).
- * Matching workaround (inferred layout): the accessor's out-of-line copy (0x801B92D8) returns the
- * address of a member at 0x284, and Vehicle::TVehicleCar::GetPosition, the only reader
- * reconstructed, copies a vector from its start and a rotation from 0xC. Its end is inferred:
- * this sub-object stops after the two values the car reads, and the car's code does not depend on
- * it. Revisit when the car move's file is reconstructed. */
+/* A position with its rotation (placeholder name). Vehicle::TVehicleCarMove keeps one at 0x284;
+ * its constructor, which zeroes the rotation, has an out-of-line copy at USA (GUPE8P)
+ * 0x801BF6F4. */
 struct UnkCarMoveTransform_801B92D8 {
+    UnkCarMoveTransform_801B92D8() : m_rotation(0.0f, 0.0f, 0.0f) {}
+
     /* 0x0 */ Fn8040Vector3 m_position;
     /* 0xC */ UnkRotation3 m_rotation;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveTransform_801B92D8, 0x18);
 
+/* One of the two 0x34-byte entries at 0xB4 of each UnkCarMoveBody_801BF70C (placeholder name;
+ * the out-of-line copy of its constructor is at USA (GUPE8P) 0x801BF774). */
+struct UnkCarMoveWheel_801BF774 {
+    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* fn_801B9B18 compares it with the body's vector at 0x1C. */
+    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* Bit 0 is tested by fn_801B9B18. */
+    /* 0x24 */ UnkBitFlags_80014E04 field_0x24;
+    /* 0x28 */ float field_0x28;
+    /* 0x2C */ float field_0x2C;
+    /* fn_801BE8B0 tests the second wheel's against 0.1f. */
+    /* 0x30 */ float field_0x30;
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveWheel_801BF774, 0x34);
+
+/* The 0x20-byte object at 0x6C of each body (placeholder name; its empty constructor has an
+ * out-of-line copy at USA (GUPE8P) 0x801BF7BC). */
+struct UnkCarMoveSub_801BF7BC {
+    /* 0x00 */ float field_0x0;
+    /* 0x04 */ float field_0x4;
+    /* 0x08 */ float field_0x8;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ u8 field_0x10;
+    /* 0x14 */ Fn8040Vector3 field_0x14;
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7BC, 0x20);
+
+/* The 0x28-byte object at 0x8C of each body (placeholder name; its constructor, which zeroes the
+ * rotation at 0x1C, has an out-of-line copy at USA (GUPE8P) 0x801BF7A8). */
+struct UnkCarMoveSub_801BF7A8 {
+    UnkCarMoveSub_801BF7A8() : field_0x1C(0.0f, 0.0f, 0.0f) {}
+
+    /* fn_801BDFA8 indexes it with the four parts it turns. */
+    /* 0x00 */ float field_0x0[4];
+    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x1C */ UnkRotation3 field_0x1C;
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7A8, 0x28);
+
+/* The 0x18 bytes at 0x54 of each body (placeholder name): fn_801BE8B0 clears them in state 1 and
+ * the body's assignment copies them whole. */
+struct UnkCarMoveBlock_54 {
+    /* fn_801BCE58 scales its result by the negated value. */
+    /* 0x00 */ float field_0x0;
+    /* 0x04 */ u8 field_0x4;
+    /* 0x05 */ u8 field_0x5;
+    /* 0x06 */ u8 field_0x6;
+    /* 0x07 */ u8 field_0x7;
+    /* fn_801BC224 and fn_801BDFA8 pass it to fn_801BA618. */
+    /* 0x08 */ u8 field_0x8;
+    /* 0x09 */ u8 field_0x9[0xC - 0x9];
+    /* fn_801BD2F4 scales its pushes by these. */
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ float field_0x10;
+    /* fn_801BCEF4 and fn_801BD0C8 scale param's float at 0x30 by it. */
+    /* 0x14 */ float field_0x14;
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveBlock_54, 0x18);
+
+/* One of the two 0x11C-byte bodies at 0x4 of Vehicle::TVehicleCarMove (placeholder name; the
+ * out-of-line copy of its constructor is at USA (GUPE8P) 0x801BF70C). */
+struct UnkCarMoveBody_801BF70C {
+    UnkCarMoveBody_801BF70C() : m_rotation(0.0f, 0.0f, 0.0f) {}
+
+    /* The car move's state in the first body (fn_801BEE58 changes it). */
+    /* 0x000 */ int field_0x0;
+    /* Vehicle::TVehicleCar::Update stores these as its position and rotation. */
+    /* 0x004 */ Fn8040Vector3 m_position;
+    /* 0x010 */ UnkRotation3 m_rotation;
+    /* fn_801B9B18 compares the wheels' vectors at 0x18 with it. */
+    /* 0x01C */ Fn8040Vector3 field_0x1C;
+    /* 0x028 */ Fn8040Vector3 field_0x28;
+    /* 0x034 */ float field_0x34;
+    /* The row of the car's parts in use (fn_801BA6D4). */
+    /* 0x038 */ int field_0x38;
+    /* 0x03C */ float field_0x3C;
+    /* Bit 0 is tested by fn_801BC224. */
+    /* 0x040 */ int field_0x40;
+    /* 0x044 */ float field_0x44;
+    /* 0x048 */ float field_0x48;
+    /* 0x04C */ float field_0x4C;
+    /* 0x050 */ float field_0x50;
+    /* 0x054 */ UnkCarMoveBlock_54 field_0x54;
+    /* 0x06C */ UnkCarMoveSub_801BF7BC field_0x6C;
+    /* 0x08C */ UnkCarMoveSub_801BF7A8 field_0x8C;
+    /* 0x0B4 */ UnkCarMoveWheel_801BF774 m_wheels[2];
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveBody_801BF70C, 0x11C);
+
+/* The 0x20-byte object at 0x23C of Vehicle::TVehicleCarMove (placeholder name; its empty
+ * constructor has an out-of-line copy at USA (GUPE8P) 0x801BF708). */
+struct UnkCarMoveSub_801BF708 {
+    /* fn_801BC90C copies the body's speed here. */
+    /* 0x00 */ float field_0x0;
+    /* fn_801BC90C stores fn_801BCE58's result here; fn_801BDFA8 turns the front parts by it. */
+    /* 0x04 */ float field_0x4;
+    /* fn_801BC90C copies the body's velocity here. */
+    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* fn_801BDA84 plays sound 0x2030 while it is set and clears it. */
+    /* 0x14 */ u8 field_0x14;
+    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
+    /* fn_801BB554 stores fn_801BB698's result here and passes it on as the attack's damage. */
+    /* 0x18 */ int field_0x18;
+    /* fn_801BB4B8 sets it and clears it after a hit of kind 1. */
+    /* 0x1C */ u8 field_0x1C;
+    /* 0x1D */ u8 field_0x1D[0x20 - 0x1D];
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF708, 0x20);
+
+/* The 0x1C-byte object at 0x2A8 of Vehicle::TVehicleCarMove (placeholder name; its empty
+ * constructor has an out-of-line copy at USA (GUPE8P) 0x801BF6F0). */
+struct UnkCarMoveSub_801BF6F0 {
+    /* fn_801BEE58 passes it to the camera as its position. */
+    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x0C */ u8 field_0xC;
+    /* fn_801BEE58 sets it to 1. */
+    /* 0x0D */ u8 field_0xD;
+    /* fn_801BE8B0 tests it before probing at field_0x10. */
+    /* 0x0E */ u8 field_0xE;
+    /* 0x0F */ u8 field_0xF;
+    /* 0x10 */ Fn8040Vector3 field_0x10;
+};
+CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF6F0, 0x1C);
+
 /* Vehicle::TVehicleCarMove (class name from the type names of the shared pointer that
  * Vehicle::TVehicleCar keeps it in, USA (GUPE8P) 0x804CE1A4 and 0x804CE238): the 0x2F0-byte
- * object that moves a car. Its code is in the file after Game/TVehicleCar.cpp, which is not
- * reconstructed yet; this is a partial view with only the members that the car uses, named
- * after their addresses. The parameter types are inferred from the car's calls. */
+ * object that moves a car (Game/TVehicleCarMove.cpp). Member names are placeholders after their
+ * offsets or their functions' addresses unless noted. */
 class TVehicleCarMove {
   public:
-    /* Keeps car at 0x264 (0x801BF65C); index is the result of fn_801BA558 for the car's type. */
+    /* Keeps car at 0x264 and index at 0x25C; index is the result of fn_801BA558 for the car's
+     * type. */
     TVehicleCarMove(TVehicleCar *car, int index);
     ~TVehicleCarMove();
 
@@ -57,17 +200,85 @@ class TVehicleCarMove {
         return &field_0x284;
     }
 
-    /* 0x000 */ u8 field_0x0[0x8 - 0x0];
-    /* Vehicle::TVehicleCar::Update stores these as its position and rotation. */
-    /* 0x008 */ Fn8040Vector3 field_0x8;
-    /* 0x014 */ UnkRotation3 field_0x14;
-    /* 0x020 */ u8 field_0x20[0x284 - 0x20];
+  private:
+    /* The segment is passed by value (inferred from the one caller): fn_801BB01C copy-constructs
+     * the argument from its named segment (USA (GUPE8P) 0x801BB318). A pointer to a
+     * copy-initialised local gives other stack slots for the temporary and the copy. */
+    bool fn_801B995C(UnkSegment_80020A20 segment, Fn8040Vector3 *point, u32 *kind);
+    bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
+    bool fn_801B9BAC(Fn8040Vector3 *hitPoint, Fn8040Vector3 *ground, TVehicleBase *vehicle,
+                     Fn8040Vector3 *position, Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags,
+                     const Fn8040Vector3 *defaultGround, float radius);
+    void fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Fn8040Vector3 *position, float dt);
+    void fn_801BA5A8();
+    void fn_801BA854(int flags, int arg4, float scaleX, float scaleY, float scaleZ);
+    void fn_801BA770();
+    void fn_801BAA4C();
+    void fn_801BC284();
+    void fn_801BF4E8();
+    void fn_801BB01C();
+    void fn_801BA618(u8 arg);
+    RwFrame *fn_801BA6D4(int part);
+    float fn_801BCE58();
+    Fn8040Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Matrix34 *matrix);
+    void fn_801BD55C(float dt);
+    void RaiseLevel(float dt);
+    void LowerLevel(float dt);
+    void fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
+                     const Fn8040Vector3 *normal, float dt);
+    void fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
+                     const Fn8040Vector3 *normal, float dt);
+    int fn_801BB698();
+    void fn_801BB750();
+    void fn_801BBFB0(UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                     const UnkSphere_80021C04 *other);
+    void fn_801BC224(RpClump *clump);
+    void fn_801BB3A8();
+    void fn_801BB3F0(float dt);
+    void fn_801BB834(float dt);
+    void fn_801BC3F8();
+    void fn_801BC484(float dt);
+    void fn_801BC90C(float dt);
+    void fn_801BD800(float dt);
+    void fn_801BDA84();
+
+    /* The attack callbacks fn_801BEE58 binds (0x801BB5F4 through fn_801B4D18, the other two
+     * through fn_801B4D3C). */
+    void fn_801BB4B8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void fn_801BB554(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void fn_801BB5F4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+
+  public:
+    /* fn_801BE8B0 adds one at the end of each update it does not skip; fn_801BB01C compares it
+     * signed. */
+    /* 0x000 */ int field_0x0;
+    /* 0x004 */ UnkCarMoveBody_801BF70C m_bodies[2];
+    /* 0x23C */ UnkCarMoveSub_801BF708 field_0x23C;
+    /* The car type's index into the parameter records (constructor argument). */
+    /* 0x25C */ int m_index;
+    /* The word of fn_80051734's object that fn_801BEE58 selects with its arg. */
+    /* 0x260 */ u32 field_0x260;
+    /* 0x264 */ TVehicleCar *m_car;
+    /* 0x268 */ boost::shared_ptr<TVehicleCamera> field_0x268;
+    /* 0x270 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x270;
+    /* 0x278 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x278;
+    /* Owned: fn_801BF4E8 deletes it. */
+    /* 0x280 */ UnkVehicleAttack_801B4EBC *field_0x280;
     /* Vehicle::TVehicleCar::GetPosition returns these as its position and rotation. */
     /* 0x284 */ UnkCarMoveTransform_801B92D8 field_0x284;
-    /* 0x29C */ u8 field_0x29C[0x2F0 - 0x29C];
+    /* 0x29C */ int field_0x29C;
+    /* The last value of field_0x29C that fn_801BC484 acted on. */
+    /* 0x2A0 */ int field_0x2A0;
+    /* A frame count that fn_801BC484 starts at 60 for value 5 of field_0x29C and counts down;
+     * while it runs, no other value is acted on. */
+    /* 0x2A4 */ int field_0x2A4;
+    /* 0x2A8 */ UnkCarMoveSub_801BF6F0 field_0x2A8;
+    /* Indexed by a slot (0x801BB34C). */
+    /* 0x2C4 */ boost::shared_ptr<CollisionEffect> field_0x2C4[4];
+    /* 0x2E4 */ UnkHitList_803555CC field_0x2E4;
 
   private:
-    /* Reconstruction safeguard: this partial view must not be copied. */
+    /* Reconstruction safeguard: this object must not be copied. */
     TVehicleCarMove(const TVehicleCarMove &);
     TVehicleCarMove &operator=(const TVehicleCarMove &);
 };

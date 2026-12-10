@@ -208,7 +208,7 @@ void TVehicleCar::Update(float dt) {
 
     m_move->fn_801BE8B0(dt);
     m_move->fn_801BDFA8();
-    TVehicleBase::SetPosition(&m_move->field_0x8, &m_move->field_0x14);
+    TVehicleBase::SetPosition(&m_move->m_bodies[0].m_position, &m_move->m_bodies[0].m_rotation);
 }
 
 void TVehicleCar::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
