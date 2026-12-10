@@ -26,9 +26,11 @@ class CharaColliBaseCharInfo;
  * (USA (GUPE8P) 0x801B0DE4, 0x801B1B94), adds probes to it with fn_8009514C and passes it to
  * the movement of its object at 0x9C and to fn_800935B4 (behaviour of that use inferred: the
  * probes it adds are its own). The members are out-of-line functions whose bodies look like the
- * instances of a list template (the constructor at 0x80095314 calls 0x80095878, which allocates
- * the list head; fn_8009514C inserts at the position that 0x80095198 returns); the 12 bytes are
- * not mapped. */
+ * instances of a list template (fn_8009514C inserts at the position that 0x80095198 returns).
+ * The constructor (0x80095314, through 0x80095878) stores a zero word at 0x0 (0x80095934) and
+ * the address this + 4 in the words at 0x4 and 0x8 (0x800958B0-0x800958B4), as a list whose
+ * head node is kept at 0x4 and starts linked to itself would. The members are not mapped
+ * further; the storage is three words, which keeps the word alignment these stores need. */
 struct UnkContainer_80097D98 {
     UnkContainer_80097D98();
     ~UnkContainer_80097D98();
@@ -37,7 +39,7 @@ struct UnkContainer_80097D98 {
     void
     fn_8009514C(const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
 
-    /* 0x0 */ u8 field_0x0[0xC];
+    /* 0x0 */ u32 field_0x0[3];
 
   private:
     /* Copying is not recovered: declared only, so that no copy can share the list. */

@@ -25,7 +25,6 @@ class UnkWorld_80021B08 {
 };
 CHECK_SIZEOF(UnkWorld_80021B08, 0x1C);
 
-class UnkResult_80051B58;
 struct _stMtnPlayWork;
 namespace SonicteamUSA {
 namespace System {
@@ -49,25 +48,25 @@ CHECK_SIZEOF(UnkSphere_80021C04, 0x10);
 extern "C" {
 /* The single world object that owns the probes, constructed on first use (behaviour inferred). */
 UnkWorld_80021B08 *fn_80021B08(void);
-/* Locks the node's target and, when present, passes it with the attack, node and result
- * to fn_800C6220 for the attack callbacks. The world and result are forwarded unchanged;
- * the void result and by-value weak-pointer spelling are inferred from the callers and
- * their copy/destruction of the argument. */
+/* Locks the node's target and, when present, passes it with the attack, node and payload
+ * to fn_800C6220 for the attack callbacks. The world and payload are forwarded unchanged;
+ * the payload reaches the callbacks as AttackCallbackParam::field_0x58 (see there for what
+ * the callers pass). The void result and by-value weak-pointer spelling are inferred from the
+ * callers and their copy/destruction of the argument. */
 void fn_800C40C4(UnkWorld_80021B08 *world,
                  boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
-                 UnkProbeNode_80021FE4 *node, UnkResult_80051B58 *result);
+                 UnkProbeNode_80021FE4 *node, void *payload);
 /* Whether the target of node still exists and the world has an attack object for it (behaviour
  * inferred from the start of its body, which locks the target and passes it to fn_800C42D0;
  * USA (GUPE8P) 0x800C3ED4). fn_8005AFE4 and Vehicle::AirSaucer call it before fn_800C40C4. */
 bool fn_800C3ED4(UnkWorld_80021B08 *world, UnkProbeNode_80021FE4 *node);
-/* Calls fn_800C40C4 with a copy of attack and result for every node of hits, from the node that
+/* Calls fn_800C40C4 with a copy of attack and payload for every node of hits, from the node that
  * fn_8001EE04 returns up to the one that fn_8001EDEC returns (behaviour from its body). The
  * by-value spelling of attack is inferred: the body copies it for each call, which fits a
  * by-value or a const-reference parameter. */
 void fn_800C4190(UnkWorld_80021B08 *world,
                  boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
-                 SonicteamUSA::System::Collision::CollisionResultList *hits,
-                 UnkResult_80051B58 *result);
+                 SonicteamUSA::System::Collision::CollisionResultList *hits, void *payload);
 /* Creates a probe sphere at position and returns it (behaviour inferred; flags, arg3, arg4 and
  * arg6 are not understood). owner is passed by value (inferred from the callers: every call in
  * USA (GUPE8P) passes the address of a temporary, and the two that pass a weak pointer they hold,

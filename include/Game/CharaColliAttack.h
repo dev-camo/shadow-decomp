@@ -8,8 +8,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkResult_80051B58;
-
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -57,11 +55,17 @@ class AttackCallbackParam {
      * FallBuilding 1 or 5, PoleHolder's pole and stones 1 or 3, BAGunShip 1, 3 or 5,
      * FootingMovable 1 or 5. */
     /* 0x54 */ s32 field_0x54; /* signed word: compared as a signed value by Meteors */
-    /* The result object that fn_8005AFE4 builds on its stack and passes down (through
-     * 0x800C40C4 to 0x800C6220, which stores it here, 0x800C63E0). The second callback of
-     * Weapon::Bullet::ChaosSpear::ChaosSpear writes field_0x54 to its field_0x38 and, for the
-     * kinds 1, 3 and 5, 1 to its field_0x34. */
-    /* 0x58 */ UnkResult_80051B58 *field_0x58;
+    /* The payload of the caller that started the attack test. fn_800C40C4 forwards it unchanged
+     * (USA (GUPE8P) 0x800C4158-0x800C4160) to fn_800C6220, which stores it here (0x800C63E0,
+     * 0x800C64D4) in the parameter it builds on its own stack and does not read it; the
+     * callbacks it then calls run before it returns, so the payload only has to live for that
+     * call. The dispatch does not know its type (void pointer inferred): the caller and the
+     * callbacks of its attack object agree on it. fn_8005AFE4 and fn_8005A9D0 pass their result
+     * object (UnkResult_80051B58), whose field_0x38 and field_0x34 the second callbacks of the
+     * ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the hit's normal
+     * (Fn8040Vector3), which its callbacks read; ThrowObject (through fn_800C4190) and
+     * DiablonPartsBeam pass null. */
+    /* 0x58 */ void *field_0x58;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, 0x5C);
