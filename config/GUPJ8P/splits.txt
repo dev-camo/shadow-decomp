@@ -1731,6 +1731,14 @@ Game/NpcOmega.cpp:
 	.sbss       start:0x805F0310 end:0x805F0318
 	.sdata2     start:0x805F7180 end:0x805F7190
 
+Game/OmegaMotion.cpp:
+	.text       start:0x80214634 end:0x8021514C
+	.ctors      start:0x804AA484 end:0x804AA488
+	.rodata     start:0x804EF9B0 end:0x804EFB70
+	.data       start:0x80545368 end:0x805454B0
+	.sdata      start:0x805E9C20 end:0x805E9C48
+	.sdata2     start:0x805F7190 end:0x805F71B0
+
 Game/NpcEspio.cpp:
 	.text       start:0x8021514C end:0x8021592C
 	.ctors      start:0x804AA488 end:0x804AA48C

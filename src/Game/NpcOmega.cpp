@@ -1,7 +1,7 @@
 #include "Game/NpcOmega.h"
 
 #include "Game/Npc.h"
-#include "Game/NpcMotion.h"
+#include "Game/OmegaMotion.h"
 #include "Game/NpcSonicType.h"
 #include "Game/NpcSound.h"
 #include "Game/NpcTarget.h"
