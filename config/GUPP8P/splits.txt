@@ -1722,6 +1722,14 @@ Game/NpcTails.cpp:
 	.sbss       start:0x805F0DA8 end:0x805F0DB0
 	.sdata2     start:0x805F7BB0 end:0x805F7BC0
 
+Game/TailsMotion.cpp:
+	.text       start:0x80213190 end:0x80213E48
+	.ctors      start:0x804AAE9C end:0x804AAEA0
+	.rodata     start:0x804F0058 end:0x804F02A8
+	.data       start:0x80545BC8 end:0x80545D10
+	.sdata      start:0x805EA658 end:0x805EA680
+	.sdata2     start:0x805F7BC0 end:0x805F7BE0
+
 Game/NpcOmega.cpp:
 	.text       start:0x80213E48 end:0x80214628
 	.ctors      start:0x804AAEA0 end:0x804AAEA4
