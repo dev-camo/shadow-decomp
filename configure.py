@@ -2151,6 +2151,7 @@ config.libs = [
             Object(Matching, "Game/NpcTails.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcOmega.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcEspio.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcVector.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
