@@ -107,9 +107,11 @@ class WalkerModelImpl {
     /* Builds the model with the descriptor of the owner's type, replacing any earlier one, and
      * requests effect 0x243 on its frame 0.
      * The effect requests (here and in StartEffects) may return empty weak pointers. A started
-     * effect keeps pointers to the model's frame matrix and to the owner's float at
-     * GetField0x60() + 1, its time-scale source: both must stay valid until the effect is
-     * stopped, which DestroyModel and StopEffects do before the model or this object goes. */
+     * effect keeps a pointer to the model's frame matrix and one to the owner's float at
+     * GetField0x60() + 1, its time-scale source. RequestStop clears the matrix source, but
+     * DestroyModel deletes the model first and requests the stops afterwards, so nothing may
+     * update the effects in between. The time-scale pointer is not cleared: the effect manager can
+     * still read it after the stop request, so that float must outlive the effects. */
     void CreateModel();
     /* Deletes the model, then requests a stop on each effect that is still live and forgets it
      * (RequestStop clears the effect's matrix source and sets its stop-request flag). */
