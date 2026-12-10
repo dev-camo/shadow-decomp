@@ -4,6 +4,11 @@
 #include "Game/DoomsEyeMotion.h"
 
 #include "Game/NpcMotion.h"
+/* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
+ * its never-called stand-in function emits; the original unit's .rodata, .data and .sdata start
+ * with that name, base list and record (0x804D29D0, 0x8053DD18, 0x805E8E00 in USA (GUPE8P)), and
+ * without the include all three are missing. This file does not use CharaColliBase directly.
+ * Revisit when the original inline function behind that RTTI data is found. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
