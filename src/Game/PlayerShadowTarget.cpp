@@ -174,7 +174,7 @@ UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Fn8040Vector3 &targ
     if (fn_8040CF90(curDir, desiredDir) < cosLimit) {
         Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(curDir, desiredDir));
         Fn8040Matrix34 rot;
-        rot = fn_8040FD8C(&axis, maxAngle);
+        rot = fn_8040FD8C(axis, maxAngle);
         desiredDir = fn_8040B67C(rot, curDir);
     }
 
