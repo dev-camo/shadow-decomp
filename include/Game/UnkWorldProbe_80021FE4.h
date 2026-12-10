@@ -104,12 +104,21 @@ CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0xC, 0xC);
 CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x44, 0x44);
 CHECK_SIZEOF(UnkProbeHit_8001E9BC, 0x48);
 
-struct UnkProbeNode_80021FE4 {
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+
+/* A result of a collision query: one node of a CollisionResultList (class name from the type name
+ * boost::detail::sp_counted_base_impl<SonicteamUSA::System::Collision::CollisionResult *,
+ * boost::checked_deleter<SonicteamUSA::System::Collision::CollisionResult>> at 0x804CEB10 in USA
+ * (GUPE8P), which the type info at 0x805E86C4 references; that type info heads the counter vtable
+ * at 0x8053C0E4, whose dispose slot (0x801C4BE4) deletes through this class's destructor). */
+struct CollisionResult {
     /* 0x800265A4: releases the hit's objects and the weak pointer; delete also frees the node with
      * the allocator's own function (behaviour inferred from its body). The list's destructor calls
      * it for each node, and SecurityLaser.cpp and SetWeapon.cpp, like most callers of fn_80021E24,
      * delete the node that function returns with it. */
-    ~UnkProbeNode_80021FE4();
+    ~CollisionResult();
 
     /* Whether the word at 0x14 of the object at 0x0C is -1 (placeholder name; behaviour from the
      * original's out-of-line copy at 0x800F8E88, which ContainerBehavior::ProbeGround and the code
@@ -130,8 +139,8 @@ struct UnkProbeNode_80021FE4 {
      * pointer here and destroys the temporary shared pointer; otherwise it stores 0. */
     /* 0x10 */ SonicteamUSA::System::CharaColli::CharaColliBase *field_0x10;
     /* 0x14 */ UnkProbeHit_8001E9BC *hit;
-    /* 0x18 */ UnkProbeNode_80021FE4 *field_0x18;
-    /* 0x1C */ UnkProbeNode_80021FE4 *next;
+    /* 0x18 */ CollisionResult *field_0x18;
+    /* 0x1C */ CollisionResult *next;
     /* 0x20: a flag word. The node allocator (0x80026518) stores 0 or 1 here, depending on where
      * it took the memory. When bit 0x2 is set, the destructor leaves the objects at 0x0C and 0x14
      * alone (inferred: the node does not own them). What sets that bit is not known. */
@@ -141,11 +150,15 @@ struct UnkProbeNode_80021FE4 {
     // Reconstruction safeguard: unless bit 0x2 of the word at 0x20 is set (tested at USA
     // 0x80026610), the destructor destroys the hit at 0x14 with deleting flag 1 (0x80026628), so
     // a memberwise copy would share the hit and both nodes would destroy it.
-    UnkProbeNode_80021FE4(const UnkProbeNode_80021FE4 &);
-    UnkProbeNode_80021FE4 &operator=(const UnkProbeNode_80021FE4 &);
+    CollisionResult(const CollisionResult &);
+    CollisionResult &operator=(const CollisionResult &);
 };
 /* Both producers allocate 0x24 bytes per node (0x80021890, 0x800C5C3C). */
-CHECK_SIZEOF(UnkProbeNode_80021FE4, 0x24);
+CHECK_SIZEOF(CollisionResult, 0x24);
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 /* An iterator over the nodes of the list (behaviour inferred). It has a constructor because the
  * postfix step returns the previous value through a hidden pointer, which MWCC does for a class
@@ -155,15 +168,16 @@ struct UnkProbeIterator_80027374 {
      * then assigns the first node, building that temporary with the out-of-line copy of the
      * converting constructor (0x8001EDFC). */
     UnkProbeIterator_80027374() : node(0) {}
-    UnkProbeIterator_80027374(UnkProbeNode_80021FE4 *start) : node(start) {}
+    UnkProbeIterator_80027374(SonicteamUSA::System::Collision::CollisionResult *start)
+        : node(start) {}
 
     /* Compares the iterator's current node against a sentinel node pointer such as
      * CollisionResultList::fn_8001EDEC() (inferred from Game/fn_801C72B8.cpp). */
-    bool operator!=(UnkProbeNode_80021FE4 *other) const {
+    bool operator!=(SonicteamUSA::System::Collision::CollisionResult *other) const {
         return node != other;
     }
 
-    /* 0x0 */ UnkProbeNode_80021FE4 *node;
+    /* 0x0 */ SonicteamUSA::System::Collision::CollisionResult *node;
 };
 CHECK_SIZEOF(UnkProbeIterator_80027374, 0x4);
 
@@ -182,18 +196,18 @@ class CollisionResultList {
     /* Destroys the nodes (behaviour inferred); delete also frees the list. */
     ~CollisionResultList();
     /* The first node and the end marker, which iteration compares against (behaviour inferred). */
-    UnkProbeNode_80021FE4 *fn_8001EE04();
-    UnkProbeNode_80021FE4 *fn_8001EDEC();
+    SonicteamUSA::System::Collision::CollisionResult *fn_8001EE04();
+    SonicteamUSA::System::Collision::CollisionResult *fn_8001EDEC();
     /* Returns first unless bit 0x2 of its flags is set, in which case it returns null.
      * The original does not test first for null. Behaviour and member spelling inferred. */
-    UnkProbeNode_80021FE4 *fn_8002735C();
+    SonicteamUSA::System::Collision::CollisionResult *fn_8002735C();
     /* The word at 0x4 (0x8026F0B4, defined in fn_8026EE9C.cpp; see the note there). */
     s32 fn_8026F0B4();
 
     /* 0x00 */ u32 field_0x0;
     /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ UnkProbeNode_80021FE4 *first;
-    /* 0x0C */ UnkProbeNode_80021FE4 *end;
+    /* 0x08 */ SonicteamUSA::System::Collision::CollisionResult *first;
+    /* 0x0C */ SonicteamUSA::System::Collision::CollisionResult *end;
     /* 0x10 */ u8 field_0x10[0x1C - 0x10];
 };
 CHECK_SIZEOF(CollisionResultList, 0x1C);
@@ -213,8 +227,9 @@ fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment, int fl
 /* Tests the segment like fn_80021FE4 but keeps only one newly allocated node: each hit replaces
  * the previous one and shortens the segment to its point, so the result is the hit nearest to the
  * segment's start, or null (behaviour inferred from its body). */
-UnkProbeNode_80021FE4 *fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment,
-                                   int flags, int arg3, UnkProbePredicate predicate, void *context);
+SonicteamUSA::System::Collision::CollisionResult *
+fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment, int flags, int arg3,
+            UnkProbePredicate predicate, void *context);
 
 /* Collects sphere hits; negativeHits optionally receives negative-distance hits (inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
@@ -234,7 +249,7 @@ fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, const Fn
 Fn8040Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit);
 int fn_8001E9F0(UnkProbeHit_8001E9BC *hit);
 void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
-u32 fn_80026588(UnkProbeNode_80021FE4 *node);
+u32 fn_80026588(SonicteamUSA::System::Collision::CollisionResult *node);
 Fn8040Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit,
                           const Fn8040Vector3 *center, float radius);
 

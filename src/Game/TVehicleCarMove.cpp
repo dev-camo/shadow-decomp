@@ -56,6 +56,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Vehicle {
@@ -1749,7 +1750,7 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * caller, fn_801B9BAC, passes the car's vehicle. As in fn_801BFFD8, the cast of a live hit object
  * to CharaColliBaseCharInfo in the owner lookup is not tested.
  *
- * Not matching: the original calls the out-of-line copy of UnkProbeNode_80021FE4::fn_800F8E88
+ * Not matching: the original calls the out-of-line copy of CollisionResult::fn_800F8E88
  * (0x800F8E88, as ContainerBehavior::ProbeGround does); this build expands the inline function,
  * which changes the instructions of that test and renumbers the non-volatile registers r24-r31
  * across the function. With fn_800F8E88 declared out of line the function's instructions and
@@ -1760,7 +1761,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
                         Fn8040Vector3 *ground, Fn8040Vector3 *hitPoint) {
     UnkWorld_80020D40 *world = fn_80020D40();
     UnkProbeHit_8001E9BC *probeHit;
-    UnkProbeNode_80021FE4 *node;
+    CollisionResult *node;
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
@@ -1970,7 +1971,7 @@ bool TVehicleCarMove::fn_801B995C(UnkSegment_80020A20 segment, Fn8040Vector3 *po
     context.ignored2 = m_car->fn_801B6380();
     context.vehicle = 0;
 
-    UnkProbeNode_80021FE4 *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, &context);
+    CollisionResult *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, &context);
     if (node != 0) {
         if (node->hit != 0) {
             *point = *fn_8001E9BC(node->hit);

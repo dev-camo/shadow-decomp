@@ -13,6 +13,7 @@ using PJSCamera::Collision::ProcessBase;
 using PJSCamera::Collision::ProcessDeltaMoveNoLook;
 using PJSCamera::Collision::ProcessRay2Eye;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The margin that both processes pass to fn_801C7A20 and by which ProcessDeltaMoveNoLook lengthens
  * the movement it tests (name inferred).
@@ -87,7 +88,7 @@ bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Fn8040Vector3 *
     fn_8040CE38(&movement, length + s_margin);
 
     const Fn8040Vector3 &end = m_lastStart + movement;
-    boost::shared_ptr<UnkProbeNode_80021FE4> hit(fn_801C7C70(&m_lastStart, &end));
+    boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&m_lastStart, &end));
 
     if (!hit) {
         return false;

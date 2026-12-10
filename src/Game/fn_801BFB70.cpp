@@ -15,6 +15,7 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The context that the sweep's tests pass to IsProbeTarget (placeholder name; the original type
@@ -103,7 +104,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
                         int maxHits, float radius) {
     UnkWorld_80020D40 *world = fn_80020D40();
     CollisionResultList *hits;
-    UnkProbeNode_80021FE4 *node;
+    CollisionResult *node;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
     Fn8040Vector3 motion(*movement);

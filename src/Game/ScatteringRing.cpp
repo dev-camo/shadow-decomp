@@ -32,6 +32,7 @@
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
 
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Declared in ScatteringRing.h. */
@@ -229,7 +230,7 @@ float ScatteringRing::GetGroundHeight(const Fn8040Vector3 &position) {
     if (hits != 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it.node != hits->fn_8001EDEC();
              fn_80027398(&it)) {
-            UnkProbeNode_80021FE4 *node = it.node;
+            CollisionResult *node = it.node;
 
             if (node != 0 && node->field_0xC != 0 && node->hit != 0) {
                 Fn8040Vector3 point(*fn_8001E9BC(node->hit));

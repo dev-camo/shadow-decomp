@@ -24,6 +24,7 @@
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace WatchCamera {
 
@@ -310,8 +311,7 @@ bool SetWatchCamera::CanSeeTarget() {
         m_targetPosition = targetInfo->m_position;
 
         UnkSegment_80020A20 segment(start, end);
-        UnkProbeNode_80021FE4 *node =
-            fn_80021E24(fn_80020D40(), &segment, 3, 13, IsSightBlocker, 0);
+        CollisionResult *node = fn_80021E24(fn_80020D40(), &segment, 3, 13, IsSightBlocker, 0);
 
         if (node != 0) {
             if (node->hit != 0) {

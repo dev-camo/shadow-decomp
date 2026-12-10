@@ -31,6 +31,7 @@
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResult;
 
 static const char *s_modelFile = "SECURITYLASER.BIN";
 
@@ -298,7 +299,7 @@ void SetSecurityLaser::UpdateBeam() {
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
         if (colli.get() != 0) {
-            UnkProbeNode_80021FE4 *node =
+            CollisionResult *node =
                 fn_80021E24(fn_80020D40(), &segment, 3, 8, IsNotOwnColli, colli.get());
 
             if (node != 0) {

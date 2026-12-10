@@ -19,6 +19,7 @@
 #include "boost/function.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace Parachute {
 
@@ -168,7 +169,7 @@ void Parachute::UpdateMotion(float dt) {
     end.y -= s_groundDistance;
 
     UnkSegment_80020A20 segment(start, end);
-    UnkProbeNode_80021FE4 *hit = fn_80021E24(fn_80020D40(), &segment, 3, 8, fn_802937E4, 0);
+    CollisionResult *hit = fn_80021E24(fn_80020D40(), &segment, 3, 8, fn_802937E4, 0);
 
     if (hit != 0) {
         if (hit->hit != 0) {
