@@ -1,7 +1,7 @@
 #include "Game/NpcVector.h"
 
 #include "Game/Npc.h"
-#include "Game/NpcMotion.h"
+#include "Game/VectorMotion.h"
 #include "Game/NpcSonicType.h"
 #include "Game/NpcSound.h"
 #include "Game/NpcTarget.h"
