@@ -6469,6 +6469,15 @@ Game/ThrowBomb.cpp:
 	.sbss       start:0x805F0D18 end:0x805F0D68
 	.sdata2     start:0x805F7AB0 end:0x805F7B18
 
+Game/WaitInitialize.cpp:
+	.text       start:0x8020D458 end:0x8020D56C
+	.rodata     start:0x804EF0F0 end:0x804EF110
+	.data       start:0x805453D8 end:0x80545400
+	.sdata      start:0x805EA470 end:0x805EA480
+
+Game/fn_8020D1E8.cpp:
+	.text       start:0x8020D56C end:0x8020D718
+
 Game/StageActionFlashbackAction.cpp:
 	.text       start:0x803549FC end:0x80354C58
 	.rodata     start:0x805139B0 end:0x805139E8
