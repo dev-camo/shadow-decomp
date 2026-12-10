@@ -2,6 +2,7 @@
 #define GAME_TVEHICLEBASE_H
 
 #include "Game/CharInfo.h"
+#include "Game/CharaColliMoveArgs.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
@@ -26,7 +27,6 @@ namespace Vehicle {
 
 class CharaColliMove;
 class UnkCharaColliMoveRecord_803334A4;
-class UnkCharaColliMoveValue_80094738;
 class VehicleTask;
 
 /* Vehicle::VehicleBaseImpl: the 0x2C-byte object that TVehicleBase's constructor allocates and
@@ -122,7 +122,7 @@ class TVehicleBase : public CharInfo {
      * one (0x801B6184, 0x801B61B0 and 0x801B61DC). */
     void fn_801B6184();
     void fn_801B61B0(const UnkCharaColliMoveRecord_803334A4 &record);
-    void fn_801B61DC(const UnkCharaColliMoveValue_80094738 &value);
+    void fn_801B61DC(const CharaColliMoveCallback &callback);
     /* Returns a copy of the probe at 0x10 of the object at 0x98 (0x801B6350). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6350() const;
     /* Returns what fn_801B6F78 returns for the object at 0x98 (0x801B6380): BatteryArmy passes it
