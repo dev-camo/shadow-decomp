@@ -3740,6 +3740,10 @@ Game/Message.cpp:
 	.data       start:0x80559CB8 end:0x80559CC8
 	.sdata      start:0x805EC990 end:0x805EC998
 
+Game/fn_802EEB9C.cpp:
+	.text       start:0x802EEB9C end:0x802EEC4C
+	.rodata     start:0x80507EF8 end:0x80508F80
+
 Game/TimerMessage.cpp:
 	.text       start:0x802EEC4C end:0x802F0730
 	.rodata     start:0x80508F80 end:0x805090F8

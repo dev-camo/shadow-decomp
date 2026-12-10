@@ -2401,6 +2401,7 @@ config.libs = [
             # original object.
             Object(NonMatching, "Game/CountMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Message.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_802EEB9C.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
             # all 70 functions have a counterpart in this object and 69 of them have identical words
             # and relocation targets once the compiler's numbers of the local labels (@N) are set
