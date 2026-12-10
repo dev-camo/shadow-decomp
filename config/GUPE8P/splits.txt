@@ -1743,6 +1743,15 @@ Game/NpcSonic.cpp:
 	.sbss       start:0x805EFCD8 end:0x805EFCE0
 	.sdata2     start:0x805F6AE0 end:0x805F6AF0
 
+Game/NpcEggMonitor.cpp:
+	.text       start:0x802102C4 end:0x80210AD8
+	.ctors      start:0x804A9E28 end:0x804A9E2C
+	.rodata     start:0x804EE838 end:0x804EE9A8
+	.data       start:0x80544618 end:0x805446F0
+	.sdata      start:0x805E9480 end:0x805E94C0
+	.sbss       start:0x805EFCE0 end:0x805EFCF0
+	.sdata2     start:0x805F6AF0 end:0x805F6AF8
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B42E0 end:0x801B4850
 	.sdata2     start:0x805F5A20 end:0x805F5A30

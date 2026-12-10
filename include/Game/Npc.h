@@ -64,6 +64,10 @@ class Npc : public PlayerBase {
      * HintController file passes the first to fn_801FAAC4 and compares the second as signed). */
     int fn_80073A08();
     int fn_800736FC();
+    /* Stores value in the word at 0x4 of the object at 0x290, which fn_80073A08 returns
+     * (behaviour from its body; unchecked non-null pointer at 0x290; the int parameter is
+     * inferred from that return). */
+    void fn_80073A14(int value);
     /* Returns a copy of the weak pointer at 0x1C of the object at 0x290 (behaviour from its body;
      * unchecked non-null pointer at 0x290). NpcControlFlyType and fn_801F42C8 lock the result into
      * a shared pointer to a player that the NPC follows (purpose inferred); fn_801F42C8 and
