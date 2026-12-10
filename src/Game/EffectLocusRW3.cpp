@@ -165,7 +165,7 @@ void EffectLocusRW3::fn_80439B18() {
                     Fn8040Vector4 rotationTemporary;
                     fn_8040C874(&rotationTemporary, &axis, angle);
                     Fn8040Vector4 rotation;
-                    fn_801B1DD4(&rotation, &rotationTemporary);
+                    fn_801B1DD4(&rotation, rotationTemporary);
                     fn_8040B8C0(&matrix, &rotation);
                 }
             }

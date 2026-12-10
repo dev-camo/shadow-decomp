@@ -44,9 +44,9 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int o
     Fn8040Vector4 fromTemporary;
     Fn8040Vector4 toTemporary;
     fn_804102F4(&fromTemporary, from, order);
-    fn_801B1DD4(&fromRotation, &fromTemporary);
+    fn_801B1DD4(&fromRotation, fromTemporary);
     fn_804102F4(&toTemporary, to, order);
-    fn_801B1DD4(&toRotation, &toTemporary);
+    fn_801B1DD4(&toRotation, toTemporary);
 
     Fn8040Vector4 rotation;
     fn_8040C3EC(&rotation, &fromRotation, &toRotation, t);
@@ -71,9 +71,9 @@ Fn8040Matrix34 fn_8040EFA4(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float t) {
         Fn8040Vector4 fromTemporary;
         Fn8040Vector4 toTemporary;
         fn_8040C55C(&fromTemporary, from);
-        fn_801B1DD4(&fromRotation, &fromTemporary);
+        fn_801B1DD4(&fromRotation, fromTemporary);
         fn_8040C55C(&toTemporary, to);
-        fn_801B1DD4(&toRotation, &toTemporary);
+        fn_801B1DD4(&toRotation, toTemporary);
 
         Fn8040Vector4 rotation;
         fn_8040C3EC(&rotation, &fromRotation, &toRotation, t);

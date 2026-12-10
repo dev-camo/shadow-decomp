@@ -78,7 +78,7 @@ void Beam::Update(float dt) {
 
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
         float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);
-        Fn8040Matrix34 rotation = fn_8040FD8C(&m_axis, angle);
+        Fn8040Matrix34 rotation = fn_8040FD8C(m_axis, angle);
         m_direction = rotation * m_direction;
 
         Fn8040Vector3 position;
@@ -175,7 +175,7 @@ void Beam::Aim() {
     fn_8040CE74(&m_axis);
 
     Fn8040Matrix34 rotation =
-        fn_8040FD8C(&m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
+        fn_8040FD8C(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
     m_direction = rotation * m_direction;
 }
 

@@ -36,7 +36,7 @@ void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int or
 
     Fn8040Vector4 temporary;
     fn_8040C55C(&temporary, &matrix);
-    fn_801B1DD4(quaternion, &temporary);
+    fn_801B1DD4(quaternion, temporary);
 }
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */
@@ -115,8 +115,7 @@ Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 &matrix, const UnkRotation3 *rot
     return rotated;
 }
 
-void fn_8040FEBC(Fn8040Matrix34 *result, const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation,
-                 int order) {
+Fn8040Matrix34 fn_8040FEBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
     Fn8040Matrix34 rotated;
     fn_8040C148(&rotated, matrix);
 
@@ -138,13 +137,13 @@ void fn_8040FEBC(Fn8040Matrix34 *result, const Fn8040Matrix34 *matrix, const Unk
         break;
     }
 
-    fn_8040C148(result, &rotated);
+    return rotated;
 }
 
-Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 *axis, float angle) {
-    float x = axis->x;
-    float y = axis->y;
-    float z = axis->z;
+Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 &axis, float angle) {
+    float x = axis.x;
+    float y = axis.y;
+    float z = axis.z;
     float sine = std::sin(angle);
     float cosine = std::cos(angle);
     float complement = 1.0f - cosine;

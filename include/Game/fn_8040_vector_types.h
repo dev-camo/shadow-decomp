@@ -355,8 +355,6 @@ void fn_8040C55C(Fn8040Vector4 *quaternion, Fn8040Matrix34 *matrix);
 /* Spherical interpolation from one quaternion to another by t, 0 to 1. */
 void fn_8040C3EC(Fn8040Vector4 *result, const Fn8040Vector4 *from, const Fn8040Vector4 *to,
                  float t);
-/* Copies a 4-float vector (out-of-line copy constructor or assignment; inferred). */
-void fn_801B1DD4(Fn8040Vector4 *destination, const Fn8040Vector4 *source);
 /* Returns left + right by value (behaviour and by-value form inferred). Game code reaches it
  * through operator+ below. */
 Fn8040Vector3 fn_8040CDD0(const Fn8040Vector3 *left, const Fn8040Vector3 *right);
@@ -428,14 +426,11 @@ Fn8040Vector3 fn_8040FB08(Fn8040Matrix34 *matrix);
 Fn8040Vector3 fn_8040FC3C(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point);
 Fn8040Vector3 fn_8040FC78(float *fraction, const UnkSegment_80020A20 *segment,
                           const Fn8040Vector3 *point);
-/* Returns the matrix that rotates by angle about the axis (by-value result inferred). Callers
- * copy the result into a matrix or use it directly. The by-value boundary keeps Aim's argument
- * calls out of line: USA (GUPE8P) 0x8031D320 and 0x8031D338, Japan (GUPJ8P) 0x8031D8D0,
- * and PAL (GUPP8P) 0x8031E978. A plain output-pointer call expands them. */
-Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 *axis, float angle);
-/* result = matrix rotated by the inverse of a rotation vector. */
-void fn_8040FEBC(Fn8040Matrix34 *result, const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation,
-                 int order);
+/* Returns the matrix rotated by the inverse of a rotation vector. The by-value result is inferred,
+ * as for fn_8040FFBC below: Vehicle::AirSaucer::fn_801B0CD4 (USA (GUPE8P) 0x801B0D34) passes a
+ * stack slot below the slots of the two matrix temporaries before it and copies it with
+ * fn_8040C148 (0x801B0D40). */
+Fn8040Matrix34 fn_8040FEBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order);
 /* A segment helper outside fn_8040F364.cpp: the distance from point to the closest point of the
  * segment, which it also stores in closest unless that is null (behaviour inferred). */
 float fn_8003C63C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
@@ -717,6 +712,19 @@ extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_8002
  * fn_8031E3B0 at 0x8031E440-0x8031E44C; a constructor call written as the argument gives that
  * code. */
 extern "C" Fn8040Matrix34 fn_8040B034(const Fn8040Vector3 &translation);
+
+/* Returns the matrix that rotates by angle about the axis (by-value result inferred). Callers
+ * copy the result into a matrix or use it directly. The by-value boundary keeps Aim's argument
+ * calls out of line: USA (GUPE8P) 0x8031D320 and 0x8031D338, Japan (GUPJ8P) 0x8031D8D0,
+ * and PAL (GUPP8P) 0x8031E978. A plain output-pointer call expands them. The axis is a const
+ * reference (inferred): Vehicle::AirSaucer's turn helper passes the temporary that fn_8040CEE8
+ * returns straight to it (USA (GUPE8P) 0x801B2A7C). */
+extern "C" Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 &axis, float angle);
+
+/* Copies a 4-float vector (out-of-line copy constructor or assignment; inferred). The const
+ * reference is inferred: Vehicle::AirSaucer's Update passes it the stack slot that fn_8040CA10
+ * has just returned into (USA (GUPE8P) 0x801B19FC-0x801B1A00). */
+extern "C" void fn_801B1DD4(Fn8040Vector4 *destination, const Fn8040Vector4 &source);
 
 /* Returns the matrix rotated by a rotation vector in the given rotation order. The by-value
  * result and const reference on matrix are inferred (the body passes matrix directly to
