@@ -323,8 +323,8 @@ void Laser::OnAttackCallback1(AttackCallbackParam &param) {
         m_attack->fn_800532F8(param.field_0x8);
     }
 
-    /* The result pointer in field_0x58 is used without a check. */
-    UnkResult_80051B58 *result = param.field_0x58;
+    /* The laser's attack test passes its result object as the payload, used without a check. */
+    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
 
     result->field_0x38 = param.field_0x54;
     /* Matching workaround: the explicit empty case 8 is inferred, as in BulletChaosSpear.cpp: the

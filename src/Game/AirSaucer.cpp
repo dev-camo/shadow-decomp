@@ -23,7 +23,6 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkResult_80051B58.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -214,11 +213,9 @@ void AirSaucer::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     Fn8040Vector3 point(*fn_8001E9BC(probeHit));
 
     if (m_attack.get() != 0 && fn_800C3ED4(world, hit.node) && !fn_801B67C4().expired()) {
-        /* The result argument is the hit's normal itself, a 12-byte vector on the stack: the
-         * saucer's own callbacks (fn_801AF8E8, fn_801AF940) read only the vector at 0x0 of
-         * AttackCallbackParam::field_0x58, which fn_800C40C4 sets to this pointer. The type the
-         * original passes here is not known. */
-        fn_800C40C4(world, m_attack, hit.node, reinterpret_cast<UnkResult_80051B58 *>(&normal));
+        /* The payload is the hit's normal, which the saucer's callbacks (fn_801AF8E8,
+         * fn_801AF940) read from AttackCallbackParam::field_0x58 while this call runs. */
+        fn_800C40C4(world, m_attack, hit.node, &normal);
     } else {
         fn_801AF7B8(2.0f, &point, &normal);
     }
@@ -821,8 +818,10 @@ void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
     damage = fn_800704AC(damage, kMaxDamage);
     param.field_0x50 = damage;
 
-    if (param.field_0x58 != 0) {
-        float facing = -Dot(fn_8040CEE8(field_0x18), param.field_0x58->field_0x0);
+    /* The payload is the hit normal that fn_801B6348 passes. */
+    const Fn8040Vector3 *normal = static_cast<const Fn8040Vector3 *>(param.field_0x58);
+    if (normal != 0) {
+        float facing = -Dot(fn_8040CEE8(field_0x18), *normal);
         if (facing <= 0.0f) {
             param.field_0x50 = 0.0f;
         } else {
@@ -845,8 +844,10 @@ void AirSaucer::fn_801AF8E8(AttackCallbackParam &param) {
         damage = 2.0f;
         break;
     }
-    if (param.field_0x58 != 0) {
-        fn_801AF7B8(damage, &param.field_0x18, &param.field_0x58->field_0x0);
+    /* The payload is the hit normal that fn_801B6348 passes. */
+    const Fn8040Vector3 *normal = static_cast<const Fn8040Vector3 *>(param.field_0x58);
+    if (normal != 0) {
+        fn_801AF7B8(damage, &param.field_0x18, normal);
     }
 }
 

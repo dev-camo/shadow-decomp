@@ -156,7 +156,8 @@ void ChaosSpear::OnAttackCallback0(AttackCallbackParam &param) {
 void ChaosSpear::OnAttackCallback1(AttackCallbackParam &param) {
     m_attack->fn_800532F8(param.field_0x8);
 
-    UnkResult_80051B58 *result = param.field_0x58;
+    /* The spear's attack test passes its result object as the payload. */
+    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
 
     result->field_0x38 = param.field_0x54;
     /* Kinds 1, 3 and 5 set the result's field_0x34, which makes Update stop the spear. Kind 8 is a
