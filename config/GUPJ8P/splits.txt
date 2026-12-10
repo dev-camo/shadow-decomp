@@ -2855,6 +2855,12 @@ Game/ArkCannon.cpp:
 	.sbss       start:0x805F0408 end:0x805F0420
 	.sdata2     start:0x805F74F0 end:0x805F7540
 
+Game/fn_802285A0.cpp:
+	.text       start:0x80228930 end:0x80228978
+	.rodata     start:0x804F1E58 end:0x804F2240
+	.data       start:0x80546DF0 end:0x80546E40
+	.sdata2     start:0x805F7558 end:0x805F75A8
+
 Game/EffectLocusUSA.cpp:
 	.text       start:0x80228978 end:0x80228ACC
 	.rodata     start:0x804F2240 end:0x804F22C8
