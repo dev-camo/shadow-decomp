@@ -6,6 +6,7 @@
 #include "layout_check.h"
 
 class CharInfo;
+struct Unk801A35ACParameters;
 
 /* One 12-byte record of a part's sub-table (placeholder; the meanings of the words are unknown).
  * fn_80063828 reads the words at 0x0, 0x4 and 0x8 of each record and steps 0xC bytes from one to
@@ -76,8 +77,11 @@ CHECK_SIZEOF(UnkWeaponModel_800631FC, 0x4);
 extern "C" {
 /* The functions below pass their arguments on to the object's function named in each comment
  * (behaviour from their bodies; purposes inferred where stated). */
-/* fn_80063F94; Vehicle::AirSaucer's slot fn_801B6208 calls it. */
-void fn_8006310C(UnkWeaponModel_800631FC *model);
+/* fn_80063F94, with parameters, which it passes to fn_80038198 for each part's clump; the
+ * callback that reaches (fn_800381C4) tests parameters for null before it reads the float at
+ * 0x28. Vehicle::AirSaucer's slot fn_801B6208 passes its own parameter on, and EnemyWeapon's
+ * kind setter passes the parameters it holds (USA (GUPE8P) 0x801AB7C4). */
+void fn_8006310C(UnkWeaponModel_800631FC *model, const Unk801A35ACParameters *parameters);
 /* fn_80063FFC; Weapon::WeaponBase's fn_8005CF64 calls it. */
 void fn_80063130(UnkWeaponModel_800631FC *model);
 /* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */

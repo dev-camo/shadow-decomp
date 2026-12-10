@@ -104,14 +104,14 @@ class AirSaucer : public TVehicleBase {
     /* Returns true (TVehicleBase's returns false). */
     virtual bool fn_801B6234();
     /* Pass m_model to fn_800631D0, fn_800631AC, fn_80063178 (whose result fn_801B6214 returns),
-     * fn_80063154, fn_80063130 and fn_8006310C; fn_801B6210 and fn_801B620C then call
-     * fn_801B4C4C and fn_801B4CA0 of field_0xD0. */
+     * fn_80063154, fn_80063130 and fn_8006310C (with fn_801B6208's parameters); fn_801B6210 and
+     * fn_801B620C then call fn_801B4C4C and fn_801B4CA0 of field_0xD0. */
     virtual void fn_801B6220();
     virtual void fn_801B621C();
     virtual bool fn_801B6214();
     virtual void fn_801B6210();
     virtual void fn_801B620C();
-    virtual void fn_801B6208();
+    virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
     /* The hooks of the type's descriptor print "AirSaucer::Initialize" and
      * "AirSaucer::Finalize"; Initialize also sets the flag byte of vehicle type 7 and adds seven

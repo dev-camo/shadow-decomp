@@ -13,6 +13,7 @@
 
 class CharCommand;
 class Task;
+struct Unk801A35ACParameters;
 struct UnkProbeIterator_80027374;
 
 namespace SonicteamUSA {
@@ -100,7 +101,11 @@ class TVehicleBase : public CharInfo {
     virtual bool fn_801B6214();
     virtual void fn_801B6210();
     virtual void fn_801B620C();
-    virtual void fn_801B6208();
+    /* The base ignores parameters. Vehicle::AirSaucer's override passes it to fn_8006310C with
+     * its model and Vehicle::BirdBase::BirdBase's to fn_802C8F14 of its model, both in r4 as they
+     * received it (USA (GUPE8P) 0x801B1364, 0x802CB578), which gives the parameter; it may be
+     * null (fn_800381C4 tests it). */
+    virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
     /* True unless one of the players (the first, and the second when the global flag at 0xB2 of
      * lbl_8057D6A0 is set) is nearer to the vehicle's position than radius (0x801B5EE4).

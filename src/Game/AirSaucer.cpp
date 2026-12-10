@@ -465,8 +465,8 @@ void AirSaucer::fn_801B620C() {
     field_0xD0.fn_801B4CA0();
 }
 
-void AirSaucer::fn_801B6208() {
-    fn_8006310C(m_model);
+void AirSaucer::fn_801B6208(const Unk801A35ACParameters *parameters) {
+    fn_8006310C(m_model, parameters);
 }
 
 void AirSaucer::fn_801B12EC() {
