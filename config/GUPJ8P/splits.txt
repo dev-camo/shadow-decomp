@@ -1692,6 +1692,15 @@ Game/NpcDoomsEye.cpp:
 	.sbss       start:0x805F02F8 end:0x805F0300
 	.sdata2     start:0x805F7120 end:0x805F7128
 
+Game/NpcMaria.cpp:
+	.text       start:0x80211654 end:0x80211E34
+	.ctors      start:0x804AA470 end:0x804AA474
+	.rodata     start:0x804EF1A0 end:0x804EF2E0
+	.data       start:0x80544E50 end:0x80544F28
+	.sdata      start:0x805E9B10 end:0x805E9B50
+	.sbss       start:0x805F0300 end:0x805F0308
+	.sdata2     start:0x805F7128 end:0x805F7138
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B4644 end:0x801B4BB4
 	.sdata2     start:0x805F6048 end:0x805F6058

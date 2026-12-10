@@ -42,6 +42,8 @@ Player::SoundBase *fn_802DB7CC(Task *parent, const boost::shared_ptr<Player::Pla
 Player::SoundBase *fn_802DB6F4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 /* The same for DoomsEye, with the sound table at USA (GUPE8P) 0x805F8FA8 (placeholder name). */
 Player::SoundBase *fn_802DB6D0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
+/* The same for Maria, with the sound table at USA (GUPE8P) 0x805F8FC8 (placeholder name). */
+Player::SoundBase *fn_802DB760(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
 #endif
