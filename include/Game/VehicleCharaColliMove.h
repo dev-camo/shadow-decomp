@@ -1,6 +1,7 @@
 #ifndef GAME_VEHICLECHARACOLLIMOVE_H
 #define GAME_VEHICLECHARACOLLIMOVE_H
 
+#include "Game/CharaColliMoveArgs.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
@@ -19,10 +20,6 @@ class UnkCharaColliMoveObject_80335588;
  * to a character info at 0x4 and one to a CharaColliBase at 0xC (constructor 0x803334A4,
  * destructor 0x80333448). Its layout is not mapped further. */
 class UnkCharaColliMoveRecord_803334A4;
-
-/* The type of the value at 0x8 of the object at 0x28, which fn_80335264 assigns with the
- * assignment at 0x80094738 (placeholder name; destructor 0x8007FC44). Its layout is not mapped. */
-class UnkCharaColliMoveValue_80094738;
 
 /* Vehicle::CharaColliMove (class name from RTTI, with Task as its only base): a task that the
  * vehicle type table's creation function (fn_801B48D4) creates for each new vehicle. The layout
@@ -44,8 +41,8 @@ class CharaColliMove : public Task {
      * at 0x78 of the object at 0x28 refers to and, when they are the same, passes the record to
      * fn_803331B0 of the record at 0x74 (0x80334E24; behaviour from the start of its body only). */
     void fn_80334E24(const UnkCharaColliMoveRecord_803334A4 &record);
-    /* Assigns value to the value at 0x8 of the object at 0x28 (0x80335264). */
-    void fn_80335264(const UnkCharaColliMoveValue_80094738 &value);
+    /* Assigns callback to the callback at 0x8 of the object at 0x28 (0x80335264). */
+    void fn_80335264(const CharaColliMoveCallback &callback);
 
     /* 0x28 */ boost::scoped_ptr<UnkCharaColliMoveObject_80335588> field_0x28;
 };
