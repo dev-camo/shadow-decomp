@@ -51,9 +51,12 @@ class EnemyWeapon {
     bool fn_801AAC40();
     bool fn_801AAC68();
     /* The shots of the laser, lock-on, cannon and gun weapons (fn_801AB3F0 picks one by kind).
-     * Each shoots at most every other frame: it returns unless field_0x2C + 1 is below the frame
-     * counter lbl_8057D6A0.field_0x90, and otherwise stores that counter in field_0x2C first.
-     * The comparison is unsigned, so field_0x2C + 1 wraps to 0 for 0xFFFFFFFF. */
+     * Each returns unless field_0x2C + 1 is below the frame counter lbl_8057D6A0.field_0x90, so
+     * normally an attempt is accepted at most every other frame. An accepted attempt stores the
+     * counter in field_0x2C before the weapon's cast is tested, so it counts even when the
+     * weapon is not of that kind and nothing is fired. The comparison is unsigned: when
+     * field_0x2C is 0xFFFFFFFF the sum wraps to 0, so if the counter is also 0xFFFFFFFF a second
+     * call in the same frame passes too. */
     void fn_801AAC90();
     void fn_801AADC0();
     void fn_801AB244();
@@ -82,7 +85,7 @@ class EnemyWeapon {
     /* 0x0C */ boost::shared_ptr<Weapon::WeaponBase> m_weapon; /* name inferred */
     /* 0x14 */ Fn8040Vector3 m_position;                       /* name inferred */
     /* 0x20 */ UnkRotation3 m_rotation;                        /* name inferred */
-    /* The frame counter's value at the last shot (see fn_801AAC90). */
+    /* The frame counter's value at the last accepted shot attempt (see fn_801AAC90). */
     /* 0x2C */ u32 field_0x2C;
     /* 0x30 */ int field_0x30;   /* cleared by the constructor; not read in this file */
     /* 0x34 */ float field_0x34; /* cleared by the constructor; not read in this file */
