@@ -10,7 +10,8 @@ struct Unk801A35ACParameters;
 
 /* The 0x1C4-byte object that UnkObject_80347A18 owns (placeholder name after its constructor, USA
  * (GUPE8P) 0x8034808C, which receives the vehicle and a frame matrix). Its layout is not
- * recovered here: the members below only show an int at 0x194, flags at 0x188
+ * recovered here: the members below only show the stored pointer to the Unk801A35ACParameters
+ * at 0x194 (fn_80347770 stores it, then reloads it for its null test), flags at 0x188
  * (UnkBitFlags_80014E04) and two floats at 0x1A8 and 0x1AC. */
 class UnkObject_8034808C;
 

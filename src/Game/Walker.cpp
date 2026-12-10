@@ -300,7 +300,8 @@ void Walker::fn_801B62C4() {
     TVehicleBase::fn_801B62C4();
     ChangeState(0);
 
-    /* The probe is released before the sound call, as in the original. */
+    /* The local pointer releases its reference before the sound call, as in the original. The
+     * attack part keeps its own copy (fn_801B4DAC), which fn_801B6254 releases (fn_801B4D60). */
     {
         UnkWorld_80021B08 *world = fn_80021B08();
         boost::shared_ptr<CharaColliBase> probe;
