@@ -1,9 +1,9 @@
 #include "Game/NpcBee.h"
 
+#include "Game/BeeMotion.h"
 #include "Game/FlyTypeExecuter.h"
 #include "Game/Npc.h"
 #include "Game/NpcFlyType.h"
-#include "Game/NpcMotion.h"
 #include "Game/NpcSound.h"
 #include "Game/NpcTarget.h"
 #include "Game/NpcWatch.h"

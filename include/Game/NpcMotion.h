@@ -46,9 +46,6 @@ Player::Npc::NpcMotion *fn_8020D394(Task *parent, const boost::shared_ptr<Player
 /* The same for Sonic's motion task (placeholder name; a 0x488-byte class derived from NpcMotion,
  * vtable at USA (GUPE8P) 0x8051FBB8; result type inferred, NpcSonic ignores it). */
 Player::Npc::NpcMotion *fn_8006C0B0(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
-/* The same for Bee's motion task (placeholder name; a 0x488-byte class derived from NpcMotion,
- * vtable at USA (GUPE8P) 0x805455FC; result type inferred, NpcBee ignores it). */
-Player::Npc::NpcMotion *fn_80218FD0(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
 }
 
 #endif
