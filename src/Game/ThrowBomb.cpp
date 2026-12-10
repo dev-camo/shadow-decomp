@@ -161,9 +161,9 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
      * The result 5 is stored last in every case, so it replaces the 3. */
     void OnAttack(AttackCallbackParam &param);
     /* The character info handlers. Unchecked: the throw and cast commands turn their velocity with
-     * m_grabMatrix, which only OnSetGrabPosition writes (the pickup command does not), so a throw or
-     * cast accepted in the picked or held state requires the picker's grab callback to have run
-     * first; the state test alone does not ensure it. */
+     * m_grabMatrix, which only OnSetGrabPosition writes (the pickup command does not). They are
+     * accepted in the picked, held and vacuumed states (m_state >= STATE_PICKED), and in each of them
+     * they require the grab callback to have run first; the state test alone does not ensure it. */
     void OnCommand(CharCommand &command);
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* The vacuum's release: throws the bomb with velocity (non-null) and makes it explode on
