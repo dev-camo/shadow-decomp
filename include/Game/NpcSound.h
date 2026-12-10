@@ -36,6 +36,8 @@ extern "C" {
 /* Creates Knuckles's sound task: Sound::Create with the sound table at USA (GUPE8P) 0x805F8FC0
  * (placeholder name; behaviour from its body). */
 Player::SoundBase *fn_802DB73C(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
+/* The same for Sonic, with the sound table at USA (GUPE8P) 0x805F8FE0 (placeholder name). */
+Player::SoundBase *fn_802DB7CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
 #endif
