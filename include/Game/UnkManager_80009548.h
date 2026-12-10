@@ -1,6 +1,7 @@
 #ifndef GAME_UNKMANAGER_80009548_H
 #define GAME_UNKMANAGER_80009548_H
 
+#include "Game/CameraModeUser.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -9,7 +10,6 @@
  * the function constructs and registers for destruction on first use. Its class and the original
  * function names are unknown. */
 class UnkManager_80009548;
-class UnkCameraModePoints_8000AA70;
 
 namespace PJSCamera {
 class PJSCameraFactory;
@@ -29,14 +29,14 @@ CHECK_OFFSETOF(UnkEntryPart_801CFA4C, field_0x40, 0x40);
 CHECK_SIZEOF(UnkEntryPart_801CFA4C, 0x4C);
 
 /* The entry of the manager that fn_8000D0F0 looks up by index (placeholder name; the original class
- * is unknown). Only the two vectors whose addresses fn_80010244 and fn_800101F8 return, the
- * matrix at 0x6C, the pointer at 0xF4 and the member at 0xF8 are mapped here; the size is not
- * known. */
+ * is unknown). Only the points record at 0x8 (whose start and end points fn_80010244 and
+ * fn_800101F8 return), the matrix at 0x6C, the pointer at 0xF4 and the member at 0xF8 are mapped
+ * here; the size is not known. */
 struct UnkEntry_8000D0F0 {
     /* 0x00 */ u8 field_0x0[0x8];
-    /* 0x08 */ Fn8040Vector3 field_0x8;
-    /* 0x14 */ Fn8040Vector3 field_0x14;
-    /* 0x20 */ u8 field_0x20[0x4C];
+    /* The record that fn_80009370 returns and fn_80109B80 passes to fn_8000A610. */
+    /* 0x08 */ UnkCameraModePoints_8000AA70 field_0x8;
+    /* 0x3C */ u8 field_0x3C[0x6C - 0x3C];
     /* 0x6C */ Fn8040Matrix34 field_0x6C;
     /* 0x9C */ u8 field_0x9C[0xF4 - 0x9C];
     /* Read by fn_801C0B98. The class is inferred from PJSCamera::CameraModeGeneral, which copies
@@ -48,7 +48,6 @@ struct UnkEntry_8000D0F0 {
     /* 0xF8 */ UnkEntryPart_801CFA4C field_0xF8;
 };
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x8, 0x8);
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x14, 0x14);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x6C, 0x6C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF4, 0xF4);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF8, 0xF8);
@@ -78,19 +77,20 @@ Fn8040Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Fn8040
 /* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
  * inferred). The BDTrue and HINTRING gadgets use them as rotation angles. */
 UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
-/* Returns the address of the vector 0x8 bytes into the entry with the given index (behaviour
- * inferred from its body). BDHologram and RainEffect pass 0 for index. */
+/* Returns the address of the start point of the entry's points record, 0x8 bytes into the entry
+ * with the given index (behaviour inferred from its body). BDHologram and RainEffect pass 0 for
+ * index. */
 Fn8040Vector3 *fn_80010244(UnkManager_80009548 *manager, int index);
 /* Looks up the entry with the given index (behaviour inferred from its callers: fn_80010244 and
- * fn_800101F8 return the addresses 0x8 and 0x14 bytes into the entry). */
+ * fn_800101F8 return the addresses of the record's points, 0x8 and 0x14 bytes into the entry). */
 boost::shared_ptr<UnkEntry_8000D0F0> fn_8000D0F0(UnkManager_80009548 *manager, int index);
-/* Returns angles whose x and y come from the direction of the difference of the vector at view and
- * the vector 0xC bytes after it, and whose z is the float 0x18 bytes after view, copied unchanged
- * (behaviour inferred from its body). fn_80109B80 passes field_0x8 of an entry, so the second
- * vector is field_0x14 and the float is the word at 0x20 of the entry. */
-UnkRotation3 fn_8000A610(const Fn8040Vector3 *view);
-/* Returns the address of the vector 0x14 bytes into the entry with the given index (behaviour
- * inferred from its body). RainEffect passes 0 for index and subtracts the translation of the
+/* Returns angles whose x and y come from the direction of the difference of the record's start and
+ * end points, and whose z is its float at 0x18, copied unchanged (behaviour inferred from its body).
+ * The record type is inferred: the function reads exactly those three members, and every caller
+ * passes a record (a camera mode's, a camera adjuster's or, through fn_80109B80, an entry's). */
+UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points);
+/* Returns the address of the end point of the entry's points record, 0x14 bytes into the entry
+ * with the given index (behaviour inferred from its body). RainEffect passes 0 for index and subtracts the translation of the
  * entry's matrix at 0x6C from the vector. */
 Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index);
 /* Returns the pointer at 0xF4 of the entry with the given index (behaviour from its body). It lies

@@ -41,8 +41,10 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode);
 void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index);
 void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value);
 /* Returns the screen table index for index in the singleton's split mode, the word at 0x20
- * (fn_80272EC0; behaviour from its body). PJSCamera::CameraModeGeneral passes the result to
- * fn_8000F57C and fn_80272DB0. */
+ * (fn_80272EC0; behaviour from its body). Requires the mode in 0..2 and index in 0..1: the
+ * lookup indexes the table without a check, and mode 3's table entry is null. The result is 0..4,
+ * or -1 for slot 1 in mode 0, which has no second screen. PJSCamera::CameraModeGeneral passes the
+ * result to fn_8000F57C and fn_80272DB0, which writes (1.0, 1.0) for -1. */
 int fn_80271D8C(UnkSingleton_8000DCC0 *singleton, int index);
 }
 
