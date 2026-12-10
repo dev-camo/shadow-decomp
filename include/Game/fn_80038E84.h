@@ -21,5 +21,10 @@ extern "C" RwFrame *fn_80038D24(RpClump *clump, int id);
  * from their bodies; the meanings of the values are not known). */
 extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color);
 extern "C" void fn_80039B94(RpClump *clump, float arg1, float arg2);
+/* Store flag in the byte at USA (GUPE8P) 0x805EE0D8, then pass frame with a callback (0x80039178,
+ * 0x80039288) to fn_80456C54 for the clump (behaviour from their bodies; what the callbacks do
+ * with the frame and the flag is not known). */
+extern "C" void fn_80038F2C(RpClump *clump, RwFrame *frame, u8 flag);
+extern "C" void fn_80038F60(RpClump *clump, RwFrame *frame, u8 flag);
 
 #endif

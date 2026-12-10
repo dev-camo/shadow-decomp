@@ -31,6 +31,9 @@ CHECK_SIZEOF(UnkCollisionEffectHolder_80344598, 0x4);
 class CollisionEffect {
   public:
     bool fn_803444B0();
+    /* Forwards to the state's 0x80344650 with no other argument; Vehicle::TVehicleCarMove calls
+     * it in place of fn_803444E0 when there is nothing to show. */
+    void fn_803444BC();
     void fn_803444E0(const Fn8040Vector3 *position, const Fn8040Vector3 *vector, int arg2,
                      unsigned int arg3);
     void fn_80344504(const Fn8040Vector3 *position, const Fn8040Vector3 *vector, int arg2,

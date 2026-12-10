@@ -9,6 +9,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct RwV3d;
 struct UnkWorldEntry_800C7768;
 
 /* The world object that owns the probes (placeholder name; see fn_80021B08). The functions below
@@ -217,6 +218,16 @@ fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, co
  * clear bits, deletes the entries and creates count new ones (behaviour from its body; the void
  * return is inferred). */
 void fn_800C76C0(UnkWorld_80021B08 *world, u32 count);
+/* Clips motion, the movement of a point at offset from the centre of a sphere of the given radius,
+ * so that the point stops at the sphere's surface (behaviour inferred from its body). When offset
+ * already lies within the radius (its squared length at most the squared radius plus 0.001) it
+ * zeroes motion, stores the length of offset in distance when distance is not null and returns true. When motion does not point towards the
+ * centre it returns false. Otherwise it solves for where the point meets the surface
+ * (fn_8003B7AC); when a solution lies in [0, 1] it stores the radius in distance (when not null),
+ * scales motion down to it and returns true, else it returns false. */
+bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius);
+/* Returns the vector as an Fn8040Vector3 (behaviour from its body). */
+Fn8040Vector3 fn_800169F8(const RwV3d *vector);
 }
 
 #endif

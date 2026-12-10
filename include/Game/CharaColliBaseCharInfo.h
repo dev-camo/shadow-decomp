@@ -74,6 +74,10 @@ extern "C" {
  * body). */
 boost::weak_ptr<CharInfo>
 fn_800586EC(SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo *colli);
+/* Returns a weak pointer to the collider's attack, the shared pointer at 0x38 (behaviour inferred
+ * from its body). */
+boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
+fn_8005AFC0(SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo *colli);
 }
 
 #endif

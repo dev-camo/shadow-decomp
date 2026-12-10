@@ -26,14 +26,14 @@ void Unk801B8828::fn_801B98E4() {
     m_loaded = false;
 }
 
-const UnkCarMotions_804CE270 *Unk801B8828::fn_801B982C(int index, int slot) {
-    static const UnkCarMotions_804CE270 lbl_804CE270[4][6] = {
+const UnkModelCommand_804CD558 *Unk801B8828::fn_801B982C(int index, int slot) {
+    static const UnkModelCommand_804CD558 lbl_804CE270[4][6] = {
         {{14, 0, 7}, {15, 1, 8}, {16, 2, 9}, {17, 3, 10}, {18, 4, 11}, {19, 5, 12}},
         {{14, 0, 7}, {15, 1, 8}, {16, 2, 9}, {17, 3, 10}, {18, 4, 11}, {19, 5, 12}},
         {{14, 0, 7}, {15, 1, 8}, {16, 2, 9}, {17, 3, 10}, {18, 4, 11}, {19, 5, 12}},
         {{26, 3, 14}, {28, 4, 16}, {31, 7, 19}, {32, 8, 20}, {33, 9, 21}, {34, 10, 22}},
     };
-    static UnkCarMotions_804CE270 s_motions;
+    static UnkModelCommand_804CD558 s_motions;
 
     s_motions = lbl_804CE270[index][slot];
 

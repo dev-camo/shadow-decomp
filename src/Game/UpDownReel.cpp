@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/UpDownReel.h"
 #include "Game/AngleConversion.h"
+#include "Game/WrapAngle.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -318,17 +319,6 @@ void UpDownReel::UpdateModelMatrix() {
 }
 
 } // namespace UpDownReel
-
-/* Brings an angle that is at most one turn outside the range -pi to pi back into it, by adding
- * or subtracting 2 pi once (name inferred). */
-static inline float WrapAngle(float angle) {
-    if (angle < -lbl_805FAD38) {
-        angle += 2.0f * lbl_805FAD38;
-    } else if (angle > lbl_805FAD38) {
-        angle -= 2.0f * lbl_805FAD38;
-    }
-    return angle;
-}
 
 /* The turn helper declared in Game/fn_8012773C.h (other gadgets call it too); its body is in this
  * file. */
