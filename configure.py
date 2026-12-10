@@ -2160,6 +2160,7 @@ config.libs = [
             Object(Matching, "Game/NpcRouge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RougeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcBee.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BeeFeather.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcAmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AmyMotion.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_cpp),

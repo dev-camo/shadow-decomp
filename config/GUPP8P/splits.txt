@@ -3950,6 +3950,13 @@ Game/TailsTail.cpp:
 	.sdata      start:0x805EE500 end:0x805EE510
 	.sdata2     start:0x805FAE58 end:0x805FAE70
 
+Game/BeeFeather.cpp:
+	.text       start:0x8032E6B4 end:0x8032EA70
+	.rodata     start:0x8050FC68 end:0x8050FCB8
+	.data       start:0x8055E308 end:0x8055E328
+	.sdata      start:0x805EE510 end:0x805EE520
+	.sdata2     start:0x805FAE70 end:0x805FAE88
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033C854 end:0x8033D3B8
 	.ctors      start:0x804AB078 end:0x804AB07C
