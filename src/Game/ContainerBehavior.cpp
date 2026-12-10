@@ -15,6 +15,7 @@
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The half extents of the box probe that the constructor creates (name inferred from that call). */
 static Fn8040Vector3 s_probeSize(10.0f, 10.0f, 10.0f);
@@ -116,8 +117,8 @@ int ContainerBehavior::ProbeGround(const Fn8040Vector3 &start, const Fn8040Vecto
 
     if (model.get() != 0) {
         UnkSegment_80020A20 segment(start, end);
-        UnkProbeNode_80021FE4 *node = fn_80021E24(fn_80020D40(), &segment, 3, 8, IsNotModelColli,
-                                                  model->fn_80161614(0).lock().get());
+        CollisionResult *node = fn_80021E24(fn_80020D40(), &segment, 3, 8, IsNotModelColli,
+                                            model->fn_80161614(0).lock().get());
 
         if (node != 0) {
             UnkProbeHit_8001E9BC *hit = node->hit;

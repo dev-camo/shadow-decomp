@@ -11,6 +11,7 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Matching workaround: the shared startup-float stand-in preserves the two stores in
@@ -216,7 +217,7 @@ void Beam::ApplyAttack() {
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
             while (iterator.node != hits->fn_8001EDEC()) {
-                UnkProbeNode_80021FE4 *node = iterator.node;
+                CollisionResult *node = iterator.node;
                 fn_800C40C4(world, m_attack, node, 0);
                 fn_80027374(&iterator, 0);
             }

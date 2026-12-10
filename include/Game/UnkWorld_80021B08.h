@@ -55,11 +55,11 @@ UnkWorld_80021B08 *fn_80021B08(void);
  * callers and their copy/destruction of the argument. */
 void fn_800C40C4(UnkWorld_80021B08 *world,
                  boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
-                 UnkProbeNode_80021FE4 *node, void *payload);
+                 SonicteamUSA::System::Collision::CollisionResult *node, void *payload);
 /* Whether the target of node still exists and the world has an attack object for it (behaviour
  * inferred from the start of its body, which locks the target and passes it to fn_800C42D0;
  * USA (GUPE8P) 0x800C3ED4). fn_8005AFE4 and Vehicle::AirSaucer call it before fn_800C40C4. */
-bool fn_800C3ED4(UnkWorld_80021B08 *world, UnkProbeNode_80021FE4 *node);
+bool fn_800C3ED4(UnkWorld_80021B08 *world, SonicteamUSA::System::Collision::CollisionResult *node);
 /* Calls fn_800C40C4 with a copy of attack and payload for every node of hits, from the node that
  * fn_8001EE04 returns up to the one that fn_8001EDEC returns (behaviour from its body). The
  * by-value spelling of attack is inferred: the body copies it for each call, which fits a

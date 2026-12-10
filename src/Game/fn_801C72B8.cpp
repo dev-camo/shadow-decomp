@@ -8,6 +8,7 @@
 #include "boost/shared_ptr.hpp"
 
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Returns true when any component differs (inline helper; behaviour from the repeated comparison
@@ -26,7 +27,7 @@ bool fn_801C7D04(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x00050008) == 0;
 }
 
-UnkProbeNode_80021FE4 *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to) {
+CollisionResult *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to) {
     if (VectorNotEqual(*from, *to)) {
         UnkSegment_80020A20 segment(*from, *to);
         return fn_80021E24(fn_80020D40(), &segment, 1, 13, fn_801C7D20, 0);
@@ -42,7 +43,7 @@ bool fn_801C7A20(CameraMode *mode, const Fn8040Vector3 *first, const Fn8040Vecto
     Fn8040Vector3 offset = mode->m_points.m_start - *first;
     Fn8040Vector3 dir = fn_8040CEE8(offset);
     Fn8040Vector3 probeEnd = mode->m_points.m_start + dir * margin;
-    boost::shared_ptr<UnkProbeNode_80021FE4> hit(fn_801C7C70(first, &probeEnd));
+    boost::shared_ptr<CollisionResult> hit(fn_801C7C70(first, &probeEnd));
     if (hit.get() == 0) {
         return false;
     }
@@ -60,7 +61,7 @@ bool fn_801C7A20(CameraMode *mode, const Fn8040Vector3 *first, const Fn8040Vecto
     Fn8040Vector3 newStart = center + outDir;
 
     {
-        boost::shared_ptr<UnkProbeNode_80021FE4> secondHit(fn_801C7C70(&nearPos, &newStart));
+        boost::shared_ptr<CollisionResult> secondHit(fn_801C7C70(&nearPos, &newStart));
         if (secondHit.get() != 0) {
             newStart = *fn_8001E9BC(secondHit.get()->hit);
         }
@@ -129,7 +130,7 @@ bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vecto
             }
             Fn8040Vector3 dest = pos + slideDir * (moveLen - fn_8040CF50(motion));
             UnkSegment_80020A20 seg(pos, dest + slideDir * sphere.m_radius);
-            boost::shared_ptr<UnkProbeNode_80021FE4> slideHit(
+            boost::shared_ptr<CollisionResult> slideHit(
                 fn_80021E24(fn_80020D40(), &seg, 3, 13, fn_801C7D20, 0));
             if (slideHit.get() != 0) {
                 UnkProbeHit_8001E9BC *hit = slideHit.get()->hit;

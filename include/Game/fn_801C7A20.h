@@ -36,7 +36,8 @@ extern "C" {
  * mode's end point to fn_8000A5D4 and returns 1. */
 bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *first,
                  const Fn8040Vector3 *second, float margin);
-UnkProbeNode_80021FE4 *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to);
+SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Fn8040Vector3 *from,
+                                                              const Fn8040Vector3 *to);
 }
 
 #endif

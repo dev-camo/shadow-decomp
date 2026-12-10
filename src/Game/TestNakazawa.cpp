@@ -10,6 +10,7 @@
 #include "layout_check.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 class TestNakazawa : public Task {
@@ -79,7 +80,7 @@ void TestNakazawa::Update(float dt) {
             UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
 
             while (iterator.node != hits->fn_8001EDEC()) {
-                UnkProbeNode_80021FE4 *node = iterator.node;
+                CollisionResult *node = iterator.node;
 
                 if (node != 0) {
                     boost::shared_ptr<CharaColliBase> target = fn_800587A0(&node->target).lock();

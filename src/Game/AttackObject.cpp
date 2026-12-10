@@ -21,6 +21,7 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::Collision::CollisionResult;
 
 AttackObject::AttackObject(const AttackObjectParams &params)
     : m_rotation(0.0f, 0.0f, 0.0f), field_0x28(0.0f, 0.0f, 0.0f), m_params(params) {
@@ -85,7 +86,7 @@ int AttackObject::fn_80198DD8() {
     int result = 0;
     UnkWorld_80020D40 *world = fn_80020D40();
     UnkSegment_80020A20 segment(field_0x10, m_position);
-    UnkProbeNode_80021FE4 *node = fn_80021E24(world, &segment, 1, 6, 0, 0);
+    CollisionResult *node = fn_80021E24(world, &segment, 1, 6, 0, 0);
 
     if (node != 0) {
         /* The hit is read before fn_80026588 is called, as in the original (USA (GUPE8P)
