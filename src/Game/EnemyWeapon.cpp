@@ -151,8 +151,9 @@ void EnemyWeapon::fn_801AADC0() {
             fn_8040B80C(&matrix, m_rotation.z);
 
             /* The squared distance within which the weapon locks on (300 units; name inferred).
-             * The original initializes it on the first call, behind a guard byte, which a
-             * non-const static gives (a const one is folded). Writing 90000.0f instead of the
+             * The original initializes it the first time this block runs (after the frame,
+             * cast and target checks), behind a guard byte, which a non-const static gives (a
+             * const one is folded). Writing 90000.0f instead of the
              * product gives the same object, so the spelling is inferred. */
             static float s_lockonRangeSquared = 300.0f * 300.0f;
             Fn8040Vector3 forward(fn_8040B67C(matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
