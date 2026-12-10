@@ -3943,6 +3943,13 @@ Game/FallRoad.cpp:
 	.sdata      start:0x805EE490 end:0x805EE4B0
 	.sdata2     start:0x805FAD90 end:0x805FADE0
 
+Game/TailsTail.cpp:
+	.text       start:0x8032E288 end:0x8032E6B4
+	.rodata     start:0x8050FB28 end:0x8050FC68
+	.data       start:0x8055E2E8 end:0x8055E308
+	.sdata      start:0x805EE500 end:0x805EE510
+	.sdata2     start:0x805FAE58 end:0x805FAE70
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033C854 end:0x8033D3B8
 	.ctors      start:0x804AB078 end:0x804AB07C

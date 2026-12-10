@@ -105,8 +105,16 @@ Fn8040Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index);
 /* fn_80064178: forwards model->field_0x0 and arg1 (behaviour from its body; Weapon::EggBazooka
  * and Weapon::EggGun pass 1 before playing shot effects). */
 void fn_80063258(UnkWeaponModel_800631FC *model, int arg1);
+/* fn_800642B4: calls stMtnControlWorkFlag(playWork, 0, 1, 0) on the play work of each of the
+ * object's parts that has one (Player::Npc::Tails::Tail calls it after fn_80063258). */
+void fn_8006327C(UnkWeaponModel_800631FC *model);
 /* fn_80064320: advances the model by dt (inferred). */
 void fn_800632A0(UnkWeaponModel_800631FC *model, float dt);
+/* fn_80064410: places the model at matrix: it stores fn_800591F0's conversion of matrix into the
+ * modelling matrix of the frame at 0x18 of the owned object, updates that frame (fn_8048722C)
+ * and calls fn_80063DAC. The const qualifier of matrix is inferred (fn_80064410 only reads it
+ * through fn_800591F0). */
+void fn_800632C4(UnkWeaponModel_800631FC *model, const Fn8040Matrix34 *matrix);
 /* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
 void fn_800632E8(UnkWeaponModel_800631FC *model, const Fn8040Vector3 *position,
                  const UnkRotation3 *rotation);
