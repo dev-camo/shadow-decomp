@@ -1797,6 +1797,15 @@ Game/NpcEspio.cpp:
 	.sbss       start:0x805EFD10 end:0x805EFD18
 	.sdata2     start:0x805F6B88 end:0x805F6B98
 
+Game/NpcVector.cpp:
+	.text       start:0x80216154 end:0x80216934
+	.ctors      start:0x804A9E50 end:0x804A9E54
+	.rodata     start:0x804EF830 end:0x804EF974
+	.data       start:0x80545048 end:0x80545120
+	.sdata      start:0x805E96A0 end:0x805E96E0
+	.sbss       start:0x805EFD18 end:0x805EFD20
+	.sdata2     start:0x805F6BB8 end:0x805F6BC8
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B42E0 end:0x801B4850
 	.sdata2     start:0x805F5A20 end:0x805F5A30
