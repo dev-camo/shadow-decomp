@@ -2,16 +2,9 @@
 #define GAME_FN_801B982C_H
 
 #include "Game/Singleton.h"
+#include "Game/UnkModelCommand_804CD558.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* Three motion indices (placeholder name; meaning inferred from Unk801B8828::fn_801B982C). */
-struct UnkCarMotions_804CE270 {
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ u32 field_0x4;
-    /* 0x8 */ u32 field_0x8;
-};
-CHECK_SIZEOF(UnkCarMotions_804CE270, 0xC);
 
 /* The resources that all car types share (placeholder name; the class has no RTTI). It has one
  * instance (Sonicteam::System::Singleton: Game/TVehicleCar.cpp, its first user, holds the
@@ -30,10 +23,11 @@ class Unk801B8828 {
     void fn_801B98E4();
     /* Returns the three motions of slot (0 to 5) for the car move's index (0 to 3; neither is
      * checked) from a table, each offset by the motion data of resource 0x5E for index 3 and of
-     * resource 0x64 otherwise. The result is a static object that the next call overwrites.
+     * resource 0x64 otherwise. Vehicle::TVehicleCarMove::fn_801BC484 passes the result to the
+     * rider in a Player::SetExternalMotionCommand, which takes this type. The result is a static object that the next call overwrites.
      * Unchecked: the resource manager (fn_800122D4) must exist, and the resource is not checked
      * to be loaded. */
-    const UnkCarMotions_804CE270 *fn_801B982C(int index, int slot);
+    const UnkModelCommand_804CD558 *fn_801B982C(int index, int slot);
 
     /* Set by fn_801B98F0 once it has requested the resources (name inferred). */
     /* 0x0 */ bool m_loaded;

@@ -43,4 +43,20 @@ extern "C" inline void fn_80109AF8(RwFrame *frame, int combine, float angle) {
     fn_8048722C(frame);
 }
 
+/* Matrix counterparts of the three above (inline, inferred as for them): rotate the matrix about
+ * the x, y or z axis by angle radians with the combine operation combine, without a frame to
+ * update. Vehicle::TVehicleCarMove's file has the only copies, right after fn_801BDFA8 (USA
+ * (GUPE8P) 0x801BE7B0, 0x801BE730 and 0x801BE830). */
+extern "C" inline void fn_801BE7B0(RwMatrix *matrix, int combine, float angle) {
+    fn_8047ECD4(matrix, &s_xAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
+}
+
+extern "C" inline void fn_801BE730(RwMatrix *matrix, int combine, float angle) {
+    fn_8047ECD4(matrix, &s_yAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
+}
+
+extern "C" inline void fn_801BE830(RwMatrix *matrix, int combine, float angle) {
+    fn_8047ECD4(matrix, &s_zAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
+}
+
 #endif

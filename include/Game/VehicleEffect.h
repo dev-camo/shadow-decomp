@@ -2,6 +2,7 @@
 #define GAME_VEHICLEEFFECT_H
 
 #include "Game/Task.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -21,6 +22,12 @@ class Effect : public Task {
     Effect(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle);
     virtual ~Effect();
     virtual void Update(float dt);
+
+    /* Looks up the vehicle's type (TVehicleBase::fn_801B6938) in the 0x10-byte records at USA
+     * (GUPE8P) 0x80511B20 and, when the record's word at 0xC is not negative, creates that effect
+     * at matrix with fn_801D2B74 (0x8034F1D0; behaviour inferred from the body). Vehicle::
+     * TVehicleCarMove calls it when the car is destroyed. */
+    void fn_8034F1D0(const Fn8040Matrix34 *matrix);
 
     /* 0x28 */ u8 field_0x28[0x30 - 0x28];
 };
