@@ -21,9 +21,12 @@ namespace Vehicle {
  * the vehicle of the types "Walker" (vehicle type 5) and "WalkerCannon" (vehicle type 6), which
  * share this class. Its model is the object at 0xA0; the cannon type also has the object at 0x9C,
  * built on the model's frame 3. Update steps m_state through six states (0 to 5), each of which
- * counts its own steps in m_step. The method names marked "(name inferred)", s_name and the
- * member names that are not placeholders are inferred, and so are the pointer and reference
- * spellings of the parameters. */
+ * counts its own steps in m_step. The constructor leaves m_model null and allocates the object
+ * at 0xA8; fn_801B634C builds the model, which Update, the placement (fn_801ACAB0) and the
+ * members that forward to the model then use without a test. Update also needs the object at
+ * 0xA8: it tests it before fn_80333708 but calls its fn_80333518 without a test. The method
+ * names marked "(name inferred)", s_name and the member names that are not placeholders are
+ * inferred, and so are the pointer and reference spellings of the parameters. */
 class Walker : public TVehicleBase {
   public:
     explicit Walker(int type);
@@ -41,7 +44,7 @@ class Walker : public TVehicleBase {
      * CharaColliMove callback and enters state 0. */
     virtual void fn_801B634C();
     virtual void OnCommand(CharCommand *command);
-    /* Does nothing (TVehicleBase's handles the hit). */
+    /* Does nothing. TVehicleBase's version is empty too, and this one does not call it. */
     virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
     virtual void Update(float dt);
     /* After TVehicleBase's: enters state 0, creates the attack probe and passes it with
@@ -87,19 +90,22 @@ class Walker : public TVehicleBase {
     void fn_801AD61C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack part's second callback; does nothing. */
     void fn_801AD6FC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack part's first callback: param.field_0x30 is set (the hit is ignored) when the
-     * attack object of param.field_0x8 is already in field_0x10C, which then records it, when
-     * the state is not 2 or when the hit is not below m_position. Otherwise sets the damage
-     * (param.field_0x50) to 4, param.field_0x4C to the speed (field_0x18's length) and
-     * param.field_0x34 to (0, -1, 0). */
+    /* The attack part's first callback. When the weak attack reference param.field_0x8 is live,
+     * it sets param.field_0x30 (the hit is ignored) if field_0x10C already holds that attack,
+     * records the attack in field_0x10C, and returns if param.field_0x30 is set, also when it was
+     * set before the call and the attack is new. With an expired reference the list and that
+     * early return are skipped. Then param.field_0x30 is set when the state is not 2 or when the
+     * hit (param.field_0x18) is not below m_position; otherwise the damage (param.field_0x50) is
+     * set to 4, param.field_0x4C to the speed (field_0x18's length) and param.field_0x34 to
+     * (0, -1, 0). */
     void fn_801AD700(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
      * plays sound 0x2052 and gives the rider, when there is one, vibration 4 (fn_8034DF48). */
     void fn_801AD7DC(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
-    /* The CharaColliMove callback: moves the rider (args.field_0x4) with the walker and moves
-     * the walker from field_0x64 to m_position through the object at 0xA8, ignoring the probe of
-     * args.field_0x0 when that record is valid. */
+    /* The CharaColliMove callback: moves the rider (args.field_0x4, which must be live: it is not
+     * tested) with the walker and moves the walker from field_0x64 to m_position through the
+     * object at 0xA8, ignoring the probe of args.field_0x0 when that record is valid. */
     void fn_801AD8F4(CharaColliMoveArgs &args);
     /* Moves the walker from field_0x64 to m_position through the object at 0xA8; when that
      * reports fn_80333518 and dt is not near zero, field_0x18 becomes the movement over dt. */
@@ -118,8 +124,9 @@ class Walker : public TVehicleBase {
     void fn_801AD2AC(float dt);
     void fn_801AD228(float dt);
     void fn_801AD158(float dt);
-    /* Places the model lbl_805EF77C below m_position, turned by m_rotation, and advances it and
-     * the cannon by dt. */
+    /* Places the model lbl_805EF77C along the walker's local down from m_position (the offset
+     * (0, -lbl_805EF77C, 0) is turned by m_rotation before it is added), with m_rotation, and
+     * advances it and the cannon by dt. Needs the model. */
     void fn_801ACAB0(float dt);
     /* Replaces the model and the cannon (the cannon only for vehicle type 6, on the model's
      * frame 3) and passes the matrix of the model's frame 0 to the vehicle's effect task when
