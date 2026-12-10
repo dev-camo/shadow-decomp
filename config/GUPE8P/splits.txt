@@ -1806,6 +1806,15 @@ Game/NpcVector.cpp:
 	.sbss       start:0x805EFD18 end:0x805EFD20
 	.sdata2     start:0x805F6BB8 end:0x805F6BC8
 
+Game/NpcRouge.cpp:
+	.text       start:0x802174EC end:0x80217CCC
+	.ctors      start:0x804A9E58 end:0x804A9E5C
+	.rodata     start:0x804EFB80 end:0x804EFCC0
+	.data       start:0x80545268 end:0x80545340
+	.sdata      start:0x805E9708 end:0x805E9748
+	.sbss       start:0x805EFD20 end:0x805EFD28
+	.sdata2     start:0x805F6BE8 end:0x805F6BF8
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B42E0 end:0x801B4850
 	.sdata2     start:0x805F5A20 end:0x805F5A30
