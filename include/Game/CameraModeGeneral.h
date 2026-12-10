@@ -66,7 +66,8 @@ struct UnkGeneralState_801C4594 {
     void fn_801C424C();
     /* 0x801C4304. */
     void fn_801C4304();
-    /* 0x801C4344. */
+    /* 0x801C4344 (CameraModeGeneral::UnkSlot2 calls it): entry is read without a check (its word
+     * at 0x14), so it must be a live entry; the target in field_0x18 is copied into field_0x1C. */
     void fn_801C4344(UnkCameraModeEntry_801CCBF4 *entry);
 
     /* The bodies of CameraModeGeneral's UnkSlot3 and UnkSlot4, which forward to them (inline
@@ -95,7 +96,10 @@ struct UnkGeneralState_801C4594 {
     /* 0x10 */ const float *field_0x10;
     /* The mode's entry index (CameraMode's word at 0xA0). */
     /* 0x14 */ int field_0x14;
-    /* The target that fn_801C0B98 returns for field_0x14. */
+    /* The target that fn_801C0B98 returns for field_0x14. The manager owns it; the constructor
+     * looks it up once, and fn_801C4344 and the update functions dereference it without a
+     * check or a new lookup, so it must not be null and must stay live and in place for as long
+     * as this object is used. */
     /* 0x18 */ PJSCameraTargetInfo *field_0x18;
     /* 0x1C */ PJSCameraTargetInfo field_0x1C;
     /* 0x70 */ CameraModeGeneral *field_0x70;
