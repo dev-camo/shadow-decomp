@@ -6,7 +6,7 @@
 
 /* TGameInfomation (class name from RTTI, with Task as its only base): parent task for the in-game
  * HUD tasks. Its constructor (0x800C0488) loads "number.txd" into lbl_805EE68C if not already
- * loaded, creates the HUD child tasks unless lbl_8057D6A0.field_0xA8.field_0xB[1] (0xB4) is set,
+ * loaded, creates the HUD child tasks unless lbl_8057D6A0.field_0xA8.field_0xC (0xB4) is set,
  * and stores the TGiPause child in g_giPause. Its destructor (0x800C040C) tears down mission and
  * enemy gauge state and releases lbl_805EE68C. */
 class TGameInfomation : public Task {
