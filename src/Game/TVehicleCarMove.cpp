@@ -716,42 +716,14 @@ void TVehicleCarMove::fn_801BD800(float dt) {
     }
 }
 
-/* Move the first body's float at 0x6C + 0xC up to param's 0x74, or down to 0, at param's rate at
- * 0x78 per unit of dt (names inferred from these bodies).
- * Matching workaround: inline helpers (inferred) that look up the parameter record themselves.
- * At each of the three sites in fn_801BD55C (USA (GUPE8P) 0x801BD5F4, 0x801BD6B8 and 0x801BD770)
- * the original loads m_index again after the preceding store and recomputes the record's
- * address, although the function's own record pointer is still live, and it addresses the level
- * through this (0x7C) although the body pointer (this + 0x4) is live too. The operations use
- * neither of the caller's locals, as code in its own scope would. The bytes do not show whether
- * that scope was a function: a nested block in fn_801BD55C that looks the record up again gives
- * the same code, and writing the operations with the caller's body and param pointers gives
- * different code and size (measured). No other function of this file has the sequence. Revisit
- * when the scope's origin is found. */
-inline void TVehicleCarMove::RaiseLevel(float dt) {
-    const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    m_bodies[0].field_0x6C.field_0xC += param->field_0x78 * dt;
-    if (m_bodies[0].field_0x6C.field_0xC >= param->field_0x74) {
-        m_bodies[0].field_0x6C.field_0xC = param->field_0x74;
-    }
-}
-
-inline void TVehicleCarMove::LowerLevel(float dt) {
-    const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    m_bodies[0].field_0x6C.field_0xC -= param->field_0x78 * dt;
-    if (m_bodies[0].field_0x6C.field_0xC < 0.0f) {
-        m_bodies[0].field_0x6C.field_0xC = 0.0f;
-    }
-}
-
 /* Updates the timers at 0x0, 0x4 and 0x8 and the value at 0xC of the first body's object at 0x6C
  * (behaviour inferred). "Clears" below means the three timers are set to 0.0f.
  * - No wheel on the ground: clears.
- * - Timer 0x0 running (above 0): it runs on and the value falls (LowerLevel). The block's byte at
+ * - Timer 0x0 running (above 0): it runs on and the value falls. The block's byte at
  *   0x4 clears and sets field_0x2A8.field_0xC. Timer 0x8 runs while |x| of the vector at 0x14 is
  *   below param's 0x6C or the body's float at 0x34 is below lbl_805E858C; when it reaches param's
  *   0x70 it clears and sets field_0x2A8.field_0xC.
- * - Timer 0x4 at param's 0x68 or above: the value rises (RaiseLevel). With the float at 0x34 below
+ * - Timer 0x4 at param's 0x68 or above: the value rises. With the float at 0x34 below
  *   param's 0x64 it clears; otherwise, when the block's byte at 0x6 is set, timer 0x0 starts while
  *   |moveX| (the float at 0x10 of the pad's element) is above 0.4 and it clears when not.
  * - Otherwise the value falls, and timer 0x4 runs while the float at 0x34 is at param's 0x64 or
@@ -768,7 +740,20 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
 
     if (body->field_0x6C.field_0x0 > 0.0f) {
         body->field_0x6C.field_0x0 += dt;
-        LowerLevel(dt);
+        /* The level at 0x6C + 0xC falls at param's rate at 0x78 per unit of dt, down to 0.
+         * Matching workaround: this block and the two below look the parameter record up again
+         * and address the level through this, although param and body are live. The original
+         * does both at each of the three sites (USA (GUPE8P) 0x801BD5F4, 0x801BD6B8 and
+         * 0x801BD770): it loads m_index again after the preceding store and addresses the level
+         * at this + 0x7C. Writing the operations with param and body gives different code and size
+         * (measured). Revisit if the original form of these updates is found. */
+        {
+            const UnkCarMoveParam_8053BAF0 *levelParam = &s_params[m_index];
+            m_bodies[0].field_0x6C.field_0xC -= levelParam->field_0x78 * dt;
+            if (m_bodies[0].field_0x6C.field_0xC < 0.0f) {
+                m_bodies[0].field_0x6C.field_0xC = 0.0f;
+            }
+        }
         if (body->field_0x54.field_0x4 != 0) {
             body->field_0x6C.field_0x0 = 0.0f;
             body->field_0x6C.field_0x4 = 0.0f;
@@ -786,7 +771,14 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
             }
         }
     } else if (body->field_0x6C.field_0x4 >= param->field_0x68) {
-        RaiseLevel(dt);
+        /* The level rises at the same rate, up to param's 0x74 (see the first block). */
+        {
+            const UnkCarMoveParam_8053BAF0 *levelParam = &s_params[m_index];
+            m_bodies[0].field_0x6C.field_0xC += levelParam->field_0x78 * dt;
+            if (m_bodies[0].field_0x6C.field_0xC >= levelParam->field_0x74) {
+                m_bodies[0].field_0x6C.field_0xC = levelParam->field_0x74;
+            }
+        }
         if (body->field_0x34 >= param->field_0x64) {
             if (body->field_0x54.field_0x6 != 0) {
                 /* The pad index from fn_801BEE58 indexes the six elements unchecked. */
@@ -806,7 +798,14 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
             body->field_0x6C.field_0x8 = 0.0f;
         }
     } else {
-        LowerLevel(dt);
+        /* The level falls as in the first block. */
+        {
+            const UnkCarMoveParam_8053BAF0 *levelParam = &s_params[m_index];
+            m_bodies[0].field_0x6C.field_0xC -= levelParam->field_0x78 * dt;
+            if (m_bodies[0].field_0x6C.field_0xC < 0.0f) {
+                m_bodies[0].field_0x6C.field_0xC = 0.0f;
+            }
+        }
         if (body->field_0x34 >= param->field_0x64 && body->field_0x54.field_0x6 == 0) {
             body->field_0x6C.field_0x4 += dt;
         } else {

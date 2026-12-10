@@ -232,8 +232,6 @@ class TVehicleCarMove {
     float fn_801BCE58();
     Fn8040Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Matrix34 *matrix);
     void fn_801BD55C(float dt);
-    void RaiseLevel(float dt);
-    void LowerLevel(float dt);
     void fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
                      const Fn8040Vector3 *normal, float dt);
     void fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
