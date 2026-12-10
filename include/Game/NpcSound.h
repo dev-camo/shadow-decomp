@@ -48,6 +48,8 @@ Player::SoundBase *fn_802DB760(Task *parent, const boost::shared_ptr<Player::Pla
 Player::SoundBase *fn_802DB7F0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 /* The same for Omega, with the sound table at USA (GUPE8P) 0x805F8FD0 (placeholder name). */
 Player::SoundBase *fn_802DB784(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
+/* The same for Espio, with the sound table at USA (GUPE8P) 0x805F8FB8 (placeholder name). */
+Player::SoundBase *fn_802DB718(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
 #endif
