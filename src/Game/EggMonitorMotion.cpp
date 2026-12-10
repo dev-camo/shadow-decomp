@@ -2,6 +2,8 @@
  * which drives five models. File name inferred from the class (it follows the same layout as
  * Game/DoomsEyeMotion.cpp). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
+#include "Game/EggMonitorMotion.h"
+
 #include "Game/NpcMotion.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Player.h"

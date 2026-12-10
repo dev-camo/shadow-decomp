@@ -38,6 +38,8 @@ extern "C" {
 Player::SoundBase *fn_802DB73C(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 /* The same for Sonic, with the sound table at USA (GUPE8P) 0x805F8FE0 (placeholder name). */
 Player::SoundBase *fn_802DB7CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
+/* The same for EggMonitor, with the sound table at USA (GUPE8P) 0x805F8FB0 (placeholder name). */
+Player::SoundBase *fn_802DB6F4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
 #endif
