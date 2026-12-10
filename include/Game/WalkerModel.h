@@ -46,9 +46,12 @@ class WalkerModel {
     bool fn_8020E040();
     /* 0x8020E068: passes parameters to the model's fn_8022EC24. */
     void fn_8020E068(const Unk801A35ACParameters *parameters);
-    /* 0x8020E090: when flag 0 is set, calls the model's fn_8022EC6C and clears the flag. */
+    /* 0x8020E090: shows the model. Flag 0 records that it is hidden; when the flag is set, the
+     * model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that does
+     * not have bit 0x8 set, and the flag is cleared. */
     void fn_8020E090();
-    /* 0x8020E0EC: when flag 0 is clear, calls the model's fn_8022EC90 and sets the flag. */
+    /* 0x8020E0EC: hides the model. When flag 0 is clear, the model's fn_8022EC90 clears that bit
+     * on the same atomics and the flag is set. Neither member changes the motion. */
     void fn_8020E0EC();
     /* 0x8020E140: whether flag 1 is set. */
     bool fn_8020E140();
