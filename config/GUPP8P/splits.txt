@@ -1705,6 +1705,14 @@ Game/NpcMaria.cpp:
 	.sbss       start:0x805F0DA0 end:0x805F0DA8
 	.sdata2     start:0x805F7B88 end:0x805F7B98
 
+Game/MariaMotion.cpp:
+	.text       start:0x80211E28 end:0x802129B0
+	.ctors      start:0x804AAE94 end:0x804AAE98
+	.rodata     start:0x804EFD18 end:0x804EFF18
+	.data       start:0x805459A8 end:0x80545AF0
+	.sdata      start:0x805EA5F0 end:0x805EA618
+	.sdata2     start:0x805F7B98 end:0x805F7BB0
+
 Game/NpcTails.cpp:
 	.text       start:0x802129B0 end:0x80213190
 	.ctors      start:0x804AAE98 end:0x804AAE9C

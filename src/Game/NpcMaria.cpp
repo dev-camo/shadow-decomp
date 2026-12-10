@@ -1,7 +1,7 @@
 #include "Game/NpcMaria.h"
 
 #include "Game/Npc.h"
-#include "Game/NpcMotion.h"
+#include "Game/MariaMotion.h"
 #include "Game/NpcSonicType.h"
 #include "Game/NpcSound.h"
 #include "Game/NpcTarget.h"
