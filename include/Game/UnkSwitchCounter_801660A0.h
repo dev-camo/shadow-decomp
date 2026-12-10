@@ -26,10 +26,16 @@ class UnkSwitchCounter_801660A0 {
      * has one (behaviour inferred). */
     void fn_80165A08(u8 id, int target, int count);
     /* Adds delta to the count of id and, when the count is then at least the target, sets state 1
-     * of the id in the UnkManager_800CB69C (behaviour inferred). */
+     * of the id in the UnkManager_800CB69C (behaviour inferred). id must already have a counter
+     * and its pointer must be live: the lookup (fn_80165770) does not check for the end of the
+     * map, and the count is then read through the pointer without a null check; an entry whose
+     * TrigerCounter allocation failed holds a null pointer. The state is set on every call that
+     * leaves the count at or above the target, not only the first; fn_801690D0 ignores it when
+     * the manager has no table. */
     void fn_801658AC(u8 id, int delta);
     /* When the byte at 0x10 is set, puts every counter back to its starting count (behaviour
-     * inferred). */
+     * inferred). Every pointer in the map must then be live, since each is used without a null
+     * check. */
     void fn_80165D4C();
     /* Removes every counter and clears the byte at 0x10, when it is set (behaviour inferred). */
     void fn_80165EFC();
