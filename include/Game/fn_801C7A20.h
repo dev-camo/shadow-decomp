@@ -38,6 +38,18 @@ bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vec
                  const Fn8040Vector3 *second, float margin);
 SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Fn8040Vector3 *from,
                                                               const Fn8040Vector3 *to);
+/* The probe predicates of the functions below and of fn_801C7C70: they accept a record unless its
+ * flags word has any bit of 0x00100108 (fn_801C7D20) or of 0x00050008 (fn_801C7D04) set. */
+bool fn_801C7D20(const UnkProbeFilterRecord *record);
+bool fn_801C7D04(const UnkProbeFilterRecord *record);
+/* Whether a sphere of the given radius moved from from to to hits anything (fn_80021934 with
+ * fn_801C7D20); false without a test when the two points are equal. */
+bool fn_801C7920(const Fn8040Vector3 *from, const Fn8040Vector3 *to, float radius);
+/* Moves a sphere of the given radius from from towards to and stores in *outPos where it stops,
+ * sliding along what it hits; returns whether it hit anything. Preconditions: from, to and outPos
+ * must be non-null. */
+bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vector3 *outPos,
+                 float radius);
 }
 
 #endif

@@ -5,6 +5,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -31,14 +32,14 @@ CameraModeFixLook::~CameraModeFixLook() {}
 void CameraModeFixLook::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     SetPoints(m_points.m_start, fn_8000B37C(&m_params));
 
-    UnkEntryTarget_801C0B98 *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
     Fn8040Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
     Fn8040Vector3 offset(point - m_points.m_end);
 
     fn_8040CE74(&offset);
     fn_8040CE38(&offset, field_0xAC);
     SetPoints(offset + point, m_points.m_end);
-    fn_8000ACE4(this, &target->field_0x30);
+    fn_8000ACE4(&m_points, &target->field_0x30);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->field_0x0);

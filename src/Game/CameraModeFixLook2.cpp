@@ -5,6 +5,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
@@ -63,7 +64,7 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
  * shared pointer to it is not null, with the target point and the object's vector at 0x0, and
  * stores the fraction in the state's field_0x28. */
 void CameraModeFixLook2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
-    UnkEntryTarget_801C0B98 *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
     const Fn8040Vector3 &segmentStart = fn_8000B398(&m_params);
     const Fn8040Vector3 &endFrom = fn_8000B37C(&m_params);
     const Fn8040Vector3 &segmentEnd = field_0xB4->field_0x10;
@@ -80,7 +81,7 @@ void CameraModeFixLook2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
 
     Fn8040Vector3 end((endTo - endFrom) * fraction + endFrom);
 
-    fn_8000A5D4(this, &m_points.m_start, &end);
+    fn_8000A5D4(&m_points, &m_points.m_start, &end);
 
     float height =
         field_0xB4->field_0x4 + (field_0xB4->field_0xC - field_0xB4->field_0x4) * fraction;
@@ -92,7 +93,7 @@ void CameraModeFixLook2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     fn_8040CE74(&offset);
     fn_8040CE38(&offset, distance);
     SetPoints(point + offset, m_points.m_end);
-    fn_8000ACE4(this, &target->field_0x30);
+    fn_8000ACE4(&m_points, &target->field_0x30);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->field_0x0);

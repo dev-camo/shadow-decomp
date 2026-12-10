@@ -5,13 +5,11 @@
 
 #include <cmath>
 
+#include "Game/AngleConversion.h"
 #include "Game/SharedConstants.h"
 #include "rw/rwcore.h"
 
 extern "C" {
-/* Arc tangent of x returning float (behaviour inferred). */
-float fn_8000F3F8(float x);
-
 /* Law-of-cosines angle between sides a and b opposite side c (a * b must be non-zero; original
  * performs an unchecked division). */
 float fn_800162AC(float a, float b, float c, int flip);

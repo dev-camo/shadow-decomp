@@ -134,7 +134,7 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 
     const Fn8040Vector3 &start = back + raised;
 
-    fn_8000A5D4(mode, &start, &end);
+    fn_8000A5D4(&mode->m_points, &start, &end);
 }
 
 Fn8040Vector2 UnkCameraModeParams_8000EBB0::fn_801C51C0() const {

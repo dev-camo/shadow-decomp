@@ -9,34 +9,12 @@
  * the function constructs and registers for destruction on first use. Its class and the original
  * function names are unknown. */
 class UnkManager_80009548;
+class UnkCameraModePoints_8000AA70;
 
 namespace PJSCamera {
 class PJSCameraFactory;
+class PJSCameraTargetInfo;
 } // namespace PJSCamera
-
-/* The object that the word at 0xF4 of the manager's entry points to (placeholder name after
- * fn_801C0B98, which returns it; the original class is unknown). PJSCamera::CameraModeFixEye passes
- * the vector at 0x0 to fn_8000A5D4 as the end point and the vector at 0x30 to fn_8000ACE4. Only
- * those two vectors, the bit set at 0x40 and the floats at 0x4C and 0x50 are mapped; the size is
- * not known. */
-struct UnkEntryTarget_801C0B98 {
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ u8 field_0xC[0x30 - 0xC];
-    /* 0x30 */ Fn8040Vector3 field_0x30;
-    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
-    /* A bit set of three words (bit n in word n / 32): the stage camera manager passes its address
-     * to fn_8006CD78 to test bits 2 (0x801CA04C) and 0x3C (0x801CB468). */
-    /* 0x40 */ u32 field_0x40[3];
-    /* The stage camera manager compares the sum of the squares of these two floats with 0.0001
-     * (0x801CB4D0-0x801CB4E8; meaning unknown). */
-    /* 0x4C */ float field_0x4C;
-    /* 0x50 */ float field_0x50;
-};
-CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x30, 0x30);
-CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x40, 0x40);
-CHECK_OFFSETOF(UnkEntryTarget_801C0B98, field_0x4C, 0x4C);
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkEntryTarget_801C0B98, 0x54);
 
 /* The member at 0xF8 of the manager's entry, whose address fn_801CFA4C returns (placeholder name
  * after that function; the original class is unknown). PJSCamera::AdjustLinerLocal's UnkSlot1
@@ -61,8 +39,11 @@ struct UnkEntry_8000D0F0 {
     /* 0x20 */ u8 field_0x20[0x4C];
     /* 0x6C */ Fn8040Matrix34 field_0x6C;
     /* 0x9C */ u8 field_0x9C[0xF4 - 0x9C];
-    /* Read by fn_801C0B98. */
-    /* 0xF4 */ UnkEntryTarget_801C0B98 *field_0xF4;
+    /* Read by fn_801C0B98. The class is inferred from PJSCamera::CameraModeGeneral, which copies
+     * the object into a PJSCameraTargetInfo member with that class's assignment (USA (GUPE8P)
+     * 0x801C4198, called at 0x801C4364); PJSCameraTargetInfo::UnkSlot1 uses the same
+     * assignment. */
+    /* 0xF4 */ PJSCamera::PJSCameraTargetInfo *field_0xF4;
     /* fn_801CFA4C returns its address. */
     /* 0xF8 */ UnkEntryPart_801CFA4C field_0xF8;
 };
@@ -81,15 +62,19 @@ UnkManager_80009548 *fn_80009548(void);
 void fn_8000D8EC(UnkManager_80009548 *manager, float value, int arg2, int index);
 /* Behaviour inferred from the CityLaser gadget's call only: three floats and an integer (0). */
 void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3, float arg4);
-/* Returns the address of the vector 0x8 bytes into the entry with the given index (behaviour
- * inferred from its body, which looks the entry up with fn_8000D0F0). */
-Fn8040Vector3 *fn_80009370(UnkManager_80009548 *manager, int index);
-/* Returns position as projected for view, the address of an entry's vector at 0x8 (behaviour
- * inferred: it builds a matrix from view and transforms position with it, then divides x and y by
- * z times the tangents of the floats 0x1C and 0x20 bytes after view, each times lbl_805F1794, x
- * negated, and by the two floats that fn_80272DB0 gives for arg2). EnemyBaseAI's slot 0x1C tests
+/* Returns the address of the points record 0x8 bytes into the entry with the given index
+ * (behaviour inferred from its body, which looks the entry up with fn_8000D0F0). The record type
+ * is inferred from PJSCamera::CameraModeGeneral's fn_801C4344, which passes the result's vectors
+ * at 0x0 and 0xC to fn_8000A5D4 and compares its float at 0x18 and its vector at 0x24 with those
+ * of its own record (USA (GUPE8P) 0x801C43F0-0x801C4508). */
+UnkCameraModePoints_8000AA70 *fn_80009370(UnkManager_80009548 *manager, int index);
+/* Returns position as projected for view, a points record such as the one that fn_80009370
+ * returns (behaviour inferred: it builds a matrix from view and transforms position with it, then
+ * divides x and y by z times the tangents of the record's two floats at 0x1C, each times
+ * lbl_805F1794, x negated, and by the two floats that fn_80272DB0 gives for arg2). EnemyBaseAI's slot 0x1C tests
  * whether a result lies within -1 to 1 in x and y and not above 0 in z. */
-Fn8040Vector3 fn_8000F57C(const Fn8040Vector3 *view, const Fn8040Vector3 *position, int arg2);
+Fn8040Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Fn8040Vector3 *position,
+                          int arg2);
 /* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
  * inferred). The BDTrue and HINTRING gadgets use them as rotation angles. */
 UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
@@ -114,7 +99,7 @@ Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index);
  * (0x801C4738, called from CameraModeGeneral's constructor), fn_801C97A8 (0x801C9854) and virtual
  * functions of PJSCamera::AdjustLinerLocal (0x801CF838) and PJSCamera::AdjustCosRot (0x80358CE8)
  * call it too. */
-UnkEntryTarget_801C0B98 *fn_801C0B98(UnkManager_80009548 *manager, int index);
+PJSCamera::PJSCameraTargetInfo *fn_801C0B98(UnkManager_80009548 *manager, int index);
 /* Returns the address of the member at 0xF8 of the entry with the given index (behaviour from its
  * body). It lies among PJSCamera::AdjustLinerLocal's functions; the UnkSlot1 of that class and of
  * PJSCamera::AdjustCosRot (0x80358E24, call at 0x80358E44) call it. */

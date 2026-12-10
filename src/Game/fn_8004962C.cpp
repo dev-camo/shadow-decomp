@@ -9,10 +9,10 @@
 
 extern "C" {
 
-void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 *axis, float angle) {
-    float x = axis->x;
-    float y = axis->y;
-    float z = axis->z;
+void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 &axis, float angle) {
+    float x = axis.x;
+    float y = axis.y;
+    float z = axis.z;
     float sine = std::sin(angle);
     float cosine = std::cos(angle);
     float oneMinusCosine = 1.0f - cosine;

@@ -173,7 +173,7 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
         start = (start - end) * factor + end;
     }
 
-    fn_8000A5D4(this, &start, &end);
+    fn_8000A5D4(&m_points, &start, &end);
 }
 
 /* Clears field_0x18 and sets the points: the start to (0, 10, 20), then the end to the origin.

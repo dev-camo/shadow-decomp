@@ -85,7 +85,7 @@ void CameraModeSetEditor::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
 
     const Fn8040Vector3 &start = offset + end;
 
-    fn_8000A5D4(this, &start, &end);
+    fn_8000A5D4(&m_points, &start, &end);
 }
 
 void CameraModeSetEditor::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {}

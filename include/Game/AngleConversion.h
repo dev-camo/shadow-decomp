@@ -13,5 +13,7 @@ static inline float DegreesToRadians(float degrees) {
 /* The same conversion as a function (0x8000AB90), which some callers call instead of converting in
  * place. */
 extern "C" float fn_8000AB90(float degrees);
+/* Arc tangent of x (behaviour inferred). */
+extern "C" float fn_8000F3F8(float x);
 
 #endif

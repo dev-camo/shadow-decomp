@@ -28,11 +28,11 @@ class TVehicleBase;
 
 /* The three-word bit set at PlayerBase offset 0xA8 (placeholder type; signatures inferred).
  * The constructor at 0x8007A4D4 clears its three words. PlayerBase constructs it at this+0xA8,
- * and history records copy it through fn_80095364. */
+ * and history records copy it with its assignment (0x80095364, which copies the three words). */
 class UnkPlayerFlags_8007A4D4 {
   public:
     UnkPlayerFlags_8007A4D4();
-    void fn_80095364(const UnkPlayerFlags_8007A4D4 &bits);
+    UnkPlayerFlags_8007A4D4 &operator=(const UnkPlayerFlags_8007A4D4 &bits);
 
     /* 0x0 */ u32 field_0x0[3];
 };

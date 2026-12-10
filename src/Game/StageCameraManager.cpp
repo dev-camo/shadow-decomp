@@ -6,6 +6,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/GetTaskGroup.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetCameraDataManager.h"
@@ -176,7 +177,7 @@ class UnkStageCameraImpl_801CBB30 {
     /* 0x00 */ int m_index;
     /* 0x04 */ StageCameraManager *m_owner;
     /* fn_801C0B98's object for m_index. */
-    /* 0x08 */ UnkEntryTarget_801C0B98 *m_target;
+    /* 0x08 */ PJSCamera::PJSCameraTargetInfo *m_target;
     /* 0x0C */ StageCameraPostProcess *m_postProcess;
     /* The camera mode of the default camera source. */
     /* 0x10 */ UnkModeHolder_801CF3C0 m_defaultMode;
@@ -277,7 +278,7 @@ void UnkStageCameraImpl_801CBB30::UpdateFlags() {
             m_flags.Set(4);
             SetState(4, 0, 0);
         }
-    } else if (fn_8006CD78(m_target->field_0x40, 0x3C)) {
+    } else if (fn_8006CD78(m_target->field_0x40.field_0x0, 0x3C)) {
         m_flags.Set(1);
         m_flags.Set(3);
         if (!m_flags2.Test(0)) {
@@ -286,8 +287,8 @@ void UnkStageCameraImpl_801CBB30::UpdateFlags() {
             }
             m_flags2.Set(0);
         }
-    } else if (!(m_target->field_0x4C * m_target->field_0x4C +
-                     m_target->field_0x50 * m_target->field_0x50 <
+    } else if (!(m_target->field_0x4C.x * m_target->field_0x4C.x +
+                     m_target->field_0x4C.y * m_target->field_0x4C.y <
                  0.0001f)) {
         m_flags.Set(1);
         m_flags.Set(2);
@@ -537,7 +538,8 @@ void UnkStageCameraImpl_801CBB30::SetState(int state, UnkCameraTrigger_801C8AD0 
             UnkCameraModeParams_8000EBB0 modeParams(*fn_80010244(fn_80009548(), m_index),
                                                     m_target->field_0x0, g_unk805F1708,
                                                     g_unk805EDFA8, 0);
-            UnkCameraParams_8000B31C params(fn_8006CD78(m_target->field_0x40, 2) ? 1.0f : 0.2f);
+            UnkCameraParams_8000B31C params(fn_8006CD78(m_target->field_0x40.field_0x0, 2) ? 1.0f
+                                                                                           : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
             m_entry = fn_8026F464(mode, 0x15, 2, &params, 0);
         }

@@ -52,18 +52,12 @@ class UnkSubRaster_80272CB4 {
 CHECK_SIZEOF(UnkSubRaster_80272CB4, 0xC);
 
 extern "C" {
-Fn8040Vector2 fn_80033934(const Fn8040Vector2 &v, float scale);
 /* Maps split mode (0..2) and slot index (0..1) to a screen table index (0..4, or -1 for unused
  * second slot in mode 0). Mode 3 has a null table entry and must not be indexed. */
 int fn_80272EC0(int mode, int index);
 /* Returns the player/slot index (field_0x0) of screen table entry `screen` (requires
  * 0 <= screen < 5). */
 int fn_80272EAC(int screen);
-/* Computes the 2D HUD/aspect scale for `screen`. Requires `out` non-null (written unconditionally,
- * including for screen == -1). Writes (1.0f, 1.0f) when screen == -1; otherwise requires
- * 0 <= screen < 5 and writes s_screens[screen].scale * s_aspectScale (further scaled by 1.25f via
- * fn_80033934 when screen != 0). */
-void fn_80272DB0(Fn8040Vector2 *out, int screen);
 }
 
 static const int s_mode0[2] = {0, -1};

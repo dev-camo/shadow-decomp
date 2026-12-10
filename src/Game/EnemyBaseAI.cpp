@@ -528,7 +528,8 @@ Fn8040Vector3 EnemyBaseAI::fn_80196628(float radius) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
         if (player->field_0x54 != -1) {
-            const Fn8040Vector3 *view = fn_80009370(fn_80009548(), player->field_0x54);
+            const UnkCameraModePoints_8000AA70 *view =
+                fn_80009370(fn_80009548(), player->field_0x54);
 
             Fn8040Vector3 enemyScreen(fn_8000F57C(view, fn_8017C690(m_enemy), 0));
             bool enemyVisible = true;

@@ -93,7 +93,7 @@ void CameraModeTestPlayer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
 
         const Fn8040Vector3 &end = start - flat;
 
-        fn_8000A5D4(this, &start, &end);
+        fn_8000A5D4(&m_points, &start, &end);
     }
 }
 

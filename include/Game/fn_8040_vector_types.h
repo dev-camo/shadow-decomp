@@ -225,6 +225,8 @@ float fn_8040CCEC(const Fn8040Vector2 *vector);
 void fn_8040CC5C(Fn8040Vector2 *vector);
 void fn_8040CC6C(Fn8040Vector2 *vector);
 float fn_8040CCD4(Fn8040Vector2 *vector);
+/* Adds right to left in place (behaviour from its body). */
+void fn_8040CD3C(Fn8040Vector2 *left, const Fn8040Vector2 *right);
 /* Squared length of a 4-float vector. */
 float fn_8040CA84(const Fn8040Vector4 *vector);
 /* Stores sin(angle) and cos(angle) through the two pointers. The E3 2005 prototype (G9SJ8P) calls
@@ -343,9 +345,6 @@ Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 *matrix);
 void fn_80049290(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
 /* Blends angles using the wrapped difference and relative weights (description inferred). */
 float fn_8004924C(float from, float to, float a, float b);
-/* Builds the matrix that rotates by angle about axis. Requires non-null matrix and axis; assumes
- * axis is unit-length (does not normalize axis) for callers expecting a rotation matrix. */
-void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 *axis, float angle);
 /* Quaternion, vector, interpolation and rotation-vector helpers used by the matrix and vector
  * math units, wherever they are defined. Their original names are unknown and the descriptions
  * are inferred from the code. A rotation vector holds the angles about the x, y and z axes; order
@@ -491,6 +490,15 @@ extern "C" Fn8040Matrix34 fn_800635A4(const RwMatrix *matrix);
  * Game/PlayerEffect.cpp's Jet passes the product that fn_8001E044 returns, from the slot above its
  * rotation matrix, and copies the result into a frame's modelling matrix. */
 extern "C" RwMatrix fn_800591F0(const Fn8040Matrix34 &matrix);
+/* Returns v scaled by scale, through fn_8040CC1C (behaviour from its body). The by-value result
+ * and the const reference are inferred (the code is that of a result pointer and a pointer). */
+extern "C" Fn8040Vector2 fn_80033934(const Fn8040Vector2 &v, float scale);
+/* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
+ * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const reference
+ * is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the axis that
+ * fn_8000A7B8 and fn_8000A770 return by value straight to it, setting the matrix argument before the
+ * temporary's address (USA (GUPE8P) 0x801C2414 and 0x801C2488). */
+extern "C" void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 &axis, float angle);
 
 /* Returns left * right, applying right first. The by-value result is inferred; the code is that
  * of a result pointer, which the function passes on to fn_8040B8FC. In USA (GUPE8P) all 55

@@ -4,6 +4,7 @@
 #include "Game/CameraModeFixEye2.h"
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -41,7 +42,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
  * the start point is the second end (the one the constructor takes from the parameter block's
  * vector at 0x34) up to rounding, even when the first end is closer. */
 void CameraModeFixEye2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
-    UnkEntryTarget_801C0B98 *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
     UnkSegment_80020A20 segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
     float fraction;
     Fn8040Vector3 start;
@@ -53,8 +54,8 @@ void CameraModeFixEye2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
         fraction = 1.0f;
     }
 
-    fn_8000A5D4(this, &start, &target->field_0x0);
-    fn_8000ACE4(this, &target->field_0x30);
+    fn_8000A5D4(&m_points, &start, &target->field_0x0);
+    fn_8000ACE4(&m_points, &target->field_0x30);
     field_0xAC->field_0x18 = fraction;
 }
 

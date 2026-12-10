@@ -4,6 +4,7 @@
 #include "Game/CameraModeFixEye.h"
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
 
 using PJSCamera::CameraModeFixEye;
@@ -18,7 +19,7 @@ CameraModeFixEye::CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, i
 
 CameraModeFixEye::~CameraModeFixEye() {}
 
-UnkEntryTarget_801C0B98 *fn_801C0B98(UnkManager_80009548 *manager, int index) {
+PJSCamera::PJSCameraTargetInfo *fn_801C0B98(UnkManager_80009548 *manager, int index) {
     return fn_8000D0F0(manager, index)->field_0xF4;
 }
 
@@ -26,10 +27,10 @@ UnkEntryTarget_801C0B98 *fn_801C0B98(UnkManager_80009548 *manager, int index) {
  * index at 0xA0 to fn_8000A5D4 (the start point stays), then that object's vector at 0x30 to
  * fn_8000ACE4. */
 void CameraModeFixEye::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
-    UnkEntryTarget_801C0B98 *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
 
-    fn_8000A5D4(this, &m_points.m_start, &target->field_0x0);
-    fn_8000ACE4(this, &target->field_0x30);
+    fn_8000A5D4(&m_points, &m_points.m_start, &target->field_0x0);
+    fn_8000ACE4(&m_points, &target->field_0x30);
 }
 
 void CameraModeFixEye::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {}
