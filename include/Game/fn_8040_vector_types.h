@@ -674,9 +674,6 @@ extern "C" void fn_8040B59C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &offset)
 extern "C" void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular,
                             const Fn8040Vector3 &vector, const Fn8040Vector3 &onto);
 
-/* Returns fn_8000A950(a - b): whether the two values are close enough to count as equal
- * (behaviour inferred from its body). */
-extern "C" bool fn_801C455C(float a, float b);
 /* Returns whichever of value, low and high lies in between (a clamp; behaviour inferred). The
  * parameters are references: Meteor's calls with literal bounds keep each bound in its own .sdata
  * slot, as the original does. */

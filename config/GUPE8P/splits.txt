@@ -1816,6 +1816,15 @@ Game/CameraModeFree.cpp:
 	.sdata      start:0x805E8670 end:0x805E8688
 	.sdata2     start:0x805F5B70 end:0x805F5B90
 
+Game/CameraModeGeneral.cpp:
+	.text       start:0x801C1D98 end:0x801C4D60
+	.ctors      start:0x804A9DC4 end:0x804A9DC8
+	.rodata     start:0x804CEA88 end:0x804CEC00
+	.data       start:0x8053C098 end:0x8053C100
+	.sdata      start:0x805E8688 end:0x805E86D8
+	.sbss       start:0x805EF880 end:0x805EF8F8
+	.sdata2     start:0x805F5B90 end:0x805F5C08
+
 Game/CameraModeLookFront.cpp:
 	.text       start:0x801C4D60 end:0x801C55D4
 	.ctors      start:0x804A9DC8 end:0x804A9DCC

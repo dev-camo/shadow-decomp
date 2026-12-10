@@ -46,7 +46,7 @@ PJSCameraFactory::PJSCameraFactory() {
     fn_8000B904(6, "SetCamEdit", PJSCamera::CameraModeSetCamEdit::Create, 0);
     fn_8000B904(7, "FixEye", PJSCamera::CameraModeFixEye::Create, 2);
     fn_8000B904(8, "FixLook", PJSCamera::CameraModeFixLook::Create, 0);
-    fn_8000B904(10, "General", fn_801C200C, 0);
+    fn_8000B904(10, "General", PJSCamera::CameraModeGeneral::Create, 0);
     fn_8000B904(11, "LookFront", PJSCamera::CameraModeLookFront::Create, 0);
     fn_8000B904(12, "FixEye2", PJSCamera::CameraModeFixEye2::Create, 3);
     fn_8000B904(13, "FixLook2", PJSCamera::CameraModeFixLook2::Create, 1);

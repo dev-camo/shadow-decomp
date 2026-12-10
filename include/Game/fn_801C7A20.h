@@ -41,7 +41,8 @@ SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Fn8040Vector
 /* Probe predicates: each accepts a record unless its flags word has any bit of its mask set,
  * 0x00100108 for fn_801C7D20 and 0x00050008 for fn_801C7D04. fn_801C7C70's segment query,
  * fn_801C7920's sweep and fn_801C72B8's sweep and slide queries pass fn_801C7D20;
- * StageCameraPostProcess passes fn_801C7D04 to its segment query. */
+ * StageCameraPostProcess and PJSCamera::CameraModeGeneral's fn_801C2DC8 pass fn_801C7D04 to their
+ * segment queries. */
 bool fn_801C7D20(const UnkProbeFilterRecord *record);
 bool fn_801C7D04(const UnkProbeFilterRecord *record);
 /* Whether a sphere of the given radius moved from from to to hits anything (fn_80021934 with
