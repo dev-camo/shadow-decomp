@@ -7,11 +7,11 @@
  * manager, invoker and copy functions come from the boost headers.
  *
  * Residuals (the unit is NonMatching for them): the stack slots of the quaternion results in
- * fn_801B04AC, fn_801B05FC and Update, the compare trees of fn_801AF8E8 and fn_801AFF80 (see
- * each function), and one .sdata2 literal: the original pools -1.0f, which only Update uses,
- * between fn_801B04AC's 7.5f and fn_801B05FC's 5.0f (USA (GUPE8P) 0x805F5974), as a literal of
- * a function defined between those two and since dead-stripped would be; here it follows
- * Update's other literals. The other 75 functions and the rest of the data match. */
+ * fn_801B04AC, fn_801B05FC and Update, the compare tree of fn_801AF8E8 (see each function),
+ * and one .sdata2 literal: the original pools -1.0f, which only Update uses, between
+ * fn_801B04AC's 7.5f and fn_801B05FC's 5.0f (USA (GUPE8P) 0x805F5974), as a literal of a
+ * function defined between those two and since dead-stripped would be; here it follows Update's
+ * other literals. The other 76 functions and the rest of the data match. */
 #include <cmath>
 #include <cstdio>
 #include "Game/AirSaucer.h"
@@ -767,14 +767,14 @@ bool AirSaucer::fn_801B0014(float dt) {
     return false;
 }
 
-/* Residual (NonMatching): the original (USA (GUPE8P) 0x801AFF80, 0x94 bytes) branches twice on
- * the null test of m_model (beq at 0x801AFF9C and 0x801AFFA0), as a second test of the same
- * pointer, for example in a deleting helper, would compile; this compiles one branch (0x90
- * bytes). The rest of the function matches. */
 void AirSaucer::fn_801AFF80() {
     if (m_model != 0) {
-        delete m_model;
-        m_model = 0;
+        /* The original tests m_model a second time here (USA (GUPE8P) 0x801AFF9C and 0x801AFFA0:
+         * two beq on the same compare), so the inner test is kept, as in Walker's fn_801ACB94. */
+        if (m_model != 0) {
+            delete m_model;
+            m_model = 0;
+        }
     }
     m_model = new UnkWeaponModel_800631FC(3, &lbl_804CD0C8);
     if (field_0x74 != 0) {
