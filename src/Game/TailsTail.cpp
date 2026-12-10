@@ -31,7 +31,9 @@ static const UnkWeaponModelDesc_8006465C s_tailModel = {s_tailParts, 1, 0, 0};
  * Requirements: owner must be non-null and have a motion (field_0x230). The matrix pointer of
  * that motion's record 12 is cached at 0xC when this object is built and dereferenced without a
  * check at every update while the model exists, so it must be non-null and stay valid while this
- * object lives. */
+ * object lives. Each update with a model also calls the owner's fn_80073908 before either matrix
+ * path, which reads the float at 0x8 of the state object at the owner's 0x290 (USA (GUPE8P)
+ * 0x80073908) without a check, so that state object must exist. */
 class UnkTailImpl_8032D0FC {
   public:
     UnkTailImpl_8032D0FC(const boost::shared_ptr<Npc> &owner,
@@ -47,6 +49,11 @@ class UnkTailImpl_8032D0FC {
     /* 0x8 */ UnkWeaponModel_800631FC *m_model;
     /* 0xC: the matrix of the owner's motion record 12. */
     /* 0xC */ Fn8040Matrix34 *m_nodeMatrix;
+
+  private:
+    /* Copying is disabled: this object deletes the model at 0x8. Declared and not defined. */
+    UnkTailImpl_8032D0FC(const UnkTailImpl_8032D0FC &);
+    UnkTailImpl_8032D0FC &operator=(const UnkTailImpl_8032D0FC &);
 };
 CHECK_SIZEOF(UnkTailImpl_8032D0FC, 0x10);
 
