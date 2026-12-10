@@ -18750,14 +18750,14 @@ __ct<P16TGiNumberDisplay,Q25boost35checked_deleter<16TGiNumberDisplay>>__Q35boos
 Update__10ResultTaskFf = .text:0x80203854; // type:function size:0x244
 __dt__10ResultTaskFv = .text:0x80203A98; // type:function size:0x8C
 __ct__10ResultTaskFP4Taski = .text:0x80203B24; // type:function size:0x88
-fn_80203BAC = .text:0x80203BAC; // type:function size:0x24
-fn_80203BD0 = .text:0x80203BD0; // type:function size:0xBC
+fn_80203890 = .text:0x80203BAC; // type:function size:0x24
+fn_802038B4 = .text:0x80203BD0; // type:function size:0xBC
 fn_80203970 = .text:0x80203C8C; // type:function size:0x50
 fn_802039C0 = .text:0x80203CDC; // type:function size:0x8
 fn_802039C8 = .text:0x80203CE4; // type:function size:0x8
 fn_802039D0 = .text:0x80203CEC; // type:function size:0x8
 fn_802039D8 = .text:0x80203CF4; // type:function size:0x8
-fn_80203CFC = .text:0x80203CFC; // type:function size:0x8
+fn_802039E0 = .text:0x80203CFC; // type:function size:0x8
 fn_802039E8 = .text:0x80203D04; // type:function size:0x28
 fn_80203A10 = .text:0x80203D2C; // type:function size:0x4C
 OnLoadComplete__14NpcNameDisplayFP23UnkFileRequest_80045044 = .text:0x80203D78; // type:function size:0x74

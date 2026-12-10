@@ -47,7 +47,11 @@ struct UnkRecord_802039C8 {
      * While it is set, fn_801E3A28 also tests bit 0x400 of the second pad's word, and
      * fn_801E2F88 clears TPauseManager's field_0x3D. */
     /* 0x0A */ u8 field_0xA;
-    /* 0x0B */ u8 field_0xB[0xD - 0xB];
+    /* fn_802038B4 copies bit 0x8 of the record's flags here (meaning unknown). */
+    /* 0x0B */ u8 field_0xB;
+    /* fn_802038B4 copies bit 0x20 of the record's flags here; while it is clear,
+     * TGameInfomation creates its HUD child tasks (meaning unknown). */
+    /* 0x0C */ u8 field_0xC;
     /* TPauseManager sets it when the pause opens and clears it when the pause ends (meaning
      * unknown). */
     /* 0x0D */ u8 field_0xD;
@@ -74,9 +78,11 @@ struct UnkRecord_802039C8 {
      * model matrix and part updates (meaning unknown). WarpHole's ManagerTask sets it through
      * fn_80203970 in its constructor and may clear it in its destructor. */
     /* 0x20 */ u8 field_0x20;
-    /* 0x21 */ u8 field_0x21; /* fn_802039E8 tests it */
-    /* 0x22 */ u8 field_0x22;
-    /* 0x23 */ u8 field_0x23; /* fn_802039C8 returns it and fn_802039E8 tests it */
+    /* bool (inferred): fn_802039C8 and fn_802039D8 return the bytes at 0x23 and 0x22 as their
+     * bool results without reducing them to 0 or 1 first, which the compiler does for a u8. */
+    /* 0x21 */ bool field_0x21; /* fn_802039E8 tests it */
+    /* 0x22 */ bool field_0x22;
+    /* 0x23 */ bool field_0x23; /* fn_802039C8 returns it and fn_802039E8 tests it */
 };
 CHECK_SIZEOF(UnkRecord_802039C8, 0x24);
 
@@ -304,6 +310,19 @@ void fn_8027DE0C(UnkRecord_8027DE0C *record);
  * their bodies; the bool type is inferred: Game/PlayerEffect.cpp passes 0 and 1). */
 void fn_802039C0(UnkRecord_802039C8 *record, bool value);
 void fn_802039D0(UnkRecord_802039C8 *record, bool value);
+/* Store value in the record's byte at 0x21 (behaviour from its body; the bool type is inferred
+ * from its two callers, which pass 0 and 1). */
+void fn_802039E0(UnkRecord_802039C8 *record, bool value);
+/* Sets both words of the record to -1 and clears its field_0x20 (behaviour from its body). */
+void fn_80203890(UnkRecord_802039C8 *record);
+/* Stores number in field_0x0 and the index of the stage-table record whose number it is
+ * (fn_80176C04, -1 when there is none) in field_0x4. When the table address of that index is
+ * null, which it never is, it resets the record (fn_80203890) and returns false. Otherwise it
+ * copies bits 0x1, 0x4, 0x8 and 0x20 of the table record's flags (field_0x8) to the bytes at 0x9
+ * to 0xC, copies field_0x9 to field_0x8, clears the bytes at 0xD, 0x18, 0x19, 0x21 and 0x23 and
+ * returns true (behaviour from its body; names and types inferred). Unchecked: for a number that
+ * no record has, the index is -1 and the flags are read from the bytes before the table. */
+bool fn_802038B4(UnkRecord_802039C8 *record, int number);
 /* Stores count in the record's field_0x0, raised to at least 1, and the frame time times
  * field_0x10 in field_0xC and field_0x1C and times field_0x18 in field_0x14 and field_0x20
  * (behaviour from its body; fn_801E1BD4 passes the global's field_0xC, the number of frame

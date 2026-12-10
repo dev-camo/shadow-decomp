@@ -44,7 +44,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     m_flags |= 0x100;
     g_giPause = 0;
 
-    if (lbl_8057D6A0.field_0xA8.field_0xB[1] == 0) {
+    if (lbl_8057D6A0.field_0xA8.field_0xC == 0) {
         if (lbl_805EE68C == 0) {
             lbl_805EE68C = fn_80039650(fn_80014534(), "number.txd");
         }

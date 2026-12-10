@@ -6548,6 +6548,9 @@ Game/ResultTask.cpp:
 	.sbss       start:0x805F0CA0 end:0x805F0CA8
 	.sdata2     start:0x805F78F0 end:0x805F7958
 
+Game/fn_80203890.cpp:
+	.text       start:0x80203BA0 end:0x80203D6C
+
 Game/NpcNameDisplay.cpp:
 	.text       start:0x80203D6C end:0x802046A8
 	.rodata     start:0x804EE530 end:0x804EE730
