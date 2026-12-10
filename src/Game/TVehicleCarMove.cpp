@@ -718,13 +718,16 @@ void TVehicleCarMove::fn_801BD800(float dt) {
 
 /* Move the first body's float at 0x6C + 0xC up to param's 0x74, or down to 0, at param's rate at
  * 0x78 per unit of dt (names inferred from these bodies).
- * Matching workaround: these are inline helpers that look up the parameter record themselves. In
- * each of the three updates in fn_801BD55C the original computes the record's address anew, base
- * first as at the top of every function of this file (USA (GUPE8P) 0x801BD5F0, 0x801BD6B4 and
- * 0x801BD770), and keeps it across the store for the comparison with the limit. The function's
- * own param pointer gives none of that code, and writing s_params[m_index] at each use reloads
- * m_index after the store; the helpers give the original's code (measured). The original
- * functions are unknown. Revisit when they are identified. */
+ * Matching workaround: inline helpers (inferred) that look up the parameter record themselves.
+ * At each of the three sites in fn_801BD55C (USA (GUPE8P) 0x801BD5F4, 0x801BD6B8 and 0x801BD770)
+ * the original loads m_index again after the preceding store and recomputes the record's
+ * address, although the function's own record pointer is still live, and it addresses the level
+ * through this (0x7C) although the body pointer (this + 0x4) is live too. The operations use
+ * neither of the caller's locals, as code in its own scope would. The bytes do not show whether
+ * that scope was a function: a nested block in fn_801BD55C that looks the record up again gives
+ * the same code, and writing the operations with the caller's body and param pointers gives
+ * different code and size (measured). No other function of this file has the sequence. Revisit
+ * when the scope's origin is found. */
 inline void TVehicleCarMove::RaiseLevel(float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     m_bodies[0].field_0x6C.field_0xC += param->field_0x78 * dt;
@@ -1538,6 +1541,7 @@ void TVehicleCarMove::fn_801BB01C() {
     Fn8040Vector3 point = fn_8040B67C(matrix, offset);
     UnkSegment_80020A20 segment(point + m_bodies[0].field_0x1C * param->field_0x84->y,
                                 point - Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    /* fn_801B995C writes kind whenever it returns true (see its declaration). */
     u32 kind;
     field_0x2A8.field_0xE = fn_801B995C(segment, &field_0x2A8.field_0x10, &kind);
     if (field_0x2C4[slot]) {
