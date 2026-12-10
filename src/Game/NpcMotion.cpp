@@ -4,7 +4,6 @@
  * last-defined first). Its update helpers follow Player::Shadow::ShadowMotion's
  * (Game/PlayerShadowMotion.cpp) with the owner read from m_npcOwner. */
 #include "Game/NpcMotion.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/SetClumpWorld.h"
