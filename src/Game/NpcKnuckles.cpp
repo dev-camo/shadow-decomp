@@ -67,10 +67,13 @@ NpcKnuckles::NpcKnuckles() : Npc(2, 3, s_name, 2) {
 NpcKnuckles::~NpcKnuckles() {}
 
 /* The NPC must be owned by a shared pointer and its weak pointer at 0x260 must refer to it (Create
- * sets it), or the cast gives an empty pointer that the task constructors then read. The tasks are
- * created under the plain task at 0x26C, apart from the controller, which goes under the watch
- * task at 0x268. No allocation is checked: a failed one leaves a null pointer that the following
- * statements use (the name store writes through the task at 0x26C). */
+ * sets it), or the cast gives an empty pointer that the task constructors then read. The watch task
+ * at 0x268 is created under task layer 7 and the named task at 0x26C under layer 13. The wait task
+ * and the controller are created under the watch task; the collision, executer, motion, attack,
+ * effect and sound tasks under the named task. The named task must be allocated, because its name
+ * is stored at once, and the controller and the executer must have registered themselves at 0x224
+ * and 0x22C, because the factory setters at the end call them. The results of the other creators
+ * (the motion and sound creators, for example) are not used. */
 void NpcKnuckles::fn_80079AB0() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(field_0x260.lock());
 
@@ -99,9 +102,10 @@ void NpcKnuckles::fn_80079AB0() {
 } // namespace Npc
 } // namespace Player
 
-/* The NPC is registered with the character manager, switched to control 2 (Control::
- * InitializeArgs) and given index 1 of fn_8006F8D0's object only when Create returns a non-null
- * pointer. */
+/* Only when Create returns a non-null pointer, the NPC is passed to fn_80074D94 with the character
+ * manager, its controller is asked for control 2 and fn_8006F8D0's object is given index 1. The
+ * controller's fn_8009F398 asks its factory for the control with that id and installs it only when
+ * the factory returns one, so the request does not guarantee a change of control. */
 boost::weak_ptr<CharInfo> fn_8020F2FC() {
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::Knuckles::NpcKnuckles::Create();
     if (npc) {
