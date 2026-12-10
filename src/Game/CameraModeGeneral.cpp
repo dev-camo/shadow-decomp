@@ -68,8 +68,10 @@ static const float s_unk805EF8E8 = UnkStartupFloat_800E2570(2.5f).value;
 
 extern "C" {
 
-/* Splits from minus to the point into its part along axis, whose length goes to *along, and the
- * rest, whose length goes to *across (behaviour from its body; names inferred). */
+/* Splits the vector from center to point into its part along axis and the rest (behaviour from
+ * its body; names inferred). *across gets the length of the rest. *along gets the dot product of
+ * the part along axis with axis: a signed projection, negative when point lies behind center, and
+ * the signed distance along axis only when axis has unit length, which the callers assume. */
 void fn_801C4B18(float *across, float *along, const Fn8040Vector3 *point,
                  const Fn8040Vector3 *center, const Fn8040Vector3 *axis) {
     Fn8040Vector3 perpendicular;
@@ -80,7 +82,8 @@ void fn_801C4B18(float *across, float *along, const Fn8040Vector3 *point,
     *along = fn_8040CF90(parallel, *axis);
 }
 
-/* As fn_801C4B18, but stores the perpendicular part in *perpendicular. */
+/* As fn_801C4B18 (the same signed projection into *along, for a unit axis), but also stores the
+ * perpendicular part in *perpendicular. */
 void fn_801C4AA4(float *across, float *along, Fn8040Vector3 *perpendicular,
                  const Fn8040Vector3 *point, const Fn8040Vector3 *center,
                  const Fn8040Vector3 *axis) {
@@ -450,6 +453,10 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
 
 void UnkGeneralState_801C4594::fn_801C36FC(Fn8040Vector3 *start, float dt) {
     if (!fn_8000B044(field_0x130)) {
+        /* Matching workaround: an unused copy of *start. The original copies it with the
+         * out-of-line copy constructor into a stack slot that nothing reads (call at 0x801C3740 in
+         * USA (GUPE8P), to 0x4C(r1)); without the copy the function is three instructions
+         * shorter. Revisit if the original statement that made this copy is identified. */
         Fn8040Vector3 original(*start);
         float alongDelta;
         float across = dt * (field_0x130 * s_unk805EF8D8) + field_0xF4;
@@ -578,6 +585,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     boost::shared_ptr<CollisionResultList> list(
         fn_80021FE4(fn_80020D40(), &segment, 1, 13, fn_801C7D04, 0));
 
+    /* Only the list is tested: a non-null list must have a first node with a valid hit record. */
     if (list.get() != NULL) {
         /* An iterator is set to the first result but not used: the original builds it with the
          * out-of-line converting constructor (call at 0x801C2E68 in USA (GUPE8P)), which the
@@ -732,6 +740,7 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
         const Fn8040Vector3 &probeEnd = field_0x74.m_start + direction * s_unk805EF8E8;
         boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&field_0xE8, &probeEnd));
 
+        /* Only the result is tested: a non-null result must hold a valid hit record. */
         if (hit.get() != NULL) {
             Fn8040Vector3 hitPosition(*fn_8001E9BC(hit.get()->hit));
 
