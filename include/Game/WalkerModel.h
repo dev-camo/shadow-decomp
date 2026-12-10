@@ -24,10 +24,10 @@ class WalkerModelImpl;
 /* The 4-byte object that Vehicle::Walker allocates and keeps at 0xA0 (constructor at USA (GUPE8P)
  * 0x8020E39C). Name inferred: it owns a WalkerModelImpl through a boost::scoped_ptr, the usual
  * shape of a class and its implementation object (operator-> kept out of line at 0x8020E0E4, the
- * pointer's destructor at 0x8020E32C), and its members forward to that object or its model. Its
- * code lies at 0x8020DF48-0x8020E3EC, in a file that is not decompiled; the members are named after
- * their addresses and their behaviour is read from their bodies. Return types are inferred: a
- * member declared void may pass on its callee's result, which no caller here reads. */
+ * pointer's destructor at 0x8020E32C), and its members forward to that object or its model. Both
+ * classes are defined in Game/WalkerModel.cpp; the members are named after their addresses and
+ * their behaviour is read from their bodies. Return types are inferred: a member declared void may
+ * pass on its callee's result, which no caller reads. */
 class WalkerModel {
   public:
     /* 0x8020E39C: allocates the WalkerModelImpl for vehicle. */
@@ -57,8 +57,9 @@ class WalkerModel {
     /* 0x8020E190: sets flag 1. */
     void fn_8020E190();
     /* 0x8020E1BC: the model's fn_8022EEC4 (current motion frame), or the float at USA (GUPE8P)
-     * 0x805F6AB8 when there is no model. */
-    float fn_8020E1BC();
+     * 0x805F6AB8 when there is no model. const is inferred: the original loads m_impl before it
+     * saves the link register, which the const form gives and the non-const forms tried do not. */
+    float fn_8020E1BC() const;
     /* 0x8020E1F4: the model's fn_8022EEE8(index), the matrix of a frame; the model is not
      * checked for null here. */
     Fn8040Matrix34 *fn_8020E1F4(int index);

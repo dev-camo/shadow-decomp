@@ -1648,6 +1648,14 @@ Game/Walker.cpp:
 	.sbss       start:0x805F0820 end:0x805F0848
 	.sdata2     start:0x805F6950 end:0x805F69C8
 
+Game/WalkerModel.cpp:
+	.text       start:0x8020E2CC end:0x8020F680
+	.rodata     start:0x804EF308 end:0x804EF668
+	.data       start:0x80545548 end:0x80545570
+	.sdata      start:0x805EA4A8 end:0x805EA4B0
+	.sbss       start:0x805F0D68 end:0x805F0D78
+	.sdata2     start:0x805F7B40 end:0x805F7B60
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B4680 end:0x801B4BF0
 	.sdata2     start:0x805F6AC8 end:0x805F6AD8
