@@ -64,11 +64,11 @@ CHECK_SIZEOF(Message, 0x8);
 
 } // namespace Mission
 
-/* The message lists (0x802EEB9C-0x802EEC4C). The record tables start a new file at 0x80507EF8;
- * these two functions are taken to belong to it (inferred). For an id from 0 to 40 they return
- * the list of that mission or its length from one of two tables of 41 entries, chosen by the word
- * at 0x38 of lbl_8057D6A0 (the second when it is 5), and null or 0 for any other id (behaviour
- * inferred from their bodies). */
+/* The message lists (Game/fn_802EEB9C.cpp, 0x802EEB9C-0x802EEC4C). The record tables start a new
+ * file at 0x80507EF8; these two functions are taken to belong to it (inferred). For an id from 0
+ * to 40 they return the list of that mission or its length from one of two tables of 41 entries,
+ * chosen by the word at 0x38 of lbl_8057D6A0 (the second when it is 5), and null or 0 for any
+ * other id (behaviour inferred from their bodies). */
 extern "C" {
 u32 fn_802EEB9C(int id);
 const UnkMessageRecord_802EEBF8 *fn_802EEBF8(int id);
