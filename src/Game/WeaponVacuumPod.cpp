@@ -15,8 +15,8 @@
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or lbl_8057D6A0.field_0x1C when
  *   expired).
  * - In Update, a non-expired targetWeak from fn_80239604 must not expire before lock(), and any
- *   non-null value locked from WeaponBase::field_0x4 must point to the WeaponBase subobject used
- *   by boost::static_pointer_cast<Weapon::WeaponBase>.
+ *   non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
+ *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).
  * - Locked m_effect shared_ptrs in Update, StartEffect, StopEffect, and ~VacuumPod are
  *   dereferenced without a null check after !m_effect.expired(). */
 #include <cstdio>
@@ -166,11 +166,12 @@ void VacuumPod::Update(float dt) {
                             new AccelerateCommand(fn_8040CEE8(toMuzzle) * factor, 4));
                     }
                 } else {
-                    boost::shared_ptr<WeaponBase> self =
-                        boost::static_pointer_cast<WeaponBase>(field_0x4.lock());
+                    boost::shared_ptr<WeaponVacuumBase> self =
+                        boost::static_pointer_cast<WeaponVacuumBase>(field_0x4.lock());
                     int flag = field_0x38.Test(2) ? 0 : 1;
-                    charInfo->fn_801DC980(new VacuumCommand(
-                        boost::weak_ptr<Target>(target), boost::weak_ptr<WeaponBase>(self), flag));
+                    charInfo->fn_801DC980(new VacuumCommand(boost::weak_ptr<Target>(target),
+                                                            boost::weak_ptr<WeaponVacuumBase>(self),
+                                                            flag));
                     m_cooldown = 0.0625f;
                 }
             }

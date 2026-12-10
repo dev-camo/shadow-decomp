@@ -22,7 +22,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/WeaponBase.h"
+#include "Game/WeaponVacuumBase.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
@@ -251,7 +251,7 @@ const char *ThrowCommand::fn_801D9CA8() const {
 }
 
 VacuumCommand::VacuumCommand(const boost::weak_ptr<Target> &target,
-                             const boost::weak_ptr<Weapon::WeaponBase> &weapon, s32 arg2)
+                             const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 arg2)
     : CharCommand(20, 4), m_target(target), m_weapon(weapon), field_0x2C(arg2) {}
 
 VacuumCommand::VacuumCommand(const boost::weak_ptr<Target> &target,
