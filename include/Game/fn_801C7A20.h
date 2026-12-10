@@ -38,8 +38,10 @@ bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vec
                  const Fn8040Vector3 *second, float margin);
 SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Fn8040Vector3 *from,
                                                               const Fn8040Vector3 *to);
-/* The probe predicates of the functions below and of fn_801C7C70: they accept a record unless its
- * flags word has any bit of 0x00100108 (fn_801C7D20) or of 0x00050008 (fn_801C7D04) set. */
+/* Probe predicates: each accepts a record unless its flags word has any bit of its mask set,
+ * 0x00100108 for fn_801C7D20 and 0x00050008 for fn_801C7D04. fn_801C7C70's segment query,
+ * fn_801C7920's sweep and fn_801C72B8's sweep and slide queries pass fn_801C7D20;
+ * StageCameraPostProcess passes fn_801C7D04 to its segment query. */
 bool fn_801C7D20(const UnkProbeFilterRecord *record);
 bool fn_801C7D04(const UnkProbeFilterRecord *record);
 /* Whether a sphere of the given radius moved from from to to hits anything (fn_80021934 with
@@ -47,7 +49,9 @@ bool fn_801C7D04(const UnkProbeFilterRecord *record);
 bool fn_801C7920(const Fn8040Vector3 *from, const Fn8040Vector3 *to, float radius);
 /* Moves a sphere of the given radius from from towards to and stores in *outPos where it stops,
  * sliding along what it hits; returns whether it hit anything. Preconditions: from, to and outPos
- * must be non-null. */
+ * must be non-null. When the sweep returns a list, its first node and every node the loop visits
+ * must hold a valid hit record, and when the slide query returns a result, that result's hit
+ * record must be valid (none of them is checked). */
 bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vector3 *outPos,
                  float radius);
 }

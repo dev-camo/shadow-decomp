@@ -8,6 +8,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -18,7 +19,6 @@
 
 extern "C" {
 boost::shared_ptr<UnkCameraModeEntry_801CCBF4> fn_80270950(UnkEntry_8000D0F0 *entry);
-bool fn_801C7D04(const UnkProbeFilterRecord *record);
 }
 
 namespace {

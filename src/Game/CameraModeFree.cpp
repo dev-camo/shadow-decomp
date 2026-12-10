@@ -51,7 +51,7 @@ void CameraModeFree::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
         }
     }
 
-    float yaw = fn_8000A610(&m_points.m_start).y;
+    float yaw = fn_8000A610(&m_points).y;
     Fn8040Vector3 move;
     float cosine;
     float sine;
@@ -75,7 +75,7 @@ void CameraModeFree::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
 
     fn_8000A508(&m_points, &move);
 
-    UnkRotation3 angles = fn_8000A610(&m_points.m_start);
+    UnkRotation3 angles = fn_8000A610(&m_points);
 
     if ((fn_80051734()->field_0x28[0].field_0x0 & 0x10000) == 0x10000 &&
         (fn_80051734()->field_0x28[0].field_0x0 & 0x20000) == 0x20000) {
