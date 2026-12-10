@@ -3481,7 +3481,7 @@ config.libs = [
             # Relocatable comparison with the split original object, the same in USA (GUPE8P),
             # Japan (GUPJ8P) and PAL (GUPP8P): 15 of its 17 functions have identical instruction
             # words and relocation targets. The original's ProbeGround (USA 0x800F8D2C) calls the
-            # out-of-line copy of UnkProbeNode_80021FE4::fn_800F8E88 (0x800F8E88, 6 words), which
+            # out-of-line copy of CollisionResult::fn_800F8E88 (0x800F8E88, 6 words), which
             # undecompiled code at 0x801B9E54 and 0x802A2980 also calls; this build expands that
             # inline function, so the copy is absent and ProbeGround is 88 words against 87: the
             # call becomes five instructions, and one saved register fewer renumbers r28-r31.
