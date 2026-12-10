@@ -55,9 +55,6 @@ Player::Npc::NpcMotion *fn_80212E0C(Task *parent, const boost::shared_ptr<Player
 /* The same for Omega's motion task (placeholder name; a 0x480-byte class derived from NpcMotion,
  * vtable at USA (GUPE8P) 0x80544DC4; result type inferred, NpcOmega ignores it). */
 Player::Npc::NpcMotion *fn_802142A4(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
-/* The same for Espio's motion task (placeholder name; a 0x488-byte class derived from NpcMotion,
- * vtable at USA (GUPE8P) 0x80544FE4; result type inferred, NpcEspio ignores it). */
-Player::Npc::NpcMotion *fn_8021559C(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
 /* The same for Vector's motion task (placeholder name; a 0x488-byte class derived from NpcMotion,
  * vtable at USA (GUPE8P) 0x80545204; result type inferred, NpcVector ignores it). */
 Player::Npc::NpcMotion *fn_80216934(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
