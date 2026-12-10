@@ -102,7 +102,7 @@ void GoalAction::fn_8017458C() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == 1) {
-            m_timer -= lbl_8057D6A0.field_0xC;
+            m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
             if (m_timer > 0) {
                 return;
             }
@@ -216,7 +216,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 3:
-        m_timer -= lbl_8057D6A0.field_0xC;
+        m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
         if (m_timer < 0x5A && m_prevTimer >= 0x5A && m_voiceId >= 0) {
             fn_801D51A0(fn_80053164(), m_voiceId, -1, -1);
         }
@@ -265,7 +265,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 5:
-        m_timer += lbl_8057D6A0.field_0xC;
+        m_timer += lbl_8057D6A0.field_0xC.field_0x0;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
@@ -307,7 +307,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 6:
-        m_timer += lbl_8057D6A0.field_0xC;
+        m_timer += lbl_8057D6A0.field_0xC.field_0x0;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);

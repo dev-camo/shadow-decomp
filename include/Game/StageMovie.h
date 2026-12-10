@@ -44,7 +44,7 @@ class StageMovie : public StageBase::Base {
      *   or (!m_unskippable && (fn_80051734()->field_0x28[4].field_0x8 & 0x400) == 0x400; requires
      *   fn_80051734() non-null when skippable); once lbl_805EE0B0 is null, enters state 3 and
      *   returns 7.
-     * - state 4: counts down m_fadeDelay by lbl_8057D6A0.field_0x20; when <= 0.0f, calls
+     * - state 4: counts down m_fadeDelay by lbl_8057D6A0.field_0xC.field_0x14; when <= 0.0f, calls
      *   fn_80173834(0.0f, 1) and enters state 1. */
     virtual int UnkSlot1();
     /* Requests early stop by setting m_forceStop = true (honored on the next state-1 update). */

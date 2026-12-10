@@ -18,7 +18,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
     UnkManager_80074470 *mgr = fn_80074470();
     mgr->field_0x14 = 1;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    lbl_8057D6A0.field_0x1C = 0.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
     fn_801FAAB4(fn_80109D64());
     mgr = fn_80074470();
     mgr->field_0x10 = 2;
@@ -26,7 +26,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
 }
 
 TryAgainAction::~TryAgainAction() {
-    lbl_8057D6A0.field_0x1C = 1.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_801FAAA4(fn_80109D64());
     UnkManager_80074470 *mgr = fn_80074470();
     mgr->field_0x14 = 0;

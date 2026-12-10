@@ -690,7 +690,7 @@ void Coaster::OnCommand(CharCommand &command) {
             /* Built in three statements: a single expression changes the code. */
             float strength = 540.0f;
 
-            strength *= lbl_8057D6A0.field_0x28;
+            strength *= lbl_8057D6A0.field_0xC.field_0x1C;
             strength *= fn_8040CF50(accelerate->m_vector);
 
             fn_8040C148(&matrix, &lbl_805E0720);

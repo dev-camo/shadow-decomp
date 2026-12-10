@@ -92,7 +92,7 @@ void Reflector::Update(float dt) {
  * storage (fn_80063234(field_0x1C, 0)), a live sound manager from fn_80053164() (passed directly
  * to fn_801D53C4), and valid borrowed time-scale float storage from fn_8005E418(m_owner) for as
  * long as the created effect updates (a live m_owner requires readable storage at field_0x60 + 1;
- * an expired m_owner falls back to global storage at lbl_8057D6A0.field_0x1C). */
+ * an expired m_owner falls back to global storage at lbl_8057D6A0.field_0xC.field_0x10). */
 float Reflector::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     params.field_0x38 = field_0x3C;

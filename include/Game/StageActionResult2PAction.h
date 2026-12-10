@@ -64,10 +64,11 @@ class Result2PAction : public IAction {
      * "Result"/"TimeUp" scenes in m_project. When both async buffers arrive, both `new CProject()`
      * and `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
      * checks). State 5 indexes lbl_8057D6A0.field_0x13C with winner index 0 or 1 (field_0x144).
-     * Every call subtracts lbl_8057D6A0.field_0x18 from m_timer before switching on m_state, so
-     * the time-up (state 0) and double-death (state 2) paths read and decrement m_timer before any
-     * assignment; only states 4 (initialized to 1.0f in Result2PAction() on single-player death)
-     * and 9/10 (initialized to 3.8f in state 7) test m_timer < 0.0f to control a transition. */
+     * Every call subtracts lbl_8057D6A0.field_0xC.field_0xC from m_timer before switching on
+     * m_state, so the time-up (state 0) and double-death (state 2) paths read and decrement m_timer
+     * before any assignment; only states 4 (initialized to 1.0f in Result2PAction() on
+     * single-player death) and 9/10 (initialized to 3.8f in state 7) test m_timer < 0.0f to control
+     * a transition. */
     virtual void fn_8017458C(); /* 0x803508EC */
 
     /* Draws m_project when non-null (name inferred). */

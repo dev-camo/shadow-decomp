@@ -259,7 +259,7 @@ void TVehicleBase::fn_801B6718(const boost::weak_ptr<CharInfo> &character) {
     if (field_0x80.lock() == character.lock()) {
         field_0x80.reset();
         field_0x88.reset();
-        field_0x60 = &lbl_8057D6A0.field_0x20;
+        field_0x60 = &lbl_8057D6A0.field_0xC.field_0x14;
     }
 }
 

@@ -161,7 +161,7 @@ int StageMovie::UnkSlot1() {
         break;
 
     case 4:
-        m_fadeDelay -= lbl_8057D6A0.field_0x20;
+        m_fadeDelay -= lbl_8057D6A0.field_0xC.field_0x14;
         if (m_fadeDelay <= 0.0f) {
             fn_80173834(0.0f, 1);
             m_state = 1;

@@ -13,7 +13,7 @@ namespace StageAction {
 
 InitAction::InitAction() {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    lbl_8057D6A0.field_0x1C = 0.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
     lbl_805EFC20 = 0;
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);

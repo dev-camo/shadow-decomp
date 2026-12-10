@@ -136,7 +136,7 @@ void Result2PAction::fn_8017458C() {
         scene.Get()->SetSpeed(0.0f);
     }
 
-    m_timer -= lbl_8057D6A0.field_0x18;
+    m_timer -= lbl_8057D6A0.field_0xC.field_0xC;
 
     switch (m_state) {
     case 0:

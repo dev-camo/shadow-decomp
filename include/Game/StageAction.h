@@ -75,8 +75,8 @@ class EventAction : public IAction {
     EventAction();
     /* Calls fn_8016F094 for indices 0 and 1 on fn_80079808()->field_0x70C, restores sound via
      * fn_801D4DF0(fn_80053164(), cachedMode) (requires live sound manager), restores
-     * lbl_8057D6A0.field_0x1C = 1.0f and field_0x148 = m_savedFlag, and unfreezes players and the
-     * message manager. */
+     * lbl_8057D6A0.field_0xC.field_0x10 = 1.0f and field_0x148 = m_savedFlag, and unfreezes players
+     * and the message manager. */
     ~EventAction();
 
     virtual void fn_8017458C(); /* 0x80204B20 */
@@ -156,11 +156,11 @@ CHECK_SIZEOF(GoalAction, 0x20);
 class RestartAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), sets
-     * lbl_8057D6A0.field_0xA8 flag and field_0x1C = 0.0f, calls fn_80058B38(fn_800522A8()), and
-     * initializes m_state/m_timer = 0. */
+     * lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, calls
+     * fn_80058B38(fn_800522A8()), and initializes m_state/m_timer = 0. */
     RestartAction();
-    /* Unlocks stage action requests, restores lbl_8057D6A0.field_0x1C = 1.0f, and resets timer
-     * via fn_80336FE4(&lbl_8057D6A0.field_0x88). */
+    /* Unlocks stage action requests, restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, and resets
+     * timer via fn_80336FE4(&lbl_8057D6A0.field_0x88). */
     ~RestartAction();
 
     /* State 0: once fn_80044E10() == 1, clears messages/owners/effects and enters state 1
@@ -186,9 +186,10 @@ CHECK_SIZEOF(RestartAction, 0xC);
 class ContinueAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), sets
-     * lbl_8057D6A0.field_0xA8 flag and field_0x1C = 0.0f, and initializes m_state/m_timer = 0. */
+     * lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, and initializes
+     * m_state/m_timer = 0. */
     ContinueAction();
-    /* Unlocks stage action requests and restores lbl_8057D6A0.field_0x1C = 1.0f. */
+    /* Unlocks stage action requests and restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f. */
     ~ContinueAction();
 
     /* State 0: once fn_80044E10() == 1, clears messages/effects/owners/switch counter and enters
@@ -198,7 +199,9 @@ class ContinueAction : public IAction {
      * on USA), respawns players (0..1), and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
      * enemies (and calls fn_8006D6A8()->fn_8016DF7C() on Japan/PAL)/renderer, calls stage record
-     * callback field_0x10 if non-null, and sets lbl_8057D6A0.field_0x30 = field_0x24 = 1.0f. */
+     * callback field_0x10 if non-null, and sets
+     * lbl_8057D6A0.field_0x30 = field_0xC.field_0x18 = 1.0f.
+     */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80204398 */
@@ -261,12 +264,13 @@ CHECK_SIZEOF(SaveAction, 0x10);
 
 class TryAgainAction : public IAction {
   public:
-    /* Locks stage action requests, sets lbl_8057D6A0.field_0xA8 flag and field_0x1C = 0.0f,
-     * pauses the message manager (fn_801FAAB4), sets fn_80074470()->field_0x10 = 2, and calls
-     * fn_800A8CF4 on players. */
+    /* Locks stage action requests, sets lbl_8057D6A0.field_0xA8 flag and
+     * field_0xC.field_0x10 = 0.0f, pauses the message manager (fn_801FAAB4), sets
+     * fn_80074470()->field_0x10 = 2, and calls fn_800A8CF4 on players. */
     TryAgainAction();
-    /* Restores lbl_8057D6A0.field_0x1C = 1.0f, resumes the message manager (fn_801FAAA4), unlocks
-     * stage action requests, and signals the try-again UI task to close via fn_802E3B3C(). */
+    /* Restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, resumes the message manager (fn_801FAAA4),
+     * unlocks stage action requests, and signals the try-again UI task to close via
+     * fn_802E3B3C(). */
     ~TryAgainAction();
 
     /* When lbl_8057D6A0.field_0x125 is non-zero, clears fn_800BB74C()->field_0x0.field_0x30.field_0x6C,
@@ -291,11 +295,12 @@ CHECK_SIZEOF(TryAgainAction, 0xC);
 class FlashbackAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * fn_80053164()), sets lbl_8057D6A0.field_0x1C = 0.0f and clears field_0x60.field_0x0, and
-     * initializes m_state to 0. */
+     * fn_80053164()), sets lbl_8057D6A0.field_0xC.field_0x10 = 0.0f and clears
+     * field_0x60.field_0x0, and initializes m_state to 0. */
     FlashbackAction();
     /* Releases sound restriction via fn_801D4E50(fn_80053164()) (requires live sound manager),
-     * restores lbl_8057D6A0.field_0x1C = 1.0f, and unfreezes players and the message manager. */
+     * restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, and unfreezes players and the message
+     * manager. */
     ~FlashbackAction();
 
     /* State 0: when no TPjsEventActionManager is active (fn_801723E0()->field_0x0 == 0), peeks

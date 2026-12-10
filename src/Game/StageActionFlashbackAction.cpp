@@ -18,7 +18,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     fn_800A8D48(fn_80074194());
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
 
-    lbl_8057D6A0.field_0x1C = 0.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     if (lbl_805EF9F4 != 0) {
         TPauseManager *pause = lbl_805EF9F4;
@@ -39,7 +39,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 
 FlashbackAction::~FlashbackAction() {
     fn_801D4E50(fn_80053164());
-    lbl_8057D6A0.field_0x1C = 1.0f;
+    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(fn_80074194());
     fn_801FAAA4(fn_80109D64());
     UnkManager_80109D64 *msg = fn_80109D64();

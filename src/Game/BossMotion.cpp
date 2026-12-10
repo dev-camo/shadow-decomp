@@ -78,8 +78,8 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     rotation.z = m_param->m_charInfo->m_rotation.z;
     fn_804173A8(m_motion, &position, &rotation, 0);
     for (int i = 0; i < fn_8041583C(m_motion); i++) {
-        stMtnRequestFrameSpeed(m_motion, i, lbl_8057D6A0.field_0x24);
-        stMtnRequestBlendSpeed(m_motion, i, lbl_8057D6A0.field_0x24);
+        stMtnRequestFrameSpeed(m_motion, i, lbl_8057D6A0.field_0xC.field_0x18);
+        stMtnRequestBlendSpeed(m_motion, i, lbl_8057D6A0.field_0xC.field_0x18);
     }
     fn_80415EA4(m_motion);
 
@@ -101,5 +101,5 @@ BossMotion::BossMotion(Task *parent, BossVarParam *param)
 BossMotion::~BossMotion() {}
 
 void BossMotion::Update(float dt) {
-    m_impl->Update(lbl_8057D6A0.field_0x20);
+    m_impl->Update(lbl_8057D6A0.field_0xC.field_0x14);
 }
