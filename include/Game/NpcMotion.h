@@ -52,6 +52,9 @@ Player::Npc::NpcMotion *fn_80211AA4(Task *parent, const boost::shared_ptr<Player
 /* The same for Tails's motion task (placeholder name; a 0x488-byte class derived from NpcMotion,
  * vtable at USA (GUPE8P) 0x80544BA4; result type inferred, NpcTails ignores it). */
 Player::Npc::NpcMotion *fn_80212E0C(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
+/* The same for Omega's motion task (placeholder name; a 0x480-byte class derived from NpcMotion,
+ * vtable at USA (GUPE8P) 0x80544DC4; result type inferred, NpcOmega ignores it). */
+Player::Npc::NpcMotion *fn_802142A4(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
 }
 
 #endif

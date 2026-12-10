@@ -1710,6 +1710,15 @@ Game/NpcTails.cpp:
 	.sbss       start:0x805F0308 end:0x805F0310
 	.sdata2     start:0x805F7150 end:0x805F7160
 
+Game/NpcOmega.cpp:
+	.text       start:0x80213E54 end:0x80214634
+	.ctors      start:0x804AA480 end:0x804AA484
+	.rodata     start:0x804EF870 end:0x804EF9B0
+	.data       start:0x80545290 end:0x80545368
+	.sdata      start:0x805E9BE0 end:0x805E9C20
+	.sbss       start:0x805F0310 end:0x805F0318
+	.sdata2     start:0x805F7180 end:0x805F7190
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B4644 end:0x801B4BB4
 	.sdata2     start:0x805F6048 end:0x805F6058
