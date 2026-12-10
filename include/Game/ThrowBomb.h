@@ -40,11 +40,14 @@ inline ThrowBomb::~ThrowBomb() {}
 
 extern "C" {
 /* Creates a ThrowBombImpl with kind and a 0x30-byte task under parent for it (0x80209CA8), as
- * fn_80209B58 does, and returns a weak pointer to the object. Each constructor runs only when its
- * own allocation succeeds; the weak pointer is returned either way. The pointee type of the result
- * is inferred: the code is the same for ThrowBomb and ThrowBombImpl. The interface is chosen
- * because HeavyDog0510CtrlUnit_Bomb, the one recovered user, calls only virtual functions through
- * it. */
+ * fn_80209B58 does, and returns a weak pointer to the object. The task holds the only lasting
+ * shared pointer, so the bomb lives as long as its task. Unchecked: each constructor runs only when
+ * its own allocation succeeds. If the bomb's allocation fails, the task's constructor still stores
+ * itself through the null bomb pointer. If only the task's allocation fails, the bomb is destroyed
+ * when the local shared pointer goes out of scope, so the returned weak pointer is already expired.
+ * The pointee type of the result is inferred: the code is the same for ThrowBomb and
+ * ThrowBombImpl. The interface is chosen because HeavyDog0510CtrlUnit_Bomb, the one recovered user,
+ * calls only virtual functions through it. */
 boost::weak_ptr<ThrowBomb> fn_80209908(Task *parent, int kind);
 }
 

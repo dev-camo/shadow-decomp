@@ -32,7 +32,10 @@ extern "C" {
 /* Creates a 0xD4-byte object with kind (constructor 0x8020CAAC), passes params to its virtual
  * function at vtable offset 0xC and creates a 0x30-byte task under parent for it (0x80209CA8)
  * when that allocation succeeds (behaviour from its body). The object is a ThrowBombImpl (class
- * name from RTTI; see ThrowBomb.h). */
+ * name from RTTI; see ThrowBomb.h); the task holds the only lasting shared pointer to it.
+ * Unchecked: the virtual call goes through the new pointer before the task is allocated, so a
+ * failed object allocation calls through null; if only the task's allocation fails, the object is
+ * destroyed when the function returns. */
 void fn_80209B58(Task *parent, int kind, const UnkParams_80145B58 *params);
 }
 

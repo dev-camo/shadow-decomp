@@ -10,18 +10,21 @@
  * functions.
  *
  * Data residuals: the string "ThrowBomb" comes after the RTTI names of VacuumThrowBomb and
- * VacuumObject in .rodata instead of before them, and the type records of ThrowBomb and
- * boost::detail::sp_counted_base swap places in .sdata (the original has sp_counted_base first, at
- * USA (GUPE8P) 0x805E9370). */
-/* Matching workaround: the unit's .data starts with the base list of the type record of
- * CharaColliBaseCharInfo, which CharaColliBaseCharInfo.h emits through its stand-in inline
- * function (see there); the header comes first, as the CharaColliBase names come first in the
- * unit's .rodata. Revisit when the original inline function is recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
+ * VacuumObject in .rodata instead of before them (11 words at USA (GUPE8P) 0x804EDE58, and the two
+ * references to the string, in ThrowBombTask's constructor and CreateCharInfo), and the type
+ * records of ThrowBomb and boost::detail::sp_counted_base swap places in .sdata (the original has
+ * sp_counted_base first, at 0x805E9370). That changes the name pointers of four type records
+ * (0x805E9360-0x805E937C) and four type record references in .data (0x80544214, 0x80544234,
+ * 0x80544258, 0x805442A0). */
 #include "Game/ThrowBomb.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+/* Sweep's dynamic_cast to CharaColliBaseCharInfo needs this header. Its never-called stand-in
+ * inline function (the Matching workaround described there) also keeps this unit's .rodata in the
+ * original order: without it the cast still emits the base list at .data+0, but the
+ * CharaColliBaseCharInfo name moves from .rodata+0 to +0x28. */
+#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/EffectElement.h"
 #include "Game/PickupCharInfo.h"
@@ -103,10 +106,18 @@ static inline int GetStageGroup() {
 
 /* ThrowBombImpl (class name from RTTI, with ThrowBomb at offset 0 and
  * enable_shared_from_this<ThrowBombImpl> at 4 as its bases): a bomb that falls, bounces off the
- * collision and explodes when its fuse runs out, when an attack with bit 0x200 hits it while it
- * flies, or, after fn_8020BFBC with the record's flag set or after a vacuum releases it, when it
- * touches something. A character can pick it up, throw it, cast it or pull it in with a vacuum.
- * Member and method names are inferred from the code. */
+ * collision and explodes when its fuse runs out or when an attack with bit 0x200 hits it while it
+ * flies. Touching something does not explode it at once: after fn_8020BFBC with the record's flag
+ * set, a throw (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the
+ * bomb explodes and ends its task on a later Update whose dt takes the fuse below zero (UpdateTimer
+ * does not count while the stage's pause byte is set, and a zero dt leaves it at zero). A character
+ * can pick it up, throw it, cast it or pull it in with a vacuum.
+ *
+ * Unchecked: CreateCollision keeps whatever fn_800C7DEC returns, which can be null, but Release and
+ * the pickup, throw, cast and vacuum commands call m_colli's slots without a check, so they require
+ * the collision object that fn_8020BFBC creates. The handlers and the attack callback bind the raw
+ * this pointer: their owners must not call them after the bomb is destroyed. Member and method names
+ * are inferred from the code. */
 class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<ThrowBombImpl> {
   public:
     /* The values of m_state (names inferred). */
@@ -149,7 +160,10 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* The attack callback: while the bomb flies, an attack with bit 0x200 explodes it (result 3).
      * The result 5 is stored last in every case, so it replaces the 3. */
     void OnAttack(AttackCallbackParam &param);
-    /* The character info handlers. */
+    /* The character info handlers. Unchecked: the throw and cast commands turn their velocity with
+     * m_grabMatrix, which only OnSetGrabPosition writes (the pickup command does not), so a throw or
+     * cast accepted in the picked or held state requires the picker's grab callback to have run
+     * first; the state test alone does not ensure it. */
     void OnCommand(CharCommand &command);
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* The vacuum's release: throws the bomb with velocity (non-null) and makes it explode on
@@ -200,7 +214,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* 0x58 */ Fn8040Vector3 m_pickStart;
     /* 0x64 */ Fn8040Vector3 m_pickTarget;
     /* 0x70 */ Fn8040Vector3 m_spin;
-    /* 0x7C */ Fn8040Matrix34 m_grabMatrix;
+    /* 0x7C */ Fn8040Matrix34 m_grabMatrix; /* not initialised by the constructor; see OnCommand */
     /* 0xAC */ float m_timer;
     /* 0xB0 */ float m_explosionRadius;
     /* 0xB4 */ float m_pickTime;
@@ -391,7 +405,7 @@ void ThrowBombImpl::SetTransform(const Fn8040Vector3 &position, const UnkRotatio
 
 /* Residual (stack slots only): the original keeps the world matrix of the effect node at r1+0x30
  * and the matrix converted by fn_800635A4 at r1+0x60; this source gives them each other's slot.
- * The instructions are otherwise the same. */
+ * 4 of the 196 instruction words (0x310 bytes) differ, all in those stack offsets. */
 void ThrowBombImpl::fn_8020C194(const Fn8040Matrix34 *matrix) {
     if (m_model.m_count > 0) {
         RwFrame *frame = m_model.fn_801A3750();
@@ -533,6 +547,7 @@ void ThrowBombImpl::Sweep(float dt) {
             break;
         }
 
+        /* Unchecked: a returned list must have a first record. */
         CollisionResult *result = list->fn_8001EE04();
         UnkProbeHit_8001E9BC *hit = result->hit;
 
@@ -631,7 +646,7 @@ inline Fn8040Vector4 &operator+=(Fn8040Vector4 &left, const Fn8040Vector4 &right
  * the original (USA (GUPE8P) 0x8020B868 keeps the rotation at r1+0x54 and the orientation at
  * r1+0x44). The original layout comes out when fn_804102F4 returns its vector by value instead of
  * through the out pointer that Game/fn_8040F364.cpp gives it; that shared signature is left for a
- * separate change. */
+ * separate change. 14 of the 88 instruction words (0x160 bytes) differ, all in stack offsets. */
 void ThrowBombImpl::UpdateFlying(float dt) {
     AddVector(&m_charInfo->field_0x24, GetGravity());
     m_prevPosition = m_charInfo->m_position;
