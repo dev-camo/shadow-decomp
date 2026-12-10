@@ -395,9 +395,9 @@ void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotati
  * (behaviour from its body, which calls fn_8040CD74). The record type is inferred from the
  * callers, for example in USA (GUPE8P): PJSCamera::CameraModeSetCamEdit passes its own record
  * (0x801C5824, 0x801C59D4), fn_8000A304 its camera mode argument (0x8000A324) and fn_801C21D8
- * the record at 0x74 of its first argument (0x801C2300), but fn_8000A610 passes on its vector
- * pointer (0x8000A62C) and the caller at 0x80093F9C the address 0x9C bytes into the entry that
- * fn_8000D0F0 returns. */
+ * the record at 0x74 of its first argument (0x801C2300), and fn_8000A610 passes on the record it
+ * receives (0x8000A62C). The caller at 0x80093F9C passes the address 0x9C bytes into the entry
+ * that fn_8000D0F0 returns. */
 Fn8040Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points);
 /* Copies up into the vector at 0x24 of the record (behaviour from its body). It takes the record,
  * not the mode: PJSCamera::CameraModeGeneral's fn_801C4070 passes the record at 0x74 of the object
