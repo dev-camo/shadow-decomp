@@ -56,6 +56,8 @@ Player::SoundBase *fn_802DB664(Task *parent, const boost::shared_ptr<Player::Pla
 Player::SoundBase *fn_802DB7A8(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 /* The same for Amy, with the sound table at USA (GUPE8P) 0x805F8F98 (placeholder name). */
 Player::SoundBase *fn_802DB688(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
+/* The same for Bee, with the sound table at USA (GUPE8P) 0x805F8FA0 (placeholder name). */
+Player::SoundBase *fn_802DB6AC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 }
 
 #endif
