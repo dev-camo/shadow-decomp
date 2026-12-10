@@ -80,4 +80,7 @@ void fn_8004EC68(Task *task, float dt);
 void fn_8004EE88(Task *task);
 }
 
+/* The flag that fn_801EB358 clears and fn_801EB364 sets (USA (GUPE8P) .sbss 0x805EE1DC). */
+extern u8 lbl_805EE1DC;
+
 #endif

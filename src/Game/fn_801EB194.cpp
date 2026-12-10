@@ -1,9 +1,6 @@
 #include "Game/Task.h"
 #include <dolphin/types.h>
 
-/* Task-system pause/skip flag read by fn_8004EC68 (USA .sbss 0x805EE1DC; defined elsewhere). */
-extern u8 lbl_805EE1DC;
-
 /* Layer names and creation order tables for UnkTaskManager_8001C4F8 (USA .data 0x8053DC18,
  * 0x8053DC64 and 0x8053DC7C; names inferred from the string literals and loops). */
 static const char *s_layerNames[19] = {
