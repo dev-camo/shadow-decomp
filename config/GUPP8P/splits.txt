@@ -1743,11 +1743,19 @@ Game/EspioMotion.cpp:
 Game/NpcVector.cpp:
 	.text       start:0x802164D8 end:0x80216CB8
 	.ctors      start:0x804AAEB0 end:0x804AAEB4
-	.rodata     start:0x804F0900 end:0x804F0A44
+	.rodata     start:0x804F0900 end:0x804F0A48
 	.data       start:0x80546150 end:0x80546228
 	.sdata      start:0x805EA750 end:0x805EA790
 	.sbss       start:0x805F0DC0 end:0x805F0DC8
 	.sdata2     start:0x805F7C40 end:0x805F7C50
+
+Game/VectorMotion.cpp:
+	.text       start:0x80216CB8 end:0x80217870
+	.ctors      start:0x804AAEB4 end:0x804AAEB8
+	.rodata     start:0x804F0A48 end:0x804F0C50
+	.data       start:0x80546228 end:0x80546370
+	.sdata      start:0x805EA790 end:0x805EA7B8
+	.sdata2     start:0x805F7C50 end:0x805F7C70
 
 Game/NpcRouge.cpp:
 	.text       start:0x80217870 end:0x80218050
