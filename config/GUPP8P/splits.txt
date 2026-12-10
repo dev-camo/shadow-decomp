@@ -1639,6 +1639,15 @@ Game/EnemyWeapon.cpp:
 	.sbss       start:0x805F07F8 end:0x805F0820
 	.sdata2     start:0x805F6938 end:0x805F6950
 
+Game/Walker.cpp:
+	.text       start:0x801ACC84 end:0x801AF9E4
+	.ctors      start:0x804AAE0C end:0x804AAE10
+	.rodata     start:0x804CDEF8 end:0x804CE130
+	.data       start:0x8053C380 end:0x8053C588
+	.sdata      start:0x805E9458 end:0x805E94C0
+	.sbss       start:0x805F0820 end:0x805F0848
+	.sdata2     start:0x805F6950 end:0x805F69C8
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B4680 end:0x801B4BF0
 	.sdata2     start:0x805F6AC8 end:0x805F6AD8
