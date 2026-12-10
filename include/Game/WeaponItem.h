@@ -77,6 +77,11 @@ boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
  * (fn_8040C148) and 0x30 bytes of stack frame that the original does not have (measured with
  * that named variable). */
 void fn_8005B84C(int type, const Fn8040Matrix34 &matrix);
+/* Creates the weapon of the type for owner with the description's function at 0x4 and returns
+ * it, or an empty pointer when the type's flag byte is clear or the type has no description or no
+ * such function (behaviour from its body; the owner's const reference is inferred, the body passes
+ * its address on). It indexes the table without a range check. */
+boost::shared_ptr<Weapon::WeaponBase> fn_8005BBF4(const boost::weak_ptr<CharInfo> &owner, int type);
 /* Returns the type's flag byte. */
 bool fn_8005BF14(int type);
 /* Returns the byte at 0xC of the type's record (behaviour from its body; the meaning and the bool

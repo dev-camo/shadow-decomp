@@ -1450,6 +1450,7 @@ config.libs = [
             # (68 vs 56, marked WA by MWCC).
             Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TEnemySetTask.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,

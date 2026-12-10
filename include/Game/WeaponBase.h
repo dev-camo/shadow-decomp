@@ -63,6 +63,19 @@ class WeaponBase {
         return m_owner;
     }
 
+    /* Returns field_0x18, the class kind (name inferred).
+     * Matching workaround: as CharInfo::GetField0x50, this inline member stands for an unknown
+     * original accessor. EnemyWeapon's fn_801AB3F0 and fn_801AB4F4 switch on the word through
+     * a smart pointer: the original calls the smart pointer's operator-> out of line and reads
+     * the word in place (the bl at 0x801AB414 and 0x801AB520 in the USA release to the
+     * operator-> copy at 0x801AB484, which the file keeps). Switching on the member itself
+     * expands operator-> in place. The kind tests in fn_801AAC40 and fn_801AAC68 read the
+     * member directly; the accessor gives the same code there. No out-of-line copy of the
+     * accessor is known. Revisit when the original accessor is identified. */
+    int GetField0x18() const {
+        return field_0x18;
+    }
+
     /* A weak pointer to the weapon itself: the weapon factory (fn_8005BBF4) stores the
      * shared_ptr<Weapon::WeaponBase> it creates here (USA (GUPE8P) 0x8005BC68), and the copy of
      * lock the vacuum weapons call (0x80226660) builds its result with that pointer type's
