@@ -2143,6 +2143,7 @@ config.libs = [
             # Walker: fn_801B62C4 loads the unit's .data address into r4 instead of r5 (2 words).
             Object(NonMatching, "Game/Walker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WalkerModel.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcKnuckles.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),

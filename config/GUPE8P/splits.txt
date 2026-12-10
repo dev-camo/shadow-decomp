@@ -1725,6 +1725,15 @@ Game/WalkerModel.cpp:
 	.sbss       start:0x805EFCC0 end:0x805EFCD0
 	.sdata2     start:0x805F6AB8 end:0x805F6AD8
 
+Game/NpcKnuckles.cpp:
+	.text       start:0x8020F2FC end:0x8020FAE4
+	.ctors      start:0x804A9E20 end:0x804A9E24
+	.rodata     start:0x804EE598 end:0x804EE6F8
+	.data       start:0x80544468 end:0x80544540
+	.sdata      start:0x805E9400 end:0x805E9440
+	.sbss       start:0x805EFCD0 end:0x805EFCD8
+	.sdata2     start:0x805F6AD8 end:0x805F6AE0
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B42E0 end:0x801B4850
 	.sdata2     start:0x805F5A20 end:0x805F5A30
