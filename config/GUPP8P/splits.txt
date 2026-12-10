@@ -1683,6 +1683,15 @@ Game/NpcEggMonitor.cpp:
 	.sbss       start:0x805F0D88 end:0x805F0D98
 	.sdata2     start:0x805F7B78 end:0x805F7B80
 
+Game/NpcDoomsEye.cpp:
+	.text       start:0x80210E5C end:0x80211648
+	.ctors      start:0x804AAE8C end:0x804AAE90
+	.rodata     start:0x804EFA78 end:0x804EFBD8
+	.data       start:0x805457F8 end:0x805458D0
+	.sdata      start:0x805EA570 end:0x805EA5B0
+	.sbss       start:0x805F0D98 end:0x805F0DA0
+	.sdata2     start:0x805F7B80 end:0x805F7B88
+
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B4680 end:0x801B4BF0
 	.sdata2     start:0x805F6AC8 end:0x805F6AD8

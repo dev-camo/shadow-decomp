@@ -1,6 +1,8 @@
 /* Player::Npc::DoomsEye::MotionImpl (class name from RTTI): motion task for the DoomsEye NPC.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
+#include "Game/DoomsEyeMotion.h"
+
 #include "Game/NpcMotion.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Player.h"
