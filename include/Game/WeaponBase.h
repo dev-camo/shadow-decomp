@@ -63,9 +63,11 @@ class WeaponBase {
         return m_owner;
     }
 
-    /* Type-erased self/owner weak pointer; any non-null value must point to the WeaponBase
-     * subobject used by boost::static_pointer_cast<Weapon::WeaponBase>. */
-    /* 0x04 */ boost::weak_ptr<void> field_0x4;
+    /* A weak pointer to the weapon itself: the weapon factory (fn_8005BBF4) stores the
+     * shared_ptr<Weapon::WeaponBase> it creates here (USA (GUPE8P) 0x8005BC68), and the copy of
+     * lock the vacuum weapons call (0x80226660) builds its result with that pointer type's
+     * functions (0x8005BEDC, 0x8005BCA4, 0x8005BD24). */
+    /* 0x04 */ boost::weak_ptr<WeaponBase> field_0x4;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;   /* name inferred */
     /* 0x14 */ int field_0x14;                      /* the constructor's arg1 */
     /* 0x18 */ int field_0x18;                      /* the constructor's arg2 */

@@ -11,7 +11,7 @@
 class CharInfo;
 class Target;
 namespace Weapon {
-class WeaponBase;
+class WeaponVacuumBase;
 }
 
 /* Commands that gadgets send to character infos (class names from RTTI, with CharCommand,
@@ -228,7 +228,7 @@ class VacuumCommand : public CharCommand {
   public:
     /* The constructor at 0x801DB0D8 (the const references are inferred). */
     VacuumCommand(const boost::weak_ptr<Target> &target,
-                  const boost::weak_ptr<Weapon::WeaponBase> &weapon, s32 arg2);
+                  const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 arg2);
     /* The constructor at 0x801DB004 (the const references are inferred). */
     VacuumCommand(const boost::weak_ptr<Target> &target, const boost::weak_ptr<CharInfo> &arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DAFFC */
@@ -237,9 +237,14 @@ class VacuumCommand : public CharCommand {
      * with the lock at 0x80057778 (see UseCommand::field_0x1C). Name inferred: the target being
      * vacuumed. */
     /* 0x14 */ boost::weak_ptr<Target> m_target;
-    /* fn_801DADFC locks it and passes the object to Weapon::WeaponBase::GetOwner (the member name
-     * and GetOwner's are inferred). */
-    /* 0x1C */ boost::weak_ptr<Weapon::WeaponBase> m_weapon;
+    /* The vacuum weapon that sent the command. fn_801DADFC locks it and passes the object to
+     * Weapon::WeaponBase::GetOwner (the member name and GetOwner's are inferred). The type: the
+     * lock copy at 0x801DAEE0 hands its result to the copy constructor and destructor at
+     * 0x801AA958 and 0x801AA998, which are shared_ptr<Weapon::WeaponVacuumBase>'s: the functions
+     * at 0x801AA8EC and 0x801AA9E8 copy and destroy with them the result of the
+     * dynamic_pointer_cast at 0x801ABD08, whose target type record (0x805E8398) is
+     * Weapon::WeaponVacuumBase's. */
+    /* 0x1C */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon;
     /* 0x24 */ boost::weak_ptr<CharInfo> field_0x24;
     /* 0x2C */ s32 field_0x2C;
 };

@@ -139,8 +139,9 @@ VacuumEgg::~VacuumEgg() {
 /* Preconditions: whenever field_0x1C is non-null, frame 0 (fn_80063234(field_0x1C, 0)) must be
  * valid before any target or character check; on the non-expired target branch, targetWeak must
  * not expire between expired() and lock() because the returned shared_ptr is dereferenced without
- * a null check; and any non-null value locked from WeaponBase::field_0x4 must point to the
- * WeaponBase subobject used by boost::static_pointer_cast<Weapon::WeaponBase>. */
+ * a null check; and any non-null value locked from WeaponBase::field_0x4 must point to a
+ * Weapon::WeaponVacuumBase (static_pointer_cast does not check the type; an empty pointer is
+ * passed on as empty). */
 void VacuumEgg::Update(float dt) {
     Weapon::WeaponVacuumBase::Update(dt);
 
@@ -182,12 +183,12 @@ void VacuumEgg::Update(float dt) {
                             new AccelerateCommand(fn_8040CEE8(toMuzzle) * factor, 4));
                     }
                 } else {
-                    boost::shared_ptr<Weapon::WeaponBase> self =
-                        boost::static_pointer_cast<Weapon::WeaponBase>(field_0x4.lock());
+                    boost::shared_ptr<Weapon::WeaponVacuumBase> self =
+                        boost::static_pointer_cast<Weapon::WeaponVacuumBase>(field_0x4.lock());
                     int flag = field_0x38.Test(2) ? 0 : 1;
                     charInfo->fn_801DC980(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
-                                          boost::weak_ptr<Weapon::WeaponBase>(self), flag));
+                                          boost::weak_ptr<Weapon::WeaponVacuumBase>(self), flag));
                     m_cooldown = 0.0625f;
                 }
             }
