@@ -6,10 +6,12 @@
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class Task;
 struct UnkContainer_80097D98;
 
 class CharCommand;
@@ -39,6 +41,7 @@ class UnkPlayerFlags_8007A4D4 {
 CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
 
 namespace Player {
+class PlayerBase;
 class Controller;
 class Executer;
 class PlayerMotion;
@@ -54,9 +57,19 @@ class Behavior;
 /* The 4-byte object that the pointer at 0x248 of a Player::PlayerBase refers to (placeholder name).
  * Its constructor (fn_80095BD4, called by a virtual function of Player::PlayerShadow (USA (GUPE8P)
  * 0x800AD3F8, at 0x800ADB5C) and by 13 other functions) allocates a 0x2C-byte object, constructs
- * it with fn_80096954 and keeps it in its only word; the functions below pass that object on.
- * Declared incomplete: nothing recovered constructs, copies or destroys one. */
-class UnkObject_80095BD4;
+ * it with fn_80096954 (passing player) and owns it through its only member; the functions below
+ * pass that object on. Its destructor (fn_80095B18) destroys the member (fn_80095B64, which deletes
+ * the object through fn_80095BB0); fn_80078B54 deletes the player's object. The 0x2C-byte object
+ * is declared incomplete (placeholder name). */
+class UnkObject_80096954;
+class UnkObject_80095BD4 {
+  public:
+    explicit UnkObject_80095BD4(const boost::shared_ptr<Player::PlayerBase> &player);
+    ~UnkObject_80095BD4();
+
+    /* 0x0 */ boost::scoped_ptr<UnkObject_80096954> field_0x0;
+};
+CHECK_SIZEOF(UnkObject_80095BD4, 0x4);
 
 /* The 0x88-byte object that PlayerBase's constructor creates for the owner at 0x218 (placeholder
  * name; signatures inferred). In USA (GUPE8P), it calls operator new(0x88) and fn_800A87C0
@@ -184,7 +197,8 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
  * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the flags at 0x214, the owner at 0x218
- * (see UnkOwner_80079E64), the command unit at 0x21C, the weak pointer at 0x260 and the pointers
+ * (see UnkOwner_80079E64), the command unit at 0x21C, the weak pointer at 0x260, the tasks at 0x268
+ * and 0x26C and the pointers
  * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
  * Player::PlayerMotion), 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C
  * (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see
@@ -339,7 +353,16 @@ class PlayerBase : public PlayerObject {
     /* The weak pointer that fn_80079720 locks; Player::Shadow::ShadowExecuter's command handler
      * passes it to the commands' fn_801D9CFC. */
     /* 0x260 */ boost::weak_ptr<PlayerBase> field_0x260;
-    /* 0x268 */ u8 field_0x268[0x274 - 0x268];
+    /* A watch task: the NPC files store the one that fn_80075E30 creates (USA (GUPE8P)
+     * 0x8020F460) and a virtual function of Player::PlayerShadow the one that fn_800B8360 creates.
+     * The wait task (fn_800B8310) and, in the NPC files, the controller are created under it.
+     * fn_80078B54 marks it finished and clears the pointer. */
+    /* 0x268 */ Task *field_0x268;
+    /* The NPC files store a plain task here, named after the character, and create the executer,
+     * motion, collision, attack, effect and sound tasks under it (USA 0x8020F490-0x8020F604).
+     * fn_80078B54 marks it finished and clears the pointer. */
+    /* 0x26C */ Task *field_0x26C;
+    /* 0x270 */ u8 field_0x270[0x274 - 0x270];
     /* Game/PlayerEffect.cpp's camera demo lowers its camera matrix by it. */
     /* 0x274 */ float field_0x274;
     /* 0x278 */ UnkPlayerRecord_800A2FC8 *field_0x278;
@@ -384,6 +407,8 @@ CHECK_OFFSETOF(PlayerBase, field_0x24C, 0x24C);
 CHECK_OFFSETOF(PlayerBase, field_0x250, 0x250);
 CHECK_OFFSETOF(PlayerBase, field_0x254, 0x254);
 CHECK_OFFSETOF(PlayerBase, field_0x260, 0x260);
+CHECK_OFFSETOF(PlayerBase, field_0x268, 0x268);
+CHECK_OFFSETOF(PlayerBase, field_0x26C, 0x26C);
 CHECK_OFFSETOF(PlayerBase, field_0x274, 0x274);
 CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
 

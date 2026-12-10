@@ -2,20 +2,53 @@
 #define GAME_NPC_H
 
 #include "Game/PlayerBase.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
 namespace Player {
 namespace Npc {
 
+/* The 0x24-byte object that Player::Npc::Npc owns at 0x290 (placeholder name; its constructor is
+ * fn_800745C8 and its destructor fn_80074578). Declared incomplete: the Npc methods below reach its
+ * words and floats. */
+class UnkNpcState_800745C8;
+
 /* Player::Npc::Npc (class name from RTTI, with CharInfo, Player::PlayerObject and
- * Player::PlayerBase as its bases). This is a view: only the methods that the SET_CHARACTOR
- * gadget, the HintController file, NpcControlFlyType and fn_801F42C8 call are declared. They are
- * defined with the class elsewhere and named after their addresses; each one reaches the object
- * that the pointer at 0x290 refers to. That member, its type and the class's full size are not
- * recovered. */
+ * Player::PlayerBase as its bases), 0x294 bytes: each NPC file allocates 0x294 bytes for its
+ * class, which adds no members. Only the methods that the NPC files, the SET_CHARACTOR gadget,
+ * the HintController file, NpcControlFlyType and fn_801F42C8 call are declared. They are defined
+ * with the class elsewhere and named after their addresses; most reach the object at 0x290. */
 class Npc : public PlayerBase {
   public:
+    /* fn_800742FC: passes arg0, character and name to PlayerBase's constructor (fn_80079F04),
+     * then creates the object at 0x290 from arg3 (fn_800745C8). Its 13 callers pass 2 or 3 as
+     * arg0 and 0 or 2 as arg3. The 12 NPC files that fn_80076218 dispatches to pass the number for
+     * which it calls them as character (Knuckles 3); the 13th caller passes 13 (parameter names
+     * and int types inferred). */
+    Npc(int arg0, int character, const char *name, int arg3);
+    /* fn_80074224: destroys the member at 0x290 (its destructor is fn_8007428C), then the
+     * PlayerBase part. */
+    virtual ~Npc();
+    /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
+     * the first three return true, the last two false. */
+    virtual bool fn_80078B2C();
+    virtual bool fn_80078B34();
+    virtual bool fn_80078B3C();
+    virtual bool fn_80078B44();
+    virtual bool fn_80078B4C();
+    /* Npc's implementations of PlayerBase's pure virtual functions (named after their
+     * addresses; behaviour not recovered here). */
+    virtual void fn_80073AA8();
+    virtual void fn_80073A80();
+    virtual bool fn_80073A20();
+
+    /* Stores value in the float at 0x14 of the object at 0x290 (behaviour from its body; the
+     * value that fn_80073814 returns). */
+    void fn_80073820(float value);
+    /* Stores the float at USA (GUPE8P) 0x805F242C in the float at 0x8 of the object at 0x290,
+     * then calls fn_80073964 (behaviour from its body). */
+    void fn_8007398C();
     /* Returns UnkBitFlags_80014E04::Test(0), called with the pointer at 0x290 as the flags
      * object (behaviour inferred from its body; bool inferred from the caller, which tests the
      * low byte). */
@@ -57,9 +90,10 @@ class Npc : public PlayerBase {
     Fn8040Vector3 fn_8007378C();
     Fn8040Matrix34 fn_80073844();
     float fn_80073908();
+
+    /* 0x290 */ boost::scoped_ptr<UnkNpcState_800745C8> field_0x290;
 };
-/* Checks only the declared view (the PlayerBase part); the full size is unknown. */
-CHECK_SIZEOF(Npc, 0x290);
+CHECK_SIZEOF(Npc, 0x294);
 
 } // namespace Npc
 } // namespace Player
