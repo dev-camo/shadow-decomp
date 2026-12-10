@@ -120,7 +120,7 @@ class BirdBase : public TVehicleBase {
     virtual bool fn_801B6244();
     virtual bool fn_801B622C();
     virtual float fn_801B6224();
-    virtual void fn_801B6208();
+    virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
     /* 0x09C */ UnkBitFlags_80014E04 field_0x9C;
     /* 0x0A0 */ BirdModelBase *m_model; /* name inferred */

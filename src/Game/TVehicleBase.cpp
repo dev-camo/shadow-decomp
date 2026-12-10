@@ -422,7 +422,7 @@ void TVehicleBase::fn_801B6210() {}
 
 void TVehicleBase::fn_801B620C() {}
 
-void TVehicleBase::fn_801B6208() {}
+void TVehicleBase::fn_801B6208(const Unk801A35ACParameters *parameters) {}
 
 void TVehicleBase::fn_801B61DC(const CharaColliMoveCallback &callback) {
     if (field_0x7C != 0) {
