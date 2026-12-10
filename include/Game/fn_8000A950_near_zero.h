@@ -32,4 +32,12 @@ extern "C" inline bool fn_8000B044(float value) {
     return fn_8000A980(value) < 0.0001f;
 }
 
+/* True when a and b differ by less than 0.0001, so that they count as equal (behaviour inferred).
+ * Its body calls fn_8000A950, so it is not inlined either: callers branch to the copy the link
+ * kept, CameraModeGeneral's (USA (GUPE8P) 0x801C455C), which follows fn_801C4344, its first
+ * caller there, as a deferred weak copy does. */
+extern "C" inline bool fn_801C455C(float a, float b) {
+    return fn_8000A950(a - b);
+}
+
 #endif
