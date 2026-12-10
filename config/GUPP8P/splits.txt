@@ -1674,6 +1674,16 @@ Game/fn_801B982C.cpp:
 	.rodata     start:0x804CF320 end:0x804CF440
 	.bss        start:0x80582118 end:0x80582128
 
+Game/TVehicleCarMove.cpp:
+	.text       start:0x801B9CFC end:0x801BFF10
+	.ctors      start:0x804AAE18 end:0x804AAE1C
+	.rodata     start:0x804CF440 end:0x804CF8F0
+	.data       start:0x8053CBC8 end:0x8053D018
+	.bss        start:0x80582128 end:0x805821D0
+	.sdata      start:0x805E9610 end:0x805E96C0
+	.sbss       start:0x805F08F0 end:0x805F0910
+	.sdata2     start:0x805F6B08 end:0x805F6BC8
+
 Game/fn_801BFB70.cpp:
 	.text       start:0x801BFF10 end:0x801C096C
 	.ctors      start:0x804AAE1C end:0x804AAE20
