@@ -66,11 +66,15 @@ namespace Vehicle {
 /* Vehicle::WalkerModelImpl (class name from the type name of the boost::bind in fn_8020EA14). It
  * builds the walker's model for the vehicle's type, plays its motions through a small state
  * machine (m_state selects the handler, m_substate is the handler's step) and keeps the effects
- * attached to the model's frames. Member names are inferred. */
+ * attached to the model's frames. Member names are inferred.
+ *
+ * The object owns m_model and deletes it, so it is not copyable. Nothing here checks that the
+ * model's allocation succeeded: the constructor and CreateModel call GetMatrix(0) on the new model
+ * at once, and the state handlers, SetState and the show/hide helpers use m_model unchecked. */
 class WalkerModelImpl {
   public:
-    /* owner must outlive the object; its type (fn_801B6938) must be 5 or 6 when the model is
-     * built, any other type gets the walker cannon's descriptor. */
+    /* owner must be non-null and outlive the object; its type (fn_801B6938) must be 5 or 6 when
+     * the model is built, any other type gets the walker cannon's descriptor. */
     explicit WalkerModelImpl(TVehicleBase *owner);
     ~WalkerModelImpl();
 
@@ -78,7 +82,7 @@ class WalkerModelImpl {
     /* Calls SetState(state) (behaviour from its body; an out-of-line wrapper that WalkerModel's
      * fn_8020E2BC calls). */
     void fn_8020F024(int state);
-    /* Resets flag 1 and turns the motion off when flag 0 is set (behaviour from its body). */
+    /* Resets flag 1 and shows the model (behaviour from its body). */
     void fn_8020EFC8();
     /* Starts state with step 0, stops the effects on frames 4 and 5 and empties the model's
      * motion event callback (behaviour from its body). */
@@ -94,33 +98,40 @@ class WalkerModelImpl {
     /* State 3: installs OnMotionEvent as the model's motion event callback and plays motion 11,
      * then moves to step 2, where it stays, once the model has moved on to another motion. */
     void fn_8020EA14(float dt);
-    /* States 4 and 5 (names inferred): play motion 13, or motion 14, once. */
+    /* State 4 (name inferred): plays motion 13 once. */
     void UpdateState4(float dt);
-    void UpdateState5(float dt);
     /* State 6: starts the effects on frames 4 and 5 and plays motion 15. */
     void fn_8020E6D0(float dt);
     /* Sets flag 3 for the motion event 0x5000. */
     void OnMotionEvent(MotionEventArgs &args);
     /* Builds the model with the descriptor of the owner's type, replacing any earlier one, and
-     * starts effect 0x243 on its frame 0. */
+     * requests effect 0x243 on its frame 0.
+     * The effect requests (here and in StartEffects) may return empty weak pointers. A started
+     * effect keeps pointers to the model's frame matrix and to the owner's float at
+     * GetField0x60() + 1, its time-scale source: both must stay valid until the effect is
+     * stopped, which DestroyModel and StopEffects do before the model or this object goes. */
     void CreateModel();
-    /* Deletes the model and stops all effects. */
+    /* Deletes the model, then requests a stop on each effect that is still live and forgets it
+     * (RequestStop clears the effect's matrix source and sets its stop-request flag). */
     void DestroyModel();
-    /* Starts effect 0x1E0 on the model's frames 4 and 5. */
+    /* Requests effect 0x1E0 on the model's frames 4 and 5. */
     void StartEffects();
-    /* Stops the effects on frames 4 and 5. */
+    /* Requests a stop on each of the two frame effects that is still live and forgets it. */
     void StopEffects();
 
-    /* Calls the model's fn_8022EC6C when flag 0 is set, then resets the flag. */
-    void DisableFlag0() {
+    /* Flag 0 records that the model is hidden. ShowModel (name inferred): when the flag is set,
+     * the model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that
+     * does not have bit 0x8 set (USA (GUPE8P) 0x8003927C), then the flag is reset. HideModel (name
+     * inferred): when the flag is clear, fn_8022EC90 clears that bit on the same atomics (USA
+     * 0x8003938C), then the flag is set. Neither changes the motion. */
+    void ShowModel() {
         if (m_flags.Test(0)) {
             m_model->fn_8022EC6C();
             m_flags.Reset(0);
         }
     }
 
-    /* Calls the model's fn_8022EC90 when flag 0 is clear, then sets the flag. */
-    void EnableFlag0() {
+    void HideModel() {
         if (!m_flags.Test(0)) {
             m_model->fn_8022EC90();
             m_flags.Set(0);
@@ -158,6 +169,11 @@ class WalkerModelImpl {
     /* 0x1C */ TVehicleBase *m_owner; /* borrowed */
     /* 0x20 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x28 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
+
+  private:
+    /* Not copyable: the object owns m_model (declared only). */
+    WalkerModelImpl(const WalkerModelImpl &);
+    WalkerModelImpl &operator=(const WalkerModelImpl &);
 };
 CHECK_SIZEOF(WalkerModelImpl, 0x38);
 
@@ -175,15 +191,15 @@ WalkerModelImpl::~WalkerModelImpl() {
 }
 #pragma auto_inline reset
 
-/* While flag 1 is set, the model's motion is turned off while the task system's flag is set or
- * bit 0 of lbl_8057D6A0.field_0x88 is clear, and turned on otherwise. */
+/* While flag 1 is set, the model is shown while the task system's flag is set or bit 0 of
+ * lbl_8057D6A0.field_0x88 is clear, and hidden otherwise. The motion advances in every case. */
 void WalkerModelImpl::Update(float dt) {
     m_flags.Reset(3);
     if (m_flags.Test(1)) {
         if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88 & 1) == 0) {
-            DisableFlag0();
+            ShowModel();
         } else {
-            EnableFlag0();
+            HideModel();
         }
     }
     UpdateState(dt);
@@ -198,7 +214,7 @@ void WalkerModelImpl::fn_8020F024(int state) {
 
 void WalkerModelImpl::fn_8020EFC8() {
     m_flags.Reset(1);
-    DisableFlag0();
+    ShowModel();
 }
 
 void WalkerModelImpl::SetState(int state) {
@@ -224,7 +240,12 @@ void WalkerModelImpl::UpdateState(float dt) {
         UpdateState4(dt);
         break;
     case 5:
-        UpdateState5(dt);
+        switch (m_substate) {
+        case 0:
+            m_model->fn_8022EF30(14, 0.0f);
+            m_substate++;
+            break;
+        }
         break;
     case 6:
         fn_8020E6D0(dt);
@@ -315,13 +336,13 @@ void WalkerModelImpl::fn_8020EA14(float dt) {
     }
 }
 
-/* Matching workaround: #pragma auto_inline on lets UpdateState inline the two handlers below, as
- * the original does (their bodies are in UpdateState at USA (GUPE8P) 0x8020EF10-0x8020EF6C),
- * while their out-of-line copies, which nothing calls and the link drops, keep the literals in
- * the original's .sdata2 order (0x805F6AB8 0.0f, 0x805F6AC0 30.0f). With state 4's body written
- * in the switch, 30.0f moves after 50.0f. Only state 4 is shown by the bytes; state 5 has a
- * handler of its own like every other state. Revisit if another way to get that order is
- * found. */
+/* Matching workaround: #pragma auto_inline on lets UpdateState inline the state 4 handler below,
+ * as the original does (its body is in UpdateState at USA (GUPE8P) 0x8020EF10-0x8020EF3C), while
+ * its out-of-line copy, which nothing calls and the link drops, keeps the literals in the
+ * original's .sdata2 order (0x805F6AB8 0.0f, 0x805F6AC0 30.0f). With state 4's body written in
+ * the switch, 30.0f moves after 50.0f. State 5's body is written in the switch: a handler of its
+ * own changes no retained byte, so the bytes do not show whether it had one. Revisit if another
+ * way to get that order is found. */
 #pragma auto_inline on
 void WalkerModelImpl::UpdateState4(float dt) {
     (void)dt;
@@ -333,15 +354,6 @@ void WalkerModelImpl::UpdateState4(float dt) {
     }
 }
 
-void WalkerModelImpl::UpdateState5(float dt) {
-    (void)dt;
-    switch (m_substate) {
-    case 0:
-        m_model->fn_8022EF30(14, 0.0f);
-        m_substate++;
-        break;
-    }
-}
 #pragma auto_inline reset
 
 void WalkerModelImpl::fn_8020E6D0(float dt) {
@@ -446,11 +458,11 @@ bool WalkerModel::fn_8020E140() {
 }
 
 void WalkerModel::fn_8020E0EC() {
-    m_impl->EnableFlag0();
+    m_impl->HideModel();
 }
 
 void WalkerModel::fn_8020E090() {
-    m_impl->DisableFlag0();
+    m_impl->ShowModel();
 }
 
 void WalkerModel::fn_8020E068(const Unk801A35ACParameters *parameters) {
