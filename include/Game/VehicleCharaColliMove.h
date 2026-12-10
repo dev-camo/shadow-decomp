@@ -6,7 +6,18 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+
+class CharInfo;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliBase;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
 
 namespace Vehicle {
 
@@ -17,9 +28,23 @@ class TVehicleBase;
 class UnkCharaColliMoveObject_80335588;
 
 /* The record at 0x74 of the object at 0x28 (placeholder name): a flag byte at 0x0, a weak pointer
- * to a character info at 0x4 and one to a CharaColliBase at 0xC (constructor 0x803334A4,
- * destructor 0x80333448). Its layout is not mapped further. */
-class UnkCharaColliMoveRecord_803334A4;
+ * to a character info at 0x4 and one to a CharaColliBase at 0xC (constructor USA (GUPE8P)
+ * 0x803334A4, destructor 0x80333448), and a word at 0x14 that the constructor clears. The complete
+ * size is not known. */
+class UnkCharaColliMoveRecord_803334A4 {
+  public:
+    /* False when the flag byte is set and the weak pointer at 0xC has expired; otherwise whether
+     * the weak pointer at 0x4 has not expired (USA (GUPE8P) 0x803333E8; behaviour from its
+     * body). */
+    bool fn_803333E8() const;
+
+    /* 0x00 */ u8 field_0x0;
+    /* 0x04 */ boost::weak_ptr<CharInfo> field_0x4;
+    /* 0x0C */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0xC;
+    /* 0x14 */ u32 field_0x14;
+};
+/* Checks only the recovered view; the complete native extent remains unknown. */
+CHECK_SIZEOF(UnkCharaColliMoveRecord_803334A4, 0x18);
 
 /* Vehicle::CharaColliMove (class name from RTTI, with Task as its only base): a task that the
  * vehicle type table's creation function (fn_801B48D4) creates for each new vehicle. The layout

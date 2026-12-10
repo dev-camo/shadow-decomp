@@ -52,7 +52,7 @@ void fn_8040C3EC(Fn8040Vector4 *result, const Fn8040Vector4 *from, const Fn8040V
     }
 
     if (dot <= 0.99999f) {
-        float angle = fn_801B1DB0(dot);
+        float angle = std::acos(dot);
         float sine = std::sin(angle);
         fromWeight = std::sin((1.0f - t) * angle) / sine;
         toWeight *= std::sin(t * angle) / sine;
