@@ -2,6 +2,7 @@
  * PJSCamera::ExternalCameraRequest's constructor and destructor (file name unknown). Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_801C88A8.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/UnkGravity_80293928.h"
@@ -179,7 +180,8 @@ UnkCameraTrigger_801C8AD0::UnkCameraTrigger_801C8AD0(UnkSetCameraData_801C7D58 *
 UnkCameraTrigger_801C8AD0::~UnkCameraTrigger_801C8AD0() {}
 
 bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
-                                         const UnkEntryTarget_801C0B98 *target, bool useSegment) {
+                                         const PJSCamera::PJSCameraTargetInfo *target,
+                                         bool useSegment) {
     if (m_data->field_0x10.Test(2) && fn_8016904C(fn_800CB69C(), m_data->field_0x18) != 1) {
         return false;
     }

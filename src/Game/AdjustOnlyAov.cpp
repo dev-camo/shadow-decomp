@@ -15,7 +15,7 @@ void AdjustOnlyAov::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *)
 
 /* Copies the mode's start and end points and the float after them into the record at 0x64. */
 void AdjustOnlyAov::UnkSlot2(CameraMode *mode, float) {
-    fn_8000A544(&field_0x64, &mode->m_points.m_start);
+    fn_8000A544(&field_0x64, &mode->m_points);
 }
 
 CameraAdjust *AdjustOnlyAov::Create(const UnkCameraParams_8000B31C &params) {

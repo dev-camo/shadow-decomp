@@ -147,8 +147,8 @@ extern const UnkCameraModeParams_8000EBB0 lbl_805812E4;
  * the pair of floats at 0x1C from static objects (0x8056EE28, 0x805EDFA8), stores a constant float
  * at 0x18 and constructs the flags at 0x30 with 0; fn_8000A9E8 builds it from two points, a pair of
  * floats and the float (the vector at 0x24 from the static at 0x8056EE40). Records of this class
- * also live on the stack (for example the one assigned at 0x802707B4). Only the two points that
- * fn_8000A5D4 sets and the float after them are mapped. */
+ * also live on the stack (for example the one assigned at 0x802707B4). The word at 0x30 is not
+ * mapped. */
 class UnkCameraModePoints_8000AA70 {
   public:
     UnkCameraModePoints_8000AA70();
@@ -161,6 +161,10 @@ class UnkCameraModePoints_8000AA70 {
     ~UnkCameraModePoints_8000AA70();
     /* Assigns every member (0x8000B074). */
     UnkCameraModePoints_8000AA70 &operator=(const UnkCameraModePoints_8000AA70 &other);
+    /* Returns the pair at 0x1C (placeholder name). The original's copy is in CameraModeGeneral's
+     * code (USA (GUPE8P) 0x801C2508), whose fn_801C21D8 calls it at 0x801C22D0; the code at
+     * 0x80271C9C calls it as well. */
+    const Fn8040Vector2 &fn_801C2508() const;
 
     /* The two points that fn_8000A5D4 sets (names inferred). */
     /* 0x00 */ Fn8040Vector3 m_start;
@@ -168,8 +172,16 @@ class UnkCameraModePoints_8000AA70 {
     /* CameraModeMtnViewer's UnkSlot2 stores 0 (0x80008DCC), fn_8000A588 and fn_8000A544 set it,
      * and AdjustLinerLocal's UnkSlot2 interpolates it. */
     /* 0x18 */ float field_0x18;
-    /* 0x1C */ u8 field_0x1C[0x34 - 0x1C];
+    /* The pair that fn_8000AF60 sets. fn_8000F57C divides the projected x and y by the tangents
+     * of its two floats times a constant, and PJSCamera::CameraModeGeneral's fn_801C21D8 the
+     * tangents of half of each (meaning inferred: the view angles). */
+    /* 0x1C */ Fn8040Vector2 field_0x1C;
+    /* The up direction that fn_8000ACE4 sets (name inferred from its callers). */
+    /* 0x24 */ Fn8040Vector3 field_0x24;
+    /* 0x30 */ u8 field_0x30[0x34 - 0x30];
 };
+CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, field_0x1C, 0x1C);
+CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, field_0x24, 0x24);
 CHECK_SIZEOF(UnkCameraModePoints_8000AA70, 0x34);
 
 namespace SonicteamUSA {
@@ -333,21 +345,20 @@ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> fn_80009704(int 
  * second. */
 void fn_8000DB78(SonicteamUSA::System::Camera::CameraModeUser *mode, const Fn8040Vector3 *start);
 void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode, const Fn8040Vector3 *end);
-/* Sets the camera mode's first and second points, the vectors at 0x0 (start) and 0xC (end)
- * (behaviour from its body). It takes the base class: CameraModeMtnViewer's functions call it
- * for their own object as well (0x80008DE0, 0x80009174). */
-void fn_8000A5D4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *start,
+/* Sets the record's start and end points, the vectors at 0x0 and 0xC (behaviour from its body).
+ * It takes the record, not the mode: the camera modes pass the record at the start of their own
+ * object (CameraModeMtnViewer at 0x80008DE0 and 0x80009174), and PJSCamera::CameraModeGeneral's
+ * functions pass the record at 0x74 of the object that the mode allocates separately (for
+ * example 0x801C2284 in USA (GUPE8P)), sometimes with that record's own start point as start. */
+void fn_8000A5D4(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *start,
                  const Fn8040Vector3 *end);
 /* Copies the vectors at 0x0 and 0xC and the float at 0x18 of view into the record's start and end
- * points and the float after them (behaviour from its body). It takes the record, not the mode:
- * PJSCamera::AdjustOnlyAov passes the record at 0x64 of its CameraAdjust base (0x801CFD2C), and
- * PJSCamera::CameraModeFree, CameraModeTestPlayer and CameraModeTestPlayerNoRot pass their own
- * record. Those three modes pass the address that fn_80009370 returns for entry 0 as view and
- * AdjustOnlyAov passes its camera mode's start point; view is typed as that vector, as for
- * fn_8000A610 (inferred). The three members it copies have the layout of the first 0x1C bytes of
- * UnkCameraModePoints_8000AA70; whether the manager's entry holds that class at 0x8 is not
- * established. */
-void fn_8000A544(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *view);
+ * points and the float after them (behaviour from its body). It takes two records, not modes:
+ * PJSCamera::AdjustOnlyAov passes the record at 0x64 of its CameraAdjust base (0x801CFD2C) and its
+ * camera mode's record as view, and PJSCamera::CameraModeFree, CameraModeTestPlayer and
+ * CameraModeTestPlayerNoRot pass their own record and the record that fn_80009370 returns for
+ * entry 0. */
+void fn_8000A544(UnkCameraModePoints_8000AA70 *points, const UnkCameraModePoints_8000AA70 *view);
 /* Sets the record's start and end points and the float after them, the vectors at 0x0 and 0xC and
  * the float at 0x18 (behaviour from its body). CameraAdjust's fn_8000ADD0 and the adjusters
  * PJSCamera::AdjustLinerWorld, AdjustLinerLocal and AdjustCosRot pass the record at 0x64 of their
@@ -364,6 +375,17 @@ void fn_8000A588(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 &star
  * record at 0x74 of the object that PJSCamera::CameraModeGeneral allocates separately; that
  * object's constructor (0x801C4594) constructs points records at 0x74 and 0xA8. */
 void fn_8000A508(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *offset);
+/* Sets the record's end point to its start point plus direction (behaviour from its body, which
+ * passes the sum to fn_8000A4E0; that function passes the record, its start point and the new end
+ * point to fn_8000A5D4). */
+void fn_8000A49C(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *direction);
+/* Moves the record's end point to distance from its start point, keeping its direction (behaviour
+ * from its body: fn_8000A3BC's difference normalised, scaled and passed to fn_8000A49C). */
+void fn_8000A430(UnkCameraModePoints_8000AA70 *points, float distance);
+/* Return the first and the second vector that fn_8000A800 computes for the record (behaviour from
+ * their bodies; fn_801C21D8 uses them as the axes of its two turns). */
+Fn8040Vector3 fn_8000A770(const UnkCameraModePoints_8000AA70 *points);
+Fn8040Vector3 fn_8000A7B8(const UnkCameraModePoints_8000AA70 *points);
 /* Keeps the camera mode's start point and the distance of its end point from it, turns the
  * direction to the end point to (0, 0, -1) rotated about the x axis by angles->x and then about
  * the y axis by angles->y, and stores angles->z in the float after the points (behaviour from
@@ -377,9 +399,11 @@ void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotati
  * pointer (0x8000A62C) and the caller at 0x80093F9C the address 0x9C bytes into the entry that
  * fn_8000D0F0 returns. */
 Fn8040Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points);
-/* Copies up into the vector at 0x24 of the camera mode's record (behaviour from its body). The
- * Coaster gadget passes the up direction of the path that its follower moves along (inferred). */
-void fn_8000ACE4(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *up);
+/* Copies up into the vector at 0x24 of the record (behaviour from its body). It takes the record,
+ * not the mode: PJSCamera::CameraModeGeneral's fn_801C4070 passes the record at 0x74 of the object
+ * that the mode allocates separately (0x801C4088 in USA (GUPE8P)). The Coaster gadget passes the
+ * up direction of the path that its follower moves along (inferred). */
+void fn_8000ACE4(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *up);
 /* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
  * the function reads only the part at 0x0 of the block). */
 Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
@@ -439,7 +463,7 @@ void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mo
 
 inline void SonicteamUSA::System::Camera::CameraMode::SetPoints(const Fn8040Vector3 &start,
                                                                 const Fn8040Vector3 &end) {
-    fn_8000A5D4(this, &start, &end);
+    fn_8000A5D4(&m_points, &start, &end);
 }
 
 #endif

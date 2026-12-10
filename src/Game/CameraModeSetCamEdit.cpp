@@ -102,14 +102,14 @@ void CameraModeSetCamEdit::fn_801C593C() {
 
         const Fn8040Vector3 &start = offset + end;
 
-        fn_8000A5D4(this, &start, &end);
+        fn_8000A5D4(&m_points, &start, &end);
     } else {
         Fn8040Vector3 direction = m_points.m_start - end;
 
         field_0xBC = fn_8040CF50(direction);
         fn_8040CE74(&direction);
         fn_8003B9E8(&direction, &field_0xAC.x, &field_0xAC.y);
-        fn_8000A5D4(this, &m_points.m_start, &end);
+        fn_8000A5D4(&m_points, &m_points.m_start, &end);
     }
 }
 
@@ -156,7 +156,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         const Fn8040Vector3 &start = offset + end;
 
-        fn_8000A5D4(this, &start, &end);
+        fn_8000A5D4(&m_points, &start, &end);
     } else {
         if ((fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
             (fn_80051734()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
@@ -178,7 +178,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
         field_0xBC = fn_8040CF50(direction);
         fn_8040CE74(&direction);
         fn_8003B9E8(&direction, &field_0xAC.x, &field_0xAC.y);
-        fn_8000A5D4(this, &m_points.m_start, &end);
+        fn_8000A5D4(&m_points, &m_points.m_start, &end);
     }
 }
 

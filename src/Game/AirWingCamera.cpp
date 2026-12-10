@@ -105,7 +105,7 @@ void AirWingCameraImpl::UpdateCamera() {
     fn_8000DB78(m_camera.get(), &camPos);
     SetCameraAngles(m_camera.operator->(), camRot);
 
-    Fn8040Vector3 screenPos = fn_8000F57C(&m_camera.get()->m_points.m_start, m_targetPosition, 0);
+    Fn8040Vector3 screenPos = fn_8000F57C(&m_camera.get()->m_points, m_targetPosition, 0);
 
     Fn8040Vector3 relPos;
     relPos = *m_targetPosition - pathPos;

@@ -5,6 +5,7 @@
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8040_vector_types.h"
@@ -52,7 +53,7 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), mode->field_0xA0).lock();
 
     if (character) {
-        UnkEntryTarget_801C0B98 *target = fn_801C0B98(fn_80009548(), mode->field_0xA0);
+        PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), mode->field_0xA0);
         Fn8040Vector3 offset(modeStart - target->field_0x0);
 
         start = field_0xB0 * (1.0f - field_0x9C) + offset * field_0x9C + target->field_0x0;

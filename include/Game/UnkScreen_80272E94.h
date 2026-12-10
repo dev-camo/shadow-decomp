@@ -3,6 +3,8 @@
 
 #include "layout_check.h"
 
+struct Fn8040Vector2;
+
 /* 2D integer point and size stored in UnkRect_80272E94 (constructor USA 0x80045EFC; placeholder
  * names, member names inferred). */
 struct UnkPoint_80272EDC {
@@ -56,6 +58,11 @@ extern "C" {
  * for screen (requires 0 <= screen < 5). */
 UnkRect_80272E94 *fn_80272E94(int screen);
 UnkRect_80272E94 *fn_80272E7C(int screen);
+/* Computes the 2D HUD/aspect scale for `screen`. Requires `out` non-null (written unconditionally,
+ * including for screen == -1). Writes (1.0f, 1.0f) when screen == -1; otherwise requires
+ * 0 <= screen < 5 and writes s_screens[screen].scale * s_aspectScale (further scaled by 1.25f via
+ * fn_80033934 when screen != 0). */
+void fn_80272DB0(Fn8040Vector2 *out, int screen);
 /* Return rect's x and its y (0x8000F850 and 0x8000F858 in the USA release). */
 int fn_8000F850(const UnkRect_80272E94 *rect);
 int fn_8000F858(const UnkRect_80272E94 *rect);

@@ -42,7 +42,7 @@ void CameraModeFixLookChar::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
         Fn8040Vector3 end(owner->m_position +
                           fn_80410098(field_0xBC, &owner->m_rotation, owner->field_0x30));
 
-        fn_8000A5D4(this, &m_points.m_start, &end);
+        fn_8000A5D4(&m_points, &m_points.m_start, &end);
 
         boost::shared_ptr<CharInfo> character(fn_800A8C54(fn_80074194(), field_0xA0).lock());
 

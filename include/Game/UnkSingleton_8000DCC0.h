@@ -40,6 +40,10 @@ UnkSingleton_8000DCC0 *fn_8000DCC0(void);
 void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode);
 void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index);
 void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value);
+/* Returns the screen table index for index in the singleton's split mode, the word at 0x20
+ * (fn_80272EC0; behaviour from its body). PJSCamera::CameraModeGeneral passes the result to
+ * fn_8000F57C and fn_80272DB0. */
+int fn_80271D8C(UnkSingleton_8000DCC0 *singleton, int index);
 }
 
 #endif

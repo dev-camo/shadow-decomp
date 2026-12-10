@@ -41,8 +41,8 @@ class UnkCameraTrigger_801C8AD0 {
      * is read without a null check (USA 0x801C8984). The parameter names are inferred. Not
      * const: the original loads m_data only after the four argument moves; with a const this the
      * compiler moves that load ahead of them. */
-    bool CheckHit(boost::shared_ptr<CharInfo> charInfo, const UnkEntryTarget_801C0B98 *target,
-                  bool useSegment);
+    bool CheckHit(boost::shared_ptr<CharInfo> charInfo,
+                  const PJSCamera::PJSCameraTargetInfo *target, bool useSegment);
 
     /* 0x00 */ UnkSetCameraData_801C7D58 *m_data;
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

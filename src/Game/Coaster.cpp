@@ -552,7 +552,7 @@ void Coaster::BuildMatrices() {
     if (!fn_8000B044(m_roll)) {
         axis.Set(0.0f, 0.0f, 1.0f);
         axis = m_matrix * axis;
-        fn_800498A0(&rotation, &axis, m_roll);
+        fn_800498A0(&rotation, axis, m_roll);
         m_matrix = fn_8001E044(rotation, m_matrix);
         m_matrix2 = fn_8001E044(rotation, m_matrix2);
     }
@@ -605,11 +605,11 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     end.Set(0.0f, s_stage->field_0x4, 0.0f);
     end.y += s_stage->field_0x20;
     end = matrix * end + m_charInfo->m_position;
-    fn_8000A5D4(m_follower.get(), &start, &end);
+    fn_8000A5D4(&m_follower.get()->m_points, &start, &end);
 
     up.Set(0.0f, 1.0f, 0.0f);
     up = matrix * up;
-    fn_8000ACE4(m_follower.get(), &up);
+    fn_8000ACE4(&m_follower.get()->m_points, &up);
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
