@@ -76,6 +76,8 @@ CHECK_SIZEOF(UnkWeaponModel_800631FC, 0x4);
 extern "C" {
 /* The functions below pass their arguments on to the object's function named in each comment
  * (behaviour from their bodies; purposes inferred where stated). */
+/* fn_80063F94; Vehicle::AirSaucer's slot fn_801B6208 calls it. */
+void fn_8006310C(UnkWeaponModel_800631FC *model);
 /* fn_80063FFC; Weapon::WeaponBase's fn_8005CF64 calls it. */
 void fn_80063130(UnkWeaponModel_800631FC *model);
 /* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */
@@ -83,6 +85,12 @@ void fn_80063154(UnkWeaponModel_800631FC *model);
 /* Sets bit 1 of the owned object's flag word (USA 0x800631D0; Weapon::Item::fn_8005F09C calls
  * it). */
 void fn_800631D0(UnkWeaponModel_800631FC *model);
+/* Returns whether bit 1 of the owned object's flag word is set (USA (GUPE8P) 0x80063178, through
+ * the getter at 0x800631A4). */
+bool fn_80063178(UnkWeaponModel_800631FC *model);
+/* fn_800640FC; Vehicle::AirSaucer calls it when its damage timer runs out, after fn_800631D0 at
+ * each update of the timer. */
+void fn_800631AC(UnkWeaponModel_800631FC *model);
 /* fn_8006414C: returns the matrix of the model's frame index (inferred from the callers, which
  * take the frame's position from it). The frames are 0x34-byte records with the matrix at 0x4,
  * in the array at 0xC of the owned object. fn_8006414C compares the signed index with the count

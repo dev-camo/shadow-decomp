@@ -3,7 +3,7 @@
  * The original file name is unknown. Names marked "(name inferred)" are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include <libc/math.h>
+#include <cmath>
 
 #include <dolphin/types.h>
 #include "Game/fn_8040_random.h"
@@ -115,7 +115,7 @@ float Random::NextFloat() {
 }
 
 u32 Random::NextInt(u32 count) {
-    return static_cast<u32>(floorf(count * NextFloat()));
+    return static_cast<u32>(std::floor(count * NextFloat()));
 }
 
 u32 fn_8040EA90(u32 count) {

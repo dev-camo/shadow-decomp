@@ -30,7 +30,7 @@ int fn_80420724(Fn8040Vector4 *result, const Fn8040Vector4 *a, const Fn8040Vecto
     }
 
     if (dot < 0.9999f) {
-        float angle = fn_801B1DB0(dot);
+        float angle = std::acos(dot);
         float inverseSine = 1.0f / std::sin(angle);
         weightB = inverseSine * std::sin((1.0f - t) * angle);
         weightA = weightA * (inverseSine * std::sin(t * angle));

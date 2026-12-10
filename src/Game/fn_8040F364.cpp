@@ -235,7 +235,7 @@ float fn_8040F8FC(const Fn8040Vector3 *a, const Fn8040Vector3 *b) {
     } else if (cosine < -1.0f) {
         cosine = -1.0f;
     }
-    return fn_801B1DB0(cosine);
+    return std::acos(cosine);
 }
 
 UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction) {

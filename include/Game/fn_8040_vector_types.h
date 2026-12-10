@@ -397,8 +397,6 @@ inline float fn_80181F18(float a, float b) {
 /* Wraps an angle in radians by one turn: the fractional part (fn_8040EA40) of angle / (2 * pi)
  * times 2 * pi, plus 2 * pi when that is negative (behaviour from its body). */
 float fn_8040E9D8(float angle);
-/* Arc cosine as a float. */
-float fn_801B1DB0(float value);
 /* Functions defined in fn_8040F364.cpp (descriptions inferred; fn_8040FB88 is declared below,
  * after this block, as it returns bool, and fn_80410098 below for C++ only, as it takes a
  * reference). */

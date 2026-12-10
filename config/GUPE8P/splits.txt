@@ -600,6 +600,15 @@ Game/BatteryArmy.cpp:
 	.sbss       start:0x805EE8D0 end:0x805EE8F0
 	.sdata2     start:0x805F3490 end:0x805F34D0
 
+Game/AirSaucer.cpp:
+	.text       start:0x801AF644 end:0x801B2CA0
+	.ctors      start:0x804A9DB0 end:0x804A9DB4
+	.rodata     start:0x804CD080 end:0x804CD2C0
+	.data       start:0x8053B480 end:0x8053B5E8
+	.sdata      start:0x805E8410 end:0x805E8460
+	.sbss       start:0x805EF7A0 end:0x805EF7C8
+	.sdata2     start:0x805F5920 end:0x805F59E0
+
 Game/AirWing.cpp:
 	.text       start:0x801B2CA0 end:0x801B308C
 	.ctors      start:0x804A9DB4 end:0x804A9DB8
@@ -1690,9 +1699,6 @@ Game/EnemyWalker.cpp:
 	.data       start:0x8053ACF8 end:0x8053B218
 	.sdata      start:0x805E82A8 end:0x805E8360
 	.sdata2     start:0x805F5888 end:0x805F5890
-
-Game/fn_801B1DB0.cpp:
-	.text       start:0x801B1DB0 end:0x801B1DD4
 
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B42E0 end:0x801B4850

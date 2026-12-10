@@ -1,4 +1,6 @@
 /* EffectLocusRW3 methods; original filename unknown. */
+#include <cmath>
+
 #include "Game/EffectLocusRW3.h"
 #include "Game/EffectLocusExecUnit.h"
 #include "Game/EffectSystemRW3.h"
@@ -161,7 +163,7 @@ void EffectLocusRW3::fn_80439B18() {
                 Fn8040Vector3 axis = fn_8040CFB8(reference, direction);
                 if (fn_8040CF50(axis) > 0.0001f) {
                     fn_8040CE74(&axis);
-                    float angle = fn_801B1DB0(fn_8040CF90(reference, direction));
+                    float angle = std::acos(fn_8040CF90(reference, direction));
                     Fn8040Vector4 rotationTemporary;
                     fn_8040C874(&rotationTemporary, &axis, angle);
                     Fn8040Vector4 rotation;

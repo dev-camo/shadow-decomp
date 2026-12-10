@@ -26,8 +26,6 @@ double ldexp(double x, int exp);
 double scalbn(double x, int n);
 double copysign(double x, double y);
 double floor(double x);
-/* Retail calls an out-of-line copy of the MSL inline floorf (floor, then frsp). */
-float floorf(float x);
 
 long __fpclassifyf(float x);
 long __fpclassifyd(double x);

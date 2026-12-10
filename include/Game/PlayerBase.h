@@ -10,6 +10,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct UnkContainer_80097D98;
+
 class CharCommand;
 struct Fn8040DB6CEntry;
 class UnkPlayerHistory_800A83D0;
@@ -97,11 +99,17 @@ class UnkObject_80079BA4;
  * direction, and an index into its effect table; fn_803563D0 passes the vector at 0xC and its
  * float argument to fn_80356400 when the byte at 0x24 is set, and Player::Shadow::ShadowMotion
  * compares the float at 0x20 with a threshold while that byte is set (0x800B35A8). The full size
- * is not known. */
+ * is not known. Vehicle::AirSaucer keeps one at 0xA4 and passes it to fn_800935B4 and
+ * fn_803563D0. */
 struct UnkPlayerRecord_800A2FC8 {
+    /* Clears field_0x0, sets field_0xC to (0, 1, 0), clears field_0x18, field_0x1C and
+     * field_0x24, and sets field_0x20 to the float at USA (GUPE8P) 0x805F29B8 (0x8009368C;
+     * behaviour from its body). */
+    UnkPlayerRecord_800A2FC8();
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;
-    /* 0x18 */ u8 field_0x18[0x1C - 0x18];
+    /* 0x18 */ u32 field_0x18;
     /* 0x1C */ s32 field_0x1C;
     /* 0x20 */ float field_0x20;
     /* 0x24 */ bool field_0x24;
@@ -607,6 +615,28 @@ void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Fn80
 /* Returns the quaternion of the rotation that turns the vector (0, 1, 0) onto the direction of
  * vector (about the x axis when the two are parallel). */
 Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector);
+/* Behaviour not established (USA (GUPE8P) 0x800930AC): it splits the vector from arg1 to arg0
+ * along the direction of arg2 (fn_8040F990) and builds its result from the parts, arg2's length
+ * and t. Vehicle::AirSaucer passes its position twice, a direction scaled by -100 and its timer
+ * divided by 0.5 (0x801B0298). The by-value result and the const references are inferred:
+ * AirSaucer passes a temporary as arg2 and assigns the result. */
+Fn8040Vector3 fn_800930AC(const Fn8040Vector3 &arg0, const Fn8040Vector3 &arg1,
+                          const Fn8040Vector3 &arg2, float t);
+/* Tests the segment from position to position + direction against the world with fn_800979E8
+ * (mask 0x1A93, ignored as its container), which stores the hit's point, normal, attribute and
+ * kind in field_0x0, field_0xC, field_0x18 and field_0x1C of record. Then field_0x24 is set and
+ * field_0x20 is the distance when it returns a positive distance; otherwise field_0x24 is cleared
+ * and field_0x20 is set to the float at USA (GUPE8P) 0x805F29B8 (0x800935B4; behaviour from its
+ * body). The const references are inferred: Vehicle::AirSaucer passes a temporary direction. */
+void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position,
+                 const Fn8040Vector3 &direction, UnkContainer_80097D98 *ignored);
+/* Advances position and velocity by acceleration over dt with the damping factor damping, with a
+ * separate formula when damping is 0 or less (USA (GUPE8P) 0x800938CC; behaviour inferred from its
+ * body, which calls pow in the damped case). Vehicle::AirSaucer passes its own position and the
+ * parts of its velocity and of its acceleration that are perpendicular to its up vector
+ * (0x801B0C60). */
+void fn_800938CC(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
+                 const Fn8040Vector3 *acceleration, float damping, float dt);
 }
 
 #endif

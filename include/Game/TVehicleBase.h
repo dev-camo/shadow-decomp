@@ -202,7 +202,9 @@ class TVehicleBase : public CharInfo {
      * then calls fn_801B634C (0x801B6958). */
     void fn_801B6958(const boost::weak_ptr<TVehicleBase> &self);
 
-    /* 0x64 */ u8 field_0x64[0x70 - 0x64];
+    /* Vehicle::AirSaucer keeps its position from the end of the previous update here and moves
+     * from it to m_position. */
+    /* 0x64 */ Fn8040Vector3 field_0x64;
     /* Bit 0 is set by fn_801B62C4 and reset by fn_801B6254. */
     /* 0x70 */ UnkBitFlags_80014E04 field_0x70;
     /* Each of these tasks stores itself here in its constructor; Vehicle::VehicleTask's

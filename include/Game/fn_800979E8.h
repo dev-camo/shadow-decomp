@@ -5,6 +5,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
+#include "layout_check.h"
 
 namespace Player {
 class PlayerBase;
@@ -13,6 +14,7 @@ class PlayerBase;
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
+class CharaColliBase;
 class CharaColliBaseCharInfo;
 } // namespace CharaColli
 } // namespace System
@@ -20,8 +22,30 @@ class CharaColliBaseCharInfo;
 
 /* The container that fn_800979E8's arg7 points to (placeholder name; the type is not identified).
  * fn_800979E8 reads two words of it through fn_80097D64 and fn_80097DA0, which both call
- * fn_80097D98 on it, when the pointer is not null. */
-struct UnkContainer_80097D98;
+ * fn_80097D98 on it, when the pointer is not null. Vehicle::AirSaucer builds one on the stack
+ * (USA (GUPE8P) 0x801B0DE4, 0x801B1B94), adds probes to it with fn_8009514C and passes it to
+ * the movement of its object at 0x9C and to fn_800935B4 (behaviour of that use inferred: the
+ * probes it adds are its own). The members are out-of-line functions whose bodies look like the
+ * instances of a list template (the constructor at 0x80095314 calls 0x80095878, which allocates
+ * the list head; fn_8009514C inserts at the position that 0x80095198 returns); the 12 bytes are
+ * not mapped. */
+struct UnkContainer_80097D98 {
+    UnkContainer_80097D98();
+    ~UnkContainer_80097D98();
+    /* Adds probe to the end of the container (USA (GUPE8P) 0x8009514C; behaviour inferred from
+     * the calls in its body). */
+    void
+    fn_8009514C(const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
+
+    /* 0x0 */ u8 field_0x0[0xC];
+
+  private:
+    /* Copying is not recovered: declared only, so that no copy can share the list. */
+    UnkContainer_80097D98(const UnkContainer_80097D98 &);
+    UnkContainer_80097D98 &operator=(const UnkContainer_80097D98 &);
+};
+/* The size comes from AirSaucer's stack frames, where the next object starts 12 bytes higher. */
+CHECK_SIZEOF(UnkContainer_80097D98, 0xC);
 
 extern "C" {
 /* Tests the segment against the world's collision objects with fn_80021E24 and reports the hit it
