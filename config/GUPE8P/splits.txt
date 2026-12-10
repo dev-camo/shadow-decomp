@@ -1721,6 +1721,14 @@ Game/Walker.cpp:
 	.sbss       start:0x805EF778 end:0x805EF7A0
 	.sdata2     start:0x805F58A8 end:0x805F5920
 
+Game/KnucklesMotion.cpp:
+	.text       start:0x8020D394 end:0x8020DF48
+	.ctors      start:0x804A9E1C end:0x804A9E20
+	.rodata     start:0x804EE040 end:0x804EE238
+	.data       start:0x805442F8 end:0x80544440
+	.sdata      start:0x805E93D0 end:0x805E93F8
+	.sdata2     start:0x805F6A90 end:0x805F6AB8
+
 Game/WalkerModel.cpp:
 	.text       start:0x8020DF48 end:0x8020F2FC
 	.rodata     start:0x804EE238 end:0x804EE598
