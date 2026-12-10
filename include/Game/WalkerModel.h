@@ -1,5 +1,5 @@
-#ifndef GAME_UNKOBJECT_8020E39C_H
-#define GAME_UNKOBJECT_8020E39C_H
+#ifndef GAME_WALKERMODEL_H
+#define GAME_WALKERMODEL_H
 
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -10,25 +10,30 @@
 struct Unk801A35ACParameters;
 struct UnkRotation3;
 
-/* The 0x38-byte object that UnkObject_8020E39C owns (placeholder name after its constructor, USA
- * (GUPE8P) 0x8020F198, which receives the vehicle). Its layout is not recovered here: the members
- * below only show that it keeps an int at 0x0, a model (UnkModel_8022F058) at 0x14 and flags at
- * 0x18 (UnkBitFlags_80014E04). */
-class UnkObject_8020F198;
+namespace Vehicle {
 
-/* The 4-byte object that Vehicle::Walker allocates and keeps at 0xA0 (placeholder name after its
- * constructor, USA (GUPE8P) 0x8020E39C). It owns a UnkObject_8020F198 through a boost::scoped_ptr
- * (operator-> kept out of line at 0x8020E0E4, the pointer's destructor at 0x8020E32C), and its
- * members forward to that object or its model. Its code lies at 0x8020DF48-0x8020E3EC, in a file
- * that is not decompiled; the members are named after their addresses and their behaviour is read
- * from their bodies. Return types are inferred: a member declared void may pass on its callee's
- * result, which no caller here reads. */
-class UnkObject_8020E39C {
+/* The 0x38-byte object that WalkerModel owns (constructor at USA (GUPE8P) 0x8020F198, which
+ * receives the vehicle). Class name from the type name of a boost::bind of one of its members,
+ * boost::_bi::bind_t<void, boost::_mfi::mf1<void, Vehicle::WalkerModelImpl,
+ * Vehicle::MotionEventArgs &>, ...> (USA 0x804EE4C0), whose bound object is the one that holds the
+ * model at 0x14 and the flags at 0x18. Its layout is not recovered here: the members below only
+ * show that it keeps an int at 0x0, a model (UnkModel_8022F058) at 0x14 and flags at 0x18
+ * (UnkBitFlags_80014E04). */
+class WalkerModelImpl;
+
+/* The 4-byte object that Vehicle::Walker allocates and keeps at 0xA0 (constructor at USA (GUPE8P)
+ * 0x8020E39C). Name inferred: it owns a WalkerModelImpl through a boost::scoped_ptr, the usual
+ * shape of a class and its implementation object (operator-> kept out of line at 0x8020E0E4, the
+ * pointer's destructor at 0x8020E32C), and its members forward to that object or its model. Its
+ * code lies at 0x8020DF48-0x8020E3EC, in a file that is not decompiled; the members are named after
+ * their addresses and their behaviour is read from their bodies. Return types are inferred: a
+ * member declared void may pass on its callee's result, which no caller here reads. */
+class WalkerModel {
   public:
-    /* 0x8020E39C: allocates the UnkObject_8020F198 for vehicle. */
-    explicit UnkObject_8020E39C(Vehicle::TVehicleBase *vehicle);
+    /* 0x8020E39C: allocates the WalkerModelImpl for vehicle. */
+    explicit WalkerModel(TVehicleBase *vehicle);
     /* 0x8020E2E0. */
-    ~UnkObject_8020E39C();
+    ~WalkerModel();
 
     /* 0x8020DF48 and 0x8020DFD0: add resource numbers to the resource list (fn_8006B50C), nine
      * and six of them. Neither reads an object, so both are declared static (inferred). */
@@ -68,12 +73,14 @@ class UnkObject_8020E39C {
     void fn_8020E2BC(int value);
 
   private:
-    /* 0x0 */ boost::scoped_ptr<UnkObject_8020F198> m_impl;
+    /* 0x0 */ boost::scoped_ptr<WalkerModelImpl> m_impl;
 
     /* Copying is not recovered (declared only, as in C++03). */
-    UnkObject_8020E39C(const UnkObject_8020E39C &);
-    UnkObject_8020E39C &operator=(const UnkObject_8020E39C &);
+    WalkerModel(const WalkerModel &);
+    WalkerModel &operator=(const WalkerModel &);
 };
-CHECK_SIZEOF(UnkObject_8020E39C, 0x4);
+CHECK_SIZEOF(WalkerModel, 0x4);
+
+} // namespace Vehicle
 
 #endif
