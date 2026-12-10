@@ -5,6 +5,7 @@
  * UnkMessageRecord_802EEBF8. */
 #include "Game/Message.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "layout_check.h"
 
 /* One entry of the two list tables: a mission's message records and how many there are
  * (placeholder name). */
@@ -12,6 +13,7 @@ struct UnkMessageList_802EEBF8 {
     const UnkMessageRecord_802EEBF8 *records;
     u32 count;
 };
+CHECK_SIZEOF(UnkMessageList_802EEBF8, 0x8);
 
 static const UnkMessageRecord_802EEBF8 lbl_80507EF8[6] = {
     {711, 1, 0, 1, 0.0f, -1},  {712, 1, 1, 0, 0.25f, -1}, {713, 1, 1, 0, 0.5f, -1},
