@@ -22,9 +22,10 @@ class UnkTailImpl_8032D0FC;
 
 /* Player::Npc::Tails::Tail (class name and Task base from RTTI): the task that carries the model
  * of Tails' tails; the Tails motion task creates it under itself. Method names other than Update
- * are placeholders keeping the USA (GUPE8P) addresses. The methods forward to the object at 0x28
- * without checking it: the constructor stores a null pointer there when that object's allocation
- * fails, so they require a successful allocation. */
+ * are placeholders keeping the USA (GUPE8P) addresses. Update, fn_8032CD30, fn_8032CD60 and
+ * fn_8032CD90 forward to the object at 0x28 without checking it: the constructor stores a null
+ * pointer there when that object's allocation fails, so they require a successful allocation
+ * (fn_8032CDD8 is empty and does not use it). */
 class Tail : public Task {
   public:
     /* Stores the task name "Tail" and creates the object at 0x28 for owner, which loads the model
