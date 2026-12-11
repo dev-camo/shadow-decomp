@@ -3766,6 +3766,11 @@ Game/UnkPackList_801702E4.cpp:
 	.sdata      start:0x805EC5C0 end:0x805EC5C8
 	.sdata2     start:0x805F90E8 end:0x805F90F0
 
+Game/UnkRasterCache_802E0514.cpp:
+	.text       start:0x802E0514 end:0x802E0A34
+	.bss        start:0x80584950 end:0x80584968
+	.sbss       start:0x805F06D0 end:0x805F06D8
+
 Game/DebugDispCapsule.cpp:
 	.text       start:0x802E1C70 end:0x802E2024
 	.rodata     start:0x80505A00 end:0x80505AD0

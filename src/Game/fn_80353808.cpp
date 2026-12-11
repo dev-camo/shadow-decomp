@@ -2,6 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/fn_80353808.h"
+#include "Game/UnkRasterCache_802E0514.h"
 #include "Game/fn_80014534.h"
 
 UnkDigitFontLoader_80353AB0::UnkDigitFontLoader_80353AB0() : m_font(), m_txd(0) {}

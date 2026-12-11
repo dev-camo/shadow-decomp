@@ -62,6 +62,7 @@
 #include "Game/UnkObject_802E4908.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkPtrList_80028B30.h"
+#include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkRenderManager_800289B0.h"
@@ -191,7 +192,6 @@ void fn_80170234(void);
 void fn_801702E4(void);
 void fn_801B8828(void);
 void fn_802BEB90(void);
-void fn_802E05A8(void);
 }
 
 /* The accessor of UnkBuildDate_801E4700 reads a pointer that this file defines as ordinary data:
