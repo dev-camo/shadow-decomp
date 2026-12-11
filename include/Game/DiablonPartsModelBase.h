@@ -69,8 +69,9 @@ class ModelBase : public PartsBase {
     /* The matrix the model follows: the constructor's rootMatrix, which it stores through
      * fn_802DA7DC (0x802DABD0), or null when that was null. */
     Fn8040Matrix34 *fn_802DA7E8();
-    /* The model's current motion (its word 0x18, which fn_802DA880 compares with the motion it is
-     * asked to play and sets to -1 when it aborts a blend). */
+    /* The model's current motion index (its word 0x18). fn_802DA880 plays a motion only when it
+     * differs from this index and then stores it there; it also stores -1 there when it clears
+     * motion flag 18 (0x802DA8E8). */
     int fn_802DA800();
     /* The model's motion player, null when the description has no motion set. */
     _stMtnPlayWork *fn_802DA7F4();
