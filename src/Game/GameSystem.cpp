@@ -7,6 +7,7 @@
 #include "Game/AudioManagerTask.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
+#include "Game/DebugDisp.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystemUSA.h"
@@ -73,21 +74,6 @@ class ResourceManagerTask : public Task {
     ResourceManagerTask(Task *parent);
 };
 CHECK_SIZEOF(ResourceManagerTask, 0x28);
-
-namespace SonicteamUSA {
-namespace System {
-
-/* Its constructor takes the task of layer 0 as its own parent. */
-class DebugDisp : public Task {
-  public:
-    DebugDisp();
-
-    /* 0x28 */ u8 field_0x28[0x38 - 0x28];
-};
-CHECK_SIZEOF(DebugDisp, 0x38);
-
-} // namespace System
-} // namespace SonicteamUSA
 
 /* A 0x10-byte object (placeholder name, after its constructor): a 0x400-byte array allocated by
  * the constructor and released by the destructor, a word that the constructor clears and a

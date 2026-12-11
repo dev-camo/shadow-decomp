@@ -3771,6 +3771,16 @@ Game/UnkRasterCache_802E0514.cpp:
 	.bss        start:0x80584950 end:0x80584968
 	.sbss       start:0x805F06D0 end:0x805F06D8
 
+Game/DebugDisp.cpp:
+	.text       start:0x802E0A34 end:0x802E1C70
+	.ctors      start:0x804A9F9C end:0x804A9FA0
+	.rodata     start:0x805058E0 end:0x80505A00
+	.data       start:0x80559270 end:0x805592A0
+	.sdata      start:0x805EC5C8 end:0x805EC5E8
+	.sdata2     start:0x805F90F0 end:0x805F9100
+	.bss        start:0x80584968 end:0x80584A40
+	.sbss       start:0x805F06D8 end:0x805F06F0
+
 Game/DebugDispCapsule.cpp:
 	.text       start:0x802E1C70 end:0x802E2024
 	.rodata     start:0x80505A00 end:0x80505AD0

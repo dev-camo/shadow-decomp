@@ -21,10 +21,14 @@ class Task;
  * name. */
 class UnkLayer_8004DFB0 {
   public:
+    /* Marks the layer's task finished and clears it, then destroys the draw callback (0x8004E4B0;
+     * behaviour from its body). */
+    ~UnkLayer_8004DFB0();
+
     /* 0x00 */ u8 field_0x0[0x10];
     /* Called by the layer task's update when set (0x8004E368-7C). The functions that fn_8004E2D4
-     * installs here (0x802E1534-74: fn_802E1594, fn_802E1780, fn_802E192C) read no arguments and
-     * return no value, so the signature is inferred. */
+     * installs here (0x802E1534-74: DrawLevel14, DrawTranslucent and DrawOpaque in DebugDisp.cpp)
+     * read no arguments and return no value, so the signature is inferred. */
     /* 0x10 */ void (*field_0x10)();
     /* 0x14 */ RenderDrawCallback m_drawCallback; /* called when the layer is drawn */
     /* 0x20 */ u8 field_0x20[0x4];
@@ -53,6 +57,11 @@ boost::shared_ptr<UnkLayer_8004DFB0> fn_8004DFB0(Task *parent, const char *name)
 /* Creates a draw layer under parent as fn_8004DFB0 does, without giving its task a name
  * (behaviour inferred from its body). */
 boost::shared_ptr<UnkLayer_8004DFB0> fn_8004E24C(Task *parent);
+/* Creates a draw layer whose task is a child of parent, with owner stored at 0x20 and callback at
+ * 0x10, and returns it; the caller owns the layer (SonicteamUSA::System::DebugDisp deletes its
+ * three). Behaviour from its body; the owner type is inferred from the only caller, which passes
+ * itself. */
+UnkLayer_8004DFB0 *fn_8004E2D4(Task *parent, Task *owner, void (*callback)());
 }
 
 #endif
