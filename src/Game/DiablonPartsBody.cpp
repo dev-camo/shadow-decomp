@@ -18,6 +18,7 @@
 #include "Game/DiablonPartsBarrier.h"
 #include "Game/DiablonPartsBeam.h"
 #include "Game/DiablonPartsBomb.h"
+#include "Game/DiablonPartsCharge.h"
 #include "Game/EggLastMech.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkObject_80169BB0.h"
