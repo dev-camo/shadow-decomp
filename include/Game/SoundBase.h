@@ -61,16 +61,20 @@ class SoundBase : public Task {
     /* Pure. Npc: plays entry index of its table's second list when that entry is used (the index
      * type and the void return are inferred). */
     virtual void fn_80305CA8(int index) = 0;
-    /* Pure. Npc: through fn_802DBC8C, starts the sound of entry index of its table's second list
-     * and returns its handle when that entry is used and its sound id is not negative, otherwise
-     * returns a default-constructed handle (the index and owner types are inferred; callers pass
+    /* Pure. Npc: through fn_802DBC8C, requests the looped sound of entry index of its table's
+     * second list and returns its handle when that entry is used, otherwise returns a
+     * default-constructed handle (the index and owner types are inferred; callers pass
      * themselves as owner). */
     virtual UnkSoundHandle_801D3DC8 fn_80305C50(int index, void *owner) = 0;
 
   protected:
     /* When entry index of the table's second list is used and its sound id is not negative,
-     * starts that sound through fn_801D3EF0 with owner and returns its handle; otherwise returns a
-     * default-constructed handle (behaviour inferred from its body). */
+     * requests a looped-sound handle for that id through fn_801D3EF0 with owner and returns it;
+     * otherwise returns a default-constructed handle. The id, with the counter ANDed with
+     * field_0xC added when that is positive, is truncated to 16 bits: a final id of 0xFFFF also
+     * gives the default handle, and any other id adds the handle to the list that
+     * AudioLoopManagerTask processes each frame (see fn_801D3EF0). Behaviour inferred from its
+     * body. */
     UnkSoundHandle_801D3DC8 fn_802DBC8C(const UnkSoundTable_805F8F90 *table, int index,
                                         void *owner);
     /* Play entry index of the table's second list, with the id offset 0, and of its first list,
@@ -78,12 +82,18 @@ class SoundBase : public Task {
      * are inferred: no caller reads r3). */
     void fn_802DBD1C(const UnkSoundTable_805F8F90 *table, int index);
     void fn_802DBD4C(const UnkSoundTable_805F8F90 *table, int index, int idOffset);
+    /* Plays entry when it is not null and used: its sound (fn_801D560C) when the sound id is not
+     * negative, the id being the entry's id plus idOffset, plus the counter modulo field_0xC when
+     * that is positive, all truncated to 16 bits; then, when field_0x14 is not negative, passes it
+     * to fn_801D51A0 (behaviour inferred from its body). */
+    void fn_802DBBE0(const UnkSoundEntry_805020F8 *entry, int idOffset);
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* Cleared by the constructor. 0x802DBBE0 and 0x802DBC8C increment it for a used entry with a
-     * sound id that is not negative and a positive field_0xC, before they start the sound (the
-     * increment does not depend on what the start returns; behaviour inferred from their
-     * bodies). */
+     * sound id that is not negative and a positive field_0xC, before they call the sound manager
+     * (the increment does not depend on what the call returns), and add its value before the
+     * increment to the id: 0x802DBBE0 its signed remainder by field_0xC, 0x802DBC8C its bitwise
+     * AND with field_0xC (behaviour inferred from their bodies). */
     /* 0x30 */ int field_0x30;
 
   private:
