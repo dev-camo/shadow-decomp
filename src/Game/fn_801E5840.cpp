@@ -58,6 +58,7 @@
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802BE4C0.h"
+#include "Game/UnkObject_802BF214.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -119,16 +120,6 @@ class UnkObject_801E5C8C {
     /* 0x0 */ u8 field_0x0[0x8];
 };
 CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
-
-/* The constructor (0x802BF214) constructs the pointer; the word at 0x8 is not touched by it. */
-class UnkObject_802BF214 {
-  public:
-    UnkObject_802BF214();
-
-    /* 0x0 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x0;
-    /* 0x8 */ u8 field_0x8[0xC - 0x8];
-};
-CHECK_SIZEOF(UnkObject_802BF214, 0xC);
 
 class UnkGadgetOwner_800C9CD0;
 
