@@ -40,8 +40,10 @@ Head::~Head() {
 
 /* m_diablon and its m_effect must be live, m_target must not be null and m_targetMatrix must point
  * at a live matrix. A change of effect asks the old effect to stop (EffectElement::RequestStop,
- * which also detaches it from its sources) and then replaces the handle with the new request,
- * which has the same time-scale and matrix requirements as the constructor's. */
+ * which also clears its matrix, translation and rotation sources but keeps its time-scale source,
+ * so the time-scale storage must stay valid while the stopping effect uses it) and then replaces
+ * the handle with the new request, which has the same time-scale and matrix requirements as the
+ * constructor's. */
 void Head::Update(float dt) {
     ModelBase::Update(dt);
 

@@ -96,9 +96,9 @@ void Charge::OnAction(const Action &action) {
     }
 }
 
-/* Marks the level effect as asked to stop (without detaching it from its sources, unlike
- * EffectElement::RequestStop) and forgets it; its locked pointer is trusted to be non-null while it
- * has not expired. */
+/* Marks the level effect as asked to stop (without clearing its matrix, translation and rotation
+ * sources, which EffectElement::RequestStop also does) and forgets it; its locked pointer is
+ * trusted to be non-null while it has not expired. */
 void Charge::StopLevelEffect() {
     if (!m_levelEffect.expired()) {
         m_levelEffect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
