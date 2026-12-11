@@ -5,35 +5,12 @@
 #include "Game/Diablon.h"
 #include "Game/DiablonDesireBase.h"
 #include "Game/Task.h"
+#include "Game/UnkDesireManager_80337510.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* Boss AI desire manager (placeholder name; original class name unknown). Its constructor
- * (0x80337510) allocates a 0xC-byte owned state object into m_state and its destructor (0x80337454)
- * destroys it. fn_8033735C writes directly through m_state to allocate the slot array, fn_80337328
- * registers a desire into that slot array by index, fn_80337300 sets a flag bit, and fn_803370C8
- * updates all desires (behaviour inferred from callers). Preconditions: the state allocation in
- * the constructor must succeed before calling fn_8033735C, and the slot allocation in fn_8033735C
- * must succeed before calling fn_80337328. */
-class UnkDesireManager_80337510 {
-  public:
-    UnkDesireManager_80337510();
-    ~UnkDesireManager_80337510();
-
-    /* 0x0 */ void *m_state;
-};
-CHECK_SIZEOF(UnkDesireManager_80337510, 0x4);
-
-extern "C" {
-void fn_803370C8(UnkDesireManager_80337510 *manager, float dt);
-void fn_80337300(UnkDesireManager_80337510 *manager, int flagIndex, bool value);
-void fn_80337328(UnkDesireManager_80337510 *manager, int desireIndex,
-                 const boost::shared_ptr<Boss::Desire::DesireBase> &desire);
-void fn_8033735C(UnkDesireManager_80337510 *manager, int count);
-}
 
 namespace Boss {
 namespace Diablon {
