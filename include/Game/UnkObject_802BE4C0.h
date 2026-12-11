@@ -7,8 +7,9 @@
 
 /* The object that fn_802BE410 works on (placeholder name, after its constructor). In USA
  * (GUPE8P) it holds a Chao::CSD::CProject, so it has a destructor; in Japan (GUPJ8P) and PAL
- * (GUPP8P) the constructor only stores a float at 0x4 and clears the word at 0x8, and the object
- * is 0xC bytes with no destructor. */
+ * (GUPP8P) it holds a pointer to one instead: the constructor only stores a float at 0x4 and
+ * clears the pointer, fn_802BE410 allocates the 0x4C-byte CProject through Chao::CSD's allocator
+ * and fn_802BE810 deletes it, and the object is 0xC bytes with no destructor. */
 class UnkObject_802BE4C0 {
   public:
     UnkObject_802BE4C0();
@@ -18,7 +19,7 @@ class UnkObject_802BE4C0 {
 #if defined(VERSION_GUPE8P)
     /* 0x8 */ Chao::CSD::CProject field_0x8;
 #else
-    /* 0x8 */ u32 field_0x8;
+    /* 0x8 */ Chao::CSD::CProject *field_0x8;
 #endif
 };
 #if defined(VERSION_GUPE8P)
@@ -30,9 +31,8 @@ CHECK_SIZEOF(UnkObject_802BE4C0, 0xC);
 extern "C" {
 void fn_802BE410(UnkObject_802BE4C0 *object);
 #if !defined(VERSION_GUPE8P)
-/* Japan and PAL only (named after its Japan address; PAL 0x802BE804): destroys the object at 0x8
- * through its virtual destructor when there is one, then clears the word at 0x8 and the byte at
- * 0x0. */
+/* Japan and PAL only (named after its Japan address; PAL 0x802BE804): deletes the CProject at 0x8
+ * through its virtual destructor when there is one, then clears the pointer and the byte at 0x0. */
 void fn_802BE810(UnkObject_802BE4C0 *object);
 #endif
 }

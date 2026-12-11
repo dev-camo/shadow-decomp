@@ -12,10 +12,8 @@
 class UnkState_802E3ED4;
 
 /* An 0x8-byte object that runs a sequence of modes (placeholder name after its constructor,
- * USA 0x802E472C). AdvReal::MemoryCheck::Phase creates it with mode 3. The task built at USA
- * 0x802E3DBC owns one through a pointer wrapper at 0x28: the task's destructor (USA 0x802E3CE4)
- * destroys the wrapper through USA 0x802E3D4C, which passes the object to a helper (USA
- * 0x802E3D98) that calls this class's destructor with the delete flag set. */
+ * USA 0x802E472C). AdvReal::MemoryCheck::Phase creates it with mode 3, and UnkSaveTask_802E3DBC
+ * owns one through a boost::scoped_ptr at 0x28. */
 class UnkObject_802E472C {
   public:
     /* Clears the pointer, enters mode through fn_802E3ED4 (USA) and clears the byte that
