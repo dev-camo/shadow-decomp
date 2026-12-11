@@ -48,30 +48,30 @@ extern "C" {
  * these functions to the class above except their addresses; they may belong to separate stage
  * files. */
 /* PrisonIsland */
-int fn_80328048(void);
-int fn_80328050(void);
-int fn_80328058(void);
-int fn_80328060(void);
+bool fn_80328048(void);
+bool fn_80328050(void);
+bool fn_80328058(void);
+bool fn_80328060(void);
 /* ARKPast2 */
-int fn_80328068(void);
-int fn_80328070(void);
-int fn_80328078(void);
-int fn_80328080(void);
+bool fn_80328068(void);
+bool fn_80328070(void);
+bool fn_80328078(void);
+bool fn_80328080(void);
 /* Space */
-int fn_80328088(void);
-int fn_80328090(void);
-int fn_80328098(void);
-int fn_803280A0(void);
+bool fn_80328088(void);
+bool fn_80328090(void);
+bool fn_80328098(void);
+bool fn_803280A0(void);
 /* DoomsBase1 */
-int fn_803280A8(void);
-int fn_803280B0(void);
-int fn_803280B8(void);
-int fn_803280C0(void);
+bool fn_803280A8(void);
+bool fn_803280B0(void);
+bool fn_803280B8(void);
+bool fn_803280C0(void);
 /* EggmansBase */
-int fn_803280C8(void);
-int fn_803280D0(void);
-int fn_803280D8(void);
-int fn_803280E0(void);
+bool fn_803280C8(void);
+bool fn_803280D0(void);
+bool fn_803280D8(void);
+bool fn_803280E0(void);
 }
 
 #endif

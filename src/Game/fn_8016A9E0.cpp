@@ -2,6 +2,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/PJSLauncher.h"
 #include "Game/UnkManager_80078C88.h"
+#include "Game/UnkObject_800B74B4.h"
 
 extern "C" {
 

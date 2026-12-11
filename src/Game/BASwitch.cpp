@@ -378,24 +378,24 @@ void fn_80301CD0(void) {
     }
 }
 
-int fn_80301CAC(void) {
+bool fn_80301CAC(void) {
     fn_80301ED4();
-    return 1;
+    return true;
 }
 
-int fn_80301C88(void) {
+bool fn_80301C88(void) {
     fn_80301E60();
-    return 1;
+    return true;
 }
 
-int fn_80301C64(void) {
+bool fn_80301C64(void) {
     fn_80301E94();
-    return 1;
+    return true;
 }
 
-int fn_80301C40(void) {
+bool fn_80301C40(void) {
     fn_80301EB4();
-    return 1;
+    return true;
 }
 
 GadgetTypeInfo lbl_8055AD78 = {

@@ -149,86 +149,86 @@ extern "C" bool fn_803280E8(const boost::weak_ptr<EffectElement> &effect, RwMatr
 }
 
 /* The four functions of the stage "EggmansBase" (see Game/FrameEffectPool.h). */
-int fn_803280E0(void) {
-    return 1;
+bool fn_803280E0(void) {
+    return true;
 }
 
-int fn_803280D8(void) {
-    return 1;
+bool fn_803280D8(void) {
+    return true;
 }
 
-int fn_803280D0(void) {
-    return 1;
+bool fn_803280D0(void) {
+    return true;
 }
 
-int fn_803280C8(void) {
-    return 1;
+bool fn_803280C8(void) {
+    return true;
 }
 
 /* The four functions of the stage "DoomsBase1" (see Game/FrameEffectPool.h). */
-int fn_803280C0(void) {
-    return 1;
+bool fn_803280C0(void) {
+    return true;
 }
 
-int fn_803280B8(void) {
-    return 1;
+bool fn_803280B8(void) {
+    return true;
 }
 
-int fn_803280B0(void) {
-    return 1;
+bool fn_803280B0(void) {
+    return true;
 }
 
-int fn_803280A8(void) {
-    return 1;
+bool fn_803280A8(void) {
+    return true;
 }
 
 /* The four functions of the stage "Space" (see Game/FrameEffectPool.h). */
-int fn_803280A0(void) {
-    return 1;
+bool fn_803280A0(void) {
+    return true;
 }
 
-int fn_80328098(void) {
-    return 1;
+bool fn_80328098(void) {
+    return true;
 }
 
-int fn_80328090(void) {
-    return 1;
+bool fn_80328090(void) {
+    return true;
 }
 
-int fn_80328088(void) {
-    return 1;
+bool fn_80328088(void) {
+    return true;
 }
 
 /* The four functions of the stage "ARKPast2" (see Game/FrameEffectPool.h). */
-int fn_80328080(void) {
-    return 1;
+bool fn_80328080(void) {
+    return true;
 }
 
-int fn_80328078(void) {
-    return 1;
+bool fn_80328078(void) {
+    return true;
 }
 
-int fn_80328070(void) {
-    return 1;
+bool fn_80328070(void) {
+    return true;
 }
 
-int fn_80328068(void) {
-    return 1;
+bool fn_80328068(void) {
+    return true;
 }
 
 /* The four functions of the stage "PrisonIsland" (see Game/FrameEffectPool.h). */
-int fn_80328060(void) {
-    return 1;
+bool fn_80328060(void) {
+    return true;
 }
 
-int fn_80328058(void) {
-    return 1;
+bool fn_80328058(void) {
+    return true;
 }
 
-int fn_80328050(void) {
-    return 1;
+bool fn_80328050(void) {
+    return true;
 }
 
-int fn_80328048(void) {
-    return 1;
+bool fn_80328048(void) {
+    return true;
 }

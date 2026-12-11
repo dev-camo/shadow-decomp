@@ -37,6 +37,38 @@ struct UnkRecord_80176C3C {
 };
 CHECK_SIZEOF(UnkRecord_80176C3C, 0x50);
 
+/* The stage callbacks that the records' four callback slots point to, besides those that
+ * BASwitch.h, BKTank.h, EscapePlane.h and FrameEffectPool.h declare. The eight fn_8016A* callbacks
+ * are defined in fn_8016A9E0.cpp; the others are not decompiled yet. Every decompiled callback
+ * returns 1, and the four callers (one per slot: USA (GUPE8P) 0x80177E04, 0x80178020 and the
+ * Continue and Restart actions) discard the result, so the bool return type is inferred. */
+extern "C" {
+bool fn_8016A9E0(void);
+bool fn_8016AA20(void);
+bool fn_8016AA28(void);
+bool fn_8016AA30(void);
+bool fn_8016AA70(void);
+bool fn_8016AA78(void);
+bool fn_8016AA80(void);
+bool fn_8016AA88(void);
+bool fn_802733C4(void);
+bool fn_802733E8(void);
+bool fn_8027340C(void);
+bool fn_80273430(void);
+bool fn_80286D4C(void);
+bool fn_80286D80(void);
+bool fn_80286D88(void);
+bool fn_80286D90(void);
+bool fn_80286DC4(void);
+bool fn_80286DF8(void);
+bool fn_80286E00(void);
+bool fn_80286E08(void);
+bool fn_80286E4C(void);
+bool fn_80286E80(void);
+bool fn_80286E88(void);
+}
+bool fn_80286E90();
+
 /* The table of the 0x3B records (placeholder name; 0x804C4A18 in the USA release). */
 extern const UnkRecord_80176C3C lbl_804C4A18[0x3B];
 
