@@ -164,10 +164,8 @@ void EffectLocusRW3::fn_80439B18() {
                 if (fn_8040CF50(axis) > 0.0001f) {
                     fn_8040CE74(&axis);
                     float angle = std::acos(fn_8040CF90(reference, direction));
-                    Fn8040Vector4 rotationTemporary;
-                    fn_8040C874(&rotationTemporary, &axis, angle);
                     Fn8040Vector4 rotation;
-                    fn_801B1DD4(&rotation, rotationTemporary);
+                    fn_801B1DD4(&rotation, fn_8040C874(&axis, angle));
                     fn_8040B8C0(&matrix, &rotation);
                 }
             }

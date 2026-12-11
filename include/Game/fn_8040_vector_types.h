@@ -284,8 +284,10 @@ void fn_8040B07C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *scale);
 Fn8040Matrix34 fn_8040B0C0(float angle);
 Fn8040Matrix34 fn_8040B138(float angle);
 Fn8040Matrix34 fn_8040B1B0(float angle);
-/* Builds the rotation matrix of a quaternion (x, y, z, w). */
-void fn_8040B228(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion);
+/* Builds the rotation matrix of a quaternion (x, y, z, w). The matrix is returned by value
+ * (inferred): the definition compiles to the original only in that form, and
+ * Player::Shadow::fn_800B1D34 passes its own return slot straight through. */
+Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 *quaternion);
 /* Builds the matrix that looks from eye towards target with the given up direction. */
 void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *eye, const Fn8040Vector3 *up,
                  const Fn8040Vector3 *target);
@@ -307,8 +309,11 @@ void fn_8040B80C(Fn8040Matrix34 *matrix, float angle);
 void fn_8040B8C0(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion);
 /* result = left * right, applying right first. */
 void fn_8040B8FC(Fn8040Matrix34 *result, const Fn8040Matrix34 *left, const Fn8040Matrix34 *right);
-/* matrix = matrix * other, applying other first. */
+#ifndef __cplusplus
+/* matrix = matrix * other, applying other first; C++ code takes other by const reference (see
+ * the C++ declaration below). */
 void fn_8040BAC4(Fn8040Matrix34 *matrix, const Fn8040Matrix34 *other);
+#endif
 /* Inverts the matrix in place; when the computed single-precision determinant is zero the matrix
  * stays unchanged (USA (GUPE8P) test at 0x8040BD74; rounding can make a singular matrix's computed
  * determinant nonzero). */
@@ -463,6 +468,12 @@ inline Fn8040Matrix34 &Fn8040Matrix34::operator=(const Fn8040Matrix34 &other) {
     return *this;
 }
 
+/* matrix = matrix * other, applying other first. C++ code takes other by const reference
+ * (inferred): with that standard spelling, fn_8040B8C0, fn_8040B884, fn_8040B848 and fn_8040B80C
+ * pass a by-value matrix straight through and compile to the original. C code sees the pointer
+ * declaration in the shared block above. */
+extern "C" void fn_8040BAC4(Fn8040Matrix34 *matrix, const Fn8040Matrix34 &other);
+
 /* this = this * other, applying other first (name and the returned reference inferred from
  * fn_8040BAC4's behaviour; callers discard the result).
  * Matching workaround: no out-of-line copy of this operator is known. It stands for the inline
@@ -473,7 +484,7 @@ inline Fn8040Matrix34 &Fn8040Matrix34::operator=(const Fn8040Matrix34 &other) {
  * bytes instead of 0xE0), and the same sequence is at 0x800A6E34-0x800A6E44 (CameraDemo's
  * fn_800A6DF4 in Game/PlayerEffect.cpp). Revisit when the original matrix API is identified. */
 inline Fn8040Matrix34 &Fn8040Matrix34::operator*=(const Fn8040Matrix34 &other) {
-    fn_8040BAC4(this, &other);
+    fn_8040BAC4(this, other);
     return *this;
 }
 

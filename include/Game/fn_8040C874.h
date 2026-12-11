@@ -7,8 +7,10 @@
 extern "C" {
 #endif
 
-/* Builds a quaternion from an axis and angle; signature inferred from the original calls. */
-void fn_8040C874(Fn8040Vector4 *result, const Fn8040Vector3 *axis, float angle);
+/* Builds a quaternion from an axis and angle; signature inferred from the original calls. The
+ * result is returned by value (inferred): Effect::RW3::EffectLocusRW3::fn_80439B18 receives it in
+ * a call temporary's stack slot (r1+0x14 in USA) and copies it with fn_801B1DD4. */
+Fn8040Vector4 fn_8040C874(const Fn8040Vector3 *axis, float angle);
 
 #ifdef __cplusplus
 }

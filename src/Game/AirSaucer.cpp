@@ -379,7 +379,7 @@ void AirSaucer::Update(float dt) {
         Fn8040Vector4 limited;
 
         fn_8040C3EC(&limited, &lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle);
-        fn_8007A34C(&rotation, &limited);
+        fn_8007A34C(&rotation, limited);
         matrix = lbl_805E0720;
         fn_8040B8C0(&matrix, &rotation);
     }
@@ -633,28 +633,25 @@ void AirSaucer::fn_801B05FC(float dt) {
     Fn8040Vector4 target;
     float cosine = Dot(up, towardsTarget);
     if (cosine >= 0.9998f) {
-        fn_8007A34C(&target, &lbl_805E0790);
+        fn_8007A34C(&target, lbl_805E0790);
     } else {
-        Fn8040Vector4 turn;
-        fn_8040C874(&turn, &axis, fn_80015D68(cosine));
-        fn_8007A34C(&target, &turn);
+        fn_8007A34C(&target, fn_8040C874(&axis, fn_80015D68(cosine)));
     }
 
     float rate = 15.0f * dt;
     rate = fn_800704AC(rate, 1.0f);
     Fn8040Vector4 blended;
     fn_8040C3EC(&blended, &field_0x124, &target, rate);
-    fn_8007A34C(&field_0x124, &blended);
+    fn_8007A34C(&field_0x124, blended);
 }
 
 /* Residual (NonMatching): 16 of the function's 84 words differ, all stack offsets. The original
  * keeps fn_8040C874's and fn_8040C3EC's quaternion results in compiler temporaries, after the
- * named locals, as by-value results passed straight to fn_8007A34C would be. Both take an output
- * pointer here, because their callers in other files (fn_8040EFA4.cpp, EffectLocus.cpp,
- * PlayerShadowMotion.cpp, EffectLocusRW3.cpp) compile to the original only with it, so the
- * results are named locals and take the first slots. fn_801B05FC (18 of 80 words) and Update
- * (31 of 557) differ the same way. An inline helper that computes into a local and copies it
- * changes the code further. */
+ * named locals. fn_8040C874's by-value result is one here; fn_8040C3EC takes an output pointer,
+ * so its result (blended) is a named local and takes the first slots, and the temporaries sit 16
+ * bytes lower than in the original. fn_801B05FC (18 of 80 words) and Update (31 of 557) differ
+ * the same way. An inline helper that computes into a local and copies it changes the code
+ * further. */
 void AirSaucer::fn_801B04AC(float dt) {
     Fn8040Vector3 up;
     Fn8040Vector3 normal;
@@ -669,18 +666,16 @@ void AirSaucer::fn_801B04AC(float dt) {
     Fn8040Vector4 target;
     float cosine = Dot(up, normal);
     if (cosine >= 0.9998f) {
-        fn_8007A34C(&target, &lbl_805E0790);
+        fn_8007A34C(&target, lbl_805E0790);
     } else {
-        Fn8040Vector4 turn;
-        fn_8040C874(&turn, &axis, fn_80015D68(cosine));
-        fn_8007A34C(&target, &turn);
+        fn_8007A34C(&target, fn_8040C874(&axis, fn_80015D68(cosine)));
     }
 
     float rate = 7.5f * dt;
     rate = fn_800704AC(rate, 1.0f);
     Fn8040Vector4 blended;
     fn_8040C3EC(&blended, &field_0x134, &target, rate);
-    fn_8007A34C(&field_0x134, &blended);
+    fn_8007A34C(&field_0x134, blended);
 }
 
 bool AirSaucer::fn_801B03A8(float dt) {

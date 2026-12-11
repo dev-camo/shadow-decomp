@@ -41,10 +41,7 @@ void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int or
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */
 UnkRotation3 fn_80410204(const Fn8040Vector4 *quaternion, int order) {
-    Fn8040Matrix34 matrix;
-    Fn8040Matrix34 matrixTemporary;
-    fn_8040B228(&matrixTemporary, quaternion);
-    fn_8040C148(&matrix, &matrixTemporary);
+    Fn8040Matrix34 matrix(fn_8040B228(quaternion));
 
     switch (order) {
     case 2: {

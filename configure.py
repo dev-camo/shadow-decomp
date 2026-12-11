@@ -828,21 +828,17 @@ config.libs = [
                 Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=cflags_csd),
                 # The units below that use -Cpp_exceptions on are those whose original object
                 # carries extab/extabindex entries (C++ exception tables); the default is off.
-                # 3x4 matrix helpers. Seven of 28 functions still differ (raw differing instruction
+                # 3x4 matrix helpers. Three of 28 functions still differ (raw differing instruction
                 # words, by position, or the larger length minus the exact LCS where the sizes
-                # differ). The three axis rotations (fn_8040B0C0, fn_8040B138, fn_8040B1B0; 2 words
-                # each) restore r31 before loading r0 in the epilogue, where the target loads r0
-                # first, and the look-at matrix (fn_8040B33C; 2 words) swaps one fneg with the next
-                # lfs. The quaternion matrix (fn_8040B228; 6 words) has the target's instructions
-                # and registers with three neighbouring pairs in the other order. The inverses
-                # (fn_8040BCD4, 140 words; fn_8040BEF8, 145 words) differ in scheduling, registers
-                # and saved registers: fn_8040BEF8 has the target's arithmetic opcodes and saves 1
-                # more FPR (152 instructions instead of 148) and rounds different terms before the
-                # fused additions of the translation (USA 0x8040BFEC, 0x8040C01C), so element
-                # [0][3] can differ in the last bit; fn_8040BCD4 reuses the determinant's products
-                # m10 * m22 and m12 * m20 for element [1][0], which the target computes again (2
-                # fsubs and 1 fneg where the target has 1 fmsubs and 1 fnmsubs), and saves 2 more
-                # FPRs (146 instructions instead of 137).
+                # differ). The look-at matrix (fn_8040B33C; 2 words) swaps one fneg with the next
+                # lfs. The inverses (fn_8040BCD4, 140 words; fn_8040BEF8, 145 words) differ in
+                # scheduling, registers and saved registers: fn_8040BEF8 has the target's arithmetic
+                # opcodes and saves 1 more FPR (152 instructions instead of 148) and rounds
+                # different terms before the fused additions of the translation (USA 0x8040BFEC,
+                # 0x8040C01C), so element [0][3] can differ in the last bit; fn_8040BCD4 reuses the
+                # determinant's products m10 * m22 and m12 * m20 for element [1][0], which the
+                # target computes again (2 fsubs and 1 fneg where the target has 1 fmsubs and 1
+                # fnmsubs), and saves 2 more FPRs (146 instructions instead of 137).
                 # Matching workaround: -inline auto added to the game flags for this unit (the
                 # library code at 0x80410630 below also uses automatic inlining). The original has
                 # an out-of-line copy of the matrix's copy constructor directly after fn_8040BAC4
@@ -3199,14 +3195,14 @@ config.libs = [
             Object(Matching, "Game/CrashInfoCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageTitleTask.cpp", cflags=cflags_game_cpp),
             # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the
-            # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), 103 of the 110 bodies have
-            # identical instruction words: 92 of them with the same relocation targets, and 11 that
+            # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), 104 of the 110 bodies have
+            # identical instruction words: 93 of them with the same relocation targets, and 11 that
             # differ only in where .sdata2 places 1.0f (the original puts it before the IK segment
-            # lengths 1.6750001f and 2.525f). Of the other seven, fn_800B1838, fn_800B1D34,
-            # fn_800B1FB0 and fn_800B21A8 differ in stack offsets, fn_800B1308 also in instruction
-            # order, fn_800B23B0 also in size (two out-of-line operator-> calls, see the source)
-            # and fn_800B36F8 in two registers swapped; all of them but fn_800B1838 and
-            # fn_800B1308 also load 1.0f from its moved slot. Binding fn_80049778's by-value return
+            # lengths 1.6750001f and 2.525f). Of the other six,
+            # fn_800B1308, fn_800B1D34, fn_800B1FB0 and fn_800B21A8 differ in stack offsets,
+            # fn_800B23B0 also in size (two out-of-line operator-> calls, see the source) and
+            # fn_800B36F8 in two registers swapped; all of them but fn_800B1308 also load 1.0f
+            # from its moved slot. Binding fn_80049778's by-value return
             # to a const reference preserves .text size (0x5590) while shifting 5, 5, and 9 paired
             # instructions in fn_800B1FB0, fn_800B21A8, and fn_800B23B0 (stack-slot offsets and
             # argument-setup order, e.g. swapping r1+0xE0 and r1+0x110 in the first two callbacks). With the extra copies set aside as
@@ -3345,22 +3341,18 @@ config.libs = [
             Object(NonMatching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A72E4-0x800A82C8
             # (20 functions: Player::Executer, Player::WaitTalkingCommand and their template
-            # copies) with its .rodata, .data, .sdata and .sdata2. Paired by symbol, 17 functions
+            # copies) with its .rodata, .data, .sdata and .sdata2. Paired by symbol, 18 functions
             # have the original's instructions and relocation targets, and each of the original's
             # data objects has a counterpart with the same bytes and relocations in the object
             # comparison, which sets aside the compiled object's extra weak and local definitions
             # (the original's extent of Player::WaitTalkingCommand's vtable includes 4 bytes of
             # trailing zero padding).
-            # Three differ (raw differing words, the same in all three regions): fn_800A72E4 (2:
-            # the original loads the 0.0f literal before the float at 0x84 that it compares with
-            # it, this build the other way round), fn_800A7700 (98, one word shorter: the original
-            # keeps the player pointer that it loads for fn_800934FC's argument and adds 0x10C to
-            # it for fn_8007A34C, where this build loads it again, and it calls shared_ptr's
-            # operator-> out of line for fn_8040B228's argument, which this build expands) and
-            # fn_800A78FC (144, three words longer: for command 3 the original passes
-            # fn_8040BEF8's result to fn_8001E044 in place, where this build copies it into a
-            # named matrix first, which also makes the frame 0x30 bytes larger). The normal link
-            # uses the original object.
+            # Two differ (raw differing words, the same in all three regions): fn_800A72E4 (2: the
+            # original loads the 0.0f literal before the float at 0x84 that it compares with it,
+            # this build the other way round) and fn_800A78FC (144, three words longer: for command
+            # 3 the original passes fn_8040BEF8's result to fn_8001E044 in place, where this build
+            # copies it into a named matrix first, which also makes the frame 0x30 bytes larger).
+            # The normal link uses the original object.
             Object(NonMatching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions, the static initialiser at 0x800D202C among them) with its .ctors,
@@ -4080,7 +4072,7 @@ config.libs = [
             # sites move; their targets are unchanged.
             Object(NonMatching, "Game/fn_80437C40.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_rw3),
-            # Four functions match; the vertex builder is 2556 versus 2736 bytes, with
+            # Four functions match; the vertex builder is 2604 versus 2736 bytes, with
             # vertex-copy, stack and instruction-layout differences (the original also copies the
             # point's position into a local component by component, where this build calls the
             # vector's copy constructor).

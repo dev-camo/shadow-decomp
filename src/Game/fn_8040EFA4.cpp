@@ -78,9 +78,7 @@ Fn8040Matrix34 fn_8040EFA4(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float t) {
         Fn8040Vector4 rotation;
         fn_8040C3EC(&rotation, &fromRotation, &toRotation, t);
 
-        Fn8040Matrix34 rotationMatrix;
-        fn_8040B228(&rotationMatrix, &rotation);
-        fn_8040C148(&interpolated, &rotationMatrix);
+        interpolated = fn_8040B228(&rotation);
 
         float fromWeight = 1.0f - t;
         *fn_8040C17C(&interpolated, 0, 3) =

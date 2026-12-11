@@ -102,45 +102,45 @@ void fn_8040BCD4(Fn8040Matrix34 *matrix) {
                                      m03 * m11 * m20 - m01 * m10 * m23 - m00 * m13 * m21);
 }
 
-void fn_8040BAC4(Fn8040Matrix34 *matrix, const Fn8040Matrix34 *other) {
+void fn_8040BAC4(Fn8040Matrix34 *matrix, const Fn8040Matrix34 &other) {
     Fn8040Matrix34 previous(*matrix);
 
-    matrix->values[0][0] = previous.values[0][0] * other->values[0][0] +
-                           previous.values[0][1] * other->values[1][0] +
-                           previous.values[0][2] * other->values[2][0];
-    matrix->values[0][1] = previous.values[0][0] * other->values[0][1] +
-                           previous.values[0][1] * other->values[1][1] +
-                           previous.values[0][2] * other->values[2][1];
-    matrix->values[0][2] = previous.values[0][0] * other->values[0][2] +
-                           previous.values[0][1] * other->values[1][2] +
-                           previous.values[0][2] * other->values[2][2];
-    matrix->values[0][3] = previous.values[0][0] * other->values[0][3] +
-                           previous.values[0][1] * other->values[1][3] +
-                           previous.values[0][2] * other->values[2][3] + previous.values[0][3];
-    matrix->values[1][0] = previous.values[1][0] * other->values[0][0] +
-                           previous.values[1][1] * other->values[1][0] +
-                           previous.values[1][2] * other->values[2][0];
-    matrix->values[1][1] = previous.values[1][0] * other->values[0][1] +
-                           previous.values[1][1] * other->values[1][1] +
-                           previous.values[1][2] * other->values[2][1];
-    matrix->values[1][2] = previous.values[1][0] * other->values[0][2] +
-                           previous.values[1][1] * other->values[1][2] +
-                           previous.values[1][2] * other->values[2][2];
-    matrix->values[1][3] = previous.values[1][0] * other->values[0][3] +
-                           previous.values[1][1] * other->values[1][3] +
-                           previous.values[1][2] * other->values[2][3] + previous.values[1][3];
-    matrix->values[2][0] = previous.values[2][0] * other->values[0][0] +
-                           previous.values[2][1] * other->values[1][0] +
-                           previous.values[2][2] * other->values[2][0];
-    matrix->values[2][1] = previous.values[2][0] * other->values[0][1] +
-                           previous.values[2][1] * other->values[1][1] +
-                           previous.values[2][2] * other->values[2][1];
-    matrix->values[2][2] = previous.values[2][0] * other->values[0][2] +
-                           previous.values[2][1] * other->values[1][2] +
-                           previous.values[2][2] * other->values[2][2];
-    matrix->values[2][3] = previous.values[2][0] * other->values[0][3] +
-                           previous.values[2][1] * other->values[1][3] +
-                           previous.values[2][2] * other->values[2][3] + previous.values[2][3];
+    matrix->values[0][0] = previous.values[0][0] * other.values[0][0] +
+                           previous.values[0][1] * other.values[1][0] +
+                           previous.values[0][2] * other.values[2][0];
+    matrix->values[0][1] = previous.values[0][0] * other.values[0][1] +
+                           previous.values[0][1] * other.values[1][1] +
+                           previous.values[0][2] * other.values[2][1];
+    matrix->values[0][2] = previous.values[0][0] * other.values[0][2] +
+                           previous.values[0][1] * other.values[1][2] +
+                           previous.values[0][2] * other.values[2][2];
+    matrix->values[0][3] = previous.values[0][0] * other.values[0][3] +
+                           previous.values[0][1] * other.values[1][3] +
+                           previous.values[0][2] * other.values[2][3] + previous.values[0][3];
+    matrix->values[1][0] = previous.values[1][0] * other.values[0][0] +
+                           previous.values[1][1] * other.values[1][0] +
+                           previous.values[1][2] * other.values[2][0];
+    matrix->values[1][1] = previous.values[1][0] * other.values[0][1] +
+                           previous.values[1][1] * other.values[1][1] +
+                           previous.values[1][2] * other.values[2][1];
+    matrix->values[1][2] = previous.values[1][0] * other.values[0][2] +
+                           previous.values[1][1] * other.values[1][2] +
+                           previous.values[1][2] * other.values[2][2];
+    matrix->values[1][3] = previous.values[1][0] * other.values[0][3] +
+                           previous.values[1][1] * other.values[1][3] +
+                           previous.values[1][2] * other.values[2][3] + previous.values[1][3];
+    matrix->values[2][0] = previous.values[2][0] * other.values[0][0] +
+                           previous.values[2][1] * other.values[1][0] +
+                           previous.values[2][2] * other.values[2][0];
+    matrix->values[2][1] = previous.values[2][0] * other.values[0][1] +
+                           previous.values[2][1] * other.values[1][1] +
+                           previous.values[2][2] * other.values[2][1];
+    matrix->values[2][2] = previous.values[2][0] * other.values[0][2] +
+                           previous.values[2][1] * other.values[1][2] +
+                           previous.values[2][2] * other.values[2][2];
+    matrix->values[2][3] = previous.values[2][0] * other.values[0][3] +
+                           previous.values[2][1] * other.values[1][3] +
+                           previous.values[2][2] * other.values[2][3] + previous.values[2][3];
 }
 
 void fn_8040B8FC(Fn8040Matrix34 *result, const Fn8040Matrix34 *left, const Fn8040Matrix34 *right) {
@@ -172,24 +172,19 @@ void fn_8040B8FC(Fn8040Matrix34 *result, const Fn8040Matrix34 *left, const Fn804
 }
 
 void fn_8040B8C0(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion) {
-    Fn8040Matrix34 rotation;
-    fn_8040B228(&rotation, quaternion);
-    fn_8040BAC4(matrix, &rotation);
+    fn_8040BAC4(matrix, fn_8040B228(quaternion));
 }
 
 void fn_8040B884(Fn8040Matrix34 *matrix, float angle) {
-    const Fn8040Matrix34 &rotation = fn_8040B1B0(angle);
-    fn_8040BAC4(matrix, &rotation);
+    fn_8040BAC4(matrix, fn_8040B1B0(angle));
 }
 
 void fn_8040B848(Fn8040Matrix34 *matrix, float angle) {
-    const Fn8040Matrix34 &rotation = fn_8040B138(angle);
-    fn_8040BAC4(matrix, &rotation);
+    fn_8040BAC4(matrix, fn_8040B138(angle));
 }
 
 void fn_8040B80C(Fn8040Matrix34 *matrix, float angle) {
-    const Fn8040Matrix34 &rotation = fn_8040B0C0(angle);
-    fn_8040BAC4(matrix, &rotation);
+    fn_8040BAC4(matrix, fn_8040B0C0(angle));
 }
 
 void fn_8040B790(Fn8040Matrix34 *matrix, const Fn8040Vector3 &scale) {
@@ -276,7 +271,7 @@ void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *eye, const Fn8040V
                 -fn_8040CF90(*eye, yAxis), zAxis.x, zAxis.y, zAxis.z, -fn_8040CF90(*eye, zAxis));
 }
 
-void fn_8040B228(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion) {
+Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 *quaternion) {
     float scale = 2.0f / fn_8040CA84(quaternion);
     float xs = quaternion->x * scale;
     float ys = quaternion->y * scale;
@@ -291,8 +286,8 @@ void fn_8040B228(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion) {
     float yz = quaternion->y * zs;
     float zz = quaternion->z * zs;
 
-    matrix->Set(1.0f - (yy + zz), xy - wz, xz + wy, 0.0f, xy + wz, 1.0f - (xx + zz), yz - wx, 0.0f,
-                xz - wy, yz + wx, 1.0f - (xx + yy), 0.0f);
+    return Fn8040Matrix34(1.0f - (yy + zz), xy - wz, xz + wy, 0.0f, xy + wz, 1.0f - (xx + zz),
+                          yz - wx, 0.0f, xz - wy, yz + wx, 1.0f - (xx + yy), 0.0f);
 }
 
 Fn8040Matrix34 fn_8040B1B0(float angle) {
