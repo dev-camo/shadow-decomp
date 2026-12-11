@@ -1,0 +1,89 @@
+/* EnemyAttack (class described in Game/EnemyAttack.h). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/EnemyAttack.h"
+
+#include "Game/UnkWorld_80021B08.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::CharaColli::CharaColliAttack;
+
+EnemyAttack::EnemyAttack() : m_id(-1) {}
+
+EnemyAttack::~EnemyAttack() {
+    ReleaseCollision();
+}
+
+void EnemyAttack::Request(const EnemyAttackParams &params, const Fn8040Vector3 *position) {
+    if (m_id != params.id) {
+        m_id = params.id;
+        ReleaseCollision();
+        CreateCollision(params);
+        /* The original calls SetPosition in each branch (USA (GUPE8P) 0x802DC7AC and
+         * 0x802DC7B8). */
+        SetPosition(position);
+    } else {
+        SetPosition(position);
+    }
+    m_requested = true;
+}
+
+void EnemyAttack::Update() {
+    if (!m_requested) {
+        Reset();
+    }
+    m_requested = false;
+}
+
+void EnemyAttack::Reset() {
+    m_id = -1;
+    ReleaseCollision();
+}
+
+void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
+    ReleaseCollision();
+
+    /* One range and the terminating entry: fn_800C86A8 takes the single-range path. */
+    UnkRangeDesc_80037668 ranges[2] = {{params.shape, 0x40000}};
+    m_colli = fn_800C86A8(fn_80021B08(), ranges, &lbl_805E07A0, &lbl_805E07B8, 2, 6, 0,
+                          boost::weak_ptr<CharInfo>(params.owner));
+    m_attack = fn_800C4374(fn_80021B08(), m_colli);
+
+    if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
+        attack->fn_80054DD0(4, 1.0f, params.field_0x4,
+                            AttackCallback(boost::bind(&EnemyAttack::fn_802DBEF4, this, _1)),
+                            AttackCallback(boost::bind(&EnemyAttack::fn_802DBE54, this, _1)));
+    }
+}
+
+void EnemyAttack::ReleaseCollision() {
+    if (m_colli) {
+        fn_800C78B0(fn_80021B08(), &m_colli);
+    }
+}
+
+void EnemyAttack::SetPosition(const Fn8040Vector3 *position) {
+    if (m_colli) {
+        m_colli->SetPosition(position);
+    }
+}
+
+void EnemyAttack::fn_802DBEF4(AttackCallbackParam &param) {
+    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
+    param.field_0x34 = param.field_0x18 - owner->m_position;
+
+    boost::shared_ptr<CharaColliAttack> attack = param.field_0x8.lock();
+    if (attack->field_0x3C == 2) {
+        param.field_0x30 = 1;
+    }
+}
+
+void EnemyAttack::fn_802DBE54(AttackCallbackParam &param) {
+    if (param.field_0x54 & 1) {
+        if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
+            attack->fn_800532F8(param.field_0x8);
+        }
+    }
+}

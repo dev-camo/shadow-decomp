@@ -22,7 +22,9 @@ template <class T> class UnkPtrList_80028B30;
  * most of the code that reads them is not reconstructed, so the fields are mostly unnamed). */
 
 /* An entry of the shape list that a record points to. The reader at 0x800C3778 walks the list in
- * steps of 0x10 bytes and stops at the entry whose word at 0x4 is null. */
+ * steps of 0x10 bytes and stops at the entry whose word at 0x4 is null. It passes each entry to
+ * CharaColliBase::fn_80037668 (0x800C378C), so the entry has the layout of UnkRangeDesc_80037668
+ * (Game/UnkRangeDesc_80037668.h); the two types are not merged yet. */
 struct UnkBossParamRecordData {
     /* 0x00 */ u32 field_0x0;
     /* 0x04 */ UnkSphere_80035CEC *field_0x4;
