@@ -8,6 +8,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class CharCommandUnit;
 class Task;
 
 namespace Boss {
@@ -22,12 +23,20 @@ class Executer;
  * 0x802D4EF4) and DiablonBehaviorIdle.cpp (Test at 0x802D58FC). Method and member names are
  * inferred. Precondition: bit < N (indexed without a bounds check). */
 template <u32 N> struct UnkBitset_802D4ED4 {
+    /* Clears every bit (Diablon.cpp keeps the weak copy for N=32, 0x802D9DCC). */
+    UnkBitset_802D4ED4();
     void Set(u32 bit);
     void Clear(u32 bit);
     bool Test(u32 bit) const;
 
     /* 0x0 */ u32 m_words[(N + 31) / 32];
 };
+
+template <u32 N> UnkBitset_802D4ED4<N>::UnkBitset_802D4ED4() {
+    for (u32 i = 0; i < (N + 31) / 32; i++) {
+        m_words[i] = 0;
+    }
+}
 
 template <u32 N> void UnkBitset_802D4ED4<N>::Set(u32 bit) {
     m_words[bit >> 5] |= (1u << (bit & 31));
@@ -50,7 +59,9 @@ template <u32 N> bool UnkBitset_802D4ED4<N>::Test(u32 bit) const {
  * Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads 0x80
  * through 0x8C (roles inferred). */
 struct UnkDiablonParams_80558710 {
-    /* 0x00 */ u8 field_0x0[0x4];
+    /* The upper bound of Diablon::field_0xCC: CreateTasks starts the counter at it, fn_802D96B0
+     * clamps the counter to it and fn_802D96FC divides by it (role inferred). */
+    /* 0x00 */ s32 field_0x00;
     /* Parts::Charge's time per charge level in seconds (role inferred). */
     /* 0x04 */ float field_0x04;
     /* Parts::Barrier activation delay in seconds (role inferred). */
@@ -133,13 +144,24 @@ CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xC0);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
  * character info. Its factory (0x802D9B18) allocates 0xD4 bytes; unmapped ranges remain raw byte
- * padding. The constructor (0x802D9878) clears m_effect and m_params. */
+ * padding. */
 class Diablon : public CharInfo {
   public:
+    /* Constructs CharInfo with 0xAC, stores 3 in its word at 0x5C, creates the command unit and
+     * clears m_controller, field_0x68, m_effect and m_params. */
+    Diablon();
     /* Its vtable (0x80558C54) replaces the destructor (0x802D97EC) and fn_801DC980
      * (0x802D976C) and keeps CharInfo's other slots. */
     virtual ~Diablon();
+    /* Passes command to m_commandUnit (fn_801D9C0C) when there is one, else deletes it. */
     virtual void fn_801DC980(CharCommand *command);
+
+    /* Sets field_0xCC to m_params->field_0x00 and field_0xD0 to 0, then creates the Controller
+     * task under the task that fn_801EB304 returns for index 7 of the task manager, the Executer
+     * task under parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and
+     * has the Executer build the parts (fn_802DA06C). m_params and the Executer allocation must be
+     * valid (name inferred). */
+    void CreateTasks(Task *parent);
 
     /* The Boss::Diablon::Controller task that stores itself here in its constructor and clears
      * the pointer in its destructor (name inferred). */
@@ -163,11 +185,15 @@ class Diablon : public CharInfo {
     /* 0x88 */ UnkBitset_802D4ED4<32> field_0x88;
     /* The parameter table that the factory stores (name inferred). */
     /* 0x8C */ const UnkDiablonParams_80558710 *m_params;
-    /* 0x90 */ u8 field_0x90[0x98 - 0x90];
+    /* The factory stores the boss's own shared pointer here; CreateTasks locks it to hand the
+     * boss to the tasks it creates (name inferred). */
+    /* 0x90 */ boost::weak_ptr<Diablon> m_self;
     /* Constructed by the constructor (0x802D98C4). Parts::Body passes its address with
      * m_controller to fn_80336888 when it receives damage. */
     /* 0x98 */ Unk801A35ACParameters field_0x98;
-    /* 0xC4 */ u8 field_0xC4[0xCC - 0xC4];
+    /* The command unit that the constructor creates and fn_801DC980 passes commands to (name
+     * inferred). */
+    /* 0xC4 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* Signed counter checked <= 0 by Desire::Event::Update and divided by m_params word 0x00 in
      * fn_802D96FC (exact semantic name not yet established). */
     /* 0xCC */ s32 field_0xCC;
@@ -177,7 +203,7 @@ class Diablon : public CharInfo {
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered and unmapped fields (0x80..0x83, 0x90..0x97, 0xC4..0xCB) may own resources.
+     * unrecovered and the unmapped field 0x80..0x83 may own resources.
      * Declared and not defined. */
     Diablon(const Diablon &);
     Diablon &operator=(const Diablon &);
@@ -189,29 +215,35 @@ CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
 } // namespace Boss
 
 extern "C" {
+/* Returns a reference to value clamped to low and high: fn_8016F250 picks value unless it is
+ * below low, then fn_8016F268 picks that unless high is below it (behaviour from their bodies).
+ * The parameters are references: the callers keep each literal bound in its own .sdata slot. */
+const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
+/* The three helpers below that read the boss take a non-const pointer: with a const one the
+ * compiler loads the fields of fn_802D96FC and fn_802D9570 in another order (measured); the
+ * distance gives the same code either way and follows its siblings. */
 /* Returns the horizontal (XZ) distance from diablon to its locked m_target, or 0.0f if m_target
  * is expired (behaviour from its body). */
-float fn_802D94B8(const Boss::Diablon::Diablon *diablon);
-/* Returns the dot product of Diablon's horizontal forward vector (0, 0, 1) rotated by
- * m_rotation.y with the normalized horizontal vector to m_target, or 1.0f if m_target is expired
+float fn_802D94B8(Boss::Diablon::Diablon *diablon);
+/* Returns the dot product of Diablon's horizontal forward vector (0, 0, -1) rotated by
+ * m_rotation.y with the normalized horizontal vector to m_target, or -1.0f if m_target is expired
  * (behaviour from its body). */
-float fn_802D9570(const Boss::Diablon::Diablon *diablon);
-/* Returns (float)diablon->field_0xCC / (float)(s32 word at diablon->m_params + 0x00), clamped
+float fn_802D9570(Boss::Diablon::Diablon *diablon);
+/* Returns (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00, clamped
  * through fn_800704AC with lbl_805EC480 (behaviour from 0x802D96FC; requires non-null diablon and
- * m_params with nonzero word 0x00). */
-float fn_802D96FC(const Boss::Diablon::Diablon *diablon);
-/* Adds amount to diablon->field_0xCC and clamps the result to 0 through the s32 word at
- * diablon->m_params + 0x00 with fn_8016F21C (behaviour from 0x802D96B0; requires non-null
+ * m_params with a nonzero field_0x00). */
+float fn_802D96FC(Boss::Diablon::Diablon *diablon);
+/* Adds amount to diablon->field_0xCC and clamps the result to 0 through
+ * diablon->m_params->field_0x00 with fn_8016F21C (behaviour from 0x802D96B0; requires non-null
  * diablon and m_params). */
 void fn_802D96B0(Boss::Diablon::Diablon *diablon, s32 amount);
 /* Adds amount to diablon->field_0xD0 and clamps the result to 0 through 5 with fn_8016F21C
  * (behaviour from 0x802D9664; requires non-null diablon). */
 void fn_802D9664(Boss::Diablon::Diablon *diablon, s32 amount);
 /* Allocates a Diablon (0xD4 bytes) and takes it into a shared pointer, stores resourceKey in its
- * word at 0x84 and params in m_params, passes its bytes at 0x90 and the shared pointer to
- * fn_802D9BC8, then passes the new character and parent to fn_802D9A34 and returns it (behaviour
- * from 0x802D9B18). Only the constructor call is skipped when the allocation fails; the stores
- * that follow use the pointer without a check. */
+ * word at 0x84 and params in m_params, stores the shared pointer in m_self, then calls
+ * CreateTasks with parent and returns it. Only the constructor call is skipped when the
+ * allocation fails; the stores that follow use the pointer without a check. */
 boost::shared_ptr<Boss::Diablon::Diablon>
 fn_802D9B18(Task *parent, s32 resourceKey, const Boss::Diablon::UnkDiablonParams_80558710 *params);
 
