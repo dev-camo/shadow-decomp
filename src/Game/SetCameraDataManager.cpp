@@ -55,7 +55,7 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
     case 2:
         probe =
             fn_800C799C(fn_80021B08(), shape->GetPos(), shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698,
-                        &lbl_805E07A0, &lbl_805E07B8, 0, shape->m_size.v[1], shape->m_size.v[0]);
+                        lbl_805E07A0, &lbl_805E07B8, 0, shape->m_size.v[1], shape->m_size.v[0]);
         break;
     case 4:
         probe = fn_800C7D04(fn_80021B08(), &shape->GetPos(),

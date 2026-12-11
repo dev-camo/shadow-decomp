@@ -1,0 +1,92 @@
+#ifndef GAME_DIABLONPARTSMODELBASE_H
+#define GAME_DIABLONPARTSMODELBASE_H
+
+#include "Game/DiablonPartsBase.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/scoped_ptr.hpp"
+#include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+class UnkBitFlags_80014E04;
+struct _stMtnPlayWork;
+
+namespace Boss {
+namespace Diablon {
+namespace Parts {
+
+/* An entry of a model's motion table (type and member names inferred). The model code (USA
+ * (GUPE8P) 0x802DA880, 0x802DB03C) plays motion plus the base index of the model's motion set, or
+ * no motion when motion is negative. It also reads field_0x4 there without using it. */
+struct UnkDiablonModelMotion_80501A2C {
+    /* 0x0 */ s32 motion;
+    /* 0x4 */ s32 field_0x4;
+};
+CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelMotion_80501A2C, 0x8);
+
+/* The description of a model that a ModelBase passes to its model object (type and member names
+ * inferred; Body's is at USA 0x80501B38). field_0x0 is passed with the diablon's resource key to
+ * fn_8001277C (0x802DB334); a negative field_0x4 leaves the model without a motion player
+ * (0x802DAE9C). The model keeps motions and motionCount (0x802DAE90-0x802DAEA8), and resolves
+ * each of the frameCount ids in frameIds with fn_80038D24 into the frame of one of its node
+ * matrices (0x802DAC70). */
+struct UnkDiablonModelDesc_80501B38 {
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ const UnkDiablonModelMotion_80501A2C *motions;
+    /* 0x0C */ s32 motionCount;
+    /* 0x10 */ const s32 *frameIds;
+    /* 0x14 */ s32 frameCount;
+};
+CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelDesc_80501B38, 0x18);
+
+/* The 0x38-byte model object that a ModelBase owns (constructor USA 0x802DB4D0; layout not
+ * recovered, type name a placeholder). */
+class UnkDiablonModel_802DB4D0;
+
+/* Boss::Diablon::Parts::ModelBase (class name from RTTI, with PartsBase as its only base): a part
+ * with a model, the base of Body, ChargeMeter, Head, Shoulder and HPGauge. The constructor (USA
+ * 0x802DAB6C) creates the model object from desc and, when rootMatrix is not null, gives it
+ * rootMatrix as the matrix it follows. Its vtable (0x80558D0C) replaces the destructor (0x802DAA94)
+ * and Update (0x802DA9F8) and keeps PartsBase's OnAction. The methods below are defined in the
+ * same file and keep placeholder names; their behaviour is from their bodies, and the pointer and
+ * reference spellings are inferred. */
+class ModelBase : public PartsBase {
+  public:
+    ModelBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon,
+              const UnkDiablonModelDesc_80501B38 *desc, Fn8040Matrix34 *rootMatrix);
+    virtual ~ModelBase();
+    /* Updates the model and its motion player and copies the player's work flags 0 to 15 into the
+     * motion flags. */
+    virtual void Update(float dt);
+
+    /* The model's motion flags. */
+    UnkBitFlags_80014E04 *fn_802DA7AC();
+    /* The matrix of node index, one per entry of the description's frameIds; index must be below
+     * frameCount (unchecked). */
+    Fn8040Matrix34 *fn_802DA7B8(int index);
+    /* The model's motion player, null when the description has no motion set. */
+    _stMtnPlayWork *fn_802DA7F4();
+    /* Sets the blend ratio of motion layer 0 to ratio. */
+    void fn_802DA80C(float ratio);
+    /* Plays motion as fn_802DA880 does, then puts blendMotion on motion layer 1 and sets motion
+     * flag 18 when the player accepts the second layer. */
+    void fn_802DA838(int motion, int blendMotion, float frames);
+    /* Unless motion flag 18 is set, plays motion on motion layer 2 (passing arg to fn_80415F98)
+     * and sets motion flag 17. */
+    void fn_802DA85C(int motion, int arg);
+    /* When motion is below the description's motionCount and the model has a motion player:
+     * clears motion flag 18, aborts the player's blend and clears flag 17 when flag 17 is set,
+     * then, unless motion is the current one, plays it, blended in over frames when frames is
+     * positive. */
+    void fn_802DA880(int motion, float frames);
+
+    /* 0x24 */ boost::scoped_ptr<UnkDiablonModel_802DB4D0> m_model;
+};
+CHECK_SIZEOF(Boss::Diablon::Parts::ModelBase, 0x28);
+
+} // namespace Parts
+} // namespace Diablon
+} // namespace Boss
+
+#endif

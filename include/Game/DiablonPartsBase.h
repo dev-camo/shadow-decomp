@@ -38,6 +38,19 @@ class ActionMove : public Action {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::ActionMove, 0xC);
 
+/* Boss::Diablon::Parts::ActionDamage (class name from RTTI, with Action as its only base): action
+ * message with kind 11 carrying the damage of a hit, which Parts::Body sends when its damage
+ * collider is hit and subtracts from the diablon's field_0xCC when it receives the action (member
+ * name inferred). Constructor is 0x802D6414, destructor is 0x802D63B8. */
+class ActionDamage : public Action {
+  public:
+    explicit ActionDamage(s32 damage) : Action(11), m_damage(damage) {}
+    virtual ~ActionDamage() {}
+
+    /* 0x8 */ s32 m_damage;
+};
+CHECK_SIZEOF(Boss::Diablon::Parts::ActionDamage, 0xC);
+
 /* Boss::Diablon::Parts::PartsBase (class name from RTTI, with no bases): a part of the boss in a
  * tree of parts. The constructor (0x802D6180) appends the new part (detached, with m_next == 0) to
  * the end of parent's child list when parent is not null. The destructor (0x802D60B4) deletes the

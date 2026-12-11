@@ -119,11 +119,12 @@ fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 *position,
             const UnkRotation3 *arg10, int arg11);
 /* Creates a probe at position and rotation with two float dimensions (placeholder names; arg3 to
  * arg6 and arg8 to arg10 are not understood; signature inferred from SetCameraDataManager's probe
- * builder at 0x801C8470). */
+ * builder at 0x801C8470). arg8 as a const reference is inferred from Parts::Body (USA (GUPE8P)
+ * 0x802D6C18), which builds it as a temporary in the call, after the owner temporary. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
             int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
+            const Fn8040Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11,
             float arg12);
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,

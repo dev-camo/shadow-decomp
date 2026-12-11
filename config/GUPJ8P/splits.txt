@@ -3506,6 +3506,15 @@ Game/DiablonPartsBase.cpp:
 	.data       start:0x80559048 end:0x80559060
 	.sdata      start:0x805EC9C8 end:0x805EC9D0
 
+Game/DiablonPartsBody.cpp:
+	.text       start:0x802D6778 end:0x802D80C8
+	.ctors      start:0x804AA5D4 end:0x804AA5D8
+	.rodata     start:0x80502038 end:0x80502398
+	.data       start:0x80559060 end:0x80559178
+	.sdata      start:0x805EC9D0 end:0x805ECA18
+	.sbss       start:0x805F0CA0 end:0x805F0CB8
+	.sdata2     start:0x805F9500 end:0x805F9540
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC14 end:0x802DFF64
 	.rodata     start:0x80505EE0 end:0x80505F00
