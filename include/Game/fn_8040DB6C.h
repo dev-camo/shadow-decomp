@@ -45,9 +45,9 @@ void fn_8040DD24(Fn8040DD24State *state);
  * (0x8040DC5C) constructs the four elements with fn_8040DCB0 and clears the words at 0xB0 and
  * 0xB4; the destructor (0x8040DB80) deletes the object at 0xB4 through its vtable when it is not
  * null and destroys the elements with fn_8040DC20. Its one instance is constructed on first use
- * by fn_80009208. Recovered view: only the elements are mapped (name inferred). The size is the
- * 0xBC bytes before the next file's .bss in every region (the last word may be alignment padding:
- * no code found accesses 0xB8). */
+ * by fn_80009208. Recovered view: only the elements and the count at 0xB0 are mapped (name
+ * inferred). The size is the 0xBC bytes before the next file's .bss in every region (the last
+ * word may be alignment padding: no code found accesses 0xB8). */
 class UnkEntryArray_8040DC5C {
   public:
     UnkEntryArray_8040DC5C();
@@ -69,8 +69,7 @@ CHECK_SIZEOF(UnkEntryArray_8040DC5C, 0xBC);
 /* Returns the one UnkEntryArray_8040DC5C, constructed at the first call (0x80009208, defined in
  * Game/CameraModeMtnViewer.cpp; placeholder name). */
 extern "C" UnkEntryArray_8040DC5C *fn_80009208(void);
-/* Returns array->field_0xB0 (behaviour from its body; Game/fn_8040DB6C.c defines it over its own
- * view of the word, which only maps that member). */
+/* Returns array->field_0xB0 (behaviour from its body; placeholder name). */
 extern "C" unsigned int fn_8040DB78(UnkEntryArray_8040DC5C *array);
 #endif
 
