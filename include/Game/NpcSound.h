@@ -32,6 +32,8 @@ CHECK_SIZEOF(Sound, 0x40);
 } // namespace Npc
 } // namespace Player
 
+/* The creators below are defined in Game/PlayerShadowSound.cpp, together with the sound tables
+ * they pass (s_knucklesSoundTable and the others). */
 extern "C" {
 /* Creates Knuckles's sound task: Sound::Create with the sound table at USA (GUPE8P) 0x805F8FC0
  * (placeholder name; behaviour from its body). */
