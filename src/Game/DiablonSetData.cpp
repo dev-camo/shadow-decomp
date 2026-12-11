@@ -1,9 +1,12 @@
 /* The gadget that places the Diablon boss (descriptor name "Diablon"). Its task, the unnamed
  * class DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1
- * are ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC
- * that the boss targets. The descriptor's first hook registers "enemy/boss/diablon.one" under
- * key 0x16, creates launcher 1 and adds a reference to entry 0 of fn_80078C88's manager; the
- * second hook undoes the three (behaviour inferred). The file name comes from the RTTI name
+ * are ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC,
+ * which it stores in the boss's field_0x78 (not m_target at 0x70) and sends ShowCommand(0, 4).
+ * The descriptor's first hook registers "enemy/boss/diablon.one" under key 0x16, takes a
+ * reference to PJS launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty)
+ * and adds a reference to entry 0 of fn_80078C88's manager. The second hook releases the
+ * resource key and both references; launcher 1 stays live while other references remain
+ * (behaviour inferred). The file name comes from the RTTI name
  * "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also keeps the weak copies of the
  * boost::weak_ptr<Boss::Diablon::Diablon> and boost::shared_ptr<Boss::Diablon::Diablon> members
  * it uses. Method names marked "(name inferred)" are not original. Definitions are in reverse
