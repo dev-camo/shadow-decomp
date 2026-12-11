@@ -105,8 +105,9 @@ Body::~Body() {
 void Body::Update(float dt) {
     if (m_flags.Test(0)) {
         /* The angle to the target, as a fraction of 60 degrees, limited to 0.05 from the current
-         * ratio and to at most 1. fn_802D9570 returns the dot product of two unit vectors,
-         * which std::acos expects in [-1, 1] (unchecked). */
+         * ratio and to at most 1. fn_802D9570 returns the dot product of the forward vector and
+         * the unit vector to the target (0 when the target is at the boss's horizontal position,
+         * where that vector is zero), which std::acos expects in [-1, 1] (unchecked). */
         float angle = std::acos(fn_802D9570(m_diablon.get()));
         float ratio = angle / DegreesToRadians(60.0f);
         m_blendRatio = fn_80070460(ratio, m_blendRatio - 0.05f, m_blendRatio + 0.05f);

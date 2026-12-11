@@ -17,6 +17,9 @@ namespace Diablon {
 class Controller;
 class Effect;
 class Executer;
+namespace Parts {
+class PartsBase;
+}
 
 /* Fixed-size bitset template (placeholder name; original class name unknown). Its weak
  * instantiations for N=32 are kept in DiablonBehaviorEvent.cpp (Set at 0x802D4ED4, Clear at
@@ -143,8 +146,7 @@ struct UnkDiablonParams_80558710 {
 CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xC0);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
- * character info. Its factory (0x802D9B18) allocates 0xD4 bytes; unmapped ranges remain raw byte
- * padding. */
+ * character info. Its factory (0x802D9B18) allocates 0xD4 bytes. */
 class Diablon : public CharInfo {
   public:
     /* Constructs CharInfo with 0xAC, stores 3 in its word at 0x5C, creates the command unit and
@@ -160,8 +162,10 @@ class Diablon : public CharInfo {
      * task under the task that fn_801EB304 returns for index 7 of the task manager, the Executer
      * task under parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and
      * has the Executer build the parts (fn_802DA06C). m_self must hold a live pointer (the
-     * Executer stores itself through it), and m_params and the Executer allocation must be valid
-     * (name inferred). */
+     * Executer stores itself through it), m_params must be valid, and both task allocations
+     * must succeed: the Executer is used through field_0x68, and a failed Effect allocation
+     * leaves m_effect null while the parts that fn_802DA06C creates request effects through it
+     * (Body's StartEffects calls m_effect->fn_802DC998) (name inferred). */
     void CreateTasks(Task *parent);
 
     /* The Boss::Diablon::Controller task that stores itself here in its constructor and clears
@@ -179,7 +183,10 @@ class Diablon : public CharInfo {
     /* 0x70 */ boost::weak_ptr<CharInfo> m_target;
     /* The constructor and destructor also construct/destroy a weak CharInfo pointer here. */
     /* 0x78 */ boost::weak_ptr<CharInfo> field_0x78;
-    /* 0x80 */ u8 field_0x80[0x84 - 0x80];
+    /* The root of the parts tree: the Executer's state constructor creates a PartsBase without a
+     * parent and stores it here (0x802DA56C, 0x802DA580), the Body factory takes it as its parent,
+     * and the Executer passes actions and updates down from it (name inferred). */
+    /* 0x80 */ Parts::PartsBase *m_partsRoot;
     /* The resource key that Behavior::Event passes to fn_80012510 with the camera motion id. */
     /* 0x84 */ s32 field_0x84;
     /* 32-bit state flag bitset (Set 0x802D4ED4, Clear 0x802D4EF4, Test 0x802D58FC). */
@@ -204,12 +211,12 @@ class Diablon : public CharInfo {
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered and the unmapped field 0x80..0x83 may own resources.
+     * unrecovered: the members include the parts root and pointers to the boss's tasks.
      * Declared and not defined. */
     Diablon(const Diablon &);
     Diablon &operator=(const Diablon &);
 };
-/* Matches the factory's 0xD4 allocation size; unmapped internal ranges remain raw padding. */
+/* Matches the factory's 0xD4 allocation size. */
 CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
 
 } // namespace Diablon
@@ -224,7 +231,8 @@ extern "C" {
 float fn_802D94B8(Boss::Diablon::Diablon *diablon);
 /* Returns the dot product of Diablon's horizontal forward vector (0, 0, -1) rotated by
  * m_rotation.y with the normalized horizontal vector to m_target, or -1.0f if m_target is expired
- * (behaviour from its body). */
+ * (behaviour from its body). For a live target at the boss's horizontal position (distance below
+ * 1e-6), fn_8040CE74 leaves the zero vector and the result is 0. */
 float fn_802D9570(Boss::Diablon::Diablon *diablon);
 /* Returns (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00, clamped
  * through fn_800704AC with 1.0f (behaviour from 0x802D96FC; requires non-null diablon and
