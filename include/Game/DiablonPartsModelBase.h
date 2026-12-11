@@ -66,6 +66,9 @@ class ModelBase : public PartsBase {
     /* The matrix of node index, one per entry of the description's frameIds. index is signed and
      * not checked (0x802DB3FC): it must be in [0, frameCount). */
     Fn8040Matrix34 *fn_802DA7B8(int index);
+    /* The matrix the model follows: the constructor's rootMatrix, which it stores through
+     * fn_802DA7DC (0x802DABD0), or null when that was null. */
+    Fn8040Matrix34 *fn_802DA7E8();
     /* The model's motion player, null when the description has no motion set. */
     _stMtnPlayWork *fn_802DA7F4();
     /* Sets the blend ratio of motion layer 0 to ratio. */
