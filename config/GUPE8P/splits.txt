@@ -3760,6 +3760,12 @@ Game/BossForceClear.cpp:
 	.sdata      start:0x805EC5B0 end:0x805EC5C0
 	.sdata2     start:0x805F90E0 end:0x805F90E8
 
+Game/UnkPackList_801702E4.cpp:
+	.text       start:0x802DFAB4 end:0x802E0514
+	.rodata     start:0x80505880 end:0x805058E0
+	.sdata      start:0x805EC5C0 end:0x805EC5C8
+	.sdata2     start:0x805F90E8 end:0x805F90F0
+
 Game/DebugDispCapsule.cpp:
 	.text       start:0x802E1C70 end:0x802E2024
 	.rodata     start:0x80505A00 end:0x80505AD0
