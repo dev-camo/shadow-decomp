@@ -961,6 +961,9 @@ typedef struct RxCluster {
     /* 0x18 */ RwUInt32 attributes;
 } RxCluster;
 CHECK_SIZEOF(RxCluster, 0x1C);
+/* fn_8049B14C clears flags and stride together with one 32-bit store. */
+CHECK_OFFSETOF(RxCluster, flags, 0x0);
+CHECK_OFFSETOF(RxCluster, stride, 0x2);
 
 /* A packet: what passes from node to node during an execution. It has a cluster for each slot of
  * the pipeline, so it is allocated with numClusters clusters. */
