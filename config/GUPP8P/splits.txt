@@ -3558,6 +3558,13 @@ Game/DiablonPartsModelBase.cpp:
 	.sdata      start:0x805ED588 end:0x805ED598
 	.sdata2     start:0x805FA010 end:0x805FA018
 
+Game/PlayerSoundBase.cpp:
+	.text       start:0x802DC138 end:0x802DC3AC
+	.rodata     start:0x80506668 end:0x80506680
+	.data       start:0x80559E68 end:0x80559E90
+	.sdata      start:0x805ED5B0 end:0x805ED5C0
+	.sdata2     start:0x805FA088 end:0x805FA098
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC08 end:0x802DFF58
 	.rodata     start:0x80506918 end:0x80506938
