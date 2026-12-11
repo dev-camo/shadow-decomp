@@ -3,10 +3,13 @@
 
 #include "Game/Task.h"
 #include "boost/scoped_ptr.hpp"
+#include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
 namespace Boss {
 namespace Diablon {
+
+class Diablon;
 
 /* The 0x40-byte object that an Executer keeps at 0x28 (placeholder name; its constructor is
  * fn_802DA530). */
@@ -18,8 +21,13 @@ struct UnkExecuterState_802DA530;
  * (0x802D9EFC); both are defined with the class elsewhere. */
 class Executer : public Task {
   public:
+    Executer(Task *parent, const boost::shared_ptr<Diablon> &diablon);
     virtual ~Executer();
     virtual void Update(float dt);
+
+    /* Passes the parts root at the diablon's 0x80 to fn_802D6214 (with the bytes at 0x8 of the
+     * object at 0x28), fn_802DA638 and fn_80322590 (behaviour from 0x802DA06C; name unknown). */
+    void fn_802DA06C();
 
     /* The constructor (0x802DA1B0) allocates this object, constructs it with fn_802DA530 when the
      * allocation succeeds and stores the result here (0x802DA1F8). It then stores the task, through

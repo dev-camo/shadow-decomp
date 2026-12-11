@@ -25,6 +25,7 @@ namespace Diablon {
  * does nothing. */
 class Effect : public Task {
   public:
+    Effect(Task *parent, const boost::shared_ptr<Diablon> &diablon);
     virtual ~Effect();
     virtual void Update(float dt);
 

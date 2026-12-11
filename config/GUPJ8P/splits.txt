@@ -3550,6 +3550,14 @@ Game/DiablonSetData.cpp:
 	.sdata      start:0x805ECA70 end:0x805ECA90
 	.sdata2     start:0x805F9560 end:0x805F9580
 
+Game/Diablon.cpp:
+	.text       start:0x802D9A1C end:0x802DA3B0
+	.rodata     start:0x80502608 end:0x805026F0
+	.data       start:0x805592D0 end:0x80559330
+	.sdata      start:0x805ECA90 end:0x805ECAC8
+	.sbss       start:0x805F0CB8 end:0x805F0CC0
+	.sdata2     start:0x805F9580 end:0x805F9598
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC14 end:0x802DFF64
 	.rodata     start:0x80505EE0 end:0x80505F00
