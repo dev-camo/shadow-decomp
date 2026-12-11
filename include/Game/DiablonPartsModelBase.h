@@ -46,7 +46,7 @@ CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelDesc_80501B38, 0x18);
 class UnkDiablonModel_802DB4D0;
 
 /* Boss::Diablon::Parts::ModelBase (class name from RTTI, with PartsBase as its only base): a part
- * with a model, the base of Body, ChargeMeter, Head, Shoulder and HPGauge. The constructor (USA
+ * with a model, the base of Body, ChargeMeter, Head and Shoulder. The constructor (USA
  * 0x802DAB6C) creates the model object from desc and, when rootMatrix is not null, gives it
  * rootMatrix as the matrix it follows. Its vtable (0x80558D0C) replaces the destructor (0x802DAA94)
  * and Update (0x802DA9F8) and keeps PartsBase's OnAction. The methods below are defined in the

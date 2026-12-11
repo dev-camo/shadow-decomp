@@ -3544,6 +3544,13 @@ Game/DiablonExecuter.cpp:
 	.sdata      start:0x805ED568 end:0x805ED578
 	.sdata2     start:0x805F9FF8 end:0x805FA008
 
+Game/DiablonPartsHPGauge.cpp:
+	.text       start:0x802DAB90 end:0x802DAD04
+	.rodata     start:0x80503150 end:0x80503190
+	.data       start:0x80559DE8 end:0x80559E08
+	.sdata      start:0x805ED578 end:0x805ED588
+	.sdata2     start:0x805FA008 end:0x805FA010
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC08 end:0x802DFF58
 	.rodata     start:0x80506918 end:0x80506938
