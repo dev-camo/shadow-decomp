@@ -269,7 +269,7 @@ class TryAgainAction : public IAction {
      * fn_80074470()->field_0x10 = 2, and calls fn_800A8CF4 on players. */
     TryAgainAction();
     /* Restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, resumes the message manager (fn_801FAAA4),
-     * unlocks stage action requests, and signals the try-again UI task to close via
+     * unlocks stage action requests, and marks the GiGameOver task finished via
      * fn_802E3B3C(). */
     ~TryAgainAction();
 
@@ -277,8 +277,8 @@ class TryAgainAction : public IAction {
      * requests action 10, and sets field_0x10 = 2. Otherwise indexes lbl_804C4A18[0x3B] unchecked
      * with lbl_8057D6A0.field_0xA8.field_0x4 (must be in 0..0x3A) and drives the try-again menu
      * (requires live sound manager from fn_80053164() for menu sounds). State 0 enters state 1
-     * whenever fn_802E3B64() returns true, including when allocating the UI task fails and leaves
-     * lbl_805F06F4 null (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate null). */
+     * whenever fn_802E3B64() returns true, including when allocating the GiGameOver task fails and
+     * leaves no instance (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate that). */
     virtual void fn_8017458C(); /* 0x802E5E0C */
 
     /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */
@@ -422,21 +422,6 @@ UnkStageManager_80177D14 *fn_80177D14(void);
 /* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
  * manager to be non-null). */
 void fn_80178778(UnkStageManager_80177D14 *manager);
-/* Marks the try-again UI task (lbl_805F06F4) as closing by setting bytes 0x3D and 0x3F if non-null
- * (USA 0x802E3AEC). */
-void fn_802E3AEC(void);
-/* Stores selection in byte 0x3C of the try-again UI task (lbl_805F06F4) if non-null
- * (USA 0x802E3B0C). */
-void fn_802E3B0C(bool selection);
-/* Returns byte 0x3F of the try-again UI task (lbl_805F06F4), or false if null (USA 0x802E3B20). */
-bool fn_802E3B20(void);
-/* Sets bit 0 of field_0x4 on the try-again UI task (lbl_805F06F4) and returns true, or false if
- * null (USA 0x802E3B3C). */
-bool fn_802E3B3C(void);
-/* Returns false if the try-again UI task (lbl_805F06F4) is already active. Otherwise takes the
- * creation path (attempting to allocate and start the 0x40-byte task) and returns true even if
- * allocation fails and leaves lbl_805F06F4 null (USA 0x802E3B64). */
-bool fn_802E3B64(void);
 }
 
 /* Global counter checked by StageAction::EndAction::fn_8017458C (USA .sbss 0x805EE194; meaning
