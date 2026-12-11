@@ -1,22 +1,12 @@
 #ifndef GAME_ADVREALMOVIE_H
 #define GAME_ADVREALMOVIE_H
 
+#include "Game/AdvBase.h"
 #include "boost/scoped_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 namespace AdvReal {
-
-/* AdvReal::AdvBase (class name from RTTI): 0x4-byte base class for advertise-mode phases
- * (constructor USA 0x802B5224, destructor USA 0x802B51DC). */
-class AdvBase {
-  public:
-    AdvBase();
-    virtual ~AdvBase();
-    virtual int UnkSlot1() = 0;
-    virtual int UnkSlot2() = 0;
-};
-CHECK_SIZEOF(AdvBase, 0x4);
 
 namespace Movie {
 

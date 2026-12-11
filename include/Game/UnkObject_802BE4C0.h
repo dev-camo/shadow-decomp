@@ -27,4 +27,8 @@ CHECK_SIZEOF(UnkObject_802BE4C0, 0x54);
 CHECK_SIZEOF(UnkObject_802BE4C0, 0xC);
 #endif
 
+extern "C" {
+void fn_802BE410(UnkObject_802BE4C0 *object);
+}
+
 #endif

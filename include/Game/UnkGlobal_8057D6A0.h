@@ -243,7 +243,8 @@ struct UnkGlobal_8057D6A0 {
     /* UnkObject_800BB74C::fn_801E51E4 copies it to the byte at 0x24 of an object that it clears
      * (meaning unknown). */
     /* 0x7C */ u8 field_0x7C;
-    /* 0x7D */ u8 field_0x7D[0x82 - 0x7D];
+    /* 0x7D */ u8 field_0x7D;
+    /* 0x7E */ u8 field_0x7E[0x82 - 0x7E];
     /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning
      * unknown). */
     /* 0x82 */ u8 field_0x82;

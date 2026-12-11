@@ -120,7 +120,6 @@ void *fn_80177F38(void);
  * field_0x88 and reaches its offset 0x18 (global 0x88-0xA3): it adds 1 to the first word and,
  * when its flag is false, to the next two as well, and updates the floats at record 0xC to 0x18
  * (behaviour from its body). The global declares those members one by one. */
-void fn_802BE410(UnkObject_802BE4C0 *object);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
 void fn_80336FF8(void *record, u8 flag);
