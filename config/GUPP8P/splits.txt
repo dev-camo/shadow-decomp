@@ -4221,6 +4221,14 @@ Game/ElecCircuitColli.cpp:
 	.sbss       start:0x805F1D98 end:0x805F1DA8
 	.sdata2     start:0x805FB0D8 end:0x805FB0F0
 
+Game/SetSeLoop.cpp:
+	.text       start:0x8033D3B8 end:0x8033DDD4
+	.rodata     start:0x80511950 end:0x80511A98
+	.data       start:0x8055E7C0 end:0x8055EA08
+	.sdata      start:0x805EE768 end:0x805EE7C8
+	.sbss       start:0x805F1DA8 end:0x805F1DB8
+	.sdata2     start:0x805FB0F0 end:0x805FB130
+
 Game/BossSonicControlRestart.cpp:
 	.text       start:0x8033E578 end:0x8033EA98
 	.ctors      start:0x804AB07C end:0x804AB080

@@ -2212,6 +2212,7 @@ config.libs = [
             Object(Matching, "Game/CloseWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitColli.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SetSeLoop.cpp", cflags=cflags_game_cpp),
             # Constructor temporary cleanup, rotation registers, and literal order still differ.
             # Constructor temporary cleanup and float literal pool order still differ.
             Object(NonMatching, "Game/ElecSmallCube.cpp", cflags=cflags_game_cpp),
