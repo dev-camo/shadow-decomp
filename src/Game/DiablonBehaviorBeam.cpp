@@ -81,23 +81,16 @@ void Beam::Update(float dt) {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::Beam>
+extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
 fn_802E625C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::Beam>(
+    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
         new Boss::Diablon::Behavior::Beam(diablon));
 }
 
-extern "C" void fn_802E6258(void) {}
-extern "C" void fn_802E6254(void) {}
+extern "C" void fn_802E6258(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_802E6254(Boss::Diablon::UnkExecuterState_802DA530 *) {}
 
-struct UnkDiablonBehaviorDesc_80507018 {
-    boost::shared_ptr<Boss::Diablon::Behavior::Beam> (*create)(
-        const boost::shared_ptr<Boss::Diablon::Diablon> &);
-    void (*fn1)(void);
-    void (*fn2)(void);
-};
-
-extern const UnkDiablonBehaviorDesc_80507018 lbl_80507018 = {
+const UnkDiablonBehaviorDesc_80501798 lbl_80507018 = {
     fn_802E625C,
     fn_802E6258,
     fn_802E6254,

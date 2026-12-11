@@ -70,23 +70,16 @@ void Wipe::Update(float dt) {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::Wipe>
+extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
 fn_802E6E6C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::Wipe>(
+    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
         new Boss::Diablon::Behavior::Wipe(diablon));
 }
 
-extern "C" void fn_802E6E68(void) {}
-extern "C" void fn_802E6E64(void) {}
+extern "C" void fn_802E6E68(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_802E6E64(Boss::Diablon::UnkExecuterState_802DA530 *) {}
 
-struct UnkDiablonBehaviorDesc_80507268 {
-    boost::shared_ptr<Boss::Diablon::Behavior::Wipe> (*create)(
-        const boost::shared_ptr<Boss::Diablon::Diablon> &);
-    void (*fn1)(void);
-    void (*fn2)(void);
-};
-
-extern const UnkDiablonBehaviorDesc_80507268 lbl_80507268 = {
+const UnkDiablonBehaviorDesc_80501798 lbl_80507268 = {
     fn_802E6E6C,
     fn_802E6E68,
     fn_802E6E64,

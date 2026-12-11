@@ -101,23 +101,16 @@ float Move::GetTargetProjection() {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::Move>
+extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
 fn_8031B9B8(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::Move>(
+    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
         new Boss::Diablon::Behavior::Move(diablon));
 }
 
-extern "C" void fn_8031B9B4(void) {}
-extern "C" void fn_8031B9B0(void) {}
+extern "C" void fn_8031B9B4(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_8031B9B0(Boss::Diablon::UnkExecuterState_802DA530 *) {}
 
-struct UnkDiablonBehaviorDesc_8050CCF0 {
-    boost::shared_ptr<Boss::Diablon::Behavior::Move> (*create)(
-        const boost::shared_ptr<Boss::Diablon::Diablon> &);
-    void (*fn1)(void);
-    void (*fn2)(void);
-};
-
-extern const UnkDiablonBehaviorDesc_8050CCF0 lbl_8050CCF0 = {
+const UnkDiablonBehaviorDesc_80501798 lbl_8050CCF0 = {
     fn_8031B9B8,
     fn_8031B9B4,
     fn_8031B9B0,
