@@ -17,6 +17,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
+#include <cstdint>
 
 /* The result type is CircusBall's placeholder for the result of fn_80169BB0: both results are
  * destroyed with the same weak pointer destructor (0x800767FC). */
@@ -185,7 +186,8 @@ void ElecBomb::UpdateModelMatrix() {
  * 24 words. Revisit when the original form of these part callbacks is found (the ElecSearchLight
  * callback has the same pattern). */
 static UnkModelPart_8015FA78 *fn_80263F38(UnkModelPart_8015FA78 *part, void *userData) {
-    u32 mask = reinterpret_cast<u32>(userData);
+    /* userData carries the bit mask, not a pointer. */
+    u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));
 
     if ((1 << part->field_0x8) & mask) {
         if (mask & 0x8000) {

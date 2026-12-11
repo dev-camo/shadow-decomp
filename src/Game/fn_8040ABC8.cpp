@@ -4,6 +4,7 @@
  * Method names marked "(name inferred)" are not original. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include <algorithm>
+#include <cstdint>
 #include <cstring>
 
 #include <dolphin/os.h>
@@ -12,8 +13,10 @@
 #include "Game/UnkTickSource_8040ABC8.h"
 
 /* Rounds value up to a multiple of the power-of-two alignment (name inferred). The behaviour comes
- * from its code; the parameter types are unverified, since its own unit is not decompiled. */
-u32 AlignUp(u32 value, u32 alignment);
+ * from its code; the parameter types are unverified, since its own unit is not decompiled. It
+ * aligns both sizes and addresses, so it takes std::uintptr_t, which is the same unsigned long as
+ * u32 here (the symbol is AlignUp__FUlUl). */
+std::uintptr_t AlignUp(std::uintptr_t value, std::uintptr_t alignment);
 
 namespace Sonicteam {
 namespace System {
@@ -121,7 +124,8 @@ void *Heap::AllocAligned(u32 alignment, u32 size) {
     u32 searchSize = alignment + blockSize;
     for (; (block = previous->next) != 0; previous = block) {
         if (block->size >= searchSize) {
-            u32 alignedData = AlignUp(reinterpret_cast<u32>(block + 1), alignment);
+            std::uintptr_t alignedData =
+                AlignUp(reinterpret_cast<std::uintptr_t>(block + 1), alignment);
             HeapBlock *allocated = reinterpret_cast<HeapBlock *>(alignedData) - 1;
             if (searchSize == block->size) {
                 if (allocated == block) {
