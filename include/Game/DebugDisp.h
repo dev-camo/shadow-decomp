@@ -45,27 +45,28 @@ void fn_802E0AA0(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E8
                  float arg2);
 /* The same with the fixed float (behaviour inferred). */
 void fn_802E0B58(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color);
-/* Creates a SonicteamUSA::System::DebugDispCylinder (class name from RTTI) at center with the
- * given rotation (radians), colour, flag (0 in the known callers), half length and radius and
- * queues it (behaviour inferred). */
+/* Creates a SonicteamUSA::System::DebugDispCylinder (Game/DebugDispCylinder.h) at center with the
+ * given rotation (radians), colour, rotation order (the order the cylinder hands to fn_8001E070
+ * when it is drawn; 0 in the known callers), half length and radius and queues it (behaviour
+ * inferred). */
 void fn_802E0B7C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
-                 const UnkDebugColor_802E0E84 &color, int arg3, float halfLength, float radius);
+                 const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius);
 /* Forwards to fn_802E0C88 (the same family as fn_802E0B7C) with the colour lbl_805F06D8 and arg2 as
  * its integer flag (behaviour inferred from the 0x28-byte wrapper; the original function name is
  * unknown). */
 void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2, float arg3,
                  float arg4);
-/* Forwards to fn_802E0B7C (a cylinder) with the colour lbl_805F06D8 and arg2 as its integer flag
- * (behaviour inferred from the 0x28-byte wrapper; the original function name is unknown). The
- * const reference parameters are inferred from ElecFan's range drawing, which matches the original
- * only with the centre and the rotation as temporaries of the call: with either or both bound to a
- * named const reference first (the forms a pointer parameter would need), or with both as named
- * objects, it differs in 10 stack offsets or is one to four instructions longer. Helicopter and
- * Tornado build the rotation as a temporary of the call too, but compile to the same code with the
+/* Forwards to fn_802E0B7C (a cylinder) with the colour lbl_805F06D8 and order as its rotation order
+ * (behaviour inferred from the 0x28-byte wrapper; the original function name is unknown). The const
+ * reference parameters are inferred from ElecFan's range drawing, which matches the original only
+ * with the centre and the rotation as temporaries of the call: with either or both bound to a named
+ * const reference first (the forms a pointer parameter would need), or with both as named objects,
+ * it differs in 10 stack offsets or is one to four instructions longer. Helicopter and Tornado
+ * build the rotation as a temporary of the call too, but compile to the same code with the
  * temporary bound to a named const reference, and the callers that pass named objects compile to
  * the same code with pointer parameters. fn_802E0B7C and fn_802E0D6C keep pointers: their known
  * callers pass named objects only. */
-void fn_802E0C60(const Fn8040Vector3 &center, const UnkRotation3 &rotation, int arg2,
+void fn_802E0C60(const Fn8040Vector3 &center, const UnkRotation3 &rotation, int order,
                  float halfLength, float radius);
 /* Forwards to fn_802E0D94 with the colour lbl_805F06D8; that function creates a
  * SonicteamUSA::System::DebugDispBox (Game/DebugDispBox.h) and queues it (behaviour inferred). The
