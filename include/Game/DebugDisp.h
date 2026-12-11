@@ -51,11 +51,13 @@ void fn_802E0B58(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E8
  * inferred). */
 void fn_802E0B7C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
                  const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius);
-/* Forwards to fn_802E0C88 (the same family as fn_802E0B7C) with the colour lbl_805F06D8 and arg2 as
- * its integer flag (behaviour inferred from the 0x28-byte wrapper; the original function name is
- * unknown). */
-void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2, float arg3,
-                 float arg4);
+/* Forwards to fn_802E0C88 with the colour lbl_805F06D8 (behaviour inferred from the 0x28-byte
+ * wrapper; the original function name is unknown). fn_802E0C88 creates a
+ * SonicteamUSA::System::DebugDispCapsule (Game/DebugDispCapsule.h) at position with the given
+ * rotation, rotation order (the order the capsule hands to fn_8001E070 when it is drawn), half
+ * length and radius and queues it. */
+void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int order,
+                 float halfLength, float radius);
 /* Forwards to fn_802E0B7C (a cylinder) with the colour lbl_805F06D8 and order as its rotation order
  * (behaviour inferred from the 0x28-byte wrapper; the original function name is unknown). The const
  * reference parameters are inferred from ElecFan's range drawing, which matches the original only
