@@ -4356,6 +4356,14 @@ Game/SetSeLoop.cpp:
 	.sbss       start:0x805F0D08 end:0x805F0D18
 	.sdata2     start:0x805FA080 end:0x805FA0C0
 
+Game/SetSeOneShot.cpp:
+	.text       start:0x8033CFF8 end:0x8033D79C
+	.rodata     start:0x80510980 end:0x80510AB8
+	.data       start:0x8055D900 end:0x8055DB30
+	.sdata      start:0x805ED718 end:0x805ED758
+	.sbss       start:0x805F0D18 end:0x805F0D28
+	.sdata2     start:0x805FA0C0 end:0x805FA0E8
+
 Game/BossSonicControlRestart.cpp:
 	.text       start:0x8033D79C end:0x8033DCBC
 	.ctors      start:0x804AA01C end:0x804AA020

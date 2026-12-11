@@ -1,0 +1,86 @@
+#ifndef GAME_SETSEONESHOT_H
+#define GAME_SETSEONESHOT_H
+
+#include "Game/CharaColliBase.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetCharInfo.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+/* The gadget parameters in the order of the descriptor's table (names from the table's strings
+ * and value labels). fn_800C9DBC copies them from the owner's record only when its parameter size
+ * is 0x18; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing else
+ * initialises them, so such an owner leaves them indeterminate after construction and unchanged
+ * by ResetFromOwner. */
+struct SetSeOneShotParams {
+    /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
+     * fn_801D54F4 receives only the low 16 bits. */
+    /* 0x00 */ u32 seId;
+    /* "TYPE": 0 "Type:OnlyOnce", 1 "Type:CallAgain". */
+    /* 0x04 */ s32 type;
+    /* "RangeType": 0 "Range:Sphare", 1 "Range:Box", 2 "Range:Capsule", 3 "Range:Cylinder", the
+     * order of the CharaColliBase range factory's values. */
+    /* 0x08 */ s32 rangeType;
+    /* "ColliParam0" to "ColliParam2": the radius of a sphere, capsule or cylinder, the half lengths
+     * of a box along x, y and z, and the half length of a capsule or cylinder (in "ColliParam2");
+     * the value labels give these names by range type. */
+    /* 0x0C */ float colliParam0;
+    /* 0x10 */ float colliParam1;
+    /* 0x14 */ float colliParam2;
+};
+CHECK_SIZEOF(SetSeOneShotParams, 0x18);
+
+/* SetSeOneShot (class name from RTTI; the gadget's descriptor is "SET_SE_ONESHOT"): a sound request
+ * made when characters are in a probe range (a sphere, box, capsule or cylinder by "RangeType").
+ * While the owner's com id is not 0 and its entry of fn_800CB69C's table is in state 1, an update
+ * only clears m_played. Otherwise the first character in the probe's hits whose weak reference
+ * still locks and whose character info's fn_80078B4C reports true ends the update:
+ * - "Type:OnlyOnce": passes "SEID" to fn_801D54F4 at the gadget's position, passes its owner to
+ *   fn_800C9B34 and sets Task flag 0x01.
+ * - "Type:CallAgain": passes "SEID" to fn_801D54F4 the same way only when m_played is clear, then
+ *   sets m_played.
+ * An update that finds no such character (or with another "TYPE") clears m_played. m_played is one
+ * latch for the whole gadget, not one per character: the first qualifying update after it clears
+ * makes a request, whichever character it finds. A character that enters while another is still
+ * qualifying gets no request, and a character that stays in the range gets another one after an
+ * update that clears the latch (one suppressed by the com id, or ResetFromOwner through
+ * ReadOwner). Both modes ignore fn_801D54F4's result: when no sound starts (for example for an id
+ * whose low 16 bits are 0xFFFF), "Type:CallAgain" still sets m_played and "Type:OnlyOnce" still
+ * reports its owner and finishes. The request has no owner key (fn_801D54F4 receives 0). Behaviour
+ * inferred; method names marked "(name inferred)" are not original. */
+class SetSeOneShot : public Gadget {
+  public:
+    SetSeOneShot(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~SetSeOneShot();
+    virtual void UpdateBody(float dt);
+    /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
+     * otherwise passes "ColliParam0", -2, "ColliParam1" and "ColliParam2" to the probe's SetSize;
+     * then calls the probe's UnkSlot26. */
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Creates the gadget under task layer 11 (name inferred). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Copies the owner's position and rotation into the character info, its com id into m_comId
+     * (fn_800C9E50) and its parameter block into m_params (only when the sizes match, see
+     * SetSeOneShotParams), and clears m_played (name inferred). Requires a character info and an
+     * owner with a record; on the copy path the record's 0x18 parameter bytes must be readable. */
+    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* Releases the probe and creates the one of "RangeType" (flags 0x50100), or none for another
+     * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
+     * probe without checking for one. */
+    void CreateCollision();
+
+    static const char *s_name;
+
+    /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x40 */ SetSeOneShotParams m_params;
+    /* 0x58 */ s32 m_comId; /* the owner's com id (fn_800C9E50) */
+    /* Set by "Type:CallAgain" after its request, whether or not a sound started; the gadget-wide
+     * latch described above (name inferred). */
+    /* 0x5C */ bool m_played;
+};
+CHECK_SIZEOF(SetSeOneShot, 0x60);
+
+#endif
