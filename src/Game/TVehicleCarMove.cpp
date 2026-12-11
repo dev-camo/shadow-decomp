@@ -4,13 +4,12 @@
  * as in Game/fn_8026EE9C.cpp). */
 /* Matching workaround: the unit's .rodata starts with the type names that TNumEdit.h and
  * CharaColliBaseCharInfo.h produce through their stand-in inline functions (see TNumEdit.h). The
- * three headers come first, in the order of what they put in the unit's .rodata: the TNumEdit
- * names, the axes (USA (GUPE8P) 0x804CE3C4), then the CharaColliBase names, as in HintRing.cpp.
- * The 0x1C zero bytes after the axes (0x804CE3E8) are not reproduced: the first 0xC of them are
- * the template that ToRwV3d below copies, which lands where ToRwV3d is defined, after the
- * CharaColliBase names; the other 0x10 come from a header object not identified (HintRing has the
- * same 0x1C after its axes). Revisit when the original inline functions, their real callers or
- * the header with the conversion are recovered. */
+ * headers come first, in the order of what they put in the unit's .rodata: the TNumEdit names,
+ * the axes (USA (GUPE8P) 0x804CE3C4), the template that ToRwV3d copies (ToRwV3d.h, at 0x804CE3E8,
+ * where the original has it), then the CharaColliBase names, as in HintRing.cpp. The 0x10 zero
+ * bytes after the template are not reproduced: they come from a header object not identified
+ * (HintRing has the same 0x1C zero bytes after its axes). Revisit when the original inline
+ * functions, their real callers or the header with the conversion are recovered. */
 /* Not matching, in the data: besides the .rodata offsets above, the original's .rodata, .data and
  * .sdata end with the type names, type records and tables of
  * Sonicteam::Gindows::Utility::VariableEditor::VariableBasic<float>, Sonicteam::Gindows::Object,
@@ -21,6 +20,7 @@
  * as for other files' copies the linker did not keep. */
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/ToRwV3d.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TVehicleCarMove.h"
 #include "Game/CharaColliBase.h"
@@ -323,24 +323,13 @@ static inline float Smooth(float current, float target, float rate) {
     return target + difference * rate / (rate + 1.0f);
 }
 
-/* The vector as an RwV3d (name inferred).
- * Matching workaround: this is an inline function that returns an aggregate built with an
- * initializer list. fn_801BDFA8 (USA (GUPE8P) 0x801BDFC8) and fn_801BBFB0 (0x801BBFF4) build their
- * converted vectors from one zero template in .rodata (0x804CE3E8), copied before the components
- * are stored and then copied into the named vector; an initializer list at each use gives a
- * template for each (measured). Revisit when the original conversion is identified. */
-static inline RwV3d ToRwV3d(const Fn8040Vector3 &vector) {
-    RwV3d result = {vector.x, vector.y, vector.z};
-    return result;
-}
-
 /* Not matching (142 of the 482 instruction words differ in USA (GUPE8P)), for three reasons:
  * - the general registers of the body pointer and the two matrices are given in another order
  *   (an order change of the allocator fixes 8 of the 9 values that differ);
  * - the original passes the result of RwFrameGetLTM through r0 and sets up the frame argument
  *   before the null test in the body-model loop; this build moves it directly;
- * - the .rodata offsets after 0x58 differ by 0x10: the 0x1C zero bytes after the axes are not
- *   reproduced (see the include comment at the top of the file).
+ * - the .rodata offsets after 0x64 differ by 0x10: the last 0x10 of the 0x1C zero bytes after the
+ *   axes are not reproduced (see the include comment at the top of the file).
  * Locals for the LTM, the clump, the frame and the matrix, a model pointer and other declaration
  * orders did not change the first two. */
 void TVehicleCarMove::fn_801BDFA8() {
