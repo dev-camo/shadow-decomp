@@ -29,11 +29,12 @@ CHECK_SIZEOF(DebugDispBase, 0x8);
 
 /* The model clumps that the shapes draw (placeholder names; set elsewhere, and the shapes do not
  * check them for null): lbl_805F06DC for DebugDispSphere, lbl_805F06E0 for DebugDispBox and
- * lbl_805F06E4 for DebugDispCylinder. The other shapes draw lbl_805F06E4 and the clump after it
- * (USA (GUPE8P) 0x805F06E8). */
+ * lbl_805F06E4 for DebugDispCylinder (which DebugDispLine draws too) and lbl_805F06E8 for
+ * DebugDispCapsule. */
 extern RpClump *lbl_805F06DC;
 extern RpClump *lbl_805F06E0;
 extern RpClump *lbl_805F06E4;
+extern RpClump *lbl_805F06E8;
 
 /* The colour as an RwRGBA: the first byte is the alpha, the other three red, green and blue (name
  * inferred; the shapes store the first byte last, in the alpha of the RwRGBA they pass to

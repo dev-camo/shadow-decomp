@@ -4215,6 +4215,7 @@ config.libs = [
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossForceClear.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/DebugDispCapsule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispCylinder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispSphere.cpp", cflags=cflags_game_cpp),
