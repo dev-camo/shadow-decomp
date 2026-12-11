@@ -571,18 +571,25 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
  * different instruction): the original keeps this in r30 and the volume in r31, the other way
  * round from this build; it also sign-extends the volume at another place and loads the timer
  * and 0.0f in the other order. One volume variable for all the sounds, the comparisons swapped
- * and an inline sound helper did not change it. */
+ * and an inline sound helper did not change it.
+ *
+ * Each looped sound's owner key is this car's address plus the sound id (USA (GUPE8P) 0x801BDAB4
+ * adds 0x202C to this), so each car keeps its own slot for an id. The sound manager
+ * only stores and compares the key (see fn_801D53C4), and the sums lie past the end of the 0x2F0
+ * byte object, so they are formed as 32-bit integers (the target's pointer width) and never as
+ * object pointers. */
 void TVehicleCarMove::fn_801BDA84() {
     if (m_bodies[0].field_0x0 == 2 && m_bodies[0].field_0x54.field_0x8 != 0) {
-        fn_801D53C4(fn_80053164(), 0x202C, 0, reinterpret_cast<const char *>(this) + 0x202C, 2, 0,
-                    5);
+        fn_801D53C4(fn_80053164(), 0x202C, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x202C), 2, 0, 5);
     }
     if (m_bodies[0].field_0x6C.field_0x0 != 0.0f && m_bodies[0].field_0x0 == 2) {
         int volume = 80.0f * (m_bodies[0].field_0x6C.field_0x0 / 60.0f) + 47.0f;
         if (volume > 127) {
             volume = 127;
         }
-        fn_801D53C4(fn_80053164(), 0x203B, 0, reinterpret_cast<const char *>(this) + 0x203B, 2,
+        fn_801D53C4(fn_80053164(), 0x203B, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x203B), 2,
                     static_cast<s8>(volume), 3);
     }
     if (field_0x23C.field_0x14 != 0) {
@@ -600,20 +607,24 @@ void TVehicleCarMove::fn_801BDA84() {
             }
             switch (m_index) {
             case 0:
-                fn_801D53C4(fn_80053164(), 0x2034, 0, reinterpret_cast<const char *>(this) + 0x2034,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2034, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2034), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             case 1:
-                fn_801D53C4(fn_80053164(), 0x2031, 0, reinterpret_cast<const char *>(this) + 0x2031,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2031, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2031), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             case 2:
-                fn_801D53C4(fn_80053164(), 0x2037, 0, reinterpret_cast<const char *>(this) + 0x2037,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2037, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2037), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             case 3:
-                fn_801D53C4(fn_80053164(), 0x203F, 0, reinterpret_cast<const char *>(this) + 0x203F,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x203F, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x203F), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             }
         }
@@ -627,20 +638,24 @@ void TVehicleCarMove::fn_801BDA84() {
             }
             switch (m_index) {
             case 0:
-                fn_801D53C4(fn_80053164(), 0x2036, 0, reinterpret_cast<const char *>(this) + 0x2036,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2036, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2036), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             case 1:
-                fn_801D53C4(fn_80053164(), 0x2033, 0, reinterpret_cast<const char *>(this) + 0x2033,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2033, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2033), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             case 2:
-                fn_801D53C4(fn_80053164(), 0x2039, 0, reinterpret_cast<const char *>(this) + 0x2039,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2039, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2039), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             case 3:
-                fn_801D53C4(fn_80053164(), 0x2041, 0, reinterpret_cast<const char *>(this) + 0x2041,
-                            2, static_cast<s8>(volume), 3);
+                fn_801D53C4(fn_80053164(), 0x2041, 0,
+                            reinterpret_cast<const void *>(reinterpret_cast<u32>(this) + 0x2041), 2,
+                            static_cast<s8>(volume), 3);
                 break;
             }
         }
