@@ -1245,7 +1245,7 @@ static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
         }
         if (index == 1) {
             Fn8040Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
-            fn_8040BAC4(&frame, &motion->m_owner->field_0x198);
+            fn_8040BAC4(&frame, motion->m_owner->field_0x198);
             fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
             fn_8040B884(&frame, motion->m_owner->m_rotation.x);
             fn_8040B848(&frame, motion->m_owner->m_rotation.y);
@@ -1254,7 +1254,7 @@ static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
                         &frame, 1.4f, 0.5f, 1.35103f);
         } else {
             Fn8040Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
-            fn_8040BAC4(&frame, &motion->m_owner->field_0x198);
+            fn_8040BAC4(&frame, motion->m_owner->field_0x198);
             fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
             fn_8040B884(&frame, motion->m_owner->m_rotation.x);
             fn_8040B848(&frame, motion->m_owner->m_rotation.y);
@@ -1263,7 +1263,7 @@ static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
                         &frame, 1.4f, 0.5f, 1.35103f);
             Fn8040Matrix34 scale(lbl_805E0720);
             fn_8040B720(&scale, 1.0f, 1.0f, 1.2f * record.field_0xD0);
-            fn_8040BAC4(&record.field_0x0[2], &scale);
+            fn_8040BAC4(&record.field_0x0[2], scale);
         }
         Fn8040Matrix34 current;
         fn_80016370(&current, data->matrix);
@@ -1386,19 +1386,18 @@ static void fn_800B1ED8(MotionNodeCallbackData *data) {
     fn_800B1FB0(data, 0);
 }
 
-/* Stores in result from turned by weight towards to: a copy of to for a weight of 1 or more,
- * otherwise a rotation interpolated between from's and to's (behaviour inferred; the translation
- * of the result is not set). */
-static void fn_800B1D34(Fn8040Matrix34 *result, Fn8040Matrix34 *from, Fn8040Matrix34 *to,
-                        float weight) {
+/* Returns from turned by weight towards to: a copy of to for a weight of 1 or more, otherwise a
+ * rotation interpolated between from's and to's with a zero translation (behaviour inferred). The
+ * matrix is returned by value (inferred): the original passes its return slot straight to
+ * fn_8040B228, and fn_800B1838 assigns the result to its matrix through a call temporary. */
+static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float weight) {
     if (weight >= 1.0f) {
-        fn_8040C148(result, to);
-        return;
+        return *to;
     }
     Fn8040Vector4 toTemporary;
     fn_8040C55C(&toTemporary, to);
     Fn8040Vector4 rotationTo;
-    fn_8007A34C(&rotationTo, &toTemporary);
+    fn_8007A34C(&rotationTo, toTemporary);
     Fn8040Vector3 up;
     up = *from * Fn8040Vector3(0.0f, 1.0f, 0.0f);
     Fn8040Vector3 back;
@@ -1411,10 +1410,10 @@ static void fn_800B1D34(Fn8040Matrix34 *result, Fn8040Matrix34 *from, Fn8040Matr
     Fn8040Vector4 fromTemporary;
     fn_8040C55C(&fromTemporary, &matrix);
     Fn8040Vector4 rotationFrom;
-    fn_8007A34C(&rotationFrom, &fromTemporary);
+    fn_8007A34C(&rotationFrom, fromTemporary);
     Fn8040Vector4 rotation2;
     fn_8040C3EC(&rotation2, &rotationFrom, &rotationTo, weight);
-    fn_8040B228(result, &rotation2);
+    return fn_8040B228(&rotation2);
 }
 
 /* The node callback of node 0x1C (behaviour inferred): turns the node towards the owner's target
@@ -1442,9 +1441,7 @@ static void fn_800B1B1C(MotionNodeCallbackData *data) {
             fn_8040B848(&turn, rotation.y);
             fn_8040B884(&turn, rotation.x);
             fn_8040B80C(&turn, rotation.z);
-            Fn8040Matrix34 turned;
-            fn_800B1D34(&turned, &matrix, &turn, motion->field_0x490[1].field_0xD0);
-            matrix = turned;
+            matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[1].field_0xD0);
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);
@@ -1480,9 +1477,7 @@ static void fn_800B1838(MotionNodeCallbackData *data) {
         fn_8040B848(&turn, rotation.y);
         fn_8040B884(&turn, rotation.x);
         fn_8040B80C(&turn, rotation.z);
-        Fn8040Matrix34 turned;
-        fn_800B1D34(&turned, &matrix, &turn, motion->field_0x490[0].field_0xD0);
-        matrix = turned;
+        matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[0].field_0xD0);
     }
     fn_8040FA20(&matrix, position);
     fn_800163F4(data->matrix, &matrix);
@@ -1562,8 +1557,8 @@ UnkRotation_800B1618::UnkRotation_800B1618() {
 
 /* Turns the node's rotation towards the owner's target, within limits, while bit 1 of the motion's
  * flags is set and the target object reports one (slot 2), and back towards the rest pose
- * otherwise, at most by a rate per second (behaviour inferred). Not matching: the original stores
- * the (0, 0, -1) vector before it calls fn_8040B228 and places its locals in other stack slots. */
+ * otherwise, at most by a rate per second (behaviour inferred). Not matching: the original places
+ * its locals in other stack slots. */
 void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Fn8040Vector2 angles(0.0f, 0.0f);
@@ -1589,16 +1584,14 @@ void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
         fn_8040B884(&turn, angles.x);
         Fn8040Vector4 targetTemporary;
         fn_8040C55C(&targetTemporary, &turn);
-        fn_8007A34C(&target, &targetTemporary);
+        fn_8007A34C(&target, targetTemporary);
         rate = 200.0f * (lbl_805FAD38 / 180.0f);
     } else {
         fn_8040E988(&angles);
         fn_8040C908(&target);
         rate = 400.0f * (lbl_805FAD38 / 180.0f);
     }
-    Fn8040Matrix34 current;
-    fn_8040B228(&current, &field_0x0);
-    Fn8040Vector3 back(current * Fn8040Vector3(0.0f, 0.0f, -1.0f));
+    Fn8040Vector3 back(fn_8040B228(&field_0x0) * Fn8040Vector3(0.0f, 0.0f, -1.0f));
     Fn8040Vector3 goal(0.0f, 0.0f, -1.0f);
     goal = fn_8040D118(goal, angles.x);
     goal = fn_8040D0AC(goal, angles.y);
@@ -1615,7 +1608,7 @@ void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
     }
     Fn8040Vector4 rotation;
     fn_8040C3EC(&rotation, &field_0x0, &target, t);
-    fn_8007A34C(&field_0x0, &rotation);
+    fn_8007A34C(&field_0x0, rotation);
     fn_8040B8C0(&matrix, &field_0x0);
     fn_800163F4(data->matrix, &matrix);
 }

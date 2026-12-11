@@ -255,11 +255,8 @@ void Executer::fn_800A7700() {
         }
     }
 
-    const Fn8040Vector4 &rotation = fn_800934FC(m_player->field_0xF4);
-    fn_8007A34C(&m_player->field_0x10C, &rotation);
-    Fn8040Matrix34 matrix;
-    fn_8040B228(&matrix, &m_player->field_0x10C);
-    m_player->field_0x11C = matrix;
+    fn_8007A34C(&m_player->field_0x10C, fn_800934FC(m_player->field_0xF4));
+    m_player->field_0x11C = fn_8040B228(&m_player->field_0x10C);
     m_player->field_0x14C = fn_8040BEF8(&m_player->field_0x11C);
     fn_8040CE60(&m_player->field_0x100);
 

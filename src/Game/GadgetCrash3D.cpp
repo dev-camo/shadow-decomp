@@ -566,7 +566,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vecto
     }
     fn_8040B790(&matrix, m_scale);
     const Fn8040Matrix34 &frameMatrix = fn_800635A4(&frame->modelling);
-    fn_8040BAC4(&matrix, &frameMatrix);
+    fn_8040BAC4(&matrix, frameMatrix);
     Fn8040Vector3 point(0.0f, 0.0f, 0.0f);
     m_position = matrix * point;
     m_rotation = *rotation;

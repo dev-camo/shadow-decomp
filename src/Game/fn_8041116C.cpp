@@ -166,14 +166,14 @@ void fn_80411634(Fn8040Matrix34 *result, const Fn8040Matrix34 *base, const Fn804
         if (base != 0) {
             fn_8040C148(fn_80411700(lbl_805F13A8), base);
         }
-        fn_8040BAC4(&lbl_805F13A8->matrices[lbl_805F13A8->top], other);
+        fn_8040BAC4(&lbl_805F13A8->matrices[lbl_805F13A8->top], *other);
         fn_8040C148(result, fn_80411700(lbl_805F13A8));
         fn_8040C244(lbl_805F13A8);
     } else {
         if (base != 0) {
             fn_8040C148(fn_80411700(lbl_805F13A8), base);
         }
-        fn_8040BAC4(&lbl_805F13A8->matrices[lbl_805F13A8->top], other);
+        fn_8040BAC4(&lbl_805F13A8->matrices[lbl_805F13A8->top], *other);
     }
 }
 

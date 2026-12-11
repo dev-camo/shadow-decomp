@@ -250,7 +250,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
     }
     Fn8040Vector4 currentTemporary;
     fn_8040C55C(&currentTemporary, &current);
-    fn_8007A34C(&currentRotation, &currentTemporary);
+    fn_8007A34C(&currentRotation, currentTemporary);
     float currentScaleX = std::sqrt(current.values[2][0] * current.values[2][0] +
                                     (current.values[0][0] * current.values[0][0] +
                                      current.values[1][0] * current.values[1][0]));
@@ -311,7 +311,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
             float t = m_interval / m_accumulatedTime;
             Fn8040Vector4 previousTemporary;
             fn_8040C55C(&previousTemporary, previous);
-            fn_8007A34C(&previousRotation, &previousTemporary);
+            fn_8007A34C(&previousRotation, previousTemporary);
             scale.x = std::sqrt(previous->values[2][0] * previous->values[2][0] +
                                 (previous->values[0][0] * previous->values[0][0] +
                                  previous->values[1][0] * previous->values[1][0]));
@@ -323,9 +323,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
                                  previous->values[1][2] * previous->values[1][2]));
             Fn8040Vector4 rotation;
             fn_8040C3EC(&rotation, &previousRotation, &currentRotation, t);
-            Fn8040Matrix34 transform;
-            fn_8040B228(&transform, &rotation);
-            fn_8040C148(&unit->m_transform, &transform);
+            unit->m_transform = fn_8040B228(&rotation);
             float previousWeight = 1.0f - t;
             unit->m_transform.values[0][3] =
                 previousWeight * previous->values[0][3] + t * current.values[0][3];
