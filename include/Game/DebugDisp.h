@@ -68,11 +68,11 @@ void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, in
 void fn_802E0C60(const Fn8040Vector3 &center, const UnkRotation3 &rotation, int arg2,
                  float halfLength, float radius);
 /* Forwards to fn_802E0D94 with the colour lbl_805F06D8; that function creates a
- * SonicteamUSA::System::DebugDispBox (class name from RTTI) and queues it (behaviour inferred). The
- * ELEC_BAR gadget passes the centre, half sizes and rotation of the box its bars move in; arg3 is 0
- * there and not understood. */
+ * SonicteamUSA::System::DebugDispBox (Game/DebugDispBox.h) and queues it (behaviour inferred). The
+ * ELEC_BAR gadget passes the centre, half sizes and rotation of the box its bars move in, and 0 as
+ * order, the rotation order the box hands to fn_8001E070 when it is drawn. */
 void fn_802E0E5C(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                 const UnkRotation3 *rotation, int arg3);
+                 const UnkRotation3 *rotation, int order);
 /* Draws three lines through center with fn_802E0B58 and the colour lbl_805F06D8, along the x, the
  * y and the z axis, each from center - halfLength to center + halfLength on its axis (behaviour
  * inferred from its body; the const pointer spelling is inferred). */
