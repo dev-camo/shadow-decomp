@@ -12,13 +12,47 @@
 #include "Game/UnkSound_801D9888.h"
 
 /* The system sounds that keep playing while the sounds are paused in mode 1 (bit 0 of the
- * manager's field_0x14). The tests against this table and the next are written out at each use:
- * the original has no out-of-line function for them. */
+ * manager's field_0x14). */
 static const u16 lbl_804D04E0[6] = {0xE000, 0xE001, 0xE002, 0xE003, 0xE004, 0xE005};
 
 /* The system sounds that can still start while bit 1 of the manager's field_0x14 is set. */
 static u16 lbl_8053CE00[10] = {0xE000, 0xE001, 0xE002, 0xE003, 0xE004,
                                0xE005, 0xE006, 0xE007, 0xE008, 0xE009};
+
+/* Whether sound id keeps playing while the sounds are paused (name inferred): every sound while
+ * bit 0 of field_0x14 is clear, otherwise only the system sounds of lbl_804D04E0. The original
+ * expands it at each use and keeps no out-of-line copy. */
+static inline bool KeepsPlayingWhilePaused(UnkSoundManager_80053164 *manager, u16 id) {
+    if (!manager->field_0x14.Test(0)) {
+        return true;
+    }
+    if ((u32)(id >> 12) != 0xE) {
+        return false;
+    }
+    for (int i = 0; i < 6; i++) {
+        if (id == lbl_804D04E0[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Whether sound id may start (name inferred): every sound while bit 1 of field_0x14 is clear,
+ * otherwise only the system sounds of lbl_8053CE00. Expanded at each use like the test above. */
+static inline bool CanStart(UnkSoundManager_80053164 *manager, u16 id) {
+    if (!manager->field_0x14.Test(1)) {
+        return true;
+    }
+    if ((u32)(id >> 12) != 0xE) {
+        return false;
+    }
+    for (int i = 0; i < 10; i++) {
+        if (id == lbl_8053CE00[i]) {
+            return true;
+        }
+    }
+    return false;
+}
 
 /* The pans that fn_801D5300 gives its sound, taking the first two entries in turn. */
 static s8 lbl_8053CE14[14] = {-64, 64, -64, -64, 64, 64, -64, -64, 64, 64, -64, -64, 64, 64};
@@ -189,22 +223,7 @@ void fn_801D5ED0(UnkSoundManager_80053164 *manager) {
 
         if (manager->field_0x10 == 1) {
             const u16 id = sound->field_0x12;
-            bool allowed;
-            if (!manager->field_0x14.Test(0)) {
-                allowed = true;
-            } else if ((u32)(id >> 12) != 0xE) {
-                allowed = false;
-            } else {
-                for (int j = 0; j < 6; j++) {
-                    if (id == lbl_804D04E0[j]) {
-                        allowed = true;
-                        goto checked1;
-                    }
-                }
-                allowed = false;
-            }
-        checked1:
-            if (!allowed) {
+            if (!KeepsPlayingWhilePaused(manager, id)) {
                 sound++;
                 continue;
             }
@@ -212,22 +231,7 @@ void fn_801D5ED0(UnkSoundManager_80053164 *manager) {
 
         if (manager->field_0x14.Test(1)) {
             const u16 id = sound->field_0x12;
-            bool allowed;
-            if (!manager->field_0x14.Test(1)) {
-                allowed = true;
-            } else if ((u32)(id >> 12) != 0xE) {
-                allowed = false;
-            } else {
-                for (int j = 0; j < 10; j++) {
-                    if (id == lbl_8053CE00[j]) {
-                        allowed = true;
-                        goto checked2;
-                    }
-                }
-                allowed = false;
-            }
-        checked2:
-            if (!allowed && (sound->field_0xC > 10 || sound->field_0xC < 0)) {
+            if (!CanStart(manager, id) && (sound->field_0xC > 10 || sound->field_0xC < 0)) {
                 sound->field_0xC = 10;
             }
         }
@@ -305,22 +309,7 @@ void fn_801D5D10(UnkSoundManager_80053164 *manager, s8 high, s8 low, s8 arg3, s8
 UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
                                const Fn8040Vector3 *position) {
     UnkSound_801D9888 *sound;
-    bool allowed;
-    if (!manager->field_0x14.Test(1)) {
-        allowed = true;
-    } else if ((u32)(id >> 12) != 0xE) {
-        allowed = false;
-    } else {
-        for (int i = 0; i < 10; i++) {
-            if (id == lbl_8053CE00[i]) {
-                allowed = true;
-                goto checked;
-            }
-        }
-        allowed = false;
-    }
-checked:
-    if (!allowed) {
+    if (!CanStart(manager, id)) {
         return 0;
     }
 
@@ -359,22 +348,7 @@ checked:
 }
 
 UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner) {
-    bool allowed;
-    if (!manager->field_0x14.Test(1)) {
-        allowed = true;
-    } else if ((u32)(id >> 12) != 0xE) {
-        allowed = false;
-    } else {
-        for (int j = 0; j < 10; j++) {
-            if (id == lbl_8053CE00[j]) {
-                allowed = true;
-                goto checked;
-            }
-        }
-        allowed = false;
-    }
-checked:
-    if (!allowed) {
+    if (!CanStart(manager, id)) {
         return 0;
     }
 
@@ -498,38 +472,8 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
                 replaced->field_0x6 = -127;
             } else if (manager->field_0x10 == 1) {
                 const u16 replacedId = replaced->field_0x12;
-                bool replacedAllowed;
-                if (!manager->field_0x14.Test(0)) {
-                    replacedAllowed = true;
-                } else if ((u32)(replacedId >> 12) != 0xE) {
-                    replacedAllowed = false;
-                } else {
-                    for (int j = 0; j < 6; j++) {
-                        if (replacedId == lbl_804D04E0[j]) {
-                            replacedAllowed = true;
-                            goto checked3;
-                        }
-                    }
-                    replacedAllowed = false;
-                }
-            checked3:
-                if (!replacedAllowed) {
-                    bool allowed;
-                    if (!manager->field_0x14.Test(0)) {
-                        allowed = true;
-                    } else if ((u32)(id >> 12) != 0xE) {
-                        allowed = false;
-                    } else {
-                        for (int j = 0; j < 6; j++) {
-                            if (id == lbl_804D04E0[j]) {
-                                allowed = true;
-                                goto checked4;
-                            }
-                        }
-                        allowed = false;
-                    }
-                checked4:
-                    if (allowed == true) {
+                if (!KeepsPlayingWhilePaused(manager, replacedId)) {
+                    if (KeepsPlayingWhilePaused(manager, id) == true) {
                         replaced->field_0x6 = -127;
                     }
                 }
@@ -735,22 +679,7 @@ void fn_801D4FBC(UnkSoundManager_80053164 *manager, int mode) {
 
         if (manager->field_0x10 != 2) {
             const u16 id = sound->field_0x12;
-            bool allowed;
-            if (!manager->field_0x14.Test(0)) {
-                allowed = true;
-            } else if ((u32)(id >> 12) != 0xE) {
-                allowed = false;
-            } else {
-                for (int j = 0; j < 6; j++) {
-                    if (id == lbl_804D04E0[j]) {
-                        allowed = true;
-                        goto checked;
-                    }
-                }
-                allowed = false;
-            }
-        checked:
-            if (allowed == true) {
+            if (KeepsPlayingWhilePaused(manager, id) == true) {
                 continue;
             }
         }
@@ -771,22 +700,7 @@ void fn_801D4EA0(UnkSoundManager_80053164 *manager) {
 
         if (manager->field_0x10 != 2) {
             const u16 id = sound->field_0x12;
-            bool allowed;
-            if (!manager->field_0x14.Test(0)) {
-                allowed = true;
-            } else if ((u32)(id >> 12) != 0xE) {
-                allowed = false;
-            } else {
-                for (int j = 0; j < 6; j++) {
-                    if (id == lbl_804D04E0[j]) {
-                        allowed = true;
-                        goto checked;
-                    }
-                }
-                allowed = false;
-            }
-        checked:
-            if (allowed == true) {
+            if (KeepsPlayingWhilePaused(manager, id) == true) {
                 continue;
             }
         }
