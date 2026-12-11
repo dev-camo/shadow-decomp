@@ -65,13 +65,12 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::BehaviorBase, 0x14);
 
 extern "C" {
 /* Broadcasts action to Diablon's parts tree through ctrl (behaviour from 0x802D9E4C). */
-void fn_802D9E4C(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl,
-                 const Boss::Diablon::Parts::Action &action);
+void fn_802D9E4C(Boss::Diablon::Executer *ctrl, const Boss::Diablon::Parts::Action &action);
 /* Inspects Diablon's active behavior slot through ctrl and returns an s32 behavior id
  * (behaviour from 0x802D9E78; requires non-null ctrl). */
-s32 fn_802D9E78(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl);
+s32 fn_802D9E78(Boss::Diablon::Executer *ctrl);
 /* Requests a Diablon behavior transition through ctrl (behaviour from 0x802D9ED8). */
-void fn_802D9ED8(Boss::Diablon::UnkDiablonCtrl_802D9E4C *ctrl,
+void fn_802D9ED8(Boss::Diablon::Executer *ctrl,
                  const Boss::Diablon::Behavior::InitializeArgs &args);
 }
 

@@ -3,6 +3,7 @@
 
 #include "Game/PlayerBase.h"
 #include "boost/scoped_ptr.hpp"
+#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -101,5 +102,13 @@ CHECK_SIZEOF(Npc, 0x294);
 
 } // namespace Npc
 } // namespace Player
+
+/* Creates a Player::Npc::BossSonic::BossSonic (0x29C bytes, through fn_802944D4) for character.
+ * When that succeeds it registers the NPC with fn_8006F754's manager (fn_80074D94), passes an
+ * InitializeArgs of type 2 to the controller at 0x224 and calls fn_800A871C with 1 on the object
+ * that fn_8006F8D0 returns for it. Returns the NPC as a weak character pointer (behaviour
+ * inferred from 0x80293C98). The parameter type is inferred from the only caller, in
+ * DiablonSetData.cpp; a const reference and a by-value parameter look the same there. */
+extern "C" boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &character);
 
 #endif

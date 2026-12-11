@@ -1,0 +1,198 @@
+/* The gadget that places the Diablon boss (descriptor name "Diablon"). Its task, the unnamed
+ * class DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1
+ * are ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC
+ * that the boss targets. The descriptor's first hook registers "enemy/boss/diablon.one" under
+ * key 0x16, creates launcher 1 and adds a reference to entry 0 of fn_80078C88's manager; the
+ * second hook undoes the three (behaviour inferred). The file name comes from the RTTI name
+ * "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also keeps the weak copies of the
+ * boost::weak_ptr<Boss::Diablon::Diablon> and boost::shared_ptr<Boss::Diablon::Diablon> members
+ * it uses. Method names marked "(name inferred)" are not original. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
+#include "Game/CharInfo.h"
+#include "Game/Diablon.h"
+#include "Game/DiablonController.h"
+#include "Game/DiablonExecuter.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetTypeInfo.h"
+#include "Game/Npc.h"
+#include "Game/PJSLauncher.h"
+#include "Game/PlayerCommands.h"
+#include "Game/ResourceOneFile.h"
+#include "Game/Task.h"
+#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80014B90.h"
+#include "Game/UnkManager_8006F754.h"
+#include "Game/UnkManager_80078C88.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include "layout_check.h"
+
+/* The gadget type's name, which the boss character also gets (placeholder name). The descriptor
+ * copies it in a static initializer. */
+const char *lbl_805EC460 = "Diablon";
+
+namespace {
+
+class DiablonSet : public Gadget {
+  public:
+    DiablonSet(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~DiablonSet();
+    /* In state 0, once IsResourceReady is true, creates the boss, then the BossSonic NPC when
+     * it is needed, and moves to state 1, which does nothing. */
+    virtual void UpdateBody(float dt);
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Creates the gadget under task layer 14 (name inferred). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    /* True when fn_80012408 reports state 3 for key 0x16, which it asks twice, and PJS launcher
+     * 1 has its file data (name inferred). */
+    static bool IsResourceReady();
+
+    /* When the boss still exists, marks its Controller and Executer tasks finished (each only
+     * when it is set) and forgets the boss (name inferred). */
+    void FinishDiablon();
+    /* When no boss exists yet, creates one under this task with resource key 0x16 and the
+     * parameter table of the stage, names it, keeps it in m_diablon and, when the gadget has an
+     * owner, gives it the owner's position and rotation. The factory's result is used without a
+     * check (name inferred). */
+    void CreateDiablon();
+    /* When no character 13 exists, creates a BossSonic NPC for the boss, makes it the boss's
+     * field_0x78 and sends it ShowCommand(0, 4). The boss and the new NPC are dereferenced
+     * without a check, so both must exist; the command is sent even when its allocation fails
+     * (name inferred). */
+    void CreateBossSonic();
+
+    /* 0x30 */ s32 m_state;
+    /* 0x34 */ boost::weak_ptr<Boss::Diablon::Diablon> m_diablon;
+    /* Never accessed by this file; the factory allocates 0x40 bytes. */
+    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
+};
+CHECK_SIZEOF(DiablonSet, 0x40);
+
+} // namespace
+
+/* The registration request is freed again at once, so the task holds no record afterwards. */
+DiablonSet::DiablonSet(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+    m_name = "DiablonSet";
+    m_state = 0;
+    fn_8025D1C4(fn_80014B90(), this, 0, "Diablon");
+    fn_8025D144(fn_80014B90(), this);
+}
+
+/* Releases the owner without clearing m_owner, so Gadget's destructor releases it again. */
+DiablonSet::~DiablonSet() {
+    if (m_owner != 0) {
+        fn_800C9BE8(m_owner);
+    }
+    FinishDiablon();
+}
+
+void DiablonSet::UpdateBody(float) {
+    switch (m_state) {
+    case 0:
+        if (IsResourceReady()) {
+            CreateDiablon();
+            CreateBossSonic();
+            m_state++;
+        }
+        break;
+    }
+}
+
+void DiablonSet::ResetFromOwner(UnkGadgetOwner_800C9CD0 *) {}
+
+bool DiablonSet::IsResourceReady() {
+    if (fn_80012408(fn_800122D4(), 0x16) != 3) {
+        return false;
+    }
+    if (fn_80012408(fn_800122D4(), 0x16) != 3) {
+        return false;
+    }
+    if (!fn_801D2C64(1)) {
+        return false;
+    }
+    return true;
+}
+
+void DiablonSet::CreateBossSonic() {
+    boost::weak_ptr<CharInfo> character = fn_8007488C(fn_8006F754(), 13);
+
+    if (character.expired()) {
+        boost::shared_ptr<CharInfo> sonic = fn_80293C98(m_diablon.lock()).lock();
+        m_diablon.lock()->field_0x78 = sonic;
+        sonic->fn_801DC980(new Player::Npc::ShowCommand(0, 4));
+    }
+}
+
+/* Stage 0x263 takes the first table, 0x265 the second and every other stage the third (the
+ * stage word is lbl_8057D6A0.field_0xA8.field_0x0). */
+void DiablonSet::CreateDiablon() {
+    if (m_diablon.expired()) {
+        const Boss::Diablon::UnkDiablonParams_80558710 *params;
+        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        case 0x263:
+            params = &lbl_80558710;
+            break;
+        case 0x265:
+            params = &lbl_805587F4;
+            break;
+        default:
+            params = &lbl_805588D8;
+            break;
+        }
+
+        /* Declared and then assigned: the original default-constructs the pointer and assigns
+         * the factory's result to it, which initializing it with the result does not do. */
+        boost::shared_ptr<Boss::Diablon::Diablon> diablon;
+        diablon = fn_802D9B18(this, 0x16, params);
+        diablon->fn_801DC984(lbl_805EC460);
+        m_diablon = diablon;
+
+        if (m_owner != 0) {
+            Fn8040Vector3 position;
+            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            fn_800C9F14(m_owner, &position);
+            fn_800C9ED4(m_owner, &rotation);
+            diablon->m_position = position;
+            diablon->m_rotation = rotation;
+        }
+    }
+}
+
+void DiablonSet::FinishDiablon() {
+    if (!m_diablon.expired()) {
+        boost::shared_ptr<Boss::Diablon::Diablon> diablon = m_diablon.lock();
+        if (diablon->m_controller != 0) {
+            diablon->m_controller->Finish();
+        }
+        if (diablon->field_0x68 != 0) {
+            diablon->field_0x68->Finish();
+        }
+        m_diablon.reset();
+    }
+}
+
+extern "C" void fn_802D8C40(void) {
+    fn_8001299C(fn_800122D4(), 0x16, new ResourceOneFile("enemy/boss/diablon.one", false));
+    fn_801D2DE8(1);
+    fn_80078C88()->AddRef(0);
+}
+
+extern "C" void fn_802D8C04(void) {
+    fn_800127F8(fn_800122D4(), 0x16);
+    fn_801D2D14(1);
+    fn_80078C88()->Release(0);
+}
+
+void DiablonSet::Create(UnkGadgetOwner_800C9CD0 *owner) {
+    new DiablonSet(fn_801EB304(fn_8001C4F8(), 14), owner);
+}
+
+extern "C" void fn_802D8BAC(void) {}
+
+GadgetTypeInfo lbl_80558BE0 = {
+    lbl_805EC460, fn_802D8C40, fn_802D8C04, DiablonSet::Create, fn_802D8BAC, 0, 0xBC, 2, 0, 10, 0,
+};
