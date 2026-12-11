@@ -3578,6 +3578,9 @@ config.libs = [
             # getter, matches.
             Object(NonMatching, "Game/fn_80305BE8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
+            # Not matching: phaseImpl::UnkSlot1 (two registers swapped in the language check,
+            # four words, in all three regions).
+            Object(NonMatching, "Game/AdvRealMemoryCheck.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiantLantern.cpp", cflags=cflags_game_cpp),

@@ -1,0 +1,127 @@
+/* AdvReal::MemoryCheck::Phase (file name inferred from the namespace/class name, as for
+ * Game/AdvRealMovie.cpp). Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first).
+ *
+ * The regions differ in phaseImpl's destructor only. In Japan (GUPJ8P) and PAL (GUPP8P) it also
+ * calls fn_802BE810 and fn_802BE410 on UnkObject_802BE4C0's instance, and their
+ * checked_delete<phaseImpl> calls an out-of-line copy of it (0x68 bytes, after
+ * phaseImpl::UnkSlot1). In USA (GUPE8P) checked_delete contains the destructor's body. */
+#include "Game/AdvRealMemoryCheck.h"
+#include "Game/Singleton.h"
+#include "Game/TPjsEventActionManager.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80044254.h"
+#include "Game/UnkManager_80117514.h"
+#include "Game/UnkObject_802B7534.h"
+#include "Game/UnkObject_802BE4C0.h"
+#include "Game/UnkObject_802BF214.h"
+#include "Game/UnkObject_802E472C.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+using Sonicteam::System::CreateStatic;
+using Sonicteam::System::Singleton;
+
+namespace AdvReal {
+namespace MemoryCheck {
+
+/* The Pimpl (name inferred, as in Game/AdvRealMovie.cpp). */
+class Phase::phaseImpl {
+  public:
+    phaseImpl();
+    ~phaseImpl();
+    int UnkSlot1();
+    /* Defined in the class: Phase::UnkSlot2 contains this body, and the scoped_ptr operator->
+     * that it reaches the Pimpl through stays out of line (USA 0x80305DB8). */
+    int UnkSlot2() {
+        if (m_check != 0) {
+            m_check->fn_802E3E44();
+        }
+        return 1;
+    }
+
+    /* 0x00 */ s32 m_state;                 /* name inferred; 0 while the check runs, 1 after it */
+    /* 0x04 */ UnkObject_802E472C *m_check; /* name inferred */
+    /* 0x08 */ s32 m_language;              /* name inferred; the last language index seen */
+};
+CHECK_SIZEOF(Phase::phaseImpl, 0xC);
+
+Phase::phaseImpl::phaseImpl() : m_state(0) {
+    fn_80173834(0.0f, 0);
+    m_check = new UnkObject_802E472C(3);
+    m_language = lbl_8057D6A0.field_0x58.field_0x0;
+}
+
+/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
+ * boost::checked_delete<phaseImpl> out of line (USA 0x80305E98, Japan 0x803063FC, PAL 0x803074A4)
+ * under -inline noauto: without it, scoped_ptr<phaseImpl>::~scoped_ptr expands checked_delete and
+ * the function is missing in all three regions. The original's USA checked_delete contains the
+ * destructor's body, which is what auto_inline gives, as in Game/AdvRealMovie.cpp. Revisit if a
+ * cleaner inline trigger is found. */
+#pragma auto_inline on
+Phase::phaseImpl::~phaseImpl() {
+    if (m_check != 0) {
+        delete m_check;
+    }
+#if !defined(VERSION_GUPE8P)
+    fn_802BE810(Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance());
+    fn_802BE410(Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance());
+#endif
+}
+#pragma auto_inline reset
+
+/* Not matching: in the language check, the original loads m_language into r4 and the global's
+ * language into r0, which it compares and stores; this build uses r0 and r3. Those four words
+ * differ, the same in all three regions; every other function of the unit matches. */
+int Phase::phaseImpl::UnkSlot1() {
+    if (m_check != 0) {
+        switch (m_state) {
+        case 0:
+            m_check->fn_802E3E7C();
+            if (m_check->fn_802E3E34()) {
+                if (fn_802E4784()) {
+                    lbl_8057D6A0.field_0x7D = 1;
+                } else {
+                    lbl_8057D6A0.field_0x7D = 0;
+                }
+                m_state = 1;
+                fn_80173878(1.0f, 1, 1);
+            } else if (m_language != lbl_8057D6A0.field_0x58.field_0x0) {
+                m_language = lbl_8057D6A0.field_0x58.field_0x0;
+                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
+                    ->fn_802BEF78();
+                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
+                    ->fn_802BEFB4();
+            }
+            break;
+
+        case 1:
+            if (fn_802E5810(Singleton<UnkManager_80117514,
+                                      CreateStatic<UnkManager_80117514> >::Instance()) &&
+                fn_80044E10() == 1) {
+                Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
+                    ->fn_802B7528(10);
+            }
+            break;
+        }
+    } else {
+        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
+            10);
+    }
+    return 1;
+}
+
+Phase::Phase() : m_impl(new phaseImpl()) {}
+
+Phase::~Phase() {}
+
+int Phase::UnkSlot1() {
+    return m_impl->UnkSlot1();
+}
+
+int Phase::UnkSlot2() {
+    return m_impl->UnkSlot2();
+}
+
+} // namespace MemoryCheck
+} // namespace AdvReal

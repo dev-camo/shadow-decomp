@@ -243,6 +243,8 @@ struct UnkGlobal_8057D6A0 {
     /* UnkObject_800BB74C::fn_801E51E4 copies it to the byte at 0x24 of an object that it clears
      * (meaning unknown). */
     /* 0x7C */ u8 field_0x7C;
+    /* AdvReal::MemoryCheck::Phase sets it to 1 when fn_802E4784 returns true at the end of its
+     * check, otherwise to 0 (meaning unknown). */
     /* 0x7D */ u8 field_0x7D;
     /* 0x7E */ u8 field_0x7E[0x82 - 0x7E];
     /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning
