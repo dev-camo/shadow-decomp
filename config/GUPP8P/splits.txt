@@ -3449,6 +3449,15 @@ Game/DiablonBehaviorBase.cpp:
 	.data       start:0x805595B8 end:0x805595D0
 	.sdata      start:0x805ED3A0 end:0x805ED3A8
 
+Game/DiablonBehaviorEvent.cpp:
+	.text       start:0x802D3CCC end:0x802D5724
+	.ctors      start:0x804AAFF0 end:0x804AAFF4
+	.rodata     start:0x80502480 end:0x80502870
+	.data       start:0x805595D0 end:0x80559778
+	.sdata      start:0x805ED3A8 end:0x805ED410
+	.sbss       start:0x805F1718 end:0x805F1738
+	.sdata2     start:0x805F9F00 end:0x805F9F38
+
 Game/DiablonBehaviorIdle.cpp:
 	.text       start:0x802D5724 end:0x802D5EEC
 	.rodata     start:0x80502870 end:0x805029E0

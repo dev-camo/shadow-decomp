@@ -103,9 +103,17 @@ struct UnkDiablonParams_80558710 {
     /* 0x84 */ float field_0x84;
     /* 0x88 */ float field_0x88;
     /* 0x8C */ float field_0x8C;
-    /* 0x90 */ u8 field_0x90[0xAC - 0x90];
-    /* Message/voice ids passed to fn_801FAF00 by Behavior::Wipe (0xAC), Behavior::Beam (0xB0),
-     * and Behavior::Bomb (0xB4) (roles inferred). */
+    /* Message/voice ids passed to fn_801FAF00: Behavior::Event's events use 0x90 (event 0), 0x9C
+     * and 0xA0 (event 1 at its end) and 0xA4 and 0xA8 (event 2 at its start). Behavior::Event
+     * does not read 0x94 or 0x98, whose table values (0x10F and 0x10B) are in the same id range. Behavior::Wipe uses 0xAC, Behavior::Beam 0xB0 and Behavior::Bomb 0xB4 (roles
+     * inferred). */
+    /* 0x90 */ s32 field_0x90;
+    /* 0x94 */ s32 field_0x94;
+    /* 0x98 */ s32 field_0x98;
+    /* 0x9C */ s32 field_0x9C;
+    /* 0xA0 */ s32 field_0xA0;
+    /* 0xA4 */ s32 field_0xA4;
+    /* 0xA8 */ s32 field_0xA8;
     /* 0xAC */ s32 field_0xAC;
     /* 0xB0 */ s32 field_0xB0;
     /* 0xB4 */ s32 field_0xB4;
@@ -137,7 +145,9 @@ class Diablon : public CharInfo {
     /* 0x70 */ boost::weak_ptr<CharInfo> m_target;
     /* The constructor and destructor also construct/destroy a weak CharInfo pointer here. */
     /* 0x78 */ boost::weak_ptr<CharInfo> field_0x78;
-    /* 0x80 */ u8 field_0x80[0x88 - 0x80];
+    /* 0x80 */ u8 field_0x80[0x84 - 0x80];
+    /* The resource key that Behavior::Event passes to fn_80012510 with the camera motion id. */
+    /* 0x84 */ s32 field_0x84;
     /* 32-bit state flag bitset (Set 0x802D4ED4, Clear 0x802D4EF4, Test 0x802D58FC). */
     /* 0x88 */ UnkBitset_802D4ED4<32> field_0x88;
     /* The parameter table that the factory stores (name inferred). */
@@ -152,7 +162,7 @@ class Diablon : public CharInfo {
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered and unmapped fields (0x80..0x87, 0x90..0xCB) may own resources. Declared and
+     * unrecovered and unmapped fields (0x80..0x83, 0x90..0xCB) may own resources. Declared and
      * not defined. */
     Diablon(const Diablon &);
     Diablon &operator=(const Diablon &);
