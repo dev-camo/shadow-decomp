@@ -74,7 +74,8 @@ bool Move::IsTargetOutOfRange() {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Desire::Move>
+extern "C" boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
 fn_8031C074(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Desire::Move>(new Boss::Diablon::Desire::Move(diablon));
+    return boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>(
+        new Boss::Diablon::Desire::Move(diablon));
 }

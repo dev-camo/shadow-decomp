@@ -33,18 +33,6 @@ void fn_80337300(UnkDesireManager_80337510 *manager, int flagIndex, bool value);
 void fn_80337328(UnkDesireManager_80337510 *manager, int desireIndex,
                  const boost::shared_ptr<Boss::Desire::DesireBase> &desire);
 void fn_8033735C(UnkDesireManager_80337510 *manager, int count);
-
-/* Diablon desire factories (defined in DiablonDesire{Move,Wipe,Beam,Bomb,Event}.cpp). */
-boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_8031C074(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
-boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E8434(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
-boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E73BC(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
-boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E798C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
-boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E7E5C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
 }
 
 namespace Boss {

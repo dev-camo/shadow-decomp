@@ -85,7 +85,8 @@ bool Beam::IsTargetInRange() {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Desire::Beam>
+extern "C" boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
 fn_802E73BC(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Desire::Beam>(new Boss::Diablon::Desire::Beam(diablon));
+    return boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>(
+        new Boss::Diablon::Desire::Beam(diablon));
 }

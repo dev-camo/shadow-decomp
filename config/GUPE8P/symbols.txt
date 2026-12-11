@@ -26106,7 +26106,7 @@ __dt__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Wipe,Q25b
 dispose__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Wipe,Q25boost46checked_deleter<Q44Boss7Diablon8Behavior4Wipe>>Fv = .text:0x802E7348; // type:function size:0x28 scope:weak
 get_deleter__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Wipe,Q25boost46checked_deleter<Q44Boss7Diablon8Behavior4Wipe>>FRCQ23std9type_info = .text:0x802E7370; // type:function size:0x4C scope:weak
 fn_802E73BC = .text:0x802E73BC; // type:function size:0x64
-__ct<Q44Boss7Diablon6Desire4Beam>__Q25boost39shared_ptr<Q44Boss7Diablon6Desire4Beam>FPQ44Boss7Diablon6Desire4Beam = .text:0x802E7420; // type:function size:0x5C scope:local
+__ct<Q44Boss7Diablon6Desire4Beam>__Q25boost53shared_ptr<Q44Boss7Diablon6Desire17DiablonDesireBase>FPQ44Boss7Diablon6Desire4Beam = .text:0x802E7420; // type:function size:0x5C scope:local
 __ct<PQ44Boss7Diablon6Desire4Beam,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam>>__Q35boost6detail12shared_countFPQ44Boss7Diablon6Desire4BeamQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam> = .text:0x802E747C; // type:function size:0x9C scope:local
 __cl__Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam>CFPQ44Boss7Diablon6Desire4Beam = .text:0x802E7518; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Beam,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam>>FPQ44Boss7Diablon6Desire4BeamQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam> = .text:0x802E7554; // type:function size:0x34 scope:weak
@@ -26119,7 +26119,7 @@ __dt__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Beam,Q25boo
 dispose__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Beam,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam>>Fv = .text:0x802E7918; // type:function size:0x28 scope:weak
 get_deleter__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Beam,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Beam>>FRCQ23std9type_info = .text:0x802E7940; // type:function size:0x4C scope:weak
 fn_802E798C = .text:0x802E798C; // type:function size:0x64
-__ct<Q44Boss7Diablon6Desire4Bomb>__Q25boost39shared_ptr<Q44Boss7Diablon6Desire4Bomb>FPQ44Boss7Diablon6Desire4Bomb = .text:0x802E79F0; // type:function size:0x5C scope:local
+__ct<Q44Boss7Diablon6Desire4Bomb>__Q25boost53shared_ptr<Q44Boss7Diablon6Desire17DiablonDesireBase>FPQ44Boss7Diablon6Desire4Bomb = .text:0x802E79F0; // type:function size:0x5C scope:local
 __ct<PQ44Boss7Diablon6Desire4Bomb,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb>>__Q35boost6detail12shared_countFPQ44Boss7Diablon6Desire4BombQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb> = .text:0x802E7A4C; // type:function size:0x9C scope:local
 __cl__Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb>CFPQ44Boss7Diablon6Desire4Bomb = .text:0x802E7AE8; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Bomb,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb>>FPQ44Boss7Diablon6Desire4BombQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb> = .text:0x802E7B24; // type:function size:0x34 scope:weak
@@ -26131,7 +26131,7 @@ __dt__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Bomb,Q25boo
 dispose__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Bomb,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb>>Fv = .text:0x802E7DE8; // type:function size:0x28 scope:weak
 get_deleter__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Bomb,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Bomb>>FRCQ23std9type_info = .text:0x802E7E10; // type:function size:0x4C scope:weak
 fn_802E7E5C = .text:0x802E7E5C; // type:function size:0x84
-__ct<Q44Boss7Diablon6Desire5Event>__Q25boost40shared_ptr<Q44Boss7Diablon6Desire5Event>FPQ44Boss7Diablon6Desire5Event = .text:0x802E7EE0; // type:function size:0x5C scope:local
+__ct<Q44Boss7Diablon6Desire5Event>__Q25boost53shared_ptr<Q44Boss7Diablon6Desire17DiablonDesireBase>FPQ44Boss7Diablon6Desire5Event = .text:0x802E7EE0; // type:function size:0x5C scope:local
 __ct<PQ44Boss7Diablon6Desire5Event,Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>>__Q35boost6detail12shared_countFPQ44Boss7Diablon6Desire5EventQ25boost45checked_deleter<Q44Boss7Diablon6Desire5Event> = .text:0x802E7F3C; // type:function size:0x9C scope:local
 __cl__Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>CFPQ44Boss7Diablon6Desire5Event = .text:0x802E7FD8; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail107sp_counted_base_impl<PQ44Boss7Diablon6Desire5Event,Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>>FPQ44Boss7Diablon6Desire5EventQ25boost45checked_deleter<Q44Boss7Diablon6Desire5Event> = .text:0x802E8014; // type:function size:0x34 scope:weak
@@ -26144,7 +26144,7 @@ __dt__Q35boost6detail107sp_counted_base_impl<PQ44Boss7Diablon6Desire5Event,Q25bo
 dispose__Q35boost6detail107sp_counted_base_impl<PQ44Boss7Diablon6Desire5Event,Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>>Fv = .text:0x802E83C0; // type:function size:0x28 scope:weak
 get_deleter__Q35boost6detail107sp_counted_base_impl<PQ44Boss7Diablon6Desire5Event,Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>>FRCQ23std9type_info = .text:0x802E83E8; // type:function size:0x4C scope:weak
 fn_802E8434 = .text:0x802E8434; // type:function size:0x64
-__ct<Q44Boss7Diablon6Desire4Wipe>__Q25boost39shared_ptr<Q44Boss7Diablon6Desire4Wipe>FPQ44Boss7Diablon6Desire4Wipe = .text:0x802E8498; // type:function size:0x5C scope:local
+__ct<Q44Boss7Diablon6Desire4Wipe>__Q25boost53shared_ptr<Q44Boss7Diablon6Desire17DiablonDesireBase>FPQ44Boss7Diablon6Desire4Wipe = .text:0x802E8498; // type:function size:0x5C scope:local
 __ct<PQ44Boss7Diablon6Desire4Wipe,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Wipe>>__Q35boost6detail12shared_countFPQ44Boss7Diablon6Desire4WipeQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Wipe> = .text:0x802E84F4; // type:function size:0x9C scope:local
 __cl__Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Wipe>CFPQ44Boss7Diablon6Desire4Wipe = .text:0x802E8590; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Wipe,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Wipe>>FPQ44Boss7Diablon6Desire4WipeQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Wipe> = .text:0x802E85CC; // type:function size:0x34 scope:weak
@@ -27915,7 +27915,7 @@ __dt__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Move,Q25b
 dispose__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Move,Q25boost46checked_deleter<Q44Boss7Diablon8Behavior4Move>>Fv = .text:0x8031C000; // type:function size:0x28 scope:weak
 get_deleter__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Move,Q25boost46checked_deleter<Q44Boss7Diablon8Behavior4Move>>FRCQ23std9type_info = .text:0x8031C028; // type:function size:0x4C scope:weak
 fn_8031C074 = .text:0x8031C074; // type:function size:0x64
-__ct<Q44Boss7Diablon6Desire4Move>__Q25boost39shared_ptr<Q44Boss7Diablon6Desire4Move>FPQ44Boss7Diablon6Desire4Move = .text:0x8031C0D8; // type:function size:0x5C scope:local
+__ct<Q44Boss7Diablon6Desire4Move>__Q25boost53shared_ptr<Q44Boss7Diablon6Desire17DiablonDesireBase>FPQ44Boss7Diablon6Desire4Move = .text:0x8031C0D8; // type:function size:0x5C scope:local
 __ct<PQ44Boss7Diablon6Desire4Move,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Move>>__Q35boost6detail12shared_countFPQ44Boss7Diablon6Desire4MoveQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Move> = .text:0x8031C134; // type:function size:0x9C scope:local
 __cl__Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Move>CFPQ44Boss7Diablon6Desire4Move = .text:0x8031C1D0; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail105sp_counted_base_impl<PQ44Boss7Diablon6Desire4Move,Q25boost44checked_deleter<Q44Boss7Diablon6Desire4Move>>FPQ44Boss7Diablon6Desire4MoveQ25boost44checked_deleter<Q44Boss7Diablon6Desire4Move> = .text:0x8031C20C; // type:function size:0x34 scope:weak
