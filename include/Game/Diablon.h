@@ -2,6 +2,7 @@
 #define GAME_DIABLON_H
 
 #include "Game/CharInfo.h"
+#include "Game/fn_80027D5C.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -152,7 +153,11 @@ class Diablon : public CharInfo {
     /* 0x88 */ UnkBitset_802D4ED4<32> field_0x88;
     /* The parameter table that the factory stores (name inferred). */
     /* 0x8C */ const UnkDiablonParams_80558710 *m_params;
-    /* 0x90 */ u8 field_0x90[0xCC - 0x90];
+    /* 0x90 */ u8 field_0x90[0x98 - 0x90];
+    /* Constructed by the constructor (0x802D98C4). Parts::Body passes its address with
+     * m_controller to fn_80336888 when it receives damage. */
+    /* 0x98 */ Unk801A35ACParameters field_0x98;
+    /* 0xC4 */ u8 field_0xC4[0xCC - 0xC4];
     /* Signed counter checked <= 0 by Desire::Event::Update and divided by m_params word 0x00 in
      * fn_802D96FC (exact semantic name not yet established). */
     /* 0xCC */ s32 field_0xCC;
@@ -162,8 +167,8 @@ class Diablon : public CharInfo {
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered and unmapped fields (0x80..0x83, 0x90..0xCB) may own resources. Declared and
-     * not defined. */
+     * unrecovered and unmapped fields (0x80..0x83, 0x90..0x97, 0xC4..0xCB) may own resources.
+     * Declared and not defined. */
     Diablon(const Diablon &);
     Diablon &operator=(const Diablon &);
 };
@@ -185,6 +190,10 @@ float fn_802D9570(const Boss::Diablon::Diablon *diablon);
  * through fn_800704AC with lbl_805EC480 (behaviour from 0x802D96FC; requires non-null diablon and
  * m_params with nonzero word 0x00). */
 float fn_802D96FC(const Boss::Diablon::Diablon *diablon);
+/* Adds amount to diablon->field_0xCC and clamps the result to 0 through the s32 word at
+ * diablon->m_params + 0x00 with fn_8016F21C (behaviour from 0x802D96B0; requires non-null
+ * diablon and m_params). */
+void fn_802D96B0(Boss::Diablon::Diablon *diablon, s32 amount);
 }
 
 #endif
