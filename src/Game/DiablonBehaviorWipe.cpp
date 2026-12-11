@@ -12,8 +12,8 @@ class Wipe : public BehaviorBase {
   public:
     explicit Wipe(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Wipe", 5) {}
     virtual ~Wipe();
-    virtual void Enter();
-    virtual void Exit();
+    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
     /* 0x14 */ s32 m_state;
@@ -23,13 +23,13 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::Wipe, 0x18);
 Wipe::~Wipe() {}
 
 /* Precondition: m_diablon must be non-null. */
-void Wipe::Enter() {
+void Wipe::Enter(s32, const InitializeArgs &) {
     m_diablon->field_0x88.Set(7);
     m_state = 0;
 }
 
 /* Precondition: m_diablon must be non-null. */
-void Wipe::Exit() {
+void Wipe::Exit(s32) {
     m_diablon->field_0x88.Clear(7);
 }
 
