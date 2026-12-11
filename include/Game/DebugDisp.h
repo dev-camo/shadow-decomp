@@ -26,6 +26,10 @@ CHECK_SIZEOF(UnkDebugColor_802E0E84, 0x4);
 struct UnkSphere_80021C04;
 
 extern "C" {
+/* Subtracts each byte of amount from the same byte of color, stopping at 0 (behaviour from its
+ * body; the original function name is unknown). The amount is passed by reference: Test::EffBelt
+ * builds it in a temporary at the call. */
+void fn_8040D254(UnkDebugColor_802E0E84 *color, const UnkDebugColor_802E0E84 &amount);
 /* Creates a SonicteamUSA::System::DebugDispSphere (class name from RTTI) of the given radius at
  * center and queues it (behaviour inferred; the original function name is unknown). The colour is
  * passed by reference, so a caller may build it in a temporary at the call. */

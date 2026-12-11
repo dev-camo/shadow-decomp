@@ -227,7 +227,7 @@ class Belt : public Task {
 
     void Stop() {
         if (m_belt != 0) {
-            m_belt->fn_802DDC94();
+            m_belt->Stop();
             m_belt = 0;
         }
     }
@@ -490,7 +490,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2
     : Task(parent), m_player(player) {
     m_name = "Belt";
     const UnkCharacterRecord_804F1834 *character = &lbl_804F1834[m_player->field_0x64];
-    /* The meaning of 0x3C is unknown (see Test::EffBelt). */
+    /* 0x3C is the belt's ring capacity: 60 slots, keeping at most 59 points (see Test::EffBelt). */
     m_belt = new Test::EffBelt(
         m_player, 0x3C,
         UnkDebugColor_802E0E84(character->field_0x20, character->field_0x24, character->field_0x28),
@@ -529,7 +529,7 @@ void Belt::Update(float) {
     if (m_belt == 0 || !fn_8004EAC0(m_belt)) {
         m_flags |= 1;
     } else {
-        m_belt->fn_802DDCC8(m_player.get());
+        m_belt->AddPoint(m_player->m_position);
     }
 }
 
