@@ -11,14 +11,14 @@ namespace Diablon {
 
 class Diablon;
 
-/* The 0x40-byte object that an Executer keeps at 0x28 (placeholder name; its constructor is
- * fn_802DA530). */
+/* The 0x40-byte object that an Executer keeps at 0x28 (placeholder name; its constructor is at
+ * 0x802DA530). Defined in DiablonExecuter.cpp, the only file that reaches its members. */
 struct UnkExecuterState_802DA530;
 
 /* Boss::Diablon::Executer (class name from RTTI, with Task as its only base): the task that the
  * behaviour functions fn_802D9E4C, fn_802D9E78 and fn_802D9ED8 work through. Its factory
  * allocates 0x30 bytes. Its vtable (0x80558CD0) replaces the destructor (0x802DA0C8) and Update
- * (0x802D9EFC); both are defined with the class elsewhere. */
+ * (0x802D9EFC). */
 class Executer : public Task {
   public:
     Executer(Task *parent, const boost::shared_ptr<Diablon> &diablon);

@@ -3668,6 +3668,13 @@ Game/Diablon.cpp:
 	.sbss       start:0x805F06B0 end:0x805F06B8
 	.sdata2     start:0x805F8F58 end:0x805F8F70
 
+Game/DiablonExecuter.cpp:
+	.text       start:0x802D9E4C end:0x802DA638
+	.rodata     start:0x80502050 end:0x80502078
+	.data       start:0x80558CA8 end:0x80558CE0
+	.sdata      start:0x805EC4B8 end:0x805EC4C8
+	.sdata2     start:0x805F8F70 end:0x805F8F80
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DF6B0 end:0x802DFA00
 	.rodata     start:0x80505840 end:0x80505860
