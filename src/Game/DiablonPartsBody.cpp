@@ -20,6 +20,7 @@
 #include "Game/DiablonPartsBomb.h"
 #include "Game/DiablonPartsCharge.h"
 #include "Game/DiablonPartsChargeMeter.h"
+#include "Game/DiablonPartsHead.h"
 #include "Game/EggLastMech.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkObject_80169BB0.h"
