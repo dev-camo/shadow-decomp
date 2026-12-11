@@ -67,7 +67,8 @@ bool Wipe::IsTargetInRangeAndCone() {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Desire::Wipe>
+extern "C" boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
 fn_802E8434(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Desire::Wipe>(new Boss::Diablon::Desire::Wipe(diablon));
+    return boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>(
+        new Boss::Diablon::Desire::Wipe(diablon));
 }

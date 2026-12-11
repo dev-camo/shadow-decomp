@@ -69,4 +69,21 @@ CHECK_SIZEOF(Boss::Diablon::Desire::DiablonDesireBase, 0x1C);
 } // namespace Diablon
 } // namespace Boss
 
+extern "C" {
+/* The factories of the five Diablon desires (Move, Wipe, Beam, Bomb and Event, defined in
+ * DiablonDesire{Move,Wipe,Beam,Bomb,Event}.cpp). The controller (RegisterDesires, 0x802D5BB8) converts each result
+ * from a shared_ptr<DiablonDesireBase> to the shared_ptr<DesireBase> it registers, so each
+ * factory returns the base pointer. */
+boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
+fn_8031C074(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
+boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
+fn_802E8434(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
+boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
+fn_802E73BC(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
+boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
+fn_802E798C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
+boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
+fn_802E7E5C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
+}
+
 #endif
