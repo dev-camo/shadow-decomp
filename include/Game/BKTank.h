@@ -210,10 +210,10 @@ void fn_8031EB54(void);
  * after a pointer to the string "Highway", in a record of the table at 0x804C4A18 whose other
  * records also hold four such functions (the meaning of each slot is unknown). Each calls one
  * function above and returns 1 (return type inferred). */
-int fn_8031E960(void);
-int fn_8031E984(void);
-int fn_8031E9A8(void);
-int fn_8031E9CC(void);
+bool fn_8031E960(void);
+bool fn_8031E984(void);
+bool fn_8031E9A8(void);
+bool fn_8031E9CC(void);
 }
 
 #endif

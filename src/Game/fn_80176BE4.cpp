@@ -1,66 +1,9 @@
+#include "Game/BASwitch.h"
+#include "Game/BKTank.h"
+#include "Game/EscapePlane.h"
+#include "Game/FrameEffectPool.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
-
-/* Stage callbacks referenced in lbl_804C4A18 (signatures inferred from fn_8016A9E0..8016AA88). */
-extern "C" {
-bool fn_8016A9E0(void);
-bool fn_8016AA20(void);
-bool fn_8016AA28(void);
-bool fn_8016AA30(void);
-bool fn_8016AA70(void);
-bool fn_8016AA78(void);
-bool fn_8016AA80(void);
-bool fn_8016AA88(void);
-bool fn_80254E90(void);
-bool fn_80254EB4(void);
-bool fn_80254ED8(void);
-bool fn_80254EFC(void);
-bool fn_802733C4(void);
-bool fn_802733E8(void);
-bool fn_8027340C(void);
-bool fn_80273430(void);
-bool fn_80286D4C(void);
-bool fn_80286D80(void);
-bool fn_80286D88(void);
-bool fn_80286D90(void);
-bool fn_80286DC4(void);
-bool fn_80286DF8(void);
-bool fn_80286E00(void);
-bool fn_80286E08(void);
-bool fn_80286E4C(void);
-bool fn_80286E80(void);
-bool fn_80286E88(void);
-bool fn_80301C40(void);
-bool fn_80301C64(void);
-bool fn_80301C88(void);
-bool fn_80301CAC(void);
-bool fn_8031E960(void);
-bool fn_8031E984(void);
-bool fn_8031E9A8(void);
-bool fn_8031E9CC(void);
-bool fn_80328048(void);
-bool fn_80328050(void);
-bool fn_80328058(void);
-bool fn_80328060(void);
-bool fn_80328068(void);
-bool fn_80328070(void);
-bool fn_80328078(void);
-bool fn_80328080(void);
-bool fn_80328088(void);
-bool fn_80328090(void);
-bool fn_80328098(void);
-bool fn_803280A0(void);
-bool fn_803280A8(void);
-bool fn_803280B0(void);
-bool fn_803280B8(void);
-bool fn_803280C0(void);
-bool fn_803280C8(void);
-bool fn_803280D0(void);
-bool fn_803280D8(void);
-bool fn_803280E0(void);
-}
-
-bool fn_80286E90();
 
 const UnkRecord_80176C3C lbl_804C4A18[0x3B] = {
     {0,

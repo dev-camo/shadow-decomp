@@ -157,10 +157,10 @@ void fn_80255074(void);
 /* Listed in the order 0x80254EFC, 0x80254ED8, 0x80254EB4, 0x80254E90 at 0x804C4FC4, in a record
  * of the table at 0x804C4A18 whose other records also hold four such functions (the meaning of
  * each slot is unknown). Each calls one function above and returns 1 (return type inferred). */
-int fn_80254E90(void);
-int fn_80254EB4(void);
-int fn_80254ED8(void);
-int fn_80254EFC(void);
+bool fn_80254E90(void);
+bool fn_80254EB4(void);
+bool fn_80254ED8(void);
+bool fn_80254EFC(void);
 }
 
 #endif

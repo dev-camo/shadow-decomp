@@ -112,10 +112,10 @@ extern "C" {
 /* Listed in the order 0x80301CAC, 0x80301C88, 0x80301C64, 0x80301C40 at 0x804C5244, in a record
  * of the table at 0x804C4A18 whose other records also hold four such functions (the meaning of
  * each slot is unknown). Each calls one function below and returns 1 (return type inferred). */
-int fn_80301C40(void);
-int fn_80301C64(void);
-int fn_80301C88(void);
-int fn_80301CAC(void);
+bool fn_80301C40(void);
+bool fn_80301C64(void);
+bool fn_80301C88(void);
+bool fn_80301CAC(void);
 /* Copies each record's id and flag into its saved copy. */
 void fn_80301CD0(void);
 /* Marks the switch of id off in its record, or in the first free record when id has none;
