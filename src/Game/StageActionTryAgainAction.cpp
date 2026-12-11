@@ -1,5 +1,6 @@
 /* StageAction::TryAgainAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/GiGameOver.h"
 #include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
