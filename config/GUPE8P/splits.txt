@@ -3768,6 +3768,14 @@ Game/DebugDispBox.cpp:
 	.sdata2     start:0x805F9108 end:0x805F9110
 	.sbss2      start:0x805FB528 end:0x805FB530
 
+Game/DebugDispSphere.cpp:
+	.text       start:0x802E27DC end:0x802E2A2C
+	.rodata     start:0x80505BC0 end:0x80505C10
+	.data       start:0x80559320 end:0x80559340
+	.sdata      start:0x805EC628 end:0x805EC638
+	.sdata2     start:0x805F9120 end:0x805F9128
+	.sbss2      start:0x805FB540 end:0x805FB548
+
 Game/DiablonBehaviorBeam.cpp:
 	.text       start:0x802E6254 end:0x802E685C
 	.rodata     start:0x80507018 end:0x80507140
