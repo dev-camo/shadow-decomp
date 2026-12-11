@@ -15,6 +15,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkRasterCache_802E0514.h"
 #include "Game/fn_80014534.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>

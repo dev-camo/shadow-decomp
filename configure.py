@@ -4218,6 +4218,7 @@ config.libs = [
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossForceClear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPackList_801702E4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkRasterCache_802E0514.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/DebugDispCapsule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispLine.cpp", cflags=cflags_game_cpp),
