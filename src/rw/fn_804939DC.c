@@ -32,15 +32,6 @@ typedef struct RwStandard {
 } RwStandard;
 CHECK_SIZEOF(RwStandard, 0x8);
 
-/* The display the engine is opened with: the render mode (NULL for the TV format's default), the
- * pixel format and the FIFO size (inferred) */
-typedef struct GameCubeDisplay {
-    GXRenderModeObj *renderMode;
-    RwInt32 pixelFormat;
-    RwInt32 fifoSize;
-} GameCubeDisplay;
-CHECK_SIZEOF(GameCubeDisplay, 0xC);
-
 /* The device's state (inferred) */
 typedef struct GameCubeDeviceState {
     RwCamera *camera;

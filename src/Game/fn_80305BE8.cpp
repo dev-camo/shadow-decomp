@@ -1,0 +1,485 @@
+#include "Game/fn_80305BE8.h"
+
+/* Whether the PAL (GUPP8P) selection screen ended with 50 Hz (name inferred): Execute stores Run's
+ * result, or 50 Hz when the screen cannot be allocated. Only PAL writes it. */
+static int s_is50Hz;
+
+int fn_80305BE8(void) {
+    return s_is50Hz;
+}
+
+#if defined(VERSION_GUPP8P)
+#include "Game/UnkPalSel_803070B4.h"
+#include "Game/fn_800396D0.h"
+#include "Game/fn_80051850.h"
+#include "Game/fn_8032BAF8.h"
+#include "Game/fn_8040DB6C.h"
+#include "Game/UnkFilePath_80051810.h"
+#include "rw/rtfsyst.h"
+#include <cstdio>
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
+#include <dolphin/si.h>
+
+/* Sets rect's members (name inferred). */
+static inline void SetRect(RwRect *rect, RwInt32 x, RwInt32 y, RwInt32 w, RwInt32 h) {
+    rect->x = x;
+    rect->y = y;
+    rect->w = w;
+    rect->h = h;
+}
+
+/* The vertices of the quad DrawQuad renders. */
+static RwIm2DVertex s_quadVertices[4];
+
+void UnkPalSel_803070B4::Execute(const UnkPalSelParams_803070B4 *params) {
+    int is50Hz = TRUE;
+    UnkPalSel_803070B4 *screen = new UnkPalSel_803070B4(params);
+
+    /* When the allocation fails, the 50 Hz default is kept. */
+    if (screen != NULL) {
+        is50Hz = screen->Run();
+        delete screen;
+    }
+    s_is50Hz = is50Hz ? TRUE : FALSE;
+}
+
+UnkPalSel_803070B4::UnkPalSel_803070B4(const UnkPalSelParams_803070B4 *params) {
+    m_params = *params;
+    m_selection = 1;
+    m_state = 0;
+    m_fade = 0;
+    m_timer = 0;
+    m_texture = NULL;
+    m_camera = NULL;
+    m_raster = NULL;
+    fn_80485DE4(&m_videoMode, fn_80485E70());
+    m_txd.start = NULL;
+    m_txd.length = 0;
+    m_white.red = 255;
+    m_white.green = 255;
+    m_white.blue = 255;
+    m_white.alpha = 255;
+    m_gray.red = 100;
+    m_gray.green = 100;
+    m_gray.blue = 100;
+    m_gray.alpha = 255;
+    if (OSGetEuRgb60Mode() == TRUE) {
+        m_selection = 0;
+    }
+}
+
+/* Keeps the chosen mode for the next boot: EURGB60 only when 60 Hz was chosen. */
+UnkPalSel_803070B4::~UnkPalSel_803070B4() {
+    switch (m_selection) {
+    case 1:
+    default:
+        OSSetEuRgb60Mode(FALSE);
+        break;
+    case 0:
+        OSSetEuRgb60Mode(TRUE);
+        break;
+    }
+    Release();
+}
+
+/* Shows the screen until it has faded out after a choice. Returns whether 50 Hz is selected at the
+ * end: when Load fails, that is the constructor's initial selection, without any input. */
+BOOL UnkPalSel_803070B4::Run() {
+    if (Load()) {
+        while (Update()) {
+            fn_8032BB78(false);
+            RwRGBA clearColor = {0, 0, 0, 0};
+            fn_804857BC(m_camera, &clearColor, rwCAMERACLEARIMAGE);
+            if (fn_804854DC(m_camera)) {
+                RwInt32 vertexAlpha;
+                RwInt32 zTest;
+                RwInt32 zWrite;
+                RwInt32 cullMode;
+
+                RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlpha);
+                RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &zTest);
+                RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
+                RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+                if (m_state == 0) {
+                    DrawMenu();
+                } else if (m_state == 1) {
+                    DrawTest();
+                } else if (m_state == 2) {
+                    DrawResult();
+                }
+                if (m_fade == 0 || m_fade == 2) {
+                    DrawFade();
+                }
+
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
+                RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+                fn_804854B4(m_camera);
+            }
+            fn_80485808(m_camera, NULL, 1);
+        }
+    }
+    Release();
+    if (m_selection == 1) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Reads the screen's texture dictionary for m_params.language, then its textures, and creates the
+ * camera and its raster. Returns FALSE when the textures could not be read. m_params.language is
+ * not checked against the six suffixes, the RwMalloc result is not checked for NULL, and the
+ * read's result is ignored; when the file is missing, m_txd stays empty and the textures are not
+ * read. The camera returned by fn_80485A58 is not checked for NULL. */
+BOOL UnkPalSel_803070B4::Load() {
+    const char *suffixes[6] = {"En", "En", "Fr", "Sp", "Ge", "It"};
+    char path[64];
+    RtFileSystem *fileSystem = fn_8047A170();
+    RwBool asyncMode = fn_804799C0(fileSystem);
+
+    fn_804799B8(fileSystem, FALSE);
+    sprintf(path, "palSel/PalSel%s.txd", suffixes[m_params.language]);
+    char *checkedPath = fn_80051810(path);
+    RtFile *file = static_cast<RtFile *>(fn_8047A178(checkedPath, "r"));
+    if (file != NULL) {
+        /* The buffer is the file's length rounded up to 32 bytes; only the low word of the
+         * length is used. */
+        RwUInt32 size = (static_cast<RwUInt32>(file->length) + 31) & ~31;
+        m_txd.start = static_cast<RwUInt8 *>(RwMalloc(size, 0));
+        m_txd.length = size;
+        fn_8047A3E0(m_txd.start, size, 1, file);
+        fn_8047A388(file);
+    }
+    fn_80051830(checkedPath);
+    fn_804799B8(fileSystem, asyncMode);
+
+    if (ReadTextures()) {
+        m_camera = fn_80485A58();
+        fn_8048D7C0(m_camera, fn_80486D00());
+        m_camera->frameBuffer = NULL;
+        CreateRaster();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void UnkPalSel_803070B4::Release() {
+    if (m_raster != NULL) {
+        fn_80489BDC(m_raster);
+        m_raster = NULL;
+    }
+    if (m_camera != NULL) {
+        RwFrame *frame = static_cast<RwFrame *>(m_camera->object.parent);
+        fn_8048D7C0(m_camera, NULL);
+        fn_80486E2C(frame);
+        fn_804859F8(m_camera);
+        m_camera = NULL;
+    }
+    if (m_texture != NULL) {
+        fn_8048CD8C(m_texture);
+        m_texture = NULL;
+    }
+    if (m_txd.start != NULL) {
+        RwFree(m_txd.start);
+        m_txd.start = NULL;
+    }
+}
+
+/* Reopens the engine in mode. For the 50 Hz mode, standard picks GXPal528IntDf; otherwise a local
+ * copy of a 640x480 PAL mode is used, whose address stays in the display record after this
+ * returns, and the copy's vertical scale is set. Then reloads the texture and the raster. */
+void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
+    GXRenderModeObj renderMode = {
+        VI_TVMODE_PAL_INT,
+        640,
+        480,
+        528,
+        40,
+        23,
+        640,
+        528,
+        VI_XFBMODE_DF,
+        GX_FALSE,
+        GX_FALSE,
+        {{6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6},
+         {6, 6}},
+        {8, 8, 10, 12, 10, 8, 8},
+    };
+
+    if (m_texture != NULL) {
+        fn_8048CD8C(m_texture);
+        m_texture = NULL;
+    }
+    fn_80485EF4();
+    fn_80486138();
+    GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_params.openParams->displayID);
+    if (mode == m_params.mode50Hz) {
+        if (standard) {
+            display->renderMode = &GXPal528IntDf;
+        } else {
+            display->renderMode = &renderMode;
+        }
+    } else {
+        display->renderMode = &GXEurgb60Hz480IntDf;
+    }
+    fn_80051850(9, NULL);
+    fn_80486204(m_params.openParams);
+    fn_80485FE0();
+    fn_80485DE4(&m_videoMode, fn_80485E70());
+    ReadTextures();
+    CreateRaster();
+    if (mode == m_params.mode50Hz && !standard) {
+        GXSetDispCopyYScale(GXGetYScaleFactor(renderMode.efbHeight, renderMode.xfbHeight));
+    }
+    fn_8032BAF8();
+    SISetSamplingRate(0);
+}
+
+/* Counts the fades and states and handles the menu's input. Returns false once the screen has
+ * faded out. */
+BOOL UnkPalSel_803070B4::Update() {
+    if (m_fade == 0) {
+        if (m_timer++ >= 25) {
+            m_fade = 1;
+        }
+    } else if (m_fade == 2) {
+        if (m_timer++ >= 25) {
+            if (m_selection == 0) {
+                m_state = 3;
+            }
+            return FALSE;
+        }
+    } else if (m_state == 0) {
+        Fn8040DD24State input;
+        fn_8040DD24(&input);
+        BOOL pressed = FALSE;
+        input.field_0x8 = 0;
+        fn_8040D9EC(fn_80009208());
+        for (unsigned int i = 0; i < fn_8040DB78(fn_80009208()); i++) {
+            Fn8040DB6CEntry *entry = fn_8040DB6C(fn_80009208()->m_entries, i);
+            if (entry != NULL && entry->field_0x28 == 0) {
+                pressed = TRUE;
+                input.field_0x8 |= entry->state.field_0x8;
+            }
+        }
+        if (pressed) {
+            if (input.field_0x8 & 0x401) {
+                switch (m_selection) {
+                case 1:
+                    m_state = 2;
+                    SwitchVideoMode(m_params.mode50Hz, FALSE);
+                    break;
+                case 0:
+                    m_state = 2;
+                    SwitchVideoMode(m_params.mode60Hz, TRUE);
+                    break;
+                case 2:
+                    m_state = 1;
+                    SwitchVideoMode(m_params.mode60Hz, TRUE);
+                    break;
+                }
+                m_timer = 0;
+            } else if (input.field_0x8 & 0x200) {
+                if (m_selection < 2) {
+                    m_selection++;
+                }
+                m_timer = 0;
+            } else if (input.field_0x8 & 0x100) {
+                if (m_selection > 0) {
+                    m_selection--;
+                }
+                m_timer = 0;
+            }
+        }
+    } else if (m_state == 1) {
+        if (m_timer++ >= 180) {
+            m_state = 0;
+            SwitchVideoMode(m_params.mode50Hz, TRUE);
+        }
+    } else if (m_state == 2) {
+        if (m_timer++ >= 180) {
+            m_fade = 2;
+            m_timer = 0;
+        }
+    }
+    return TRUE;
+}
+
+/* Covers the screen with black whose opacity follows m_timer over 24 frames: falling while fading
+ * in, rising while fading out. */
+void UnkPalSel_803070B4::DrawFade() {
+    float progress = m_timer / 24.0f;
+    float opacity = 1.0f;
+    if (progress <= 1.0f) {
+        opacity = progress;
+    }
+    if (m_fade == 0) {
+        opacity = 1.0f - opacity;
+    }
+    RwRGBA color;
+    RwRect rect;
+    SetRect(&rect, 0, 0, m_videoMode.width, m_videoMode.height);
+    color.red = 0;
+    color.green = 0;
+    color.blue = 0;
+    /* opacity is in [0, 1], so the converted value fits the byte. */
+    color.alpha = static_cast<RwUInt8>(static_cast<RwInt32>(255.0f * opacity));
+    fn_800396D0(&rect, &color, NULL);
+}
+
+/* Renders uv (in texels of a 512x512 raster) of raster at screen, tinted by color. */
+void UnkPalSel_803070B4::DrawQuad(const RwRect *screen, const RwRGBA *color, const RwRect *uv,
+                                  RwRaster *raster) {
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+    s_quadVertices[0].x = screen->x;
+    s_quadVertices[0].y = screen->y;
+    s_quadVertices[0].z = 0.1f;
+    s_quadVertices[1].x = screen->x;
+    s_quadVertices[1].y = screen->y + screen->h;
+    s_quadVertices[1].z = 0.1f;
+    s_quadVertices[2].x = screen->x + screen->w;
+    s_quadVertices[2].y = screen->y;
+    s_quadVertices[2].z = 0.1f;
+    s_quadVertices[3].x = screen->x + screen->w;
+    s_quadVertices[3].y = screen->y + screen->h;
+    s_quadVertices[3].z = 0.1f;
+
+    float u0 = uv->x / 512.0f;
+    float u1 = (uv->x + uv->w) / 512.0f;
+    float v0 = uv->y / 512.0f;
+    float v1 = (uv->y + uv->h) / 512.0f;
+    s_quadVertices[0].u = u0;
+    s_quadVertices[0].v = v0;
+    s_quadVertices[1].u = u0;
+    s_quadVertices[1].v = v1;
+    s_quadVertices[2].u = u1;
+    s_quadVertices[2].v = v0;
+    s_quadVertices[3].u = u1;
+    s_quadVertices[3].v = v1;
+    for (int i = 0; i < 4; i++) {
+        s_quadVertices[i].emissiveColor.red = color->red;
+        s_quadVertices[i].emissiveColor.green = color->green;
+        s_quadVertices[i].emissiveColor.blue = color->blue;
+        s_quadVertices[i].emissiveColor.alpha = color->alpha;
+    }
+    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, s_quadVertices, 4);
+}
+
+/* The menu's screen rectangles and their texels: the title, 60 Hz, 50 Hz and the 60 Hz test. */
+static const RwRect s_menuScreenRects[4] = {
+    {64, 170, 512, 81},
+    {140, 290, 80, 32},
+    {280, 290, 80, 32},
+    {420, 290, 96, 32},
+};
+static const RwRect s_menuUvRects[4] = {
+    {0, 0, 512, 81},
+    {0, 88, 80, 32},
+    {80, 88, 80, 32},
+    {160, 88, 96, 32},
+};
+
+/* Draws the menu with the selected entry white and the others gray; the test entry adds a note
+ * while it is selected. m_texture must not be NULL (Load does not check that the texture was
+ * found); the same holds for DrawTest and DrawResult. */
+void UnkPalSel_803070B4::DrawMenu() {
+    RwRaster *raster = m_texture->raster;
+
+    DrawQuad(&s_menuScreenRects[0], &m_white, &s_menuUvRects[0], raster);
+    if (m_selection != 1) {
+        DrawQuad(&s_menuScreenRects[2], &m_gray, &s_menuUvRects[2], raster);
+    } else {
+        DrawQuad(&s_menuScreenRects[2], &m_white, &s_menuUvRects[2], m_texture->raster);
+    }
+    if (m_selection != 0) {
+        DrawQuad(&s_menuScreenRects[1], &m_gray, &s_menuUvRects[1], raster);
+    } else {
+        DrawQuad(&s_menuScreenRects[1], &m_white, &s_menuUvRects[1], m_texture->raster);
+    }
+    if (m_selection != 2) {
+        DrawQuad(&s_menuScreenRects[3], &m_gray, &s_menuUvRects[3], raster);
+    } else {
+        RwRect noteScreen = {64, 360, 512, 68};
+        RwRect noteUv = {0, 259, 512, 68};
+        RwRaster *selectedRaster = m_texture->raster;
+        DrawQuad(&s_menuScreenRects[3], &m_white, &s_menuUvRects[3], selectedRaster);
+        DrawQuad(&noteScreen, &m_white, &noteUv, selectedRaster);
+    }
+}
+
+/* Shows the test pattern over the whole screen. */
+void UnkPalSel_803070B4::DrawTest() {
+    RwRect rect;
+    SetRect(&rect, 0, 0, m_videoMode.width, m_videoMode.height);
+    fn_800396D0(&rect, &m_white, m_texture->raster);
+}
+
+/* Shows the message for the chosen mode (60 Hz or 50 Hz). m_selection indexes the two messages
+ * unchecked; Update sets state 2 only for selection 0 or 1. */
+inline void UnkPalSel_803070B4::DrawResult() {
+    RwRect screens[2] = {{64, 250, 512, 68}, {64, 250, 512, 68}};
+    RwRect uvs[2] = {{0, 121, 512, 68}, {0, 190, 512, 68}};
+    DrawQuad(&screens[m_selection], &m_white, &uvs[m_selection], m_texture->raster);
+}
+
+/* Finds the texture for the current state ("Test" for the test pattern, "ScreenTest" otherwise)
+ * in the dictionary read from m_txd, adding a reference. The stream is not checked for NULL.
+ * Returns whether the dictionary was read. */
+inline BOOL UnkPalSel_803070B4::ReadTextures() {
+    BOOL loaded = FALSE;
+    if (m_txd.start != NULL) {
+        RwStream *stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &m_txd);
+        if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+            RwTexDictionary *dictionary = fn_80483FBC(stream);
+            if (dictionary != NULL) {
+                if (m_state == 1) {
+                    m_texture = fn_8048CFFC(dictionary, "Test");
+                    if (m_texture != NULL) {
+                        m_texture->refCount++;
+                    }
+                } else {
+                    m_texture = fn_8048CFFC(dictionary, "ScreenTest");
+                    if (m_texture != NULL) {
+                        m_texture->refCount++;
+                    }
+                }
+                fn_8048CB38(dictionary);
+                loaded = TRUE;
+            }
+            fn_8048124C(stream, &m_txd);
+        }
+    }
+    return loaded;
+}
+
+/* Replaces the camera's raster with one of the video mode's size. */
+inline void UnkPalSel_803070B4::CreateRaster() {
+    RwInt32 width = m_videoMode.width;
+    RwInt32 height = m_videoMode.height;
+
+    if (m_raster != NULL) {
+        fn_80489BDC(m_raster);
+    }
+    m_raster = fn_80489E74(width, height, 0, 2);
+    m_camera->frameBuffer = m_raster;
+}
+
+#endif

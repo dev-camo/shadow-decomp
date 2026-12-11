@@ -3821,6 +3821,10 @@ Game/PJSLauncher.cpp:
 Game/fn_80305AD8.cpp:
 	.text       start:0x8030603C end:0x8030614C
 
+Game/fn_80305BE8.cpp:
+	.text       start:0x8030614C end:0x80306154
+	.sbss       start:0x805F0F58 end:0x805F0F60
+
 Game/NpcSound.cpp:
 	.text       start:0x80306154 end:0x803062E4
 	.rodata     start:0x8050BE38 end:0x8050BE60
