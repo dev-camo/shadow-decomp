@@ -3,11 +3,13 @@
 
 #include "layout_check.h"
 
-/* One 44-byte element of the array that fn_8040DB6C indexes (placeholder name). Recovered view:
- * only the members that the camera mode's update at USA (GUPE8P) 0x80008E2C reads are mapped. It
- * tests bits of the first word and reads the four floats, which it uses as two pairs of signed
- * amounts; what the array holds is not established. */
-typedef struct Fn8040DB6CEntry {
+/* The first 0x28 bytes of each element of the array that fn_8040DB6C indexes (placeholder name):
+ * fn_8040DD24 sets it up and the element's constructor calls it on the element before storing
+ * the word that follows. Recovered view: only the members that the camera mode's update at USA
+ * (GUPE8P) 0x80008E2C reads are mapped. It tests bits of the first word and reads the four
+ * floats, which it uses as two pairs of signed amounts; what the state holds is not
+ * established. */
+typedef struct Fn8040DD24State {
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ char field_0x4[0xC];
     /* 0x10 */ float field_0x10;
@@ -15,7 +17,16 @@ typedef struct Fn8040DB6CEntry {
     /* 0x18 */ char field_0x18[0x4];
     /* 0x1C */ float field_0x1C;
     /* 0x20 */ float field_0x20;
-    /* 0x24 */ char field_0x24[0x8];
+    /* 0x24 */ char field_0x24[0x4];
+} Fn8040DD24State;
+CHECK_SIZEOF(Fn8040DD24State, 0x28);
+
+/* One 44-byte element of the array that fn_8040DB6C indexes (placeholder name): the state and
+ * a word that the element's constructor (0x8040DCB0) sets to 1 after fn_8040DD24 has set up the
+ * state (meaning unknown). */
+typedef struct Fn8040DB6CEntry {
+    /* 0x00 */ Fn8040DD24State state;
+    /* 0x28 */ int field_0x28;
 } Fn8040DB6CEntry;
 CHECK_SIZEOF(Fn8040DB6CEntry, 0x2C);
 
@@ -24,6 +35,9 @@ extern "C" {
 #endif
 /* Returns &base[index]. */
 Fn8040DB6CEntry *fn_8040DB6C(Fn8040DB6CEntry *base, unsigned int index);
+/* Clears the words at 0x0 to 0xC and the halfwords at 0x18, 0x1A, 0x24 and 0x26 of state and
+ * stores lbl_805FAD90 in its four floats (behaviour from its body; placeholder name). */
+void fn_8040DD24(Fn8040DD24State *state);
 #ifdef __cplusplus
 }
 
@@ -40,7 +54,9 @@ class UnkEntryArray_8040DC5C {
     ~UnkEntryArray_8040DC5C();
 
     /* 0x00 */ Fn8040DB6CEntry m_entries[4];
-    /* 0xB0 */ unsigned char field_0xB0[0xBC - 0xB0];
+    /* The number of elements fn_8040DB78 returns (meaning inferred; the constructor clears it). */
+    /* 0xB0 */ unsigned int field_0xB0;
+    /* 0xB4 */ unsigned char field_0xB4[0xBC - 0xB4];
 
   private:
     /* Copying is disabled (inferred; no copy is found): the destructor deletes the object at
@@ -53,6 +69,9 @@ CHECK_SIZEOF(UnkEntryArray_8040DC5C, 0xBC);
 /* Returns the one UnkEntryArray_8040DC5C, constructed at the first call (0x80009208, defined in
  * Game/CameraModeMtnViewer.cpp; placeholder name). */
 extern "C" UnkEntryArray_8040DC5C *fn_80009208(void);
+/* Returns array->field_0xB0 (behaviour from its body; Game/fn_8040DB6C.c defines it over its own
+ * view of the word, which only maps that member). */
+extern "C" unsigned int fn_8040DB78(UnkEntryArray_8040DC5C *array);
 #endif
 
 #endif

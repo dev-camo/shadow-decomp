@@ -110,8 +110,8 @@ namespace Camera {
 void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     Fn8040DB6CEntry *element = fn_8040DB6C(fn_80009208()->m_entries, 0);
 
-    if (element == NULL || (element->flags & 0x4000) == 0x4000 ||
-        (element->flags & 0x8000) == 0x8000) {
+    if (element == NULL || (element->state.flags & 0x4000) == 0x4000 ||
+        (element->state.flags & 0x8000) == 0x8000) {
         return;
     }
 
@@ -120,8 +120,8 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     Fn8040Vector3 end(m_points.m_end);
 
     {
-        float turnY = element->field_0x1C;
-        float turnX = element->field_0x20;
+        float turnY = element->state.field_0x1C;
+        float turnX = element->state.field_0x20;
         Fn8040Matrix34 matrix(lbl_805E0720);
 
         offset = start - end;
@@ -137,8 +137,8 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     float scale = fn_8040CF50(start - end) / 25.0f;
 
     {
-        float moveX = element->field_0x10;
-        float moveZ = element->field_0x14;
+        float moveX = element->state.field_0x10;
+        float moveZ = element->state.field_0x14;
         Fn8040Matrix34 matrix(lbl_805E0720);
 
         offset = start - end;
@@ -152,21 +152,21 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
         AddVector(&end, offset * scale);
     }
 
-    if ((element->flags & 0x40) == 0x40) {
+    if ((element->state.flags & 0x40) == 0x40) {
         start.y += 0.5f * scale;
         end.y += 0.5f * scale;
     }
-    if ((element->flags & 0x80) == 0x80) {
+    if ((element->state.flags & 0x80) == 0x80) {
         start.y -= 0.5f * scale;
         end.y -= 0.5f * scale;
     }
 
     float factor = 1.0f;
 
-    if ((element->flags & 0x1000) == 0x1000) {
+    if ((element->state.flags & 0x1000) == 0x1000) {
         factor += 0.03f;
     }
-    if ((element->flags & 0x2000) == 0x2000) {
+    if ((element->state.flags & 0x2000) == 0x2000) {
         factor -= 0.03f;
     }
     if (fn_8040CF50(start - end) > 0.1f || factor > 1.0f) {

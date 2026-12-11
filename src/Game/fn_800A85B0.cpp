@@ -38,7 +38,7 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
     field_0x18 = 0;
     Fn8040DB6CEntry *entry = field_0x10;
     if (entry != 0) {
-        u32 flags = entry->flags;
+        u32 flags = entry->state.flags;
         const u32 *mask = field_0x2C;
         u32 bit = 1;
         for (int i = 0; i < 22; ++i) {
@@ -48,10 +48,10 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
             bit <<= 1;
             ++mask;
         }
-        field_0x0.x = entry->field_0x10;
-        field_0x0.y = entry->field_0x14;
-        field_0x8.x = entry->field_0x1C;
-        field_0x8.y = entry->field_0x20;
+        field_0x0.x = entry->state.field_0x10;
+        field_0x0.y = entry->state.field_0x14;
+        field_0x8.x = entry->state.field_0x1C;
+        field_0x8.y = entry->state.field_0x20;
         if (fn_8040CCD4(&field_0x0) > 1.0f) {
             fn_8040CC6C(&field_0x0);
         }
