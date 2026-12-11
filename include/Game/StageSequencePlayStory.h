@@ -23,9 +23,9 @@ namespace PlayStory {
  * - 4: plays post-stage events/movies (filter=1); once drained, enters state 0 if another stage
  *      follows (m_nextStageId >= 0), or launches StageStaffroll and enters state 5 at story end.
  * - 5: polls StageStaffroll until status 8, records completed route/ending bits, unlocks Last
- *      Story when >= 10 endings are set, starts the save UI + UnkSaveTask_802E3DBC, and enters
+ *      Story when >= 10 endings are set, starts the save UI + SaveCycle::CycleTask, and enters
  *      state 6.
- * - 6: polls UnkSaveTask_802E3DBC via fn_802B8DF0 (marking it done and nulling m_saveTask on
+ * - 6: polls SaveCycle::CycleTask via fn_802B8DF0 (marking it done and nulling m_saveTask on
  *      completion), then waits for UnkManager_80117514 via fn_802E5810 before returning false.
  *
  * Preconditions and original quirks:
@@ -47,7 +47,7 @@ namespace PlayStory {
  *   *outFirstTime, so UpdatePostEvents forwards the uninitialized local int to
  *   StageStaffroll(4, firstTime).
  * - StartSave / UpdateSave: requires fn_80046178() non-null; m_saveTask and its inner object must
- *   remain live until fn_802B8DF0(m_saveTask) returns true. If UnkSaveTask_802E3DBC allocation
+ *   remain live until fn_802B8DF0(m_saveTask) returns true. If SaveCycle::CycleTask allocation
  *   fails (null), UpdateSave polls fn_802E5810 on UnkManager_80117514 until completion. ~Impl()
  *   always notifies UnkManager_80117514 via fn_802E5958. */
 class Phase : public StageSequenceBase {

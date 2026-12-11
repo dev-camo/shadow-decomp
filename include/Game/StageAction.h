@@ -5,7 +5,9 @@
 #include "layout_check.h"
 
 struct FlashbackEntry;
-class UnkSaveTask_802E3DBC;
+namespace SaveCycle {
+class CycleTask;
+}
 
 namespace StageAction {
 
@@ -244,15 +246,15 @@ class SaveAction : public IAction {
     ~SaveAction();
 
     /* Waits for fn_80044E10() == 1, loads "Save" message data via fn_8017792C, spawns
-     * UnkSaveTask_802E3DBC under fn_80046178()->m_levels[16] (requires fn_80046178() non-null), and
+     * SaveCycle::CycleTask under fn_80046178()->m_levels[16] (requires fn_80046178() non-null), and
      * sets m_started = true. Once started with m_state == 0, polls fn_802B8DF0(m_saveTask)
      * (requires task allocation to succeed and the task tree to keep the borrowed m_saveTask and
-     * its inner object at offset 0x28 alive until this action marks m_saveTask finished via
+     * its cycle (m_cycle) alive until this action marks m_saveTask finished via
      * m_flags |= 1). In m_state != 0, polls fn_802E5810 on UnkManager_80117514 (requires its inner
      * object to be live) before requesting action 16. */
     virtual void fn_8017458C(); /* 0x802E5C60 */
 
-    /* 0x4 */ UnkSaveTask_802E3DBC *m_saveTask; /* name inferred; borrowed task pointer */
+    /* 0x4 */ SaveCycle::CycleTask *m_saveTask; /* name inferred; borrowed task pointer */
     /* 0x8 */ s32 m_state;                      /* name inferred; 0=saving, 1=finishing */
     /* 0xC */ bool m_started;                   /* name inferred */
 
