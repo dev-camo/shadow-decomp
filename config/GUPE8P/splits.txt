@@ -3632,6 +3632,12 @@ Game/DiablonPartsCharge.cpp:
 	.sdata      start:0x805EC408 end:0x805EC418
 	.sdata2     start:0x805F8F18 end:0x805F8F28
 
+Game/DiablonPartsChargeMeter.cpp:
+	.text       start:0x802D8044 end:0x802D82F0
+	.rodata     start:0x80501D38 end:0x80501E08
+	.data       start:0x80558B28 end:0x80558B70
+	.sdata      start:0x805EC418 end:0x805EC430
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DF6B0 end:0x802DFA00
 	.rodata     start:0x80505840 end:0x80505860
