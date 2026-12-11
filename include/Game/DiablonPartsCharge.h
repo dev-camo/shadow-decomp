@@ -19,11 +19,14 @@ namespace Parts {
 /* Boss::Diablon::Parts::Charge (class name from RTTI, with PartsBase as its only base): the part
  * that charges the boss's charge level (the diablon's field_0xD0, kept in 0 to 5 by fn_802D9664)
  * at the matrix that Body gives it. While bit 1 of the diablon's field_0x88 is set and the level
- * is below 5, Update plays a charging sound and, every m_params->field_0x04 seconds, raises the
- * level by one and starts effect 0x1F at the matrix; at level 5 it also sends message
- * m_params->field_0xBC and plays sound 0x7E2F. It keeps a second effect at the matrix whose id
- * depends on the level. Method and member names are inferred, as are the pointer, reference and
- * const spellings. The factory allocates 0x60 bytes. */
+ * is below 5, Update plays a charging sound and adds dt to m_timer. Once m_timer reaches
+ * m_params->field_0x04 it subtracts that interval once, raises the level by one and starts effect
+ * 0x1F at the matrix, so the level rises at most once per update and any excess time carries over
+ * even when dt spans several intervals. When the level reaches 5 it also sends message
+ * m_params->field_0xBC and plays sound 0x7E2F. Update also requests a second effect at the matrix
+ * whenever the id that s_levelEffectIds selects for the level changes (see m_levelEffectId).
+ * Method and member names are inferred, as are the pointer, reference and const spellings. The
+ * factory allocates 0x60 bytes. */
 class Charge : public PartsBase {
   public:
     Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
@@ -37,7 +40,11 @@ class Charge : public PartsBase {
     /* 0x24 */ Fn8040Matrix34 *m_matrix;
     /* The time charged towards the next level, in seconds. */
     /* 0x28 */ float m_timer;
-    /* The id of m_levelEffect, or -1 for none. */
+    /* The level effect id that Update last selected from s_levelEffectIds (-1 at first). It is
+     * cached apart from m_levelEffect: a kind 12 action stops and forgets the effect but keeps the
+     * id, and an empty effect request keeps it too, so Update requests the effect again only when
+     * the selected id changes (for example, not after a kind 12 action at level 3 while the level
+     * stays at 3 or 4, whose ids are both 0x21). */
     /* 0x2C */ s32 m_levelEffectId;
     /* The effect started each time the level rises. */
     /* 0x30 */ boost::weak_ptr< ::Effect::System::EffectElement> m_riseEffect;
