@@ -3206,6 +3206,9 @@ Game/WeaponSpecialHealCannon.cpp:
 	.sdata      start:0x805EB078 end:0x805EB098
 	.sdata2     start:0x805F8570 end:0x805F8588
 
+Game/fn_80275AC4.cpp:
+	.text       start:0x80275EC4 end:0x80275F2C
+
 Game/WeaponSpecialKatana.cpp:
 	.text       start:0x80275F2C end:0x80276684
 	.ctors      start:0x804AA568 end:0x804AA56C

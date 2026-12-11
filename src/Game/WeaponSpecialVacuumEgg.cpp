@@ -19,6 +19,7 @@
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/fn_80275AC4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

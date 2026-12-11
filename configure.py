@@ -4137,6 +4137,7 @@ config.libs = [
             Object(Matching, "Game/WeaponSpecialShadowRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialVacuumEgg.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialHealCannon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80275AC4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialKatana.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialOmochaoGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialSatelliteLaser.cpp", cflags=cflags_game_cpp),
