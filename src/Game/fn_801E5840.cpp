@@ -59,6 +59,7 @@
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkObject_802BF214.h"
+#include "Game/UnkObject_802E4908.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -90,16 +91,6 @@ using Sonicteam::System::Singleton;
  * use. Their own functions are in files without source yet, so only what this file needs is
  * represented: the constructor (named after its address), the members that have destructors and
  * the size of the static object. The class names are placeholders. */
-
-/* The constructor (0x802E4908) clears both words. */
-class UnkObject_802E4908 {
-  public:
-    UnkObject_802E4908();
-
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ u32 field_0x4;
-};
-CHECK_SIZEOF(UnkObject_802E4908, 0x8);
 
 /* The constructor (0x800C18AC) clears the word at 0x4 and the byte at 0x8. */
 class UnkObject_800C18AC {

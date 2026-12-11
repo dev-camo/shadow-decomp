@@ -36,7 +36,7 @@ struct Phase::Impl {
 
     /* 0x00 */ s32 m_state; /* name inferred; 0=playing, 1=staffroll, 2=save, 3=done */
     /* 0x04 */ boost::shared_ptr<UnkMessageData_80049E1C> m_saveMessage; /* name inferred */
-    /* 0x0C */ UnkSaveTask_802E3DBC *m_saveTask;                         /* name inferred */
+    /* 0x0C */ SaveCycle::CycleTask *m_saveTask;                         /* name inferred */
     /* 0x10 */ boost::shared_ptr<StageBase::Base> m_stage;               /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::PlayHard::Phase::Impl, 0x18);
@@ -128,7 +128,7 @@ void Phase::Impl::UpdateStaffroll() {
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
                     m_saveMessage);
-        m_saveTask = new UnkSaveTask_802E3DBC(fn_80046178()->m_levels[16], 2);
+        m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[16], 2);
         m_state = 2;
     }
 }

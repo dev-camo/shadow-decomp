@@ -1,30 +1,10 @@
 #ifndef GAME_STAGESEQUENCEPLAYHARD_H
 #define GAME_STAGESEQUENCEPLAYHARD_H
 
+#include "Game/SaveCycle.h"
 #include "Game/StageSequenceBase.h"
 #include "Game/Task.h"
-#include "Game/UnkObject_802E472C.h"
-#include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
-
-/* 0x30-byte Task subclass allocated by StageSequence::PlayHard after staffroll completion
- * (placeholder name; constructor USA 0x802E3DBC, vtable USA 0x80559374). */
-class UnkSaveTask_802E3DBC : public Task {
-  public:
-    UnkSaveTask_802E3DBC(Task *parent, int arg1);
-
-    /* Destroyed by the destructor (USA 0x802E3CE4) through scoped_ptr's destructor (USA 0x802E3D4C)
-     * and checked_delete (USA 0x802E3D98). */
-    /* 0x28 */ boost::scoped_ptr<UnkObject_802E472C> field_0x28;
-    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
-};
-CHECK_SIZEOF(UnkSaveTask_802E3DBC, 0x30);
-
-extern "C" {
-/* Polls task->field_0x28 via fn_802E3E34 and returns whether the save task has completed
- * (USA 0x802B8DF0; requires task and task->field_0x28 to be non-null). */
-bool fn_802B8DF0(UnkSaveTask_802E3DBC *task);
-}
 
 namespace StageSequence {
 namespace PlayHard {
@@ -52,10 +32,10 @@ class Phase : public StageSequenceBase {
      *   code keep running).
      * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates UnkMessageData_80049E1C
      *   ("Save", true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it with
-     *   UnkManager_80117514 via fn_802E597C, spawns UnkSaveTask_802E3DBC under
+     *   UnkManager_80117514 via fn_802E597C, spawns SaveCycle::CycleTask under
      *   fn_80046178()->m_levels[16] (unchecked), and enters state 2.
      * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask
-     *   and its inner object (field_0x28) must remain live until fn_802B8DF0(m_saveTask) returns
+     *   and its cycle (m_cycle) must remain live until fn_802B8DF0(m_saveTask) returns
      *   true, at which point the phase marks the task finished (m_flags |= 1), clears m_saveTask,
      *   notifies UnkManager_80117514 via fn_802E5958, and enters state 3; if m_saveTask
      *   allocation failed (null), enters state 3 once fn_802E5810 reports completion.

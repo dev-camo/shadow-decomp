@@ -72,7 +72,7 @@ struct Phase::Impl {
     /* 0x04 */ boost::shared_ptr<StageBase::Base> m_stage;           /* name inferred */
     /* 0x0C */ s32 m_nextStageId;                                    /* name inferred */
     /* 0x10 */ s32 m_prevStageId;                                    /* name inferred */
-    /* 0x14 */ UnkSaveTask_802E3DBC *m_saveTask;                     /* name inferred */
+    /* 0x14 */ SaveCycle::CycleTask *m_saveTask;                     /* name inferred */
     /* 0x18 */ boost::shared_ptr<UnkMessageData_80049E1C> m_saveMsg; /* name inferred */
     /* 0x20 */ bool m_skipNextFlag;                                  /* name inferred */
 };
@@ -371,7 +371,7 @@ bool Phase::Impl::StartSave() {
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
                     boost::weak_ptr<UnkMessageData_80049E1C>(m_saveMsg));
-        m_saveTask = new UnkSaveTask_802E3DBC(fn_80046178()->m_levels[16], 2);
+        m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[16], 2);
     }
     return started;
 }

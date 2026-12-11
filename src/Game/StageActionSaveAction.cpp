@@ -27,7 +27,7 @@ void SaveAction::fn_8017458C() {
     if (!m_started) {
         if (fn_80044E10() == 1) {
             fn_8017792C("Save");
-            m_saveTask = new UnkSaveTask_802E3DBC(fn_80046178()->m_levels[16], 2);
+            m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[16], 2);
             m_started = true;
         }
         return;
