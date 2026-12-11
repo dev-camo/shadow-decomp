@@ -2276,6 +2276,7 @@ config.libs = [
             Object(Matching, "Game/DiablonPartsShoulder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonSetData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Diablon.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/DiablonExecuter.cpp", cflags=cflags_game_cpp),
             # Not matching: the event table (the original stores its vectors in a static
             # initialiser, which is missing with its .ctors entry and constants) and
             # fn_802D3934 (5 of the 81 words without relocations), in all three regions.
