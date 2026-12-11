@@ -17,7 +17,8 @@ namespace Parts {
 
 /* An entry of a model's motion table (type and member names inferred). The model code (USA
  * (GUPE8P) 0x802DA880, 0x802DB03C) plays motion plus the base index of the model's motion set, or
- * no motion when motion is negative. It also reads field_0x4 there without using it. */
+ * no motion when motion is negative. When it selects an entry it also copies field_0x4 into the
+ * model object at 0x1C (0x802DA9CC-0x802DA9D0, 0x802DB184-0x802DB188); its purpose is unknown. */
 struct UnkDiablonModelMotion_80501A2C {
     /* 0x0 */ s32 motion;
     /* 0x4 */ s32 field_0x4;
@@ -62,20 +63,24 @@ class ModelBase : public PartsBase {
 
     /* The model's motion flags. */
     UnkBitFlags_80014E04 *fn_802DA7AC();
-    /* The matrix of node index, one per entry of the description's frameIds; index must be below
-     * frameCount (unchecked). */
+    /* The matrix of node index, one per entry of the description's frameIds. index is signed and
+     * not checked (0x802DB3FC): it must be in [0, frameCount). */
     Fn8040Matrix34 *fn_802DA7B8(int index);
     /* The model's motion player, null when the description has no motion set. */
     _stMtnPlayWork *fn_802DA7F4();
     /* Sets the blend ratio of motion layer 0 to ratio. */
     void fn_802DA80C(float ratio);
     /* Plays motion as fn_802DA880 does, then puts blendMotion on motion layer 1 and sets motion
-     * flag 18 when the player accepts the second layer. */
+     * flag 18 when the player accepts the second layer. blendMotion indexes the motion table
+     * directly (0x802DB1A8): it must be in [0, motionCount). */
     void fn_802DA838(int motion, int blendMotion, float frames);
     /* Unless motion flag 18 is set, plays motion on motion layer 2 (passing arg to fn_80415F98)
-     * and sets motion flag 17. */
+     * and sets motion flag 17. motion indexes the motion table directly (0x802DB268): it must be
+     * in [0, motionCount). This path also reads the second float behind the diablon's field_0x60
+     * (0x802DB2CC-0x802DB2D4), which must point at live storage. */
     void fn_802DA85C(int motion, int arg);
-    /* When motion is below the description's motionCount and the model has a motion player:
+    /* motion must not be negative: only its upper bound is checked.
+     * When motion is below the description's motionCount and the model has a motion player:
      * clears motion flag 18, aborts the player's blend and clears flag 17 when flag 17 is set,
      * then, unless motion is the current one, plays it, blended in over frames when frames is
      * positive. */
