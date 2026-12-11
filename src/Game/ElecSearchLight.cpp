@@ -5,6 +5,7 @@
  * callback are boost::function objects built with boost::bind(&ElecSearchLight::OnCommand, this,
  * _1) and its siblings; their managers, invokers and copy functions come from the boost headers. */
 #include <cmath>
+#include <cstdint>
 /* TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI records that their
  * never-called stand-in functions emit (see the Matching workaround notes there); no code in this
  * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
@@ -111,7 +112,8 @@ ElecSearchLight::~ElecSearchLight() {
  * 0x60 bytes instead of 0x5C. Revisit if the original form of this callback (ElecBomb's
  * fn_80263F38 has the same body) is found. */
 static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *userData) {
-    u32 mask = reinterpret_cast<u32>(userData);
+    /* userData carries the bit mask, not a pointer. */
+    u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));
 
     if ((1 << part->field_0x8) & mask) {
         if (mask & 0x8000) {
