@@ -3733,6 +3733,13 @@ Game/TestEffBelt.cpp:
 	.sdata      start:0x805EC560 end:0x805EC570
 	.sdata2     start:0x805F9060 end:0x805F9088
 
+Game/TestEffLocusMultiVtx.cpp:
+	.text       start:0x802DE9BC end:0x802DF4D8
+	.rodata     start:0x80505810 end:0x80505840
+	.data       start:0x80558F08 end:0x80558F28
+	.sdata      start:0x805EC570 end:0x805EC580
+	.sdata2     start:0x805F9088 end:0x805F90A0
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DF6B0 end:0x802DFA00
 	.rodata     start:0x80505840 end:0x80505860
