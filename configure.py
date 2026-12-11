@@ -4225,6 +4225,7 @@ config.libs = [
             Object(Matching, "Game/DebugDispLine.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispCylinder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispSphere.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkVertexFormats_800144C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiGameOver.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),

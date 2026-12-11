@@ -3711,6 +3711,9 @@ Game/DebugDispSphere.cpp:
 	.sdata2     start:0x805F9748 end:0x805F9750
 	.sbss2      start:0x805FBB80 end:0x805FBB88
 
+Game/UnkVertexFormats_800144C8.cpp:
+	.text       start:0x802E2F90 end:0x802E30FC
+
 Game/GiGameOver.cpp:
 	.text       start:0x802E30FC end:0x802E4210
 	.rodata     start:0x805062B0 end:0x80506738
