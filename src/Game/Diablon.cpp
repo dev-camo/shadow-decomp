@@ -12,12 +12,14 @@
 #include "Game/DiablonEffect.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/Task.h"
+#include "Game/UnkManager_80079808.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The pointer and the boss's m_params must be valid when the factory returns: the stores after the
- * allocation do not check it. */
+/* params must point to a valid table at the call: CreateTasks reads its field_0x00. The
+ * allocation is not checked: when it fails only the constructor call is skipped, and the stores
+ * that follow go through the null pointer. */
 extern "C" boost::shared_ptr<Boss::Diablon::Diablon>
 fn_802D9B18(Task *parent, s32 resourceKey, const Boss::Diablon::UnkDiablonParams_80558710 *params) {
     boost::shared_ptr<Boss::Diablon::Diablon> diablon =
@@ -71,7 +73,7 @@ void Diablon::fn_801DC980(CharCommand *command) {
 } // namespace Diablon
 } // namespace Boss
 
-/* The ratio of field_0xCC to m_params' word 0x00, at most 1. */
+/* The ratio of field_0xCC to m_params->field_0x00, at most 1. */
 extern "C" float fn_802D96FC(Boss::Diablon::Diablon *diablon) {
     float ratio = (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00;
     return fn_800704AC(ratio, 1.0f);

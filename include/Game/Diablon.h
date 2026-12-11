@@ -159,8 +159,9 @@ class Diablon : public CharInfo {
     /* Sets field_0xCC to m_params->field_0x00 and field_0xD0 to 0, then creates the Controller
      * task under the task that fn_801EB304 returns for index 7 of the task manager, the Executer
      * task under parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and
-     * has the Executer build the parts (fn_802DA06C). m_params and the Executer allocation must be
-     * valid (name inferred). */
+     * has the Executer build the parts (fn_802DA06C). m_self must hold a live pointer (the
+     * Executer stores itself through it), and m_params and the Executer allocation must be valid
+     * (name inferred). */
     void CreateTasks(Task *parent);
 
     /* The Boss::Diablon::Controller task that stores itself here in its constructor and clears
@@ -194,7 +195,7 @@ class Diablon : public CharInfo {
     /* The command unit that the constructor creates and fn_801DC980 passes commands to (name
      * inferred). */
     /* 0xC4 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
-    /* Signed counter checked <= 0 by Desire::Event::Update and divided by m_params word 0x00 in
+    /* Signed counter checked <= 0 by Desire::Event::Update and divided by m_params->field_0x00 in
      * fn_802D96FC (exact semantic name not yet established). */
     /* 0xCC */ s32 field_0xCC;
     /* Signed counter checked <= 0 / < 5 by Desire::Beam::Update and >= 5 by Desire::Bomb::Update
@@ -215,10 +216,6 @@ CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
 } // namespace Boss
 
 extern "C" {
-/* Returns a reference to value clamped to low and high: fn_8016F250 picks value unless it is
- * below low, then fn_8016F268 picks that unless high is below it (behaviour from their bodies).
- * The parameters are references: the callers keep each literal bound in its own .sdata slot. */
-const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
 /* The three helpers below that read the boss take a non-const pointer: with a const one the
  * compiler loads the fields of fn_802D96FC and fn_802D9570 in another order (measured); the
  * distance gives the same code either way and follows its siblings. */
@@ -230,7 +227,7 @@ float fn_802D94B8(Boss::Diablon::Diablon *diablon);
  * (behaviour from its body). */
 float fn_802D9570(Boss::Diablon::Diablon *diablon);
 /* Returns (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00, clamped
- * through fn_800704AC with lbl_805EC480 (behaviour from 0x802D96FC; requires non-null diablon and
+ * through fn_800704AC with 1.0f (behaviour from 0x802D96FC; requires non-null diablon and
  * m_params with a nonzero field_0x00). */
 float fn_802D96FC(Boss::Diablon::Diablon *diablon);
 /* Adds amount to diablon->field_0xCC and clamps the result to 0 through
