@@ -11,9 +11,10 @@
  * places, each directly followed by this code with the result as the world, and expands the
  * getter everywhere else. The game is compiled with an inline depth of one, where a call in the
  * argument of an inline function's call stays a call. Written as
- * SetClumpWorld(fn_800593D0(...), clump), the functions at USA (GUPE8P) 0x8005930C, 0x8016F88C
- * and 0x802DB2FC, which have no source file yet, compile to the original's words; with the code
- * written out in the caller the getter is expanded. The order of the parameters comes from
+ * SetClumpWorld(fn_800593D0(...), clump), the functions at USA (GUPE8P) 0x8005930C and
+ * 0x8016F88C, which have no source file yet, and UnkDiablonModel_802DB4D0::CreateClump (0x802DB2FC)
+ * compile to the original's words; with the code written out in the caller the getter is
+ * expanded. The order of the parameters comes from
  * those functions too: an inline call's arguments are evaluated last to first, and the original
  * reads the clump before it calls the getter. Where the original expands the getter, the world
  * is in a local before the call. Revisit when the original function or its header is found. */

@@ -41,8 +41,8 @@ struct UnkDiablonModelDesc_80501B38 {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelDesc_80501B38, 0x18);
 
-/* The 0x38-byte model object that a ModelBase owns (constructor USA 0x802DB4D0; layout not
- * recovered, type name a placeholder). */
+/* The 0x38-byte model object that a ModelBase owns (constructor USA 0x802DB4D0, type name a
+ * placeholder), defined in DiablonPartsModelBase.cpp. */
 class UnkDiablonModel_802DB4D0;
 
 /* Boss::Diablon::Parts::ModelBase (class name from RTTI, with PartsBase as its only base): a part
@@ -66,6 +66,8 @@ class ModelBase : public PartsBase {
     /* The matrix of node index, one per entry of the description's frameIds. index is signed and
      * not checked (0x802DB3FC): it must be in [0, frameCount). */
     Fn8040Matrix34 *fn_802DA7B8(int index);
+    /* Sets the matrix the model follows (borrowed; it must outlive the model or be replaced). */
+    void fn_802DA7DC(Fn8040Matrix34 *rootMatrix);
     /* The matrix the model follows: the constructor's rootMatrix, which it stores through
      * fn_802DA7DC (0x802DABD0), or null when that was null. */
     Fn8040Matrix34 *fn_802DA7E8();
@@ -75,22 +77,27 @@ class ModelBase : public PartsBase {
     int fn_802DA800();
     /* The model's motion player, null when the description has no motion set. */
     _stMtnPlayWork *fn_802DA7F4();
-    /* Sets the blend ratio of motion layer 0 to ratio. */
+    /* Sets the blend ratio of player id 0 of the motion player to ratio (nothing without a motion
+     * player). */
     void fn_802DA80C(float ratio);
-    /* Plays motion as fn_802DA880 does, then puts blendMotion on motion layer 1 and sets motion
-     * flag 18 when the player accepts the second layer. blendMotion indexes the motion table
-     * directly (0x802DB1A8): it must be in [0, motionCount). */
+    /* Plays motion as fn_802DA880 does, then, when a blend with target 1 can be prepared
+     * (0x802DB19C), requests blendMotion's motion on player id 0 and sets motion flag 18. Without
+     * a motion player the preparation fails and nothing more happens. blendMotion indexes the
+     * motion table directly (0x802DB1A8): it must then be in [0, motionCount). */
     void fn_802DA838(int motion, int blendMotion, float frames);
-    /* Unless motion flag 18 is set, plays motion on motion layer 2 (passing arg to fn_80415F98)
-     * and sets motion flag 17. motion indexes the motion table directly (0x802DB268): it must be
-     * in [0, motionCount). This path also reads the second float behind the diablon's field_0x60
-     * (0x802DB2CC-0x802DB2D4), which must point at live storage. */
+    /* Unless motion flag 18 is set: prepares a blend with target 2, ignoring its result
+     * (0x802DB264), requests motion on player id 0 (0x802DB284), passes arg to fn_80415F98, sets
+     * the frame speed and sets motion flag 17. Without a motion player the motion calls do
+     * nothing, but flag 17 is still set. motion indexes the motion table directly (0x802DB268):
+     * it must be in [0, motionCount). This path also reads the second float behind the diablon's
+     * field_0x60 (0x802DB2CC-0x802DB2D4), which must point at live storage. */
     void fn_802DA85C(int motion, int arg);
     /* motion must not be negative: only its upper bound is checked.
      * When motion is below the description's motionCount and the model has a motion player:
-     * clears motion flag 18, aborts the player's blend and clears flag 17 when flag 17 is set,
-     * then, unless motion is the current one, plays it, blended in over frames when frames is
-     * positive. */
+     * clears motion flag 18 and forgets the current motion when flag 18 is set, aborts the
+     * player's blend and clears flag 17 when flag 17 is set, then, unless motion is the current
+     * one, requests it on player id 0, blended in over frames (a blend with target 0) when
+     * frames is above 1. */
     void fn_802DA880(int motion, float frames);
 
     /* 0x24 */ boost::scoped_ptr<UnkDiablonModel_802DB4D0> m_model;
