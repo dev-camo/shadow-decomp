@@ -27,9 +27,10 @@ CHECK_SIZEOF(DebugDispBase, 0x8);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The model clump that DebugDispBox draws (placeholder name; set elsewhere, and the box does not
- * check it for null). The other shapes draw clumps next to it (USA (GUPE8P) 0x805F06DC, 0x805F06E4
- * and 0x805F06E8). */
+/* The model clumps that the shapes draw (placeholder names; set elsewhere, and the shapes do not
+ * check them for null): lbl_805F06DC for DebugDispSphere and lbl_805F06E0 for DebugDispBox. The
+ * other shapes draw the clumps after them (USA (GUPE8P) 0x805F06E4 and 0x805F06E8). */
+extern RpClump *lbl_805F06DC;
 extern RpClump *lbl_805F06E0;
 
 /* The colour as an RwRGBA: the first byte is the alpha, the other three red, green and blue (name
