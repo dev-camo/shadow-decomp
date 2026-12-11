@@ -3942,6 +3942,13 @@ Game/NpcSound.cpp:
 	.sdata      start:0x805ECE40 end:0x805ECE58
 	.sdata2     start:0x805F97A8 end:0x805F97B0
 
+Game/AdvRealMemoryCheck.cpp:
+	.text       start:0x80305D80 end:0x803060C4
+	.rodata     start:0x8050B7C0 end:0x8050B7F0
+	.data       start:0x8055B048 end:0x8055B068
+	.sdata      start:0x805ECE58 end:0x805ECE68
+	.sdata2     start:0x805F97B0 end:0x805F97B8
+
 Game/DevilDoom.cpp:
 	.text       start:0x8030BCD4 end:0x8030CC08
 	.ctors      start:0x804A9FE0 end:0x804A9FE4

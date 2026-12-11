@@ -29,6 +29,12 @@ CHECK_SIZEOF(UnkObject_802BE4C0, 0xC);
 
 extern "C" {
 void fn_802BE410(UnkObject_802BE4C0 *object);
+#if !defined(VERSION_GUPE8P)
+/* Japan and PAL only (named after its Japan address; PAL 0x802BE804): destroys the object at 0x8
+ * through its virtual destructor when there is one, then clears the word at 0x8 and the byte at
+ * 0x0. */
+void fn_802BE810(UnkObject_802BE4C0 *object);
+#endif
 }
 
 #endif

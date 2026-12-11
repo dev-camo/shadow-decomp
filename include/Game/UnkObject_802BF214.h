@@ -11,6 +11,10 @@ class UnkMessageData_80049E1C;
 class UnkObject_802BF214 {
   public:
     UnkObject_802BF214();
+    /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when the
+     * language at 0x58 of lbl_8057D6A0 changes. */
+    int fn_802BEF78();
+    int fn_802BEFB4();
 
     /* 0x0 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x0;
     /* 0x8 */ u8 field_0x8[0xC - 0x8];
