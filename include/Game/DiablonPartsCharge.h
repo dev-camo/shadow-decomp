@@ -23,8 +23,9 @@ namespace Parts {
  * m_params->field_0x04 it subtracts that interval once, raises the level by one and starts effect
  * 0x1F at the matrix, so the level rises at most once per update and any excess time carries over
  * even when dt spans several intervals. When the level reaches 5 it also sends message
- * m_params->field_0xBC and plays sound 0x7E2F. Update also requests a second effect at the matrix
- * whenever the id that s_levelEffectIds selects for the level changes (see m_levelEffectId).
+ * m_params->field_0xBC and plays sound 0x7E2F. Whenever the id that s_levelEffectIds selects for
+ * the level changes, Update stops the current level effect, caches the new id and, unless that id
+ * is -1 (levels 0 to 2), requests a new level effect at the matrix (see m_levelEffectId).
  * Method and member names are inferred, as are the pointer, reference and const spellings. The
  * factory allocates 0x60 bytes. */
 class Charge : public PartsBase {
@@ -42,9 +43,9 @@ class Charge : public PartsBase {
     /* 0x28 */ float m_timer;
     /* The level effect id that Update last selected from s_levelEffectIds (-1 at first). It is
      * cached apart from m_levelEffect: a kind 12 action stops and forgets the effect but keeps the
-     * id, and an empty effect request keeps it too, so Update requests the effect again only when
-     * the selected id changes (for example, not after a kind 12 action at level 3 while the level
-     * stays at 3 or 4, whose ids are both 0x21). */
+     * id, and an empty effect request keeps it too, so Update requests an effect again only when
+     * the selected id changes to one that is not -1 (for example, not after a kind 12 action at
+     * level 3 while the level stays at 3 or 4, whose ids are both 0x21). */
     /* 0x2C */ s32 m_levelEffectId;
     /* The effect started each time the level rises. */
     /* 0x30 */ boost::weak_ptr< ::Effect::System::EffectElement> m_riseEffect;
