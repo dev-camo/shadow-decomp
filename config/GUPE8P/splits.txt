@@ -5868,7 +5868,7 @@ Game/fn_8040D7C4.cpp:
 Game/fn_8040D9D8.c:
 	.text       start:0x8040D9D8 end:0x8040D9EC
 
-Game/fn_8040DB6C.c:
+Game/fn_8040DB6C.cpp:
 	.text       start:0x8040DB6C end:0x8040DB80
 
 Game/fn_8040E048.c:

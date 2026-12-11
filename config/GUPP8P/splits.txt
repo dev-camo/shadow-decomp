@@ -5700,7 +5700,7 @@ Game/fn_8040D7C4.cpp:
 Game/fn_8040D9D8.c:
 	.text       start:0x8040EA28 end:0x8040EA3C
 
-Game/fn_8040DB6C.c:
+Game/fn_8040DB6C.cpp:
 	.text       start:0x8040EBBC end:0x8040EBD0
 
 Game/fn_8040E048.c:
