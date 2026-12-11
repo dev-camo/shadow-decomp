@@ -6,12 +6,11 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/fn_80275AC4.h"
 
 extern "C" {
 void fn_8005B77C(void);
 void fn_8005B7FC(void);
-void fn_80275AC4(void);
-void fn_80275AF8(void);
 }
 
 GadgetTypeInfo lbl_8051E968 = {
