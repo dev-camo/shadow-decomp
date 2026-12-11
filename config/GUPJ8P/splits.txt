@@ -3593,6 +3593,14 @@ Game/PlayerSoundBase.cpp:
 	.sdata      start:0x805ECB10 end:0x805ECB20
 	.sdata2     start:0x805F9628 end:0x805F9638
 
+Game/EnemyAttack.cpp:
+	.text       start:0x802DC3B8 end:0x802DCEC0
+	.rodata     start:0x80505C48 end:0x80505D40
+	.data       start:0x80559410 end:0x80559428
+	.sdata      start:0x805ECB20 end:0x805ECB28
+	.sbss       start:0x805F0CC0 end:0x805F0CD0
+	.sdata2     start:0x805F9638 end:0x805F9640
+
 Game/DiablonEffect.cpp:
 	.text       start:0x802DCEC0 end:0x802DD054
 	.rodata     start:0x80505D40 end:0x80505D58

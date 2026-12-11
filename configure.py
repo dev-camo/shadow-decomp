@@ -2281,6 +2281,7 @@ config.libs = [
             Object(Matching, "Game/DiablonPartsModelBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerSoundBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecFootingRotate.cpp", cflags=cflags_game_cpp),
             # Not matching: the event table (the original stores its vectors in a static
