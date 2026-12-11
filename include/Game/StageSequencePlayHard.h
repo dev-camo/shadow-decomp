@@ -3,6 +3,7 @@
 
 #include "Game/StageSequenceBase.h"
 #include "Game/Task.h"
+#include "Game/UnkObject_802E472C.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
@@ -12,7 +13,9 @@ class UnkSaveTask_802E3DBC : public Task {
   public:
     UnkSaveTask_802E3DBC(Task *parent, int arg1);
 
-    /* 0x28 */ void *field_0x28;
+    /* Destroyed by the destructor (USA 0x802E3CE4) through scoped_ptr's destructor (USA 0x802E3D4C)
+     * and checked_delete (USA 0x802E3D98). */
+    /* 0x28 */ boost::scoped_ptr<UnkObject_802E472C> field_0x28;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
 };
 CHECK_SIZEOF(UnkSaveTask_802E3DBC, 0x30);
