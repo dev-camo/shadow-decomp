@@ -3645,6 +3645,14 @@ Game/DebugDispBox.cpp:
 	.sdata2     start:0x805FA190 end:0x805FA198
 	.sbss2      start:0x805FC5A8 end:0x805FC5B0
 
+Game/DebugDispLine.cpp:
+	.text       start:0x802E27FC end:0x802E2A8C
+	.rodata     start:0x80506BF0 end:0x80506C48
+	.data       start:0x8055A3E8 end:0x8055A408
+	.sdata      start:0x805ED6B8 end:0x805ED6C8
+	.sdata2     start:0x805FA198 end:0x805FA1A0
+	.sbss2      start:0x805FC5B0 end:0x805FC5B8
+
 Game/DebugDispCylinder.cpp:
 	.text       start:0x802E2A8C end:0x802E2D34
 	.rodata     start:0x80506C48 end:0x80506C98

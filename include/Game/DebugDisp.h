@@ -37,13 +37,12 @@ void fn_802E0E84(const Fn8040Vector3 *center, const UnkDebugColor_802E0E84 &colo
 /* Passes the sphere's centre, the colour and the sphere's radius to fn_802E0E84 (behaviour from
  * its body). */
 void fn_802E0F3C(const UnkSphere_80021C04 *sphere, const UnkDebugColor_802E0E84 &color);
-/* Creates a SonicteamUSA::System::DebugDispLine (class name from RTTI) for the segment and queues
- * it (behaviour inferred). fn_802E0B58 below is its caller with 0.0f (the float at 0x805F90F8); the
- * float is handed on to the line's constructor, so it is probably a line property (not
- * understood). */
+/* Creates a SonicteamUSA::System::DebugDispLine (Game/DebugDispLine.h) for the segment with the
+ * given colour and width and queues it (behaviour inferred). fn_802E0B58 below is its caller with
+ * a width of 0.0f (the float at 0x805F90F8), which the line draws as a thin line. */
 void fn_802E0AA0(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color,
-                 float arg2);
-/* The same with the fixed float (behaviour inferred). */
+                 float width);
+/* The same with a width of 0 (behaviour inferred). */
 void fn_802E0B58(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color);
 /* Creates a SonicteamUSA::System::DebugDispCylinder (Game/DebugDispCylinder.h) at center with the
  * given rotation (radians), colour, rotation order (the order the cylinder hands to fn_8001E070
