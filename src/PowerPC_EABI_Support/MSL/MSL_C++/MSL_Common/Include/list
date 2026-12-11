@@ -13,9 +13,11 @@
  * of the list's constructor, destructor, begin, end, erase and push_back and of each member of its
  * iterator, each calling the void-pointer layer, and one shared copy of each void-pointer member
  * (in the USA release the constructor 0x8001BE04, the destructors 0x8001B5B8 and 0x8001B604, begin
- * 0x8001B6B0, end 0x8001B674, size 0x80058F00 and push_back 0x8001D820). The names __list_imp,
- * __list_node_base and __list_node are placeholders: the library's names for these internal
- * classes are not recoverable from the game. The void-pointer layer has two levels, as its two
+ * 0x8001B6B0, end 0x8001B674, size 0x80058F00, front 0x80058F48 and push_back 0x8001D820). The
+ * only copies of the void-pointer push_front and pop_front (0x802E0A54 and 0x802E12B8) are in
+ * DebugDisp's code, whose pointer lists call that pop_front directly, with no wrapper. The names
+ * __list_imp, __list_node_base and __list_node are placeholders: the library's names for these
+ * internal classes are not recoverable from the game. The void-pointer layer has two levels, as its two
  * destructors show (the outer one only calls the inner one); modelling the outer level as a
  * specialisation list<void *> deriving from __list_imp is an assumption.
  *
@@ -52,6 +54,14 @@ template <class T, class Allocator> class __list_imp {
       public:
         iterator() {}
         iterator(__list_node_base *n) : node_(n) {}
+        /* User-declared, as the iterators of the list of objects below: push_back, push_front
+         * and the destructor pass the iterators that begin and end return straight on, and with
+         * the implicit copy constructor each one is first copied to a second stack slot. With it,
+         * the copies of the destructor and push_back that the list's users compile, and
+         * push_front, have the game's bytes (0x8001B604, 0x8001D820 and 0x802E0A54, USA) apart
+         * from the relocated call words, whose targets are the same functions; without it the
+         * destructor and push_back are 0x80 and 0x54 bytes against 0x70 and 0x4C. */
+        iterator(const iterator &x) : node_(x.node_) {}
 
         T &operator*() const {
             return static_cast<node *>(node_)->data_;
@@ -87,8 +97,19 @@ template <class T, class Allocator> class __list_imp {
     /* Native void-pointer providers; their bodies are not recovered here. */
     void clear();
     void remove(const value_type &x);
+    value_type &front() {
+        return static_cast<node *>(__tail()->next_)->data_;
+    }
+    void push_front(const value_type &x) {
+        insert(begin(), x);
+    }
     void push_back(const value_type &x) {
         insert(end(), x);
+    }
+    /* Reads the first node itself: the game's copy (0x802E12B8, USA) has no call to begin,
+     * where push_front calls it. */
+    void pop_front() {
+        erase(iterator(__tail()->next_));
     }
     iterator insert(iterator position, const value_type &x);
     iterator erase(iterator position);
@@ -436,8 +457,15 @@ class list<T *, Allocator> : private list<void *, allocator<void *> > {
         return iterator(base::end());
     }
     using base::clear;
+    using base::pop_front;
     using base::size;
+    T *&front() {
+        return (T *&)base::front();
+    }
     void remove(T *const &x);
+    void push_front(T *const &x) {
+        base::push_front((void *const &)x);
+    }
     void push_back(T *const &x) {
         base::push_back((void *const &)x);
     }

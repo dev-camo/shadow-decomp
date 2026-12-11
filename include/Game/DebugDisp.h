@@ -1,6 +1,7 @@
 #ifndef GAME_DEBUGDISP_H
 #define GAME_DEBUGDISP_H
 
+#include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -24,6 +25,42 @@ struct UnkDebugColor_802E0E84 {
 CHECK_SIZEOF(UnkDebugColor_802E0E84, 0x4);
 
 struct UnkSphere_80021C04;
+class UnkLayer_8004DFB0;
+
+namespace SonicteamUSA {
+namespace System {
+
+/* DebugDisp (class name from RTTI): the task that draws the debug shapes. The creators below queue
+ * each new shape in a static list; three draw layers, at render levels 2, 6 and 14, draw their
+ * queued shapes and move them to a list of drawn shapes, which Update deletes (behaviour inferred).
+ * GameSystem creates the only instance; its constructor takes the task of layer 0 as its own
+ * parent and loads the shapes' models. */
+class DebugDisp : public Task {
+  public:
+    DebugDisp();
+    /* Destroys each of the five model clumps that is not null and clears its pointer, then deletes
+     * the three layers. */
+    virtual ~DebugDisp();
+    /* Deletes the shapes that the layers drew (Task's per-frame slot; dt is not used). */
+    virtual void Update(float dt);
+
+  private:
+    /* Loads the five model clumps from "DebugModels.one"; a model the file does not have stays
+     * null. Name inferred; a member function because the constructor passes this, which it does
+     * not read (inferred). */
+    void LoadModels();
+
+    /* The layers that draw the shapes at render levels 2, 6 and 14 (names inferred). Level 2 draws
+     * the opaque shapes (colour byte 0 is 0xFF), level 6 the others. */
+    /* 0x28 */ UnkLayer_8004DFB0 *m_opaqueLayer;
+    /* 0x2C */ UnkLayer_8004DFB0 *m_translucentLayer;
+    /* 0x30 */ UnkLayer_8004DFB0 *m_level14Layer;
+    /* 0x34 */ u8 field_0x34[0x38 - 0x34];
+};
+CHECK_SIZEOF(DebugDisp, 0x38);
+
+} // namespace System
+} // namespace SonicteamUSA
 
 extern "C" {
 /* Subtracts each byte of amount from the same byte of color, stopping at 0 (behaviour from its
@@ -49,6 +86,11 @@ void fn_802E0B58(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E8
  * when it is drawn; 0 in the known callers), half length and radius and queues it (behaviour
  * inferred). */
 void fn_802E0B7C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
+                 const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius);
+/* Creates a SonicteamUSA::System::DebugDispCapsule (Game/DebugDispCapsule.h) at position with the
+ * given rotation, colour, rotation order, half length and radius and queues it (behaviour
+ * inferred; the original function name is unknown). */
+void fn_802E0C88(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
                  const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius);
 /* Forwards to fn_802E0C88 with the colour lbl_805F06D8 (behaviour inferred from the 0x28-byte
  * wrapper; the original function name is unknown). fn_802E0C88 creates a
@@ -86,8 +128,8 @@ void fn_802E0E5C(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
 void fn_8015F5D8(const Fn8040Vector3 *center, float halfLength);
 }
 
-/* A zero-filled .sbss colour that several gadgets pass when they draw their range (purpose
- * unknown). */
+/* The default colour of the debug shapes: the bytes C0 FF FF FF, set by DebugDisp.cpp's static
+ * initializer (purpose inferred). Several gadgets pass it when they draw their range. */
 extern UnkDebugColor_802E0E84 lbl_805F06D8;
 
 /* A .sbss colour that the startup code at 0x8040D304 sets to the bytes FF 00 FF 00 (purpose
