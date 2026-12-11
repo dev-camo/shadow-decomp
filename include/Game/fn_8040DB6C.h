@@ -5,13 +5,18 @@
 
 /* The first 0x28 bytes of each element of the array that fn_8040DB6C indexes (placeholder name):
  * fn_8040DD24 sets it up and the element's constructor calls it on the element before storing
- * the word that follows. Recovered view: only the members that the camera mode's update at USA
- * (GUPE8P) 0x80008E2C reads are mapped. It tests bits of the first word and reads the four
- * floats, which it uses as two pairs of signed amounts; what the state holds is not
- * established. */
+ * the word that follows. Recovered view: fn_8040DD24 clears the four words at 0x00-0x0C and sets
+ * the floats; of the readers, the camera mode's update at USA (GUPE8P) 0x80008E2C tests bits of
+ * the first word and reads the four floats, which it uses as two pairs of signed amounts, and the
+ * PAL (GUPP8P) 50/60 Hz selection screen ORs the word at 0x08 of the elements whose word at 0x28
+ * is 0. The bytes at 0x18 and 0x24 are not mapped. What the state holds is not established. */
 typedef struct Fn8040DD24State {
     /* 0x00 */ unsigned int flags;
-    /* 0x04 */ char field_0x4[0xC];
+    /* 0x04 */ unsigned int field_0x4;
+    /* The PAL (GUPP8P) 50/60 Hz selection screen ORs this word of every element whose word at
+     * 0x28 is 0 and tests bits 0x401, 0x200 and 0x100 of the result (meaning inferred). */
+    /* 0x08 */ unsigned int field_0x8;
+    /* 0x0C */ unsigned int field_0xC;
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
     /* 0x18 */ char field_0x18[0x4];
@@ -71,6 +76,9 @@ CHECK_SIZEOF(UnkEntryArray_8040DC5C, 0xBC);
 extern "C" UnkEntryArray_8040DC5C *fn_80009208(void);
 /* Returns array->field_0xB0 (behaviour from its body; placeholder name). */
 extern "C" unsigned int fn_8040DB78(UnkEntryArray_8040DC5C *array);
+/* Reads the elements' input from the object at 0xB4 through its vtable (placeholder name; behaviour
+ * from its body, which is not decompiled). */
+extern "C" void fn_8040D9EC(UnkEntryArray_8040DC5C *array);
 #endif
 
 #endif

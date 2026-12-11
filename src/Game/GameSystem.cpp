@@ -34,6 +34,7 @@
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80051A94.h"
+#include "Game/fn_8032BAF8.h"
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "CRI/mwsfd.h"
@@ -122,7 +123,6 @@ void *fn_80177F38(void);
 void fn_802BE410(UnkObject_802BE4C0 *object);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
-void fn_8032BB78(bool arg0);
 void fn_80336FF8(void *record, u8 flag);
 void fn_80349F24(UnkObject_80051734 *object);
 void fn_80349F28(UnkObject_80051734 *object);

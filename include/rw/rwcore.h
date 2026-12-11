@@ -1858,6 +1858,14 @@ CHECK_SIZEOF(struct RwIm2DVertex, 0x18);
 /* GameCube device driver state (inferred) */
 struct _GXRenderModeObj;
 extern struct _GXRenderModeObj *lbl_805F164C; /* the render mode of the frame buffer */
+/* The display the engine is opened with: the render mode (NULL for the TV format's default), the
+ * pixel format and the FIFO size (inferred). RwEngineOpenParams::displayID points to one. */
+typedef struct GameCubeDisplay {
+    /* 0x0 */ struct _GXRenderModeObj *renderMode;
+    /* 0x4 */ RwInt32 pixelFormat;
+    /* 0x8 */ RwInt32 fifoSize;
+} GameCubeDisplay;
+CHECK_SIZEOF(GameCubeDisplay, 0xC);
 extern RwInt32 lbl_805F15F0;    /* non-zero while subraster viewports are at double height */
 extern RwInt32 lbl_805F1648;    /* a frame buffer line that scissor boxes are split at */
 extern RwInt32 lbl_805EDF28;    /* selects which side of that line scissor boxes cover */
