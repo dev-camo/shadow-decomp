@@ -1,0 +1,46 @@
+/* Boss::Diablon::Effect (class name from RTTI): the diablon's effect task. File name inferred
+ * from the class. The methods below are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/DiablonEffect.h"
+#include "Game/PJSLauncher.h"
+
+namespace Boss {
+namespace Diablon {
+
+/* diablon must hold a live diablon: the constructor registers the task in its m_effect, and
+ * m_diablon keeps the diablon alive until the destructor has cleared that registration. The task
+ * holds a reference on launcher entry 1: fn_801D2DE8 adds 1 to the entry's count (creating the
+ * launcher when the entry is empty; on the normal path fn_802D8C40 has already acquired it) and
+ * m_launcher copies the entry's shared pointer. The destructor's fn_801D2D14 subtracts 1, and the
+ * table empties the entry only when the count reaches 0, so another holder keeps it. */
+Effect::Effect(Task *parent, const boost::shared_ptr<Diablon> &diablon)
+    : Task(parent), m_diablon(diablon) {
+    m_name = "Effect";
+    m_diablon->m_effect = this;
+    fn_801D2DE8(1);
+    m_launcher = fn_801D2CA4(1);
+}
+
+Effect::~Effect() {
+    m_diablon->m_effect = 0;
+    fn_801D2D14(1);
+}
+
+void Effect::Update(float dt) {}
+
+/* m_launcher is passed without a check. Both requests borrow pointers: when the requested effect
+ * element locks, it keeps the second float behind the diablon's field_0x60 as its time-scale
+ * source, and fn_802DC998's request also keeps matrix as its matrix source. Each source must stay
+ * valid while the element uses it (RequestStop, for example, clears the matrix source but keeps
+ * the time-scale pointer). fn_802DC95C shares only the time-scale requirement. */
+boost::weak_ptr< ::Effect::System::EffectElement> Effect::fn_802DC998(const Fn8040Matrix34 *matrix,
+                                                                      int id) {
+    return fn_80305900(m_launcher.get(), matrix, id, &m_diablon->field_0x60[1]);
+}
+
+boost::weak_ptr< ::Effect::System::EffectElement> Effect::fn_802DC95C(int id) {
+    return fn_803056F8(m_launcher.get(), id, &m_diablon->field_0x60[1]);
+}
+
+} // namespace Diablon
+} // namespace Boss
