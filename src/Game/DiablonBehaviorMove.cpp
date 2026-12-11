@@ -12,8 +12,8 @@ class Move : public BehaviorBase {
   public:
     explicit Move(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Move();
-    virtual void Enter();
-    virtual void Exit();
+    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
     float GetTargetProjection();
@@ -30,7 +30,7 @@ Move::~Move() {}
 
 /* Preconditions: m_diablon, m_diablon->m_params, m_diablon->field_0x68, and the locked
  * m_diablon->m_target must be non-null (lock() result is dereferenced without a null check). */
-void Move::Enter() {
+void Move::Enter(s32, const InitializeArgs &) {
     m_diablon->field_0x88.Set(1);
     m_diablon->field_0x88.Set(3);
     m_diablon->field_0x88.Set(8);
@@ -48,7 +48,7 @@ void Move::Enter() {
 }
 
 /* Precondition: m_diablon must be non-null. */
-void Move::Exit() {
+void Move::Exit(s32) {
     m_diablon->field_0x88.Clear(1);
     m_diablon->field_0x88.Clear(3);
     m_diablon->field_0x88.Clear(8);

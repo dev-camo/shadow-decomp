@@ -41,8 +41,12 @@ class BehaviorBase {
   public:
     BehaviorBase(const boost::shared_ptr<Diablon> &diablon, const char *name, s32 id);
     virtual ~BehaviorBase();
-    virtual void Enter() = 0;
-    virtual void Exit() = 0;
+    /* The behaviour transition (USA (GUPE8P) 0x802DA29C) calls Exit on the current behaviour with
+     * the next behaviour's id, then Enter on the next one with the previous behaviour's id and the
+     * transition's arguments; either id is 7 when there is no behaviour (parameter names
+     * inferred). */
+    virtual void Enter(s32 previousId, const InitializeArgs &args) = 0;
+    virtual void Exit(s32 nextId) = 0;
     virtual void Update(float dt) = 0;
 
     /* 0x04 */ boost::shared_ptr<Diablon> m_diablon;

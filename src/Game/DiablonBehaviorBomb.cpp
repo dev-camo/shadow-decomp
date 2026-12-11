@@ -12,8 +12,8 @@ class Bomb : public BehaviorBase {
   public:
     explicit Bomb(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Bomb", 3) {}
     virtual ~Bomb();
-    virtual void Enter();
-    virtual void Exit();
+    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
     /* 0x14 */ bool m_active;
@@ -25,14 +25,14 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::Bomb, 0x20);
 Bomb::~Bomb() {}
 
 /* Precondition: m_diablon must be non-null. */
-void Bomb::Enter() {
+void Bomb::Enter(s32, const InitializeArgs &) {
     m_diablon->field_0x88.Set(7);
     m_active = false;
     m_state = 0;
 }
 
 /* Preconditions: m_diablon must be non-null; Enter() must have initialized m_active. */
-void Bomb::Exit() {
+void Bomb::Exit(s32) {
     m_diablon->field_0x88.Clear(7);
     if (m_active && m_diablon->field_0x68 != 0) {
         Parts::Action action(10);
