@@ -3600,6 +3600,14 @@ Game/DiablonEffect.cpp:
 	.sdata      start:0x805ECB28 end:0x805ECB38
 	.sdata2     start:0x805F9640 end:0x805F9650
 
+Game/ElecFootingRotate.cpp:
+	.text       start:0x802DD054 end:0x802DE1F8
+	.rodata     start:0x80505D58 end:0x80505E90
+	.data       start:0x80559448 end:0x80559570
+	.sdata      start:0x805ECB38 end:0x805ECB70
+	.sbss       start:0x805F0CD0 end:0x805F0CD8
+	.sdata2     start:0x805F9650 end:0x805F9688
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC14 end:0x802DFF64
 	.rodata     start:0x80505EE0 end:0x80505F00
