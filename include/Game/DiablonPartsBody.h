@@ -98,15 +98,10 @@ Boss::Diablon::Parts::PartsBase *
 fn_802D6214(Boss::Diablon::Parts::PartsBase *parent,
             const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *rootMatrix);
 
-/* Factories of the parts that the Body constructor creates (classes from the RTTI of the vtables
- * their constructors store): fn_802D82F0 creates a Parts::Head (with two matrices) and fn_802D86B4
- * a Parts::Shoulder (the factories of Parts::Charge and Parts::ChargeMeter are in their own
- * headers). They are defined with those parts, which are not decompiled yet; the return type and
- * pointer spellings are inferred, and the results are discarded. */
-Boss::Diablon::Parts::PartsBase *
-fn_802D82F0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix,
-            Fn8040Matrix34 *secondMatrix);
+/* The factory of the Parts::Shoulder parts that the Body constructor creates (class from the RTTI
+ * of the vtable its constructor stores; the factories of Parts::Charge, Parts::ChargeMeter and
+ * Parts::Head are in their own headers). It is defined with that part, which is not decompiled
+ * yet; the return type and pointer spellings are inferred, and the results are discarded. */
 Boss::Diablon::Parts::PartsBase *
 fn_802D86B4(Boss::Diablon::Parts::PartsBase *parent,
             const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
