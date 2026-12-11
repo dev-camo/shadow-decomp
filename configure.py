@@ -3887,18 +3887,14 @@ config.libs = [
             #   fn_802E5810 is false (0x80129668): 3 words differ by position; aligned, 1 pair
             #   differs and 1 word is only in each.
             Object(NonMatching, "Game/WarpHole.cpp", cflags=cflags_game_cpp),
-            # fn_8040C55C's instructions match. fn_8040C3EC (92 words) differs in 15 positional raw
-            # words (19 when relocation targets are compared by section and offset: the shared-pool
-            # loads and the threshold load at +0x90, which refers to .sdata2+0 in the original and
-            # .sdata2+0x18 here): the original loads the dot product's first terms before it copies
-            # from and to into saved registers, and a load and a multiply of the final weighted sum
-            # are exchanged. Returning the quaternion by value gives the original order of the
-            # latter, but the Matching callers in fn_8040EFA4.cpp then differ whether they copy the
-            # result or bind a reference to it (the copy interface is not yet settled). The
-            # functions load 1.0f and 0.0f (fn_8040C55C also 0.5f) from the original's shared
-            # .sdata2 pool, which this unit does not own (4 and 7 load words), and fn_8040C55C's
-            # index table is 12 bytes against the original's 16-byte .rodata extent (its last word
-            # is zero; likely alignment padding).
+            # fn_8040C55C's instructions match. fn_8040C3EC (92 words) differs in 13 positional raw
+            # words, all from instruction order: the original loads the dot product's first terms
+            # before it copies from, to and the result slot into saved registers. Its threshold load
+            # at +0x90 has the same instruction and value but refers to .sdata2+0 in the original
+            # and .sdata2+0x18 here. The functions load 1.0f and 0.0f (fn_8040C55C also 0.5f) from
+            # the original's shared .sdata2 pool, which this unit does not own (4 and 7 load
+            # words), and fn_8040C55C's index table is 12 bytes against the original's 16-byte
+            # .rodata extent (its last word is zero; likely alignment padding).
             Object(
                 NonMatching,
                 "Game/fn_8040C3EC.cpp",

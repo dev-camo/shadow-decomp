@@ -34,13 +34,11 @@ void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int or
         break;
     }
 
-    Fn8040Vector4 temporary;
-    fn_8040C55C(&temporary, &matrix);
-    fn_801B1DD4(quaternion, temporary);
+    fn_801B1DD4(quaternion, fn_8040C55C(&matrix));
 }
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */
-UnkRotation3 fn_80410204(const Fn8040Vector4 *quaternion, int order) {
+UnkRotation3 fn_80410204(const Fn8040Vector4 &quaternion, int order) {
     Fn8040Matrix34 matrix(fn_8040B228(quaternion));
 
     switch (order) {
