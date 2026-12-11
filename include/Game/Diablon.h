@@ -47,7 +47,9 @@ template <u32 N> bool UnkBitset_802D4ED4<N>::Test(u32 bit) const {
  * Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads 0x80
  * through 0x8C (roles inferred). */
 struct UnkDiablonParams_80558710 {
-    /* 0x00 */ u8 field_0x0[0x8];
+    /* 0x00 */ u8 field_0x0[0x4];
+    /* Parts::Charge's time per charge level in seconds (role inferred). */
+    /* 0x04 */ float field_0x04;
     /* Parts::Barrier activation delay in seconds (role inferred). */
     /* 0x08 */ float field_0x08;
     /* Idle initial timer (0x0C), remaining-timer lower bound applied via fn_80070494 when bit 5
@@ -118,9 +120,13 @@ struct UnkDiablonParams_80558710 {
     /* 0xAC */ s32 field_0xAC;
     /* 0xB0 */ s32 field_0xB0;
     /* 0xB4 */ s32 field_0xB4;
+    /* Message ids that Parts::Charge passes to fn_801FAF00: 0xB8 on its first charging update
+     * after a kind 14 action, 0xBC when the charge level reaches 5 (roles inferred). */
+    /* 0xB8 */ s32 field_0xB8;
+    /* 0xBC */ s32 field_0xBC;
 };
 /* Checks only the recovered view; the complete extent is not established (tables are 0xE4 apart). */
-CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xB8);
+CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xC0);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
  * character info. Its factory (0x802D9B18) allocates 0xD4 bytes; unmapped ranges remain raw byte
@@ -194,6 +200,9 @@ float fn_802D96FC(const Boss::Diablon::Diablon *diablon);
  * diablon->m_params + 0x00 with fn_8016F21C (behaviour from 0x802D96B0; requires non-null
  * diablon and m_params). */
 void fn_802D96B0(Boss::Diablon::Diablon *diablon, s32 amount);
+/* Adds amount to diablon->field_0xD0 and clamps the result to 0 through 5 with fn_8016F21C
+ * (behaviour from 0x802D9664; requires non-null diablon). */
+void fn_802D9664(Boss::Diablon::Diablon *diablon, s32 amount);
 }
 
 #endif
