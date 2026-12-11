@@ -132,8 +132,10 @@ void Body::Update(float dt) {
     }
 }
 
-/* Plays the motion of each action kind. The casts trust m_type: kind 1 must be an ActionMove and
- * kind 11 an ActionDamage (unchecked). m_diablon, its m_params and m_controller must be live. */
+/* Plays the motion of most action kinds; kind 12 requests effect 0x228 and sound 0x7E42 instead.
+ * The casts trust m_type: kind 1 must be an ActionMove and kind 11 an ActionDamage (unchecked).
+ * m_diablon, its m_params and m_controller must be live, and kinds 11 and 12 read the second float
+ * behind the diablon's field_0x60, which must point at live storage. */
 void Body::OnAction(const Action &action) {
     /* 0 while bit 0 of the diablon's field_0x88 is set and 1 while it is clear: selects one motion
      * of each pair below. */
@@ -334,7 +336,8 @@ void Body::ReplaceColliders() {
 
 /* Creates the attack object of collider and returns it. When the attack exists, an entry whose
  * receivesDamage is set reports hits to OnDamage, and both entries get the two empty callbacks
- * and m_diablon as the attack's owner. */
+ * and m_diablon as the attack's owner. The callbacks hold the raw this pointer: the attack must
+ * not invoke them after the Body is destroyed. */
 boost::weak_ptr<CharaColliAttack>
 Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const ColliderDesc &desc) {
     UnkWorld_80021B08 *world = fn_80021B08();
@@ -375,8 +378,9 @@ void Body::fn_802D643C(AttackCallbackParam &param) {}
  * when the diablon's field_0x68 is set, marks the hit (field_0x54 = 1), starts the hit effect at
  * the hit's position, calls fn_8020642C with 0x70 for the owner of the attacking object when both
  * still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
- * range; m_diablon must be live, and a locked attack that has not expired is trusted to be
- * non-null (unchecked). */
+ * range; m_diablon must be live, with field_0x60 pointing at at least two live floats (the second
+ * goes to the hit effect), and a locked attack that has not expired is trusted to be non-null
+ * (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
     if (m_diablon->field_0x68 != 0) {
         fn_802D9E4C(m_diablon->field_0x68, ActionDamage(static_cast<s32>(param.field_0x50)));

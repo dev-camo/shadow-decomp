@@ -30,9 +30,13 @@ namespace Parts {
  * barrier parts at the matrices of its nodes, starts four effects and a sound, and creates a
  * sphere collider with an attack object for each of the eight entries of its collider table;
  * the first entry's attack also reports hits on the boss (OnDamage). OnAction plays the motion of
- * each action kind and creates the beam and bomb parts. Update moves the turn blend toward the
- * angle to the target, moves the colliders to their nodes, handles the motion events and, when a
- * vertical probe through the boss's position hits, calls fn_80356400 there. Method and member
+ * most action kinds (kind 12 only requests effect 0x228 and sound 0x7E42) and creates the beam and
+ * bomb parts. While bit 0 of m_flags is set, Update moves the motion blend toward the angle to the
+ * target. It then moves the colliders to their nodes and handles the motion events, and probes
+ * the segment at the boss's x and z between the fixed world heights 10 and -10: when the probe
+ * hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit position or the boss's
+ * height. The attack callbacks are bound to the raw Body pointer, so an attack that can still
+ * invoke them needs the Body to be alive. Method and member
  * names are inferred, as are the pointer, reference and const spellings. The factory allocates
  * 0xF4 bytes. */
 class Body : public ModelBase {
