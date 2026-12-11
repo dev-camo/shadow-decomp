@@ -1,6 +1,7 @@
 /* Boss::Diablon::Controller (class name from RTTI, with Task as its only base). File name,
  * nested Impl class name, method names, and member names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
+#include "Game/DiablonController.h"
 #include "Game/Diablon.h"
 #include "Game/DiablonDesireBase.h"
 #include "Game/Task.h"
@@ -49,35 +50,18 @@ fn_802E7E5C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
 namespace Boss {
 namespace Diablon {
 
-class Controller : public Task {
+class Controller::Impl {
   public:
-    class Impl {
-      public:
-        explicit Impl(const boost::shared_ptr<Diablon> &diablon);
-        ~Impl();
+    explicit Impl(const boost::shared_ptr<Diablon> &diablon);
+    ~Impl();
 
-        void RegisterDesires();
-        void Update(float dt);
+    void RegisterDesires();
+    void Update(float dt);
 
-        /* 0x0 */ boost::shared_ptr<Diablon> m_diablon;
-        /* 0x8 */ UnkDesireManager_80337510 m_desires;
-    };
-
-    /* Preconditions: diablon must be non-null; parent may be null (forwarded to Task::Task);
-     * allocation of Impl (and its UnkDesireManager_80337510 state/slots) must succeed because
-     * m_impl is dereferenced immediately to store this in diablon->m_controller until
-     * ~Controller() clears it. */
-    Controller(Task *parent, const boost::shared_ptr<Diablon> &diablon);
-    /* Preconditions: m_impl and m_impl->m_diablon must be non-null. */
-    virtual ~Controller();
-    /* Preconditions: m_impl, m_impl->m_diablon, and m_impl->m_diablon->field_0x60 must be
-     * non-null. Updates desires with *field_0x60 while lbl_8057D6A0.field_0xA8.field_0x20 is 0. */
-    virtual void Update(float dt);
-
-    /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
+    /* 0x0 */ boost::shared_ptr<Diablon> m_diablon;
+    /* 0x8 */ UnkDesireManager_80337510 m_desires;
 };
 CHECK_SIZEOF(Boss::Diablon::Controller::Impl, 0xC);
-CHECK_SIZEOF(Boss::Diablon::Controller, 0x30);
 
 Controller::Impl::Impl(const boost::shared_ptr<Diablon> &diablon) : m_diablon(diablon) {
     fn_8033735C(&m_desires, 5);
