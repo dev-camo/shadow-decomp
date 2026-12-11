@@ -9,7 +9,7 @@ namespace Boss {
 namespace Diablon {
 
 class Diablon;
-struct UnkDiablonCtrl_802D9E4C;
+class Executer;
 
 namespace Parts {
 

@@ -3,16 +3,19 @@
 
 #include "Game/CharInfo.h"
 #include "Game/fn_80027D5C.h"
+#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+class Task;
 
 namespace Boss {
 namespace Diablon {
 
 class Controller;
 class Effect;
-struct UnkDiablonCtrl_802D9E4C;
+class Executer;
 
 /* Fixed-size bitset template (placeholder name; original class name unknown). Its weak
  * instantiations for N=32 are kept in DiablonBehaviorEvent.cpp (Set at 0x802D4ED4, Clear at
@@ -141,9 +144,10 @@ class Diablon : public CharInfo {
     /* The Boss::Diablon::Controller task that stores itself here in its constructor and clears
      * the pointer in its destructor (name inferred). */
     /* 0x64 */ Controller *m_controller;
-    /* Passed to fn_802D9E4C (parts action broadcast), fn_802D9E78 (behavior query), and
-     * fn_802D9ED8 (behavior transition). */
-    /* 0x68 */ UnkDiablonCtrl_802D9E4C *field_0x68;
+    /* The Boss::Diablon::Executer task, which stores itself here in its constructor
+     * (0x802DA1B0). Passed to fn_802D9E4C (parts action broadcast), fn_802D9E78 (behavior query),
+     * and fn_802D9ED8 (behavior transition). */
+    /* 0x68 */ Executer *field_0x68;
     /* The Boss::Diablon::Effect task that stores itself here in its constructor and clears the
      * pointer in its destructor (name inferred). */
     /* 0x6C */ Effect *m_effect;
@@ -203,6 +207,19 @@ void fn_802D96B0(Boss::Diablon::Diablon *diablon, s32 amount);
 /* Adds amount to diablon->field_0xD0 and clamps the result to 0 through 5 with fn_8016F21C
  * (behaviour from 0x802D9664; requires non-null diablon). */
 void fn_802D9664(Boss::Diablon::Diablon *diablon, s32 amount);
+/* Allocates a Diablon (0xD4 bytes) and takes it into a shared pointer, stores resourceKey in its
+ * word at 0x84 and params in m_params, passes its bytes at 0x90 and the shared pointer to
+ * fn_802D9BC8, then passes the new character and parent to fn_802D9A34 and returns it (behaviour
+ * from 0x802D9B18). Only the constructor call is skipped when the allocation fails; the stores
+ * that follow use the pointer without a check. */
+boost::shared_ptr<Boss::Diablon::Diablon>
+fn_802D9B18(Task *parent, s32 resourceKey, const Boss::Diablon::UnkDiablonParams_80558710 *params);
+
+/* The three parameter tables that DiablonSetData chooses from by stage (0xE4, 0xE4 and 0xE8
+ * bytes; only the view above is declared). */
+extern Boss::Diablon::UnkDiablonParams_80558710 lbl_80558710;
+extern Boss::Diablon::UnkDiablonParams_80558710 lbl_805587F4;
+extern Boss::Diablon::UnkDiablonParams_80558710 lbl_805588D8;
 }
 
 #endif

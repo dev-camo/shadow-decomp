@@ -3521,6 +3521,14 @@ Game/DiablonPartsShoulder.cpp:
 	.sdata      start:0x805ED4F8 end:0x805ED510
 	.sdata2     start:0x805F9FB8 end:0x805F9FC0
 
+Game/DiablonSetData.cpp:
+	.text       start:0x802D9104 end:0x802D9A10
+	.ctors      start:0x804AAFF8 end:0x804AAFFC
+	.rodata     start:0x80502FF0 end:0x80503040
+	.data       start:0x80559CE8 end:0x80559D50
+	.sdata      start:0x805ED510 end:0x805ED530
+	.sdata2     start:0x805F9FC0 end:0x805F9FE0
+
 Game/TestNakazawa.cpp:
 	.text       start:0x802DFC08 end:0x802DFF58
 	.rodata     start:0x80506918 end:0x80506938
