@@ -107,23 +107,16 @@ bool Idle::IsTargetRight() {
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::Idle>
+extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
 fn_802D51D4(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::Idle>(
+    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
         new Boss::Diablon::Behavior::Idle(diablon));
 }
 
-extern "C" void fn_802D51D0(void) {}
-extern "C" void fn_802D51CC(void) {}
+extern "C" void fn_802D51D0(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_802D51CC(Boss::Diablon::UnkExecuterState_802DA530 *) {}
 
-struct UnkDiablonBehaviorDesc_80501798 {
-    boost::shared_ptr<Boss::Diablon::Behavior::Idle> (*create)(
-        const boost::shared_ptr<Boss::Diablon::Diablon> &);
-    void (*fn1)(void);
-    void (*fn2)(void);
-};
-
-extern const UnkDiablonBehaviorDesc_80501798 lbl_80501798 = {
+const UnkDiablonBehaviorDesc_80501798 lbl_80501798 = {
     fn_802D51D4,
     fn_802D51D0,
     fn_802D51CC,
