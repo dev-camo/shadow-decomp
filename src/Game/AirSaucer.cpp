@@ -6,12 +6,12 @@
  * are boost::function objects built with boost::bind(&AirSaucer::method, this, _1); their
  * manager, invoker and copy functions come from the boost headers.
  *
- * Residuals (the unit is NonMatching for them): the stack slots of the quaternion results in
- * fn_801B04AC, fn_801B05FC and Update, the compare tree of fn_801AF8E8 (see each function),
- * and one .sdata2 literal: the original pools -1.0f, which only Update uses, between
+ * Residuals (the unit is NonMatching for them): the compare tree of fn_801AF8E8 (see the
+ * function) and one .sdata2 literal: the original pools -1.0f, which only Update uses, between
  * fn_801B04AC's 7.5f and fn_801B05FC's 5.0f (USA (GUPE8P) 0x805F5974), as a literal of a
  * function defined between those two and since dead-stripped would be; here it follows Update's
- * other literals. The other 76 functions and the rest of the data match. */
+ * other literals. The other 79 functions have the original's instructions (Update's two loads of
+ * -1.0f refer to that literal's other position), and the rest of the data matches. */
 #include <cmath>
 #include <cstdio>
 #include "Game/AirSaucer.h"
@@ -248,7 +248,6 @@ extern "C" void fn_801B1DD4(Fn8040Vector4 *destination, const Fn8040Vector4 &sou
 
 namespace Vehicle {
 
-/* Residual (NonMatching): the quaternion temporaries' stack slots, as in fn_801B04AC. */
 void AirSaucer::Update(float dt) {
     if (field_0x15C > 0.0f) {
         fn_800631D0(m_model);
@@ -376,10 +375,8 @@ void AirSaucer::Update(float dt) {
     float cosine = Dot(up, Fn8040Vector3(0.0f, 1.0f, 0.0f));
     if (cosine < std::cos(DegreesToRadians(50.0f))) {
         float angle = std::acos(cosine);
-        Fn8040Vector4 limited;
-
-        fn_8040C3EC(&limited, &lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle);
-        fn_8007A34C(&rotation, limited);
+        fn_8007A34C(&rotation,
+                    fn_8040C3EC(&lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle));
         matrix = lbl_805E0720;
         fn_8040B8C0(&matrix, &rotation);
     }
@@ -622,7 +619,6 @@ void AirSaucer::fn_801B073C(float dt, const Fn8040Vector3 *input) {
     }
 }
 
-/* Residual (NonMatching): the quaternion temporaries' stack slots, as in fn_801B04AC. */
 void AirSaucer::fn_801B05FC(float dt) {
     Fn8040Vector3 up;
     Fn8040Vector3 towardsTarget;
@@ -640,18 +636,9 @@ void AirSaucer::fn_801B05FC(float dt) {
 
     float rate = 15.0f * dt;
     rate = fn_800704AC(rate, 1.0f);
-    Fn8040Vector4 blended;
-    fn_8040C3EC(&blended, &field_0x124, &target, rate);
-    fn_8007A34C(&field_0x124, blended);
+    fn_8007A34C(&field_0x124, fn_8040C3EC(&field_0x124, &target, rate));
 }
 
-/* Residual (NonMatching): 16 of the function's 84 words differ, all stack offsets. The original
- * keeps fn_8040C874's and fn_8040C3EC's quaternion results in compiler temporaries, after the
- * named locals. fn_8040C874's by-value result is one here; fn_8040C3EC takes an output pointer,
- * so its result (blended) is a named local and takes the first slots, and the temporaries sit 16
- * bytes lower than in the original. fn_801B05FC (18 of 80 words) and Update (31 of 557) differ
- * the same way. An inline helper that computes into a local and copies it changes the code
- * further. */
 void AirSaucer::fn_801B04AC(float dt) {
     Fn8040Vector3 up;
     Fn8040Vector3 normal;
@@ -673,9 +660,7 @@ void AirSaucer::fn_801B04AC(float dt) {
 
     float rate = 7.5f * dt;
     rate = fn_800704AC(rate, 1.0f);
-    Fn8040Vector4 blended;
-    fn_8040C3EC(&blended, &field_0x134, &target, rate);
-    fn_8007A34C(&field_0x134, blended);
+    fn_8007A34C(&field_0x134, fn_8040C3EC(&field_0x134, &target, rate));
 }
 
 bool AirSaucer::fn_801B03A8(float dt) {

@@ -172,7 +172,7 @@ void fn_8040B8FC(Fn8040Matrix34 *result, const Fn8040Matrix34 *left, const Fn804
 }
 
 void fn_8040B8C0(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion) {
-    fn_8040BAC4(matrix, fn_8040B228(quaternion));
+    fn_8040BAC4(matrix, fn_8040B228(*quaternion));
 }
 
 void fn_8040B884(Fn8040Matrix34 *matrix, float angle) {
@@ -271,20 +271,20 @@ void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *eye, const Fn8040V
                 -fn_8040CF90(*eye, yAxis), zAxis.x, zAxis.y, zAxis.z, -fn_8040CF90(*eye, zAxis));
 }
 
-Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 *quaternion) {
-    float scale = 2.0f / fn_8040CA84(quaternion);
-    float xs = quaternion->x * scale;
-    float ys = quaternion->y * scale;
-    float zs = quaternion->z * scale;
-    float wx = quaternion->w * xs;
-    float wy = quaternion->w * ys;
-    float wz = quaternion->w * zs;
-    float xx = quaternion->x * xs;
-    float xy = quaternion->x * ys;
-    float xz = quaternion->x * zs;
-    float yy = quaternion->y * ys;
-    float yz = quaternion->y * zs;
-    float zz = quaternion->z * zs;
+Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 &quaternion) {
+    float scale = 2.0f / fn_8040CA84(&quaternion);
+    float xs = quaternion.x * scale;
+    float ys = quaternion.y * scale;
+    float zs = quaternion.z * scale;
+    float wx = quaternion.w * xs;
+    float wy = quaternion.w * ys;
+    float wz = quaternion.w * zs;
+    float xx = quaternion.x * xs;
+    float xy = quaternion.x * ys;
+    float xz = quaternion.x * zs;
+    float yy = quaternion.y * ys;
+    float yz = quaternion.y * zs;
+    float zz = quaternion.z * zs;
 
     return Fn8040Matrix34(1.0f - (yy + zz), xy - wz, xz + wy, 0.0f, xy + wz, 1.0f - (xx + zz),
                           yz - wx, 0.0f, xz - wy, yz + wx, 1.0f - (xx + yy), 0.0f);

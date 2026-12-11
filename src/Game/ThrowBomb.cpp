@@ -666,7 +666,7 @@ void ThrowBombImpl::UpdateFlying(float dt) {
 
     orientation += spin * orientation * 0.5f * dt;
     fn_8040C958(&orientation);
-    m_charInfo->m_rotation = fn_80410204(&orientation, 2);
+    m_charInfo->m_rotation = fn_80410204(orientation, 2);
     m_contactFlags.Clear();
     Sweep(dt);
     fn_8040CE60(&m_charInfo->field_0x24);

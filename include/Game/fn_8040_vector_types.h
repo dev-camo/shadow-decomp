@@ -286,8 +286,15 @@ Fn8040Matrix34 fn_8040B138(float angle);
 Fn8040Matrix34 fn_8040B1B0(float angle);
 /* Builds the rotation matrix of a quaternion (x, y, z, w). The matrix is returned by value
  * (inferred): the definition compiles to the original only in that form, and
- * Player::Shadow::fn_800B1D34 passes its own return slot straight through. */
+ * Player::Shadow::fn_800B1D34 passes its own return slot straight through. C++ code takes the
+ * quaternion by const reference (inferred): with that standard spelling, fn_8040EFA4 passes
+ * fn_8040C3EC's by-value result straight through and compiles to the original's argument order.
+ * C sees a pointer. */
+#ifdef __cplusplus
+Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 &quaternion);
+#else
 Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 *quaternion);
+#endif
 /* Builds the matrix that looks from eye towards target with the given up direction. */
 void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *eye, const Fn8040Vector3 *up,
                  const Fn8040Vector3 *target);
@@ -354,11 +361,17 @@ float fn_8004924C(float from, float to, float a, float b);
  * math units, wherever they are defined. Their original names are unknown and the descriptions
  * are inferred from the code. A rotation vector holds the angles about the x, y and z axes; order
  * 0 to 2 selects the order in which they are applied. */
-/* Stores the rotation of the matrix as a quaternion. */
-void fn_8040C55C(Fn8040Vector4 *quaternion, Fn8040Matrix34 *matrix);
-/* Spherical interpolation from one quaternion to another by t, 0 to 1. */
-void fn_8040C3EC(Fn8040Vector4 *result, const Fn8040Vector4 *from, const Fn8040Vector4 *to,
-                 float t);
+/* Returns the rotation of the matrix as a quaternion. The quaternion is returned by value
+ * (inferred): the reconstructed callers pass it straight to a 4-float copy (fn_801B1DD4 or
+ * fn_8007A34C), fn_8024C290 (still assembly) passes its result slot straight to fn_80410204
+ * (USA (GUPE8P) 0x8024C35C-0x8024C374), and with that form fn_8040EFA4 places the result
+ * temporaries in the original's stack slots. */
+Fn8040Vector4 fn_8040C55C(Fn8040Matrix34 *matrix);
+/* Returns the spherical interpolation from one quaternion to another by t, 0 to 1. The
+ * quaternion is returned by value (inferred): its callers pass it straight on, and with that form
+ * fn_8040EFA4, fn_8040F16C and Vehicle::AirSaucer's Update, fn_801B04AC and fn_801B05FC compile
+ * to the original. */
+Fn8040Vector4 fn_8040C3EC(const Fn8040Vector4 *from, const Fn8040Vector4 *to, float t);
 /* Returns left + right by value (behaviour and by-value form inferred). Game code reaches it
  * through operator+ below. */
 Fn8040Vector3 fn_8040CDD0(const Fn8040Vector3 *left, const Fn8040Vector3 *right);
@@ -367,7 +380,14 @@ float fn_8040E99C(float angle);
 /* Converts a rotation vector to a quaternion, and a quaternion to a rotation vector (behaviour
  * inferred; the second returns the zero vector for every order except 2). */
 void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int order);
+/* C++ code takes the quaternion by const reference (inferred): with that standard spelling,
+ * fn_8040F16C passes fn_8040C3EC's by-value result straight through and compiles to the
+ * original's argument order. C sees a pointer. */
+#ifdef __cplusplus
+UnkRotation3 fn_80410204(const Fn8040Vector4 &quaternion, int order);
+#else
 UnkRotation3 fn_80410204(const Fn8040Vector4 *quaternion, int order);
+#endif
 /* Interpolation of the segment in fn_8040EFA4.cpp: matrices through quaternions with a linear
  * translation, rotation vectors through quaternions, positions linearly, and angles the shorter
  * way round. The matrix interpolation returns its result by value (inferred; the code is that of

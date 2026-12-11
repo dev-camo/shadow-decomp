@@ -72,7 +72,7 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             Fn8040Vector4 quaternion;
             fn_804102F4(&quaternion, &m_angles, m_order);
             fn_801B1DD4(&converted, quaternion);
-            info->m_rotation = fn_80410204(&converted, fn_801DBD00(info->field_0x30));
+            info->m_rotation = fn_80410204(converted, fn_801DBD00(info->field_0x30));
         }
         m_flags |= 2;
     }

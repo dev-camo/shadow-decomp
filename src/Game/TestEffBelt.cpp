@@ -253,7 +253,7 @@ void UnkEffBeltObject_802DE6E8::Draw() {
         RwIm3DVertex vertices[22];
         {
             /* The newest point's section uses the turn and the offset of the point before it. */
-            Fn8040Matrix34 turn(fn_8040B228(&next->rotation));
+            Fn8040Matrix34 turn(fn_8040B228(next->rotation));
             Fn8040Vector3 offset(next->offset);
             for (int i = 0; i <= 10; i++) {
                 RwIm3DVertexSetRGBA(&vertices[i * 2], m_color.field_0x1, m_color.field_0x2,
@@ -265,7 +265,7 @@ void UnkEffBeltObject_802DE6E8::Draw() {
         }
         int side = 0;
         while (next != 0) {
-            Fn8040Matrix34 turn(fn_8040B228(&next->rotation));
+            Fn8040Matrix34 turn(fn_8040B228(next->rotation));
             Fn8040Vector3 offset(next->offset);
             side ^= 1;
             for (int i = 0; i <= 10; i++) {

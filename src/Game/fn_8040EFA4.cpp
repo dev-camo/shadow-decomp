@@ -37,8 +37,9 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int o
     /* Matching workaround: the four quaternions are declared together in this order. Declared at
      * their first uses they take other stack slots: 8 of the function's 63 words differ, all stack
      * offsets. The temporaries may stand for by-value results of fn_804102F4 copied with the
-     * out-of-line 4-float copy fn_801B1DD4 (inferred). Revisit when the 4-float vector's copy
-     * members and by-value quaternion results are modelled. */
+     * out-of-line 4-float copy fn_801B1DD4 (inferred), as fn_8040EFA4 does with fn_8040C55C's.
+     * Revisit when the 4-float vector's copy members, and with them fn_804102F4's result, are
+     * modelled. */
     Fn8040Vector4 fromRotation;
     Fn8040Vector4 toRotation;
     Fn8040Vector4 fromTemporary;
@@ -48,14 +49,11 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int o
     fn_804102F4(&toTemporary, to, order);
     fn_801B1DD4(&toRotation, toTemporary);
 
-    Fn8040Vector4 rotation;
-    fn_8040C3EC(&rotation, &fromRotation, &toRotation, t);
-    return fn_80410204(&rotation, order);
+    return fn_80410204(fn_8040C3EC(&fromRotation, &toRotation, t), order);
 }
 
 /* Interpolates a rotation matrix from one to another by t (0 to 1): the rotations through
- * quaternions, the translations linearly. The original stores each quaternion from fn_8040C55C in
- * a temporary and copies it with fn_801B1DD4. */
+ * quaternions, the translations linearly. */
 Fn8040Matrix34 fn_8040EFA4(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float t) {
     if (t <= 0.0f) {
         return *from;
@@ -63,22 +61,12 @@ Fn8040Matrix34 fn_8040EFA4(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float t) {
         return *to;
     } else {
         Fn8040Matrix34 interpolated;
-        /* Matching workaround: the four quaternions are declared together in this order, as in
-         * fn_8040F16C. Declared at their first uses they take other stack slots: 8 of the
-         * function's 114 words differ, all stack offsets. Revisit with fn_8040F16C's quaternions. */
         Fn8040Vector4 fromRotation;
+        fn_801B1DD4(&fromRotation, fn_8040C55C(from));
         Fn8040Vector4 toRotation;
-        Fn8040Vector4 fromTemporary;
-        Fn8040Vector4 toTemporary;
-        fn_8040C55C(&fromTemporary, from);
-        fn_801B1DD4(&fromRotation, fromTemporary);
-        fn_8040C55C(&toTemporary, to);
-        fn_801B1DD4(&toRotation, toTemporary);
+        fn_801B1DD4(&toRotation, fn_8040C55C(to));
 
-        Fn8040Vector4 rotation;
-        fn_8040C3EC(&rotation, &fromRotation, &toRotation, t);
-
-        interpolated = fn_8040B228(&rotation);
+        interpolated = fn_8040B228(fn_8040C3EC(&fromRotation, &toRotation, t));
 
         float fromWeight = 1.0f - t;
         *fn_8040C17C(&interpolated, 0, 3) =

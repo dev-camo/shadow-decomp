@@ -8,15 +8,15 @@ static const int nextIndex[3] = {1, 2, 0};
 
 extern "C" {
 
-void fn_8040C55C(Fn8040Vector4 *quaternion, Fn8040Matrix34 *matrix) {
+Fn8040Vector4 fn_8040C55C(Fn8040Matrix34 *matrix) {
     float trace = fn_8040C168(matrix, 0, 0) + fn_8040C168(matrix, 1, 1) + fn_8040C168(matrix, 2, 2);
     if (trace > 0.0f) {
         float root = std::sqrt(1.0f + trace);
         float scale = 0.5f / root;
-        quaternion->Set(scale * (fn_8040C168(matrix, 2, 1) - fn_8040C168(matrix, 1, 2)),
-                        scale * (fn_8040C168(matrix, 0, 2) - fn_8040C168(matrix, 2, 0)),
-                        scale * (fn_8040C168(matrix, 1, 0) - fn_8040C168(matrix, 0, 1)),
-                        0.5f * root);
+        return Fn8040Vector4(scale * (fn_8040C168(matrix, 2, 1) - fn_8040C168(matrix, 1, 2)),
+                             scale * (fn_8040C168(matrix, 0, 2) - fn_8040C168(matrix, 2, 0)),
+                             scale * (fn_8040C168(matrix, 1, 0) - fn_8040C168(matrix, 0, 1)),
+                             0.5f * root);
     } else {
         int i = 0;
         if (fn_8040C168(matrix, 1, 1) > fn_8040C168(matrix, 0, 0)) {
@@ -36,13 +36,12 @@ void fn_8040C55C(Fn8040Vector4 *quaternion, Fn8040Matrix34 *matrix) {
         }
         components[j] = root * (fn_8040C168(matrix, i, j) + fn_8040C168(matrix, j, i));
         components[k] = root * (fn_8040C168(matrix, i, k) + fn_8040C168(matrix, k, i));
-        quaternion->Set(components[0], components[1], components[2],
-                        root * (fn_8040C168(matrix, k, j) - fn_8040C168(matrix, j, k)));
+        return Fn8040Vector4(components[0], components[1], components[2],
+                             root * (fn_8040C168(matrix, k, j) - fn_8040C168(matrix, j, k)));
     }
 }
 
-void fn_8040C3EC(Fn8040Vector4 *result, const Fn8040Vector4 *from, const Fn8040Vector4 *to,
-                 float t) {
+Fn8040Vector4 fn_8040C3EC(const Fn8040Vector4 *from, const Fn8040Vector4 *to, float t) {
     float dot = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
     float fromWeight;
     float toWeight = 1.0f;
@@ -61,7 +60,8 @@ void fn_8040C3EC(Fn8040Vector4 *result, const Fn8040Vector4 *from, const Fn8040V
         toWeight *= t;
     }
 
-    result->Set(fromWeight * from->x + toWeight * to->x, fromWeight * from->y + toWeight * to->y,
-                fromWeight * from->z + toWeight * to->z, fromWeight * from->w + toWeight * to->w);
+    return Fn8040Vector4(
+        fromWeight * from->x + toWeight * to->x, fromWeight * from->y + toWeight * to->y,
+        fromWeight * from->z + toWeight * to->z, fromWeight * from->w + toWeight * to->w);
 }
 }
