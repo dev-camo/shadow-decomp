@@ -69,6 +69,11 @@ void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, in
  * callers pass named objects only. */
 void fn_802E0C60(const Fn8040Vector3 &center, const UnkRotation3 &rotation, int order,
                  float halfLength, float radius);
+/* Creates a SonicteamUSA::System::DebugDispBox (Game/DebugDispBox.h) at center with the given half
+ * size, rotation, colour and rotation order and queues it (behaviour inferred; the original
+ * function name is unknown). */
+void fn_802E0D94(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
+                 const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color, int order);
 /* Forwards to fn_802E0D94 with the colour lbl_805F06D8; that function creates a
  * SonicteamUSA::System::DebugDispBox (Game/DebugDispBox.h) and queues it (behaviour inferred). The
  * ELEC_BAR gadget passes the centre, half sizes and rotation of the box its bars move in, and 0 as
@@ -94,5 +99,9 @@ extern UnkDebugColor_802E0E84 lbl_805F1370;
  * lbl_805F1370 into its score parts. */
 extern UnkDebugColor_802E0E84 lbl_805F1360;
 extern UnkDebugColor_802E0E84 lbl_805F137C;
+
+/* A .sbss colour that the same startup code sets to the bytes FF FF 00 FF (purpose unknown); the
+ * SET_SE_LOOP gadget draws its range with a copy whose first byte is 0x80. */
+extern UnkDebugColor_802E0E84 lbl_805F1378;
 
 #endif
