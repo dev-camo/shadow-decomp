@@ -3650,6 +3650,14 @@ Game/BossForceClear.cpp:
 	.sdata      start:0x805ECBC0 end:0x805ECBD0
 	.sdata2     start:0x805F9708 end:0x805F9710
 
+Game/DebugDispBox.cpp:
+	.text       start:0x802E2588 end:0x802E2808
+	.rodata     start:0x80506170 end:0x805061B8
+	.data       start:0x80559948 end:0x80559968
+	.sdata      start:0x805ECC08 end:0x805ECC18
+	.sdata2     start:0x805F9730 end:0x805F9738
+	.sbss2      start:0x805FBB68 end:0x805FBB70
+
 Game/DiablonBehaviorBeam.cpp:
 	.text       start:0x802E67B8 end:0x802E6DC0
 	.rodata     start:0x805076B8 end:0x805077E0
