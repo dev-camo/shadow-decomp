@@ -93,6 +93,12 @@ UnkManager_80079808 *fn_80079808(void);
  * (called with pointers to that word, the word at 0x805E6808 and the entry's second word)
  * (behaviour inferred from its body). The attack callback of FallBuildingHolder passes 1 and 900. */
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
+/* Returns a reference to value clamped to low and high (behaviour from its body and its two
+ * helpers): fn_8016F250 returns its first argument when it is at least the second, else the
+ * second, and fn_8016F268 returns its first argument only when it is below the second, so a
+ * result equal to high is returned as the reference to high. The parameters are references:
+ * Diablon's callers keep each literal bound in its own .sdata slot. */
+const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
 /* Subtract 1 from the third word of entry index when it is positive (fn_8016F094), or add 1 to it
  * (fn_8016F0B4) (behaviour from their bodies). */
 void fn_8016F094(UnkState_8016F0CC *state, int index);
