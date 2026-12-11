@@ -3689,6 +3689,13 @@ Game/DiablonPartsModelBase.cpp:
 	.sdata      start:0x805EC4D8 end:0x805EC4E8
 	.sdata2     start:0x805F8F88 end:0x805F8F90
 
+Game/PlayerShadowSound.cpp:
+	.text       start:0x802DB664 end:0x802DBBE0
+	.rodata     start:0x805020F8 end:0x80505590
+	.data       start:0x80558D20 end:0x80558D60
+	.sdata      start:0x805EC4E8 end:0x805EC500
+	.sdata2     start:0x805F8F90 end:0x805F9000
+
 Game/PlayerSoundBase.cpp:
 	.text       start:0x802DBBE0 end:0x802DBE54
 	.rodata     start:0x80505590 end:0x805055A8

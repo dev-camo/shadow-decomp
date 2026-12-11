@@ -63,6 +63,17 @@ class WeaponBase {
         return m_owner;
     }
 
+    /* Returns field_0x14, the weapon type (name inferred).
+     * Matching workaround: as GetField0x18, this inline member stands for an unknown original
+     * accessor. Player::Shadow::Sound's fn_80305CE4 switches on the word through a
+     * shared_ptr<Weapon::WeaponStickBase>: the original calls the smart pointer's operator-> out
+     * of line and reads the word in place (the bl at USA (GUPE8P) 0x802DBAD4 to the copy at
+     * 0x802DBB80, which the file keeps). Switching on the member itself expands operator-> in
+     * place. No out-of-line copy of the accessor is known. Revisit with GetField0x18. */
+    int GetField0x14() const {
+        return field_0x14;
+    }
+
     /* Returns field_0x18, the class kind (name inferred).
      * Matching workaround: as CharInfo::GetField0x50, this inline member stands for an unknown
      * original accessor. EnemyWeapon's fn_801AB3F0 and fn_801AB4F4 switch on the word through
