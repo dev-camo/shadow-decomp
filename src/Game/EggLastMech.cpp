@@ -18,6 +18,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
+#include "Game/BossForceClear.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyDispFunc.h"

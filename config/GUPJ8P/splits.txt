@@ -3643,6 +3643,13 @@ Game/TestNakazawa.cpp:
 	.sdata      start:0x805ECBA8 end:0x805ECBC0
 	.sdata2     start:0x805F96F8 end:0x805F9708
 
+Game/BossForceClear.cpp:
+	.text       start:0x802DFF64 end:0x802E0018
+	.rodata     start:0x80505F00 end:0x80505F20
+	.data       start:0x805598D8 end:0x805598F8
+	.sdata      start:0x805ECBC0 end:0x805ECBD0
+	.sdata2     start:0x805F9708 end:0x805F9710
+
 Game/DiablonBehaviorBeam.cpp:
 	.text       start:0x802E67B8 end:0x802E6DC0
 	.rodata     start:0x805076B8 end:0x805077E0
