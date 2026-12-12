@@ -984,6 +984,7 @@ config.libs = [
             # two trees' __destroy groups and the two find groups are emitted in another order
             # (the tree order of the other <map> users; see the file comment).
             Object(NonMatching, "Game/CameraFactory.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,

@@ -12,13 +12,14 @@
 UnkCameraModePart_8000B4AC::UnkCameraModePart_8000B4AC()
     : field_0x0(lbl_8056EE28.x), field_0x4(lbl_8056EE28.y), field_0x8(lbl_8056EE28.z),
       field_0xC(lbl_8056EE34.x), field_0x10(lbl_8056EE34.y), field_0x14(lbl_8056EE34.z),
-      field_0x18(g_unk805F1708), field_0x1C(g_unk805EDFA8) {}
+      field_0x18(g_unk805F1708), field_0x1C(g_unk805EDFA8.x), field_0x20(g_unk805EDFA8.y) {}
 
 UnkCameraModePart_8000B4AC::UnkCameraModePart_8000B4AC(const Fn8040Vector3 &start,
                                                        const Fn8040Vector3 &end, float value,
                                                        const Fn8040Vector2 &pair)
     : field_0x0(start.x), field_0x4(start.y), field_0x8(start.z), field_0xC(end.x),
-      field_0x10(end.y), field_0x14(end.z), field_0x18(value), field_0x1C(pair) {}
+      field_0x10(end.y), field_0x14(end.z), field_0x18(value), field_0x1C(pair.x),
+      field_0x20(pair.y) {}
 
 UnkCameraModePart_8000B4AC::~UnkCameraModePart_8000B4AC() {}
 
@@ -27,7 +28,7 @@ UnkCameraModePoints_8000AA70 fn_8000B3B4(const UnkCameraModeParams_8000EBB0 &par
     return UnkCameraModePoints_8000AA70(
         Fn8040Vector3(part.field_0x0, part.field_0x4, part.field_0x8),
         Fn8040Vector3(part.field_0xC, part.field_0x10, part.field_0x14), part.field_0x18,
-        Fn8040Vector2(part.field_0x1C.x, part.field_0x1C.y));
+        Fn8040Vector2(part.field_0x1C, part.field_0x20));
 }
 
 Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params) {

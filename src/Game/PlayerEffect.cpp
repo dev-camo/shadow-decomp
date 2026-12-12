@@ -464,7 +464,8 @@ void CameraDemo::fn_800A5E8C() {
 /* Stores value in the pair at 0x1C of the parameter block (behaviour from its body; fn_800A5C74 is
  * its only caller). */
 void fn_800A5E78(UnkCameraModeParams_8000EBB0 *params, const Fn8040Vector2 &value) {
-    params->field_0x0.field_0x1C = value;
+    params->field_0x0.field_0x1C = value.x;
+    params->field_0x0.field_0x20 = value.y;
 }
 
 void CameraDemo::fn_800A5C74() {
