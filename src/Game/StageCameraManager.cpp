@@ -476,7 +476,7 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
                 float limit = DegreesToRadians(20.0f);
                 if (angleX < limit && angleY < limit) {
                     UnkCameraParams_8000B31C params(2.0f);
-                    fn_8000EC44(m_entry.get(), 2, &params);
+                    m_entry->fn_8000EC44(2, &params);
                     m_slot.Deactivate();
                     m_timer = 0.0f;
                     m_flags.Set(0);

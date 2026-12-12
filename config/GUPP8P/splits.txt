@@ -54,6 +54,9 @@ Game/CameraMode.cpp:
 	.sdata      start:0x805E45A0 end:0x805E45A8
 	.sdata2     start:0x805F27F8 end:0x805F2800
 
+Game/CameraRequest.cpp:
+	.text       start:0x8000EC28 end:0x8000EDC0
+
 Game/CameraShake.cpp:
 	.text       start:0x8000EDD0 end:0x8000F2E8
 	.rodata     start:0x804AB620 end:0x804AB638
