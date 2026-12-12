@@ -524,6 +524,15 @@ Game/PowerDeviceNaked.cpp:
 	.sbss       start:0x805EEDA0 end:0x805EEDC0
 	.sdata2     start:0x805F37D0 end:0x805F3820
 
+Game/RainEffect.cpp:
+	.text       start:0x800D5104 end:0x800D5854
+	.rodata     start:0x804B79D8 end:0x804B7A28
+	.data       start:0x805238D8 end:0x805239E0
+	.bss        start:0x8057DEA8 end:0x8057DEC0
+	.sdata      start:0x805E5510 end:0x805E5530
+	.sbss       start:0x805EEDC0 end:0x805EEDC8
+	.sdata2     start:0x805F3820 end:0x805F3858
+
 Game/RollCircle.cpp:
 	.text       start:0x800D5854 end:0x800D79D8
 	.rodata     start:0x804B7A28 end:0x804B7D28

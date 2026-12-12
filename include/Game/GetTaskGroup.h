@@ -3,14 +3,13 @@
 
 #include "Game/UnkTaskGroup_801D0A78.h"
 
-/* The task group accessor, in a header of its own: with this compiler the creator's function-local
- * statics are emitted in every file that includes it, used or not (observed), so only its callers
- * include it. */
+/* MWCC emits the creator's statics in every file that includes this header, even without a
+ * call to GetTaskGroup. RainEffect supplies the linked copies. */
 
-/* The task group object (name inferred): a function-local static, constructed and registered for
- * destruction on the first call. The creator is an external inline function, so the group and its
- * guard are weak objects; the original's are global-looking objects at USA (GUPE8P) 0x8057D834 and
- * 0x805EE7B8 in the symbol map.
+/* The task group (name inferred) is constructed and registered for destruction on first use.
+ * In USA (GUPE8P), the 12-byte registration record at 0x8057D828 precedes the 12-byte group at
+ * 0x8057D834. The guard at 0x805EE7B8 occupies one byte. The cached pointer at 0x805EE558
+ * belongs to PlayerControlBukuu.cpp.
  * Matching workaround: this helper is inferred. Under the project's inline depth of 1, an inline
  * function whose body calls another inline function is not expanded. The original calls
  * GetTaskGroup out of line at all eight call sites (USA (GUPE8P) 0x800D51C0 in RainEffect::Create,
