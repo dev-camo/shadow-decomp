@@ -692,10 +692,6 @@ config.libs = [
                 Object(NonMatching, "Game/ElecCube.cpp", cflags=cflags_game_cpp),
                 Object(NonMatching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
                 Object(Matching, "Game/PopFooting.cpp", cflags=cflags_game_cpp),
-                # All 33 functions have identical words. The data sections are not compared: the
-                # compiled object's .data and .sbss are 0x104 and 0x2D bytes against the original's
-                # 0xC0 and 0x10.
-                Object(NonMatching, "Game/GravityChangeZone.cpp", cflags=cflags_game_cpp),
                 # The remaining differences: five allocations pass lower __LINE__ values (one word
                 # each; the original passes 723, 965, 667, 773 and 1046); CopyFirstComponent
                 # computes the length of the component once where the original subtracts the
@@ -4142,6 +4138,7 @@ config.libs = [
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecWakka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravityChangeCollision.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GravityChangeZone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravitySignBoard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SpaceGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BackDrop.cpp", cflags=cflags_game_cpp),

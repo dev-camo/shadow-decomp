@@ -3055,6 +3055,16 @@ Game/GravityChangeCollision.cpp:
 	.sdata      start:0x805EA768 end:0x805EA788
 	.sdata2     start:0x805F7AC8 end:0x805F7AF0
 
+Game/GravityChangeZone.cpp:
+	.text       start:0x80247EB4 end:0x80248D1C
+	.ctors      start:0x804AA51C end:0x804AA520
+	.rodata     start:0x804F43A0 end:0x804F44A8
+	.data       start:0x80549120 end:0x805491E0
+	.bss        start:0x80584480 end:0x80584490
+	.sdata      start:0x805EA788 end:0x805EA7B0
+	.sbss       start:0x805F0578 end:0x805F0588
+	.sdata2     start:0x805F7AF0 end:0x805F7B18
+
 Game/ElecAccessPanel.cpp:
 	.text       start:0x80248D1C end:0x80249C3C
 	.ctors      start:0x804AA520 end:0x804AA524
