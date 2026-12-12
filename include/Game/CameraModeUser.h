@@ -167,8 +167,9 @@ class UnkCameraModePoints_8000AA70 {
     UnkCameraModePoints_8000AA70(const UnkCameraModeParams_8000EBB0 &params);
     /* Empty (0x8000A9AC). */
     ~UnkCameraModePoints_8000AA70();
-    /* Assigns every member (0x8000B074). */
-    UnkCameraModePoints_8000AA70 &operator=(const UnkCameraModePoints_8000AA70 &other);
+    /* The assignment is the implicit one: the copy the link kept, CameraAdjust's (0x8000B074),
+     * assigns the three vectors and the flags through their assignments, copies the float and
+     * copies the pair at 0x1C as two words, as a compiler-generated assignment does. */
     /* Returns the pair at 0x1C (placeholder name). The original's copy is in CameraModeGeneral's
      * code (USA (GUPE8P) 0x801C2508), whose fn_801C21D8 calls it at 0x801C22D0; the code at
      * 0x80271C9C calls it as well. */
@@ -408,11 +409,15 @@ void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotati
  * receives (0x8000A62C). The caller at 0x80093F9C passes the address 0x9C bytes into the entry
  * that fn_8000D0F0 returns. */
 Fn8040Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points);
-/* Copies up into the vector at 0x24 of the record (behaviour from its body). It takes the record,
+/* Copies up into the vector at 0x24 of the record (behaviour from its body). A header inline
+ * (inferred): its body calls the vector's assignment, which is not expanded, so callers branch to
+ * the copy the link kept, CameraAdjust's (0x8000ACE4), which follows fn_8000ABA8. It takes the record,
  * not the mode: PJSCamera::CameraModeGeneral's fn_801C4070 passes the record at 0x74 of the object
  * that the mode allocates separately (0x801C4088 in USA (GUPE8P)). The Coaster gadget passes the
  * up direction of the path that its follower moves along (inferred). */
-void fn_8000ACE4(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *up);
+inline void fn_8000ACE4(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 &up) {
+    points->field_0x24 = up;
+}
 /* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
  * the function reads only the part at 0x0 of the block). */
 Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);

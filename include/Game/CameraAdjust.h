@@ -29,6 +29,22 @@ class CameraAdjust {
     /* 0x8000B158. */
     CameraAdjust(const UnkCameraParams_8000B31C &params);
 
+    /* Starts an adjustment towards points: copies them into both records, resets the elapsed time,
+     * sets the state and both phases to 1 (a phase whose duration in m_params is near zero or not
+     * positive starts at 2) and calls UnkSlot1 (behaviour from its body; placeholder name). */
+    void fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode);
+    /* Advances the adjustment by delta and returns the record to use: the mode's own record unless
+     * the state is 1, otherwise the adjusted record at 0x64, which follows the mode's points and
+     * pair directly once each phase has reached 2 (behaviour from its body; placeholder name). */
+    UnkCameraModePoints_8000AA70 *fn_8000ADD0(CameraMode *mode, float delta);
+    /* Sets the pair at 0x1C of the adjusted record between the start record's pair and the mode's,
+     * by the progress at 0xA0 (behaviour from its body; placeholder name). */
+    void fn_8000AD90(CameraMode *mode);
+    /* Turns the start record's up vector towards the mode's by the progress at 0x9C and stores it
+     * in the adjusted record; does nothing while the two are already close (behaviour from its
+     * body; placeholder name). */
+    void fn_8000ABA8(CameraMode *mode);
+
     /* Set to 1 by fn_8000AF74 and to 2 by fn_8000ADD0 once the words at 0xA4 and 0xA8 are both 2;
      * fn_8000ADD0 adjusts the points only while it is 1. */
     /* 0x00 */ int field_0x0;

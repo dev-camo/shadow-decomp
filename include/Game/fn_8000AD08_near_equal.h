@@ -1,0 +1,26 @@
+#ifndef GAME_FN_8000AD08_NEAR_EQUAL_H
+#define GAME_FN_8000AD08_NEAR_EQUAL_H
+
+#include "Game/fn_8040_vector_types.h"
+
+/* Whether the squared length of v is below 0.0001 (name inferred).
+ * Matching workaround: an inline helper inferred from fn_8000AD08's copy (USA 0x8000AD08), which
+ * calls the out-of-line operator- copy (0x8000AD64) and computes the squared length in place
+ * after it. This compiler keeps the operator out of line only for an argument of an inline call
+ * that is the whole result; written in place, the operator is expanded into a fn_8040CD74 call.
+ * The same helper is in StageCameraManager.cpp and PlayerBehaviorIdle.cpp. Revisit when the
+ * original vector helper is identified. */
+inline bool IsNearZero(const Fn8040Vector3 &v) {
+    return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
+}
+
+/* Whether a - b is close to zero (behaviour from its body; name unknown). A header inline
+ * (inferred), kept in its own header so that only its users compile the 0.0001 literal: it calls
+ * other inlines, so the game C++ flags do not expand it, and callers branch to the copy the link
+ * kept, CameraAdjust's (0x8000AD08), which follows that file's fn_8000ACE4 copy and is followed
+ * by its operator- copy (0x8000AD64). */
+extern "C" inline bool fn_8000AD08(const Fn8040Vector3 *a, const Fn8040Vector3 *b) {
+    return IsNearZero(*a - *b);
+}
+
+#endif

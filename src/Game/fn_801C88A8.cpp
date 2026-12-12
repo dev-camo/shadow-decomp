@@ -8,6 +8,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_8000AD08_near_equal.h"
 
 using SonicteamUSA::System::Camera::CameraMode;
 

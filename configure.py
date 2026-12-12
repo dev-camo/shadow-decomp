@@ -978,8 +978,7 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "Game/fn_8040CA10.cpp", cflags=cflags_game_cpp),
-            # The 0.0001f pool is shared with fn_8000ABA8/fn_8000AD08 in the original larger unit.
-            Object(NonMatching, "Game/fn_8000B044.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,

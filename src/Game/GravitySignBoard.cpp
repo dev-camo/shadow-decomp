@@ -12,6 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
