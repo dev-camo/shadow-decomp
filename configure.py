@@ -5153,13 +5153,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # NonMatching: sfxcnv_ChkCompoByCbFunc, 180 of 1065 words, registers only (the same
-            # instructions, order and relocations): sfx and dst are in r29 and r31 instead of r31
-            # and r29, the inlined field-split and table-builder flags take other registers, and
-            # two table-type loads swap r0 and r3 with their flags. The other 10 functions and
-            # .rodata match.
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfx_cnv.c",
                 extra_cflags=[
                     "-sdata 0",
