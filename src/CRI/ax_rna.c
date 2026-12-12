@@ -5,7 +5,8 @@
  * Source from the RE4 GameCube decompilation of the same file. Here the handle's play_cur field
  * (name inferred) remembers the last play offset. Stopping playback preserves the play position
  * and ring buffers. AXRNA_SetSrcType, AXRNA_GetPlaySw and AXRNA_GetTransSw are inlined here.
- * The linker discards their separate copies and the stand-in axrna_OrderStandIn. */
+ * The linker discards their separate copies and axrna_OrderStandIn, which preserves the
+ * order of the static buffers and the two switch strings. */
 #include "CRI/cri_xpt.h"
 #include <string.h>
 #include <dolphin/os.h>
@@ -510,7 +511,7 @@ void AXRNA_SetPlaySw(AXRNA rna, Sint32 sw) {
     }
     GCRNA_LockCs();
     if (sw == 1) {
-        /* For valid offsets, resume at the second block for 1 through 0x800 inclusive. */
+        /* Resume one block in if the saved playback offset is 1 to 0x800 samples inclusive. */
         if (rna->play_cur == 0 || rna->play_cur > 0x800) {
             start = 0;
         } else {
