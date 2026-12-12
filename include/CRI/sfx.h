@@ -105,27 +105,32 @@ typedef void (*SFX_TBLFN)(void *tbl);
 typedef struct SFXZ_OBJ SFXZ_OBJ;
 typedef struct SFXA_OBJ SFXA_OBJ;
 
-/* Table makers registered in the alpha object (cftyp422_ppc.c). SFXA_MakeAlpLumiTbl passes the
- * object's lumi_mode, lumi_lo and lumi_hi as the first three arguments of the luma maker. */
+/* Table makers registered in the alpha object (cftyp422_ppc.c). */
 typedef void (*SFXA_MakeAlp3Fn)(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2);
 typedef void (*SFXA_MakeLumiFn)(Sint32 mode, Sint32 lo, Sint32 hi, void *tbl);
 
-/* The alpha object (sfx_alp.c): either three fixed alpha levels or an alpha ramp over the luma
- * values lumi_lo..lumi_hi. The three luma field names are inferred from the way
- * CFT_MakeArgb8888AlpLumiTbl uses the arguments they are passed as. */
+/* The first three arguments to CFT_MakeArgb8888AlpLumiTbl. Names and grouping inferred. */
+typedef struct SFXA_LUMI {
+    Sint32 mode; /* 0x00 alpha falls over the ramp for mode 1 and rises otherwise */
+    Sint32 lo;   /* 0x04 first luma value of the ramp */
+    Sint32 hi;   /* 0x08 last luma value of the ramp */
+} SFXA_LUMI;
+CHECK_SIZEOF(SFXA_LUMI, 0xC);
+
+/* The alpha object (sfx_alp.c). Both fixed-level makers receive the same three
+ * consecutive bytes in order. Their grouping as an array is inferred. */
 struct SFXA_OBJ {
     Sint32 used;                  /* 0x00 */
-    Sint32 need_update;           /* 0x04 luma settings changed since the table was built */
-    Sint32 lumi_mode;             /* 0x08 1: the alpha falls over the ramp, else it rises */
-    Sint32 lumi_lo;               /* 0x0C first luma value of the ramp */
-    Sint32 lumi_hi;               /* 0x10 last luma value of the ramp */
-    Uint8 alp0;                   /* 0x14 */
-    Uint8 alp1;                   /* 0x15 */
-    Uint8 alp2;                   /* 0x16 */
+    Sint32 need_update;           /* 0x04 luma table update pending */
+    SFXA_LUMI lumi;               /* 0x08 */
+    Uint8 alp[3];                 /* 0x14 fixed alpha levels */
     SFXA_MakeLumiFn make_lumi;    /* 0x18 */
     SFXA_MakeAlp3Fn make_alp3110; /* 0x1C */
     SFXA_MakeAlp3Fn make_alp3211; /* 0x20 */
 };
+CHECK_OFFSETOF(SFXA_OBJ, lumi, 0x08);
+CHECK_OFFSETOF(SFXA_OBJ, alp, 0x14);
+CHECK_OFFSETOF(SFXA_OBJ, make_lumi, 0x18);
 CHECK_SIZEOF(struct SFXA_OBJ, 0x24);
 
 /* Values of SFX_OBJ.tbl: the conversion table currently built in buf[0] (names inferred). */
