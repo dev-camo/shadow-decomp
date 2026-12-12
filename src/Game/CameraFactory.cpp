@@ -6,9 +6,8 @@
  *
  * Not yet matching: all 102 functions have the original's code, but some are emitted in another
  * order. Each register function's converting pair constructor (originally at 0x8000B884 and
- * 0x8000BA24) comes after the map constructors. The original places the two find groups
- * (find, end, the two comparisons and comp) together at 0x8000BE8C-0x8000C104. Here each
- * precedes its own tree's __destroy group. The build also emits an unreferenced copy of each
+ * 0x8000BA24) comes after the map constructors. The two find groups (originally
+ * 0x8000BE8C-0x8000C104) stay together. The build also emits an unreferenced copy of each
  * entry's destructor, which the linker discards. Data match except for end padding. The original
  * sections end with 2 more zero bytes in .rodata, 4 in .sdata and 3 in .sdata2, and the build's
  * .sdata2 is writable where the original's is not. The normal link keeps the original object. */

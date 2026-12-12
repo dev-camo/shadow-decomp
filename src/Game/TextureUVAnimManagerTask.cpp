@@ -3,21 +3,19 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *
- * NonMatching (USA 0x801EB480-0x801EC2B4): the original has 52 function bodies and the build 51
- * (two of the original's helpers are expanded into their callers and one std::less copy is
- * added); 47 of the original's 52 are identical. The rest are in the map copies at the end of the
- * code. The original emits erase(const Key &) before find (0x801EBA04). Here it follows
- * clear. The original's erase(iterator) (0x801EBFC4) calls an out-of-line copy of the
- * iterator's increment (0x801EC284), allocator::destroy (0x801EBCB0) calls the pair's destructor
- * and allocator::construct (0x801EC188) calls an out-of-line copy of the pair's copy constructor
- * (0x801EC1B8); here all three are expanded. .rodata holds "tree::insert length error\n" before
- * "Memory allocation failure"; the original has them the other way round. The data sections are
+ * NonMatching in USA (GUPE8P) at 0x801EB480-0x801EC2B4, Japan (GUPJ8P) and PAL (GUPP8P).
+ * Of the original's 52 functions, 49 have identical instructions and all 51 paired bodies
+ * retain their relative order. The original allocator::destroy (USA 0x801EBCB0) calls the
+ * pair destructor. Its allocator::construct (0x801EC188) calls the pair copy constructor
+ * (0x801EC1B8). Both calls expand here, leaving no separate copy constructor.
+ * The build emits 54 functions, including extra weak copies of std::less::operator(),
+ * tree advance and unlink. The original calls earlier copies at USA 0x801AC308,
+ * 0x80012E90 and 0x80013398. In .rodata the build puts "tree::insert length error\n"
+ * before "Memory allocation failure" and the original reverses them. The data sections are
  * smaller than the original's split sections by trailing alignment padding only (.rodata 0x52
  * against 0x58, .data 0x1C against 0x20, .sdata 0x16 against 0x18, .sdata2 0xC against 0x10);
  * apart from that padding and the .rodata order, their bytes and relocation targets are identical.
- * The build's .sdata2 is marked writable, the original's split section read-only. The build also
- * emits its own copy of std::less's operator() (with operator< expanded), which the original unit
- * does not contain: the original calls the copy at 0x801AC308 in an earlier file. */
+ * The build's .sdata2 is marked writable and the original's split section is read-only. */
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/fn_80038E84.h"

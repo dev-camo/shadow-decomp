@@ -144,8 +144,3 @@ UnkResourceManager_800122D4 *UnkResourceManager_800122D4::Instance() {
 void ResourceManagerTask::Update(float dt) {
     UnkResourceManager_800122D4::Instance()->Update(dt);
 }
-
-/* Matching workaround: enable automatic inlining for the deferred templates. The tree cleanup
- * at USA (GUPE8P) 0x80012EE4 expands one recursive level (240 bytes, 104 without it).
- * Revisit when the original MSL settings are known. */
-#pragma auto_inline on

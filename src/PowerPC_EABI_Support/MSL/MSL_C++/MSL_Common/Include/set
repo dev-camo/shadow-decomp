@@ -74,7 +74,8 @@ template <class Key, class Compare = less<Key>, class Allocator = allocator<Key>
         return iterator(tree_.find(x));
     }
     void erase(iterator position) {
-        tree_.erase(position);
+        /* Select the iterator overload. Otherwise the key template accepts this wrapper. */
+        tree_.erase(static_cast<tree_iterator>(position));
     }
 
   private:

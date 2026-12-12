@@ -10,8 +10,8 @@
 
 /* The recovered parts of <map> use the library's red-black tree; <set> uses the same tree.
  * "tree::insert length error" is the library's message. Other key types and operations remain
- * unrecovered. Internal names are placeholders. The three node routines are only declared with
- * the game's function names; their signatures are inferred from callers. */
+ * unrecovered. Internal names, helper boundaries and signatures are inferred from the
+ * callers and the operations on the nodes. */
 namespace std {
 
 /* A tree node without its value: children, then the parent with the node's colour in bit 0. */
@@ -33,12 +33,184 @@ struct __tree_end_node {
 };
 CHECK_SIZEOF(std::__tree_end_node, 0x4);
 
-/* Rebalances the tree after inserting x (behaviour inferred). */
+/* The parent of the root is the end marker. Both kinds of parent start with a node
+ * pointer. Access that first member without treating the marker as a full node. */
+inline __tree_node_base *&__tree_left_link(__tree_node_base *p) {
+    return *reinterpret_cast<__tree_node_base **>(p);
+}
+CHECK_OFFSETOF(std::__tree_node_base, left_, 0);
+CHECK_OFFSETOF(std::__tree_end_node, left_, 0);
+
+/* The low bit of parent_ is set for red. The original tests and sets the colour as
+ * a byte. The node address must fit in unsigned long and have its low bit clear. */
+typedef unsigned char __tree_color;
+const __tree_color __tree_black = 0;
+const __tree_color __tree_red = 1;
+
+/* These operations on the node links are shared across key and value types. The
+ * rotation routines update root when rotating at the root of the tree. */
 extern "C" void fn_8000CD64(__tree_node_base *x, __tree_node_base *root);
-/* Unlinks z from the tree and rebalances it (behaviour inferred). */
-extern "C" void fn_80013398(__tree_node_base *z, __tree_node_base *root);
-/* Steps x to the next node in order (behaviour inferred). */
-extern "C" void fn_80012E90(__tree_node_base *&x);
+extern "C" __tree_color __tree_get_color(const __tree_node_base *n);
+extern "C" void __tree_set_color(__tree_node_base *n, __tree_color color);
+extern "C" void __tree_rotate_right(__tree_node_base *n, __tree_node_base *&root);
+extern "C" void __tree_rotate_left(__tree_node_base *n, __tree_node_base *&root);
+
+/* Matching workaround: the grouping and template parameter are inferred. The node
+ * routines appear once in the executable. In ResourceManagerTask, defining them on
+ * a non-template class puts the iterator increment next to Update instead of
+ * at the end of the file. Revisit with the original MSL node declarations. */
+template <class Node> struct __tree_ops {
+    static Node *get_parent(const Node *n) {
+        return reinterpret_cast<Node *>(n->parent_ & ~1UL);
+    }
+
+    static void advance(Node *&x);
+    static void unlink(Node *target, Node *root);
+};
+
+/* Advance a live node to its successor. The rightmost node advances to the end marker. */
+template <class Node> void __tree_ops<Node>::advance(Node *&x) {
+    Node *n = x->right_;
+    if (n != 0) {
+        while (n->left_ != 0) {
+            n = n->left_;
+        }
+        x = n;
+    } else {
+        while (x != __tree_left_link(get_parent(x))) {
+            x = get_parent(x);
+        }
+        x = get_parent(x);
+    }
+}
+
+/* Detach target, leaving destruction of its value and storage to erase. When it has
+ * two children, move its successor into its place so other iterators stay valid. */
+template <class Node> void __tree_ops<Node>::unlink(Node *target, Node *root) {
+    Node *splice = target;
+    if (target->left_ != 0 && target->right_ != 0) {
+        advance(splice);
+    }
+
+    Node *child = splice->left_ != 0 ? splice->left_ : splice->right_;
+    Node *parent = get_parent(splice);
+    if (child != 0) {
+        child->set_parent(parent);
+    }
+
+    /* A null child has no parent link, so remember both its parent and its side. */
+    bool isLeft;
+    /* Matching workaround: reload the link from splice here. Reusing parent shortens
+     * unlink from 1,088 to 1,080 bytes. Revisit with the original node accessors. */
+    if (splice == __tree_left_link(get_parent(splice))) {
+        __tree_left_link(get_parent(splice)) = child;
+        isLeft = true;
+    } else {
+        get_parent(splice)->right_ = child;
+        isLeft = false;
+    }
+
+    bool rebalance = __tree_get_color(splice) == __tree_black;
+    if (splice != target) {
+        /* Matching workaround: get the parent separately, then read it back from splice.
+         * Nesting get_parent in set_parent emits a separate 12-byte getter. Reusing
+         * targetParent for the links changes ten words. Revisit with the node accessors. */
+        Node *targetParent = get_parent(target);
+        splice->set_parent(targetParent);
+        if (target == __tree_left_link(get_parent(splice))) {
+            __tree_left_link(get_parent(splice)) = splice;
+        } else {
+            get_parent(splice)->right_ = splice;
+        }
+
+        splice->left_ = target->left_;
+        if (splice->left_ != 0) {
+            splice->left_->set_parent(splice);
+        } else {
+            parent = splice;
+        }
+
+        splice->right_ = target->right_;
+        if (splice->right_ != 0) {
+            splice->right_->set_parent(splice);
+        } else {
+            parent = splice;
+        }
+
+        __tree_set_color(splice, __tree_get_color(target));
+        if (root == target) {
+            root = splice;
+        }
+    } else if (child == 0 && target == root) {
+        rebalance = false;
+    }
+
+    /* Removing a black node leaves one path short of a black node. Rotate a red sibling
+     * out of the way. If both of the black sibling's children are black, pass the deficit
+     * up to the parent. Otherwise rotate and recolour to restore the black height. */
+    if (rebalance) {
+        while (child != root && (child == 0 || __tree_get_color(child) == __tree_black)) {
+            if (isLeft) {
+                Node *sibling = parent->right_;
+                if (__tree_get_color(sibling) == __tree_red) {
+                    __tree_set_color(sibling, __tree_black);
+                    __tree_set_color(parent, __tree_red);
+                    __tree_rotate_left(parent, root);
+                    sibling = parent->right_;
+                }
+                if ((sibling->left_ == 0 || __tree_get_color(sibling->left_) == __tree_black) &&
+                    (sibling->right_ == 0 || __tree_get_color(sibling->right_) == __tree_black)) {
+                    __tree_set_color(sibling, __tree_red);
+                    child = parent;
+                    parent = get_parent(child);
+                    isLeft = (child == __tree_left_link(parent));
+                } else {
+                    if (sibling->right_ == 0 || __tree_get_color(sibling->right_) == __tree_black) {
+                        __tree_set_color(sibling->left_, __tree_black);
+                        __tree_set_color(sibling, __tree_red);
+                        __tree_rotate_right(sibling, root);
+                        sibling = parent->right_;
+                    }
+                    __tree_set_color(sibling, __tree_get_color(parent));
+                    __tree_set_color(parent, __tree_black);
+                    __tree_set_color(sibling->right_, __tree_black);
+                    __tree_rotate_left(parent, root);
+                    child = root;
+                }
+            } else {
+                Node *sibling = parent->left_;
+                if (__tree_get_color(sibling) == __tree_red) {
+                    __tree_set_color(sibling, __tree_black);
+                    __tree_set_color(parent, __tree_red);
+                    __tree_rotate_right(parent, root);
+                    sibling = parent->left_;
+                }
+                if ((sibling->left_ == 0 || __tree_get_color(sibling->left_) == __tree_black) &&
+                    (sibling->right_ == 0 || __tree_get_color(sibling->right_) == __tree_black)) {
+                    __tree_set_color(sibling, __tree_red);
+                    child = parent;
+                    parent = get_parent(child);
+                    isLeft = (child == __tree_left_link(parent));
+                } else {
+                    if (sibling->left_ == 0 || __tree_get_color(sibling->left_) == __tree_black) {
+                        __tree_set_color(sibling->right_, __tree_black);
+                        __tree_set_color(sibling, __tree_red);
+                        __tree_rotate_left(sibling, root);
+                        sibling = parent->left_;
+                    }
+                    __tree_set_color(sibling, __tree_get_color(parent));
+                    __tree_set_color(parent, __tree_black);
+                    __tree_set_color(sibling->left_, __tree_black);
+                    __tree_rotate_right(parent, root);
+                    child = root;
+                }
+            }
+        }
+        if (child != 0) {
+            __tree_set_color(child, __tree_black);
+        }
+    }
+}
 
 template <class Key, class Value, class Compare, class Allocator> class __tree {
   public:
@@ -64,12 +236,12 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
             return &static_cast<node *>(node_)->value_;
         }
         iterator &operator++() {
-            fn_80012E90(node_);
+            __tree_ops<__tree_node_base>::advance(node_);
             return *this;
         }
         iterator operator++(int) {
             iterator previous(*this);
-            fn_80012E90(node_);
+            __tree_ops<__tree_node_base>::advance(node_);
             return previous;
         }
         bool operator==(const iterator &x) const {
@@ -96,7 +268,7 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
             return &static_cast<node *>(node_)->value_;
         }
         const_iterator &operator++() {
-            fn_80012E90(node_);
+            __tree_ops<__tree_node_base>::advance(node_);
             return *this;
         }
         bool operator==(const const_iterator &x) const {
@@ -149,9 +321,8 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
      * retaining __destroy use automatic inlining to expand one level of recursion. The copy
      * at 0x803625B0 has four recursive calls in 240 bytes, versus two in 104 without it.
      * Other files still emit 104- or 112-byte copies that the linker discards. Whether the
-     * original expanded those too is unknown. The erase overloads still share a position,
-     * which puts erase(const Key &) after clear in TextureUVAnimManagerTask. Revisit with
-     * the original MSL declarations or settings. */
+     * original expanded those too is unknown. Revisit with the original MSL declarations
+     * or settings. */
     pair<iterator, bool> insert(const Value &v);
     void erase(iterator position);
     void clear();
@@ -160,7 +331,12 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     void __destroy(__tree_node_base *x);
 
   public:
-    iterator find(const Key &k);
+    /* Matching workaround: the key operations are inferred to be member templates.
+     * A fixed key type puts find after advance in ResourceManagerTask. In the original,
+     * find precedes advance. The key overload of erase precedes find in both animation
+     * registries only with the member template. Revisit with the original interface. */
+    template <class K> Value &__find_or_insert(const K &k);
+    template <class K> iterator find(const K &k);
     const_iterator find(const Key &k) const {
         return const_cast<__tree *>(this)->find(k);
     }
@@ -168,8 +344,7 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     size_type count_one(const Key &k) const {
         return find(k) != end();
     }
-    Value &__find_or_insert(const Key &k);
-    size_type erase(const Key &k);
+    template <class K> size_type erase(const K &k);
 
   private:
     size_type &__size() {
@@ -191,7 +366,7 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         return reinterpret_cast<__tree_node_base *>(const_cast<__tree_end_node *>(&header_.first()));
     }
     __tree_node_base *&root() {
-        return end_node()->left_;
+        return __tree_left_link(end_node());
     }
     __tree_node_base *&__begin() {
         return begin_.first();
@@ -254,7 +429,8 @@ __tree<Key, Value, Compare, Allocator>::insert(const Value &v) {
 }
 
 template <class Key, class Value, class Compare, class Allocator>
-Value &__tree<Key, Value, Compare, Allocator>::__find_or_insert(const Key &k) {
+template <class K>
+Value &__tree<Key, Value, Compare, Allocator>::__find_or_insert(const K &k) {
     __tree_node_base *y = 0;
     __tree_node_base *parent = end_node();
     __tree_node_base *x = root();
@@ -298,9 +474,11 @@ __tree<Key, Value, Compare, Allocator>::__insert_node(__tree_node_base *parent, 
     node *n = __node_alloc().allocate(1, 0);
     __alloc().construct(&n->value_, v);
     n->left_ = n->right_ = 0;
+    /* The original preserves the low bit of the new storage until fn_8000CD64 sets
+     * the colour to red. This assumes a target where the initial word can be read. */
     n->set_parent(parent);
     if (left) {
-        parent->left_ = n;
+        __tree_left_link(parent) = n;
     } else {
         parent->right_ = n;
     }
@@ -316,18 +494,18 @@ template <class Key, class Value, class Compare, class Allocator>
 void __tree<Key, Value, Compare, Allocator>::erase(iterator position) {
     __tree_node_base *n = position.node_;
     if (position == begin()) {
-        ++position;
-        __begin() = position.node_;
+        __begin() = (++position).node_;
     }
-    fn_80013398(n, root());
+    __tree_ops<__tree_node_base>::unlink(n, root());
     __alloc().destroy(&static_cast<node *>(n)->value_);
     __node_alloc().deallocate(static_cast<node *>(n), 1);
     --__size();
 }
 
 template <class Key, class Value, class Compare, class Allocator>
+template <class K>
 typename __tree<Key, Value, Compare, Allocator>::size_type
-__tree<Key, Value, Compare, Allocator>::erase(const Key &k) {
+__tree<Key, Value, Compare, Allocator>::erase(const K &k) {
     iterator i = find(k);
     if (i == end()) {
         return 0;
@@ -337,8 +515,9 @@ __tree<Key, Value, Compare, Allocator>::erase(const Key &k) {
 }
 
 template <class Key, class Value, class Compare, class Allocator>
+template <class K>
 typename __tree<Key, Value, Compare, Allocator>::iterator
-__tree<Key, Value, Compare, Allocator>::find(const Key &k) {
+__tree<Key, Value, Compare, Allocator>::find(const K &k) {
     __tree_node_base *x = root();
     __tree_node_base *y = end_node();
     while (x != 0) {

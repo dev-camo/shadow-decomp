@@ -969,8 +969,8 @@ config.libs = [
             Object(Matching, "Game/fn_8040CA10.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
-            # All 102 functions match individually. The two converting pair constructors and
-            # the second find group are out of order (see CameraFactory.cpp).
+            # All 102 functions match individually. The two converting pair constructors
+            # come after the map constructors (see CameraFactory.cpp).
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
             Object(
@@ -1065,19 +1065,14 @@ config.libs = [
                 cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
-            # 60 of the original's 64 functions have an identical compiled copy (every word and
-            # relocation type; the calls between them pair up) in the original's order in USA
-            # (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The other four are the two tree helpers
-            # at USA 0x80012E90 (next node) and 0x80013398 (unlink and rebalance, called by
-            # erase), which <map> only declares, the tree's erase(iterator) at 0x800132F0 and the
-            # iterator increment at 0x80013990 that it calls (0x54, 0x440 and 0x30 bytes): this
-            # build's erase has the same 42 words but calls the next-node helper directly and then
-            # loads the next node from the iterator (lwz r31,0(r31)) instead of from the
-            # increment's result (lwz r31,0(r3)). Data matches by contents and relocations; the
-            # sections end without the original's alignment padding, and the compiled .sdata2 is
-            # writable (WA) where the original's is allocatable only (A). Revisit when <map>
-            # defines the two helpers.
-            Object(NonMatching, "Game/ResourceManagerTask.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining expands one level of the recursive
+            # tree cleanup at USA (GUPE8P) 0x80012EE4 (240 bytes, 104 with noauto).
+            # Revisit when the original MSL inlining settings are known.
+            Object(
+                Matching,
+                "Game/ResourceManagerTask.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             # All 23 functions are identical in every word and relocation in USA (GUPE8P), Japan
             # (GUPJ8P) and PAL (GUPP8P), and the linker discards the weak Resource destructor and
             # vtable that the file also emits (the original's copies precede it) and its copies of
@@ -1163,7 +1158,7 @@ config.libs = [
             # allocations pass 486/473 rather than 1124/1102.
             # Definitions with established native identities follow descending addresses; callback
             # destructor placement is provisional. Of 164 functions paired by symbol name,
-            # 134 keep their relative order. Generated helpers still differ. Map traversal helpers
+            # 135 keep their relative order. Generated helpers still differ. Map traversal helpers
             # precede the font-handle copy constructor, while callback-list and map/reference
             # destruction helpers follow the scene destructor instead of their earlier native
             # positions. Tree find/insert helper order and the reversed GetSender/destructor
@@ -1235,7 +1230,8 @@ config.libs = [
             # address as its third and fifth instructions, where the original has them eighth and
             # tenth.
             # Definitions follow descending established original addresses. Of the 169 paired
-            # bodies, 111 retain original relative order; generated helper order still differs.
+            # bodies, 110 retain their original relative order. The tree lookup at USA 0x8036F580
+            # now precedes the tree erase helpers. The original places it after them.
             # USA address  Native bytes  Source bytes  Different words  Native tail  Source tail
             # 8036BCAC        312           312               1            0            0
             # 8036BE04        480           480               1            0            0
@@ -1456,7 +1452,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_801A35AC.cpp", cflags=cflags_game_cpp),
             # fn_801A44DC is 0x74 bytes against the original's 0x6C, fn_801A4548 0x40 against 0x3C
             # and the map's __find_or_insert instance 0xEC against 0xF0; the other functions of
-            # the original unit have identical instructions. As emitted in USA, .text is 0x14F4
+            # the original unit have identical instructions. As emitted in USA, .text is 0x1548
             # bytes (0x10B8 in the original) and .rodata 0xC2 (0x38); the object also has .data
             # (0x50) and .sdata (0x18) sections that the original unit does not have, and its
             # .sdata2 is 4 bytes and writable (WA) where the original's is 8 bytes and allocatable
@@ -1730,9 +1726,9 @@ config.libs = [
             Object(NonMatching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
-            # 47 of 52 functions match in USA, Japan and PAL. In the map, erase(const Key &)
-            # comes late and three helpers expand calls the original keeps out of line. The
-            # two library messages trade places in .rodata. See the file comment.
+            # 49 of 52 functions have identical instructions in USA, Japan and PAL. Two
+            # allocator methods expand calls and the pair copy constructor has no separate
+            # body. The two library messages trade places in .rodata. See the file comment.
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x801EBB88 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
             Object(
@@ -1743,18 +1739,17 @@ config.libs = [
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
-            # LightColli and LightColliMasterTask. 196 of the original's 204 functions are identical
-            # in USA, Japan and PAL once relocated fields are masked (18 of them reach a copy that the
-            # original keeps in an earlier unit under another name). The others: the parameter-label
-            # callback at USA 0x801EEB2C (22 of 109 words, two registers exchanged), UpdateBody (1
+            # LightColli and LightColliMasterTask. 198 of 204 instruction bodies match in USA,
+            # Japan and PAL. Four of those still call helpers under different names (five calls).
+            # The differences are in the parameter-label callback at USA 0x801EEB2C
+            # (22 of 109 words, two registers exchanged), UpdateBody (1
             # paired-differing, 2 original-only and 2 candidate-only words of 187; one load scheduled
             # earlier in the original), the three __find_or_insert copies (5, 5 and 2 paired words, 2
-            # original-only and 1 candidate-only each), the std::less<weak_ptr<CharInfo> > copy (4
-            # original-only words: the original converts a byte result to bool) and the set tree's
-            # erase (3 words: the original calls an out-of-line prefix ++ at 0x801F0F5C, which the
-            # candidate lacks). The compiler emits 109 extra weak functions and three local
-            # functions. The first seven original functions are map and iterator helpers. Of the
-            # 203 functions paired by name, 179 keep their relative order. Data sizes agree for
+            # original-only and 1 candidate-only each) and the std::less<weak_ptr<CharInfo> >
+            # copy (4 original-only words to convert a byte result to bool). The set's erase
+            # calls the prefix increment at USA 0x801F0F5C as in the original. The compiler
+            # emits 111 extra weak functions and three local functions. Of the 204 functions
+            # paired by name, 193 keep their relative order. Data sizes agree for
             # .data and .ctors. The source's .rodata (0x443 against 0x320), .sdata (0xA8 against
             # 0x68) and .sbss (0x5C against 0x38) include the extra copies' data and unused bind
             # placeholders. The candidate has a 0x4C-byte .bss for the singleton
@@ -1785,19 +1780,16 @@ config.libs = [
             # .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
-            # 48 of the 53 functions have identical instruction words; USA, Japan and PAL alike: 19
-            # paired-differing words + 29 unpaired words in the original only + 9 in the candidate
-            # only, and the candidate also emits a weak copy of std::less::operator() (11 words);
-            # the original calls its copy in another file (0x801AC308). The original
-            # keeps three inline calls in the std::map template group that the candidate expands:
-            # allocator::destroy calls the value pair's destructor (8 + 2 in the candidate only),
-            # allocator::construct calls the pair's copy constructor (10 + 7 in the candidate only;
-            # its copy, 0x44 bytes, is missing) and __tree::erase(iterator) calls the iterator's
-            # increment (1 word, its 0x30-byte copy missing). The original emits erase(const Key &)
-            # before find. Here it follows clear. The two diagnostics trade places in .rodata,
-            # so allocate and __insert_node point at each other's string.
-            # Raw section sizes agree across regions. The source has 52 functions against 53
-            # in the original (the two missing copies above plus the extra std::less copy).
+            # 50 of 53 functions have identical instructions in USA, Japan and PAL. The 52
+            # paired functions keep their relative order. Two allocator methods expand calls
+            # that the original retains. Expanding the pair destructor in destroy changes 8
+            # words and adds 2. Expanding the pair copy constructor in construct changes 10
+            # words and adds 7. Its separate 68-byte body is missing.
+            # The compiler emits 55 functions. The extra weak copies are std::less::operator()
+            # (44 bytes), tree advance (84) and unlink (1,088). The original calls earlier
+            # copies. The library messages trade places in .rodata. The call at +0x40 in
+            # fn_801DE1F0 still uses the USA name fn_80037A48. In Japan and PAL its target
+            # is named fn_80037A70 in the symbol tables.
             # .rodata has 82 bytes against 88, .data 28 against 32, .sdata 22 against 24,
             # .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
             # original's trailing zero padding. The retained data agree apart from the swapped
