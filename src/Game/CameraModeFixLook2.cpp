@@ -38,7 +38,7 @@ Fn8040Vector3 UnkCameraModeParams_8000EBB0::fn_801C17D4() const {
  * floats at 0x4C and its vectors to the copy's vectors at 0x34 and 0x40. */
 CameraModeFixLook2::CameraModeFixLook2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xB4(new UnkFixLook2State_801C1804) {
-    m_points = UnkCameraModePoints_8000AA70(m_params);
+    m_points = fn_8000B3B4(m_params);
     field_0xB4->field_0x0 = m_params.field_0x4C[0];
     field_0xB4->field_0x4 = m_params.field_0x4C[1];
     field_0xB4->field_0x8 = m_params.field_0x4C[2];
