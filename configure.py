@@ -5990,10 +5990,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # SFD_SetCond: 8 differing words (r28/r31 swapped between the handle pointer and the
-            # shifted condition index).
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_set.c",
                 extra_cflags=[
                     "-sdata 0",

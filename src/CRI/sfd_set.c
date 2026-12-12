@@ -71,22 +71,30 @@ static void sfset_SetCondDef(SFD sfd, Sint32 id, Sint32 val) {
     }
 }
 
-/* Sets the condition on one handle (its value and its default), or with sfd 0 on every live handle
- * and the library defaults. NonMatching (register choice only): see configure.py. */
-Sint32 SFD_SetCond(SFD sfd, Sint32 id, Sint32 val) {
-    Sint32 i;
+/* Apply the condition to each live player that accepts it, then always set the
+ * library default. Each player's reset defaults stay unchanged. The helper name
+ * and boundary are inferred for this build. */
+static void sfset_SetCondAll(Sint32 id, Sint32 val) {
     SFD *p;
+    Sint32 i;
     SFD hn;
 
-    if (sfd == 0) {
-        p = SFLIB_libwork.hn;
-        for (i = 0; i < 8; i++, p++) {
-            hn = *p;
-            if (SFLIB_CheckHn(hn) == 0) {
-                SFSET_SetCond(hn, id, val);
-            }
+    p = SFLIB_libwork.hn;
+    for (i = 0; i < SFD_HN_MAX; i++, p++) {
+        hn = *p;
+        if (SFLIB_CheckHn(hn) == 0) {
+            SFSET_SetCond(hn, id, val);
         }
-        SFLIB_libwork.cond[id] = val;
+    }
+    SFLIB_libwork.cond[id] = val;
+}
+
+/* A null handle selects the library-wide operation. For a single player, check
+ * whether the condition is allowed before each write to the current and reset
+ * tables. The caller must supply 0 <= id < SFD_COND_NUM. */
+Sint32 SFD_SetCond(SFD sfd, Sint32 id, Sint32 val) {
+    if (sfd == 0) {
+        sfset_SetCondAll(id, val);
     } else {
         if (SFLIB_CheckHn(sfd) != 0) {
             return SFLIB_SetErr(0, 0xFF000112);
