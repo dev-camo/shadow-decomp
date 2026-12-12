@@ -6,10 +6,25 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+class CameraFactory;
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
+
 /* The object that fn_80009548 returns: a static object (at 0x8056EE14 in the USA release) that
  * the function constructs and registers for destruction on first use. Its class and the original
- * function names are unknown. */
-class UnkManager_80009548;
+ * function names are unknown.
+ * Recovered view: only the factory pointer at 0x0 is mapped; the size is not known. */
+class UnkManager_80009548 {
+  public:
+    /* The camera factory: fn_8000D1E0 stores the factory it is given here while the word is null,
+     * and SonicteamUSA::System::Camera::CameraRequest's constructor and fn_8000EC44 create their
+     * adjusters with it (USA (GUPE8P) 0x8000ED90, 0x8000ECAC). */
+    /* 0x00 */ SonicteamUSA::System::Camera::CameraFactory *field_0x0;
+};
 
 namespace PJSCamera {
 class PJSCameraFactory;

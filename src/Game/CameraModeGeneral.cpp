@@ -226,7 +226,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
                    fn_8000AD08(&field_0x74.field_0x24, &view->field_0x24) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
                                fn_80271D8C(fn_8000DCC0(), field_0x14))) {
-            fn_8000EC44(entry, 0, 0);
+            entry->fn_8000EC44(0, 0);
         }
     }
 }
