@@ -26,6 +26,7 @@ float acosf(float);
 double asin(double);
 float asinf(float);
 double atan(double);
+float atanf(float);
 double atan2(double, double);
 double ceil(double);
 double copysign(double, double);
@@ -60,6 +61,10 @@ MSL_INLINE float acosf(float x) {
 
 MSL_INLINE float asinf(float x) {
     return asin(x);
+}
+
+MSL_INLINE float atanf(float x) {
+    return atan(x);
 }
 
 MSL_INLINE float atan2f(float y, float x) {
@@ -188,6 +193,10 @@ inline float acos(float num) {
 
 inline float asin(float num) {
     return ::asinf(num);
+}
+
+inline float atan(float num) {
+    return ::atanf(num);
 }
 
 inline float pow(float x, float y) {

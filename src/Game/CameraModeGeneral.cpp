@@ -856,7 +856,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             if (!fn_8000B044(yawExcess)) {
                 float halfWidth = distance * std::tan(0.5f * fovX);
                 yawExcess *= halfWidth;
-                float angle = -fn_8000F3F8(yawExcess / distance);
+                float angle = -std::atan(yawExcess / distance);
                 Fn8040Matrix34 rotation;
 
                 fn_800498A0(&rotation, fn_8000A7B8(&field_0x74), angle);
@@ -866,7 +866,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             if (!fn_8000B044(pitchExcess)) {
                 float halfHeight = distance * std::tan(0.5f * fovY);
                 pitchExcess *= halfHeight;
-                float angle = fn_8000F3F8(pitchExcess / distance);
+                float angle = std::atan(pitchExcess / distance);
                 Fn8040Matrix34 rotation;
 
                 fn_800498A0(&rotation, fn_8000A770(&field_0x74), angle);
