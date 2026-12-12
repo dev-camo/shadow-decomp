@@ -168,11 +168,15 @@ void *fn_804A0894(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
+/* The two materials must have storage for the registered plugin pointer. The source
+ * slots must agree with the material effect, since the getters and setters assume they
+ * can find each effect. For a bump map, the copy takes a reference to each non-null
+ * texture. It does not copy invBumpWidth from the source. */
 void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     const RpMaterial *srcMaterial;
-    rpMatFXMaterialData *srcData;
+    const rpMatFXMaterialData *srcData;
     RpMaterial *dstMaterial;
-    MatFXEffectData *srcEffect;
+    RwInt32 effectType;
     RwUInt8 i;
     rpMatFXMaterialData *dstData;
 
@@ -188,24 +192,29 @@ void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset, RwInt3
         return NULL;
     }
 
-    fn_804A20D0(dstMaterial, srcData->flags);
+    /* Set up the material's effect first. A combined effect such as BUMPENVMAP
+     * selects a different effect in each slot. */
+    effectType = srcData->flags;
+    fn_804A20D0(dstMaterial, effectType);
+
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        srcEffect = &srcData->data[i];
-        switch (srcEffect->flag) {
+        effectType = srcData->data[i].flag;
+        switch (effectType) {
         case rpMATFXEFFECTBUMPMAP: {
-            MatFXEffectData *dstEffect = &dstData->data[i];
+            const MatFXBumpMapData *srcBump = &srcData->data[i].data.bumpMap;
+            MatFXBumpMapData *dstBump = &dstData->data[i].data.bumpMap;
             RwFrame *frame = fn_804A26BC(srcMaterial);
             RwReal coef = fn_804A2704(srcMaterial);
 
             fn_804A25E0(dstMaterial, frame);
             fn_804A2628(dstMaterial, coef);
-            dstEffect->data.bumpMap.bumpedTexture = srcEffect->data.bumpMap.bumpedTexture;
-            dstEffect->data.bumpMap.texture = srcEffect->data.bumpMap.texture;
-            if (dstEffect->data.bumpMap.bumpedTexture != NULL) {
-                dstEffect->data.bumpMap.bumpedTexture->refCount++;
+            dstBump->bumpedTexture = srcBump->bumpedTexture;
+            dstBump->texture = srcBump->texture;
+            if (dstBump->bumpedTexture != NULL) {
+                dstBump->bumpedTexture->refCount++;
             }
-            if (dstEffect->data.bumpMap.texture != NULL) {
-                dstEffect->data.bumpMap.texture->refCount++;
+            if (dstBump->texture != NULL) {
+                dstBump->texture->refCount++;
             }
             break;
         }
