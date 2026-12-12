@@ -29,8 +29,12 @@ Game/fn_8000A2D4.cpp:
 	.sbss       start:0x805EE5A8 end:0x805EE5B0
 	.sdata2     start:0x805F1D28 end:0x805F1D48
 
-Game/fn_8000B044.cpp:
-	.text       start:0x8000B044 end:0x8000B074
+Game/CameraAdjust.cpp:
+	.text       start:0x8000ABA4 end:0x8000B228
+	.rodata     start:0x804AA8A8 end:0x804AA8D8
+	.data       start:0x8051CB98 end:0x8051CBC0
+	.sdata      start:0x805E3AB0 end:0x805E3AB8
+	.sdata2     start:0x805F1D50 end:0x805F1D60
 
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4

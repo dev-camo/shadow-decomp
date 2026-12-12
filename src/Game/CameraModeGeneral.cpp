@@ -18,6 +18,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040CBF8.h"
@@ -270,7 +271,7 @@ void UnkGeneralState_801C4594::fn_801C409C() {
 }
 
 void UnkGeneralState_801C4594::fn_801C4070() {
-    fn_8000ACE4(&field_0x74, &field_0x18->field_0x30);
+    fn_8000ACE4(&field_0x74, field_0x18->field_0x30);
 }
 
 void UnkGeneralState_801C4594::fn_801C3F44(float dt) {

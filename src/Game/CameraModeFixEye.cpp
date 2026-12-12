@@ -30,7 +30,7 @@ void CameraModeFixEye::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
 
     fn_8000A5D4(&m_points, &m_points.m_start, &target->field_0x0);
-    fn_8000ACE4(&m_points, &target->field_0x30);
+    fn_8000ACE4(&m_points, target->field_0x30);
 }
 
 void CameraModeFixEye::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {}

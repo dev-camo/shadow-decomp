@@ -414,8 +414,7 @@ Fn8040Vector3 fn_80093230(const Fn8040Vector3 *vector, float factor);
 /* atan2(y, x) as a float. */
 float fn_80016260(float y, float x);
 /* Absolute value. Units built with the MSL headers use the inline definition in
- * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration,
- * and the per-function unit fn_8000B044.cpp, which keeps an ordinary definition, uses it too. */
+ * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration. */
 float fn_8000A980(float value);
 /* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
  * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F18, USA), which follows its
@@ -720,10 +719,6 @@ extern "C" const float &fn_800704AC(const float &a, const float &b);
 /* Returns a unless a < b, in which case b: the fcmpo/bgelr pair also returns a when the
  * comparison is unordered (either value a NaN) (behaviour from its body). */
 extern "C" const float &fn_80070494(const float &a, const float &b);
-/* Whether a - b (computed with the out-of-line copy of operator- at 0x8000AD64) is close to zero:
- * its squared length is below the float at 0x805F1730 (1e-4). */
-extern "C" bool fn_8000AD08(const Fn8040Vector3 *a, const Fn8040Vector3 *b);
-
 /* Whether the point lies between the planes through the segment's ends (behaviour inferred). */
 extern "C" bool fn_8040FB88(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point);
 

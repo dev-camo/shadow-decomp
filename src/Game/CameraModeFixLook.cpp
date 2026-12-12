@@ -39,7 +39,7 @@ void CameraModeFixLook::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     fn_8040CE74(&offset);
     fn_8040CE38(&offset, field_0xAC);
     SetPoints(offset + point, m_points.m_end);
-    fn_8000ACE4(&m_points, &target->field_0x30);
+    fn_8000ACE4(&m_points, target->field_0x30);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->field_0x0);

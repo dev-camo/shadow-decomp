@@ -55,7 +55,7 @@ void CameraModeFixEye2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     }
 
     fn_8000A5D4(&m_points, &start, &target->field_0x0);
-    fn_8000ACE4(&m_points, &target->field_0x30);
+    fn_8000ACE4(&m_points, target->field_0x30);
     field_0xAC->field_0x18 = fraction;
 }
 

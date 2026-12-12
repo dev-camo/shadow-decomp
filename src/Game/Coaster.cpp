@@ -609,7 +609,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
 
     up.Set(0.0f, 1.0f, 0.0f);
     up = matrix * up;
-    fn_8000ACE4(&m_follower.get()->m_points, &up);
+    fn_8000ACE4(&m_follower.get()->m_points, up);
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
