@@ -33,8 +33,8 @@ CHECK_SIZEOF(UnkObject_801E59B8, 0x8);
 
 /* Calls 85 different singleton accessors and other start-up functions in a fixed order, 104 calls
  * in all (fn_801E2234 calls it at start-up). Nineteen are called twice, among them the LightColli
- * manager's accessor and UnkSwitchCounter_801660A0::GetInstance; each accessor creates its object
- * on first use, so a repeated call returns the object the first call created. */
+ * manager's accessor and SwitchCounterSingleton::Instance. Each accessor creates its object on
+ * first use, so a repeated call returns the object the first call created. */
 extern "C" void fn_801E59C4(void);
 
 #endif

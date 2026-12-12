@@ -2,6 +2,7 @@
 #define GAME_UNKSWITCHCOUNTER_801660A0_H
 
 #include <dolphin/types.h>
+#include "Game/Singleton.h"
 /* boost/shared_ptr.hpp before <map>: the original's .sdata holds the tree's two bool constants
  * (USA 0x805E6690) before checked_deleter<TrigerCounter>'s type record (0x805E6694), the order
  * MWCC gives when the boost templates are declared first. */
@@ -42,13 +43,6 @@ class UnkSwitchCounter_801660A0 {
     /* Removes every counter and sets the byte at 0x10, when it is clear (behaviour inferred). */
     void fn_80165F3C();
 
-    /* The counter, constructed on first use: a function-local static whose address is cached in
-     * s_instance (name inferred). CandleStick.cpp emits its code; other units call it too, and
-     * where it is defined in the original source is not known. */
-    static UnkSwitchCounter_801660A0 *GetInstance();
-
-    static UnkSwitchCounter_801660A0 *s_instance;
-
   private:
     /* The counters by id (CounterMap and m_counters: names inferred). */
     typedef std::map<u8, boost::shared_ptr<TrigerCounter> > CounterMap;
@@ -61,5 +55,13 @@ class UnkSwitchCounter_801660A0 {
     /* 0x10 */ u8 field_0x10;
 };
 CHECK_SIZEOF(UnkSwitchCounter_801660A0, 0x14);
+
+/* The switch counter accessor (alias and template use inferred). Its 27 instructions at USA
+ * (GUPE8P) 0x8012D064 match the character table accessor at 0x800DDF20 apart from addresses.
+ * Both construct a local static on first use, register its destructor and cache its address.
+ * All nine calls use the copy in CandleStick. */
+typedef Sonicteam::System::Singleton<UnkSwitchCounter_801660A0,
+                                     Sonicteam::System::CreateStatic<UnkSwitchCounter_801660A0> >
+    SwitchCounterSingleton;
 
 #endif

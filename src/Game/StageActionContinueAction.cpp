@@ -71,7 +71,7 @@ void ContinueAction::fn_8017458C() {
                 ->fn_8042E098(param);
             fn_800CB758(fn_800C9B84());
             fn_80074C10(fn_8006F754());
-            UnkSwitchCounter_801660A0::GetInstance()->fn_80165D4C();
+            SwitchCounterSingleton::Instance()->fn_80165D4C();
             m_timer = 2;
             m_state = 1;
         }
