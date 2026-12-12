@@ -6096,9 +6096,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # SFHDS_SetHdr: 11 differing words (register choice for result).
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_hds.c",
                 extra_cflags=[
                     "-sdata 0",

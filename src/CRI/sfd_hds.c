@@ -334,19 +334,21 @@ Bool SFHDS_IsSfdHeader(void *data, Sint32 size) {
 
 #define SFHDS_STARTCODE_PRV2 0x1BF
 
-/* big-endian 32-bit start code at p */
-static Sint32 sfhds_GetStartCode(Uint8 *p) {
-    Sint32 code;
+/* Read four bytes in stream order. Accumulate in an unsigned word so the high bit can be set. */
+static Sint32 sfhds_GetStartCode(const Uint8 *p) {
+    Uint32 code;
 
-    code = (p[0] << 8) | p[1];
+    code = *p++;
     code <<= 8;
-    code |= p[2];
+    code |= *p++;
     code <<= 8;
-    code |= p[3];
-    return code;
+    code |= *p++;
+    code <<= 8;
+    code |= *p;
+    return (Sint32)code;
 }
 
-/* set the header from the private stream 2 packet whose start code is at p */
+/* Include the 12-byte pack header before the private stream 2 start code. */
 static Bool sfhds_SetHdrPkt(SFD sfd, Uint8 *p, Sint32 len, Sint32 *result) {
     if (SFHDS_IsSfdHeader(p - 12, len + 12) == 0) {
         return 0;
@@ -355,26 +357,26 @@ static Bool sfhds_SetHdrPkt(SFD sfd, Uint8 *p, Sint32 len, Sint32 *result) {
     return 1;
 }
 
-/* the file header travels in a private stream 2 packet: `data` points at its payload.
- * NonMatching (register choice only): see configure.py. */
+/* Returns true for a Sofdec header. The caller supplies a writable result, set to 1 only when
+ * the header is newly stored. For private stream 2, data starts at the payload and the same
+ * buffer must contain the preceding 6- or 8-byte packet header and 12-byte pack header. The
+ * full length including both headers must fit in Sint32. */
 Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result) {
-    Uint8 *p;
-    Sint32 len;
-
     *result = 0;
     if (type != 2) {
         return 0;
     }
-    p = data - 6;
-    len = size + 6;
-    if (sfhds_GetStartCode(p) != SFHDS_STARTCODE_PRV2) {
-        p -= 2;
-        len += 2;
-        if (sfhds_GetStartCode(p) != SFHDS_STARTCODE_PRV2) {
+    /* Try the short packet header first, then the one with two extra length bytes. */
+    data -= 6;
+    size += 6;
+    if (sfhds_GetStartCode(data) != SFHDS_STARTCODE_PRV2) {
+        data -= 2;
+        size += 2;
+        if (sfhds_GetStartCode(data) != SFHDS_STARTCODE_PRV2) {
             return 0;
         }
     }
-    return sfhds_SetHdrPkt(sfd, p, len, result);
+    return sfhds_SetHdrPkt(sfd, data, size, result);
 }
 
 /* Invalidates the header analysis (handle reset). */
