@@ -21,10 +21,11 @@ class MotionHand;
 class MotionEye;
 class MotionSub;
 
-/* A key and an index for the resource lookups fn_8001277C, fn_80012608 and fn_80012684 (placeholder
- * names). The copy constructor of UnkMotionResources_800B0D3C is not expanded where it is used
- * (its out-of-line copy is at USA (GUPE8P) 0x800B0D3C); the user-declared constructor that makes
- * the copies of this type count as inline calls is inferred from that. */
+/* A key and an index for the resource lookups UnkResourceManager_800122D4::GetData,
+ * UnkResourceManager_800122D4::GetMotionId and UnkResourceManager_800122D4::GetPackId (placeholder
+ * names). The copy constructor of UnkMotionResources_800B0D3C is not expanded where it is used (its
+ * out-of-line copy is at USA (GUPE8P) 0x800B0D3C); the user-declared constructor that makes the
+ * copies of this type count as inline calls is inferred from that. */
 struct UnkResourceKey_800B0D3C {
     UnkResourceKey_800B0D3C() {}
 

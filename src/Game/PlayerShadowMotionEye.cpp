@@ -106,11 +106,11 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
     : m_mode(0), m_phase(0), m_timer(0.0f), m_frame(0), m_hidden(false) {
     (void)owner;
     m_headRecord = headRecord;
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     for (int i = 0; i < 5; i++) {
         if (resources.field_0x30[i].field_0x4 >= 0) {
-            m_clumps[i] = static_cast<RpClump *>(fn_8001277C(
-                manager, resources.field_0x30[i].field_0x0, resources.field_0x30[i].field_0x4));
+            m_clumps[i] = static_cast<RpClump *>(manager->GetData(
+                resources.field_0x30[i].field_0x0, resources.field_0x30[i].field_0x4));
         } else {
             m_clumps[i] = 0;
         }
@@ -264,12 +264,11 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
     if (m_owner->field_0x230 != 0) {
         PlayerMotion *motion = m_owner->field_0x230;
         m_headRecord = motion->fn_800AA760(2);
-        UnkResourceManager_800122D4 *manager = fn_800122D4();
+        UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
         for (i = 0; i < 2; i++) {
             if (m_resources.field_0x58[i].field_0x4 >= 0) {
-                m_eyeClumps[i] =
-                    static_cast<RpClump *>(fn_8001277C(manager, m_resources.field_0x58[i].field_0x0,
-                                                       m_resources.field_0x58[i].field_0x4));
+                m_eyeClumps[i] = static_cast<RpClump *>(manager->GetData(
+                    m_resources.field_0x58[i].field_0x0, m_resources.field_0x58[i].field_0x4));
             }
         }
         for (i = 0; i < 2; i++) {

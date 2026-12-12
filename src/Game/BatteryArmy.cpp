@@ -78,11 +78,11 @@ void BatteryArmy::fn_801B634C() {
     m_model->fn_80162A68(0, 0);
     UpdateModel();
 
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
-    void *collision = fn_8001277C(resources, 0, 0xEB);
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    void *collision = resources->GetData(0, 0xEB);
 
     fn_801B641C(collision);
-    fn_801B64B8(fn_8001277C(resources, 0, 0xEA));
+    fn_801B64B8(resources->GetData(0, 0xEA));
     SetUpAttack();
 }
 
@@ -358,7 +358,8 @@ void BatteryArmy::SendStartJump() {
 }
 
 void BatteryArmy::StartCrashEffect() {
-    RpClump *clump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0, 0xC));
+    RpClump *clump =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0, 0xC));
 
     if (clump != 0) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();

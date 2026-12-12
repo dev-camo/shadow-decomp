@@ -378,20 +378,20 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
 
 void UnkMotionHandImpl_800B0C3C::LoadResources() {
     u32 bonIds[2];
-    UnkResourceManager_800122D4 *resMgr = fn_800122D4();
+    UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
     fn_80078C4C(m_owner.get());
 
     bonIds[0] = fn_80410630("lte.bon");
     bonIds[1] = fn_80410630("rte.bon");
 
     m_motionBaseId =
-        fn_80012608(resMgr, m_resources.field_0x68.field_0x0, m_resources.field_0x68.field_0x4);
+        resMgr->GetMotionId(m_resources.field_0x68.field_0x0, m_resources.field_0x68.field_0x4);
 
     for (u32 i = 0; i < 5; i++) {
         m_playWorks[i] = 0;
         if (m_resources.field_0x8[i].field_0x4 >= 0) {
-            m_clumps[i] = static_cast<RpClump *>(fn_8001277C(
-                resMgr, m_resources.field_0x8[i].field_0x0, m_resources.field_0x8[i].field_0x4));
+            m_clumps[i] = static_cast<RpClump *>(resMgr->GetData(
+                m_resources.field_0x8[i].field_0x0, m_resources.field_0x8[i].field_0x4));
         }
         if (m_clumps[i] != 0) {
             m_clumps[i] = fn_80457090(m_clumps[i]);

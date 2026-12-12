@@ -82,11 +82,11 @@ void BatteryBlackKiller::fn_801B634C() {
     m_model->fn_8015FF60();
     UpdateModel();
 
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
-    void *collision = fn_8001277C(resources, 0, 0xE9);
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    void *collision = resources->GetData(0, 0xE9);
 
     fn_801B641C(collision);
-    fn_801B64B8(fn_8001277C(resources, 0, 0xE8));
+    fn_801B64B8(resources->GetData(0, 0xE8));
     SetUpAttack();
 }
 
@@ -366,7 +366,8 @@ void BatteryBlackKiller::SendStartJump() {
 }
 
 void BatteryBlackKiller::StartCrashEffect() {
-    RpClump *clump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0, 0x8));
+    RpClump *clump =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0, 0x8));
 
     if (clump != 0) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();

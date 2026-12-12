@@ -49,8 +49,8 @@ TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int mod
         CharCommandHandler(boost::bind(&TurnOverTask::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_resource =
-        static_cast<UnkResource_80012700 *>(fn_80012700(fn_800122D4(), modelArg, fileName));
+    m_resource = static_cast<UnkResource_80012700 *>(
+        UnkResourceManager_800122D4::Instance()->GetData(modelArg, fileName));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(modelArg, fileName);
     m_model->fn_80162A68(m_modelIndex, 0);

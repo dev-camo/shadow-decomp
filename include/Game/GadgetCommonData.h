@@ -16,10 +16,10 @@ extern "C" {
  * and tables (fn_8015F018) and the table of the manager that fn_800CB69C returns (fn_801692A0) and
  * calls fn_8015FA48; its second hook is empty. GadgetCommonDataEnd's first hook passes a
  * ResourceOneFileReq for "stg_cmn_gdt.one" with lbl_80575EE4 (or a null resource when the
- * allocation fails) to the resource manager's fn_8001299C with key 0, which registers it when that
- * key is absent; its second hook deletes the manager's table (fn_80169258) and GadgetCrash3D's
+ * allocation fails) to UnkResourceManager_800122D4::Register with key 0, which registers it when
+ * that key is absent; its second hook deletes the manager's table (fn_80169258) and GadgetCrash3D's
  * random number generator, tables and the two objects at 0x805EF1F0 and 0x805EF1F4 (USA (GUPE8P);
- * fn_8015EF54) and calls fn_800127F8 with key 0. */
+ * fn_8015EF54) and calls UnkResourceManager_800122D4::Remove with key 0. */
 void fn_8015D8B4(void);
 void fn_8015D8B0(void);
 void fn_8015D854(void);

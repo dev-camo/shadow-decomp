@@ -12,6 +12,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystemUSA.h"
 #include "Game/PJSLauncher.h"
+#include "Game/ResourceManagerTask.h"
 #include "Game/Singleton.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
@@ -68,12 +69,6 @@ class NowLoading : public Task {
     /* 0x28 */ u8 field_0x28[0x38 - 0x28];
 };
 CHECK_SIZEOF(NowLoading, 0x38);
-
-class ResourceManagerTask : public Task {
-  public:
-    ResourceManagerTask(Task *parent);
-};
-CHECK_SIZEOF(ResourceManagerTask, 0x28);
 
 /* A 0x10-byte object (placeholder name, after its constructor): a 0x400-byte array allocated by
  * the constructor and released by the destructor, a word that the constructor clears and a
@@ -289,7 +284,7 @@ bool fn_801E2234(void) {
     fn_801E3F24();
     fn_80170234();
 
-    UnkResourceManager_800122D4 *resource_manager = fn_800122D4();
+    UnkResourceManager_800122D4 *resource_manager = UnkResourceManager_800122D4::Instance();
 
     resource_manager->field_0x14 = 0x17;
     new ResourceManagerTask(fn_801EB304(fn_8001C4F8(), 0));

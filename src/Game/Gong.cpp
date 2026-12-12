@@ -325,9 +325,9 @@ GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
     m_layer = fn_8004DFB0(fn_80046178()->m_levels[14], "GongCSD");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
 
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     const CProject *resource = static_cast<const CProject *>(
-        fn_80012700(resources, 1, fn_8004237C(fn_8003F8D4(), "PR0302RINGANM", 1)));
+        resources->GetData(1, fn_8004237C(fn_8003F8D4(), "PR0302RINGANM", 1)));
 
     m_project = new CProject(*resource);
     m_project->CreateScene("Scene_0000", motion, 0);

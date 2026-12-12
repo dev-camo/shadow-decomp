@@ -387,7 +387,8 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
 }
 
 void BAGunShip::StartCrashEffect() {
-    RpClump *clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, s_crashFile));
+    RpClump *clump =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(1, s_crashFile));
 
     if (clump != 0) {
         Fn8040Vector3 angles(0.0f, 0.0f, 0.0f);

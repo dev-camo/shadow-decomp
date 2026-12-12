@@ -65,12 +65,13 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 extern "C" void fn_8024F218(void) {
-    fn_8001299C(fn_800122D4(), 0x16, new ResourceOneFile("enemy/boss/HeavyDog0410One.one", false));
+    UnkResourceManager_800122D4::Instance()->Register(
+        0x16, new ResourceOneFile("enemy/boss/HeavyDog0410One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
 extern "C" void fn_8024F1E8(void) {
-    fn_800127F8(fn_800122D4(), 0x16);
+    UnkResourceManager_800122D4::Instance()->Remove(0x16);
     lbl_805F0240.reset();
 }
 

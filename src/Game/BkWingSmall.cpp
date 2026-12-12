@@ -47,10 +47,10 @@ int BkWingSmallBase::fn_80191A58() {
 }
 
 void BkWingSmallBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = Enemy::field_0x24;
-    unsigned int resourceId = fn_80012684(resources, key, 4);
-    u32 resourceValue = fn_80012608(resources, key, 6);
+    unsigned int resourceId = resources->GetPackId(key, 4);
+    u32 resourceValue = resources->GetMotionId(key, 6);
     Unk801A35ACDescriptor parts;
     parts.m_entries = lbl_805F5388;
     parts.m_count = 1;
@@ -155,12 +155,12 @@ BkWingSmall::BkWingSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 BkWingSmall::~BkWingSmall() {}
 
 extern "C" void fn_8019130C() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
-    fn_8001299C(resources, 14, new ResourceOneFile("enemy/BkWingSmallData.one", false));
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    resources->Register(14, new ResourceOneFile("enemy/BkWingSmallData.one", false));
 }
 
 extern "C" void fn_801912E4() {
-    fn_800127F8(fn_800122D4(), 14);
+    UnkResourceManager_800122D4::Instance()->Remove(14);
 }
 
 void BkWingSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {

@@ -73,7 +73,7 @@ static UnkStateFunctions_805427F4 s_stateFunctions = {&MotionImpl::fn_801FDA20,
                                                       &MotionImpl::fn_801FD944};
 
 /* One value per model, passed to NpcMotion::fn_801FD030, which looks it up with the NPC's
- * resource key through fn_8001277C (meaning unknown). */
+ * resource key through UnkResourceManager_800122D4::GetData (meaning unknown). */
 static const int s_modelIds[5] = {5, 6, 7, 8, 9};
 
 static const int s_nodeIds[14] = {
@@ -278,14 +278,15 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and fn_800122D4() must return a valid resource
- * manager. NpcMotion::fn_801FD030 may return null for a model: the uses in this file check the
- * model, and the destructor passes it to NpcMotion::fn_801FCFD4, which checks it itself. */
+/* Preconditions: m_npcOwner must be non-null and UnkResourceManager_800122D4::Instance() must
+ * return a valid resource manager. NpcMotion::fn_801FD030 may return null for a model: the uses in
+ * this file check the model, and the destructor passes it to NpcMotion::fn_801FCFD4, which checks
+ * it itself. */
 void MotionImpl::fn_801ECD34() {
-    UnkResourceManager_800122D4 *res = fn_800122D4();
+    UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = fn_80078C4C(m_npcOwner.get());
-    unsigned int motionId = fn_80012684(res, key, 11);
-    field_0x3E0 = fn_80012608(res, key, 12);
+    unsigned int motionId = res->GetPackId(key, 11);
+    field_0x3E0 = res->GetMotionId(key, 12);
     field_0x3E8 = fn_8041B908(motionId, 2);
     for (int i = 0; i < 5; i++) {
         m_models[i] = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, s_modelIds[i]);

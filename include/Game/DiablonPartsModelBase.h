@@ -27,10 +27,10 @@ CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelMotion_80501A2C, 0x8);
 
 /* The description of a model that a ModelBase passes to its model object (type and member names
  * inferred; Body's is at USA 0x80501B38). field_0x0 is passed with the diablon's resource key to
- * fn_8001277C (0x802DB334); a negative field_0x4 leaves the model without a motion player
- * (0x802DAE9C). The model keeps motions and motionCount (0x802DAE90-0x802DAEA8), and resolves
- * each of the frameCount ids in frameIds with fn_80038D24 into the frame of one of its node
- * matrices (0x802DAC70). */
+ * UnkResourceManager_800122D4::GetData (0x802DB334); a negative field_0x4 leaves the model without
+ * a motion player (0x802DAE9C). The model keeps motions and motionCount (0x802DAE90-0x802DAEA8),
+ * and resolves each of the frameCount ids in frameIds with fn_80038D24 into the frame of one of its
+ * node matrices (0x802DAC70). */
 struct UnkDiablonModelDesc_80501B38 {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 field_0x4;

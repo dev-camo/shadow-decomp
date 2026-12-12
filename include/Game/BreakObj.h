@@ -66,10 +66,10 @@ class BreakObj : public Gadget {
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Does nothing without a model or without a model entry 1000 plus the kind (fn_8015F7BC).
      * Otherwise passes fn_8015D93C a parameter block built from the character info with 1.3 at
-     * 0x34 and, at 0x44, the clump that fn_80012700 returns for the file the entry names (not
-     * checked). When that file name is BRKOBJGUNCRSH.DFF it then passes sound 0x101C and the
-     * character info's position to fn_801D54F4; for any other name sound 0x101D, and then
-     * fn_8015D794 gets the character info's position raised by 10 on the y axis and 0xB9 (an
+     * 0x34 and, at 0x44, the clump that UnkResourceManager_800122D4::GetData returns for the file
+     * the entry names (not checked). When that file name is BRKOBJGUNCRSH.DFF it then passes sound
+     * 0x101C and the character info's position to fn_801D54F4; for any other name sound 0x101D, and
+     * then fn_8015D794 gets the character info's position raised by 10 on the y axis and 0xB9 (an
      * effect, inferred; the returned weak pointer is discarded) (name inferred). */
     void StartBreakEffect();
 

@@ -83,14 +83,15 @@ void EggLastMechTask::Finish() {
 /* The gadget's load hook: registers the boss's data file under kResourceKey and calls
  * fn_8032D9B8. */
 extern "C" void fn_802FDF30(void) {
-    fn_8001299C(fn_800122D4(), EggLastMech::kResourceKey, new ResourceOneFile(s_dataFile, false));
+    UnkResourceManager_800122D4::Instance()->Register(EggLastMech::kResourceKey,
+                                                      new ResourceOneFile(s_dataFile, false));
     fn_8032D9B8();
 }
 
 /* The gadget's unload hook. */
 extern "C" void fn_802FDF04(void) {
     fn_8032D970();
-    fn_800127F8(fn_800122D4(), EggLastMech::kResourceKey);
+    UnkResourceManager_800122D4::Instance()->Remove(EggLastMech::kResourceKey);
 }
 
 namespace EggLastMech {

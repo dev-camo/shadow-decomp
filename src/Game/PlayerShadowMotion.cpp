@@ -306,13 +306,13 @@ int ShadowMotion::fn_800AA740() {
     return 0;
 }
 
-/* Waits until the owner's resources are loaded (fn_80012408 gives 3), then loads the model and the
- * motions, creates the hand, eye and sub tasks and enters the running mode with state 0x30
- * (behaviour inferred). */
+/* Waits until the owner's resources are loaded (UnkResourceManager_800122D4::GetLoadState gives 3),
+ * then loads the model and the motions, creates the hand, eye and sub tasks and enters the running
+ * mode with state 0x30 (behaviour inferred). */
 void ShadowMotion::fn_800B4B44() {
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     int key = fn_80078C4C(m_owner.get());
-    if (fn_80012408(manager, key) == 3) {
+    if (manager->GetLoadState(key) == 3) {
         fn_800B44B4();
         field_0x7E0 = new MotionHand(this, m_owner, field_0x7EC);
         field_0x7E4 = new MotionEye(this, m_owner, field_0x7EC);
@@ -418,20 +418,21 @@ void ShadowMotion::fn_800B4754() {
 /* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is
  * used without a check, although fn_80457090 has three paths that return null: a null clone would
  * be passed to fn_80169364, fn_8046256C, fn_804622FC (and fn_804623EC when fn_8046256C returns
- * another world) and fn_80038198. The only caller, fn_800B4B44, waits only until fn_80012408
- * reports 3 (loaded, inferred) for the owner's resource key. When fn_8041B908 returns null (after
- * reporting "Cannot find bone data.", "Illegal bonetype." or, through fn_8041B980, "Cannot get
- * PlayWork."), no wrapper is made for a clone that is already in its world, and this object keeps
- * no other pointer to it, so fn_800B442C neither removes it from the world nor destroys it. */
+ * another world) and fn_80038198. The only caller, fn_800B4B44, waits only until
+ * UnkResourceManager_800122D4::GetLoadState reports 3 (loaded, inferred) for the owner's resource
+ * key. When fn_8041B908 returns null (after reporting "Cannot find bone data.", "Illegal bonetype."
+ * or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a clone that is already
+ * in its world, and this object keeps no other pointer to it, so fn_800B442C neither removes it
+ * from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     fn_80078C4C(m_owner.get());
     unsigned int packId =
-        fn_80012684(manager, field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
+        manager->GetPackId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
     field_0x3E0 =
-        fn_80012608(manager, field_0x7EC.field_0x68.field_0x0, field_0x7EC.field_0x68.field_0x4);
+        manager->GetMotionId(field_0x7EC.field_0x68.field_0x0, field_0x7EC.field_0x68.field_0x4);
     RpClump *clump = static_cast<RpClump *>(
-        fn_8001277C(manager, field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
+        manager->GetData(field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
     if (clump != 0) {
         clump = fn_80457090(clump);
         UnkManager_8003A840 *worlds = fn_8003A840();

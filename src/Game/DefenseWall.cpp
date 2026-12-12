@@ -196,9 +196,9 @@ void SetDefenseWall::SetupProbe() {
 }
 
 void SetDefenseWall::StartCrashEffect() {
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     UnkResource_80012700 *resource =
-        static_cast<UnkResource_80012700 *>(fn_80012700(manager, 1, "CONCRETEDOOR.BIN"));
+        static_cast<UnkResource_80012700 *>(manager->GetData(1, "CONCRETEDOOR.BIN"));
     boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> crashInfo =
         GadgetBuilder::fn_80208978(resource, 0);
 
@@ -206,7 +206,7 @@ void SetDefenseWall::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump = static_cast<RpClump *>(fn_80012700(manager, 1, entry->fileName));
+            RpClump *clump = static_cast<RpClump *>(manager->GetData(1, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

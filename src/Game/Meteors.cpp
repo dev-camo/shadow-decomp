@@ -249,7 +249,8 @@ void Meteors::Update(float dt) {
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
         UnkModelEntry_8015F7BC *entry = m_model->fn_8015F7BC(1);
-        parameters.field_0x44 = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, entry->name));
+        parameters.field_0x44 = static_cast<RpClump *>(
+            UnkResourceManager_800122D4::Instance()->GetData(1, entry->name));
         parameters.field_0x40 = m_charInfo->m_position.y;
         parameters.field_0x34 = 1.0f;
         parameters.field_0x4A = 0;

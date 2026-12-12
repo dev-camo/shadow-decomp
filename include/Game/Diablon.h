@@ -187,7 +187,8 @@ class Diablon : public CharInfo {
      * parent and stores it here (0x802DA56C, 0x802DA580), the Body factory takes it as its parent,
      * and the Executer passes actions and updates down from it (name inferred). */
     /* 0x80 */ Parts::PartsBase *m_partsRoot;
-    /* The resource key that Behavior::Event passes to fn_80012510 with the camera motion id. */
+    /* The resource key that Behavior::Event passes to UnkResourceManager_800122D4::GetChunk with
+     * the camera motion id. */
     /* 0x84 */ s32 field_0x84;
     /* 32-bit state flag bitset (Set 0x802D4ED4, Clear 0x802D4EF4, Test 0x802D58FC). */
     /* 0x88 */ UnkBitset_802D4ED4<32> field_0x88;

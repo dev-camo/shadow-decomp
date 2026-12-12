@@ -20,13 +20,14 @@ class BossRootTask : public Task {
     BossRootTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag, BossVarParam *varParam);
     /* When m_owner is not null, releases the task from it (fn_800C9BE8) and clears m_owner. */
     virtual ~BossRootTask();
-    /* Until m_initialized is set, it waits for fn_80012408 to give 3 for resource key 0x16 (the key
-     * under which the recovered boss files register their .one file) and, tested only then, for
-     * the word at 0x8 of fn_80074470's manager to be 3; it then calls Init and goes on in the same
-     * call. With an owner, it requests mode 2 when the current mode is 1 (field_0x14 and
-     * field_0xC of the variables, see BossVarParam.h) and sets Task flag 0x01 when fn_800C9A64 is
-     * true. Its branch for fn_800C9D0C being true never runs, because fn_800C9D0C returns false
-     * unconditionally in this build (see Gadget.h), so Update never calls ReadOwner. */
+    /* Until m_initialized is set, it waits for UnkResourceManager_800122D4::GetLoadState to give 3
+     * for resource key 0x16 (the key under which the recovered boss files register their .one file)
+     * and, tested only then, for the word at 0x8 of fn_80074470's manager to be 3; it then calls
+     * Init and goes on in the same call. With an owner, it requests mode 2 when the current mode is
+     * 1 (field_0x14 and field_0xC of the variables, see BossVarParam.h) and sets Task flag 0x01
+     * when fn_800C9A64 is true. Its branch for fn_800C9D0C being true never runs, because
+     * fn_800C9D0C returns false unconditionally in this build (see Gadget.h), so Update never calls
+     * ReadOwner. */
     virtual void Update(float dt);
     /* Sets up the boss once its resources are loaded (name inferred). */
     virtual void Init() = 0;

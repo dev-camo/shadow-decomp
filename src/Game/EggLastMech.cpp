@@ -329,8 +329,8 @@ static const Unk801A35ACEntry s_parts[8] = {
  * at the position and rotation, passes motion 12 to its Unk801A4430's fn_801A4898, calls its
  * update with 0 and installs fn_802FB670 as its motion event callback. */
 void EggLastMech::fn_802FC574() {
-    unsigned int resourceId = fn_80012684(fn_800122D4(), kResourceKey, 0xF);
-    u32 resourceValue = fn_80012608(fn_800122D4(), kResourceKey, 0x19);
+    unsigned int resourceId = UnkResourceManager_800122D4::Instance()->GetPackId(kResourceKey, 0xF);
+    u32 resourceValue = UnkResourceManager_800122D4::Instance()->GetMotionId(kResourceKey, 0x19);
     Unk801A35ACDescriptor parts;
     parts.m_entries = s_parts;
     parts.m_count = 8;

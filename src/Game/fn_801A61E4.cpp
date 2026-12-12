@@ -232,7 +232,7 @@ const UnkEnemyParaEntry_801A6230 *EnemyParamCommon::fn_8019B4F8() const {
 
 unsigned short fn_801A61E4(int kind) {
     if (kind == 14) {
-        return fn_80012608(fn_800122D4(), 21, 7);
+        return UnkResourceManager_800122D4::Instance()->GetMotionId(21, 7);
     }
     return lbl_804CC7D0[kind];
 }

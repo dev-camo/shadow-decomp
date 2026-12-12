@@ -272,9 +272,9 @@ static const s32 s_iconModelIds[] = {0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x73,
 
 void ItemBox::LoadIcon() {
     if (s_iconModelIds[m_icon.m_item] != -1) {
-        m_icon.m_clump =
-            static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0, s_iconModelIds[m_icon.m_item]));
-        m_icon.field_0x4 = fn_8001277C(fn_800122D4(), 0, 0x68);
+        m_icon.m_clump = static_cast<RpClump *>(
+            UnkResourceManager_800122D4::Instance()->GetData(0, s_iconModelIds[m_icon.m_item]));
+        m_icon.field_0x4 = UnkResourceManager_800122D4::Instance()->GetData(0, 0x68);
     } else {
         m_icon.m_clump = 0;
         m_icon.field_0x4 = 0;

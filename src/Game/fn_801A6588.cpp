@@ -12,7 +12,7 @@ Unk801A6844::~Unk801A6844() {
 UnkPathData_8001DB08 *Unk801A6844::fn_801A6790(int index) const {
     signed char resourceIndices[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
     return static_cast<UnkPathData_8001DB08 *>(
-        fn_8001277C(fn_800122D4(), 6, resourceIndices[index]));
+        UnkResourceManager_800122D4::Instance()->GetData(6, resourceIndices[index]));
 }
 
 void Unk801A6844::fn_801A6688(const Fn8040Vector3 *position, const UnkRotation3 &rotation,

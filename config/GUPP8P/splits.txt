@@ -79,6 +79,15 @@ Game/fn_800115DC.cpp:
 	.text       start:0x800115DC end:0x800122A0
 	.sdata2     start:0x805F2898 end:0x805F28C8
 
+Game/ResourceManagerTask.cpp:
+	.text       start:0x800122A0 end:0x800139C0
+	.rodata     start:0x804AB638 end:0x804AB690
+	.data       start:0x8051D770 end:0x8051D7D0
+	.bss        start:0x8056FF88 end:0x8056FFB0
+	.sdata      start:0x805E45A8 end:0x805E45C8
+	.sbss       start:0x805EF078 end:0x805EF080
+	.sdata2     start:0x805F28C8 end:0x805F28D0
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x800139C0 end:0x80014CF4
 	.rodata     start:0x804AB690 end:0x804AB6AC

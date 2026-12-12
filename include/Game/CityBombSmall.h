@@ -44,14 +44,14 @@ class CityBombSmall : public Gadget {
      * STATE_COUNTDOWN: subtracts dt from m_countdown. When the result is below 0, or 0 as
      * fn_8000A950 judges it, it calls the model's fn_80162790 and fn_80161880 and the part
      * target's fn_80166F88, passes an effect parameter block for the character info (with the
-     * resource that fn_80012700 looks up for key 1 under the name of the model's entry 1000, which
-     * fn_8015F7BC finds and the code reads without a test; the lookup result is null when the
-     * resource is absent and is not tested; and the y coordinate of the position) to fn_8015D93C,
-     * passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays sound 0x714C
-     * there, sets the state of its com id to 1 (fn_8016907C), releases m_object2, passes its owner
-     * to fn_800C9B04 and sets Task flag 0x01.
-     * In every state it then advances the model by dt when the model is not null, and the part
-     * target when the part target is not null. */
+     * resource that UnkResourceManager_800122D4::GetData looks up for key 1 under the name of the
+     * model's entry 1000, which fn_8015F7BC finds and the code reads without a test; the lookup
+     * result is null when the resource is absent and is not tested; and the y coordinate of the
+     * position) to fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb
+     * request), plays sound 0x714C there, sets the state of its com id to 1 (fn_8016907C), releases
+     * m_object2, passes its owner to fn_800C9B04 and sets Task flag 0x01. In every state it then
+     * advances the model by dt when the model is not null, and the part target when the part target
+     * is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is
      * not null, it calls the model's fn_80162EF4 and fn_8016108C. */

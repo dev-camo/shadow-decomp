@@ -39,9 +39,9 @@ const UnkModelCommand_804CD558 *Unk801B8828::fn_801B982C(int index, int slot) {
 
     u32 base;
     if (index == 3) {
-        base = fn_80012608(fn_800122D4(), 3, 0x5E);
+        base = UnkResourceManager_800122D4::Instance()->GetMotionId(3, 0x5E);
     } else {
-        base = fn_80012608(fn_800122D4(), 3, 0x64);
+        base = UnkResourceManager_800122D4::Instance()->GetMotionId(3, 0x64);
     }
 
     s_motions.field_0x0 += base;

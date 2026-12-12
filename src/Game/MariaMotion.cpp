@@ -375,16 +375,17 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and fn_800122D4() must return a valid resource
- * manager. The hand allocation is unchecked: the set-up call reads through it. Setup invariant:
- * whenever field_0x3E8 is created non-null, m_model must also be created non-null before reaching
- * fn_8021215C and UnkSlot3, because fn_8021215C sets bit 2 of field_0x60 solely on
- * field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set. */
+/* Preconditions: m_npcOwner must be non-null and UnkResourceManager_800122D4::Instance() must
+ * return a valid resource manager. The hand allocation is unchecked: the set-up call reads through
+ * it. Setup invariant: whenever field_0x3E8 is created non-null, m_model must also be created
+ * non-null before reaching fn_8021215C and UnkSlot3, because fn_8021215C sets bit 2 of field_0x60
+ * solely on field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set.
+ */
 void MotionImpl::fn_801ECD34() {
-    UnkResourceManager_800122D4 *res = fn_800122D4();
+    UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = fn_80078C4C(m_npcOwner.get());
-    unsigned int motionId = fn_80012684(res, key, 8);
-    field_0x3E0 = fn_80012608(res, key, 9);
+    unsigned int motionId = res->GetPackId(key, 8);
+    field_0x3E0 = res->GetMotionId(key, 9);
     field_0x3E8 = fn_8041B908(motionId, 2);
     m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
     m_hand = new NpcHand(this, m_npcOwner);

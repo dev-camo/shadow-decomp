@@ -31,7 +31,7 @@ CHECK_SIZEOF(UnkCrashRecord_802087F4, 0x48);
  * SuperComputer reads are mapped. */
 struct UnkCrashEntry_802086C0 {
     /* 0x00 */ const char *name;     /* compared with the record's 0x18 string (name inferred) */
-    /* 0x04 */ const char *fileName; /* SuperComputer loads it with fn_80012700 (name inferred) */
+    /* 0x04 */ const char *fileName; /* SuperComputer passes it to GetData (inferred) */
     /* 0x08 */ u8 field_0x8[0x18 - 0x8];
     /* 0x18 */ Fn8040Vector3 field_0x18; /* SuperComputer adds it to a position */
     /* 0x24 */ u8 field_0x24[0x40 - 0x24];

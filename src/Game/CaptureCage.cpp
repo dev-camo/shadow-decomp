@@ -212,7 +212,8 @@ void CaptureCage::OnAttack(AttackCallbackParam &param) {
 }
 
 void CaptureCage::StartCrashEffect() {
-    RpClump *clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 0, s_crashFile));
+    RpClump *clump =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0, s_crashFile));
 
     if (clump != 0) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);

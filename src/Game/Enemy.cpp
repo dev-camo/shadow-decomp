@@ -4,8 +4,9 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * Preconditions:
- * - fn_8019A890: fn_800122D4() must return a valid resource manager; when fn_8001277C returns
- *   non-null, the buffer must be a 16-byte-record array terminated by a record with word 0x4 == 0.
+ * - fn_8019A890: UnkResourceManager_800122D4::Instance() must return a valid resource manager; when
+ * UnkResourceManager_800122D4::GetData returns non-null, the buffer must be a 16-byte-record array
+ * terminated by a record with word 0x4 == 0.
  * - fn_8019A8F4: index must be in [0, 15] (s_enemyNames is indexed unchecked).
  * - fn_8019A908, fn_8019A954, fn_8019A9DC, fn_8019AA40: enemy must be non-null; when flag is true,
  *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
@@ -36,7 +37,6 @@
 #include "layout_check.h"
 
 extern "C" {
-void *fn_8001277C(UnkResourceManager_800122D4 *manager, int key, int index);
 boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
 float fn_8019AEE0(Enemy *enemy);
 float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point);
@@ -282,8 +282,8 @@ extern "C" const char *fn_8019A8F4(int index) {
 }
 
 extern "C" void *fn_8019A890(int key, int index) {
-    UnkEnemyResourceEntry_8019A890 *entries =
-        static_cast<UnkEnemyResourceEntry_8019A890 *>(fn_8001277C(fn_800122D4(), key, index));
+    UnkEnemyResourceEntry_8019A890 *entries = static_cast<UnkEnemyResourceEntry_8019A890 *>(
+        UnkResourceManager_800122D4::Instance()->GetData(key, index));
     if (entries != 0) {
         UnkEnemyResourceEntry_8019A890 *entry = entries;
         while (entry->field_0x4 != 0) {

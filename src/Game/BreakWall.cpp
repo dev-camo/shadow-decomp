@@ -59,7 +59,8 @@ BreakWall::BreakWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(1, s_modelFile);
-    m_resource = static_cast<UnkResource_80012700 *>(fn_80012700(fn_800122D4(), 1, s_modelFile));
+    m_resource = static_cast<UnkResource_80012700 *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
         fn_8015A794(this);
         m_flags |= 1;
@@ -231,7 +232,8 @@ void BreakWall::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, entry->fileName));
+            RpClump *clump = static_cast<RpClump *>(
+                UnkResourceManager_800122D4::Instance()->GetData(1, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

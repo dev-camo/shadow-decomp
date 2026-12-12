@@ -228,8 +228,10 @@ void Ring::CreateRings(const RingParams &params) {
         m_count = params.num;
         m_rings = new UnkRingElement_8011464C[m_count];
 
-        RpClump *clump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0, 0x7C));
-        RpClump *ghostClump = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0, 0x5E));
+        RpClump *clump =
+            static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0, 0x7C));
+        RpClump *ghostClump =
+            static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0, 0x5E));
 
         for (int i = 0; i < m_count; i++) {
             fn_8040CE60(&m_rings[i].m_position);

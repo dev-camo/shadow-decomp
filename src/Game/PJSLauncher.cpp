@@ -146,12 +146,13 @@ bool fn_803052B4(const Launcher *launcher) {
     return launcher->field_0x4 != 0;
 }
 
-/* The deleter of the launchers' shared pointers: passes the launcher's key to fn_800127F8 and then
- * deletes the launcher (behaviour from the bodies). Only when a resource is registered under the
- * key does fn_800127F8 call its virtual slot 0x10, delete it and remove its entry; for an absent
- * key it branches past that cleanup (0x80012838). */
+/* The deleter of the launchers' shared pointers: passes the launcher's key to
+ * UnkResourceManager_800122D4::Remove and then deletes the launcher (behaviour from the bodies).
+ * Only when a resource is registered under the key does UnkResourceManager_800122D4::Remove call
+ * its virtual slot 0x10, delete it and remove its entry; for an absent key it branches past that
+ * cleanup (0x80012838). */
 static void fn_80305260(Launcher *launcher) {
-    fn_800127F8(fn_800122D4(), launcher->m_resourceKey);
+    UnkResourceManager_800122D4::Instance()->Remove(launcher->m_resourceKey);
     delete launcher;
 }
 
@@ -163,19 +164,19 @@ Loader::Loader(const boost::shared_ptr<Launcher> &launcher)
 Loader::~Loader() {}
 
 void Loader::Update(float dt) {
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
 
-    if (fn_80012408(manager, m_launcher->m_resourceKey) == 3) {
+    if (manager->GetLoadState(m_launcher->m_resourceKey) == 3) {
         m_launcher->field_0x4 = static_cast<Effect::System::UnkEffectFileData *>(
-            fn_8001277C(manager, m_launcher->m_resourceKey, 2));
+            manager->GetData(m_launcher->m_resourceKey, 2));
         m_flags |= 1;
     }
 }
 
 boost::shared_ptr<Launcher> fn_80304F40(const char *path) {
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     ResourceOneFile *resource = new ResourceOneFile(path, false);
-    int key = fn_800128D8(manager, resource);
+    int key = manager->Register(resource);
     boost::shared_ptr<Launcher> launcher(new Launcher(key, resource), fn_80305260);
 
     /* The new task is not stored; its constructor creates it under the layer-3 parent task. */

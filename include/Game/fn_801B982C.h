@@ -25,8 +25,8 @@ class Unk801B8828 {
      * checked) from a table, each offset by the motion data of resource 0x5E for index 3 and of
      * resource 0x64 otherwise. Vehicle::TVehicleCarMove::fn_801BC484 passes the result to the
      * rider in a Player::SetExternalMotionCommand, which takes this type. The result is a static object that the next call overwrites.
-     * Unchecked: the resource manager (fn_800122D4) must exist, and the resource is not checked
-     * to be loaded. */
+     * Unchecked: the resource manager (UnkResourceManager_800122D4::Instance) must exist, and the
+     * resource is not checked to be loaded. */
     const UnkModelCommand_804CD558 *fn_801B982C(int index, int slot);
 
     /* Set by fn_801B98F0 once it has requested the resources (name inferred). */

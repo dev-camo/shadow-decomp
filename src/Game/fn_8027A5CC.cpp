@@ -58,21 +58,23 @@ UnkManagerEntry_8027AE84::UnkManagerEntry_8027AE84()
 
 UnkManagerEntry_8027AE84::~UnkManagerEntry_8027AE84() {}
 
-/* Preconditions: m_id must be in 0..19 when m_resourceKey == -1; fn_800122D4() must be non-null.
- * On allocation failure, null is passed to fn_800128D8 without a null check. */
+/* Preconditions: m_id must be in 0..19 when m_resourceKey == -1;
+ * UnkResourceManager_800122D4::Instance() must be non-null. On allocation failure, null is passed
+ * to UnkResourceManager_800122D4::Register without a null check. */
 void UnkManagerEntry_8027AE84::AddRef() {
     if (m_resourceKey == -1) {
-        UnkResourceManager_800122D4 *mgr = fn_800122D4();
-        m_resourceKey = fn_800128D8(mgr, new ResourceOneFile(s_oneFiles[m_id], false));
+        UnkResourceManager_800122D4 *mgr = UnkResourceManager_800122D4::Instance();
+        m_resourceKey = mgr->Register(new ResourceOneFile(s_oneFiles[m_id], false));
     }
     ++m_refCount;
 }
 
-/* Precondition: fn_800122D4() must be non-null when m_refCount drops to <= 0. */
+/* Precondition: UnkResourceManager_800122D4::Instance() must be non-null when m_refCount drops to
+ * <= 0. */
 void UnkManagerEntry_8027AE84::Release() {
     --m_refCount;
     if (m_refCount <= 0) {
-        fn_800127F8(fn_800122D4(), m_resourceKey);
+        UnkResourceManager_800122D4::Instance()->Remove(m_resourceKey);
         m_resourceKey = -1;
     }
 }
@@ -112,9 +114,9 @@ int UnkManager_80078C88::GetResourceKey(int index) {
 
 /* Preconditions: m_impl must be non-null and index must be in 0..19. */
 bool UnkManager_80078C88::IsLoaded(int index) {
-    UnkResourceManager_800122D4 *mgr = fn_800122D4();
+    UnkResourceManager_800122D4 *mgr = UnkResourceManager_800122D4::Instance();
     int key = GetResourceKey(index);
-    switch (fn_80012408(mgr, key)) {
+    switch (mgr->GetLoadState(key)) {
     case 3:
         return true;
     case 4:

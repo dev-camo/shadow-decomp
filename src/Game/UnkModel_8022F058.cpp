@@ -189,7 +189,8 @@ UnkModel_8022F058::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     m_commands = desc->field_0x10;
     if (m_commands != 0) {
         m_resourceOffset =
-            fn_80012608(fn_800122D4(), resourceKey, desc->field_0x14) - desc->field_0x18;
+            UnkResourceManager_800122D4::Instance()->GetMotionId(resourceKey, desc->field_0x14) -
+            desc->field_0x18;
     }
 }
 
@@ -429,13 +430,12 @@ void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
 void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc) {
     m_partCount = desc->field_0x04;
     m_parts.reset(new Part[m_partCount]);
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = fn_8003A840();
     for (int i = 0; i < m_partCount; i++) {
         const UnkModelGroup_804CD5D0 &group = desc->field_0x00[i];
         Part &part = m_parts[i];
-        RpClump *source =
-            static_cast<RpClump *>(fn_8001277C(resources, resourceKey, group.field_0x04));
+        RpClump *source = static_cast<RpClump *>(resources->GetData(resourceKey, group.field_0x04));
         if (source != 0) {
             part.clump = fn_80457090(source);
             fn_80038C84(part.clump);
@@ -482,19 +482,19 @@ void UnkModel_8022F058::Impl::CreateMotions(int resourceKey, Part *part,
     part->motionCount = group->field_0x10;
     part->motions.reset(new Motion[part->motionCount]);
     if (part->motionCount > 0) {
-        UnkResourceManager_800122D4 *resources = fn_800122D4();
+        UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
         for (int i = 0; i < part->motionCount; i++) {
             const UnkModelPart_804CD594 &entry = group->field_0x0C[i];
             if (entry.field_0x0 < 0) {
                 part->motions[i].id = 0xFFFF;
             } else {
                 part->motions[i].id =
-                    entry.field_0x4 + fn_80012608(resources, resourceKey, entry.field_0x0);
+                    entry.field_0x4 + resources->GetMotionId(resourceKey, entry.field_0x0);
             }
             part->motions[i].next = entry.field_0x8;
         }
         if (group->field_0x08 >= 0) {
-            part->control = fn_8041B908(fn_80012684(resources, resourceKey, group->field_0x08), 1);
+            part->control = fn_8041B908(resources->GetPackId(resourceKey, group->field_0x08), 1);
             part->anim = new Unk80015A7C(part->clump, part->control);
         }
         m_motion = -1;

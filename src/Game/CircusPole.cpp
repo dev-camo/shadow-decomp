@@ -68,9 +68,11 @@ CircusPole::CircusPole(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
 
     /* fn_80037A80 hands the .DMA resource to each atomic of the clump. The resource loader returns
      * the clump of the .DFF file as an opaque pointer (type inferred from its uses). */
-    void *dmaResource = fn_80012700(fn_800122D4(), 1, "PR0302CIRCUSPOLETOP.DMA");
+    void *dmaResource =
+        UnkResourceManager_800122D4::Instance()->GetData(1, "PR0302CIRCUSPOLETOP.DMA");
 
-    m_clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "PR0302CIRCUSPOLETOP.DFF"));
+    m_clump = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "PR0302CIRCUSPOLETOP.DFF"));
     fn_80037A80(m_clump, dmaResource);
     fn_801DE0EC(fn_80130B2C(), UnkString_8004F888("CircusPole"), m_clump);
     m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "CircusPole");

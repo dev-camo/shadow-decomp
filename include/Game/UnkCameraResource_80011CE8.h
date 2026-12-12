@@ -34,11 +34,12 @@ extern "C" {
  * match or an END chunk. The result points into the chunks' storage. */
 UnkCameraResourceChunk_800105C8 *fn_800105C8(UnkCameraResourceChunk_800105C8 *chunks,
                                              const char *tag);
-/* Returns the data of the resource's "NSMC" chunk for kind 2 (the camera motion that fn_80012510
- * returns) or of its "NSML" chunk for kind 4, and null for other kinds or when the chunk is
- * missing (behaviour from its body). The resource must be valid for every kind: the chunk list
- * offset is read before the kind is tested (USA (GUPE8P) 0x80011CFC). The offsets must stay
- * inside the file, and the result points into the resource's storage. */
+/* Returns the data of the resource's "NSMC" chunk for kind 2 (the camera motion that
+ * UnkResourceManager_800122D4::GetChunk returns) or of its "NSML" chunk for kind 4, and null for
+ * other kinds or when the chunk is missing (behaviour from its body). The resource must be valid
+ * for every kind: the chunk list offset is read before the kind is tested (USA (GUPE8P)
+ * 0x80011CFC). The offsets must stay inside the file, and the result points into the resource's
+ * storage. */
 void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind);
 /* Reads a loaded .SNB or .SNN file (data); its behaviour is not recovered. The .SNN loader tests
  * the result for non-zero; ResourceOneFile ignores it. */

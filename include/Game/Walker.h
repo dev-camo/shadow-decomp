@@ -114,8 +114,8 @@ class Walker : public TVehicleBase {
      * and stores it at 0x18 of the object at 0x98 (fn_801B6470), and clears the probe at 0x10 of
      * that object. */
     void fn_801ADB50();
-    /* Passes the resources 0x2E and 0x2F (fn_8001277C with 3) to fn_801B641C and
-     * fn_801B64B8. */
+    /* Passes the resources 0x2E and 0x2F (UnkResourceManager_800122D4::GetData with 3) to
+     * fn_801B641C and fn_801B64B8. */
     void fn_801ADCA8();
     /* The steps of the states 0 to 5 (Update calls them). */
     void fn_801AD59C(float dt);

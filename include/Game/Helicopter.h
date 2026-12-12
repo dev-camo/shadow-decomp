@@ -88,18 +88,17 @@ class Helicopter : public Gadget {
     virtual ~Helicopter();
     /* When STATE_DESTROYED is set: releases the UnkTarget_80166AF4 (when there is one), calls the
      * model's fn_80162790 and fn_80161880, passes an effect parameter block for the character
-     * info (with the resource that fn_80012700 looks up for key 1 under the name of the model's
-     * entry 1000, which fn_8015F7BC finds and the code reads without a test; the lookup result is
-     * null when the resource is absent and is not tested; and the y coordinate of the position)
-     * to fn_8015D93C, calls fn_8000D664 with
-     * fn_80009548's manager and (0, 0.7, 1.6, 8), ends the ride (ReleaseRider), stops
-     * the sound, plays sound 0x713C at the position, calls fn_800C9AD4 with the owner and sets
-     * Task flag 0x01. Otherwise moves (MoveStraight or MoveCircle by the move type; other values
-     * do not move), stores the movement divided by dt in the
-     * character info's field_0x18 (the zero vector when fn_8000A950 reports dt as 0) and tilts
-     * (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand while it
-     * still exists and ends the ride otherwise; places everything and updates the model, both
-     * handle targets and the UnkTarget_80166AF4 (when there is one). */
+     * info (with the resource that UnkResourceManager_800122D4::GetData looks up for key 1 under
+     * the name of the model's entry 1000, which fn_8015F7BC finds and the code reads without a
+     * test; the lookup result is null when the resource is absent and is not tested; and the y
+     * coordinate of the position) to fn_8015D93C, calls fn_8000D664 with fn_80009548's manager and
+     * (0, 0.7, 1.6, 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the
+     * position, calls fn_800C9AD4 with the owner and sets Task flag 0x01. Otherwise moves
+     * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement
+     * divided by dt in the character info's field_0x18 (the zero vector when fn_8000A950 reports dt
+     * as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand
+     * while it still exists and ends the ride otherwise; places everything and updates the model,
+     * both handle targets and the UnkTarget_80166AF4 (when there is one). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner and places everything, calls the model's fn_80162EF4 and fn_8016108C and
      * queues a debug shape: for "Straight" a line from the position along the "MoveLength"

@@ -282,7 +282,7 @@ CHECK_SIZEOF(EggLastMech, 0x128);
 extern "C" {
 /* Called by the boss but defined in files that have no header yet (placeholder names; the
  * descriptions come from their bodies, the parameter and return types are inferred).
- * fn_8019A890 returns the resource that fn_8001277C gives for key and
+ * fn_8019A890 returns the resource that UnkResourceManager_800122D4::GetData gives for key and
  * index, or null, after storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to
  * the one whose word at 0x4 is 0; the boss passes it to fn_800C7F7C as the probe's collision data.
  * fn_80356400 is passed a position, a direction and a size. */

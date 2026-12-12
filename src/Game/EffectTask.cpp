@@ -135,7 +135,7 @@ class EffectDrawGlobalLensFlareTask : public Task {
     EffectDrawGlobalLensFlareTask();
     virtual ~EffectDrawGlobalLensFlareTask() {
         if (m_resource != 0) {
-            fn_800127F8(fn_800122D4(), m_resourceKey);
+            UnkResourceManager_800122D4::Instance()->Remove(m_resourceKey);
         }
         if (m_anotherTask != 0) {
             m_anotherTask->m_flags |= 1;
@@ -165,7 +165,7 @@ CHECK_SIZEOF(EffectDrawGlobalLensFlareAnotherTask, 0x28);
 
 inline void EffectDrawGlobalLensFlareTask::Update(float dt) {
     if (m_txd == 0) {
-        if (fn_80012408(fn_800122D4(), m_resourceKey) != 3) {
+        if (UnkResourceManager_800122D4::Instance()->GetLoadState(m_resourceKey) != 3) {
             return;
         }
         /* Original precondition: assumes m_resource is non-null once the resource status is 3. */
@@ -342,7 +342,7 @@ EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask() : Task(fn_8004617
     m_flags |= 0x100;
     m_txd = 0;
     m_resource = new ResourceOneFile("common/LensFlare.one", false);
-    m_resourceKey = fn_800128D8(fn_800122D4(), m_resource);
+    m_resourceKey = UnkResourceManager_800122D4::Instance()->Register(m_resource);
 }
 
 EffectDrawOpaqTask::EffectDrawOpaqTask() : Task(fn_80046178()->m_levels[2]) {

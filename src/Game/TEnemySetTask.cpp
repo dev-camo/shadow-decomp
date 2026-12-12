@@ -67,7 +67,7 @@ void TEnemySetBase::fn_801A724C(UnkGadgetOwner_800C9CD0 *owner) {
 void TEnemySetBase::fn_8019B364(float dt) {
     switch (field_0x8) {
     case 1: {
-        if (fn_80012408(fn_800122D4(), m_enemy->field_0x24) != 3) {
+        if (UnkResourceManager_800122D4::Instance()->GetLoadState(m_enemy->field_0x24) != 3) {
             break;
         }
         if (!fn_80177CF8()) {

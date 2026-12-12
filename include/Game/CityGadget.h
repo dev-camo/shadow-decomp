@@ -69,15 +69,15 @@ class CityGadget : public Gadget {
     CityGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     virtual ~CityGadget();
     /* STATE_BREAKING: passes an effect parameter block for the character info (with the resource
-     * that fn_80012700 looks up for key 1 under the name of the model's entry effectEntry, which
-     * fn_8015F7BC finds and the code reads without a test; the lookup result is null when the
-     * resource is absent and is not tested; the y coordinate of the position; and m_ownerFlag) to
-     * fn_8015D93C and plays the type's sound at the position. Without a broken model (-1) it
-     * then calls the model's fn_80162790 and fn_80161880, passes its owner to fn_800C9B04 and
-     * sets Task flag 0x01, staying in STATE_BREAKING. Otherwise it calls the model's fn_80162804
-     * and fn_80161880, shows the broken model with the character info attached (as SetupModel
-     * does in STATE_BROKEN), enters STATE_BROKEN, places the model and applies the scale. In
-     * every state it then advances the model by dt. */
+     * that UnkResourceManager_800122D4::GetData looks up for key 1 under the name of the model's
+     * entry effectEntry, which fn_8015F7BC finds and the code reads without a test; the lookup
+     * result is null when the resource is absent and is not tested; the y coordinate of the
+     * position; and m_ownerFlag) to fn_8015D93C and plays the type's sound at the position. Without
+     * a broken model (-1) it then calls the model's fn_80162790 and fn_80161880, passes its owner
+     * to fn_800C9B04 and sets Task flag 0x01, staying in STATE_BREAKING. Otherwise it calls the
+     * model's fn_80162804 and fn_80161880, shows the broken model with the character info attached
+     * (as SetupModel does in STATE_BROKEN), enters STATE_BROKEN, places the model and applies the
+     * scale. In every state it then advances the model by dt. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner). When the "Type" parameter changed, calls the model's
      * fn_80162804 and fn_80161880, enters STATE_INTACT and sets the model up again

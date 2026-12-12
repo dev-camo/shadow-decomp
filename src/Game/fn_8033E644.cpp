@@ -1,13 +1,14 @@
 /* Container break-effect helper fn_8033E644 (USA (GUPE8P) 0x8033E644..0x8033E828): looks up up to
  * three debris clumps from model (modelIndex + 1000, +2000, +3000) via GadgetModelInfo::fn_8015F7BC
- * and fn_80012700, launches GadgetCrash3D debris via fn_8015D97C when at least one clump is found,
- * plays any break sound record for modelIndex from model->field_0x30 via fn_80208848 and
- * fn_801D54F4, and spawns effect 0xB6 via fn_8015D794.
+ * and UnkResourceManager_800122D4::GetData, launches GadgetCrash3D debris via fn_8015D97C when at
+ * least one clump is found, plays any break sound record for modelIndex from model->field_0x30 via
+ * fn_80208848 and fn_801D54F4, and spawns effect 0xB6 via fn_8015D794.
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->field_0x30 is read without a null check even though
- * the earlier clump lookup checks model.get() != 0); fn_800122D4() must be live when any debris
- * entry is present; fn_80053164() must return a live sound manager when a sound record is found. */
+ * the earlier clump lookup checks model.get() != 0); UnkResourceManager_800122D4::Instance() must
+ * be live when any debris entry is present; fn_80053164() must return a live sound manager when a
+ * sound record is found. */
 #include "Game/fn_8033E644.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetCrash3D.h"
@@ -33,15 +34,15 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
     if (model.get() != 0) {
         UnkModelEntry_8015F7BC *entry = model->fn_8015F7BC(modelIndex + 1000);
         if (entry != 0) {
-            clumps[0] = (RpClump *)fn_80012700(fn_800122D4(), 0, entry->name);
+            clumps[0] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->name);
         }
         entry = model->fn_8015F7BC(modelIndex + 2000);
         if (entry != 0) {
-            clumps[1] = (RpClump *)fn_80012700(fn_800122D4(), 0, entry->name);
+            clumps[1] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->name);
         }
         entry = model->fn_8015F7BC(modelIndex + 3000);
         if (entry != 0) {
-            clumps[2] = (RpClump *)fn_80012700(fn_800122D4(), 0, entry->name);
+            clumps[2] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->name);
         }
     }
 
