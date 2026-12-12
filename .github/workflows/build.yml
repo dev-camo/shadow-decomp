@@ -76,49 +76,20 @@ jobs:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
 
-  progress:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    concurrency:
-      group: progress-r2
-      cancel-in-progress: false
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Download progress reports
-      uses: actions/download-artifact@v4
-      with:
-        pattern: "*_report"
-        path: reports
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22
-        cache: npm
-        cache-dependency-path: .github/pages/package-lock.json
-
-    - name: Install Pages dependencies
-      working-directory: .github/pages
-      run: npm ci
-
-    - name: Generate progress data and SVGs
-      working-directory: .github/pages
-      run: |
-        npm run generate -- \
-          --reports-dir ../../reports \
-          --live-base-url "https://shadow-decomp-r2.camo.dev"
-
-    - name: Upload progress assets to R2
-      working-directory: .github/pages
+    - name: Upload decompilation progress
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       env:
-        R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-        R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-        R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-        R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      run: npm run upload-r2
+        DECOMP_TOKEN: ${{ secrets.DECOMP_TOKEN }}
+        VERSION: ${{ matrix.version }}
+      run: |
+        if ! command -v curl >/dev/null; then
+          apk add --no-cache curl
+        fi
+
+        curl --fail-with-body --silent --show-error --retry 3 \
+          -H "Authorization: Bearer $DECOMP_TOKEN" \
+          -H "Origin: https://decomp.camo.dev" \
+          -F "report=@build/$VERSION/report.json" \
+          -F "commit=$GITHUB_SHA" \
+          -F "version=$VERSION" \
+          "https://decomp.camo.dev/api/v1/$GITHUB_REPOSITORY/reports"
