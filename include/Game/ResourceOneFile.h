@@ -8,23 +8,42 @@
 struct UnkResourceOneFileRecord;
 class UnkFile_8004CFB0;
 
-/* Class names come from RTTI. Only the destructor and the virtual slots up to UnkSlot5 (vtable
- * offset 0x1C, called by EffectObjectPJS to look up a named entry) are represented; the remaining
- * virtual methods are not called here. */
+/* Class names come from RTTI. Resource's vtable has the destructor and 14 pure virtual
+ * functions (0x8051C65C in USA, GUPE8P); ResourceOneFile and ResourceOneFileReq override them all.
+ * The slot names are placeholders. The behaviour comments come from ResourceOneFile's bodies (USA
+ * addresses; ResourceOneFileReq's are in its vtable at 0x8051FA3C). The lookups by index count
+ * from 2: index 2 is the resource's first file. */
 class Resource {
   public:
     virtual ~Resource();
+    /* Advances loading (0x800149F4). */
     virtual void UnkSlot1() = 0;
+    /* Releases the loaded files (0x800149D4). */
     virtual void UnkSlot2() = 0;
-    /* Returns field_0x4 (ResourceOneFile at USA (GUPE8P) 0x800149CC; ResourceOneFileReq at
-     * 0x8006B068; behaviour inferred from their bodies). */
+    /* Returns the loading state, field_0x4 (0x800149CC); 3 means loaded. */
     virtual int UnkSlot3() = 0;
-    /* Looks up an entry by index and returns its pointer or null (ResourceOneFile at USA (GUPE8P)
-     * 0x80014980; ResourceOneFileReq at 0x8006AFEC; behaviour inferred from their bodies). */
+    /* Returns the data of the file with that index, or null (0x80014980). */
     virtual void *UnkSlot4(int index) = 0;
-    /* Looks up a named entry in the resource (ResourceOneFile implementation at USA (GUPE8P)
-     * 0x800148E0; ResourceOneFileReq at 0x8006AF68; behaviour inferred from their bodies). */
+    /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
+     * it). */
     virtual void *UnkSlot5(const char *name) = 0;
+    /* Return the pack id that the loader got for a .BON or .BOP file (fn_804109C4,
+     * fn_804108F0), by index (0x8001483C) or by name (0x800147C4), or 0. */
+    virtual unsigned int UnkSlot6(int index) = 0;
+    virtual unsigned int UnkSlot7(const char *name) = 0;
+    /* Return the id that the loader got for a .MTN or .MTP file (fn_80412BFC, fn_80412B74), by
+     * index (0x80014790) or by name (0x80014718), or 0. */
+    virtual unsigned int UnkSlot8(int index) = 0;
+    virtual unsigned int UnkSlot9(const char *name) = 0;
+    /* Return the "NSMC" chunk data of a file (fn_80011CE8 with kind 2), by index (0x800146C8)
+     * or by name (0x80014640), or null. */
+    virtual void *UnkSlot10(int index) = 0;
+    virtual void *UnkSlot11(const char *name) = 0;
+    /* Returns the index of the file with that name, or -1 (0x80014870). */
+    virtual int UnkSlot12(const char *name) = 0;
+    /* Return the size of a file, by index (0x8001461C) or by name (0x800145A4), or 0. */
+    virtual u32 UnkSlot13(int index) = 0;
+    virtual u32 UnkSlot14(const char *name) = 0;
 };
 CHECK_SIZEOF(Resource, 0x4);
 
@@ -37,6 +56,15 @@ class ResourceOneFile : public Resource {
     virtual int UnkSlot3();
     virtual void *UnkSlot4(int index);
     virtual void *UnkSlot5(const char *name);
+    virtual unsigned int UnkSlot6(int index);
+    virtual unsigned int UnkSlot7(const char *name);
+    virtual unsigned int UnkSlot8(int index);
+    virtual unsigned int UnkSlot9(const char *name);
+    virtual void *UnkSlot10(int index);
+    virtual void *UnkSlot11(const char *name);
+    virtual int UnkSlot12(const char *name);
+    virtual u32 UnkSlot13(int index);
+    virtual u32 UnkSlot14(const char *name);
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
@@ -85,6 +113,15 @@ class ResourceOneFileReq : public Resource {
     virtual int UnkSlot3();
     virtual void *UnkSlot4(int index);
     virtual void *UnkSlot5(const char *name);
+    virtual unsigned int UnkSlot6(int index);
+    virtual unsigned int UnkSlot7(const char *name);
+    virtual unsigned int UnkSlot8(int index);
+    virtual unsigned int UnkSlot9(const char *name);
+    virtual void *UnkSlot10(int index);
+    virtual void *UnkSlot11(const char *name);
+    virtual int UnkSlot12(const char *name);
+    virtual u32 UnkSlot13(int index);
+    virtual u32 UnkSlot14(const char *name);
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
