@@ -9,16 +9,8 @@
 
 #define PQ(sfd, strm) ((sfd)->buf[strm].u.ring.ptsque)
 
-/* Ring index wrap (n - num when n >= num). */
-static Sint32 sfpts_Wrap(Sint32 n, Sint32 num) {
-    Sint32 r;
-
-    r = n - num;
-    if (n < num) {
-        r = n;
-    }
-    return r;
-}
+/* A queue step can wrap at most once. Both arguments must be free of side effects. */
+#define SFPTS_WRAP(n, num) ((n) < (num) ? (n) : (n) - (num))
 
 /* Whether the PTS queue of ring `strm` is full (0 without a queue). */
 Sint32 SFPTS_IsPtsQueFull(SFD sfd, Sint32 strm) {
@@ -28,60 +20,83 @@ Sint32 SFPTS_IsPtsQueFull(SFD sfd, Sint32 strm) {
     return PQ(sfd, strm).cnt >= PQ(sfd, strm).num;
 }
 
-/* Finds the queue entry that covers ring position `pos` and consumes the entries before it.
- * NonMatching (branch layout of the two found tests): see configure.py. */
-Sint32 SFPTS_ReadPtsQue(SFD sfd, Sint32 strm, Uint32 pos, SFPTS_ENT *out) {
+/* Return the number of entries before the first one covering pos, or -1 on a miss.
+ * Packet ranges exclude their end and can wrap once across the end of the byte ring.
+ * The packet and ring end positions must fit in Uint32. Helper name inferred. */
+static inline Sint32 sfpts_SearchPtsQue(SFPTS_QUE *que, Uint32 pos, Uint32 ofst, Uint32 size) {
+    const SFPTS_ENT *entry;
     Sint32 idx;
-    SFBUF_HN *hn;
     Sint32 i;
-    SFPTS_ENT *e;
-    Uint32 end;
-    SFPTS_ENT *ent;
-    Sint32 rd;
     Sint32 num;
+    Uint32 end;
+    Uint32 start;
+    Uint32 stop;
+
+    end = ofst + size;
+    num = que->num;
+    idx = que->rd;
+    for (i = 0; i < que->cnt; i++) {
+        entry = &que->ent[idx];
+        start = entry->pos;
+        stop = start + entry->len;
+        if (stop <= end) {
+            if (start <= pos && pos < stop) {
+                return i;
+            }
+        } else if ((start <= pos && pos < end) || (ofst <= pos && pos < stop - size)) {
+            return i;
+        }
+        idx = SFPTS_WRAP(idx + 1, num);
+    }
+    return -1;
+}
+
+/* Drop only entries before the match. Leave the matching entry available for another
+ * picture in the same packet. Helper name inferred. */
+static inline void sfpts_ReadPtsQueSub(SFPTS_QUE *que, Uint32 pos, SFPTS_ENT *out, Uint32 ofst,
+                                       Uint32 size) {
+    Sint32 offset;
+    Sint32 idx;
+
+    if (que->cnt == 0) {
+        return;
+    }
+    offset = sfpts_SearchPtsQue(que, pos, ofst, size);
+    if (offset != -1) {
+        idx = SFPTS_WRAP(que->rd + offset, que->num);
+        que->cnt -= offset;
+        que->rd = idx;
+        *out = que->ent[idx];
+    }
+}
+
+/* The caller supplies a valid ring index and a writable output separate from the queue.
+ * A miss leaves pts at -1 and the other output fields untouched. The position can be in
+ * the ring or one lap beyond it. A nonempty queue needs a valid read index and at most
+ * num entries. */
+Sint32 SFPTS_ReadPtsQue(SFD sfd, Sint32 strm, Uint32 pos, SFPTS_ENT *out) {
+    SFBUF_HN *hn;
+    SFPTS_ENT *ent;
     Uint32 ofst;
     Uint32 size;
-    Sint32 cnt;
 
     out->pts = -1;
+    /* Matching workaround: use an unsigned subscript for the ring base. Valid stream
+     * indices are nonnegative. With a signed subscript or with strm unsigned throughout,
+     * MWCC shares the index product with SFBUF_GET_HN early and moves the buffer address
+     * ahead of both timestamp stores. Seven words differ either way. Revisit if the
+     * original buffer accessors are recovered. */
+    ofst = sfd->buf[(Uint32)strm].u.ring.sup.ofst;
     hn = SFBUF_GET_HN(sfd, strm);
     ent = hn->w.u.ring.ptsque.ent;
-    ofst = hn->w.u.ring.sup.ofst;
     size = hn->w.u.ring.sup.size;
     if (ent == 0) {
         return 0;
     }
-    end = ofst + size;
-    if (pos >= end) {
+    if (pos >= ofst + size) {
         pos -= size;
     }
-    cnt = hn->w.u.ring.ptsque.cnt;
-    if (cnt != 0) {
-        num = hn->w.u.ring.ptsque.num;
-        rd = hn->w.u.ring.ptsque.rd;
-        idx = rd;
-        for (i = 0; i < cnt; i++) {
-            e = &ent[idx];
-            if (e->pos + e->len <= end) {
-                if (e->pos <= pos && pos < e->pos + e->len) {
-                    goto found;
-                }
-            } else {
-                if ((e->pos <= pos && pos < end) || (ofst <= pos && pos < e->pos + e->len - size)) {
-                    goto found;
-                }
-            }
-            idx = sfpts_Wrap(idx + 1, num);
-        }
-        i = -1;
-    found:
-        if (i != -1) {
-            idx = sfpts_Wrap(rd + i, num);
-            hn->w.u.ring.ptsque.cnt -= i;
-            hn->w.u.ring.ptsque.rd = idx;
-            *out = hn->w.u.ring.ptsque.ent[idx];
-        }
-    }
+    sfpts_ReadPtsQueSub(&hn->w.u.ring.ptsque, pos, out, ofst, size);
     return 0;
 }
 
@@ -106,7 +121,7 @@ Sint32 SFPTS_WritePtsQue(SFD sfd, Sint32 strm, SFPTS_ENT *in, Sint32 *full) {
     } else {
         wr = PQ(sfd, strm).wr;
         ent[wr] = *in;
-        wr = sfpts_Wrap(wr + 1, PQ(sfd, strm).num);
+        wr = SFPTS_WRAP(wr + 1, PQ(sfd, strm).num);
         PQ(sfd, strm).cnt++;
         PQ(sfd, strm).wr = wr;
         if (PQ(sfd, strm).cnt >= PQ(sfd, strm).num) {
