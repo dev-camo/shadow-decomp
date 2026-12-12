@@ -553,13 +553,14 @@ Fn8040Vector2 fn_8000F2E8(float angle);
 /* Stores the tangents of half of each of the two angles (behaviour from its body; its caller at
  * USA (GUPE8P) 0x80271CF4 passes the result on to fn_80485950). */
 void fn_8000F860(Fn8040Vector2 *tangents, const Fn8040Vector2 *angles);
-/* Advances time by speed and, when it passes an end (field_0x8 moving forward, field_0x4 moving
- * back), applies the range mode in bits 16 to 23 of the flags and returns 1; otherwise returns 0
- * (behaviour from its body). The result is not always within the range: mode 0x10000 and any
- * unknown mode leave the time past the end, and mode 0x80000 reflects it once and reverses speed,
- * so a step longer than the range leaves it outside (with limits 0 and 10, time 9 and step 12
- * give -1 and speed -12). The loop mode 0x40000 needs field_0x8 above field_0x4 and a length
- * large enough to change the time, or it does not terminate. */
+/* Advances time by speed and, when it reaches or passes an end (field_0x8 moving forward,
+ * field_0x4 moving back), applies the range mode in bits 16 to 23 of the flags and returns 1;
+ * otherwise returns 0 (behaviour from its body). The result is not always within the range: mode
+ * 0x10000 and any unknown mode leave the time past the end, and mode 0x80000 reflects it once and
+ * reverses speed, so a single reflection can leave the time outside the range when the overshoot
+ * exceeds the range (with limits 0 and 10 and step 12, time 1 gives 7 but time 9 gives -1 and
+ * speed -12). The loop mode 0x40000 needs field_0x8 above field_0x4 and a length large enough to
+ * change the time, or it does not terminate. */
 int fn_80011B7C(const UnkCameraMotion_80012510 *motion, float *time, float *speed);
 /* A chunk of the camera resources that fn_80010290 passes to fn_8000F8B4 when its type byte is
  * 'C' (placeholder names; the meaning of the words is unknown). */
