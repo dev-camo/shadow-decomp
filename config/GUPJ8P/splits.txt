@@ -23,11 +23,11 @@ Game/CameraModeMtnViewer.cpp:
 	.sdata2     start:0x805F1D00 end:0x805F1D28
 
 Game/fn_8000A2D4.cpp:
-	.text       start:0x8000A2D4 end:0x8000AB90
+	.text       start:0x8000A2D4 end:0x8000ABA4
 	.ctors      start:0x804AA244 end:0x804AA248
 	.bss        start:0x8056F4A8 end:0x8056F4D0
 	.sbss       start:0x805EE5A8 end:0x805EE5B0
-	.sdata2     start:0x805F1D28 end:0x805F1D48
+	.sdata2     start:0x805F1D28 end:0x805F1D50
 
 Game/CameraAdjust.cpp:
 	.text       start:0x8000ABA4 end:0x8000B228
