@@ -45,8 +45,9 @@ instead of bypassing the check or upgrading dependencies as part of a normal bui
 
 The build downloads its pinned decomp-toolkit, objdiff CLI, compiler package,
 and other native tools into `build/`. These are separate from uv's Python
-environment. On Linux/macOS, the build uses wibo to run the Windows compiler tools;
-on Windows, use native tooling. Cross-host filesystem watching can affect objdiff
+environment. On x86 Linux, the compilers run as native Linux programs or in process
+(see [docs/mwcc_tools.md](docs/mwcc_tools.md)), and the linker and any other Windows tools
+run through wibo; on macOS, everything runs through wibo; on Windows, use native tooling. Cross-host filesystem watching can affect objdiff
 automatic rebuilds, so rebuild explicitly if changes are not detected.
 
 Building

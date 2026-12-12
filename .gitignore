@@ -31,6 +31,7 @@ orig/*/*
 build/
 .ninja_*
 build.ninja
+.n2_db
 
 # decompctx output
 ctx.*
