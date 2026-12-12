@@ -1,0 +1,40 @@
+#ifndef GAME_UNKMANAGER_80013BC4_H
+#define GAME_UNKMANAGER_80013BC4_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* A node of the list that UnkManager_80013BC4 keeps (placeholder name; layout from fn_8004FE88,
+ * which allocates the 8 bytes, and fn_8004FE00, which unlinks and frees it). */
+struct UnkManagerNode_80013BC4 {
+    /* 0x0 */ UnkManagerNode_80013BC4 *next;
+    /* 0x4 */ void *data;
+};
+CHECK_SIZEOF(UnkManagerNode_80013BC4, 0x8);
+
+/* The object that ResourceOneFile registers its .ADB files with (placeholder name, after the
+ * accessor at USA (GUPE8P) 0x80013BC4, a Singleton<T, CreateStatic<T> >::Instance copy; no RTTI).
+ * The word at 0x0 is the first node of its list. The constructor (0x800500E8) clears it and
+ * constructs the object at 0x4 (fn_80050130), then calls fn_80050798 on that object with 0x40;
+ * the destructor is at 0x80050048. Only the list is mapped. */
+class UnkManager_80013BC4 {
+  public:
+    UnkManager_80013BC4();
+    ~UnkManager_80013BC4();
+
+    /* 0x0 */ UnkManagerNode_80013BC4 *m_first;
+    /* 0x4 */ u8 field_0x4[0x10 - 0x4];
+};
+CHECK_SIZEOF(UnkManager_80013BC4, 0x10);
+
+extern "C" {
+/* Swaps the byte order of the .ADB file data (the words at 0x0, 0x44 and 0x48, then the pairs of
+ * words from 0x4C on, as many as the word at 0x48 counts), appends a node for it at the end of
+ * the list and returns the node; returns null when data is null (behaviour from its body). */
+UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data);
+/* Unlinks node from the list and frees its data (fn_80049B34) and the node itself; returns true,
+ * or false when node is not in the list (behaviour from its body). */
+bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node);
+}
+
+#endif

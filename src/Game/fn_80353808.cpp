@@ -3,7 +3,7 @@
  * first). */
 #include "Game/fn_80353808.h"
 #include "Game/UnkRasterCache_802E0514.h"
-#include "Game/fn_80014534.h"
+#include "Game/UnkObject_80014534.h"
 
 UnkDigitFontLoader_80353AB0::UnkDigitFontLoader_80353AB0() : m_font(), m_txd(0) {}
 
@@ -16,7 +16,7 @@ bool UnkDigitFontLoader_80353AB0::fn_80353A70() {
 }
 
 bool UnkDigitFontLoader_80353AB0::fn_803538BC() {
-    m_txd = fn_80039650(fn_80014534(), "number.txd");
+    m_txd = fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
     if (m_txd == 0) {
         return false;
     }

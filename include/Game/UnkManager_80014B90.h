@@ -1,17 +1,41 @@
 #ifndef GAME_UNKMANAGER_80014B90_H
 #define GAME_UNKMANAGER_80014B90_H
 
-/* The object that fn_80014B90 returns (placeholder name): a table of 128 records of 0x38 bytes,
- * followed at 0x1C00 by the index of the record to try next. Its constructor (0x8025D240) clears
- * the table and that index. Only the two functions below are recovered, so its members are not
- * declared. The addresses are those of USA (GUPE8P); in Japan (GUPJ8P) and PAL (GUPP8P) the two
- * functions also call fn_80050C40 before the search and fn_80050BF8 after it. */
-class UnkManager_80014B90;
+#include <dolphin/types.h>
+#include "Game/Singleton.h"
+#include "layout_check.h"
+
+/* A record of UnkManager_80014B90 (placeholder name): fn_8025D1C4 sets the byte at 0x0 and stores
+ * the owner at 0x4 and its argument at 0x8; the rest is not read by the recovered functions. */
+struct UnkManagerRecord_80014B90 {
+    /* 0x0 */ u8 m_used;
+    /* 0x4 */ void *m_owner;
+    /* 0x8 */ int field_0x8;
+    /* 0xC */ u8 field_0xC[0x38 - 0xC];
+};
+CHECK_SIZEOF(UnkManagerRecord_80014B90, 0x38);
+
+/* The table that tasks register with while they load (placeholder name, after its accessor at
+ * USA (GUPE8P) 0x80014B90, a Singleton<T, CreateStatic<T> >::Instance copy in
+ * Game/ResourceOneFile.cpp; no RTTI): 128 records, then the index of the record to try next. Its
+ * constructor (0x8025D240) clears the records and that index and leaves the word at 0x1C04 as it
+ * is. In Japan (GUPJ8P) and PAL (GUPP8P) fn_8025D1C4 and fn_8025D144 also call fn_80050C40 before
+ * the search and fn_80050BF8 after it. */
+class UnkManager_80014B90 {
+  public:
+    UnkManager_80014B90();
+
+    /* 0x0000 */ UnkManagerRecord_80014B90 m_records[128];
+    /* 0x1C00 */ int m_next;
+    /* 0x1C04 */ u8 field_0x1C04[0x1C08 - 0x1C04];
+};
+CHECK_SIZEOF(UnkManager_80014B90, 0x1C08);
+
+typedef Sonicteam::System::Singleton<UnkManager_80014B90,
+                                     Sonicteam::System::CreateStatic<UnkManager_80014B90> >
+    UnkManagerSingleton_80014B90;
 
 extern "C" {
-/* Returns the table (behaviour inferred): constructs the function-local static object at
- * 0x8056EF08 on first use and caches its address in a static pointer. */
-UnkManager_80014B90 *fn_80014B90(void);
 /* Returns true if any active record in manager has a matching arg2 value (USA 0x8025D104;
  * requires manager to be non-null). */
 bool fn_8025D104(UnkManager_80014B90 *manager, int arg1);

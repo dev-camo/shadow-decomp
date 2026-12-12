@@ -40,6 +40,9 @@ UnkCameraResourceChunk_800105C8 *fn_800105C8(UnkCameraResourceChunk_800105C8 *ch
  * offset is read before the kind is tested (USA (GUPE8P) 0x80011CFC). The offsets must stay
  * inside the file, and the result points into the resource's storage. */
 void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind);
+/* Reads a loaded .SNB or .SNN file (data); its behaviour is not recovered. The .SNN loader tests
+ * the result for non-zero; ResourceOneFile ignores it. */
+int fn_80010648(void *data);
 }
 
 #endif

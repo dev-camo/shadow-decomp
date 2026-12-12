@@ -1,12 +1,18 @@
 #ifndef GAME_RESOURCEONEFILE_H
 #define GAME_RESOURCEONEFILE_H
 
+#include <cstring>
 #include "Game/UnkString_8004F888.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "layout_check.h"
 
-struct UnkResourceOneFileRecord;
 class UnkFile_8004CFB0;
+class UnkTable_8040E61C;
+struct PackEntry;
+struct RpClump;
+struct RtDict;
+struct RwTexDictionary;
+struct UnkManagerNode_80013BC4;
 
 /* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
  * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
@@ -21,7 +27,8 @@ class UnkFile_8004CFB0;
  * the matched record's id without the type test that slots 6 and 8 make. */
 class Resource {
   public:
-    virtual ~Resource();
+    /* Inline: ResourceOneFile's destructor expands it (USA 0x80014C24). */
+    virtual ~Resource() {}
     /* Advances loading (0x800149F4). */
     virtual void UnkSlot1() = 0;
     /* Releases the loaded files (0x800149D4). */
@@ -55,6 +62,53 @@ class Resource {
 };
 CHECK_SIZEOF(Resource, 0x4);
 
+/* One file of a ResourceOneFile (placeholder names; 0x3C bytes, the loader's array stride). The
+ * loader (USA (GUPE8P) 0x80013C30) fills one for each entry of the archive, by the extension of
+ * its name; the type values are the loader's. */
+struct UnkResourceOneFileRecord {
+    enum {
+        TYPE_NONE = 0,
+        TYPE_BON_BOP = 1, /* a pack: packId */
+        TYPE_MTN_MTP = 2, /* motionId */
+        TYPE_DFF = 3,     /* clump */
+        TYPE_TXD = 4,     /* textures */
+        TYPE_UVA = 5,     /* uvAnimations */
+        TYPE_PTB_CCL = 6, /* data and table */
+        TYPE_SNB = 7,
+        TYPE_ADB = 8, /* data and node */
+        TYPE_EFD = 9
+    };
+
+    /* Clears the name and every word (a weak copy at 0x80014550, after the loader that first
+     * uses it). */
+    UnkResourceOneFileRecord() {
+        strcpy(name, "");
+        data = NULL;
+        node = NULL;
+        table = NULL;
+        type = TYPE_NONE;
+        packId = 0;
+        motionId = 0;
+        size = 0;
+    }
+
+    /* 0x00 */ char name[0x20];
+    /* The file's loaded data, under the type its kind gives it. */
+    union {
+        /* 0x20 */ void *data;
+        RpClump *clump;
+        RwTexDictionary *textures;
+        RtDict *uvAnimations;
+    };
+    /* 0x24 */ UnkManagerNode_80013BC4 *node;
+    /* 0x28 */ UnkTable_8040E61C *table;
+    /* 0x2C */ u32 type;
+    /* 0x30 */ unsigned int packId;
+    /* 0x34 */ unsigned int motionId;
+    /* 0x38 */ u32 size; /* the entry's word at 0x2C */
+};
+CHECK_SIZEOF(UnkResourceOneFileRecord, 0x3C);
+
 class ResourceOneFile : public Resource {
   public:
     ResourceOneFile(const char *name, bool asynchronous);
@@ -74,13 +128,17 @@ class ResourceOneFile : public Resource {
     virtual u32 UnkSlot13(int index);
     virtual u32 UnkSlot14(const char *name);
 
+    /* Fill the records from the archive and release them (names inferred). */
+    bool LoadFiles(UnkFile_8004CFB0 *file);
+    bool UnloadFiles();
+
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
     /* 0x14 */ UnkResourceOneFileRecord *field_0x14;
-    /* 0x18 */ int field_0x18;
+    /* 0x18 */ int field_0x18; /* the number of records */
     /* 0x1C */ UnkBitFlags_80014E04 field_0x1C;
-    /* 0x20 */ UnkFile_8004CFB0 *field_0x20;
-    /* 0x24 */ int *field_0x24;
+    /* 0x20 */ UnkFile_8004CFB0 *field_0x20; /* the archive while it is read */
+    /* 0x24 */ int *field_0x24;              /* &field_0x4, for fn_80014DAC */
 };
 CHECK_SIZEOF(ResourceOneFile, 0x28);
 
@@ -148,6 +206,14 @@ CHECK_SIZEOF(ResourceOneFileReq, 0x28);
 extern UnkResourceRequestList_80575EE4 lbl_80575EE4;
 
 extern "C" {
+/* The archive read callback of ResourceOneFile: user points to its field_0x20, and the function
+ * stores 2 in the state that the next word points to; nothing when user is null (behaviour from
+ * its body). */
+void fn_80014DAC(void *user);
+/* The release callbacks that ResourceOneFile passes for its packs and motions: both free data
+ * (fn_80049B34). */
+void fn_80014DC4(void *data);
+void fn_80014DE4(void *data);
 /* Empties lbl_80575EE4: reserves room for 0x200 requests (fn_8006BE70, which aborts with a
  * reserve length error when that is too many), then goes through the requests and sets the count
  * to 0 (fn_8006B5D8) (behaviour from the bodies). */

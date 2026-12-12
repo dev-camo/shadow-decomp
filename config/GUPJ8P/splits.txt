@@ -80,7 +80,13 @@ Game/fn_800115DC.cpp:
 	.sdata2     start:0x805F1E18 end:0x805F1E48
 
 Game/ResourceOneFile.cpp:
-	.text       start:0x80014C58 end:0x80014CF4
+	.text       start:0x800139C0 end:0x80014CF4
+	.rodata     start:0x804AAC70 end:0x804AAC8C
+	.data       start:0x8051CD50 end:0x8051CDC8
+	.bss        start:0x8056F570 end:0x805711D0
+	.sdata      start:0x805E3B28 end:0x805E3B38
+	.sbss       start:0x805EE5E0 end:0x805EE5F8
+	.sdata2     start:0x805F1E50 end:0x805F1EC0
 
 Game/fn_80014D58.cpp:
 	.text       start:0x80014D58 end:0x80014DA0

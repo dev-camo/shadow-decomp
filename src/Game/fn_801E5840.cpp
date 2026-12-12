@@ -35,7 +35,7 @@
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/fn_80014534.h"
+#include "Game/UnkObject_80014534.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80009548.h"
@@ -239,12 +239,12 @@ extern "C" void fn_801E59C4(void) {
     fn_8001B494();
     fn_80020054();
     fn_800218E4();
-    fn_80014534();
+    UnkObjectSingleton_80014534::Instance();
     fn_80044254();
     fn_800371D8();
     fn_80045AD0();
     fn_80045A00();
-    fn_80014B90();
+    UnkManagerSingleton_80014B90::Instance();
     fn_8003A840();
     fn_8004B13C();
     Singleton<UnkObject_801E6488, CreateStatic<UnkObject_801E6488> >::Instance();
