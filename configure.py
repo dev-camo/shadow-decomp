@@ -669,12 +669,6 @@ config.libs = [
                 # (moving them 8 and 0x1C bytes later), and the std::exception and sp_counted_base
                 # vtables are appended to .data.
                 Object(NonMatching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
-                # All 14 functions have identical instructions; .data, .rodata and .sdata match and
-                # .sdata2 is 4 bytes short of the original's trailing pad. GetTaskGroup is the
-                # header's inline accessor, emitted here as a weak copy with its guard and task
-                # group statics, but the unit has no .sbss and .bss ranges for those statics (USA
-                # 0x805EE7B8 and 0x8057D828-0x8057D840 in the original) yet.
-                Object(NonMatching, "Game/RainEffect.cpp", cflags=cflags_game_cpp),
                 # With unused copies (including the character table singleton) set aside,
                 # 13 of the 14 functions match in USA (GUPE8P). ProcessHits is one word short.
                 # The original branches twice on one comparison of the character info's word
@@ -3412,6 +3406,7 @@ config.libs = [
             Object(NonMatching, "Game/FleetHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceCage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceNaked.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RainEffect.cpp", cflags=cflags_game_cpp),
             # Four gaps in RollCircle's .data hold the slots of five weak vtables kept
             # in earlier objects. The linker leaves 84 zero bytes between the retained records.
             Object(Matching, "Game/RollCircle.cpp", cflags=cflags_game_cpp),

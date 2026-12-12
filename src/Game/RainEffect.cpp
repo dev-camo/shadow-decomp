@@ -1,12 +1,11 @@
 /* RainEffect (class name from RTTI): a gadget with a box probe whose size the parameters
  * COLLI_WIDTH m, COLLI_HEIGHT m and COLLI_DEPTH m give. The probe is tested against a sphere of
- * radius 0 at the position of entry 0 of the manager that fn_80009548 returns. When the probe
- * starts touching it, the gadget starts the model RAINEFFECT.BIN and sound 0x733E; while it
- * touches, the gadget plays 0x7340 or 0x7341 every 3 to 6 seconds and places the model relative to
- * the entry; when it stops touching, the gadget stops the model and sound 0x733E (behaviour
- * inferred). File name inferred from the class. Method names marked "(name inferred)"
- * are not original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * radius 0 at the position of entry 0 of the manager that fn_80009548 returns. On contact the
+ * gadget starts the model RAINEFFECT.BIN and sound 0x733E. During contact it places the model
+ * relative to the entry and chooses another sound when a timer set to 3 to 6 seconds drops
+ * below zero. When contact ends it stops the model and sound 0x733E (behaviour inferred).
+ * File name inferred from the class. Method names marked "(name inferred)" are provisional.
+ * Deferred inlining emits the functions in reverse definition order. */
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetModelInfo.h"
@@ -76,6 +75,8 @@ CHECK_SIZEOF(RainEffect, 0x88);
 
 const char *RainEffect::s_name = "RainEffect";
 
+/* The owner must provide the pose and parameters. The model is used immediately and the
+ * probe must be live when ResetFromOwner updates it. */
 RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f), m_state(0) {
     m_name = s_name;
@@ -117,6 +118,8 @@ void RainEffect::UpdateBody(float dt) {
             m_timer -= dt;
 
             if (m_timer < 0.0f) {
+                /* The original uses the index unchecked. If the random float rounds to 1,
+                 * fn_8040EA90(2) returns 2 and the read goes past the two sound IDs. */
                 fn_801D560C(fn_80053164(), s_sounds[fn_8040EA90(2)], 0, 0);
                 m_timer = fn_8040EC80(3.0f, 6.0f);
             }
@@ -158,9 +161,11 @@ void RainEffect::UpdateProbe() {
 }
 
 void RainEffect::UpdateModelMatrix() {
-    /* The model takes the matrix of entry 0, moved by this distance from the matrix's translation
-     * towards the entry's vector at 0x14. Its x and y axes are scaled by twice the x and y of the
-     * view window of fn_8000DCC0's camera times the distance (behaviour inferred). */
+    /* Entry 0 must stay live while its matrix and end point are borrowed. The model takes
+     * that matrix with its translation offset by 1.1 times the direction to the end point
+     * (normalized, or zero if too short). Each of the first two axes is scaled by twice the
+     * corresponding camera view window component times the distance. The camera must be live
+     * (behaviour inferred). */
     float distance = 1.1f;
     Fn8040Matrix34 matrix;
     Fn8040Vector3 matrixPosition;
