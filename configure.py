@@ -973,12 +973,10 @@ config.libs = [
             Object(Matching, "Game/fn_8040CA10.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
-            # All 102 functions match individually. The two converting pair constructors
-            # come after the map constructors (see CameraFactory.cpp).
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
             Object(
-                NonMatching,
+                Matching,
                 "Game/CameraFactory.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
@@ -1054,9 +1052,9 @@ config.libs = [
                 extab_padding=b"\xac\x02",
             ),
             # 45 of its 46 functions match individually. LoadFile (57 words, 228 bytes) differs
-            # in one allocation immediate. It passes line 47 instead of 137. The pair converting
-            # constructor at USA 0x80362300 follows the map constructors here. The compiler also
-            # emits an unreferenced weak CMemoryAlloc::FreeObject copy.
+            # in one allocation immediate. It passes line 47 instead of 137. All 46 functions
+            # keep their relative order. The compiler also emits an unreferenced weak copy
+            # of CMemoryAlloc::FreeObject.
             # Weak byte-holder and CFunctorBase destructors and their 12-byte and 16-byte tables
             # are also emitted. They shift the CTexList table: source .data is 66 bytes versus
             # 40 native bytes, and the object comparison's matched-data count is 8 bytes rather
@@ -1223,7 +1221,7 @@ config.libs = [
             # address as its third and fifth instructions, where the original has them eighth and
             # tenth.
             # Definitions follow descending established original addresses. Of the 169 paired
-            # bodies, 110 retain their original relative order. The tree lookup at USA 0x8036F580
+            # bodies, 111 retain their original relative order. The tree lookup at USA 0x8036F580
             # now precedes the tree erase helpers. The original places it after them.
             # USA address  Native bytes  Source bytes  Different words  Native tail  Source tail
             # 8036BCAC        312           312               1            0            0
@@ -1445,7 +1443,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_801A35AC.cpp", cflags=cflags_game_cpp),
             # fn_801A44DC is 0x74 bytes against the original's 0x6C, fn_801A4548 0x40 against 0x3C
             # and the map's __find_or_insert instance 0xEC against 0xF0; the other functions of
-            # the original unit have identical instructions. As emitted in USA, .text is 0x1548
+            # the original unit have identical instructions. As emitted in USA, .text is 0x1878
             # bytes (0x10B8 in the original) and .rodata 0xC2 (0x38); the object also has .data
             # (0x50) and .sdata (0x18) sections that the original unit does not have, and its
             # .sdata2 is 4 bytes and writable (WA) where the original's is 8 bytes and allocatable
@@ -1741,7 +1739,7 @@ config.libs = [
             # original-only and 1 candidate-only each) and the std::less<weak_ptr<CharInfo> >
             # copy (4 original-only words to convert a byte result to bool). The set's erase
             # calls the prefix increment at USA 0x801F0F5C as in the original. The compiler
-            # emits 111 extra weak functions and three local functions. Of the 204 functions
+            # emits 117 extra weak functions and three local functions. Of the 204 functions
             # paired by name, 193 keep their relative order. Data sizes agree for
             # .data and .ctors. The source's .rodata (0x443 against 0x320), .sdata (0xA8 against
             # 0x68) and .sbss (0x5C against 0x38) include the extra copies' data and unused bind
@@ -1777,11 +1775,13 @@ config.libs = [
             # paired functions keep their relative order. allocator::construct expands the
             # pair copy constructor that the original calls, which changes 10 words and adds 7.
             # Its separate 68-byte body is missing.
-            # The compiler emits 56 functions. The extra weak copies are std::less::operator()
-            # (44 bytes), tree advance (84), unlink (1,088) and the string destructor (84). The
-            # original calls earlier copies. The library messages trade places in .rodata. The
-            # call at +0x40 in fn_801DE1F0 still uses the USA name fn_80037A48. In Japan and PAL
-            # its target is named fn_80037A70 in the symbol tables.
+            # The compiler emits 62 functions. The ten extra weak copies are std::less::operator(),
+            # the string destructor, tree advance, unlink, insertion fix-up, the parent accessor,
+            # two colour operations and two rotations. The original calls the first five at
+            # USA 0x801AC308, 0x80014EC0, 0x80012E90, 0x80013398 and 0x8000CD64 respectively.
+            # The library messages trade places in .rodata. The call at +0x40 in fn_801DE1F0
+            # still uses the USA name fn_80037A48.
+            # In Japan and PAL its target is named fn_80037A70 in the symbol tables.
             # .rodata has 82 bytes against 88, .data 28 against 32, .sdata 22 against 24,
             # .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
             # original's trailing zero padding. The retained data agree apart from the swapped
@@ -2357,9 +2357,7 @@ config.libs = [
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
             # fn_8016AF4C differs in 8 of 67 words in its sprintf argument setup. The same
             # instructions and relocation targets appear with different scheduling and registers.
-            # The pair converting constructor (USA 0x8016C5DC) comes just before the tree's find
-            # here. The other 133 functions follow their original relative order. Normal builds
-            # link the original object.
+            # All 134 functions keep their relative order. Normal builds link the original.
             Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),

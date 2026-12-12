@@ -7,9 +7,10 @@
  * Of the original's 52 functions, 50 have identical instructions and all 51 paired bodies
  * retain their relative order. The original allocator::construct (USA 0x801EC188) calls the
  * pair copy constructor (0x801EC1B8). The call expands here, leaving no separate copy
- * constructor. The build emits 55 functions, including extra weak copies of
- * std::less::operator(), tree advance, unlink and the string destructor. The original calls
- * earlier copies at USA 0x801AC308, 0x80012E90, 0x80013398 and 0x80014EC0. In .rodata the build
+ * constructor. The build emits 61 functions. The ten extra weak copies are std::less::operator(),
+ * the string destructor, tree advance, unlink, insertion fix-up, the parent accessor, two colour
+ * operations and two rotations. The original calls the first five at USA 0x801AC308,
+ * 0x80014EC0, 0x80012E90, 0x80013398 and 0x8000CD64 respectively. In .rodata the build
  * puts "tree::insert length error\n" before "Memory allocation failure" and the original reverses
  * them. The data sections are smaller than the original's split sections by trailing alignment
  * padding only (.rodata 0x52 against 0x58, .data 0x1C against 0x20, .sdata 0x16 against 0x18,

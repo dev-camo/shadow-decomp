@@ -1,16 +1,9 @@
 /* SonicteamUSA::System::Camera::CameraFactory (described in Game/CameraFactory.h), USA (GUPE8P)
- * 0x8000B50C-0x8000CD64. File name inferred from the class. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). Most of the object is the
- * out-of-line copies of the two maps' functions. The tree's rebalancing routines that follow at
- * 0x8000CD64-0x8000D094 are called from many files and stay outside this unit.
- *
- * Not yet matching: all 102 functions have the original's code, but some are emitted in another
- * order. Each register function's converting pair constructor (originally at 0x8000B884 and
- * 0x8000BA24) comes after the map constructors. The two find groups (originally
- * 0x8000BE8C-0x8000C104) stay together. The build also emits an unreferenced copy of each
- * entry's destructor, which the linker discards. Data match except for end padding. The original
- * sections end with 2 more zero bytes in .rodata, 4 in .sdata and 3 in .sdata2, and the build's
- * .sdata2 is writable where the original's is not. The normal link keeps the original object. */
+ * 0x8000B50C-0x8000D094. File name inferred from the class. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). This is the first file in the
+ * link that inserts into a map. Both maps call the same insertion fix-up at 0x8000CD64. Its
+ * colour and rotation helpers follow it here and are also used by tree removal in
+ * ResourceManagerTask. The file boundary is inferred from that emission order. */
 #include "Game/CameraFactory.h"
 #include "Game/CameraModeMtnViewer.h"
 #include "Game/CameraModeStop.h"
