@@ -2,6 +2,7 @@
 #define GAME_RESOURCEONEFILE_H
 
 #include <cstring>
+#include "Game/Resource.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "layout_check.h"
@@ -13,54 +14,6 @@ struct RpClump;
 struct RtDict;
 struct RwTexDictionary;
 struct UnkManagerNode_80013BC4;
-
-/* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
- * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
- * ResourceOneFileReq override them all. The slot names are placeholders. The behaviour comments
- * come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in its vtable at
- * 0x8051FA3C).
- *
- * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file),
- * and with records loaded the index must be at least 2 and below 2 plus their number. By name they
- * compare with strcmp, so name and the stored names must be valid terminated strings;
- * ResourceOneFile searches from the last record back. Its name lookups of slots 7 and 9 return
- * the matched record's id without the type test that slots 6 and 8 make. */
-class Resource {
-  public:
-    /* Inline: ResourceOneFile's destructor expands it (USA 0x80014C24). */
-    virtual ~Resource() {}
-    /* Advances loading (0x800149F4). */
-    virtual void UnkSlot1() = 0;
-    /* Releases the loaded files (0x800149D4). */
-    virtual void UnkSlot2() = 0;
-    /* Returns the loading state, field_0x4 (0x800149CC). 3 means loading has finished, not that
-     * it succeeded: the synchronous load sets it when the file object could not be allocated
-     * and ignores the loader's result. */
-    virtual int UnkSlot3() = 0;
-    /* Returns the data of the file with that index, or null (0x80014980). */
-    virtual void *UnkSlot4(int index) = 0;
-    /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
-     * it). */
-    virtual void *UnkSlot5(const char *name) = 0;
-    /* Return the pack id that the loader got for a .BON or .BOP file (fn_804109C4,
-     * fn_804108F0), by index (0x8001483C) or by name (0x800147C4), or 0. */
-    virtual unsigned int UnkSlot6(int index) = 0;
-    virtual unsigned int UnkSlot7(const char *name) = 0;
-    /* Return the id that the loader got for a .MTN or .MTP file (fn_80412BFC, fn_80412B74), by
-     * index (0x80014790) or by name (0x80014718), or 0. */
-    virtual unsigned int UnkSlot8(int index) = 0;
-    virtual unsigned int UnkSlot9(const char *name) = 0;
-    /* Return the "NSMC" chunk data of a file (fn_80011CE8 with kind 2), by index (0x800146C8)
-     * or by name (0x80014640), or null. */
-    virtual void *UnkSlot10(int index) = 0;
-    virtual void *UnkSlot11(const char *name) = 0;
-    /* Returns the index of the file with that name, or -1 (0x80014870). */
-    virtual int UnkSlot12(const char *name) = 0;
-    /* Return the size of a file, by index (0x8001461C) or by name (0x800145A4), or 0. */
-    virtual u32 UnkSlot13(int index) = 0;
-    virtual u32 UnkSlot14(const char *name) = 0;
-};
-CHECK_SIZEOF(Resource, 0x4);
 
 /* One file of a ResourceOneFile (placeholder names; 0x3C bytes, the loader's array stride). The
  * loader (USA (GUPE8P) 0x80013C30) fills one for each entry of the archive, by the extension of
@@ -103,6 +56,14 @@ struct UnkResourceOneFileRecord {
 };
 CHECK_SIZEOF(UnkResourceOneFileRecord, 0x3C);
 
+/* What ResourceOneFile passes to the archive read as the callback's user data (fn_80014DAC): the
+ * archive while it is read and the state that the callback sets to 2 when the read is done. */
+struct UnkArchiveRead_80014DAC {
+    /* 0x0 */ UnkFile_8004CFB0 *file;
+    /* 0x4 */ int *state;
+};
+CHECK_SIZEOF(UnkArchiveRead_80014DAC, 0x8);
+
 class ResourceOneFile : public Resource {
   public:
     ResourceOneFile(const char *name, bool asynchronous);
@@ -127,7 +88,7 @@ class ResourceOneFile : public Resource {
     bool UnloadFiles();
 
     /* 0x04 */ int field_0x4;
-    /* 0x08 */ UnkString_8004F888 field_0x8;
+    /* 0x08 */ std::string field_0x8;
     /* The records and their count. The constructor sets neither. LoadFiles sets neither when the
      * file is not loaded, and stores the count but not the pointer when the archive has no
      * entries. UnloadFiles frees the records and nulls the pointer but leaves the count. The name
@@ -136,8 +97,7 @@ class ResourceOneFile : public Resource {
     /* 0x14 */ UnkResourceOneFileRecord *field_0x14;
     /* 0x18 */ int field_0x18;
     /* 0x1C */ UnkBitFlags_80014E04 field_0x1C;
-    /* 0x20 */ UnkFile_8004CFB0 *field_0x20; /* the archive while it is read */
-    /* 0x24 */ int *field_0x24;              /* &field_0x4, for fn_80014DAC */
+    /* 0x20 */ UnkArchiveRead_80014DAC field_0x20;
 };
 CHECK_SIZEOF(ResourceOneFile, 0x28);
 
@@ -189,7 +149,7 @@ class ResourceOneFileReq : public Resource {
     virtual u32 UnkSlot14(const char *name);
 
     /* 0x04 */ int field_0x4;
-    /* 0x08 */ UnkString_8004F888 field_0x8;
+    /* 0x08 */ std::string field_0x8;
     /* 0x14 */ int field_0x14;
     /* 0x18 */ int field_0x18;
     /* 0x1C */ UnkResourceRequestList_80575EE4 field_0x1C;
@@ -205,9 +165,8 @@ CHECK_SIZEOF(ResourceOneFileReq, 0x28);
 extern UnkResourceRequestList_80575EE4 lbl_80575EE4;
 
 extern "C" {
-/* The archive read callback of ResourceOneFile: user points to its field_0x20, and the function
- * stores 2 in the state that the next word points to; nothing when user is null (behaviour from
- * its body). */
+/* The archive read callback of ResourceOneFile: user is its UnkArchiveRead_80014DAC, whose
+ * state the function sets to 2; nothing when user is null (behaviour from its body). */
 void fn_80014DAC(void *user);
 /* The release callbacks that ResourceOneFile passes for its packs and motions: both free data
  * (fn_80049B34). */

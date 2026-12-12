@@ -3,11 +3,11 @@
 
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
+#include <string>
 #include "layout_check.h"
 
 class CharCommandUnit;
 class CharInfo;
-class UnkString_8004F888;
 
 /* CharCommand (class name from RTTI): the base of the commands that are sent to character infos.
  * Its operator new only calls fn_80049B90 with the size and 2 (purpose unknown). The deleting
@@ -30,7 +30,7 @@ class CharCommand {
      * and meanings are not known; the derived command classes declare the overrides that their
      * original vtables hold). The first is empty here (0x801D9CFC); the EggLastMech boss's command
      * handler calls it with a weak pointer to the boss when bit 1 of m_flags is clear. The second
-     * (0x801D9CB0) returns a UnkString_8004F888 built from the third's result. The third
+     * (0x801D9CB0) returns a std::string built from the third's result. The third
      * (0x801D9CA8) returns a string from .sdata2; the boss's handler prints it with the command id
      * when bit 1 is still clear after that call. The parameter and return types are inferred from
      * those uses. The second and the third are const member functions: the print overrides schedule
@@ -39,7 +39,7 @@ class CharCommand {
      * saves (0x801DAD54 in the override at 0x801DAD4C). The third is called through the second's
      * this. */
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver);
-    virtual UnkString_8004F888 fn_801D9CB0() const;
+    virtual std::string fn_801D9CB0() const;
     virtual const char *fn_801D9CA8() const;
 
     static void *operator new(size_t size);

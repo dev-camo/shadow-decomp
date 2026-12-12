@@ -43,7 +43,7 @@ class UnkObject_801AC1B4 {
     /* A tree of 0x10 bytes whose nodes hold a string and three words. That it is a std::map from
      * the string to the three words, with the default comparison, is inferred from the node's
      * layout and copy; no code that orders the keys is recovered. */
-    /* 0x04 */ std::map<UnkString_8004F888, UnkValue_801AC810> field_0x4;
+    /* 0x04 */ std::map<std::string, UnkValue_801AC810> field_0x4;
     /* fn_801AC1A4 returns the word at an index (0x3B words fill the object; the count is inferred
      * from the size). */
     /* 0x14 */ s32 field_0x14[0x3B];

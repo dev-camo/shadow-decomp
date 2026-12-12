@@ -41,7 +41,7 @@ class EffectObjectPJS : public SonicteamUSA::System::Effect::EffectObjectUSA {
                     System::EffectManager *manager);
     virtual ~EffectObjectPJS();
 
-    /* 0x160 */ UnkString_8004F888 m_key; /* name inferred */
+    /* 0x160 */ std::string m_key; /* name inferred */
 };
 CHECK_SIZEOF(EffectObjectPJS, 0x16C);
 

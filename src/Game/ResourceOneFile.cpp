@@ -27,10 +27,27 @@
 #include "rw/rtdict.h"
 #include "rw/rwcore.h"
 
+/* The callbacks are defined before the constructor: this file's functions are emitted in reverse
+ * order, and the game has them right after the constructor and its string copies (USA
+ * 0x80014DAC). */
+void fn_80014DE4(void *data) {
+    fn_80049B34(data);
+}
+
+void fn_80014DC4(void *data) {
+    fn_80049B34(data);
+}
+
+void fn_80014DAC(void *user) {
+    if (user != NULL) {
+        *static_cast<UnkArchiveRead_80014DAC *>(user)->state = 2;
+    }
+}
+
 ResourceOneFile::ResourceOneFile(const char *name, bool asynchronous) {
-    field_0x20 = 0;
-    field_0x24 = 0;
-    fn_80014CF4(&field_0x8, name);
+    field_0x20.file = 0;
+    field_0x20.state = 0;
+    field_0x8 = name;
     field_0x4 = 0;
     field_0x1C.Clear();
     if (asynchronous) {
@@ -44,12 +61,12 @@ ResourceOneFile::~ResourceOneFile() {}
 /* State 0 loads the archive: at once, or (flag 0) by starting a read that fn_80014DAC moves to
  * state 2, where the records are filled. Both paths delete the file object right after they
  * used it; the asynchronous one does so while the read it started is queued, and state 2 later
- * loads from field_0x20 and deletes it again (behaviour as in the game's code). */
+ * loads from field_0x20.file and deletes it again (behaviour as in the game's code). */
 void ResourceOneFile::UnkSlot1() {
     switch (field_0x4) {
     case 0:
         if (!field_0x1C.Test(0)) {
-            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(fn_80014E50(&field_0x8), NULL);
+            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(field_0x8.c_str(), NULL);
             if (file != NULL) {
                 LoadFiles(file);
                 delete file;
@@ -58,9 +75,9 @@ void ResourceOneFile::UnkSlot1() {
         } else {
             UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(NULL, NULL);
             if (file != NULL) {
-                field_0x20 = file;
-                field_0x24 = &field_0x4;
-                const char *name = fn_80014E50(&field_0x8);
+                field_0x20.file = file;
+                field_0x20.state = &field_0x4;
+                const char *name = field_0x8.c_str();
                 if (fn_8004CC6C(file, name, fn_80014DAC, &field_0x20, 0, 0)) {
                     field_0x4 = 1;
                     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0,
@@ -75,11 +92,11 @@ void ResourceOneFile::UnkSlot1() {
         }
         break;
     case 2:
-        if (field_0x20 != NULL) {
-            LoadFiles(field_0x20);
-            delete field_0x20;
-            field_0x20 = NULL;
-            field_0x24 = NULL;
+        if (field_0x20.file != NULL) {
+            LoadFiles(field_0x20.file);
+            delete field_0x20.file;
+            field_0x20.file = NULL;
+            field_0x20.state = NULL;
             field_0x4 = 3;
             fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
         }
@@ -379,3 +396,9 @@ bool ResourceOneFile::UnloadFiles() {
     }
     return true;
 }
+
+/* Matching workaround: the string terminator (std::basic_string's __nul, USA 0x805E3518) is zero
+ * but the game keeps it in .sdata, which the compiler does only for zero data under this pragma.
+ * The string members are instantiated at the end of the file, so the pragma must still be on
+ * there. Revisit when the library's own settings are known. */
+#pragma explicit_zero_data on

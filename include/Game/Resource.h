@@ -1,0 +1,55 @@
+#ifndef GAME_RESOURCE_H
+#define GAME_RESOURCE_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
+ * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
+ * ResourceOneFileReq override them all. The slot names are placeholders. The behaviour comments
+ * come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in its vtable at
+ * 0x8051FA3C).
+ *
+ * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file),
+ * and with records loaded the index must be at least 2 and below 2 plus their number. By name they
+ * compare with strcmp, so name and the stored names must be valid terminated strings;
+ * ResourceOneFile searches from the last record back. Its name lookups of slots 7 and 9 return
+ * the matched record's id without the type test that slots 6 and 8 make. */
+class Resource {
+  public:
+    /* Inline: ResourceOneFile's destructor expands it (USA 0x80014C24). */
+    virtual ~Resource() {}
+    /* Advances loading (0x800149F4). */
+    virtual void UnkSlot1() = 0;
+    /* Releases the loaded files (0x800149D4). */
+    virtual void UnkSlot2() = 0;
+    /* Returns the loading state, field_0x4 (0x800149CC). 3 means loading has finished, not that
+     * it succeeded: the synchronous load sets it when the file object could not be allocated
+     * and ignores the loader's result. */
+    virtual int UnkSlot3() = 0;
+    /* Returns the data of the file with that index, or null (0x80014980). */
+    virtual void *UnkSlot4(int index) = 0;
+    /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
+     * it). */
+    virtual void *UnkSlot5(const char *name) = 0;
+    /* Return the pack id that the loader got for a .BON or .BOP file (fn_804109C4,
+     * fn_804108F0), by index (0x8001483C) or by name (0x800147C4), or 0. */
+    virtual unsigned int UnkSlot6(int index) = 0;
+    virtual unsigned int UnkSlot7(const char *name) = 0;
+    /* Return the id that the loader got for a .MTN or .MTP file (fn_80412BFC, fn_80412B74), by
+     * index (0x80014790) or by name (0x80014718), or 0. */
+    virtual unsigned int UnkSlot8(int index) = 0;
+    virtual unsigned int UnkSlot9(const char *name) = 0;
+    /* Return the "NSMC" chunk data of a file (fn_80011CE8 with kind 2), by index (0x800146C8)
+     * or by name (0x80014640), or null. */
+    virtual void *UnkSlot10(int index) = 0;
+    virtual void *UnkSlot11(const char *name) = 0;
+    /* Returns the index of the file with that name, or -1 (0x80014870). */
+    virtual int UnkSlot12(const char *name) = 0;
+    /* Return the size of a file, by index (0x8001461C) or by name (0x800145A4), or 0. */
+    virtual u32 UnkSlot13(int index) = 0;
+    virtual u32 UnkSlot14(const char *name) = 0;
+};
+CHECK_SIZEOF(Resource, 0x4);
+
+#endif

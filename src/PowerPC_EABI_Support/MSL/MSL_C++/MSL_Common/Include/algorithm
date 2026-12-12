@@ -146,13 +146,8 @@ inline const T& min(const T& a, const T& b) {
     return b < a ? b : a;
 }
 
-// Matching workaround: max is not declared inline, unlike min. The game calls an out-of-line
-// instance (ThreatObjHolder.cpp's startup code calls a 6-instruction weak function at 0x80140260;
-// that it is max<unsigned> is inferred from its body); declared inline, max is expanded into
-// the startup code instead. Revisit when the original <algorithm> or the unit's inline settings
-// are found.
 template <typename T>
-const T& max(const T& a, const T& b) {
+inline const T& max(const T& a, const T& b) {
     return a < b ? b : a;
 }
 

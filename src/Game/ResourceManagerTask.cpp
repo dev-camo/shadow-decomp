@@ -1,8 +1,8 @@
 /* The resource manager and its task, USA (GUPE8P) 0x800122A0-0x800139C0. File name inferred from
  * the task's class name (RTTI). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/ResourceOneFile.h"
 #include "Game/ResourceManagerTask.h"
+#include "Game/Resource.h"
 #include "Game/UnkResource_80012700.h"
 
 typedef std::map<int, Resource *> ResourceMap;

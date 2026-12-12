@@ -663,8 +663,12 @@ config.libs = [
                 # the weak boost::function1 swap) and the sp_counted_base vtable and RTTI, which the
                 # original unit does not have.
                 Object(NonMatching, "Game/CircusPole.cpp", cflags=cflags_game_cpp),
-                # Every function is instruction-identical, and the functions are in the original's
-                # order. ThreatObj's destructor is a global symbol here (a plain out-of-class
+                # 50 of the original's 52 functions match and are in the original's order. The
+                # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
+                # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
+                # ResourceOneFile's string reallocation needs, so here the startup code expands it
+                # (52 bytes: 8 words differ and 3 are only in the original) and the max copy is
+                # absent. ThreatObj's destructor is a global symbol here (a plain out-of-class
                 # definition under auto_inline) where the original's is weak. The object also has a
                 # 32-byte local copy of std::swap<any_pointer> (called by the weak boost::function1
                 # swap) that the original unit does not have. The data matches except for records
@@ -1073,22 +1077,11 @@ config.libs = [
                 "Game/ResourceManagerTask.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
-            # All 23 functions are identical in every word and relocation in USA (GUPE8P), Japan
-            # (GUPJ8P) and PAL (GUPP8P), and the linker discards the weak Resource destructor and
-            # vtable that the file also emits (the original's copies precede it) and its copies of
-            # four bit-flag members (the original's are in the tail below, 0x80014E04-0x80014E50).
-            # What still differs is .sdata2: the original has a second empty string at USA
-            # 0x805F1899, after the file's own one at 0x805F1898. Only the weak string accessor at
-            # 0x80014E50 reads it, and that accessor is one of the weak copies the file emits after
-            # its own functions (0x80014CF4-0x800150FC). Those copies are still in separate units,
-            # so this build's .sdata2 ends after the file's own empty string and the accessor's
-            # string has no definition. Raw objects: .text 0x13C8 against 0x1334 and .data 0xBC
-            # against 0x78 (the discarded weak Resource destructor, 0x48, and vtable, 0x44),
-            # .rodata 0x19 against 0x1C and .sdata2 0x69 against 0x70 (alignment, and the missing
-            # string at 0x69). Revisit when the weak copies are recovered as part of this file.
-            Object(NonMatching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80014D58.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80014EC0.cpp", cflags=cflags_game_cpp),
+            # Links from source in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The string
+            # copies after the file's own functions (0x80014CF4-0x800150FC) are its instances of
+            # <string>. The linker discards the weak Resource destructor and vtable that the
+            # file also emits (the original's copies precede it).
+            Object(Matching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
             # The fn_8040CB58 member owns the original extab/extabindex records.
             Object(
                 Matching, "Game/fn_8040CB2C.cpp", extra_cflags=["-Cpp_exceptions on"]
@@ -1726,8 +1719,8 @@ config.libs = [
             Object(NonMatching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
-            # 49 of 52 functions have identical instructions in USA, Japan and PAL. Two
-            # allocator methods expand calls and the pair copy constructor has no separate
+            # 50 of 52 functions have identical instructions in USA, Japan and PAL.
+            # allocator::construct expands the pair copy constructor, which has no separate
             # body. The two library messages trade places in .rodata. See the file comment.
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x801EBB88 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
@@ -1780,16 +1773,15 @@ config.libs = [
             # .sdata2), and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
-            # 50 of 53 functions have identical instructions in USA, Japan and PAL. The 52
-            # paired functions keep their relative order. Two allocator methods expand calls
-            # that the original retains. Expanding the pair destructor in destroy changes 8
-            # words and adds 2. Expanding the pair copy constructor in construct changes 10
-            # words and adds 7. Its separate 68-byte body is missing.
-            # The compiler emits 55 functions. The extra weak copies are std::less::operator()
-            # (44 bytes), tree advance (84) and unlink (1,088). The original calls earlier
-            # copies. The library messages trade places in .rodata. The call at +0x40 in
-            # fn_801DE1F0 still uses the USA name fn_80037A48. In Japan and PAL its target
-            # is named fn_80037A70 in the symbol tables.
+            # 51 of 53 functions have identical instructions in USA, Japan and PAL. The 52
+            # paired functions keep their relative order. allocator::construct expands the
+            # pair copy constructor that the original calls, which changes 10 words and adds 7.
+            # Its separate 68-byte body is missing.
+            # The compiler emits 56 functions. The extra weak copies are std::less::operator()
+            # (44 bytes), tree advance (84), unlink (1,088) and the string destructor (84). The
+            # original calls earlier copies. The library messages trade places in .rodata. The
+            # call at +0x40 in fn_801DE1F0 still uses the USA name fn_80037A48. In Japan and PAL
+            # its target is named fn_80037A70 in the symbol tables.
             # .rodata has 82 bytes against 88, .data 28 against 32, .sdata 22 against 24,
             # .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
             # original's trailing zero padding. The retained data agree apart from the swapped

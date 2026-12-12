@@ -42,7 +42,7 @@ class CFileSystem {
     /* name prefixed with the directory and a slash, when there is a directory. */
     void JoinPath(char *path, const char *name);
 
-    /* 0x04 */ UnkString_8004F888 m_directory;
+    /* 0x04 */ std::string m_directory;
 };
 CHECK_SIZEOF(Chao::CSD::CFileSystem, 0x10);
 

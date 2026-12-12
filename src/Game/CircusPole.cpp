@@ -74,7 +74,7 @@ CircusPole::CircusPole(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(1, "PR0302CIRCUSPOLETOP.DFF"));
     fn_80037A80(m_clump, dmaResource);
-    fn_801DE0EC(fn_80130B2C(), UnkString_8004F888("CircusPole"), m_clump);
+    fn_801DE0EC(fn_80130B2C(), std::string("CircusPole"), m_clump);
     m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "CircusPole");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CircusPole::OnDraw, this, _1));
     UpdateModelMatrix();
@@ -94,7 +94,7 @@ extern "C" UnkRegistry_801DE414 *fn_80130B2C(void) {
 }
 
 CircusPole::~CircusPole() {
-    fn_801DDFDC(fn_80130B2C(), UnkString_8004F888("CircusPole"));
+    fn_801DDFDC(fn_80130B2C(), std::string("CircusPole"));
 }
 
 void CircusPole::UpdateBody(float dt) {

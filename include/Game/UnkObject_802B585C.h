@@ -10,7 +10,7 @@
  * USA 0x801E7064): the vector's clear (USA 0x801E7004) steps by 0x10 bytes and destroys each
  * element with the string's destructor at offset 0. */
 struct UnkEntry_801E7064 {
-    /* 0x0 */ UnkString_8004F888 field_0x0;
+    /* 0x0 */ std::string field_0x0;
     /* 0xC */ u8 field_0xC[0x10 - 0xC];
 };
 CHECK_SIZEOF(UnkEntry_801E7064, 0x10);
