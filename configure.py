@@ -2179,6 +2179,13 @@ config.libs = [
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80334480.cpp", cflags=cflags_game_cpp),
+            # NonMatching: two functions differ; the other five and the data match.
+            # fn_803349A0: the opposite-cell test computes the boss's column and 4 - column in
+            # another order, with other registers. fn_80334A70: the original calls
+            # shared_ptr<CharInfo>::operator-> out of line for the field_0x60 test, where this
+            # source inlines it, and numbers the loop registers differently.
+            Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             # 8 of the 9 functions are identical in every word and relocation target. ProcessHits
             # has 136 words against the original's 138; by position 67 of the 136 common words

@@ -125,15 +125,38 @@ class Unk80313648 {
 };
 CHECK_SIZEOF(Unk80313648, 0x60);
 
+/* The boss's part at 0xF8 (placeholder name; fn_80334480.cpp) that tracks which cell of a 3 by 3
+ * grid the player and the boss stand in. A cell is ten times its row (1 to 3, from z) plus its
+ * column (1 to 3, from x), split at -200 and 200 (field names inferred). */
 class Unk80334C78 {
   public:
     Unk80334C78(EggLastMech *mech);
     ~Unk80334C78();
-    void fn_80334A70();
 
-    /* 0x00 */ u8 field_0x0[0x2C];
+    /* Updates both cells and the time spent in them. Stops at the first character that no longer
+     * exists, after clearing its cell. */
+    void fn_80334A70();
+    /* Whether the boss's cell is a corner (11, 13, 31 or 33). */
+    bool fn_8033496C();
+    /* A distance between the player's cell and the boss's: 0 for the same cell, 2 when the player
+     * is in the centre, 4 when the player is in the cell opposite the boss's, 3 when the boss is in
+     * a corner and they share no row or column, and otherwise the sum of the row and column
+     * differences. The cells must be valid (not -1). */
+    int fn_803349A0();
+
+    /* 0x00 */ EggLastMech *m_mech;
+    /* The player ([0]) and the boss ([1]). */
+    /* 0x04 */ boost::weak_ptr<CharInfo> m_chars[2];
+    /* -1 until a character is seen. */
+    /* 0x14 */ int m_cell[2];
+    /* 0x1C */ int m_prevCell[2];
+    /* Reset to 0 when the cell changes. */
+    /* 0x24 */ float m_cellTime[2];
 };
 CHECK_SIZEOF(Unk80334C78, 0x2C);
+
+/* (0, 20, 0) in stage 40, otherwise lbl_805E07A0 (fn_80334480.cpp; meaning unknown). */
+Fn8040Vector3 fn_80334918();
 
 class Unk80336F48 {
   public:

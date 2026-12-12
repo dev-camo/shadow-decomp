@@ -4362,6 +4362,16 @@ Game/BeeFeather.cpp:
 	.sdata      start:0x805ED460 end:0x805ED470
 	.sdata2     start:0x805F9DA8 end:0x805F9DC0
 
+Game/fn_80334480.cpp:
+	.text       start:0x80334480 end:0x80334918
+	.sdata2     start:0x805F9F68 end:0x805F9F78
+
+Game/fn_80334918.cpp:
+	.text       start:0x80334918 end:0x80334DA8
+	.ctors      start:0x804AA010 end:0x804AA014
+	.sbss       start:0x805F0C68 end:0x805F0C70
+	.sdata2     start:0x805F9F78 end:0x805F9F88
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033BA78 end:0x8033C5DC
 	.ctors      start:0x804AA018 end:0x804AA01C
