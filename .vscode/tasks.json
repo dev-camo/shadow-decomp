@@ -6,7 +6,7 @@
     {
       "label": "ninja",
       "type": "shell",
-      "command": "ninja",
+      "command": "uv run --locked ninja",
       "group": {
         "kind": "build",
         "isDefault": true

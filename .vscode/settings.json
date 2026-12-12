@@ -10,6 +10,8 @@
   "[python]": {
     "editor.defaultFormatter": "ms-python.black-formatter"
   },
+  // Environment created by `uv sync`
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   // "editor.tabSize": 2,
   "files.autoSave": "onFocusChange",
   "files.insertFinalNewline": true,
