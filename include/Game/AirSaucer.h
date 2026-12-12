@@ -12,24 +12,31 @@
 #include "Game/VehicleAttack.h"
 #include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The one-word object at 0xA0 of Vehicle::AirSaucer (placeholder name): its constructor (USA
- * (GUPE8P) 0x803345C4) allocates a 0x80-byte object (constructor 0x803348C8) and keeps it at 0x0,
- * and its destructor is 0x803344EC. The behaviour of the members is not established. */
+/* The path follower at 0xA0 of Vehicle::AirSaucer (placeholder name; USA (GUPE8P) constructor
+ * 0x803345C4). Like UnkPathFollower_801B42E0, whose code has the same shape, it forwards to an
+ * Impl that holds a PathCtrl (fn_80334480.cpp). The method names are inferred from that class.
+ * The forwarding methods require the allocation in the constructor to have succeeded. */
 class UnkObject_803345C4 {
   public:
+    class Impl;
+
     UnkObject_803345C4();
     ~UnkObject_803345C4();
 
-    /* Each output pointer may be null (AirSaucer passes null for two of them at USA (GUPE8P) 0x801B187C). */
-    void fn_80334480(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1, Fn8040Vector3 *arg2);
-    bool fn_803344A4(float value);
-    bool fn_803344C8(const Fn8040Vector3 *position, const Fn8040Vector3 *velocity);
+    /* Copies the cached position, forward and up vectors when attached; each output pointer may
+     * be null (AirSaucer passes null for two of them at USA (GUPE8P) 0x801B187C). */
+    void GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up) const;
+    /* Moves along the attached path by distance; true when the end is reached. */
+    bool Advance(float distance);
+    /* Attaches to the nearest matching path at position, looking along direction. */
+    bool AttachNearest(const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
 
-    /* 0x0 */ void *field_0x0;
+    /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 
   private:
     /* Copying is not recovered (declared only, as in C++03). */
