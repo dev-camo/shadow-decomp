@@ -179,35 +179,28 @@ void sfxcnv_MakeCftSrcBuf(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *out) {
     }
 }
 
-/* Whether the picture is split in fields (name inferred): never when SFX_GetForceSplit says so,
- * otherwise by the division mode of the handle, which -1 leaves to the picture user data. */
+/* The handle's division mode decides whether to split the picture into fields (name inferred).
+ * Mode -1 consults the picture user data. The caller checks the global override first. */
 static Bool sfxcnv_IsDivField(SFX_OBJ *sfx, SFX_SRCFRM *frm) {
     Bool divfield;
 
-    if (SFX_GetForceSplit() == 1) {
+    switch (SFX_GetDivMode(sfx)) {
+    case -1:
         divfield = FALSE;
-    } else {
-        switch (SFX_GetDivMode(sfx)) {
-        case -1:
-            divfield = FALSE;
-            if (frm->usrdat != NULL) {
-                if (SUD_AnalyTypeDivField(frm->usrdat, frm->usrsiz) == TRUE) {
-                    if (SFX_GetField0x5C(sfx) == 0) {
-                        divfield = TRUE;
-                    }
-                }
-            }
-            break;
-        case 0:
-            divfield = FALSE;
-            break;
-        case 1:
+        if (frm->usrdat != NULL && SUD_AnalyTypeDivField(frm->usrdat, frm->usrsiz) == TRUE &&
+            SFX_GetField0x5C(sfx) == 0) {
             divfield = TRUE;
-            break;
-        default:
-            divfield = FALSE;
-            break;
         }
+        break;
+    case 0:
+        divfield = FALSE;
+        break;
+    case 1:
+        divfield = TRUE;
+        break;
+    default:
+        divfield = FALSE;
+        break;
     }
     return divfield;
 }
@@ -256,16 +249,16 @@ static inline void sfxcnv_MakeLumiTbl(Uint8 *tbl) {
     }
 }
 
-/* Builds the conversion table in buf[0], unless it already holds that table. The table of the
- * alpha luma ramp is also built again when its settings changed. Declared inline: the original
- * has it inlined at each of its four calls in sfxcnv_ChkCompoByCbFunc. */
-static inline void sfxcnv_MakeTable(SFX_OBJ *sfx, SFX_SRCFRM *frm, Sint32 tbl) {
-    Bool need;
+/* Check the table cached in buf[0] (helper and name inferred). SFX_TBL_NONE disables table
+ * generation. An alpha luma table also depends on the current ramp settings. */
+static inline Bool sfxcnv_NeedTable(SFX_OBJ *sfx, Sint32 tbl) {
+    Sint32 current = sfx->tbl;
+    Bool need = TRUE;
 
-    need = TRUE;
-    if (sfx->tbl == SFX_TBL_NONE) {
-        need = FALSE;
-    } else if (sfx->tbl == tbl) {
+    if (current == SFX_TBL_NONE) {
+        return FALSE;
+    }
+    if (current == tbl) {
         switch (tbl) {
         case SFX_TBL_ALP_LUMI:
             if (SFXA_IsNeedUpdateLumiTbl(sfx->sfxa) != TRUE) {
@@ -286,7 +279,13 @@ static inline void sfxcnv_MakeTable(SFX_OBJ *sfx, SFX_SRCFRM *frm, Sint32 tbl) {
             break;
         }
     }
-    if (need != TRUE) {
+    return need;
+}
+
+/* Record the table type before calling its builder. The original expands this code at
+ * four sites in sfxcnv_ChkCompoByCbFunc. */
+static inline void sfxcnv_MakeTable(SFX_OBJ *sfx, SFX_SRCFRM *frm, Sint32 tbl) {
+    if (sfxcnv_NeedTable(sfx, tbl) != TRUE) {
         return;
     }
     sfx->tbl = tbl;
@@ -331,6 +330,7 @@ static inline void sfxcnv_MakeTable(SFX_OBJ *sfx, SFX_SRCFRM *frm, Sint32 tbl) {
 static void sfxcnv_ExecCnvByCbFunc(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *dst, Bool usetbl) {
     SFX_CNVARG arg;
     SFX_FRM src;
+    Bool divfield;
 
     memset(&src, 0, sizeof(SFX_FRM));
     sfxcnv_MakeCftSrcBuf(sfx, frm, &src);
@@ -345,11 +345,19 @@ static void sfxcnv_ExecCnvByCbFunc(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *dst, 
     } else {
         arg.height = sfx->outbuf_height;
     }
-    if (sfxcnv_IsDivField(sfx, frm) == TRUE) {
+
+    /* A value of 1 suppresses field splitting even when the handle requests it. */
+    if (SFX_GetForceSplit() == 1) {
+        divfield = FALSE;
+    } else {
+        divfield = sfxcnv_IsDivField(sfx, frm);
+    }
+    if (divfield == TRUE) {
         arg.split = 1;
     } else {
         arg.split = 0;
     }
+
     if (SFX_GetBottomUp(sfx) == 1) {
         SFX_SetBottomUpPlnBuf(&dst->pln[0]);
     }
@@ -368,18 +376,32 @@ static void sfxcnv_ExecCnvWithAlpha(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *dst)
     sfxcnv_ExecCopyAlphaByCbFunc(sfx, frm, dst);
 }
 
+/* Matching workaround: the two alpha layouts select a luma ramp or a three-level table.
+ * Both calls pass a constant flag. Building the luma table directly and choosing the other
+ * table with a local at the call site changes 42 of 1065 words in sfxcnv_ChkCompoByCbFunc.
+ * The helper and name are inferred. Revisit if the original alpha setup is recovered. */
+static inline void sfxcnv_MakeAlphaTable(SFX_OBJ *sfx, SFX_SRCFRM *frm, Bool alph3) {
+    Sint32 tbl;
+
+    if (alph3) {
+        tbl = SFX_DecideTableAlph3(sfx, frm);
+    } else {
+        tbl = SFX_TBL_ALP_LUMI;
+    }
+    sfxcnv_MakeTable(sfx, frm, tbl);
+}
+
 /* Converts the frame into dst, after building the table the component layout needs. The name is
  * that in the message of the unsupported layouts. */
 void sfxcnv_ChkCompoByCbFunc(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *dst) {
     Sint32 compo;
-    Sint32 tbl;
 
     compo = sfx->compo;
     if (compo == 0) {
         sfx->compo = SFXINF_GetStmInf(frm, "COMPO");
     }
-    /* Original behaviour: the switch uses the value read before the lookup, so the first frame of
-     * a new handle is reported as unsupported. */
+    /* The switch uses the value from before the lookup. A zero layout is reported as
+     * unsupported even if the lookup just filled in sfx->compo. */
     switch (compo) {
     case SFX_COMPO_YCC420PLN:
         if (frm->field_0x90 != 1) {
@@ -396,14 +418,13 @@ void sfxcnv_ChkCompoByCbFunc(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *dst) {
         sfxcnv_ExecCnvWithAlpha(sfx, frm, dst);
         break;
     case SFX_COMPO_0x31:
-        sfxcnv_MakeTable(sfx, frm, SFX_TBL_ALP_LUMI);
+        sfxcnv_MakeAlphaTable(sfx, frm, FALSE);
         sfxcnv_ExecCnvByCbFunc(sfx, frm, dst, TRUE);
         break;
     case SFX_COMPO_0x41:
     case SFX_COMPO_0x51:
     case SFX_COMPO_0x61:
-        tbl = SFX_DecideTableAlph3(sfx, frm);
-        sfxcnv_MakeTable(sfx, frm, tbl);
+        sfxcnv_MakeAlphaTable(sfx, frm, TRUE);
         sfxcnv_ExecCnvByCbFunc(sfx, frm, dst, TRUE);
         break;
     case SFX_COMPO_0x101:
