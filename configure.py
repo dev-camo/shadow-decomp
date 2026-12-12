@@ -4738,6 +4738,7 @@ config.libs = [
                 "PowerPC_EABI_Support/Runtime/Src/NMWException.cp",
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            Object(Matching, "PowerPC_EABI_Support/Runtime/Src/runtime.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c"),
             Object(
                 Matching,

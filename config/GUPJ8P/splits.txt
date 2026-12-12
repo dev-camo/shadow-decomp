@@ -4996,6 +4996,10 @@ PowerPC_EABI_Support/Runtime/Src/ptmf.c:
 	.text       start:0x803A106C end:0x803A10C4
 	.rodata     start:0x80514240 end:0x80514250
 
+PowerPC_EABI_Support/Runtime/Src/runtime.c:
+	.text       start:0x803A13B8 end:0x803A1ADC
+	.rodata     start:0x805142A0 end:0x805142B8
+
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.text       start:0x803A1ADC end:0x803A1B4C
 	.ctors      start:0x804AA240 end:0x804AA244 rename:.ctors$10
