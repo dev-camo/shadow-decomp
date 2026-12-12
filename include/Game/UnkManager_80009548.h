@@ -154,9 +154,10 @@ void fn_8000D270(UnkManager_80009548 *manager, int index);
  * (fn_8000F808), divides the result's x and y by its z times the tangents of half the two angles of
  * the record that fn_8000F7BC returns (x by the negated product) and by the two floats that
  * fn_80272DB0 gives, converts them to screen coordinates with fn_8000F4A0 and returns those as x
- * and y with the result's negated z as z. It takes no manager. index selects both the entry and
- * the screen, so it must be from 0 to 4 and name a live entry. The divisions are not checked, and
- * positions off the screen give points outside its rectangle (no clipping). */
+ * and y with the result's negated z as z. It takes no manager. index is a slot (0 or 1): it must
+ * name a live entry and map to an active screen through fn_80271D8C (0 to 4; slot 1 in split mode
+ * 0 gives -1, which cannot index the rectangle table). The divisions are not checked, and
+ * coordinates are not clipped and can fall outside the rectangle. */
 Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index);
 /* Return the addresses of the view angles of the points record (0x24 into the entry with the
  * given index) and of the matrix at 0x3C (behaviour from their bodies). Like GetEntryMatrix they
@@ -165,9 +166,10 @@ Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index);
 Fn8040Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index);
 Fn8040Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index);
 /* Converts position, in coordinates from -1 to 1, to a point in the rectangle of the given
- * screen (behaviour from its body). screen must be from 0 to 4. Coordinates outside -1 to 1 give
- * points outside the rectangle; the scaled offsets are converted to int, so they and their sums
- * with the rectangle's origin must fit in an int. */
+ * screen (behaviour from its body). screen must be from 0 to 4. Coordinates are not clipped and
+ * can fall outside the rectangle (truncation can bring a point just outside back to the edge);
+ * the scaled offsets are converted to int, so they and their sums with the rectangle's origin
+ * must fit in an int. */
 UnkPoint_80272EDC fn_8000F4A0(const Fn8040Vector2 &position, int screen);
 }
 
