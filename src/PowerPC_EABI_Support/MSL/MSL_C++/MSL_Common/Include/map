@@ -47,14 +47,6 @@ typedef unsigned char __tree_color;
 const __tree_color __tree_black = 0;
 const __tree_color __tree_red = 1;
 
-/* These operations on the node links are shared across key and value types. The
- * rotation routines update root when rotating at the root of the tree. */
-extern "C" void fn_8000CD64(__tree_node_base *x, __tree_node_base *root);
-extern "C" __tree_color __tree_get_color(const __tree_node_base *n);
-extern "C" void __tree_set_color(__tree_node_base *n, __tree_color color);
-extern "C" void __tree_rotate_right(__tree_node_base *n, __tree_node_base *&root);
-extern "C" void __tree_rotate_left(__tree_node_base *n, __tree_node_base *&root);
-
 /* Matching workaround: the grouping and template parameter are inferred. The node
  * routines appear once in the executable. In ResourceManagerTask, defining them on
  * a non-template class puts the iterator increment next to Update instead of
@@ -66,6 +58,11 @@ template <class Node> struct __tree_ops {
 
     static void advance(Node *&x);
     static void unlink(Node *target, Node *root);
+    static void balance_after_insert(Node *x, Node *root);
+    static __tree_color get_color(const Node *n);
+    static void set_color(Node *n, __tree_color color);
+    static void rotate_right(Node *x, Node *&root);
+    static void rotate_left(Node *x, Node *&root);
 };
 
 /* Advance a live node to its successor. The rightmost node advances to the end marker. */
@@ -110,7 +107,7 @@ template <class Node> void __tree_ops<Node>::unlink(Node *target, Node *root) {
         isLeft = false;
     }
 
-    bool rebalance = __tree_get_color(splice) == __tree_black;
+    bool rebalance = get_color(splice) == __tree_black;
     if (splice != target) {
         /* Matching workaround: get the parent separately, then read it back from splice.
          * Nesting get_parent in set_parent emits a separate 12-byte getter. Reusing
@@ -137,7 +134,7 @@ template <class Node> void __tree_ops<Node>::unlink(Node *target, Node *root) {
             parent = splice;
         }
 
-        __tree_set_color(splice, __tree_get_color(target));
+        set_color(splice, get_color(target));
         if (root == target) {
             root = splice;
         }
@@ -149,67 +146,174 @@ template <class Node> void __tree_ops<Node>::unlink(Node *target, Node *root) {
      * out of the way. If both of the black sibling's children are black, pass the deficit
      * up to the parent. Otherwise rotate and recolour to restore the black height. */
     if (rebalance) {
-        while (child != root && (child == 0 || __tree_get_color(child) == __tree_black)) {
+        while (child != root && (child == 0 || get_color(child) == __tree_black)) {
             if (isLeft) {
                 Node *sibling = parent->right_;
-                if (__tree_get_color(sibling) == __tree_red) {
-                    __tree_set_color(sibling, __tree_black);
-                    __tree_set_color(parent, __tree_red);
-                    __tree_rotate_left(parent, root);
+                if (get_color(sibling) == __tree_red) {
+                    set_color(sibling, __tree_black);
+                    set_color(parent, __tree_red);
+                    rotate_left(parent, root);
                     sibling = parent->right_;
                 }
-                if ((sibling->left_ == 0 || __tree_get_color(sibling->left_) == __tree_black) &&
-                    (sibling->right_ == 0 || __tree_get_color(sibling->right_) == __tree_black)) {
-                    __tree_set_color(sibling, __tree_red);
+                if ((sibling->left_ == 0 || get_color(sibling->left_) == __tree_black) &&
+                    (sibling->right_ == 0 || get_color(sibling->right_) == __tree_black)) {
+                    set_color(sibling, __tree_red);
                     child = parent;
                     parent = get_parent(child);
                     isLeft = (child == __tree_left_link(parent));
                 } else {
-                    if (sibling->right_ == 0 || __tree_get_color(sibling->right_) == __tree_black) {
-                        __tree_set_color(sibling->left_, __tree_black);
-                        __tree_set_color(sibling, __tree_red);
-                        __tree_rotate_right(sibling, root);
+                    if (sibling->right_ == 0 || get_color(sibling->right_) == __tree_black) {
+                        set_color(sibling->left_, __tree_black);
+                        set_color(sibling, __tree_red);
+                        rotate_right(sibling, root);
                         sibling = parent->right_;
                     }
-                    __tree_set_color(sibling, __tree_get_color(parent));
-                    __tree_set_color(parent, __tree_black);
-                    __tree_set_color(sibling->right_, __tree_black);
-                    __tree_rotate_left(parent, root);
+                    set_color(sibling, get_color(parent));
+                    set_color(parent, __tree_black);
+                    set_color(sibling->right_, __tree_black);
+                    rotate_left(parent, root);
                     child = root;
                 }
             } else {
                 Node *sibling = parent->left_;
-                if (__tree_get_color(sibling) == __tree_red) {
-                    __tree_set_color(sibling, __tree_black);
-                    __tree_set_color(parent, __tree_red);
-                    __tree_rotate_right(parent, root);
+                if (get_color(sibling) == __tree_red) {
+                    set_color(sibling, __tree_black);
+                    set_color(parent, __tree_red);
+                    rotate_right(parent, root);
                     sibling = parent->left_;
                 }
-                if ((sibling->left_ == 0 || __tree_get_color(sibling->left_) == __tree_black) &&
-                    (sibling->right_ == 0 || __tree_get_color(sibling->right_) == __tree_black)) {
-                    __tree_set_color(sibling, __tree_red);
+                if ((sibling->left_ == 0 || get_color(sibling->left_) == __tree_black) &&
+                    (sibling->right_ == 0 || get_color(sibling->right_) == __tree_black)) {
+                    set_color(sibling, __tree_red);
                     child = parent;
                     parent = get_parent(child);
                     isLeft = (child == __tree_left_link(parent));
                 } else {
-                    if (sibling->left_ == 0 || __tree_get_color(sibling->left_) == __tree_black) {
-                        __tree_set_color(sibling->right_, __tree_black);
-                        __tree_set_color(sibling, __tree_red);
-                        __tree_rotate_left(sibling, root);
+                    if (sibling->left_ == 0 || get_color(sibling->left_) == __tree_black) {
+                        set_color(sibling->right_, __tree_black);
+                        set_color(sibling, __tree_red);
+                        rotate_left(sibling, root);
                         sibling = parent->left_;
                     }
-                    __tree_set_color(sibling, __tree_get_color(parent));
-                    __tree_set_color(parent, __tree_black);
-                    __tree_set_color(sibling->left_, __tree_black);
-                    __tree_rotate_right(parent, root);
+                    set_color(sibling, get_color(parent));
+                    set_color(parent, __tree_black);
+                    set_color(sibling->left_, __tree_black);
+                    rotate_right(parent, root);
                     child = root;
                 }
             }
         }
         if (child != 0) {
-            __tree_set_color(child, __tree_black);
+            set_color(child, __tree_black);
         }
     }
+}
+
+/* The caller has linked the new leaf x. A red parent and a red uncle can both be
+ * recoloured, moving the problem up to the grandparent. With a black or missing
+ * uncle, first straighten a bent path, then rotate the grandparent. The rotations
+ * update both the local root and the end marker's link. */
+template <class Node> void __tree_ops<Node>::balance_after_insert(Node *x, Node *root) {
+    set_color(x, __tree_red);
+    while (x != root && get_color(get_parent(x)) == __tree_red) {
+        /* Matching workaround: test the parent through the left-link accessor and
+         * reload the parent after checking the uncle. Caching the grandparent changes
+         * nine words in the 508-byte routine. Reusing parent to recolour it shortens
+         * the routine by eight bytes. Revisit with the original node accessors. */
+        Node *parent = get_parent(x);
+        if (parent == __tree_left_link(get_parent(parent))) {
+            Node *uncle = get_parent(parent)->right_;
+            if (uncle != 0 && get_color(uncle) == __tree_red) {
+                set_color(get_parent(x), __tree_black);
+                set_color(uncle, __tree_black);
+                x = get_parent(get_parent(x));
+                set_color(x, __tree_red);
+            } else {
+                if (x == get_parent(x)->right_) {
+                    x = get_parent(x);
+                    rotate_left(x, root);
+                }
+                set_color(get_parent(x), __tree_black);
+                set_color(get_parent(get_parent(x)), __tree_red);
+                rotate_right(get_parent(get_parent(x)), root);
+            }
+        } else {
+            Node *uncle = __tree_left_link(get_parent(parent));
+            if (uncle != 0 && get_color(uncle) == __tree_red) {
+                set_color(get_parent(x), __tree_black);
+                set_color(uncle, __tree_black);
+                x = get_parent(get_parent(x));
+                set_color(x, __tree_red);
+            } else {
+                if (x == __tree_left_link(get_parent(x))) {
+                    x = get_parent(x);
+                    rotate_right(x, root);
+                }
+                set_color(get_parent(x), __tree_black);
+                set_color(get_parent(get_parent(x)), __tree_red);
+                rotate_left(get_parent(get_parent(x)), root);
+            }
+        }
+    }
+    set_color(root, __tree_black);
+}
+
+template <class Node> __tree_color __tree_ops<Node>::get_color(const Node *n) {
+    return n->parent_ & 1;
+}
+
+template <class Node> void __tree_ops<Node>::set_color(Node *n, __tree_color color) {
+    if (color != 0) {
+        n->parent_ |= 1;
+    } else {
+        n->parent_ &= ~1UL;
+    }
+}
+
+/* Raise the left child of x. Its right subtree becomes the left subtree of x. */
+template <class Node> void __tree_ops<Node>::rotate_right(Node *x, Node *&root) {
+    Node *pivot = x->left_;
+    if (root == x) {
+        root = pivot;
+    }
+    x->left_ = pivot->right_;
+    if (pivot->right_ != 0) {
+        pivot->right_->set_parent(x);
+    }
+    /* Matching workaround: keep the parent load separate from set_parent and read
+     * it again for the link. Nesting both calls emits a getter and grows the rotation
+     * from 128 to 172 bytes. Reusing parent takes 124. Revisit with the accessors. */
+    Node *parent = get_parent(x);
+    pivot->set_parent(parent);
+    if (x == __tree_left_link(get_parent(x))) {
+        __tree_left_link(get_parent(x)) = pivot;
+    } else {
+        get_parent(x)->right_ = pivot;
+    }
+    pivot->right_ = x;
+    x->set_parent(pivot);
+}
+
+/* Raise the right child of x. Its left subtree becomes the right subtree of x. */
+template <class Node> void __tree_ops<Node>::rotate_left(Node *x, Node *&root) {
+    Node *pivot = x->right_;
+    if (root == x) {
+        root = pivot;
+    }
+    x->right_ = pivot->left_;
+    if (pivot->left_ != 0) {
+        pivot->left_->set_parent(x);
+    }
+    /* Matching workaround: as in rotate_right, read the parent again for the link. */
+    Node *parent = get_parent(x);
+    pivot->set_parent(parent);
+    if (x == __tree_left_link(get_parent(x))) {
+        __tree_left_link(get_parent(x)) = pivot;
+    } else {
+        get_parent(x)->right_ = pivot;
+    }
+    pivot->left_ = x;
+    x->set_parent(pivot);
 }
 
 template <class Key, class Value, class Compare, class Allocator> class __tree {
@@ -474,7 +578,7 @@ __tree<Key, Value, Compare, Allocator>::__insert_node(__tree_node_base *parent, 
     node *n = __node_alloc().allocate(1, 0);
     __alloc().construct(&n->value_, v);
     n->left_ = n->right_ = 0;
-    /* The original preserves the low bit of the new storage until fn_8000CD64 sets
+    /* The original preserves the low bit of the new storage until balance_after_insert sets
      * the colour to red. This assumes a target where the initial word can be read. */
     n->set_parent(parent);
     if (left) {
@@ -483,7 +587,7 @@ __tree<Key, Value, Compare, Allocator>::__insert_node(__tree_node_base *parent, 
         parent->right_ = n;
     }
     ++__size();
-    fn_8000CD64(n, root());
+    __tree_ops<__tree_node_base>::balance_after_insert(n, root());
     if (leftmost) {
         __begin() = n;
     }

@@ -32,9 +32,13 @@ template <class T1, class T2> struct pair {
     template <class U1, class U2> pair(const pair<U1, U2> &p);
 };
 
+/* Matching workaround: inline on the definition places the converting constructor
+ * after its caller's pair destructor in CameraFactory (USA (GUPE8P) 0x8000B884 and
+ * 0x8000BA24). Without it both copies follow the map constructors. An in-class
+ * definition makes the copies local. Revisit with the original MSL declarations. */
 template <class T1, class T2>
 template <class U1, class U2>
-pair<T1, T2>::pair(const pair<U1, U2> &p) : first(p.first), second(p.second) {}
+inline pair<T1, T2>::pair(const pair<U1, U2> &p) : first(p.first), second(p.second) {}
 
 template <class T1, class T2> inline pair<T1, T2> make_pair(T1 x, T2 y) {
     return pair<T1, T2>(x, y);
