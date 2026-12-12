@@ -91,8 +91,6 @@ Game/ResourceOneFile.cpp:
 Game/fn_80014D58.cpp:
 	.text       start:0x80014D58 end:0x80014DA0
 
-Game/fn_80014E04.cpp:
-	.text       start:0x80014E04 end:0x80014E50
 
 Game/fn_80014EC0.cpp:
 	.text       start:0x80014EC0 end:0x80014F14
@@ -157,8 +155,6 @@ Game/fn_8005A300.cpp:
 	.text       start:0x8005A3EC end:0x8005A5DC
 	.sbss       start:0x805EE8A8 end:0x805EE8B0
 
-Game/fn_8006127C.cpp:
-	.text       start:0x80061368 end:0x80061380
 
 Game/WeaponStickBase.cpp:
 	.text       start:0x8006795C end:0x80068B34
