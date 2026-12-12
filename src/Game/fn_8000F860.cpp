@@ -11,5 +11,4 @@ void fn_8000F860(Fn8040Vector2 *tangents, const Fn8040Vector2 *angles) {
     tangents->x = std::tan(0.5f * angles->x);
     tangents->y = std::tan(0.5f * angles->y);
 }
-
 }

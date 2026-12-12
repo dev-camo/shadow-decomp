@@ -56,7 +56,6 @@ void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Fn804
         fn_8000D988(manager, 0, sample.field_0x1C * lbl_805FAD38 / 32768.0f);
     }
 }
-
 }
 
 UnkCameraMotionSample_8000F9E8::UnkCameraMotionSample_8000F9E8() {}
@@ -205,5 +204,4 @@ void fn_8000F8B4(UnkCameraChunk_8000F8B4 *chunk) {
     SwapBytes4(&data->field_0x20);
     SwapBytes4(&data->field_0x2C);
 }
-
 }
