@@ -1,8 +1,7 @@
 /* RenderWare GameCube rasters: the raster plugin data, mip level sizes and strides, conversion
  * between linear pixels and GX texture tiles, locking and unlocking rasters and their palettes,
  * choosing a raster's GX texture format, creating and destroying rasters, setting a texture's
- * raster, sub rasters, and copying the frame buffer into a camera texture. The original file name
- * is unknown. */
+ * raster and sub rasters. The original file name is unknown. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
@@ -19,52 +18,6 @@ RwInt32 lbl_805F1658;
 
 /* The raster plugin data of a raster's parent */
 #define RASTEREXT(raster) RWPLUGINOFFSET(RwGameCubeRasterExt, (raster)->parent, lbl_805F1658)
-
-/* Copies the frame buffer behind a sub raster of a camera texture into the texture, halved with a
- * box filter when halve is set */
-void fn_804951B8(RwRaster *raster, RwBool halve) {
-    RwRaster *parent = raster->parent;
-    RwGameCubeRasterExt *rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, parent, lbl_805F1658);
-    RwInt32 offset;
-
-    GXSetCopyFilter(GX_FALSE, NULL, GX_FALSE, NULL);
-    if (halve) {
-        GXSetTexCopySrc(raster->nOffsetX * 2, raster->nOffsetY * 2, raster->width * 2,
-                        raster->height * 2);
-    } else {
-        GXSetTexCopySrc(raster->nOffsetX, raster->nOffsetY, raster->width, raster->height);
-    }
-    GXSetTexCopyDst(parent->width, parent->height, rasterExt->texFormat, halve);
-
-    /* The offset of the sub raster's first tile */
-    switch (parent->depth) {
-    case 4:
-        offset = ((raster->nOffsetX << 3) + ((parent->width + 7) & ~7) * raster->nOffsetY) >> 1;
-        break;
-    case 8:
-        offset = (raster->nOffsetX << 2) + ((parent->width + 7) & ~7) * raster->nOffsetY;
-        break;
-    case 16:
-        offset = ((raster->nOffsetX << 2) + ((parent->width + 3) & ~3) * raster->nOffsetY) << 1;
-        break;
-    case 32:
-        offset = ((raster->nOffsetX << 2) + ((parent->width + 3) & ~3) * raster->nOffsetY) << 2;
-        break;
-    case 24:
-    default:
-        RWERRORCORE((E_RW_INVRASTERDEPTH));
-        return;
-    }
-
-    GXCopyTex(rasterExt->texels + offset, lbl_805F15E0);
-    GXPixModeSync();
-    GXSetCopyFilter(lbl_805F164C->aa, lbl_805F164C->sample_pattern, GX_TRUE, lbl_805F164C->vfilter);
-    if (rasterExt->texRegion != NULL) {
-        GXInvalidateTexRegion(rasterExt->texRegion);
-    } else {
-        GXInvalidateTexAll();
-    }
-}
 
 /* Waits for the queued frames to be shown, then gives the shown external frame buffer and the
  * one the next frame is copied to */

@@ -6999,17 +6999,17 @@ rw/fn_80491AB4.c:
 	.sdata2     start:0x805FB3A8 end:0x805FB3B0
 
 rw/fn_804939DC.c:
-	.text       start:0x804939DC end:0x804951B8
+	.text       start:0x804939DC end:0x804953C0
 	.rodata     start:0x8051C2E8 end:0x8051C3C0
-	.data       start:0x8056E348 end:0x8056E484
+	.data       start:0x8056E348 end:0x8056E4F8
 	.bss        start:0x805E3178 end:0x805E3210
 	.sdata      start:0x805EDF28 end:0x805EDF40
 	.sbss       start:0x805F15E0 end:0x805F1658
 	.sdata2     start:0x805FB3B0 end:0x805FB3D0
 
-rw/fn_804951B8.c:
-	.text       start:0x804951B8 end:0x80497198
-	.data       start:0x8056E484 end:0x8056E958
+rw/fn_804953C0.c:
+	.text       start:0x804953C0 end:0x80497198
+	.data       start:0x8056E4F8 end:0x8056E958
 	.sdata      start:0x805EDF40 end:0x805EDF48
 	.sbss       start:0x805F1658 end:0x805F1660
 
