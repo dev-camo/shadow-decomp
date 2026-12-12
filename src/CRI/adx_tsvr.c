@@ -5,8 +5,8 @@
  * Source from the RE4 GameCube decompilation. Here the handle's extra field xc0 (see adx_t.h) is
  * compared with the decoded data length in the server step and in the end-of-sector callback.
  *
- * Not yet matching: adxt_ExecHndl differs in 22 words and adxt_nlp_trap_entry in 2, all register
- * numbers. */
+ * The playing and preparation helpers follow the ADXT state handlers in Sonic Heroes and
+ * Street Fighter III: 3rd Strike. Their exact boundaries here are inferred. */
 #include <string.h>
 
 #include "CRI/adx.h"
@@ -25,83 +25,92 @@ void adxt_eos_entry(void *obj);
 void adxt_trap_entry(void *obj);
 void adxt_trap_entry_lps(void *obj);
 
-/* Per-handle server step (every ADXT_ExecServer): PLAYING -> PLAYEND_WAIT when the decoder has
- * ended and less than 64 bytes are left in every output ring; DECINFO parses the header
- * (adxt_stat_decinfo); PREP starts the renderer once enough PCM is buffered (or the stream is
- * already over, padding the rings with silence); PLAYEND_WAIT -> PLAYEND when the renderer has
- * drained. Then terminates the decoder's supply at the stream end (mode 0/1 file, 2 memory) and
- * turns stream and scheduler errors into ADXT_ISTAT_ERROR with errcode -1. */
-void adxt_ExecHndl(ADXT adxt) {
+/* Once decoding ends, stop transfers when every output channel has fewer than 64 bytes
+ * left. The renderer then drains in ADXT_ISTAT_PLAYEND_WAIT. */
+static inline void adxt_stat_playing(ADXT adxt) {
     Sint32 nch;
     Sint32 i;
-    Sint32 j;
-    SJ sj;
-    Sint32 nbyte;
-    ADXSJD sjd;
-    AXRNA rna;
-    Sint32 ndata;
-    Sint32 nroom;
-    SJCK ck;
-    Sint32 lim;
-    Sint32 n2;
 
+    if (adxt->lpsw == 0 && ADXSJD_GetDecDtLen(adxt->sjd) >= adxt->xc0) {
+        ADXSJD_SetTrapNumSmpl(adxt->sjd, -1);
+    }
+    if (ADXSJD_GetStat(adxt->sjd) == ADXSJD_STAT_END) {
+        nch = ADXSJD_GetNumChan(adxt->sjd);
+        adxt_dbg_nch = nch;
+        for (i = 0; i < nch; i++) {
+            adxt_dbg_ndt = SJ_GetNumData(adxt->sjo[i], SJ_CK_DATA);
+            if (adxt_dbg_ndt >= 0x40) {
+                break;
+            }
+        }
+        if (i == nch) {
+            ADXRNA_SetTransSw(adxt->rna, 0);
+            adxt->stat = ADXT_ISTAT_PLAYEND_WAIT;
+        }
+    }
+}
+
+/* Mark playback ready once the renderer has enough samples, has at most one block free
+ * or the decoder has finished. At decoder end, pad each channel with silence. */
+static inline void adxt_stat_prep(ADXT adxt) {
+    AXRNA rna;
+    ADXSJD sjd;
+    Sint32 bufferedSamples;
+    Sint32 freeSamples;
+    Sint32 nch;
+    Sint32 i;
+    Sint32 silenceBytes;
+    SJ sj;
+    SJCK ck;
+    Sint32 threshold;
+    Sint32 twiceMaxSamples;
+
+    rna = adxt->rna;
+    sjd = adxt->sjd;
+    bufferedSamples = ADXRNA_GetNumData(rna);
+    freeSamples = ADXRNA_GetNumRoom(rna);
+    twiceMaxSamples = adxt->maxdecsmpl * 2;
+    if (twiceMaxSamples < 0x4000) {
+        threshold = twiceMaxSamples;
+    } else {
+        threshold = 0x4000;
+    }
+    if (bufferedSamples >= threshold || freeSamples <= ADXSJD_GetBlkSmpl(sjd) ||
+        ADXSJD_GetStat(adxt->sjd) == ADXSJD_STAT_END) {
+        if (adxt->pausesw == 0) {
+            if (adxt->x72 == 0) {
+                ADXRNA_SetPlaySw(rna, 1);
+                adxt->x9c = 0;
+                adxt->startvsync = adxt_vsync_cnt;
+            }
+            adxt->stat = ADXT_ISTAT_PLAYING;
+        }
+        adxt->x71 = 1;
+    }
+    if (ADXSJD_GetStat(adxt->sjd) == ADXSJD_STAT_END) {
+        nch = ADXT_GetNumChan(adxt);
+        silenceBytes = adxt->maxdecsmpl * nch * 2;
+        for (i = 0; i < nch; i++) {
+            sj = adxt->sjo[i];
+            SJ_GetChunk(sj, SJ_CK_FREE, silenceBytes, &ck);
+            memset(ck.data, 0, ck.len);
+            SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+        }
+    }
+}
+
+/* Run one playback state, then handle stream completion and read errors. */
+void adxt_ExecHndl(ADXT adxt) {
     if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080842 adxt_ExecHndl: parameter error");
         return;
     }
     if (adxt->stat == ADXT_ISTAT_PLAYING) {
-        if (adxt->lpsw == 0 && ADXSJD_GetDecDtLen(adxt->sjd) >= adxt->xc0) {
-            ADXSJD_SetTrapNumSmpl(adxt->sjd, -1);
-        }
-        if (ADXSJD_GetStat(adxt->sjd) == ADXSJD_STAT_END) {
-            nch = ADXSJD_GetNumChan(adxt->sjd);
-            adxt_dbg_nch = nch;
-            for (i = 0; i < nch; i++) {
-                adxt_dbg_ndt = SJ_GetNumData(adxt->sjo[i], SJ_CK_DATA);
-                if (adxt_dbg_ndt >= 0x40) {
-                    break;
-                }
-            }
-            if (i == nch) {
-                ADXRNA_SetTransSw(adxt->rna, 0);
-                adxt->stat = ADXT_ISTAT_PLAYEND_WAIT;
-            }
-        }
+        adxt_stat_playing(adxt);
     } else if (adxt->stat == ADXT_ISTAT_DECINFO) {
         adxt_stat_decinfo(adxt);
     } else if (adxt->stat == ADXT_ISTAT_PREP) {
-        rna = adxt->rna;
-        sjd = adxt->sjd;
-        ndata = ADXRNA_GetNumData(rna);
-        nroom = ADXRNA_GetNumRoom(rna);
-        n2 = adxt->maxdecsmpl * 2;
-        if (n2 < 0x4000) {
-            lim = n2;
-        } else {
-            lim = 0x4000;
-        }
-        if (ndata >= lim || nroom <= ADXSJD_GetBlkSmpl(sjd) ||
-            ADXSJD_GetStat(adxt->sjd) == ADXSJD_STAT_END) {
-            if (adxt->pausesw == 0) {
-                if (adxt->x72 == 0) {
-                    ADXRNA_SetPlaySw(rna, 1);
-                    adxt->x9c = 0;
-                    adxt->startvsync = adxt_vsync_cnt;
-                }
-                adxt->stat = ADXT_ISTAT_PLAYING;
-            }
-            adxt->x71 = 1;
-        }
-        if (ADXSJD_GetStat(adxt->sjd) == ADXSJD_STAT_END) {
-            nch = ADXT_GetNumChan(adxt);
-            nbyte = adxt->maxdecsmpl * nch * 2;
-            for (j = 0; j < nch; j++) {
-                sj = adxt->sjo[j];
-                SJ_GetChunk(sj, SJ_CK_FREE, nbyte, &ck);
-                memset(ck.data, 0, ck.len);
-                SJ_PutChunk(sj, SJ_CK_DATA, &ck);
-            }
-        }
+        adxt_stat_prep(adxt);
     } else if (adxt->stat == ADXT_ISTAT_PLAYEND_WAIT) {
         adxt_dbg_rna_ndata = ADXRNA_GetNumData(adxt->rna);
         if (ADXRNA_GetNumData(adxt->rna) <= 0) {
@@ -256,8 +265,9 @@ static void adxt_stat_decinfo(ADXT adxt) {
     }
 }
 
-/* Non-loop end trap: with the link switch on, look for a following ADX file behind the footer
- * (its info code) and restart the decoder on it. */
+/* With linking enabled, look for the following ADX header in either input chunk and
+ * restart the decoder on it. The footer length must fit in the first chunk. The scanner
+ * writes signed 16-bit offsets, while SJ_SplitChunk takes a 32-bit byte count. */
 void adxt_nlp_trap_entry(void *obj) {
     ADXT adxt;
     ADXSJD sjd;
@@ -266,12 +276,12 @@ void adxt_nlp_trap_entry(void *obj) {
     SJCK ck3;
     SJCK ck2;
     SJCK ck4;
-    Sint16 ofst;
-    Sint16 ofst2;
-    Sint32 ofst1;
-    Sint32 n1;
-    Sint32 n2;
-    Sint32 ofst3;
+    Sint16 offset;
+    Sint16 secondOffset;
+    Sint32 firstSkip;
+    Sint32 firstResult;
+    Sint32 secondResult;
+    Sint32 secondSkip;
 
     adxt = obj;
     sjd = adxt->sjd;
@@ -279,42 +289,41 @@ void adxt_nlp_trap_entry(void *obj) {
     if (adxt->lnksw == 0) {
         return;
     }
-    ofst2 = 0;
+    secondOffset = 0;
     SJ_GetChunk(sji, SJ_CK_DATA, 0x7FFFFFFF, &ck);
     SJ_GetChunk(sji, SJ_CK_DATA, 0x7FFFFFFF, &ck2);
-    if (ADX_DecodeFooter(ck.data, ck.len, &ofst) != 0) {
+    if (ADX_DecodeFooter(ck.data, ck.len, &offset) != 0) {
         ADXT_SetLnkSw(adxt, 0);
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
         return;
     }
-    ofst1 = ofst;
-    n1 = ADX_ScanInfoCode(ck.data + ofst1, ck.len - ofst1, &ofst);
-    if (n1 == 0) {
-        n2 = -1;
+    firstSkip = offset;
+    firstResult = ADX_ScanInfoCode(ck.data + firstSkip, ck.len - firstSkip, &offset);
+    if (firstResult == 0) {
+        secondResult = -1;
     } else {
-        n2 = ADX_ScanInfoCode(ck2.data, ck2.len, &ofst2);
+        secondResult = ADX_ScanInfoCode(ck2.data, ck2.len, &secondOffset);
     }
-    ofst1 += ofst;
-    /* Matching workaround: ofst3, a separate copy of ofst2. Using ofst2 directly leaves
-     * adxt_nlp_trap_entry one `mr` short (186 instead of 187 instructions, 120 words differ from
-     * the original). The original keeps an extra copy of the second scan offset. Revisit when its
-     * real variable or widening is found. */
-    ofst3 = ofst2;
-    if (n1 != 0 && n2 != 0) {
+    firstSkip += offset;
+    /* Matching workaround: capture the second split position here. Reading the 16-bit
+     * offset at the split instead shortens the function from 187 to 186 instructions.
+     * Revisit if the original chunk handling is recovered. */
+    secondSkip = secondOffset;
+    if (firstResult != 0 && secondResult != 0) {
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
         ADXT_SetLnkSw(adxt, 0);
         return;
     }
-    if (n1 == 0) {
+    if (firstResult == 0) {
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
-        SJ_SplitChunk(&ck, ofst1, &ck, &ck3);
+        SJ_SplitChunk(&ck, firstSkip, &ck, &ck3);
         SJ_PutChunk(sji, SJ_CK_FREE, &ck);
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck3);
     } else {
         SJ_PutChunk(sji, SJ_CK_FREE, &ck);
-        SJ_SplitChunk(&ck2, ofst3, &ck2, &ck4);
+        SJ_SplitChunk(&ck2, secondSkip, &ck2, &ck4);
         SJ_PutChunk(sji, SJ_CK_FREE, &ck2);
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck4);
     }

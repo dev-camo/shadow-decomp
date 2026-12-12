@@ -5620,6 +5620,8 @@ config.libs = [
                     "-inline auto,deferred",
                 ],
             ),
+            # adxt_nlp_trap_entry differs in two of 187 words. The first scan offset is
+            # loaded and added in r0 instead of r4. The other six functions and data match.
             Object(
                 NonMatching,
                 "CRI/adx_tsvr.c",
