@@ -19,7 +19,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkObject_8003A52C.h"
+#include "Game/TBlockManage.h"
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -254,7 +254,7 @@ void ManagerTask::Update(float dt) {
         break;
     case 2:
         if (m_counter == 1) {
-            UnkObject_8003A52C *object = lbl_8051CE88[0];
+            TBlockManage *object = lbl_8051CE88[0];
 
             if (object != 0) {
                 fn_8003A52C(object);
@@ -267,7 +267,7 @@ void ManagerTask::Update(float dt) {
         break;
     case 3: {
         boost::shared_ptr<Player::Player> user = m_user.lock();
-        UnkObject_8003A52C *object = lbl_8051CE88[0];
+        TBlockManage *object = lbl_8051CE88[0];
 
         /* Matching workaround: the original evaluates both tests and combines them with a bitwise
          * or (0x80129810); the logical || form branches between them instead (9 of 214 instructions

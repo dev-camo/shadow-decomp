@@ -6,27 +6,11 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkObject_8003A52C.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
-
-#if defined(VERSION_GUPE8P)
-/* TBlockManage (class name from RTTI; inherits Task at +0x0 and HandleUser at +0x28).
- * Recovered view covering the fields checked by TStageInitalizeTask::fn_80176FE8. */
-class TBlockManage : public Task, public HandleUser {
-  public:
-    /* 0x030 */ u8 field_0x30[0x40 - 0x30];
-    /* 0x040 */ s32 field_0x40;
-    /* 0x044 */ u8 field_0x44[0x978 - 0x44];
-    /* 0x978 */ u8 field_0x978;
-    /* 0x979 */ u8 field_0x979;
-};
-CHECK_OFFSETOF(TBlockManage, field_0x40, 0x40);
-CHECK_OFFSETOF(TBlockManage, field_0x978, 0x978);
-CHECK_OFFSETOF(TBlockManage, field_0x979, 0x979);
-#endif
 
 extern "C" {
 /* External helpers (signatures inferred from call sites and callee bodies). */
@@ -35,12 +19,8 @@ void fn_802BEB90(void);
 const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 void fn_800B7E44(s32 playerId);
 void fn_800AD298(s32 charId, s32 playerIdx, s32 unk);
-void fn_8003ACA8(UnkObject_8003A52C *object, const Fn8040Vector3 *pos);
+void fn_8003ACA8(TBlockManage *object, const Fn8040Vector3 *pos);
 void fn_800452F8(bool enable);
-#if defined(VERSION_GUPE8P)
-UnkHandle_80039ED4 fn_80021C80(int index);
-HandleUser *fn_80045A98(const UnkHandle_80039ED4 &handle);
-#endif
 }
 
 const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
@@ -117,7 +97,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
     UnkHandle_80039ED4 handle = fn_80021C80(0);
     TBlockManage *block = dynamic_cast<TBlockManage *>(fn_80045A98(handle));
 #else
-    UnkObject_8003A52C *block = lbl_8051CE88[0];
+    TBlockManage *block = lbl_8051CE88[0];
 #endif
     if (block != 0 && block->field_0x979 != 0 &&
         (block->field_0x978 | (block->field_0x40 != 0)) == 0) {

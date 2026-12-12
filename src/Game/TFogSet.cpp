@@ -5,7 +5,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkObject_8003A52C.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003A840.h"
 #include "rw/rwcore.h"
@@ -158,7 +158,7 @@ UnkFogData_8016A4C8 *fn_8016A4C8() {
 }
 
 void TFogSet::fn_8016A3A4(u8 *active) {
-    UnkObject_8003A52C *object = lbl_8051CE88[field_0x28];
+    TBlockManage *object = lbl_8051CE88[field_0x28];
     /* Original behaviour: with no object this returns before writing active, and Update then reads
      * its uninitialised buffer. */
     if (object == 0) {

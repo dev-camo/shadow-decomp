@@ -5,7 +5,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Player.h"
-#include "Game/UnkObject_8003A52C.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/weak_ptr.hpp"
@@ -60,7 +60,7 @@ void BlockChange::ProcessHits(float) {
                     Player::Player *player = dynamic_cast<Player::Player *>(charInfo.get());
 
                     if (player != 0 && player->field_0x54 >= 0) {
-                        UnkObject_8003A52C *object = lbl_8051CE88[player->field_0x54];
+                        TBlockManage *object = lbl_8051CE88[player->field_0x54];
 
                         if (object != 0) {
                             for (int i = 0; i < 4; i++) {
