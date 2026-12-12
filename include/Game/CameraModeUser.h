@@ -575,8 +575,9 @@ CHECK_SIZEOF(UnkCameraChunk_8000F8B4, 0x8);
  * words of the record it points to (behaviour from its body). */
 void fn_8000F8B4(UnkCameraChunk_8000F8B4 *chunk);
 /* Read the track at time into value (fn_80011A34 a float, fn_8001188C an integer) and return
- * nonzero when time lies within the track's range after its range mode is applied (behaviour from
- * their bodies). A nonzero result does not guarantee a write: an unsupported interpolation type
+ * nonzero when time lies within the track's range after its range mode is applied, except that the
+ * integer reader returns 0 for type 4 when bit 0x10 of the track's first word is clear (behaviour
+ * from their bodies). A nonzero result does not guarantee a write: an unsupported interpolation type
  * returns 1 without storing (USA (GUPE8P) 0x80011B3C to 0x80011B68; 0x800119A0 to 0x80011A20 in
  * the integer reader). The track must point to valid key storage. */
 int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time);
