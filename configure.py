@@ -5993,7 +5993,7 @@ config.libs = [
                 ],
             ),
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_tim.c",
                 extra_cflags=[
                     "-sdata 0",

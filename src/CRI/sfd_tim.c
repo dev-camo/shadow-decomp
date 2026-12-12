@@ -2,13 +2,8 @@
  * driven, selected by cond 0xF), frame display decisions against that clock, timecode conversion
  * and the per-handle timing work initialisation.
  *
- * Source from the RE4 GameCube decompilation of the same file. The static helpers inlined into
- * other functions are kept in the object but are not in the executable.
- *
- * The clock-source table is read through the handle's con member (the same memory as the timing
- * work), as the original indexes it inside SFD_OBJ.
- *
- * Not yet matching: SFTIM_IsGetFrmTime differs in 6 words (register numbers only). */
+ * Source from the RE4 GameCube decompilation of the same file. The clock-source table
+ * starts at offset 0xD30 in SFD_OBJ, at the start of the player's timing work. */
 #include "CRI/cri_xpt.h"
 #include "CRI/sfd.h"
 #include "CRI/uty.h"
@@ -94,17 +89,21 @@ static Float32 sftim_ConstOrder(Sint32 v) {
     return (Float32)v;
 }
 
-/* Frame display decision: with an integer clock (unit 1: no clock / vsync count) compares the frame
- * time with the vsync counter; with a real clock compares in 1/10000 s, offset by the audio-video
- * adjustment cond 44, with a tolerance of cond 46 and the last decision history (x2bc/x2c4/x2c8).
- * TRUE = the frame is due now. */
+/* TRUE when the frame is due. With a clock unit of 1, a count of -2 or a negative
+ * vsync counter makes the frame due immediately. Otherwise that clock compares the
+ * frame time against the vsync counter.
+ *
+ * Other clock units use the adjustment in cond[44] and compare in 1/10000 s. Mode 1
+ * in cond[15] compares directly. The other modes use cond[46] and the decision history.
+ * The player must be live. The adjusted clock needs a stable positive refresh rate
+ * from SFTIM_Init and nonzero frame and clock time scales. The adjustment product and
+ * adjusted count must fit in Sint32. */
 static inline Bool sftim_IsGetFrmTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
     SFTIM tim;
     SFTIM_LIB *lib;
     Sint32 ncount;
     Sint32 tscale;
     Sint32 adj;
-    Sint32 vrate;
     Sint32 cnt;
     Sint32 fast;
     Float32 tol;
@@ -132,8 +131,7 @@ static inline Bool sftim_IsGetFrmTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
             }
         }
     } else {
-        vrate = lib->vrate;
-        ncount += tscale * adj / vrate;
+        ncount += tscale * adj / lib->vrate;
         ft = 10000.0f * (Float32)ftime / (Float32)tunit;
         ct = 10000.0f * (Float32)ncount / (Float32)tscale;
         if (sfd->cond[15] != 1) {
@@ -151,7 +149,7 @@ static inline Bool sftim_IsGetFrmTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
             } else {
                 cnt = tim->x2bc;
                 fast = 0;
-                if (vrate == 59940 && sfd->vid.picrate <= 2 && tim->speed == 1000) {
+                if (lib->vrate == 59940 && sfd->vid.picrate <= 2 && tim->speed == 1000) {
                     fast = 1;
                 }
                 if (cnt <= (fast != 0)) {
@@ -176,7 +174,7 @@ static inline Bool sftim_IsGetFrmTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
     return ret;
 }
 
-/* the force flag is tested here, not in the helper: this function returns TRUE directly */
+/* The force flag bypasses the timing checks and the decision history update. */
 Bool SFTIM_IsGetFrmTimeTunit(SFD sfd, Sint32 ftime, Sint32 tunit) {
     if (sfd->cond[14] != 0) {
         return TRUE;
@@ -184,8 +182,8 @@ Bool SFTIM_IsGetFrmTimeTunit(SFD sfd, Sint32 ftime, Sint32 tunit) {
     return sftim_IsGetFrmTime(sfd, ftime, tunit);
 }
 
-/* Whether the decoded frame described by `inf` should be handed to the application now (the manual
- * video output's GetRead); FALSE for a 0 frame. */
+/* The manual video output's GetRead passes the decoded frame information here.
+ * A null frame pointer returns FALSE even when cond[14] forces display. */
 Bool SFTIM_IsGetFrmTime(SFD sfd, SFD_VFRM_INF *inf) {
     if (inf == 0) {
         return FALSE;
@@ -397,8 +395,8 @@ Sint32 SFD_SetUsrIsSkipFn(SFD sfd, SFTIM_ISSKIPFN fn) {
     return 0;
 }
 
-/* the handle is in a state whose clock runs (playing / paused-playing, 4 or 6); otherwise the
- * time is reported as -1/1 */
+/* Accept PLAYING and PLAYEND, including their negative error states.
+ * All other states report -1/1. */
 Bool SFTIM_ChkRegularTime(SFD sfd, Sint32 *ncount, Sint32 *tscale) {
     Sint32 stat;
 
@@ -593,8 +591,7 @@ static Bool sftim_ChkStagnant(SFD sfd) {
     return FALSE;
 }
 
-/* Whether the clock has stopped advancing for longer than allowed (error 0xFF000222); ends the
- * play. */
+/* Report error 0xFF000222 if the clock has stopped advancing for too long. */
 Bool SFTIM_IsStagnant(SFD sfd) {
     if (sftim_ChkStagnant(sfd)) {
         SFLIB_SetErr(sfd, 0xFF000222);

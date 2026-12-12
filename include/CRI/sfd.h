@@ -162,10 +162,9 @@ typedef struct {
      * thread: SFD_VbIn runs as an SVM vsync server (the MW player registers MWSFSVR_VsyncThrdProc
      * with MWSFSVM_EntryIdVfunc), i.e. on the ADXM vsync thread; there sftim_VbInHn updates vcnt
      * and chg_base, and ext_last through clock source 5 (sftim_GetTimeExtClock), while the server
-     * step reads them. Without the qualifiers only sfd_tim.o changes (measured):
-     * SFTIM_IsGetFrmTimeTunit, sftim_GetTimeExtClock and SFTIM_IsStagnant stop matching
-     * (SFTIM_IsGetFrmTimeTunit drops a reload of vcnt) and SFTIM_IsGetFrmTime moves further from
-     * the original. Revisit if the original declaration of the work record is found. */
+     * step reads them. Removing all three qualifiers shortens SFTIM_IsGetFrmTimeTunit,
+     * SFTIM_IsGetFrmTime and sftim_GetTimeExtClock by one instruction each and changes
+     * SFTIM_IsStagnant. Revisit if the original work record declaration is found. */
     volatile Sint32 vcnt;     /* 0x2CC (-1) vsync count while requested */
     volatile Sint32 chg_base; /* 0x2D0 clock at the last time change */
     SFTIM_FN extfn;           /* 0x2D4 external clock (SFD_SetExtClockFn) */
