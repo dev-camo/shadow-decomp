@@ -203,7 +203,7 @@ void DebugDisp::Update(float) {
 
 /* The allocation is not checked: a failed allocation passes null to the loader functions. */
 void DebugDisp::LoadModels() {
-    UnkFile_8004CFB0 *file = new UnkFile_8004CFB0("DebugModels.one", 0);
+    UnkFile_8004CFB0 *file = new UnkFile_8004CFB0("DebugModels.one", NULL);
     int index;
 
     index = fn_8004C910(file, "sphere_model.dff");

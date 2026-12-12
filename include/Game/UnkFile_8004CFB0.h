@@ -7,6 +7,11 @@
 struct RpClump;
 struct RtDict;
 struct RwTexDictionary;
+namespace Sonicteam {
+namespace System {
+class IHeap;
+}
+} // namespace Sonicteam
 
 /* The header of a loaded .one archive (placeholder name): the word at 0x10 is the number of
  * entries (fn_8004CA28 bounds the index with it). Only that word is mapped. */
@@ -26,11 +31,11 @@ CHECK_SIZEOF(UnkArchiveHeader_8004CFB0, 0x14);
 class UnkFile_8004CFB0 {
   public:
     /* Clears selected fields: the first byte of the name at 0x0, the eight bytes at 0x2C and the
-     * eight at 0x38, the words at 0x34 and 0x54 and the bytes at 0x44 and 0x50. It stores mode at
+     * eight at 0x38, the words at 0x34 and 0x54 and the bytes at 0x44 and 0x50. It stores heap at
      * 0x40 and, when name is not null, opens the file (fn_8004CDF4); with a null name, bytes 0x1 to
      * 0x2B stay uninitialized (behaviour from its body, 0x8004CFB0 in USA). The parameter names
-     * are inferred; the known callers pass 0 as mode. */
-    UnkFile_8004CFB0(const char *name, int mode);
+     * are inferred; the known callers pass a null heap. */
+    UnkFile_8004CFB0(const char *name, Sonicteam::System::IHeap *heap);
     /* Releases the file (fn_8004CB20). */
     ~UnkFile_8004CFB0();
 
@@ -40,7 +45,10 @@ class UnkFile_8004CFB0 {
     /* 0x2C */ u8 field_0x2C[0x34 - 0x2C];
     /* 0x34 */ UnkArchiveHeader_8004CFB0 *m_header;
     /* 0x38 */ u8 field_0x38[0x40 - 0x38];
-    /* 0x40 */ int field_0x40;
+    /* The heap the file's buffers go back to, or null for the default free (fn_80049B34). The
+     * release function that the destructor calls (USA 0x8004CB20) passes each buffer to slot
+     * 0x18 of its vtable, which is IHeap::Free (the type is inferred from that call). */
+    /* 0x40 */ Sonicteam::System::IHeap *m_heap;
     /* 0x44 */ u8 field_0x44[0x58 - 0x44];
 };
 CHECK_SIZEOF(UnkFile_8004CFB0, 0x58);

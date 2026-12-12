@@ -23,16 +23,16 @@ class NpcNameDisplay : public Task, public TPjsCsd {
   public:
     /* Constructs the task under parent, stores the instance, starts loading the project of
      * character (StartLoad), creates a draw layer on fn_80046178()->m_levels[14] with a raw
-     * `this` draw callback and registers the task with UnkManagerSingleton_80014B90::Instance() as "NpcName". Requires
-     * fn_80046178(), fn_8003F8D4(), fn_800371D8() and UnkManagerSingleton_80014B90::Instance() to be live, the layer that
+     * `this` draw callback and registers the task with the 0x80014B90 manager as "NpcName".
+     * Requires fn_80046178(), fn_8003F8D4() and fn_800371D8() to be live, the layer that
      * fn_8004E24C returns to be non-null (the callback is stored through it without a check),
      * and character to be 1 to 12 (fn_80204240). The draw callback reads m_state, which is set
      * before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
-    /* Forgets the instance when it is this one and unregisters the task from UnkManagerSingleton_80014B90::Instance(), then
-     * releases this task's reference to the layer. The layer's callback holds the raw `this`, so
-     * nothing may draw the layer once the task is destroyed; nothing cancels a load still queued
-     * either (see StartLoad). */
+    /* Forgets the instance when it is this one and unregisters the task from the 0x80014B90
+     * manager, then releases this task's reference to the layer. The layer's callback holds the
+     * raw `this`, so nothing may draw the layer once the task is destroyed; nothing cancels a load
+     * still queued either (see StartLoad). */
     virtual ~NpcNameDisplay();
 
     /* Once the project has loaded (state 2): marks the task finished (m_flags |= 1) when

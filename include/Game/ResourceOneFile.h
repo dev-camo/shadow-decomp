@@ -70,17 +70,17 @@ struct UnkResourceOneFileRecord {
         TYPE_NONE = 0,
         TYPE_BON_BOP = 1, /* a pack: packId */
         TYPE_MTN_MTP = 2, /* motionId */
-        TYPE_DFF = 3,     /* clump */
-        TYPE_TXD = 4,     /* textures */
-        TYPE_UVA = 5,     /* uvAnimations */
+        TYPE_DFF = 3,     /* data is an RpClump */
+        TYPE_TXD = 4,     /* data is an RwTexDictionary */
+        TYPE_UVA = 5,     /* data is an RtDict of UV animations */
         TYPE_PTB_CCL = 6, /* data and table */
         TYPE_SNB = 7,
         TYPE_ADB = 8, /* data and node */
         TYPE_EFD = 9
     };
 
-    /* Clears the name and every word (a weak copy at 0x80014550, after the loader that first
-     * uses it). */
+    /* Makes the name empty (only its first byte is written) and clears every word (a weak copy
+     * at 0x80014550, after the loader that first uses it). */
     UnkResourceOneFileRecord() {
         strcpy(name, "");
         data = NULL;
@@ -93,13 +93,7 @@ struct UnkResourceOneFileRecord {
     }
 
     /* 0x00 */ char name[0x20];
-    /* The file's loaded data, under the type its kind gives it. */
-    union {
-        /* 0x20 */ void *data;
-        RpClump *clump;
-        RwTexDictionary *textures;
-        RtDict *uvAnimations;
-    };
+    /* 0x20 */ void *data; /* the file's loaded data; its type follows from type */
     /* 0x24 */ UnkManagerNode_80013BC4 *node;
     /* 0x28 */ UnkTable_8040E61C *table;
     /* 0x2C */ u32 type;
@@ -134,8 +128,12 @@ class ResourceOneFile : public Resource {
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
+    /* The records and their count. Neither the constructor nor a LoadFiles that fails before
+     * the allocation sets them, and UnloadFiles frees the records and nulls the pointer but
+     * leaves the count. The name lookups and UnloadFiles read the records whenever the count is
+     * positive, so they are only safe after a load that allocated them and before an unload. */
     /* 0x14 */ UnkResourceOneFileRecord *field_0x14;
-    /* 0x18 */ int field_0x18; /* the number of records */
+    /* 0x18 */ int field_0x18;
     /* 0x1C */ UnkBitFlags_80014E04 field_0x1C;
     /* 0x20 */ UnkFile_8004CFB0 *field_0x20; /* the archive while it is read */
     /* 0x24 */ int *field_0x24;              /* &field_0x4, for fn_80014DAC */

@@ -25,13 +25,6 @@
 #include "rw/rtdict.h"
 #include "rw/rwcore.h"
 
-typedef Sonicteam::System::Singleton<UnkManager_80013BC4,
-                                     Sonicteam::System::CreateStatic<UnkManager_80013BC4> >
-    UnkManagerSingleton_80013BC4;
-typedef Sonicteam::System::Singleton<UnkVertexFormats_800144C8,
-                                     Sonicteam::System::CreateStatic<UnkVertexFormats_800144C8> >
-    UnkVertexFormatsSingleton_800144C8;
-
 ResourceOneFile::ResourceOneFile(const char *name, bool asynchronous) {
     field_0x20 = 0;
     field_0x24 = 0;
@@ -43,6 +36,7 @@ ResourceOneFile::ResourceOneFile(const char *name, bool asynchronous) {
     }
 }
 
+/* Destroys only the name: the records stay allocated unless UnloadFiles ran first. */
 ResourceOneFile::~ResourceOneFile() {}
 
 /* State 0 loads the archive: at once, or (flag 0) by starting a read that fn_80014DAC moves to
@@ -53,14 +47,14 @@ void ResourceOneFile::UnkSlot1() {
     switch (field_0x4) {
     case 0:
         if (!field_0x1C.Test(0)) {
-            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(fn_80014E50(&field_0x8), 0);
+            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(fn_80014E50(&field_0x8), NULL);
             if (file != NULL) {
                 LoadFiles(file);
                 delete file;
             }
             field_0x4 = 3;
         } else {
-            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(NULL, 0);
+            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(NULL, NULL);
             if (file != NULL) {
                 field_0x20 = file;
                 field_0x24 = &field_0x4;
@@ -209,10 +203,11 @@ u32 ResourceOneFile::UnkSlot14(const char *name) {
     return 0;
 }
 
-/* Allocates one record for each entry of file, loads the first .TXD entry and makes its
- * textures current, then fills the records by the extensions of the entries' names. .SPL entries
- * and further .TXD entries keep only their name. Returns false when file is not loaded or has no
- * entries. */
+/* Allocates one record for each entry of file. The first scan loads .TXD entries in order until
+ * one loads, makes its textures current and fills that record's data, type and size. The second
+ * scan names every record and fills the others by the extensions of the entries' names; .SPL
+ * entries and the other .TXD entries keep only their name. Returns false, before allocating,
+ * when file is not loaded or has no entries. file must not be null. */
 bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
     UnkArchiveHeader_8004CFB0 *header = file->m_header;
     int index;
@@ -234,7 +229,7 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
             if (textures != NULL) {
                 fn_8048D0C4(textures);
                 fn_80039618(UnkObjectSingleton_80014534::Instance(), textures, 6);
-                field_0x14[i].textures = textures;
+                field_0x14[i].data = textures;
                 field_0x14[i].type = UnkResourceOneFileRecord::TYPE_TXD;
                 field_0x14[i].size = entry->field_0x2C;
                 break;
@@ -252,11 +247,12 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
         strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
 
         if (HasExtension(entry->name, ".DFF")) {
-            field_0x14[i].clump = fn_8004BB24(file, index, NULL, NULL);
+            field_0x14[i].data = fn_8004BB24(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_DFF;
             field_0x14[i].size = entry->field_0x2C;
-            UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(field_0x14[i].clump, 0);
-            fn_8003815C(field_0x14[i].clump);
+            UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
+                static_cast<RpClump *>(field_0x14[i].data), 0);
+            fn_8003815C(static_cast<RpClump *>(field_0x14[i].data));
         } else if (HasExtension(entry->name, ".BON")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_BON_BOP;
@@ -289,7 +285,7 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
         } else if (HasExtension(entry->name, ".UVA")) {
             RtDict *uvAnimations = fn_8004B70C(file, index, NULL, NULL);
             fn_804790CC(&lbl_8056D748, uvAnimations);
-            field_0x14[i].uvAnimations = uvAnimations;
+            field_0x14[i].data = uvAnimations;
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_UVA;
             field_0x14[i].size = entry->field_0x2C;
         } else if (HasExtension(entry->name, ".SNB")) {
@@ -312,7 +308,8 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
     return true;
 }
 
-/* Releases every record by its type, texture dictionaries last, then frees the records. */
+/* Releases every record by its type, texture dictionaries last, then frees the records and nulls
+ * the pointer. The count stays, so a second call reads the null pointer (see field_0x14). */
 bool ResourceOneFile::UnloadFiles() {
     if (field_0x18 <= 0) {
         return true;
@@ -327,18 +324,18 @@ bool ResourceOneFile::UnloadFiles() {
             fn_804129D4(field_0x14[i].motionId);
             break;
         case UnkResourceOneFileRecord::TYPE_DFF: {
-            RpWorld *world = fn_8046256C(field_0x14[i].clump);
+            RpWorld *world = fn_8046256C(static_cast<RpClump *>(field_0x14[i].data));
             if (world != NULL) {
-                fn_804623EC(world, field_0x14[i].clump);
+                fn_804623EC(world, static_cast<RpClump *>(field_0x14[i].data));
             }
-            fn_80457468(field_0x14[i].clump);
+            fn_80457468(static_cast<RpClump *>(field_0x14[i].data));
             break;
         }
         case UnkResourceOneFileRecord::TYPE_TXD:
             continue;
         case UnkResourceOneFileRecord::TYPE_UVA:
-            if (field_0x14[i].uvAnimations != NULL) {
-                fn_80479174(field_0x14[i].uvAnimations);
+            if (field_0x14[i].data != NULL) {
+                fn_80479174(static_cast<RtDict *>(field_0x14[i].data));
             }
             break;
         case UnkResourceOneFileRecord::TYPE_PTB_CCL:
@@ -366,8 +363,8 @@ bool ResourceOneFile::UnloadFiles() {
 
     for (int i = field_0x18 - 1; i >= 0; i--) {
         if (field_0x14[i].type == UnkResourceOneFileRecord::TYPE_TXD) {
-            fn_802E0600(field_0x14[i].textures);
-            field_0x14[i].textures = NULL;
+            fn_802E0600(static_cast<RwTexDictionary *>(field_0x14[i].data));
+            field_0x14[i].data = NULL;
             field_0x14[i].table = NULL;
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_NONE;
             field_0x14[i].size = 0;

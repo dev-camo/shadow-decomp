@@ -39,6 +39,7 @@
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80009548.h"
+#include "Game/UnkManager_80013BC4.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_8006F754.h"
@@ -72,6 +73,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/UnkSwitchCounter_801660A0.h"
+#include "Game/UnkVertexFormats_800144C8.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WaitInitialize.h"
@@ -176,8 +178,6 @@ CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
 extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
-void fn_80013BC4(void);
-void fn_800144C8(void);
 void fn_8001FB68(void);
 void fn_8001FD38(void);
 void fn_80020054(void);
@@ -229,7 +229,7 @@ extern "C" void fn_801E59C4(void) {
     fn_800289B0();
     Singleton<UnkLightColliManager_801EEA70,
               CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
-    fn_80013BC4();
+    UnkManagerSingleton_80013BC4::Instance();
     fn_802E05A8();
     fn_80020D40();
     fn_8001FD38();
@@ -250,7 +250,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_801E6488, CreateStatic<UnkObject_801E6488> >::Instance();
     fn_80009548();
     fn_8000DCC0();
-    fn_800144C8();
+    UnkVertexFormatsSingleton_800144C8::Instance();
     fn_80170234();
     fn_8003F8D4();
     fn_801702E4();

@@ -1507,13 +1507,14 @@ config.libs = [
             # destructors of the two LightColli maps) as one group at the end (USA
             # 0x801E6948-0x801E7004). The compiler emits each group after its tree's destructor.
             # In that order, 859 of the 1,557 words differ after relocation in each region.
-            # The candidate defines 85 extra functions in USA (0x15D4 bytes) and 84 in Japan
-            # and PAL (0x1570). Two are local std::swap instances. The rest are weak copies of
+            # The candidate defines 89 extra functions in USA (0x1720 bytes) and 88 in Japan
+            # and PAL (0x16BC). Two are local std::swap instances. The rest are weak copies of
             # singleton accessors, creators, constructors, destructors and container and smart
-            # pointer helpers. They include the character table accessor kept in Tornado and
-            # the switch counter accessor kept in CandleStick.
-            # The extra .bss storage totals 0x2304 bytes in USA and 0x22B0 in Japan and PAL.
-            # The named .sbss objects occupy 0xCB bytes here and 0x55 in the original. The
+            # pointer helpers. They include the character table accessor kept in Tornado, the
+            # switch counter accessor kept in CandleStick and the four accessors kept in
+            # ResourceOneFile.
+            # The extra .bss storage totals 0x3F4C bytes in USA and 0x3EF8 in Japan and PAL.
+            # The named .sbss objects occupy 0xDF bytes here and 0x55 in the original. The
             # helpers also add three strings in .rodata (0x57 bytes), the sp_counted_base vtable
             # in .data (0x18) and its RTTI in .sdata (0x8). Normal builds link the original.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),

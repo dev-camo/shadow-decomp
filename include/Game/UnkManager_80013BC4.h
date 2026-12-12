@@ -2,6 +2,7 @@
 #define GAME_UNKMANAGER_80013BC4_H
 
 #include <dolphin/types.h>
+#include "Game/Singleton.h"
 #include "layout_check.h"
 
 /* A node of the list that UnkManager_80013BC4 keeps (placeholder name; layout from fn_8004FE88,
@@ -26,6 +27,10 @@ class UnkManager_80013BC4 {
     /* 0x4 */ u8 field_0x4[0x10 - 0x4];
 };
 CHECK_SIZEOF(UnkManager_80013BC4, 0x10);
+
+typedef Sonicteam::System::Singleton<UnkManager_80013BC4,
+                                     Sonicteam::System::CreateStatic<UnkManager_80013BC4> >
+    UnkManagerSingleton_80013BC4;
 
 extern "C" {
 /* Swaps the byte order of the .ADB file data (the words at 0x0, 0x44 and 0x48, then the pairs of
