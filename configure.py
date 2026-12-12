@@ -6166,10 +6166,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # sfmps_DecodeOneUnit: 16 differing words (register and base choice for the syshd
-            # stores).
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_mps.c",
                 extra_cflags=[
                     "-sdata 0",

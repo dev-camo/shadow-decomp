@@ -719,7 +719,7 @@ static Sint32 sfmps_IsInTerm(SFD sfd) {
 }
 
 /* all bytes of a possible padding unit are zero */
-static Bool sfmps_IsZero(Sint8 *p, Sint32 n) {
+static Bool sfmps_IsZero(const Sint8 *p, Sint32 n) {
     Sint32 i;
 
     for (i = 0; i < n; i++) {
@@ -730,43 +730,63 @@ static Bool sfmps_IsZero(Sint8 *p, Sint32 n) {
     return TRUE;
 }
 
-/* Installs the PES callbacks. */
-static void sfmps_SetPesFns(SFD sfd, MPS mps) {
-    void *fn;
-    void *obj;
-
-    obj = (void *)SFSET_GetCond(sfd, SFD_COND_PESOBJ);
-    fn = (void *)SFSET_GetCond(sfd, SFD_COND_PESFN);
-    MPS_SetPesFn(mps, fn, obj);
-}
-
-/* decodes one pack / system header / packet at `data`: *nbyte consumed, *nskip skipped */
-Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *nskip,
-                           Sint32 total) {
-    Sint8 *p;
-    Sint32 delim;
-    Sint32 ret = 0;
-    SFMPS_WORK *wk;
-    MPS mps;
-    Sint32 bufin;
-    MPS_SYSHD syshd;
-    Sint32 flags;
-    Sint32 hdrlen;
-    Sint32 copied;
-    Sint32 cres;
-    Sint32 term2;
-    SFSEE_SHDR *shdr;
-    Uint8 *dst;
-    Sint32 n;
-    Sint32 cnt;
+/* Matching workaround: isolate the ring-end check (name and boundary inferred). A memory
+ * buffer with either extension field set keeps the tail for the next read. Written inside
+ * the scan, the decoder loses a pointer copy and has 412 words instead of 413, with 166
+ * paired words different. Revisit if the original ring helper is identified. */
+static inline Bool sfmps_CanSkipTail(SFD sfd, const Uint8 *p, Sint32 len) {
     SFBUF_HN *hn;
-    Bool go;
     Bool ok;
 
-    *nskip = *nbyte = delim = 0;
-    wk = SFMPS_WK(sfd);
-    bufin = sfd->tr[SFMPS_TR].bufin;
-    mps = wk->mps;
+    hn = SFBUF_GET_HN(sfd, sfd->tr[SFMPS_TR].bufin);
+    if (hn->w.u.ring.sup.kind == 0 && (hn->w.u.ring.sup.xsize != 0 || hn->w.u.ring.sup.x14 != 0)) {
+        ok = FALSE;
+    } else if ((Uint32)(p + len) == hn->w.u.ring.sup.ofst + hn->w.u.ring.sup.size) {
+        ok = TRUE;
+    } else {
+        ok = FALSE;
+    }
+    return ok;
+}
+
+/* Skip a zero-filled read unit only with three more bytes available. Otherwise scan for
+ * a pack, packet or program end. A system header alone does not stop this scan. The input
+ * unit is positive and unit + 3 must fit in Sint32. The name comes from Sonic Adventure 2.
+ * The boundary is inferred here because this version also scans for the next delimiter. */
+static inline void sfmps_SkipZeroPack(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nskip) {
+    Sint32 skipped;
+    Sint32 unit;
+
+    unit = sfd->prm.unit;
+    if (len >= unit + 3 && sfmps_IsZero((const Sint8 *)data, unit)) {
+        *nskip = unit;
+        return;
+    }
+
+    skipped = 0;
+    while (len >= 4) {
+        if (MPS_CheckDelim(data) & (MPS_DELIM_PACK | MPS_DELIM_PKET | MPS_DELIM_END)) {
+            *nskip = skipped;
+            return;
+        }
+        skipped++;
+        data++;
+        len--;
+    }
+    if (len > 0 && len < 4 && sfmps_CanSkipTail(sfd, data, len)) {
+        skipped += len;
+    }
+    *nskip = skipped;
+}
+
+/* Matching workaround: check for an end code in a separate helper (name and boundary
+ * inferred). The first one records the position just past it. A partial or unrecognised
+ * code leaves the flag alone. Restoring the previous in-place check changes ten words of
+ * the decoder. Revisit when the original end-code handling is known. */
+static inline Sint32 sfmps_CheckEndCode(SFD sfd, SFMPS_WORK *wk, Uint8 *data, Sint32 len) {
+    Sint32 delim;
+    Sint32 bufin = sfd->tr[SFMPS_TR].bufin;
+
     if (len >= 4) {
         delim = MPS_CheckDelim(data);
         if (delim == MPS_DELIM_END) {
@@ -777,7 +797,61 @@ Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint
         } else if (delim != 0) {
             wk->endcode = 0;
         }
+    } else {
+        delim = 0;
     }
+    return delim;
+}
+
+/* Save a raw system header for seeking. Prefer the video row when both bounds are set.
+ * SFMPS_Seek feeds the video and audio rows back to the parser in that order. The name
+ * and grouping follow Sonic Adventure 2, with this version's 0xB0-byte rows. */
+static inline void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
+    SFSEE_SHDR *shdr;
+    SFSEE_SYSHD *saved;
+    MPS_SYSHD syshd;
+    Uint8 *destination;
+    Sint32 copySize;
+
+    shdr = sfmps_GetSeeShdr(sfd);
+    if (shdr == 0 || shdr->analyzed != 0) {
+        return;
+    }
+    saved = &shdr->syshd;
+    MPS_GetLastSysHd(mps, &syshd);
+    copySize = (len < (Sint32)sizeof(saved->data[0])) ? len : (Sint32)sizeof(saved->data[0]);
+    if (syshd.raw[3] > 0) {
+        saved->len[0] = copySize;
+        destination = saved->data[0];
+    } else if (syshd.raw[2] > 0) {
+        saved->len[1] = copySize;
+        destination = saved->data[1];
+    } else {
+        return;
+    }
+    MEM_Copy(destination, data, copySize);
+}
+
+/* Decode one unit from the input ring. The system driver and its MPS handle must be live.
+ * len is the readable span at data and total includes the next span across the wrap. The
+ * caller supplies separate counters for the bytes consumed and the bytes skipped. */
+Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *nskip,
+                           Sint32 total) {
+    Sint32 delim;
+    Sint32 ret = 0;
+    SFMPS_WORK *wk;
+    MPS mps;
+    Sint32 flags;
+    Sint32 hdrlen;
+    Sint32 copied;
+    Sint32 cres;
+    Sint32 term2;
+    Bool go;
+
+    *nskip = *nbyte = 0;
+    wk = SFMPS_WK(sfd);
+    mps = wk->mps;
+    delim = sfmps_CheckEndCode(sfd, wk, data, len);
     if (delim != MPS_DELIM_END) {
         go = FALSE;
     } else if (SFCON_IsEndcodeSkip(sfd) != 0 || SFCON_IsSystemEndcodeSkip(sfd) != 0) {
@@ -810,28 +884,14 @@ Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint
     }
     MPS_SetPsMapFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_PSMAPFN),
                    (void *)SFSET_GetCond(sfd, SFD_COND_PSMAPOBJ));
-    sfmps_SetPesFns(sfd, mps);
+    MPS_SetPesFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_PESFN),
+                 (void *)SFSET_GetCond(sfd, SFD_COND_PESOBJ));
     if (MPS_DecHd(mps, data, len, &hdrlen, &flags) != 0) {
         ret = SFLIB_SetErr(sfd, SFMPS_ERR_DECHD);
     }
     if (flags & MPS_DECHD_SYSHD) {
-        shdr = sfmps_GetSeeShdr(sfd);
-        if (shdr != 0 && shdr->analyzed == 0) {
-            dst = shdr->syshd.data[0];
-            MPS_GetLastSysHd(mps, &syshd);
-            n = (len < 0xB0) ? len : 0xB0;
-            if (syshd.raw[3] > 0) {
-                shdr->syshd.len[0] = n;
-            } else if (syshd.raw[2] > 0) {
-                shdr->syshd.len[1] = n;
-                dst += sizeof(shdr->syshd.data[0]);
-            } else {
-                goto no_syshd;
-            }
-            MEM_Copy(dst, data, n);
-        }
+        sfmps_SetMpsRaw(sfd, mps, data, len);
     }
-no_syshd:
     if (flags == MPS_DELIM_END && SFCON_IsEndcodeSkip(sfd) != 0) {
         SFMPS_WK(sfd)->concat_cnt++;
         *nbyte = 4;
@@ -841,38 +901,7 @@ no_syshd:
         wk->skip = 4;
     } else if (delim == 0) {
         *nskip = 0;
-        p = (Sint8 *)data;
-        if (len >= sfd->prm.unit + 3 && sfmps_IsZero(p, sfd->prm.unit)) {
-            *nskip = sfd->prm.unit;
-        } else {
-            cnt = 0;
-            while (len >= 4) {
-                if (MPS_CheckDelim((Uint8 *)p) &
-                    (MPS_DELIM_PACK | MPS_DELIM_PKET | MPS_DELIM_END)) {
-                    *nskip = cnt;
-                    goto skip_done;
-                }
-                cnt++;
-                p++;
-                len--;
-            }
-            if (len > 0 && len < 4) {
-                hn = SFBUF_GET_HN(sfd, sfd->tr[SFMPS_TR].bufin);
-                if (hn->w.u.ring.sup.kind == 0 &&
-                    (hn->w.u.ring.sup.xsize != 0 || hn->w.u.ring.sup.x14 != 0)) {
-                    ok = FALSE;
-                } else if ((Uint32)(p + len) == hn->w.u.ring.sup.ofst + hn->w.u.ring.sup.size) {
-                    ok = TRUE;
-                } else {
-                    ok = FALSE;
-                }
-                if (ok) {
-                    cnt += len;
-                }
-            }
-            *nskip = cnt;
-        }
-    skip_done:
+        sfmps_SkipZeroPack(sfd, data, len, nskip);
         *nbyte = *nskip;
         if (*nskip > 0 && wk->skip >= 0) {
             if (wk->skip >= sfd->prm.unit) {
