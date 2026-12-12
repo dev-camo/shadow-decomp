@@ -52,7 +52,8 @@ CHECK_SIZEOF(UnkEntryPart_801CFA4C, 0x4C);
 /* The entry of the manager that fn_8000D0F0 looks up by index (placeholder name; the original class
  * is unknown). Only the points record at 0x8 (whose start and end points fn_80010244 and
  * fn_800101F8 return), the matrices at 0x3C and 0x6C, the pointer at 0xF4 and the member at 0xF8
- * are mapped here; the size is not known. */
+ * are mapped here. The mapped members end at 0x144 (0xF8 + 0x4C), the size that fn_8000D1E0
+ * allocates for each entry (USA (GUPE8P) 0x8000D208). */
 struct UnkEntry_8000D0F0 {
     /* 0x00 */ u8 field_0x0[0x8];
     /* The record that fn_80009370 returns and fn_80109B80 passes to fn_8000A610. */
@@ -75,6 +76,7 @@ CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x3C, 0x3C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x6C, 0x6C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF4, 0xF4);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF8, 0xF8);
+CHECK_SIZEOF(UnkEntry_8000D0F0, 0x144);
 
 extern "C" {
 /* Returns the object, constructing it on first use. */
@@ -93,9 +95,11 @@ void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3,
 UnkCameraModePoints_8000AA70 *fn_80009370(UnkManager_80009548 *manager, int index);
 /* Returns position as projected for view, a points record such as the one that fn_80009370
  * returns (behaviour inferred: it builds a matrix from view and transforms position with it, then
- * divides x and y by z times the tangents of the record's two floats at 0x1C, each times
- * lbl_805F1794, x negated, and by the two floats that fn_80272DB0 gives for arg2). EnemyBaseAI's slot 0x1C tests
- * whether a result lies within -1 to 1 in x and y and not above 0 in z. */
+ * divides x and y by z times the tangents of half of each view angle (the record's two floats at
+ * 0x1C), x negated, and by the two floats that fn_80272DB0 gives for arg2). arg2 is a screen
+ * index from 0 to 4, or -1 for a scale of 1. The divisions are not checked: z, the tangents and
+ * the scale must be nonzero. EnemyBaseAI's slot 0x1C tests whether a result lies within -1 to 1
+ * in x and y and not above 0 in z. */
 Fn8040Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Fn8040Vector3 *position,
                           int arg2);
 /* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
@@ -150,15 +154,20 @@ void fn_8000D270(UnkManager_80009548 *manager, int index);
  * (fn_8000F808), divides the result's x and y by its z times the tangents of half the two angles of
  * the record that fn_8000F7BC returns (x by the negated product) and by the two floats that
  * fn_80272DB0 gives, converts them to screen coordinates with fn_8000F4A0 and returns those as x
- * and y with the result's negated z as z. It takes no manager. */
+ * and y with the result's negated z as z. It takes no manager. index selects both the entry and
+ * the screen, so it must be from 0 to 4 and name a live entry. The divisions are not checked, and
+ * positions off the screen give points outside its rectangle (no clipping). */
 Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index);
 /* Return the addresses of the view angles of the points record (0x24 into the entry with the
  * given index) and of the matrix at 0x3C (behaviour from their bodies). Like GetEntryMatrix they
- * return the address after the looked-up entry's temporary is destroyed. */
+ * return the address after the looked-up entry's temporary is destroyed, so the entry must stay
+ * alive through another reference while the caller uses it. */
 Fn8040Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index);
 Fn8040Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index);
 /* Converts position, in coordinates from -1 to 1, to a point in the rectangle of the given
- * screen (behaviour from its body). */
+ * screen (behaviour from its body). screen must be from 0 to 4. Coordinates outside -1 to 1 give
+ * points outside the rectangle; the scaled offsets are converted to int, so they and their sums
+ * with the rectangle's origin must fit in an int. */
 UnkPoint_80272EDC fn_8000F4A0(const Fn8040Vector2 &position, int screen);
 }
 
