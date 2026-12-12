@@ -332,3 +332,9 @@ CNode *CNode::GetSender() {
 
 } // namespace CSD
 } // namespace Chao
+
+/* Matching workaround: enable automatic inlining for the deferred templates. The tree cleanup
+ * at USA (GUPE8P) 0x8036BA28 expands one recursive level (252 bytes, 112 without it). Enabling
+ * it for the whole file grows SetTranslation(const Vector2 &) from 40 to 84 bytes.
+ * Revisit when the original MSL settings are known. */
+#pragma auto_inline on

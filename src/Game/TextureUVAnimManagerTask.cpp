@@ -6,10 +6,7 @@
  * NonMatching (USA 0x801EB480-0x801EC2B4): the original has 52 function bodies and the build 51
  * (two of the original's helpers are expanded into their callers and one std::less copy is
  * added); 47 of the original's 52 are identical. The rest are in the map copies at the end of the
- * code. The original emits __tree::__destroy and the
- * four helpers that follow it (0x801EBB88-0x801EBCDC) after the tree's comparison copies; here
- * they follow the tree destructor (0x801EB908), with the same code except allocator::destroy
- * (below). The original emits erase(const Key &) before find (0x801EBA04); here it follows
+ * code. The original emits erase(const Key &) before find (0x801EBA04). Here it follows
  * clear. The original's erase(iterator) (0x801EBFC4) calls an out-of-line copy of the
  * iterator's increment (0x801EC284), allocator::destroy (0x801EBCB0) calls the pair's destructor
  * and allocator::construct (0x801EC188) calls an out-of-line copy of the pair's copy constructor

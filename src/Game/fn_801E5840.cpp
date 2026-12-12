@@ -376,3 +376,9 @@ int UnkObject_801E59B8::fn_801E5840() {
     field_0x0 = 4;
     return field_0x0;
 }
+
+/* Matching workaround: the five tree cleanups at USA (GUPE8P) 0x801E6948-0x801E7004 expand one
+ * recursive level (252 or 240 bytes, 112 or 104 without automatic inlining). Enable it only for
+ * deferred templates to keep the UnkObject_801E59B8 accessor at 80 bytes as at 0x801E2128.
+ * File-wide automatic inlining gives 52. Revisit when the original MSL settings are known. */
+#pragma auto_inline on

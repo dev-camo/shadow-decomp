@@ -383,3 +383,9 @@ GadgetTypeInfo lbl_80526EA0 = {
     "SAVEPOINT", fn_80117468, fn_80117448, SavePoint::SavePoint::Create, 0, 0x200, 5, 1,
     0,           10,          s_paramInfo,
 };
+
+/* Matching workaround: the two map cleanups at USA (GUPE8P) 0x80119798 and 0x801198BC expand
+ * one recursive level (240 bytes, 104 without automatic inlining). Enable it only for deferred
+ * templates. Otherwise the compiler also expands the PauseWatch constructor into SavePoint's
+ * (620 bytes instead of 584). Revisit when the original MSL settings are known. */
+#pragma auto_inline on

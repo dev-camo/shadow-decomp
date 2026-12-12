@@ -141,21 +141,25 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         return make_pair(lower_bound(k), upper_bound(k));
     }
     iterator insert_equal(const Value &v);
-    /* Matching workaround: the declaration order below is inferred and chosen for the
-     * emission order of the copies (revisit when the library's declaration order is found or the
-     * __destroy placement is solved, see TextureUVAnimManagerTask.cpp). With this compiler it
-     * changes the order in which a file's copies of insert, erase, clear, find and
-     * __find_or_insert are emitted, and in the files named here they come out in the reverse of
-     * this order, erase(const Key &) at the first erase declaration. This reproduces the relative
-     * order of find, clear and insert in Game/TextureUVAnimManagerTask.cpp (USA
-     * 0x801EBA80-0x801EBE70), of find, erase and insert in Game/CSD/csdTexList.cpp and of
-     * __find_or_insert and find in Game/fn_801A4430.cpp. It does not reproduce the position of
-     * erase(const Key &), which the original emits before find (0x801EBA04), and it is not a
-     * general rule: Game/fn_801A1FA0.cpp still differs from its original. The library's
-     * declaration order is not recovered. */
+    /* Matching workaround: the order of these declarations is inferred. The compiler emits
+     * the out-of-line members in reverse order in a number of units. Declaring __destroy after
+     * clear and before find puts its group after the comparisons in csdTexList (USA (GUPE8P)
+     * 0x803625B0) and before clear in ElecBar (0x80152F0C). An inline definition emits it
+     * after the tree destructor and moves the CScene type names in GiHPGaugeEnemy. The files
+     * retaining __destroy use automatic inlining to expand one level of recursion. The copy
+     * at 0x803625B0 has four recursive calls in 240 bytes, versus two in 104 without it.
+     * Other files still emit 104- or 112-byte copies that the linker discards. Whether the
+     * original expanded those too is unknown. The erase overloads still share a position,
+     * which puts erase(const Key &) after clear in TextureUVAnimManagerTask. Revisit with
+     * the original MSL declarations or settings. */
     pair<iterator, bool> insert(const Value &v);
     void erase(iterator position);
     void clear();
+
+  private:
+    void __destroy(__tree_node_base *x);
+
+  public:
     iterator find(const Key &k);
     const_iterator find(const Key &k) const {
         return const_cast<__tree *>(this)->find(k);
@@ -196,8 +200,6 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         return begin_.second();
     }
 
-    void __destroy(__tree_node_base *x);
-
     node *__insert_node(__tree_node_base *parent, bool left, bool leftmost, const Value &v);
 
     /* The node count with the value allocator, the end node with the node allocator, and the
@@ -214,7 +216,7 @@ __tree<Key, Value, Compare, Allocator>::__tree(const Compare &comp, const Alloca
 }
 
 template <class Key, class Value, class Compare, class Allocator>
-inline void __tree<Key, Value, Compare, Allocator>::__destroy(__tree_node_base *x) {
+void __tree<Key, Value, Compare, Allocator>::__destroy(__tree_node_base *x) {
     if (x->left_ != 0) {
         __destroy(x->left_);
     }

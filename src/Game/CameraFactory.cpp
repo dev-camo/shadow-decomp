@@ -6,13 +6,10 @@
  *
  * Not yet matching: all 102 functions have the original's code, but some are emitted in another
  * order. Each register function's converting pair constructor (originally at 0x8000B884 and
- * 0x8000BA24) comes after the map constructors. Each tree's __destroy group (__destroy, deallocate,
- * __node_alloc, destroy and __alloc; 0x154 bytes, originally at 0x8000C104 and 0x8000C548) comes
- * after the tree's destructor, where the original has it just before clear. The two maps' find
- * groups (find, end, the two comparisons and comp) are not adjacent as in the original
- * (0x8000BE8C-0x8000C104) but each precedes its own clear. The build also emits an unreferenced
- * copy of each entry's destructor, which the linker discards. This is the tree order that the
- * other <map> users show. The data contents match except for end padding: the original's
+ * 0x8000BA24) comes after the map constructors. The original places the two find groups
+ * (find, end, the two comparisons and comp) together at 0x8000BE8C-0x8000C104. Here each
+ * precedes its own tree's __destroy group. The build also emits an unreferenced copy of each
+ * entry's destructor, which the linker discards. Data match except for end padding. The original
  * sections end with 2 more zero bytes in .rodata, 4 in .sdata and 3 in .sdata2, and the build's
  * .sdata2 is writable where the original's is not. The normal link keeps the original object. */
 #include "Game/CameraFactory.h"

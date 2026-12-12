@@ -962,10 +962,15 @@ config.libs = [
             Object(Matching, "Game/fn_8040CA10.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
-            # Every function has the original's code. The two converting pair constructors, the
-            # two trees' __destroy groups and the two find groups are emitted in another order
-            # (the tree order of the other <map> users; see the file comment).
-            Object(NonMatching, "Game/CameraFactory.cpp", cflags=cflags_game_cpp),
+            # All 102 functions match individually. The two converting pair constructors and
+            # the second find group are out of order (see CameraFactory.cpp).
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one
+            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/CameraFactory.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),
@@ -1038,14 +1043,20 @@ config.libs = [
                 extab_padding=b"\xac\x02",
             ),
             # 45 of its 46 functions match individually. LoadFile (57 words, 228 bytes) differs
-            # in one allocation immediate: it passes line 47 instead of 137. The map helpers emit
-            # in a different order, and an extra weak
-            # CMemoryAlloc::FreeObject copy is emitted without a reference from this unit.
+            # in one allocation immediate. It passes line 47 instead of 137. The pair converting
+            # constructor at USA 0x80362300 follows the map constructors here. The compiler also
+            # emits an unreferenced weak CMemoryAlloc::FreeObject copy.
             # Weak byte-holder and CFunctorBase destructors and their 12-byte and 16-byte tables
             # are also emitted. They shift the CTexList table: source .data is 66 bytes versus
             # 40 native bytes, and the object comparison's matched-data count is 8 bytes rather
             # than 48. Normal links use the original object.
-            Object(NonMatching, "Game/CSD/csdTexList.cpp", cflags=cflags_csd),
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x803625B0 expands one
+            # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/CSD/csdTexList.cpp",
+                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
             # All 23 functions are identical in every word and relocation in USA (GUPE8P), Japan
             # (GUPJ8P) and PAL (GUPP8P), and the linker discards the weak Resource destructor and
@@ -1130,8 +1141,8 @@ config.libs = [
             # Scene initialization passes allocation line 128 rather than native 173; root-pattern
             # allocations pass 486/473 rather than 1124/1102.
             # Definitions with established native identities follow descending addresses; callback
-            # destructor placement is provisional. Among the 167 paired bodies, 130
-            # retain native relative order. Generated helpers still differ: map traversal helpers
+            # destructor placement is provisional. Of 164 functions paired by symbol name,
+            # 134 keep their relative order. Generated helpers still differ. Map traversal helpers
             # precede the font-handle copy constructor, while callback-list and map/reference
             # destruction helpers follow the scene destructor instead of their earlier native
             # positions. Tree find/insert helper order and the reversed GetSender/destructor
@@ -1164,12 +1175,11 @@ config.libs = [
             # original object references externally. Both member pointers, all three vtable groups
             # and the literal contents are represented. The switch-table addends differ, and a
             # weak byte-holder vtable shifts the element-data-reference vtable.
-            # Function order also differs: the map destruction group (__destroy, deallocate,
-            # __node_alloc, allocator destroy and __alloc) follows the tree destructor, ahead of
-            # root(), instead of following fn_8036B9FC. The pair destructor moves into that group
-            # from its original position before ClearHidden. The element-data-reference destructor
-            # follows root(), rather than the node destructor. Map and callback-list constructors
-            # precede Attach/Clear instead of following them. fn_8036B9FC follows Copy instead of
+            # The map destruction group follows the callback compressed-pair constructors.
+            # The pair destructor moves into that group from its original position before
+            # ClearHidden. The element-data-reference destructor follows root() instead of the
+            # node destructor. Map and callback-list constructors precede Attach/Clear here and
+            # follow them in the original. fn_8036B9FC follows Copy instead of
             # the callback compressed-pair constructors. The two adjustment thunks are reversed:
             # GetSender precedes the destructor. Extra weak reference/container copies and their
             # support data are also emitted. A local, non-weak 0x1CC delete-policy Assign is reached
@@ -1265,7 +1275,13 @@ config.libs = [
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004EDAC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801662D0 expands one
+            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/fn_80165770.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
             # 13 of the 14 functions and all retained data match in USA (GUPE8P), Japan (GUPJ8P) and
@@ -1433,7 +1449,13 @@ config.libs = [
             # (0x50) and .sdata (0x18) sections that the original unit does not have, and its
             # .sdata2 is 4 bytes and writable (WA) where the original's is 8 bytes and allocatable
             # only (A). Normal builds link the original object.
-            Object(NonMatching, "Game/fn_801A4430.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801A5094 expands one
+            # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/fn_801A4430.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(NonMatching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
             # All six function bodies match. The two .sdata2 floats are pooled in the opposite
@@ -1501,12 +1523,11 @@ config.libs = [
             Object(Matching, "Game/WeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_cpp),
             # NonMatching. All 87 functions have the original instruction words before relocation
-            # in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), but 57 sit at other offsets.
-            # The original emits the __destroy functions of the five std::map/std::set trees
-            # (each with its deallocate, __node_alloc, destroy and __alloc copies, and the pair
-            # destructors of the two LightColli maps) as one group at the end (USA
-            # 0x801E6948-0x801E7004). The compiler emits each group after its tree's destructor.
-            # In that order, 859 of the 1,557 words differ after relocation in each region.
+            # in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), but 31 sit at other offsets.
+            # The five map and set destruction groups (USA 0x801E6948-0x801E7004) precede the
+            # vector destructor and its __alloc, __data and __cap copies here. The original
+            # puts those four first. After adjusting the branches and function addresses for
+            # that order, 459 of the 1,557 words differ by position in each region.
             # The candidate defines 89 extra functions in USA (0x1720 bytes) and 88 in Japan
             # and PAL (0x16BC). Two are local std::swap instances. The rest are weak copies of
             # singleton accessors, creators, constructors, destructors and container and smart
@@ -1697,11 +1718,16 @@ config.libs = [
             Object(NonMatching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
-            # 47 of the 52 functions are identical in USA, Japan and PAL. The std::map copies at
-            # the end differ: __destroy and its four helpers come early, erase(const Key &)
-            # late, and three helpers expand calls that the original makes out of line; .rodata
-            # has the two library messages swapped. See the comment at the top of the file.
-            Object(NonMatching, "Game/TextureUVAnimManagerTask.cpp", cflags=cflags_game_cpp),
+            # 47 of 52 functions match in USA, Japan and PAL. In the map, erase(const Key &)
+            # comes late and three helpers expand calls the original keeps out of line. The
+            # two library messages trade places in .rodata. See the file comment.
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801EBB88 expands one
+            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/TextureUVAnimManagerTask.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
@@ -1714,12 +1740,12 @@ config.libs = [
             # original-only and 1 candidate-only each), the std::less<weak_ptr<CharInfo> > copy (4
             # original-only words: the original converts a byte result to bool) and the set tree's
             # erase (3 words: the original calls an out-of-line prefix ++ at 0x801F0F5C, which the
-            # candidate lacks). The candidate also emits 113 weak copies that the original's linker
-            # discarded; the original's first seven functions (map begin, end and iterator copies)
-            # precede everything the file defines, and the common functions change order at six
-            # places. Data: .data and .ctors agree in size; .rodata (0x443 against 0x320), .sdata
-            # (0xA8 against 0x68) and .sbss (0x60 against 0x38) are larger by the discarded copies'
-            # data and unused bind placeholders, the candidate has a 0x4C-byte .bss for the singleton
+            # candidate lacks). The compiler emits 109 extra weak functions and three local
+            # functions. The first seven original functions are map and iterator helpers. Of the
+            # 203 functions paired by name, 179 keep their relative order. Data sizes agree for
+            # .data and .ctors. The source's .rodata (0x443 against 0x320), .sdata (0xA8 against
+            # 0x68) and .sbss (0x5C against 0x38) include the extra copies' data and unused bind
+            # placeholders. The candidate has a 0x4C-byte .bss for the singleton
             # that the original keeps elsewhere, and its .sdata2 is writable and 0x7B bytes against a
             # read-only 0x80. The other data objects sit at the original's offsets in all regions.
             Object(NonMatching, "Game/LightColli.cpp", cflags=cflags_game_cpp),
@@ -1755,17 +1781,22 @@ config.libs = [
             # allocator::destroy calls the value pair's destructor (8 + 2 in the candidate only),
             # allocator::construct calls the pair's copy constructor (10 + 7 in the candidate only;
             # its copy, 0x44 bytes, is missing) and __tree::erase(iterator) calls the iterator's
-            # increment (1 word; its copy, 0x30 bytes, is missing). The template group is in another
-            # order (the candidate emits __tree::__destroy right after __tree::~__tree, the original
-            # after comp, the same difference as in the other <map> users), and the library's two
-            # diagnostics are in the opposite order in .rodata, so allocate and __insert_node point
-            # at each other's string. Raw sections (candidate against original, bytes; the same in
-            # all three regions): 52 function bodies against 53 (the two missing copies above,
-            # plus the extra std::less copy); .rodata 82 against 88, .data 28 against 32, .sdata 22
-            # against 24, .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
-            # original's trailing zero padding; the retained data agree apart from the swapped
+            # increment (1 word, its 0x30-byte copy missing). The original emits erase(const Key &)
+            # before find. Here it follows clear. The two diagnostics trade places in .rodata,
+            # so allocate and __insert_node point at each other's string.
+            # Raw section sizes agree across regions. The source has 52 functions against 53
+            # in the original (the two missing copies above plus the extra std::less copy).
+            # .rodata has 82 bytes against 88, .data 28 against 32, .sdata 22 against 24,
+            # .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
+            # original's trailing zero padding. The retained data agree apart from the swapped
             # diagnostics, and the candidate's .sdata2 is writable.
-            Object(NonMatching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801DE608 expands one
+            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/DeltaMorphAnimManagerTask.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             # TGameDefaultParam. 68 of the 74 functions are identical. The others differ in USA,
             # Japan and PAL alike (paired-differing words + unpaired words): fn_801DF0D0 3 + 0,
@@ -2026,18 +2057,21 @@ config.libs = [
             Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_cpp),
             # All 106 functions have identical instructions and relocations, and the .data,
             # .rodata and .sdata objects match once the linker-discarded weak and local copies are
-            # set aside. Two placement differences remain: the tree's __destroy and the allocator
-            # helpers it calls follow the tree's destructor here instead of coming first among the
-            # tree members at the end of the code, where clear also comes before insert in the
-            # original (the map units show the same placement); and the int-to-float constant of
-            # .sdata2 follows ElecBarSub::Update's literals instead of preceding
+            # set aside. The functions follow the original order. The int-to-float constant in
+            # .sdata2 still follows ElecBarSub::Update's literals instead of preceding
             # ElecBarSub::UpdateModelMatrix's. As raw relocatable sections, with those copies
             # included, the compiled .text, .rodata, .data, .sdata, .sbss and .sdata2 are 0x41CC,
             # 0x3B3, 0x2C4, 0x9E, 0x41 and 0x90 bytes against the original object's 0x2A18, 0x230,
             # 0x220, 0x60, 0x28 and 0x80 in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), and the
             # compiled .sdata2 is writable (WA) where the original's is allocatable only (A). A
             # normal build links the original object.
-            Object(NonMatching, "Game/ElecBar.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x80152F0C expands one
+            # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
+            Object(
+                NonMatching,
+                "Game/ElecBar.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/SuperComputer.cpp", cflags=cflags_game_cpp),
             # Compared as relocatable objects, all 54 functions have identical instructions and
             # relocations once one local alias is resolved: the constructor's two relocations of the
@@ -2343,13 +2377,11 @@ config.libs = [
             Object(NonMatching, "Game/Super.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
-            # fn_8016AF4C differs in 8 of its 67 words, its sprintf argument setup: the same
-            # instructions and relocation targets in another order and with other registers. The
-            # map's __tree::__destroy and its four helpers follow ~__tree here; the original has
-            # them in the end-of-object tree group, which starts with find (and its two comparisons
-            # and comp), __destroy, clear and insert where this build has insert (with comp), clear
-            # and find. Every other function of the original has identical words and relocation
-            # targets. Normal builds link the original object.
+            # fn_8016AF4C differs in 8 of 67 words in its sprintf argument setup. The same
+            # instructions and relocation targets appear with different scheduling and registers.
+            # The pair converting constructor (USA 0x8016C5DC) comes just before the tree's find
+            # here. The other 133 functions follow their original relative order. Normal builds
+            # link the original object.
             Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
@@ -3254,16 +3286,13 @@ config.libs = [
             # relocation targets match once symbols are paired, including six one-byte local .sbss
             # objects that are at 0x24-0x38 in the compiled section instead of 0x04-0x18. .data,
             # .bss, .sdata and .sbss match once the comparison sets aside the weak copies and
-            # unreferenced objects. The compiled
-            # .sdata2 holds the same five bytes but is writable and five bytes long; the original's
-            # is read-only and eight bytes with its alignment. LoadTextures is one instruction
+            # unreferenced objects. The compiled .sdata2 holds the same five bytes but is
+            # writable. The original pads it to eight bytes. LoadTextures is one instruction
             # shorter (0xDC, original 0xE0): the original copies the file manager's address into r4,
             # moves the path into r3 and then loads the function pointer at 0x4 from r4; this build
-            # loads the function pointer from r3 before it moves the path. In .rodata (0x53C bytes,
-            # the original 0x540 with its tail padding), where the original also keeps the strings
-            # that no code references (LoadProjects reaches its strings from the section's start
-            # address), the type names of RCPtr<CScene>'s holder and of its functor base come
-            # before RCPtr<CTexList>'s instead of at the end of the section.
+            # loads the function pointer from r3 before it moves the path. All 0x539 bytes of
+            # .rodata match, including the type names and the strings LoadProjects reaches from
+            # the section base. The original pads the section to 0x540 bytes.
             Object(NonMatching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/folderPause.cpp", cflags=cflags_game_cpp),
             # Normal links use the original object, so this compares the compiled object with the
@@ -3280,12 +3309,8 @@ config.libs = [
             # RTTI records that the original does not have (exclusions from the relocatable-object
             # comparison). The original's .sdata2 is read-only where the compiled one is writable,
             # and its .sbss is 8 bytes aligned to 4 where the compiled one is aligned to 8 and
-            # holds only the 1-byte guard of fn_800BB74C's static object. The order of the code
-            # differs: the compiled object has the string tree's __destroy and the five functions
-            # that follow it (the pair's destructor, the allocator's deallocate, __node_alloc, the
-            # allocator's destroy and __alloc; 0x1A8 bytes) directly after the tree's destructor,
-            # where the original has them at the end of the file's code (USA 0x800BBDF4), after
-            # root, end_node, the constructor and the flag test (0xE8 bytes).
+            # holds only the 1-byte guard of fn_800BB74C's static object. All 20 functions
+            # follow the original order.
             Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_game_cpp),
             # NonMatching: seven of the ten functions match. fn_800BC0C0 is 0x298 bytes (original
             # 0x2A4; 160 words differ compared by position): the original computes the window's
@@ -3306,7 +3331,7 @@ config.libs = [
             # offset's register and copies it from there. The retained contents of .rodata, .data,
             # .sdata and .sdata2 match (the original's .rodata ends with two padding bytes and its
             # .sdata with four); the compiled .sdata2 is writable where the original's is read-only.
-            # The compiled object also holds 49 weak functions, one local function, seven vtables,
+            # The compiled object also holds 48 weak functions, one local function, seven vtables,
             # five 0xC-byte base class lists in .data (at 0xD0, 0xEC, 0x104, 0x120 and 0x148, after
             # the 0xD0 bytes of the original's .data), eight type records with their strings, and
             # the strings of two assertions and of std::exception::what() that the original object
@@ -3749,8 +3774,8 @@ config.libs = [
             # and allocatable (WA, 0x3).
             Object(NonMatching, "Game/Ring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Rocket.cpp", cflags=cflags_game_cpp),
-            # 100 of the 104 functions are identical in every word and relocation target (local
-            # names resolved). The four others, compared word by word (USA, GUPE8P):
+            # 101 of the 104 functions agree in instructions and relocation targets (local names
+            # paired by location). Three still differ in USA (GUPE8P).
             # - OnCancel (0x80117614) is 23 words against 21: the build saves and restores r31 and
             #   loads the 1 it stores at 0x30 of fn_800BADE8's object into r31 before that call,
             #   where the original loads it into r0 after the call. Position by position 17 of the
@@ -3761,23 +3786,14 @@ config.libs = [
             #   (0x8011809C); boost/function.hpp has the body only, so UpdateBody's two
             #   assignments (UpdateBody+0x1CC, +0x258) call the body directly (2 relocation
             #   targets differ) and the 12-word function has no counterpart.
-            # - That function1's swap (0x801180F4) calls a 32-byte local copy of
-            #   std::swap<any_pointer> in this object, where the original calls the kept copy at
-            #   0x80019164 (1 relocation target; the local copy is build-only, and a source-enabled
-            #   link keeps it, at 0x8011812C in USA).
-            # The ten tree helpers of the two std::map members of Unk801A2AF4 (__destroy,
-            # deallocate, __node_alloc, destroy, __alloc) follow the trees' destructors here and
-            # come last, before the static initialiser, in the original; a non-inline __destroy in
-            # the shared map header gives the original order but changes five other objects.
-            # Compared by contents, with the 87 copies that a source-enabled link discards set
-            # aside (57 weak and 3 local functions; 3 weak vtables in .data, which the original
-            # keeps as zero-filled holes; 8 .rodata, 7 .sdata and 9 .sbss locals), every original
-            # data object matches in bytes, relocations and place; the retained local std::swap
-            # copy above is not one of them. The compiled .bss and .sdata2 are 0x7C and 0x1C
-            # bytes, 4 bytes shorter than the split's 0x80 and 0x20; in the source-enabled link
-            # the next object starts 4 bytes after each of them (alignment padding), so there they
-            # take 0x80 and 0x20 bytes, as in the split. .sdata2 is writable in the compiled
-            # object where the split's is read-only.
+            # Both map destruction groups follow the other common functions just before the
+            # static initializer. All 103 functions common to the two objects keep their relative
+            # order. The source's extra definitions comprise 58 weak and 3 local functions, 3 weak
+            # vtables in .data (zero-filled gaps in the original), 8 .rodata, 7 .sdata and 9 .sbss
+            # locals. The swap at USA 0x801180F4 calls the same std::swap<any_pointer> as the
+            # original. The compiled .bss and .sdata2 are 0x7C and 0x1C bytes, each four bytes
+            # short of the split's 0x80 and 0x20 with alignment padding. The compiler marks
+            # .sdata2 writable. The split marks it read-only. Normal links use the original.
             Object(NonMatching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetCharacter.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 47
@@ -3945,24 +3961,7 @@ config.libs = [
             # differs in 6 of its 73 words: the manager's entry is in r31 and the loop counter in
             # r30, the other way round from the original. Normal links use the original object.
             Object(NonMatching, "Game/TGiHissatu.cpp", cflags=cflags_game_cpp),
-            # Normal links use the original object, so this compares the compiled object with the
-            # original split. All 50 functions have identical instruction words (compared with
-            # relocation fields masked) and relocations of the same types in USA (GUPE8P), Japan
-            # (GUPJ8P) and PAL (GUPP8P); the targets match by symbol name or, for unnamed local
-            # objects, by content and order (the compiled .data, .sdata and .sbss objects that they
-            # reach are at other offsets, after the weak copies' objects). .data, .sdata, .sbss and
-            # the contents of .sdata2 (0x3C bytes against the original's 0x40 with tail padding)
-            # match once the comparison sets aside the weak copies, the type records that only they
-            # reference and the unreferenced placeholders _2 to _9. In .rodata (0x52F bytes against
-            # the original's 0x530 with its tail padding) the type names of RCPtr<CScene>'s holder
-            # and of its functor base (0x94 bytes) come after CResourceBase<Project>'s, at 0x3D8,
-            # instead of at 0x26C, so the 0x16C bytes between come 0x94 bytes earlier and the type
-            # records of sp_counted_base and of the gauge's sp_counted_base_impl point 0x94 bytes
-            # lower. With __tree::__destroy defined without inline in <map> the names come in the
-            # original's order, but the __destroy copies of six NonMatching units (csdTexList,
-            # csdmNode, csdmScene, ElecBar, SavePoint, fn_801A4430) then expand allocator calls
-            # that their originals make out of line (measured in USA).
-            Object(NonMatching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800532F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80422070.cpp", cflags=cflags_effect),
@@ -4087,14 +4086,13 @@ config.libs = [
             # compiles 8 bytes longer: the original reuses the vehicle icons of the first comparison
             # of its vehicle test past the `||`, where the source loads both again, and r26 and r27
             # swap; 223 of its 413 paired words differ in place (the source comment has the
-            # details). The candidate also carries 149 template and library bodies the original
-            # object lacks (147 weak; two local: the CSD RCPtr<unsigned char>::Assign helper
-            # instance and std::swap<boost::detail::function::any_pointer>) with their vtables and
-            # type records in .data and .sdata. Its .sbss is 0x31 bytes against the split's 0x18:
-            # bind's unused placeholders _2-_9 have no original counterpart, and the last guard
-            # byte is 1 byte where the original's label is 8. .rodata equals the original's first
-            # 0x5FD bytes (the original pads to 0x600); .sdata2 has the original's bytes, but the
-            # candidate's section is writable (flags WA against the original's A). The 41 paired
+            # details). The candidate also carries 146 template and library bodies the original
+            # object lacks (145 weak and one local CSD RCPtr<unsigned char>::Assign helper)
+            # with their vtables and type records in .data and .sdata. Its .sbss is 0x31 bytes
+            # against the split's 0x18. The unused bind placeholders _2-_9 are absent in the
+            # original, and the last guard is one byte at an eight-byte label. .rodata matches
+            # the first 0x5FD bytes of the original, which pads to 0x600. The .sdata2 bytes
+            # also match. The compiler marks .sdata2 writable (WA, original A). The 41 paired
             # bodies and 16 paired data objects have the original's relocation offsets and types,
             # and in each region all 284 of their relocations reach the original's destinations.
             # 41 of them go through the candidate's own weak copies of 20 functions and vtables,
@@ -4108,9 +4106,9 @@ config.libs = [
             # but 4 of its 70 words differ: the address of lbl_8057D6A0 and the format string's high
             # half swap r4 and r6, so the format string's low-half addi and the language index load
             # also come in the other order (the source comment has the details). The candidate also
-            # carries 141 template and library bodies the original object lacks (140 weak; one local:
-            # the CSD RCPtr<unsigned char>::Assign helper instance) with their vtables and type
-            # records in .data (27 objects) and .sdata (17). Its .rodata has those templates' 21
+            # has 138 extra template and library bodies (137 weak and a local copy of
+            # RCPtr<unsigned char>::Assign) with their vtables and type records in .data
+            # (27 objects) and .sdata (17). Its .rodata has those templates' 21
             # strings besides the original's 15; one of them (0x20 bytes) lies at 0x8C, before the
             # two time strings, so in each region 4 of the 234 relocations of the 26 paired symbols
             # (the halves of DrawItems' loads of those strings) point 0x20 further than the
