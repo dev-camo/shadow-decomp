@@ -2180,11 +2180,15 @@ config.libs = [
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80334480.cpp", cflags=cflags_game_cpp),
-            # NonMatching: two functions differ; the other five and the data match.
-            # fn_803349A0: the opposite-cell test computes the boss's column and 4 - column in
-            # another order, with other registers. fn_80334A70: the original calls
-            # shared_ptr<CharInfo>::operator-> out of line for the field_0x60 test, where this
-            # source inlines it, and numbers the loop registers differently.
+            # NonMatching: of the eight original functions (with the weak_ptr assignment at USA
+            # 0x80334D44 and the static initializer at 0x80334D9C), six match. fn_803349A0 differs
+            # in 16 of 52 words: the opposite-cell test computes the boss's column and 4 - column
+            # in another order, with other registers. fn_80334A70 differs in 41 of 102 paired
+            # words and the original has five more: it calls shared_ptr<CharInfo>::operator-> out
+            # of line for the field_0x60 test, where this source inlines it, and numbers the loop
+            # registers differently. The constants' values match, but the object also carries 39
+            # extra weak function bodies and their data, and its .sbss and .sdata2 lack the
+            # original's four bytes of end padding; its .sdata2 is also marked writable.
             Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             # 8 of the 9 functions are identical in every word and relocation target. ProcessHits

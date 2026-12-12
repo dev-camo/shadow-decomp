@@ -47,17 +47,17 @@ bool UnkObject_803345C4::Impl::AttachNearest(const Fn8040Vector3 *position,
 }
 
 bool UnkObject_803345C4::Impl::Advance(float distance) {
-    bool finished = false;
+    bool onPath = false;
     if (fn_800ABDCC(&m_path)) {
         UnkCollision_8001B494 *collision = fn_8001B494();
         UnkRotation3 rot;
         rot.x = 0.0f;
         rot.y = 0.0f;
         rot.z = 0.0f;
-        finished = !fn_8001C91C(collision, &m_path, m_reversed, &m_position, distance, &rot, 1);
+        onPath = !fn_8001C91C(collision, &m_path, m_reversed, &m_position, distance, &rot, 1);
         UpdateBasis(rot);
     }
-    return finished;
+    return onPath;
 }
 
 void UnkObject_803345C4::Impl::GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward,

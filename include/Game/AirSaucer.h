@@ -31,9 +31,14 @@ class UnkObject_803345C4 {
     /* Copies the cached position, forward and up vectors when attached; each output pointer may
      * be null (AirSaucer passes null for two of them at USA (GUPE8P) 0x801B187C). */
     void GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up) const;
-    /* Moves along the attached path by distance; true when the end is reached. */
+    /* Moves along the attached path by distance and recomputes the pose. Returns false when no
+     * path is attached or when fn_8001C91C reports the end of the path, and true while the
+     * follower is still on it (AirSaucer keeps updating its pose while this is true). */
     bool Advance(float distance);
-    /* Attaches to the nearest matching path at position, looking along direction. */
+    /* Attaches to the nearest path near position along direction whose record has bit 0x200 or
+     * 0x80000 set. Returns false when none is found, otherwise the result of Advance(0.0f), so a
+     * false result can still leave the follower attached. Both pointers must be valid: they are
+     * passed on to fn_8001CDA0 without a null test. */
     bool AttachNearest(const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;

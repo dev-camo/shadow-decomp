@@ -125,7 +125,7 @@ class Unk80313648 {
 };
 CHECK_SIZEOF(Unk80313648, 0x60);
 
-/* The boss's part at 0xF8 (placeholder name; fn_80334480.cpp) that tracks which cell of a 3 by 3
+/* The boss's part at 0xF8 (placeholder name; fn_80334918.cpp) that tracks which cell of a 3 by 3
  * grid the player and the boss stand in. A cell is ten times its row (1 to 3, from z) plus its
  * column (1 to 3, from x), split at -200 and 200 (field names inferred). */
 class Unk80334C78 {
@@ -155,7 +155,7 @@ class Unk80334C78 {
 };
 CHECK_SIZEOF(Unk80334C78, 0x2C);
 
-/* (0, 20, 0) in stage 40, otherwise lbl_805E07A0 (fn_80334480.cpp; meaning unknown). */
+/* (0, 20, 0) in stage 40, otherwise lbl_805E07A0 (fn_80334918.cpp; meaning unknown). */
 Fn8040Vector3 fn_80334918();
 
 class Unk80336F48 {
