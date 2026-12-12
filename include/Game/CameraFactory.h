@@ -71,8 +71,10 @@ class CameraFactory {
      * ids -1 and 0 with a null create function. */
     void fn_8000B904(int id, const char *name, ModeCreateFunc create, int arg);
     /* Creates the adjuster registered under id from params (0x8000BAB4), or returns null when
-     * its create function is null. The id must be registered (see UnkAdjustEntry). */
-    CameraAdjust *fn_8000BAB4(int id, const UnkCameraParams_8000B31C &params) const;
+     * its create function is null; params is read only by a create function, so it may be null
+     * for such an id (CameraRequest passes one for id 0). The id must be registered (see
+     * UnkAdjustEntry). */
+    CameraAdjust *fn_8000BAB4(int id, const UnkCameraParams_8000B31C *params) const;
     /* Creates the mode registered under id from params and arg1 (0x8000BB00). The id must be
      * registered with a create function (see UnkModeEntry). */
     CameraMode *fn_8000BB00(int id, const UnkCameraModeParams_8000EBB0 *params, int arg1) const;

@@ -33,13 +33,13 @@ struct CameraRequest {
     /* Destroys the adjuster (0x8000ECDC). */
     ~CameraRequest();
 
-    /* Replaces the adjuster (0x8000EC44; placeholder name, member inferred from the code, which
-     * reads the id before fetching the manager as the constructor does): returns 0 and changes
-     * nothing while the current adjuster's state (its field_0x0) is 1; otherwise deletes it,
-     * stores arg1 as the id at 0xC, creates the adjuster for that id from params with the
-     * manager's factory and returns 1. params may be null only when the id has no create
-     * function, which then never reads it (PJSCamera::CameraModeGeneral passes id 0 and a null
-     * pointer). */
+    /* Replaces the adjuster (0x8000EC44; placeholder name). Taken as a member because it receives
+     * the request first and its file holds the class's constructor and destructor; the code would
+     * be the same for a free function. Returns 0 and changes nothing while the current adjuster's
+     * state (its field_0x0) is 1; otherwise deletes it, stores arg1 as the id at 0xC, creates the
+     * adjuster for that id from params with the manager's factory and returns 1. params may be null
+     * only when the id has no create function, which then never reads it
+     * (PJSCamera::CameraModeGeneral passes id 0 and a null pointer). */
     int fn_8000EC44(int arg1, const UnkCameraParams_8000B31C *params);
 
     /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8B0 follows the stage
