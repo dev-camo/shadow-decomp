@@ -35,6 +35,7 @@ from typing import (
 )
 
 from . import ninja_syntax
+from .download_tool import mwcc_tools_target
 from .ninja_syntax import serialize_path
 
 if sys.platform == "cygwin":
@@ -160,6 +161,11 @@ class ProjectConfig:
         self.wrapper: Optional[Path] = None  # If None, download wibo on Linux
         self.sjiswrap_tag: Optional[str] = None  # Git tag
         self.sjiswrap_path: Optional[Path] = None  # If None, download
+        self.mweppc_tag: Optional[str] = None  # Git tag (native compilers, Linux)
+        self.mwcc_tools_tag: Optional[str] = None  # Git tag
+        self.native_compilers: bool = (
+            True  # On Linux, run compilers without wibo where possible
+        )
         self.ninja_path: Optional[Path] = None  # If None, use system PATH
         self.objdiff_tag: Optional[str] = None  # Git tag
         self.objdiff_path: Optional[Path] = None  # If None, download
@@ -296,6 +302,32 @@ class ProjectConfig:
             and (sys.platform == "linux" or sys.platform == "darwin")
             and platform.machine() in ("i386", "x86_64", "aarch64", "arm64")
             and self.wrapper is None
+        )
+
+    # Determines whether or not to download mwcc-tools.
+    def use_mwcc_tools(self) -> bool:
+        return self.mwcc_tools_tag is not None and mwcc_tools_target() is not None
+
+    # Determines whether or not to download the native compilers from mweppc.
+    # They are 32-bit x86 Linux programs.
+    def use_mweppc(self) -> bool:
+        return (
+            self.mweppc_tag is not None
+            and self.native_compilers
+            and sys.platform == "linux"
+            and platform.machine() in ("i386", "i686", "x86_64")
+            and self.use_wibo()
+        )
+
+    # Determines whether or not compiler commands go through the native wrapper
+    # (tools/native_wrapper.sh) in place of wibo. Only on Linux, and only when wibo
+    # would otherwise be used: an explicit `wrapper` is left alone.
+    def use_native_wrapper(self) -> bool:
+        return self.use_mweppc() or (
+            self.native_compilers
+            and sys.platform == "linux"
+            and self.use_wibo()
+            and self.use_mwcc_tools()
         )
 
 
@@ -694,6 +726,54 @@ def generate_build_ninja(
 
     wrapper_cmd = f"{wrapper} " if wrapper else ""
 
+    mwcc_tools: Optional[Path] = None
+    if config.use_mwcc_tools():
+        mwcc_tools = config.build_dir / "mwcc-tools"
+        n.build(
+            outputs=mwcc_tools,
+            rule="download_tool",
+            implicit=download_tool,
+            variables={
+                "tool": "mwcc-tools",
+                "tag": config.mwcc_tools_tag,
+            },
+        )
+
+    mweppc: Optional[Path] = None
+    if config.use_mweppc():
+        mweppc = config.build_dir / "mweppc"
+        n.build(
+            outputs=mweppc,
+            rule="download_tool",
+            implicit=download_tool,
+            variables={
+                "tool": "mweppc",
+                "tag": config.mweppc_tag,
+            },
+        )
+
+    # On Linux, compilers run through a script that takes wibo's place and uses
+    # the native compilers (mweppc) or mwcc-tools where they support the version.
+    # It is named "wibo" so that mwcc-tools still finds the original compiler of
+    # each unit in build.ninja. See tools/native_wrapper.sh.
+    native_wrapper: Optional[Path] = None
+    mwcc_wrapper_cmd = wrapper_cmd
+    mwcc_wrapper_implicit: List[Optional[Path]] = [wrapper_implicit]
+    if config.use_native_wrapper():
+        native_wrapper = build_tools_path / "native" / "wibo"
+        n.rule(
+            name="native_wrapper",
+            command="cp $in $out && chmod +x $out",
+            description="TOOL $out",
+        )
+        n.build(
+            outputs=native_wrapper,
+            rule="native_wrapper",
+            inputs=config.tools_dir / "native_wrapper.sh",
+        )
+        mwcc_wrapper_cmd = f"{native_wrapper} "
+        mwcc_wrapper_implicit = [native_wrapper, wrapper_implicit, mweppc, mwcc_tools]
+
     compilers = config.compilers()
     compilers_implicit: Optional[Path] = None
     if config.compilers_path is None and config.compilers_tag is not None:
@@ -735,7 +815,17 @@ def generate_build_ninja(
     n.build(
         outputs="tools",
         rule="phony",
-        inputs=[dtk, sjiswrap, wrapper, compilers, binutils, objdiff],
+        inputs=[
+            dtk,
+            sjiswrap,
+            wrapper,
+            native_wrapper,
+            mweppc,
+            mwcc_tools,
+            compilers,
+            binutils,
+            objdiff,
+        ],
     )
     n.newline()
 
@@ -746,19 +836,24 @@ def generate_build_ninja(
 
     # MWCC
     mwcc = compiler_path / "mwcceppc.exe"
-    mwcc_cmd = f"{wrapper_cmd}{mwcc} $cflags -MMD -c $in -o $basedir"
-    mwcc_implicit: List[Optional[Path]] = [compilers_implicit or mwcc, wrapper_implicit]
+    mwcc_cmd = f"{mwcc_wrapper_cmd}{mwcc} $cflags -MMD -c $in -o $basedir"
+    mwcc_implicit: List[Optional[Path]] = [
+        compilers_implicit or mwcc,
+        *mwcc_wrapper_implicit,
+    ]
 
     # MWCC with UTF-8 to Shift JIS wrapper
-    mwcc_sjis_cmd = f"{wrapper_cmd}{sjiswrap} {mwcc} $cflags -MMD -c $in -o $basedir"
+    mwcc_sjis_cmd = (
+        f"{mwcc_wrapper_cmd}{sjiswrap} {mwcc} $cflags -MMD -c $in -o $basedir"
+    )
     mwcc_sjis_implicit: List[Optional[Path]] = [*mwcc_implicit, sjiswrap]
 
     # MWCC for precompiled headers
-    mwcc_pch_cmd = f"{wrapper_cmd}{mwcc} $cflags -MMD -c $in -o $basedir -precompile $basefilestem.mch"
+    mwcc_pch_cmd = f"{mwcc_wrapper_cmd}{mwcc} $cflags -MMD -c $in -o $basedir -precompile $basefilestem.mch"
     mwcc_pch_implicit: List[Optional[Path]] = [*mwcc_implicit]
 
     # MWCC for precompiled headers with UTF-8 to Shift JIS wrapper
-    mwcc_pch_sjis_cmd = f"{wrapper_cmd}{sjiswrap} {mwcc} $cflags -MMD -c $in -o $basedir -precompile $basefilestem.mch"
+    mwcc_pch_sjis_cmd = f"{mwcc_wrapper_cmd}{sjiswrap} {mwcc} $cflags -MMD -c $in -o $basedir -precompile $basefilestem.mch"
     mwcc_pch_sjis_implicit: List[Optional[Path]] = [*mwcc_implicit, sjiswrap]
 
     # MWCC with extab post-processing

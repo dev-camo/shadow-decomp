@@ -5,6 +5,7 @@
 #
 # Usage:
 #   python3 tools/download_tool.py wibo build/tools/wibo --tag 1.0.0
+#   python3 tools/download_tool.py mweppc build/mweppc --tag initial2
 #
 # If changes are made, please submit a PR to
 # https://github.com/encounter/dtk-template
@@ -16,9 +17,11 @@ import os
 import platform
 import shutil
 import stat
+import sys
+import tarfile
 import urllib.request
 import zipfile
-from typing import Callable, Dict
+from typing import Callable, Dict, Optional
 from pathlib import Path
 
 
@@ -54,6 +57,40 @@ def dtk_url(tag: str) -> str:
 
     repo = "https://github.com/encounter/decomp-toolkit"
     return f"{repo}/releases/download/{tag}/dtk-{system}-{arch}{suffix}"
+
+
+# Hosts with a prebuilt mwcc-tools release.
+MWCC_TOOLS_TARGETS = {
+    ("linux", "x86_64"): "x86_64-unknown-linux-gnu",
+    ("windows", "x86_64"): "x86_64-pc-windows-msvc",
+    ("darwin", "arm64"): "aarch64-apple-darwin",
+}
+
+
+def mwcc_tools_target() -> Optional[str]:
+    uname = platform.uname()
+    arch = uname.machine.lower()
+    if arch == "amd64":
+        arch = "x86_64"
+    elif arch == "aarch64":
+        arch = "arm64"
+    return MWCC_TOOLS_TARGETS.get((uname.system.lower(), arch))
+
+
+def mwcc_tools_url(tag: str) -> str:
+    target = mwcc_tools_target()
+    if target is None:
+        uname = platform.uname()
+        sys.exit(f"mwcc-tools has no release for {uname.system} {uname.machine}")
+    repo = "https://github.com/PrimeDecomp/mwcc-tools"
+    version = tag.removeprefix("v")
+    return f"{repo}/releases/download/{tag}/mwcc-tools-{version}-{target}.zip"
+
+
+# Native builds of the GC 2.x compilers. Linux x86 only.
+def mweppc_url(tag: str) -> str:
+    repo = "https://github.com/doldecomp/mweppc"
+    return f"{repo}/releases/download/{tag}/mweppc-linux.tar.gz"
 
 
 def objdiff_cli_url(tag: str) -> str:
@@ -92,6 +129,8 @@ TOOLS: Dict[str, Callable[[str], str]] = {
     "binutils": binutils_url,
     "compilers": compilers_url,
     "dtk": dtk_url,
+    "mwcc-tools": mwcc_tools_url,
+    "mweppc": mweppc_url,
     "objdiff-cli": objdiff_cli_url,
     "sjiswrap": sjiswrap_url,
     "wibo": wibo_url,
@@ -107,6 +146,12 @@ def download(url, response, output) -> None:
         for root, _, files in os.walk(output):
             for name in files:
                 os.chmod(os.path.join(root, name), 0o755)
+        output.touch(mode=0o755)  # Update dir modtime
+    elif url.endswith(".tar.gz"):
+        data = io.BytesIO(response.read())
+        with tarfile.open(fileobj=data, mode="r:gz") as f:
+            # The "data" filter rejects members that would land outside output
+            f.extractall(output, filter="data")
         output.touch(mode=0o755)  # Update dir modtime
     else:
         with open(output, "wb") as f:

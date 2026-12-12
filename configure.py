@@ -90,6 +90,12 @@ if not is_windows():
         type=Path,
         help="path to wibo or wine (optional)",
     )
+    parser.add_argument(
+        "--no-native-compilers",
+        dest="native_compilers",
+        action="store_false",
+        help="run every compiler through wibo (Linux)",
+    )
 parser.add_argument(
     "--dtk",
     metavar="BINARY | DIR",
@@ -158,6 +164,7 @@ config.ninja_path = args.ninja
 config.progress = args.progress
 if not is_windows():
     config.wrapper = args.wrapper
+    config.native_compilers = args.native_compilers
 # Don't build asm unless we're --non-matching
 if not config.non_matching:
     config.asm_dir = None
@@ -166,6 +173,8 @@ if not config.non_matching:
 config.binutils_tag = "2.42-2"
 config.compilers_tag = "20251118"
 config.dtk_tag = "v1.8.4"
+config.mwcc_tools_tag = "v0.6.0"
+config.mweppc_tag = "initial2"
 config.objdiff_tag = "v3.8.3"
 config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
