@@ -327,6 +327,14 @@ class CameraMode {
      * instruction longer: measured). Revisit when the original helper is identified. Defined
      * after fn_8000A5D4's declaration below. */
     inline void SetPoints(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
+    /* Set the view angle (fn_8000A3F0) and turn the mode to angles (fn_8000A304) (names inferred).
+     * Matching workaround: like SetPoints, these keep a smart pointer's operator-> out of line.
+     * fn_8000FBFC calls it (USA (GUPE8P) 0x8000DA1C) before fn_8000A3F0 and fn_8000A304 (calls
+     * at 0x8000FD58 and 0x8000FEAC); calling those directly expands the operator in place
+     * (measured). AirWingCamera.cpp uses a file-local helper for the same fn_8000A304 call.
+     * Revisit when the original helpers are identified. Defined after the declarations below. */
+    inline void SetViewAngle(float angle);
+    inline void SetAngles(const UnkRotation3 &angles);
     u32 GetFieldA0() const {
         return field_0xA0;
     }
@@ -391,16 +399,42 @@ typedef boost::function1<void, CameraUpdateEventArgs &> CameraUpdateCallback;
 typedef boost::function1<void, SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &>
     CameraSwitchCallback;
 
+/* A track of a camera motion (placeholder name). fn_8000F9E8 selects the value a track drives
+ * from the bits above the low byte of its first word and has fn_80011A34 or fn_8001188C read the
+ * track at a time; the rest of the 0x28 bytes are read only there. */
+struct UnkCameraTrack_8000F9E8 {
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ u8 field_0x4[0x24];
+};
+CHECK_SIZEOF(UnkCameraTrack_8000F9E8, 0x28);
+
 /* A camera motion that fn_80012510 returns from the resources (placeholder name; the original
- * class is unknown). fn_80011B7C reads the flags at 0x0 and the times at 0x4 and 0x8; only those
- * are mapped. */
+ * class is unknown). fn_80011B7C reads the flags at 0x0 and the times at 0x4 and 0x8, and
+ * fn_8000F9E8 the tracks at 0xC and 0x10; only those are mapped. */
 struct UnkCameraMotion_80012510 {
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ float field_0x4; /* the start time (inferred) */
-    /* 0x8 */ float field_0x8; /* the end time (inferred) */
+    /* 0x00 */ u32 field_0x0;
+    /* 0x04 */ float field_0x4; /* the start time (inferred) */
+    /* 0x08 */ float field_0x8; /* the end time (inferred) */
+    /* 0x0C */ s32 field_0xC;   /* the number of tracks */
+    /* 0x10 */ const UnkCameraTrack_8000F9E8 *field_0x10;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkCameraMotion_80012510, 0xC);
+CHECK_SIZEOF(UnkCameraMotion_80012510, 0x14);
+
+/* The values of a camera motion at one time (placeholder name): fn_8000F9E8 sets a bit of the
+ * flags for each value a track gave. The start and end points are the camera's points, and the
+ * two angles are in units of a half turn per 0x8000 (their use in fn_8000FBFC and fn_80010010). */
+struct UnkCameraMotionSample_8000F9E8 {
+    /* Does nothing; called out of line (0x8001000C). */
+    UnkCameraMotionSample_8000F9E8();
+
+    /* 0x00 */ Fn8040Vector3 m_start; /* flags 0x1, 0x2 and 0x4 */
+    /* 0x0C */ Fn8040Vector3 m_end;   /* flags 0x8, 0x10 and 0x20 */
+    /* 0x18 */ s32 field_0x18;        /* flag 0x40 */
+    /* 0x1C */ s32 field_0x1C;        /* flag 0x80: the view angle */
+    /* 0x20 */ u32 m_flags;
+};
+CHECK_SIZEOF(UnkCameraMotionSample_8000F9E8, 0x24);
 
 extern "C" {
 /* Creates a camera mode user (behaviour inferred: fn_8026F6A4 creates a camera mode, which is
@@ -506,14 +540,52 @@ void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mo
 /* Returns two floats computed from angle (through std::atan, std::tan and std::cos; meaning
  * unknown). */
 Fn8040Vector2 fn_8000F2E8(float angle);
+/* Stores the tangents of half of each of the two angles (behaviour from its body; its caller at
+ * USA (GUPE8P) 0x80271CF4 passes the result on to fn_80485950). */
+void fn_8000F860(Fn8040Vector2 *tangents, const Fn8040Vector2 *angles);
 /* Advances time by speed within the motion's times (field_0x4 and field_0x8), by the mode in the
  * flags, and returns 1 when it reached an end, otherwise 0 (behaviour inferred from its body; it
  * may also reverse speed). */
 int fn_80011B7C(const UnkCameraMotion_80012510 *motion, float *time, float *speed);
+/* A chunk of the camera resources that fn_80010290 passes to fn_8000F8B4 when its type byte is
+ * 'C' (placeholder names; the meaning of the words is unknown). */
+struct UnkCameraChunkData_8000F8B4 {
+    /* 0x00 */ u32 field_0x0;
+    /* 0x04 */ u32 field_0x4;
+    /* 0x08 */ u32 field_0x8;
+    /* 0x0C */ u32 field_0xC;
+    /* 0x10 */ u32 field_0x10;
+    /* 0x14 */ u32 field_0x14;
+    /* 0x18 */ u8 field_0x18[0x20 - 0x18];
+    /* 0x20 */ u32 field_0x20;
+    /* 0x24 */ u8 field_0x24[0x2C - 0x24];
+    /* 0x2C */ u32 field_0x2C;
+};
+/* Checks only the recovered view; the complete native extent remains unknown. */
+CHECK_SIZEOF(UnkCameraChunkData_8000F8B4, 0x30);
+struct UnkCameraChunk_8000F8B4 {
+    /* 0x0 */ s32 field_0x0;
+    /* 0x4 */ UnkCameraChunkData_8000F8B4 *field_0x4;
+};
+CHECK_SIZEOF(UnkCameraChunk_8000F8B4, 0x8);
+/* Reverses the byte order of the chunk's first word and, when that word is then 0xFF, of eight
+ * words of the record it points to (behaviour from its body). */
+void fn_8000F8B4(UnkCameraChunk_8000F8B4 *chunk);
+/* Reads the track at time into value and returns nonzero when it gave a value (behaviour inferred
+ * from fn_8000F9E8, which sets the value's flag only then). fn_80011A34 reads a float and
+ * fn_8001188C an integer. */
+int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time);
+int fn_8001188C(s32 *value, const UnkCameraTrack_8000F9E8 *track, float time);
+/* Fills sample with the values the motion's tracks give at time (behaviour from its body). */
+void fn_8000F9E8(UnkCameraMotionSample_8000F9E8 *sample, const UnkCameraMotion_80012510 *motion,
+                 float time);
 /* Applies the camera motion at time, transformed by matrix, to the camera mode (behaviour
  * inferred; the by-value pointer and the const qualifiers are inferred). */
 void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
                  const UnkCameraMotion_80012510 *motion, const Fn8040Matrix34 *matrix, float time);
+/* Applies the camera motion at time to the camera manager's entry 0, with offset added to the
+ * points when it is not null (behaviour from its body). */
+void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Fn8040Vector3 *offset);
 /* Functions that create and reset camera mode entries (behaviour from their bodies; names and
  * argument meanings unknown, parameter types inferred). fn_8026F464 allocates a 0x18-byte record
  * (constructor fn_8000ED58) that holds a copy of mode, arg1 at 0x8, arg2 at 0xC, fn_8000BAB4's
@@ -565,6 +637,13 @@ void fn_8000A800(const UnkCameraModePoints_8000AA70 *points, Fn8040Vector3 *side
 inline void SonicteamUSA::System::Camera::CameraMode::SetPoints(const Fn8040Vector3 &start,
                                                                 const Fn8040Vector3 &end) {
     fn_8000A5D4(&m_points, &start, &end);
+}
+
+inline void SonicteamUSA::System::Camera::CameraMode::SetViewAngle(float angle) {
+    fn_8000A3F0(&m_points, angle);
+}
+inline void SonicteamUSA::System::Camera::CameraMode::SetAngles(const UnkRotation3 &angles) {
+    fn_8000A304(this, &angles);
 }
 
 #endif

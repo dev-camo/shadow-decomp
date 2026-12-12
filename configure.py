@@ -977,6 +977,8 @@ config.libs = [
             Object(Matching, "Game/CameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8000F860.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8000F8B4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
