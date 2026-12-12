@@ -985,6 +985,7 @@ config.libs = [
             # (the tree order of the other <map> users; see the file comment).
             Object(NonMatching, "Game/CameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
