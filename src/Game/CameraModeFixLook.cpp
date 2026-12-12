@@ -29,7 +29,7 @@ CameraModeFixLook::~CameraModeFixLook() {}
  * and the start point is the target point (for a finite field_0xAC). Then passes the object's
  * vector at 0x30 to fn_8000ACE4 and, when the shared pointer to the collision process is not
  * null, runs the process with the target point and the object's vector at 0x0. */
-void CameraModeFixLook::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     SetPoints(m_points.m_start, fn_8000B37C(&m_params));
 
     PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
@@ -51,7 +51,7 @@ void CameraModeFixLook::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
  * fn_801C6EB0 returns when it is clear. These factories allocate a ProcessDeltaMoveNoLook and a
  * ProcessRay2Eye; when the allocation fails they skip the constructor and return a shared pointer
  * to null (USA 0x801C6908, 0x801C6ED0), and UnkSlot1 then runs no process. */
-void CameraModeFixLook::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraModeFixLook::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->field_0x14 & 0x4) {
         m_process.reset();
     } else if (entry->field_0x14 & 0x8) {
@@ -61,7 +61,7 @@ void CameraModeFixLook::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
     }
 }
 
-void CameraModeFixLook::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeFixLook::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeFixLook::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeFixLook(params, arg1);

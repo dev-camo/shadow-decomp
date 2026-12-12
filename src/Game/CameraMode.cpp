@@ -51,18 +51,18 @@ CameraMode::CameraMode(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
 
 CameraMode::~CameraMode() {}
 
-void CameraMode::fn_8000E928(UnkCameraModeEntry_801CCBF4 *entry, float arg1) {
+void CameraMode::fn_8000E928(CameraRequest *entry, float arg1) {
     UnkSlot1(entry, arg1);
 }
 
-void CameraMode::fn_8000E8D8(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraMode::fn_8000E8D8(CameraRequest *entry) {
     if (field_0xA4 == 0) {
         UnkSlot2(entry);
     }
     field_0xA4++;
 }
 
-void CameraMode::fn_8000E88C(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraMode::fn_8000E88C(CameraRequest *entry) {
     if (field_0xA4 > 0) {
         field_0xA4--;
         if (field_0xA4 == 0) {

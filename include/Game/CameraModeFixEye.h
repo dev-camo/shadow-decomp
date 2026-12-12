@@ -17,16 +17,16 @@ class CameraModeFixEye : public PJSCameraMode {
     CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, int arg1);
     /* Creates a mode with new (0x801C0AE8; name inferred). PJSCameraFactory's constructor
      * registers it with the id 7 (0x801D0574). */
-    static SonicteamUSA::System::Camera::CameraMode *Create(const UnkCameraModeParams_8000EBB0 *params,
-                                                            int arg1);
+    static SonicteamUSA::System::Camera::CameraMode *
+    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
 
     /* Returns 7, the id of this mode in PJSCameraFactory (0x801C0AE0). */
     virtual int UnkSlot0();
     /* 0x801C0B40. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* Do nothing (0x801C0B3C, 0x801C0B38). */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C0BE4. */
     virtual ~CameraModeFixEye();
 };

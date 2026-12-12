@@ -35,7 +35,7 @@ CameraModeFixLookChar::~CameraModeFixLookChar() {}
  * divides by the distance between them with no check for 0), and is set with the end point; and
  * the collision process, when the shared pointer to it is not null, is run with the target point
  * and the second character info's position. */
-void CameraModeFixLookChar::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> owner(field_0xB4.lock());
 
     if (owner) {
@@ -70,7 +70,7 @@ void CameraModeFixLookChar::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
  * otherwise assigns it the shared pointer that fn_801C68E8 returns when bit 0x8 is set, or that
  * fn_801C6EB0 returns when it is clear (see CameraModeFixLook2::UnkSlot2). entry is read without
  * a null check. */
-void CameraModeFixLookChar::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraModeFixLookChar::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->field_0x14 & 0x4) {
         m_process.reset();
     } else if (entry->field_0x14 & 0x8) {
@@ -80,7 +80,7 @@ void CameraModeFixLookChar::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
     }
 }
 
-void CameraModeFixLookChar::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeFixLookChar::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeFixLookChar::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeFixLookChar(params, arg1);

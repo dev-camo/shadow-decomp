@@ -193,7 +193,7 @@ class UnkStageCameraImpl_801CBB30 {
      * when it began. */
     /* 0x74 */ UnkBitFlags_80014E04 m_flags2;
     /* 0x78 */ UnkCameraTrigger_801C8AD0 *m_currentTrigger;
-    /* 0x7C */ boost::shared_ptr<UnkCameraModeEntry_801CCBF4> m_entry;
+    /* 0x7C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_entry;
     /* 0x84 */ std::list<boost::shared_ptr<ExternalCameraRequest> > m_requests;
     /* The triggers of the entries with a camera mode (word at 0x4 not 0). */
     /* 0x90 */ std::vector<UnkCameraTrigger_801C8AD0 *> m_modeTriggers;

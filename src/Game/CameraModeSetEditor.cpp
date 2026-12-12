@@ -40,7 +40,7 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * the original loads the constant first (0x801C5EE4, 0x801C5F10); a local pointer to the object
  * gives the original's order too (measured). How the original source held the value is not
  * known. Revisit when the original form of these reads is found. */
-void CameraModeSetEditor::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     Fn8040Vector3 end(m_points.m_end);
 
     if ((fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
@@ -88,9 +88,9 @@ void CameraModeSetEditor::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     fn_8000A5D4(&m_points, &start, &end);
 }
 
-void CameraModeSetEditor::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeSetEditor::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-void CameraModeSetEditor::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeSetEditor::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeSetEditor::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeSetEditor(params, arg1);

@@ -1,5 +1,5 @@
 /* Camera mode slot helper (class and original file name unknown; placeholder names after USA
- * addresses): owns a CameraMode shared_ptr and an active UnkCameraModeEntry_801CCBF4 shared_ptr
+ * addresses): owns a CameraMode shared_ptr and an active SonicteamUSA::System::Camera::CameraRequest shared_ptr
  * registered through fn_8026F464 / released through fn_8026F444. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_801CF520.h"

@@ -24,10 +24,10 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     /* Returns 6, the id of this mode in PJSCameraFactory (0x801C55D4). */
     virtual int UnkSlot0();
     /* Calls fn_801C593C when field_0xD0 is not 0, otherwise fn_801C562C (0x801C5C48). */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* Do nothing (0x801C5C44, 0x801C5C40). */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C5C7C. */
     virtual ~CameraModeSetCamEdit();
 

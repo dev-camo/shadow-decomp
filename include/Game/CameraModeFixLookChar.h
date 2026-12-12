@@ -35,11 +35,11 @@ class CameraModeFixLookChar : public PJSCameraMode {
      * player manager is required. When the second character info also locks, it divides by the
      * length from the computed end point to the height-adjusted target, so the two points must be
      * distinct with a finite, nonzero separation (the original does not check either). */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801FA76C. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* Does nothing (0x801FA768). */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801FA990. */
     virtual ~CameraModeFixLookChar();
 

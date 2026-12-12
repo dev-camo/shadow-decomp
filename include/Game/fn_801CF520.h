@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 /* Camera mode slot helper (class and original file name unknown; placeholder names after USA
- * addresses): owns a CameraMode shared_ptr and an active UnkCameraModeEntry_801CCBF4 shared_ptr
+ * addresses): owns a CameraMode shared_ptr and an active SonicteamUSA::System::Camera::CameraRequest shared_ptr
  * registered through fn_8026F464 / released through fn_8026F444. Its members are defined in
  * Game/fn_801CF520.cpp; the stage camera manager's implementation (Game/StageCameraManager.cpp)
  * keeps one at 0x54. */
@@ -30,7 +30,7 @@ class UnkCamModeSlot_801CF664 {
      * cleared in Deactivate). */
     /* 0x00 */ bool m_active;
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
-    /* 0x0C */ boost::shared_ptr<UnkCameraModeEntry_801CCBF4> m_entry;
+    /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_entry;
 };
 CHECK_SIZEOF(UnkCamModeSlot_801CF664, 0x14);
 

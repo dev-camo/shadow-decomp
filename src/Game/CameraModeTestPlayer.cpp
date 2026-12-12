@@ -29,7 +29,7 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
  *   also at most 10 + 10 * (distance - 15) / 10;
  * - passes to fn_8000A5D4 the start point and the start point minus its horizontal offset and
  *   height, which for a nonzero horizontal distance is the target's position up to rounding. */
-void CameraModeTestPlayer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
     character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
@@ -99,13 +99,13 @@ void CameraModeTestPlayer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
 
 /* When the word at 0xC of entry is not 0, copies the points that fn_80009370 returns for entry 0
  * of fn_80009548's manager into the mode's points (fn_8000A544). */
-void CameraModeTestPlayer::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->field_0xC != 0) {
         fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
     }
 }
 
-void CameraModeTestPlayer::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeTestPlayer::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeTestPlayer::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeTestPlayer(params, arg1);

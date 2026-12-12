@@ -41,7 +41,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
  * fraction to 1 (USA 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole segment, so
  * the start point is the second end (the one the constructor takes from the parameter block's
  * vector at 0x34) up to rounding, even when the first end is closer. */
-void CameraModeFixEye2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
     UnkSegment_80020A20 segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
     float fraction;
@@ -59,9 +59,9 @@ void CameraModeFixEye2::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     field_0xAC->field_0x18 = fraction;
 }
 
-void CameraModeFixEye2::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeFixEye2::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-void CameraModeFixEye2::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeFixEye2::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeFixEye2::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeFixEye2(params, arg1);

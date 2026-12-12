@@ -38,7 +38,7 @@ CameraModeFree::~CameraModeFree() {}
  * to 0x801C1B4C); cosf and sinf expand to the same calls but colour the registers differently
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine
  * and the angle get each other's registers (measured). */
-void CameraModeFree::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     float moveX = fn_80051734()->field_0x28[0].field_0x10;
     float moveZ = fn_80051734()->field_0x28[0].field_0x14;
     float turnY = fn_80051734()->field_0x28[0].field_0x1C;
@@ -91,7 +91,7 @@ void CameraModeFree::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     fn_8000A304(this, &angles);
 }
 
-void CameraModeFree::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
+void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
 
     if (character) {
@@ -101,7 +101,7 @@ void CameraModeFree::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
     fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
 }
 
-void CameraModeFree::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {
+void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
 
     if (character) {
