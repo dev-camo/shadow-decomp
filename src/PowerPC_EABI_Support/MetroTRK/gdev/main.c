@@ -126,9 +126,9 @@ int gdev_cc_post_stop(void) {
     return 0;
 }
 
-/* Moves the data the driver has (at most 0x500 bytes, the stack buffer) into the receive buffer
- * and returns its count, or 0 when there is none. The driver reads whole words; a failed ring write
- * is ignored. */
+/* Moves the data the driver has into the receive buffer and returns its count, or 0 when there is
+ * none. The reported count must fit the 0x500-byte stack buffer (rounded up to whole words, as the
+ * driver reads them); the code does not check this bound. A failed ring write is ignored. */
 int gdev_cc_peek(void) {
     int poll;
     u8 buff[GDEV_BUF_SIZE];
