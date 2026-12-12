@@ -603,16 +603,16 @@ void ResultTask::Update(float dt) {
 /* Requests the project file and creates the number display; returns true. The request is the
  * static s_request (see the contract above the constructor).
  *
- * Residual (the unit is NonMatching for it): 4 of the function's 70 words differ. The original
- * keeps the address of lbl_8057D6A0 in r6 and builds the format string in r4; here the address is
- * in r4 and the format string's high half in r6, so the format string's low-half addi and the
- * language index load (lwz r0,0x58) also come in the other order. The allocator colours the two
- * values by their creation order, which is the same in Mission's identical sprintf call; a local
- * for the suffix or the index, std::sprintf, a static format array, an inline helper, casts of
- * the index and the standard source mutations all give this order. */
+ * Matching workaround: disable dead assignment elimination only for Init. Even with a
+ * language local, the default puts the address of lbl_8057D6A0 in r4 instead of r6 at USA
+ * (GUPE8P) 0x80203328, changing four of 70 words. A shared inline lookup gives the same
+ * difference. Applying the setting file-wide changes seven other functions, three retained.
+ * Revisit with the original language accessor or compiler settings. */
+#pragma opt_dead_assignments off
 bool ResultTask::Init() {
     char path[64];
-    sprintf(path, "CsdFiles/Result%s", lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
+    const s32 language = lbl_8057D6A0.field_0x58.field_0x0;
+    sprintf(path, "CsdFiles/Result%s", lbl_8051D528[language]);
     s_request.path = fn_800423B8(fn_8003F8D4(), path, 0);
     s_request.data = 0;
     s_request.field_0x8 = 0;
@@ -626,6 +626,7 @@ bool ResultTask::Init() {
     m_state = 0;
     return true;
 }
+#pragma opt_dead_assignments reset
 
 void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
     ResultTask *task = static_cast<ResultTask *>(request->userData);

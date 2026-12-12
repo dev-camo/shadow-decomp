@@ -2359,10 +2359,7 @@ config.libs = [
             Object(NonMatching, "Game/Super.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
-            # fn_8016AF4C differs in 8 of 67 words in its sprintf argument setup. The same
-            # instructions and relocation targets appear with different scheduling and registers.
-            # All 134 functions keep their relative order. Normal builds link the original.
-            Object(NonMatching, "Game/Mission.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
@@ -4063,24 +4060,7 @@ config.libs = [
             Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiRingChallenge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiScoreDisplay.cpp", cflags=cflags_game_cpp),
-            # Game/ResultTask.cpp: of the original's 14 function bodies, 13 have byte-identical
-            # counterparts. ResultTask::Init (USA 0x80203328, 0x118 bytes) has the original's size,
-            # but 4 of its 70 words differ: the address of lbl_8057D6A0 and the format string's high
-            # half swap r4 and r6, so the format string's low-half addi and the language index load
-            # also come in the other order (the source comment has the details). The candidate also
-            # has 138 extra template and library bodies (137 weak and a local copy of
-            # RCPtr<unsigned char>::Assign) with their vtables and type records in .data
-            # (27 objects) and .sdata (17). Its .rodata has those templates' 21
-            # strings besides the original's 15; one of them (0x20 bytes) lies at 0x8C, before the
-            # two time strings, so in each region 4 of the 234 relocations of the 26 paired symbols
-            # (the halves of DrawItems' loads of those strings) point 0x20 further than the
-            # original's and the other 230 reach the original's destinations (38 of them through the
-            # candidate's own weak copies of 16 functions and vtables, which the original references
-            # outside the unit). Its .sbss is 1 byte against the split's 8, and its .sdata2 has the
-            # original's first 0x64 bytes (the original pads to 0x68) but is writable (flags WA
-            # against the original's A). The item tables, the .bss request and the vtable have the
-            # original's bytes. Normal builds link the original object.
-            Object(NonMatching, "Game/ResultTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ResultTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80203890.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcNameDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
