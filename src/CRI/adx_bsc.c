@@ -1,9 +1,5 @@
 /* CRI ADX: basic decoder object (ADXB) - creation, header decoding (with the SKG key generation
- * for encrypted ADX/AHX data), per-frame block decoding, snapshots and the getters.
- *
- * Not yet matching: ADXB_ExecOneAdx differs in 4 words, all in the Pro Logic II loop: the
- * strength-reduced sample offset is coloured r29 where the original has r24 (the instructions are
- * otherwise the same). */
+ * for encrypted ADX/AHX data), per-frame block decoding, snapshots and the getters. */
 #include <string.h>
 #include <stdio.h>
 
@@ -246,28 +242,63 @@ static void adxb_CopySmpl(Sint16 *dst, Sint16 *src, Sint32 n) {
     }
 }
 
-/* Decode step for ADX: on DECODE fetches the write window from the SJD (adxsjd_get_wr), queues the
- * blocks in the ADXPD (ADXB_EvokeDecode) and waits in WRITE; when the ADPCM core is DONE,
- * optionally runs the Pro Logic II encoder over the output, computes the samples produced (trimming
- * the padding of the last partial block at the stream end), copies samples decoded past the ring
- * end back to its start (mirror), resets the core and reports through addwr_func; state DONE. */
-void ADXB_ExecOneAdx(ADXB adxb) {
-    Sint32 chofst;
-    Sint32 bufsmpl;
+/* Account for a completed ADX decode and copy any samples past the ring end back
+ * to the start of each output plane. The helper name and boundary are inferred.
+ * Block size and channel count must be positive, and the sample and byte counts
+ * must fit in Sint32. The buffer needs space for the overrun on each plane. */
+static inline void ADXB_EndDecode(ADXB adxb) {
+    Sint32 blksmpl;
+    Sint32 blkbyte;
     Sint32 pos;
     Sint16 *pcm;
+    Sint32 bufsmpl;
+    Sint32 chofst;
+    Sint32 remaining;
+    Sint32 blocksLeft;
     Sint32 pad;
-    Sint32 blkbyte;
-    ADXPD pd;
-    Sint32 blksmpl;
-    Sint32 ofst;
-    Sint32 i;
-    Sint32 x70;
-    Sint32 nsmpl;
     Sint32 nblk;
-    Sint32 nblk2;
-    Sint32 cnt;
-    Sint16 *sp;
+    Sint32 nsmpl;
+
+    blksmpl = adxb->out_fmt;
+    blkbyte = adxb->x54;
+    pos = adxb->wr_pos;
+    pcm = adxb->pcmbuf;
+    bufsmpl = adxb->x40;
+    chofst = adxb->x44;
+    /* The write callback supplies the samples left per channel up to its
+     * decode limit. The default callback uses the end of the stream. */
+    remaining = adxb->wr_x70;
+
+    /* Trim padding only when all channels reach that limit. */
+    blocksLeft = (remaining + blksmpl - 1) / blksmpl;
+    pad = (blksmpl - 1) - (remaining + blksmpl - 1) % blksmpl;
+    nblk = ADXPD_GetNumBlk(adxb->pd);
+    nsmpl = (nblk * blksmpl) / adxb->out_nch;
+    if (blocksLeft * adxb->out_nch <= nblk) {
+        nsmpl -= pad;
+    }
+
+    adxb->dec_nsmpl = nsmpl;
+    adxb->dec_nbyte = nblk * blkbyte;
+
+    pos += nsmpl;
+    if (pos >= bufsmpl) {
+        pos -= bufsmpl;
+        if (adxb->out_nch == 2 || adxb->xdc != 0) {
+            adxb_CopySmpl(pcm, pcm + bufsmpl, pos);
+            adxb_CopySmpl(pcm + chofst, pcm + (chofst + bufsmpl), pos);
+        } else {
+            adxb_CopySmpl(pcm, pcm + bufsmpl, pos);
+        }
+    }
+}
+
+/* The decoder must have a live ADPCM core and write callbacks. A Pro Logic II
+ * decoder also needs its encoder hook and two output planes with 32 samples per
+ * decoded block. A decode can finish in the same tick that queued it. */
+void ADXB_ExecOneAdx(ADXB adxb) {
+    Sint32 i;
+    ADXPD pd;
 
     if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
         adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
@@ -285,37 +316,7 @@ void ADXB_ExecOneAdx(ADXB adxb) {
                 }
                 ADXCRS_Unlock();
             }
-            blksmpl = adxb->out_fmt;
-            blkbyte = adxb->x54;
-            pos = adxb->wr_pos;
-            pcm = adxb->pcmbuf;
-            bufsmpl = adxb->x40;
-            chofst = adxb->x44;
-            x70 = adxb->wr_x70;
-            ofst = x70 + blksmpl - 1;
-            nblk2 = ofst / blksmpl;
-            pad = (blksmpl - 1) - ofst % blksmpl;
-            nblk = ADXPD_GetNumBlk(adxb->pd);
-            nsmpl = (nblk * blksmpl) / adxb->out_nch;
-            if (nblk2 * adxb->out_nch <= nblk) {
-                nsmpl -= pad;
-            }
-            adxb->dec_nsmpl = nsmpl;
-            adxb->dec_nbyte = nblk * blkbyte;
-            pos += nsmpl;
-            if (pos >= bufsmpl) {
-                pos -= bufsmpl;
-                if (adxb->out_nch == 2 || adxb->xdc != 0) {
-                    adxb_CopySmpl(pcm, pcm + bufsmpl, pos);
-                    adxb_CopySmpl(pcm + chofst, pcm + (chofst + bufsmpl), pos);
-                } else {
-                    cnt = pos;
-                    sp = pcm + bufsmpl;
-                    while (cnt-- > 0) {
-                        *pcm++ = *sp++;
-                    }
-                }
-            }
+            ADXB_EndDecode(adxb);
             ADXPD_Reset(adxb->pd);
             adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
             adxb->stat = ADXB_STAT_DONE;
