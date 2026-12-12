@@ -54,6 +54,12 @@ Game/CameraMode.cpp:
 	.sdata      start:0x805E34E0 end:0x805E34E8
 	.sdata2     start:0x805F1758 end:0x805F1760
 
+Game/CameraShake.cpp:
+	.text       start:0x8000EDD0 end:0x8000F2E8
+	.rodata     start:0x804AA5C0 end:0x804AA5D8
+	.sbss       start:0x805EDFD0 end:0x805EDFD8
+	.sdata2     start:0x805F1760 end:0x805F1788
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4
 
