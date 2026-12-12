@@ -22,7 +22,7 @@ UnkCenFile_80329514::UnkCenFile_80329514() {
 
 UnkCenFile_80329514::~UnkCenFile_80329514() {}
 
-bool UnkCenFile_80329514::Load(UnkArchive_8004CA28 *archive, int index) {
+bool UnkCenFile_80329514::Load(UnkFile_8004CFB0 *archive, int index) {
     if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F9CA8)) {
         strcpy(m_name, fn_8004CA28(archive, index)->name);
         fn_8004C358(archive, index, Parse, this);

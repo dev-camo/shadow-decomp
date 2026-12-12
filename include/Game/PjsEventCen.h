@@ -4,7 +4,7 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-class UnkArchive_8004CA28;
+class UnkFile_8004CFB0;
 
 /* ".CEN", the extension of the files that UnkCenFile_80329514 reads. The unrecovered event code
  * tests names against it too (fn_80170E5C). */
@@ -31,7 +31,7 @@ class UnkCenFile_80329514 {
     /* When the name of entry index of the archive has the .CEN extension, copies the name, asks
      * the archive to load the entry and to pass it to Parse, sets the state to 1 and returns
      * true. Otherwise it returns false. */
-    bool Load(UnkArchive_8004CA28 *archive, int index);
+    bool Load(UnkFile_8004CFB0 *archive, int index);
     /* Finds the first key, the last one excluded, whose time is at or before time while the
      * next key's time is after it, and stores its index in lbl_805EF2B8 and its position in
      * lbl_80580224; a file without keys gives index 0 and a zero position. When no key matches

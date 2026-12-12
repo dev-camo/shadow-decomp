@@ -3,12 +3,8 @@
 
 #include <dolphin/types.h>
 #include <cstring>
+#include "Game/UnkFile_8004CFB0.h"
 #include "layout_check.h"
-
-/* The object whose entries fn_8004CA28 returns (placeholder name; the original class is unknown
- * and its layout is not mapped here). The event task keeps a pointer to one and loads the event's
- * files from it by index. */
-class UnkArchive_8004CA28;
 
 /* An entry of the archive (placeholder name). fn_8004CA28 steps over the entries in units of 0x38
  * bytes. Callers read a file name from the start of the entry, and fn_8004C3E0 sizes the buffer
@@ -33,12 +29,12 @@ extern "C" {
 /* Returns entry index of the archive, or null when the archive has neither a non-zero word at
  * 0x2C nor a non-empty string at 0x0, when index is below 2, or when index is not below 2 plus
  * the count at 0x10 of the object that the archive's word at 0x34 points to. */
-UnkArchiveEntry_8004CA28 *fn_8004CA28(UnkArchive_8004CA28 *archive, int index);
+UnkArchiveEntry_8004CA28 *fn_8004CA28(UnkFile_8004CFB0 *archive, int index);
 /* Creates the 0x60-byte task that loads entry index (fn_8004C69C). With a callback it returns
  * null, and the task later passes its result pointer (null when the read failed) and user to
  * the callback. Without one it steps the task itself (fn_8004C3E0) until the task finishes and
  * returns the result pointer. */
-void *fn_8004C358(UnkArchive_8004CA28 *archive, int index, UnkArchiveCallback_8004C358 callback,
+void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
                   void *user);
 }
 
