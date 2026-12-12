@@ -68,7 +68,10 @@ void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C
  *   byte, and Load is 0xA4 bytes instead of 0xB8. A bool local assigned true and false in the two
  *   arms of an if and then tested gives the original words: that is this function's body
  *   written out at the call site.
- * Revisit when a file of the two Load functions or other code with the test is recovered. */
+ * - ResourceOneFile::LoadFiles, recovered with this function, matches with all 14 of its tests
+ *   written as calls to it, so the byte form comes from the expansion, not from code written at
+ *   each site.
+ * Revisit when a file of the two Load functions is recovered. */
 inline bool HasExtension(const char *name, const char *extension) {
     const char *dot = strchr(name, '.');
     if (dot != NULL && strncmp(dot, extension, 4) == 0) {

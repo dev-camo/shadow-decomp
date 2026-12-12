@@ -1055,7 +1055,10 @@ config.libs = [
             # it, and that accessor is one of the weak copies the file emits after its own
             # functions (0x80014CF4-0x800150FC). Those copies are still in separate units, so this
             # build's .sdata2 ends after the file's own empty string and the accessor's string has
-            # no definition. Revisit when the weak copies are recovered as part of this file.
+            # no definition. Raw objects: .text 0x137C against 0x1334 and .data 0xBC against 0x78
+            # (the discarded weak Resource destructor, 0x48, and vtable, 0x44), .rodata 0x19 against
+            # 0x1C and .sdata2 0x69 against 0x70 (alignment, and the missing string at 0x69). Revisit
+            # when the weak copies are recovered as part of this file.
             Object(NonMatching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014D58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014EC0.cpp", cflags=cflags_game_cpp),
