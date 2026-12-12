@@ -10,7 +10,8 @@ struct RpClump;
  * no RTTI). Only the members the constructor touches are mapped. fn_8004CA28 and fn_8004C358
  * (Game/UnkArchive_8004CA28.h) take the same object: ResourceOneFile constructs one (USA (GUPE8P)
  * 0x80014A60) and passes it to its loader, which calls both. The word at 0x34 points to the
- * archive's header, whose word at 0x10 is the number of entries (read at 0x80013C4C). */
+ * archive's header (the loader reads the pointer at 0x80013C4C), whose word at 0x10 is the number
+ * of entries (read at 0x80013C64). */
 class UnkFile_8004CFB0 {
   public:
     /* Clears selected fields: the first byte of the name at 0x0, the eight bytes at 0x2C and the

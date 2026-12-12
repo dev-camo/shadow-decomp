@@ -30,7 +30,9 @@ class UnkCenFile_80329514 {
     ~UnkCenFile_80329514();
     /* When the name of entry index of the archive has the .CEN extension, copies the name, asks
      * the archive to load the entry and to pass it to Parse, sets the state to 1 and returns
-     * true. Otherwise it returns false. */
+     * true. Otherwise it returns false. Unchecked: the entry lookup must succeed, the name must
+     * fit in m_name (0x40 bytes with its terminator), and the reader must stay alive until the
+     * archive calls Parse. */
     bool Load(UnkFile_8004CFB0 *archive, int index);
     /* Finds the first key, the last one excluded, whose time is at or before time while the
      * next key's time is after it, and stores its index in lbl_805EF2B8 and its position in
