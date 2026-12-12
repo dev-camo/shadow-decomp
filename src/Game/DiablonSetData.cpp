@@ -81,8 +81,8 @@ CHECK_SIZEOF(DiablonSet, 0x40);
 DiablonSet::DiablonSet(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = "DiablonSet";
     m_state = 0;
-    fn_8025D1C4(fn_80014B90(), this, 0, "Diablon");
-    fn_8025D144(fn_80014B90(), this);
+    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0, "Diablon");
+    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
 }
 
 /* Releases the owner without clearing m_owner, so Gadget's destructor releases it again. */

@@ -23,13 +23,13 @@ class NpcNameDisplay : public Task, public TPjsCsd {
   public:
     /* Constructs the task under parent, stores the instance, starts loading the project of
      * character (StartLoad), creates a draw layer on fn_80046178()->m_levels[14] with a raw
-     * `this` draw callback and registers the task with fn_80014B90() as "NpcName". Requires
-     * fn_80046178(), fn_8003F8D4(), fn_800371D8() and fn_80014B90() to be live, the layer that
+     * `this` draw callback and registers the task with UnkManagerSingleton_80014B90::Instance() as "NpcName". Requires
+     * fn_80046178(), fn_8003F8D4(), fn_800371D8() and UnkManagerSingleton_80014B90::Instance() to be live, the layer that
      * fn_8004E24C returns to be non-null (the callback is stored through it without a check),
      * and character to be 1 to 12 (fn_80204240). The draw callback reads m_state, which is set
      * before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
-    /* Forgets the instance when it is this one and unregisters the task from fn_80014B90(), then
+    /* Forgets the instance when it is this one and unregisters the task from UnkManagerSingleton_80014B90::Instance(), then
      * releases this task's reference to the layer. The layer's callback holds the raw `this`, so
      * nothing may draw the layer once the task is destroyed; nothing cancels a load still queued
      * either (see StartLoad). */
@@ -119,14 +119,14 @@ NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     StartLoad(character);
     m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&NpcNameDisplay::OnDraw, this, _1));
-    fn_8025D1C4(fn_80014B90(), this, 1, "NpcName");
+    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "NpcName");
 }
 
 NpcNameDisplay::~NpcNameDisplay() {
     if (s_instance == this) {
         s_instance = 0;
     }
-    fn_8025D144(fn_80014B90(), this);
+    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
 }
 
 void NpcNameDisplay::Update(f32) {

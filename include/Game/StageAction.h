@@ -359,7 +359,7 @@ class EndAction : public IAction {
      * clears lbl_8057D6A0.field_0x60.field_0x0, and calls fn_80178778(fn_80177D14()). */
     ~EndAction();
 
-    /* Once fn_80044E10() == 1, waits for fn_8025D104(fn_80014B90(), 2) == false,
+    /* Once fn_80044E10() == 1, waits for fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) == false,
      * fn_8004D4D4(fn_8004B13C()) == true, and lbl_805EE194 == 0, then counts down m_timer from
      * 10 before requesting action 1 and unlocking stage action requests. */
     virtual void fn_8017458C(); /* 0x80204950 */

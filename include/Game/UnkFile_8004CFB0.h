@@ -5,6 +5,17 @@
 #include "layout_check.h"
 
 struct RpClump;
+struct RtDict;
+struct RwTexDictionary;
+
+/* The header of a loaded .one archive (placeholder name): the word at 0x10 is the number of
+ * entries (fn_8004CA28 bounds the index with it). Only that word is mapped. */
+struct UnkArchiveHeader_8004CFB0 {
+    /* 0x00 */ u8 field_0x0[0x10];
+    /* 0x10 */ int m_entryCount;
+};
+/* Checks only the mapped prefix. */
+CHECK_SIZEOF(UnkArchiveHeader_8004CFB0, 0x14);
 
 /* A 0x58-byte file object that holds a ".one" archive (placeholder name, after its constructor;
  * no RTTI). Only the members the constructor touches are mapped. fn_8004CA28 and fn_8004C358
@@ -26,7 +37,9 @@ class UnkFile_8004CFB0 {
     /* The constructor clears the first byte; fn_8004C910 treats the file as loaded when this
      * string is not empty or 0x2C is not null (inferred). */
     /* 0x00 */ char field_0x0[0x2C];
-    /* 0x2C */ u8 field_0x2C[0x40 - 0x2C];
+    /* 0x2C */ u8 field_0x2C[0x34 - 0x2C];
+    /* 0x34 */ UnkArchiveHeader_8004CFB0 *m_header;
+    /* 0x38 */ u8 field_0x38[0x40 - 0x38];
     /* 0x40 */ int field_0x40;
     /* 0x44 */ u8 field_0x44[0x58 - 0x44];
 };
@@ -40,6 +53,21 @@ int fn_8004C910(UnkFile_8004CFB0 *file, const char *name);
  * and data go to the loader object it creates (fn_8004BE94); with a callback it returns null
  * (inferred). The callback's signature is unknown: every caller in this file passes null. */
 RpClump *fn_8004BB24(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+/* Return the texture dictionary (fn_8004BF40) or the RtDict (fn_8004B70C) stored in entry index of
+ * file, like fn_8004BB24: with a callback they return null, otherwise they step the loader object
+ * they create until it finishes (behaviour from their bodies). ResourceOneFile passes null for
+ * both callback and data. */
+RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+/* Returns whether file is loaded: its word at 0x2C is not null or its name is not empty
+ * (behaviour from its body). */
+bool fn_8004CAF8(UnkFile_8004CFB0 *file);
+/* Starts reading the archive called name into file: stores callback at 0x48 and user at 0x4C
+ * and queues the read (fn_80045044). Returns true when the read was queued, false when one is
+ * already in progress (the byte at 0x44) or the queue refused it (behaviour from its body; the
+ * last two arguments go into the request, and ResourceOneFile passes 0 for both). */
+bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *), void *user,
+                 int arg4, int arg5);
 }
 
 #endif

@@ -1047,7 +1047,16 @@ config.libs = [
             # than 48. Normal links use the original object.
             Object(NonMatching, "Game/CSD/csdTexList.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
+            # All 23 functions are identical in every word and relocation in USA (GUPE8P), Japan
+            # (GUPJ8P) and PAL (GUPP8P), and the linker discards the weak Resource destructor and
+            # vtable that the file also emits (the original's copies precede it). What still
+            # differs is .sdata2: the original has a second empty string at USA 0x805F1899, after
+            # the file's own one at 0x805F1898. Only the weak string accessor at 0x80014E50 reads
+            # it, and that accessor is one of the weak copies the file emits after its own
+            # functions (0x80014CF4-0x800150FC). Those copies are still in separate units, so this
+            # build's .sdata2 ends after the file's own empty string and the accessor's string has
+            # no definition. Revisit when the weak copies are recovered as part of this file.
+            Object(NonMatching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014D58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014EC0.cpp", cflags=cflags_game_cpp),
             # The fn_8040CB58 member owns the original extab/extabindex records.

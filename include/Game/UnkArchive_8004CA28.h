@@ -50,11 +50,12 @@ void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C
  *   those words. Two Load functions in two files call it with the name of an entry and their
  *   extension: 0x80171DEC with ".SNB" and 0x8022887C with ".SNN".
  * - 46 places contain the same test in line, build its result as a byte and then test the byte:
- *   UnkCenFile_80329514::Load (0x80329448-0x80329478) and 45 in unrecovered code, of which 12
- *   are in the event code (fn_80170DF8 ".ADB", fn_80170E5C ".CEN", fn_80170EC4 ".SNN",
- *   fn_80170F2C ".SNB", fn_80170F94 ".TXD", three in fn_80172248 and four in fn_801729F0 with
- *   ".DFF", ".MTN", ".BON" and ".DMA") and 33 are between 0x80013CC8 and 0x80160D3C. The game's
- *   settings expand only functions that are declared inline.
+ *   UnkCenFile_80329514::Load (0x80329448-0x80329478), 14 in ResourceOneFile::LoadFiles
+ *   (0x80013C30) and 31 in unrecovered code, of which 12 are in the event code (fn_80170DF8
+ *   ".ADB", fn_80170E5C ".CEN", fn_80170EC4 ".SNN", fn_80170F2C ".SNB", fn_80170F94 ".TXD",
+ *   three in fn_80172248 and four in fn_801729F0 with ".DFF", ".MTN", ".BON" and ".DMA") and 19
+ *   are between 0x80014CF4 and 0x80160D3C. The game's settings expand only functions that are
+ *   declared inline.
  * - Why the two Load functions call the function is not established. A Load of their shape
  *   expands it with the game's settings (as UnkCenFile_80329514::Load does); compiled with
  *   inline expansion off it has the 34 words of the function at 0x80171DEC, call displacements

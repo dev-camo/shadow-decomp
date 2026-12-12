@@ -9,7 +9,6 @@
 #include "layout_check.h"
 
 extern "C" {
-int fn_80010648(void *data);
 int fn_8004883C(void *obj, float step);
 void fn_800489C0(void *obj, short flag);
 void *fn_80048A44(void *obj, void *data, int arg2, int arg3, int arg4);

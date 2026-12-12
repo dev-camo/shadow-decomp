@@ -16,7 +16,7 @@
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRasterCache_802E0514.h"
-#include "Game/fn_80014534.h"
+#include "Game/UnkObject_80014534.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
 #include <cstring>
@@ -47,7 +47,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
 
     if (lbl_8057D6A0.field_0xA8.field_0xC == 0) {
         if (lbl_805EE68C == 0) {
-            lbl_805EE68C = fn_80039650(fn_80014534(), "number.txd");
+            lbl_805EE68C = fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
         }
 
         if (lbl_8057D6A0.field_0xA8.field_0xA == 0) {

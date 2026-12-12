@@ -34,7 +34,8 @@ EndAction::~EndAction() {
 
 void EndAction::fn_8017458C() {
     if (fn_80044E10() == 1) {
-        if (fn_8025D104(fn_80014B90(), 2) || !fn_8004D4D4(fn_8004B13C()) || lbl_805EE194 != 0) {
+        if (fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) ||
+            !fn_8004D4D4(fn_8004B13C()) || lbl_805EE194 != 0) {
             if (!m_flag) {
                 m_flag = 1;
             }

@@ -36,7 +36,7 @@ class CsdOneShot : public Task {
      *
      * Async-load ordering and rejection: StartLoad() fills a file-scope UnkFileRequest_80045044
      * with raw `this` in userData and calls fn_80045044 before setting m_state = 2 and calling
-     * fn_8025D1C4 (requires fn_8003F8D4(), fn_800371D8(), and fn_80014B90() non-null).
+     * fn_8025D1C4 (requires fn_8003F8D4(), fn_800371D8(), and UnkManagerSingleton_80014B90::Instance() non-null).
      * fn_80045044 copies the request into its queue, so the shared request must stay undisturbed
      * through that copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise
      * m_state = 2 and fn_8025D1C4 would overwrite the callback's state and unregister), and the
@@ -55,13 +55,13 @@ class CsdOneShot : public Task {
     void OnDraw(RednerDrawArgs &args);
 
     /* Queues the async load of m_fileName into the file-scope request struct, sets m_state = 2,
-     * and registers this task with fn_80014B90() via fn_8025D1C4(..., 1, "CsdOneShot"). */
+     * and registers this task with UnkManagerSingleton_80014B90::Instance() via fn_8025D1C4(..., 1, "CsdOneShot"). */
     void StartLoad();
 
     /* Async file-load callback (USA 0x80352E9C): loads the delivered buffer into m_csd, copies
      * m_sceneName into m_csd.m_sceneName, queues and starts m_motionName (entering state 3 on
      * success or state 4 on failure), frees request->data via fn_80049B34, and unregisters the
-     * task from fn_80014B90() via fn_8025D144. Requires request and request->userData non-null. */
+     * task from UnkManagerSingleton_80014B90::Instance() via fn_8025D144. Requires request and request->userData non-null. */
     static void OnLoadComplete(UnkFileRequest_80045044 *request);
 
     /* 0x028 */ s32 m_state; /* 2 = loading, 3 = playing, 4 = load failed */
@@ -131,7 +131,7 @@ void CsdOneShot::StartLoad() {
     s_fileRequest.callback = OnLoadComplete;
     fn_80045044(fn_800371D8(), &s_fileRequest, 1);
     m_state = 2;
-    fn_8025D1C4(fn_80014B90(), this, 1, "CsdOneShot");
+    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "CsdOneShot");
 }
 
 void CsdOneShot::OnLoadComplete(UnkFileRequest_80045044 *request) {
@@ -146,5 +146,5 @@ void CsdOneShot::OnLoadComplete(UnkFileRequest_80045044 *request) {
         self->m_state = 4;
     }
     fn_80049B34(request->data);
-    fn_8025D144(fn_80014B90(), self);
+    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), self);
 }

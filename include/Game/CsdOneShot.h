@@ -16,7 +16,7 @@ extern "C" {
  *
  * Returning non-null only means the file check and allocation succeeded; it does not establish
  * that fn_80045044 accepted the async load request (StartLoad ignores the queue return value,
- * leaving the task in state 2 and still registering it with fn_80014B90()). The shared file-scope
+ * leaving the task in state 2 and still registering it with UnkManagerSingleton_80014B90::Instance()). The shared file-scope
  * UnkFileRequest_80045044 must remain undisturbed while fn_80045044 copies it into its queue, the
  * completion callback must dispatch only after StartLoad finishes and while the task is live, and
  * the draw callback must neither run before construction finishes nor after teardown starts. */
