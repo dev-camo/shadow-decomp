@@ -6105,10 +6105,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # SFPTS_ReadPtsQue: 11 differing words at matching offsets from conditional success-branch
-            # layout in the found tests and an extra queue-index copy.
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_pts.c",
                 extra_cflags=[
                     "-sdata 0",
