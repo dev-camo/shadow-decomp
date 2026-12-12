@@ -27,7 +27,7 @@ Game/fn_8000A2D4.cpp:
 	.ctors      start:0x804AAC64 end:0x804AAC68
 	.bss        start:0x8056FEE8 end:0x8056FF10
 	.sbss       start:0x805EF048 end:0x805EF050
-	.sdata2     start:0x805F27AC end:0x805F27C8
+	.sdata2     start:0x805F27A8 end:0x805F27C8
 
 Game/fn_8000B044.cpp:
 	.text       start:0x8000B044 end:0x8000B074

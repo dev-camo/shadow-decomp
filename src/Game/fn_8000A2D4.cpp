@@ -11,9 +11,11 @@
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
-/* The default start and end points, view angles (in radians) and up direction of a record. */
+/* The default start and end points, float at 0x18, view angles (in radians) and up direction of a
+ * record. */
 Fn8040Vector3 lbl_8056EE28(0.0f, 20.0f, 20.0f);
 Fn8040Vector3 lbl_8056EE34(0.0f, 0.0f, 0.0f);
+const float g_unk805F1708 = 0.0f;
 Fn8040Vector2 g_unk805EDFA8(fn_8000AB90(63.25015f), fn_8000AB90(53.130096f));
 Fn8040Vector3 lbl_8056EE40(0.0f, 1.0f, 0.0f);
 
@@ -97,8 +99,7 @@ void fn_8000A6C4(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *poi
 }
 
 void fn_8000A67C(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points) {
-    const Fn8040Vector3 &up = fn_8000A7B8(points);
-    fn_8040B33C(matrix, &points->m_start, &up, &points->m_end);
+    fn_8040B33C(matrix, points->m_start, fn_8000A7B8(points), points->m_end);
 }
 
 UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points) {

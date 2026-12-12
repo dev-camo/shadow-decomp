@@ -1062,12 +1062,7 @@ config.libs = [
                 Matching, "Game/fn_8040CB2C.cpp", extra_cflags=["-Cpp_exceptions on"]
             ),
 
-            # NonMatching: fn_8000A67C, one instruction placed differently: the original sets up
-            # the address of the up vector (addi r5) after the first two arguments of the
-            # fn_8040B33C call, where this build sets it up right after the fn_8000A7B8 call. The
-            # other 24 functions and the data match once the weak copies that the link discards
-            # (fn_8000A950, fn_8000A980, fabsf and <cmath>'s two sqrtf statics) are set aside.
-            Object(NonMatching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
 
             # Tail of a larger original file whose functions own the pool at 0x805FAD50:
             # 1.0f, 0.0f, 0.99999f, 0.5f and 1e-5f are used by fn_8040C3EC, fn_8040C55C,

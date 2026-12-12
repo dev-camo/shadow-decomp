@@ -130,25 +130,27 @@ CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x28, 0x28);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x34, 0x34);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x40, 0x40);
 
-/* A vector in .bss that the record's default constructor (0x8000AA70, which also reads the two
+/* The record's default start point (0, 20, 20), set by the static initializer of
+ * Game/fn_8000A2D4.cpp. The record's default constructor (0x8000AA70, which also reads the two
  * vectors after it from the same base) and the constructor at 0x801C0F90 in
- * PJSCamera::CameraModeFixEye2's file copy (placeholder name; the type is inferred from the copy
- * constructor's argument; how it is initialised is not recovered). */
+ * PJSCamera::CameraModeFixEye2's file copy it (placeholder name). */
 extern Fn8040Vector3 lbl_8056EE28;
-/* The vector after it in .bss, which the record's default constructor copies through the address
- * of lbl_8056EE28 plus 0xC and the constructor at 0x801C1804 in PJSCamera::CameraModeFixLook2's
- * file copies through its own address (placeholder name; the type is inferred in the same way). */
+/* The default end point (0, 0, 0), which the record's default constructor copies through the
+ * address of lbl_8056EE28 plus 0xC and the constructor at 0x801C1804 in
+ * PJSCamera::CameraModeFixLook2's file copies through its own address (placeholder name). */
 extern Fn8040Vector3 lbl_8056EE34;
+/* The default view angles, 63.25015 and 53.130096 degrees in radians (placeholder name). */
 extern Fn8040Vector2 g_unk805EDFA8;
 /* The up direction (0, 1, 0) that the record's constructors copy into it (placeholder name). */
 extern Fn8040Vector3 lbl_8056EE40;
+/* The default float at 0x18 of the record, 0.0 (placeholder name). */
 extern const float g_unk805F1708;
 extern const UnkCameraModeParams_8000EBB0 lbl_805812E4;
 
 /* The record at the start of every camera mode (placeholder name after its default constructor at
  * 0x8000AA70; the original class is unknown). The default constructor copies the three vectors and
  * the pair of floats at 0x1C from static objects (0x8056EE28, 0x805EDFA8), stores a constant float
- * at 0x18 and constructs the flags at 0x30 with 0; fn_8000A9E8 builds it from two points, a pair of
+ * at 0x18 and constructs the flags at 0x30 with 0; the constructor at 0x8000A9E8 builds it from two points, a pair of
  * floats and the float (the vector at 0x24 from the static at 0x8056EE40). Records of this class
  * also live on the stack (for example the one assigned at 0x802707B4). */
 class UnkCameraModePoints_8000AA70 {
@@ -159,7 +161,7 @@ class UnkCameraModePoints_8000AA70 {
     UnkCameraModePoints_8000AA70(const Fn8040Vector3 &start, const Fn8040Vector3 &end, float value,
                                  const Fn8040Vector2 &pair);
     /* Builds the record from the two points, the float and the pair of floats at the start of
-     * params (0x8000B3B4, through fn_8000A9E8). The parameter class and the reference spelling are
+     * params (0x8000B3B4, through the constructor at 0x8000A9E8). The parameter class and the reference spelling are
      * inferred: the function reads only the 0x24-byte part at 0x0 of the block, which has its own
      * constructor (0x8000B4AC) and destructor (0x8000B428), so it may take that part's class. */
     UnkCameraModePoints_8000AA70(const UnkCameraModeParams_8000EBB0 &params);
@@ -487,7 +489,8 @@ void fn_8000A6C4(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *poi
 /* Computes the record's side, up and viewing directions from its up vector at 0x24 and the
  * direction from the start point to the end point, rolled about the viewing direction by the
  * float at 0x18 when that is not near zero; each output pointer may be null (behaviour from its
- * body). The record's points must differ for the directions to be defined. */
+ * body). The directions are defined only when the record's points differ and the up vector is not
+ * parallel to the viewing direction: the normalizer turns vectors shorter than 1e-6 into zero. */
 void fn_8000A800(const UnkCameraModePoints_8000AA70 *points, Fn8040Vector3 *side, Fn8040Vector3 *up,
                  Fn8040Vector3 *forward);
 }
