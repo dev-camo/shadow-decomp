@@ -603,7 +603,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
 
 /* Table maker registered with SFX_SetMakeLumiFn: the Cb and Cr entries, and the luma entries with
  * the BT.601 gain and an alpha ramp over the luma values lo..hi. mode (the alpha object's
- * lumi_mode) selects the direction of the ramp: 1 makes the alpha fall from 255 to 0 over the
+ * lumi.mode) selects the direction of the ramp: 1 makes the alpha fall from 255 to 0 over the
  * range, any other value makes it rise from 0 to 255. */
 void CFT_MakeArgb8888AlpLumiTbl(Sint32 mode, Sint32 lo, Sint32 hi, void *tbl) {
     CFT_ARGBENT *ytbl = tbl;

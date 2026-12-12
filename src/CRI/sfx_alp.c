@@ -20,7 +20,9 @@ CHECK_SIZEOF(SFXA_WORK, 0x128);
 
 SFXA_WORK sfxa_work;
 
-/* Whether the luma settings changed since the table was last built. */
+/* Reports whether a luma table update is pending. This query and the three table builders
+ * below require a live alpha object. Each builder needs a table large enough for its maker
+ * when one is registered. */
 Sint32 SFXA_IsNeedUpdateLumiTbl(SFXA_OBJ *sfxa) {
     return sfxa->need_update;
 }
@@ -28,9 +30,9 @@ Sint32 SFXA_IsNeedUpdateLumiTbl(SFXA_OBJ *sfxa) {
 /* Builds the table with the "3211" variant of the three alpha levels (alp0, alp1, alp2). */
 void SFXA_MakeAlp3211Tbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl) {
     SFXA_MakeAlp3Fn make = sfxa->make_alp3211;
-    Uint8 alp0 = sfxa->alp0;
-    Uint8 alp1 = sfxa->alp1;
-    Uint8 alp2 = sfxa->alp2;
+    Uint8 alp0 = sfxa->alp[0];
+    Uint8 alp1 = sfxa->alp[1];
+    Uint8 alp2 = sfxa->alp[2];
 
     if (make != NULL) {
         make(tbl, alp0, alp1, alp2);
@@ -40,21 +42,22 @@ void SFXA_MakeAlp3211Tbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl) {
 /* Builds the table with the "3110" variant of the three alpha levels. */
 void SFXA_MakeAlp3110Tbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl) {
     SFXA_MakeAlp3Fn make = sfxa->make_alp3110;
-    Uint8 alp0 = sfxa->alp0;
-    Uint8 alp1 = sfxa->alp1;
-    Uint8 alp2 = sfxa->alp2;
+    Uint8 alp0 = sfxa->alp[0];
+    Uint8 alp1 = sfxa->alp[1];
+    Uint8 alp2 = sfxa->alp[2];
 
     if (make != NULL) {
         make(tbl, alp0, alp1, alp2);
     }
 }
 
-/* Builds the table with alpha following the luma, and clears the update flag. */
+/* Builds the table with alpha following the luma. Clears the update flag even when no
+ * luma maker is registered. */
 void SFXA_MakeAlpLumiTbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl) {
     SFXA_MakeLumiFn make = sfxa->make_lumi;
-    Sint32 lumi_mode = sfxa->lumi_mode;
-    Sint32 lumi_lo = sfxa->lumi_lo;
-    Sint32 lumi_hi = sfxa->lumi_hi;
+    Sint32 lumi_mode = sfxa->lumi.mode;
+    Sint32 lumi_lo = sfxa->lumi.lo;
+    Sint32 lumi_hi = sfxa->lumi.hi;
 
     if (make != NULL) {
         make(lumi_mode, lumi_lo, lumi_hi, tbl);
@@ -62,7 +65,8 @@ void SFXA_MakeAlpLumiTbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl) {
     sfxa->need_update = 0;
 }
 
-/* Releases the object. */
+/* Releases the object and leaves its table makers in place. A non-NULL argument must be a
+ * live pool entry. */
 void SFXA_Destroy(SFXA_OBJ *sfxa) {
     if (sfxa == NULL) {
         return;
@@ -86,22 +90,32 @@ static SFXA_OBJ *sfxa_search_free(void) {
     return NULL;
 }
 
-/* Takes an alpha object with the default settings: an alpha ramp rising over the luma values
- * 31..100, alpha levels 0, 127 and 255, and a table update pending. */
+/* Takes the first free object or returns NULL if the pool is full. A reused entry keeps
+ * its table makers. The default ramp rises over luma values 31 through 100. */
 SFXA_OBJ *SFXA_Create(void) {
     SFXA_OBJ *sfxa;
+    SFXA_LUMI *lumi;
+    Uint8 *alp;
 
     sfxa = sfxa_search_free();
     if (sfxa == NULL) {
         return sfxa;
     }
-    sfxa->lumi_mode = 0;
-    sfxa->lumi_lo = 31;
-    sfxa->lumi_hi = 100;
+
+    /* Matching workaround: use a local pointer for each group of inputs. With MWCC,
+     * dropping either pointer changes seven instructions. Dropping both changes twelve.
+     * Revisit if the original SFXA declarations or setters surface. */
+    lumi = &sfxa->lumi;
+    lumi->mode = 0;
+    lumi->lo = 31;
+    lumi->hi = 100;
     sfxa->need_update = 1;
-    sfxa->alp0 = 0;
-    sfxa->alp1 = 127;
-    sfxa->alp2 = 255;
+
+    alp = sfxa->alp;
+    alp[0] = 0;
+    alp[1] = 127;
+    alp[2] = 255;
+
     sfxa_work.cnt++;
     sfxa->used = 1;
     return sfxa;
@@ -109,7 +123,7 @@ SFXA_OBJ *SFXA_Create(void) {
 
 void SFXA_Finish(void) {}
 
-/* Clears the alpha object pool. */
+/* Clears the pool. On GameCube, all-zero bytes give null function pointers. */
 void SFXA_Init(void) {
     memset(&sfxa_work, 0, sizeof(sfxa_work));
     sfxa_work.nobj = SFXA_MAX_HN;
