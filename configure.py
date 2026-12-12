@@ -5541,9 +5541,8 @@ config.libs = [
                     "-inline noauto",
                 ],
             ),
-            # NonMatching: cvFsGetFileSize differs in 14 words (two registers swapped).
             Object(
-                NonMatching,
+                Matching,
                 "CRI/cri_cvfs.c",
                 extra_cflags=[
                     "-sdata 0",
