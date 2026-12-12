@@ -503,7 +503,8 @@ void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Fn8040Vector2 &pair
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
 fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
 void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
-/* Returns two floats computed from angle (through fn_8000F3F8, tan and cos; meaning unknown). */
+/* Returns two floats computed from angle (through std::atan, std::tan and std::cos; meaning
+ * unknown). */
 Fn8040Vector2 fn_8000F2E8(float angle);
 /* Advances time by speed within the motion's times (field_0x4 and field_0x8), by the mode in the
  * flags, and returns 1 when it reached an end, otherwise 0 (behaviour inferred from its body; it

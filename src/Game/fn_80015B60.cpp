@@ -147,7 +147,7 @@ extern "C" float fn_80015EC8(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn80
 
     float cosTheta = (std::sqrt(disc) - b) / a;
     float theta = fn_80015D68(cosTheta);
-    float alpha = fn_8000F3F8((diff * std::sin(theta)) / (cosTheta * sum + length1));
+    float alpha = std::atan((diff * std::sin(theta)) / (cosTheta * sum + length1));
     fn_8040B884(first, bendPositive ? (alpha + theta) : -(alpha + theta));
 
     fn_8040C148(second, first);
@@ -216,7 +216,7 @@ extern "C" float fn_80015B60(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn80
 
     float cosTheta = (std::sqrt(disc) - b) / a;
     float theta = fn_80015D68(cosTheta);
-    float alpha = fn_8000F3F8(((length2 - length0) * std::sin(theta)) /
+    float alpha = std::atan(((length2 - length0) * std::sin(theta)) /
                               (cosTheta * (length0 + length2) + length1));
     fn_8040B884(first, alpha + theta);
 
