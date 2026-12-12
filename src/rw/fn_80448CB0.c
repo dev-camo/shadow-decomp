@@ -48,10 +48,12 @@ static inline void PTankDrawParticles(RpAtomic *atomic) {
         gqr7 = quantizeType[format->normalType] | (normalScale[format->normalType] << 8);
         gqr7 |= gqr7 << 16;
     }
+    // clang-format off
     asm {
         mtspr GQR6, gqr6
         mtspr GQR7, gqr7
     }
+    // clang-format on
 
     kernel(count, platFlags, ptankGlobal);
 }

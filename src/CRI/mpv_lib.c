@@ -283,10 +283,12 @@ MPV MPV_Create(void) {
     }
     if (mpvlib_libwork.hid2 & MPVLIB_HID2_LCE) {
         for (i = 0; i < MPVLIB_HN_SIZE; i += 0x20) {
+            // clang-format off
             asm {
                 dcbi hn, i
                 dcbz_l hn, i
             }
+            // clang-format on
         }
     }
     mpv = mpvlib_InitHn(mpv);
@@ -403,10 +405,12 @@ Sint32 MPV_Init(Sint32 nhn, void *work) {
     }
 
     /* HID2 is SPR 920; written as HID2 the mfspr assembles to a different word (1 word differs). */
+    // clang-format off
     asm {
         mfspr r0, 920
         stw r0, hid2
     }
+    // clang-format on
     if (mpvlib_use_lc == 0) {
         hid2 &= ~MPVLIB_HID2_LCE;
     }
@@ -417,10 +421,12 @@ Sint32 MPV_Init(Sint32 nhn, void *work) {
     ixa = (MPV_IXA *)(hn_end + MPVLIB_IXA_GAP);
     if (mpvlib_libwork.hid2 & MPVLIB_HID2_LCE) {
         for (i = 0; i < MPVLIB_IXA_SIZE; i += 0x20) {
+            // clang-format off
             asm {
                 dcbi ixa, i
                 dcbz_l ixa, i
             }
+            // clang-format on
         }
     }
     UTY_MemcpyDword((Uint32 *)mpvlib_libwork.cond, (Uint32 *)mpvlib_cond_dfl, MPVLIB_COND_NUM);

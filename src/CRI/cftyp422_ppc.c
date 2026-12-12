@@ -124,13 +124,17 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
     Sint32 i;
     Sint32 j;
 
+    // clang-format off
     asm {
         mfspr gqr, GQR4
     }
+    // clang-format on
     gqr_save = gqr;
+    // clang-format off
     asm {
         mtspr GQR4, gqr_u8
     }
+    // clang-format on
     for (i = 0; i < hblk; i++) {
         cbp0 = cbrow;
         crp0 = crrow;
@@ -155,6 +159,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
             l1 = y[(luma >> 16) & 0xFF];
             l2 = y[(luma >> 8) & 0xFF];
             l3 = y[luma & 0xFF];
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -183,6 +188,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0x6(gb), 0, 4
             }
+            // clang-format on
 
             /* pixel row 1, with chroma row 0 */
             luma = yp[ystride];
@@ -198,6 +204,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
             l1 = y[(luma >> 16) & 0xFF];
             l2 = y[(luma >> 8) & 0xFF];
             l3 = y[luma & 0xFF];
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -226,6 +233,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0xe(gb), 0, 4
             }
+            // clang-format on
             yp += ystride * 2;
 
             /* pixel row 2, with chroma row 1 */
@@ -244,6 +252,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
             l1 = y[(luma >> 16) & 0xFF];
             l2 = y[(luma >> 8) & 0xFF];
             l3 = y[luma & 0xFF];
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -272,6 +281,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0x16(gb), 0, 4
             }
+            // clang-format on
 
             /* pixel row 3, with chroma row 1 */
             luma = yp[ystride];
@@ -287,6 +297,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
             l1 = y[(luma >> 16) & 0xFF];
             l2 = y[(luma >> 8) & 0xFF];
             l3 = y[luma & 0xFF];
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -315,6 +326,7 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0x1e(gb), 0, 4
             }
+            // clang-format on
             yp = yp - ystride * 2 + 1;
             cbp0++;
             crp0++;
@@ -330,9 +342,11 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
         gb += dskip;
     }
     gqr = gqr_save;
+    // clang-format off
     asm {
         mtspr GQR4, gqr
     }
+    // clang-format on
 }
 
 /* Table-driven converter: the values come from the CFT_ARGBENT entries of tbl, the Y entries
@@ -372,13 +386,17 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
     Sint32 i;
     Sint32 j;
 
+    // clang-format off
     asm {
         mfspr gqr, GQR4
     }
+    // clang-format on
     gqr_save = gqr;
+    // clang-format off
     asm {
         mtspr GQR4, gqr_u8
     }
+    // clang-format on
     for (i = 0; i < hblk; i++) {
         cbp0 = cbrow;
         crp0 = crrow;
@@ -407,6 +425,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
             a1 = ytbl[(luma >> 16) & 0xFF].a;
             a2 = ytbl[(luma >> 8) & 0xFF].a;
             a3 = ytbl[luma & 0xFF].a;
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -435,6 +454,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0x6(gb), 0, 4
             }
+            // clang-format on
 
             /* pixel row 1, with chroma row 0 */
             luma = yp[ystride];
@@ -454,6 +474,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
             a1 = ytbl[(luma >> 16) & 0xFF].a;
             a2 = ytbl[(luma >> 8) & 0xFF].a;
             a3 = ytbl[luma & 0xFF].a;
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -482,6 +503,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0xe(gb), 0, 4
             }
+            // clang-format on
             yp += ystride * 2;
 
             /* pixel row 2, with chroma row 1 */
@@ -504,6 +526,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
             a1 = ytbl[(luma >> 16) & 0xFF].a;
             a2 = ytbl[(luma >> 8) & 0xFF].a;
             a3 = ytbl[luma & 0xFF].a;
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -532,6 +555,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0x16(gb), 0, 4
             }
+            // clang-format on
 
             /* pixel row 3, with chroma row 1 */
             luma = yp[ystride];
@@ -551,6 +575,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
             a1 = ytbl[(luma >> 16) & 0xFF].a;
             a2 = ytbl[(luma >> 8) & 0xFF].a;
             a3 = ytbl[luma & 0xFF].a;
+            // clang-format off
             asm {
                 ps_add grn0, cr_g0, cb_g0
                 ps_add grn1, cr_g1, cb_g1
@@ -579,6 +604,7 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
                 ps_merge11 pair, grn23, blu23
                 psq_st pair, 0x1e(gb), 0, 4
             }
+            // clang-format on
             yp = yp - ystride * 2 + 1;
             cbp0++;
             crp0++;
@@ -594,9 +620,11 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
         gb += dskip;
     }
     gqr = gqr_save;
+    // clang-format off
     asm {
         mtspr GQR4, gqr
     }
+    // clang-format on
 }
 
 /* The table makers fill tbl with 256 CFT_ARGBENT entries each for Y, Cb and Cr. */

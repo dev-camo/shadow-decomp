@@ -36,6 +36,7 @@ void GXProject(f32 x, f32 y, f32 z, const Mtx mtx, const f32 *pm, const f32 *vp,
 static void WriteProjPS(const register f32 proj[6], register volatile void *dest) {
     register f32 p01, p23, p45;
 
+    // clang-format off
     asm {
         psq_l  p01,  0(proj), 0, 0
         psq_l  p23,  8(proj), 0, 0
@@ -44,11 +45,13 @@ static void WriteProjPS(const register f32 proj[6], register volatile void *dest
         psq_st p23,  0(dest), 0, 0
         psq_st p45,  0(dest), 0, 0
     }
+    // clang-format on
 }
 
 static void Copy6Floats(const register f32 src[6], register volatile f32 *dest) {
     register f32 ps01, ps23, ps45;
 
+    // clang-format off
     asm {
         psq_l  ps01,  0(src), 0, 0
         psq_l  ps23,  8(src), 0, 0
@@ -57,6 +60,7 @@ static void Copy6Floats(const register f32 src[6], register volatile f32 *dest) 
         psq_st ps23,  8(dest), 0, 0
         psq_st ps45, 16(dest), 0, 0
     }
+    // clang-format on
 }
 
 void __GXSetProjection(void) {
@@ -144,6 +148,7 @@ static void WriteMTXPS4x3(const register f32 mtx[3][4], register volatile f32 *d
     register f32 a20_a21;
     register f32 a22_a23;
 
+    // clang-format off
     asm {
         psq_l a00_a01, 0x00(mtx), 0, qr0
         psq_l a02_a03, 0x08(mtx), 0, qr0
@@ -158,6 +163,7 @@ static void WriteMTXPS4x3(const register f32 mtx[3][4], register volatile f32 *d
         psq_st a20_a21, 0(dest), 0, qr0
         psq_st a22_a23, 0(dest), 0, qr0
     }
+    // clang-format on
 }
 
 static void WriteMTXPS3x3from3x4(const register f32 mtx[3][4], register volatile f32 *dest) {
@@ -168,6 +174,7 @@ static void WriteMTXPS3x3from3x4(const register f32 mtx[3][4], register volatile
     register f32 a20_a21;
     register f32 a22_a23;
 
+    // clang-format off
     asm {
         psq_l  a00_a01, 0x00(mtx), 0, qr0
         lfs    a02_a03, 0x08(mtx)
@@ -182,6 +189,7 @@ static void WriteMTXPS3x3from3x4(const register f32 mtx[3][4], register volatile
         psq_st a20_a21, 0(dest), 0, qr0
         stfs   a22_a23, 0(dest)
     }
+    // clang-format on
 }
 
 static void WriteMTXPS3x3(const register f32 mtx[3][3], register volatile f32 *dest) {
@@ -191,6 +199,7 @@ static void WriteMTXPS3x3(const register f32 mtx[3][3], register volatile f32 *d
     register f32 a20_a21;
     register f32 a22_nnn;
 
+    // clang-format off
     asm {
         psq_l a00_a01, 0x00(mtx), 0, qr0
         psq_l a02_a10, 0x08(mtx), 0, qr0
@@ -203,6 +212,7 @@ static void WriteMTXPS3x3(const register f32 mtx[3][3], register volatile f32 *d
         psq_st a20_a21, 0(dest), 0, qr0
         stfs   a22_nnn, 0(dest)
     }
+    // clang-format on
 }
 
 static void WriteMTXPS4x2(const register f32 mtx[2][4], register volatile f32 *dest) {
@@ -211,6 +221,7 @@ static void WriteMTXPS4x2(const register f32 mtx[2][4], register volatile f32 *d
     register f32 a10_a11;
     register f32 a12_a13;
 
+    // clang-format off
     asm {
         psq_l a00_a01, 0x00(mtx), 0, qr0
         psq_l a02_a03, 0x08(mtx), 0, qr0
@@ -221,6 +232,7 @@ static void WriteMTXPS4x2(const register f32 mtx[2][4], register volatile f32 *d
         psq_st a10_a11, 0(dest), 0, qr0
         psq_st a12_a13, 0(dest), 0, qr0
     }
+    // clang-format on
 }
 
 #define GX_WRITE_MTX_ELEM(addr, value)                                                             \

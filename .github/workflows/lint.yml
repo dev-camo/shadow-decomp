@@ -1,0 +1,40 @@
+name: Lint
+
+# Run once per pull request, and once more when it is merged.
+# A bare `push:` trigger would also fire for the pull request's branch,
+# running every job twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older, unfinished run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  c-cpp:
+    name: C/C++ format and lint
+    # Needs no game files, so it runs on the stock runner, not the build container.
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+
+    # Only the dev group: clang-format, cppcheck, black, flake8 and cpplint,
+    # at the versions pinned in uv.lock.
+    - name: Set up Python environment
+      run: uv sync --locked --only-group dev
+
+    # Checks formatting and runs cppcheck over the paths in [tool.lint].
+    - name: Format and lint
+      run: uv run --no-sync tools/lint.py

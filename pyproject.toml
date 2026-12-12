@@ -9,8 +9,11 @@ dependencies = [
 [dependency-groups]
 dev = [
     "black>=26.10.0",
-    "clang-format>=23.1.3",
+    # Pinned exactly: other versions, even minor ones, can format the same code
+    # differently. When upgrading, reformat the tree in the same commit.
+    "clang-format==23.1.3",
     "cpplint>=2.0.2",
+    "cppcheck>=1.5.3",
     "flake8>=7.4.1",
 ]
 # Decompilation helpers: tools/decomp.py (m2c) and tools/ghidra_dtk.py (PyGhidra).
@@ -28,3 +31,19 @@ default-groups = ["dev"]
 
 [tool.uv.sources]
 m2c = { git = "https://github.com/matt-kempster/m2c" }
+
+# Settings for tools/lint.py. See docs/formatting.md.
+[tool.lint]
+paths = ["src", "include"]
+include_dirs = [
+    "include",
+    "include/libc",
+    "src/PowerPC_EABI_Support",
+    "src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
+    "src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Include",
+    "src/PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Include",
+    "src/PowerPC_EABI_Support/MSL/MSL_C++/MSL_Common/Include",
+    "src/PowerPC_EABI_Support/Runtime/Inc",
+]
+# The USA matching build's configuration.
+defines = ["__MWERKS__", "__PPCGEKKO__", "BUILD_VERSION=0", "VERSION_GUPE8P", "NDEBUG=1", "SHADOW_MATCHING"]
