@@ -257,8 +257,8 @@ void fn_8040B4D0(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
                      source->values[0][2], source->values[1][2], source->values[2][2], 0.0f);
 }
 
-void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &eye, const Fn8040Vector3 &up,
-                 const Fn8040Vector3 &target) {
+Fn8040Matrix34 fn_8040B33C(const Fn8040Vector3 &eye, const Fn8040Vector3 &up,
+                           const Fn8040Vector3 &target) {
     Fn8040Vector3 zAxis = eye - target;
     fn_8040CE74(&zAxis);
 
@@ -267,8 +267,9 @@ void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &eye, const Fn8040V
 
     Fn8040Vector3 yAxis = fn_8040CFB8(zAxis, xAxis);
 
-    matrix->Set(xAxis.x, xAxis.y, xAxis.z, -fn_8040CF90(eye, xAxis), yAxis.x, yAxis.y, yAxis.z,
-                -fn_8040CF90(eye, yAxis), zAxis.x, zAxis.y, zAxis.z, -fn_8040CF90(eye, zAxis));
+    return Fn8040Matrix34(xAxis.x, xAxis.y, xAxis.z, -fn_8040CF90(eye, xAxis), yAxis.x, yAxis.y,
+                          yAxis.z, -fn_8040CF90(eye, yAxis), zAxis.x, zAxis.y, zAxis.z,
+                          -fn_8040CF90(eye, zAxis));
 }
 
 Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 &quaternion) {

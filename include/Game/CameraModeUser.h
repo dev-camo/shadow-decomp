@@ -547,9 +547,9 @@ void fn_8000A2D4(const UnkCameraModePoints_8000AA70 *points, Fn8040Matrix34 *mat
 void fn_8000A3F0(UnkCameraModePoints_8000AA70 *points, float angle);
 /* Returns two floats computed from angle (0x8000F41C; meaning unknown). */
 Fn8040Vector2 fn_8000F41C(float angle);
-/* Builds the matrix that looks from the record's start point to its end point, with the up
+/* Returns the matrix that looks from the record's start point to its end point, with the up
  * vector of fn_8000A7B8 (behaviour from its body). */
-void fn_8000A67C(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points);
+Fn8040Matrix34 fn_8000A67C(const UnkCameraModePoints_8000AA70 *points);
 /* Builds the matrix whose columns are the three vectors of fn_8000A800 and the start point
  * (behaviour from its body). */
 void fn_8000A6C4(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points);

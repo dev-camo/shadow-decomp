@@ -295,15 +295,17 @@ Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 &quaternion);
 #else
 Fn8040Matrix34 fn_8040B228(const Fn8040Vector4 *quaternion);
 #endif
-/* Builds the matrix that looks from eye towards target with the given up direction. C++ takes the
- * vectors by const reference (inferred): fn_8000A67C passes fn_8000A7B8's by-value result straight
- * through and then compiles to the original's argument order. C sees pointers. */
+/* Returns the matrix that looks from eye towards target with the given up direction. It returns
+ * the matrix by value: its only caller, fn_8000A67C, also returns a matrix by value (its callers
+ * pass a temporary and copy it afterwards) and passes its own result pointer straight through. C++
+ * takes the vectors by const reference (inferred): fn_8000A67C passes fn_8000A7B8's by-value result
+ * straight through and then compiles to the original's argument order. C sees pointers. */
 #ifdef __cplusplus
-void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &eye, const Fn8040Vector3 &up,
-                 const Fn8040Vector3 &target);
+Fn8040Matrix34 fn_8040B33C(const Fn8040Vector3 &eye, const Fn8040Vector3 &up,
+                           const Fn8040Vector3 &target);
 #else
-void fn_8040B33C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *eye, const Fn8040Vector3 *up,
-                 const Fn8040Vector3 *target);
+Fn8040Matrix34 fn_8040B33C(const Fn8040Vector3 *eye, const Fn8040Vector3 *up,
+                           const Fn8040Vector3 *target);
 #endif
 /* Stores the transpose of the source's rotation, without a translation. */
 void fn_8040B4D0(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source);

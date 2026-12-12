@@ -6,6 +6,8 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
+struct UnkPoint_80272EDC;
+
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
@@ -49,13 +51,15 @@ CHECK_SIZEOF(UnkEntryPart_801CFA4C, 0x4C);
 
 /* The entry of the manager that fn_8000D0F0 looks up by index (placeholder name; the original class
  * is unknown). Only the points record at 0x8 (whose start and end points fn_80010244 and
- * fn_800101F8 return), the matrix at 0x6C, the pointer at 0xF4 and the member at 0xF8 are mapped
- * here; the size is not known. */
+ * fn_800101F8 return), the matrices at 0x3C and 0x6C, the pointer at 0xF4 and the member at 0xF8
+ * are mapped here; the size is not known. */
 struct UnkEntry_8000D0F0 {
     /* 0x00 */ u8 field_0x0[0x8];
     /* The record that fn_80009370 returns and fn_80109B80 passes to fn_8000A610. */
     /* 0x08 */ UnkCameraModePoints_8000AA70 field_0x8;
-    /* 0x3C */ u8 field_0x3C[0x6C - 0x3C];
+    /* The matrix that fn_8000F654 transforms positions with before projecting them (fn_8000F808
+     * returns its address). */
+    /* 0x3C */ Fn8040Matrix34 field_0x3C;
     /* 0x6C */ Fn8040Matrix34 field_0x6C;
     /* 0x9C */ u8 field_0x9C[0xF4 - 0x9C];
     /* Read by fn_801C0B98. The class is inferred from PJSCamera::CameraModeGeneral, which copies
@@ -67,6 +71,7 @@ struct UnkEntry_8000D0F0 {
     /* 0xF8 */ UnkEntryPart_801CFA4C field_0xF8;
 };
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x8, 0x8);
+CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x3C, 0x3C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x6C, 0x6C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF4, 0xF4);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF8, 0xF8);
@@ -147,6 +152,14 @@ void fn_8000D270(UnkManager_80009548 *manager, int index);
  * fn_80272DB0 gives, converts them to screen coordinates with fn_8000F4A0 and returns those as x
  * and y with the result's negated z as z. It takes no manager. */
 Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index);
+/* Return the addresses of the view angles of the points record (0x24 into the entry with the
+ * given index) and of the matrix at 0x3C (behaviour from their bodies). Like GetEntryMatrix they
+ * return the address after the looked-up entry's temporary is destroyed. */
+Fn8040Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index);
+Fn8040Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index);
+/* Converts position, in coordinates from -1 to 1, to a point in the rectangle of the given
+ * screen (behaviour from its body). */
+UnkPoint_80272EDC fn_8000F4A0(const Fn8040Vector2 &position, int screen);
 }
 
 /* The matrix of the entry with the given index (name inferred; an inline function: other code

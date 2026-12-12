@@ -98,8 +98,8 @@ void fn_8000A6C4(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *poi
     *matrix = result;
 }
 
-void fn_8000A67C(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points) {
-    fn_8040B33C(matrix, points->m_start, fn_8000A7B8(points), points->m_end);
+Fn8040Matrix34 fn_8000A67C(const UnkCameraModePoints_8000AA70 *points) {
+    return fn_8040B33C(points->m_start, fn_8000A7B8(points), points->m_end);
 }
 
 UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points) {

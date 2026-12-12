@@ -63,6 +63,10 @@ Game/CameraShake.cpp:
 	.sbss       start:0x805EE5D0 end:0x805EE5D8
 	.sdata2     start:0x805F1D80 end:0x805F1DA8
 
+Game/fn_8000F2E8.cpp:
+	.text       start:0x8000F2E8 end:0x8000F860
+	.sdata2     start:0x805F1DA8 end:0x805F1DC8
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4
 
