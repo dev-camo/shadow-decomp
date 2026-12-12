@@ -16,15 +16,18 @@
 struct GravityChangeZoneParams {
     GravityChangeZoneParams() : gravity(0) {}
 
-    /* 0x0 */ s32 gravity; /* GRAVITY: the index of the gravity direction to set */
+    /* 0x0 */ s32 gravity; /* GRAVITY: index into the six gravity directions */
 };
 CHECK_SIZEOF(GravityChangeZoneParams, 0x4);
 
-/* GravityChangeZone (class name from RTTI): a gadget with a switch model (GRAVITYCHANGESWITCH.BIN)
- * and a zone model (GRAVITYCHANGEZONE.BIN). When a character touches the zone model, it starts an
- * effect at the gadget, sets the stage's gravity direction to the index in GRAVITY, sets the state
- * of its com id and plays a sound; otherwise it puts itself in state 2 while the stage's gravity
- * direction is the one in GRAVITY and in state 1 while it is not (behaviour inferred). Method and
+/* GravityChangeZone (class name from RTTI). When fn_8015D2EC accepts a hit on the zone
+ * model, the callback sets a flag. UpdateBody consumes the flag on its next check. It tries
+ * to start effect 0xE if the previous effect has expired, asks fn_80293928 to set the gravity
+ * direction, sets the state of a nonzero com id to 1 and requests sound 0x773B.
+ *
+ * That update leaves m_state alone. Otherwise the gadget uses state 2 when fn_80293AC8
+ * returns the configured index and state 1 when it differs. The gravity setter does nothing
+ * without a gravity state object and the getter then returns 0. Behaviour, method names and
  * member names are inferred. */
 class GravityChangeZone : public Gadget {
   public:
@@ -47,7 +50,7 @@ class GravityChangeZone : public Gadget {
     /* For state 1 or 2, passes 0 or 1 to the switch model's fn_80162A68, places the models and
      * clears or sets bit 1 of the zone model's flags; stores the state (name inferred). */
     void SetState(int state);
-    /* The zone model's collision callback (name inferred). */
+    /* Records an accepted hit in bit 0. Multiple hits can share one flag (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
@@ -59,7 +62,7 @@ class GravityChangeZone : public Gadget {
     /* 0x4C */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x5C */ s32 m_state; /* 0 after CopyFromOwner, then 1 or 2 (see SetState) */
-    /* 0x60 */ UnkBitFlags_80014E04 m_hitFlags; /* bit 0: a character touched the zone (inferred) */
+    /* 0x60 */ UnkBitFlags_80014E04 m_hitFlags; /* bit 0 holds a pending hit */
     /* 0x64 */ u8 m_comId;                      /* the owner's com id (fn_800C9E60) */
 };
 CHECK_SIZEOF(GravityChangeZone, 0x68);
