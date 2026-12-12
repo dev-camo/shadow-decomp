@@ -8,7 +8,7 @@
 struct RwTexDictionary;
 
 /* Digit-font loader/owner (placeholder class name; original class name unknown, 0xC bytes):
- * loads "number.txd" through the texture manager (fn_80039650) and owns a heap-allocated
+ * loads "number.txd" with fn_80039650 and owns a heap-allocated
  * TGiNumberDisplay configured for the "ad_hpasc1" texture (64x64, 16x18 glyphs, 4 columns). */
 class UnkDigitFontLoader_80353AB0 {
   public:
@@ -19,7 +19,7 @@ class UnkDigitFontLoader_80353AB0 {
     /* Forwards to fn_80353808(). */
     bool fn_80353A70();
 
-    /* Loads "number.txd" through the texture manager (UnkObjectSingleton_80014534), allocates an
+    /* Loads "number.txd" with fn_80039650 on UnkObjectSingleton_80014534::Instance(), allocates an
      * TGiNumberDisplay (requires allocation to succeed; dereferences m_font unconditionally
      * after assignment), binds texture "ad_hpasc1", and sets layout (64, 64, 16, 18, 4). Returns
      * false without allocating if fn_80039650 returns null; otherwise returns true even if

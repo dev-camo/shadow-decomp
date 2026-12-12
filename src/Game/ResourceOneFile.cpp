@@ -11,9 +11,11 @@
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkManager_80013BC4.h"
+/* The order of these three headers sets the order of the singletons' instance pointers in .sbss
+ * (0x80013BC4's, 0x80014B90's, then 0x80014534's, as in the original). */
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkManager_80014B90.h"
+#include "Game/UnkManager_80013BC4.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkVertexFormats_800144C8.h"

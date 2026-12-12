@@ -1056,9 +1056,9 @@ config.libs = [
             # functions (0x80014CF4-0x800150FC). Those copies are still in separate units, so this
             # build's .sdata2 ends after the file's own empty string and the accessor's string has
             # no definition. Raw objects: .text 0x137C against 0x1334 and .data 0xBC against 0x78
-            # (the discarded weak Resource destructor, 0x48, and vtable, 0x44), .rodata 0x19 against
-            # 0x1C and .sdata2 0x69 against 0x70 (alignment, and the missing string at 0x69). Revisit
-            # when the weak copies are recovered as part of this file.
+            # (the discarded weak Resource destructor, 0x48, and vtable, 0x44), .rodata 0x19
+            # against 0x1C and .sdata2 0x69 against 0x70 (alignment, and the missing string at
+            # 0x69). Revisit when the weak copies are recovered as part of this file.
             Object(NonMatching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014D58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014EC0.cpp", cflags=cflags_game_cpp),
@@ -1513,7 +1513,7 @@ config.libs = [
             # pointer helpers. They include the character table accessor kept in Tornado, the
             # switch counter accessor kept in CandleStick and the four accessors kept in
             # ResourceOneFile.
-            # The extra .bss storage totals 0x3F4C bytes in USA and 0x3EF8 in Japan and PAL.
+            # The extra .bss storage totals 0x3F64 bytes in USA and 0x3F10 in Japan and PAL.
             # The named .sbss objects occupy 0xDF bytes here and 0x55 in the original. The
             # helpers also add three strings in .rodata (0x57 bytes), the sp_counted_base vtable
             # in .data (0x18) and its RTTI in .sdata (0x8). Normal builds link the original.
