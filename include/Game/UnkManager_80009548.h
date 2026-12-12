@@ -85,6 +85,14 @@ UnkManager_80009548 *fn_80009548(void);
  * whose result it hands to the entry's member at 0xEC (behaviour inferred from its body). BkWorm
  * passes 0.5, 0 and 0; the position of the float among the integer parameters is inferred. */
 void fn_8000D8EC(UnkManager_80009548 *manager, float value, int arg2, int index);
+/* Look up the entry with the given index (fn_8000D0F0) and, when it has a camera mode, set the
+ * mode's start and end points (fn_8000DAB8, through fn_8000A5D4), pass value to fn_8000DAB0
+ * (fn_8000DA24) or set its view angle (fn_8000D988, through fn_8000A3F0) (behaviour from their
+ * bodies). */
+void fn_8000DAB8(UnkManager_80009548 *manager, const Fn8040Vector3 *start,
+                 const Fn8040Vector3 *end, int index);
+void fn_8000DA24(UnkManager_80009548 *manager, int index, float value);
+void fn_8000D988(UnkManager_80009548 *manager, int index, float angle);
 /* Behaviour inferred from the CityLaser gadget's call only: three floats and an integer (0). */
 void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3, float arg4);
 /* Returns the address of the points record 0x8 bytes into the entry with the given index
