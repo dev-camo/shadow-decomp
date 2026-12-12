@@ -33,25 +33,82 @@ static void mwsffrm_StrippedNumRemainFrm(void) {
     MWSFSVM_Error("E409171: mwPlyGetNumRemainFrm: handle is invalid.");
 }
 
-/* Sofdec header callback (SFD_COND_HDRCB_FN): records the colour type, frame count and component
- * layout of the video the header describes.
- *
- * Not matching yet: the handle and the Sofdec header object have r30 and r31 exchanged, and the
- * original copies the handle into its register one prologue slot later (17 of 118 words differ). */
-static void mwsffrm_AnalySofdecHeader(void *obj, void *data, Sint32 size) {
+/* Matching workaround: the three query helpers and their names are inferred. In the flat
+ * callback the player and analyser exchange r30 and r31, changing 17 of 118 words. Restoring
+ * just the colour, count or layout block changes 15, 23 or 32 words respectively. Returning
+ * the colour comparison directly leaves 88 differences in 117 words, querying the count into
+ * maxfrm leaves 108 in 116, and returning from the switch cases changes 25 of 118.
+ * Revisit if the original header queries are recovered. */
+static inline Bool mwsffrm_GetCcs(SFH sfh) {
+    Sint32 exist;
+    Sint32 coltype;
+    Bool ccs = FALSE;
+
+    if (SFH_IsExistStmId(sfh, MWSFFRM_VID_STMID, &exist) != TRUE || exist != TRUE) {
+        return FALSE;
+    }
+    if (SFH_AnlyFtrColType(sfh, MWSFFRM_VID_STMID, &coltype) != TRUE) {
+        return FALSE;
+    }
+    if (coltype == 3) {
+        ccs = TRUE;
+    }
+    return ccs;
+}
+
+static inline Sint32 mwsffrm_GetMaxFrm(SFH sfh) {
+    Sint32 num;
+
+    if (SFH_AnlyMaxFrmNum(sfh, &num) != TRUE) {
+        return -1;
+    }
+    return num;
+}
+
+/* Map the header's fxtype to a converter layout. Older headers can lack this field. */
+static inline Sint32 mwsffrm_GetFxType(SFH sfh) {
+    Sint32 type;
+    Sint32 fxtype;
+
+    if (SFH_AnlyFtrFxType(sfh, MWSFFRM_VID_STMID, &type) != TRUE) {
+        return SFX_COMPO_YCC420PLN;
+    }
+    switch (type) {
+    case 1:
+        fxtype = SFX_COMPO_YCC420PLN_UPHALF;
+        break;
+    case 3:
+        fxtype = SFX_COMPO_0x51;
+        break;
+    case 6:
+        fxtype = SFX_COMPO_0x61;
+        break;
+    case 0:
+    case 2:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    default:
+        fxtype = SFX_COMPO_YCC420PLN;
+        break;
+    }
+    return fxtype;
+}
+
+/* sfhds_SetHdrRaw calls this through SFHDS_HDRCB. Count every notification, including short
+ * packets. Only a valid Sofdec header advances the eight-slot history. The player initializes
+ * sfh_wr to zero and the counter must remain in the signed 32-bit range. */
+static void mwsffrm_AnalySofdecHeader(void *obj, Uint8 *data, Sint32 size) {
     MWPLY mwply = obj;
     SFH sfh;
     Sint32 issfd;
-    Sint32 coltype;
-    Sint32 exist;
-    Sint32 num;
-    Sint32 type;
     Sint32 ccs;
     Sint32 maxfrm;
     Sint32 fxtype;
     Sint32 wr;
 
-    mwply->sfh_cnt = mwply->sfh_cnt + 1;
+    mwply->sfh_cnt++;
     if (size < MWSFFRM_SFH_SIZE || data == NULL) {
         return;
     }
@@ -64,45 +121,9 @@ static void mwsffrm_AnalySofdecHeader(void *obj, void *data, Sint32 size) {
         return;
     }
 
-    ccs = 0;
-    if (SFH_IsExistStmId(sfh, MWSFFRM_VID_STMID, &exist) != TRUE || exist != TRUE) {
-        ccs = 0;
-    } else if (SFH_AnlyFtrColType(sfh, MWSFFRM_VID_STMID, &coltype) != TRUE) {
-        ccs = 0;
-    } else if (coltype == 3) {
-        ccs = 1;
-    }
-
-    if (SFH_AnlyMaxFrmNum(sfh, &num) != TRUE) {
-        maxfrm = -1;
-    } else {
-        maxfrm = num;
-    }
-
-    if (SFH_AnlyFtrFxType(sfh, MWSFFRM_VID_STMID, &type) != TRUE) {
-        fxtype = SFX_COMPO_YCC420PLN;
-    } else {
-        switch (type) {
-        case 1:
-            fxtype = SFX_COMPO_YCC420PLN_UPHALF;
-            break;
-        case 3:
-            fxtype = SFX_COMPO_0x51;
-            break;
-        case 6:
-            fxtype = SFX_COMPO_0x61;
-            break;
-        case 0:
-        case 2:
-        case 4:
-        case 5:
-        case 7:
-        case 8:
-        default:
-            fxtype = SFX_COMPO_YCC420PLN;
-            break;
-        }
-    }
+    ccs = mwsffrm_GetCcs(sfh);
+    maxfrm = mwsffrm_GetMaxFrm(sfh);
+    fxtype = mwsffrm_GetFxType(sfh);
 
     wr = mwply->sfh_wr;
     mwply->sfhinf[wr].no = mwply->sfh_cnt - 1;
@@ -110,8 +131,8 @@ static void mwsffrm_AnalySofdecHeader(void *obj, void *data, Sint32 size) {
     mwply->sfhinf[wr].maxfrm = maxfrm;
     mwply->sfhinf[wr].fxtype = fxtype;
     mwply->sfhinf[wr].valid = 1;
-    mwply->sfh_wr = mwply->sfh_wr + 1;
-    mwply->sfh_wr = mwply->sfh_wr % MWSFFRM_SFHINF_NUM;
+    mwply->sfh_wr++;
+    mwply->sfh_wr %= MWSFFRM_SFHINF_NUM;
     SFH_Destroy(sfh);
 }
 
