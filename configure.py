@@ -5143,11 +5143,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # NonMatching: sfxcnv_CropFrm, 28 of 42 words: the same instructions and relocations in a
-            # different order and with different registers (the original loads the plane height
-            # before the buffer); the other 8 functions match.
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfx_set.c",
                 extra_cflags=[
                     "-sdata 0",

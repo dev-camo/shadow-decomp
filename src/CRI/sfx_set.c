@@ -8,19 +8,32 @@
 #include "CRI/sfx.h"
 #include "CRI/sj.h"
 
-/* Moves the frame's top left corner to (x, y), rounded toward zero to an even position so that
- * the half-size chroma planes stay aligned, and shortens the planes by the rows cut off. */
+/* The same per-plane crop appears three times in sfxcnv_CropFrm (helper and name inferred). */
+static inline void sfxcnv_CropPln(SFX_SRCPLN *pln, Sint32 x, Sint32 y) {
+    /* Matching workaround: the original reads the height before the buffer pointer on all
+     * three planes. With pln->height -= y, MWCC reads it after storing the new pointer.
+     * Revisit if the original plane helper is recovered. */
+    Sint32 height = pln->height;
+
+    pln->buf = pln->buf + y * pln->pitch + x;
+    pln->height = height - y;
+}
+
+/* Round toward zero to even coordinates so the half-size chroma planes stay aligned.
+ * All three planes must be initialized. Each row start and the cropped origin must be in
+ * its buffer, and the pitch products and remaining heights must fit in Sint32. */
 void sfxcnv_CropFrm(SFX_SRCFRM *frm, Sint32 x, Sint32 y) {
+    Sint32 chromaY;
+    Sint32 chromaX;
+
     y = y / 2 * 2;
     x = x / 2 * 2;
-    frm->pln[0].buf += y * frm->pln[0].pitch + x;
-    frm->pln[0].height -= y;
-    x /= 2;
-    y /= 2;
-    frm->pln[1].buf += y * frm->pln[1].pitch + x;
-    frm->pln[1].height -= y;
-    frm->pln[2].buf += y * frm->pln[2].pitch + x;
-    frm->pln[2].height -= y;
+    sfxcnv_CropPln(&frm->pln[0], x, y);
+
+    chromaX = x / 2;
+    chromaY = y / 2;
+    sfxcnv_CropPln(&frm->pln[1], chromaX, chromaY);
+    sfxcnv_CropPln(&frm->pln[2], chromaX, chromaY);
 }
 
 Sint32 SFX_GetBottomUp(SFX_OBJ *sfx) {
