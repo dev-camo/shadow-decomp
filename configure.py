@@ -475,6 +475,16 @@ config.libs = [
                 "PowerPC_EABI_Support/MetroTRK/ddh/main.c",
                 extra_cflags=["-sdata 8"],
             ),
+            # Matching workaround: as ddh/main.c above.
+            # NonMatching: gdev_cc_read, 1 instruction: the original copies size into two
+            # registers after the trace call (mr r29,r27 and mr r30,r27); this source makes one
+            # copy and keeps size live for the loop compare. The other nine functions and the
+            # data match.
+            Object(
+                NonMatching,
+                "PowerPC_EABI_Support/MetroTRK/gdev/main.c",
+                extra_cflags=["-sdata 8"],
+            ),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/CircleBuffer.c"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/MWTrace.c"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/MWCriticalSection_gc.cpp"),
