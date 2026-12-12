@@ -104,15 +104,15 @@ static Sint32 cvfs_IsExistDev(const Char8 *name, Sint32 len) {
     return 0;
 }
 
-/* Device search by name: returns the interface of the global table entry at the index of the first
- * matching name in tbl. */
-static CVFS_IF *cvfs_SearchDev(CVFS_DEV *tbl, const Char8 *name) {
+/* Compare only the supplied name's length. A prefix selects the first matching entry. If
+ * fallback supplies an empty default, the zero-length comparison selects the first slot. */
+static CVFS_IF *cvfs_SearchDev(const Char8 *name) {
     Uint32 i;
     Sint32 len;
 
     len = strlen(name);
     for (i = 0; i < CVFS_MAX_DEV; i++) {
-        if (strncmp(name, tbl[i].name, len) == 0) {
+        if (strncmp(name, cvfs_tbl[i].name, len) == 0) {
             return cvfs_tbl[i].vtbl;
         }
     }
@@ -172,8 +172,9 @@ static inline void cvfs_SplitFname(const Char8 *fname, Char8 *dev, Char8 *path) 
     cvfs_StrUpr(dev);
 }
 
-/* the default device name into dev (empty when none) */
-static void cvfs_GetDefDev(Char8 *dev) {
+/* Copy the default name into dev, or write an empty string if there is none. The destination
+ * buffer is also the return value (inferred from the inlined lookups). */
+static Char8 *cvfs_GetDefDev(Char8 *dev) {
     Sint32 len;
 
     len = strlen(cvfs_defdev);
@@ -182,62 +183,38 @@ static void cvfs_GetDefDev(Char8 *dev) {
     } else {
         memcpy(dev, cvfs_defdev, len + 1);
     }
+    return dev;
 }
 
-/* Device search with the length computed by the caller (name inferred).
- * Matching workaround: the helper split of cvfs_FindDev, cvfs_WantsDevForm and cvfs_ResolveDev is
- * a reconstruction driven by the original's load order: the original loads the table base after
- * the first strlen, so the name check and strlen stay in cvfs_ResolveDev and `tbl = cvfs_tbl`
- * follows them. Revisit when the original's helper functions are known. */
-static CVFS_IF *cvfs_FindDev(CVFS_DEV *tbl, const Char8 *name, Sint32 len) {
-    CVFS_DEV *dev;
-    Uint32 i;
-
-    dev = tbl;
-    for (i = 0; i < CVFS_MAX_DEV; i++) {
-        if (strncmp(name, dev->name, len) == 0) {
-            return cvfs_tbl[i].vtbl;
-        }
-        dev++;
+/* Restore the device prefix for a driver that requests it through option 100. Neither MFS
+ * nor GCD requests it. The name, colon, path and terminator together must fit in CVFS_NAME_LEN
+ * bytes. Helper name inferred. */
+static void cvfs_AddDevName(Char8 *path, const Char8 *name) {
+    if (name == 0) {
+        name = cvfs_defdev;
     }
-    return 0;
+    if (cvfs_OptFn(cvfs_SearchDev(name), 0, 100, 0, 0) == 1) {
+        strcpy(add_dev_tmp, path);
+        sprintf(path, "%s:%s", name, add_dev_tmp);
+    }
 }
 
-/* Whether the named device asks for the "DEV:path" form (option 100) (name inferred). */
-static Sint32 cvfs_WantsDevForm(CVFS_DEV *tbl, const Char8 *name, Sint32 len) {
-    return cvfs_OptFn(cvfs_FindDev(tbl, name, len), 0, 100, 0, 0) == 1;
-}
-
-/* Finds the device table for a split file name (name inferred): an empty device part takes the
- * default device; a device that asked for it (option 100) gets the "DEV:path" form back in `path`;
- * an unknown device name falls back to the default device with the whole original name as the
- * path. */
+/* Use the default for an empty device name. The original searches again after the option
+ * check. If it finds no interface, it tries the default with the entire filename as the path.
+ * Helper name inferred. */
 static CVFS_IF *cvfs_ResolveDev(const Char8 *fname, Char8 *dev, Char8 *path) {
     CVFS_IF *vtbl;
-    CVFS_DEV *tbl;
-    const Char8 *name;
-    Sint32 len;
 
     if (dev[0] == '\0') {
-        cvfs_GetDefDev(dev);
+        dev = cvfs_GetDefDev(dev);
         if (dev[0] == '\0') {
             return 0;
         }
     }
-    name = dev;
-    if (name == 0) {
-        name = cvfs_defdev;
-    }
-    len = strlen(name);
-    tbl = cvfs_tbl;
-    if (cvfs_WantsDevForm(tbl, name, len)) {
-        strcpy(add_dev_tmp, path);
-        sprintf(path, "%s:%s", name, add_dev_tmp);
-    }
-    vtbl = cvfs_SearchDev(tbl, dev);
+    cvfs_AddDevName(path, dev);
+    vtbl = cvfs_SearchDev(dev);
     if (vtbl == 0) {
-        cvfs_GetDefDev(dev);
-        vtbl = cvfs_SearchDev(tbl, dev);
+        vtbl = cvfs_SearchDev(cvfs_GetDefDev(dev));
         if (vtbl == 0) {
             return 0;
         }
@@ -345,12 +322,11 @@ void cvFsEntryErrFunc(CVFS_USRERRFN func, void *obj) {
     }
 }
 
-/* NonMatching: the original has pdev in r28 and the device table cursor in r27; here they swap
- * (14 words, register numbers only). */
+/* Query the selected device. A nonempty path must resolve to a registered device unless
+ * the error handler exits without returning. */
 Sint32 cvFsGetFileSize(const Char8 *fname) {
     Char8 dev[CVFS_NAME_LEN];
     Char8 path[CVFS_NAME_LEN];
-    Char8 *pdev;
     CVFS_IF *vtbl;
 
     if (fname == 0) {
@@ -362,8 +338,7 @@ Sint32 cvFsGetFileSize(const Char8 *fname) {
         cvfs_Error("cvFsGetFileSize #1:illegal file name");
         return 0;
     }
-    pdev = dev;
-    vtbl = cvfs_ResolveDev(fname, pdev, path);
+    vtbl = cvfs_ResolveDev(fname, dev, path);
     /* Original quirk: dev is the local array, so this test is always false (see the header). */
     if (dev == 0) {
         cvfs_Error("cvFsGetFileSize #2:illegal device name");
@@ -525,7 +500,6 @@ static void *cvfs_AllocObj(void) {
 CVFS_OBJ *cvFsOpen(const Char8 *fname, void *dir, Sint32 rw) {
     Char8 dev[CVFS_NAME_LEN];
     Char8 path[CVFS_NAME_LEN];
-    Char8 *pdev;
     CVFS_OBJ *obj;
     CVFS_IF *vtbl;
 
@@ -543,8 +517,7 @@ CVFS_OBJ *cvFsOpen(const Char8 *fname, void *dir, Sint32 rw) {
         cvfs_Error("cvFsOpen #3:failed handle alloced");
         return 0;
     }
-    pdev = dev;
-    vtbl = cvfs_ResolveDev(fname, pdev, path);
+    vtbl = cvfs_ResolveDev(fname, dev, path);
     obj->vtbl = vtbl;
     /* Original quirk: always false, as in cvFsGetFileSize. */
     if (dev == 0) {
@@ -611,7 +584,7 @@ static CVFS_IF *cvfs_AddDevTbl(Char8 *devname, CVFS_IF *vtbl) {
     CVFS_DEV *dev;
     Sint32 i;
 
-    if (cvfs_SearchDev(cvfs_tbl, devname) != 0) {
+    if (cvfs_SearchDev(devname) != 0) {
         return vtbl;
     }
     dev = cvfs_tbl;
