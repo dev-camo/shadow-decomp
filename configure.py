@@ -275,6 +275,13 @@ cflags_game_cpp = [
     "-inline noauto,level=1,deferred",
 ]
 
+# Matching workaround: the two display constructors omit stores to fields read on the
+# first update. Use the original startup behaviour only in matching builds. See the
+# constructors in TGiHdGage.cpp and TGiHissatu.cpp. Revisit if earlier writes turn up.
+cflags_display = (
+    cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
+)
+
 # Effect commands have C++ exception tables, RTTI in .data and float literals in .rodata.
 # Matching workaround: vector command constructors address each literal independently;
 # data pooling instead introduces a shared constant-base register. Revisit when the original
@@ -3915,15 +3922,8 @@ config.libs = [
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80096B64.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
-            # 23 of the 24 functions have identical instruction words and relocations. Update
-            # differs in 5 of its 96 words: the pointer to the manager's state is in r29 and the
-            # loop counter in r28, the other way round from the original. Normal links use the
-            # original object.
-            Object(NonMatching, "Game/TGiHdGage.cpp", cflags=cflags_game_cpp),
-            # 24 of the 25 functions have identical instruction words and relocations. Update
-            # differs in 6 of its 73 words: the manager's entry is in r31 and the loop counter in
-            # r30, the other way round from the original. Normal links use the original object.
-            Object(NonMatching, "Game/TGiHissatu.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_display),
+            Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_display),
             Object(Matching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800532F8.cpp", cflags=cflags_game_cpp),

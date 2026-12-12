@@ -27,6 +27,16 @@ static const struct {
 TGiHdGage::TGiHdGage(Task *parent) : Task(parent) {
     m_name = "TGiHdGage";
     m_flags |= 0x100;
+
+    /* Matching workaround: the original leaves the two values unset. Update reads each
+     * previous value on its first visit with a scene (USA (GUPE8P) 0x800BD18C). Start at
+     * zero outside matching builds. Revisit if an earlier writer is found. */
+#ifndef SHADOW_MATCHING
+    for (int i = 0; i < 2; i++) {
+        m_gauges[i].value = 0;
+    }
+#endif
+
     LoadProjects();
     m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHdGage::OnDraw, this, _1));
@@ -55,11 +65,13 @@ TGiHdGage::~TGiHdGage() {
  * mean of the two (rounded towards zero) while the first word is above the value, and is then
  * capped at the entry's second word. The scene's frame is set to the motion's end frame
  * (truncated to an integer) times the value, divided by the second word as integers, and the
- * project's fn_8036DAD4 is called. */
+ * project's fn_8036DAD4 is called. The second word must be nonzero. The conversion,
+ * sum, product and quotient must fit in a signed 32-bit integer. */
 void TGiHdGage::Update(float dt) {
+    int i;
     UnkState_8016F0CC *state = &fn_80079808()->field_0x70C;
 
-    for (int i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         RCPtr<CScene> scene = m_gauges[i].project->GetScene(s_gaugeFiles[i].scene);
 
         if (scene.Get() != lbl_805EE118.Get()) {
