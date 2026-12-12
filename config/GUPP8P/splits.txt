@@ -1053,6 +1053,15 @@ Game/ChaoHolder.cpp:
 	.sbss       start:0x805EFF10 end:0x805EFF38
 	.sdata2     start:0x805F5208 end:0x805F5260
 
+Game/Coaster.cpp:
+	.text       start:0x801316A4 end:0x801345EC
+	.ctors      start:0x804AADB8 end:0x804AADBC
+	.rodata     start:0x804BFD90 end:0x804C0250
+	.data       start:0x80529988 end:0x80529BB8
+	.sdata      start:0x805E6FD8 end:0x805E7040
+	.sbss       start:0x805EFF60 end:0x805EFF98
+	.sdata2     start:0x805F52D0 end:0x805F5330
+
 Game/Cream.cpp:
 	.text       start:0x801345EC end:0x80135688
 	.ctors      start:0x804AADBC end:0x804AADC0

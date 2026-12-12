@@ -1,14 +1,9 @@
-/* Coaster (class name from RTTI; the gadget's descriptor is "Coaster"): a ride along a path. As far
- * as the code shows (behaviour inferred), a character that touches it while it waits is sent a
- * command and carried along the path of its path control, and where the path ends the
- * character is launched with the gadget's speed and angle after it lost its control for a time.
- * The five rows of the table of stage settings give the number of paths and some switches for the
- * stage. File name inferred from the class. Method names marked "(name inferred)" are not original.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
- *
- * NonMatching: all 85 functions have identical instructions. The RTTI and vtable records of the
- * boost and std templates differ in layout from the original's, and the object has additional
- * weak template instances and the RTTI records of the headers' casts. */
+/* Coaster (class name from RTTI, file name inferred). While waiting at either end of a path,
+ * the gadget can send the player a command to hang on. A ride in state 1 ends with a launch
+ * at the configured speed and angle and a period of ignored input. State 2 advances along the
+ * path without sending those commands. The five stage records select the paths and control how
+ * each ride ends (behaviour inferred). Definitions are in reverse address order because of
+ * deferred inlining. */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them): the unit's .rodata (USA 0x804BECC0) starts with
  * those type names, and its .data (0x80528868) starts with their four RTTI base lists (+0x00,
@@ -80,10 +75,13 @@ struct CoasterStage {
 };
 CHECK_SIZEOF(CoasterStage, 0x2C);
 
-/* The radius of the probe sphere (name inferred). */
+/* The probe radius (name inferred). The startup function at USA (GUPE8P) 0x801341FC stores
+ * 10.0f here. A plain float initialised to 10.0f loses both that store and the .ctors entry.
+ * See the matching workaround in UnkStartupFloat_800E2570.h. */
 static UnkStartupFloat_800E2570 s_probeRadius(10.0f);
 
-/* The settings row that the preload hook selected for the current stage, or null. */
+/* The preload hook must select a row before construction. ReadOwner and the callbacks use
+ * this pointer unchecked. All five rows have at least one path. */
 static const CoasterStage *s_stage;
 
 /* The gadget parameters in the order of the descriptor's table below. */
@@ -174,6 +172,8 @@ static const CoasterStage s_stages[5] = {
 
 const char *Coaster::s_name = "Coaster";
 
+/* Construction assumes a live owner and successful creation of the follower, character info,
+ * command unit, model, handle and probe. The three callbacks must not outlive this object. */
 Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_state(0), m_reversed(0), m_rotation(0.0f, 0.0f, 0.0f),
       m_angles(0.0f, 0.0f, 0.0f) {
@@ -218,7 +218,7 @@ Coaster::~Coaster() {
     m_sound.fn_801D455C();
 }
 
-/* Loads the model and selects the row of the table of stage settings for the current stage. */
+/* Loads the model and selects the matching stage row. With no match the selection is unchanged. */
 extern "C" void fn_80132BC8(void) {
     fn_8006B474("COASTER.BIN", 1);
 
@@ -682,12 +682,14 @@ void Coaster::OnCommand(CharCommand &command) {
         break;
 
     case 1: {
+        /* Command 1 must be an AccelerateInputCommand. The original still checks the pointer
+         * for null at USA (GUPE8P) 0x801314F0 after testing the stage flag and timer. */
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
         if (s_stage->field_0x13 && m_timer <= 0.0f && accelerate != 0) {
             Fn8040Matrix34 matrix;
             UnkRotation3 angles;
-            /* Built in three statements: a single expression changes the code. */
+            /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
 
             strength *= lbl_8057D6A0.field_0xC.field_0x1C;
