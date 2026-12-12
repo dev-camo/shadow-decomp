@@ -714,3 +714,9 @@ CScene *CScene::GetSender() {
 
 } // namespace CSD
 } // namespace Chao
+
+/* Matching workaround: enable automatic inlining for the deferred templates. The tree cleanup
+ * at USA (GUPE8P) 0x80368154 expands one recursive level (252 bytes, 112 without it). Enabling
+ * it for the whole file grows GetMotionEnd(const char *) from 68 to 104 bytes.
+ * Revisit when the original MSL settings are known. */
+#pragma auto_inline on

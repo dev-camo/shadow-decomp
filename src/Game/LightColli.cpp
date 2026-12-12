@@ -493,3 +493,9 @@ int UnkLightColliManager_801EEA70::GetCurrentLight(boost::weak_ptr<CharInfo> cha
 
     return m_currentLights[character];
 }
+
+/* Matching workaround: the two map cleanups at USA (GUPE8P) 0x801F0CF4 and 0x801F1160 expand
+ * one recursive level (252 bytes, 112 without automatic inlining). Enable it only for deferred
+ * templates to keep the light collision singleton accessor at 108 bytes as at 0x801E6500.
+ * File-wide automatic inlining gives 52. Revisit when the original MSL settings are known. */
+#pragma auto_inline on
