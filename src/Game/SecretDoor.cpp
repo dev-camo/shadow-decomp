@@ -27,11 +27,20 @@ namespace SecretDoor {
 
 const char *SecretDoor::s_name = "SecretDoor";
 
-/* What RemoveLocks passes to its part callback (name inferred). */
+/* The model walks the parts synchronously, passing this record to RemoveLockPart. */
 struct RemoveLocksContext {
+    /* Matching workaround: the default constructor is inferred. RemoveLocks clears the word
+     * and byte before storing both arguments (USA (GUPE8P) 0x8011B76C-0x8011B77C). EggBalloon
+     * clears both fields of its frame search before setting them for the same walk at
+     * 0x80146408-0x80146428. Direct initialization gives 14 words and an aggregate gives 19,
+     * against the original 18. Revisit if the original callback type is found. */
+    RemoveLocksContext() : count(0), showEffect(false) {}
+
     /* 0x0 */ s32 count; /* clumps still to remove */
     /* 0x4 */ bool showEffect;
 };
+CHECK_OFFSETOF(RemoveLocksContext, count, 0x0);
+CHECK_OFFSETOF(RemoveLocksContext, showEffect, 0x4);
 CHECK_SIZEOF(RemoveLocksContext, 0x8);
 
 /* RemoveLocks's part callback (name inferred). When the count is 0 or less on entry it returns
