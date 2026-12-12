@@ -1062,12 +1062,12 @@ config.libs = [
                 Matching, "Game/fn_8040CB2C.cpp", extra_cflags=["-Cpp_exceptions on"]
             ),
 
-            # The zero-tolerance literal still belongs to the shared original pool.
-            # The 0.0001f literal lies four bytes past an 8-byte boundary in the shared .sdata2 pool
-            # (USA 0x805F1714; Japan 0x805F1D34; PAL 0x805F27B4); a separate 8-aligned pool
-            # cannot start there.
-            Object(NonMatching, "Game/fn_8000A950.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8000A980.cpp", cflags=cflags_game_cpp),
+            # NonMatching: fn_8000A67C, one instruction placed differently: the original sets up
+            # the address of the up vector (addi r5) after the first two arguments of the
+            # fn_8040B33C call, where this build sets it up right after the fn_8000A7B8 call. The
+            # other 24 functions and the data match once the weak copies that the link discards
+            # (fn_8000A950, fn_8000A980, fabsf and <cmath>'s two sqrtf statics) are set aside.
+            Object(NonMatching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
 
             # Tail of a larger original file whose functions own the pool at 0x805FAD50:
             # 1.0f, 0.0f, 0.99999f, 0.5f and 1e-5f are used by fn_8040C3EC, fn_8040C55C,
@@ -1351,7 +1351,6 @@ config.libs = [
             Object(Matching, "rw/fn_8047DC90.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047FA28.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048053C.c", cflags=cflags_game),
-            Object(Matching, "Game/fn_8000AAEC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014E04.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8006127C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "rw/fn_80480C6C.c", cflags=cflags_game),

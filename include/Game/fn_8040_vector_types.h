@@ -408,8 +408,7 @@ Fn8040Vector3 fn_80093230(const Fn8040Vector3 *vector, float factor);
 float fn_80016260(float y, float x);
 /* Absolute value. Units built with the MSL headers use the inline definition in
  * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration,
- * and the per-function units fn_8000A980.cpp, fn_8000A950.cpp and fn_8000B044.cpp, which keep
- * ordinary definitions, use it too. */
+ * and the per-function unit fn_8000B044.cpp, which keeps an ordinary definition, uses it too. */
 float fn_8000A980(float value);
 /* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
  * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F18, USA), which follows its
