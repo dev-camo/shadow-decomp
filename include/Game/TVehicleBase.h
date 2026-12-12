@@ -85,8 +85,12 @@ class TVehicleBase : public CharInfo {
      * field_0x60 points to (name inferred). */
     virtual void Update(float dt) = 0;
     /* Sets bit 0 and resets bit 3 of field_0x70, then, unless the character info at 0x80 has
-     * expired, passes its word at 0x54 to this vehicle's fn_8007A4CC (0x801B62C4). */
-    virtual void fn_801B62C4();
+     * expired, passes its word at 0x54 to this vehicle's fn_8007A4CC (0x801B62C4).
+     * Slot 0x48 takes a weak pointer to the character (const reference inferred). In USA
+     * (GUPE8P), fn_8007E124 converts the player's weak pointer at 0x260 to a temporary
+     * weak_ptr<CharInfo>, passes its address in r4 at 0x8007E17C and destroys it after
+     * the call. The overrides forward it to the base, which uses field_0x80 instead. */
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* Resets bit 0 and sets bits 2 and 3 of field_0x70, clears the float at 0x28 of the object at
      * 0x98 and passes -1 to this vehicle's fn_8007A4CC (0x801B6254). */
     virtual void fn_801B6254();

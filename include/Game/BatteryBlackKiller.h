@@ -60,7 +60,7 @@ class BatteryBlackKiller : public TVehicleBase {
     virtual void Update(float dt);
     /* After TVehicleBase's: creates m_camera with OnCameraUpdate as its callback, requests the
      * camera (fn_801CED24) and creates m_effect (effect 0x17B at m_position). */
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect and releases it when it has not
      * expired, withdraws the camera request (fn_801CEAD4) and releases m_camera. The destructor
      * runs the same steps without calling TVehicleBase's fn_801B6254. */

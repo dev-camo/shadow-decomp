@@ -81,7 +81,7 @@ class GunLift : public TVehicleBase {
      * entry's 0x1C, minus 1, plus the second argument), or returns false and requests nothing when
      * there is no entry 2, and sets bit 4 of the lift flags whatever the result, creates
      * m_gunTarget and m_effect and passes sound 0x7637 to fn_801D54F4. */
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect
      * and m_gunTarget, passes 2 to the gun model's fn_80160670, sets field_0x55 of the attack
      * objects to 0 (each only when its collision object and then its attack object lock), clears

@@ -370,7 +370,7 @@ void TVehicleBase::fn_801B634C() {}
 
 void TVehicleBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {}
 
-void TVehicleBase::fn_801B62C4() {
+void TVehicleBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &) {
     field_0x70.Set(0);
     field_0x70.Reset(3);
     if (!field_0x80.expired()) {

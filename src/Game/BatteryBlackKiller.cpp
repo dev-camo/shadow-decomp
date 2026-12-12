@@ -280,8 +280,8 @@ void BatteryBlackKiller::Update(float dt) {
     UpdateModel();
 }
 
-void BatteryBlackKiller::fn_801B62C4() {
-    TVehicleBase::fn_801B62C4();
+void BatteryBlackKiller::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::fn_801B62C4(character);
 
     m_camera = fn_80009704(0, 0);
     m_camera->m_callback =
