@@ -656,9 +656,6 @@ config.libs = [
                 # the weak boost::function1 swap) and the sp_counted_base vtable and RTTI, which the
                 # original unit does not have.
                 Object(NonMatching, "Game/CircusPole.cpp", cflags=cflags_game_cpp),
-                # All 85 functions have identical instructions. The RTTI and vtable records differ
-                # in layout, and the object has additional weak template instances.
-                Object(NonMatching, "Game/Coaster.cpp", cflags=cflags_game_cpp),
                 # Every function is instruction-identical, and the functions are in the original's
                 # order. ThreatObj's destructor is a global symbol here (a plain out-of-class
                 # definition under auto_inline) where the original's is weak. The object also has a
@@ -4079,6 +4076,9 @@ config.libs = [
             Object(Matching, "Game/FallBuildingHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),
+            # Two gaps in Coaster's .data cover four weak vtables kept in earlier files.
+            # The linker leaves 72 zero bytes in their place.
+            Object(Matching, "Game/Coaster.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Cream.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison: all functions but UpdateBody match, words and
             # relocations. UpdateBody is 65 words against 66: after the compare tree of the switch
