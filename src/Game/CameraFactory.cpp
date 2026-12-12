@@ -12,7 +12,9 @@
  * groups (find, end, the two comparisons and comp) are not adjacent as in the original
  * (0x8000BE8C-0x8000C104) but each precedes its own clear. The build also emits an unreferenced
  * copy of each entry's destructor, which the linker discards. This is the tree order that the
- * other <map> users show. The data match; .sdata lacks the original's 4 bytes of end padding. */
+ * other <map> users show. The data contents match except for end padding: the original's
+ * sections end with 2 more zero bytes in .rodata, 4 in .sdata and 3 in .sdata2, and the build's
+ * .sdata2 is writable where the original's is not. The normal link keeps the original object. */
 #include "Game/CameraFactory.h"
 #include "Game/CameraModeMtnViewer.h"
 #include "Game/CameraModeStop.h"

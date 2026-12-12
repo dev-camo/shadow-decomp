@@ -298,8 +298,8 @@ class CameraMode {
 CHECK_SIZEOF(CameraMode, 0xAC);
 
 /* SonicteamUSA::System::Camera::CameraModeUser (class name from RTTI): the camera mode that
- * fn_80009704 creates. Recovered view: the members after the callback and the full extent are not
- * known. */
+ * fn_80009704 creates. Its create function allocates 0xD0 bytes (0x800098AC), and its constructor
+ * sets the class's vtable and constructs the last member, the callback at 0xC4. */
 class CameraModeUser : public CameraMode {
   public:
     /* The arguments of the camera's update event (class name from RTTI). Its layout is not
@@ -339,7 +339,7 @@ class CameraModeUser : public CameraMode {
 CHECK_OFFSETOF(CameraModeUser, field_0xAC, 0xAC);
 CHECK_OFFSETOF(CameraModeUser, field_0xB8, 0xB8);
 CHECK_OFFSETOF(CameraModeUser, m_callback, 0xC4);
-/* Checks only the recovered view; the complete native extent remains unknown. */
+/* The size that the create function allocates (0x800098AC). */
 CHECK_SIZEOF(CameraModeUser, 0xD0);
 
 } // namespace Camera
