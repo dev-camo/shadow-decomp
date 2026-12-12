@@ -193,6 +193,9 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
     }
 }
 
+/* Requires a nonzero period and a quotient that fits in an int after truncation. */
+static float TimeInCycle(float time, float period);
+
 void ElecCoreProgram::UpdateIdle(float dt) {
     m_time += dt;
 
@@ -200,7 +203,7 @@ void ElecCoreProgram::UpdateIdle(float dt) {
     static UnkDebugColor_802E0E84 s_pulseColor1(0xFE, 0xB2, 0xB2, 0xB2);
 
     float period = 1.0f / 3.0f;
-    float phase = m_time - static_cast<int>(m_time / period) * period;
+    float phase = TimeInCycle(m_time, period);
 
     UnkModelAtomicState *mat1 = m_model->fn_801621F0("mat1");
     if (mat1 != 0) {
@@ -237,6 +240,16 @@ void ElecCoreProgram::UpdateIdle(float dt) {
             }
         }
     }
+}
+
+/* Matching workaround: this file and ElecBar.cpp both subtract the time spent in
+ * whole cycles. The helper and its position are inferred. With automatic inlining, MWCC
+ * expands it in the update and emits a separate copy that the linker drops. Its conversion
+ * constant stays at 0x805F6540 in USA (GUPE8P), before 1/3 in UpdateIdle.
+ * Writing the expression in UpdateIdle moves the constant to 0x805F6550. Revisit when the
+ * original helper or settings are known. */
+static float TimeInCycle(float time, float period) {
+    return time - static_cast<int>(time / period) * period;
 }
 
 void ElecCoreProgram::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {

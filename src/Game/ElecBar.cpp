@@ -251,6 +251,9 @@ static inline void SetMaterialColors(UnkModelAtomicState *first, UnkModelAtomicS
     second->color.field_0x3 = value;
 }
 
+/* Requires a nonzero period and a quotient that fits in an int after truncation. */
+static float TimeInCycle(float time, float period);
+
 void ElecBarSub::Update(float dt) {
     if (m_model != 0) {
         m_model->fn_80162FB0(dt);
@@ -260,7 +263,7 @@ void ElecBarSub::Update(float dt) {
     float shift = period * (m_parent->m_params.synchronize + m_phase);
     float time = lbl_8057D6A0.field_0x94 + shift;
 
-    m_time = time - period * (int)(time / period);
+    m_time = TimeInCycle(time, period);
 
     if (m_time < m_parent->m_fadeTime) {
         if (m_state == 2) {
@@ -367,6 +370,16 @@ void ElecBarSub::UpdateModelMatrix() {
     }
 
     m_handle->m_probe->UnkSlot17(&offset, -2);
+}
+
+/* Matching workaround: this file and ElecCoreProgram.cpp both subtract the time spent in
+ * whole cycles. The helper and its position are inferred. With automatic inlining, MWCC
+ * expands it in the update and emits a separate copy that the linker drops. Its conversion
+ * constant stays at 0x805F4860 in USA (GUPE8P), before 5.0f in UpdateModelMatrix.
+ * Writing the expression in Update moves the constant to 0x805F4888. Revisit when the
+ * original helper or settings are known. */
+static float TimeInCycle(float time, float period) {
+    return time - static_cast<int>(time / period) * period;
 }
 
 void ElecBarSub::OnCommand(CharCommand &command) {
