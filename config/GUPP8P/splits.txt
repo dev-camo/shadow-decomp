@@ -75,6 +75,10 @@ Game/fn_8000F8B4.cpp:
 	.text       start:0x8000F8B4 end:0x800101F8
 	.sdata2     start:0x805F2850 end:0x805F2880
 
+Game/fn_800115DC.cpp:
+	.text       start:0x800115DC end:0x800122A0
+	.sdata2     start:0x805F2898 end:0x805F28C8
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4
 
