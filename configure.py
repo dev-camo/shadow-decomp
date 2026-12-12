@@ -2510,7 +2510,7 @@ config.libs = [
             Object(Matching, "Game/DarkHammer.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P): 74 of the 75 functions have identical words and relocation targets once the
-            # copies the linker discards (97 weak and 3 local functions, the _2 to _9 placeholders,
+            # copies the linker discards (99 weak and 2 local functions, the _2 to _9 placeholders,
             # 13 local RTTI records and names, sqrtf's two weak locals and three weak vtables, which
             # stay zero-filled holes in .data) are set aside. The static initialiser
             # differs in 9 words: it addresses the four bar objects from the start of .bss, and
@@ -3524,7 +3524,7 @@ config.libs = [
             #   across the missing word and the register of that argument), 1 word is only in the
             #   original and none only in this build. The other calls have the original's targets.
             # Data, compared object by object with the 137 compiled copies that are absent from the
-            # original split set aside (100 weak and 3 local functions, 6 weak vtables, 4 .data, 9
+            # original split set aside (101 weak and 2 local functions, 6 weak vtables, 4 .data, 9
             # .rodata, 7 .sdata and 8 .sbss locals): every original object matches in bytes and
             # relocation targets. Without those copies the compiled .rodata, .data, .sbss and
             # .sdata2 are 0x3CF, 0x1D4, 0x4D and 0x7C bytes and end without the original's
@@ -3572,7 +3572,7 @@ config.libs = [
             #   inline template in this build's <utility>) where the original calls the shared
             #   copy at 0x80019164.
             # Data, compared object by object with the 101 compiled copies that are absent from the
-            # original split set aside (73 weak and 2 local functions, 4 weak vtables, 8 .rodata, 6
+            # original split set aside (74 weak and 1 local functions, 4 weak vtables, 8 .rodata, 6
             # .sdata and 8 .sbss locals): every original object matches in bytes and relocation
             # targets. Without those copies the compiled .rodata, .data, .sdata and .sbss are 0x543,
             # 0x20C, 0xA4 and 0x3D bytes and end without the original's section-end alignment
@@ -3648,7 +3648,7 @@ config.libs = [
             #   and the register of that argument), 1 word is only in the original and none only in
             #   this build. The other calls have the original's targets.
             # Data, compared object by object; the relocatable-object comparison excludes 139
-            # compiled copies that the original object does not have (102 weak and 3 local
+            # compiled copies that the original object does not have (103 weak and 2 local
             # functions, 6 weak vtables, 4 .data, 9 .rodata, 7 .sdata and 8 .sbss locals): every
             # retained original object matches in bytes, and the relocations name the original's
             # symbols with the original's addends (once the copies are excluded, the functions
@@ -3769,7 +3769,7 @@ config.libs = [
             #   targets differ) and the 12-word function has no counterpart.
             # Both map destruction groups follow the other common functions just before the
             # static initializer. All 103 functions common to the two objects keep their relative
-            # order. The source's extra definitions comprise 62 weak and 3 local functions, 3 weak
+            # order. The source's extra definitions comprise 62 weak and 2 local functions, 3 weak
             # vtables in .data (zero-filled gaps in the original), 8 .rodata, 7 .sdata and 9 .sbss
             # locals. The swap at USA 0x801180F4 calls the same std::swap<any_pointer> as the
             # original. The compiled .bss and .sdata2 are 0x7C and 0x1C bytes, each four bytes
@@ -3786,8 +3786,8 @@ config.libs = [
             # load, where the original loads all three (0x68, 0x64, 0x60) before the first store: 8
             # words differ positionally; aligned, 3 paired words differ, 2 are only in the original
             # and 2 only here, with the same stack slot and the same call to fn_80238A78. Data, by
-            # contents with the 93 compiled symbols absent from the original split set aside (27
-            # local, 66 weak), matches in .rodata, .data (the original has zero-filled words where
+            # contents with the 102 compiled symbols absent from the original split set aside (30
+            # local, 72 weak), matches in .rodata, .data (the original has zero-filled words where
             # the compiled object holds five weak vtables), .sdata, .sbss and .sdata2. The compiled
             # .rodata, .sdata and .sbss (0x354, 0x84 and 0x3D bytes; 0x22F, 0x44 and 0x1D without
             # the set-aside symbols) end without the original's section-end alignment (0x230, 0x48
@@ -3831,8 +3831,8 @@ config.libs = [
             Object(Matching, "Game/TargetSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UpDownReel.cpp", cflags=cflags_game_cpp),
             # 34 of the 35 functions have identical instructions and relocations. By contents,
-            # with the 100 weak and local copies this object has and the original does not set
-            # aside (80 weak, 20 local), the data, symbols and relocations match, except four
+            # with the 101 weak and local copies this object has and the original does not set
+            # aside (82 weak, 19 local), the data, symbols and relocations match, except four
             # relocations that point 8 or 4 bytes lower: the jump table's entries for states 5 and
             # 6 point into the tail of UpdateBody, and the vtable's destructor entry and the
             # .ctors entry point after it. UpdateBody (USA (GUPE8P) 0x80122580) is 259 words
@@ -3847,8 +3847,8 @@ config.libs = [
             Object(NonMatching, "Game/Stick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TurnOver.cpp", cflags=cflags_game_cpp),
             # 51 of 54 functions are identical in every word and relocation in USA, Japan and PAL.
-            # The data contents and relocations match once the 102 linker-discarded copies
-            # (33 local, 69 weak) are set aside, with two differences in every region: the
+            # The data contents and relocations match once the 121 linker-discarded copies
+            # (40 local, 81 weak) are set aside, with two differences in every region: the
             # original's .sdata2 is allocatable (A, flags 0x2) and the compiled one writable and
             # allocatable (WA, 0x3), and the compiled sections end without the original's alignment
             # padding (.sdata2 0x1B bytes against 0x20). Three functions keep their length but
