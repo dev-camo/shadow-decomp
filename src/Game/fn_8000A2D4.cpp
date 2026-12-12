@@ -19,8 +19,6 @@ const float g_unk805F1708 = 0.0f;
 Fn8040Vector2 g_unk805EDFA8(fn_8000AB90(63.25015f), fn_8000AB90(53.130096f));
 Fn8040Vector3 lbl_8056EE40(0.0f, 1.0f, 0.0f);
 
-UnkBitFlags_80014E04::UnkBitFlags_80014E04(u32 bits) : m_bits(bits) {}
-
 UnkCameraModePoints_8000AA70::UnkCameraModePoints_8000AA70()
     : m_start(lbl_8056EE28), m_end(lbl_8056EE34), field_0x18(0.0f), field_0x1C(g_unk805EDFA8),
       field_0x24(lbl_8056EE40), field_0x30(0) {}

@@ -2,6 +2,7 @@
 #define GAME_VACUUMOBJECT_H
 
 #include "Game/Task.h"
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -9,7 +10,6 @@
 #include "layout_check.h"
 
 class CharInfo;
-class UnkBitFlags_80014E04;
 class VacuumCommand;
 class UnkVacuumState_802389BC;
 

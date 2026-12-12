@@ -11,11 +11,6 @@
 using SonicteamUSA::System::Camera::CameraAdjust;
 using SonicteamUSA::System::Camera::CameraMode;
 
-UnkBitFlags_80014E04 &UnkBitFlags_80014E04::operator=(const UnkBitFlags_80014E04 &other) {
-    m_bits = other.m_bits;
-    return *this;
-}
-
 CameraAdjust::CameraAdjust(const UnkCameraParams_8000B31C &params)
     : field_0x0(0), m_params(params), field_0x98(0.0f), field_0x9C(0.0f), field_0xA0(0.0f),
       field_0xA4(0), field_0xA8(0) {}

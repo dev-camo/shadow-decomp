@@ -132,8 +132,4 @@ void SetCameraDataManager::Clear() {
     m_state = 0;
 }
 
-/* Out-of-line copy of the flags' copy constructor (USA 0x801C7E80); this unit's .text covers it. */
-UnkBitFlags_80014E04::UnkBitFlags_80014E04(const UnkBitFlags_80014E04 &other)
-    : m_bits(other.m_bits) {}
-
 UnkSetCameraData_801C7D58::~UnkSetCameraData_801C7D58() {}
