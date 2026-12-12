@@ -810,11 +810,6 @@ const Fn8040Vector2 &UnkCameraModePoints_8000AA70::fn_801C2508() const {
     return field_0x1C;
 }
 
-/* NonMatching (float registers in two places, 10 of 204 instructions): in the near-plane test the
- * original negates view.z into f1 and loads the near plane into f0, where this source has them the
- * other way round; in the y clamp the original holds the limit in f2 and the clamped value in f0,
- * where this source uses f0 and f1, as the x clamp does. The instructions and their order are
- * otherwise the same (USA (GUPE8P) 0x801C22A0-0x801C23A8). */
 void UnkGeneralState_801C4594::fn_801C21D8(float) {
     /* May be -1 in split mode 0; fn_8000F57C and fn_80272DB0 then use the full-screen scale. */
     int screen = fn_80271D8C(fn_8000DCC0(), field_0x14);
@@ -824,53 +819,60 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
     if (fn_8000B044(field_0x120.x) && fn_8000B044(field_0x120.y)) {
         fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
         fn_8040CC5C(&limited);
-    } else if (-view.z < fn_8000DCC0()->field_0x0->nearPlane) {
-        fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
-        fn_8040CC5C(&limited);
     } else {
-        const Fn8040Vector2 &fov = field_0x74.fn_801C2508();
-        float fovX = fov.x;
-        float fovY = fov.y;
-        Fn8040Vector2 aspect;
+        RwCamera *camera = fn_8000DCC0()->field_0x0;
 
-        fn_80272DB0(&aspect, screen);
-        fovX *= aspect.x;
-        fovY *= aspect.y;
+        if (-view.z < camera->nearPlane) {
+            fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
+            fn_8040CC5C(&limited);
+        } else {
+            const Fn8040Vector2 &fov = field_0x74.fn_801C2508();
+            float fovX = fov.x;
+            float fovY = fov.y;
+            Fn8040Vector2 aspect;
 
-        Fn8040Vector3 direction(fn_8000A3BC(&field_0x74));
-        float distance = fn_8040CF50(direction);
-        float yawExcess = 0.0f;
-        float pitchExcess = yawExcess;
+            fn_80272DB0(&aspect, screen);
+            fovX *= aspect.x;
+            fovY *= aspect.y;
 
-        if (fn_8000A980(view.x) > field_0x120.x) {
-            limited.x = limited.x < field_0x120.x ? limited.x : field_0x120.x;
-            limited.x = limited.x > -field_0x120.x ? limited.x : -field_0x120.x;
-            yawExcess = view.x - limited.x;
-        }
-        if (fn_8000A980(view.y) > field_0x120.y) {
-            limited.y = limited.y < field_0x120.y ? limited.y : field_0x120.y;
-            limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
-            pitchExcess = view.y - limited.y;
-        }
-        if (!fn_8000B044(yawExcess)) {
-            float halfWidth = distance * std::tan(0.5f * fovX);
-            yawExcess *= halfWidth;
-            float angle = -fn_8000F3F8(yawExcess / distance);
-            Fn8040Matrix34 rotation;
+            Fn8040Vector3 direction(fn_8000A3BC(&field_0x74));
+            float distance = fn_8040CF50(direction);
+            float yawExcess = 0.0f;
+            float pitchExcess = yawExcess;
 
-            fn_800498A0(&rotation, fn_8000A7B8(&field_0x74), angle);
-            direction = rotation * direction;
-            fn_8000A49C(&field_0x74, &direction);
-        }
-        if (!fn_8000B044(pitchExcess)) {
-            float halfHeight = distance * std::tan(0.5f * fovY);
-            pitchExcess *= halfHeight;
-            float angle = fn_8000F3F8(pitchExcess / distance);
-            Fn8040Matrix34 rotation;
+            /* Both upper limits use the by-value minimum from BkWingSmallAI. Writing the y
+             * minimum as a ternary changes seven instructions. The lower limits select the
+             * negative bound on ties and unordered comparisons. */
+            if (fn_8000A980(view.x) > field_0x120.x) {
+                limited.x = fn_80181F18(limited.x, field_0x120.x);
+                limited.x = limited.x > -field_0x120.x ? limited.x : -field_0x120.x;
+                yawExcess = view.x - limited.x;
+            }
+            if (fn_8000A980(view.y) > field_0x120.y) {
+                limited.y = fn_80181F18(limited.y, field_0x120.y);
+                limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
+                pitchExcess = view.y - limited.y;
+            }
+            if (!fn_8000B044(yawExcess)) {
+                float halfWidth = distance * std::tan(0.5f * fovX);
+                yawExcess *= halfWidth;
+                float angle = -fn_8000F3F8(yawExcess / distance);
+                Fn8040Matrix34 rotation;
 
-            fn_800498A0(&rotation, fn_8000A770(&field_0x74), angle);
-            direction = rotation * direction;
-            fn_8000A49C(&field_0x74, &direction);
+                fn_800498A0(&rotation, fn_8000A7B8(&field_0x74), angle);
+                direction = rotation * direction;
+                fn_8000A49C(&field_0x74, &direction);
+            }
+            if (!fn_8000B044(pitchExcess)) {
+                float halfHeight = distance * std::tan(0.5f * fovY);
+                pitchExcess *= halfHeight;
+                float angle = fn_8000F3F8(pitchExcess / distance);
+                Fn8040Matrix34 rotation;
+
+                fn_800498A0(&rotation, fn_8000A770(&field_0x74), angle);
+                direction = rotation * direction;
+                fn_8000A49C(&field_0x74, &direction);
+            }
         }
     }
     field_0x128 = limited;

@@ -417,9 +417,9 @@ float fn_80016260(float y, float x);
  * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration. */
 float fn_8000A980(float value);
 /* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
- * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F18, USA), which follows its
- * first caller there. Its calls there sit in AddVector's argument, which keeps them calls (see
- * AddVector). */
+ * In USA (GUPE8P) the DOL keeps BkWingSmallAI's copy at 0x80181F18, after its first caller.
+ * The calls there are arguments to AddVector and stay out of line (see AddVector). In
+ * CameraModeGeneral the upper limits on both screen coordinates use this function inline. */
 inline float fn_80181F18(float a, float b) {
     return a < b ? a : b;
 }
