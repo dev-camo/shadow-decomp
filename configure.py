@@ -476,10 +476,10 @@ config.libs = [
                 extra_cflags=["-sdata 8"],
             ),
             # Matching workaround: as ddh/main.c above.
-            # NonMatching: gdev_cc_read, 1 instruction: the original copies size into two
-            # registers after the trace call (mr r29,r27 and mr r30,r27); this source makes one
-            # copy and keeps size live for the loop compare. The other nine functions and the
-            # data match.
+            # NonMatching: gdev_cc_read, 1 word: the loop compare reads the copy in r29
+            # (cmplw r3,r29) where the original reads r30 (cmplw r3,r30). The other nine
+            # functions and the data match; the original .sbss also has four bytes of end
+            # alignment.
             Object(
                 NonMatching,
                 "PowerPC_EABI_Support/MetroTRK/gdev/main.c",

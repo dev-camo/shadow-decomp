@@ -1,7 +1,7 @@
 /* MetroTRK communication through the GDEV debugger hardware: the same interface as ddh/main.c,
  * on top of the debugger driver (DBInitComm, DBRead, DBWrite) instead of the AMC EXI2 calls.
  *
- * Not yet matching: gdev_cc_read differs by one register copy of size (see configure.py). */
+ * Not yet matching: gdev_cc_read differs in one register of its loop compare (see configure.py). */
 #include "MetroTRK/trk.h"
 #include <dolphin/db/DBInterface.h>
 #include "MetroTRK/custconn/CircleBuffer.h"
@@ -12,6 +12,10 @@ static CircleBuffer gRecvCB;
 static u8 gRecvBuf[GDEV_BUF_SIZE];
 static BOOL gIsInitialized;
 
+/* The glue passes TRKEXICallBack, an (s16, OSContext *) handler, while the driver stores a
+ * one-argument callback. The driver's MWCallback calls it with 0 and leaves its own incoming
+ * context in r4, so the handler still receives that context. This relies on the PowerPC register
+ * convention, not on a portable C function pointer conversion. */
 int gdev_cc_initialize(void *inputPendingPtrRef, __OSInterruptHandler monitorCallback) {
     MWTRACE(1, "CALLING EXI2_Init\n");
     DBInitComm((u8 **)inputPendingPtrRef, (MTRCallbackType)monitorCallback);
@@ -37,13 +41,17 @@ int gdev_cc_close(void) {
     return 0;
 }
 
-/* Reads size bytes, polling the driver into the receive buffer until enough have arrived. Each
- * poll reads size bytes from the driver but adds only the count DBQueryData reported. */
+/* Reads size bytes into dest, polling the driver into the receive buffer until enough have
+ * arrived. Only a nonzero DBQueryData count starts a read. The read requests size bytes (the driver
+ * rounds the transfer up to whole words), but only the reported count is queued, so the request
+ * must fit the 0x500-byte stack buffer and the reported count must not exceed the bytes read or the
+ * ring's free space. A failed ring write is ignored. DBRead always returns 0, so the error trace is
+ * never reached with this driver. */
 int gdev_cc_read(u8 *dest, int size) {
     u8 buff[GDEV_BUF_SIZE];
-    int originalDataSize;
+    u32 originalDataSize;
     u32 result;
-    int expectedDataSize;
+    u32 expectedDataSize;
     int poll;
 
     result = 0;
@@ -53,7 +61,8 @@ int gdev_cc_read(u8 *dest, int size) {
 
     MWTRACE(1, "Expected packet size : 0x%08x (%ld)\n", size, size);
 
-    originalDataSize = expectedDataSize = size;
+    originalDataSize = size;
+    expectedDataSize = originalDataSize;
     while (CBGetBytesAvailableForRead(&gRecvCB) < expectedDataSize) {
         result = 0;
 
@@ -75,6 +84,10 @@ int gdev_cc_read(u8 *dest, int size) {
     return result;
 }
 
+/* Sends size bytes from src. The driver reads whole words, so src must be word aligned and
+ * readable up to size rounded up to a multiple of 4. The loop advances by the value DBWrite
+ * returns, as ddh_cc_write does with its byte count, but DBWrite always returns 0, so the loop ends
+ * after the first call, which sends everything. */
 int gdev_cc_write(const u8 *src, int size) {
     int written;
     int remaining;
@@ -113,6 +126,9 @@ int gdev_cc_post_stop(void) {
     return 0;
 }
 
+/* Moves the data the driver has (at most 0x500 bytes, the stack buffer) into the receive buffer
+ * and returns its count, or 0 when there is none. The driver reads whole words; a failed ring write
+ * is ignored. */
 int gdev_cc_peek(void) {
     int poll;
     u8 buff[GDEV_BUF_SIZE];
