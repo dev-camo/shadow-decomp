@@ -13,3 +13,18 @@ dev = [
     "cpplint>=2.0.2",
     "flake8>=7.4.1",
 ]
+# Decompilation helpers: tools/decomp.py (m2c) and tools/ghidra_dtk.py (PyGhidra).
+decomp = [
+    "m2c",
+    "pyghidra>=3.0",
+    # pyghidra 3.2 prints a traceback per Java class under JPype 1.8.
+    "jpype1<1.8",
+]
+
+[tool.uv]
+# This is a collection of scripts, not an installable package.
+package = false
+default-groups = ["dev"]
+
+[tool.uv.sources]
+m2c = { git = "https://github.com/matt-kempster/m2c" }

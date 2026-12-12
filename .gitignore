@@ -37,6 +37,12 @@ build.ninja
 ctx.*
 *.ctx
 
+# m2c context cache
+*.m2c
+
+# Ghidra project created by tools/ghidra_dtk.py
+ghidra_project/
+
 # Generated configs
 objdiff.json
 compile_commands.json

@@ -95,6 +95,14 @@ Select an object from the left sidebar to begin diffing. Changes to the project 
 
 ![](.github/assets/objdiff.png)
 
+Decompilation helpers
+=====================
+
+Optional helper scripts for [m2c](https://github.com/matt-kempster/m2c) (`tools/decomp.py`) and [PyGhidra](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/PyGhidra) (`tools/ghidra_dtk.py`) live in the `decomp` uv dependency group (`uv sync --locked --group decomp`).
+
+- [m2c helper](docs/m2c.md): generate rough C drafts from `build/<VERSION>/asm`
+- [Ghidra helper](docs/ghidra.md): headless DOL import, decompilation, cross-references, string search, and `symbols.txt` sync
+
 Attribution
 ===========
 
