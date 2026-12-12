@@ -4,12 +4,9 @@
  * drives the player clock (sfadxt_GetTime).
  *
  * Names and structure follow the RE4 GameCube decompilation of the same file. The static inline
- * helpers are all expanded into their callers in this executable.
- *
- * Not yet matching: sfadxt_ExcludeHdr (38 of 93 words) and sfadxt_ExecServerSub (62 of 266) differ
- * only in register numbers; in both the original colours a parameter (data, sfd) before the other
- * locals, and no natural declaration order reproduces that. */
+ * helpers are all expanded into their callers in this executable. */
 #include <math.h>
+#include <stddef.h>
 #include <string.h>
 
 #include "CRI/adx_t.h"
@@ -490,51 +487,61 @@ void sfadxt_ExcludeSilence(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
     wk->smplofst += ofst / (nch * SFADXT_FRMSIZ) * SFADXT_FRMSMPL;
 }
 
-/* frame alignment of header-less audio (old mux versions): try every 2-byte offset up to two
- * frames; the first offset whose frames never start with a high-bit byte is the alignment,
- * otherwise the offset that found the furthest end code, or offset 0 with error 0xFF000C0A when no
- * end code was found */
-static inline Sint32 sfadxt_SearchFrmTop(SFD sfd, Uint8 *data, Sint32 len) {
-    Uint8 *p;
-    Uint8 *q;
+/* Try even offsets in the first two ADX frames. Take the first alignment with no high bit
+ * at a frame start. Otherwise take the alignment with the furthest end code. The caller
+ * supplies at least 0x120 bytes and the header tests need readable, aligned halfwords.
+ *
+ * The input ring has no mirror. The final 18-byte step can take frame past data + len.
+ * The loop rejects it before reading it. The backing allocation must cover that step
+ * (up to 17 extra bytes) for the pointer arithmetic to stay in bounds.
+ *
+ * lastEnd is a numeric address because zero precedes every candidate on this target.
+ * This avoids comparing a buffer pointer against a null pointer with <. Testing for NULL
+ * separately adds two instructions.
+ *
+ * Matching workaround: return the frame start, including data on a failed search. Returning
+ * the byte count as before changes 38 of 93 words in sfadxt_ExcludeHdr. Revisit if the
+ * original search interface is recovered. */
+static inline Uint8 *sfadxt_SearchFrmTop(SFD sfd, Uint8 *data, Sint32 len) {
+    Uint8 *top;
+    Uint8 *frame;
     Uint8 *end;
-    Uint8 *foundp;
-    Uint8 *found;
-    Sint32 hit;
-    Uint8 *lim;
+    Uint8 *bestTop;
+    size_t lastEnd;
+    Bool hit;
+    Uint8 *limit;
     Sint32 ecsiz;
 
-    hit = 0;
-    p = data;
-    found = 0;
+    hit = FALSE;
+    lastEnd = 0;
     end = data + len;
-    foundp = 0;
-    lim = data + SFADXT_FRMSIZ * 2;
-    for (; p < lim; p += 2) {
-        hit = 0;
-        for (q = p; q < end; q += SFADXT_FRMSIZ) {
-            if ((Sint8)*q < 0) {
-                hit = 1;
-                if (ADXT_IsEndcode(q, SFADXT_FRMSIZ, &ecsiz) && found < q) {
-                    found = q;
-                    foundp = p;
+    bestTop = NULL;
+    limit = data + SFADXT_FRMSIZ * 2;
+
+    for (top = data; top < limit; top += 2) {
+        hit = FALSE;
+        for (frame = top; frame < end; frame += SFADXT_FRMSIZ) {
+            if ((Sint8)*frame < 0) {
+                hit = TRUE;
+                if (ADXT_IsEndcode(frame, SFADXT_FRMSIZ, &ecsiz) && lastEnd < (size_t)frame) {
+                    lastEnd = (size_t)frame;
+                    bestTop = top;
                 }
                 break;
             }
         }
-        if (hit == 0) {
+        if (!hit) {
             break;
         }
     }
-    if (hit != 0) {
-        if (foundp == 0) {
+    if (hit) {
+        if (bestTop == NULL) {
             SFLIB_SetErr(sfd, 0xFF000C0A);
-            p = data;
-        } else {
-            p = foundp;
+            return data;
         }
+        top = bestTop;
     }
-    return p - data;
+    return top;
 }
 
 /* transfer state 2: skip the ADX header; without a header (old mux versions) find the frame
@@ -554,7 +561,7 @@ void sfadxt_ExcludeHdr(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
     } else if (SFHDS_GetMuxVerNum(sfd) >= 108) {
         skip = 0;
     } else {
-        skip = sfadxt_SearchFrmTop(sfd, data, len);
+        skip = sfadxt_SearchFrmTop(sfd, data, len) - data;
     }
     wk->func = sfadxt_AdjustSync;
     *nbyte = skip;
@@ -715,27 +722,17 @@ static inline void sfadxt_UpdateFlowCnt(SFD sfd) {
     sfd->plyinf.a_sj_rcnt = SFBUF_UpdateFlowCnt(sfd->plyinf.a_sj_rcnt, rcnt);
 }
 
-/* read the demuxed audio ring and run the transfer state function on it */
-static inline Sint32 sfadxt_Transfer(SFD sfd, Sint32 *len) {
-    SFADXT_WORK *wk;
-    Sint32 nbyte;
-    SFBUF_RINF inf;
+/* Commit the bytes consumed by the transfer state and update both sets of flow counters
+ * only on success.
+ *
+ * Matching workaround: this helper and its name are inferred. Moving the block back into
+ * sfadxt_Transfer changes 62 of 266 words in sfadxt_ExecServerSub. The original copies a
+ * nonzero read result into the error variable and tests it again. A single early return
+ * shortens the server by four instructions. Revisit if the original driver source is found. */
+static inline Sint32 sfadxt_CommitRead(SFD sfd, Sint32 nbyte) {
     Sint32 ret;
     Sint32 err;
-    Uint8 *data;
-    Sint32 n;
 
-    wk = SFADXT_WK(sfd);
-    ret = SFBUF_RingGetRead(sfd, sfd->tr[SFADXT_TR].bufin, &inf);
-    /* inf.ck1 is read before the error check; reading it after the check differs further from the
-     * original */
-    data = inf.ck1.data;
-    n = inf.ck1.len;
-    if (ret != 0) {
-        return ret;
-    }
-    *len = n;
-    wk->func(sfd, data, n, &nbyte);
     ret = SFBUF_RingAddRead(sfd, sfd->tr[SFADXT_TR].bufin, nbyte);
     err = 0;
     if (ret != 0) {
@@ -746,6 +743,28 @@ static inline Sint32 sfadxt_Transfer(SFD sfd, Sint32 *len) {
     }
     sfadxt_UpdateFlowCnt(sfd);
     return err;
+}
+
+/* read the demuxed audio ring and run the transfer state function on it */
+static inline Sint32 sfadxt_Transfer(SFD sfd, Sint32 *len) {
+    SFADXT_WORK *wk;
+    Sint32 nbyte;
+    SFBUF_RINF inf;
+    Sint32 ret;
+    Uint8 *data;
+    Sint32 n;
+
+    wk = SFADXT_WK(sfd);
+    ret = SFBUF_RingGetRead(sfd, sfd->tr[SFADXT_TR].bufin, &inf);
+    /* SFBUF_RingGetRead initializes both chunks even when the ring is unused. */
+    data = inf.ck1.data;
+    n = inf.ck1.len;
+    if (ret != 0) {
+        return ret;
+    }
+    *len = n;
+    wk->func(sfd, data, n, &nbyte);
+    return sfadxt_CommitRead(sfd, nbyte);
 }
 
 /* the total sample count into the control queue once it is empty */
@@ -862,7 +881,7 @@ static inline void sfadxt_UpdateSvrFreq(SFD sfd) {
     }
 }
 
-/* The server body: the helpers above called in order (not yet matching: see the file comment). */
+/* Finish the status and timing updates even when the transfer reported an error. */
 static Sint32 sfadxt_ExecServerSub(SFD sfd) {
     Sint32 err;
     Sint32 len;
