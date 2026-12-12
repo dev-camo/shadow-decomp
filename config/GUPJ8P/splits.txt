@@ -6665,9 +6665,9 @@ rw/fn_80491AB4.c:
 	.sdata2     start:0x805FB9D0 end:0x805FB9D8
 
 rw/fn_804939DC.c:
-	.text       start:0x8049401C end:0x804957F8
+	.text       start:0x8049401C end:0x80495A00
 	.rodata     start:0x8051C988 end:0x8051CA60
-	.data       start:0x8056E9C8 end:0x8056EB04
+	.data       start:0x8056E9C8 end:0x8056EB78
 	.bss        start:0x805E3798 end:0x805E3830
 	.sdata      start:0x805EE538 end:0x805EE550
 	.sbss       start:0x805F1BF0 end:0x805F1C68
