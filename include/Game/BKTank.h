@@ -79,8 +79,8 @@ class SetBKTank : public PathObject {
      * moving and 0x7160 (fn_801D54F4) on starting to move. Stopping an effect here clears its
      * ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
-    /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the table of
-     * fn_800DDF20 (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and
+    /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the shared table
+     * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and
      * passes 0 to the model's fn_80162A68 (with 0), fn_80160C28, fn_8016082C and fn_80160B18; it
      * requests the attachment of the character info to the model's part 0 (fn_80161FC8) without
      * testing the result. When the model's collision object of part 0 (fn_80161614) still exists,
@@ -95,7 +95,7 @@ class SetBKTank : public PathObject {
      * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
      * flags. */
     virtual void Initialize();
-    /* Removes the character info from the table of fn_800DDF20 (fn_801DCCF4) and clears
+    /* Removes the character info from the shared table (fn_801DCCF4) and clears
      * ELEMENT_ACTIVE of every effect that still exists. */
     virtual void UnkSlot3();
     /* When there is a model, places it at the matrix that fn_8015CEA0 builds from the character

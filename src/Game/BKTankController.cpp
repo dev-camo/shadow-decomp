@@ -157,7 +157,7 @@ namespace BKTankController {
 Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Task(parent) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x92, 4);
-    fn_801DCD8C(fn_800DDF20(), m_charInfo);
+    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
     fn_8015CF7C(m_charInfo.get());
     m_charInfo->m_commandUnit->m_handler.field_0x0 =
         CharCommandHandler(boost::bind(&Controller::OnCommand, this, _1));
@@ -169,7 +169,7 @@ Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Tas
 }
 
 Controller::~Controller() {
-    fn_801DCCF4(fn_800DDF20(), m_charInfo);
+    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
 
     if (m_pathControl != 0) {
         delete m_pathControl;

@@ -66,7 +66,7 @@ extern "C" void fn_803212AC(void) {}
 /* The callback of the gadget's CommandCollision (name of the function unknown). When the
  * collision has a hit that fn_8015AC84 accepts, or one of a character info whose word at 0x5C is 4
  * and whose word at 0x50 is 0x91 (fn_8015B544; the BK_TANK gadget's SetBKTank creates its
- * character info with 0x91), it looks up the first character info of the table of fn_800DDF20
+ * character info with 0x91), it looks up the first character info in the shared table
  * whose word at 0x50 is 0x92 (the BKTankController::Controller's). When there is such an entry
  * and its character info still exists, it sends that one a command chosen by the parameter
  * "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with the
@@ -88,7 +88,7 @@ static void fn_803210B8(CommandCollision::Args &args) {
         hit = fn_8015B544(*detectArgs, 4, 0x91);
     }
     if (hit) {
-        UnkCharInfoNode_801DCB14 *node = fn_801DCB14(fn_800DDF20(), 0x92);
+        UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x92);
 
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {

@@ -260,7 +260,7 @@ extern "C" void fn_801E59C4(void) {
     UnkSwitchCounter_801660A0::GetInstance();
     Singleton<UnkCharCommandManager_8009978C,
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
-    fn_800DDF20();
+    CharInfoTableSingleton::Instance();
     Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
     Singleton<UnkObject_801DDE9C, CreateStatic<UnkObject_801DDE9C> >::Instance();
     fn_80130B2C();

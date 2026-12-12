@@ -139,7 +139,7 @@ void TornadoCollision::ProcessHits(float) {
 }
 
 bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
-    UnkCharInfoNode_801DCB14 *node = fn_801DCB14(fn_800DDF20(), 0x2A);
+    UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x2A);
 
     while (node != 0) {
         boost::shared_ptr<TornadoCharInfo> tornadoInfo =

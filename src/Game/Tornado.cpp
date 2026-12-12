@@ -249,7 +249,7 @@ Tornado::Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
 
     m_charInfo = boost::shared_ptr<TornadoCharInfo>(new TornadoCharInfo(this));
     m_charInfo->SetField0x5C(4);
-    fn_801DCD8C(fn_800DDF20(), m_charInfo);
+    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
     ReadOwner(owner);
 
@@ -264,29 +264,9 @@ Tornado::Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
     m_sound = fn_801D3E58(0x732E, &m_charInfo->m_position, this);
 }
 
-/* Returns the character info table, constructing it on first use (behaviour inferred). Other
- * units (TornadoCollision.cpp, MonsterControl.cpp) call this copy.
- * Matching workaround: a global function, where the original's copy looks like the out-of-line
- * copy of an inline function (inferred): it sits among the functions that ~Tornado calls out of
- * line, before the converting constructor of the character info pointer (here it comes after
- * it), and its .sbss guard precedes its pointer (here it follows it). Defined inline here, it is
- * expanded into the constructor and the destructor, which the original keeps as calls. The task
- * group's GetTaskGroup (Game/GetTaskGroup.h) is kept out of line by an inline creator it calls;
- * the same form may apply here. */
-extern "C" UnkCharInfoTable_800DDF20 *fn_800DDF20(void) {
-    static UnkCharInfoTable_800DDF20 *s_table;
-
-    if (s_table == 0) {
-        static UnkCharInfoTable_800DDF20 s_instance;
-        s_table = &s_instance;
-    }
-
-    return s_table;
-}
-
 Tornado::~Tornado() {
     m_sound.fn_801D455C();
-    fn_801DCCF4(fn_800DDF20(), m_charInfo);
+    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
 }
 
 void Tornado::UpdateBody(float dt) {

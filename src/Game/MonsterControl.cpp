@@ -80,7 +80,7 @@ void MonsterControl::OnCollision(ColliDetectArgs &args) {
     if (fn_8015D2EC(args.m_hits)) {
         /* The Monster gadget constructs its MonsterCharInfo with 0x4B, the value that fn_801DCB14
          * compares with the word at 0x50 of each character info. */
-        UnkCharInfoNode_801DCB14 *node = fn_801DCB14(fn_800DDF20(), 0x4B);
+        UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x4B);
 
         if (node != 0) {
             boost::shared_ptr<MonsterCharInfo> monster =

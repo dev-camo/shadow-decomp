@@ -72,7 +72,7 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     info->m_position = start;
     m_charInfo->m_rotation = fn_80018434(m_path.get(), 1, 0);
     fn_8040CE60(&m_charInfo->field_0x18);
-    fn_801DCD8C(fn_800DDF20(), m_charInfo);
+    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
     m_model = fn_8015F800(1, "MONSTER.BIN");
     m_model->fn_80162A68(0, 0);
@@ -101,7 +101,7 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 Monster::~Monster() {
-    fn_801DCCF4(fn_800DDF20(), m_charInfo);
+    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
 }
 
 extern "C" void fn_801392A0(void) {
