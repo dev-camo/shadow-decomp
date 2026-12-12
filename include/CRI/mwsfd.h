@@ -347,9 +347,7 @@ void MWSFSFX_SetOutBufSize(MWPLY mwply, Sint32 width, Sint32 height);
 void MWSFSFX_SetCompoMode(MWPLY mwply, Sint32 compo);
 void MWSFSFX_Destroy(SFX_OBJ *sfx);
 SFX_OBJ *MWSFSFX_Create(void *work, Sint32 wsize, Sint32 width, Sint32 height);
-Sint32 MWSFSFX_CalcHnWorkSiz(Sint32 width, Sint32 height); /* Game/fn_80403E44.c */
-
-/* fn_80403E4C.c (the tail of the original mwsfdsfx.c) */
+Sint32 MWSFSFX_CalcHnWorkSiz(Sint32 width, Sint32 height);
 void MWSFSFX_Finish(void); /* inferred name: the counterpart of MWSFSFX_Init */
 void MWSFSFX_Init(void);
 

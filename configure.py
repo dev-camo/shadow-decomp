@@ -4248,9 +4248,6 @@ config.libs = [
                 "Game/fn_803CC9D0.c",
                 extra_cflags=["-sdata 0", "-use_lmw_stmw on"],
             ),
-            # CRI middleware functions (MWSFD); the original source file names are not yet
-            # established.
-            Object(Matching, "Game/fn_80403E44.c"),
             # The units below that use -Cpp_exceptions on are those whose original object
             # carries extab/extabindex entries (C++ exception tables), plus Game/fn_8041583C.c,
             # the middle piece of a file whose other pieces carry them; the default is off.
@@ -5676,17 +5673,8 @@ config.libs = [
             # inlining expands the first two into their callers (fn_804035A8 0x80 bytes instead
             # of 0x30, MWSFTAG_UpdateTagInf 0x20C instead of 0xB8). Revisit when the library's
             # real compiler flags are known.
-            # NonMatching, USA raw differing words per function: MWSFSFX_CnvFrmInfToSfx 12 of 231;
-            # the other functions are exact. 7 words are in the YCC plane block: the original
-            # loads plane 1's buffer before its pitch (this build loads the pitch first for all
-            # three planes, as the original does for planes 0 and 2) and gives r5 to the luma
-            # pitch and r4 to the halved height (this build the other way round). 5 are string
-            # offsets: the original pools the function's four error texts in the reverse of their
-            # order of use. Per-switch inline helpers, function-local static texts and named
-            # static texts declared in their order of use keep that order; only declaring named
-            # texts in the reverse order reproduces it.
             Object(
-                NonMatching,
+                Matching,
                 "CRI/mwsfdsfx.c",
                 extra_cflags=[
                     "-sdata 0",
@@ -5903,16 +5891,6 @@ config.libs = [
             Object(
                 Matching,
                 "CRI/mwsfdsee.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/fn_80403E4C.c",
                 extra_cflags=[
                     "-sdata 0",
                     "-sdata2 0",

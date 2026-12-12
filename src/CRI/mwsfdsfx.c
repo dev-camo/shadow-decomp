@@ -7,15 +7,14 @@
  * (fn_804035A8), the frame conversion reads the Sofdec header table itself, and several of RE4's
  * accessors are absent.
  *
- * The original file continues after 0x80403E44 (USA) in two units of their own,
- * Game/fn_80403E44.c (MWSFSFX_CalcHnWorkSiz) and CRI/fn_80403E4C.c (MWSFSFX_Finish,
- * mwsfsfx_SfxErrCbFn and MWSFSFX_Init), which match; they stay separate until this unit matches
- * too.
+ * The final four functions cover the converter work size, shutdown, error callback and
+ * startup. The names of mwsfsfx_SfxErrCbFn and MWSFSFX_Init follow the same file in RE4.
  *
  * The original object also held player functions the linker removed. Their error texts remain in
  * .rodata between the surviving functions' texts, which fixes the order of the definitions below;
  * the stand-ins that reproduce them are marked.
  */
+#include <stddef.h>
 #include <string.h>
 
 #include "CRI/mwsfd.h"
@@ -311,12 +310,40 @@ static inline Bool mwsfsfx_IsFrmHdrCcs(MWPLY mwply, MWS_FRM *frm) {
     return ccs == 1;
 }
 
+/* The four messages use the names and declaration order in the RE4 GameCube converter.
+ * The original pool has them in reverse order of use. Inline literals change five offsets. */
+static const Char8 mwsfsfx_msg_chromapos[] = "E301274 : chromapos is invalid.";
+static const Char8 mwsfsfx_msg_chroma_format[] = "E301273 : chroma_format is invalid.";
+static const Char8 mwsfsfx_msg_pic_struct[] = "E301272 : picture_structure is invalid.";
+static const Char8 mwsfsfx_msg_buffmt[] = "E201184 : MwsfdBufFmt value is invalid.";
+
+/* Describe the Y, Cb and Cr planes of a planar 4:2:0 frame. Each chroma plane has half
+ * the luma height and its own line stride. Helper name and boundary inferred. */
+static inline void mwsfsfx_SetYccPlanes(SFX_SRCPLN *planes, void *pixels, Sint32 width,
+                                        Sint32 height) {
+    MWSFD_YCCPLN ycc;
+    Sint32 chromaHeight;
+    /* Matching workaround: use one buffer pointer for the three planes. Passing the fields
+     * directly loads the Cb pitch before its address, reversing two words. Revisit when the
+     * original plane setup is known. */
+    Uint8 *buffer;
+
+    mwPlyCalcYccPlane(pixels, width, height, &ycc);
+    buffer = ycc.y;
+    mwsfsfx_SetPln(&planes[0], buffer, ycc.ywidth, height);
+
+    chromaHeight = height / 2;
+    buffer = ycc.cb;
+    mwsfsfx_SetPln(&planes[1], buffer, ycc.cbwidth, chromaHeight);
+    buffer = ycc.cr;
+    mwsfsfx_SetPln(&planes[2], buffer, ycc.crwidth, chromaHeight);
+}
+
 /* Translates a player frame into the converter's source frame (planes, size, picture structure,
  * chroma format and positions, tag information and colour conversion flag) and, unless the
  * creation fixed it, takes the player's component layout from the frame's header; then programs
  * the converter with the player's component layout. */
 void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
-    MWSFD_YCCPLN ycc;
     Sint32 tag_len;
     Uint8 *tag_ptr;
     Sint32 val;
@@ -336,7 +363,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         val = 3;
         break;
     default:
-        MWSFSVM_Error("E201184 : MwsfdBufFmt value is invalid.");
+        MWSFSVM_Error(mwsfsfx_msg_buffmt);
         val = 3;
         break;
     }
@@ -348,10 +375,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
     if (frm->fmt != 3) {
         mwsfsfx_SetPln(&src->pln[0], frm->bufadr, width, height);
     } else {
-        mwPlyCalcYccPlane(frm->bufadr, width, height, &ycc);
-        mwsfsfx_SetPln(&src->pln[0], ycc.y, ycc.ywidth, height);
-        mwsfsfx_SetPln(&src->pln[1], ycc.cb, ycc.cbwidth, height / 2);
-        mwsfsfx_SetPln(&src->pln[2], ycc.cr, ycc.crwidth, height / 2);
+        mwsfsfx_SetYccPlanes(src->pln, frm->bufadr, width, height);
     }
     src->frmno = frm->time2;
     SFX_GetTagInf(mwply->sfx, &tag_ptr, &tag_len);
@@ -371,7 +395,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         val = 3;
         break;
     default:
-        MWSFSVM_Error("E301272 : picture_structure is invalid.");
+        MWSFSVM_Error(mwsfsfx_msg_pic_struct);
         break;
     }
     src->pic_struct = val;
@@ -387,7 +411,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         val = 3;
         break;
     default:
-        MWSFSVM_Error("E301273 : chroma_format is invalid.");
+        MWSFSVM_Error(mwsfsfx_msg_chroma_format);
         break;
     }
     src->chroma_format = val;
@@ -403,7 +427,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         val = 1;
         break;
     default:
-        MWSFSVM_Error("E301274 : chromapos is invalid.");
+        MWSFSVM_Error(mwsfsfx_msg_chromapos);
         break;
     }
     src->chromapos_h = val;
@@ -416,7 +440,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         val = 1;
         break;
     default:
-        MWSFSVM_Error("E301274 : chromapos is invalid.");
+        MWSFSVM_Error(mwsfsfx_msg_chromapos);
         break;
     }
     src->chromapos_v = val;
@@ -451,4 +475,27 @@ void MWSFSFX_Destroy(SFX_OBJ *sfx) {
 /* Creates a converter handle in the given work area. The picture size arguments are unused. */
 SFX_OBJ *MWSFSFX_Create(void *work, Sint32 wsize, Sint32 width, Sint32 height) {
     return SFX_Create(work, wsize);
+}
+
+/* Returns the work size of the frame converter handle; it does not depend on the picture size
+ * (width and height are the caller's arguments and unused). */
+Sint32 MWSFSFX_CalcHnWorkSiz(Sint32 width, Sint32 height) {
+    return 0x301F;
+}
+
+/* Stops the converter library. The name is inferred: the counterpart of MWSFSFX_Init. */
+void MWSFSFX_Finish(void) {
+    SFX_Finish();
+}
+
+/* Error callback installed by MWSFSFX_Init: passes the converter's message to the player's error
+ * handler. The object argument is unused. */
+void mwsfsfx_SfxErrCbFn(void *obj, const Char8 *msg) {
+    MWSFSVM_Error(msg);
+}
+
+/* Starts the converter library and routes its errors to the player. */
+void MWSFSFX_Init(void) {
+    SFX_Init();
+    SFX_SetErrFn(mwsfsfx_SfxErrCbFn, NULL);
 }
