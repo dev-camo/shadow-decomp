@@ -22,14 +22,12 @@ Game/CameraModeMtnViewer.cpp:
 	.sbss       start:0x805EF020 end:0x805EF034
 	.sdata2     start:0x805F2780 end:0x805F27A8
 
-Game/fn_8000A950.cpp:
-	.text       start:0x8000A950 end:0x8000A980
-
-Game/fn_8000A980.cpp:
-	.text       start:0x8000A980 end:0x8000A9AC
-
-Game/fn_8000AAEC.cpp:
-	.text       start:0x8000AAEC end:0x8000AAF4
+Game/fn_8000A2D4.cpp:
+	.text       start:0x8000A2D4 end:0x8000AB90
+	.ctors      start:0x804AAC64 end:0x804AAC68
+	.bss        start:0x8056FEE8 end:0x8056FF10
+	.sbss       start:0x805EF048 end:0x805EF050
+	.sdata2     start:0x805F27AC end:0x805F27C8
 
 Game/fn_8000B044.cpp:
 	.text       start:0x8000B044 end:0x8000B074

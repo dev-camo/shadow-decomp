@@ -1,6 +1,7 @@
 #ifndef GAME_CAMERAMODEUSER_H
 #define GAME_CAMERAMODEUSER_H
 
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -139,6 +140,8 @@ extern Fn8040Vector3 lbl_8056EE28;
  * file copies through its own address (placeholder name; the type is inferred in the same way). */
 extern Fn8040Vector3 lbl_8056EE34;
 extern Fn8040Vector2 g_unk805EDFA8;
+/* The up direction (0, 1, 0) that the record's constructors copy into it (placeholder name). */
+extern Fn8040Vector3 lbl_8056EE40;
 extern const float g_unk805F1708;
 extern const UnkCameraModeParams_8000EBB0 lbl_805812E4;
 
@@ -147,11 +150,14 @@ extern const UnkCameraModeParams_8000EBB0 lbl_805812E4;
  * the pair of floats at 0x1C from static objects (0x8056EE28, 0x805EDFA8), stores a constant float
  * at 0x18 and constructs the flags at 0x30 with 0; fn_8000A9E8 builds it from two points, a pair of
  * floats and the float (the vector at 0x24 from the static at 0x8056EE40). Records of this class
- * also live on the stack (for example the one assigned at 0x802707B4). The word at 0x30 is not
- * mapped. */
+ * also live on the stack (for example the one assigned at 0x802707B4). */
 class UnkCameraModePoints_8000AA70 {
   public:
     UnkCameraModePoints_8000AA70();
+    /* Builds the record from the two points, the float at 0x18 and the pair at 0x1C, with the up
+     * direction lbl_8056EE40 (0x8000A9E8). */
+    UnkCameraModePoints_8000AA70(const Fn8040Vector3 &start, const Fn8040Vector3 &end, float value,
+                                 const Fn8040Vector2 &pair);
     /* Builds the record from the two points, the float and the pair of floats at the start of
      * params (0x8000B3B4, through fn_8000A9E8). The parameter class and the reference spelling are
      * inferred: the function reads only the 0x24-byte part at 0x0 of the block, which has its own
@@ -178,7 +184,8 @@ class UnkCameraModePoints_8000AA70 {
     /* 0x1C */ Fn8040Vector2 field_0x1C;
     /* The up direction that fn_8000ACE4 sets (name inferred from its callers). */
     /* 0x24 */ Fn8040Vector3 field_0x24;
-    /* 0x30 */ u8 field_0x30[0x34 - 0x30];
+    /* Both constructors build it with no bits set; what uses it is not mapped. */
+    /* 0x30 */ UnkBitFlags_80014E04 field_0x30;
 };
 CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, field_0x1C, 0x1C);
 CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, field_0x24, 0x24);
@@ -459,6 +466,30 @@ int fn_8000EC44(UnkCameraModeEntry_801CCBF4 *entry, int arg1,
  * it with an empty shared pointer and destroys that one (behaviour from its body; the reference
  * spelling is inferred, as for fn_8026F444). */
 void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
+/* Passes the record, its start point and end to fn_8000A5D4 (behaviour from its body; the
+ * reference is inferred: fn_8000A49C passes the returned sum without copying it). */
+void fn_8000A4E0(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 &end);
+/* Builds the rotation about axis by the negated float at 0x18 of the record (behaviour from its
+ * body, which passes them to fn_800498A0). */
+void fn_8000A2D4(const UnkCameraModePoints_8000AA70 *points, Fn8040Matrix34 *matrix,
+                 const Fn8040Vector3 *axis);
+/* Stores the pair that fn_8000F41C computes for angle in the pair at 0x1C of the record
+ * (behaviour from its body). */
+void fn_8000A3F0(UnkCameraModePoints_8000AA70 *points, float angle);
+/* Returns two floats computed from angle (0x8000F41C; meaning unknown). */
+Fn8040Vector2 fn_8000F41C(float angle);
+/* Builds the matrix that looks from the record's start point to its end point, with the up
+ * vector of fn_8000A7B8 (behaviour from its body). */
+void fn_8000A67C(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points);
+/* Builds the matrix whose columns are the three vectors of fn_8000A800 and the start point
+ * (behaviour from its body). */
+void fn_8000A6C4(Fn8040Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points);
+/* Computes the record's side, up and viewing directions from its up vector at 0x24 and the
+ * direction from the start point to the end point, rolled about the viewing direction by the
+ * float at 0x18 when that is not near zero; each output pointer may be null (behaviour from its
+ * body). The record's points must differ for the directions to be defined. */
+void fn_8000A800(const UnkCameraModePoints_8000AA70 *points, Fn8040Vector3 *side, Fn8040Vector3 *up,
+                 Fn8040Vector3 *forward);
 }
 
 inline void SonicteamUSA::System::Camera::CameraMode::SetPoints(const Fn8040Vector3 &start,
