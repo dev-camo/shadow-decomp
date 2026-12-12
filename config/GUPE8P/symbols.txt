@@ -1191,7 +1191,7 @@ __ct<i,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>__Q23std68pai
 __dt__Q23std67pair<i,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>Fv = .text:0x8000BA48; // type:function size:0x3C
 __ct__Q23std67pair<i,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>FRCiRCQ512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry = .text:0x8000BA84; // type:function size:0x24
 __ct__Q23std410pair<Q33std384__tree<i,Q23std68pair<Ci,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>,Q33std177map<i,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry,Q23std7less<i>,Q23std87allocator<Q23std68pair<Ci,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>>>13value_compare,Q23std87allocator<Q23std68pair<Ci,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>>>8iterator,b>Fv = .text:0x8000BAA8; // type:function size:0xC
-fn_8000BAB4__Q412SonicteamUSA6System6Camera13CameraFactoryCFiRC24UnkCameraParams_8000B31C = .text:0x8000BAB4; // type:function size:0x4C
+fn_8000BAB4__Q412SonicteamUSA6System6Camera13CameraFactoryCFiPC24UnkCameraParams_8000B31C = .text:0x8000BAB4; // type:function size:0x4C
 fn_8000BB00__Q412SonicteamUSA6System6Camera13CameraFactoryCFiPC28UnkCameraModeParams_8000EBB0i = .text:0x8000BB00; // type:function size:0x44
 __dt__Q412SonicteamUSA6System6Camera13CameraFactoryFv = .text:0x8000BB44; // type:function size:0x68
 __dt__Q23std177map<i,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry,Q23std7less<i>,Q23std87allocator<Q23std68pair<Ci,Q512SonicteamUSA6System6Camera13CameraFactory12UnkModeEntry>>>Fv = .text:0x8000BBAC; // type:function size:0x4C
