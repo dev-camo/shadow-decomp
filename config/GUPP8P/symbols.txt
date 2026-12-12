@@ -28234,7 +28234,7 @@ __ct__Q35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19TPjsEventActionFade,R14Redn
 __ct__Q35boost3_bi66list2<Q35boost3_bi29value<P19TPjsEventActionFade>,Q25boost6arg<1>>FQ35boost3_bi29value<P19TPjsEventActionFade>Q25boost6arg<1> = .text:0x8032A574; // type:function size:0x14 scope:weak
 Parse__19UnkCenFile_80329514FPvPv = .text:0x8032A588; // type:function size:0x1A0
 Update__19UnkCenFile_80329514Ff = .text:0x8032A728; // type:function size:0x350
-Load__19UnkCenFile_80329514FP19UnkArchive_8004CA28i = .text:0x8032AA78; // type:function size:0xB8
+Load__19UnkCenFile_80329514FP16UnkFile_8004CFB0i = .text:0x8032AA78; // type:function size:0xB8
 __dt__19UnkCenFile_80329514Fv = .text:0x8032AB30; // type:function size:0x3C
 __ct__19UnkCenFile_80329514Fv = .text:0x8032AB6C; // type:function size:0x10
 fn_80329524 = .text:0x8032AB7C; // type:function size:0xD0

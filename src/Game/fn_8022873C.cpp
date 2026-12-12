@@ -47,7 +47,7 @@ extern const char UnkSnnExtension_805F6F80[] = ".SNN";
 void fn_802289B0(UnkSnnLoader_8022873C *self);
 UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag);
 void fn_8022890C(UnkSnnLoader_8022873C *self);
-bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkArchive_8004CA28 *archive, int index);
+bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkFile_8004CFB0 *archive, int index);
 u8 fn_80228874(UnkSnnLoader_8022873C *self);
 void fn_80228844(UnkSnnLoader_8022873C *self, float arg1);
 void fn_8022873C(void *data, void *user);
@@ -83,7 +83,7 @@ void fn_8022890C(UnkSnnLoader_8022873C *self) {
     }
 }
 
-bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkArchive_8004CA28 *archive, int index) {
+bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkFile_8004CFB0 *archive, int index) {
     if (HasExtension(fn_8004CA28(archive, index)->name, UnkSnnExtension_805F6F80)) {
         self->field_0x11 = 1;
         std::strcpy(self->field_0x12, fn_8004CA28(archive, index)->name);
