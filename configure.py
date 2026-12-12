@@ -3416,14 +3416,9 @@ config.libs = [
             Object(NonMatching, "Game/FleetHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceCage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceNaked.cpp", cflags=cflags_game_cpp),
-            # All 95 functions have identical instruction words and relocation types. Selecting
-            # this source produces the original DOL in all three regions, but ELF validation still
-            # requires native zero-filled .data labels absent from the final symbol table. In USA
-            # (GUPE8P), lbl_80523550 spans 12 zero bytes: the source's weak SetAdapterState vtable
-            # is selected elsewhere, leaving the same zero hole without a symbol at that address.
-            # The data-symbol and discarded-copy correspondence is not fully verified, so the unit
-            # retains its original-object fallback.
-            Object(NonMatching, "Game/RollCircle.cpp", cflags=cflags_game_cpp),
+            # Four gaps in RollCircle's .data hold the slots of five weak vtables kept
+            # in earlier objects. The linker leaves 84 zero bytes between the retained records.
+            Object(Matching, "Game/RollCircle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FireRing.cpp", cflags=cflags_game_cpp),
             # 48 of the 49 functions have identical instructions and relocations. With the
             # linker-discarded weak and local copies set aside, the whole object differs only in 2
