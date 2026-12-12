@@ -6673,6 +6673,12 @@ rw/fn_804939DC.c:
 	.sbss       start:0x805F1BF0 end:0x805F1C68
 	.sdata2     start:0x805FB9D8 end:0x805FB9F8
 
+rw/fn_804953C0.c:
+	.text       start:0x80495A00 end:0x804977D8
+	.data       start:0x8056EB78 end:0x8056EFD8
+	.sdata      start:0x805EE550 end:0x805EE558
+	.sbss       start:0x805F1C68 end:0x805F1C70
+
 rw/fn_80497198.c:
 	.text       start:0x804977D8 end:0x804985F4
 	.data       start:0x8056EFD8 end:0x8056F110

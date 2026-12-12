@@ -630,7 +630,6 @@ config.libs = [
                 # assignment r20-r31 only; its inlined copies in fn_8048A96C match).
                 Object(NonMatching, "rw/fn_8048A178.c", cflags=cflags_game),
                 Object(Matching, "rw/fn_8048D85C.c", cflags=cflags_game),
-                Object(Matching, "rw/fn_804953C0.c", cflags=cflags_game),
                 # fn_8049D934 differs in 10 words: in the duplicate check of the clusters of interest
                 # the index, its 12-byte offset and the hoisted count take r7/r5/r6 instead of
                 # r5/r6/r7. All other functions and the data match.
@@ -1380,6 +1379,7 @@ config.libs = [
             Object(Matching, "rw/fn_8049043C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80491AB4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804939DC.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_804953C0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80497198.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80497FB4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049952C.c", cflags=cflags_game),
