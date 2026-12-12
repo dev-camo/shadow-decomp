@@ -110,8 +110,8 @@ CHECK_SIZEOF(UnkCameraModePart_8000B4AC, 0x24);
 /* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
  * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with that part's default
  * constructor (0x8000B4AC, which copies two points and a float from constants and the pair at 0x1C
- * from another), clears the words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one
- * constant in the six floats at 0x34 and clears the 0x20 bytes at 0x4C; its destructor
+ * from another), clears the words at 0x24 and 0x28, stores 0.0 in the six floats at 0x34
+ * (0x8000EBE4), then clears the eight bytes at 0x2C (0x8000EBFC) and the 0x20 bytes at 0x4C; its destructor
  * (0x8000EAE8) destroys the part at 0x0 (0x8000B428). Mapped are the members that
  * Game/PlayerEffect.cpp's camera demo writes and PJSCamera::CameraModeLookFront's constructor
  * reads, the pair at 0x1C and the first six floats at 0x4C, and the two vectors at 0x34 and 0x40,
