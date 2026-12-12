@@ -128,10 +128,11 @@ class ResourceOneFile : public Resource {
 
     /* 0x04 */ int field_0x4;
     /* 0x08 */ UnkString_8004F888 field_0x8;
-    /* The records and their count. Neither the constructor nor a LoadFiles that fails before
-     * the allocation sets them, and UnloadFiles frees the records and nulls the pointer but
-     * leaves the count. The name lookups and UnloadFiles read the records whenever the count is
-     * positive, so they are only safe after a load that allocated them and before an unload. */
+    /* The records and their count. The constructor sets neither. LoadFiles sets neither when the
+     * file is not loaded, and stores the count but not the pointer when the archive has no
+     * entries. UnloadFiles frees the records and nulls the pointer but leaves the count. The name
+     * lookups and UnloadFiles read the records whenever the count is positive, so they are only
+     * safe after a load that allocated them and before an unload. */
     /* 0x14 */ UnkResourceOneFileRecord *field_0x14;
     /* 0x18 */ int field_0x18;
     /* 0x1C */ UnkBitFlags_80014E04 field_0x1C;
