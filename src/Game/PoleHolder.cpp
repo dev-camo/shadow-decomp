@@ -35,12 +35,21 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 /* The radius that FallingStone::UpdatePosition divides a slope stone's rolled distance by, and
  * the height whose half StonePole::UpdateModelMatrix puts the collision object above the pole's
  * position (names inferred from their uses).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of these
- * variables. The original's start-up function (0x800DC374) stores 30 to both of them (a constant
- * float initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces those stores. Revisit when the original type is found. */
-static UnkStartupFloat_800E2570 s_rollRadius(30.0f);
-static UnkStartupFloat_800E2570 s_collisionHeight(30.0f);
+ * Matching workaround: the startup function stores 30.0f to both floats. With literal
+ * initializers MWCC folds the constants and omits the stores. UnkStartupFloat_800E2570
+ * supplies the dynamic initialization. Both values are read-only after startup (const
+ * inferred). With two wrapper objects MWCC loads zero before 30.0f, reversing the
+ * original load order.
+ * Revisit when the original initializer is known. */
+static const float s_rollRadius = UnkStartupFloat_800E2570(30.0f).value;
+static const float s_collisionHeight = UnkStartupFloat_800E2570(30.0f).value;
+
+/* Matching workaround: the initializer uses the start of .bss as a base and adds
+ * 0x3C, 0x48 and 0x54 to reach the three velocities. No access to the first 0x3C
+ * bytes is known. The array only preserves the extent and four-byte alignment.
+ * Replace it when the number, types and names of the original objects are known. */
+static float s_unkHead[15];
+CHECK_SIZEOF(s_unkHead, 0x3C);
 
 /* Each is copied from a temporary, as the original's start-up function does. */
 Fn8040Vector3 StonePoleFlat::s_rollVelocity = Fn8040Vector3(0.0f, 0.0f, 0.0f);
@@ -92,7 +101,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
         m_rolledDistance += distance;
 
         if (m_pole->m_holder->GetParams()->type == 1) {
-            float angle = 2.0f * (distance / s_rollRadius.value);
+            float angle = 2.0f * (distance / s_rollRadius);
 
             if (m_pole->m_holder->GetParams()->fall != 0) {
                 m_charInfo->m_rotation.y += angle;
@@ -489,7 +498,7 @@ void StonePole::UpdateModelMatrix() {
     m_model->fn_801633DC(&matrix);
 
     if (m_collision.get() != 0) {
-        Fn8040Vector3 center(0.0f, 0.5f * s_collisionHeight.value, 0.0f);
+        Fn8040Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
 
         AddVector(&center, m_charInfo->m_position);
         m_collision->SetPosition(&center);
