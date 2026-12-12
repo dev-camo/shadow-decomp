@@ -4940,6 +4940,12 @@ PowerPC_EABI_Support/MetroTRK/ddh/main.c:
 	.bss        start:0x805A54B0 end:0x805A5CD0
 	.sbss       start:0x805F2360 end:0x805F2368
 
+PowerPC_EABI_Support/MetroTRK/gdev/main.c:
+	.text       start:0x803A0D0C end:0x803A1058
+	.rodata     start:0x80514BB0 end:0x80514C90
+	.bss        start:0x805A5CD0 end:0x805A61F0
+	.sbss       start:0x805F2368 end:0x805F2370
+
 PowerPC_EABI_Support/MetroTRK/CircleBuffer.c:
 	.text       start:0x803A0AA4 end:0x803A0D0C
 
