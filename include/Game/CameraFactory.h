@@ -33,18 +33,14 @@ class CameraFactory {
      * the entry that 0x8000B63C finds for an id (null when the id has none) and calls its create
      * function at 0x4 without testing the entry or the function for null, so it relies on the id
      * being registered with a create function.
-     * The constructors and the destructor of both entry types are inferred from the factory's
+     * The constructor and the destructor of both entry types are inferred from the factory's
      * object, where nothing else is inlined into a caller that calls another inline function:
-     * the register functions store the entry's words in place (an inline constructor), the
-     * pair constructor from an id and an entry (0x8000BA84, 0x8000B8DC) and the converting pair
-     * constructor are out-of-line copies that copy the entry word by word (an inline copy
-     * constructor), and the pairs have out-of-line destructors that destroy nothing (0x8000B9E8,
-     * 0x8000BA48, 0x8000B848, 0x8000B8A0; an empty inline destructor). */
+     * the register functions store the entry's words in place (an inline constructor), and the
+     * pairs have out-of-line destructors that destroy nothing (0x8000B9E8, 0x8000BA48,
+     * 0x8000B848, 0x8000B8A0; an empty inline destructor). The copies are the implicit ones. */
     struct UnkModeEntry {
         UnkModeEntry(const char *name_, ModeCreateFunc create_, int arg_)
             : name(name_), create(create_), arg(arg_) {}
-        UnkModeEntry(const UnkModeEntry &other)
-            : name(other.name), create(other.create), arg(other.arg) {}
         ~UnkModeEntry() {}
 
         /* 0x0 */ const char *name;
@@ -59,7 +55,6 @@ class CameraFactory {
     struct UnkAdjustEntry {
         UnkAdjustEntry(const char *name_, AdjustCreateFunc create_)
             : name(name_), create(create_) {}
-        UnkAdjustEntry(const UnkAdjustEntry &other) : name(other.name), create(other.create) {}
         ~UnkAdjustEntry() {}
 
         /* 0x0 */ const char *name;
