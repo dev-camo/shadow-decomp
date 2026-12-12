@@ -13,7 +13,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* The amplitude and frequency of each shake type (names inferred from Update). */
+/* The amplitude and frequency of each shake type (names inferred from fn_8000EFC0). */
 static const float s_typeParams[3][2] = {
     {0.6f, 7.0f},
     {1.5f, 7.0f},
@@ -53,7 +53,7 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
     Fn8040Vector3 offset(lbl_805E07A0);
     switch (m_stepMode) {
     case 2:
-        /* At least half a period per frame: alternate between the two extremes. */
+        /* More than half a period per frame: alternate between the two extremes. */
         if (m_quarter == 1) {
             m_quarter = 3;
             offset = up * m_amplitude * -1.0f;
@@ -63,7 +63,7 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
         }
         break;
     case 1:
-        /* At least a quarter of a period per frame: step through the quarters. */
+        /* More than a quarter of a period per frame: step through the quarters. */
         m_quarter++;
         if (m_quarter >= 4) {
             m_quarter = 0;
