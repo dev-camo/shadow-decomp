@@ -293,11 +293,8 @@ void Walker::Update(float dt) {
     }
 }
 
-/* Residual (the unit is NonMatching): the original loads the address of the unit's .data, where
- * the member-function pointers passed to boost::bind are, into r5 (USA (GUPE8P) 0x801AE208 and
- * 0x801AE218); this build uses r4. The rest of the function matches. */
-void Walker::fn_801B62C4() {
-    TVehicleBase::fn_801B62C4();
+void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::fn_801B62C4(character);
     ChangeState(0);
 
     /* The local pointer releases its reference before the sound call, as in the original. The

@@ -55,7 +55,7 @@ class BatteryArmy : public TVehicleBase {
     /* After TVehicleBase's: creates m_camera with OnCameraUpdate as its callback, requests the
      * camera (fn_801CED24), creates m_effect (effect 0xCC at m_position), resets bit 0 of m_flags
      * and clears m_shotTimer. */
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect and releases it when it has not
      * expired, withdraws the camera request (fn_801CEAD4), releases m_camera, resets bit 0 of
      * m_flags and clears m_shotTimer. The destructor runs the same steps without calling

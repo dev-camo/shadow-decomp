@@ -51,7 +51,7 @@ class Walker : public TVehicleBase {
      * fn_801AD700, fn_801AD6FC and fn_801AD61C as its callbacks to field_0xA4, plays sound
      * 0x204A, sets flag 0 of the cannon when there is one and creates the probe sphere
      * (fn_801ADB50). */
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears bits 2 and 3 of field_0x104, clears the attack part's third
      * callback and probe, clears flags 0 and 1 of the cannon when there is one and sets up the
      * resources again (fn_801ADCA8). */

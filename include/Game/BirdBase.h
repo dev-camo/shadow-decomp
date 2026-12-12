@@ -115,7 +115,7 @@ class BirdBase : public TVehicleBase {
     virtual void OnCommand(CharCommand *command);
     virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
     virtual void Update(float dt);
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     virtual void fn_801B6254();
     virtual bool fn_801B6244();
     virtual bool fn_801B622C();

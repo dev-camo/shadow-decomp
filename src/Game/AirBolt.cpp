@@ -108,8 +108,8 @@ void AirBolt::Update(float dt) {
     fn_802CC588(dt);
 }
 
-void AirBolt::fn_801B62C4() {
-    BirdBase::fn_801B62C4();
+void AirBolt::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
+    BirdBase::fn_801B62C4(character);
     fn_802CC400();
     fn_801B63B0();
     fn_801B644C();

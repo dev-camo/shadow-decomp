@@ -35,9 +35,9 @@ class AirBolt : public BirdBase {
     virtual void OnCommand(CharCommand *command);
     /* Delegates to BirdBase::Update(dt) and updates the lock-on weapon via fn_802CC588(dt). */
     virtual void Update(float dt);
-    /* Delegates to BirdBase::fn_801B62C4(), creates the AirBolt lock-on weapon via fn_802CC400(),
-     * and invokes fn_801B63B0() and fn_801B644C(). */
-    virtual void fn_801B62C4();
+    /* Delegates to BirdBase::fn_801B62C4(character), creates the AirBolt lock-on weapon
+     * via fn_802CC400(), and invokes fn_801B63B0() and fn_801B644C(). */
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* Delegates to BirdBase::fn_801B6254() and releases m_weapon via fn_802CC364(). */
     virtual void fn_801B6254();
     /* Always returns true (USA 0x802CC7DC). */

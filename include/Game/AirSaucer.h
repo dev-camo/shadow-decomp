@@ -79,7 +79,7 @@ class AirSaucer : public TVehicleBase {
     virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
     virtual void Update(float dt);
     /* After TVehicleBase's: replaces field_0x160 with sound 0x2043 and calls fn_801B115C. */
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: releases field_0x160 and calls fn_801B12EC. */
     virtual void fn_801B6254();
     /* Returns true (TVehicleBase's returns false). */

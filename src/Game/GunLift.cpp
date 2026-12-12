@@ -172,8 +172,8 @@ void GunLift::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
     }
 }
 
-void GunLift::fn_801B62C4() {
-    TVehicleBase::fn_801B62C4();
+void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::fn_801B62C4(character);
 
     m_gunPitch = 0.0f;
     m_speed = 0.0f;

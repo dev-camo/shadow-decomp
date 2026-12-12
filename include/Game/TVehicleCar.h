@@ -125,7 +125,7 @@ class TVehicleCar : public TVehicleBase {
     virtual void Update(float dt);
     /* After TVehicleBase's, set the car move's state to 2 and to 1 respectively
      * (fn_801BEE58). */
-    virtual void fn_801B62C4();
+    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     virtual void fn_801B6254();
     /* Returns true (TVehicleBase's returns false). */
     virtual bool fn_801B6234();

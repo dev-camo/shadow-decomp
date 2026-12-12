@@ -2144,8 +2144,7 @@ config.libs = [
             Object(NonMatching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
-            # Walker: fn_801B62C4 loads the unit's .data address into r4 instead of r5 (2 words).
-            Object(NonMatching, "Game/Walker.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Walker.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/ThrowBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WaitInitialize.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8020D1E8.cpp", cflags=cflags_game_cpp),

@@ -427,8 +427,8 @@ void AirSaucer::Update(float dt) {
     field_0x144.Reset(5);
 }
 
-void AirSaucer::fn_801B62C4() {
-    TVehicleBase::fn_801B62C4();
+void AirSaucer::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::fn_801B62C4(character);
     field_0x160.fn_801D455C();
     field_0x160 = fn_801D3DC8(0x2043, &m_position, this);
     fn_801B115C();
