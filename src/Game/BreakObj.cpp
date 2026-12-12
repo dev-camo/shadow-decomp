@@ -159,8 +159,8 @@ void BreakObj::StartBreakEffect() {
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
-            parameters.field_0x44 =
-                static_cast<RpClump *>(fn_80012700(fn_800122D4(), 0, entry->name));
+            parameters.field_0x44 = static_cast<RpClump *>(
+                UnkResourceManager_800122D4::Instance()->GetData(0, entry->name));
             fn_8015D93C(&parameters);
 
             if (strcmp(entry->name, "BRKOBJGUNCRSH.DFF") == 0) {

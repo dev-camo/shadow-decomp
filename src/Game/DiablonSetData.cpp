@@ -50,8 +50,8 @@ class DiablonSet : public Gadget {
 
     /* Creates the gadget under task layer 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
-    /* True when fn_80012408 reports state 3 for key 0x16, which it asks twice, and PJS launcher
-     * 1 has its file data (name inferred). */
+    /* True when UnkResourceManager_800122D4::GetLoadState reports state 3 for key 0x16, which it
+     * asks twice, and PJS launcher 1 has its file data (name inferred). */
     static bool IsResourceReady();
 
     /* When the boss still exists, marks its Controller and Executer tasks finished (each only
@@ -108,10 +108,10 @@ void DiablonSet::UpdateBody(float) {
 void DiablonSet::ResetFromOwner(UnkGadgetOwner_800C9CD0 *) {}
 
 bool DiablonSet::IsResourceReady() {
-    if (fn_80012408(fn_800122D4(), 0x16) != 3) {
+    if (UnkResourceManager_800122D4::Instance()->GetLoadState(0x16) != 3) {
         return false;
     }
-    if (fn_80012408(fn_800122D4(), 0x16) != 3) {
+    if (UnkResourceManager_800122D4::Instance()->GetLoadState(0x16) != 3) {
         return false;
     }
     if (!fn_801D2C64(1)) {
@@ -179,13 +179,14 @@ void DiablonSet::FinishDiablon() {
 }
 
 extern "C" void fn_802D8C40(void) {
-    fn_8001299C(fn_800122D4(), 0x16, new ResourceOneFile("enemy/boss/diablon.one", false));
+    UnkResourceManager_800122D4::Instance()->Register(
+        0x16, new ResourceOneFile("enemy/boss/diablon.one", false));
     fn_801D2DE8(1);
     fn_80078C88()->AddRef(0);
 }
 
 extern "C" void fn_802D8C04(void) {
-    fn_800127F8(fn_800122D4(), 0x16);
+    UnkResourceManager_800122D4::Instance()->Remove(0x16);
     fn_801D2D14(1);
     fn_80078C88()->Release(0);
 }

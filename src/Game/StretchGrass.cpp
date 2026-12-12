@@ -179,9 +179,11 @@ SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
 
-    m_clump = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "JG0404STRETCH.DFF"));
-    m_clumpOne = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "JG0404STRETCHONE.DFF"));
-    m_morphData = fn_80012700(fn_800122D4(), 1, "JG0404STRETCH.DMA");
+    m_clump = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "JG0404STRETCH.DFF"));
+    m_clumpOne = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "JG0404STRETCHONE.DFF"));
+    m_morphData = UnkResourceManager_800122D4::Instance()->GetData(1, "JG0404STRETCH.DMA");
     m_drawState = &m_state;
     m_drawStretch = 0.0f;
     fn_80038B18(m_clump);

@@ -25,11 +25,12 @@ void fn_8015D8B4(void) {
 void fn_8015D8B0(void) {}
 
 void fn_8015D854(void) {
-    fn_8001299C(fn_800122D4(), 0, new ResourceOneFileReq("stg_cmn_gdt.one", &lbl_80575EE4));
+    UnkResourceManager_800122D4::Instance()->Register(
+        0, new ResourceOneFileReq("stg_cmn_gdt.one", &lbl_80575EE4));
 }
 
 void fn_8015D820(void) {
     fn_80169258(fn_800CB69C());
     fn_8015EF54();
-    fn_800127F8(fn_800122D4(), 0);
+    UnkResourceManager_800122D4::Instance()->Remove(0);
 }

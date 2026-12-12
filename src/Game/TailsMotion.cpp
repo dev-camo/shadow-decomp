@@ -394,24 +394,24 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and fn_800122D4() must return a valid resource
- * manager. The hand allocation is unchecked: the set-up call reads through it. The tail task's
- * constructor caches the matrix pointer of record 12 of the owner's registered motion
- * (field_0x230, set by PlayerMotion's constructor; this task unless another motion of the same
- * owner was constructed after it) and its updates dereference that pointer without a check while
- * its model exists (see TailsTail.cpp). For this task, record 12 is node 400 (s_nodeIds[12]): the
- * loop below leaves its matrix null when fn_80415E70 finds no transform and does not touch the
- * records at all without motion work. So the owner's registered motion must hold a live matrix
- * in record 12 when the tail task is created here, and that matrix must stay valid through the
- * tail task's updates. fn_80213328 later calls the tail task without a check. Setup invariant:
- * whenever field_0x3E8 is created non-null, m_model must also be created non-null before reaching
- * fn_802135CC and UnkSlot3, because fn_802135CC sets bit 2 of field_0x60 solely on
- * field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set. */
+/* Preconditions: m_npcOwner must be non-null and UnkResourceManager_800122D4::Instance() must
+ * return a valid resource manager. The hand allocation is unchecked: the set-up call reads through
+ * it. The tail task's constructor caches the matrix pointer of record 12 of the owner's registered
+ * motion (field_0x230, set by PlayerMotion's constructor; this task unless another motion of the
+ * same owner was constructed after it) and its updates dereference that pointer without a check
+ * while its model exists (see TailsTail.cpp). For this task, record 12 is node 400 (s_nodeIds[12]):
+ * the loop below leaves its matrix null when fn_80415E70 finds no transform and does not touch the
+ * records at all without motion work. So the owner's registered motion must hold a live matrix in
+ * record 12 when the tail task is created here, and that matrix must stay valid through the tail
+ * task's updates. fn_80213328 later calls the tail task without a check. Setup invariant: whenever
+ * field_0x3E8 is created non-null, m_model must also be created non-null before reaching
+ * fn_802135CC and UnkSlot3, because fn_802135CC sets bit 2 of field_0x60 solely on field_0x3E8 != 0
+ * and UnkSlot3 dereferences m_model unconditionally when bit 2 is set. */
 void MotionImpl::fn_801ECD34() {
-    UnkResourceManager_800122D4 *res = fn_800122D4();
+    UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = fn_80078C4C(m_npcOwner.get());
-    unsigned int motionId = fn_80012684(res, key, 9);
-    field_0x3E0 = fn_80012608(res, key, 11);
+    unsigned int motionId = res->GetPackId(key, 9);
+    field_0x3E0 = res->GetMotionId(key, 11);
     field_0x3E8 = fn_8041B908(motionId, 2);
     m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
     /* The same node lookup as NpcMotion::fn_801FD348, which the other NPC motion loaders call;

@@ -30,21 +30,22 @@ CHECK_SIZEOF(TurnOverParams, 0x8);
 
 /* TurnOver::TurnOverTask (class name from RTTI): the gadget of the "TANK" and "TURNOVER"
  * descriptors. Their Create functions differ only in the model file (TANK.BIN or TURNOVER.BIN) and
- * in the first argument that the constructor passes with it to fn_80012700 and fn_8015F800 (0 or
- * 1). The gadget shows the model entry that the parameter "model" selects and keeps a LineTarget
- * on the segment between the model's frames 1000 and 1001. In STATE_IDLE, command 14 requests
- * motion 1 of the entry (fn_80160A84) and enters STATE_LIFTING. In STATE_LIFTING, a UseCommand
- * (id 13) records its user, requests motion 2 and enters STATE_TURNING, and command 15 clears the
- * user, requests motion 3 and enters STATE_CANCELLING, which returns to STATE_IDLE. After
- * STATE_TURNING the gadget waits in STATE_WAITING and STATE_FINISHING and then finishes (see
- * UpdateBody). ScoreCommands go on to the recorded user (see OnCommand). Behaviour inferred;
- * method, member and state names are not original, and the parameters' pointer, reference and
- * const spellings are inferred. */
+ * in the first argument that the constructor passes with it to UnkResourceManager_800122D4::GetData
+ * and fn_8015F800 (0 or 1). The gadget shows the model entry that the parameter "model" selects and
+ * keeps a LineTarget on the segment between the model's frames 1000 and 1001. In STATE_IDLE,
+ * command 14 requests motion 1 of the entry (fn_80160A84) and enters STATE_LIFTING. In
+ * STATE_LIFTING, a UseCommand (id 13) records its user, requests motion 2 and enters STATE_TURNING,
+ * and command 15 clears the user, requests motion 3 and enters STATE_CANCELLING, which returns to
+ * STATE_IDLE. After STATE_TURNING the gadget waits in STATE_WAITING and STATE_FINISHING and then
+ * finishes (see UpdateBody). ScoreCommands go on to the recorded user (see OnCommand). Behaviour
+ * inferred; method, member and state names are not original, and the parameters' pointer, reference
+ * and const spellings are inferred. */
 class TurnOverTask : public Gadget {
   public:
-    /* modelArg goes to fn_80012700 and fn_8015F800 together with fileName: 0 for "TANK", 1 for
-     * "TURNOVER". After building the probe (CreateProbe), the constructor passes -1 to the probe's
-     * UnkSlot2 when there is a handle target; the UseCommand later passes -1 to its UnkSlot1. */
+    /* modelArg goes to UnkResourceManager_800122D4::GetData and fn_8015F800 together with fileName:
+     * 0 for "TANK", 1 for "TURNOVER". After building the probe (CreateProbe), the constructor
+     * passes -1 to the probe's UnkSlot2 when there is a handle target; the UseCommand later passes
+     * -1 to its UnkSlot1. */
     TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int modelArg, const char *fileName);
     virtual ~TurnOverTask();
     /* Advances the model (unchecked), and the target and the handle target when they exist, by

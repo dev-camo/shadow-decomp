@@ -20,8 +20,9 @@ class UnkManager_80078C88 {
     UnkManager_80078C88();
     ~UnkManager_80078C88();
 
-    /* True when fn_80012408 returns 3 for fn_800122D4's result and GetResourceKey(index).
-     * Requires non-null m_impl and index in 0..19. */
+    /* True when UnkResourceManager_800122D4::GetLoadState returns 3 for
+     * UnkResourceManager_800122D4::Instance's result and GetResourceKey(index). Requires non-null
+     * m_impl and index in 0..19. */
     bool IsLoaded(int index);
     /* Decrement (Release, 0x8027AA4C) or increment (AddRef, 0x8027AA78) the reference count of
      * entry index, releasing or creating its ResourceOneFile as needed. Require non-null m_impl
@@ -34,9 +35,9 @@ class UnkManager_80078C88 {
     void Load(int index);
     void Unload(int index);
     void UnloadAll();
-    /* Returns the word at 0x4 of entry index, which callers pass to fn_80012700 and fn_80012510
-     * as the resource key (behaviour from its body). Requires non-null m_impl and index in
-     * 0..19. */
+    /* Returns the word at 0x4 of entry index, which callers pass to
+     * UnkResourceManager_800122D4::GetData and UnkResourceManager_800122D4::GetChunk as the
+     * resource key (behaviour from its body). Requires non-null m_impl and index in 0..19. */
     int GetResourceKey(int index);
 
   private:

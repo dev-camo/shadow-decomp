@@ -54,8 +54,8 @@ void BombingWall::UpdateBody(float dt) {
     case 2: {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(fn_80012700(
-            fn_800122D4(), 1, m_model->fn_8015F7BC(s_breakEntries[m_params.type])->name));
+        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+            1, m_model->fn_8015F7BC(s_breakEntries[m_params.type])->name));
         effect.field_0x40 = m_charInfo->m_position.y;
         effect.field_0x34 = 1.5f;
         effect.field_0x4A = 0;

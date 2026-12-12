@@ -201,10 +201,9 @@ void UnkDiablonModel_802DB4D0::Update() {
  * attribute selects world 4. A missing resource leaves the model without a clump; the clone
  * itself is not checked. */
 void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = fn_8003A840();
-    m_clump =
-        static_cast<RpClump *>(fn_8001277C(resources, m_diablon->field_0x84, desc->field_0x0));
+    m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
     if (m_clump != 0) {
         m_clump = fn_80457090(m_clump);
         fn_80038C84(m_clump);
@@ -275,12 +274,12 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
  * deletes itself on null input), and fn_8041B908 returns null when the motion data is missing,
  * so the clump and the motion resource must then exist. The allocations are not checked. */
 void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *desc) {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
-    m_motionBase = fn_80012608(resources, m_diablon->field_0x84, 0xC) - 1;
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    m_motionBase = resources->GetMotionId(m_diablon->field_0x84, 0xC) - 1;
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;
     if (desc->field_0x4 >= 0) {
-        m_player = fn_8041B908(fn_80012684(resources, m_diablon->field_0x84, desc->field_0x4), 2);
+        m_player = fn_8041B908(resources->GetPackId(m_diablon->field_0x84, desc->field_0x4), 2);
         m_anim = new Unk80015A7C(m_clump, m_player);
     }
 }

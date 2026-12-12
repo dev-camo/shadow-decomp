@@ -212,7 +212,7 @@ extern "C" void fn_801E59C4(void) {
     fn_800522A8();
     fn_8006D6A8();
     fn_800C9B84();
-    fn_800122D4();
+    UnkResourceManager_800122D4::Instance();
     fn_80028B30();
     fn_8005A91C();
     fn_8001FD38();

@@ -29,8 +29,9 @@ struct ItemBoxIcon {
 
     /* The model of the item shown, or null for none (ItemBox::LoadIcon). */
     /* 0x00 */ RpClump *m_clump;
-    /* The resource 0x68 (fn_8001277C), loaded along with m_clump; ItemBox::OnDraw draws only
-     * when both are loaded and does not use this one otherwise (type unknown). */
+    /* The resource 0x68 (UnkResourceManager_800122D4::GetData), loaded along with m_clump;
+     * ItemBox::OnDraw draws only when both are loaded and does not use this one otherwise (type
+     * unknown). */
     /* 0x04 */ void *field_0x4;
     /* 0x08 */ Fn8040Vector3 m_position;
     /* 0x14 */ UnkRotation3 m_rotation;

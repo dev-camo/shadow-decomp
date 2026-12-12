@@ -92,11 +92,11 @@ void fn_801C0658(void) {
 void fn_801C0654(void) {}
 
 void fn_801C05F8(void) {
-    fn_8001299C(fn_800122D4(), 3,
-                new ResourceOneFileReq("common/vehicleResource.one", &lbl_80575EE4));
+    UnkResourceManager_800122D4::Instance()->Register(
+        3, new ResourceOneFileReq("common/vehicleResource.one", &lbl_80575EE4));
 }
 
 void fn_801C05CC(void) {
-    fn_800127F8(fn_800122D4(), 3);
+    UnkResourceManager_800122D4::Instance()->Remove(3);
     fn_801B486C();
 }

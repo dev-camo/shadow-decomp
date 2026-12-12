@@ -13,11 +13,12 @@ namespace Effect {
 namespace PJS {
 
 /* Class and base names come from RTTI. fn_80304F40 creates each launcher for an effect file:
- * m_resourceKey (name inferred) is the key fn_800128D8 returned when it registered the file's
- * ResourceOneFile with the resource manager. fn_800128D8 returns -1 when all 100 keys are taken
- * (USA (GUPE8P) 0x80012970), and the result is stored without a test, so the key can be -1.
- * Loader fills field_0x4 (see Loader). fn_801D2DE8 adds 1 to
- * field_0x10 and fn_801D2D14 subtracts 1 (see below); the constructor clears it. */
+ * m_resourceKey (name inferred) is the key UnkResourceManager_800122D4::Register returned when it
+ * registered the file's ResourceOneFile with the resource manager.
+ * UnkResourceManager_800122D4::Register returns -1 when all 100 keys are taken (USA (GUPE8P)
+ * 0x80012970), and the result is stored without a test, so the key can be -1. Loader fills
+ * field_0x4 (see Loader). fn_801D2DE8 adds 1 to field_0x10 and fn_801D2D14 subtracts 1 (see below);
+ * the constructor clears it. */
 class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
   public:
     Launcher(int key, ResourceOneFile *resource);
@@ -31,10 +32,10 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
 CHECK_SIZEOF(Launcher, 0x14);
 
 /* Class name from RTTI; its task name is "Launcher Loader". fn_80304F40 creates one for each
- * launcher, under the parent task fn_801EB304 gives for layer 3. When fn_80012408 returns 3 for
- * the launcher's key, Update stores what fn_8001277C returns for that key and index 2 in the
- * launcher's field_0x4 and sets the task's flag 0x01; otherwise it does nothing (behaviour from
- * the bodies). */
+ * launcher, under the parent task fn_801EB304 gives for layer 3. When
+ * UnkResourceManager_800122D4::GetLoadState returns 3 for the launcher's key, Update stores what
+ * UnkResourceManager_800122D4::GetData returns for that key and index 2 in the launcher's field_0x4
+ * and sets the task's flag 0x01; otherwise it does nothing (behaviour from the bodies). */
 class Loader : public Task {
   public:
     Loader(const boost::shared_ptr<Launcher> &launcher);
@@ -56,10 +57,10 @@ class EffectElement;
 
 extern "C" {
 /* Creates a launcher for the effect file at path: registers a new ResourceOneFile for it with the
- * resource manager (fn_800128D8), returns the launcher in a shared pointer whose deleter passes the
- * key to fn_800127F8 and deletes the launcher, and creates a Loader for it. Each object is
- * constructed only when its allocation succeeds (behaviour from its body; the const spelling is
- * inferred). */
+ * resource manager (UnkResourceManager_800122D4::Register), returns the launcher in a shared
+ * pointer whose deleter passes the key to UnkResourceManager_800122D4::Remove and deletes the
+ * launcher, and creates a Loader for it. Each object is constructed only when its allocation
+ * succeeds (behaviour from its body; the const spelling is inferred). */
 boost::shared_ptr<Effect::PJS::Launcher> fn_80304F40(const char *path);
 /* True when the launcher has its file data, that is when field_0x4 is not null (behaviour from its
  * body; fn_801D2C64 returns it for set entries of the table at lbl_80581394). */

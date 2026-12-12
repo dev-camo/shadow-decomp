@@ -78,11 +78,11 @@ void AirBolt::fn_801B634C() {
     field_0x9C.Clear();
     field_0xEC = 0.0f;
 
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
-    void *collision = fn_8001277C(resources, 3, 0x53);
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    void *collision = resources->GetData(3, 0x53);
 
     fn_801B641C(collision);
-    fn_801B64B8(fn_8001277C(resources, 3, 0x54));
+    fn_801B64B8(resources->GetData(3, 0x54));
 }
 
 void AirBolt::OnCommand(CharCommand *command) {

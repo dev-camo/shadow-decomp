@@ -305,7 +305,7 @@ void Body::UpdateColliders() {
 /* m_diablon must be live: it becomes each collider's owner. */
 void Body::CreateColliders() {
     /* The original fetches the resource manager here without using it. */
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkWorld_80021B08 *world = fn_80021B08();
     for (int i = 0; i < 8; i++) {
         m_colliders[i] =

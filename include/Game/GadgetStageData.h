@@ -16,10 +16,11 @@ extern "C" {
  * GadgetStageDataEnd's first hook formats "stg%04d/stg%04d_gdt.one" with the word at 0xA8 of
  * lbl_8057D6A0 for both numbers and, when the file manager's function at 0x4 returns true for
  * that path, passes a ResourceOneFileReq for it with lbl_80575EE4 (or a null
- * request when the allocation fails) to the resource manager's fn_8001299C with key 1. It then
+ * request when the allocation fails) to UnkResourceManager_800122D4::Register with key 1. It then
  * formats "stg%04d/stg%04d_fx.one" the same way and, when that path passes the same test, stores
  * the launcher fn_80304F40 creates for it as the launch info that fn_80168A50, fn_80168B38 and
- * fn_80168C48 use. Its second hook releases that launch info and calls fn_800127F8 with key 1. */
+ * fn_80168C48 use. Its second hook releases that launch info and calls
+ * UnkResourceManager_800122D4::Remove with key 1. */
 void fn_80168FF4(void);
 void fn_80168FF0(void);
 void fn_80168E64(void);

@@ -62,15 +62,19 @@ ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
 
     /* fn_80037A80 hands each .DMA resource to the atomics of the clump of the .DFF file with the
      * same number. */
-    void *dma11 = fn_80012700(fn_800122D4(), 1, "DE0403COREWALL11.DMA");
+    void *dma11 = UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403COREWALL11.DMA");
 
-    m_clump11 = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "DE0403COREWALL11.DFF"));
-    m_clump12 = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "DE0403COREWALL12.DFF"));
+    m_clump11 = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403COREWALL11.DFF"));
+    m_clump12 = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403COREWALL12.DFF"));
 
-    void *dma21 = fn_80012700(fn_800122D4(), 1, "DE0403COREWALL21.DMA");
+    void *dma21 = UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403COREWALL21.DMA");
 
-    m_clump21 = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "DE0403COREWALL21.DFF"));
-    m_clump22 = static_cast<RpClump *>(fn_80012700(fn_800122D4(), 1, "DE0403COREWALL22.DFF"));
+    m_clump21 = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403COREWALL21.DFF"));
+    m_clump22 = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403COREWALL22.DFF"));
     fn_80037A80(m_clump11, dma11);
     fn_80037A80(m_clump21, dma21);
 

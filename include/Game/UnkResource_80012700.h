@@ -2,6 +2,7 @@
 #define GAME_UNKRESOURCE_80012700_H
 
 #include <dolphin/types.h>
+#include <map>
 #include "layout_check.h"
 
 /* One entry of the table that a resource keeps at 0x30 (placeholder name; the entries are 0x1C
@@ -30,22 +31,76 @@ struct UnkResourceEntry_80208900 {
 };
 CHECK_SIZEOF(UnkResourceEntry_80208900, 0x10);
 
-/* The cached resource manager and the payload consumed by fn_80208848/80208888
- * (placeholder names; the original classes are unknown). */
+class Resource;
+
+/* The resource manager (placeholder name: the class has no RTTI). It keeps the loaded resources by
+ * key in a map; ResourceManagerTask advances their loading every frame. Method names are inferred
+ * from their bodies (USA (GUPE8P) 0x800122D4-0x80012A30 and 0x80012B58/0x80012C90). Every method
+ * that takes a key looks it up in the map and returns zero (GetLoadState: 4) when it is absent;
+ * the resource stored under a key must be live. */
 class UnkResourceManager_800122D4 {
   public:
-    /* 0x00 */ u8 field_0x0[0x14];
-    /* fn_801E2234 stores 0x17 here at start-up (meaning unknown). */
-    /* 0x14 */ s32 field_0x14;
+    /* Both empty the map and clear the two counters. */
+    UnkResourceManager_800122D4();
+    ~UnkResourceManager_800122D4();
+
+    /* Returns the manager, creating it on the first call: Create constructs a function-local
+     * static instance and registers its destructor, and Instance keeps the result in s_instance.
+     * Matching workaround: the pair has the shape of Sonicteam::System::Singleton with the
+     * CreateStatic policy (Game/Singleton.h), but derived from those templates the class does not
+     * match. With the constructor and destructor out of line, Create is expanded into Instance;
+     * the original has it as its own function (USA (GUPE8P) 0x80012308). Defined in the class,
+     * they are emitted right after Create instead of at 0x80012B58 and 0x80012C90. Static members
+     * of the class give the original's code and order. Revisit if the original's form of the
+     * singleton is found. */
+    static UnkResourceManager_800122D4 *Instance();
+    static UnkResourceManager_800122D4 *Create();
+
+    /* Returns the loading state of the resource under key (Resource slot 3), or 4 when key is
+     * absent. Callers wait for 3 (the PJS launcher's loader, for one). */
+    int GetLoadState(int key);
+    /* Returns the "NSMC" chunk data of the resource's file with that index (slot 10). */
+    void *GetChunk(int key, int index);
+    /* Return the motion id of the resource's file with that name or index (slots 9 and 8). */
+    unsigned int GetMotionId(int key, const char *name);
+    unsigned int GetMotionId(int key, int index);
+    /* Returns the pack id of the resource's file with that index (slot 6). For a ResourceOneFile
+     * the file is number index - 2, and the result is the id that fn_804109C4 or fn_804108F0
+     * returned when the pack was loaded, or zero when the file is not a loaded pack. The BossMotion
+     * task's object passes it to fn_8041B908 as the id (0x8017A6F0); fn_802CDB08 passes it on
+     * through fn_802CD870, which gives a non-zero id to Unk801A4430::fn_801A4B30, and that passes
+     * it to fn_8041B908 when it has no control yet. */
+    unsigned int GetPackId(int key, int index);
+    /* Return the data of the resource's file with that name or index (slots 5 and 4). The data's
+     * type depends on the file's kind; callers cast it to the type they expect. */
+    void *GetData(int key, const char *name);
+    void *GetData(int key, int index);
+    /* Releases the resource under key (slot 2), deletes it and removes the key. */
+    void Remove(int key);
+    /* Registers resource under the first absent key of the 100 from field_0x14 on, adds 1 to the
+     * loading count and returns the key, or returns -1 when all 100 are taken. */
+    int Register(Resource *resource);
+    /* Registers resource under key when key is absent, adds 1 to the loading count and returns
+     * true; returns false when key is taken. */
+    bool Register(int key, Resource *resource);
+    /* Advances every resource that has not finished loading (slots 3 and 1) and counts them. */
+    void Update(float dt);
+
+    /* 0x00 */ std::map<int, Resource *> m_resources;
+    /* 0x10 */ int m_loadingCount;
+    /* fn_801E2234 stores 0x17 here at start-up: the first key that Register(Resource *) tries. */
+    /* 0x14 */ int field_0x14;
+
+  private:
+    static UnkResourceManager_800122D4 *s_instance;
 };
-/* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkResourceManager_800122D4, 0x18);
-class Resource;
+
 struct UnkCrashEntry_802086C0;
 struct UnkCrashRecord_802087F4;
 
 /* A gadget model resource as the CrashInfoCtrl functions read it (placeholder name; the payload
- * that fn_80012700 returns for some files). Each table is a pointer to its first entry and a
+ * that GetData returns for some files). Each table is a pointer to its first entry and a
  * count; only the members that those functions read are mapped. */
 class UnkResource_80012700 {
   public:
@@ -63,38 +118,6 @@ class UnkResource_80012700 {
 CHECK_SIZEOF(UnkResource_80012700, 0x38);
 
 extern "C" {
-UnkResourceManager_800122D4 *fn_800122D4(void);
-/* Returns what virtual slot 0x14 of the resource registered under key returns, or 4 when key is
- * absent (behaviour inferred; the PJS launcher's Loader waits for 3). */
-int fn_80012408(UnkResourceManager_800122D4 *manager, int key);
-/* Returns the resource's 32-bit indexed value, or zero when key is absent (inferred). */
-u32 fn_80012608(UnkResourceManager_800122D4 *manager, int key, int index);
-void *fn_8001277C(UnkResourceManager_800122D4 *manager, int key, int index);
-/* Returns the motion pack id of the resource's indexed entry, or zero when key is absent. For a
- * ResourceOneFile (slot 0x20, fn_8001483C) the entry is number index - 2 of its 0x3C-byte entries
- * and the result is zero when it has no entries or the entry's word at 0x2C is not 1, otherwise
- * the entry's word at 0x30: its loader stores 1 at 0x2C and the id that fn_804109C4 or
- * fn_804108F0 returns for the loaded pack at 0x30 (0x80013ED8-0x80013EF4, 0x80013F78-0x80013F94).
- * The BossMotion task's object passes it to
- * fn_8041B908 as the id (0x8017A6F0); fn_802CDB08 passes it on through fn_802CD870, which gives a
- * non-zero id to Unk801A4430::fn_801A4B30, and that passes it to fn_8041B908 when it has no
- * control yet. */
-unsigned int fn_80012684(UnkResourceManager_800122D4 *manager, int key, int index);
-/* Unloads and removes the resource registered under key (behaviour inferred). */
-void fn_800127F8(UnkResourceManager_800122D4 *manager, int key);
-/* Registers resource when key is absent; returns whether it was inserted (inferred). */
-bool fn_8001299C(UnkResourceManager_800122D4 *manager, int key, Resource *resource);
-/* Registers resource under the first absent key of the 100 from the manager's word at 0x14 on,
- * adds 1 to the manager's word at 0x10 and returns the key, or returns -1 when all 100 are taken
- * (behaviour inferred). */
-int fn_800128D8(UnkResourceManager_800122D4 *manager, Resource *resource);
-/* Looks up the entry for key arg1 in manager (fn_800124E4, compared with fn_8001247C's result);
- * when present, returns its named file payload through resource virtual slot 0x1C, otherwise null.
- * Payload types vary by file kind; callers select the corresponding type. */
-void *fn_80012700(UnkResourceManager_800122D4 *manager, int arg1, const char *name);
-/* As fn_80012700, but returns the payload with the given id through resource virtual slot 0x30
- * (behaviour inferred from its body). */
-void *fn_80012510(UnkResourceManager_800122D4 *manager, int arg1, int id);
 /* fn_80208848, fn_80208888 and fn_80208900 are defined in Game/CrashInfoCtrl.cpp; each returns
  * null when resource is null or the table's count is zero or negative (the loops compare it as
  * signed). The tables are read without a check: a positive count needs its table pointer valid

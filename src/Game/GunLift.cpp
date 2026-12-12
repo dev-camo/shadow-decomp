@@ -111,7 +111,7 @@ void GunLift::fn_801B634C() {
     m_gunModel->fn_80162A68(2, 0);
     m_gunModel->fn_80161FC8(2, boost::weak_ptr<CharInfo>(m_gunInfo));
 
-    void *collision = fn_8001277C(fn_800122D4(), 1, 0x79);
+    void *collision = UnkResourceManager_800122D4::Instance()->GetData(1, 0x79);
 
     fn_801B641C(collision);
 

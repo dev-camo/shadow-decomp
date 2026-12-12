@@ -134,9 +134,10 @@ class SetBKTank : public PathObject {
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_8031F904(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When there is a model and its entry 1 (fn_8015F7BC) exists, passes fn_8015D93C a parameter
-     * block for the character info with 2 in field_0x34, the clump that fn_80012700 returns for
-     * the entry's name (key 1; not tested), 1 in field_0x54 and 150 in field_0x4C. In every case
-     * it then plays the sound 0x7153 at the character info's position. */
+     * block for the character info with 2 in field_0x34, the clump that
+     * UnkResourceManager_800122D4::GetData returns for the entry's name (key 1; not tested), 1 in
+     * field_0x54 and 150 in field_0x4C. In every case it then plays the sound 0x7153 at the
+     * character info's position. */
     void StartCrashEffect();
     /* Stage 0 resets m_handle and, when the model's collision object of part 0 (fn_80161614)
      * still exists and fn_800C42D0 gives it an attack object that still exists, installs OnAttack

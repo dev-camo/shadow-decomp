@@ -67,7 +67,8 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
                                     record->field_0x0, m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (record->field_0x4 != -1) {
-                    void *collision = fn_8001277C(fn_800122D4(), 0x16, record->field_0x4);
+                    void *collision =
+                        UnkResourceManager_800122D4::Instance()->GetData(0x16, record->field_0x4);
                     probe = fn_800C7F7C(world, boost::weak_ptr<CharInfo>(m_param->m_charInfo),
                                         collision, m_param->field_0x3C, record->field_0x8, 0);
                 }

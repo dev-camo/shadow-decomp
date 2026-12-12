@@ -302,12 +302,12 @@ bool fn_801A2030() {
 }
 
 void fn_801A1FD0() {
-    UnkResourceManager_800122D4 *manager = fn_800122D4();
-    fn_8001299C(manager, 6, new ResourceOneFile("enemy/EnemyPath.one", false));
+    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    manager->Register(6, new ResourceOneFile("enemy/EnemyPath.one", false));
 }
 
 void fn_801A1FA8() {
-    fn_800127F8(fn_800122D4(), 6);
+    UnkResourceManager_800122D4::Instance()->Remove(6);
 }
 
 void fn_801A1FA4() {}

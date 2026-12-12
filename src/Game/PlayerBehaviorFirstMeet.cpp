@@ -88,13 +88,13 @@ void FirstMeet::fn_801FCAFC() {
 }
 
 void FirstMeet::fn_801FC614() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = fn_80078C4C(m_npc.get());
     int motion = s_firstMeetMotions[m_npc->field_0x64];
     if (motion < 0) {
         return;
     }
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(fn_80012510(resources, key, motion));
+    m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetChunk(key, motion));
     m_cameraMode = fn_80009704(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->field_0xAC =

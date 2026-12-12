@@ -34,9 +34,9 @@ class NpcHand : public Task {
     void fn_80070C40();
     void fn_80070C64();
     /* Loads the models: for each of the count pairs of ids, looks both up with resourceKey through
-     * fn_8001277C and passes each result straight to fn_80038198 with parameters (0x80071260,
-     * 0x8007126C), which traverses it as a clump: every id must name a loaded clump. Parameter
-     * names inferred from the body at 0x800711D4. */
+     * UnkResourceManager_800122D4::GetData and passes each result straight to fn_80038198 with
+     * parameters (0x80071260, 0x8007126C), which traverses it as a clump: every id must name a
+     * loaded clump. Parameter names inferred from the body at 0x800711D4. */
     void fn_80070C88(int resourceKey, const int (*idPairs)[2], int count,
                      Unk801A35ACParameters *parameters);
     /* Makes pairIndex the current pair (body at 0x80071324; name inferred): an index at or above

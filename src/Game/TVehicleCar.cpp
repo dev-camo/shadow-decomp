@@ -242,14 +242,14 @@ void TVehicleCar::fn_801B9184() {
 }
 
 void TVehicleCar::fn_801B90FC() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (data.m_motionBanks[0] >= 0) {
-        m_models.m_motionBanks[0] = fn_80012684(resources, 3, data.m_motionBanks[0]);
+        m_models.m_motionBanks[0] = resources->GetPackId(3, data.m_motionBanks[0]);
     }
     if (data.m_motionData > 0) {
-        m_models.m_motionBase = fn_80012608(resources, 3, data.m_motionData);
+        m_models.m_motionBase = resources->GetMotionId(3, data.m_motionData);
     }
 }
 
@@ -266,13 +266,13 @@ void TVehicleCar::fn_801B9078() {
 }
 
 void TVehicleCar::fn_801B8F04(int index) {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (m_models.m_body[index].m_clump == 0) {
         if (data.m_body[index].m_model >= 0) {
             RpClump *clump =
-                static_cast<RpClump *>(fn_8001277C(resources, 3, data.m_body[index].m_model));
+                static_cast<RpClump *>(resources->GetData(3, data.m_body[index].m_model));
             if (clump != 0) {
                 m_models.m_body[index].m_clump = fn_80457090(clump);
                 m_models.m_body[index].m_world =
@@ -307,13 +307,13 @@ void TVehicleCar::fn_801B8E90() {
 }
 
 void TVehicleCar::fn_801B8CEC(int row, int index) {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (m_models.m_parts[row][index].m_clump == 0) {
         if (data.m_parts[row][index].m_model >= 0) {
             RpClump *clump =
-                static_cast<RpClump *>(fn_8001277C(resources, 3, data.m_parts[row][index].m_model));
+                static_cast<RpClump *>(resources->GetData(3, data.m_parts[row][index].m_model));
             if (clump != 0) {
                 m_models.m_parts[row][index].m_clump = fn_80457090(clump);
                 m_models.m_parts[row][index].m_world =

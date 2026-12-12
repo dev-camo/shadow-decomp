@@ -16,19 +16,19 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
-/* The boss's clump. The constructor clones it from the boss resource when fn_8001277C finds one;
- * only when the clone succeeds does it put the clump in the world that fn_80169350 selects, take
- * the clump's frame, allocate the material parameters and set the variables' field_0x38 to 1
- * (configuring the parameters only when that allocation succeeded). It then always stores the clump
- * and the parameters, null when their step failed, in the variables' field_0x2C and field_0x30.
- * Update sets the frame's matrix from the character info only while the variables have no motion
- * (field_0x3C) and the clump has a frame, and fades only while it has its parameters, through the
- * variables' field_0x38: it takes the clump out of its world when fading out takes the value below
- * 0 (which it then sets to 0), and while fading in it puts the clump back in the world that
- * fn_80169350 selects when it is in none (behaviour inferred).
- * The variables' field_0x30 only borrows the parameters: the destructor clears field_0x2C when it
- * destroys the clump (USA (GUPE8P) 0x8017A850) but deletes the parameters (0x8017A860) without
- * clearing field_0x30, which then still holds the freed pointer. */
+/* The boss's clump. The constructor clones it from the boss resource when
+ * UnkResourceManager_800122D4::GetData finds one; only when the clone succeeds does it put the
+ * clump in the world that fn_80169350 selects, take the clump's frame, allocate the material
+ * parameters and set the variables' field_0x38 to 1 (configuring the parameters only when that
+ * allocation succeeded). It then always stores the clump and the parameters, null when their step
+ * failed, in the variables' field_0x2C and field_0x30. Update sets the frame's matrix from the
+ * character info only while the variables have no motion (field_0x3C) and the clump has a frame,
+ * and fades only while it has its parameters, through the variables' field_0x38: it takes the clump
+ * out of its world when fading out takes the value below 0 (which it then sets to 0), and while
+ * fading in it puts the clump back in the world that fn_80169350 selects when it is in none
+ * (behaviour inferred). The variables' field_0x30 only borrows the parameters: the destructor
+ * clears field_0x2C when it destroys the clump (USA (GUPE8P) 0x8017A850) but deletes the parameters
+ * (0x8017A860) without clearing field_0x30, which then still holds the freed pointer. */
 class UnkBossRenderImpl_8017AB18 {
   public:
     UnkBossRenderImpl_8017AB18(BossVarParam *param);
@@ -68,8 +68,8 @@ CHECK_SIZEOF(UnkBossRenderImpl_8017AB18, 0x10);
  * hook). */
 UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
     : m_clump(0), m_frame(0), m_parameters(0), m_param(param) {
-    RpClump *source =
-        static_cast<RpClump *>(fn_8001277C(fn_800122D4(), 0x16, m_param->field_0x4->field_0x0));
+    RpClump *source = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(0x16, m_param->field_0x4->field_0x0));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }

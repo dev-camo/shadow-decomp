@@ -152,8 +152,8 @@ class AirSaucer : public TVehicleBase {
      * object, passes the sphere to field_0xD0 and installs fn_801AF750 as the attack part's third
      * callback. */
     void fn_801B115C();
-    /* Passes the resources 0x51 and 0x52 (fn_8001277C with 3) to fn_801B641C and fn_801B64B8 and
-     * clears the attack part's third callback and probe. */
+    /* Passes the resources 0x51 and 0x52 (UnkResourceManager_800122D4::GetData with 3) to
+     * fn_801B641C and fn_801B64B8 and clears the attack part's third callback and probe. */
     void fn_801B12EC();
 
     /* 0x09C */ UnkObject_8033377C *field_0x9C;

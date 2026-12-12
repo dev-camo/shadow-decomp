@@ -18,7 +18,8 @@ Unk801A35ACItem::~Unk801A35ACItem() {
 
 void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
     if (m_clump == 0) {
-        RpClump *source = static_cast<RpClump *>(fn_8001277C(fn_800122D4(), resourceKey, index));
+        RpClump *source = static_cast<RpClump *>(
+            UnkResourceManager_800122D4::Instance()->GetData(resourceKey, index));
         if (source != 0) {
             m_clump = fn_80457090(source);
             if (m_clump != 0) {

@@ -29,7 +29,7 @@ struct RpAtomic;
  * 0x3C (placeholder name; only the name at 0x4 is mapped). */
 struct UnkModelEntry_8015F7BC {
     /* 0x00 */ u8 field_0x0[4];
-    /* 0x04 */ const char *name; /* FallBuildingHolder passes it to fn_80012700 as a file name */
+    /* 0x04 */ const char *name; /* FallBuildingHolder passes it to the manager's GetData */
     /* 0x08 */ u8 field_0x8[0x3C - 0x8];
     /* 0x3C */ s32 id;
 };
@@ -265,8 +265,9 @@ CHECK_SIZEOF(GadgetModelInfo, 0x74);
 extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(int arg0, const char *fileName);
 /* As fn_8015F800, but the model comes from the resource with the number id (behaviour inferred: a
  * second GadgetModelInfo constructor at 0x80163F7C builds the model and passes arg0 and id to
- * fn_8001277C where the file-name constructor passes arg0 and the name to fn_80012700). The
- * callers pass 0 and a model number (0xDF for the SET_WEAPON gadget). */
+ * UnkResourceManager_800122D4::GetData where the file-name constructor passes arg0 and the name to
+ * UnkResourceManager_800122D4::GetData). The callers pass 0 and a model number (0xDF for the
+ * SET_WEAPON gadget). */
 extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(int arg0, int id);
 
 /* Returns the word at 0x0 of the object at 0x34 of the model, or null when there is none: a name
@@ -274,9 +275,10 @@ extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(int arg0, int id);
 extern "C" const char *fn_801626D8(GadgetModelInfo *model);
 
 /* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18
- * bytes apart) whose word at 0x14 equals id, and returns what fn_80012700 gives for the model's
- * word at 0x70 and the entry's name at 0x4; null when there is no such entry (behaviour from its
- * body). The TurnOver gadget passes the result to fn_800C7F7C as the probe's collision data. */
+ * bytes apart) whose word at 0x14 equals id, and returns what UnkResourceManager_800122D4::GetData
+ * gives for the model's word at 0x70 and the entry's name at 0x4; null when there is no such entry
+ * (behaviour from its body). The TurnOver gadget passes the result to fn_800C7F7C as the probe's
+ * collision data. */
 extern "C" void *fn_801616CC(GadgetModelInfo *model, int id);
 
 /* Native atomic callback; its original free/static-member spelling is unknown. */

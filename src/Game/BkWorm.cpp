@@ -121,10 +121,10 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
 }
 
 void BkWormBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = Enemy::field_0x24;
-    unsigned int resourceId = fn_80012684(resources, key, lbl_804C982C[m_setData.weaponType]);
-    u32 resourceValue = fn_80012608(resources, key, 10);
+    unsigned int resourceId = resources->GetPackId(key, lbl_804C982C[m_setData.weaponType]);
+    u32 resourceValue = resources->GetMotionId(key, 10);
     Unk801A35ACDescriptor parts;
     parts.m_entries = &lbl_804C9820[m_setData.weaponType];
     parts.m_count = 1;
@@ -329,12 +329,12 @@ void BkWorm::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 extern "C" void fn_80191D78() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
-    fn_8001299C(resources, 15, new ResourceOneFile("enemy/BkWormData.one", false));
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    resources->Register(15, new ResourceOneFile("enemy/BkWormData.one", false));
 }
 
 extern "C" void fn_80191D50() {
-    fn_800127F8(fn_800122D4(), 15);
+    UnkResourceManager_800122D4::Instance()->Remove(15);
 }
 
 void BkWorm::Create(UnkGadgetOwner_800C9CD0 *owner) {

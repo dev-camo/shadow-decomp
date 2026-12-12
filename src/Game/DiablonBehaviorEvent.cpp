@@ -273,13 +273,13 @@ void Event::fn_802D466C() {
  * must not call them after the behaviour is destroyed (the destructor only releases
  * m_cameraMode). */
 void Event::fn_802D41A0() {
-    UnkResourceManager_800122D4 *resources = fn_800122D4();
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_diablon->field_0x84;
     int motion = s_events[m_eventId].m_motion;
     if (motion < 0) {
         return;
     }
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(fn_80012510(resources, key, motion));
+    m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetChunk(key, motion));
     m_cameraMode = fn_80009704(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->field_0xAC = CameraSwitchCallback(boost::bind(&Event::OnSwitch, this, _1));

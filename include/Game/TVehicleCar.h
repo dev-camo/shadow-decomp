@@ -59,13 +59,14 @@ CHECK_SIZEOF(Vehicle::UnkCarTypeEntry_804CDBF0, 0xC);
 
 /* The data of a car type (placeholder name), one per vehicle type 1 to 4 in lbl_804CDAF8. */
 struct VehicleCarTypeData {
-    /* The resource index of the type's motion data (fn_80012608 gives the car's m_motionBase). */
+    /* The resource index of the type's motion data (UnkResourceManager_800122D4::GetMotionId gives
+     * the car's m_motionBase). */
     /* 0x000 */ int m_motionData;
-    /* The resource index of the motion bank (fn_80012684 gives the car's m_motionBanks[0]).
-     * Original bug: it is declared with one element here because the models follow at 0x8, but
-     * Vehicle::TVehicleCar::Initialize reads three, so it also adds the model index and the world
-     * index of m_body[0] to the resource list (USA (GUPE8P) loop at 0x801B8968). This relies on
-     * the compiler laying the members out without checks. */
+    /* The resource index of the motion bank (UnkResourceManager_800122D4::GetPackId gives the car's
+     * m_motionBanks[0]). Original bug: it is declared with one element here because the models
+     * follow at 0x8, but Vehicle::TVehicleCar::Initialize reads three, so it also adds the model
+     * index and the world index of m_body[0] to the resource list (USA (GUPE8P) loop at
+     * 0x801B8968). This relies on the compiler laying the members out without checks. */
     /* 0x004 */ int m_motionBanks[1];
     /* 0x008 */ VehicleCarModelData m_body[3];
     /* Three rows of three parts; the car loads one row (see Vehicle::TVehicleCar::fn_801B90C0). */
@@ -161,9 +162,10 @@ class TVehicleCar : public TVehicleBase {
     /* Loads m_models.m_body[index] from the type's data unless it has a clump: a copy of the
      * resource's clump put in the world of its entry of lbl_8051D208 and, when the model has a
      * motion, a motion control from bank m_models.m_motionBanks[index] set to the motion and an
-     * Unk80015A7C for the two. Unchecked: the resource manager (fn_800122D4) must exist; when the
-     * resource has a clump, its copy (fn_80457090), the world (fn_800593D0) and, for a model with
-     * a motion, the motion control (fn_8041B908) are used without a null check. */
+     * Unk80015A7C for the two. Unchecked: the resource manager
+     * (UnkResourceManager_800122D4::Instance) must exist; when the resource has a clump, its copy
+     * (fn_80457090), the world (fn_800593D0) and, for a model with a motion, the motion control
+     * (fn_8041B908) are used without a null check. */
     void fn_801B8F04(int index);
     /* Calls fn_801B8F04 for each enabled model of the body. */
     void fn_801B8E90();

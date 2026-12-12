@@ -42,7 +42,8 @@ void fn_80168E64(void) {
 
     UnkFileManager_800371D8 *files = fn_800371D8();
     if (files->field_0x4(gadgetPath)) {
-        fn_8001299C(fn_800122D4(), 1, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
+        UnkResourceManager_800122D4::Instance()->Register(
+            1, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
     }
 
     sprintf(effectPath, "stg%04d/stg%04d_fx.one", lbl_8057D6A0.field_0xA8.field_0x0,
@@ -56,7 +57,7 @@ void fn_80168E64(void) {
 
 void fn_80168D68(void) {
     s_stageLaunchInfo.reset();
-    fn_800127F8(fn_800122D4(), 1);
+    UnkResourceManager_800122D4::Instance()->Remove(1);
 }
 
 boost::weak_ptr<EffectElement> fn_80168C48(const Fn8040Vector3 *position,

@@ -39,7 +39,8 @@ Elevator::Elevator(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     ReadOwner(m_owner);
     m_loadedModelIndex = m_params.model;
     m_model = fn_8015F800(1, s_modelFile);
-    m_resource = static_cast<UnkResource_80012700 *>(fn_80012700(fn_800122D4(), 1, s_modelFile));
+    m_resource = static_cast<UnkResource_80012700 *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         fn_8015A794(this);
         m_flags |= 1;

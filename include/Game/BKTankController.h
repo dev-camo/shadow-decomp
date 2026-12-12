@@ -32,9 +32,9 @@ class Controller : public Task {
     virtual ~Controller();
     /* Subtracts dt from the wait time, not below 0, and returns while the byte at 0xC8 of
      * lbl_8057D6A0 is set. Otherwise, by state:
-     * - loading: once fn_80012408 returns 3 for key 1 and fn_80177CF8 returns 1, initialises the
-     *   object, creates the path control, updates it once with the object's character info,
-     *   places the model and goes on to moving;
+     * - loading: once UnkResourceManager_800122D4::GetLoadState returns 3 for key 1 and fn_80177CF8
+     *   returns 1, initialises the object, creates the path control, updates it once with the
+     *   object's character info, places the model and goes on to moving;
      * - moving, while the object pointer is not null and the wait time is not above 0: updates
      *   the path control unless flag 0 is set, then places the model and updates the object. When
      *   the path control reported the end of its path and its NextRoute returns false,

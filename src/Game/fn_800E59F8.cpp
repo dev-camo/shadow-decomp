@@ -20,7 +20,8 @@ ArtWork::Ornament::Ornament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const 
     m_charInfo = fn_8015CD90(0x77, 4);
     field_0x50 = m_params.model;
     m_model = fn_8015F800(1, fileName);
-    m_resource = static_cast<UnkResource_80012700 *>(fn_80012700(fn_800122D4(), 1, fileName));
+    m_resource = static_cast<UnkResource_80012700 *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, fileName));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         fn_8015A7EC(this);
         fn_8015A794(this);
