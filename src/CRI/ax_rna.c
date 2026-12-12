@@ -3,14 +3,9 @@
  * joints.
  *
  * Source from the RE4 GameCube decompilation of the same file. Here the handle's play_cur field
- * (name inferred) remembers the last play offset so that AXRNA_SetPlaySw(1) resumes one block in
- * when playback stopped inside the first block, and stopping does not reset the play position or
- * the ring buffers. AXRNA_SetSrcType, AXRNA_GetPlaySw and AXRNA_GetTransSw are linker-stripped
- * here (the last two are inlined); they are kept so that MWCC lays out .bss and the literals as
- * the original does, together with the stand-in axrna_OrderStandIn for another stripped function.
- *
- * Not yet matching: AXRNA_SetPlaySw differs in 1 word, the addition that forms the voice's end
- * address (the same registers, the two source operands in the other order). */
+ * (name inferred) remembers the last play offset. Stopping playback preserves the play position
+ * and ring buffers. AXRNA_SetSrcType, AXRNA_GetPlaySw and AXRNA_GetTransSw are inlined here.
+ * The linker discards their separate copies and the stand-in axrna_OrderStandIn. */
 #include "CRI/cri_xpt.h"
 #include <string.h>
 #include <dolphin/os.h>
@@ -86,9 +81,10 @@ void axrna_end_trans(u32 req);
 void axrna_update_play(AXRNA rna);
 void axrna_voice_drop(void *p);
 
-/* Matching workaround: as in adx_sugc.c, the pointer is volatile and AXRNA_Init reads it without
- * using the value. */
-static const Char8 *const volatile axrna_build = "\nAXRNA Ver.1.06 Build:Feb 28 2005 15:48:38\n";
+/* Matching workaround: AXRNA_Init reads the build pointer without using the result.
+ * Without volatile MWCC removes the load and its two address instructions (0x68 bytes
+ * instead of 0x74). Revisit if the original build identification macro is found. */
+const Char8 *const volatile axrna_build = "\nAXRNA Ver.1.06 Build:Feb 28 2005 15:48:38\n";
 
 Sint32 axrna_def_src_type = AX_SRC_TYPE_LINEAR;
 Sint32 axrna_pan_tbl[2 * AXRNA_PAN_MAX + 1] = {
@@ -427,7 +423,9 @@ void axrna_update_play(AXRNA rna) {
     if (vpb == NULL) {
         return;
     }
-    /* currentAddressHi and currentAddressLo are read as one word (a single lwz in the original) */
+    /* The original reads the two address halves with a single lwz at AXVPB + 0x1B2.
+     * This assumes big-endian layout and MWCC's handling of an aliased, halfword-aligned
+     * word load. */
     cur = *(Sint32 *)&vpb->pb.addr.currentAddressHi - rna->buf[nch - 1];
     rna->play_cur = cur;
     axrna_update_hist[axrna_update_pos++] = cur;
@@ -491,11 +489,14 @@ Sint32 AXRNA_GetNumData(AXRNA rna) {
     return n;
 }
 
-/* 1: points every voice at its ARAM ring (PCM16, looping over the whole buffer) and runs it;
- * 0: stops the voices. */
+/* Switching on starts each available voice on its PCM16 ring. Switching off stops the voices.
+ * A non-null handle must be live with 0 <= nch <= maxnch <= AXRNA_MAX_NCH. For playback,
+ * each voice needs its 0x1000-sample ring. The base plus the size must fit in Sint32.
+ * AX uses sample addresses and includes the final sample in the loop. */
 void AXRNA_SetPlaySw(AXRNA rna, Sint32 sw) {
     AXPBADDR addr;
-    Sint32 last;
+    Sint32 size;
+    Sint32 end;
     Sint32 loop;
     Sint32 cur;
     Sint32 i;
@@ -509,7 +510,7 @@ void AXRNA_SetPlaySw(AXRNA rna, Sint32 sw) {
     }
     GCRNA_LockCs();
     if (sw == 1) {
-        /* resume one block in when playback last stopped inside the first block */
+        /* For valid offsets, resume at the second block for 1 through 0x800 inclusive. */
         if (rna->play_cur == 0 || rna->play_cur > 0x800) {
             start = 0;
         } else {
@@ -517,16 +518,16 @@ void AXRNA_SetPlaySw(AXRNA rna, Sint32 sw) {
         }
         for (i = 0; i < rna->nch; i++) {
             if (rna->voice[i] != NULL) {
-                last = rna->bufsize - 1;
+                size = rna->bufsize;
                 loop = rna->buf[i];
                 cur = rna->buf[i] + start;
                 addr.loopFlag = 1;
                 addr.format = AX_PB_FORMAT_PCM16;
                 addr.loopAddressHi = loop >> 16;
                 addr.loopAddressLo = loop;
-                last += loop;
-                addr.endAddressHi = last >> 16;
-                addr.endAddressLo = last;
+                end = loop + size - 1;
+                addr.endAddressHi = end >> 16;
+                addr.endAddressLo = end;
                 addr.currentAddressHi = cur >> 16;
                 addr.currentAddressLo = cur;
                 AXSetVoiceAddr(rna->voice[i], &addr);
