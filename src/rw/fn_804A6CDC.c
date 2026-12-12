@@ -181,15 +181,19 @@ static inline void MTNbtListTriangle16(MTNbtTriangle *triangle, RwUInt8 *indices
     MTNBTSETTRIANGLE(triangle, v0, v1, v2, positions, normals, texCoords);
 }
 
+// clang-format off
 /* Restores GQR5 (name inferred). Moving to and from a GQR has no C form, hence the asm */
 static inline void MTSetGQR5(RwUInt32 value) {
     register RwUInt32 gqr;
 
+    // clang-format off
     asm {
         lwz gqr, value
         mtspr GQR5, gqr
     }
+    // clang-format on
 }
+// clang-format on
 
 /* The display list walk of fn_804A6F8C for a normal component type: each primitive's vertices
  * whose binormal is still marked unbuilt are built, with the triangles set up by setTriangle16 for
@@ -288,6 +292,7 @@ void fn_804A6F8C(RpGameCubeInstanceData *instance, RpGameCubeDisplayList *displa
         positionGqr = normalGqr = texCoordGqr = 0;
     }
 
+    // clang-format off
     asm {
         mfspr gqr, GQR5
         stw gqr, savedGqr5
@@ -295,6 +300,7 @@ void fn_804A6F8C(RpGameCubeInstanceData *instance, RpGameCubeDisplayList *displa
         mtspr GQR6, normalGqr
         mtspr GQR7, texCoordGqr
     }
+    // clang-format on
 
     data = displayList->data;
     offset = 0;

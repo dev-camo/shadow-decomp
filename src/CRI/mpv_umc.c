@@ -203,6 +203,7 @@ void MPVUMC_PpicSkipped(MPV mpv, Sint32 n) {
 /* Averages the two predictions (wk->work, wk->work2) of the macroblock, adds the IDCT blocks
  * (wk->buf0) of the blocks coded in cbp and stores the six blocks through ob. */
 void mpvumc_BiMakeMb(MPVMC_WORK *wk, MPVCMC_OUTBLK *ob, Sint32 cbp) {
+    // clang-format off
     asm {
         lis r6, mpvumc_one@ha
         lwz r8, MPVMC_WORK.buf0(r3)
@@ -467,11 +468,13 @@ L08:
         cmpwi r10, 0x6
         blt L00
     }
+    // clang-format on
 }
 
 /* Adds the IDCT blocks (wk->buf0) of the blocks coded in cbp to the prediction (wk->work) and
  * stores the six blocks through ob. */
 void mpvumc_OneMakeMb(MPVMC_WORK *wk, MPVCMC_OUTBLK *ob, Sint32 cbp) {
+    // clang-format off
     asm {
         lwz r6, MPVMC_WORK.buf0(r3)
         addi r7, r4, MPVCMC_OUTBLK.oi
@@ -640,6 +643,7 @@ L16:
         cmpwi r9, 0x6
         blt L09
     }
+    // clang-format on
 }
 
 /* One reference's prediction of the current macroblock into dst (two 8x8 chroma blocks, then the
@@ -766,6 +770,7 @@ void MPVUMC_Forward(MPV mpv) {
 /* Stores the six IDCT blocks of an intra macroblock through ob as 8-bit pixels (GQR3: signed
  * 16-bit loads, saturating unsigned 8-bit stores); clip is not read. */
 void mpvumc_OutputIntra6blk(Sint16 *blk, MPVCMC_OUTBLK *ob, Uint8 *clip) {
+    // clang-format off
     asm {
         addi r4, r4, MPVCMC_OUTBLK.oi
             /* Matching workaround: addi, not li (the same encoding). With li MWCC schedules the
@@ -869,6 +874,7 @@ L21:
         subic. r5, r5, 0x1
         bgt L17
     }
+    // clang-format on
 }
 
 /* Intra macroblock: the IDCT output stored into the output frame. */
@@ -896,6 +902,7 @@ void MPVUMC_Intra(MPV mpv) {
 /* GQR4: unsigned 8-bit loads and stores; GQR3: signed 16-bit loads, unsigned 8-bit stores; GQR5:
  * as GQR3 with scale -1 (loads doubled, stores halved). */
 void MPVUMC_SetGqr(void) {
+    // clang-format off
     asm {
         li r0, 0x4
         oris r0, r0, 0x4
@@ -907,6 +914,7 @@ void MPVUMC_SetGqr(void) {
         oris r0, r0, 0x3f07
         mtspr GQR5, r0
     }
+    // clang-format on
 }
 
 /* Nothing to do at the end of a frame. */

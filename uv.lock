@@ -59,6 +59,34 @@ wheels = [
 ]
 
 [[package]]
+name = "cppcheck"
+version = "1.5.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "importlib-metadata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b1/bd/537dcdf2e53eb22f2c05a84d732d3d6cfd40f9b56a0a23f5628335cd70a3/cppcheck-1.5.3.tar.gz", hash = "sha256:cf0787a401813531e927a7f2afb3910b654442f3dd54d1205456ec0ba062503f", size = 39930, upload-time = "2026-10-07T16:22:59.17Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/da/16/c9224732488df77734acb2e8a9755391a5a386dd47c036966850c5e181c3/cppcheck-1.5.3-py3-none-macosx_10_9_x86_64.whl", hash = "sha256:7a75cd73ff6b823cca4238da27a78b425d8ffb13f9b1fc39d53a64cc933f759d", size = 3310157, upload-time = "2026-10-07T16:22:34.885Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/e8/d91572531fa4c03c143de70100f85209a168bb90fee15cea534c80d04385/cppcheck-1.5.3-py3-none-macosx_11_0_arm64.whl", hash = "sha256:2fcd4720d01c949bfad00ddddb2c87d70756e713c366ff9dd815e32d4c71169c", size = 3148526, upload-time = "2026-10-07T16:22:36.52Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/bc/4abd1c196fc4c91b5e701f7a7359e8022a936eeba2f8bb99e76411857fec/cppcheck-1.5.3-py3-none-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:253482b2cb427b518371e31a1148f16a6362c67699999c94b3f952d0b5657bad", size = 3252818, upload-time = "2026-10-07T16:22:37.724Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/90/36f3d0e80ec2600ca594498f540e0ed1f3a83bf369b9fba3aef99682e9dd/cppcheck-1.5.3-py3-none-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:3562075b4a625dca02b08166b7634f5ec0c9fc816e4bc932dede143f8bd21b0b", size = 3701140, upload-time = "2026-10-07T16:22:39.039Z" },
+    { url = "https://files.pythonhosted.org/packages/de/a6/8cb25d953d8ed40eb72dac1755098ca3026626483feac5324a2f9d8d66e3/cppcheck-1.5.3-py3-none-manylinux_2_26_s390x.manylinux_2_28_s390x.whl", hash = "sha256:2c39ef8ab8acb99cff4c0a33a7d41a3fd10d1266a36149a7f1780935857d3c82", size = 3509149, upload-time = "2026-10-07T16:22:40.547Z" },
+    { url = "https://files.pythonhosted.org/packages/86/02/8026e50435c22b8b5356c898f73ee3659af3f8ccdf758198c3d39d4b6617/cppcheck-1.5.3-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:89b1dd4ce004ae4cbd4d4479ef1ad3013cc32002715b78e2f6b30b9092707ed5", size = 3595614, upload-time = "2026-10-07T16:22:41.774Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/b0/9b9eced6cd2cd443fa93608f907dbce6a268303c457b1c60a9d0b9f4f0d5/cppcheck-1.5.3-py3-none-manylinux_2_28_i686.whl", hash = "sha256:a0d04cf7427e97c2ee37f934edfc3b2ab690fdc87e6a34105a886b7246b24a9c", size = 3857044, upload-time = "2026-10-07T16:22:43.285Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/75/2df67f19fb2806e2735b0a4d209d15551ae4aa81f854fe5a331ca932c8d8/cppcheck-1.5.3-py3-none-manylinux_2_31_armv7l.whl", hash = "sha256:74a18d64c083ee1c6ef82f725ec6bb32d14ebf043a8a76f11b8fec7056627314", size = 3118341, upload-time = "2026-10-07T16:22:44.556Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/18/83f39c7017afd2b59ffca00180a34cd56b1f5c43c70d3e875ae268dda304/cppcheck-1.5.3-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:ad96d85d70680d423f8865a6e373d8bd043d8413605dc1ff8d2bae13aa04daa8", size = 4382691, upload-time = "2026-10-07T16:22:46.572Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/cb/2b5efdf2ebc77486bcb3550c71e13ed3b76aed71ee6288a57eb20e5a7df0/cppcheck-1.5.3-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:1981a244773b2d4e80553b7d27d2e99fcb7e87d3c46559cf19200a69f62d9413", size = 4050030, upload-time = "2026-10-07T16:22:47.989Z" },
+    { url = "https://files.pythonhosted.org/packages/46/16/dd3e09a195e93ddc524c9b5848eb3de38030fc5a05d802b26f30cc0b8402/cppcheck-1.5.3-py3-none-musllinux_1_2_i686.whl", hash = "sha256:90eda7df19e832dcb45f1d7a74b16450e52f59503a83648ccbc98fd2b21dcb6e", size = 5099260, upload-time = "2026-10-07T16:22:49.269Z" },
+    { url = "https://files.pythonhosted.org/packages/86/15/61409e949a20b5e5764e63b53056387c2e7eaa714c8da67ae5d7a97fa9ed/cppcheck-1.5.3-py3-none-musllinux_1_2_ppc64le.whl", hash = "sha256:df9c7aef139516605fc61c5c5d033c979b5ae80c1878d60bb277afc1b8516c25", size = 4894269, upload-time = "2026-10-07T16:22:50.779Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/88/2656907e6c388d6af272299434b640a1a8ad6b207aada94ee9fb5e07a6e5/cppcheck-1.5.3-py3-none-musllinux_1_2_s390x.whl", hash = "sha256:622fd3390242e1216753dea49739ae5e095dc28b961127c08237e15b8fbd9c6e", size = 4759391, upload-time = "2026-10-07T16:22:52.208Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/38/61a2f127174d4739ed038bd09e7b7a56f58a5c9e2dddb412649858469302/cppcheck-1.5.3-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:eaee4fe4aae463693479a58058554b72f0b0a0be780d9ab99799e214110a5ab9", size = 4742016, upload-time = "2026-10-07T16:22:53.755Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/05/3f18c60e6cfd0362086f646da63f5b2aa0cb69b452b635e3f7dd6ac43f5f/cppcheck-1.5.3-py3-none-win32.whl", hash = "sha256:020c6bd069e57439b214e140a839e9a6841ff98a3b427888fd0805086ea02efe", size = 2621988, upload-time = "2026-10-07T16:22:55.597Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/f5/aaa607a42581ccc7eb8b5258912955f9c1dc2c503252c1c956de0f3b94da/cppcheck-1.5.3-py3-none-win_amd64.whl", hash = "sha256:d1e277ace29c3288b7f74600d44b82b1a42681f3c03a73c7c3450545730b4799", size = 2882642, upload-time = "2026-10-07T16:22:56.896Z" },
+    { url = "https://files.pythonhosted.org/packages/22/a6/1ce212ac0a20947c493c9cf91eb911be15ea83ec7160381371558a32e968/cppcheck-1.5.3-py3-none-win_arm64.whl", hash = "sha256:8074c014dd3b0f3d46577147d09869edcde02b6a8290a550ffb34179f76072d7", size = 2710486, upload-time = "2026-10-07T16:22:58.132Z" },
+]
+
+[[package]]
 name = "cpplint"
 version = "2.0.2"
 source = { registry = "https://pypi.org/simple" }
@@ -91,6 +119,19 @@ wheels = [
 ]
 
 [[package]]
+name = "importlib-metadata"
+version = "10.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lazy-importer", marker = "python_full_version < '3.15'" },
+    { name = "zipp" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a6/91/0ef39e4ef4407de276289a3759977ac3a8cc546f59c55d725750eae3f41b/importlib_metadata-10.2.0.tar.gz", hash = "sha256:9413a2029fd9ca5669d27f1386071bbfe3c7ebca0545692ec975088241fe1d79", size = 72457, upload-time = "2026-11-09T19:09:10.915Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7f/61/0c0fae37eb561d8fddb788cbae0f227051628d70d67498a8a116c1f547d7/importlib_metadata-10.2.0-py3-none-any.whl", hash = "sha256:c7a4bf1c7479601f6b8e437cfc14f4f77028ba62a8f34ae95cd93d9774dfba51", size = 34109, upload-time = "2026-11-09T19:09:09.942Z" },
+]
+
+[[package]]
 name = "jpype1"
 version = "1.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -108,6 +149,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/c2/06/e9b4c867381b0c2573e5080464586b4956de9e3b0c1f40c551f17d1052c9/jpype1-1.7.1-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:906381e076b2dbbbbef830a7d1be7bdde4f35e59c3c058e40f1e4a36024bcde5", size = 409453, upload-time = "2026-05-06T23:54:54.866Z" },
     { url = "https://files.pythonhosted.org/packages/2f/43/c3cb7b6c82d9f901c1316d25016d18bfad0381eb55cfc960b7f999a42ef3/jpype1-1.7.1-cp314-cp314t-manylinux_2_24_i686.manylinux_2_28_i686.whl", hash = "sha256:7bef4ac17e0b0dbb96ee6afbd8878a5fa85353e3eb3eba4fe86e1df3dd62eb1b", size = 455217, upload-time = "2026-05-06T23:54:57.552Z" },
     { url = "https://files.pythonhosted.org/packages/9f/87/f5b46e288dc3a0c7c6fb02e00f68a621035fa03cac3b6b489effd4170b13/jpype1-1.7.1-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b230c9475525b29114e6396b864c154f02f7cb041f2ac6bde006ed569e579aea", size = 439454, upload-time = "2026-05-06T23:54:59.609Z" },
+]
+
+[[package]]
+name = "lazy-importer"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d9/23/d2c8308466a6831043ac3518e480c2e1a06b21a13e0a8f6542ab29cf592a/lazy_importer-0.1.0.tar.gz", hash = "sha256:b2e296716ce015c0cd80e57b940e52727c5b934b34b8656d5ce06bdd0ee5fbdd", size = 84008, upload-time = "2026-10-20T00:36:58.369Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/28/7ded071d0975dcc6d5d106ffbf7b3ca420f7caa3b8a235fa604b6e37032a/lazy_importer-0.1.0-py3-none-any.whl", hash = "sha256:bd93fab7bef18e842eea02b839410954d37889140dc64ca4d9680aec6880c739", size = 12580, upload-time = "2026-10-20T00:36:57.176Z" },
 ]
 
 [[package]]
@@ -257,6 +307,7 @@ decomp = [
 dev = [
     { name = "black" },
     { name = "clang-format" },
+    { name = "cppcheck" },
     { name = "cpplint" },
     { name = "flake8" },
 ]
@@ -272,7 +323,8 @@ decomp = [
 ]
 dev = [
     { name = "black", specifier = ">=26.10.0" },
-    { name = "clang-format", specifier = ">=23.1.3" },
+    { name = "clang-format", specifier = "==23.1.3" },
+    { name = "cppcheck", specifier = ">=1.5.3" },
     { name = "cpplint", specifier = ">=2.0.2" },
     { name = "flake8", specifier = ">=7.4.1" },
 ]
@@ -284,4 +336,13 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "zipp"
+version = "4.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/18/05/ba1458dee0ac485b2a01071c1b88f5199fe878a485df482e10e1ef2205cc/zipp-4.1.2.tar.gz", hash = "sha256:cf474b90b07ea932637e17c6b9479de2b2882900b0d311bdaf4f5c000a15a97f", size = 27864, upload-time = "2026-10-21T18:57:04.743Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b8/44/7bd2007260da11cccca29ba2d4c345f1287aa663db38ee7cefeabf6386a5/zipp-4.1.2-py3-none-any.whl", hash = "sha256:b30cb6cd253122169c47de245ca24a86bac2a5d3802ba15bf7ba6414eb9e144d", size = 10581, upload-time = "2026-10-21T18:57:03.79Z" },
 ]

@@ -1,0 +1,89 @@
+# Project-wide cppcheck suppressions, read by tools/lint.py.
+# One per line: <id>[:<file>[:<line>]]. Globs work in the file part.
+# Prefer an inline `// cppcheck-suppress <id>` above the line where you can,
+# especially for bugs in the original game that must be kept to match.
+
+# Class layout and constructors must match the original binary. Members can't
+# be added or initialized just to satisfy a checker.
+uninitMemberVar
+uninitDerivedMemberVar
+duplInheritedMember
+noCopyConstructor
+noOperatorEq
+noDestructor
+operatorEqVarError
+
+# C-style casts, punned pointers and fixed hardware addresses are normal here.
+dangerousTypeCast
+invalidPointerCast
+intToPointerCast
+
+# `(void)0` from disabled assert/debug macros.
+constStatement
+
+# Matched code sometimes falls off the end of a non-void function, and asm
+# functions return through registers.
+missingReturn
+
+# cppcheck can't parse every compiler extension and macro trick. Report these
+# as setup problems with --enable=information instead of failing the check.
+syntaxError
+unknownMacro
+internalAstError
+preprocessorErrorDirective
+
+# The same name can be defined per game version or per module.
+ctuOneDefinitionRuleViolation
+
+# Findings not yet reviewed (#1865), one line per check and file. Remove a file's
+# lines once each of its findings is fixed, or kept with an inline suppression
+# that says why. New code is checked in full.
+ctunullpointer:src/CRI/mwsfdcre.c
+ctunullpointer:src/rw/fn_80458CF8.c
+identicalConditionAfterEarlyExit:src/CRI/mfci.c
+identicalInnerCondition:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
+identicalInnerCondition:src/PowerPC_EABI_Support/MetroTRK/notify.c
+invalidPrintfArgType_sint:src/dolphin/OSExec.c
+invalidPrintfArgType_uint:src/CRI/mwsfdlib.c
+invalidPrintfArgType_uint:src/CRI/mwsfdply.c
+memsetClassFloat:src/Game/fn_80416198.cpp
+nullPointer:src/Game/fn_8042A2D8.cpp
+nullPointer:src/rw/fn_80487914.c
+nullPointerArithmetic:src/Game/fn_80411714.c
+nullPointerArithmeticRedundantCheck:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
+nullPointerRedundantCheck:src/CRI/adx_lsc.c
+nullPointerRedundantCheck:src/CRI/cri_cvfs.c
+nullPointerRedundantCheck:src/CRI/mwsfdcre.c
+nullPointerRedundantCheck:src/Game/fn_804211CC.c
+nullPointerRedundantCheck:src/Game/fn_8043E2B4.c
+nullPointerRedundantCheck:src/dolphin/OSAlarm.c
+nullPointerRedundantCheck:src/rw/fn_80446A04.c
+nullPointerRedundantCheck:src/rw/fn_80458CF8.c
+oppositeInnerCondition:src/rw/fn_8045A760.c
+returnDanglingLifetime:src/dolphin/OSFont.c
+shiftNegative:src/rw/fn_8049F3F8.c
+shiftNegativeLHS:src/CRI/mpv_cdec.c
+shiftNegativeLHS:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c
+shiftNegativeLHS:src/dolphin/DebuggerDriver.c
+shiftNegativeLHS:src/dolphin/GXMisc.c
+shiftTooManyBitsSigned:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c
+shiftTooManyBitsSigned:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_fmod.c
+shiftTooManyBitsSigned:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_pow.c
+shiftTooManyBitsSigned:src/dolphin/AXVPB.c
+shiftTooManyBitsSigned:src/dolphin/CARDUnlock.c
+shiftTooManyBitsSigned:src/dolphin/OSThread.c
+shiftTooManyBitsSigned:src/dolphin/SIBios.c
+shiftTooManyBitsSigned:src/dolphin/vi.c
+shiftTooManyBitsSigned:src/rw/fn_8047B720.c
+shiftTooManyBitsSigned:src/rw/fn_804842C8.c
+uninitStructMember:src/rw/fn_80445CF4.c
+uninitStructMember:src/rw/fn_804A2C90.c
+uninitvar:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c
+uninitvar:src/PowerPC_EABI_Support/MetroTRK/support.c
+uninitvar:src/dolphin/DebuggerDriver.c
+uninitvar:src/rw/fn_80440410.c
+uninitvar:src/rw/fn_80445CF4.c
+uninitvar:src/rw/fn_80483AFC.c
+uninitvar:src/rw/fn_80487914.c
+uninitvar:src/rw/fn_80489B2C.c
+uninitvar:src/rw/fn_804A2C90.c

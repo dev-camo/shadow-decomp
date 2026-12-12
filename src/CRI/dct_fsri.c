@@ -63,6 +63,7 @@ void DCT_FsriTransCore(DCT_PA *pa, Sint32 cbp) {
 
     work = pa->work;
     p = B0TableOrg;
+    // clang-format off
     asm {
         psq_lu c1, 0x0(p), 0, 0
         psq_lu c2, 0x8(p), 0, 0
@@ -71,6 +72,7 @@ void DCT_FsriTransCore(DCT_PA *pa, Sint32 cbp) {
         psq_lu c5, 0x8(p), 0, 0
         psq_lu c6, 0x8(p), 0, 0
     }
+    // clang-format on
     blk = pa->blk;
     tbl = pa->tbl;
     for (i = 0; i < 6; i++) {
@@ -91,6 +93,7 @@ void DCT_FsriTransCore(DCT_PA *pa, Sint32 cbp) {
                 }
             } else {
                 o = tbl[0];
+                // clang-format off
                 asm {
         subi src, blk, 0x8
         subi dst, work, 0x8
@@ -233,6 +236,7 @@ col_loop:
         b col_loop
     done:
                 }
+                // clang-format on
             }
         }
         cbp <<= 1;
@@ -284,11 +288,13 @@ void DCT_FsriTrans6Blk(DCT_PA *pa) {
 
 /* Sets GQR7 to signed 16-bit loads and stores, scale 0 (the column pass stores through it). */
 void DCT_FsriSetGqr(void) {
+    // clang-format off
     asm {
         li r0, 0x7
         oris r0, r0, 0x7
         mtspr GQR7, r0
     }
+    // clang-format on
 }
 
 /* Fills PreIDCT: row Idx(n) holds the double-precision reference IDCT of a block whose only

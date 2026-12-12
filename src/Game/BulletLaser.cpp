@@ -196,7 +196,8 @@ Laser::~Laser() {
  * with their alignment). .data has the original's size and bytes; the linker resolves its five
  * weak vtables to earlier copies and keeps the bytes in place. Linked in place of the original,
  * the unit's sections differ from the USA DOL only in those three words. */
-inline UnkBulletMotion_80052390 UnkMotionCallback_80051EB4::Call(const UnkLaserHit_80220F14 &hit) const {
+inline UnkBulletMotion_80052390
+UnkMotionCallback_80051EB4::Call(const UnkLaserHit_80220F14 &hit) const {
     if (function.empty()) {
         return UnkBulletMotion_80052390();
     }
@@ -233,8 +234,7 @@ void Laser::Update(float dt) {
                 /* The reflection is exact only for a unit normal; nothing normalises the hit's
                  * normal here. */
                 const Fn8040Vector3 &normal = hit.field_0xC;
-                next.velocity =
-                    m_motion.velocity - normal * Dot(m_motion.velocity, normal) * 2.0f;
+                next.velocity = m_motion.velocity - normal * Dot(m_motion.velocity, normal) * 2.0f;
             }
 
             m_motion = next;
@@ -281,10 +281,9 @@ void Laser::PlayHitEffect(const UnkResult_80051B58 &hit) {
 void Laser::StartAttack() {
     const LaserTypeInfo &info = s_types[m_type];
 
-    m_attack = fn_8005A300(field_0x28, m_owner,
-                           AttackCallback(boost::bind(&Laser::OnAttackCallback0, this, _1)),
-                           AttackCallback(boost::bind(&Laser::OnAttackCallback1, this, _1)),
-                           info.field_0x0);
+    m_attack = fn_8005A300(
+        field_0x28, m_owner, AttackCallback(boost::bind(&Laser::OnAttackCallback0, this, _1)),
+        AttackCallback(boost::bind(&Laser::OnAttackCallback1, this, _1)), info.field_0x0);
 }
 
 void Laser::StartEffect(int id) {

@@ -249,12 +249,14 @@ void fn_8044D554(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *dst
         params.positionSize = 4;
     }
 
+    // clang-format off
     asm {
         mfspr oldGqr5, GQR5
         stw oldGqr5, savedGqr5
         mtspr GQR5, gqr5
         mtspr GQR6, gqr6
     }
+    // clang-format on
 
     switch (skin->maxNumWeightsForVertex) {
     case 1:
@@ -276,10 +278,12 @@ void fn_8044D554(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *dst
         break;
     }
 
+    // clang-format off
     asm {
         lwz oldGqr5, savedGqr5
         mtspr GQR5, oldGqr5
     }
+    // clang-format on
 
     DCFlushRange(dstPositions, (numVertices * (params.positionSize * 3) + 31) & ~31);
     GXInvalidateVtxCache();
@@ -324,6 +328,7 @@ void fn_8044D6E8(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *src
         params.nbtSize = 0;
     }
 
+    // clang-format off
     asm {
         mfspr oldGqr5, GQR5
         stw oldGqr5, savedGqr5
@@ -331,6 +336,7 @@ void fn_8044D6E8(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *src
         mtspr GQR6, gqr6
         mtspr GQR7, gqr7
     }
+    // clang-format on
 
     switch (skin->maxNumWeightsForVertex) {
     case 1:
@@ -351,10 +357,12 @@ void fn_8044D6E8(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *src
         break;
     }
 
+    // clang-format off
     asm {
         lwz oldGqr5, savedGqr5
         mtspr GQR5, oldGqr5
     }
+    // clang-format on
 
     size = (numVertices * (params.positionSize * 3) + 31) & ~31;
     size += numVertices * (params.nbtSize + params.normalSize * 3);

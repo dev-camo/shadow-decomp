@@ -119,7 +119,6 @@ namespace boost {
  * The game ignores the error: callers go on after it returns (fn_801C778C's bad_alloc at USA
  * (GUPE8P) 0x801C7800). Defined last here so that it is emitted first, at USA 0x801EC2B4,
  * directly before this file's other code; a file of its own would have the same layout. */
-void throw_exception(std::exception const &) {
-}
+void throw_exception(std::exception const &) {}
 
 } // namespace boost

@@ -15,9 +15,11 @@ void __fini_cpp_exceptions(void) {
 // The original init passes the caller's TOC from r2 as the second argument.
 static inline char *get_toc(void) {
     register char *toc;
+    // clang-format off
     asm {
         mr toc, r2
     }
+    // clang-format on
     return toc;
 }
 

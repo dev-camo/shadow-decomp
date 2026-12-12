@@ -255,6 +255,7 @@ void MPVMC08_OneRef1p_TuneC(MPVMC *mc) {
     case 0: {
         register Sint32 st;
 
+        // clang-format off
         asm {
         lwz st, MPVMC.stride(r3)
         mr r8, s
@@ -276,6 +277,7 @@ void MPVMC08_OneRef1p_TuneC(MPVMC *mc) {
         stfd f6, 0x30(r3)
         stfd f7, 0x38(r3)
         }
+        // clang-format on
         break;
     }
     case 4: {
@@ -283,6 +285,7 @@ void MPVMC08_OneRef1p_TuneC(MPVMC *mc) {
         register Uint8 *p;
         register Uint32 w;
 
+        // clang-format off
         asm {
         lwz st, MPVMC.stride(r3)
         mr p, s
@@ -320,6 +323,7 @@ void MPVMC08_OneRef1p_TuneC(MPVMC *mc) {
         stw r7, 0x38(r3)
         stw r8, 0x3c(r3)
         }
+        // clang-format on
         break;
     }
     case 2:
@@ -327,6 +331,7 @@ void MPVMC08_OneRef1p_TuneC(MPVMC *mc) {
         register Uint32 t0;
         register Uint32 st;
 
+        // clang-format off
         asm {
         lwz st, MPVMC.stride(r3)
         mr r6, s
@@ -378,6 +383,7 @@ row_pair:
         addi s, s, 0x20
         bdnz row_pair
         }
+        // clang-format on
         break;
     }
     case 1:
@@ -385,6 +391,7 @@ row_pair:
         register Sint32 st;
         register Uint32 *d;
 
+        // clang-format off
         asm {
         lwz st, MPVMC.stride(r3)
         subi s, s, 0x1
@@ -462,6 +469,7 @@ row_pair:
         stw r9, 0x38(d)
         stw r10, 0x3c(d)
         }
+        // clang-format on
         break;
     }
     case 3:
@@ -469,6 +477,7 @@ row_pair:
         register Sint32 st;
         register Uint32 *d;
 
+        // clang-format off
         asm {
         lwz st, MPVMC.stride(r3)
         subi s, s, 0x3
@@ -555,6 +564,7 @@ row_pair:
         stw r11, 0x3c(d)
 
         }
+        // clang-format on
         break;
     }
     }
