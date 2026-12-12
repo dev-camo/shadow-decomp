@@ -2356,16 +2356,16 @@ config.libs = [
             # Relocatable-object comparison: 13 of the 14 functions have identical words and
             # relocation targets, and the data matches once the linker-discarded copies are set
             # aside (std::sqrt, sqrtf with its two weak locals and three literals, the scaled-vector
-            # operator*, shared_ptr::operator-> and the bit-flag Set and Reset); .rodata is 0x3F
-            # bytes against 0x40 (alignment padding), and the compiled .sdata2 is writable (WA)
-            # where the original's is allocatable only (A). fn_802EB0C4 is 183 words against 182:
-            # by position 131 of the 182 paired words differ and 1 word is source-only, with the
-            # same relocation targets in the same order. In the facing test the original and this
-            # build both normalise into r1+0x44, build the facing vector at r1+0x50 and pass
-            # r1+0x50 and r1+0x44 to fn_8040CF90 directly. The original loads the player pointer
-            # into r4 after the call of fn_8040CEE8 and saves only r31. This build loads it into
-            # r30 before that call (lwz r30,4(r31); stmw/lmw r30) and passes it from there (mr
-            # r4,r30).
+            # operator*, shared_ptr::operator->, Fn8040Vector3's copy constructor and the bit-flag
+            # Set and Reset); .rodata is 0x3F bytes against 0x40 (alignment padding), and the
+            # compiled .sdata2 is writable (WA) where the original's is allocatable only (A).
+            # fn_802EB0C4 is 183 words against 182: by position 131 of the 182 paired words differ
+            # and 1 word is source-only, with the same relocation targets in the same order. In the
+            # facing test the original and this build both normalise into r1+0x44, build the facing
+            # vector at r1+0x50 and pass r1+0x50 and r1+0x44 to fn_8040CF90 directly. The original
+            # loads the player pointer into r4 after the call of fn_8040CEE8 and saves only r31.
+            # This build loads it into r30 before that call (lwz r30,4(r31); stmw/lmw r30) and
+            # passes it from there (mr r4,r30).
             # Normal builds link the original object.
             Object(NonMatching, "Game/Super.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
@@ -3449,7 +3449,7 @@ config.libs = [
             # destructor, the 56-byte reference-copy constructor, counted-reference Assign,
             # CMemoryAlloc::FreeObject and four bit-flag members. Weak CScene holder/CFunctorBase
             # destructors and their tables are also emitted, with CBase, holder and CFunctorBase
-            # type records. Source .rodata is 867 bytes versus 1264 native bytes; .data is 412
+            # type records. Source .rodata is 1219 bytes versus 1264 native bytes; .data is 532
             # versus 248. The object comparison still matches 96 data bytes. Normal links use the
             # original object.
             Object(NonMatching, "Game/Gong.cpp", cflags=cflags_game_cpp),
@@ -3571,8 +3571,8 @@ config.libs = [
             #   this object's local copy of std::swap<boost::detail::function::any_pointer> (an
             #   inline template in this build's <utility>) where the original calls the shared
             #   copy at 0x80019164.
-            # Data, compared object by object with the 101 compiled copies that are absent from the
-            # original split set aside (74 weak and 1 local functions, 4 weak vtables, 8 .rodata, 6
+            # Data, compared object by object with the 102 compiled copies that are absent from the
+            # original split set aside (74 weak and 2 local functions, 4 weak vtables, 8 .rodata, 6
             # .sdata and 8 .sbss locals): every original object matches in bytes and relocation
             # targets. Without those copies the compiled .rodata, .data, .sdata and .sbss are 0x543,
             # 0x20C, 0xA4 and 0x3D bytes and end without the original's section-end alignment
@@ -3769,7 +3769,7 @@ config.libs = [
             #   targets differ) and the 12-word function has no counterpart.
             # Both map destruction groups follow the other common functions just before the
             # static initializer. All 103 functions common to the two objects keep their relative
-            # order. The source's extra definitions comprise 62 weak and 2 local functions, 3 weak
+            # order. The source's extra definitions comprise 62 weak and 3 local functions, 3 weak
             # vtables in .data (zero-filled gaps in the original), 8 .rodata, 7 .sdata and 9 .sbss
             # locals. The swap at USA 0x801180F4 calls the same std::swap<any_pointer> as the
             # original. The compiled .bss and .sdata2 are 0x7C and 0x1C bytes, each four bytes
@@ -3789,7 +3789,7 @@ config.libs = [
             # contents with the 102 compiled symbols absent from the original split set aside (30
             # local, 72 weak), matches in .rodata, .data (the original has zero-filled words where
             # the compiled object holds five weak vtables), .sdata, .sbss and .sdata2. The compiled
-            # .rodata, .sdata and .sbss (0x354, 0x84 and 0x3D bytes; 0x22F, 0x44 and 0x1D without
+            # .rodata, .sdata and .sbss (0x378, 0x84 and 0x3D bytes; 0x22F, 0x44 and 0x1D without
             # the set-aside symbols) end without the original's section-end alignment (0x230, 0x48
             # and 0x20), and the compiled .sdata2 is writable and allocatable (WA, 0x3) where the
             # original's is allocatable (A, 0x2).

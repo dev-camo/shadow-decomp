@@ -19,9 +19,11 @@
  * Under the game's inline settings (noauto, level 1, deferred) MWCC expands in-class members of
  * this size at their calls, while members of a class template defined outside the class stay out
  * of line as weak copies, emitted after the file's own functions in declaration order. The
- * original places the copy constructor before SetCameraDataManager::Clear, as it does the
- * UnkCameraModeParams_8000EBB0 copy constructor (not a template) just before it; this build
- * emits both later. Revisit if a file with two different instances, or the original class,
+ * original places the copy constructor before SetCameraDataManager::Clear, just after the
+ * UnkCameraModeParams_8000EBB0 copy constructor (not a template). This build emits the flag copy
+ * constructor after that file's own functions instead, and does not emit the
+ * UnkCameraModeParams_8000EBB0 copy constructor at all: it is declared out of line, so the file
+ * calls it externally. Revisit if a file with two different instances, or the original class,
  * turns up. */
 template <class T> class UnkBitFlagWord {
   public:
