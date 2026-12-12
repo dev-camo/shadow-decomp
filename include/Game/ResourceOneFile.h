@@ -8,11 +8,17 @@
 struct UnkResourceOneFileRecord;
 class UnkFile_8004CFB0;
 
-/* Class names come from RTTI. Resource's vtable has the destructor and 14 pure virtual
- * functions (0x8051C65C in USA, GUPE8P); ResourceOneFile and ResourceOneFileReq override them all.
- * The slot names are placeholders. The behaviour comments come from ResourceOneFile's bodies (USA
- * addresses; ResourceOneFileReq's are in its vtable at 0x8051FA3C). The lookups by index count
- * from 2: index 2 is the resource's first file. */
+/* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
+ * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
+ * ResourceOneFileReq override them all. The slot names are placeholders. The behaviour comments
+ * come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in its vtable at
+ * 0x8051FA3C).
+ *
+ * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file),
+ * and with records loaded the index must be at least 2 and below 2 plus their number. By name they
+ * compare with strcmp, so name and the stored names must be valid terminated strings;
+ * ResourceOneFile searches from the last record back. Its name lookups of slots 7 and 9 return
+ * the matched record's id without the type test that slots 6 and 8 make. */
 class Resource {
   public:
     virtual ~Resource();
@@ -20,7 +26,9 @@ class Resource {
     virtual void UnkSlot1() = 0;
     /* Releases the loaded files (0x800149D4). */
     virtual void UnkSlot2() = 0;
-    /* Returns the loading state, field_0x4 (0x800149CC); 3 means loaded. */
+    /* Returns the loading state, field_0x4 (0x800149CC). 3 means loading has finished, not that
+     * it succeeded: the synchronous load sets it when the file object could not be allocated
+     * and ignores the loader's result. */
     virtual int UnkSlot3() = 0;
     /* Returns the data of the file with that index, or null (0x80014980). */
     virtual void *UnkSlot4(int index) = 0;
