@@ -12,6 +12,7 @@
  * included, is identical apart from relocation names. The two instances share one body, and no
  * declaration order or expression form tried gives both. */
 #include "Game/CameraModeUser.h"
+#include "Game/UnkCameraResource_80011CE8.h"
 #include <cstdlib>
 
 /* A key of a linear track: the value at a time (placeholder name). */
