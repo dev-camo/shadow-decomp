@@ -84,8 +84,8 @@ void _restgpr_30(void);
 void _restgpr_31(void);
 
 /* Converts a double to an unsigned 32-bit integer: values below 0.0 give 0, values of 2^32 or more
- * give 0xFFFFFFFF, and values of 2^31 or more are reduced by 2^31 before the conversion and have the
- * top bit set afterwards. */
+ * give 0xFFFFFFFF, and values from 2^31 up to (not including) 2^32 are reduced by 2^31 before the
+ * conversion and have the top bit set afterwards. */
 // clang-format off
 asm unsigned long __cvt_fp2unsigned(register double d) {
     nofralloc
@@ -326,7 +326,8 @@ asm unsigned long long __div2u(unsigned long long x, unsigned long long y) {
     cmpw r0, r9
     subfic r10, r0, 64
     bgt @return_zero
-    /* r9 = significant bits of y plus one; the loop runs once per quotient bit */
+    /* r9 = significant bits of y minus one, then the loop count: one per quotient bit,
+     * bits(x) - bits(y) + 1 */
     addi r9, r9, 1
     subfic r9, r9, 64
     add r0, r0, r9
