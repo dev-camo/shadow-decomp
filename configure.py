@@ -5932,10 +5932,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # sfadxt_ExecServerSub 62 differing words, sfadxt_ExcludeHdr 38 (same sizes,
-            # registers only: the parameters sfd / data take other saved registers).
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_adxt.c",
                 extra_cflags=[
                     "-sdata 0",
