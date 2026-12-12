@@ -89,8 +89,8 @@ void fn_8000D8EC(UnkManager_80009548 *manager, float value, int arg2, int index)
  * mode's start and end points (fn_8000DAB8, through fn_8000A5D4), pass value to fn_8000DAB0
  * (fn_8000DA24) or set its view angle (fn_8000D988, through fn_8000A3F0) (behaviour from their
  * bodies). */
-void fn_8000DAB8(UnkManager_80009548 *manager, const Fn8040Vector3 *start,
-                 const Fn8040Vector3 *end, int index);
+void fn_8000DAB8(UnkManager_80009548 *manager, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
+                 int index);
 void fn_8000DA24(UnkManager_80009548 *manager, int index, float value);
 void fn_8000D988(UnkManager_80009548 *manager, int index, float angle);
 /* Behaviour inferred from the CityLaser gadget's call only: three floats and an integer (0). */

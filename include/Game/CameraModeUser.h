@@ -401,7 +401,9 @@ typedef boost::function1<void, SonicteamUSA::System::Camera::CameraModeUser::Swi
 
 /* A track of a camera motion (placeholder name). fn_8000F9E8 selects the value a track drives
  * from the bits above the low byte of its first word and has fn_80011A34 or fn_8001188C read the
- * track at a time; the rest of the 0x28 bytes are read only there. */
+ * track at a time. The rest of the 0x28 bytes are not mapped here: those readers use them, and
+ * the resource byte-order pass visits each track (USA (GUPE8P) 0x800112DC, 0x28-byte steps at
+ * 0x800115B8). */
 struct UnkCameraTrack_8000F9E8 {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ u8 field_0x4[0x24];
@@ -421,8 +423,9 @@ struct UnkCameraMotion_80012510 {
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkCameraMotion_80012510, 0x14);
 
-/* The values of a camera motion at one time (placeholder name): fn_8000F9E8 sets a bit of the
- * flags for each value a track gave. The start and end points are the camera's points, and the
+/* The values of a camera motion at one time (placeholder name): fn_8000F9E8 sets a value's bit
+ * of the flags when its track's reader returns nonzero. The constructor initialises nothing, so
+ * only the flags are always written. The start and end points are the camera's points, and the
  * two angles are in units of a half turn per 0x8000 (their use in fn_8000FBFC and fn_80010010). */
 struct UnkCameraMotionSample_8000F9E8 {
     /* Does nothing; called out of line (0x8001000C). */
@@ -571,20 +574,28 @@ CHECK_SIZEOF(UnkCameraChunk_8000F8B4, 0x8);
 /* Reverses the byte order of the chunk's first word and, when that word is then 0xFF, of eight
  * words of the record it points to (behaviour from its body). */
 void fn_8000F8B4(UnkCameraChunk_8000F8B4 *chunk);
-/* Reads the track at time into value and returns nonzero when it gave a value (behaviour inferred
- * from fn_8000F9E8, which sets the value's flag only then). fn_80011A34 reads a float and
- * fn_8001188C an integer. */
+/* Read the track at time into value (fn_80011A34 a float, fn_8001188C an integer) and return
+ * nonzero when time lies within the track's range after its range mode is applied (behaviour from
+ * their bodies). A nonzero result does not guarantee a write: an unsupported interpolation type
+ * returns 1 without storing (USA (GUPE8P) 0x80011B3C to 0x80011B68; 0x800119A0 to 0x80011A20 in
+ * the integer reader). The track must point to valid key storage. */
 int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time);
 int fn_8001188C(s32 *value, const UnkCameraTrack_8000F9E8 *track, float time);
-/* Fills sample with the values the motion's tracks give at time (behaviour from its body). */
+/* Fills sample with the values the motion's tracks give at time (behaviour from its body). The
+ * motion must hold valid tracks with supported encodings for the values to be set. */
 void fn_8000F9E8(UnkCameraMotionSample_8000F9E8 *sample, const UnkCameraMotion_80012510 *motion,
                  float time);
 /* Applies the camera motion at time, transformed by matrix, to the camera mode (behaviour
- * inferred; the by-value pointer and the const qualifiers are inferred). */
+ * inferred; the by-value pointer and the const qualifiers are inferred). motion must not be null;
+ * it is skipped unless the low halfword of its flags is 2, and on that path mode and matrix must
+ * be live. Values without a flag keep their defaults before the matrix is applied: start
+ * (0, 0, -1), end (0, 0, 0). */
 void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
                  const UnkCameraMotion_80012510 *motion, const Fn8040Matrix34 *matrix, float time);
-/* Applies the camera motion at time to the camera manager's entry 0, with offset added to the
- * points when it is not null (behaviour from its body). */
+/* Applies the camera motion at time to the camera manager's entry 0 (behaviour from its body).
+ * motion must not be null; it is skipped unless the low halfword of its flags is 2. offset, when
+ * not null, is added only to the coordinates whose flags are set: the others keep their defaults,
+ * start (0, 0, -1) and end (0, 0, 0), so a missing start z stays -1 whatever the offset. */
 void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Fn8040Vector3 *offset);
 /* Functions that create and reset camera mode entries (behaviour from their bodies; names and
  * argument meanings unknown, parameter types inferred). fn_8026F464 allocates a 0x18-byte record
