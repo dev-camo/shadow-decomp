@@ -257,7 +257,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     Singleton<UnkCharCommandManager_8009978C,
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
-    UnkSwitchCounter_801660A0::GetInstance();
+    SwitchCounterSingleton::Instance();
     Singleton<UnkCharCommandManager_8009978C,
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
     CharInfoTableSingleton::Instance();
@@ -308,7 +308,7 @@ extern "C" void fn_801E59C4(void) {
     fn_80170D8C();
     fn_8009B6A0();
     fn_8016A4C8();
-    UnkSwitchCounter_801660A0::GetInstance();
+    SwitchCounterSingleton::Instance();
     Singleton<UnkLightColliManager_801EEA70,
               CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();

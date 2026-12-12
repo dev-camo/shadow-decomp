@@ -639,11 +639,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
                 Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
-                # All 35 functions have identical instructions. The unit's own data and its order
-                # are the original's; the accessor of the switch counter is emitted after the
-                # template instances that follow ApplyState here, directly after ApplyState in the
-                # original.
-                Object(NonMatching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
                 Object(Matching, "Game/CircusBall.cpp", cflags=cflags_game_cpp),
                 # 23 of 29 functions are identical in every word and relocation (target and section
                 # offset). The other six differ only in where data sits in the unit's sections. The
@@ -1510,12 +1505,13 @@ config.libs = [
             # destructors of the two LightColli maps) as one group at the end (USA
             # 0x801E6948-0x801E7004). The compiler emits each group after its tree's destructor.
             # In that order, 859 of the 1,557 words differ after relocation in each region.
-            # The candidate defines 84 extra functions in USA (0x1568 bytes) and 83 in Japan
-            # and PAL (0x1504). Two are local std::swap instances. The rest are weak copies of
+            # The candidate defines 85 extra functions in USA (0x15D4 bytes) and 84 in Japan
+            # and PAL (0x1570). Two are local std::swap instances. The rest are weak copies of
             # singleton accessors, creators, constructors, destructors and container and smart
-            # pointer helpers. These include the character table accessor kept in Tornado.
-            # The extra .bss storage totals 0x22E4 bytes in USA and 0x2290 in Japan and PAL.
-            # The named .sbss objects occupy 0xC6 bytes here and 0x55 in the original. The
+            # pointer helpers. They include the character table accessor kept in Tornado and
+            # the switch counter accessor kept in CandleStick.
+            # The extra .bss storage totals 0x2304 bytes in USA and 0x22B0 in Japan and PAL.
+            # The named .sbss objects occupy 0xCB bytes here and 0x55 in the original. The
             # helpers also add three strings in .rodata (0x57 bytes), the sp_counted_base vtable
             # in .data (0x18) and its RTTI in .sdata (0x8). Normal builds link the original.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
@@ -4084,6 +4080,7 @@ config.libs = [
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStickBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FallBuildingHolder.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Cream.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison: all functions but UpdateBody match, words and

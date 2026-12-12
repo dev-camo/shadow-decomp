@@ -148,11 +148,11 @@ CandleStick::~CandleStick() {
 
 extern "C" void fn_8012D678(void) {
     fn_8006B474("CANDLESTICK.BIN", 1);
-    UnkSwitchCounter_801660A0::GetInstance()->fn_80165F3C();
+    SwitchCounterSingleton::Instance()->fn_80165F3C();
 }
 
 extern "C" void fn_8012D654(void) {
-    UnkSwitchCounter_801660A0::GetInstance()->fn_80165EFC();
+    SwitchCounterSingleton::Instance()->fn_80165EFC();
 }
 
 void CandleStick::Create(UnkGadgetOwner_800C9CD0 *owner) {
@@ -188,7 +188,7 @@ void CandleStick::UpdateBody(float dt) {
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
         fn_801D54F4(fn_80053164(), 0x7431, &m_charInfo->m_position, 0, 1);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
-        UnkSwitchCounter_801660A0::GetInstance()->fn_801658AC(m_comId, 1);
+        SwitchCounterSingleton::Instance()->fn_801658AC(m_comId, 1);
         m_data->m_flags.Set(1);
         m_flags.Reset(1);
     }
@@ -233,18 +233,6 @@ void CandleStick::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
 
-/* Emitted after the template instances that follow ApplyState; the original emits it directly
- * after ApplyState. */
-UnkSwitchCounter_801660A0 *UnkSwitchCounter_801660A0::GetInstance() {
-    if (s_instance == 0) {
-        static UnkSwitchCounter_801660A0 counter;
-
-        s_instance = &counter;
-    }
-
-    return s_instance;
-}
-
 void CandleStick::ApplyState() {
     if (m_data->m_flags.Test(0)) {
         m_model->fn_80162A68(1, 0);
@@ -270,8 +258,8 @@ void CandleStick::ApplyState() {
         }
     }
 
-    if (!UnkSwitchCounter_801660A0::GetInstance()->fn_80165944(m_comId)) {
-        UnkSwitchCounter_801660A0::GetInstance()->fn_80165A08(m_comId, m_params.switchNum, 0);
+    if (!SwitchCounterSingleton::Instance()->fn_80165944(m_comId)) {
+        SwitchCounterSingleton::Instance()->fn_80165A08(m_comId, m_params.switchNum, 0);
     }
 }
 
@@ -332,6 +320,3 @@ GadgetTypeInfo lbl_805284B0 = {
     "CandleStick", fn_8012D678, fn_8012D654, CandleStick::Create, 0, 0, 0xBBB, 1, 0, 10,
     s_paramInfo,
 };
-
-/* Defined last: this keeps it after the unit's other .sbss objects, as in the original. */
-UnkSwitchCounter_801660A0 *UnkSwitchCounter_801660A0::s_instance;

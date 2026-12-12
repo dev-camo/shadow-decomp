@@ -97,7 +97,7 @@ void RestartAction::fn_8017458C() {
             fn_80074470()->fn_80175EEC(2, true);
             fn_800CB798(fn_800C9B84());
             fn_8006D6A8()->fn_8016DEF4();
-            UnkSwitchCounter_801660A0::GetInstance()->fn_80165D4C();
+            SwitchCounterSingleton::Instance()->fn_80165D4C();
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A2520();

@@ -1013,6 +1013,16 @@ Game/Weight.cpp:
 	.sbss       start:0x805EFED8 end:0x805EFEF8
 	.sdata2     start:0x805F5170 end:0x805F51E8
 
+Game/CandleStick.cpp:
+	.text       start:0x8012CCE4 end:0x8012DEB0
+	.ctors      start:0x804AADB0 end:0x804AADB4
+	.rodata     start:0x804BF678 end:0x804BF7C8
+	.data       start:0x80529568 end:0x80529640
+	.bss        start:0x80581160 end:0x80581198
+	.sdata      start:0x805E6EF8 end:0x805E6F30
+	.sbss       start:0x805EFEF8 end:0x805EFF10
+	.sdata2     start:0x805F51E8 end:0x805F5208
+
 Game/ChaoHolder.cpp:
 	.text       start:0x8012DEB0 end:0x8012FA58
 	.ctors      start:0x804AADB4 end:0x804AADB8
