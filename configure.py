@@ -2047,42 +2047,23 @@ config.libs = [
             # and keeps the object in the saved r31; this build loads the pointer inline and saves
             # no register. Both copy the same three floats to the same stack slots.
             Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_cpp),
-            # All 106 functions have identical instructions and relocations, and the .data,
-            # .rodata and .sdata objects match once the linker-discarded weak and local copies are
-            # set aside. The functions follow the original order. The int-to-float constant in
-            # .sdata2 still follows ElecBarSub::Update's literals instead of preceding
-            # ElecBarSub::UpdateModelMatrix's. As raw relocatable sections, with those copies
-            # included, the compiled .text, .rodata, .data, .sdata, .sbss and .sdata2 are 0x41CC,
-            # 0x3B3, 0x2C4, 0x9E, 0x41 and 0x90 bytes against the original object's 0x2A18, 0x230,
-            # 0x220, 0x60, 0x28 and 0x80 in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), and the
-            # compiled .sdata2 is writable (WA) where the original's is allocatable only (A). A
-            # normal build links the original object.
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x80152F0C expands one
             # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
             Object(
-                NonMatching,
+                Matching,
                 "Game/ElecBar.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/SuperComputer.cpp", cflags=cflags_game_cpp),
-            # Compared as relocatable objects, all 54 functions have identical instructions and
-            # relocations once one local alias is resolved: the constructor's two relocations of the
-            # 0xC-byte local object at .data+0 name it @2 in the original and the section symbol
-            # ...data.0 here. The .data, .rodata, .sdata and .sbss objects and symbols match once
-            # the linker-discarded weak and local copies are set aside. Linked into USA, Japan and
-            # PAL executables (a diagnostic build only; the normal build links the original object),
-            # 51 of the 54 functions have identical raw words: the original's .sdata2 has the
-            # int-to-float conversion constant (0x805F6540, USA) before UpdateIdle's literals 1/3,
-            # "mat1" and 0.25, where this build places it after them (0x18 bytes of .sdata2 in
-            # another order), so the literals' addresses change 6 of the 126 words of UpdateIdle
-            # (0x801F4C68, USA) and the word that addresses "mat1" in UpdateBreakColors (0x801F4FE4)
-            # and in the constructor (0x801F5D8C). The compiler makes that constant after a
-            # function's other literals, and an out-of-line function with an int-to-float conversion
-            # compiled between ResetFromOwner and UpdateIdle reproduces the original order: the
-            # original most likely compiled such a function there that the executable does not have
-            # (its body is unknown), as in ElecBar.
             Object(Matching, "Game/fn_801F42C8.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/ElecCoreProgram.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: auto inlines TimeInCycle and leaves a discarded copy.
+            # With noauto, UpdateIdle is 464 bytes instead of 504. See ElecCoreProgram.cpp.
+            # Revisit when the original cycle calculation or compiler flags are known.
+            Object(
+                Matching,
+                "Game/ElecCoreProgram.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/fn_801F6488.cpp", cflags=cflags_game_cpp),
             # 37 of the 38 functions have identical instructions and relocations in USA, Japan and
             # PAL. The constructor is 186 words against the original's 188: the original converts
