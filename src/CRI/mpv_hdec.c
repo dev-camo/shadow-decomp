@@ -267,9 +267,9 @@ Sint32 MPV_GoNextDelimSj(SJ sj) {
 /* Sequence user data of the Sofdec encoder: "IDCPREC n" selects 8 or 11 bit intra DC precision
  * (the DC size tables and the intra block decoder). "STCCODE a b c" records three codes.
  * Returns -1 if stc[0] is 8 after the scan. Requires a live decoder and a buffer starting
- * with the four-byte user data start code. The length bounds only the scan positions.
- * The caller must allow the seven-byte prefix and four-byte delimiter checks there and
- * provide readable numeric strings at the fixed offsets for recognized tags.
+ * with the four-byte user data start code. Reads can extend past len. At each scan position
+ * p, strncmp compares up to seven bytes and MPV_CheckDelim reads four. IDCPREC needs a
+ * numeric string at p + 16. STCCODE needs one each at p + 16, p + 24 and p + 32.
  */
 Sint32 mpvhdec_DecSeqUdsc(MPV mpv, Char8 *buf, Sint32 len) {
     Sint32 ret;
@@ -278,7 +278,9 @@ Sint32 mpvhdec_DecSeqUdsc(MPV mpv, Char8 *buf, Sint32 len) {
 
     ret = 0;
     for (i = 0; i < len - 4; i++) {
-        Char8 *user_data = buf + 4; /* past the start code */
+        /* Keeping the payload pointer inside the loop preserves the original buf + i
+         * operand order. Hoisting it or writing buf + 4 + i changes the calculation. */
+        Char8 *user_data = buf + 4;
 
         p = &user_data[i];
         if (strncmp(p, "IDCPREC", 7) == 0) {
