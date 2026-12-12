@@ -678,8 +678,8 @@ config.libs = [
                 # among others, the vector implementation's clear (0x800E2404) is emitted after
                 # the vector's clear here, and remove_copy_if (0x800E24E4) after find_if. Raw
                 # section sizes as emitted, with the weak copies that the link discards (the
-                # original's in brackets): .text 0x30A8 (0x2000), .rodata 0x1B2 (0x168), .data
-                # 0x188 (0x128), .sdata 0x4C (0x38), .sbss 0x11 (0x18) and .sdata2 0x38 (0x38;
+                # original's in brackets): .text 0x30BC (0x2000), .rodata 0x1B2 (0x168), .data
+                # 0x188 (0x128), .sdata 0x4C (0x38), .sbss 0x11 (0x18) and .sdata2 0x3C (0x38;
                 # writable here, read-only in the original). The unit is split in USA (GUPE8P)
                 # only. Normal builds link the original object.
                 Object(NonMatching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
@@ -2123,8 +2123,8 @@ config.libs = [
             #   from X, Y and Z is at sp+0xA4 in the original and at sp+0x50 here, and the other
             #   cases' vectors sit 12 bytes higher here. Positional: 30 words differ, all stack
             #   offsets of addi and stfs instructions; aligned: the same 30 pairs.
-            # Data: once the 102 linker-discarded copies are set aside (77 weak, 25 local; the
-            # original keeps four of the weak vtables as zero-filled holes in .data), the bytes of
+            # After excluding the 103 extra definitions (79 weak, 24 local, including four weak
+            # vtables at zero-filled gaps in the original .data), the bytes of
             # .rodata, .data, .sdata, .sbss and .sdata2 match the original by contents. The
             # original's .sdata2 is allocatable (A, 0x2) and this object's writable and
             # allocatable (WA, 0x3).
@@ -3097,8 +3097,8 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x8019B500-0x8019FD5C
             # (139 functions: EnemyBaseAI, its twelve states and the objects it keeps at 0x28, 0x38
             # and 0x60) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds link
-            # the original object. Compared with it, setting aside the 122 definitions only this
-            # build has (66 function copies: 62 weak ones, among them the destructors of
+            # the original object. Compared with it, setting aside the 136 definitions only this
+            # build has (80 functions, 76 weak, including fn_8000AB90 and the destructors of
             # EnemyBaseAI, TEnemyAIState and the Wait, GoHome and Caution states, TEnemyAIState's
             # slot 0x1C function, EnemyBaseAI's fn_8017C680, EnemyStatFunc's fn_8017B7D8 and
             # fn_801A7F64, EnemyDispFunc's fn_801834D4 and members of boost's smart pointers
@@ -3833,17 +3833,7 @@ config.libs = [
             Object(Matching, "Game/SetWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Spring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Switch.cpp", cflags=cflags_game_cpp),
-            # All 31 functions have identical instructions, and the other sections match by
-            # contents with the discarded weak and local copies set aside (52 weak, 18 local).
-            # .sdata2 holds the same literals in another order: the original has 180.0f
-            # (UpdateBody's angle limit) at +0x64, before 360.0f, 4 bytes of padding and the
-            # int-to-float constant (0x80 bytes); this object creates 180.0f after them (+0x70,
-            # no padding, 0x7C bytes), so the loads of those three constants and of "col" and
-            # "mtn" (CopyFromOwner, UpdateBody, constructor) have other offsets. The original order
-            # fits an out-of-line copy of an inline degrees-to-radians function (the body at
-            # 0x8000AB90) emitted after UpdatePosition and discarded by the linker, where this
-            # source calls fn_8000AB90 as an external function (inferred).
-            Object(NonMatching, "Game/TargetSwitch.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TargetSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UpDownReel.cpp", cflags=cflags_game_cpp),
             # 34 of the 35 functions have identical instructions and relocations. By contents,
             # with the 96 weak and local copies this object has and the original does not set
