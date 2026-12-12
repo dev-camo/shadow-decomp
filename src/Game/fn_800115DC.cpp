@@ -26,23 +26,28 @@ template <class T> struct UnkHermiteKey {
 
 /* The keys of angle tracks, whose times and angles are 16-bit integers (placeholder names). */
 struct UnkAngleKey {
-    s16 m_time;
-    s16 m_value;
+    /* 0x0 */ s16 m_time;
+    /* 0x2 */ s16 m_value;
 };
+CHECK_SIZEOF(UnkAngleKey, 0x4);
 struct UnkAngleHermiteKey {
-    s16 m_time;
-    s16 m_value;
-    float m_inTangent;
-    float m_outTangent;
+    /* 0x0 */ s16 m_time;
+    /* 0x2 */ s16 m_value;
+    /* 0x4 */ float m_inTangent;
+    /* 0x8 */ float m_outTangent;
 };
+CHECK_SIZEOF(UnkAngleHermiteKey, 0xC);
 
 /* Returns the index of the last of the count keys whose time is at most time, or 0 (name
  * inferred). Defined at the end of the file. */
 template <class Key> u32 FindKey(const Key *keys, u32 count, float time);
 
 /* The linear and Hermite readers of float and integer keys (names inferred). Each stores the
- * last key's value when time is at or after it (behaviour from their bodies). The keys must be
- * sorted by time and count must be at least 1. */
+ * last key's value when time is at or after it (behaviour from their bodies). Unchecked: count
+ * must be at least 1, the keys must be sorted by time, and two keys that a time falls between
+ * must have different times (the duration divides). For integer keys, the difference of two
+ * values must fit in s32 before it becomes a float, and the interpolated value must fit in s32
+ * when it is truncated back. */
 template <class T>
 void InterpolateLinear(T *value, float time, const UnkLinearKey<T> *keys, u32 count) {
     u32 index = FindKey(keys, count, time);
@@ -124,6 +129,8 @@ void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind) {
     return NULL;
 }
 
+/* The speed's sign is tested again inside the 0x80000 cases although the outer tests already
+ * imply it; the original's code has both tests. */
 int fn_80011B7C(const UnkCameraMotion_80012510 *motion, float *time, float *speed) {
     float newTime = *time;
     newTime += *speed;
@@ -245,7 +252,9 @@ int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time) 
 }
 
 /* The linear and Hermite readers of angle keys: the later angle is moved by a whole turn (0x10000)
- * when the two differ by more than half a turn (behaviour from their bodies). */
+ * when the two differ by more than half a turn, 0x8000 (behaviour from their bodies). They have
+ * the same unchecked requirements as the readers above: count at least 1, sorted keys, and
+ * different times for the two keys a time falls between; the result is truncated to s32. */
 void fn_80011758(s32 *value, float time, const UnkAngleKey *keys, u32 count);
 void fn_800115DC(s32 *value, float time, const UnkAngleHermiteKey *keys, u32 count);
 

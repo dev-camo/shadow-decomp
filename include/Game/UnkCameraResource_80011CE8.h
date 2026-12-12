@@ -29,12 +29,16 @@ CHECK_SIZEOF(UnkCameraResource_80011CE8, 0x10);
 
 extern "C" {
 /* Returns the first chunk from chunks on whose tag's last three characters equal tag's, or null at
- * the chunk tagged "END" (behaviour from its body). */
+ * the chunk tagged "END" (behaviour from its body). It steps by each chunk's size plus the 8-byte
+ * header (USA (GUPE8P) 0x80010608 to 0x8001062C) without a bound, so the chunks must contain a
+ * match or an END chunk. The result points into the chunks' storage. */
 UnkCameraResourceChunk_800105C8 *fn_800105C8(UnkCameraResourceChunk_800105C8 *chunks,
                                              const char *tag);
 /* Returns the data of the resource's "NSMC" chunk for kind 2 (the camera motion that fn_80012510
  * returns) or of its "NSML" chunk for kind 4, and null for other kinds or when the chunk is
- * missing (behaviour from its body). */
+ * missing (behaviour from its body). The resource must be valid for every kind: the chunk list
+ * offset is read before the kind is tested (USA (GUPE8P) 0x80011CFC). The offsets must stay
+ * inside the file, and the result points into the resource's storage. */
 void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind);
 }
 
