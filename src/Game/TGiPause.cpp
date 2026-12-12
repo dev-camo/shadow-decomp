@@ -124,11 +124,14 @@ bool TGiPause::LoadProjects() {
     return m_projects.loaded != 0;
 }
 
+/* Requires a valid path and a successful copy. The file check receives the normalized copy
+ * without a null check, but the read uses the original path. */
 bool TGiPause::LoadTextures(const char *path) {
     char *checkedPath = fn_80051810(path);
     bool loaded = false;
 
-    if (fn_800371D8()->field_0x4(checkedPath)) {
+    UnkFileManager_800371D8 *files = fn_800371D8();
+    if (files->field_0x4(checkedPath)) {
         u32 size;
         void *data = fn_8004509C(fn_800371D8(), path, &size);
 

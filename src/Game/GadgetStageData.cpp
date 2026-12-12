@@ -31,19 +31,25 @@ void fn_80168FF4(void) {
 
 void fn_80168FF0(void) {}
 
+/* The stage number must fit in eight characters including any sign. The longer path has
+ * 15 fixed characters and two copies of the number in a 32-byte buffer. */
 void fn_80168E64(void) {
     char gadgetPath[0x20];
     char effectPath[0x20];
 
     sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", lbl_8057D6A0.field_0xA8.field_0x0,
             lbl_8057D6A0.field_0xA8.field_0x0);
-    if (fn_800371D8()->field_0x4(gadgetPath)) {
+
+    UnkFileManager_800371D8 *files = fn_800371D8();
+    if (files->field_0x4(gadgetPath)) {
         fn_8001299C(fn_800122D4(), 1, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
     }
 
     sprintf(effectPath, "stg%04d/stg%04d_fx.one", lbl_8057D6A0.field_0xA8.field_0x0,
             lbl_8057D6A0.field_0xA8.field_0x0);
-    if (fn_800371D8()->field_0x4(effectPath)) {
+
+    files = fn_800371D8();
+    if (files->field_0x4(effectPath)) {
         s_stageLaunchInfo = fn_80304F40(effectPath);
     }
 }
