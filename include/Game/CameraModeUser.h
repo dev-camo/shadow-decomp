@@ -310,6 +310,11 @@ class CameraModeUser : public CameraMode {
      * the code reconstructed so far only passes it by reference. */
     class SwitchEventArgs;
 
+    /* Creates a mode with new (0x80009894; name inferred): it allocates 0xD0 bytes, the end of
+     * the callback at 0xC4. CameraFactory's constructor (0x8000BD6C) registers it with the id
+     * -0x3FE and the name "User". */
+    static CameraMode *Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+
     /* Returns -0x3FE (0x80009610). */
     virtual int UnkSlot0();
     /* When the callback at 0xC4 is not empty, calls it with a 2-word record that holds arg1 at 0x0

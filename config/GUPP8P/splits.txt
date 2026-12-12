@@ -40,6 +40,13 @@ Game/UnkCameraParams_8000B31C.cpp:
 	.text       start:0x8000B228 end:0x8000B50C
 	.sdata2     start:0x805F27E0 end:0x805F27E8
 
+Game/CameraFactory.cpp:
+	.text       start:0x8000B50C end:0x8000CD64
+	.rodata     start:0x804AB2F8 end:0x804AB368
+	.data       start:0x8051D640 end:0x8051D650
+	.sdata      start:0x805E4558 end:0x805E4568
+	.sdata2     start:0x805F27E8 end:0x805F27F8
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4
 
