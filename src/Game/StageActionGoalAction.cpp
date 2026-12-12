@@ -28,7 +28,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkMessageData_80049E1C.h"
-#include "Game/UnkObject_8003A52C.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -201,7 +201,7 @@ void GoalAction::fn_8017458C() {
     case 2:
         m_waitFrames++;
         if (m_waitFrames > 2) {
-            UnkObject_8003A52C *obj = lbl_8051CE88[0];
+            TBlockManage *obj = lbl_8051CE88[0];
             /* Evaluates both flags eagerly to match the original or. at USA 0x80205568. */
             if (!(obj->field_0x978 | (obj->field_0x40 != 0))) {
                 TPjsEventActionManager *ev = GetEventActionManager(fn_801723E0());

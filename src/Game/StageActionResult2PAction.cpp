@@ -13,7 +13,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkObject_8003A52C.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkObject_8003F8D4.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80204874.h"
@@ -254,7 +254,7 @@ void Result2PAction::fn_8017458C() {
     case 7:
         m_waitFrames++;
         if (m_waitFrames > 2) {
-            UnkObject_8003A52C *obj = lbl_8051CE88[0];
+            TBlockManage *obj = lbl_8051CE88[0];
             if ((obj->field_0x978 | (obj->field_0x40 != 0)) == 0) {
                 UnkObject_801723E0 *evMgr = fn_801723E0();
                 TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;

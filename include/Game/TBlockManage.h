@@ -1,0 +1,57 @@
+#ifndef GAME_TBLOCKMANAGE_H
+#define GAME_TBLOCKMANAGE_H
+
+#include "Game/HandleUser.h"
+#include "Game/Task.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* TBlockManage (class name from RTTI; derives from Task at 0x0 and HandleUser at 0x28). The objects
+ * whose addresses lbl_8051CE88 holds are of this class: in Japan and PAL,
+ * TStageInitalizeTask::fn_80176FE8 reads the word at 0x40 and the bytes at 0x978 and 0x979 of
+ * lbl_8051CE88[0], where USA (GUPE8P) reads the same members of the TBlockManage that it gets by
+ * casting the HandleUser of handle slot 0 (fn_80021C80, fn_80045A98). Only the members below are
+ * mapped; the size is unknown. */
+class TBlockManage : public Task, public HandleUser {
+  public:
+    /* 0x030 */ u8 field_0x30[0x40 - 0x30];
+    /* WarpHole's ManagerTask stores 2 here and waits for it to be 0 (meaning unknown). */
+    /* 0x040 */ s32 field_0x40;
+    /* 0x044 */ u8 field_0x44[0x978 - 0x44];
+    /* WarpHole's ManagerTask also waits for it to be 0 (meaning unknown). */
+    /* 0x978 */ u8 field_0x978;
+    /* Cleared by fn_8003A52C; TStageInitalizeTask waits for it to be non-zero. */
+    /* 0x979 */ u8 field_0x979;
+};
+CHECK_OFFSETOF(TBlockManage, field_0x40, 0x40);
+CHECK_OFFSETOF(TBlockManage, field_0x978, 0x978);
+CHECK_OFFSETOF(TBlockManage, field_0x979, 0x979);
+
+/* Four block managers in .data (placeholder name; other functions index it). WarpHole's
+ * ManagerTask reads only the first. */
+extern TBlockManage *lbl_8051CE88[4];
+
+extern "C" {
+/* Stores 1 in the byte at 0x38 and 0 in the byte at 0x979 of object (behaviour inferred from its
+ * body; the original name is unknown). */
+void fn_8003A52C(TBlockManage *object);
+
+/* Returns whether a 16-bit value at 0x48 + 2 * index is non-zero: with mode 1 in the 0x150-byte
+ * record of object that the word at 0x44 selects, with mode 0 in either of the first two records;
+ * other modes return false (behaviour from its body; the original name is unknown, and the
+ * parameter names and types are inferred). */
+bool fn_8003AA30(TBlockManage *object, int index, int mode);
+
+/* Stores value in the word at 0x2E8 + 4 * index of object (behaviour inferred from its body; the
+ * original name is unknown, and the parameter types and the void result are inferred). The
+ * BlockChange gadget passes its "BLOCK" values as index and 1 or 2 as value. */
+void fn_8003AAB0(TBlockManage *object, int index, int value);
+
+/* The handle of slot index in the table at lbl_80571484 (behaviour from its body: it copies the
+ * slot's two halfwords). */
+UnkHandle_80039ED4 fn_80021C80(int index);
+/* The HandleUser that handle refers to (signature inferred from the callers). */
+HandleUser *fn_80045A98(const UnkHandle_80039ED4 &handle);
+}
+
+#endif
