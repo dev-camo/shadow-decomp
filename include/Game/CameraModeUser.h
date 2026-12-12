@@ -587,32 +587,6 @@ void fn_8000F8B4(UnkCameraChunk_8000F8B4 *chunk);
  * from their bodies). A nonzero result does not guarantee a write: an unsupported interpolation
  * type returns 1 without storing (USA (GUPE8P) 0x80011B3C to 0x80011B68; 0x800119A0 to 0x80011A20
  * in the integer reader). The track must point to valid key storage. */
-/* A chunk of a camera resource file (placeholder name): a four-character tag, the size of the data
- * that follows the 8-byte header, and, in the chunks that fn_80011CE8 reads, the offset of their
- * data from the chunk. Only those words are mapped. */
-struct UnkCameraResourceChunk_800105C8 {
-    /* 0x0 */ char m_tag[4];
-    /* 0x4 */ u32 m_size;
-    /* 0x8 */ s32 field_0x8;
-};
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkCameraResourceChunk_800105C8, 0xC);
-/* A camera resource file (placeholder name): only the offset of its chunk list at 0xC is mapped.
- */
-struct UnkCameraResource_80011CE8 {
-    /* 0x0 */ u8 field_0x0[0xC];
-    /* 0xC */ s32 field_0xC;
-};
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkCameraResource_80011CE8, 0x10);
-/* Returns the first chunk from chunks on whose tag's last three characters equal tag's, or null at
- * the chunk tagged "END" (behaviour from its body). */
-UnkCameraResourceChunk_800105C8 *fn_800105C8(UnkCameraResourceChunk_800105C8 *chunks,
-                                             const char *tag);
-/* Returns the data of the resource's "NSMC" chunk for kind 2 (the camera motion that fn_80012510
- * returns) or of its "NSML" chunk for kind 4, and null for other kinds or when the chunk is
- * missing (behaviour from its body). */
-void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind);
 int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time);
 int fn_8001188C(s32 *value, const UnkCameraTrack_8000F9E8 *track, float time);
 /* Fills sample with the values the motion's tracks give at time (behaviour from its body). The

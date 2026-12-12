@@ -1,6 +1,7 @@
 /* Unrecovered .SNN archive resource loader helper (0x8022873C-0x802289D8, USA). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/UnkArchive_8004CA28.h"
+#include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include <cstring>
@@ -9,7 +10,6 @@
 
 extern "C" {
 int fn_80010648(void *data);
-void *fn_80011CE8(void *data, int arg1);
 int fn_8004883C(void *obj, float step);
 void fn_800489C0(void *obj, short flag);
 void *fn_80048A44(void *obj, void *data, int arg2, int arg3, int arg4);
@@ -119,7 +119,9 @@ void fn_8022873C(void *data, void *user) {
     UnkSnnLoader_8022873C *self = static_cast<UnkSnnLoader_8022873C *>(user);
     self->field_0x4 = data;
     if (fn_80010648(self->field_0x4) != 0) {
-        self->field_0x0 = fn_80011CE8(self->field_0x4, 4);
+        /* Kind 4: the data of the loaded file's NSML chunk, or null when it has none. */
+        self->field_0x0 =
+            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(self->field_0x4), 4);
     }
     void *mem = ::operator new(0x24);
     if (mem != 0) {

@@ -1,0 +1,41 @@
+#ifndef GAME_UNKCAMERARESOURCE_80011CE8_H
+#define GAME_UNKCAMERARESOURCE_80011CE8_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* Chunked resource files as fn_80011CE8 reads them for the camera motions and the .SNN loader: a
+ * header that gives the offset of a chunk list, and the chunks it holds (placeholder names). */
+
+/* A chunk of a camera resource file (placeholder name): a four-character tag, the size of the data
+ * that follows the 8-byte header, and, in the chunks that fn_80011CE8 reads, the offset of their
+ * data from the chunk. Only those words are mapped. */
+struct UnkCameraResourceChunk_800105C8 {
+    /* 0x0 */ char m_tag[4];
+    /* 0x4 */ u32 m_size;
+    /* 0x8 */ s32 field_0x8;
+};
+/* Checks only the recovered view; the complete native extent remains unknown. */
+CHECK_SIZEOF(UnkCameraResourceChunk_800105C8, 0xC);
+
+/* A camera resource file (placeholder name): only the offset of its chunk list at 0xC is mapped.
+ */
+struct UnkCameraResource_80011CE8 {
+    /* 0x0 */ u8 field_0x0[0xC];
+    /* 0xC */ s32 field_0xC;
+};
+/* Checks only the recovered view; the complete native extent remains unknown. */
+CHECK_SIZEOF(UnkCameraResource_80011CE8, 0x10);
+
+extern "C" {
+/* Returns the first chunk from chunks on whose tag's last three characters equal tag's, or null at
+ * the chunk tagged "END" (behaviour from its body). */
+UnkCameraResourceChunk_800105C8 *fn_800105C8(UnkCameraResourceChunk_800105C8 *chunks,
+                                             const char *tag);
+/* Returns the data of the resource's "NSMC" chunk for kind 2 (the camera motion that fn_80012510
+ * returns) or of its "NSML" chunk for kind 4, and null for other kinds or when the chunk is
+ * missing (behaviour from its body). */
+void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind);
+}
+
+#endif
