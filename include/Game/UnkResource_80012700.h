@@ -35,12 +35,14 @@ class Resource;
 
 /* The resource manager (placeholder name: the class has no RTTI). It keeps the loaded resources by
  * key in a map; ResourceManagerTask advances their loading every frame. Method names are inferred
- * from their bodies (USA (GUPE8P) 0x800122D4-0x80012A30 and 0x80012B58/0x80012C90). Every method
- * that takes a key looks it up in the map and returns zero (GetLoadState: 4) when it is absent;
- * the resource stored under a key must be live. */
+ * from their bodies (USA (GUPE8P) 0x800122D4-0x80012A30 and 0x80012B58/0x80012C90). The lookups
+ * (GetLoadState, GetChunk, GetMotionId, GetPackId, GetData) return zero (GetLoadState: 4) when
+ * key is absent; the resource stored under a key must be live. A successful Register gives the
+ * manager the resource, and Remove deletes it. */
 class UnkResourceManager_800122D4 {
   public:
-    /* Both empty the map and clear the two counters. */
+    /* Both empty the map and clear the two counters. Emptying frees only the map's nodes: the
+     * destructor does not release or delete resources still registered. */
     UnkResourceManager_800122D4();
     ~UnkResourceManager_800122D4();
 
@@ -75,13 +77,15 @@ class UnkResourceManager_800122D4 {
      * type depends on the file's kind; callers cast it to the type they expect. */
     void *GetData(int key, const char *name);
     void *GetData(int key, int index);
-    /* Releases the resource under key (slot 2), deletes it and removes the key. */
+    /* Releases the resource under key (slot 2), deletes it and removes the key; does nothing
+     * when key is absent. */
     void Remove(int key);
     /* Registers resource under the first absent key of the 100 from field_0x14 on, adds 1 to the
-     * loading count and returns the key, or returns -1 when all 100 are taken. */
+     * loading count and returns the key, or returns -1 when all 100 are taken. On -1 the
+     * resource stays with the caller. */
     int Register(Resource *resource);
     /* Registers resource under key when key is absent, adds 1 to the loading count and returns
-     * true; returns false when key is taken. */
+     * true; returns false when key is taken, leaving resource with the caller. */
     bool Register(int key, Resource *resource);
     /* Advances every resource that has not finished loading (slots 3 and 1) and counts them. */
     void Update(float dt);
