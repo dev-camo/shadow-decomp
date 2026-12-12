@@ -834,10 +834,9 @@ config.libs = [
                 Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=cflags_csd),
                 # The units below that use -Cpp_exceptions on are those whose original object
                 # carries extab/extabindex entries (C++ exception tables); the default is off.
-                # 3x4 matrix helpers. Three of 28 functions still differ (raw differing instruction
+                # 3x4 matrix helpers. Two of 28 functions still differ (raw differing instruction
                 # words, by position, or the larger length minus the exact LCS where the sizes
-                # differ). The look-at matrix (fn_8040B33C; 2 words) swaps one fneg with the next
-                # lfs. The inverses (fn_8040BCD4, 140 words; fn_8040BEF8, 145 words) differ in
+                # differ). The inverses (fn_8040BCD4, 140 words; fn_8040BEF8, 145 words) differ in
                 # scheduling, registers and saved registers: fn_8040BEF8 has the target's arithmetic
                 # opcodes and saves 1 more FPR (152 instructions instead of 148) and rounds
                 # different terms before the fused additions of the translation (USA 0x8040BFEC,
@@ -983,6 +982,7 @@ config.libs = [
             Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,

@@ -9,6 +9,7 @@ struct Fn8040Vector2;
  * names, member names inferred). */
 struct UnkPoint_80272EDC {
 #ifdef __cplusplus
+    UnkPoint_80272EDC() {}
     UnkPoint_80272EDC(int x_, int y_) : x(x_), y(y_) {}
     UnkPoint_80272EDC(const UnkPoint_80272EDC &other) : x(other.x), y(other.y) {}
 #endif
@@ -50,6 +51,11 @@ extern int lbl_805F0170;
 /* Full-screen dimensions (width, height) in .sbss (USA 0x805F0160; placeholder name), initialized
  * by an earlier static constructor (USA 0x80272BB4). */
 extern UnkSize_80272EDC g_screenSize_805F0160;
+
+/* An aspect ratio, 1.3195877 (about 640/485; placeholder name), in .sdata (USA 0x805EA980). The
+ * screen code's static constructor (USA 0x80272BB4) and the camera projection helpers only read
+ * it, but it is not const: the compiler places const floats in .sdata2. */
+extern float lbl_805EA980;
 
 /* The names, the const qualifiers and the parameter types are not known (inferred); the behaviour
  * comes from the bodies. */
