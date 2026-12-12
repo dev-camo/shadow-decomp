@@ -1070,10 +1070,13 @@ config.libs = [
             # (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The other four are the two tree helpers
             # at USA 0x80012E90 (next node) and 0x80013398 (unlink and rebalance, called by
             # erase), which <map> only declares, the tree's erase(iterator) at 0x800132F0 and the
-            # iterator increment at 0x80013990 that it calls: this build's erase has the same 42
-            # words but calls the next-node helper directly. Data matches by contents; the
-            # sections end without the original's alignment padding. Revisit when <map> defines
-            # the two helpers.
+            # iterator increment at 0x80013990 that it calls (0x54, 0x440 and 0x30 bytes): this
+            # build's erase has the same 42 words but calls the next-node helper directly and then
+            # loads the next node from the iterator (lwz r31,0(r31)) instead of from the
+            # increment's result (lwz r31,0(r3)). Data matches by contents and relocations; the
+            # sections end without the original's alignment padding, and the compiled .sdata2 is
+            # writable (WA) where the original's is allocatable only (A). Revisit when <map>
+            # defines the two helpers.
             Object(NonMatching, "Game/ResourceManagerTask.cpp", cflags=cflags_game_cpp),
             # All 23 functions are identical in every word and relocation in USA (GUPE8P), Japan
             # (GUPJ8P) and PAL (GUPP8P), and the linker discards the weak Resource destructor and
