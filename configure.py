@@ -972,9 +972,7 @@ config.libs = [
             Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F860.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F8B4.cpp", cflags=cflags_game_cpp),
-            # Every function but InterpolateHermite<float> is identical apart from relocation
-            # names; that one differs in 16 of 52 words (tangent load order and float registers).
-            Object(NonMatching, "Game/fn_800115DC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,

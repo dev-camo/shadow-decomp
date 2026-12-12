@@ -4,13 +4,7 @@
  * in reverse address order (deferred inlining emits functions last-defined first). The template
  * instances follow them: the two readers' instances at 0x80011E38-0x80012190, then the key
  * search's at 0x80012190-0x800122A0. Each group comes out in the reverse of the order in which the
- * calls creating them were compiled, as template instances do.
- *
- * NonMatching: InterpolateHermite<float> (USA 0x80011F44, 52 words) differs in 16 words. The
- * original loads the key's outgoing tangent before the next key's incoming tangent and gives
- * float registers f5 to f9 to different values. Every other function, InterpolateHermite<s32>
- * included, is identical apart from relocation names. The two instances share one body, and no
- * declaration order or expression form tried gives both. */
+ * calls creating them were compiled, as template instances do. */
 #include "Game/CameraModeUser.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include <cstdlib>
@@ -71,11 +65,10 @@ void InterpolateHermite(T *value, float time, const UnkHermiteKey<T> *keys, u32 
         float duration = next->m_time - key->m_time;
         float delta = next->m_value - key->m_value;
         float t = (time - key->m_time) / duration;
-        float inTangent = next->m_inTangent;
-        float outTangent = key->m_outTangent;
-        float a = -2.0f * delta + duration * (outTangent + inTangent);
-        float b = 3.0f * delta - duration * (2.0f * outTangent + inTangent);
-        *value = ((a * t + b) * t + duration * outTangent) * t + key->m_value;
+        float a = -2.0f * delta + duration * (key->m_outTangent + next->m_inTangent);
+        float b = 3.0f * delta - duration * (2.0f * key->m_outTangent + next->m_inTangent);
+        float c = duration * key->m_outTangent;
+        *value = ((a * t + b) * t + c) * t + key->m_value;
     } else {
         *value = key->m_value;
     }
