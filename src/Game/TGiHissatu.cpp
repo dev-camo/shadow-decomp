@@ -25,6 +25,16 @@ static const struct {
 
 TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
     m_name = "TGiHissatu";
+
+    /* Matching workaround: the original leaves both flags unset. The first Update with
+     * an entry tests them before assigning them (USA (GUPE8P) 0x800BDA98 or 0x800BDAEC).
+     * Start closed outside matching builds. Revisit if an earlier writer is found. */
+#ifndef SHADOW_MATCHING
+    for (int i = 0; i < 2; i++) {
+        m_displays[i].open = false;
+    }
+#endif
+
     LoadProjects();
     m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHissatu::OnDraw, this, _1));
@@ -56,10 +66,11 @@ TGiHissatu::~TGiHissatu() {
  * display stops being open and its shown motion and then its closing motion are queued, both with
  * the flag set. Each display is then updated (fn_8003FE2C). */
 void TGiHissatu::Update(float dt) {
+    int i;
     UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
 
     if (entry != 0) {
-        for (int i = 0; i < 2; i++) {
+        for (i = 0; i < 2; i++) {
             if (s_displays[i].value == fn_8016EEC0(entry) && !m_displays[i].open) {
                 m_displays[i].open = true;
                 m_displays[i].csd.fn_8003E388(s_displays[i].openMotion, true);
