@@ -9,7 +9,7 @@ void GadgetModelInfo::fn_80162804() {
     for (UnkModelPartIterator it = field_0x4C.begin(); it != field_0x4C.end(); ++it) {
         UnkModelPartData &part = *it;
         if (part.field_0x8 != 0) {
-            fn_8010A458()->fn_801EB550(UnkString_8004F888(part.field_0x8));
+            fn_8010A458()->fn_801EB550(std::string(part.field_0x8));
         }
         if (part.field_0x0 != 0) {
             fn_80456C54(part.field_0x0, fn_80164064, 0);

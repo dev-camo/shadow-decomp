@@ -56,7 +56,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(0, "HINTRING01.DFF"));
-    fn_8010A458()->fn_801EB660(UnkString_8004F888("HintRing"), m_clump);
+    fn_8010A458()->fn_801EB660(std::string("HintRing"), m_clump);
 
     ReadOwner(owner);
     CreateTarget();
@@ -83,7 +83,7 @@ extern "C" UnkRegistry_8010A458 *fn_8010A458() {
 }
 
 HintRing::SetHintRing::~SetHintRing() {
-    fn_8010A458()->fn_801EB550(UnkString_8004F888("HintRing"));
+    fn_8010A458()->fn_801EB550(std::string("HintRing"));
 
     if (m_target.get() != 0) {
         fn_801E7108(m_target);

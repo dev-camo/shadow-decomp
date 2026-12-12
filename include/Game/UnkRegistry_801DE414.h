@@ -29,7 +29,7 @@ class UnkRegistry_801DE414 {
     UnkRegistry_801DE414();
     ~UnkRegistry_801DE414();
 
-    /* 0x00 */ std::map<UnkString_8004F888, UnkClumpEntry_801DE0EC> m_clumps;
+    /* 0x00 */ std::map<std::string, UnkClumpEntry_801DE0EC> m_clumps;
 };
 CHECK_SIZEOF(UnkRegistry_801DE414, 0x10);
 
@@ -37,10 +37,10 @@ extern "C" {
 /* Registers the clump under name, or counts another user of it when the name is known (behaviour
  * inferred from the body). Returns true when it adds a new entry, false when the name is already
  * registered. */
-bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const UnkString_8004F888 &name, RpClump *clump);
+bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const std::string &name, RpClump *clump);
 /* Releases one user of the entry under name; the entry goes with the last one (behaviour inferred
  * from the body). */
-void fn_801DDFDC(UnkRegistry_801DE414 *registry, const UnkString_8004F888 &name);
+void fn_801DDFDC(UnkRegistry_801DE414 *registry, const std::string &name);
 /* Passes dt to fn_80037A48 with every registered clump (behaviour from its body). */
 void fn_801DE1F0(UnkRegistry_801DE414 *registry, float dt);
 

@@ -54,8 +54,8 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
         field_0x128 = infoUSA->field_0x8->UnkSlot5(buf);
         if (field_0x128 != 0 && m_clump != 0) {
             std::sprintf(buf, "%x", reinterpret_cast<unsigned int>(m_clump));
-            m_key = UnkString_8004F888(buf);
-            fn_8010A458()->fn_801EB660(UnkString_8004F888(m_key), m_clump);
+            m_key = std::string(buf);
+            fn_8010A458()->fn_801EB660(std::string(m_key), m_clump);
         }
     }
 }
@@ -68,7 +68,7 @@ EffectObjectPJS::~EffectObjectPJS() {
         }
     }
     if (field_0x128 != 0) {
-        fn_8010A458()->fn_801EB550(UnkString_8004F888(m_key));
+        fn_8010A458()->fn_801EB550(std::string(m_key));
     }
 }
 

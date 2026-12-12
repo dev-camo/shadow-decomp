@@ -7,8 +7,9 @@
  * The callback is a boost::function object built with boost::bind(&ThreatObj::fn_8013F390, this,
  * _1); its manager, invoker and copy functions come from the boost headers.
  *
- * NonMatching: ThreatObj's destructor is a global symbol where the original's is weak (see the
- * note at the destructor), and this object defines a local std::swap<any_pointer> and the
+ * NonMatching: the startup code expands std::max where the original calls an out-of-line copy,
+ * ThreatObj's destructor is a global symbol where the original's is weak (see the note at the
+ * destructor), and this object defines a local std::swap<any_pointer> and the
  * std::exception type record and name strings, which the original unit does not have; see the
  * note in configure.py. */
 #include <algorithm>

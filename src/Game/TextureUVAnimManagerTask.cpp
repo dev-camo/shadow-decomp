@@ -4,17 +4,17 @@
  * functions last-defined first).
  *
  * NonMatching in USA (GUPE8P) at 0x801EB480-0x801EC2B4, Japan (GUPJ8P) and PAL (GUPP8P).
- * Of the original's 52 functions, 49 have identical instructions and all 51 paired bodies
- * retain their relative order. The original allocator::destroy (USA 0x801EBCB0) calls the
- * pair destructor. Its allocator::construct (0x801EC188) calls the pair copy constructor
- * (0x801EC1B8). Both calls expand here, leaving no separate copy constructor.
- * The build emits 54 functions, including extra weak copies of std::less::operator(),
- * tree advance and unlink. The original calls earlier copies at USA 0x801AC308,
- * 0x80012E90 and 0x80013398. In .rodata the build puts "tree::insert length error\n"
- * before "Memory allocation failure" and the original reverses them. The data sections are
- * smaller than the original's split sections by trailing alignment padding only (.rodata 0x52
- * against 0x58, .data 0x1C against 0x20, .sdata 0x16 against 0x18, .sdata2 0xC against 0x10);
- * apart from that padding and the .rodata order, their bytes and relocation targets are identical.
+ * Of the original's 52 functions, 50 have identical instructions and all 51 paired bodies
+ * retain their relative order. The original allocator::construct (USA 0x801EC188) calls the
+ * pair copy constructor (0x801EC1B8). The call expands here, leaving no separate copy
+ * constructor. The build emits 55 functions, including extra weak copies of
+ * std::less::operator(), tree advance, unlink and the string destructor. The original calls
+ * earlier copies at USA 0x801AC308, 0x80012E90, 0x80013398 and 0x80014EC0. In .rodata the build
+ * puts "tree::insert length error\n" before "Memory allocation failure" and the original reverses
+ * them. The data sections are smaller than the original's split sections by trailing alignment
+ * padding only (.rodata 0x52 against 0x58, .data 0x1C against 0x20, .sdata 0x16 against 0x18,
+ * .sdata2 0xC against 0x10); apart from that padding and the .rodata order, their bytes and
+ * relocation targets are identical.
  * The build's .sdata2 is marked writable and the original's split section is read-only. */
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -37,7 +37,7 @@ void UnkRegistry_8010A458::fn_801EB764(float dt) {
     }
 }
 
-int UnkRegistry_8010A458::fn_801EB660(const UnkString_8004F888 &name, void *resource) {
+int UnkRegistry_8010A458::fn_801EB660(const std::string &name, void *resource) {
     EntryMap::iterator it = field_0x0.find(name);
     if (it != field_0x0.end()) {
         it->second.m_count++;
@@ -50,7 +50,7 @@ int UnkRegistry_8010A458::fn_801EB660(const UnkString_8004F888 &name, void *reso
     return 1;
 }
 
-void UnkRegistry_8010A458::fn_801EB550(const UnkString_8004F888 &name) {
+void UnkRegistry_8010A458::fn_801EB550(const std::string &name) {
     EntryMap::iterator it = field_0x0.find(name);
     if (it != field_0x0.end()) {
         it->second.m_count--;

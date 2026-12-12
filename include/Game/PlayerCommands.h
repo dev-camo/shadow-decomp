@@ -50,7 +50,7 @@ class SetPositionCommand : public CharCommand {
     SetPositionCommand(const Fn8040Vector3 &position, int arg1)
         : CharCommand(2, arg1), m_position(position) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x801DBD10 */
+    virtual std::string fn_801D9CB0() const;                      /* 0x801DBD10 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DBD04 */
 
     /* 0x14 */ Fn8040Vector3 m_position;
@@ -66,7 +66,7 @@ class SetVelocityCommand : public CharCommand {
     SetVelocityCommand(const Fn8040Vector3 *velocity, int arg1)
         : CharCommand(5, arg1), m_velocity(*velocity) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBA50 */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x801DB9DC */
+    virtual std::string fn_801D9CB0() const;                      /* 0x801DB9DC */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DB9D0 */
 
     /* 0x14 */ Fn8040Vector3 m_velocity;
@@ -90,8 +90,8 @@ CHECK_SIZEOF(ClrVelocityCommand, 0x14);
 class AccelerateInputCommand : public CharCommand {
   public:
     AccelerateInputCommand(const Fn8040Vector3 &vector, int arg1);
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DBE10 */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DBE04 */
+    virtual std::string fn_801D9CB0() const; /* 0x801DBE10 */
+    virtual const char *fn_801D9CA8() const; /* 0x801DBE04 */
 
     /* 0x14 */ Fn8040Vector3 m_vector;
 };
@@ -106,8 +106,8 @@ class SetTransparentCommand : public CharCommand {
   public:
     /* 0x801DAB3C: passes 0x17 and 4 to CharCommand and stores enable, alpha, and cameraIndex. */
     SetTransparentCommand(bool enable, float alpha, int cameraIndex);
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DAAB8 */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DAAAC */
+    virtual std::string fn_801D9CB0() const; /* 0x801DAAB8 */
+    virtual const char *fn_801D9CA8() const; /* 0x801DAAAC */
 
     /* 0x14 */ u8 m_enable;
     /* 0x18 */ float m_alpha;
@@ -127,7 +127,7 @@ class AccelerateCommand : public CharCommand {
     AccelerateCommand(const Fn8040Vector3 &acceleration, int arg1)
         : CharCommand(6, arg1), m_acceleration(acceleration) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DB948 */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x801DB8D4 */
+    virtual std::string fn_801D9CB0() const;                      /* 0x801DB8D4 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DB8C8 */
 
     /* 0x14 */ Fn8040Vector3 m_acceleration;
@@ -166,7 +166,7 @@ class SetAngleCommand : public CharCommand {
   public:
     SetAngleCommand(const UnkRotation3 &angles, int order, int arg1);
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBBFC */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x801DBB70 */
+    virtual std::string fn_801D9CB0() const;                      /* 0x801DBB70 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DBB64 */
 
     /* 0x14 */ UnkRotation3 m_angles;
@@ -207,8 +207,8 @@ class WallJumpCommand : public CharCommand {
   public:
     /* The const references are inferred. */
     WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1);
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DB6A8 */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DB69C */
+    virtual std::string fn_801D9CB0() const; /* 0x801DB6A8 */
+    virtual const char *fn_801D9CA8() const; /* 0x801DB69C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
     /* 0x1C */ Fn8040Vector3 field_0x1C;
@@ -465,7 +465,7 @@ class SetExternalMotionCommand : public PlayerCommand {
         : PlayerCommand(0x12A, arg2), field_0x14(motion), field_0x20(blend) {}
     virtual ~SetExternalMotionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A65C */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x8009A5E4 */
+    virtual std::string fn_801D9CB0() const;                      /* 0x8009A5E4 */
 
     /* 0x14 */ UnkModelCommand_804CD558 field_0x14;
     /* 0x20 */ float field_0x20;
@@ -483,7 +483,7 @@ class SetGravityCommand : public PlayerCommand {
     SetGravityCommand(const Fn8040Vector3 *direction, int arg1);
     virtual ~SetGravityCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A298 */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x8009A224 */
+    virtual std::string fn_801D9CB0() const;                      /* 0x8009A224 */
 
     /* 0x14 */ Fn8040Vector3 m_direction;
 };
@@ -512,7 +512,7 @@ class EnemyDeadByPlayerCommand : public NpcCommand {
     EnemyDeadByPlayerCommand(int arg0, int arg1);
     virtual ~EnemyDeadByPlayerCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80072EE4 */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x80072E68 */
+    virtual std::string fn_801D9CB0() const;                      /* 0x80072E68 */
     virtual const char *fn_801D9CA8() const;                      /* 0x80072ED8 */
     /* 0x14 */ int field_0x14;
     /* 0x18 */ int field_0x18;
@@ -575,8 +575,8 @@ class RideCommand : public CharCommand {
     /* vector must not be null: the constructor passes it to Fn8040Vector3's copy constructor
      * without a check (0x801DB680). */
     RideCommand(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *vector);
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DB5C4 */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DB5BC */
+    virtual std::string fn_801D9CB0() const; /* 0x801DB5C4 */
+    virtual const char *fn_801D9CA8() const; /* 0x801DB5BC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_rider;
     /* 0x1C */ Fn8040Vector3 field_0x1C;
@@ -664,7 +664,7 @@ class StartJumpCommand : public PlayerCommand {
     StartJumpCommand(int arg1);
     virtual ~StartJumpCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C850 */
-    virtual UnkString_8004F888 fn_801D9CB0() const;               /* 0x8009C7DC */
+    virtual std::string fn_801D9CB0() const;                      /* 0x8009C7DC */
 
     /* 0x14 */ Fn8040Vector3 field_0x14;
 };
@@ -683,8 +683,8 @@ CHECK_SIZEOF(StartJumpCommand, 0x20);
 class SwitchCommand : public CharCommand {
   public:
     SwitchCommand(s32 route) : CharCommand(9, 4), m_route(route) {}
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DB780 */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DB7EC */
+    virtual std::string fn_801D9CB0() const; /* 0x801DB780 */
+    virtual const char *fn_801D9CA8() const; /* 0x801DB7EC */
 
     /* 0x14 */ s32 m_route;
 };
@@ -698,8 +698,8 @@ CHECK_SIZEOF(SwitchCommand, 0x18);
 class ControlVehicleCommand : public CharCommand {
   public:
     ControlVehicleCommand(int control, int arg1);
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DAD4C */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DAD40 */
+    virtual std::string fn_801D9CB0() const; /* 0x801DAD4C */
+    virtual const char *fn_801D9CA8() const; /* 0x801DAD40 */
 
     /* 0x14 */ int m_control;
 };
@@ -892,8 +892,8 @@ class AnnounceAttackCommand : public CharCommand {
   public:
     AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &sender, int arg1, int arg2);
     virtual ~AnnounceAttackCommand();
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DABAC */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DABA0 */
+    virtual std::string fn_801D9CB0() const; /* 0x801DABAC */
+    virtual const char *fn_801D9CA8() const; /* 0x801DABA0 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
     /* 0x1C */ int field_0x1C;
@@ -918,8 +918,8 @@ CHECK_SIZEOF(CancelCommand, 0x1C);
 class LeaveCommand : public CharCommand {
   public:
     LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1);
-    virtual UnkString_8004F888 fn_801D9CB0() const; /* 0x801DB4E4 */
-    virtual const char *fn_801D9CA8() const;        /* 0x801DB4DC */
+    virtual std::string fn_801D9CB0() const; /* 0x801DB4E4 */
+    virtual const char *fn_801D9CA8() const; /* 0x801DB4DC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
     /* 0x1C */ Fn8040Vector3 field_0x1C;

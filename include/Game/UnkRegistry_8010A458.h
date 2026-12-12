@@ -27,16 +27,16 @@ CHECK_SIZEOF(UnkRegistryEntry_8010A458, 0x8);
  * (fn_801EB764). */
 class UnkRegistry_8010A458 {
   public:
-    typedef std::map<UnkString_8004F888, UnkRegistryEntry_8010A458> EntryMap;
+    typedef std::map<std::string, UnkRegistryEntry_8010A458> EntryMap;
 
     /* Both clear the map. */
     UnkRegistry_8010A458();
     ~UnkRegistry_8010A458();
     /* Releases one reference to the named entry and erases it after its last user (inferred). */
-    void fn_801EB550(const UnkString_8004F888 &name);
+    void fn_801EB550(const std::string &name);
     /* Adds one reference to the named entry, or creates the entry for resource with one reference
      * when there is none; returns 1 when it created the entry and 0 otherwise (inferred). */
-    int fn_801EB660(const UnkString_8004F888 &name, void *resource);
+    int fn_801EB660(const std::string &name, void *resource);
     /* Calls fn_80039B94 for each entry's resource with dt and -1.0f, in key order. */
     void fn_801EB764(float dt);
 

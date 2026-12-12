@@ -89,20 +89,14 @@ Game/ResourceManagerTask.cpp:
 	.sdata2     start:0x805F28C8 end:0x805F28D0
 
 Game/ResourceOneFile.cpp:
-	.text       start:0x800139C0 end:0x80014CF4
-	.rodata     start:0x804AB690 end:0x804AB6AC
+	.text       start:0x800139C0 end:0x800150FC
+	.rodata     start:0x804AB690 end:0x804AB700
 	.data       start:0x8051D7D0 end:0x8051D848
 	.bss        start:0x8056FFB0 end:0x80571C10
-	.sdata      start:0x805E45C8 end:0x805E45D8
+	.sdata      start:0x805E45C8 end:0x805E45E0
 	.sbss       start:0x805EF080 end:0x805EF098
 	.sdata2     start:0x805F28D0 end:0x805F2940
 
-Game/fn_80014D58.cpp:
-	.text       start:0x80014D58 end:0x80014DA0
-
-
-Game/fn_80014EC0.cpp:
-	.text       start:0x80014EC0 end:0x80014F14
 
 Game/fn_800150FC.cpp:
 	.text       start:0x800150FC end:0x80015344
@@ -4468,7 +4462,7 @@ Game/StageSequencePlayHard.cpp:
 
 Game/StageSequenceMovieTest.cpp:
 	.text       start:0x80331258 end:0x80332208
-	.rodata     start:0x80510380 end:0x805105BC
+	.rodata     start:0x80510380 end:0x805105F0
 	.data       start:0x8055E380 end:0x8055E3AC
 	.sdata      start:0x805EE548 end:0x805EE560
 	.sbss       start:0x805F1CC8 end:0x805F1CE0

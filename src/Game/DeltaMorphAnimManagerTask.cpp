@@ -23,15 +23,14 @@ UnkRegistry_801DE414::~UnkRegistry_801DE414() {
 extern "C" {
 
 void fn_801DE1F0(UnkRegistry_801DE414 *registry, float dt) {
-    std::map<UnkString_8004F888, UnkClumpEntry_801DE0EC>::iterator it;
+    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it;
     for (it = registry->m_clumps.begin(); it != registry->m_clumps.end(); ++it) {
         fn_80037A48(it->second.m_clump, dt);
     }
 }
 
-bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const UnkString_8004F888 &name, RpClump *clump) {
-    std::map<UnkString_8004F888, UnkClumpEntry_801DE0EC>::iterator it =
-        registry->m_clumps.find(name);
+bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const std::string &name, RpClump *clump) {
+    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = registry->m_clumps.find(name);
     if (it != registry->m_clumps.end()) {
         it->second.m_count++;
         return false;
@@ -40,13 +39,12 @@ bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const UnkString_8004F888 &name,
     entry.m_clump = clump;
     entry.m_count = 1;
     registry->m_clumps.insert(
-        std::map<UnkString_8004F888, UnkClumpEntry_801DE0EC>::value_type(name, entry));
+        std::map<std::string, UnkClumpEntry_801DE0EC>::value_type(name, entry));
     return true;
 }
 
-void fn_801DDFDC(UnkRegistry_801DE414 *registry, const UnkString_8004F888 &name) {
-    std::map<UnkString_8004F888, UnkClumpEntry_801DE0EC>::iterator it =
-        registry->m_clumps.find(name);
+void fn_801DDFDC(UnkRegistry_801DE414 *registry, const std::string &name) {
+    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = registry->m_clumps.find(name);
     if (it != registry->m_clumps.end()) {
         it->second.m_count--;
         if (it->second.m_count <= 0) {

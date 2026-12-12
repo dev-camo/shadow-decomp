@@ -31,7 +31,7 @@
 AccelerateInputCommand::AccelerateInputCommand(const Fn8040Vector3 &vector, int arg1)
     : CharCommand(1, arg1), m_vector(vector) {}
 
-UnkString_8004F888 AccelerateInputCommand::fn_801D9CB0() const {
+std::string AccelerateInputCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_vector.x, m_vector.y, m_vector.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -48,7 +48,7 @@ void SetPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-UnkString_8004F888 SetPositionCommand::fn_801D9CB0() const {
+std::string SetPositionCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_position.x, m_position.y, m_position.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -78,7 +78,7 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-UnkString_8004F888 SetAngleCommand::fn_801D9CB0() const {
+std::string SetAngleCommand::fn_801D9CB0() const {
     char text[64];
     float degreesPerRadian = 180.0f / lbl_805FAD38;
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_angles.x * degreesPerRadian,
@@ -108,7 +108,7 @@ void SetVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-UnkString_8004F888 SetVelocityCommand::fn_801D9CB0() const {
+std::string SetVelocityCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_velocity.x, m_velocity.y, m_velocity.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -125,7 +125,7 @@ void AccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-UnkString_8004F888 AccelerateCommand::fn_801D9CB0() const {
+std::string AccelerateCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_acceleration.x, m_acceleration.y, m_acceleration.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -153,7 +153,7 @@ const char *SwitchCommand::fn_801D9CA8() const {
     return "Switch";
 }
 
-UnkString_8004F888 SwitchCommand::fn_801D9CB0() const {
+std::string SwitchCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " UserData : %d", m_route);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -162,7 +162,7 @@ UnkString_8004F888 SwitchCommand::fn_801D9CB0() const {
 WallJumpCommand::WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1)
     : CharCommand(10, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
-UnkString_8004F888 WallJumpCommand::fn_801D9CB0() const {
+std::string WallJumpCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", field_0x1C.x, field_0x1C.y, field_0x1C.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -175,7 +175,7 @@ const char *WallJumpCommand::fn_801D9CA8() const {
 RideCommand::RideCommand(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *vector)
     : CharCommand(11, 4), m_rider(rider), field_0x1C(*vector) {}
 
-UnkString_8004F888 RideCommand::fn_801D9CB0() const {
+std::string RideCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", field_0x1C.x, field_0x1C.y, field_0x1C.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -188,7 +188,7 @@ const char *RideCommand::fn_801D9CA8() const {
 LeaveCommand::LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1)
     : CharCommand(12, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
-UnkString_8004F888 LeaveCommand::fn_801D9CB0() const {
+std::string LeaveCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", field_0x1C.x, field_0x1C.y, field_0x1C.z);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -275,7 +275,7 @@ boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command) {
 ControlVehicleCommand::ControlVehicleCommand(int control, int arg1)
     : CharCommand(0x15, arg1), m_control(control) {}
 
-UnkString_8004F888 ControlVehicleCommand::fn_801D9CB0() const {
+std::string ControlVehicleCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " %4d", m_control);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);
@@ -291,7 +291,7 @@ AnnounceAttackCommand::AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &se
 
 AnnounceAttackCommand::~AnnounceAttackCommand() {}
 
-UnkString_8004F888 AnnounceAttackCommand::fn_801D9CB0() const {
+std::string AnnounceAttackCommand::fn_801D9CB0() const {
     char name[16];
     name[0] = 0;
     boost::shared_ptr<CharInfo> sender = m_sender.lock();
@@ -311,7 +311,7 @@ const char *AnnounceAttackCommand::fn_801D9CA8() const {
 SetTransparentCommand::SetTransparentCommand(bool enable, float alpha, int cameraIndex)
     : CharCommand(0x17, 4), m_enable(enable), m_alpha(alpha), field_0x1C(cameraIndex) {}
 
-UnkString_8004F888 SetTransparentCommand::fn_801D9CB0() const {
+std::string SetTransparentCommand::fn_801D9CB0() const {
     char text[64];
     sprintf(text, " %s Rate %5.2f Target %d", m_enable ? "On" : "Off", m_alpha, field_0x1C);
     return fn_8004F5DC(CharCommand::fn_801D9CB0(), text);

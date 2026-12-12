@@ -1,0 +1,168 @@
+#ifndef MSL_STRING_H_
+#define MSL_STRING_H_
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <memory>
+
+/* The parts of <string> that the game uses so far: basic_string<char> with the members that have
+ * out-of-line copies in the game or callers in this source. The length error message is the
+ * library's ("basic_string::length error.  Resizing out of range"), as is the allocation failure
+ * message that allocator::allocate reports.
+ *
+ * Placement follows the game's copies (ResourceOneFile emits the first ones, USA 0x80014CF4 to
+ * 0x800150FC, after its own functions): the members defined in the class are emitted right after
+ * their first caller, the members defined after the class at the end of the file, in the order
+ * they are declared. The names of the private members (__capacity, __data, __resize, __copy and
+ * __nul) are placeholders: the library's names for them are not recoverable from the game. */
+namespace std {
+
+template <class charT> struct char_traits;
+
+template <> struct char_traits<char> {
+    typedef char char_type;
+
+    static size_t length(const char_type *s) {
+        return strlen(s);
+    }
+    static char_type *copy(char_type *s1, const char_type *s2, size_t n) {
+        return static_cast<char_type *>(memcpy(s1, s2, n));
+    }
+};
+
+/* Layout: the length, the capacity (paired with the allocator), then the characters, which are
+ * null until the first assignment that allocates (an empty assignment to a new string leaves them
+ * null) and then hold one more character than the capacity for the terminator. */
+template <class charT, class traits = char_traits<charT>, class Allocator = allocator<charT> >
+class basic_string {
+  public:
+    typedef Allocator allocator_type;
+    typedef typename Allocator::size_type size_type;
+
+    /* The game's copy (USA 0x80014D58) clears the capacity again after the pair's constructor
+     * cleared it. */
+    explicit basic_string(const Allocator &a = Allocator()) : size_(0), capacity_(a) {
+        data_ = 0;
+        capacity_.n_ = 0;
+    }
+    /* Only declared: the game's copies of these are still in unrecovered code. */
+    basic_string(const charT *s, const Allocator &a = Allocator());
+    basic_string(const basic_string &str);
+    ~basic_string();
+
+    basic_string &operator=(const basic_string &str);
+    basic_string &operator=(const charT *s) {
+        return assign(s);
+    }
+    basic_string &assign(const charT *s) {
+        return assign(s, traits::length(s));
+    }
+
+    /* The characters, or an empty string while there are none. */
+    const charT *c_str() const;
+    /* Resizes, then copies n characters with memcpy. s must not point into this string (the
+     * resize may free it) and must not overlap the destination. With no buffer and n == 0 the
+     * copy is a zero-length memcpy to a null destination. */
+    basic_string &assign(const charT *s, size_type n);
+    size_type max_size() const {
+        return get_allocator().max_size() - 1;
+    }
+    allocator_type get_allocator() const {
+        return capacity_;
+    }
+
+  private:
+    /* The capacity and the allocator, which takes no space. */
+    struct __capacity : public Allocator {
+        __capacity(const Allocator &a) : Allocator(a), n_(0) {}
+
+        size_type n_;
+    };
+
+    charT *__data() {
+        return data_;
+    }
+    /* Sets the length to n, reallocating when n exceeds the capacity: the new capacity starts at
+     * the old one (at least 3) and is doubled and rounded up to 3 more than a multiple of 4 until
+     * it holds n. keep copies the old characters into the new storage. The allocation is the
+     * capacity plus one for the terminator; nothing checks that this does not wrap, so a growth
+     * step that reaches 0xFFFFFFFF would request zero bytes even though n passed max_size(). The
+     * game's strings stay far below that. */
+    void __resize(size_type n, bool keep);
+    static charT *__copy(const charT *first, const charT *last, charT *result) {
+        size_type n = last - first;
+        traits::copy(result, first, n);
+        return result + n;
+    }
+
+    /* The terminator that __resize stores. */
+    static charT __nul;
+
+    size_type size_;
+    __capacity capacity_;
+    charT *data_;
+};
+
+template <class charT, class traits, class Allocator>
+charT basic_string<charT, traits, Allocator>::__nul = charT();
+
+template <class charT, class traits, class Allocator>
+basic_string<charT, traits, Allocator>::~basic_string() {
+    if (data_ != 0) {
+        capacity_.deallocate(data_, capacity_.n_ + 1);
+    }
+}
+
+template <class charT, class traits, class Allocator>
+const charT *basic_string<charT, traits, Allocator>::c_str() const {
+    static const charT empty = charT();
+    if (data_ != 0) {
+        return data_;
+    }
+    return &empty;
+}
+
+template <class charT, class traits, class Allocator>
+basic_string<charT, traits, Allocator> &
+basic_string<charT, traits, Allocator>::assign(const charT *s, size_type n) {
+    __resize(n, false);
+    traits::copy(__data(), s, n);
+    return *this;
+}
+
+template <class charT, class traits, class Allocator>
+void basic_string<charT, traits, Allocator>::__resize(size_type n, bool keep) {
+    if (n > max_size()) {
+        fprintf(stderr, "basic_string::length error.  Resizing out of range\n");
+        abort();
+    }
+    if (n > capacity_.n_) {
+        size_type minimum = 3;
+        size_type capacity = max(capacity_.n_, minimum);
+        while (capacity < n) {
+            size_type doubled = 2 * capacity;
+            capacity = doubled + 3 - (doubled & 2);
+        }
+        charT *data = capacity_.allocate(capacity + 1);
+        if (data_ != 0) {
+            if (keep) {
+                __copy(data_, data_ + size_, data);
+            }
+            capacity_.deallocate(data_, capacity_.n_ + 1);
+        }
+        data_ = data;
+        capacity_.n_ = capacity;
+    }
+    if (data_ != 0) {
+        data_[n] = __nul;
+    }
+    size_ = n;
+}
+
+typedef basic_string<char> string;
+
+} // namespace std
+
+#endif

@@ -41,7 +41,7 @@ class phaseImpl {
 
     /* 0x000 */ boost::shared_ptr<StageBase::Base> m_stage;   /* name inferred */
     /* 0x008 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer; /* name inferred */
-    /* 0x010 */ UnkString_8004F888 m_movieNames[64];          /* name inferred */
+    /* 0x010 */ std::string m_movieNames[64];                 /* name inferred */
     /* 0x310 */ s32 m_movieCount;                             /* name inferred */
     /* 0x314 */ s32 m_selectedIndex;                          /* name inferred */
     /* 0x318 */ bool m_isFinished;                            /* name inferred */
@@ -117,7 +117,7 @@ bool phaseImpl::Update() {
             }
         } else if ((fn_80051734()->field_0x28[0].field_0x8 & 0x400) == 0x400) {
             m_stage = boost::shared_ptr<StageBase::Base>(
-                new StageMovie(fn_80014E50(&m_movieNames[m_selectedIndex])));
+                new StageMovie(m_movieNames[m_selectedIndex].c_str()));
             m_state = 1;
         }
         return true;
@@ -139,9 +139,9 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
         for (int i = 0; i < m_movieCount; i++) {
             char buf[64];
             if (i == m_selectedIndex) {
-                std::sprintf(buf, "* %s", fn_80014E50(&m_movieNames[i]));
+                std::sprintf(buf, "* %s", m_movieNames[i].c_str());
             } else {
-                std::sprintf(buf, "  %s", fn_80014E50(&m_movieNames[i]));
+                std::sprintf(buf, "  %s", m_movieNames[i].c_str());
             }
             fn_80051400(lbl_805EE170, buf, 1, i - 13, 1);
         }
@@ -197,7 +197,7 @@ void phaseImpl::CollectMovieFiles() {
     if (entries != 0) {
         for (int i = 0; i < count; i++) {
             if ((entries[i].flags & 2) != 0 && strstr(entries[i].name, ".sfd") != 0) {
-                fn_80014CF4(&m_movieNames[m_movieCount], entries[i].name);
+                m_movieNames[m_movieCount] = entries[i].name;
                 m_movieCount++;
             }
         }
