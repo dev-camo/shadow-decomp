@@ -12,10 +12,10 @@ namespace Camera {
 
 /* SonicteamUSA::System::Camera::CameraShake (class name from RTTI: the shared pointer that
  * fn_8000EDD0 creates counts it with sp_counted_base_impl<SonicteamUSA::System::Camera::CameraShake
- * *, boost::checked_deleter<SonicteamUSA::System::Camera::CameraShake>>). A shake that Update
- * applies to a camera's points along their up direction; the camera manager keeps one in the
- * member at 0xEC of its entries (USA (GUPE8P) 0x802707D0-0x802707F4). Member and method names are
- * inferred from Update. */
+ * *, boost::checked_deleter<SonicteamUSA::System::Camera::CameraShake>>). A shake that fn_8000EFC0
+ * applies to a camera's points along their up direction; the camera manager keeps one in the member
+ * at 0xEC of its entries (USA (GUPE8P) 0x802707D0-0x802707F4). Member and method names are inferred
+ * from fn_8000EFC0. */
 class CameraShake {
   public:
     /* 0x8000F2C4. */
@@ -35,15 +35,16 @@ class CameraShake {
      * duration is not negative and the time has passed it (0x8000EF58; placeholder name). */
     bool fn_8000EF58();
 
-    /* A negative duration never ends. */
+    /* A negative duration disables the time limit; the shake still finishes once its frequency is
+     * 0 as fn_8000A950 judges it (fn_8000EF58 tests that first). */
     /* 0x00 */ float m_duration;
     /* 0x04 */ float m_amplitude;
-    /* Oscillations per unit of time. Update divides 1 by it, which is safe because a frequency
+    /* Oscillations per unit of time. fn_8000EFC0 divides 1 by it, which is safe because a frequency
      * that fn_8000A950 judges to be 0 finishes the shake first. */
     /* 0x08 */ float m_frequency;
     /* 0x0C */ float m_time;
-    /* How Update samples the oscillation, chosen from dt against the period: 0 follows the wave,
-     * 1 steps through its quarters, 2 alternates between its two extremes. */
+    /* How fn_8000EFC0 samples the oscillation, chosen from dt against the period: 0 follows the
+     * wave, 1 steps through its quarters, 2 alternates between its two extremes. */
     /* 0x10 */ int m_stepMode;
     /* The quarter of the period that the last offset came from, 0 to 3. */
     /* 0x14 */ int m_quarter;
