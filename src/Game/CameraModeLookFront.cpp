@@ -164,7 +164,7 @@ CameraModeLookFront::~CameraModeLookFront() {}
 
 /* Passes the player whose character info fn_800A8C54 returns for the word at 0xA0, when it still
  * exists, and arg1 to the state's fn_801C51D4. */
-void CameraModeLookFront::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float arg1) {
+void CameraModeLookFront::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float arg1) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
@@ -179,7 +179,7 @@ void CameraModeLookFront::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float arg1) {
 /* Sets the state's direction from the player of UnkSlot1 to the player's vector at 0x18 when its
  * length is above 1, otherwise to fn_800796DC's vector, and normalises it; sets it to (0, 0, -1)
  * when the player no longer exists. */
-void CameraModeLookFront::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
+void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
@@ -196,7 +196,7 @@ void CameraModeLookFront::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
     }
 }
 
-void CameraModeLookFront::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeLookFront::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeLookFront::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeLookFront(params, arg1);

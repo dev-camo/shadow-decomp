@@ -78,7 +78,7 @@ namespace Camera {
  * Each bit test compares the masked flags with the mask, as the original does (rlwinm and
  * cmplwi at 0x80008E70); testing the masked flags alone gives 216 instructions instead of 222
  * (measured). */
-void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     Fn8040DB6CEntry *element = fn_8040DB6C(fn_80009208()->m_entries, 0);
 
     if (element == NULL || (element->state.flags & 0x4000) == 0x4000 ||
@@ -150,14 +150,14 @@ void CameraModeMtnViewer::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
 /* Clears field_0x18 and sets the points: the start to (0, 10, 20), then the end to the origin.
  * Each new point is constructed in the argument of SetPoints, where the original calls the
  * out-of-line copy of the vector's constructor (0x80008DD0, 0x80008DF4). */
-void CameraModeMtnViewer::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
+void CameraModeMtnViewer::UnkSlot2(CameraRequest *) {
     m_points.field_0x18 = 0.0f;
 
     SetPoints(Fn8040Vector3(0.0f, 10.0f, 20.0f), m_points.m_end);
     SetPoints(m_points.m_start, Fn8040Vector3(0.0f, 0.0f, 0.0f));
 }
 
-void CameraModeMtnViewer::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeMtnViewer::UnkSlot3(CameraRequest *) {}
 
 CameraMode *CameraModeMtnViewer::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
     return new CameraModeMtnViewer(params, arg1);

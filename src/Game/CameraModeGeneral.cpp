@@ -192,7 +192,7 @@ UnkGeneralState_801C4594::UnkGeneralState_801C4594(const UnkCameraModeParams_800
     field_0x18 = fn_801C0B98(fn_80009548(), field_0x14);
 }
 
-void UnkGeneralState_801C4594::fn_801C4344(UnkCameraModeEntry_801CCBF4 *entry) {
+void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *entry) {
     field_0x1C = *field_0x18;
     fn_801C4070();
     field_0x114 = 0.0f;
@@ -889,7 +889,7 @@ CameraMode *CameraModeGeneral::Create(const UnkCameraModeParams_8000EBB0 *params
 
 /* Updates the state when the player whose character info fn_800A8C54 returns for the word at 0xA0
  * still exists, and copies the state's points into the mode. */
-void CameraModeGeneral::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float arg1) {
+void CameraModeGeneral::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float arg1) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
@@ -916,12 +916,12 @@ void CameraModeGeneral::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float arg1) {
     m_points = field_0xAC->field_0x74;
 }
 
-void CameraModeGeneral::UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraModeGeneral::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     field_0xAC->fn_801C4344(entry);
     m_points = field_0xAC->field_0x74;
 }
 
-void CameraModeGeneral::UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry) {
+void CameraModeGeneral::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry) {
     field_0xAC->UnkSlot3(entry);
 }
 

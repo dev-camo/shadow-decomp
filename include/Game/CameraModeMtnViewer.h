@@ -28,11 +28,11 @@ class CameraModeMtnViewer : public CameraMode {
         return -0x3FF;
     }
     /* 0x80008E2C. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(CameraRequest *entry, float arg1);
     /* 0x80008DA8. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(CameraRequest *entry);
     /* Does nothing (0x80008DA4). */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(CameraRequest *entry);
     /* 0x80009274. */
     virtual ~CameraModeMtnViewer();
 };

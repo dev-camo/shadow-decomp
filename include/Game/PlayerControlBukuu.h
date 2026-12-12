@@ -6,7 +6,13 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-struct UnkCameraModeEntry_801CCBF4;
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+struct CameraRequest;
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 namespace Player {
 namespace Control {
@@ -38,7 +44,7 @@ class Bukuu : public ControlBase {
     /* "Bukuu", which the constructor passes to the base (name inferred). */
     static const char *s_name;
 
-    /* 0x14 */ boost::shared_ptr<UnkCameraModeEntry_801CCBF4> m_cameraEntry;
+    /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_cameraEntry;
     /* Bit 0 is set by the updates in which the player's executer has a current behaviour whose id
      * is 0x20 (Player::Executer::fn_800A7EEC); fn_8009E1A4 clears it. */
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;

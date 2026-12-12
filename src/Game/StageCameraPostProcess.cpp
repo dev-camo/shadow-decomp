@@ -18,7 +18,8 @@
 #include <vector>
 
 extern "C" {
-boost::shared_ptr<UnkCameraModeEntry_801CCBF4> fn_80270950(UnkEntry_8000D0F0 *entry);
+boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
+fn_80270950(UnkEntry_8000D0F0 *entry);
 }
 
 namespace {
@@ -33,7 +34,7 @@ const char *s_taskName = "StageCameraPostProcess";
 UnkStartupFloat_800E2570 s_fadeStartDist(15.0f);
 UnkStartupFloat_800E2570 s_fadeEndDist(6.0f);
 
-inline boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
+inline boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
 GetActiveModeEntry(UnkManager_80009548 *manager, int index) {
     return fn_80270950(fn_8000D0F0(manager, index).get());
 }
@@ -82,7 +83,7 @@ void StageCameraPostProcess::Update(float) {
     int index = m_manager->GetIndex();
     boost::shared_ptr<CharInfo> player(fn_800A8C54(fn_80074194(), index).lock());
     if (player.get() != 0) {
-        boost::shared_ptr<UnkCameraModeEntry_801CCBF4> entry(
+        boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> entry(
             GetActiveModeEntry(fn_80009548(), index));
         if (entry.get() != 0 && entry->field_0x8 >= 0 && entry->field_0x8 <= 0x400) {
             Fn8040Vector3 *camPos = fn_80010244(fn_80009548(), index);

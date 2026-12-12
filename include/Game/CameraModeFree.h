@@ -24,11 +24,11 @@ class CameraModeFree : public PJSCameraMode {
     /* Returns 1, the id of this mode in PJSCameraFactory (0x801C1884). */
     virtual int UnkSlot0();
     /* 0x801C1A68. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801C1998. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C18EC. */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C1D40. */
     virtual ~CameraModeFree();
 

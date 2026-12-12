@@ -20,7 +20,7 @@ CameraModeSetCamEdit::CameraModeSetCamEdit(const UnkCameraModeParams_8000EBB0 *p
 
 CameraModeSetCamEdit::~CameraModeSetCamEdit() {}
 
-void CameraModeSetCamEdit::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeSetCamEdit::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     if (field_0xD0 != 0) {
         fn_801C593C();
     } else {
@@ -28,9 +28,9 @@ void CameraModeSetCamEdit::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
     }
 }
 
-void CameraModeSetCamEdit::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeSetCamEdit::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-void CameraModeSetCamEdit::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 /* The update with the flags, with "element" for the first element of fn_80051734's object and "the
  * three bits" for bits 0x10, 0x8 and 0x8000 of the element's word at 0x4, all set:

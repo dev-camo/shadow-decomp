@@ -78,11 +78,11 @@ class CameraModeLookFront : public PJSCameraMode {
     /* Returns 0xB, the id of this mode in PJSCameraFactory (0x801C4D60). */
     virtual int UnkSlot0();
     /* 0x801C4EEC. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801C4DBC. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* Does nothing (0x801C4DB8). */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C4FF4. */
     virtual ~CameraModeLookFront();
 

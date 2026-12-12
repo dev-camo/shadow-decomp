@@ -25,11 +25,11 @@ class CameraModeTestPlayer : public PJSCameraMode {
     /* Returns 2, the id of this mode in PJSCameraFactory (0x801C6068). */
     virtual int UnkSlot0();
     /* 0x801C6118. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801C60CC. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* Does nothing (0x801C60C8). */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C6454. */
     virtual ~CameraModeTestPlayer();
 };

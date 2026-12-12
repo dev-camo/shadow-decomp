@@ -43,10 +43,10 @@ class CameraModeFixEye2 : public PJSCameraMode {
     /* Returns 12, the id of this mode in PJSCameraFactory (0x801C0C9C). */
     virtual int UnkSlot0();
     /* 0x801C0CFC. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* Do nothing (0x801C0CF8, 0x801C0CF4). */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C0DB4. */
     virtual ~CameraModeFixEye2();
 

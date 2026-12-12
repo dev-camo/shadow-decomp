@@ -28,11 +28,11 @@ class CameraModeFixLook : public PJSCameraMode {
     /* Returns 8, the id of this mode in PJSCameraFactory (0x801C0FE0). */
     virtual int UnkSlot0();
     /* 0x801C1134. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801C103C. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* Does nothing (0x801C1038). */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C1238. */
     virtual ~CameraModeFixLook();
 

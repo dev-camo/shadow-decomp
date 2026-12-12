@@ -38,7 +38,7 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
  * checking that UnkSlot2 stored it.
  * The original also copies the identity matrix into a local (0x801C668C) and computes the
  * horizontal distance (0x801C67A4) without using either. */
-void CameraModeTestPlayerNoRot::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
+void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
     character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
@@ -96,7 +96,7 @@ void CameraModeTestPlayerNoRot::UnkSlot1(UnkCameraModeEntry_801CCBF4 *, float) {
  * copies the points that fn_80009370 returns for entry 0 of fn_80009548's manager into the mode's
  * points (fn_8000A544) and keeps the new start point minus the character info's position in
  * field_0xAC. */
-void CameraModeTestPlayerNoRot::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
+void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
 
     if (character) {
@@ -105,7 +105,7 @@ void CameraModeTestPlayerNoRot::UnkSlot2(UnkCameraModeEntry_801CCBF4 *) {
     }
 }
 
-void CameraModeTestPlayerNoRot::UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+void CameraModeTestPlayerNoRot::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
 CameraMode *CameraModeTestPlayerNoRot::Create(const UnkCameraModeParams_8000EBB0 *params,
                                               int arg1) {

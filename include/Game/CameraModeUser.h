@@ -14,25 +14,23 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraMode;
-} // namespace Camera
-} // namespace System
-} // namespace SonicteamUSA
 
-/* The record that the camera manager passes to the camera mode's virtual functions (placeholder
- * name after 0x801CCBF4, where the manager copies the shared pointer that holds it; the original
- * class is not established). Its first two words hold a shared pointer to the camera mode that the
- * manager calls with it: the manager loads the first word as the object it calls (for example at
- * 0x80270298), or copies the pointer with 0x80009804 (at 0x802706BC) and calls the copy.
- * Recovered view: only the camera mode pointer and the words at 0x8, 0xC and 0x14 are mapped; the
- * size is not known. */
-struct UnkCameraModeEntry_801CCBF4 {
+/* SonicteamUSA::System::Camera::CameraRequest (class name from RTTI: the camera manager allocates
+ * 0x18 bytes, constructs the record with 0x8000ED58 and hands it to a shared pointer whose counter
+ * is sp_counted_base_impl<SonicteamUSA::System::Camera::CameraRequest *, ...>, USA (GUPE8P)
+ * 0x8026F490-0x8026F4E0). The manager passes it to the camera mode's virtual functions. Its first two
+ * words hold a shared pointer to the camera mode that the manager calls with it: the manager loads
+ * the first word as the object it calls (for example at 0x80270298), or copies the pointer with
+ * 0x80009804 (at 0x802706BC) and calls the copy.
+ * Recovered view: only the camera mode pointer and the words at 0x8, 0xC and 0x14 are mapped. */
+struct CameraRequest {
     /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8B0 follows the stage
      * camera manager's state change (0x801C9EA4), its first caller. */
-    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetMode() {
+    boost::shared_ptr<CameraMode> GetMode() {
         return m_mode;
     }
 
-    /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
+    /* 0x00 */ boost::shared_ptr<CameraMode> m_mode;
     /* StageCameraPostProcess::Update compares it with 0 and 0x400 as signed (USA 0x801CC58C). */
     /* 0x08 */ int field_0x8;
     /* PJSCamera::CameraModeTestPlayer's UnkSlot2 compares it with 0 as signed (0x801C60E4). */
@@ -45,16 +43,20 @@ struct UnkCameraModeEntry_801CCBF4 {
   private:
     /* Reconstruction safeguards: the native constructor, destructor, copy and assignment are not
      * recovered. */
-    UnkCameraModeEntry_801CCBF4();
-    UnkCameraModeEntry_801CCBF4(const UnkCameraModeEntry_801CCBF4 &);
-    UnkCameraModeEntry_801CCBF4 &operator=(const UnkCameraModeEntry_801CCBF4 &);
-    ~UnkCameraModeEntry_801CCBF4();
+    CameraRequest();
+    CameraRequest(const CameraRequest &);
+    CameraRequest &operator=(const CameraRequest &);
+    ~CameraRequest();
 };
-CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0x8, 0x8);
-CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0xC, 0xC);
-CHECK_OFFSETOF(UnkCameraModeEntry_801CCBF4, field_0x14, 0x14);
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkCameraModeEntry_801CCBF4, 0x18);
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
+CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, field_0x8, 0x8);
+CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, field_0xC, 0xC);
+CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, field_0x14, 0x14);
+/* The size that the camera manager allocates (0x8026F490). */
+CHECK_SIZEOF(SonicteamUSA::System::Camera::CameraRequest, 0x18);
 
 /* Three floats of the parameter block (placeholder name after its member at USA (GUPE8P)
  * 0x801C0F74; the original class is unknown). The component names are inferred: that member
@@ -265,12 +267,12 @@ class CameraMode {
     /* Called through fn_8000E928 (from 0x802706D4) with an entry and a float.
      * CameraModeUser's implementation passes both to its update callback. The two parameters are
      * passed in different register files, so their order is not established. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1) = 0;
+    virtual void UnkSlot1(CameraRequest *entry, float arg1) = 0;
     /* fn_8000E8D8 calls this when the word at 0xA4 is 0, then increments that word. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry) = 0;
+    virtual void UnkSlot2(CameraRequest *entry) = 0;
     /* fn_8000E88C decrements the word at 0xA4 when it is positive and calls this when the word
      * becomes 0. */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry) = 0;
+    virtual void UnkSlot3(CameraRequest *entry) = 0;
     /* Does nothing. The callers at 0x801CAECC and 0x801CAEF4 pass a mask whose bits 0 and 1 come
      * from two flag tests. Defined in the class (inferred): its copy (0x80008D48) is emitted
      * with CameraModeMtnViewer's vtable, after that class's UnkSlot0 (0x80008D40), while this
@@ -281,11 +283,11 @@ class CameraMode {
 
     /* Decrements field_0xA4 when it is positive and calls UnkSlot3 when it reaches 0
      * (placeholder name; its callers, from 0x8026F444 on, are not recovered). */
-    void fn_8000E88C(UnkCameraModeEntry_801CCBF4 *entry);
+    void fn_8000E88C(CameraRequest *entry);
     /* Calls UnkSlot2 when field_0xA4 is 0, then increments it (placeholder name). */
-    void fn_8000E8D8(UnkCameraModeEntry_801CCBF4 *entry);
+    void fn_8000E8D8(CameraRequest *entry);
     /* Calls UnkSlot1 with its arguments (placeholder name). */
-    void fn_8000E928(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    void fn_8000E928(CameraRequest *entry, float arg1);
 
     /* Passes start and end to fn_8000A5D4 (name inferred).
      * Matching workaround: this inline member stands for an unknown original helper, like
@@ -332,11 +334,11 @@ class CameraModeUser : public CameraMode {
     virtual int UnkSlot0();
     /* When the callback at 0xC4 is not empty, calls it with a 2-word record that holds arg1 at 0x0
      * and entry at 0x4 (0x800099B8). */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(CameraRequest *entry, float arg1);
     /* When the member at 0xAC (UnkSlot2, 0x8000996C) or 0xB8 (UnkSlot3, 0x800098E4) is not empty,
      * calls it with a 1-word record that holds entry. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(CameraRequest *entry);
+    virtual void UnkSlot3(CameraRequest *entry);
     /* The deleting destructor (0x80009A50); 0x8026F928 calls it through the vtable with 1 to
      * delete a mode. */
     virtual ~CameraModeUser();
@@ -499,15 +501,15 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
  * reads its word at 0xA0 without a null check).
  * fn_8026F444 resets entry: fn_801CF6E4 swaps it with an empty shared pointer (fn_801CF72C) and
  * destroys that one. */
-boost::shared_ptr<UnkCameraModeEntry_801CCBF4>
+boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
 fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
             const UnkCameraParams_8000B31C *arg3, int arg4);
-void fn_8026F444(boost::shared_ptr<UnkCameraModeEntry_801CCBF4> &entry);
+void fn_8026F444(boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> &entry);
 /* Replaces the object at 0x10 of entry (behaviour from its body; names unknown, parameter types
  * inferred; entry must not be null): returns 0 when that object exists and its first word is 1;
  * otherwise destroys any object there (a virtual call with 1, slot 0x1C of the table at 0xAC),
  * stores arg1 at 0xC and fn_8000BAB4's result for arg1 and params at 0x10, and returns 1. */
-int fn_8000EC44(UnkCameraModeEntry_801CCBF4 *entry, int arg1,
+int fn_8000EC44(SonicteamUSA::System::Camera::CameraRequest *entry, int arg1,
                 const UnkCameraParams_8000B31C *params);
 /* Resets mode: calls the shared pointer's reset (its out-of-line copy at 0x801C9298), which swaps
  * it with an empty shared pointer and destroys that one (behaviour from its body; the reference

@@ -68,7 +68,7 @@ struct UnkGeneralState_801C4594 {
     void fn_801C4304();
     /* 0x801C4344 (CameraModeGeneral::UnkSlot2 calls it): entry is read without a check (its word
      * at 0x14), so it must be a live entry; the target in field_0x18 is copied into field_0x1C. */
-    void fn_801C4344(UnkCameraModeEntry_801CCBF4 *entry);
+    void fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *entry);
 
     /* The bodies of CameraModeGeneral's UnkSlot3 and UnkSlot4, which forward to them (inline
      * members inferred, names after the slots). Matching workaround: the original's slots call
@@ -76,7 +76,7 @@ struct UnkGeneralState_801C4594 {
      * and 0x801C1E34) and then have no other call, or set the flags inline; the operator is
      * expanded when the slots reach the members directly. Revisit when the original members are
      * identified. */
-    void UnkSlot3(UnkCameraModeEntry_801CCBF4 *) {}
+    void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
     void UnkSlot4(int flags) {
         if (flags & 1) {
             field_0xE0.Set(1);
@@ -155,11 +155,11 @@ class CameraModeGeneral : public PJSCameraMode {
     /* Returns 0xA, the id of this mode in PJSCameraFactory (0x801C1D98). */
     virtual int UnkSlot0();
     /* 0x801C1E88. */
-    virtual void UnkSlot1(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
+    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801C1E48. */
-    virtual void UnkSlot2(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* Does nothing but take the state (0x801C1E24). */
-    virtual void UnkSlot3(UnkCameraModeEntry_801CCBF4 *entry);
+    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
     /* 0x801C1DA0. */
     virtual void UnkSlot4(int flags);
     /* 0x801C205C. */
