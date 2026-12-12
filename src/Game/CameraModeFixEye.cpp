@@ -14,7 +14,7 @@ using SonicteamUSA::System::Camera::CameraMode;
 /* Replaces the record at 0x0 with one built from the parameter block. */
 CameraModeFixEye::CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1) {
-    m_points = UnkCameraModePoints_8000AA70(m_params);
+    m_points = fn_8000B3B4(m_params);
 }
 
 CameraModeFixEye::~CameraModeFixEye() {}

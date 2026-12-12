@@ -27,7 +27,7 @@ Fn8040Vector3 UnkCameraModeParams_8000EBB0::fn_801C0F44() const {
  * the segment's ends to that block's vector at 0x0 and its vector at 0x34. */
 CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkFixEye2Segment_801C0F90) {
-    m_points = UnkCameraModePoints_8000AA70(m_params);
+    m_points = fn_8000B3B4(m_params);
     field_0xAC->field_0x0 = fn_8000B398(&m_params);
     field_0xAC->field_0xC = m_params.fn_801C0F44();
 }

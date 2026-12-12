@@ -14,7 +14,7 @@ using SonicteamUSA::System::Camera::CameraMode;
 
 CameraModeFixLook::CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(60.0f), field_0xB0(0.0f) {
-    m_points = UnkCameraModePoints_8000AA70(m_params);
+    m_points = fn_8000B3B4(m_params);
     field_0xAC = m_params.field_0x4C[0];
     field_0xB0 = m_params.field_0x4C[1];
 }

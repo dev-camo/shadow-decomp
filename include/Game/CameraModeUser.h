@@ -73,15 +73,45 @@ struct UnkVector3_801C0F74 {
 };
 CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
 
+/* The 0x24-byte part at 0x0 of UnkCameraModeParams_8000EBB0 (placeholder name; the original class
+ * is unknown): two points, a float and a pair of floats, laid out like the start of
+ * UnkCameraModePoints_8000AA70. The block's constructors build it first and its destructor
+ * destroys it as a member (with -1, where a base class gets 0). */
+class UnkCameraModePart_8000B4AC {
+  public:
+    /* Copies the record's default points, 0.0 and the default pair (0x8000B4AC). */
+    UnkCameraModePart_8000B4AC();
+    /* Copies its arguments (0x8000B464). */
+    UnkCameraModePart_8000B4AC(const Fn8040Vector3 &start, const Fn8040Vector3 &end, float value,
+                               const Fn8040Vector2 &pair);
+    /* Empty (0x8000B428). */
+    ~UnkCameraModePart_8000B4AC();
+
+    /* The start and end points as separate floats: every function here copies them component by
+     * component and builds vectors from them (fn_8000B398, fn_8000B37C, fn_8000B3B4). */
+    /* 0x00 */ float field_0x0;
+    /* 0x04 */ float field_0x4;
+    /* 0x08 */ float field_0x8;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
+    /* 0x18 */ float field_0x18;
+    /* 0x1C */ Fn8040Vector2 field_0x1C;
+};
+CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x18, 0x18);
+CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x1C, 0x1C);
+CHECK_SIZEOF(UnkCameraModePart_8000B4AC, 0x24);
+
 /* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
- * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with fn_8000B4AC (which copies
- * two vectors and a float from constants and the two floats at 0x1C from another), clears the
- * words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one constant in the six floats at
- * 0x34 and clears the 0x20 bytes at 0x4C; its destructor (0x8000EAE8) destroys the part at 0x0
- * (0x8000B428). Mapped are the members that Game/PlayerEffect.cpp's camera demo writes and
- * PJSCamera::CameraModeLookFront's constructor reads, the pair at 0x1C and the first six floats
- * at 0x4C, and the two vectors at 0x34 and 0x40, which camera modes' constructors read through
- * getters: fn_801C0F44 for 0x34 and fn_801C17D4 for 0x40 (meanings unknown). */
+ * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with that part's default
+ * constructor (0x8000B4AC, which copies two points and a float from constants and the pair at 0x1C
+ * from another), clears the words at 0x24 and 0x28 and the eight bytes at 0x2C, stores one
+ * constant in the six floats at 0x34 and clears the 0x20 bytes at 0x4C; its destructor
+ * (0x8000EAE8) destroys the part at 0x0 (0x8000B428). Mapped are the members that
+ * Game/PlayerEffect.cpp's camera demo writes and PJSCamera::CameraModeLookFront's constructor
+ * reads, the pair at 0x1C and the first six floats at 0x4C, and the two vectors at 0x34 and 0x40,
+ * which camera modes' constructors read through getters: fn_801C0F44 for 0x34 and fn_801C17D4 for
+ * 0x40 (meanings unknown). */
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
@@ -99,23 +129,15 @@ class UnkCameraModeParams_8000EBB0 {
      * of CameraModeFixLook2 calls it (at 0x801C17AC). */
     Fn8040Vector3 fn_801C17D4() const;
 
-    /* Return field_0x1C as a pair (placeholder names after their addresses, USA (GUPE8P)
-     * 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one, which
-     * PJSCamera::CameraModeLookFront's constructor calls, returns the inner one's result. The
-     * inner one reads only 0x1C and 0x20 of the block, so it may instead be a member of the
-     * 0x24-byte part at 0x0 (which has its own constructor, see above), whose class is not
-     * mapped. */
+    /* Return the part's pair, field_0x0.field_0x1C (placeholder names after their addresses, USA
+     * (GUPE8P) 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one,
+     * which PJSCamera::CameraModeLookFront's constructor calls, returns the inner one's result. The
+     * inner one reads only 0x1C and 0x20 of the block, so it may instead be a member of
+     * UnkCameraModePart_8000B4AC. */
     Fn8040Vector2 fn_801C5194() const;
     Fn8040Vector2 fn_801C51C0() const;
 
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
-    /* 0x18 */ float field_0x18;
-    /* 0x1C */ Fn8040Vector2 field_0x1C;
+    /* 0x00 */ UnkCameraModePart_8000B4AC field_0x0;
     /* 0x24 */ u32 field_0x24;
     /* Cleared by the constructor. UnkCameraTrigger_801C8AD0::CheckHit passes it to fn_80293B60
      * as the index of a direction (loaded at 0x801C891C, the call is at 0x801C8920). */
@@ -160,11 +182,6 @@ class UnkCameraModePoints_8000AA70 {
      * direction lbl_8056EE40 (0x8000A9E8). */
     UnkCameraModePoints_8000AA70(const Fn8040Vector3 &start, const Fn8040Vector3 &end, float value,
                                  const Fn8040Vector2 &pair);
-    /* Builds the record from the two points, the float and the pair of floats at the start of
-     * params (0x8000B3B4, through the constructor at 0x8000A9E8). The parameter class and the reference spelling are
-     * inferred: the function reads only the 0x24-byte part at 0x0 of the block, which has its own
-     * constructor (0x8000B4AC) and destructor (0x8000B428), so it may take that part's class. */
-    UnkCameraModePoints_8000AA70(const UnkCameraModeParams_8000EBB0 &params);
     /* Empty (0x8000A9AC). */
     ~UnkCameraModePoints_8000AA70();
     /* The assignment is the implicit one: the copy the link kept, CameraAdjust's (0x8000B074),
@@ -418,6 +435,11 @@ Fn8040Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points);
 inline void fn_8000ACE4(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 &up) {
     points->field_0x24 = up;
 }
+/* Builds a record from the two points, the float and the pair of floats at the start of params
+ * (0x8000B3B4, through the constructor at 0x8000A9E8; behaviour from its body, name unknown). It
+ * passes its return slot on to that constructor, so it returns the record by value rather than
+ * being a constructor itself. */
+UnkCameraModePoints_8000AA70 fn_8000B3B4(const UnkCameraModeParams_8000EBB0 &params);
 /* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
  * the function reads only the part at 0x0 of the block). */
 Fn8040Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);

@@ -36,6 +36,10 @@ Game/CameraAdjust.cpp:
 	.sdata      start:0x805E3490 end:0x805E3498
 	.sdata2     start:0x805F1730 end:0x805F1740
 
+Game/UnkCameraParams_8000B31C.cpp:
+	.text       start:0x8000B228 end:0x8000B50C
+	.sdata2     start:0x805F1740 end:0x805F1748
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4
 
