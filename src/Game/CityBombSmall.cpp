@@ -124,7 +124,7 @@ void CityBombSmall::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_WAITING:
         if (lbl_8057D6A0.field_0xA8.field_0x4 == 8) {
-            UnkCharInfoNode_801DCB14 *node = fn_801DCB14(fn_800DDF20(), 0x91);
+            UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x91);
 
             if (node != 0) {
                 boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock();

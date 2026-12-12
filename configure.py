@@ -680,10 +680,11 @@ config.libs = [
                 # group statics, but the unit has no .sbss and .bss ranges for those statics (USA
                 # 0x805EE7B8 and 0x8057D828-0x8057D840 in the original) yet.
                 Object(NonMatching, "Game/RainEffect.cpp", cflags=cflags_game_cpp),
-                # Every function, the data and all relocations match except ProcessHits, which is
-                # one word short: the original branches twice on one comparison of the word at 0x50
-                # of the character info (the second branch skips the cast check), and the single
-                # natural test compiles to one branch fewer.
+                # With unused copies (including the character table singleton) set aside,
+                # 13 of the 14 functions match in USA (GUPE8P). ProcessHits is one word short.
+                # The original branches twice on one comparison of the character info's word
+                # at 0x50. The second branch skips the cast check. The single test here compiles
+                # to one branch fewer.
                 Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
                 # All 78 functions have identical instructions (some refer to symbols that keep
                 # placeholder names). checked_delete<CityLaser> is a local symbol here where the
@@ -1501,23 +1502,21 @@ config.libs = [
             Object(Matching, "Game/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_cpp),
-            # NonMatching: each of the 87 functions has the original's instruction words (relocations
-            # aside) in GUPE8P, GUPJ8P and GUPP8P, but 57 of them sit at other offsets. The original
-            # emits the __destroy functions of the five std::map/std::set trees (each with its
-            # deallocate, __node_alloc, destroy and __alloc copies, and the pair destructors of the
-            # two LightColli maps) as one group at the end (USA 0x801E6948-0x801E7004); the
-            # candidate emits each group right after its tree's destructor. Laid out in the
-            # candidate's order, 859 of the 1557 words of those 87 functions differ (branch
-            # displacements included) in each region. The candidate object is also larger: it
-            # defines 83 more functions in GUPE8P (0x150C bytes) and 82 more in GUPJ8P and GUPP8P
-            # (0x14A8): weak copies of other units' singleton accessors, CreateStatic creators,
-            # constructors and destructors, and the vector, list, map and boost::shared_ptr helpers
-            # they expand, plus two local std::swap instances, whose kept copies come from earlier
-            # objects in the original link. Their function-local statics and guards add .bss (0x258
-            # in GUPE8P, 0x204 in GUPJ8P and GUPP8P) and .sbss (0x6C), and the helpers add three
-            # .rodata strings (0x57), the sp_counted_base vtable (.data 0x18) and its RTTI (.sdata
-            # 0x8). The storage named in the original's range is complete: .bss 0x1E0 and .sbss
-            # 0x55 of 0x60 in every region. Normal links use the original object.
+            # NonMatching. All 87 functions have the original instruction words before relocation
+            # in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), but 57 sit at other offsets.
+            # The original emits the __destroy functions of the five std::map/std::set trees
+            # (each with its deallocate, __node_alloc, destroy and __alloc copies, and the pair
+            # destructors of the two LightColli maps) as one group at the end (USA
+            # 0x801E6948-0x801E7004). The compiler emits each group after its tree's destructor.
+            # In that order, 859 of the 1,557 words differ after relocation in each region.
+            # The candidate defines 84 extra functions in USA (0x1568 bytes) and 83 in Japan
+            # and PAL (0x1504). Two are local std::swap instances. The rest are weak copies of
+            # singleton accessors, creators, constructors, destructors and container and smart
+            # pointer helpers. These include the character table accessor kept in Tornado.
+            # The extra .bss storage totals 0x22E4 bytes in USA and 0x2290 in Japan and PAL.
+            # The named .sbss objects occupy 0xC6 bytes here and 0x55 in the original. The
+            # helpers also add three strings in .rodata (0x57 bytes), the sp_counted_base vtable
+            # in .data (0x18) and its RTTI in .sdata (0x8). Normal builds link the original.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),
@@ -3505,13 +3504,7 @@ config.libs = [
             Object(Matching, "Game/BossDesireBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PoleHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StoneStatue.cpp", cflags=cflags_game_cpp),
-            # All 56 functions have identical instructions, and the data matches by contents once
-            # the copies that the original object lacks (weak copies the linker discards and the
-            # exception classes' local RTTI records) are set aside, except .sbss, where the
-            # original has fn_800DDF20's guard before its pointer and this object the reverse.
-            # fn_800DDF20 comes after the converting shared_ptr constructor instead of before it
-            # (the original's copy looks like the out-of-line copy of an inline function).
-            Object(NonMatching, "Game/Tornado.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Tornado.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityChaosEmerald.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison with the split original object (local names paired by
             # position), the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 82 of its 83

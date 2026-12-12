@@ -61,7 +61,7 @@ SetBKTank::~SetBKTank() {}
 
 void SetBKTank::Initialize() {
     m_charInfo = fn_8015CB88(0x91, 4, "SetBKTank");
-    fn_801DCD8C(fn_800DDF20(), m_charInfo);
+    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
     m_charInfo->field_0x30 = 1;
 
     m_model = fn_8015F800(1, s_fileName);
@@ -118,7 +118,7 @@ void SetBKTank::Initialize() {
 }
 
 void SetBKTank::UnkSlot3() {
-    fn_801DCCF4(fn_800DDF20(), m_charInfo);
+    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
 
     boost::shared_ptr<EffectElement> effect;
 
