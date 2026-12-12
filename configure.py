@@ -1060,16 +1060,17 @@ config.libs = [
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
             # All 23 functions are identical in every word and relocation in USA (GUPE8P), Japan
             # (GUPJ8P) and PAL (GUPP8P), and the linker discards the weak Resource destructor and
-            # vtable that the file also emits (the original's copies precede it). What still
-            # differs is .sdata2: the original has a second empty string at USA 0x805F1899, after
-            # the file's own one at 0x805F1898. Only the weak string accessor at 0x80014E50 reads
-            # it, and that accessor is one of the weak copies the file emits after its own
-            # functions (0x80014CF4-0x800150FC). Those copies are still in separate units, so this
-            # build's .sdata2 ends after the file's own empty string and the accessor's string has
-            # no definition. Raw objects: .text 0x137C against 0x1334 and .data 0xBC against 0x78
-            # (the discarded weak Resource destructor, 0x48, and vtable, 0x44), .rodata 0x19
-            # against 0x1C and .sdata2 0x69 against 0x70 (alignment, and the missing string at
-            # 0x69). Revisit when the weak copies are recovered as part of this file.
+            # vtable that the file also emits (the original's copies precede it) and its copies of
+            # four bit-flag members (the original's are in the tail below, 0x80014E04-0x80014E50).
+            # What still differs is .sdata2: the original has a second empty string at USA
+            # 0x805F1899, after the file's own one at 0x805F1898. Only the weak string accessor at
+            # 0x80014E50 reads it, and that accessor is one of the weak copies the file emits after
+            # its own functions (0x80014CF4-0x800150FC). Those copies are still in separate units,
+            # so this build's .sdata2 ends after the file's own empty string and the accessor's
+            # string has no definition. Raw objects: .text 0x13C8 against 0x1334 and .data 0xBC
+            # against 0x78 (the discarded weak Resource destructor, 0x48, and vtable, 0x44),
+            # .rodata 0x19 against 0x1C and .sdata2 0x69 against 0x70 (alignment, and the missing
+            # string at 0x69). Revisit when the weak copies are recovered as part of this file.
             Object(NonMatching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014D58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80014EC0.cpp", cflags=cflags_game_cpp),
@@ -1573,27 +1574,27 @@ config.libs = [
             # 3 of the 10 .sdata2 words. The 26 are register colouring (BuildTriggers 17, SetState
             # 6, UpdateSlot 3). The 11 are loads of 2.0, 0.0001 and 0.0 whose offsets differ: the
             # compiled literal pool places 0.0 after 2.0 and 0.0001, the original before them. As
-            # emitted (the same in all three regions), the object also defines 47 functions that the
-            # original's range does not hold (.text 0x39B0 in total against 0x2FF8): 46 weak copies
+            # emitted (the same in all three regions), the object also defines 52 functions that the
+            # original's range does not hold (.text 0x3A10 in total against 0x2FF8): 51 weak copies
             # of header functions (27 boost shared_ptr, weak_ptr and reference-count members, among
             # them bad_weak_ptr's and std::exception's; 15 MSL vector members, six of them the
             # set-data vector's accessors; GetTaskGroup; Fn8040Vector3's copy constructor and
-            # assignment; CameraMode::UnkSlot4) and a local copy of shared_ptr<CharInfo>'s
-            # constructor from a weak_ptr, which only the weak lock copy calls. 23 of them are
-            # called from the 101 functions, whose original calls go to copies outside this range.
-            # Data that only these copies use comes on top (the original's sizes in brackets):
-            # .rodata 0x9E (0x50; four strings of the boost and exception classes), .data 0x60
-            # (0x20; three vtables and a base-class list), .sdata 0x2C (0x18; three RTTI records),
-            # .bss 0x18 (none; CreateTaskGroup's static and its destructor-chain record) and .sbss
-            # 0x5 (0x8; CreateTaskGroup's one-byte guard at 0, which puts the one-byte object that
-            # list::insert copies at 4, where the original's is at 0). .sdata2 is 0x24 and writable
-            # here, 0x28 and read-only in the original. The original's .rodata, .data, .sdata and
-            # .sdata2 end in 2, 4, 4 and 4 bytes of padding. The other data the 101 functions use
-            # have the original's bytes and relocations at the original's offsets, apart from the
-            # three reordered literals and "Memory allocation failure" (0x84 here, after the extra
-            # strings; 0x34 in the original); as emitted, the two words that address that string and
-            # the one that addresses the .sbss object point at the moved offsets. Normal links use
-            # the original object.
+            # assignment; CameraMode::UnkSlot4; five bit-flag members) and a local copy of
+            # shared_ptr<CharInfo>'s constructor from a weak_ptr, which only the weak lock copy
+            # calls. 28 of them are called from the 101 functions, whose original calls go to
+            # copies outside this range. Data that only these copies use comes on top (the
+            # original's sizes in brackets): .rodata 0x9E (0x50; four strings of the boost and
+            # exception classes), .data 0x60 (0x20; three vtables and a base-class list), .sdata
+            # 0x2C (0x18; three RTTI records), .bss 0x18 (none; CreateTaskGroup's static and its
+            # destructor-chain record) and .sbss 0x5 (0x8; CreateTaskGroup's one-byte guard at 0,
+            # which puts the one-byte object that list::insert copies at 4, where the original's is
+            # at 0). .sdata2 is 0x24 and writable here, 0x28 and read-only in the original. The
+            # original's .rodata, .data, .sdata and .sdata2 end in 2, 4, 4 and 4 bytes of padding.
+            # The other data the 101 functions use have the original's bytes and relocations at the
+            # original's offsets, apart from the three reordered literals and "Memory allocation
+            # failure" (0x84 here, after the extra strings; 0x34 in the original); as emitted, the
+            # two words that address that string and the one that addresses the .sbss object point
+            # at the moved offsets. Normal links use the original object.
             Object(NonMatching, "Game/StageCameraManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
@@ -1663,8 +1664,8 @@ config.libs = [
             # when the record is created before s_name's definition (a dynamic_cast or typeid naming
             # CharCommand earlier in the file; none is known). Here the record is created with
             # CharCommand's vtable at the end of the file, after s_name. Object sections, the same
-            # in all three regions (compiled object vs original split): .text 0x13A4 vs 0xBF8, the
-            # 32 extra functions being linker-discarded weak copies (the Singleton accessor among
+            # in all three regions (compiled object vs original split): .text 0x13FC vs 0xBF8, the
+            # 36 extra functions being linker-discarded weak copies (the Singleton accessor among
             # them); .rodata 0x84 vs 0x38, .data 0x84 vs 0x48 and .sdata 0x3C vs 0x28, the compiled
             # object also holding the linker-discarded type data of the weak std::exception,
             # boost::bad_weak_ptr and boost::detail::sp_counted_base copies (three vtables and
@@ -2355,15 +2356,16 @@ config.libs = [
             # Relocatable-object comparison: 13 of the 14 functions have identical words and
             # relocation targets, and the data matches once the linker-discarded copies are set
             # aside (std::sqrt, sqrtf with its two weak locals and three literals, the scaled-vector
-            # operator* and shared_ptr::operator->); .rodata is 0x3F bytes against 0x40 (alignment
-            # padding), and the compiled .sdata2 is writable (WA) where the original's is
-            # allocatable only (A). fn_802EB0C4 is 183 words against 182: by position 131 of the 182
-            # paired words differ and 1 word is source-only, with the same relocation targets in
-            # the same order. In the facing test the original and this build both normalise into
-            # r1+0x44, build the facing vector at r1+0x50 and pass r1+0x50 and r1+0x44 to
-            # fn_8040CF90 directly. The original loads the player pointer into r4 after the call of
-            # fn_8040CEE8 and saves only r31. This build loads it into r30 before that call (lwz
-            # r30,4(r31); stmw/lmw r30) and passes it from there (mr r4,r30).
+            # operator*, shared_ptr::operator-> and the bit-flag Set and Reset); .rodata is 0x3F
+            # bytes against 0x40 (alignment padding), and the compiled .sdata2 is writable (WA)
+            # where the original's is allocatable only (A). fn_802EB0C4 is 183 words against 182:
+            # by position 131 of the 182 paired words differ and 1 word is source-only, with the
+            # same relocation targets in the same order. In the facing test the original and this
+            # build both normalise into r1+0x44, build the facing vector at r1+0x50 and pass
+            # r1+0x50 and r1+0x44 to fn_8040CF90 directly. The original loads the player pointer
+            # into r4 after the call of fn_8040CEE8 and saves only r31. This build loads it into
+            # r30 before that call (lwz r30,4(r31); stmw/lmw r30) and passes it from there (mr
+            # r4,r30).
             # Normal builds link the original object.
             Object(NonMatching, "Game/Super.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
@@ -2384,7 +2386,7 @@ config.libs = [
             # pointer and the motion work pointer swap r28-r30, and the 0xD004 case constant is
             # built in r5 instead of r3. The other 58 functions match, and so do the effect table
             # (.rodata 0x0-0x30) and the three .sdata2 literals. The object also holds what the
-            # link discards: 41 more weak copies, a local shared_ptr<CharInfo>(const weak_ptr &),
+            # link discards: 46 more weak copies, a local shared_ptr<CharInfo>(const weak_ptr &),
             # the weak exception and boost::function vtables (.data 0x84) with their RTTI records
             # (.sdata 0x28) and name and message strings (.rodata 0x30-0xED), and the relocations
             # of all of these. Its .sdata2 is 0xC writable bytes against the original's 0x10
@@ -2508,7 +2510,7 @@ config.libs = [
             Object(Matching, "Game/DarkHammer.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P): 74 of the 75 functions have identical words and relocation targets once the
-            # copies the linker discards (92 weak and 3 local functions, the _2 to _9 placeholders,
+            # copies the linker discards (97 weak and 3 local functions, the _2 to _9 placeholders,
             # 13 local RTTI records and names, sqrtf's two weak locals and three weak vtables, which
             # stay zero-filled holes in .data) are set aside. The static initialiser
             # differs in 9 words: it addresses the four bar objects from the start of .bss, and
@@ -2567,15 +2569,15 @@ config.libs = [
             # Normal builds and the BkWingSmall and BkWorm diagnostic link the original object, so
             # no link shows what happens to the definitions only this build has. Relocatable
             # comparison, the same in USA, Japan (GUPJ8P) and PAL (GUPP8P), with those definitions
-            # set aside (22 weak function copies: boost's smart pointer and count members, the
+            # set aside (23 weak function copies: boost's smart pointer and count members, the
             # members of std::exception and boost::bad_weak_ptr and Fn8040Vector3's copy constructor
-            # and assignment; the contents of the weak vtables of std::exception,
-            # boost::bad_weak_ptr and boost::detail::sp_counted_base (the original has zero bytes of
-            # their sizes there) and the type records of the last two; the type records of
-            # CharaColliBaseCharInfo, TNumEditHex, TNumEditInt and TNumEditFloat at the start of
-            # .sdata; and 17 destructor records in .bss for the shared AI states' instances; nothing
-            # here refers to the last two groups): 163 of the 170 functions have identical
-            # instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
+            # and assignment, and the bit-flag Set; the contents of the weak vtables of
+            # std::exception, boost::bad_weak_ptr and boost::detail::sp_counted_base (the original
+            # has zero bytes of their sizes there) and the type records of the last two; the type
+            # records of CharaColliBaseCharInfo, TNumEditHex, TNumEditInt and TNumEditFloat at the
+            # start of .sdata; and 17 destructor records in .bss for the shared AI states'
+            # instances; nothing here refers to the last two groups): 163 of the 170 functions have
+            # identical instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
             # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
             # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
             # EggPawnBase's slots fn_80180C58 and fn_8019B4D0 differ in 2 words each: the original
@@ -3256,7 +3258,7 @@ config.libs = [
             # fn_800B23B0 also in size (two out-of-line operator-> calls, see the source) and
             # fn_800B36F8 in two registers swapped; all of them but fn_800B1308 also load 1.0f
             # from its moved slot. Binding fn_80049778's by-value return
-            # to a const reference preserves .text size (0x5590) while shifting 5, 5, and 9 paired
+            # to a const reference preserves .text size (0x55E8) while shifting 5, 5, and 9 paired
             # instructions in fn_800B1FB0, fn_800B21A8, and fn_800B23B0 (stack-slot offsets and
             # argument-setup order, e.g. swapping r1+0xE0 and r1+0x110 in the first two callbacks). With the extra copies set aside as
             # entries excluded from the object comparison, the function1 operator() copy is just
@@ -3444,11 +3446,12 @@ config.libs = [
             # records, base lists and weak/local copies absent from the original unit (TNumEdit,
             # CharaColliBase, std::exception, boost::bad_weak_ptr, sp_counted_base, the boost
             # placeholders _2 to _9). It also emits weak copies of the 0x198 RCPtr<CScene>
-            # destructor, the 56-byte reference-copy constructor, counted-reference Assign and
-            # CMemoryAlloc::FreeObject. Weak CScene holder/CFunctorBase destructors
-            # and their tables are also emitted, with CBase, holder and CFunctorBase type records.
-            # Source .rodata is 867 bytes versus 1264 native bytes; .data is 412 versus 248. The
-            # object comparison still matches 96 data bytes. Normal links use the original object.
+            # destructor, the 56-byte reference-copy constructor, counted-reference Assign,
+            # CMemoryAlloc::FreeObject and four bit-flag members. Weak CScene holder/CFunctorBase
+            # destructors and their tables are also emitted, with CBase, holder and CFunctorBase
+            # type records. Source .rodata is 867 bytes versus 1264 native bytes; .data is 412
+            # versus 248. The object comparison still matches 96 data bytes. Normal links use the
+            # original object.
             Object(NonMatching, "Game/Gong.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameBalloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameManagerTask.cpp", cflags=cflags_game_cpp),
@@ -3520,15 +3523,15 @@ config.libs = [
             #   and 1 original word is unpaired; aligned: 12 pairs differ (11 branch displacements
             #   across the missing word and the register of that argument), 1 word is only in the
             #   original and none only in this build. The other calls have the original's targets.
-            # Data, compared object by object with the 133 compiled copies that are absent from the
-            # original split set aside (96 weak and 3 local functions, 6 weak vtables, 4 .data, 9
+            # Data, compared object by object with the 137 compiled copies that are absent from the
+            # original split set aside (100 weak and 3 local functions, 6 weak vtables, 4 .data, 9
             # .rodata, 7 .sdata and 8 .sbss locals): every original object matches in bytes and
             # relocation targets. Without those copies the compiled .rodata, .data, .sbss and
             # .sdata2 are 0x3CF, 0x1D4, 0x4D and 0x7C bytes and end without the original's
             # section-end alignment (0x3D0, 0x1D8, 0x50 and 0x80), and the compiled .sdata2 is
             # writable and allocatable (WA, 0x3) where the original's is allocatable (A, 0x2).
             # Normal links use the original object. A USA link with the compiled object discards
-            # those 133 copies. Measured in that link: the functions after OnCommand, from
+            # those 137 copies. Measured in that link: the functions after OnCommand, from
             # SetTransform (0x800F7698), and the code after this file start 4 bytes earlier
             # (OnCommand's missing word); the other sections keep their addresses.
             Object(NonMatching, "Game/Container.cpp", cflags=cflags_game_cpp),
@@ -3568,8 +3571,8 @@ config.libs = [
             #   this object's local copy of std::swap<boost::detail::function::any_pointer> (an
             #   inline template in this build's <utility>) where the original calls the shared
             #   copy at 0x80019164.
-            # Data, compared object by object with the 97 compiled copies that are absent from the
-            # original split set aside (69 weak and 2 local functions, 4 weak vtables, 8 .rodata, 6
+            # Data, compared object by object with the 101 compiled copies that are absent from the
+            # original split set aside (73 weak and 2 local functions, 4 weak vtables, 8 .rodata, 6
             # .sdata and 8 .sbss locals): every original object matches in bytes and relocation
             # targets. Without those copies the compiled .rodata, .data, .sdata and .sbss are 0x543,
             # 0x20C, 0xA4 and 0x3D bytes and end without the original's section-end alignment
@@ -3644,19 +3647,19 @@ config.libs = [
             #   unpaired; aligned: 12 pairs differ (11 branch displacements across the missing word
             #   and the register of that argument), 1 word is only in the original and none only in
             #   this build. The other calls have the original's targets.
-            # Data, compared object by object; the relocatable-object comparison excludes 135
-            # compiled copies that the original object does not have (98 weak and 3 local functions,
-            # 6 weak vtables, 4 .data, 9 .rodata, 7 .sdata and 8 .sbss locals): every retained
-            # original object matches in bytes, and the relocations name the original's symbols with
-            # the original's addends (once the copies are excluded, the functions after OnCommand
-            # start 4 bytes lower). Without those copies the compiled .rodata, .data, .sbss and
-            # .sdata2 are 0x3C1, 0x1D4, 0x49 and 0x74 bytes and end without the original's
-            # section-end alignment (0x3C8, 0x1D8, 0x50 and 0x78), and the compiled .sdata2 is
-            # writable and allocatable (WA, 0x3) where the original's is allocatable (A, 0x2).
-            # Normal links use the original object. A USA link with the compiled object keeps the
-            # original's section addresses, and their sizes except that .text is 4 bytes smaller; in
-            # it the functions from SetTransform (0x800FA71C) on, and the code after this file,
-            # start 4 bytes earlier.
+            # Data, compared object by object; the relocatable-object comparison excludes 139
+            # compiled copies that the original object does not have (102 weak and 3 local
+            # functions, 6 weak vtables, 4 .data, 9 .rodata, 7 .sdata and 8 .sbss locals): every
+            # retained original object matches in bytes, and the relocations name the original's
+            # symbols with the original's addends (once the copies are excluded, the functions
+            # after OnCommand start 4 bytes lower). Without those copies the compiled .rodata,
+            # .data, .sbss and .sdata2 are 0x3C1, 0x1D4, 0x49 and 0x74 bytes and end without the
+            # original's section-end alignment (0x3C8, 0x1D8, 0x50 and 0x78), and the compiled
+            # .sdata2 is writable and allocatable (WA, 0x3) where the original's is allocatable (A,
+            # 0x2). Normal links use the original object. A USA link with the compiled object keeps
+            # the original's section addresses, and their sizes except that .text is 4 bytes
+            # smaller; in it the functions from SetTransform (0x800FA71C) on, and the code after
+            # this file, start 4 bytes earlier.
             Object(NonMatching, "Game/ContainerHard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerUnbreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerWeapon.cpp", cflags=cflags_game_cpp),
@@ -3766,7 +3769,7 @@ config.libs = [
             #   targets differ) and the 12-word function has no counterpart.
             # Both map destruction groups follow the other common functions just before the
             # static initializer. All 103 functions common to the two objects keep their relative
-            # order. The source's extra definitions comprise 58 weak and 3 local functions, 3 weak
+            # order. The source's extra definitions comprise 62 weak and 3 local functions, 3 weak
             # vtables in .data (zero-filled gaps in the original), 8 .rodata, 7 .sdata and 9 .sbss
             # locals. The swap at USA 0x801180F4 calls the same std::swap<any_pointer> as the
             # original. The compiled .bss and .sdata2 are 0x7C and 0x1C bytes, each four bytes
@@ -3783,8 +3786,8 @@ config.libs = [
             # load, where the original loads all three (0x68, 0x64, 0x60) before the first store: 8
             # words differ positionally; aligned, 3 paired words differ, 2 are only in the original
             # and 2 only here, with the same stack slot and the same call to fn_80238A78. Data, by
-            # contents with the 88 compiled symbols absent from the original split set aside (27
-            # local, 61 weak), matches in .rodata, .data (the original has zero-filled words where
+            # contents with the 93 compiled symbols absent from the original split set aside (27
+            # local, 66 weak), matches in .rodata, .data (the original has zero-filled words where
             # the compiled object holds five weak vtables), .sdata, .sbss and .sdata2. The compiled
             # .rodata, .sdata and .sbss (0x354, 0x84 and 0x3D bytes; 0x22F, 0x44 and 0x1D without
             # the set-aside symbols) end without the original's section-end alignment (0x230, 0x48
@@ -3828,8 +3831,8 @@ config.libs = [
             Object(Matching, "Game/TargetSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UpDownReel.cpp", cflags=cflags_game_cpp),
             # 34 of the 35 functions have identical instructions and relocations. By contents,
-            # with the 96 weak and local copies this object has and the original does not set
-            # aside (76 weak, 20 local), the data, symbols and relocations match, except four
+            # with the 100 weak and local copies this object has and the original does not set
+            # aside (80 weak, 20 local), the data, symbols and relocations match, except four
             # relocations that point 8 or 4 bytes lower: the jump table's entries for states 5 and
             # 6 point into the tail of UpdateBody, and the vtable's destructor entry and the
             # .ctors entry point after it. UpdateBody (USA (GUPE8P) 0x80122580) is 259 words
@@ -3844,12 +3847,13 @@ config.libs = [
             Object(NonMatching, "Game/Stick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TurnOver.cpp", cflags=cflags_game_cpp),
             # 51 of 54 functions are identical in every word and relocation in USA, Japan and PAL.
-            # The data contents and relocations match once the 98 linker-discarded copies (33 local,
-            # 65 weak) are set aside, with two differences in every region: the original's .sdata2
-            # is allocatable (A, flags 0x2) and the compiled one writable and allocatable (WA, 0x3),
-            # and the compiled sections end without the original's alignment padding (.sdata2 0x1B
-            # bytes against 0x20). Three functions keep their length but differ in register use or
-            # order (positional: word i against word i; aligned: instructions matched up):
+            # The data contents and relocations match once the 102 linker-discarded copies
+            # (33 local, 69 weak) are set aside, with two differences in every region: the
+            # original's .sdata2 is allocatable (A, flags 0x2) and the compiled one writable and
+            # allocatable (WA, 0x3), and the compiled sections end without the original's alignment
+            # padding (.sdata2 0x1B bytes against 0x20). Three functions keep their length but
+            # differ in register use or order (positional: word i against word i; aligned:
+            # instructions matched up):
             # - SetWarpHole::UpdateBody (0x8012A1F8, 40 words): the original loads m_comId into a
             #   second saved register before it calls GetInstance (0x8012A24C) and saves r30-r31
             #   with stmw/lmw; compiled, the load comes after the call and the function saves only
