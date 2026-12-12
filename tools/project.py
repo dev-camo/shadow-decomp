@@ -1740,7 +1740,12 @@ def generate_objdiff_config(
     if config.ninja_path:
         ninja = str(config.ninja_path.absolute())
     else:
-        ninja = "ninja"
+        # objdiff runs outside of the uv environment, so point it at the
+        # environment's ninja when there is one.
+        venv_ninja = Path(sys.executable).parent / (
+            "ninja.exe" if is_windows() else "ninja"
+        )
+        ninja = str(venv_ninja) if venv_ninja.is_file() else "ninja"
 
     objdiff_config: Dict[str, Any] = {
         "min_version": "2.0.0-beta.5",

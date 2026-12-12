@@ -6,8 +6,8 @@
 # such as compiler flags and the object matching status.
 #
 # Usage:
-#   python3 configure.py
-#   ninja
+#   uv run --locked python configure.py
+#   uv run --locked ninja
 #
 # Append --help to see available options.
 ###
