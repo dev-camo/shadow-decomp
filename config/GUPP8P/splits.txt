@@ -47,6 +47,13 @@ Game/CameraFactory.cpp:
 	.sdata      start:0x805E4558 end:0x805E4568
 	.sdata2     start:0x805F27E8 end:0x805F27F8
 
+Game/CameraMode.cpp:
+	.text       start:0x8000E88C end:0x8000EC28
+	.rodata     start:0x804AB5F0 end:0x804AB620
+	.data       start:0x8051D6B8 end:0x8051D6D8
+	.sdata      start:0x805E45A0 end:0x805E45A8
+	.sdata2     start:0x805F27F8 end:0x805F2800
+
 Game/ResourceOneFile.cpp:
 	.text       start:0x80014C58 end:0x80014CF4
 

@@ -96,10 +96,15 @@ class UnkCameraModePart_8000B4AC {
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
     /* 0x18 */ float field_0x18;
-    /* 0x1C */ Fn8040Vector2 field_0x1C;
+    /* The pair of floats at 0x1C is two members too: the parameter block's assignment
+     * (0x8000EA28) copies them as floats, where the assignment of UnkCameraModePoints_8000AA70
+     * copies its Fn8040Vector2 member as two words (0x8000B074). */
+    /* 0x1C */ float field_0x1C;
+    /* 0x20 */ float field_0x20;
 };
 CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x18, 0x18);
 CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x1C, 0x1C);
+CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x20, 0x20);
 CHECK_SIZEOF(UnkCameraModePart_8000B4AC, 0x24);
 
 /* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
@@ -129,7 +134,7 @@ class UnkCameraModeParams_8000EBB0 {
      * of CameraModeFixLook2 calls it (at 0x801C17AC). */
     Fn8040Vector3 fn_801C17D4() const;
 
-    /* Return the part's pair, field_0x0.field_0x1C (placeholder names after their addresses, USA
+    /* Return the part's pair, field_0x0.field_0x1C and field_0x20 (placeholder names after their addresses, USA
      * (GUPE8P) 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one,
      * which PJSCamera::CameraModeLookFront's constructor calls, returns the inner one's result. The
      * inner one reads only 0x1C and 0x20 of the block, so it may instead be a member of
@@ -273,6 +278,14 @@ class CameraMode {
     virtual void UnkSlot4(int flags) {}
     /* 0x8000E954. */
     virtual ~CameraMode();
+
+    /* Decrements field_0xA4 when it is positive and calls UnkSlot3 when it reaches 0
+     * (placeholder name; its callers, from 0x8026F444 on, are not recovered). */
+    void fn_8000E88C(UnkCameraModeEntry_801CCBF4 *entry);
+    /* Calls UnkSlot2 when field_0xA4 is 0, then increments it (placeholder name). */
+    void fn_8000E8D8(UnkCameraModeEntry_801CCBF4 *entry);
+    /* Calls UnkSlot1 with its arguments (placeholder name). */
+    void fn_8000E928(UnkCameraModeEntry_801CCBF4 *entry, float arg1);
 
     /* Passes start and end to fn_8000A5D4 (name inferred).
      * Matching workaround: this inline member stands for an unknown original helper, like
