@@ -3,6 +3,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadowBehavior.h"
 #include "Game/Player.h"
+#include "Game/PlayerBehaviorJumpDash.h"
 #include "Game/Super.h"
 
 /* The records of the behaviours whose files are not recovered yet (placeholder names; the
@@ -14,7 +15,6 @@ extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFDD0;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0858;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0988;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0694;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B07A4;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D08;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B03E0;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B04CC;

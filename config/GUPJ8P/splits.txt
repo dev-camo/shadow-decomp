@@ -258,6 +258,14 @@ Game/PlayerBehaviorIdle.cpp:
 	.sdata      start:0x805E4930 end:0x805E4948
 	.sdata2     start:0x805F2D70 end:0x805F2D90
 
+Game/PlayerBehaviorJumpDash.cpp:
+	.text       start:0x800881B4 end:0x80088E1C
+	.rodata     start:0x804B0D70 end:0x804B0EF0
+	.data       start:0x80520ED8 end:0x80520F30
+	.sdata      start:0x805E4970 end:0x805E49A0
+	.sbss       start:0x805EEA50 end:0x805EEA60
+	.sdata2     start:0x805F2DC0 end:0x805F2DE8
+
 Game/PlayerBehaviorLanding.cpp:
 	.text       start:0x80088E1C end:0x800891BC
 	.rodata     start:0x804B0EF0 end:0x804B0F38
