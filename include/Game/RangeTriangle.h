@@ -20,14 +20,19 @@ namespace System {
 namespace Range {
 
 /* RangeTriangle (class name from RTTI, with RangeBase as its base): the range that a hit on a
- * world triangle creates (Game/fn_8001E858.cpp's line query). Its constructors and destructor
- * are in another file (USA (GUPE8P) 0x80035F48-0x80036158); the virtual functions are declared in
- * the order of the vtable at 0x8051CD6C, with RangeBase's placeholder names. */
+ * world triangle creates (Game/fn_8001E858.cpp's line query). Defined in RangeTriangle.cpp (USA
+ * (GUPE8P) 0x80035D84-0x800361D8) except operator new, which is in Game/fn_8001E858.cpp; the
+ * virtual functions are declared in the order of the vtable at 0x8051CD6C, with RangeBase's
+ * placeholder names. The triangle has no position or rotation of its own and tests nothing: the
+ * slots return the zero vector or rotation, false, or do nothing. */
 class RangeTriangle : public RangeBase {
   public:
     /* Takes a block from RangeTrianglePool's pool, or from fn_80049B90 when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FFA4). */
     static void *operator new(unsigned long size);
+    /* Unlinks the block from its neighbours and gives a pool block back to RangeTrianglePool's
+     * free list, or frees a heap block with fn_80049B34 (0x80035FA0). */
+    static void operator delete(void *block);
     /* The pool's blocks (0x80036158). */
     RangeTriangle();
     /* Copies the triangle's vertices (through its vertex pointers) and normal (0x80036038). */
@@ -56,13 +61,16 @@ class RangeTriangle : public RangeBase {
     virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2);
     virtual void UnkSlot19(const Fn8040Matrix34 *matrix);
     virtual void UnkSlot20();
+    /* A slot of the triangle's own after RangeBase's 22; its body is empty, so the parameters
+     * and return type are unknown (none assumed). */
+    virtual void UnkSlot22();
 
     /* The pool's free-list links and whether the block came from the heap, as in
      * UnkProbeHit_8001E9BC (only the default constructor clears the links). */
     /* 0x2C */ RangeTriangle *m_poolPrev;
     /* 0x30 */ RangeTriangle *m_poolNext;
     /* 0x34 */ bool m_poolHeap;
-    /* The triangle's vertices, copied component by component. */
+    /* The triangle's vertices, copied by the triangle constructor. */
     /* 0x38 */ RwV3d field_0x38[3];
     /* 0x5C */ Fn8040Vector3 field_0x5C;
     /* Set to 1 by the triangle constructor and to 0 by the default one. */

@@ -221,6 +221,12 @@ Game/RangeSphere.cpp:
 	.sbss       start:0x805EE0A0 end:0x805EE0A8
 	.sdata2     start:0x805F1A38 end:0x805F1A50
 
+Game/RangeTriangle.cpp:
+	.text       start:0x80035D84 end:0x800361D8
+	.rodata     start:0x804AB0A0 end:0x804AB0F8
+	.data       start:0x8051CD60 end:0x8051CDD0
+	.sdata      start:0x805E3708 end:0x805E3718
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003B9E8 end:0x8003BADC
 
