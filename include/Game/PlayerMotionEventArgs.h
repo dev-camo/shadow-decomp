@@ -2,6 +2,7 @@
 #define GAME_PLAYERMOTIONEVENTARGS_H
 
 #include "boost/function.hpp"
+#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -20,17 +21,17 @@ struct CollisionResult;
 
 namespace Player {
 
+class PlayerBase;
+
 /* The callback binders name this type in RTTI (e.g. Player::Behavior::WallHang's collision
- * callback at USA (GUPE8P) 0x80091528 and WallJump's at 0x80092500). field_0x8 (the CollisionResult
- * pointer passed to fn_80026588) and field_0xC (the CharInfo weak pointer passed to
- * InitializeArgsWallHang) are read by recovered callers; the rest of the layout and full extent
- * are unknown. */
+ * callback at USA (GUPE8P) 0x80091528 and WallJump's at 0x80092500). Constructed at USA (GUPE8P)
+ * 0x80099014 and destroyed at 0x80098FB8 in PlayerCharaColli.cpp. */
 struct CollisionEventArgs {
-    /* 0x0 */ u8 field_0x0[0x8];
+    /* 0x0 */ boost::shared_ptr<PlayerBase> field_0x0;
     /* 0x8 */ SonicteamUSA::System::Collision::CollisionResult *field_0x8;
     /* 0xC */ boost::weak_ptr<CharInfo> field_0xC;
 };
-/* Checks only the recovered offsets; the full event extent remains unknown. */
+CHECK_SIZEOF(CollisionEventArgs, 0x14);
 CHECK_OFFSETOF(CollisionEventArgs, field_0x8, 0x8);
 CHECK_OFFSETOF(CollisionEventArgs, field_0xC, 0xC);
 
@@ -38,11 +39,27 @@ typedef boost::function1<void, CollisionEventArgs &> CollisionEventCallback;
 CHECK_SIZEOF(CollisionEventCallback, 0xC);
 
 /* Wrapper around CollisionEventCallback at PlayerBase::field_0x68 (placeholder name after its
- * constructor at USA (GUPE8P) 0x8007A3D4; destructor at 0x80079C74). */
+ * constructor at USA (GUPE8P) 0x8007A3D4; destructor at 0x80079C74). Both IsValid (inferred name;
+ * out-of-line copy at USA (GUPE8P) 0x80098A28) and operator bool (out-of-line copy at USA (GUPE8P)
+ * 0x80098A08) exist in the original binary. */
 class UnkCollisionEventCallback_8007A3D4 {
   public:
     UnkCollisionEventCallback_8007A3D4() {}
     ~UnkCollisionEventCallback_8007A3D4() {}
+
+    bool IsValid() const {
+        return !m_callback.empty();
+    }
+
+    operator bool() const {
+        return IsValid();
+    }
+
+    void operator()(CollisionEventArgs &args) {
+        if (!m_callback.empty()) {
+            m_callback(args);
+        }
+    }
 
     /* 0x0 */ CollisionEventCallback m_callback;
 };

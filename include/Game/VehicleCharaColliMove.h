@@ -83,4 +83,23 @@ CHECK_SIZEOF(Vehicle::CharaColliMove, 0x30);
 
 } // namespace Vehicle
 
+namespace SonicteamUSA {
+namespace System {
+namespace Range {
+class RangeBase;
+} // namespace Range
+} // namespace System
+} // namespace SonicteamUSA
+
+extern "C" {
+/* Clears a collision-move record (USA (GUPE8P) 0x80333314). */
+void fn_80333314(Vehicle::UnkCharaColliMoveRecord_803334A4 *record);
+/* Stores a hit CharInfo, CharaColliBase, and range into a collision-move record (USA (GUPE8P)
+ * 0x80333354). */
+void fn_80333354(Vehicle::UnkCharaColliMoveRecord_803334A4 *record,
+                 const boost::weak_ptr<CharInfo> &info,
+                 const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &colli,
+                 SonicteamUSA::System::Range::RangeBase *range);
+}
+
 #endif

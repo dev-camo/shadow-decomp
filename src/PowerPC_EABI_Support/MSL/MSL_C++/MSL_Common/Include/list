@@ -172,6 +172,9 @@ template <class T> struct __list_obj_default_allocator<allocator<T>, T> {
     typedef int type;
 };
 
+/* Tag for std::list::insert(iterator, InputIterator, InputIterator) dispatch. */
+template <bool B> struct __list_int2type {};
+
 template <class T, class Allocator> class __list_obj_imp {
     typedef typename __list_obj_default_allocator<Allocator, T>::type default_allocator_only;
     typedef __list_node<T> node;
@@ -223,12 +226,16 @@ template <class T, class Allocator> class __list_obj_imp {
       public:
         const_iterator() {}
         const_iterator(const __list_node_base *n) : node_(n) {}
-        /* User-declared, as iterator's: TargetSearchList's constructor (USA 0x801E88FC) calls an
-         * out-of-line copy of the postfix increment (0x801E89F4). */
-        const_iterator(const const_iterator &x) : node_(x.node_) {}
 
         const T &operator*() const {
             return static_cast<const node *>(node_)->data_;
+        }
+        const T *operator->() const {
+            return &static_cast<const node *>(node_)->data_;
+        }
+        const_iterator &operator++() {
+            node_ = node_->next_;
+            return *this;
         }
         const_iterator operator++(int) {
             const_iterator tmp(*this);
@@ -244,6 +251,7 @@ template <class T, class Allocator> class __list_obj_imp {
     };
 
     __list_obj_imp();
+    explicit __list_obj_imp(const Allocator &a);
     ~__list_obj_imp() {
         erase(begin(), end());
     }
@@ -285,6 +293,14 @@ template <class T, class Allocator> class __list_obj_imp {
     }
     template <class Predicate> void remove_if(Predicate pred);
     iterator insert(iterator position, const value_type &x);
+    template <class InputIterator>
+    void insert(iterator position, InputIterator first, InputIterator last);
+    template <class InputIterator>
+    void choose_insert(iterator position, InputIterator first, InputIterator last,
+                       __list_int2type<false>);
+    template <class InputIterator>
+    void do_insert(InputIterator first, InputIterator last);
+    void splice(iterator position, __list_obj_imp &x);
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last);
 
@@ -317,9 +333,23 @@ template <class T, class Allocator> class __list_obj_imp {
     __compressed_pair<__list_node_base, node_allocator> tail_;
 };
 
+template <class T, class U>
+inline bool operator==(const allocator<T> &, const allocator<U> &) {
+    return true;
+}
+
+template <class T, class Allocator> class __list_obj;
+
 /* The node allocator is converted from the value allocator before the sentinel is initialized. */
 template <class T, class Allocator>
 __list_obj_imp<T, Allocator>::__list_obj_imp() : size_(0), tail_(node_allocator(__alloc())) {
+    __list_node_base *t = __tail();
+    t->prev_ = t->next_ = t;
+}
+
+template <class T, class Allocator>
+__list_obj_imp<T, Allocator>::__list_obj_imp(const Allocator &a)
+    : size_(a, 0), tail_(node_allocator(__alloc())) {
     __list_node_base *t = __tail();
     t->prev_ = t->next_ = t;
 }
@@ -402,7 +432,70 @@ void __list_obj_imp<T, Allocator>::remove_if(Predicate pred) {
 /* The layer between a list of objects and its implementation: the game's code has three levels of
  * destructors for these lists (the list's, this layer's and __list_obj_imp's), as for the lists
  * of pointers (list<T *>, list<void *> and __list_imp). */
-template <class T, class Allocator> class __list_obj : public __list_obj_imp<T, Allocator> {};
+template <class T, class Allocator> class __list_obj : public __list_obj_imp<T, Allocator> {
+    typedef __list_obj_imp<T, Allocator> base;
+
+  public:
+    __list_obj() {}
+    template <class InputIterator>
+    __list_obj(InputIterator first, InputIterator last, const Allocator &a);
+    template <class InputIterator>
+    void init(InputIterator first, InputIterator last) {
+        base::do_insert(first, last);
+    }
+    void splice(typename base::iterator position, __list_obj &x) {
+        base::splice(position, x);
+    }
+};
+
+template <class T, class Allocator>
+template <class InputIterator>
+__list_obj<T, Allocator>::__list_obj(InputIterator first, InputIterator last, const Allocator &a)
+    : base(a) {
+    init(first, last);
+}
+
+template <class T, class Allocator>
+template <class InputIterator>
+void __list_obj_imp<T, Allocator>::insert(iterator position, InputIterator first,
+                                          InputIterator last) {
+    choose_insert(position, first, last, __list_int2type<false>());
+}
+
+template <class T, class Allocator>
+template <class InputIterator>
+void __list_obj_imp<T, Allocator>::choose_insert(iterator position, InputIterator first,
+                                                 InputIterator last, __list_int2type<false>) {
+    __list_obj<T, Allocator> temp(first, last, __alloc());
+    static_cast<__list_obj<T, Allocator> *>(this)->splice(position, temp);
+}
+
+template <class T, class Allocator>
+template <class InputIterator>
+void __list_obj_imp<T, Allocator>::do_insert(InputIterator first, InputIterator last) {
+    for (; first != last; ++first) {
+        push_back(*first);
+    }
+}
+
+template <class T, class Allocator>
+void __list_obj_imp<T, Allocator>::splice(iterator position, __list_obj_imp &x) {
+    if (x.__size() > 0) {
+        if (__alloc() == x.__alloc()) {
+            __list_node_base *s = x.__tail();
+            __list_node_base *p = position.node_;
+            __list_node_base *f = s->next_;
+            __list_node_base *l = s->prev_;
+            s->prev_ = s->next_ = s;
+            p->prev_->next_ = f;
+            f->prev_ = p->prev_;
+            p->prev_ = l;
+            l->next_ = p;
+            __size() += x.__size();
+            x.__size() = 0;
+        }
+    }
+}
 
 /* A list of objects. */
 template <class T, class Allocator> class list : public __list_obj<T, Allocator> {};

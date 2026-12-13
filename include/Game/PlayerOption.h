@@ -31,6 +31,15 @@ class UnkPlayerOptions_800AAF64 {
     /* Calls the virtual fn_8007A4CC of both options with arg0; neither option class overrides
      * CharInfo's, which stores it at 0x54. The one caller is 0x80079904. */
     void fn_800AAD44(int arg0);
+    /* Returns whether info matches either option (USA (GUPE8P) 0x80095EC4).
+     * Matching workaround: static_cast<bool> is required to match the original return sequence
+     * (dropping it drops fn_80095EC4 from 100.0% to 83.33%). */
+    bool fn_80095EC4(const boost::shared_ptr<CharInfo> &info) const {
+        if (m_options[0] == info) {
+            return true;
+        }
+        return static_cast<bool>(m_options[1] == info);
+    }
 
     /* 0x00 */ boost::shared_ptr<Player::PlayerBase> m_player; /* name inferred */
     /* 0x08 */ boost::shared_ptr<CharInfo> m_options[2];       /* name inferred */

@@ -15,12 +15,6 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
-#if !defined(VERSION_GUPE8P)
-/* Japan (GUPJ8P) 0x80096FF0 / PAL (GUPP8P) 0x8009702C: overhead clearance helper used by
- * SpinDash's stuck-check path (signature and bool return inferred from SpinDash::fn_8008EDB4). */
-extern "C" bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
-#endif
-
 namespace Player {
 namespace Behavior {
 

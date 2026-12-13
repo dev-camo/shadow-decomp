@@ -3941,7 +3941,10 @@ config.libs = [
             Object(NonMatching, "Game/CatchStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8005A300.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80096B64.cpp", cflags=cflags_game_cpp),
+            # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
+            # 87/90 USA (88/91 Japan/PAL) functions match; remaining residuals are in
+            # Player::PlayerCharaColliImpl::PlayerCharaColliImpl, ResolveOverlap and SweepSphere.
+            Object(NonMatching, "Game/PlayerCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_guarded),

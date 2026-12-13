@@ -591,8 +591,14 @@ Game/PlayerCharaColliMove.cpp:
 	.sbss       start:0x805EF5B0 end:0x805EF5C8
 	.sdata2     start:0x805F3A80 end:0x805F3A90
 
-Game/fn_80096B64.cpp:
-	.text       start:0x80096E54 end:0x80096E8C
+Game/PlayerCharaColli.cpp:
+	.text       start:0x80095CA0 end:0x80099A24
+	.rodata     start:0x804B25B0 end:0x804B2720
+	.data       start:0x80521D58 end:0x80521D70
+	.sdata      start:0x805E5678 end:0x805E5690
+	.sbss       start:0x805EF5C8 end:0x805EF5E8
+	.sdata2     start:0x805F3A90 end:0x805F3AE8
+	.ctors      start:0x804AAD40 end:0x804AAD44
 
 Game/PlayerControl.cpp:
 	.text       start:0x8009E08C end:0x8009E0DC
