@@ -1030,6 +1030,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorDamage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorElectricCircuit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Player.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
             # NonMatching: the order of the file's static data differs. In .sbss the guards and
             # objects of the creating functions and the accessors' static pointers come out in
