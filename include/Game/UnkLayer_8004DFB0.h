@@ -12,6 +12,25 @@ class RednerDrawArgs;
 typedef boost::function1<void, RednerDrawArgs &> RenderDrawCallback;
 CHECK_SIZEOF(RenderDrawCallback, 0xC);
 
+/* Wrapper around RenderDrawCallback at UnkLayer_8004DFB0::m_drawCallback (placeholder name after
+ * its assignment operator at USA (GUPE8P) 0x80062CD0, which forwards to
+ * boost::function1::operator= at 0x80062D00 and returns *this). */
+class UnkRenderDrawCallback_80062CD0 {
+  public:
+    /* Both empty definitions are required to preserve the original object code in all 29
+     * includers. */
+    UnkRenderDrawCallback_80062CD0() {}
+    ~UnkRenderDrawCallback_80062CD0() {}
+
+    UnkRenderDrawCallback_80062CD0 &operator=(const RenderDrawCallback &cb) {
+        m_callback = cb;
+        return *this;
+    }
+
+    /* 0x0 */ RenderDrawCallback m_callback;
+};
+CHECK_SIZEOF(UnkRenderDrawCallback_80062CD0, 0xC);
+
 class Task;
 
 /* The 0x28-byte draw layer that fn_8004DFB0 creates (placeholder name; only the members the gadgets
@@ -30,7 +49,7 @@ class UnkLayer_8004DFB0 {
      * installs here (0x802E1534-74: DrawLevel14, DrawTranslucent and DrawOpaque in DebugDisp.cpp)
      * read no arguments and return no value, so the signature is inferred. */
     /* 0x10 */ void (*field_0x10)();
-    /* 0x14 */ RenderDrawCallback m_drawCallback; /* called when the layer is drawn */
+    /* 0x14 */ UnkRenderDrawCallback_80062CD0 m_drawCallback; /* called when the layer is drawn */
     /* 0x20 */ u8 field_0x20[0x4];
     /* The layer's task; the layer's destructor marks it finished and clears the pointer
      * (0x8004E4CC-E8). */
