@@ -7,7 +7,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80014B90.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

@@ -30,7 +30,7 @@ int ReadFile(void *buffer, const char *name) {
 /* Whether the string differs from the text. Its owner and real name are unknown, so it keeps its
  * placeholder symbol. */
 extern "C" bool fn_80361970(const std::string *string, const char *text) {
-    return fn_8003C864(string, text) != 0;
+    return string->compare(text) != 0;
 }
 
 void CFileSystem::JoinPath(char *path, const char *name) {

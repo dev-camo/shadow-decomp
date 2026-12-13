@@ -11,7 +11,7 @@
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80117578.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_803560C8.h"
 #include <cstdio>

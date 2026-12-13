@@ -1,24 +1,39 @@
-#ifndef GAME_UNKOBJECT_8003F8D4_H
-#define GAME_UNKOBJECT_8003F8D4_H
+#ifndef GAME_TCSDSYSTEM_H
+#define GAME_TCSDSYSTEM_H
+
+#include "Game/CSD/CMemoryAlloc.h"
+#include "layout_check.h"
 
 namespace Chao {
 namespace CSD {
 class CNode;
 class CProject;
 class CScene;
+class CSceneList;
+class CTexList;
 template <class T> class RCPtr;
 } // namespace CSD
 } // namespace Chao
 
 struct RwTexDictionary;
 
-/* The object that fn_8003F8D4 returns (placeholder name: the original class is unknown). */
-class UnkObject_8003F8D4;
+/* The game's allocator for the CSD library (class name from RTTI): fn_8003F8D4 creates the one
+ * instance, whose constructor makes it the library's allocator. Its allocations come from
+ * fn_80049B90 with kind 1 and go back through fn_80049B34. The constructor, the destructor and
+ * the two functions are in a file that has no source yet. */
+class TCsdSystem : public Chao::CSD::CMemoryAlloc {
+  public:
+    TCsdSystem();
+    virtual ~TCsdSystem();
+    virtual void *Alloc(size_t size);
+    virtual void Free(void *ptr);
+};
+CHECK_SIZEOF(TCsdSystem, 0x4);
 
 extern "C" {
 /* Returns the object (behaviour inferred): constructs a function-local static object on first
  * use, registers its destructor and caches its address in a static pointer. */
-UnkObject_8003F8D4 *fn_8003F8D4(void);
+TCsdSystem *fn_8003F8D4(void);
 /* When project and dict are both non-null, creates a texture list of type '.RW2' (0x2E525732),
  * loads dict into it through the list's virtual function at 0x14 and, when that returns non-zero,
  * gives the list to the project with SetTexList. Returns 0 (behaviour from its body; the return
@@ -35,11 +50,20 @@ bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
 /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns the
  * buffer (behaviour inferred from its body, which reads neither object nor arg2; the callers pass
  * 1 as arg2). */
-const char *fn_8004237C(UnkObject_8003F8D4 *object, const char *name, int arg2);
+const char *fn_8004237C(TCsdSystem *object, const char *name, int arg2);
 /* Formats name with "%s.gncp" into a static buffer of its own and returns the buffer (behaviour
  * from its body, which reads neither object nor arg2; the callers pass 0 as arg2). */
-const char *fn_800423B8(UnkObject_8003F8D4 *object, const char *name, int arg2);
+const char *fn_800423B8(TCsdSystem *object, const char *name, int arg2);
 }
+
+/* A texture list pointer that holds no texture list (placeholder name): fn_800424A8 assigns it a
+ * pointer made from a null texture list, and TPjsCsd::fn_8003E490 gives it to its texture list
+ * pointer. */
+extern Chao::CSD::RCPtr<Chao::CSD::CTexList> lbl_805EE110;
+
+/* A scene list pointer that holds no scene list (placeholder name): fn_800424A8 assigns it, and
+ * UnkSceneTourList_8003CEF8::fn_8003CEF8 compares the scene list it is given with it. */
+extern Chao::CSD::RCPtr<Chao::CSD::CSceneList> lbl_805EE114;
 
 /* A scene pointer that holds no scene (placeholder name): fn_800424A8 assigns it a pointer made
  * from a null scene, and the game's files compare the scenes they look up with it. */

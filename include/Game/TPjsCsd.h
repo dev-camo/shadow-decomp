@@ -9,6 +9,7 @@
 namespace Chao {
 namespace CSD {
 class CProject;
+class CScene;
 } // namespace CSD
 } // namespace Chao
 
@@ -79,6 +80,9 @@ class TPjsCsd {
     /* With a project: frees the queued requests, replaces the texture list pointer by the null
      * one at 0x805EE110 (USA), deletes the project and clears its pointer. */
     void fn_8003E490();
+    /* The project's scene named m_sceneName, or the null scene pointer lbl_805EE118 when there
+     * is no project. */
+    Chao::CSD::RCPtr<Chao::CSD::CScene> fn_8003FAC4() const;
 
     /* 0x08 */ Chao::CSD::CProject *m_project;
     /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CTexList> m_texList;
@@ -86,5 +90,9 @@ class TPjsCsd {
     /* 0x50 */ bool field_0x50;
 };
 CHECK_SIZEOF(TPjsCsd, 0x54);
+
+/* While it is zero, TPjsCsd::fn_8003FDF4 draws nothing and TGiNumberDisplay::fn_800BC7BC returns
+ * without drawing (placeholder name; it starts as 1 and nothing in the game writes it). */
+extern u8 lbl_805E3780;
 
 #endif

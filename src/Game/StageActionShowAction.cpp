@@ -10,7 +10,7 @@
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
