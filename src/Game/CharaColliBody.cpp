@@ -248,7 +248,7 @@ void CharaColliBody::UnkSlot31() {
 
 void CharaColliBody::UnkSlot32() {}
 
-void CharaColliBody::UnkSlot21(int arg0, int selector) {
+void CharaColliBody::UnkSlot21(int arg0, u32 selector) {
     if (selector == m_range->field_0x20) {
         m_range->flags = arg0;
     }
@@ -268,7 +268,7 @@ void CharaColliBody::SetPosition(const Fn8040Vector3 *position) {
     field_0x28 = 1;
 }
 
-int CharaColliBody::UnkSlot11(int selector) {
+int CharaColliBody::UnkSlot11(u32 selector) {
     if (selector == m_range->field_0x20) {
         return m_range->flags;
     }
@@ -279,7 +279,7 @@ int CharaColliBody::UnkSlot10(int arg0) {
     return m_range->flags;
 }
 
-RangeBase *CharaColliBody::UnkSlot9(int selector) {
+RangeBase *CharaColliBody::UnkSlot9(u32 selector) {
     if (selector == m_range->field_0x20) {
         return m_range;
     }
