@@ -87,6 +87,10 @@ struct UnkProbeHit_8001E9BC {
      * type comes from CharaColliBody's calls). */
     UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
                          const UnkProbeHitPart_8001E9E8 &info);
+    /* Copies info into 0xC and stores value at 0x44 (0x800267B0); range is not used. fn_8001EE0C
+     * passes the squared length of the sphere's motion as value. */
+    UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
+                         const UnkProbeHitPart_8001E9E8 &info, float value);
     /* The probe node's destructor destroys its hit with this destructor's deleting form
      * (0x800266DC, which does nothing else). */
     ~UnkProbeHit_8001E9BC();
@@ -97,7 +101,7 @@ struct UnkProbeHit_8001E9BC {
 
     /* The pool's free-list links and whether the block came from the heap (names inferred from
      * UnkPool_8001FD6C and the operators). Only the default constructor clears the links; the
-     * other constructor leaves all three to operator new. */
+     * other two constructors leave all three to operator new. */
     /* 0x00 */ UnkProbeHit_8001E9BC *m_poolPrev;
     /* 0x04 */ UnkProbeHit_8001E9BC *m_poolNext;
     /* 0x08 */ bool m_poolHeap;
@@ -223,6 +227,18 @@ class CollisionResultList {
     CollisionResultList();
     void fn_80026BB4(SonicteamUSA::System::Collision::CollisionResult *node);
     void fn_80026D8C(SonicteamUSA::System::Collision::CollisionResult *node);
+    /* Two more insertions, which fn_8001EE0C uses for its later hits (behaviour from their
+     * bodies). Both keep the nodes ordered by their hit's field_0x44: the new node goes before
+     * the first node whose hit has a value at least as large (fn_80026EA0 also stops at a node
+     * with no hit), or before the end marker, linking through the nodes' words at 0x18 and 0x1C,
+     * becoming first when nothing precedes it and adding 1 to the count at 0x4 (USA (GUPE8P)
+     * 0x80026C4C-0x80026C8C, 0x80026F00-0x80026F38). When it goes before an existing node,
+     * fn_80026BF4 (used while the sphere moves) then removes, from that node on, every node whose
+     * value is more than 0.001 above the new one; fn_80026EA0 (used once it rests) removes
+     * nothing. The new node's hit must not be null, and fn_80026BF4 reads every
+     * node's hit the same way (unchecked). */
+    void fn_80026BF4(SonicteamUSA::System::Collision::CollisionResult *node);
+    void fn_80026EA0(SonicteamUSA::System::Collision::CollisionResult *node);
     /* Destroys the nodes (behaviour inferred); delete also frees the list. */
     ~CollisionResultList();
     /* Unlinks the iterator's node, deletes it and decrements the word at 0x4; does nothing when
@@ -312,6 +328,28 @@ Fn8040Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit);
 int fn_8001E9F0(UnkProbeHit_8001E9BC *hit);
 void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
 u32 fn_80026588(SonicteamUSA::System::Collision::CollisionResult *node);
+/* A list that the two triangle tests walk (placeholder name; layout unknown). Its sentinel node
+ * is at offset 0x4 (fn_80023AD4, USA (GUPE8P) 0x80023AD4): iteration begins at the sentinel's
+ * next link (fn_80023AF0 reads it at 0x80023B08-0x80023B10) and ends at the sentinel itself. Each
+ * node's next link is at 0x4 (fn_80023ADC) and the tests read floats from 0x8 to 0x1C of each node
+ * (0x80022510, 0x80024C04). It is not a CollisionResultList, whose nodes link at 0x1C. */
+struct UnkProbeList_80023AF0;
+
+/* The two triangle tests of fn_8001EE0C (signatures inferred from its calls and from how the
+ * callees read their arguments; the meanings of list and of the trailing arguments, which come
+ * from fn_8001EE0C's caller, are unknown). list may be null: fn_800221A8 tests it before walking
+ * it (fn_80023AF0, USA (GUPE8P) 0x800224F8), and fn_80024AC8 walks it the same way (0x80024BE8).
+ * fn_8001EE0C calls fn_800221A8 while the sphere moves and fn_80024AC8, with the motion it
+ * started with, once it rests. Both return whether the sphere meets the triangle with corners
+ * corners[0..2] and fill contact, distance, kind (1 or 2 for the cases fn_8001EE0C builds a
+ * direction for) and index (which fn_8001EE0C sets to -1 first). */
+bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact, float *distance,
+                 int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
+                 SonicteamUSA::System::Collision::CollisionResultList *arg9, bool arg10);
+bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance, int *kind,
+                 int *index, UnkProbeList_80023AF0 *list,
+                 SonicteamUSA::System::Collision::CollisionResultList *arg7, float radius,
+                 RwV3d *motion, bool arg9, bool arg10);
 Fn8040Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit,
                           const Fn8040Vector3 *center, float radius);
 
