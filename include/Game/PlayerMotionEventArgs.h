@@ -73,9 +73,10 @@ void fn_800AA344(Player::MotionEventCallback *callback, Player::MotionEventArgs 
 bool fn_800AA370(const Player::MotionEventCallback *callback);
 bool fn_800AA390(const Player::MotionEventCallback *callback);
 /* Assigns or clears the motion-event callback at PlayerBase::field_0x74 (signatures inferred from
- * Player::Behavior::Throw::fn_802EB4B8 and fn_802EB454). */
-void fn_8007B470(Player::MotionEventCallback *callback, const Player::MotionEventCallback &value);
-void fn_8007AFE8(Player::MotionEventCallback *callback);
+ * Player::Behavior::ChaosBlast and callers; return value matches the holder's *this return). */
+Player::MotionEventCallback *fn_8007B470(Player::MotionEventCallback *callback,
+                                         const Player::MotionEventCallback &value);
+Player::MotionEventCallback *fn_8007AFE8(Player::MotionEventCallback *callback);
 /* Assigns or clears the collision-event callback at PlayerBase::field_0x68 (signatures inferred
  * from Player::Behavior::WallHang::Update and fn_802EB454). */
 void fn_80086228(Player::CollisionEventCallback *callback,
