@@ -9,28 +9,6 @@
 
 #define rwMEMHINT_COLLTREE (rwMEMHINTDUR_EVENT | rwID_COLLTREE)
 
-/* An intersection primitive (0x1C bytes). */
-typedef struct RpIntersection {
-    /* 0x00 */ union {
-        RwLine line;
-        RwSphere sphere;
-        RwBBox box;
-        void *object;
-    } t;
-    /* 0x18 */ RwInt32 type; /* rpINTERSECT* */
-} RpIntersection;
-CHECK_SIZEOF(RpIntersection, 0x1C);
-
-#define rpINTERSECTLINE 1
-#define rpINTERSECTSPHERE 3
-#define rpINTERSECTBOX 4
-#define rpINTERSECTATOMIC 5
-
-typedef RpCollisionTriangle *(*RpIntersectionCallBackWorldTriangle)(RpIntersection *intersection,
-                                                                    RpWorldSector *sector,
-                                                                    RpCollisionTriangle *triangle,
-                                                                    RwReal distance, void *data);
-
 /* the layout of the tree's STRUCT chunk */
 typedef struct RpCollTreeStreamHeader {
     RwUInt32 flags;
