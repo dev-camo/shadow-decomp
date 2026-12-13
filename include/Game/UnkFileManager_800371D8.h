@@ -88,9 +88,6 @@ void *fn_80049B60(unsigned long count, unsigned long size, int kind);
  * true, returns fn_800454F8's result for the request and arg2; returns false otherwise. The fog
  * loader in Game/fn_8016A108.cpp passes 1 as arg2. */
 bool fn_80045044(UnkFileManager_800371D8 *manager, UnkFileRequest_80045044 *request, int arg2);
-/* Reverses the byte order of each 32-bit word in the size bytes at data (size rounded up to whole
- * words; nothing when size is not positive). */
-void fn_80043D0C(void *data, int size);
 }
 
 #endif

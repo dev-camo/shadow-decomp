@@ -7,6 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_80043C58.h"
 #include <cstdio>
 #include <cstring>
 

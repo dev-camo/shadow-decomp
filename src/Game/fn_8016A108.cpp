@@ -3,6 +3,7 @@
 #include "Game/TFogSet.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/fn_80043C58.h"
 #include <cstdio>
 
 UnkFogData_8016A4C8 *UnkFogData_8016A4C8::s_instance;

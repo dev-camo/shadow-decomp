@@ -1158,6 +1158,7 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/TDestroyManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80043C58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
