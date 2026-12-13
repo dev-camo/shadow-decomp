@@ -1766,12 +1766,14 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorLaunch.cpp", cflags=cflags_game_cpp),
             # NonMatching. 17 of 18 functions in USA (GUPE8P) and 18 of 19 in Japan (GUPJ8P) and
             # PAL (GUPP8P) match byte-for-byte. Only SpinDash::fn_8008ED8C differs (0x2B0 vs 0x2B8
-            # bytes, 2 unpaired instructions): at the end of the flag-0x1B rotation block (USA
-            # 0x8008EECC-0x8008EED0, Japan 0x8008F0B8-0x8008F0BC, PAL 0x8008F0F4-0x8008F0F8), the
-            # original emits an unused call to boost::shared_ptr<Player::PlayerBase>::operator->()
-            # whose return value is discarded before branching to the dot-product check. Because
-            # no source evidence identifies the original dead expression or stripped inline helper,
-            # the unit stays NonMatching rather than adding an invented statement.
+            # bytes): 92 positional word differences and 2 unpaired words in every region. After
+            # aligning across the missing pair at +0x140/+0x144 (USA 0x8008EECC-0x8008EED0, Japan
+            # 0x8008F0B8-0x8008F0BC, PAL 0x8008F0F4-0x8008F0F8 — an unused call to
+            # boost::shared_ptr<Player::PlayerBase>::operator->() whose return value is discarded
+            # before branching to the dot-product check), 1 branch word still differs at +0x4C
+            # (41820100 original vs 418200F8 compiled; both reach the else arm). Because no source
+            # evidence identifies the original dead expression or stripped inline helper, the unit
+            # stays NonMatching rather than adding an invented statement.
             Object(NonMatching, "Game/PlayerBehaviorSpinDash.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorStream.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorIdle.cpp", cflags=cflags_game_cpp),
