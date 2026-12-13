@@ -2,6 +2,8 @@
 #define GAME_EFFECTPARTICLE3DRW3_H
 
 #include "Game/EffectParticle.h"
+#include "rw/rwcore.h"
+#include "layout_check.h"
 
 struct RpClump;
 struct RwTexture;
@@ -13,7 +15,13 @@ struct UnkEffectElementData5;
 }
 namespace RW3 {
 
-struct UnkEffectParticle3DRW3Data;
+/* Per-particle render storage, inferred from the vertex and clump operations. */
+struct UnkEffectParticle3DRW3Data {
+    /* 0x00 */ RwIm3DVertex vertices[4];
+    /* 0x90 */ RpClump *clump;
+    /* 0x94 */ unsigned char inWorld;
+};
+CHECK_SIZEOF(UnkEffectParticle3DRW3Data, 0x98);
 
 /* Class/base names come from RTTI. Method roles, member names/types and parameter qualifiers
  * are inferred from their users. */

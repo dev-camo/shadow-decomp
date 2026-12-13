@@ -29,6 +29,19 @@ struct Unk801A35ACParameters {
         }
     }
 
+    /* Sets the red, green and blue of field_0x0 (name inferred).
+     * Matching workaround: an inline member. EffectParticle3DUSA::Update (USA (GUPE8P) 0x80027DC4)
+     * and EffectObjectUSA::Update (0x80027AB4) both convert the three channels first, then store
+     * them through one base address taken before the conversions, and store alpha in a separate
+     * statement. Only passing the three products to an inline gives that order: written out as
+     * three member stores, the conversions and stores interleave and the registers differ. With
+     * this member both functions match. Revisit when the original helper's name is identified. */
+    void SetColor(float red, float green, float blue) {
+        field_0x0.red = red;
+        field_0x0.green = green;
+        field_0x0.blue = blue;
+    }
+
     /* 0x00 */ RwRGBAReal field_0x0;
     /* 0x10 */ float field_0x10[5]; /* Inferred grouping: two alpha factors, then RGB factors. */
     /* 0x24 */ signed char field_0x24;

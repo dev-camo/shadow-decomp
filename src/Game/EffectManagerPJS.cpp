@@ -10,6 +10,7 @@
 #include "Game/EffectObjectPJS.h"
 #include "Game/EffectParticle3DPJS.h"
 #include "Game/EffectParticleRW3.h"
+#include "Game/EffectParticleUSA.h"
 #include "Game/EffectRayRW3.h"
 #include "Game/EffectRayUSA.h"
 #include "Game/EffectShimmerRW3.h"
@@ -23,18 +24,6 @@ namespace Effect {
 /* Class and base names come from RTTI. Only the virtual overrides and total object sizes observed
  * from EffectManagerPJS::CreateElement and the vtables are represented; derived members are not
  * mapped here. */
-class EffectParticleUSA : public ::Effect::RW3::EffectParticleRW3 {
-  public:
-    EffectParticleUSA(::Effect::System::UnkEffectElementData2 *definition,
-                      ::Effect::System::EffectLaunchInfo *info,
-                      ::Effect::System::EffectManager *manager);
-    virtual ~EffectParticleUSA();
-    virtual void Update(float dt);
-
-    /* 0x148 */ u8 field_0x148[0x14C - 0x148];
-};
-CHECK_SIZEOF(EffectParticleUSA, 0x14C);
-
 class EffectArrangerUSA : public ::Effect::RW3::EffectArrangerRW3 {
   public:
     EffectArrangerUSA(::Effect::System::UnkEffectElementData3 *definition,
