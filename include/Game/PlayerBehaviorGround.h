@@ -40,7 +40,7 @@ class Ground : public Behavior {
      * (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances Ground movement (with weapon weight scaling when carrying a weapon), dispatches
-     * state updates, updates speed flags, and transitions to EdgeHang (id 4), Fall (id 2), or
+     * state updates, updates speed flags, and transitions to Ottotto (id 4), Fall (id 2), or
      * Idle (id 0). m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
 

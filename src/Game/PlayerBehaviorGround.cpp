@@ -9,16 +9,15 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
+#include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
+#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80015B60.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
-
-extern const float lbl_805FAD38;
 
 namespace Player {
 namespace Behavior {
@@ -48,6 +47,7 @@ static inline void ScaleVector(Fn8040Vector3 *v, float s) {
 } // namespace
 
 static const char *s_name = "Ground";
+/* Name inferred: 1.0f upper bound passed to fn_800704AC. */
 static float s_maxRatio = 1.0f;
 
 Ground::Ground(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x1) {
