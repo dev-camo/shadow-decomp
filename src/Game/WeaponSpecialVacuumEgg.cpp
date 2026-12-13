@@ -348,11 +348,6 @@ const char *VacuumEgg::s_name02 = "VacuumEgg02";
 
 } // namespace
 
-extern "C" {
-
-extern UnkWeaponDescription_8005B9D4 UnkVacuumEgg01Desc_8054D5B0;
-extern UnkWeaponDescription_8005B9D4 UnkVacuumEgg02Desc_8054D5E0;
-
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the original start-up float
  * initialiser expression (unknown) that stores 200.0f into s_vacuumRadius and 1.0f/5.0f into
  * field_0x10/field_0x14 of the two descriptions at startup, as in WeaponSpecialKatana.cpp and
@@ -386,5 +381,3 @@ UnkWeaponDescription_8005B9D4 UnkVacuumEgg02Desc_8054D5E0 = {
     1.0f,
     1.0f,
 };
-
-} // extern "C"
