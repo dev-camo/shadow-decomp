@@ -67,8 +67,13 @@ class CharaColliBase {
     /* Returns the vector that the selected range's function at vtable offset 0xC returns, or the
      * vector at 0x805E07A0 when there is no such range (0x80037418). */
     virtual Fn8040Vector3 UnkSlot6(int selector);
-    /* Returns 0 in this class and in CharaColliBaseCharInfo (0x80028F5C). */
-    virtual int UnkSlot7();
+    /* Returns 0 in this class and in CharaColliBaseCharInfo. Defined in the class: its kept copy
+     * (0x80028F5C) follows RangeBase::fn_80028ECC, the first function in the link that calls it,
+     * which is where this compiler places the copy of an inline function that a function
+     * refers to. */
+    virtual int UnkSlot7() {
+        return 0;
+    }
     /* The range with the given index (the loop at 0x800C2188 passes indices below slot 0's count;
      * 0x800C20B8 selects that element of its list). The base implementation passes 0 for the
      * selector -2. Derived implementations (for example 0x800C07E8) return a range they hold. */
