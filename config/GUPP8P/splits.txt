@@ -256,6 +256,15 @@ Game/PlayerBehaviorDead.cpp:
 	.sdata      start:0x805E5230 end:0x805E5240
 	.sdata2     start:0x805F3618 end:0x805F3624
 
+Game/PlayerBehaviorDriveVehicle.cpp:
+	.text       start:0x8007DD58 end:0x8007F150
+	.ctors      start:0x804AAD0C end:0x804AAD10
+	.rodata     start:0x804B0C20 end:0x804B0C78
+	.data       start:0x80521648 end:0x80521678
+	.bss        start:0x80577840 end:0x80577870
+	.sdata      start:0x805E5240 end:0x805E5260
+	.sdata2     start:0x805F3628 end:0x805F3658
+
 Game/PlayerBehaviorExternalControl.cpp:
 	.text       start:0x80080218 end:0x80080720
 	.rodata     start:0x804B0DF0 end:0x804B0EA0

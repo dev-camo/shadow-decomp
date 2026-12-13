@@ -1734,6 +1734,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorHide.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDead.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorDriveVehicle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorExternalControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorGroundAttack.cpp", cflags=cflags_game_cpp),

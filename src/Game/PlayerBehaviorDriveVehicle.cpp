@@ -1,0 +1,309 @@
+/* Player::Behavior::DriveVehicle (class name from RTTI): DriveVehicle behaviour. File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/PlayerBehaviorDriveVehicle.h"
+#include "Game/AngleConversion.h"
+#include "Game/CharCommand.h"
+#include "Game/Player.h"
+#include "Game/PlayerCommands.h"
+#include "Game/PlayerExecuter.h"
+#include "Game/PlayerMotion.h"
+#include "Game/PlayerOption.h"
+#include "Game/PlayerWeaponBase.h"
+#include "Game/TVehicleBase.h"
+#include "Game/UnkManager_80079808.h"
+#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_802285A0.h"
+#include "Game/fn_8040_vector_types.h"
+
+namespace {
+
+/* Hand IK offset and rotation (in radians) for vehicle type 7 (struct, member, and variable names
+ * inferred; initialized at startup at USA (GUPE8P) 0x8007EEF8 into .bss 0x80576780 and
+ * 0x80576798). */
+struct HandOffset {
+    HandOffset(const Fn8040Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
+
+    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x0C */ UnkRotation3 rotation;
+};
+
+const HandOffset s_handOffset0(Fn8040Vector3(2.0f, -4.15f, 2.0f),
+                               UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
+                                            DegreesToRadians(0.0f)));
+const HandOffset s_handOffset1(Fn8040Vector3(-1.7f, -4.15f, -1.0f),
+                               UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
+                                            DegreesToRadians(0.0f)));
+
+const HandOffset *s_handOffsets[2] = {&s_handOffset0, &s_handOffset1};
+
+} // namespace
+
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "DriveVehicle";
+
+DriveVehicle::DriveVehicle(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, 0x1B), m_startRot(0.0f, 0.0f, 0.0f) {}
+
+DriveVehicle::~DriveVehicle() {}
+
+bool DriveVehicle::fn_802EB530(int, const InitializeArgs &args) {
+    const InitializeArgsDriveVehicle &vehArgs =
+        static_cast<const InitializeArgsDriveVehicle &>(args);
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
+    if (vehicle.get() != 0 && vehicle->fn_801B67C4().expired()) {
+        return true;
+    }
+    return false;
+}
+
+void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
+    const InitializeArgsDriveVehicle &vehArgs =
+        static_cast<const InitializeArgsDriveVehicle &>(args);
+    m_flags.Clear();
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
+    if (vehicle.get() == 0) {
+        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        return;
+    }
+    boost::weak_ptr<CharInfo> opt0 = m_player->field_0x254->fn_800AADA4(0);
+    if (!vehicle->fn_801B67CC(opt0)) {
+        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        return;
+    }
+    boost::weak_ptr<CharInfo> opt1 = m_player->field_0x254->fn_800AADA4(1);
+    vehicle->fn_801B66F4(opt1);
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F) &&
+        m_player->field_0x238->UnkSlot6() == 5) {
+        m_player->field_0x238->UnkSlot11();
+    }
+    m_vehicle = vehArgs.m_vehicle;
+    m_player->field_0x258 = m_vehicle;
+    m_player->field_0xA8.Set(0x10);
+    m_player->field_0xA8.Reset(2);
+    m_player->field_0xA8.Set(0x31);
+    m_player->field_0xA8.Set(0x38);
+    m_player->field_0xA8.Set(0x43);
+    m_player->field_0xA8.Set(0x40);
+    m_player->field_0xA0.Set(1);
+    m_player->field_0xA0.Set(7);
+    if (vehicle->fn_801B624C()) {
+        m_player->field_0xA0.Set(8);
+        m_player->field_0xA0.Reset(7);
+    }
+    if (vehicle->fn_801B6244()) {
+        m_player->field_0xA8.Set(0x3A);
+    }
+    m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
+    m_player->field_0x230->fn_800AA700(true);
+    fn_8040CE60(&m_player->field_0x18);
+    m_timer = 0.0f;
+    m_startPos = m_player->m_position;
+    m_startRot = m_player->m_rotation;
+    m_state = 0;
+    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    if (entry != 0) {
+        fn_8016EED8(entry, vehicle->fn_801B6938());
+        fn_8016F66C(&entry->field_0x44, vehicle->fn_801B6564());
+    }
+}
+
+void DriveVehicle::fn_802EB454(int) {
+    m_player->field_0xA8.Reset(0x10);
+    m_player->field_0xA8.Reset(0x31);
+    m_player->field_0xA8.Reset(0x38);
+    m_player->field_0xA8.Reset(0x43);
+    m_player->field_0xA8.Reset(0x40);
+    m_player->field_0xA0.Reset(1);
+    m_player->field_0xA0.Reset(7);
+    m_player->field_0xA0.Reset(8);
+    m_player->field_0xA8.Reset(0x3A);
+    if (m_player->field_0x230 != 0) {
+        m_player->field_0x230->fn_800AA700(true);
+    }
+    fn_8007DDA4();
+    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    fn_8016EED8(entry, 0);
+}
+
+void DriveVehicle::fn_80072420(CharCommand *command) {
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
+    if (vehicle.get() == 0) {
+        return;
+    }
+    switch (command->m_type) {
+    case 0x111:
+    case 0x112:
+        command->m_flags |= 2;
+        break;
+    case 1:
+        if (m_flags.Test(1)) {
+            AccelerateInputCommand *accelCmd = static_cast<AccelerateInputCommand *>(command);
+            vehicle->fn_801DC980(new AccelerateInputCommand(accelCmd->m_vector, 4));
+            command->m_flags |= 2;
+        }
+        break;
+    case 0x15:
+        if (m_flags.Test(1)) {
+            ControlVehicleCommand *ctrlCmd = static_cast<ControlVehicleCommand *>(command);
+            vehicle->fn_801DC980(new ControlVehicleCommand(ctrlCmd->m_control, 4));
+        }
+        command->m_flags |= 2;
+        break;
+    }
+}
+
+void DriveVehicle::Update(float dt) {
+    m_timer += dt;
+    if (m_vehicle.expired()) {
+        m_flags.Set(0);
+    } else {
+        boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
+        switch (m_state) {
+        case 0:
+            fn_8007DC60();
+            break;
+        case 1:
+            fn_8007E51C();
+            break;
+        }
+        UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+        if (entry != 0) {
+            fn_8016F674(&entry->field_0x44, vehicle->fn_801B64F8());
+        }
+        if (m_flags.Test(2)) {
+            m_player->field_0x230->fn_800AA7C0(vehicle->fn_801B6224());
+        }
+        vehicle->fn_801B66AC(fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2A));
+    }
+    if (!fn_8000A950(dt)) {
+        m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
+    }
+    fn_8009339C(m_player, &m_player->field_0xF4);
+    if (m_flags.Test(0)) {
+        fn_8007DDA4();
+        m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(fn_80079698(m_player.get())));
+    }
+}
+
+void DriveVehicle::fn_8007E51C() {
+    Fn8040Vector3 pos;
+    UnkRotation3 rot;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    fn_8007E28C(&pos, &rot);
+    m_player->m_position = pos;
+    m_player->m_rotation = rot;
+}
+
+void DriveVehicle::fn_8007E28C(Fn8040Vector3 *outPos, UnkRotation3 *outRot) {
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
+    if (vehicle.get() != 0) {
+        vehicle->GetPosition(outPos, outRot);
+        Fn8040Matrix34 mat(lbl_805E0720);
+        fn_8040B848(&mat, outRot->y);
+        fn_8040B884(&mat, outRot->x);
+        fn_8040B80C(&mat, outRot->z);
+        AddVector(outPos, mat * Fn8040Vector3(0.0f, m_player->fn_8007E514(), 0.0f));
+        switch (vehicle->fn_801B6938()) {
+        case 7:
+            if (m_flags.Test(1)) {
+                Fn8040Matrix34 leftHand(fn_8040B034(*outPos));
+                fn_8040B848(&leftHand, outRot->y);
+                fn_8040B884(&leftHand, outRot->x);
+                fn_8040B80C(&leftHand, outRot->z);
+                Fn8040Matrix34 rightHand(leftHand);
+                fn_8040B59C(&leftHand, s_handOffsets[0]->position);
+                fn_8040B848(&leftHand, s_handOffsets[0]->rotation.y);
+                fn_8040B884(&leftHand, s_handOffsets[0]->rotation.x);
+                fn_8040B80C(&leftHand, s_handOffsets[0]->rotation.z);
+                m_player->field_0x230->fn_8006C0A0(2, leftHand);
+                fn_8040B59C(&rightHand, s_handOffsets[1]->position);
+                fn_8040B848(&rightHand, s_handOffsets[1]->rotation.y);
+                fn_8040B884(&rightHand, s_handOffsets[1]->rotation.x);
+                fn_8040B80C(&rightHand, s_handOffsets[1]->rotation.z);
+                m_player->field_0x230->fn_8006C0A0(3, rightHand);
+            }
+            outRot->x = 0.0f;
+            outRot->z = 0.0f;
+            break;
+        }
+    } else {
+        *outPos = m_player->m_position;
+        *outRot = m_player->m_rotation;
+    }
+}
+
+void DriveVehicle::fn_8007E124() {
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
+    if (vehicle.get() != 0) {
+        vehicle->fn_801B62C4(m_player->field_0x260);
+        m_flags.Set(1);
+        if (vehicle->fn_801B622C()) {
+            m_flags.Set(2);
+        }
+        if (m_player->field_0x230 != 0) {
+            vehicle->fn_801B6208(m_player->field_0x230->fn_800AA584());
+        }
+    }
+    m_player->field_0xA8.Set(0x28);
+}
+
+void DriveVehicle::fn_8007DDA4() {
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
+    if (vehicle.get() != 0) {
+        vehicle->fn_801B6254();
+        boost::weak_ptr<CharInfo> opt0 = m_player->field_0x254->fn_800AADA4(0);
+        vehicle->fn_801B6718(opt0);
+        vehicle->fn_801B6208(0);
+        m_vehicle.reset();
+    }
+    m_player->field_0x258.reset();
+    m_flags.Reset(1);
+    m_flags.Reset(2);
+    m_player->field_0x230->fn_8006C098(2);
+    m_player->field_0x230->fn_8006C098(3);
+    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    if (entry != 0) {
+        fn_8016F674(&entry->field_0x44, 0.0f);
+    }
+    m_player->field_0xA8.Reset(0x28);
+}
+
+void DriveVehicle::fn_8007DC60() {
+    Fn8040Vector3 targetPos;
+    UnkRotation3 targetRot;
+    targetRot.x = 0.0f;
+    targetRot.y = 0.0f;
+    targetRot.z = 0.0f;
+    fn_8007E28C(&targetPos, &targetRot);
+    if (m_timer >= 0.5f) {
+        m_timer = 0.0f;
+        fn_8007E51C();
+        m_player->field_0x230->fn_8006CB7C(0, 5.0f);
+        fn_8007E124();
+        fn_8034DF48(6, m_player->field_0x54);
+        m_state = 1;
+    } else {
+        float t = m_timer / 0.5f;
+        m_player->m_position =
+            fn_800930AC(m_startPos, targetPos, m_player->field_0xF4 * -100.0f, t);
+        m_player->m_rotation = fn_8040F16C(&m_startRot, &targetRot, 2, t);
+    }
+}
+
+Behavior *DriveVehicle::Create(const boost::shared_ptr<PlayerBase> &player) {
+    return new DriveVehicle(player);
+}
+
+void DriveVehicle::fn_8007DC14(const boost::shared_ptr<PlayerBase> &) {}
+
+} // namespace Behavior
+} // namespace Player
+
+const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB60 = {
+    Player::Behavior::DriveVehicle::Create, Player::Behavior::DriveVehicle::fn_8007DC14, 0};
