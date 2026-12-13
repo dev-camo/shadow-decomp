@@ -564,6 +564,10 @@ void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player, int arg1);
 /* Overhead clearance check for player with vertical offset/height arg1 (signature and bool return
  * inferred from Player::Behavior::Sliding::fn_8008D888). player must be non-null (unchecked). */
 bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
+/* Edge-grab probe for player (signature and bool return inferred from
+ * Player::Behavior::Ground::Update). Writes the target position to outPos when returning true.
+ * outPos and player must be non-null (unchecked). */
+bool fn_80096E20(Fn8040Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
 /* When the character info still exists and is a Player::PlayerBase, returns fn_800AADA4's weak
  * pointer for the object at 0x254 of the player (not tested here) and 1; otherwise an empty pointer
  * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */

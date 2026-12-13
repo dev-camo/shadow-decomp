@@ -7,6 +7,7 @@
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerBehaviorDriveVehicle.h"
 #include "Game/PlayerBehaviorEdgeHang.h"
+#include "Game/PlayerBehaviorGround.h"
 #include "Game/PlayerBehaviorHomingAttack.h"
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/PlayerBehaviorJumpDash.h"
@@ -17,7 +18,6 @@
  * addresses are USA (GUPE8P) ones). Each declaration moves to its behaviour's header when that
  * file is recovered, as Super's has. */
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0518;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0000;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFDD0;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0858;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0988;
