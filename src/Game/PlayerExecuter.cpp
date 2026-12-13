@@ -15,7 +15,6 @@
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8007A34C.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -255,7 +254,7 @@ void Executer::fn_800A7700() {
         }
     }
 
-    fn_8007A34C(&m_player->field_0x10C, fn_800934FC(m_player->field_0xF4));
+    m_player->field_0x10C = fn_800934FC(m_player->field_0xF4);
     m_player->field_0x11C = fn_8040B228(m_player->field_0x10C);
     m_player->field_0x14C = fn_8040BEF8(&m_player->field_0x11C);
     fn_8040CE60(&m_player->field_0x100);

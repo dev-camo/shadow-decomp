@@ -117,6 +117,21 @@ typedef struct Fn8040Vector4 {
 #ifdef __cplusplus
     Fn8040Vector4() {}
     Fn8040Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+    /* Copies the four components out of line (USA (GUPE8P) 0x8007A34C, emitted after
+     * Player::PlayerBase::PlayerBase).
+     * Matching workaround: delegates to Copy (name inferred) so that at inline depth 1 MWCC keeps
+     * operator= out of line and allocates f1/f0 in the original alternation (calling Set with four
+     * float parameters swaps f0/f1). Revisit when the original vector header is identified. */
+    Fn8040Vector4 &operator=(const Fn8040Vector4 &other) {
+        Copy(other);
+        return *this;
+    }
+    void Copy(const Fn8040Vector4 &other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        w = other.w;
+    }
     /* Stores the four components (name inferred): the arguments are evaluated before the first
      * store, as the original does where a vector is assigned in place. */
     void Set(float x_, float y_, float z_, float w_) {

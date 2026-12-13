@@ -35,17 +35,29 @@ class CharInfo {
      * 0x54 (callers pass -1 or forward a value; type inferred). fn_801DC980 and
      * fn_801DC97C take a command: ElecCircuitEntrance passes one to the first, and the overrides
      * of the second read the command type at 0x4 and the flags at 0x7. */
-    virtual void fn_8007A4CC(int arg0);
+    virtual void fn_8007A4CC(int arg0) {
+        field_0x54 = arg0;
+    }
     virtual void fn_801DC980(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
     /* CharInfo's implementations return 0; the overrides return 0, 1 or another character info's
      * result. The callers of all but fn_80078B3C (none found) test only the low byte of the
      * result, so bool is inferred. */
-    virtual bool fn_80078B2C();
-    virtual bool fn_80078B34();
-    virtual bool fn_80078B3C();
-    virtual bool fn_80078B44();
-    virtual bool fn_80078B4C();
+    virtual bool fn_80078B2C() {
+        return false;
+    }
+    virtual bool fn_80078B34() {
+        return false;
+    }
+    virtual bool fn_80078B3C() {
+        return false;
+    }
+    virtual bool fn_80078B44() {
+        return false;
+    }
+    virtual bool fn_80078B4C() {
+        return false;
+    }
     virtual bool fn_80073634();
 
     /* Stores value in the word at 0x5C (name inferred).

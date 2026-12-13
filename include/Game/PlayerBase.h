@@ -7,6 +7,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -51,6 +52,12 @@ template <int N> class UnkBitFlagArray {
 
     /* 0x0 */ u32 field_0x0[N];
 };
+
+template <int N> UnkBitFlagArray<N>::UnkBitFlagArray() {
+    for (int i = 0; i < N; ++i) {
+        field_0x0[i] = 0;
+    }
+}
 
 template <int N> void UnkBitFlagArray<N>::Set(int bit) {
     field_0x0[static_cast<u32>(bit) >> 5] |= 1u << (bit & 31);
@@ -154,26 +161,20 @@ struct UnkPlayerRecord_800A2FC8 {
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkPlayerRecord_800A2FC8, 0x28);
 
-/* The one-word owner at 0x218 of a Player::PlayerBase (placeholder name; owner inferred). In USA
- * (GUPE8P), PlayerBase's constructor stores the new UnkObject_80079F8C straight into its word at
- * 0x80079FA4, with no separate call for the owner, and the destructor destroys it in place
- * at 0x80079C08-0x80079C10 with fn_80079E64 and flag -1; fn_80079E64 calls the object's destructor
- * (fn_800A8784) with flag 1, freeing it, and frees the owner itself only for a positive flag.
- * As safeguards for this view, the destructor (fn_80079E64) is declared without a body, so no
- * no-op destructor stands in for that cleanup, and the copy constructor and assignment are
- * private and undefined; the original copy contract is not established. */
-class UnkOwner_80079E64 {
+/* 4-byte member at PlayerBase::field_0x270 (placeholder name after its constructor at USA (GUPE8P)
+ * 0x800938C8; destructor at 0x8009388C). */
+class UnkObject_800938C8 {
   public:
-    /* fn_80079E64 (not recovered). */
-    ~UnkOwner_80079E64();
+    UnkObject_800938C8();
+    ~UnkObject_800938C8();
 
-    /* 0x0 */ UnkObject_80079F8C *field_0x0;
-
-  private:
-    UnkOwner_80079E64(const UnkOwner_80079E64 &);
-    UnkOwner_80079E64 &operator=(const UnkOwner_80079E64 &);
+    /* 0x0 */ u32 field_0x0;
 };
-CHECK_SIZEOF(UnkOwner_80079E64, 0x4);
+CHECK_SIZEOF(UnkObject_800938C8, 0x4);
+
+/* PlayerBase::field_0x218 is a boost::scoped_ptr<UnkObject_80079F8C> (its destructor at USA
+ * (GUPE8P) 0x80079E64 calls UnkObject_80079F8C::~UnkObject_80079F8C with flag 1 via
+ * boost::checked_delete). */
 
 namespace Player {
 
@@ -221,7 +222,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
  * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the flags at 0x214, the owner at 0x218
- * (see UnkOwner_80079E64), the command unit at 0x21C, the weak pointer at 0x260, the tasks at 0x268
+ * at 0x218 (boost::scoped_ptr<UnkObject_80079F8C>), the command unit at 0x21C, the weak pointer at 0x260, the tasks at 0x268
  * and 0x26C and the pointers
  * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
  * Player::PlayerMotion), 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C
@@ -286,10 +287,12 @@ class PlayerBase : public PlayerObject {
     }
 
     /* Collision-event callback (assigned via fn_80086228, cleared via fn_800858B0). */
-    /* 0x068 */ CollisionEventCallback field_0x68;
+    /* 0x068 */ UnkCollisionEventCallback_8007A3D4 field_0x68;
     /* The motion task dispatches its decoded events through this callback. */
-    /* 0x074 */ MotionEventCallback field_0x74;
-    /* 0x080 */ u8 field_0x80[0x8C - 0x80];
+    /* 0x074 */ UnkMotionEventCallback_8007A390 field_0x74;
+    /* 0x080 */ int field_0x80;
+    /* 0x084 */ int field_0x84;
+    /* 0x088 */ int field_0x88;
     /* Four times that the controller's state counts down at every update while they are greater
      * than 0.0f, stopping at 0 (fn_8009EF64 in Game/PlayerController.cpp, by the float that the
      * pointer at 0x60 refers to), with one exception: the time at 0x98 is not counted down while
@@ -297,7 +300,7 @@ class PlayerBase : public PlayerObject {
      * 0x50. When the time at 0x8C or 0x94 is not greater than 0.0f, the update clears a bit of the
      * bit set at 0xA8 if it is set (0x2B and 0x2F) and calls fn_800791BC or fn_80079074. */
     /* 0x08C */ float field_0x8C;
-    /* 0x090 */ u8 field_0x90[0x94 - 0x90];
+    /* 0x090 */ int field_0x90;
     /* 0x094 */ float field_0x94;
     /* 0x098 */ float field_0x98;
     /* 0x09C */ float field_0x9C;
@@ -338,18 +341,18 @@ class PlayerBase : public PlayerObject {
     /* 0x11C */ Fn8040Matrix34 field_0x11C;
     /* 0x14C */ Fn8040Matrix34 field_0x14C;
     /* 0x17C */ Fn8040Vector3 field_0x17C;
-    /* 0x188 */ u8 field_0x188[0x198 - 0x188];
+    /* 0x188 */ Fn8040Vector4 field_0x188;
     /* ShadowMotion copies it to the matrix at 0xA0 of Player::PlayerMotion before it turns it by
      * CharInfo::m_rotation (0x800B4834-0x800B4870). */
     /* 0x198 */ Fn8040Matrix34 field_0x198;
     /* Passed as the onto vector of fn_8040F990, which takes it to be of unit length. */
     /* 0x1C8 */ Fn8040Vector3 field_0x1C8;
-    /* 0x1D4 */ u8 field_0x1D4[0x1E4 - 0x1D4];
+    /* 0x1D4 */ Fn8040Vector4 field_0x1D4;
     /* Game/PlayerEffect.cpp's camera demo multiplies its camera matrix by it. */
     /* 0x1E4 */ Fn8040Matrix34 field_0x1E4;
     /* Player::Shadow::ShadowExecuter's fn_800AF2BC tests bit 1 of it. */
     /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
-    /* 0x218 */ UnkOwner_80079E64 field_0x218;
+    /* 0x218 */ boost::scoped_ptr<UnkObject_80079F8C> field_0x218;
     /* The constructor assigns a new command unit to it (0x8007A0CC). The destructor passes its
      * address to the shared pointer's destructor (0x80079BFC-0x80079C04), which releases the
      * player's reference to the unit; the unit can still have other owners.
@@ -358,7 +361,7 @@ class PlayerBase : public PlayerObject {
     /* The constructor clears it. Player::Controller's constructor stores the new task here
      * (0x8009ED98). */
     /* 0x224 */ Controller *field_0x224;
-    /* 0x228 */ u8 field_0x228[0x22C - 0x228];
+    /* 0x228 */ void *field_0x228;
     /* May be null. The Player::Executer task stores itself here when it is constructed and clears
      * it when it is destroyed. The command handlers of Player::ExternalOption and
      * Player::InternalOption pass a command of type 0x1C to its fn_800A78FC. */
@@ -396,11 +399,13 @@ class PlayerBase : public PlayerObject {
      * motion, collision, attack, effect and sound tasks under it (USA 0x8020F490-0x8020F604).
      * fn_80078B54 marks it finished and clears the pointer. */
     /* 0x26C */ Task *field_0x26C;
-    /* 0x270 */ u8 field_0x270[0x274 - 0x270];
+    /* 0x270 */ UnkObject_800938C8 field_0x270;
     /* Game/PlayerEffect.cpp's camera demo lowers its camera matrix by it. */
     /* 0x274 */ float field_0x274;
     /* 0x278 */ UnkPlayerRecord_800A2FC8 *field_0x278;
-    /* 0x27C */ u8 field_0x27C[0x290 - 0x27C];
+    /* 0x27C */ float field_0x27C;
+    /* 0x280 */ int field_0x280[2];
+    /* 0x288 */ float field_0x288[2];
 };
 CHECK_SIZEOF(PlayerBase, 0x290);
 CHECK_OFFSETOF(PlayerBase, field_0xC4, 0xC4);
@@ -679,12 +684,12 @@ void fn_80078D10(Player::PlayerBase *player);
 void fn_80078D34(Player::PlayerBase *player);
 /* Returns fn_800940D0(player->field_0x228) when player->field_0x228 is non-null, otherwise a copy
  * of the zero vector at lbl_805E07A0. player must be non-null (unchecked). */
-Fn8040Vector3 fn_80078D58(Player::PlayerBase *player);
+Fn8040Vector3 fn_80078D58(const Player::PlayerBase *player);
 /* Queries, clears, or sets the collision-move record on player->field_0x228 when non-null
  * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
  * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. player must be
  * non-null (unchecked). */
-Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(Player::PlayerBase *player);
+Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(const Player::PlayerBase *player);
 void fn_80078DD4(Player::PlayerBase *player);
 void fn_80078E00(Player::PlayerBase *player,
                  const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
@@ -743,6 +748,25 @@ void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position
  * (0x801B0C60). */
 void fn_800938CC(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
                  const Fn8040Vector3 *acceleration, float damping, float dt);
+/* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */
+void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
+/* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */
+void fn_80094070(void);
+/* Collision-move helpers on PlayerBase::field_0x228 (USA (GUPE8P) 0x800940D0..0x800949E4). */
+Fn8040Vector3 fn_800940D0(void *colliMove);
+Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_800940F8(void *colliMove);
+void fn_80094104(void *colliMove);
+void fn_8009414C(void *colliMove, const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
+void fn_800946BC(void *colliMove);
+void fn_800949E4(void *colliMove, const void *callback);
+/* Remaining PlayerBase helpers defined in Game/PlayerBase.cpp (USA (GUPE8P)
+ * 0x80078FEC..0x80079508). */
+void fn_80078FEC(Player::PlayerBase *player);
+void fn_800790B4(Player::PlayerBase *player);
+void fn_800790EC(Player::PlayerBase *player);
+void fn_8007914C(Player::PlayerBase *player, float duration);
+void fn_80079284(Player::PlayerBase *player);
+Fn8040Vector3 fn_80079508(Player::PlayerBase *player, const Fn8040Vector3 &target);
 }
 
 #endif

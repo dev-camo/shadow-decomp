@@ -75,7 +75,7 @@ void PlayerShadow::fn_80079AB0() {
     new Controller(field_0x268, selfBase);
 
     int charResKey = fn_80078C4C(this);
-    int commonResKey = fn_80078C88()->GetResourceKey(0xC);
+    int commonResKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
 
     fn_80094088(field_0x26C, selfBase);
     fn_800AF1D4(field_0x26C, selfBase);
@@ -174,13 +174,15 @@ void PlayerShadow::fn_80079AB0() {
 } // namespace Player
 
 extern "C" void fn_800AD3A8(int charId) {
-    fn_80078C88()->AddRef(0xC);
-    fn_80078C88()->AddRef(fn_80078C88()->fn_8027A994(charId));
+    UnkManager_80078C88Singleton::Instance()->AddRef(0xC);
+    UnkManager_80078C88Singleton::Instance()->AddRef(
+        UnkManager_80078C88Singleton::Instance()->fn_8027A994(charId));
 }
 
 extern "C" void fn_800AD358(int charId) {
-    fn_80078C88()->Release(0xC);
-    fn_80078C88()->Release(fn_80078C88()->fn_8027A994(charId));
+    UnkManager_80078C88Singleton::Instance()->Release(0xC);
+    UnkManager_80078C88Singleton::Instance()->Release(
+        UnkManager_80078C88Singleton::Instance()->fn_8027A994(charId));
 }
 
 extern "C" void fn_800AD298(s32 charId, s32 playerIdx, s32 unk) {

@@ -34,7 +34,6 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/fn_8007A34C.h"
 #include "Game/fn_8040C874.h"
 #include "Game/fn_8040C908.h"
 #include "boost/bind.hpp"
@@ -375,8 +374,7 @@ void AirSaucer::Update(float dt) {
     float cosine = Dot(up, Fn8040Vector3(0.0f, 1.0f, 0.0f));
     if (cosine < std::cos(DegreesToRadians(50.0f))) {
         float angle = std::acos(cosine);
-        fn_8007A34C(&rotation,
-                    fn_8040C3EC(&lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle));
+        rotation = fn_8040C3EC(&lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle);
         matrix = lbl_805E0720;
         fn_8040B8C0(&matrix, &rotation);
     }
@@ -629,14 +627,14 @@ void AirSaucer::fn_801B05FC(float dt) {
     Fn8040Vector4 target;
     float cosine = Dot(up, towardsTarget);
     if (cosine >= 0.9998f) {
-        fn_8007A34C(&target, lbl_805E0790);
+        target = lbl_805E0790;
     } else {
-        fn_8007A34C(&target, fn_8040C874(&axis, fn_80015D68(cosine)));
+        target = fn_8040C874(&axis, fn_80015D68(cosine));
     }
 
     float rate = 15.0f * dt;
     rate = fn_800704AC(rate, 1.0f);
-    fn_8007A34C(&field_0x124, fn_8040C3EC(&field_0x124, &target, rate));
+    field_0x124 = fn_8040C3EC(&field_0x124, &target, rate);
 }
 
 void AirSaucer::fn_801B04AC(float dt) {
@@ -653,14 +651,14 @@ void AirSaucer::fn_801B04AC(float dt) {
     Fn8040Vector4 target;
     float cosine = Dot(up, normal);
     if (cosine >= 0.9998f) {
-        fn_8007A34C(&target, lbl_805E0790);
+        target = lbl_805E0790;
     } else {
-        fn_8007A34C(&target, fn_8040C874(&axis, fn_80015D68(cosine)));
+        target = fn_8040C874(&axis, fn_80015D68(cosine));
     }
 
     float rate = 7.5f * dt;
     rate = fn_800704AC(rate, 1.0f);
-    fn_8007A34C(&field_0x134, fn_8040C3EC(&field_0x134, &target, rate));
+    field_0x134 = fn_8040C3EC(&field_0x134, &target, rate);
 }
 
 bool AirSaucer::fn_801B03A8(float dt) {

@@ -2,7 +2,6 @@
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkLayer_8004DFB0.h"
-#include "Game/fn_8007A34C.h"
 #include "Game/fn_8040C874.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"
@@ -134,7 +133,7 @@ void UnkEffBeltPoints_802DE8EC::Push(const Fn8040Vector3 &position, const Fn8040
     UnkEffBeltPoint_802DE998 &point = m_points[m_head];
     point.position = position;
     point.offset = offset;
-    fn_8007A34C(&point.rotation, rotation);
+    point.rotation = rotation;
 }
 
 UnkEffBeltPoint_802DE998 *UnkEffBeltPoints_802DE8EC::Get(int age) {

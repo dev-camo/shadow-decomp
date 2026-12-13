@@ -20,6 +20,11 @@ CHECK_SIZEOF(CharCommandHandler, 0xC);
  * unknown. Revisit when the original class is identified. */
 class UnkCharCommandCallback_801DA7C0 {
   public:
+    /* Clears the stored handler (name inferred; out-of-line copy at USA 0x80078C2C). */
+    void Clear() {
+        field_0x0.clear();
+    }
+
     /* 0x0 */ CharCommandHandler field_0x0;
 };
 CHECK_SIZEOF(UnkCharCommandCallback_801DA7C0, 0xC);

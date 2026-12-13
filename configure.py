@@ -1028,6 +1028,7 @@ config.libs = [
             # residual for boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900),
             # see file comment.
             Object(NonMatching, "Game/PlayerAttack.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorAirAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorChaosBlast.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorChaosControl.cpp", cflags=cflags_game_cpp),

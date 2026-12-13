@@ -220,17 +220,18 @@ void PlayerMotion::fn_800AA3A4() {
 
 } // namespace Player
 
-extern "C" bool fn_800AA390(const Player::MotionEventCallback *callback) {
-    return !callback->empty();
+extern "C" bool fn_800AA390(const Player::UnkMotionEventCallback_8007A390 *callback) {
+    return !callback->m_callback.empty();
 }
 
-extern "C" bool fn_800AA370(const Player::MotionEventCallback *callback) {
+extern "C" bool fn_800AA370(const Player::UnkMotionEventCallback_8007A390 *callback) {
     return fn_800AA390(callback);
 }
 
-extern "C" void fn_800AA344(Player::MotionEventCallback *callback, Player::MotionEventArgs &event) {
-    if (!callback->empty()) {
-        (*callback)(event);
+extern "C" void fn_800AA344(Player::UnkMotionEventCallback_8007A390 *callback,
+                            Player::MotionEventArgs &event) {
+    if (!callback->m_callback.empty()) {
+        callback->m_callback(event);
     }
 }
 

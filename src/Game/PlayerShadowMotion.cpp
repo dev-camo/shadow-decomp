@@ -26,7 +26,6 @@
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8004962C.h"
-#include "Game/fn_8007A34C.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040C908.h"
 #include "Game/fn_8040_random.h"
@@ -1396,7 +1395,7 @@ static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, floa
         return *to;
     }
     Fn8040Vector4 rotationTo;
-    fn_8007A34C(&rotationTo, fn_8040C55C(to));
+    rotationTo = fn_8040C55C(to);
     Fn8040Vector3 up;
     up = *from * Fn8040Vector3(0.0f, 1.0f, 0.0f);
     Fn8040Vector3 back;
@@ -1407,7 +1406,7 @@ static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, floa
     fn_8040B884(&matrix, rotation.x);
     fn_8040B80C(&matrix, rotation.z);
     Fn8040Vector4 rotationFrom;
-    fn_8007A34C(&rotationFrom, fn_8040C55C(&matrix));
+    rotationFrom = fn_8040C55C(&matrix);
     return fn_8040B228(fn_8040C3EC(&rotationFrom, &rotationTo, weight));
 }
 
@@ -1577,7 +1576,7 @@ void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
         fn_8040B6F8(&turn);
         fn_8040B848(&turn, angles.y);
         fn_8040B884(&turn, angles.x);
-        fn_8007A34C(&target, fn_8040C55C(&turn));
+        target = fn_8040C55C(&turn);
         rate = 200.0f * (lbl_805FAD38 / 180.0f);
     } else {
         fn_8040E988(&angles);
@@ -1599,7 +1598,7 @@ void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
     } else {
         t = 0.5f;
     }
-    fn_8007A34C(&field_0x0, fn_8040C3EC(&field_0x0, &target, t));
+    field_0x0 = fn_8040C3EC(&field_0x0, &target, t);
     fn_8040B8C0(&matrix, &field_0x0);
     fn_800163F4(data->matrix, &matrix);
 }

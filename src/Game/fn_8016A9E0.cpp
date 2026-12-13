@@ -22,11 +22,11 @@ bool fn_8016AA70(void) {
     return true;
 }
 
-/* Precondition: fn_80078C88() must return a non-null manager. */
+/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
 bool fn_8016AA30(void) {
-    fn_80078C88()->AddRef(14);
+    UnkManager_80078C88Singleton::Instance()->AddRef(14);
     fn_801D2DE8(2);
-    fn_80078C88()->AddRef(13);
+    UnkManager_80078C88Singleton::Instance()->AddRef(13);
     return true;
 }
 
@@ -38,11 +38,11 @@ bool fn_8016AA20(void) {
     return true;
 }
 
-/* Precondition: fn_80078C88() must return a non-null manager. */
+/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
 bool fn_8016A9E0(void) {
-    fn_80078C88()->Release(14);
+    UnkManager_80078C88Singleton::Instance()->Release(14);
     fn_801D2D14(2);
-    fn_80078C88()->Release(13);
+    UnkManager_80078C88Singleton::Instance()->Release(13);
     return true;
 }
 

@@ -39,7 +39,7 @@ bool Super::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Super::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80078C88()->AddRef(kSuperManagerEntry);
+    UnkManager_80078C88Singleton::Instance()->AddRef(kSuperManagerEntry);
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(7);
     m_player->field_0xA0.Set(9);
@@ -49,7 +49,7 @@ void Super::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void Super::fn_802EB454(int) {
-    fn_80078C88()->Release(kSuperManagerEntry);
+    UnkManager_80078C88Singleton::Instance()->Release(kSuperManagerEntry);
     m_player->field_0xA0.Reset(2);
     m_player->field_0xA0.Reset(7);
     m_player->field_0xA0.Reset(9);
@@ -78,7 +78,7 @@ void Super::fn_802EB3E0() {
 }
 
 void Super::fn_802EB39C() {
-    if (fn_80078C88()->IsLoaded(kSuperManagerEntry)) {
+    if (UnkManager_80078C88Singleton::Instance()->IsLoaded(kSuperManagerEntry)) {
         fn_802EB3E0();
     }
 }

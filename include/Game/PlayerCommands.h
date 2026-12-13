@@ -630,7 +630,7 @@ CHECK_SIZEOF(SetLookAtPositionCommand, 0x24);
  * when they hide. */
 class StartActionCommand : public PlayerCommand {
   public:
-    StartActionCommand(int arg1);
+    StartActionCommand(int arg1) : PlayerCommand(0x106, arg1) {}
     virtual ~StartActionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C7CC */
 };

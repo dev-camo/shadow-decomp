@@ -129,7 +129,7 @@ void GoalAction::fn_8017458C() {
             int bossEvent = fn_800747E0(fn_8006F754());
             fn_8017743C(fn_80177D14());
             fn_80074CA8(fn_8006F754());
-            fn_80078C88()->UnloadAll();
+            UnkManager_80078C88Singleton::Instance()->UnloadAll();
             int eventId;
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0 ||
                 lbl_8057D6A0.field_0xA8.field_0x0 == 0x2BC) {
