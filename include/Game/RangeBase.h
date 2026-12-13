@@ -185,14 +185,30 @@ inline UnkRotation3 fn_80029418(const Fn8040Matrix34 *matrix, int order) {
 } // namespace SonicteamUSA
 
 /* The sweeps that RangeBox's UnkSlot13 hands an edge and a corner to (USA (GUPE8P) 0x8002DFB4 and
- * 0x80034C1C, defined in later range files; placeholder names and C linkage). Each takes the
- * moving sphere, its motion (shortened to the hit when it hits, as UnkSlot13 does) and the hit
- * record, and returns whether the sphere hits. The edge sweep also gets 0.0f and the box's half
- * size along the edge; the corner sweep gets 0.0f. What these floats mean is not established. */
+ * 0x80034C1C; placeholder names and C linkage). The edge sweep is defined in RangeCapsule's file,
+ * which calls both, and the corner sweep in a later range file. Each takes the moving sphere, its
+ * motion (shortened to the hit when it hits, as UnkSlot13 does), the hit record and a radius
+ * around the edge or corner (0.0f from the box), and returns whether the sphere hits; the edge
+ * sweep also gets the edge's half length. The capsule's sweep passes its midpoint straight to the
+ * corner sweep as a temporary, so the corner sweep takes its point by reference. */
 extern "C" bool fn_8002DFB4(const UnkSegment_80020A20 *edge, const UnkSphere_80021C04 *sphere,
-                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float arg4,
+                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius,
                             float halfLength);
-extern "C" bool fn_80034C1C(const Fn8040Vector3 *point, const UnkSphere_80021C04 *sphere,
-                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float arg4);
+extern "C" bool fn_80034C1C(const Fn8040Vector3 &point, const UnkSphere_80021C04 *sphere,
+                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius);
+/* Tests sphere against the sphere of the given centre and radius (USA (GUPE8P) 0x80035010,
+ * defined in a later range file; placeholder name and C linkage). info may be null. RangeCapsule's
+ * tests pass a temporary midpoint and a temporary sphere straight to it, so both are references. */
+extern "C" bool fn_80035010(const Fn8040Vector3 &center, const UnkSphere_80021C04 &sphere,
+                            UnkProbeHitPart_8001E9E8 *info, float radius);
+/* Test segment against the sphere of the given centre and radius (USA (GUPE8P) 0x800356A4 and
+ * 0x80035840, defined in a later range file; placeholder names and C linkage). RangeCapsule's
+ * UnkSlot10 and UnkSlot11 hand a capsule of almost no length to them. info may be null. The
+ * centre is taken by reference by analogy with fn_80035010 (the callers pass an lvalue, so the
+ * bytes do not tell a reference from a pointer). */
+extern "C" bool fn_800356A4(const Fn8040Vector3 &center, const UnkSegment_80020A20 *segment,
+                            UnkProbeHitPart_8001E9E8 *info, float radius);
+extern "C" bool fn_80035840(const Fn8040Vector3 &center, const UnkSegment_80020A20 *segment,
+                            UnkProbeHitPart_8001E9E8 *info, float radius);
 
 #endif

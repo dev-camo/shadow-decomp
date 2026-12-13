@@ -747,6 +747,20 @@ extern "C" float fn_8003C660(const Fn8040Vector3 *point, const UnkSegment_80020A
  * null for both, and what they receive otherwise is inferred from the name only. */
 extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
                              Fn8040Vector3 *closestA, Fn8040Vector3 *closestB);
+/* Solves a * t * t + b * t + c = 0, storing two real roots (in no particular order) through root0
+ * and root1 and returning whether there are any: a double root goes in both, and when c is zero
+ * the roots are -b / a and 0. When a is zero it solves b * t + c = 0 instead, storing the root in
+ * both, and returns false when |b| is at most 1e-4 (USA (GUPE8P) 0x8003B7AC; behaviour inferred
+ * from its body). RangeCapsule's segment test passes the coefficients of a ray meeting a
+ * cylinder. */
+extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float c);
+/* The squared distance between two segments given their normalised directions (USA (GUPE8P)
+ * 0x8003BC14; behaviour inferred from fn_8003C4C4, which normalises the directions and passes its
+ * other arguments on). RangeCapsule's test against another capsule passes null for both closest
+ * points. */
+extern "C" float fn_8003BC14(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
+                             const Fn8040Vector3 *directionA, const Fn8040Vector3 *directionB,
+                             Fn8040Vector3 *closestA, Fn8040Vector3 *closestB);
 
 /* Returns the matrix with the identity rotation and the given translation. The by-value result
  * and the const reference are inferred; the code is that of a result pointer and a pointer

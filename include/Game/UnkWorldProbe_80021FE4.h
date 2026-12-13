@@ -107,6 +107,10 @@ CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, field_0x10, 0x10);
 CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, field_0x2C, 0x2C);
 CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x38);
 
+/* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/fn_8001E858.cpp. The range
+ * tests store it as the hit's vector at 0x14 when the two centres coincide. */
+extern Fn8040Vector3 lbl_80570C00;
+
 /* What a node's pointer at 0x14 refers to: one hit of a collision test (placeholder name; the
  * class is not identified). CharaColliBody's UnkSlot30 creates hits of 0x48 bytes. */
 struct UnkProbeHit_8001E9BC {
