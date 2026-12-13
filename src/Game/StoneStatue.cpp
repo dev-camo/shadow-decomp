@@ -70,7 +70,7 @@ StoneStatue::StoneStatue(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     {
         boost::weak_ptr<CharaColliBase> probe(m_model->fn_80161614(0));
 
-        m_attack = fn_800C4374(fn_80021B08(), probe.lock());
+        m_attack = fn_800C4374(WorldSingleton::Instance(), probe.lock());
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

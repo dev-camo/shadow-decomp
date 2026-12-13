@@ -318,7 +318,7 @@ void Bomb::UpdateMotion(float dt) {
          * pass 0 there do (see fn_801BFC28.h); the source form behind the call, probably a shared
          * inline wrapper, is unknown. Revisit when one of those callers or the wrapper is
          * recovered. */
-        fn_80021B08();
+        WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
             m_charInfo->field_0x18 = movement * (1.0f / dt);
@@ -335,7 +335,7 @@ BombBlast::BombBlast(Task *parent, const Fn8040Vector3 *position) : Task(parent)
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(fn_80021B08(), &m_position, 0x40000, 0xF, 0,
+        fn_800C7EA8(WorldSingleton::Instance(), &m_position, 0x40000, 0xF, 0,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0, 1.0f);
 
     m_handle = fn_8015B8C4(probe);
@@ -365,7 +365,7 @@ void BombBlast::Update(float dt) {
             m_timer = 0.0f;
             if (m_handle.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    fn_800C4374(fn_80021B08(), m_handle->m_probe);
+                    fn_800C4374(WorldSingleton::Instance(), m_handle->m_probe);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->field_0x54 = 1;

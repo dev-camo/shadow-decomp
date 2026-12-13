@@ -229,7 +229,7 @@ extern "C" void fn_801E59C4(void) {
               CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
     UnkManagerSingleton_80013BC4::Instance();
     fn_802E05A8();
-    fn_80020D40();
+    ProbeWorldSingleton::Instance();
     UnkProbeHitPool::Instance();
     fn_800264A8();
     UnkResultListPool::Instance();
@@ -285,7 +285,7 @@ extern "C" void fn_801E59C4(void) {
     GetTaskGroup();
     fn_80099954();
     Singleton<UnkObject_800C18AC, CreateStatic<UnkObject_800C18AC> >::Instance();
-    fn_80021B08();
+    WorldSingleton::Instance();
     Singleton<Effect::PJS::EffectManagerPJS,
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance();

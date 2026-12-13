@@ -92,7 +92,7 @@ void BatteryBlackKiller::fn_801B634C() {
 
 void BatteryBlackKiller::SetUpAttack() {
     boost::shared_ptr<CharaColliBase> probe = fn_801B6380();
-    boost::weak_ptr<CharaColliAttack> attackRef = fn_800C4374(fn_80021B08(), probe);
+    boost::weak_ptr<CharaColliAttack> attackRef = fn_800C4374(WorldSingleton::Instance(), probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->field_0x54 = 0;

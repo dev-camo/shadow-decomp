@@ -9,7 +9,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 bool fn_8026F204(Fn8040Vector3 *velocity, Fn8040Vector3 *position, Fn8040Vector3 *motion,
                  UnkProbePredicate predicate, void *context, float radius) {
     bool blocked = false;
-    UnkWorld_80020D40 *world = fn_80020D40();
+    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = 0;
     CollisionResultList *previousHits;
     UnkSphere_80021C04 sphere(position, radius);

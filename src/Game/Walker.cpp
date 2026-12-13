@@ -300,7 +300,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     /* The local pointer releases its reference before the sound call, as in the original. The
      * attack part keeps its own copy (fn_801B4DAC), which fn_801B6254 releases (fn_801B4D60). */
     {
-        UnkWorld_80021B08 *world = fn_80021B08();
+        UnkWorld_80021B08 *world = WorldSingleton::Instance();
         boost::shared_ptr<CharaColliBase> probe;
         probe = fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0, 2, 0, &lbl_805E07A0,
                             lbl_805EF780.value);
@@ -387,7 +387,7 @@ void Walker::fn_801ADCA8() {
 }
 
 void Walker::fn_801ADB50() {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
         fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0x80302, 2, 0, &lbl_805E07A0,
                     0.51f + lbl_805EF77C.value);

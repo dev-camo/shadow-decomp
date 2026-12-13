@@ -316,7 +316,7 @@ void ContainerWeapon::UpdateMotion(float dt) {
          * pass 0 there do (see fn_801BFC28.h); the source form behind the call, probably a shared
          * inline wrapper, is unknown. Revisit when one of those callers or the wrapper is
          * recovered. */
-        fn_80021B08();
+        WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
             m_charInfo->field_0x18 = movement * (1.0f / dt);

@@ -15,5 +15,5 @@ CharaColliBaseCharInfo::CharaColliBaseCharInfo(u16 arg0, s16 arg1, boost::weak_p
     : CharaColliBase(arg0, arg1), m_owner(owner) {}
 
 CharaColliBaseCharInfo::~CharaColliBaseCharInfo() {
-    fn_800C46DC(fn_80021B08(), this);
+    fn_800C46DC(WorldSingleton::Instance(), this);
 }

@@ -207,7 +207,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
 
 void AirSaucer::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     UnkProbeHit_8001E9BC *probeHit;
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     probeHit = hit.node->hit;
     Fn8040Vector3 normal(*fn_800266D4(probeHit));
     Fn8040Vector3 point(*fn_8001E9BC(probeHit));
@@ -478,7 +478,7 @@ void AirSaucer::fn_801B12EC() {
 }
 
 void AirSaucer::fn_801B115C() {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
         fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0x302, 2, 0, &lbl_805E07A0,
                     0.51f + lbl_805EF7A8.value);

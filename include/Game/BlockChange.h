@@ -35,7 +35,7 @@ CHECK_SIZEOF(BlockChangeParams, 0x1C);
 class BlockChange : public Task {
   public:
     BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
-    /* When there is a probe, passes it to fn_800C78B0 with the world object of fn_80021B08; then
+    /* When there is a probe, passes it to fn_800C78B0 with the world object of WorldSingleton; then
      * releases the owner as m_owner describes. */
     virtual ~BlockChange();
     /* With an owner: when fn_800C9D0C and fn_800C9D14 are both true, re-reads the position and

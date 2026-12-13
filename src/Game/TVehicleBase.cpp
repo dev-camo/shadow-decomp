@@ -134,26 +134,26 @@ void VehicleBaseImpl::OnCommand(CharCommand &command) {
 
 /* vehicle must be live; resource is passed on unchecked. */
 void VehicleBaseImpl::fn_801B6E54(TVehicleBase *vehicle, void *resource) {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     field_0x10 = fn_800C81F4(world, boost::weak_ptr<CharInfo>(vehicle->m_self), resource, 2, 0);
 }
 
 void VehicleBaseImpl::fn_801B6E14() {
     if (field_0x10) {
-        fn_800C78B0(fn_80021B08(), &field_0x10);
+        fn_800C78B0(WorldSingleton::Instance(), &field_0x10);
     }
 }
 
 void VehicleBaseImpl::fn_801B6D30(TVehicleBase *vehicle, void *resource) {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     field_0x18 = fn_800C81F4(world, boost::weak_ptr<CharInfo>(vehicle->m_self), resource, 10, 0);
 }
 
 void VehicleBaseImpl::fn_801B6CF0() {
     if (field_0x18) {
-        fn_800C78B0(fn_80021B08(), &field_0x18);
+        fn_800C78B0(WorldSingleton::Instance(), &field_0x18);
     }
 }
 

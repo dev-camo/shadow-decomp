@@ -208,7 +208,7 @@ void WeaponStickBaseImpl::SweepAttack() {
         segment.end = fn_8040CEE8(end - start) * segmentLength + start;
 
         CollisionResultList *hits =
-            fn_800C5D74(fn_80021B08(), &segment, field_0x4C, 1, 0, 0, 0, m_attack);
+            fn_800C5D74(WorldSingleton::Instance(), &segment, field_0x4C, 1, 0, 0, 0, m_attack);
 
         /* The list is deleted without being read. */
         if (hits != 0) {

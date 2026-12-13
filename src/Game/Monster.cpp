@@ -77,11 +77,12 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_model = fn_8015F800(1, "MONSTER.BIN");
     m_model->fn_80162A68(0, 0);
 
-    m_probe = fn_800C7C34(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), s_probeHalfExtents,
-                          0x10120, 6, 0, &s_probeVector, &lbl_805E07B8, 0);
+    m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                          s_probeHalfExtents, 0x10120, 6, 0, &s_probeVector, &lbl_805E07B8, 0);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack = fn_800C4374(fn_80021B08(), m_probe).lock();
+        boost::shared_ptr<CharaColliAttack> attack =
+            fn_800C4374(WorldSingleton::Instance(), m_probe).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&Monster::OnAttack, this, _1)));
@@ -132,7 +133,7 @@ void Monster::UpdateBody(float dt) {
                 m_probe->UnkSlot1(-1);
 
                 boost::shared_ptr<CharaColliAttack> attack =
-                    fn_800C42D0(fn_80021B08(), m_probe).lock();
+                    fn_800C42D0(WorldSingleton::Instance(), m_probe).lock();
 
                 if (attack.get() != 0) {
                     attack->field_0x54 = 1;

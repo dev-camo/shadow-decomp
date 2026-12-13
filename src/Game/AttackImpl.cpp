@@ -104,7 +104,7 @@ AttackImpl::~AttackImpl() {
 #pragma auto_inline reset
 
 void AttackImpl::fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe) {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     m_probe = probe;
     m_attack = fn_800C4374(world, m_probe);

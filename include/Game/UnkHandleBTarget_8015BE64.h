@@ -114,7 +114,7 @@ class UnkHandleBTarget_8015BE64 {
     UnkHandleBTarget_8015BE64(
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
     /* Clears the array and, when there is a probe, passes it to fn_800C78B0 with the world object
-     * of fn_80021B08 before the members are destroyed (0x8015C0CC). */
+     * of WorldSingleton before the members are destroyed (0x8015C0CC). */
     ~UnkHandleBTarget_8015BE64();
 
     /* Matching workaround: as in Effect::System::EffectElement::ClearFlags, calling this inline

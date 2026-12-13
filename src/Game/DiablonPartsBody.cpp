@@ -124,7 +124,7 @@ void Body::Update(float dt) {
     UpdateColliders();
     HandleMotionEvents();
 
-    UnkWorld_80020D40 *probeWorld = fn_80020D40();
+    UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkSegment_80020A20 segment;
     segment.start = Fn8040Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
     segment.end = Fn8040Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
@@ -292,7 +292,7 @@ void Body::StopEffects() {
 /* Moves each existing collider to the matrix of its node. */
 void Body::UpdateColliders() {
     /* The original fetches the world here without using it. */
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (m_colliders[i].get() != 0) {
             Fn8040Matrix34 *matrix = fn_802DA7B8(i + 13);
@@ -306,7 +306,7 @@ void Body::UpdateColliders() {
 void Body::CreateColliders() {
     /* The original fetches the resource manager here without using it. */
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         m_colliders[i] =
             fn_800C7EA8(world, &lbl_805E07A0, 0x202, 4, 0, boost::weak_ptr<CharInfo>(m_diablon),
@@ -322,7 +322,7 @@ void Body::CreateColliders() {
  * fn_800C799C creates (rotated a quarter turn about x, offset by 80 along z, with 80 and the
  * entry's radius as its dimensions), and its attack object. */
 void Body::ReplaceColliders() {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (s_colliders[i].field_0x4) {
             m_colliders[i] = fn_800C799C(
@@ -345,7 +345,7 @@ void Body::ReplaceColliders() {
  * not invoke them after the Body is destroyed. */
 boost::weak_ptr<CharaColliAttack>
 Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const ColliderDesc &desc) {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::weak_ptr<CharaColliAttack> attack = fn_800C4374(world, collider);
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     if (locked.get() != 0) {

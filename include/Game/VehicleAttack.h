@@ -54,7 +54,7 @@ class UnkVehicleAttack_801B4EBC {
     /* Returns the probe (0x801B4D84). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B4D84();
     /* Stores probe and keeps a weak reference to the attack object that fn_800C4374 returns for
-     * it from the world object of fn_80021B08 (0x801B4DAC). */
+     * it from the world object of WorldSingleton (0x801B4DAC). */
     void
     fn_801B4DAC(const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
     /* Stores character for the hit filter (0x801B4DD0). When param's attack object and its owner

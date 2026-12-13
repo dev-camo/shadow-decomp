@@ -69,7 +69,7 @@ static bool IsSweepTarget(const UnkProbeFilterRecord *record) {
 static bool SweepSphere(Fn8040Vector3 *position, const Fn8040Vector3 &move, u32 flags, int arg3,
                         const boost::shared_ptr<CharaColliBase> &ignored,
                         const boost::shared_ptr<CharaColliAttack> &attack, float radius) {
-    UnkWorld_80020D40 *world = fn_80020D40();
+    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(position, radius);
     Fn8040Vector3 motion = move;
     SweepFilter filter;
@@ -89,7 +89,7 @@ static bool SweepSphere(Fn8040Vector3 *position, const Fn8040Vector3 &move, u32 
     if (hits != 0) {
         hit = true;
 
-        UnkWorld_80021B08 *colliWorld = fn_80021B08();
+        UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
 
         fn_800C4190(colliWorld, attack, hits, 0);
         delete hits;

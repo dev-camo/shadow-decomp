@@ -186,9 +186,9 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
 void SetDefenseWall::SetupProbe() {
     Fn8040Vector3 sizes(m_params.width, m_params.height, m_params.depth);
 
-    boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7D04(fn_80021B08(), &m_probePosition, sizes, m_probeRotation, 2, 0x40100, 10, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+    boost::shared_ptr<CharaColliBase> probe = fn_800C7D04(
+        WorldSingleton::Instance(), &m_probePosition, sizes, m_probeRotation, 2, 0x40100, 10, 0,
+        boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0.fn_800F5980(

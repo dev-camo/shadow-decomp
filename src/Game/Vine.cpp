@@ -598,8 +598,8 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
     void *collision = UnkResourceManager_800122D4::Instance()->GetData(1, "JG0000FVINEBALL.CCL");
     {
         /* The original destroys probe before it clears m_state: it lives in this block. */
-        boost::shared_ptr<CharaColliBase> probe =
-            fn_800C81F4(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), collision, 6, 0);
+        boost::shared_ptr<CharaColliBase> probe = fn_800C81F4(
+            WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), collision, 6, 0);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0.fn_800F5980(
@@ -685,7 +685,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Fn8040Vector3 *position) : Task
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(fn_80021B08(), &m_position, 0x40000, 6, 0,
+        fn_800C7EA8(WorldSingleton::Instance(), &m_position, 0x40000, 6, 0,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0, 1.0f);
 
     m_handle = fn_8015B8C4(probe);
@@ -715,7 +715,7 @@ void FireBallBlast::Update(float dt) {
             m_timer = 0.0f;
             if (m_handle.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    fn_800C4374(fn_80021B08(), m_handle->m_probe);
+                    fn_800C4374(WorldSingleton::Instance(), m_handle->m_probe);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->field_0x54 = 1;
