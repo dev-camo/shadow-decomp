@@ -14,6 +14,7 @@
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceManagerTask.h"
 #include "Game/Singleton.h"
+#include "Game/TDestroyManager.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPauseManager.h"
@@ -53,14 +54,6 @@ class GamePeripheralTask : public Task {
     GamePeripheralTask(Task *parent);
 };
 CHECK_SIZEOF(GamePeripheralTask, 0x28);
-
-class TDestroyManager : public Task {
-  public:
-    TDestroyManager(Task *parent);
-
-    /* 0x28 */ u8 field_0x28[0x38 - 0x28];
-};
-CHECK_SIZEOF(TDestroyManager, 0x38);
 
 class NowLoading : public Task {
   public:
