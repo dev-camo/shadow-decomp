@@ -2317,12 +2317,25 @@ Game/fn_801D9964.cpp:
 	.text       start:0x801D9D04 end:0x801D9FAC
 	.sdata2     start:0x805F6EF8 end:0x805F6F10
 
-Game/fn_801D9C0C.cpp:
-	.text       start:0x801D9FAC end:0x801DABA4
-	.rodata     start:0x804D18E0 end:0x804D1918
-	.data       start:0x8053E1E8 end:0x8053E230
-	.sdata      start:0x805E9C10 end:0x805E9C38
-	.sdata2     start:0x805F6F10 end:0x805F6F20
+Game/CharCommand.cpp:
+	.text       start:0x801D9FAC end:0x801DA0A0
+	.rodata     start:0x804D18E0 end:0x804D18F0
+	.data       start:0x8053E1E8 end:0x8053E200
+	.sdata      start:0x805E9C10 end:0x805E9C18
+	.sdata2     start:0x805F6F10 end:0x805F6F18
+
+Game/CharCommandManagerTask.cpp:
+	.text       start:0x801DA0A0 end:0x801DAA78
+	.rodata     start:0x804D18F0 end:0x804D1908
+	.data       start:0x8053E200 end:0x8053E220
+	.sdata      start:0x805E9C18 end:0x805E9C30
+	.sdata2     start:0x805F6F18 end:0x805F6F20
+
+Game/CharCommandUnit.cpp:
+	.text       start:0x801DAA78 end:0x801DABA4
+	.rodata     start:0x804D1908 end:0x804D1918
+	.data       start:0x8053E220 end:0x8053E230
+	.sdata      start:0x805E9C30 end:0x805E9C38
 
 Game/fn_801DA804.cpp:
 	.text       start:0x801DABA4 end:0x801DCD1C
