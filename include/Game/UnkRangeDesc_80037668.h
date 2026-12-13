@@ -25,8 +25,9 @@ CHECK_SIZEOF(UnkRangeShape_80037668, 0x8);
  * (fn_800C36D8 passes each one to fn_80037668 at 0x800C378C); the two types are not merged yet. */
 struct UnkRangeDesc_80037668 {
     /* 0x00 */ UnkRangeShape_80037668 shape;
-    /* The sphere range passes both words to fn_800292C4 (meaning unknown). EnemyAttack stores
-     * 0x40000 in field_0x8. */
+    /* The sphere range passes both words to the RangeBase constructor (0x800292C4), which
+     * stores them as its flags and field_0x20 (meaning unknown). EnemyAttack stores 0x40000 in
+     * field_0x8. */
     /* 0x08 */ s32 field_0x8;
     /* 0x0C */ s32 field_0xC;
 };

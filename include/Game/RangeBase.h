@@ -30,6 +30,13 @@ namespace Range {
  * implementations where a comment gives them; the other pure slots' signatures are not known. */
 class RangeBase {
   public:
+    /* The constructor that the derived ranges call (0x800292C4; parameter names inferred). It
+     * leaves the float at 0x10 and the byte at 0x18 alone. owner is taken by value: RangeBox's
+     * and RangeCapsule's constructors copy their owner into a temporary for the call and destroy
+     * it afterwards (0x8002DAD0-0x8002DAFC, 0x80030960-0x8003098C). */
+    RangeBase(s32 arg0, const Fn8040Vector3 &vector, u32 flags, u32 arg3,
+              boost::weak_ptr<CharaColli::CharaColliBase> owner);
+
     virtual void UnkSlot0() = 0;
     /* Returns a vector by value: CharaColliBody's UnkSlot31 adds its length to the float at 0x10,
      * and the base implementation of slot 21 compares its components with 0.0f. */
@@ -69,8 +76,30 @@ class RangeBase {
                            int arg2) = 0;
     virtual void UnkSlot19() = 0;
     virtual void UnkSlot20() = 0;
-    /* Sets the byte at 0x18 from slot 1's vector and slot 2's components (0x80029178). */
+    /* Sets the byte at 0x18 from slot 1's vector and slot 2's components (0x80029178; slot 2
+     * must return a non-null pointer, unchecked). */
     virtual void UnkSlot21();
+
+    /* Calls the owner's UnkSlot29 when the collision object at 0x24 still exists (0x80028CA4,
+     * called from 0x803330D0; placeholder name). */
+    void fn_80028CA4();
+    /* Returns the owner's UnkSlot7, or 0 when the collision object at 0x24 no longer exists
+     * (0x80028ECC, called from 0x80333118; placeholder name). */
+    int fn_80028ECC();
+    /* Whether this range's sphere and other's overlap: each is centred on the vector at 0x4 with
+     * the float at 0x10 as its radius, and the sum of the radii is widened by 0.001f (0x80029118;
+     * other must be non-null; placeholder name). */
+    bool fn_80029118(const RangeBase *other) const;
+    /* Tests point against segment, which it takes to be vertical: false when point is farther
+     * than radius from the segment's start in x and z alone. Otherwise it finds the point of the
+     * segment nearest to point, stores it in closest and the squared distance in distanceSq (both
+     * may be null; point and segment must not be) and returns whether that squared distance is
+     * within radius * radius (always true for a point beside the segment, where it stores the
+     * squared x-z distance). All three callers (0x8002D754, 0x8002F9C0 and 0x8002FB30) pass a
+     * radius they have already squared, which this function squares again (0x80028F64;
+     * placeholder name, parameter order inferred). */
+    static bool fn_80028F64(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+                            float radius, Fn8040Vector3 *closest, float *distanceSq);
 
     /* Stores owner at 0x24 (name inferred).
      * Matching workaround: an inferred inline member. The original has one copy of this code, at
