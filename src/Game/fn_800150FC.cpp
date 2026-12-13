@@ -8,9 +8,6 @@
 #include "Game/fn_8042_name_registry.h"
 
 extern "C" {
-/* Zero-initialized allocation from the game's kind-tagged allocator (freed via fn_80049B34). */
-void *fn_80049B60(unsigned long count, unsigned long size, int kind);
-
 static void *fn_80015320(unsigned long size) {
     return fn_80049B90(size, 1);
 }

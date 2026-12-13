@@ -82,6 +82,8 @@ void fn_80049B34(void *data);
  * its result; callers use the result as storage of size bytes and release it with fn_80049B34
  * (the parameter names and types are inferred). */
 void *fn_80049B90(u32 size, int kind);
+/* Zero-initialized allocation from the game's kind-tagged allocator (freed via fn_80049B34). */
+void *fn_80049B60(unsigned long count, unsigned long size, int kind);
 /* Calls the function pointer at 0x4 of manager with the request's path and, only when it returns
  * true, returns fn_800454F8's result for the request and arg2; returns false otherwise. The fog
  * loader in Game/fn_8016A108.cpp passes 1 as arg2. */
