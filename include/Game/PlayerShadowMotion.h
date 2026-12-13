@@ -23,11 +23,11 @@ class MotionSub;
 
 /* A key and an index for the resource lookups UnkResourceManager_800122D4::GetData,
  * UnkResourceManager_800122D4::GetMotionId and UnkResourceManager_800122D4::GetPackId (placeholder
- * names). The copy constructor of UnkMotionResources_800B0D3C is not expanded where it is used (its
- * out-of-line copy is at USA (GUPE8P) 0x800B0D3C); the user-declared constructor that makes the
- * copies of this type count as inline calls is inferred from that. */
+ * names). Its default constructor (USA (GUPE8P) 0x800ADF18) sets both fields to -1, and its
+ * two-argument constructor (0x800ADE6C) stores (a, b). */
 struct UnkResourceKey_800B0D3C {
-    UnkResourceKey_800B0D3C() {}
+    UnkResourceKey_800B0D3C() : field_0x0(-1), field_0x4(-1) {}
+    UnkResourceKey_800B0D3C(int a, int b) : field_0x0(a), field_0x4(b) {}
 
     /* 0x0 */ int field_0x0;
     /* 0x4 */ int field_0x4;

@@ -18,19 +18,32 @@ namespace Player {
  * the weak pointer at 0x290 and the signed id at 0x298 are mapped here. The override at 0x80076D24
  * copies the weak pointer, and the destructor calls its weak_ptr destructor at 0x800772CC.
  * fn_80077294 stores the id. Loads at 0x800A8BB4 and 0x800A8F50 precede cmpw at 0x800A8BB8 and
- * 0x800A8F54. The full size is unknown.
- * Construction, copying and destruction are not recovered through this view. */
+ * 0x800A8F54. Player::PlayerShadow's allocation (0x29C bytes) matches this layout; copying is not
+ * recovered here. */
 class Player : public PlayerBase {
   public:
+    Player(int charId, const char *name);
+    virtual ~Player();
+    virtual bool fn_80078B2C();
+    virtual bool fn_80078B34();
+    virtual bool fn_80078B3C();
+    virtual bool fn_80078B44();
+    virtual bool fn_80078B4C();
+    virtual void fn_80073AA8();
+    virtual void fn_80073A80();
+    virtual bool fn_80073A20();
+    virtual void fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target);
+    virtual void fn_800735FC();
+    virtual void fn_80073600();
+    virtual boost::weak_ptr<PickupCharInfo> fn_80073604();
+
     /* 0x290 */ boost::weak_ptr<PickupCharInfo> field_0x290;
     /* 0x298 */ s32 field_0x298;
 
   private:
-    /* Reconstruction safeguards: native lifetime and copy contracts are not recovered here. */
-    Player();
+    /* Reconstruction safeguards: copy contracts are not recovered here. */
     Player(const Player &);
     Player &operator=(const Player &);
-    virtual ~Player();
 };
 /* Checks only the recovered borrowed view. */
 CHECK_SIZEOF(Player, 0x29C);

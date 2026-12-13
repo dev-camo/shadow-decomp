@@ -3222,6 +3222,7 @@ config.libs = [
             Object(Matching, "Game/PlayerManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowExecuter.cpp", cflags=cflags_game_cpp),

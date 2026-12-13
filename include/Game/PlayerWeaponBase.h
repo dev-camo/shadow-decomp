@@ -31,7 +31,8 @@ class WeaponBase : public Task {
     /* The override (0x8023B29C) compares arg0 with a word as a signed value and tests arg1 for
      * a negative value; the caller at 0x8009B7C0 passes two words and uses no result. */
     virtual void UnkSlot2(int arg0, int arg1) = 0;
-    /* Slot 3 is implemented in an unrecovered file (empty body at 0x800ADDD8). Slot 4
+    /* Slot 3 (0x800ADDD8) is defined inline here: its weak copy is emitted after
+     * PlayerShadow::fn_80079AB0 in PlayerShadow.cpp and has an empty body. Slot 4
      * (0x800813B8) is defined inline here: its weak copy is emitted after Grind::fn_8008121C in
      * PlayerBehaviorGrind.cpp and returns an empty shared_ptr<Weapon::WeaponBase>. The pointer
      * type: 0x800813B8 calls shared_ptr<Weapon::WeaponBase>'s default constructor (0x8005BEDC),
@@ -43,7 +44,10 @@ class WeaponBase : public Task {
      * pointer it holds and tests arg1 for a negative value; a reference is assumed for the
      * temporary. The callers of slot 4 (0x8008128C, for example) pass only the result address
      * and the object. */
-    virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1);
+    virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1) {
+        (void)arg0;
+        (void)arg1;
+    }
     virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8() {
         return boost::shared_ptr<Weapon::WeaponBase>();
     }
