@@ -6,6 +6,7 @@
 #include "Game/PlayerBehaviorChaosBlast.h"
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerBehaviorDriveVehicle.h"
+#include "Game/PlayerBehaviorEdgeHang.h"
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/PlayerBehaviorJumpDash.h"
 #include "Game/PlayerBehaviorLineHang.h"
@@ -24,7 +25,6 @@ extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B03E0;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B04CC;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0F44;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B10B8;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFCBC;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B1234;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D60;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B13DC;

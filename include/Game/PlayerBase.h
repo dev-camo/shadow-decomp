@@ -667,6 +667,9 @@ Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(Player::PlayerBase *playe
 void fn_80078DD4(Player::PlayerBase *player);
 void fn_80078E00(Player::PlayerBase *player,
                  const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
+/* Clears the collision-move callback on player->field_0x228 when non-null (USA (GUPE8P)
+ * 0x80078E2C). player must be non-null (unchecked). */
+void fn_80078E2C(Player::PlayerBase *player);
 /* When player has a motion task (0x230), stores two floats in the record that the task's
  * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and
  * otherwise the float at 0x288 or 0x28C. */
