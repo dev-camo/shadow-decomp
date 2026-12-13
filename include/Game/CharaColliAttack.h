@@ -178,7 +178,14 @@ CHECK_SIZEOF(CharaColliAttack, 0x58);
 } // namespace System
 } // namespace SonicteamUSA
 
+namespace Player {
+class Attack;
+}
+
 extern "C" {
+/* Sets the attack callback on attack->field_0x28 (USA (GUPE8P) 0x800778DC). attack must be
+ * non-null (unchecked). */
+void fn_800778DC(Player::Attack *attack, const AttackCallback &callback);
 /* Factory scope and scalar spellings are inferred; arg0 is unused. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback callback0,
