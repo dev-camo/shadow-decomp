@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
 #include "Game/TPauseManager.h"
-#include "Game/UnkSceneMotions_8003DD20.h"
+#include "Game/TPjsSceneTour.h"
 #include "layout_check.h"
 
 /* folderPause (class name from RTTI: the type records of boost::checked_deleter<folderPause> and of
@@ -45,15 +45,15 @@ class folderPause {
      * nothing is queued. */
     /* 0x04 */ bool field_0x4;
     /* 0x08 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/Pause" */
-    /* 0x0C */ UnkSceneMotions_8003DD20 m_mission;               /* "Mission" */
-    /* 0x20 */ UnkSceneMotions_8003DD20 m_iconHero;              /* "MIconHero" */
-    /* 0x34 */ UnkSceneMotions_8003DD20 m_iconNormal;            /* "MIconNormal" */
-    /* 0x48 */ UnkSceneMotions_8003DD20 m_iconDark;              /* "MIconDark" */
-    /* 0x5C */ UnkSceneMotions_8003DD20 m_missionBoard;          /* "Mission_Board" */
-    /* 0x70 */ UnkSceneMotions_8003DD20 m_changeMission;         /* "ChangeMission" */
-    /* 0x84 */ UnkSceneMotions_8003DD20 m_pause;                 /* "Pause" */
-    /* 0x98 */ UnkSceneMotions_8003DD20 m_pauseText;             /* "PauseText" */
-    /* 0xAC */ UnkSceneMotions_8003DD20 m_srText;                /* "SRText" */
+    /* 0x0C */ TPjsSceneTour m_mission;                          /* "Mission" */
+    /* 0x20 */ TPjsSceneTour m_iconHero;                         /* "MIconHero" */
+    /* 0x34 */ TPjsSceneTour m_iconNormal;                       /* "MIconNormal" */
+    /* 0x48 */ TPjsSceneTour m_iconDark;                         /* "MIconDark" */
+    /* 0x5C */ TPjsSceneTour m_missionBoard;                     /* "Mission_Board" */
+    /* 0x70 */ TPjsSceneTour m_changeMission;                    /* "ChangeMission" */
+    /* 0x84 */ TPjsSceneTour m_pause;                            /* "Pause" */
+    /* 0x98 */ TPjsSceneTour m_pauseText;                        /* "PauseText" */
+    /* 0xAC */ TPjsSceneTour m_srText;                           /* "SRText" */
     /* The values of field_0x30 and field_0x34 of the object of fn_800BADE8 that the folder last
      * acted on. */
     /* 0xC0 */ s32 field_0xC0;
