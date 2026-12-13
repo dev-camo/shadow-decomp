@@ -3975,7 +3975,12 @@ config.libs = [
             Object(NonMatching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800590F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8005A300.cpp", cflags=cflags_game_cpp),
+            # Game/fn_8005A228.cpp (NonMatching; folds in Game/fn_8005A300.cpp).
+            # 31/34 functions match 100% x3 (data symbols keep placeholder labels); remaining
+            # residuals are callee-saved register allocation permutations in fn_8005A9D0 (99.55%),
+            # fn_8005AFE4 (98.65%) and fn_8005B2F0 (99.47%) around the CollisionResultList loop
+            # and LICM address temps.
+            Object(NonMatching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
             # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
             # 87/90 USA (88/91 Japan/PAL) functions match; remaining residuals are in

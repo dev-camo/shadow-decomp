@@ -18,14 +18,17 @@ class UnkParams_80051D10;
  * the size. The copy constructor and the destructor (0x800528C4, which destroys the weak pointer)
  * are implicit: both copies are byte for byte the members this compiler generates, and the laser
  * bullet's hit record keeps its constructor and destructor out of line (USA (GUPE8P) 0x80220F14
- * and 0x80220EC8), which it does only when they call inline members of this class. The
- * constructor at 0x80051B58 is not declared. fn_8005AFE4 sets field_0x34 (and field_0x35) for a hit when attack
+ * and 0x80220EC8), which it does only when they call inline members of this class. fn_8005AFE4 sets field_0x34 (and field_0x35) for a hit when attack
  * is empty or fn_800C3ED4 returns false for the hit object, and stops at that hit; the callbacks
  * it runs for the other hits receive the result's address (AttackCallbackParam::field_0x58), and
  * Weapon::Bullet::ChaosSpear::ChaosSpear's second callback sets field_0x34 to 1 for the attack
  * kinds 1, 3 and 5 (behaviour from the bodies). */
 class UnkResult_80051B58 {
   public:
+    /* Zero-initialises the three vectors, field_0x2C, field_0x30 and field_0x35, and stores hit in
+     * field_0x34 (parameter name and bool type inferred from USA (GUPE8P) 0x80051B58). */
+    UnkResult_80051B58(bool hit);
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;
     /* 0x18 */ Fn8040Vector3 field_0x18;
@@ -62,6 +65,13 @@ fn_8005A9D0(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
 UnkResult_80051B58
 fn_8005B1F8(const UnkParams_80051D10 &params, int arg0,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
+/* Tests the segment from start to end without an attack object, excluding hits belonging to
+ * ownerId (USA (GUPE8P) 0x8005B2F0; behaviour from its body). */
+UnkResult_80051B58 fn_8005B2F0(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
+                               int ownerId);
+/* Like fn_8005B1F8, without an attack object: calls fn_8005B2F0 with the locked owner's field_0x54
+ * (USA (GUPE8P) 0x8005B490; behaviour from its body). */
+UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0);
 /* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose
  * field_0x2C is nonzero without bit 0x20000: the id is the entry of lbl_804FDD38 at index
  * field_0x30 for kind 1, and 0x199, 0x257, 0x25B and 0x25C for kinds 2 to 5; other kinds request
