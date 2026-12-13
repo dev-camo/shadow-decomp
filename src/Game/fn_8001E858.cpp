@@ -49,9 +49,9 @@ extern UnkHandle_80039ED4 lbl_80571484[];
 extern "C" {
 RwV3d fn_8001DFE8(const Fn8040Vector3 *vector);
 CollisionResultList *fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere,
-                                 RwV3d *motion, int arg4, CollisionResultList *previous,
-                                 UnkProbePredicate predicate, void *context,
-                                 CollisionResultList *hits, bool arg9, float radius);
+                                 RwV3d *motion, UnkProbeList_80023AF0 *arg4,
+                                 CollisionResultList *previous, UnkProbePredicate predicate,
+                                 void *context, CollisionResultList *hits, bool arg9, float radius);
 CollisionResultList *
 fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
             int arg3, int arg4, CollisionResultList *hits, UnkProbePredicate predicate,
@@ -661,6 +661,209 @@ void *CollisionResultList::operator new(unsigned long size) {
     block->m_poolNext = 0;
     block->m_poolPrev = 0;
     return block;
+}
+
+/* The box that a sphere of the given radius around center covers while it moves by motion
+ * (inferred: fn_8001EE0C builds it three times with the same code). */
+static inline void SweptSphereBBox(RwBBox *box, const RwV3d *center, const RwV3d *motion,
+                                   RwReal radius) {
+    if (motion->x < 0.0f) {
+        box->sup.x = center->x + radius;
+        box->inf.x = motion->x + (center->x - radius);
+    } else {
+        box->sup.x = motion->x + (center->x + radius);
+        box->inf.x = center->x - radius;
+    }
+    if (motion->y < 0.0f) {
+        box->sup.y = center->y + radius;
+        box->inf.y = motion->y + (center->y - radius);
+    } else {
+        box->sup.y = motion->y + (center->y + radius);
+        box->inf.y = center->y - radius;
+    }
+    if (motion->z < 0.0f) {
+        box->sup.z = center->z + radius;
+        box->inf.z = motion->z + (center->z - radius);
+    } else {
+        box->sup.z = motion->z + (center->z + radius);
+        box->inf.z = center->z - radius;
+    }
+}
+
+/* The squared length of vector (inferred helper: fn_8001EE0C computes it the same way three
+ * times). */
+static inline float SquaredLength(const RwV3d *vector) {
+    return vector->x * vector->x + vector->y * vector->y + vector->z * vector->z;
+}
+
+/* Collects the world triangles that the sphere meets while it moves by motion (behaviour from its
+ * body; names inferred). It walks the world sectors and collision tree branches that the box swept
+ * by the sphere meets, and passes each triangle that predicate accepts (with flags and context) to
+ * fn_800221A8 along with arg4, previous and arg9, whose meanings are unknown. That test can shorten
+ * motion (inferred from what follows a hit): after a branch with a hit the box is rebuilt for the
+ * tree walks of later sectors, and after such a sector the world walk's own copy of it is rebuilt
+ * too. When a hit leaves motion shorter than 0.001 the sphere rests: hits is deleted and set to
+ * null, and the remaining triangles go to fn_80024AC8 with the motion it started with. Each hit
+ * becomes a new RangeTriangle, UnkProbeHit_8001E9BC and CollisionResult, inserted into hits with
+ * fn_80026BF4 while moving or fn_80026EA0 once resting; the first one creates the list. Returns
+ * hits. world is not used. rpWorld, sphere and motion must be valid and a new list is used
+ * without a null check. A sector with any user data array (fn_80452C04 nonzero) must have a
+ * flag word for each triangle in array 0, and a non-null hits passed in must have a first node
+ * if the sphere comes to rest, because the range of that node is cast (all unchecked). */
+extern "C" CollisionResultList *
+fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion,
+            UnkProbeList_80023AF0 *arg4, CollisionResultList *previous, UnkProbePredicate predicate,
+            void *context, CollisionResultList *hits, bool arg9, float radius) {
+    RwV3d startMotion = *motion;
+    bool resting = false;
+    RwBBox box;
+    CollWorldBoxIt worldIt;
+    CollTreeBoxIt treeIt;
+
+    SweptSphereBBox(&box, &sphere->center, motion, radius);
+    CollWorldBoxItStartMacro(&worldIt, rpWorld, &box);
+    while (worldIt.top > worldIt.stack) {
+        RpWorldSector *sector;
+        RpCollTree *tree;
+
+        CollWorldBoxItNext(&worldIt);
+        sector = (RpWorldSector *)*worldIt.top;
+        tree = *RWPLUGINOFFSET(RpCollTree *, sector, lbl_805F1420);
+        if (tree == NULL) {
+            continue;
+        }
+        RpTriangle *triangles = sector->triangles;
+        RwV3d *vertices = sector->vertices;
+        bool hasFlags = fn_80452C04(sector) != 0;
+        bool sectorHit = false;
+
+        CollTreeBoxItStartMacro(&treeIt, tree, &box, &box);
+        while (treeIt.top > treeIt.stack) {
+            RwUInt16 start;
+            RwUInt16 count;
+            RwUInt16 i;
+            RwUInt32 clipFlags;
+            bool branchHit = false;
+
+            CollTreeBoxItNextMacro(&treeIt, start, count, clipFlags);
+            for (i = start; i < start + count; i++) {
+                RwInt32 triIndex = (tree->map != NULL) ? tree->map[i] : i;
+                RpTriangle *triangle = &triangles[triIndex];
+                RwV3d *corners[3];
+                RwV3d contact;
+                float distance;
+                int kind;
+                int index;
+
+                corners[0] = &vertices[triangle->vertIndex[0]];
+                corners[1] = &vertices[triangle->vertIndex[1]];
+                corners[2] = &vertices[triangle->vertIndex[2]];
+                index = -1;
+                const u32 flags =
+                    hasFlags ? static_cast<u32 *>(fn_80452C4C(sector, 0)->data)[triIndex] : 0;
+                UnkProbeFilterRecord record = {corners, 0, 0, flags, context};
+                if (predicate != 0 && !predicate(&record)) {
+                    continue;
+                }
+
+                bool found;
+                if (resting) {
+                    found = fn_80024AC8(sphere, corners, &contact, &distance, &kind, &index, arg4,
+                                        previous, radius, &startMotion, arg9, false);
+                } else {
+                    found = fn_800221A8(sphere, motion, corners, &contact, &distance, &kind, &index,
+                                        arg4, radius, previous, arg9);
+                }
+                if (!found) {
+                    continue;
+                }
+
+                if (!resting) {
+                    branchHit = true;
+                    sectorHit = true;
+                }
+                if (!resting && SquaredLength(motion) < 0.001f * 0.001f) {
+                    if (hits != 0) {
+                        /* the original casts the first hit's range and discards the result */
+                        (void)dynamic_cast<RangeTriangle *>(hits->fn_8001EE04()->field_0xC);
+                    }
+                    resting = true;
+                    if (hits != 0) {
+                        delete hits;
+                        hits = 0;
+                    }
+                }
+
+                RpCollisionTriangle collTri;
+                RwV3d a;
+                RwV3d b;
+                RwReal recipLength;
+
+                collTri.point = *corners[0];
+                collTri.index = triIndex;
+                collTri.vertices[0] = corners[0];
+                collTri.vertices[1] = corners[1];
+                collTri.vertices[2] = corners[2];
+                a.x = corners[1]->x - corners[0]->x;
+                a.y = corners[1]->y - corners[0]->y;
+                a.z = corners[1]->z - corners[0]->z;
+                b.x = corners[2]->x - corners[0]->x;
+                b.y = corners[2]->y - corners[0]->y;
+                b.z = corners[2]->z - corners[0]->z;
+                collTri.normal.x = a.y * b.z - a.z * b.y;
+                collTri.normal.y = a.z * b.x - a.x * b.z;
+                collTri.normal.z = a.x * b.y - a.y * b.x;
+                recipLength = fn_80482394(collTri.normal.x * collTri.normal.x +
+                                          collTri.normal.y * collTri.normal.y +
+                                          collTri.normal.z * collTri.normal.z);
+                collTri.normal.x *= recipLength;
+                collTri.normal.y *= recipLength;
+                collTri.normal.z *= recipLength;
+
+                /* 0 when the hit lies within 0.001 of the sphere's surface */
+                int outside;
+                if (radius - 0.001f <= distance && distance <= radius + 0.001f) {
+                    outside = 0;
+                } else {
+                    outside = 1;
+                }
+                RangeTriangle *range = new RangeTriangle(&collTri, flags);
+                UnkProbeHit_8001E9BC *hit;
+                if (kind == 1 || kind == 2) {
+                    Fn8040Vector3 point(fn_800169F8(&contact));
+                    /* the sphere's centre at the end of motion */
+                    Fn8040Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
+                                      sphere->center.z + motion->z);
+                    /* the direction from the hit to that centre */
+                    UnkProbeHitPart_8001E9E8 part(point, fn_8040CEE8(end - point), kind, index,
+                                                  outside, fn_800169F8(&collTri.normal), distance,
+                                                  distance - radius);
+                    hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
+                } else {
+                    UnkProbeHitPart_8001E9E8 part(
+                        fn_800169F8(&contact), fn_800169F8(&collTri.normal), kind, index, outside,
+                        Fn8040Vector3(0.0f, 0.0f, 0.0f), distance, distance - radius);
+                    hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
+                }
+                CollisionResult *result = new CollisionResult(range, hit, 0);
+                if (hits == 0) {
+                    hits = new CollisionResultList;
+                    hits->fn_80026BB4(result);
+                } else if (resting) {
+                    hits->fn_80026EA0(result);
+                } else {
+                    hits->fn_80026BF4(result);
+                }
+            }
+            if (branchHit) {
+                SweptSphereBBox(&box, &sphere->center, motion, radius);
+            }
+        }
+        if (sectorHit) {
+            SweptSphereBBox(&worldIt.box, &sphere->center, motion, radius);
+        }
+    }
+    return hits;
 }
 
 CollisionResult *CollisionResultList::fn_8001EE04() {
