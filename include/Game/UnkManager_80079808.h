@@ -93,6 +93,9 @@ UnkManager_80079808 *fn_80079808(void);
  * (called with pointers to that word, the word at 0x805E6808 and the entry's second word)
  * (behaviour inferred from its body). The attack callback of FallBuildingHolder passes 1 and 900. */
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
+/* Returns state->field_0x0[0][1], the bound that fn_8016F0CC checks entry 0's first word
+ * against (behaviour from its body). */
+int fn_8016F1C0(const UnkState_8016F0CC *state);
 /* Returns a reference to value clamped to low and high (behaviour from its body and its two
  * helpers): fn_8016F250 returns its first argument when it is at least the second, else the
  * second, and fn_8016F268 returns its first argument only when it is below the second, so a

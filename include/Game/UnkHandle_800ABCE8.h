@@ -64,6 +64,7 @@ void fn_800ABAE8(UnkHandle_800ABCE8 *handle, Fn8040Vector3 *position, Fn8040Vect
 bool fn_800ABB14(UnkHandle_800ABCE8 *handle, float distance);
 int fn_800ABB48(UnkHandle_800ABCE8 *handle);
 int fn_800ABBD8(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player);
+bool fn_800ABC68(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player);
 void fn_8007684C(UnkHandle_800ABCE8 *handle);
 }
 
