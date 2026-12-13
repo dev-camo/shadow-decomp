@@ -1,0 +1,59 @@
+/* SonicteamUSA::System::Effect::EffectSystemUSA (class name from RTTI). File name inferred from the
+ * class name. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+#include "Game/EffectSystemUSA.h"
+#include "Game/Heap.h"
+#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/fn_8040_random.h"
+#include <cstring>
+
+namespace SonicteamUSA {
+namespace System {
+namespace Effect {
+
+/* Creates the heap over buffer (size bytes) that Allocate and Free use. A failed allocation of
+ * the heap object leaves m_heap null, which Allocate and Free do not check. */
+void EffectSystemUSA::Init(void *buffer, unsigned int size) {
+    m_buffer = buffer;
+    m_heap = new Sonicteam::System::Heap(buffer, size);
+    m_pool = 0;
+}
+
+/* Deletes the heap and returns the buffer that Init received, which the caller owns again. */
+void *EffectSystemUSA::Finish() {
+    void *buffer = m_buffer;
+    delete m_heap;
+    m_heap = 0;
+    m_buffer = 0;
+    return buffer;
+}
+
+/* Allocates size bytes, 16-byte aligned, from the heap; returns 0 when the heap has no room. */
+void *EffectSystemUSA::Allocate(unsigned int size) throw() {
+    return m_heap->AllocAligned(16, size);
+}
+
+void EffectSystemUSA::Free(void *block) {
+    m_heap->Free(block);
+}
+
+void EffectSystemUSA::Fill(void *destination, signed char value, unsigned int size) {
+    std::memset(destination, value, size);
+}
+
+void EffectSystemUSA::Copy(void *destination, const void *source, unsigned int size) {
+    std::memcpy(destination, source, size);
+}
+
+float EffectSystemUSA::Random() {
+    return fn_8040EE90();
+}
+
+/* Returns the RenderWare camera of fn_8000DCC0's object. */
+RwCamera *EffectSystemUSA::GetCamera() {
+    return fn_8000DCC0()->field_0x0;
+}
+
+} // namespace Effect
+} // namespace System
+} // namespace SonicteamUSA
