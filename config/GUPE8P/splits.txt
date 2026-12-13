@@ -260,6 +260,15 @@ Game/PlayerBehaviorSomethingHang.cpp:
 	.sbss       start:0x805EE4A8 end:0x805EE4B0
 	.sdata2     start:0x805F28C0 end:0x805F28E0
 
+Game/PlayerBehaviorSpinDash.cpp:
+	.text       start:0x8008EBB4 end:0x8008F7C8
+	.ctors      start:0x804A9CD4 end:0x804A9CD8
+	.rodata     start:0x804B0DA8 end:0x804B0DF8
+	.data       start:0x80520A80 end:0x80520AB0
+	.sdata      start:0x805E4480 end:0x805E4498
+	.sbss       start:0x805EE4B0 end:0x805EE4B8
+	.sdata2     start:0x805F28E0 end:0x805F2908
+
 Game/PlayerBehaviorStream.cpp:
 	.text       start:0x8008F7C8 end:0x8008FA4C
 	.rodata     start:0x804B0DF8 end:0x804B0E40
