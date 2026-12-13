@@ -56,8 +56,9 @@ bool ElectricCircuit::fn_802EB530(int, const InitializeArgs &) {
 } // namespace Behavior
 } // namespace Player
 
-/* UnkHandle_800ABCE8 copy assignment (USA (GUPE8P) 0x80076A58, emitted between
- * ElectricCircuit::fn_802EB4B8 and ElectricCircuit::fn_802EB530). */
+/* Likely UnkHandle_800ABCE8's inline copy assignment (USA (GUPE8P) 0x80076A58); defined here as a
+ * global extern "C" function under its placeholder name because PlayerBehaviorDarkSpin.cpp calls
+ * it by that name. */
 extern "C" UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHandle_800ABCE8 &src) {
     dst->m_ptr = src.m_ptr;
     return *dst;
@@ -88,8 +89,9 @@ void ElectricCircuit::fn_802EB4B8(int, const InitializeArgs &args) {
 } // namespace Behavior
 } // namespace Player
 
-/* UnkHandle_800ABCE8 reset (USA (GUPE8P) 0x8007684C, emitted between ElectricCircuit::fn_802EB454
- * and ElectricCircuit::fn_802EB4B8). */
+/* Likely UnkHandle_800ABCE8's inline reset helper (USA (GUPE8P) 0x8007684C); defined here as a
+ * global extern "C" function under its placeholder name because PlayerBehaviorDarkSpin.cpp and
+ * PlayerController.cpp call it by that name. */
 extern "C" void fn_8007684C(UnkHandle_800ABCE8 *handle) {
     handle->m_ptr.reset();
 }
@@ -156,8 +158,9 @@ void ElectricCircuit::Update(float dt) {
 } // namespace Behavior
 } // namespace Player
 
-/* UnkHandle_800ABCE8 validity test (USA (GUPE8P) 0x8007646C, emitted between
- * ElectricCircuit::fn_80076390 and ElectricCircuit::Update). */
+/* Likely UnkHandle_800ABCE8's inline validity test (USA (GUPE8P) 0x8007646C); defined here as a
+ * global extern "C" function under its placeholder name because PlayerBehaviorDarkSpin.cpp calls
+ * it by that name. */
 extern "C" bool fn_8007646C(const UnkHandle_800ABCE8 *handle) {
     return handle->m_ptr.get() != 0;
 }
