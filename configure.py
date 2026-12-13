@@ -284,10 +284,10 @@ cflags_game_cpp = [
     "-inline noauto,level=1,deferred",
 ]
 
-# Matching workaround: the display constructors omit stores to fields the first update can
-# read. Keep those omissions only in matching builds. See TGiHdGage, TGiHissatu and
-# folderTargetWindow. Revisit if earlier writes turn up.
-cflags_display = (
+# Matching workaround: keep the original unchecked accesses and unset fields in matching
+# builds. The three displays, fog loader and fog task use defined alternatives in portable
+# builds. Revisit if a common form reproduces the original behaviour and bytes.
+cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
 
@@ -1421,15 +1421,10 @@ config.libs = [
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80160B18.cpp", cflags=cflags_game_cpp),
-            # All 11 functions have the original's instruction words. In .sbss the original has the
-            # accessor's instance pointer at 0x0 and the creation guard at 0x8, with 4 bytes that
-            # nothing references between them; this source puts the guard at 0x4, so the two guard
-            # relocations in fn_8016A4C8 target 0x4 instead of 0x8; that is the whole residual.
-            # .sdata2 has the original's contents; its flags differ from the split object's (A
-            # there, WA here) as they do for Matching units such as Game/Task.cpp. A placeholder
-            # static for the 4 bytes gave the original .sbss layout in the USA object, but the USA
-            # link stripped it as unreferenced. The normal link retains the original object.
-            Object(NonMatching, "Game/TFogSet.cpp", cflags=cflags_game_cpp),
+            # The loader and the task each have a 1.0f literal. The loader's pointer and
+            # the task's creation guard also start at separate eight-byte boundaries.
+            Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
             # Part cleanup retains one extra element-address addi and register differences.
             Object(NonMatching, "Game/fn_80162804.cpp", cflags=cflags_game_cpp),
             # Only the constructor differs (239 words against 240): the model pointer is loaded
@@ -3280,7 +3275,7 @@ config.libs = [
             # holds only the 1-byte guard of fn_800BB74C's static object. All 20 functions
             # follow the original order.
             Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/folderTargetWindow.cpp", cflags=cflags_display),
+            Object(Matching, "Game/folderTargetWindow.cpp", cflags=cflags_guarded),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an
             # ordinary member that folderTargetWindow and other files call, into fn_800BCC54 and
@@ -3898,8 +3893,8 @@ config.libs = [
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80096B64.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_display),
-            Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_display),
+            Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800532F8.cpp", cflags=cflags_game_cpp),

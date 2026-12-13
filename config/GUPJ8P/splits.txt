@@ -1433,14 +1433,19 @@ Game/GadgetUtility.cpp:
 	.sbss       start:0x805EF850 end:0x805EF858
 	.sdata2     start:0x805F51A8 end:0x805F51B0
 
-Game/TFogSet.cpp:
-	.text       start:0x8016A4B0 end:0x8016AD88
+Game/fn_8016A108.cpp:
+	.text       start:0x8016A4B0 end:0x8016A704
 	.rodata     start:0x804C3668 end:0x804C3680
+	.sbss       start:0x805EF858 end:0x805EF860
+	.sdata2     start:0x805F51B0 end:0x805F51B8
+
+Game/TFogSet.cpp:
+	.text       start:0x8016A704 end:0x8016AD88
 	.data       start:0x8052BDC0 end:0x8052BDE0
 	.bss        start:0x805807F0 end:0x80580820
 	.sdata      start:0x805E6D38 end:0x805E6D50
-	.sbss       start:0x805EF858 end:0x805EF868
-	.sdata2     start:0x805F51B0 end:0x805F51E8
+	.sbss       start:0x805EF860 end:0x805EF868
+	.sdata2     start:0x805F51B8 end:0x805F51E8
 
 Game/fn_8016A9E0.cpp:
 	.text       start:0x8016AD88 end:0x8016AE38
