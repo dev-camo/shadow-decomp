@@ -120,9 +120,15 @@ Game/fn_8001E858.cpp:
 	.text       start:0x8001E858 end:0x800221A8
 	.ctors      start:0x804AAC6C end:0x804AAC70
 	.rodata     start:0x804AB880 end:0x804AB910
-	.data       start:0x8051D890 end:0x8051D8AC
+	.data       start:0x8051D890 end:0x8051D8A0
 	.sdata      start:0x805E4610 end:0x805E4620
 	.sdata2     start:0x805F29A8 end:0x805F29C8
+
+Game/EffectArrangerUSA.cpp:
+	.text       start:0x800273E4 end:0x8002761C
+	.rodata     start:0x804AB910 end:0x804AB9F8
+	.data       start:0x8051D8A0 end:0x8051D918
+	.sdata      start:0x805E4620 end:0x805E4650
 
 Game/EffectManagerUSACreate.cpp:
 	.text       start:0x8002761C end:0x800279E4
