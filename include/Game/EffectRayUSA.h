@@ -1,0 +1,30 @@
+#ifndef GAME_EFFECTRAYUSA_H
+#define GAME_EFFECTRAYUSA_H
+
+#include "Game/EffectRayRW3.h"
+#include "layout_check.h"
+
+namespace SonicteamUSA {
+namespace System {
+namespace Effect {
+
+/* SonicteamUSA::System::Effect::EffectRayUSA (class and base names from RTTI). Update keeps
+ * field_0x30's previous value at 0x138 while it holds field_0x30 at 5. */
+class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
+  public:
+    /* Requires a non-null definition when m_flags bit 0 is set after base construction. */
+    EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
+                 ::Effect::System::EffectLaunchInfo *info,
+                 ::Effect::System::EffectManager *manager);
+    virtual ~EffectRayUSA();
+    virtual void Update(float dt);
+
+    /* 0x138 */ int field_0x138;
+};
+CHECK_SIZEOF(EffectRayUSA, 0x13C);
+
+} // namespace Effect
+} // namespace System
+} // namespace SonicteamUSA
+
+#endif

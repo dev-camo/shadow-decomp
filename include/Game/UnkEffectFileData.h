@@ -146,7 +146,7 @@ struct UnkEffectElementData6 : UnkEffectElementData {
     /* 0x40 */ float field_0x40;
     /* 0x44 */ float field_0x44;
     /* 0x48 */ unsigned int field_0x48;
-    /* 0x4C */ unsigned char field_0x4C[4];
+    /* 0x4C */ int field_0x4C; /* Read signed by EffectRayUSA's constructor. */
     /* 0x50 */ unsigned char field_0x50[4];
     /* 0x54 */ const UnkCommandData *field_0x54;
     /* 0x58 */ UnkEffectParticleData120 emitter;
