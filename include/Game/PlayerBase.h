@@ -90,6 +90,7 @@ class PlayerBase;
 class CharaColliMove;
 class Controller;
 class Executer;
+class PlayerCharaColliImpl;
 class PlayerMotion;
 class WeaponBase;
 class Attack;
@@ -102,18 +103,15 @@ class Behavior;
 
 /* The 4-byte object that the pointer at 0x248 of a Player::PlayerBase refers to (placeholder name).
  * Its constructor (fn_80095BD4, called by a virtual function of Player::PlayerShadow (USA (GUPE8P)
- * 0x800AD3F8, at 0x800ADB5C) and by 13 other functions) allocates a 0x2C-byte object, constructs
- * it with fn_80096954 (passing player) and owns it through its only member; the functions below
- * pass that object on. Its destructor (fn_80095B18) destroys the member (fn_80095B64, which deletes
- * the object through fn_80095BB0); fn_80078B54 deletes the player's object. The 0x2C-byte object
- * is declared incomplete (placeholder name). */
-class UnkObject_80096954;
+ * 0x800AD3F8, at 0x800ADB5C) and by 13 other functions) allocates a 0x2C-byte
+ * Player::PlayerCharaColliImpl (class name from RTTI at USA 0x804B1550) and owns it through its
+ * only member. */
 class UnkObject_80095BD4 {
   public:
     explicit UnkObject_80095BD4(const boost::shared_ptr<Player::PlayerBase> &player);
     ~UnkObject_80095BD4();
 
-    /* 0x0 */ boost::scoped_ptr<UnkObject_80096954> field_0x0;
+    /* 0x0 */ boost::scoped_ptr<Player::PlayerCharaColliImpl> field_0x0;
 };
 CHECK_SIZEOF(UnkObject_80095BD4, 0x4);
 
@@ -596,10 +594,15 @@ void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value);
 /* Starts by resetting bits 0 and 4 of the flags at 0xA4 of the player; the rest of its 0x714
  * bytes is not described here. */
 void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
-                 UnkContainer_80097D98 *ignored);
+                 const UnkContainer_80097D98 *ignored);
 /* Overhead clearance check for player with vertical offset/height arg1 (signature and bool return
  * inferred from Player::Behavior::Sliding::fn_8008D888). player must be non-null (unchecked). */
 bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
+#ifndef VERSION_GUPE8P
+/* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check along player->field_0xE8 instead
+ * of fn_80079698(player.get()). player must be non-null (unchecked). */
+bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
+#endif
 /* Edge probe for player (signature, bool return, and behaviour inferred from
  * Player::Behavior::Ground::Update): returns true when the player stands at an edge it should
  * teeter on (entering Ottotto, id 4) and writes the snap position to outPos. outPos and player
@@ -617,6 +620,10 @@ bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
  * (USA (GUPE8P) 0x800959B0 -> fn_80095F54; object must be non-null, unchecked). */
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_800959B0(UnkObject_80095BD4 *object);
+/* Returns a copy of the shared pointer to the CharaColliBase owned by object's inner state
+ * (USA (GUPE8P) 0x800959E0 -> fn_80095F78; object must be non-null, unchecked). */
+boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
+fn_800959E0(UnkObject_80095BD4 *object);
 /* Functions of the object at 0x248 of a player, which only pass on to functions of the 0x2C-byte
  * object it keeps (behaviour from their bodies; the void results are inferred). fn_80095A10
  * returns a copy of that object's weak pointer at 0x8 (fn_80095F9C); its three callers lock the

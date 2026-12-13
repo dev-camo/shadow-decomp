@@ -153,7 +153,11 @@ class CharaColliAttack {
                      AttackCallback callback1);
     /* Sets the byte at 0x55, stores arg0 at 0x3C and assigns callback to the second callback
      * member (behaviour inferred from its body). */
-    void fn_80096B64(int arg0, const AttackCallback &callback);
+    void fn_80096B64(int arg0, const AttackCallback &callback) {
+        field_0x55 = 1;
+        field_0x3C = arg0;
+        field_0x1C.field_0x0 = callback;
+    }
     /* Passes the attack on to the member at 0x44 (behaviour inferred). */
     void fn_800532F8(boost::weak_ptr<CharaColliAttack> attack);
 

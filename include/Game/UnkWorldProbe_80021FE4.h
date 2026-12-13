@@ -369,6 +369,8 @@ fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, Fn8040Ve
 Fn8040Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit);
 int fn_8001E9F0(UnkProbeHit_8001E9BC *hit);
 void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
+/* Clears all nodes from a CollisionResultList (USA (GUPE8P) 0x80026A40). */
+void fn_80026A40(SonicteamUSA::System::Collision::CollisionResultList *hits);
 u32 fn_80026588(SonicteamUSA::System::Collision::CollisionResult *node);
 /* A list that the two triangle tests walk (placeholder name; layout unknown). Its sentinel node
  * is at offset 0x4 (fn_80023AD4, USA (GUPE8P) 0x80023AD4): iteration begins at the sentinel's

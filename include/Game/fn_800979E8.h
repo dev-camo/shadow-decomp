@@ -33,7 +33,7 @@ extern "C" {
 /* Thin wrapper around fn_800979E8 with all five output pointers set to null (USA (GUPE8P)
  * 0x800979A0; behaviour from its body). */
 float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player,
-                  const UnkSegment_80020A20 *segment, UnkContainer_80097D98 *arg2, u32 mask,
+                  const UnkSegment_80020A20 *segment, const UnkContainer_80097D98 *arg2, u32 mask,
                   u32 arg4, int arg5);
 /* Tests the segment against the world's collision objects with fn_80021E24 and reports the hit it
  * returns (behaviour inferred from its body, USA (GUPE8P) 0x800979E8; the original name and
@@ -52,7 +52,7 @@ float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player, Fn8040Vec
                   Fn8040Vector3 *normal,
                   boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> *colli,
                   u32 *attribute, u32 *kind, const UnkSegment_80020A20 *segment,
-                  UnkContainer_80097D98 *arg7, u32 mask, u32 arg9, int arg10);
+                  const UnkContainer_80097D98 *arg7, u32 mask, u32 arg9, int arg10);
 }
 
 #endif
