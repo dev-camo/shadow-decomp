@@ -1,7 +1,9 @@
 /* Weapon::WeaponLockonBase and Weapon::LockonTarget (class names from RTTI; file name inferred
  * from the primary class). Helper class and method names without RTTI (LockonBaseImpl,
  * LockonTargetList, LockonSearchArgs, UnkLockonCallback and their members) are inferred
- * placeholders. Definitions are in reverse address order for MWCC's -inline deferred emission. */
+ * placeholders. Smart-pointer calls use .get()-> where the original loads the raw pointer in place
+ * and -> where the original calls the kept out-of-line operator-> copy. Definitions are in reverse
+ * address order for MWCC's -inline deferred emission. */
 
 #include "Game/WeaponLockonBase.h"
 
@@ -216,6 +218,8 @@ void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
     if (m_owner != 0) {
         m_owner->fn_80276BB4();
     }
+    /* Matching workaround: copy-initialisation reproduces the temporary shared_ptr copy and
+     * destroy at USA (GUPE8P) 0x800609D8..0x800609F4; direct-initialisation omits it. */
     boost::shared_ptr<LockonTarget> entry = boost::shared_ptr<LockonTarget>(new LockonTarget());
     entry.get()->fn_80061054(target);
     entry->fn_80060F70();
@@ -267,20 +271,21 @@ void LockonTargetList::UnkDeadStripped_8006072C() {
 
 /* --- Weapon::LockonBaseImpl --- */
 
-/* The original constructor leaves m_owner, m_range, m_firedCount, m_shotIndex, m_shotCooldown
- * and m_lockonCooldown uninitialised (m_owner is set immediately afterwards by SetOwner; portable
- * builds zero them). */
+/* Matching workaround: the original constructor leaves m_owner, m_range, m_firedCount,
+ * m_shotIndex, m_shotCooldown and m_lockonCooldown uninitialised (m_owner is set immediately
+ * afterwards by SetOwner; TickLockon reads m_shotCooldown, m_lockonCooldown and m_range).
+ * Portable builds (#ifndef SHADOW_MATCHING) zero them. Revisit if an earlier writer is found. */
 LockonBaseImpl::LockonBaseImpl(int maxTargets)
     :
-#ifndef __MWERKS__
+#ifndef SHADOW_MATCHING
       m_owner(0),
 #endif
       m_flags(), m_ray(),
-#ifndef __MWERKS__
+#ifndef SHADOW_MATCHING
       m_range(0.0f),
 #endif
       m_targets(), m_searchCallback(), m_maxTargets(maxTargets)
-#ifndef __MWERKS__
+#ifndef SHADOW_MATCHING
       ,
       m_firedCount(0), m_shotIndex(0), m_shotCooldown(0.0f), m_lockonCooldown(0.0f)
 #endif
@@ -388,6 +393,7 @@ void LockonBaseImpl::DefaultSearch() {
     searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     Fn8040Vector3 dir = fn_8040CEE8(m_ray.end - m_ray.start);
     searchList.get()->KeepFlags(0x1800);
+    /* cos(20 degrees): keep targets within a 20-degree cone about the search ray. */
     searchList.get()->KeepInCone(m_ray.start, dir, 0.93969f);
     searchList.get()->KeepInRange(m_ray.start, m_range);
     m_targets.ExcludeFrom(searchList);
@@ -445,12 +451,11 @@ int WeaponLockonBase::fn_8005F9A0() {
     return m_impl->GetFiredCount();
 }
 
-/* Matching workaround: dead-stripped in the shipped binary; destroying a local boost::function1
- * copy emits boost::function1's destructor and clear() between fn_8005F8C8 and fn_8005F9A0 (USA
- * (GUPE8P) 0x8005F8F4 and 0x8005F93C). */
-void UnkSetSearchCallback_8005F8F4(const boost::function1<bool, LockonSearchArgs &> &callback) {
+/* Matching workaround: order-only stand-in (dead-stripped in the shipped binary); its body only
+ * reproduces the emission order of boost::function1's kept destructor and clear() copies between
+ * fn_8005F8C8 and fn_8005F9A0 (USA (GUPE8P) 0x8005F8F4 and 0x8005F93C). */
+void UnkDeadStripped_8005F8F4(const boost::function1<bool, LockonSearchArgs &> &callback) {
     boost::function1<bool, LockonSearchArgs &> copy(callback);
-    (void)copy;
 }
 
 bool WeaponLockonBase::fn_8005F8C8() {
