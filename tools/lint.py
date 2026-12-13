@@ -61,6 +61,7 @@ CHUNK = 200
 ASM_BLOCK = re.compile(r"\b(?:asm|__asm)\b(?!\s*(?:volatile\s*)?\()[^;]*(?:\{|$)")
 FORMAT_OFF = re.compile(r"(?://|/\*)\s*clang-format\s+off\b")
 FORMAT_ON = re.compile(r"(?://|/\*)\s*clang-format\s+on\b")
+BLOCK_COMMENT = re.compile(r"/\*.*?\*/")
 
 
 def load_config() -> Dict[str, Any]:
@@ -110,7 +111,7 @@ def git_files() -> Optional[set]:
             capture_output=True,
             check=True,
         )
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, subprocess.CalledProcessError):  # fmt: skip
         return None  # Not a git checkout, or no git: check everything.
     return {ROOT / name for name in result.stdout.decode().split("\0") if name}
 
@@ -180,6 +181,15 @@ def asm_body_guarded(lines: List[str], start: int) -> bool:
     return False
 
 
+def code_part(line: str) -> str:
+    # The line without comments, so that the word "asm" in a comment is not
+    # taken for an asm block. A line inside a block comment is left out whole.
+    code = BLOCK_COMMENT.sub("", line.split("//", 1)[0])
+    if code.lstrip().startswith(("/*", "*")):
+        return ""
+    return code
+
+
 def unguarded_asm(file: Path) -> List[int]:
     # Return the lines of asm blocks that clang-format would rewrite.
     # MWCC asm is line-based, and clang-format joins its lines into one,
@@ -194,8 +204,8 @@ def unguarded_asm(file: Path) -> List[int]:
             disabled = True
         elif FORMAT_ON.search(line):
             disabled = False
-        elif not disabled and ASM_BLOCK.search(line.split("//", 1)[0]):
-            code = line.split("//", 1)[0]
+        elif not disabled and ASM_BLOCK.search(code_part(line)):
+            code = code_part(line)
             if "{" in code and code.count("{") == code.count("}"):
                 continue  # `asm { insn }` on one line: there is nothing to join.
             if not asm_body_guarded(lines, i):
