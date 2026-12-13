@@ -57,6 +57,22 @@ class InitializeArgsJump : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsJump, 0x14);
 
+/* Player::Behavior::InitializeArgsWallJump (class name from RTTI at USA (GUPE8P) 0x804B1294, with
+ * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id
+ * 0x10 (WallJump), 0x20 bytes. The constructor (USA (GUPE8P) 0x80092068) passes 0x10 to the base
+ * constructor and copies the two vectors to 0x8 and 0x14; the destructor (0x8009200C) and vtable
+ * (0x80520BC4) are emitted in PlayerBehaviorWallHang.cpp. */
+class InitializeArgsWallJump : public InitializeArgs {
+  public:
+    InitializeArgsWallJump(const Fn8040Vector3 &arg0, const Fn8040Vector3 &arg1)
+        : InitializeArgs(0x10), field_0x8(arg0), field_0x14(arg1) {}
+    virtual ~InitializeArgsWallJump() {}
+
+    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* 0x14 */ Fn8040Vector3 field_0x14;
+};
+CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
+
 /* Player::Behavior::Behavior (class name from RTTI): the base of the player behaviours (Super,
  * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C)
  * and destructor (0x80076B38) are defined with the class elsewhere.

@@ -8,7 +8,28 @@
 struct Fn8040Vector3;
 struct MotionNodeCallbackData;
 
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+struct CollisionResult;
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
+
 namespace Player {
+
+/* The callback binders name this type in RTTI (e.g. Player::Behavior::WallHang's collision
+ * callback at USA (GUPE8P) 0x80091528). Only field_0x8 (the CollisionResult pointer passed to
+ * fn_80026588) is read by recovered callers; the rest of the layout and full extent are unknown. */
+struct CollisionEventArgs {
+    /* 0x0 */ u8 field_0x0[0x8];
+    /* 0x8 */ SonicteamUSA::System::Collision::CollisionResult *field_0x8;
+};
+/* Checks only the recovered offset; the full event extent remains unknown. */
+CHECK_OFFSETOF(CollisionEventArgs, field_0x8, 0x8);
+
+typedef boost::function1<void, CollisionEventArgs &> CollisionEventCallback;
+CHECK_SIZEOF(CollisionEventCallback, 0xC);
 
 /* The callback binders name this type in RTTI. The event loop copies the halfword id and payload
  * pointer into a temporary before dispatch; member names and this accessed view are inferred. */
@@ -49,6 +70,11 @@ bool fn_800AA390(const Player::MotionEventCallback *callback);
  * Player::Behavior::Throw::fn_802EB4B8 and fn_802EB454). */
 void fn_8007B470(Player::MotionEventCallback *callback, const Player::MotionEventCallback &value);
 void fn_8007AFE8(Player::MotionEventCallback *callback);
+/* Assigns or clears the collision-event callback at PlayerBase::field_0x68 (signatures inferred
+ * from Player::Behavior::WallHang::Update and fn_802EB454). */
+void fn_80086228(Player::CollisionEventCallback *callback,
+                 const Player::CollisionEventCallback &value);
+void fn_800858B0(Player::CollisionEventCallback *callback);
 }
 
 #endif

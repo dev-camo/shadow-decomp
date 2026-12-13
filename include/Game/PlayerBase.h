@@ -26,7 +26,8 @@ class UnkPlayerOptions_800AAF64;
 
 namespace Vehicle {
 class TVehicleBase;
-}
+class UnkCharaColliMoveRecord_803334A4;
+} // namespace Vehicle
 
 /* The three-word bit set at PlayerBase offset 0xA8 (placeholder type; signatures inferred).
  * The constructor at 0x8007A4D4 clears its three words. PlayerBase constructs it at this+0xA8,
@@ -258,7 +259,8 @@ class PlayerBase : public PlayerObject {
      * Player::Behavior::Fall calls it through the smart pointer's operator->). */
     float fn_8007E514();
 
-    /* 0x068 */ u8 field_0x68[0x74 - 0x68];
+    /* Collision-event callback (assigned via fn_80086228, cleared via fn_800858B0). */
+    /* 0x068 */ CollisionEventCallback field_0x68;
     /* The motion task dispatches its decoded events through this callback. */
     /* 0x074 */ MotionEventCallback field_0x74;
     /* 0x080 */ u8 field_0x80[0x8C - 0x80];
@@ -377,6 +379,7 @@ CHECK_SIZEOF(PlayerBase, 0x290);
 CHECK_OFFSETOF(PlayerBase, field_0xC4, 0xC4);
 CHECK_OFFSETOF(PlayerBase, field_0xF4, 0xF4);
 CHECK_OFFSETOF(PlayerBase, field_0x198, 0x198);
+CHECK_OFFSETOF(PlayerBase, field_0x68, 0x68);
 CHECK_OFFSETOF(PlayerBase, field_0x74, 0x74);
 CHECK_OFFSETOF(PlayerBase, field_0x8C, 0x8C);
 CHECK_OFFSETOF(PlayerBase, field_0x94, 0x94);
@@ -638,6 +641,14 @@ void fn_80078D34(Player::PlayerBase *player);
 /* Returns fn_800940D0(player->field_0x228) when player->field_0x228 is non-null, otherwise a copy
  * of the zero vector at lbl_805E07A0. player must be non-null (unchecked). */
 Fn8040Vector3 fn_80078D58(Player::PlayerBase *player);
+/* Queries, clears, or sets the collision-move record on player->field_0x228 when non-null
+ * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
+ * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. player must be
+ * non-null (unchecked). */
+Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(Player::PlayerBase *player);
+void fn_80078DD4(Player::PlayerBase *player);
+void fn_80078E00(Player::PlayerBase *player,
+                 const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
 /* When player has a motion task (0x230), stores two floats in the record that the task's
  * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and
  * otherwise the float at 0x288 or 0x28C. */
