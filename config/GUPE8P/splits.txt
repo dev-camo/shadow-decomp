@@ -295,6 +295,14 @@ Game/PlayerBehaviorThrow.cpp:
 	.sbss       start:0x805EE4B8 end:0x805EE4C8
 	.sdata2     start:0x805F2918 end:0x805F2928
 
+Game/PlayerBehaviorTurnOver.cpp:
+	.text       start:0x80090388 end:0x800911DC
+	.rodata     start:0x804B0FA0 end:0x804B1118
+	.data       start:0x80520B28 end:0x80520B70
+	.sdata      start:0x805E44E0 end:0x805E4510
+	.sbss       start:0x805EE4C8 end:0x805EE4D8
+	.sdata2     start:0x805F2928 end:0x805F2930
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096B64 end:0x80096B9C
 
