@@ -19,8 +19,9 @@ namespace Behavior {
  * bytes. Holds a weak_ptr to the PickupCharInfo to throw at 0x8. Member name is inferred. */
 class InitializeArgsThrow : public InitializeArgs {
   public:
-    InitializeArgsThrow(const boost::weak_ptr<PickupCharInfo> &target);
-    virtual ~InitializeArgsThrow();
+    InitializeArgsThrow(const boost::weak_ptr<PickupCharInfo> &target)
+        : InitializeArgs(0xA), m_target(target) {}
+    virtual ~InitializeArgsThrow() {}
 
     /* 0x08 */ boost::weak_ptr<PickupCharInfo> m_target;
 };

@@ -20,9 +20,16 @@ namespace Behavior {
  * unknown. Member name is inferred. */
 class InitializeArgsPickupWeapon : public InitializeArgs {
   public:
+    InitializeArgsPickupWeapon() : InitializeArgs(0x16) {}
+    /* Takes target by value: PickupWeaponCommand::fn_801D9CFC (USA (GUPE8P) 0x8009B9CC) copies the
+     * weak_ptr into a temporary before calling the constructor at 0x8009BBDC. */
+    InitializeArgsPickupWeapon(boost::weak_ptr<CharInfo> target)
+        : InitializeArgs(0x16), m_target(target) {}
+    virtual ~InitializeArgsPickupWeapon() {}
+
     /* 0x08 */ boost::weak_ptr<CharInfo> m_target;
 };
-/* Checks only the accessed member; the full extent remains unknown. */
+CHECK_SIZEOF(InitializeArgsPickupWeapon, 0x10);
 CHECK_OFFSETOF(InitializeArgsPickupWeapon, m_target, 0x08);
 
 /* Player::Behavior::PickupWeapon (class name from RTTI, with Player::Behavior::Behavior as its

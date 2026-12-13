@@ -3237,6 +3237,7 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/EnemyCharInfo.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlApproach.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControlBukuu.cpp", cflags=cflags_game_cpp),

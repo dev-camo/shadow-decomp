@@ -24,8 +24,10 @@ class InitializeArgsSomethingHang : public InitializeArgs {
   public:
     InitializeArgsSomethingHang(const boost::weak_ptr<CharInfo> &target,
                                 const Fn8040Vector3 *position, const UnkRotation3 *angles,
-                                u32 flags);
-    virtual ~InitializeArgsSomethingHang();
+                                u32 flags)
+        : InitializeArgs(0xF), m_target(target), m_position(position), m_angles(angles),
+          m_flags(flags) {}
+    virtual ~InitializeArgsSomethingHang() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> m_target;
     /* 0x10 */ const Fn8040Vector3 *m_position;

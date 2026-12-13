@@ -15,6 +15,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkObject_80014534.h"
 #include "boost/weak_ptr.hpp"
@@ -23,7 +24,6 @@
 #include <dolphin/types.h>
 
 extern "C" {
-void fn_8009B6A0(void);
 void fn_802B4124(void);
 void fn_802B4194(int missionId);
 void fn_80344F70(void);
@@ -71,7 +71,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
         new TGiCommandWindow(this);
         new TGiScoreDisplay(this);
         fn_800BECF8();
-        fn_8009B6A0();
+        UnkItemDisplaySingleton_8009B6A0::Instance();
         fn_80344F70();
         g_giPause = new TGiPause(this);
         new TGiRingChallenge(this);

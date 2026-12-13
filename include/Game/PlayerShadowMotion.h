@@ -115,7 +115,7 @@ class ShadowMotion : public PlayerMotion {
     virtual void fn_8006CB7C(int arg0, float arg1);
     virtual void UnkSlot3(std::vector<void *> &objects);
     virtual void fn_8006C090(int arg0);
-    virtual void fn_8006C094(const UnkExternalMotionArgs_8009A6A4 &arg0, float arg1);
+    virtual void fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1);
     virtual void fn_8006C098(int arg0);
     virtual void fn_8006C0A0(int arg0, const Fn8040Matrix34 &matrix);
     virtual void fn_8006C09C(int arg0, const IKEventCallback &callback);

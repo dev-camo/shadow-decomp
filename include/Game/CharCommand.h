@@ -64,6 +64,8 @@ CHECK_SIZEOF(CharCommand, 0x14);
 
 namespace Player {
 
+class PlayerBase;
+
 /* Player::PlayerCommand (class name from RTTI): a command with an id, which sets its vtable. The
  * constructor and the destructor are defined in the class, as CharCommand's are: the original's
  * only copies (0x8006EE30 and 0x8006EDD4, the destructor's first) follow the command constructor
@@ -74,6 +76,10 @@ class PlayerCommand : public CharCommand {
     PlayerCommand(int id, int arg1) : CharCommand(id, arg1) {}
     virtual ~PlayerCommand() {}
     virtual const char *fn_801D9CA8() const; /* 0x8009CCE4 */
+
+  protected:
+    /* Locks receiver and dynamic-casts it to Player::PlayerBase (USA (GUPE8P) 0x8009CC30). */
+    boost::shared_ptr<PlayerBase> fn_8009CC30(const boost::weak_ptr<CharInfo> &receiver);
 };
 CHECK_SIZEOF(PlayerCommand, 0x14);
 

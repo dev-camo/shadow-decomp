@@ -114,6 +114,8 @@ void fn_8016F0B4(UnkState_8016F0CC *state, int index);
 /* Returns the entry of the table at 0x728 with the given index, or null for a negative index
  * (behaviour inferred). */
 UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
+void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
+void fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);

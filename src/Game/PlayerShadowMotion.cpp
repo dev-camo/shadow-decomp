@@ -254,7 +254,7 @@ void ShadowMotion::fn_8006C090(int arg0) {
     }
 }
 
-void ShadowMotion::fn_8006C094(const UnkExternalMotionArgs_8009A6A4 &arg0, float arg1) {
+void ShadowMotion::fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1) {
     /* State 0x2F is the state whose functions are both null. */
     fn_8006CB7C(0x2F, arg1);
     field_0x430 = arg1;

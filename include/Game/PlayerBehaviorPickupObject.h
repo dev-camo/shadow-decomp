@@ -21,6 +21,10 @@ namespace Behavior {
  * has been located, so the full extent is unknown. Member name is inferred. */
 class InitializeArgsPickupObject : public InitializeArgs {
   public:
+    InitializeArgsPickupObject(const boost::weak_ptr<Target> &target)
+        : InitializeArgs(0x15), m_target(target) {}
+    virtual ~InitializeArgsPickupObject() {}
+
     /* 0x08 */ boost::weak_ptr<Target> m_target;
 };
 /* Checks only the accessed member; the full extent remains unknown. */

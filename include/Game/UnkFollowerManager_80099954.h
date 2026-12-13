@@ -3,6 +3,7 @@
 
 #include "Game/CameraModeUser.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include <vector>
@@ -50,9 +51,8 @@ CHECK_SIZEOF(UnkFollowerManager_80099954, 0x14);
 CHECK_OFFSETOF(UnkFollowerManager_80099954, m_setData, 0x04);
 CHECK_OFFSETOF(UnkFollowerManager_80099954, m_managers, 0x08);
 
-extern "C" {
-/* The follower manager (behaviour inferred). */
-UnkFollowerManager_80099954 *fn_80099954(void);
-}
+typedef Sonicteam::System::Singleton<UnkFollowerManager_80099954,
+                                     Sonicteam::System::CreateStatic<UnkFollowerManager_80099954> >
+    UnkFollowerManagerSingleton_80099954;
 
 #endif

@@ -22,8 +22,9 @@ namespace Behavior {
  * from that caller). Member name is inferred. */
 class InitializeArgsTurnOver : public InitializeArgs {
   public:
-    InitializeArgsTurnOver(const boost::weak_ptr<Target> &target);
-    virtual ~InitializeArgsTurnOver();
+    InitializeArgsTurnOver(const boost::weak_ptr<Target> &target)
+        : InitializeArgs(0xB), m_target(target) {}
+    virtual ~InitializeArgsTurnOver() {}
 
     /* 0x08 */ boost::weak_ptr<Target> m_target;
 };

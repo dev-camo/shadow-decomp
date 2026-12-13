@@ -38,7 +38,6 @@ class TurnOverCommand : public PlayerCommand {
   public:
     TurnOverCommand(const boost::weak_ptr<Target> &target, int arg1)
         : PlayerCommand(0x11F, arg1), m_target(target) {}
-    virtual ~TurnOverCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009AF40 */
 
     /* 0x14 */ boost::weak_ptr<Target> m_target;
@@ -55,7 +54,6 @@ class PickupObjectCommand : public PlayerCommand {
   public:
     PickupObjectCommand(const boost::weak_ptr<Target> &target, int arg1)
         : PlayerCommand(0x11D, arg1), m_target(target) {}
-    virtual ~PickupObjectCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B200 */
 
     /* 0x14 */ boost::weak_ptr<Target> m_target;
@@ -72,7 +70,6 @@ class GrindCommand : public PlayerCommand {
   public:
     GrindCommand(const UnkHandle_800ABCE8 &handle, int arg1)
         : PlayerCommand(0x10D, arg1), m_handle(handle) {}
-    virtual ~GrindCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C38C */
 
     /* 0x14 */ UnkHandle_800ABCE8 m_handle;
@@ -89,7 +86,6 @@ class SetLoopPathCommand : public PlayerCommand {
   public:
     SetLoopPathCommand(const UnkHandle_800ABCE8 &handle, int arg1)
         : PlayerCommand(0x10C, arg1), m_handle(handle) {}
-    virtual ~SetLoopPathCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C4EC */
 
     /* 0x14 */ UnkHandle_800ABCE8 m_handle;
@@ -114,7 +110,6 @@ CHECK_SIZEOF(CancelUseWeaponCommand, 0x14);
 class StartAttackCommand : public PlayerCommand {
   public:
     StartAttackCommand(int arg1) : PlayerCommand(0x102, arg1) {}
-    virtual ~StartAttackCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C9F0 */
 };
 CHECK_SIZEOF(StartAttackCommand, 0x14);
@@ -125,7 +120,6 @@ CHECK_SIZEOF(StartAttackCommand, 0x14);
 class EndAttackCommand : public PlayerCommand {
   public:
     EndAttackCommand(int arg1) : PlayerCommand(0x103, arg1) {}
-    virtual ~EndAttackCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C9E0 */
 };
 CHECK_SIZEOF(EndAttackCommand, 0x14);
@@ -144,7 +138,6 @@ CHECK_SIZEOF(EndJumpCommand, 0x14);
 class EndActionCommand : public PlayerCommand {
   public:
     EndActionCommand(int arg1) : PlayerCommand(0x107, arg1) {}
-    virtual ~EndActionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C7BC */
 };
 CHECK_SIZEOF(EndActionCommand, 0x14);
@@ -164,7 +157,6 @@ CHECK_SIZEOF(JumpDashCommand, 0x14);
 class SlidingCommand : public PlayerCommand {
   public:
     SlidingCommand(int arg1) : PlayerCommand(0x109, arg1) {}
-    virtual ~SlidingCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C714 */
 };
 CHECK_SIZEOF(SlidingCommand, 0x14);
@@ -176,7 +168,6 @@ class HomingAttackCommand : public PlayerCommand {
   public:
     HomingAttackCommand(const boost::weak_ptr<Target> &target, int arg1)
         : PlayerCommand(0x10A, arg1), m_target(target) {}
-    virtual ~HomingAttackCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C59C */
 
     /* 0x14 */ boost::weak_ptr<Target> m_target;
@@ -189,7 +180,6 @@ CHECK_SIZEOF(HomingAttackCommand, 0x1C);
 class SpinDashCommand : public PlayerCommand {
   public:
     SpinDashCommand(int arg1) : PlayerCommand(0x10E, arg1) {}
-    virtual ~SpinDashCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C2E4 */
 };
 CHECK_SIZEOF(SpinDashCommand, 0x14);
@@ -201,7 +191,6 @@ class DarkSpinCommand : public PlayerCommand {
   public:
     DarkSpinCommand(const UnkHandle_800ABCE8 &handle, int arg1)
         : PlayerCommand(0x10F, arg1), m_handle(handle) {}
-    virtual ~DarkSpinCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C184 */
 
     /* 0x14 */ UnkHandle_800ABCE8 m_handle;
@@ -214,7 +203,6 @@ CHECK_SIZEOF(DarkSpinCommand, 0x1C);
 class LightDashCommand : public PlayerCommand {
   public:
     LightDashCommand(int arg1) : PlayerCommand(0x110, arg1) {}
-    virtual ~LightDashCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C0DC */
 };
 CHECK_SIZEOF(LightDashCommand, 0x14);
@@ -225,7 +213,6 @@ CHECK_SIZEOF(LightDashCommand, 0x14);
 class ChaosBlastCommand : public PlayerCommand {
   public:
     ChaosBlastCommand(int arg1) : PlayerCommand(0x113, arg1) {}
-    virtual ~ChaosBlastCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BCD8 */
 };
 CHECK_SIZEOF(ChaosBlastCommand, 0x14);
@@ -236,7 +223,6 @@ CHECK_SIZEOF(ChaosBlastCommand, 0x14);
 class ChaosControlCommand : public PlayerCommand {
   public:
     ChaosControlCommand(int arg1) : PlayerCommand(0x114, arg1) {}
-    virtual ~ChaosControlCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BC30 */
 };
 CHECK_SIZEOF(ChaosControlCommand, 0x14);
@@ -266,7 +252,6 @@ class PickupWeaponCommand : public PlayerCommand {
   public:
     PickupWeaponCommand(const boost::weak_ptr<CharInfo> &weapon, int arg1)
         : PlayerCommand(0x118, arg1), m_weapon(weapon) {}
-    virtual ~PickupWeaponCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B9CC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_weapon;
@@ -279,7 +264,6 @@ CHECK_SIZEOF(PickupWeaponCommand, 0x1C);
 class CastWeaponCommand : public PlayerCommand {
   public:
     CastWeaponCommand(int arg1) : PlayerCommand(0x119, arg1) {}
-    virtual ~CastWeaponCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B810 */
 };
 CHECK_SIZEOF(CastWeaponCommand, 0x14);
@@ -291,7 +275,6 @@ class ApproachControlCommand : public PlayerCommand {
   public:
     ApproachControlCommand(int mode, const boost::weak_ptr<Target> &target, int arg2)
         : PlayerCommand(0x11C, arg2), m_mode(mode), m_target(target) {}
-    virtual ~ApproachControlCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B360 */
 
     /* 0x14 */ int m_mode;
@@ -307,7 +290,6 @@ class ThrowCommand : public PlayerCommand {
   public:
     ThrowCommand(const boost::weak_ptr<PickupCharInfo> &pickup, int arg1)
         : PlayerCommand(0x11E, arg1), m_pickup(pickup) {}
-    virtual ~ThrowCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B0A0 */
 
     /* 0x14 */ boost::weak_ptr<PickupCharInfo> m_pickup;
@@ -333,7 +315,6 @@ CHECK_SIZEOF(GetOnVehicleCommand, 0x1C);
 class StartParallelMoveCommand : public PlayerCommand {
   public:
     StartParallelMoveCommand(int arg1) : PlayerCommand(0x124, arg1) {}
-    virtual ~StartParallelMoveCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A9F4 */
 };
 CHECK_SIZEOF(StartParallelMoveCommand, 0x14);
@@ -344,7 +325,6 @@ CHECK_SIZEOF(StartParallelMoveCommand, 0x14);
 class EndParallelMoveCommand : public PlayerCommand {
   public:
     EndParallelMoveCommand(int arg1) : PlayerCommand(0x125, arg1) {}
-    virtual ~EndParallelMoveCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A974 */
 };
 CHECK_SIZEOF(EndParallelMoveCommand, 0x14);

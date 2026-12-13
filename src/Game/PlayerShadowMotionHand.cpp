@@ -189,7 +189,7 @@ class UnkMotionHandImpl_800B0C3C {
         }
         return static_cast<u16>((m_motionBaseId - 1) + id);
     }
-    void ApplyExternal(const UnkExternalMotionArgs_8009A6A4 &args, float arg1);
+    void ApplyExternal(const UnkModelCommand_804CD558 &args, float arg1);
     void ApplyExternalMotion(u16 leftId, u16 rightId) {
         m_requestedMotion = 14;
         m_targetMotion = 14;
@@ -329,8 +329,7 @@ void UnkMotionHandImpl_800B0C3C::SelectPair(int pairIndex) {
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::ApplyExternal(const UnkExternalMotionArgs_8009A6A4 &args,
-                                               float arg1) {
+void UnkMotionHandImpl_800B0C3C::ApplyExternal(const UnkModelCommand_804CD558 &args, float arg1) {
     (void)arg1;
     ApplyExternalMotion(static_cast<u16>(args.field_0x4), static_cast<u16>(args.field_0x8));
 }
@@ -470,7 +469,7 @@ void MotionHand::fn_800B0148(int arg0, float arg1) {
     m_impl->SetMotion(arg0, arg1);
 }
 
-void MotionHand::fn_800B0124(const UnkExternalMotionArgs_8009A6A4 &arg0, float arg1) {
+void MotionHand::fn_800B0124(const UnkModelCommand_804CD558 &arg0, float arg1) {
     m_impl->ApplyExternal(arg0, arg1);
 }
 

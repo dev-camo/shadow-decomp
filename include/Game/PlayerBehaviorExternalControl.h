@@ -20,7 +20,12 @@ namespace Behavior {
  * 0x18. */
 class InitializeArgsExternalControl : public InitializeArgs {
   public:
-    virtual ~InitializeArgsExternalControl();
+    InitializeArgsExternalControl(const boost::weak_ptr<CharInfo> &target,
+                                  const Fn8040Vector3 *position, const UnkRotation3 *angles,
+                                  u32 flags)
+        : InitializeArgs(0x20), field_0x8(target), field_0x10(position), field_0x14(angles),
+          field_0x18(flags) {}
+    virtual ~InitializeArgsExternalControl() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> field_0x8;
     /* 0x10 */ const Fn8040Vector3 *field_0x10;

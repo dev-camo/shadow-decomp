@@ -36,6 +36,7 @@
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFollowerManager_80099954.h"
+#include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkLayer_8004DFB0.h"
@@ -185,7 +186,6 @@ void fn_800264A8(void);
 void fn_80045A00(void);
 void fn_80045AD0(void);
 void fn_8005A91C(void);
-void fn_8009B6A0(void);
 void fn_8016F990(void);
 void fn_80170234(void);
 void fn_801702E4(void);
@@ -283,7 +283,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance();
     fn_80053164();
     GetTaskGroup();
-    fn_80099954();
+    UnkFollowerManagerSingleton_80099954::Instance();
     Singleton<UnkObject_800C18AC, CreateStatic<UnkObject_800C18AC> >::Instance();
     WorldSingleton::Instance();
     Singleton<Effect::PJS::EffectManagerPJS,
@@ -304,7 +304,7 @@ extern "C" void fn_801E59C4(void) {
     fn_801702E4();
     fn_8016F990();
     fn_80170D8C();
-    fn_8009B6A0();
+    UnkItemDisplaySingleton_8009B6A0::Instance();
     fn_8016A4C8();
     SwitchCounterSingleton::Instance();
     Singleton<UnkLightColliManager_801EEA70,
