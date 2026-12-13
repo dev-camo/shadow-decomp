@@ -1,7 +1,7 @@
 /* Effect::PJS::EffectManagerPJS::CreateElement and the seven PJS effect element classes
  * (file name inferred from EffectManagerPJS). */
 #include "Game/EffectManagerPJS.h"
-#include "Game/EffectArrangerRW3.h"
+#include "Game/EffectArrangerUSA.h"
 #include "Game/EffectGlobalParamUSA.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/EffectLensFlareRW3.h"
@@ -16,26 +16,6 @@
 #include "Game/EffectShimmerUSA.h"
 #include "Game/UnkEffectFileData.h"
 #include "layout_check.h"
-
-namespace SonicteamUSA {
-namespace System {
-namespace Effect {
-
-/* Class and base names come from RTTI. Only the virtual overrides and total object sizes observed
- * from EffectManagerPJS::CreateElement and the vtables are represented; derived members are not
- * mapped here. */
-class EffectArrangerUSA : public ::Effect::RW3::EffectArrangerRW3 {
-  public:
-    EffectArrangerUSA(::Effect::System::UnkEffectElementData3 *definition,
-                      ::Effect::System::EffectLaunchInfo *info,
-                      ::Effect::System::EffectManager *manager);
-    virtual ~EffectArrangerUSA();
-};
-CHECK_SIZEOF(EffectArrangerUSA, 0x11C);
-
-} // namespace Effect
-} // namespace System
-} // namespace SonicteamUSA
 
 namespace Effect {
 namespace PJS {

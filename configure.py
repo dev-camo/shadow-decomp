@@ -1100,6 +1100,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_8040CAF8.cpp"),
             Object(Matching, "Game/fn_8040E310.c"),
             Object(Matching, "Game/fn_8040E38C.c"),
+            Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

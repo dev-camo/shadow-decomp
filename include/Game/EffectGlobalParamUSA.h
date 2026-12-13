@@ -2,7 +2,6 @@
 #define GAME_EFFECTGLOBALPARAMUSA_H
 
 #include "Game/EffectGlobalParamRW3.h"
-#include "Game/EffectManagerPJS.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
