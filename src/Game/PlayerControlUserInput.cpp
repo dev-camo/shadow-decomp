@@ -43,7 +43,10 @@ inline Fn8040Vector3 AddVec(const Fn8040Vector3 &a, const Fn8040Vector3 &b) {
     return fn_8040CDD0(&a, &b);
 }
 
-/* LightDash target search range (50.0f; name inferred). */
+/* LightDash target search range (50.0f; name inferred).
+ * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
+ * places this float in .sbss and initializes it in __sinit_PlayerControlUserInput_cpp (USA
+ * (GUPE8P) 0x800A25D4 / 0x805EE560). Revisit when the original initializer is identified. */
 static const float s_lightDashDistance = UnkStartupFloat_800E2570(50.0f).value;
 
 } // namespace
