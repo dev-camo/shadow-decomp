@@ -20,15 +20,6 @@
 #include "Game/fn_80430A54.h"
 
 extern "C" {
-/* EffectManagerUSA render-pass helpers (USA (GUPE8P) 0x8002761C..0x8002774C; no header declares
- * them yet). */
-void fn_8002761C(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
-void fn_80027640(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
-void fn_800276BC(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
-void fn_800276E0(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
-void fn_80027704(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
-void fn_80027728(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
-void fn_8002774C(SonicteamUSA::System::Effect::EffectManagerUSA *manager);
 /* Tear down / create the companion task at lbl_805F0E44 (USA (GUPE8P) 0x803566B0, 0x803566D4). */
 void fn_803566B0(void);
 void fn_803566D4(void);
@@ -182,7 +173,7 @@ class EffectDrawOpaqTask : public Task {
     EffectDrawOpaqTask();
     virtual ~EffectDrawOpaqTask() {}
     virtual void Update(float dt) {
-        fn_8002774C(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawOpaq();
     }
 };
 CHECK_SIZEOF(EffectDrawOpaqTask, 0x28);
@@ -192,7 +183,7 @@ class EffectDrawPunchTask : public Task {
     EffectDrawPunchTask();
     virtual ~EffectDrawPunchTask() {}
     virtual void Update(float dt) {
-        fn_80027728(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawPunch();
     }
 };
 CHECK_SIZEOF(EffectDrawPunchTask, 0x28);
@@ -202,7 +193,7 @@ class EffectDrawTransTask : public Task {
     EffectDrawTransTask();
     virtual ~EffectDrawTransTask() {}
     virtual void Update(float dt) {
-        fn_80027704(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawTrans();
     }
 };
 CHECK_SIZEOF(EffectDrawTransTask, 0x28);
@@ -212,7 +203,7 @@ class EffectDrawAddTask : public Task {
     EffectDrawAddTask();
     virtual ~EffectDrawAddTask() {}
     virtual void Update(float dt) {
-        fn_800276E0(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawAdd();
     }
 };
 CHECK_SIZEOF(EffectDrawAddTask, 0x28);
@@ -222,7 +213,7 @@ class EffectDrawSubTask : public Task {
     EffectDrawSubTask();
     virtual ~EffectDrawSubTask() {}
     virtual void Update(float dt) {
-        fn_800276BC(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawSub();
     }
 };
 CHECK_SIZEOF(EffectDrawSubTask, 0x28);
@@ -232,7 +223,7 @@ class EffectDrawGlareTask : public Task {
     EffectDrawGlareTask();
     virtual ~EffectDrawGlareTask() {}
     virtual void Update(float dt) {
-        fn_80027640(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawGlare();
     }
 };
 CHECK_SIZEOF(EffectDrawGlareTask, 0x28);
@@ -242,7 +233,7 @@ class EffectDrawShimmerTask : public Task {
     EffectDrawShimmerTask();
     virtual ~EffectDrawShimmerTask() {}
     virtual void Update(float dt) {
-        fn_8002761C(EffectManagerPJS::Instance());
+        EffectManagerPJS::Instance()->DrawShimmer();
     }
 };
 CHECK_SIZEOF(EffectDrawShimmerTask, 0x28);

@@ -2,6 +2,7 @@
  * the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/EffectGlobalParamUSA.h"
+#include "Game/EffectManagerUSA.h"
 #include "Game/UnkEffectGlobalParamData.h"
 
 namespace SonicteamUSA {
