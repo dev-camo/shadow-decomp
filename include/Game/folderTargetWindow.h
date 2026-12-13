@@ -14,7 +14,7 @@
  * ("CsdFiles/TWindow"). Each window belongs to one mission (the ids 0 and 2 of fn_800740E4); the
  * window that is open shows two numbers of the mission as "count/total" (meaning inferred) in
  * digits. TGiPause creates the folder, calls fn_800BC0C0 from its update and fn_800BBF9C from its
- * draw callback. The method names are placeholders and the member names are inferred. */
+ * draw callback. Private helper and member names are inferred. */
 class folderTargetWindow {
   public:
     folderTargetWindow(Chao::CSD::CProject *project);
@@ -36,6 +36,10 @@ class folderTargetWindow {
     folderTargetWindow(const folderTargetWindow &);
     folderTargetWindow &operator=(const folderTargetWindow &);
 
+    void ResetWindows();
+    void StartMotion(unsigned index, bool open);
+    bool UpdateScenes();
+
     void fn_800BC4D0(Chao::CSD::CProject *project);
     void fn_800BC364(int index);
     void fn_800BC040();
@@ -50,8 +54,8 @@ class folderTargetWindow {
          * updated only in the states 0 and 2, while the mission exists. */
         /* 0x04 */ bool field_0x4;
         /* Set from the mission's word at 0x4 while its byte at 0x14 is non-zero, cleared when
-         * the mission does not exist. The original constructor does not initialise it; this
-         * source's constructor sets it to false (see there). */
+         * the mission does not exist. ResetWindows leaves it unset in matching builds and
+         * sets it to false in portable builds. */
         /* 0x05 */ bool field_0x5;
         /* 0x08 */ UnkSceneMotions_8003DD20 scene;
     };
