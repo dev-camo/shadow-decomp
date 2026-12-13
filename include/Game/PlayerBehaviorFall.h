@@ -2,7 +2,7 @@
 #define GAME_PLAYERBEHAVIORFALL_H
 
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkIdList_8003A154.h"
+#include "Game/TBlockManage.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -100,7 +100,7 @@ class Fall : public Behavior {
     /* 0x1C */ float m_timer;
     /* 0x20 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
     /* 0x28 */ Fn8040Matrix34 m_effectMatrix;
-    /* 0x58 */ boost::shared_ptr<UnkIdList_8003A154> m_idList;
+    /* 0x58 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_idList;
 };
 CHECK_SIZEOF(Fall, 0x60);
 

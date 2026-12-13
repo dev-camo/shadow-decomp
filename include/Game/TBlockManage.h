@@ -3,6 +3,9 @@
 
 #include "Game/HandleUser.h"
 #include "Game/Task.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -14,6 +17,16 @@
  * mapped; the size is unknown. */
 class TBlockManage : public Task, public HandleUser {
   public:
+    /* The list that fn_8003A154 builds for a position (class name from the type names in this
+     * unit's boost::checked_deleter and sp_counted_base_impl data): the indices of the blocks
+     * whose bounds contain the position. fn_8003A154 allocates 0x34 bytes for it; the member
+     * names are inferred from the bodies. */
+    class forBlockCheck {
+      public:
+        /* 0x00 */ s32 m_count;
+        /* 0x04 */ s16 m_blocks[24];
+    };
+
     /* 0x030 */ u8 field_0x30[0x40 - 0x30];
     /* WarpHole's ManagerTask stores 2 here and waits for it to be 0 (meaning unknown). */
     /* 0x040 */ s32 field_0x40;
@@ -31,12 +44,21 @@ CHECK_OFFSETOF(TBlockManage, field_0x40, 0x40);
 CHECK_OFFSETOF(TBlockManage, field_0x828, 0x828);
 CHECK_OFFSETOF(TBlockManage, field_0x978, 0x978);
 CHECK_OFFSETOF(TBlockManage, field_0x979, 0x979);
+CHECK_SIZEOF(TBlockManage::forBlockCheck, 0x34);
 
 /* Four block managers in .data (placeholder name; other functions index it). WarpHole's
  * ManagerTask reads only the first. */
 extern TBlockManage *lbl_8051CE88[4];
 
 extern "C" {
+/* Returns a new list of the blocks whose bounds contain position, or an empty pointer when the
+ * manager does not exist or no block contains it. */
+boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Fn8040Vector3 *position);
+/* Returns true when fn_8003A4C0 is true for one of the list's blocks, and false when the manager
+ * does not exist or the list has expired. Whether the original takes the weak pointer by
+ * value or by const reference is not known; the code is the same. */
+bool fn_80039EDC(boost::weak_ptr<TBlockManage::forBlockCheck> list);
+
 /* Stores 1 in the byte at 0x38 and 0 in the byte at 0x979 of object (behaviour inferred from its
  * body; the original name is unknown). */
 void fn_8003A52C(TBlockManage *object);

@@ -31,7 +31,7 @@
 #include "Game/TVehicleCamera.h"
 #include "Game/TVehicleCar.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkIdList_8003A154.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
@@ -270,7 +270,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
 
     if (m_bodies[0].field_0x0 == 1 && field_0x2A8.field_0xE == 0 &&
         m_bodies[0].m_wheels[1].field_0x30 >= 0.1f) {
-        boost::shared_ptr<UnkIdList_8003A154> list(fn_8003A154(&field_0x2A8.field_0x10));
+        boost::shared_ptr<TBlockManage::forBlockCheck> list(fn_8003A154(&field_0x2A8.field_0x10));
         if (fn_80039EDC(list)) {
             return;
         }
