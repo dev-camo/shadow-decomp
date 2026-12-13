@@ -63,6 +63,10 @@ class CTexListRW2 : public CTexListRW {
 };
 CHECK_SIZEOF(Chao::CSD::CTexListRW2, 0x10);
 
+/* Sets the library up for RenderWare with a screen of width by height (name from the game's
+ * symbol; parameter names inferred). */
+void InitLibraryRW(f32 width, f32 height);
+
 } // namespace CSD
 } // namespace Chao
 

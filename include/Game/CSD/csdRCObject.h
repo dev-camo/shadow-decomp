@@ -6,10 +6,10 @@
 /* The library's reference-counting pointer (class name from the game's RTTI, which names
  * RCPtr<Chao::CSD::CTexList>::RCObject<Chao::CSD::CTexList> and others). This file stands in for
  * the original csdRCObject.h, the file name the game's RCPtr code passes to AllocObject: it has
- * only the members recovered code uses. The default constructor, Reset, Assign and the holder's
+ * only the members recovered code uses. The constructors, Reset, Assign and the holder's
  * constructors are defined in the class because their native copies follow their first user.
  * A member defined outside the class emits its weak instances at the end of the file.
- * The destructor and SetRelease are defined below; other declared members are compiled elsewhere.
+ * The destructor and SetRelease are defined below.
  *
  * The CBase base is inferred: the game's deleting destructor of RCPtr<unsigned char> (0x8003F224
  * in the USA release) frees the pointer through the current allocator's FreeObject, as CBase's
@@ -38,7 +38,12 @@ template <class T> class RCPtr : public CBase {
     RCPtr() : field_0x0(NULL) {
         Assign(NULL);
     }
-    RCPtr(T *object);
+    /* Holds object, released with delete (the game's copy for CNode is 0x800425C0 in the USA
+     * release; it passes the address of a local policy object). */
+    RCPtr(T *object) : field_0x0(NULL) {
+        DeleteRelease release;
+        Assign(object, release);
+    }
     ~RCPtr();
     RCPtr &operator=(const RCPtr &other) {
         Assign(other);

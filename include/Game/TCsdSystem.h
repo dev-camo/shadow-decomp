@@ -2,6 +2,7 @@
 #define GAME_TCSDSYSTEM_H
 
 #include "Game/CSD/CMemoryAlloc.h"
+#include "Game/Singleton.h"
 #include "layout_check.h"
 
 namespace Chao {
@@ -17,11 +18,14 @@ template <class T> class RCPtr;
 
 struct RwTexDictionary;
 
-/* The game's allocator for the CSD library (class name from RTTI): fn_8003F8D4 creates the one
- * instance, whose constructor makes it the library's allocator. Its allocations come from
- * fn_80049B90 with kind 1 and go back through fn_80049B34. The constructor, the destructor and
- * the two functions are in a file that has no source yet. */
-class TCsdSystem : public Chao::CSD::CMemoryAlloc {
+/* The game's allocator for the CSD library (class name and both bases from RTTI): fn_8003F8D4
+ * creates the one instance, whose constructor sets the library up and makes the object its
+ * allocator. Its allocations come from fn_80049B90 with kind 1 and go back through fn_80049B34.
+ * Defined in Game/TCsdSystem.cpp. */
+class TCsdSystem
+    : public Chao::CSD::CMemoryAlloc,
+      public Sonicteam::System::Singleton<TCsdSystem,
+                                          Sonicteam::System::CreateStatic<TCsdSystem> > {
   public:
     TCsdSystem();
     virtual ~TCsdSystem();
@@ -56,21 +60,23 @@ const char *fn_8004237C(TCsdSystem *object, const char *name, int arg2);
 const char *fn_800423B8(TCsdSystem *object, const char *name, int arg2);
 }
 
-/* A texture list pointer that holds no texture list (placeholder name): fn_800424A8 assigns it a
- * pointer made from a null texture list, and TPjsCsd::fn_8003E490 gives it to its texture list
- * pointer. */
+/* A texture list pointer that holds no texture list (placeholder name): the TCsdSystem constructor
+ * assigns it a pointer made from a null texture list, and TPjsCsd::fn_8003E490 gives it to its
+ * texture list pointer. */
 extern Chao::CSD::RCPtr<Chao::CSD::CTexList> lbl_805EE110;
 
-/* A scene list pointer that holds no scene list (placeholder name): fn_800424A8 assigns it, and
- * UnkSceneTourList_8003CEF8::fn_8003CEF8 compares the scene list it is given with it. */
+/* A scene list pointer that holds no scene list (placeholder name): the TCsdSystem constructor
+ * assigns it, and UnkSceneTourList_8003CEF8::fn_8003CEF8 compares the scene list it is given with
+ * it. */
 extern Chao::CSD::RCPtr<Chao::CSD::CSceneList> lbl_805EE114;
 
-/* A scene pointer that holds no scene (placeholder name): fn_800424A8 assigns it a pointer made
- * from a null scene, and the game's files compare the scenes they look up with it. */
+/* A scene pointer that holds no scene (placeholder name): the TCsdSystem constructor assigns it a
+ * pointer made from a null scene, and the game's files compare the scenes they look up with it. */
 extern Chao::CSD::RCPtr<Chao::CSD::CScene> lbl_805EE118;
 
-/* A node pointer that holds no node (placeholder name): fn_800424A8 assigns it a pointer made from
- * a null node, and the pause screen's files compare the nodes they look up with it. */
+/* A node pointer that holds no node (placeholder name): the TCsdSystem constructor assigns it a
+ * pointer made from a null node, and the pause screen's files compare the nodes they look up with
+ * it. */
 extern Chao::CSD::RCPtr<Chao::CSD::CNode> lbl_805EE11C;
 
 #endif
