@@ -1,4 +1,5 @@
 #include "Game/Target.h"
+#include "Game/TargetManageTask.h"
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
@@ -49,24 +50,24 @@ extern "C" void fn_801E73B0(Target *object, const Fn8040Vector3 *vector) {
  * manager. */
 extern "C" void fn_801E7370(Target *target) {
     delete target;
-    fn_801E7A20(fn_80060058());
+    fn_801E7A20(UnkTargetManagerSingleton_80060058::Instance());
 }
 
 /* Allocates a Target, wraps it in a shared_ptr with fn_801E7370 as deleter, registers it with
- * fn_80060058's manager via fn_801E7AF4 and returns it. Allocation failure passes a null Target to
- * fn_801E7AF4, which dereferences it without a null check. */
+ * UnkTargetManagerSingleton_80060058's manager via fn_801E7AF4 and returns it. Allocation failure
+ * passes a null Target to fn_801E7AF4, which dereferences it without a null check. */
 extern "C" boost::shared_ptr<Target> fn_801E72DC(int arg0) {
     boost::shared_ptr<Target> target(new Target(arg0), fn_801E7370);
-    fn_801E7AF4(fn_80060058(), target);
+    fn_801E7AF4(UnkTargetManagerSingleton_80060058::Instance(), target);
     return target;
 }
 
 /* Allocates a Target for info, wraps it in a shared_ptr with fn_801E7370 as deleter, registers it
- * with fn_80060058's manager via fn_801E7AF4 and returns it. Allocation failure passes a null
- * Target to fn_801E7AF4, which dereferences it without a null check. */
+ * with UnkTargetManagerSingleton_80060058's manager via fn_801E7AF4 and returns it. Allocation
+ * failure passes a null Target to fn_801E7AF4, which dereferences it without a null check. */
 extern "C" boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1) {
     boost::shared_ptr<Target> target(new Target(info, arg1), fn_801E7370);
-    fn_801E7AF4(fn_80060058(), target);
+    fn_801E7AF4(UnkTargetManagerSingleton_80060058::Instance(), target);
     return target;
 }
 

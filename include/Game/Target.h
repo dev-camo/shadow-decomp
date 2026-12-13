@@ -81,8 +81,6 @@ void fn_801E7AF4(UnkTargetManager_80060058 *manager, boost::shared_ptr<Target> t
 void fn_801E7A20(UnkTargetManager_80060058 *manager);
 
 extern "C" {
-/* Returns the target manager singleton (USA 0x80060058; placeholder class name). */
-UnkTargetManager_80060058 *fn_80060058(void);
 /* True when weak is not expired and bit 0 of the locked target's m_flags is set (behaviour from
  * its body). Requires a non-expired weak pointer to lock to a non-null Target (the live path
  * dereferences weak.lock() unconditionally). */

@@ -2,6 +2,7 @@
 #define GAME_TARGETMANAGETASK_H
 
 #include "Game/CharInfo.h"
+#include "Game/Singleton.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "boost/shared_ptr.hpp"
@@ -64,7 +65,7 @@ class TargetSearchList {
     /* Removes the targets whose character info is info (nothing when info has expired). */
     void ExcludeCharacter(boost::weak_ptr<CharInfo> info);
     /* Removes the entries that lock to the same Target as target. */
-    void ExcludeTarget(boost::weak_ptr<Target> target);
+    void ExcludeTarget(const boost::weak_ptr<Target> &target);
     /* Removes the targets for which the dot product of the normalised direction from position
      * to the target's point (see fn_801E8DE0) with direction is not greater than limit. */
     void KeepInCone(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float limit);
@@ -101,8 +102,9 @@ class TargetSearchList {
 };
 CHECK_SIZEOF(TargetSearchList, 0x14);
 
-/* The target manager that fn_80060058 returns (placeholder class name: it has no RTTI). It is a
- * function-local static there, constructed on the first call. */
+/* The target manager that UnkTargetManagerSingleton_80060058::Instance() returns (placeholder
+ * class name: it has no RTTI). It is a function-local static inside CreateStatic::Create,
+ * constructed on the first call. */
 class UnkTargetManager_80060058 {
   public:
     UnkTargetManager_80060058();
@@ -121,6 +123,10 @@ class UnkTargetManager_80060058 {
     UnkTargetManager_80060058 &operator=(const UnkTargetManager_80060058 &);
 };
 CHECK_SIZEOF(UnkTargetManager_80060058, 0x14);
+
+typedef Sonicteam::System::Singleton<UnkTargetManager_80060058,
+                                     Sonicteam::System::CreateStatic<UnkTargetManager_80060058> >
+    UnkTargetManagerSingleton_80060058;
 
 /* Creates the task under parent (behaviour from its body). */
 TargetManageTask *fn_801E769C(Task *parent);

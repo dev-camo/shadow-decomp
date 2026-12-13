@@ -156,7 +156,7 @@ void RocketLauncher::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotatio
 }
 
 void RocketLauncher::Update(float dt) {
-    WeaponLockonBase::Update(dt);
+    WeaponLockonBase::fn_8005FAF0(dt);
     fn_800632A0(field_0x1C, dt);
     fn_8005F854(fn_80063234(field_0x1C, 1), fn_80051AC8(field_0x14));
     fn_8005FACC(dt);

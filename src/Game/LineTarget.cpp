@@ -1,4 +1,5 @@
 #include "Game/LineTarget.h"
+#include "Game/TargetManageTask.h"
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
@@ -21,11 +22,11 @@ Fn8040Vector3 LineTarget::fn_801E73EC(const Fn8040Vector3 *point) {
  * target manager. */
 extern "C" void fn_801E2C0C(LineTarget *target) {
     delete target;
-    fn_801E7A20(fn_80060058());
+    fn_801E7A20(UnkTargetManagerSingleton_80060058::Instance());
 }
 
 extern "C" boost::shared_ptr<LineTarget> fn_801E29D8(boost::weak_ptr<CharInfo> info, int arg1) {
     boost::shared_ptr<LineTarget> target(new LineTarget(info, arg1), fn_801E2C0C);
-    fn_801E7AF4(fn_80060058(), target);
+    fn_801E7AF4(UnkTargetManagerSingleton_80060058::Instance(), target);
     return target;
 }

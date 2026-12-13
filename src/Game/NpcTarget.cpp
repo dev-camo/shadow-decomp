@@ -91,7 +91,7 @@ void UnkNpcTargetImpl_802074E0::Update() {
     Fn8040Vector3 forward = m_parent->UnkSlot9(Fn8040Vector3(0.0f, 0.0f, -1.0f));
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(fn_80060058()->CreateSearchList());
+    searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     searchList->KeepFlags(m_searchFlags);
     searchList->ExcludeFlags(0x80000);
     searchList->ExcludeTarget(m_parent->fn_80206574());

@@ -10,6 +10,7 @@
  * shape; most likely a colour (inferred). fn_802E0E84 picks a queue by comparing the first byte
  * with 0xFF. */
 struct UnkDebugColor_802E0E84 {
+    UnkDebugColor_802E0E84() {}
     /* Sets the four bytes in order (fn_8040D2D8); the body is not visible to the compiler, as in
      * the original. */
     UnkDebugColor_802E0E84(u8 b0, u8 b1, u8 b2, u8 b3);
