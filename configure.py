@@ -1034,8 +1034,14 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorDamage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80021C04.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80020A20.cpp", cflags=cflags_game_cpp),
+            # NonMatching: fn_8001EE0C (the moving-sphere sweep, 0xCD0 bytes) has no source yet,
+            # and four weak functions of the two world singletons (fn_80020D40, its Create
+            # fn_80020D74 and object destructor fn_80022150, and fn_80021B08) are not defined
+            # here while their callers declare them as plain functions. fn_80020A60 differs in
+            # two words (the order of the argument registers before its last fn_8040D180 call).
+            # The remaining differences are compiler-local names of literals and of the pools'
+            # guard records.
+            Object(NonMatching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             # Both original units own C++ exception-table records.
             Object(
                 Matching,

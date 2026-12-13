@@ -19,6 +19,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerManage.h"
+#include "Game/RangeTriangle.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
 #include "Game/StageSequenceManager.h"
@@ -38,6 +39,7 @@
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkLayer_8004DFB0.h"
+#include "Game/UnkLock_800379E4.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80013BC4.h"
 #include "Game/UnkManager_80014B90.h"
@@ -178,10 +180,6 @@ CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
 extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
-void fn_8001FB68(void);
-void fn_8001FD38(void);
-void fn_80020054(void);
-void fn_800218E4(void);
 void fn_800264A8(void);
 void fn_80045A00(void);
 void fn_80045AD0(void);
@@ -215,10 +213,10 @@ extern "C" void fn_801E59C4(void) {
     UnkResourceManager_800122D4::Instance();
     fn_80028B30();
     fn_8005A91C();
-    fn_8001FD38();
+    UnkProbeHitPool::Instance();
     fn_800264A8();
-    fn_8001FB68();
-    fn_80020054();
+    UnkResultListPool::Instance();
+    RangeTrianglePool::Instance();
     fn_80109D64();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
@@ -232,13 +230,13 @@ extern "C" void fn_801E59C4(void) {
     UnkManagerSingleton_80013BC4::Instance();
     fn_802E05A8();
     fn_80020D40();
-    fn_8001FD38();
+    UnkProbeHitPool::Instance();
     fn_800264A8();
-    fn_8001FB68();
+    UnkResultListPool::Instance();
     Singleton<UnkObject_8001C5C8, CreateStatic<UnkObject_8001C5C8> >::Instance();
     fn_8001B494();
-    fn_80020054();
-    fn_800218E4();
+    RangeTrianglePool::Instance();
+    UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();
     fn_80044254();
     fn_800371D8();

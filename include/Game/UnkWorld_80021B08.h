@@ -38,7 +38,8 @@ class CharaColliAttack;
  * which copies the centre to 0x0 and stores the radius at 0xC). */
 struct UnkSphere_80021C04 {
     UnkSphere_80021C04();
-    UnkSphere_80021C04(const Fn8040Vector3 *center, float radius);
+    UnkSphere_80021C04(const Fn8040Vector3 *center, float radius)
+        : m_center(*center), m_radius(radius) {}
 
     /* 0x00 */ Fn8040Vector3 m_center;
     /* 0x0C */ float m_radius;

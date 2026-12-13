@@ -17,13 +17,18 @@ class TBlockManage : public Task, public HandleUser {
     /* 0x030 */ u8 field_0x30[0x40 - 0x30];
     /* WarpHole's ManagerTask stores 2 here and waits for it to be 0 (meaning unknown). */
     /* 0x040 */ s32 field_0x40;
-    /* 0x044 */ u8 field_0x44[0x978 - 0x44];
+    /* 0x044 */ u8 field_0x44[0x588 - 0x44];
+    /* 0x588 */ void *field_0x588[0xA8];
+    /* The indices of the parts that the segment queries visit, ended by -1 (read by the queries in
+     * Game/fn_8001E858.cpp). */
+    /* 0x828 */ s16 field_0x828[0xA8];
     /* WarpHole's ManagerTask also waits for it to be 0 (meaning unknown). */
     /* 0x978 */ u8 field_0x978;
     /* Cleared by fn_8003A52C; TStageInitalizeTask waits for it to be non-zero. */
     /* 0x979 */ u8 field_0x979;
 };
 CHECK_OFFSETOF(TBlockManage, field_0x40, 0x40);
+CHECK_OFFSETOF(TBlockManage, field_0x828, 0x828);
 CHECK_OFFSETOF(TBlockManage, field_0x978, 0x978);
 CHECK_OFFSETOF(TBlockManage, field_0x979, 0x979);
 

@@ -74,6 +74,11 @@ typedef struct Fn8040Vector3 {
         y = y_;
         z = z_;
     }
+    /* Whether all three components are equal (name inferred): fn_8001E9F8 compares triangle
+     * vertices this way, each test giving a bool that it then branches on. */
+    bool operator==(const Fn8040Vector3 &other) const {
+        return x == other.x && y == other.y && z == other.z;
+    }
 #endif
     /* 0x00 */ float x;
     /* 0x04 */ float y;

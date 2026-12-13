@@ -1,0 +1,67 @@
+#ifndef GAME_UNKPOOL_8001FD6C_H
+#define GAME_UNKPOOL_8001FD6C_H
+
+/* A fixed pool of T blocks with a free list (placeholder name; the original name is unknown). Its
+ * constructor allocates count default-constructed T in one array and links them through T's
+ * m_poolPrev and m_poolNext, and its destructor destroys the array. The game makes one per pooled
+ * class through Sonicteam::System::Singleton (UnkProbeHit_8001E9BC: Create at 0x8001FD6C in USA
+ * (GUPE8P); RangeTriangle: 0x80020088); the pooled classes' operator new takes blocks with
+ * Take() and falls back to the heap when it returns null. Member names are inferred from that
+ * use. */
+template <class T> class UnkPool_8001FD6C {
+  public:
+    UnkPool_8001FD6C(int count = 0x20) {
+        m_blocks = new T[count];
+        if (m_blocks == 0) {
+            /* The constructor stops here when the array cannot be allocated. */
+            while (true) {
+            }
+        }
+        m_used = 0;
+        m_count = count;
+        m_free = m_blocks;
+        T *block = m_free;
+        for (int i = 0; i < count; i++, block++) {
+            if (i == 0) {
+                block->m_poolPrev = 0;
+            } else {
+                block->m_poolPrev = block - 1;
+            }
+            if (i == count - 1) {
+                block->m_poolNext = 0;
+            } else {
+                block->m_poolNext = block + 1;
+            }
+        }
+    }
+
+    ~UnkPool_8001FD6C() {
+        if (m_blocks != 0) {
+            delete[] m_blocks;
+            m_blocks = 0;
+        }
+    }
+
+    /* Unlinks the first free block and stores it in *out, or stores 0 while only one block is
+     * left free (the last block is never handed out). The out parameter has the form of the
+     * result list pool's out-of-line copy (0x800268B0 in USA (GUPE8P)). */
+    void Take(T **out) {
+        T *block = m_free;
+        if (m_used == m_count - 1) {
+            *out = 0;
+        } else {
+            block->m_poolNext->m_poolPrev = 0;
+            m_used++;
+            m_free = block->m_poolNext;
+            block->m_poolNext = 0;
+            *out = block;
+        }
+    }
+
+    /* 0x0 */ T *m_blocks;
+    /* 0x4 */ T *m_free;
+    /* 0x8 */ int m_count;
+    /* 0xC */ int m_used;
+};
+
+#endif
