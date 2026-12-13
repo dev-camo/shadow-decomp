@@ -75,16 +75,21 @@ CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
  * is not known. */
 class UnkManager_80079808 {
   public:
+    UnkManager_80079808();
+
     /* 0x000 */ u8 field_0x0[0x70C];
     /* 0x70C */ UnkState_8016F0CC field_0x70C;
     /* The SECRETKEY gadget's file passes its address to fn_803357F4 when it adds a key. It follows
      * the two mapped entries of field_0x70C; whether it belongs to that record is unknown. */
     /* 0x724 */ u32 field_0x724;
+    /* 0x728 */ u8 field_0x728[0x7C4 - 0x728];
 };
 CHECK_OFFSETOF(UnkManager_80079808, field_0x70C, 0x70C);
 CHECK_OFFSETOF(UnkManager_80079808, field_0x724, 0x724);
+CHECK_SIZEOF(UnkManager_80079808, 0x7C4);
 
 extern "C" {
+extern UnkManager_80079808 *lbl_805EE020;
 UnkManager_80079808 *fn_80079808(void);
 /* For a positive amount, returns at once if the first word of either entry has reached its second
  * word. It also returns if the third word of entry index is positive, or if the amount is not

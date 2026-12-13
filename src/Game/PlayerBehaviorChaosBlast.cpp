@@ -57,9 +57,9 @@ bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
     return false;
 }
 
-extern "C" inline MotionEventCallback *fn_8007B470(MotionEventCallback *callback,
-                                                   const MotionEventCallback &value) {
-    *callback = value;
+extern "C" inline UnkMotionEventCallback_8007A390 *
+fn_8007B470(UnkMotionEventCallback_8007A390 *callback, const MotionEventCallback &value) {
+    callback->m_callback = value;
     return callback;
 }
 
@@ -79,8 +79,9 @@ void ChaosBlast::fn_802EB4B8(int, const InitializeArgs &) {
     fn_80078F2C(m_player.get(), m_player->field_0x54, true);
 }
 
-extern "C" inline MotionEventCallback *fn_8007AFE8(MotionEventCallback *callback) {
-    callback->clear();
+extern "C" inline UnkMotionEventCallback_8007A390 *
+fn_8007AFE8(UnkMotionEventCallback_8007A390 *callback) {
+    callback->m_callback.clear();
     return callback;
 }
 

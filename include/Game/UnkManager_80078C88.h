@@ -1,16 +1,17 @@
 #ifndef GAME_UNKMANAGER_80078C88_H
 #define GAME_UNKMANAGER_80078C88_H
 
+#include "Game/Singleton.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
 struct UnkManagerImpl_8027AC84;
 
-/* The object that fn_80078C88 returns (placeholder class name; the original class is unknown): a
- * static object (at 0x805EE37C in the USA release, GUPE8P) that the function constructs
- * (0x8027AC3C) on the first call, registering its destructor (0x8027AB5C), and caches in a static
- * pointer. Owns a 20-entry (indices 0..19) character .one archive table via boost::scoped_ptr.
- * Method names are inferred from their bodies.
+/* The singleton manager accessed through UnkManager_80078C88Singleton::Instance() (USA (GUPE8P)
+ * 0x80078C88; placeholder class name; the original class is unknown): a static object (at
+ * 0x805EE37C in the USA release, GUPE8P) constructed (0x8027AC3C) on first use, registering its
+ * destructor (0x8027AB5C), and cached in a static pointer. Owns a 20-entry (indices 0..19)
+ * character .one archive table via boost::scoped_ptr. Method names are inferred from their bodies.
  *
  * Preconditions: the constructor allocates m_impl without a null check; all member functions below
  * assume m_impl is non-null. All indexed member functions assume index is in 0..19 without bounds
@@ -49,8 +50,8 @@ class UnkManager_80078C88 {
 };
 CHECK_SIZEOF(UnkManager_80078C88, 0x4);
 
-extern "C" {
-UnkManager_80078C88 *fn_80078C88(void);
-}
+typedef Sonicteam::System::Singleton<UnkManager_80078C88,
+                                     Sonicteam::System::CreateStatic<UnkManager_80078C88> >
+    UnkManager_80078C88Singleton;
 
 #endif

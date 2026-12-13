@@ -4,7 +4,6 @@
 #include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/UnkEffectPool.h"
-#include "Game/fn_8007A34C.h"
 #include <cmath>
 
 namespace Effect {
@@ -248,7 +247,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
     } else {
         fn_8040C148(&current, &m_transform);
     }
-    fn_8007A34C(&currentRotation, fn_8040C55C(&current));
+    currentRotation = fn_8040C55C(&current);
     float currentScaleX = std::sqrt(current.values[2][0] * current.values[2][0] +
                                     (current.values[0][0] * current.values[0][0] +
                                      current.values[1][0] * current.values[1][0]));
@@ -307,7 +306,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
                 m_head = unit;
             }
             float t = m_interval / m_accumulatedTime;
-            fn_8007A34C(&previousRotation, fn_8040C55C(previous));
+            previousRotation = fn_8040C55C(previous);
             scale.x = std::sqrt(previous->values[2][0] * previous->values[2][0] +
                                 (previous->values[0][0] * previous->values[0][0] +
                                  previous->values[1][0] * previous->values[1][0]));

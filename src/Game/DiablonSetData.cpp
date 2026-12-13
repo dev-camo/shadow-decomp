@@ -182,13 +182,13 @@ extern "C" void fn_802D8C40(void) {
     UnkResourceManager_800122D4::Instance()->Register(
         0x16, new ResourceOneFile("enemy/boss/diablon.one", false));
     fn_801D2DE8(1);
-    fn_80078C88()->AddRef(0);
+    UnkManager_80078C88Singleton::Instance()->AddRef(0);
 }
 
 extern "C" void fn_802D8C04(void) {
     UnkResourceManager_800122D4::Instance()->Remove(0x16);
     fn_801D2D14(1);
-    fn_80078C88()->Release(0);
+    UnkManager_80078C88Singleton::Instance()->Release(0);
 }
 
 void DiablonSet::Create(UnkGadgetOwner_800C9CD0 *owner) {

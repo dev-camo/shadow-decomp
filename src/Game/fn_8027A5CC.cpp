@@ -158,11 +158,11 @@ int UnkManager_80078C88::fn_8027A994(int kind) {
 }
 
 static void LoadNpcEntry(int index) {
-    fn_80078C88()->Load(index);
+    UnkManager_80078C88Singleton::Instance()->Load(index);
 }
 
 static void UnloadNpcEntry(int index) {
-    fn_80078C88()->Unload(index);
+    UnkManager_80078C88Singleton::Instance()->Unload(index);
 }
 
 template <int Index> static void LoadNpcHook(void) {

@@ -17,7 +17,6 @@
 
 extern "C" {
 UnkTargetManager_80060058 *fn_80060058(void);
-Fn8040Vector3 fn_80079508(Player::PlayerBase *player, const Fn8040Vector3 &worldPos);
 }
 
 extern UnkObject_800B74B4 *lbl_805EE01C;
