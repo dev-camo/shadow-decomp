@@ -31,20 +31,22 @@ class WeaponBase : public Task {
     /* The override (0x8023B29C) compares arg0 with a word as a signed value and tests arg1 for
      * a negative value; the caller at 0x8009B7C0 passes two words and uses no result. */
     virtual void UnkSlot2(int arg0, int arg1) = 0;
-    /* Slots 3 and 4 are implemented in this class, in files that are not recovered yet, so they
-     * are declared without bodies under placeholder names: the function at 0x800ADDD8 is empty,
-     * and the one at 0x800813B8 returns an empty pointer. The pointer type: the function at
-     * 0x800813B8 builds its result with shared_ptr<Weapon::WeaponBase>'s default constructor
-     * (0x8005BEDC), Player::Shadow::ShadowWeapon's override (0x8023B1F0) copies its member at
-     * 0x34, whose object has Weapon::WeaponBase's words at 0x14 and 0x18 (see UnkSlot5), with
-     * that type's copy constructor (0x8005BCA4), and the callers destroy the temporaries with
-     * its destructor (0x8005BD24). The three callers of slot 3 (0x800ADC70, 0x800ADCDC,
-     * 0x8027F11C) pass the address of a temporary shared pointer and 999, and the override
-     * (0x8023B214) reads the pointer it holds and tests arg1 for a negative value; a reference is
-     * assumed for the temporary. The callers of slot 4 (0x8008128C, for example) pass only the
-     * result address and the object. */
+    /* Slot 3 is implemented in an unrecovered file (empty body at 0x800ADDD8). Slot 4
+     * (0x800813B8) is defined inline here: its weak copy is emitted after Grind::fn_8008121C in
+     * PlayerBehaviorGrind.cpp and returns an empty shared_ptr<Weapon::WeaponBase>. The pointer
+     * type: 0x800813B8 calls shared_ptr<Weapon::WeaponBase>'s default constructor (0x8005BEDC),
+     * Player::Shadow::ShadowWeapon's override (0x8023B1F0) copies its member at 0x34, whose
+     * object has Weapon::WeaponBase's words at 0x14 and 0x18 (see UnkSlot5), with that type's
+     * copy constructor (0x8005BCA4), and the callers destroy the temporaries with its destructor
+     * (0x8005BD24). The three callers of slot 3 (0x800ADC70, 0x800ADCDC, 0x8027F11C) pass the
+     * address of a temporary shared pointer and 999, and the override (0x8023B214) reads the
+     * pointer it holds and tests arg1 for a negative value; a reference is assumed for the
+     * temporary. The callers of slot 4 (0x8008128C, for example) pass only the result address
+     * and the object. */
     virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1);
-    virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8();
+    virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8() {
+        return boost::shared_ptr<Weapon::WeaponBase>();
+    }
     /* The overrides (0x8023B1B4, 0x8023B178) return the word at 0x14 or 0x18 of the object that
      * the member at 0x34 points to, or 0 without one; the callers compare the results as signed
      * words (0x8009B77C, 0x8008D670; 0x80081BF8 compares slot 6's with 5). */

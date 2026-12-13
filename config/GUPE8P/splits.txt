@@ -301,6 +301,14 @@ Game/PlayerBehaviorFall.cpp:
 	.sbss       start:0x805EE3E8 end:0x805EE3F0
 	.sdata2     start:0x805F25E8 end:0x805F2610
 
+Game/PlayerBehaviorGrind.cpp:
+	.text       start:0x80081030 end:0x80082BFC
+	.ctors      start:0x804A9CB8 end:0x804A9CBC
+	.rodata     start:0x804AFE60 end:0x804AFFC0
+	.data       start:0x80520628 end:0x80520670
+	.sdata      start:0x805E4218 end:0x805E4248
+	.sbss       start:0x805EE3F0 end:0x805EE410
+	.sdata2     start:0x805F2610 end:0x805F2660
 Game/PlayerBehaviorGround.cpp:
 	.text       start:0x80082BFC end:0x800840B8
 	.ctors      start:0x804A9CBC end:0x804A9CC0
