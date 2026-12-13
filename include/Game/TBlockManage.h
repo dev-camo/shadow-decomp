@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 /* TBlockManage (class name from RTTI; derives from Task at 0x0 and HandleUser at 0x28). The objects
- * whose addresses lbl_8051CE88 holds are of this class: in Japan and PAL,
+ * whose addresses lbl_8051CE88 holds are of this class: in Japan (GUPJ8P) and PAL (GUPP8P),
  * TStageInitalizeTask::fn_80176FE8 reads the word at 0x40 and the bytes at 0x978 and 0x979 of
  * lbl_8051CE88[0], where USA (GUPE8P) reads the same members of the TBlockManage that it gets by
  * casting the HandleUser of handle slot 0 (fn_80021C80, fn_80045A98). Only the members below are
