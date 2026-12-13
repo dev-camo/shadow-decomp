@@ -116,11 +116,13 @@ Game/fn_8001C4B8.cpp:
 Game/fn_8001E070.cpp:
 	.text       start:0x8001E070 end:0x8001E20C
 
-Game/fn_80020A20.cpp:
-	.text       start:0x80020A20 end:0x80020A60
-
-Game/fn_80021C04.cpp:
-	.text       start:0x80021C04 end:0x80021C44
+Game/fn_8001E858.cpp:
+	.text       start:0x8001E858 end:0x800221A8
+	.ctors      start:0x804AAC6C end:0x804AAC70
+	.rodata     start:0x804AB880 end:0x804AB910
+	.data       start:0x8051D890 end:0x8051D8AC
+	.sdata      start:0x805E4610 end:0x805E4620
+	.sdata2     start:0x805F29A8 end:0x805F29C8
 
 Game/fn_80027D5C.cpp:
 	.text       start:0x80027D5C end:0x80027DC4
