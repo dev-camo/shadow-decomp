@@ -8,14 +8,16 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsGround (class name from RTTI at 0x804B0180, with
+/* Player::Behavior::InitializeArgsGround (class name from RTTI at USA (GUPE8P) 0x804B0180, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for Ground (id 1), 0xC bytes.
- * The constructor (USA 0x80084504) passes 1 to the base constructor and stores arg0 at 0x8; the
- * destructor (USA 0x800844A8) is out of line. */
+ * The constructor (USA 0x80084504) passes 1 to the base constructor and stores arg0 at 0x8; both
+ * constructor and destructor (USA 0x800844A8) are defined in the class (inferred from their weak
+ * emission right after GroundAttack::Update and vtable/RTTI placement in
+ * PlayerBehaviorGroundAttack.cpp). */
 class InitializeArgsGround : public InitializeArgs {
   public:
-    InitializeArgsGround(bool arg0);
-    virtual ~InitializeArgsGround();
+    InitializeArgsGround(bool arg0) : InitializeArgs(1), field_0x8(arg0) {}
+    virtual ~InitializeArgsGround() {}
 
     /* 0x8 */ bool field_0x8;
 };

@@ -1,0 +1,78 @@
+#ifndef GAME_PLAYERBEHAVIORGROUNDATTACK_H
+#define GAME_PLAYERBEHAVIORGROUNDATTACK_H
+
+#include "Game/PlayerBase.h"
+#include "Game/PlayerBehavior.h"
+#include "Game/PlayerMotionEventArgs.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+namespace Player {
+namespace Behavior {
+
+/* Player::Behavior::GroundAttack (class name from RTTI, with Player::Behavior::Behavior as its
+ * base): the player ground-attack behaviour with id 0x19 (0x24 bytes). Parameter, helper and
+ * private member names are inferred. */
+class GroundAttack : public Behavior {
+  public:
+    /* Leaves m_comboStep uninitialized; fn_802EB4B8() must run before Update(). */
+    GroundAttack(const boost::shared_ptr<PlayerBase> &player);
+    virtual ~GroundAttack();
+    /* Returns false when player flag 0x1F is set and m_player->field_0x238->UnkSlot6() != 5; true
+     * otherwise. m_player and (when flag 0x1F is set) m_player->field_0x238 must be non-null
+     * (unchecked). */
+    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    /* Enters GroundAttack: sets m_comboStep = 1, clears m_flags, sets player flags 0x3E and 0 and
+     * field_0xA0 bit 6. When player flag 0x1F is set, plays motion 0x1F (blend 0.0f) if
+     * m_player->field_0x238->UnkSlot6() == 5 and sets m_flags bit 4; otherwise plays motion 0x1E
+     * (blend 0.0f). Installs fn_80084108 bound to a raw this pointer as m_player->field_0x74
+     * (fn_802EB454() must clear it before GroundAttack is destroyed). m_player,
+     * m_player->field_0x230, and (when flag 0x1F is set) m_player->field_0x238 must be non-null
+     * (unchecked). */
+    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    /* Exits GroundAttack: clears player flags 0 and 0x3E, resets field_0xA0 bit 6, clears
+     * m_player->field_0x74, and adds m_player->field_0xC4 * 60.0f to m_player->field_0x18. m_player
+     * must be non-null (unchecked). */
+    virtual void fn_802EB454(int nextId);
+    /* Handles CharCommand types 0x102 (sets m_flags bit 2 when player flag 0x1E is clear, and sets
+     * command->m_flags bit 1) and 0x103 (resets m_flags bit 3 and sets command->m_flags bit 1).
+     * command and (for 0x102) m_player must be non-null (unchecked). */
+    virtual void fn_80072420(CharCommand *command);
+    /* When m_comboStep <= 2, adds m_player->field_0xB8 * 400.0f to m_player->field_0x24 and calls
+     * fn_80093AF8(m_player, 2.0f * dt). Runs fn_80079720(m_player.get()) and
+     * fn_8009728C(m_player, 0), then checks m_flags bit 1 (if bit 2 is clear, requests behaviour
+     * 0x12 when m_comboStep == 1, bit 3 is set and bit 4 is clear, else requests Ground via
+     * InitializeArgsGround(false), and returns; if bit 2 is set, increments m_comboStep and resets
+     * bits 2 and 1). Next requests behaviour 0 when m_flags bit 4 is set and player flag 0x1F is
+     * clear; clears player flags 2 and 0 when m_comboStep > 2 and player flag 0x1F is clear, else
+     * requests behaviour 2 when player flag 2 is clear; clears player flags 2 and 0 and requests
+     * behaviour 3 when m_flags bit 0 is set; otherwise requests behaviour 0 when
+     * fn_800A9E1C(m_player) succeeds. The executer may decline any request. m_player and
+     * m_player->field_0x22C (when requesting a transition) must be non-null (unchecked). */
+    virtual void Update(float dt);
+    /* Empty override. */
+    virtual void fn_80076CA4();
+
+    /* Allocates a GroundAttack for the player and constructs it when allocation succeeds (name
+     * inferred). */
+    static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+
+  private:
+    /* Motion event callback bound to m_player->field_0x74: when event.field_0x0 == 0x5000, sets
+     * m_flags bit 1 for payload 1 or bit 0 for payload 5 (event.field_0x4 must be non-null when
+     * field_0x0 == 0x5000, unchecked). */
+    void fn_80084108(MotionEventArgs &event);
+
+    /* 0x1C */ int m_comboStep;
+    /* 0x20 */ UnkBitFlags_80014E04 m_flags;
+};
+CHECK_SIZEOF(GroundAttack, 0x24);
+
+} // namespace Behavior
+} // namespace Player
+
+/* GroundAttack's behaviour record (placeholder name, USA (GUPE8P) address 0x804B011C). */
+extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B011C;
+
+#endif
