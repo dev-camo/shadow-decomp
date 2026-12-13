@@ -16,7 +16,8 @@ struct UnkCharacterRecord_804F1834 {
     /* 0x04 */ float field_0x4;
     /* Four bytes of 0 or 1 (the last one is always 0). */
     /* 0x08 */ u8 field_0x8;
-    /* 0x09 */ u8 field_0x9;
+    /* Player::Behavior::JumpDash::fn_802EB530 returns this flag directly as bool. */
+    /* 0x09 */ bool field_0x9;
     /* Player::Behavior::Fall shows its trail effect (id field_0x1C) only when this byte is set. */
     /* 0x0A */ u8 field_0xA;
     /* 0x0B */ u8 field_0xB;
