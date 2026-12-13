@@ -9,6 +9,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8003A840.h"
+#include "Game/fn_80043C58.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
