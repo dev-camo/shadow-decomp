@@ -3964,6 +3964,7 @@ config.libs = [
             # All 32 functions and all 112 B data match 100% x3; NonMatching because MSL <list>
             # defines list<T *>::remove out of class, emitting it at TU end instead of after Remove.
             Object(NonMatching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800590F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8005A300.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
