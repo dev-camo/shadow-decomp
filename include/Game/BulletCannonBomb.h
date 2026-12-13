@@ -27,18 +27,19 @@ namespace Bullet {
  * are inferred from the bodies. */
 class CannonBomb : public BulletBase {
   public:
-    CannonBomb(const BulletBase &parent, int kind,
-               boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> *prevAttack);
+    CannonBomb(
+        const BulletBase &parent, int kind,
+        const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &prevAttack);
     virtual ~CannonBomb();
     virtual void Update(float dt);
 
     /* Creates the explosion sphere probe and attack object, installs the callbacks, copies any
      * already-hit targets from prevAttack when non-expired, and sets the initial probe size (name
-     * inferred; prevAttack must be non-null, unchecked). */
-    void
-    SetupCollision(const BulletBase &parent,
-                   boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> *prevAttack,
-                   float attackPower);
+     * inferred). */
+    void SetupCollision(
+        const BulletBase &parent,
+        const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &prevAttack,
+        float attackPower);
     /* Resets m_colli when non-null (name inferred). */
     void ClearCollision();
     /* Updates m_colli position to m_motion.position and scales its radius to
@@ -49,11 +50,11 @@ class CannonBomb : public BulletBase {
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* Allocates a self-owning CannonBomb (deleted by its own Update; name inferred; parent and
-     * prevAttack must be non-null, unchecked). */
+    /* Allocates a self-owning CannonBomb (deleted by its own Update; name inferred; parent must be
+     * non-null, unchecked). */
     static void
     Create(const BulletBase *parent, int kind,
-           boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> *prevAttack);
+           const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &prevAttack);
 
     /* 0x3C */ float m_timer;
     /* 0x40 */ float m_maxRadius;
