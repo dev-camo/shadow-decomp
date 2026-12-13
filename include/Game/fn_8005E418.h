@@ -29,10 +29,11 @@ void fn_8005E528(void);
  * (fn_8005E32C) and fn_8005E4B8(owner) as the time-scale source (USA 0x8005E32C, 0x8005E374).
  * fn_801D2AFC indexes the four-entry s_launchers array directly with arg0 without a range check,
  * so fn_8005E374 requires arg0 in 0..3 (fn_8005E32C fixes it to 0). position and direction are
- * forwarded to fn_801D2AFC; the returned effect keeps the float pointer from fn_8005E4B8 with the
- * same lifetime requirement as fn_8005E418. */
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id,
+ * forwarded to fn_801D2AFC (which forwards to fn_8030536C, copying position and the angles of
+ * direction during the call without retaining either pointer); the returned effect keeps the float
+ * pointer from fn_8005E4B8 with the same lifetime requirement as fn_8005E418. */
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 &position,
+                                                           const Fn8040Vector3 &direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *direction, int id,

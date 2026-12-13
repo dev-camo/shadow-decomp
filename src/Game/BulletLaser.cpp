@@ -273,7 +273,7 @@ namespace {
 
 void Laser::PlayHitEffect(const UnkResult_80051B58 &hit) {
     if (s_types[m_type].hitEffectId >= 0) {
-        fn_8005E32C(&hit.field_0x0, &hit.field_0xC, s_types[m_type].hitEffectId, m_owner);
+        fn_8005E32C(hit.field_0x0, hit.field_0xC, s_types[m_type].hitEffectId, m_owner);
     }
     fn_802B3FE8(s_types[m_type].hitKind, hit);
 }
@@ -288,7 +288,7 @@ void Laser::StartAttack() {
 
 void Laser::StartEffect(int id) {
     StopEffect();
-    m_effect = fn_8005E32C(&m_motion.position, &m_motion.velocity, id, m_owner);
+    m_effect = fn_8005E32C(m_motion.position, m_motion.velocity, id, m_owner);
 }
 
 void Laser::StopEffect() {
