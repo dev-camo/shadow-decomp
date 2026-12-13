@@ -211,6 +211,16 @@ Game/RangePlane.cpp:
 	.data       start:0x8051D2E8 end:0x8051D388
 	.sdata      start:0x805E3CF8 end:0x805E3D10
 
+Game/RangeSphere.cpp:
+	.text       start:0x80034AD4 end:0x80035D84
+	.ctors      start:0x804AA250 end:0x804AA254
+	.rodata     start:0x804AB680 end:0x804AB6E0
+	.data       start:0x8051D388 end:0x8051D400
+	.bss        start:0x805717F8 end:0x80571808
+	.sdata      start:0x805E3D10 end:0x805E3D28
+	.sbss       start:0x805EE6A0 end:0x805EE6A8
+	.sdata2     start:0x805F2058 end:0x805F2070
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04
 

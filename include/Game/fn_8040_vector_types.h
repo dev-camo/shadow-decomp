@@ -761,6 +761,11 @@ extern "C" const float &fn_80070494(const float &a, const float &b);
 /* Whether the point lies between the planes through the segment's ends (behaviour inferred). */
 extern "C" bool fn_8040FB88(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point);
 
+/* The squared distance from point to the line through the segment's ends; when closest is not
+ * null it receives that line's point nearest to point (USA (GUPE8P) 0x8003C55C; behaviour from
+ * its body). */
+extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+                             Fn8040Vector3 *closest);
 /* The squared distance from point to the segment; when closest is not null it receives the
  * segment's point nearest to point (behaviour inferred). */
 extern "C" float fn_8003C660(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,

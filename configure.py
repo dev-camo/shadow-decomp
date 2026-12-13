@@ -1120,6 +1120,7 @@ config.libs = [
             Object(Matching, "Game/RangeCapsule.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/RangeCylinder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangePlane.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RangeSphere.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
