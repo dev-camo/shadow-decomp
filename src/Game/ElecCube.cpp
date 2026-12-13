@@ -2,11 +2,7 @@
  * ROLLBLOCK.BIN model scaled by its "Scale" parameter and keeps turning it towards new random
  * rotations. File name inferred from the class. Method names marked "(name inferred)" are not
  * original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
- *
- * Not yet matching: the code is identical, but the original pools its .sdata2 float literals in
- * another order, starting with those of ApplyScale and PickNextRotation (70.0, 1.0, 0.1, 0.6, 0.0)
- * as if a function using both had been compiled first. No such function is known. */
+ * last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -52,30 +48,6 @@ class ElecCube : public Gadget {
 CHECK_SIZEOF(ElecCube, 0x60);
 
 const char *ElecCube::s_name = "ElecCube";
-
-inline void ElecCube::ApplyScale() {
-    m_model->fn_801617D0(0, -2, 70.0f * m_scale, 1.0f, 1.0f);
-}
-
-inline void ElecCube::PickNextRotation() {
-    m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.z = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    switch (fn_8040EA90(3)) {
-    case 0:
-        m_rotationTo.x += m_rotationTo.x < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
-        break;
-    case 1:
-        m_rotationTo.y += m_rotationTo.y < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
-        break;
-    case 2:
-        m_rotationTo.z += m_rotationTo.z < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
-        break;
-    }
-    m_rotationTo.x += m_rotationFrom.x;
-    m_rotationTo.y += m_rotationFrom.y;
-    m_rotationTo.z += m_rotationFrom.z;
-}
 
 ElecCube::ElecCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_rotationFrom.x = 0.0f;
@@ -197,6 +169,35 @@ extern "C" void fn_8021BD44(void) {}
 
 void ElecCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new ElecCube(fn_801EB304(fn_8001C4F8(), 11), owner);
+}
+
+/* Matching workaround: MWCC compiles these definitions in reverse order and expands each at
+ * both call sites with automatic inlining. The linker drops the separate copies. Writing them
+ * as explicit inline members or defining them before their callers changes the order of all nine
+ * float literals and the 38 loads that refer to them. Revisit if the original file or the
+ * compiler's inlining settings become available. */
+void ElecCube::PickNextRotation() {
+    m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.z = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    switch (fn_8040EA90(3)) {
+    case 0:
+        m_rotationTo.x += m_rotationTo.x < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
+        break;
+    case 1:
+        m_rotationTo.y += m_rotationTo.y < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
+        break;
+    case 2:
+        m_rotationTo.z += m_rotationTo.z < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
+        break;
+    }
+    m_rotationTo.x += m_rotationFrom.x;
+    m_rotationTo.y += m_rotationFrom.y;
+    m_rotationTo.z += m_rotationFrom.z;
+}
+
+void ElecCube::ApplyScale() {
+    m_model->fn_801617D0(0, -2, 70.0f * m_scale, 1.0f, 1.0f);
 }
 
 static GadgetParamInfo lbl_805458F0[] = {

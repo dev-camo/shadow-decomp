@@ -2936,6 +2936,13 @@ Game/ElecSmallCube.cpp:
 	.sbss       start:0x805F0348 end:0x805F0358
 	.sdata2     start:0x805F7290 end:0x805F72C8
 
+Game/ElecCube.cpp:
+	.text       start:0x8021C080 end:0x8021C93C
+	.rodata     start:0x804F0BF0 end:0x804F0C18
+	.data       start:0x80545F78 end:0x80546030
+	.sdata      start:0x805E9E78 end:0x805E9E98
+	.sdata2     start:0x805F72C8 end:0x805F7308
+
 Game/ElecPillar.cpp:
 	.text       start:0x8021C93C end:0x8021CCE8
 	.rodata     start:0x804F0C18 end:0x804F0C40

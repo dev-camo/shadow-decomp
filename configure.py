@@ -697,13 +697,6 @@ config.libs = [
                 # writable here, read-only in the original). The unit is split in USA (GUPE8P)
                 # only. Normal builds link the original object.
                 Object(NonMatching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
-                # All 11 functions have identical instructions, and the whole object matches once
-                # the 14 weak and local copies the linker discards are set aside, except the order
-                # of the nine floats in .sdata2 (0x18-0x38): the original pools 70.0f, 1.0f, 0.1f,
-                # 0.6f, 0.0f, 0.3f, 0.7f, 1.2f, 1.5f; this build pools 0.3f, 0.7f, 1.2f, 1.0f,
-                # 1.5f, 0.0f, 0.1f, 0.6f, 70.0f (UpdateRotation's order of first use), so the
-                # .sdata2 relocations of the functions point at other offsets.
-                Object(NonMatching, "Game/ElecCube.cpp", cflags=cflags_game_cpp),
                 Object(Matching, "Game/PopFooting.cpp", cflags=cflags_game_cpp),
                 # The remaining differences: five allocations pass lower __LINE__ values (one word
                 # each; the original passes 723, 965, 667, 773 and 1046); CopyFirstComponent
@@ -2248,6 +2241,14 @@ config.libs = [
             # Constructor temporary cleanup, rotation registers, and literal order still differ.
             # Constructor temporary cleanup and float literal pool order still differ.
             Object(NonMatching, "Game/ElecSmallCube.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: auto expands ApplyScale and PickNextRotation twice each.
+            # With noauto the four calls remain. See ElecCube.cpp for the literal order.
+            # Revisit when the original compiler settings or definitions are known.
+            Object(
+                Matching,
+                "Game/ElecCube.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             # 33 of the 34 functions have the original's words and relocations, with local symbols
             # paired. UpdateBody (0x80266BAC) differs in 6 of its 174 words, in register numbers
             # only: the loads from 0x48(r1) and 0x50(r1) take f1 and f0 where the original has f0
