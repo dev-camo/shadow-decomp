@@ -277,6 +277,14 @@ Game/PlayerBehaviorOttotto.cpp:
 	.sdata      start:0x805E5498 end:0x805E54A8
 	.sdata2     start:0x805F3908 end:0x805F3914
 
+Game/PlayerBehaviorPickupWeapon.cpp:
+	.text       start:0x8008CE94 end:0x8008DA24
+	.rodata     start:0x804B1C48 end:0x804B1DD8
+	.data       start:0x80521AF8 end:0x80521B40
+	.sdata      start:0x805E54E8 end:0x805E5510
+	.sbss       start:0x805EF530 end:0x805EF540
+	.sdata2     start:0x805F3930 end:0x805F3938
+
 Game/PlayerBehaviorSliding.cpp:
 	.text       start:0x8008DA24 end:0x8008E30C
 	.ctors      start:0x804AAD2C end:0x804AAD30
