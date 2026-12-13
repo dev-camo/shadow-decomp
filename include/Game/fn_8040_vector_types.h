@@ -251,7 +251,9 @@ float fn_8040CCEC(const Fn8040Vector2 *vector);
  * length, respectively (behaviour and signatures inferred from their original bodies). */
 void fn_8040CC5C(Fn8040Vector2 *vector);
 void fn_8040CC6C(Fn8040Vector2 *vector);
-float fn_8040CCD4(Fn8040Vector2 *vector);
+float fn_8040CCD4(const Fn8040Vector2 *vector);
+/* The dot product of two two-component vectors (behaviour from its body). */
+float fn_8040CD20(const Fn8040Vector2 *left, const Fn8040Vector2 *right);
 /* Adds right to left in place (behaviour from its body). */
 void fn_8040CD3C(Fn8040Vector2 *left, const Fn8040Vector2 *right);
 /* Squared length of a 4-float vector. */
@@ -562,6 +564,10 @@ extern "C" RwMatrix fn_800591F0(const Fn8040Matrix34 &matrix);
 /* Returns v scaled by scale, through fn_8040CC1C (behaviour from its body). The by-value result
  * and the const reference are inferred (the code is that of a result pointer and a pointer). */
 extern "C" Fn8040Vector2 fn_80033934(const Fn8040Vector2 &v, float scale);
+/* Returns left + right, through fn_8040CC38 (behaviour from its body; the by-value result and the
+ * const references are inferred, as for fn_80033934). Its only caller is RangeCylinder's
+ * fn_80033840. */
+extern "C" Fn8040Vector2 fn_80033908(const Fn8040Vector2 &left, const Fn8040Vector2 &right);
 /* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
  * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const reference
  * is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the axis that
@@ -771,6 +777,13 @@ extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_8002
  * from its body). RangeCapsule's segment test passes the coefficients of a ray meeting a
  * cylinder. */
 extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float c);
+/* Solves t * t * t * t + b * t * t * t + c * t * t + d * t + e = 0, storing the roots through
+ * root0 to root3 and returning whether there are real roots (USA (GUPE8P) 0x8003B03C; behaviour
+ * inferred from its body, which solves a resolvent cubic (fn_8003B304) and two quadratics
+ * (fn_8003B6C4)). RangeCylinder's swept sphere test passes the coefficients of a sphere meeting
+ * the rim of a cap. */
+extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *root3, float b,
+                            float c, float d, float e);
 /* The squared distance between two segments given their normalised directions (USA (GUPE8P)
  * 0x8003BC14; behaviour inferred from fn_8003C4C4, which normalises the directions and passes its
  * other arguments on). RangeCapsule's test against another capsule passes null for both closest

@@ -19,7 +19,7 @@ void fn_8040CD3C(Fn8040Vector2 *left, const Fn8040Vector2 *right) {
 }
 
 /* Dot product. */
-float fn_8040CD20(Fn8040Vector2 *left, Fn8040Vector2 *right) {
+float fn_8040CD20(const Fn8040Vector2 *left, const Fn8040Vector2 *right) {
     return left->x * right->x + left->y * right->y;
 }
 
@@ -29,7 +29,7 @@ float fn_8040CCEC(const Fn8040Vector2 *vector) {
 }
 
 /* Squared length. */
-float fn_8040CCD4(Fn8040Vector2 *vector) {
+float fn_8040CCD4(const Fn8040Vector2 *vector) {
     return vector->x * vector->x + vector->y * vector->y;
 }
 
