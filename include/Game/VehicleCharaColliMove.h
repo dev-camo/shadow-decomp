@@ -33,6 +33,14 @@ class UnkCharaColliMoveObject_80335588;
  * size is not known. */
 class UnkCharaColliMoveRecord_803334A4 {
   public:
+    /* Clears field_0x0, default-constructs both weak pointers, and clears field_0x14 (USA (GUPE8P)
+     * 0x803334A4; behaviour from its body). */
+    UnkCharaColliMoveRecord_803334A4();
+    /* Destroys field_0xC and field_0x4 (USA (GUPE8P) 0x80333448; behaviour from its body). */
+    ~UnkCharaColliMoveRecord_803334A4();
+    /* Copies info into field_0x4, resets field_0xC, and clears field_0x14 and field_0x0 (USA
+     * (GUPE8P) 0x803333A4; behaviour from its body). */
+    void fn_803333A4(const boost::weak_ptr<CharInfo> &info);
     /* False when the flag byte is set and the weak pointer at 0xC has expired; otherwise whether
      * the weak pointer at 0x4 has not expired (USA (GUPE8P) 0x803333E8; behaviour from its
      * body). */

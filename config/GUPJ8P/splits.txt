@@ -310,6 +310,15 @@ Game/PlayerBehaviorTurnOver.cpp:
 	.sbss       start:0x805EEAD0 end:0x805EEAE0
 	.sdata2     start:0x805F2F50 end:0x805F2F58
 
+Game/PlayerBehaviorWallHang.cpp:
+	.ctors      start:0x804AA318 end:0x804AA31C
+	.text       start:0x80091490 end:0x80092768
+	.rodata     start:0x804B17B0 end:0x804B1958
+	.data       start:0x80521210 end:0x80521270
+	.sdata      start:0x805E4B30 end:0x805E4B70
+	.sbss       start:0x805EEAE0 end:0x805EEAF8
+	.sdata2     start:0x805F2F58 end:0x805F2F90
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096E18 end:0x80096E50
 

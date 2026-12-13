@@ -50,6 +50,11 @@ struct UnkContainer_80097D98 {
 CHECK_SIZEOF(UnkContainer_80097D98, 0xC);
 
 extern "C" {
+/* Thin wrapper around fn_800979E8 with all five output pointers set to null (USA (GUPE8P)
+ * 0x800979A0; behaviour from its body). */
+float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player,
+                  const UnkSegment_80020A20 *segment, UnkContainer_80097D98 *arg2, u32 mask,
+                  u32 arg4, int arg5);
 /* Tests the segment against the world's collision objects with fn_80021E24 and reports the hit it
  * returns (behaviour inferred from its body, USA (GUPE8P) 0x800979E8; the original name and
  * parameter names are unknown, the types are inferred from the uses). mask and arg9 fill the
