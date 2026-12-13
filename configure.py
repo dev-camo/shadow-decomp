@@ -3993,6 +3993,7 @@ config.libs = [
             # and LICM address temps.
             Object(NonMatching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
             # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
             # 87/90 USA (88/91 Japan/PAL) functions match; remaining residuals are in
             # Player::PlayerCharaColliImpl::PlayerCharaColliImpl, ResolveOverlap and SweepSphere.

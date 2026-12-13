@@ -46,7 +46,7 @@ namespace Weapon {
 namespace Bullet {
 
 CannonBomb::CannonBomb(const BulletBase &parent, int kind,
-                       boost::weak_ptr<CharaColliAttack> *prevAttack)
+                       const boost::weak_ptr<CharaColliAttack> &prevAttack)
     : BulletBase(parent), m_kind(kind) {
     m_maxRadius = s_bombParams[m_kind].maxRadius;
     m_timer = 0.0f;
@@ -71,7 +71,8 @@ void CannonBomb::Update(float dt) {
 }
 
 void CannonBomb::SetupCollision(const BulletBase &parent,
-                                boost::weak_ptr<CharaColliAttack> *prevAttack, float attackPower) {
+                                const boost::weak_ptr<CharaColliAttack> &prevAttack,
+                                float attackPower) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     if (m_colli.get() != 0) {
         ClearCollision();
@@ -94,8 +95,8 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
         attack->fn_80054DD0(5, attackPower, 0x200,
                             AttackCallback(boost::bind(&CannonBomb::OnAttackCallback0, this, _1)),
                             AttackCallback(boost::bind(&CannonBomb::OnAttackCallback1, this, _1)));
-        if (!prevAttack->expired()) {
-            attack->fn_80054C6C(*prevAttack);
+        if (!prevAttack.expired()) {
+            attack->fn_80054C6C(prevAttack);
         }
     }
     UpdateCollision();
@@ -124,7 +125,7 @@ void CannonBomb::OnAttackCallback1(AttackCallbackParam &param) {
 }
 
 void CannonBomb::Create(const BulletBase *parent, int kind,
-                        boost::weak_ptr<CharaColliAttack> *prevAttack) {
+                        const boost::weak_ptr<CharaColliAttack> &prevAttack) {
     new CannonBomb(*parent, kind, prevAttack);
 }
 
