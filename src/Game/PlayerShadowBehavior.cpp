@@ -4,6 +4,7 @@
 #include "Game/PlayerShadowBehavior.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorChaosBlast.h"
+#include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerBehaviorJumpDash.h"
 #include "Game/Super.h"
 
@@ -37,7 +38,6 @@ extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DF8;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B011C;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB60;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF9CC;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFA7C;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB10;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFD74;

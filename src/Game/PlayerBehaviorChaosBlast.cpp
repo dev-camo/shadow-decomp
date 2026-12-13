@@ -2,6 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/PlayerBehaviorChaosBlast.h"
+#include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/ActStageController.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"

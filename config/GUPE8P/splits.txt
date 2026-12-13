@@ -197,6 +197,15 @@ Game/PlayerBehaviorElectricCircuit.cpp:
 	.sbss       start:0x805EE358 end:0x805EE360
 	.sdata2     start:0x805F2458 end:0x805F2478
 
+Game/PlayerBehaviorChaosControl.cpp:
+	.text       start:0x8007B95C end:0x8007C9A8
+	.ctors      start:0x804A9CA0 end:0x804A9CA4
+	.rodata     start:0x804AF8F8 end:0x804AFA30
+	.data       start:0x80520448 end:0x80520488
+	.sdata      start:0x805E4110 end:0x805E4130
+	.sbss       start:0x805EE3A0 end:0x805EE3B8
+	.sdata2     start:0x805F2508 end:0x805F2530
+
 Game/PlayerBehaviorDamage.cpp:
 	.text       start:0x8007C9A8 end:0x8007D030
 	.ctors      start:0x804A9CA4 end:0x804A9CA8

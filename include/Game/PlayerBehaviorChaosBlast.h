@@ -10,11 +10,6 @@
 
 class CharCommand;
 
-/* Sets command->m_flags |= 2 for command types 0x2-0x6, 0x101, 0x10B, 0x10D, 0x111-0x112,
- * 0x121-0x122, 0x129-0x12C, 0x12E, 0x131, and 0x134 (defined at USA (GUPE8P) 0x8007C810).
- * command must be non-null (unchecked). */
-extern "C" void fn_8007C810(CharCommand *command);
-
 namespace Player {
 namespace Behavior {
 
