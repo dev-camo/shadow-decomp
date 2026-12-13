@@ -245,6 +245,15 @@ Game/PlayerActingInput.cpp:
 	.sdata      start:0x805E4068 end:0x805E4078
 	.sdata2     start:0x805F2478 end:0x805F2488
 
+Game/PlayerAttack.cpp:
+	.text       start:0x800778B8 end:0x80078B2C
+	.ctors      start:0x804A9C98 end:0x804A9C9C
+	.rodata     start:0x804AF548 end:0x804AF674
+	.data       start:0x80520120 end:0x8052026C
+	.sdata      start:0x805E4078 end:0x805E4098
+	.sbss       start:0x805EE360 end:0x805EE378
+	.sdata2     start:0x805F2488 end:0x805F24B0
+
 Game/PlayerBehaviorAirAttack.cpp:
 	.text       start:0x8007A568 end:0x8007AC5C
 	.rodata     start:0x804AF778 end:0x804AF7C8

@@ -23,12 +23,6 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-extern "C" {
-/* Returns a weak pointer to the attack object owned by player's field_0x248 (USA 0x800959B0;
- * requires obj non-null). */
-boost::weak_ptr<CharaColliAttack> fn_800959B0(UnkObject_80095BD4 *obj);
-}
-
 namespace {
 
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the original startup float
