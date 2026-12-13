@@ -378,7 +378,7 @@ CHECK_SIZEOF(EndAction, 0xC);
 /* Only the vtable pointer: InitAction, PlayAction and PauseAction are 4-byte allocations. */
 CHECK_SIZEOF(StageAction::IAction, 0x4);
 
-/* Opaque manager returned by fn_800522A8 (placeholder name; original class and size unknown). */
+/* Forward declaration of the bullet manager defined in Game/BulletManagerTask.h. */
 struct UnkManager_800522A8;
 
 /* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
@@ -401,8 +401,8 @@ CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x29, 0x29);
 extern "C" {
 /* Lazily initializes and returns the static manager pointer (USA 0x800522A8). */
 UnkManager_800522A8 *fn_800522A8(void);
-/* Calls fn_80058E9C on the pointer at offset 0 of manager (USA 0x80058B38; requires manager to be
- * non-null). */
+/* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
+ * (GUPE8P) 0x80058B38; requires manager to be non-null). */
 void fn_80058B38(UnkManager_800522A8 *manager);
 /* Returns whether the stage-action readiness check passes (checks lbl_805EF320 and lbl_805EF318,
  * calling fn_8004CAF8 when both are non-null) (USA 0x80177CB8). */
