@@ -28,6 +28,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsCsd.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/TargetManageTask.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
@@ -271,7 +272,7 @@ extern "C" void fn_801E59C4(void) {
     fn_80046178();
     fn_800BB74C();
     Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance();
-    fn_80060058();
+    UnkTargetManagerSingleton_80060058::Instance();
     fn_8001C4F8();
     fn_8010A458();
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance();

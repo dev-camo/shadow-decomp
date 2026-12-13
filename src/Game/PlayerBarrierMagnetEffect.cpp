@@ -82,7 +82,7 @@ void MagnetEffect::Update(float /*dt*/) {
 
 boost::weak_ptr<Target> MagnetEffect::FindTarget() const {
     boost::shared_ptr<TargetSearchList> list;
-    list.reset(fn_80060058()->CreateSearchList());
+    list.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     list->KeepInRange(m_player->m_position, s_vacuumRadius);
     list->KeepFlags(0x100);
     return list->FindNearest(m_player->m_position);

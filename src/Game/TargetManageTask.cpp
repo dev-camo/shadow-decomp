@@ -174,7 +174,7 @@ void TargetSearchList::KeepInCone(const Fn8040Vector3 &position, const Fn8040Vec
                            boost::bind(IsOutsideCone, _1, position, direction, limit));
 }
 
-void TargetSearchList::ExcludeTarget(boost::weak_ptr<Target> target) {
+void TargetSearchList::ExcludeTarget(const boost::weak_ptr<Target> &target) {
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsSameTarget, _1, target));
 }
 
@@ -225,7 +225,7 @@ static void DrawTarget(boost::weak_ptr<Target> target) {
 }
 
 void TargetManageTask::Update(float dt) {
-    UnkTargetManager_80060058 *manager = fn_80060058();
+    UnkTargetManager_80060058 *manager = UnkTargetManagerSingleton_80060058::Instance();
     if (manager->m_debugDraw) {
         std::for_each(manager->m_list.m_targets.begin(), manager->m_list.m_targets.end(),
                       DrawTarget);

@@ -15,10 +15,6 @@
 #include <cmath>
 #include "layout_check.h"
 
-extern "C" {
-UnkTargetManager_80060058 *fn_80060058(void);
-}
-
 extern UnkObject_800B74B4 *lbl_805EE01C;
 
 /* Singleton accessor emitted here (USA 0x800B74B4). Uses the shared pointer lbl_805EE01C and a
@@ -191,7 +187,7 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     m_weaponTarget.reset();
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(fn_80060058()->CreateSearchList());
+    searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     searchList->KeepInCone(m_owner->m_position, forward, 0.0f);
     searchList->ExcludeTarget(m_parent->fn_80206574());
     searchList->KeepFacing(m_owner->m_position);

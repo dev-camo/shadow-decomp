@@ -336,6 +336,14 @@ template <class T, class Allocator> class __vector_obj_imp {
     value_type &back() {
         return *(__data() + size_ - 1);
     }
+    /* Reads through __data() for the same reason as begin()/end()/back(): vector::operator[] calls
+     * __vector_obj_imp::operator[] out of line (USA (GUPE8P) 0x80060C70 -> 0x80060C90). */
+    value_type &operator[](size_type n) {
+        return __data()[n];
+    }
+    size_type size() const {
+        return size_;
+    }
     void pop_back() {
         __alloc().destroy(data_ + --size_);
     }
@@ -579,6 +587,12 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
     }
     bool empty() const {
         return base::empty();
+    }
+    size_type size() const {
+        return base::size();
+    }
+    T &operator[](size_type n) {
+        return base::operator[](n);
     }
     T &back() {
         return base::back();

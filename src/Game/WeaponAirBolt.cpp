@@ -43,7 +43,7 @@ AirBolt::~AirBolt() {
 }
 
 void AirBolt::Update(float dt) {
-    WeaponLockonBase::Update(dt);
+    WeaponLockonBase::fn_8005FAF0(dt);
     fn_8005F854(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
     fn_8005FACC(dt);
     if (fn_8005F8C8()) {
