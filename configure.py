@@ -1761,7 +1761,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorStream.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorThrow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorTurnOver.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PlayerBehaviorWallHang.cpp", cflags=cflags_display),
+            Object(Matching, "Game/PlayerBehaviorWallHang.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
             # 51 of the 58 functions are identical. The others differ in USA, Japan and PAL alike
