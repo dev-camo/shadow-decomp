@@ -498,7 +498,7 @@ static const char *s_openMotions[4] = {"HeroOpen", "DarkOpen", "NormalOpen", "Bo
 static UnkFileRequest_80045044 s_request;
 
 /* How it must be used (from what the functions check and what they do not):
- * - Init requires live fn_8003F8D4() and fn_800371D8() objects and a language index in
+ * - Init requires live TCsdSystem::Instance() and fn_800371D8() objects and a language index in
  *   lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the static request
  *   (whose user data is the raw `this`) and passes it to fn_80045044, ignoring the result: when the
  *   request is not queued, OnLoaded is never called and the task stays in state 0. The file queue
@@ -613,7 +613,7 @@ bool ResultTask::Init() {
     char path[64];
     const s32 language = lbl_8057D6A0.field_0x58.field_0x0;
     sprintf(path, "CsdFiles/Result%s", lbl_8051D528[language]);
-    s_request.path = fn_800423B8(fn_8003F8D4(), path, 0);
+    s_request.path = TCsdSystem::Instance()->fn_800423B8(path, 0);
     s_request.data = 0;
     s_request.field_0x8 = 0;
     s_request.userData = this;

@@ -53,26 +53,24 @@ void TCsdSystem::Free(void *ptr) {
     fn_80049B34(ptr);
 }
 
-extern "C" {
-
 /* fn_800423B8 and fn_8004237C write name and an extension into a static buffer (0x40 and 0x50
  * bytes) with sprintf and return it. Unchecked contract: name is non-null and short enough for
  * the buffer with its extension and terminator, and the result is used before the next call. */
-const char *fn_800423B8(TCsdSystem *object, const char *name, int arg2) {
+const char *TCsdSystem::fn_800423B8(const char *name, int arg2) {
     static char s_fileName[0x40];
 
     sprintf(s_fileName, "%s.gncp", name);
     return s_fileName;
 }
 
-const char *fn_8004237C(TCsdSystem *object, const char *name, int arg2) {
+const char *TCsdSystem::fn_8004237C(const char *name, int arg2) {
     static char s_fileName[0x50];
 
     sprintf(s_fileName, "%s.GNCP", name);
     return s_fileName;
 }
 
-bool fn_800422A8(CProject *project, const char *name) {
+bool TCsdSystem::fn_800422A8(CProject *project, const char *name) {
     if (project != NULL) {
         char *path = fn_80051810(name);
         UnkFileManager_800371D8 *manager = fn_800371D8();
@@ -88,7 +86,7 @@ bool fn_800422A8(CProject *project, const char *name) {
     return false;
 }
 
-int fn_800421BC(CProject *project, RwTexDictionary *dict) {
+int TCsdSystem::fn_800421BC(CProject *project, RwTexDictionary *dict) {
     if (project != NULL && dict != NULL) {
         RCPtr<CTexList> texList = Chao::CSD::CreateTexList(0x2E525732);
         if (texList->Load(dict, 0)) {
@@ -96,5 +94,4 @@ int fn_800421BC(CProject *project, RwTexDictionary *dict) {
         }
     }
     return 0;
-}
 }

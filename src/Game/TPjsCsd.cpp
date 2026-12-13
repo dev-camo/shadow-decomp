@@ -125,7 +125,7 @@ bool TPjsCsd::fn_8003FA08(const char *name) {
         return false;
     }
     m_project = new CProject();
-    if (m_project->LoadFile(fn_800423B8(fn_8003F8D4(), name, 0)) == 0) {
+    if (m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(name, 0)) == 0) {
         fn_8003E490();
         return false;
     }
@@ -139,34 +139,15 @@ bool TPjsCsd::fn_8003F938(const char *name, const char *textures) {
         return false;
     }
     m_project = new CProject();
-    if (m_project->LoadFile(fn_800423B8(fn_8003F8D4(), name, 0)) == 0) {
+    if (m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(name, 0)) == 0) {
         fn_8003E490();
         return false;
     }
-    /* Matching workaround: as in TGiPause, two statements stand for a call of a static member
-     * function through the object (fn_8003F8D4()->fn_800422A8(...), inferred). */
-    fn_8003F8D4();
-    fn_800422A8(m_project, textures);
+    TCsdSystem::Instance()->fn_800422A8(m_project, textures);
     field_0x50 = false;
     field_0x0 = NULL;
     return true;
 }
-
-/* --- TCsdSystem --- */
-
-/* Matching workaround: dont_inline keeps the calls in fn_8003F938 and fn_8003FA08, which the
- * unit's automatic inlining (see configure.py) would otherwise expand; the game calls this
- * function there. Revisit with the unit's inlining flags. */
-#pragma dont_inline on
-TCsdSystem *fn_8003F8D4(void) {
-    static TCsdSystem *s_instance;
-    if (s_instance == NULL) {
-        static TCsdSystem s_system;
-        s_instance = &s_system;
-    }
-    return s_instance;
-}
-#pragma dont_inline reset
 
 /* --- TPjsCsd --- */
 

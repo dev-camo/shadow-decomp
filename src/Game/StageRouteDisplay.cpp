@@ -39,11 +39,8 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&StageRouteDisplay::Draw, this, _1));
 
     m_project = new CProject();
-    /* Matching workaround: as in TGiPause, two statements stand for a call of a static member
-     * function through the object (fn_8003F8D4()->fn_800422A8(...), inferred). */
-    fn_8003F8D4();
-    fn_800422A8(m_project, fn_800C02CC("CsdFiles/RouteDisplay"));
-    m_project->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/RouteDisplay", 0));
+    TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC("CsdFiles/RouteDisplay"));
+    m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/RouteDisplay", 0));
     m_project->fn_8036D598(0);
 
     RCPtr<CScene> scene;

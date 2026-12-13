@@ -273,7 +273,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<UnkObject_801E59B8,
                                  Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
         ->fn_801E590C(1);
-    fn_8003F8D4();
+    TCsdSystem::Instance();
     fn_802BE410(
         Sonicteam::System::Singleton<
             UnkObject_802BE4C0, Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance());

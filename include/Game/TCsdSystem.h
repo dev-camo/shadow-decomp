@@ -18,10 +18,12 @@ template <class T> class RCPtr;
 
 struct RwTexDictionary;
 
-/* The game's allocator for the CSD library (class name and both bases from RTTI): fn_8003F8D4
- * creates the one instance, whose constructor sets the library up and makes the object its
+/* The game's allocator for the CSD library (class name and both bases from RTTI): Instance
+ * creates the one object, whose constructor sets the library up and makes the object its
  * allocator. Its allocations come from fn_80049B90 with kind 1 and go back through fn_80049B34.
- * Defined in Game/TCsdSystem.cpp. */
+ * The class also has the helpers that attach texture lists to projects and name project files.
+ * Defined in Game/TCsdSystem.cpp; the game's copy of Instance is in Game/TPjsCsd.cpp, the first
+ * file that calls it. */
 class TCsdSystem
     : public Chao::CSD::CMemoryAlloc,
       public Sonicteam::System::Singleton<TCsdSystem,
@@ -31,34 +33,30 @@ class TCsdSystem
     virtual ~TCsdSystem();
     virtual void *Alloc(size_t size);
     virtual void Free(void *ptr);
+
+    /* When project and dict are both non-null, creates a texture list of type '.RW2'
+     * (0x2E525732), loads dict into it through the list's virtual function at 0x14 and, when that
+     * returns non-zero, gives the list to the project with SetTexList. Returns 0 (behaviour from
+     * its body; the return type is inferred). Static (inferred): its body uses no object, and its
+     * callers call Instance first and discard the result, as a call of a static member function
+     * through the object compiles. */
+    static int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
+    /* When project is non-null, opens name via fn_80051810 and tests it through fn_800371D8(); if
+     * present, creates a '.RWT' (0x2E525754) texture list, loads the resolved path with
+     * CTexList::LoadFile, attaches it to project via CProject::SetTexList, releases the handle via
+     * fn_80051830, and returns true; otherwise returns false (return type bool inferred from 0/1
+     * returns). Static (inferred) for the same reason as fn_800421BC. */
+    static bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
+    /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns
+     * the buffer (behaviour inferred from its body, which reads neither the object nor arg2; the
+     * callers pass 1 as arg2). */
+    const char *fn_8004237C(const char *name, int arg2);
+    /* Formats name with "%s.gncp" into a static buffer of its own and returns the buffer
+     * (behaviour from its body, which reads neither the object nor arg2; the callers pass 0 as
+     * arg2). */
+    const char *fn_800423B8(const char *name, int arg2);
 };
 CHECK_SIZEOF(TCsdSystem, 0x4);
-
-extern "C" {
-/* Returns the object (behaviour inferred): constructs a function-local static object on first
- * use, registers its destructor and caches its address in a static pointer. */
-TCsdSystem *fn_8003F8D4(void);
-/* When project and dict are both non-null, creates a texture list of type '.RW2' (0x2E525732),
- * loads dict into it through the list's virtual function at 0x14 and, when that returns non-zero,
- * gives the list to the project with SetTexList. Returns 0 (behaviour from its body; the return
- * type is inferred). It takes no object: TGiPause calls fn_8003F8D4 before each call and discards
- * the result, as a call of a static member function through the object compiles (inferred). */
-int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
-/* When project is non-null, opens name via fn_80051810 and tests it through fn_800371D8(); if
- * present, creates a '.RWT' (0x2E525754) texture list, loads the resolved path with
- * CTexList::LoadFile, attaches it to project via CProject::SetTexList, releases the handle via
- * fn_80051830, and returns true; otherwise returns false (return type bool inferred from 0/1
- * returns). StageActionShowAction, StageRouteDisplay and TGiCommandWindow call fn_8003F8D4 just
- * before it and discard the result, as for fn_800421BC. */
-bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
-/* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns the
- * buffer (behaviour inferred from its body, which reads neither object nor arg2; the callers pass
- * 1 as arg2). */
-const char *fn_8004237C(TCsdSystem *object, const char *name, int arg2);
-/* Formats name with "%s.gncp" into a static buffer of its own and returns the buffer (behaviour
- * from its body, which reads neither object nor arg2; the callers pass 0 as arg2). */
-const char *fn_800423B8(TCsdSystem *object, const char *name, int arg2);
-}
 
 /* A texture list pointer that holds no texture list (placeholder name): the TCsdSystem constructor
  * assigns it a pointer made from a null texture list, and TPjsCsd::fn_8003E490 gives it to its

@@ -29,7 +29,7 @@ using Chao::CSD::RCPtr;
  * through a draw layer, with a number display for each player's count.
  *
  * How it must be used (from what the functions check and what they do not):
- * - The constructor requires live fn_80046178() and fn_8003F8D4() objects, a non-null draw layer
+ * - The constructor requires live fn_80046178() and TCsdSystem::Instance() objects, a non-null draw layer
  *   from fn_8004E24C, and the projects' scenes "Window", "Weapon", "Car_BCom" and "CarMeter":
  *   InitScenes uses each lookup without a null check, and the constructor uses the new projects
  *   and number displays without one (operator new is assumed to succeed). lbl_805EE68C (the
@@ -92,7 +92,7 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
         RenderDrawCallback(boost::bind(&TGiCommandWindowImpl::OnDraw, this, _1));
 
     m_projects[0] = new CProject;
-    m_projects[0]->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/CommandWindow", 0));
+    m_projects[0]->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/CommandWindow", 0));
     m_projects[0]->fn_8036D598(0);
     InitScenes(m_projects[0]);
 
@@ -107,11 +107,10 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
     m_projects[1] = 0;
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         m_projects[1] = new CProject;
-        /* Matching workaround: as in TGiPause, two statements stand for a call of a static member
-         * function through the object (fn_8003F8D4()->fn_800422A8(...), inferred). */
-        fn_8003F8D4();
-        fn_800422A8(m_projects[0], fn_800C02CC("CsdFiles/2P_CommnandWindow"));
-        m_projects[1]->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/2P_CommandWindow", 0));
+        TCsdSystem::Instance()->fn_800422A8(m_projects[0],
+                                            fn_800C02CC("CsdFiles/2P_CommnandWindow"));
+        m_projects[1]->LoadFile(
+            TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_CommandWindow", 0));
         m_projects[1]->fn_8036D598(0);
         InitScenes(m_projects[1]);
     }

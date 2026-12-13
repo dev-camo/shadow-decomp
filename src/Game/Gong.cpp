@@ -327,7 +327,7 @@ GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     const CProject *resource = static_cast<const CProject *>(
-        resources->GetData(1, fn_8004237C(fn_8003F8D4(), "PR0302RINGANM", 1)));
+        resources->GetData(1, TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1)));
 
     m_project = new CProject(*resource);
     m_project->CreateScene("Scene_0000", motion, 0);
@@ -391,7 +391,7 @@ extern "C" void fn_80136B5C(int arg0) {
 
 extern "C" void fn_80136B14(void) {
     fn_8006B474("GONG.BIN", 1);
-    fn_8006B474(fn_8004237C(fn_8003F8D4(), "PR0302RINGANM", 1), 0);
+    fn_8006B474(TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1), 0);
 }
 
 extern "C" void fn_80136B10(void) {}

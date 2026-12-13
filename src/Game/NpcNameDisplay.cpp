@@ -24,7 +24,7 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     /* Constructs the task under parent, stores the instance, starts loading the project of
      * character (StartLoad), creates a draw layer on fn_80046178()->m_levels[14] with a raw
      * `this` draw callback and registers the task with the 0x80014B90 manager as "NpcName".
-     * Requires fn_80046178(), fn_8003F8D4() and fn_800371D8() to be live, the layer that
+     * Requires fn_80046178(), TCsdSystem::Instance() and fn_800371D8() to be live, the layer that
      * fn_8004E24C returns to be non-null (the callback is stored through it without a check),
      * and character to be 1 to 12 (fn_80204240). The draw callback reads m_state, which is set
      * before the layer is created. */
@@ -150,7 +150,7 @@ void NpcNameDisplay::OnDraw(RednerDrawArgs &) {
 }
 
 void NpcNameDisplay::StartLoad(int character) {
-    s_fileRequest.path = fn_800423B8(fn_8003F8D4(), s_projectPaths[character], 0);
+    s_fileRequest.path = TCsdSystem::Instance()->fn_800423B8(s_projectPaths[character], 0);
     s_fileRequest.data = 0;
     s_fileRequest.field_0x8 = 0;
     s_fileRequest.userData = this;

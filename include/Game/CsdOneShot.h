@@ -8,7 +8,7 @@
 class CsdOneShot;
 
 extern "C" {
-/* Resolves file via fn_800423B8(fn_8003F8D4(), file, 0) and checks fn_800371D8()->field_0x4(path);
+/* Resolves file via TCsdSystem::Instance()->fn_800423B8(file, 0) and checks fn_800371D8()->field_0x4(path);
  * if present, allocates and constructs a 0x138-byte CsdOneShot under task group 3
  * (fn_801EB304(fn_8001C4F8(), 3)) and returns it (null on allocation failure or when the file
  * check fails). Requires file, scene, and motion to be non-null NUL-terminated strings shorter

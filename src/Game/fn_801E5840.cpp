@@ -251,7 +251,7 @@ extern "C" void fn_801E59C4(void) {
     fn_8000DCC0();
     UnkVertexFormatsSingleton_800144C8::Instance();
     fn_80170234();
-    fn_8003F8D4();
+    TCsdSystem::Instance();
     fn_801702E4();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     Singleton<UnkCharCommandManager_8009978C,
