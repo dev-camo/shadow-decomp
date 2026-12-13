@@ -95,7 +95,7 @@ class WallHang : public Behavior {
     void fn_800913C8(const Fn8040Vector3 &normal);
     /* Collision callback bound to m_player->field_0x68 in state 1; updates m_wallNormal from
      * fn_8001E9C4(result->hit), calls fn_800913C8, and increments m_wallHitCount when the low 28
-     * bits of fn_80026588(result) match lbl_805E4514. */
+     * bits of fn_80026588(result) share a bit with lbl_805E4514. */
     void fn_80091528(CollisionEventArgs &event);
     /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->field_0x274 using fn_800979A0
      * (mask 0x1A93, arg4 0x40000, arg5 2); returns !(distance < 0.0f). */
