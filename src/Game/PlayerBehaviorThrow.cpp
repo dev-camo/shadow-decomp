@@ -7,8 +7,6 @@
 #include "Game/PlayerMotion.h"
 #include "boost/bind.hpp"
 
-extern "C" void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
-
 namespace Player {
 namespace Behavior {
 
@@ -66,7 +64,7 @@ void Throw::Update(float) {
 void Throw::fn_8008FA9C(MotionEventArgs &event) {
     switch (event.field_0x0) {
     case 0x5000:
-        switch (*static_cast<int *>(event.field_0x4)) {
+        switch (*static_cast<const int *>(event.field_0x4)) {
         case 3:
             m_flags.Set(0);
             break;

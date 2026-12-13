@@ -600,6 +600,12 @@ void fn_800791BC(Player::PlayerBase *player);
  * vectors at 0x18 and 0xE8 (fn_8040CF90) is not greater than or equal to 0.0f (behaviour from
  * its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
+/* When player->fn_80073604() locks a live PickupCharInfo, sends it a
+ * ThrowCommand(player->field_0x260, player->field_0xE8) via fn_801DC980, clears the held pickup
+ * via player->fn_800735FC(), and plays sound 0x17 on player->field_0x240 (defined in
+ * Game/fn_800B75DC.cpp). player and (when holding a pickup) player->field_0x240 must be non-null
+ * (unchecked). */
+void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Returns a float derived from the record at player->field_0x278: when its byte at 0x24 is set,
  * fn_8000A980 of the dot product of player->field_0x18 and the record's vector at 0xC divided by
  * the float at 0x805EE504, otherwise the constant at 0x805F29A4; either way multiplied by the float
