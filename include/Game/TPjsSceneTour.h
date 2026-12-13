@@ -25,7 +25,10 @@ CHECK_SIZEOF(UnkMotionRequest_8003DA58, 0x10);
  * descriptions come from the bodies. */
 class TPjsSceneTour {
   public:
-    /* Leaves the queue and the scene pointer empty; it does not store field_0x10. */
+    /* Leaves the queue and the scene pointer empty; it does not store field_0x10. Unchecked
+     * contract: fn_8003D7D8 (through fn_8003D914) reads field_0x10 and, when it is clear, the
+     * scene, so a tour made this way must not be updated; no caller of this constructor is
+     * known. */
     TPjsSceneTour();
     /* Takes the scene with an empty queue and sets field_0x10, so the scene counts as idle until
      * a motion is queued. */

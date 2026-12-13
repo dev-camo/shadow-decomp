@@ -28,9 +28,8 @@ CHECK_SIZEOF(UnkMotionRequest_8003E388, 0x2C);
 
 /* TPjsCsd (class name from RTTI): a CSD project with one named scene and a list of motions to
  * play on it one after another. The functions declared here are between 0x8003E388 and
- * 0x8004002C in the USA release, in a file that has no source yet; only what other files use is
- * declared, and the descriptions come from the bodies. The functions keep placeholder names; the
- * member names are inferred. */
+ * 0x8004002C in the USA release, in Game/TPjsCsd.cpp; the descriptions come from the bodies. The
+ * functions keep placeholder names; the member names are inferred. */
 class TPjsCsd {
   public:
     /* The first queued motion; fn_8003FA08 clears it and the constructor leaves it alone. */
@@ -58,10 +57,13 @@ class TPjsCsd {
      * or 1). */
     bool fn_8003F938(const char *name, const char *textures);
     /* Appends a request for the motion of that name to the list (the type of flag is inferred
-     * from the byte store). */
+     * from the byte store). Unchecked contract: the allocation from fn_80049B90 is used without a
+     * null check, and motion is copied with strcpy into the 0x20-byte name, so it must be shorter
+     * than 0x20 bytes. */
     void fn_8003E388(const char *motion, bool flag);
     /* Appends a request for the motion with that index to the list: the request's name is empty
-     * and index holds the index (the parameter types are inferred from the stores). */
+     * and index holds the index (the parameter types are inferred from the stores). The
+     * allocation from fn_80049B90 is used without a null check. */
     void fn_8003E414(s32 index, bool flag);
     /* Starts the first queued motion: selects it on the scene named m_sceneName, creating the
      * scene with that motion when the project does not have it. When the scene exists after
