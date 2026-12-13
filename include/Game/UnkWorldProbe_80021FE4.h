@@ -62,6 +62,30 @@ struct UnkProbeHitPart_8001E9E8 {
     UnkProbeHitPart_8001E9E8(const Fn8040Vector3 &point, const Fn8040Vector3 &normal, int arg2,
                              int arg3, int arg4, const Fn8040Vector3 &arg5, float arg6, float arg7);
 
+    /* Accessors of the vectors at 0x0, 0x14 and 0x20 and the float at 0xC (placeholder names). The
+     * range files call them out of line; the copies they use are kept in RangeBox's object (USA
+     * (GUPE8P) 0x8002B29C, 0x8002B278, 0x8002B24C and 0x8002B270). */
+    void fn_8002B29C(const Fn8040Vector3 &vector) {
+        field_0x0 = vector;
+    }
+    void fn_8002B278(const Fn8040Vector3 &vector) {
+        field_0x14 = vector;
+    }
+    void fn_8002B24C(const Fn8040Vector3 &vector) {
+        field_0x20 = vector;
+    }
+    /* Matching workaround: fn_8002B270 reads the float through a second inline accessor. Its
+     * copy is 8 bytes (lfs f1,0xC(r3); blr), yet the range files call it out of line (ten calls
+     * in RangeBox, more in the unit at 0x8002DC88), which this compiler does with a one-line
+     * inline function only when its body calls another inline function. The original inner
+     * function is not identified; revisit if a sub-object or accessor for 0x0-0xF turns up. */
+    float GetField0xC() {
+        return field_0xC;
+    }
+    float fn_8002B270() {
+        return GetField0xC();
+    }
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ float field_0xC;
     /* While this is negative, fn_8026EF38 adds the hit's vector at 0x20 times its negation; when

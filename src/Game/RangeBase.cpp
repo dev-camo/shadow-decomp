@@ -31,7 +31,7 @@ RangeBase::RangeBase(s32 arg0, const Fn8040Vector3 &vector, u32 flags, u32 arg3,
 RangeBase::~RangeBase() {}
 
 void RangeBase::UnkSlot21() {
-    /* The bits for the x, y and z components of slot 2's vector. */
+    /* The bits for the x, y and z angles of slot 2's rotation. */
     static const u8 axisBits[3] = {2, 4, 8};
 
     const Fn8040Vector3 &vector = UnkSlot1();
@@ -41,7 +41,7 @@ void RangeBase::UnkSlot21() {
         field_0x18 = 1;
     }
 
-    const Fn8040Vector3 *axes = UnkSlot2();
+    const UnkRotation3 *axes = UnkSlot2();
     if (0.0f != axes->x) {
         field_0x18 |= axisBits[0];
     }

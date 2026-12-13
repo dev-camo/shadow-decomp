@@ -179,10 +179,17 @@ Game/EffectManagerUSA.cpp:
 
 Game/RangeBase.cpp:
 	.text       start:0x80028C94 end:0x80029378
-	.rodata     start:0x804AB4C0 end:0x804AB4F4
+	.rodata     start:0x804AB4C0 end:0x804AB4E8
 	.data       start:0x8051D118 end:0x8051D178
 	.sdata      start:0x805E3CB8 end:0x805E3CC0
 	.sdata2     start:0x805F1FE0 end:0x805F1FF0
+
+Game/RangeBox.cpp:
+	.text       start:0x80029378 end:0x8002DC88
+	.rodata     start:0x804AB4E8 end:0x804AB548
+	.data       start:0x8051D178 end:0x8051D1F0
+	.sdata      start:0x805E3CC0 end:0x805E3CD8
+	.sdata2     start:0x805F1FF0 end:0x805F2000
 
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04

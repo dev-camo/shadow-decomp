@@ -36,25 +36,25 @@ class RangeTriangle : public RangeBase {
     /* Vertex index (0 to 2) converted with fn_800169F8 (0x80035F0C; behaviour from its body). */
     Fn8040Vector3 fn_80035F0C(int index);
 
-    virtual void UnkSlot0();
+    virtual UnkRotation3 UnkSlot0();
     virtual Fn8040Vector3 UnkSlot1();
-    virtual const Fn8040Vector3 *UnkSlot2();
+    virtual const UnkRotation3 *UnkSlot2();
     virtual void UnkSlot4(float *out0, float *out1, float *out2);
-    virtual void UnkSlot5();
-    virtual void UnkSlot6();
+    virtual void UnkSlot5(const Fn8040Vector3 *center);
+    virtual void UnkSlot6(const UnkRotation3 *rotation);
     virtual void UnkSlot7(const Fn8040Vector3 *vector);
-    virtual void UnkSlot8();
+    virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeTriangle();
     virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, const Fn8040Vector3 *motion,
+    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot16(RangeBase *other);
     virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
                            UnkProbeHitPart_8001E9E8 *otherInfo);
     virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2);
-    virtual void UnkSlot19();
+    virtual void UnkSlot19(const Fn8040Matrix34 *matrix);
     virtual void UnkSlot20();
 
     /* The pool's free-list links and whether the block came from the heap, as in

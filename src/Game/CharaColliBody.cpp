@@ -120,7 +120,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, const Fn8040Vector3 *motion,
+RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                                      UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                      void *context) {
     UnkSlot32();

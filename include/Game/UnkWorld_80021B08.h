@@ -244,6 +244,9 @@ void fn_800C76C0(UnkWorld_80021B08 *world, u32 count);
 bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius);
 /* Returns the vector as an Fn8040Vector3 (behaviour from its body). */
 Fn8040Vector3 fn_800169F8(const RwV3d *vector);
+/* Returns the vector as an RwV3d (behaviour from its body: it copies a zero template and stores
+ * the three components). */
+RwV3d fn_8001DFE8(const Fn8040Vector3 *vector);
 }
 
 #endif
