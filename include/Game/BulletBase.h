@@ -22,7 +22,7 @@ class UnkBulletMotion_80052390 {
     UnkBulletMotion_80052390(const Fn8040Vector3 &position, const Fn8040Vector3 &velocity,
                              const UnkRotation3 &rotation);
     UnkBulletMotion_80052390(const UnkBulletMotion_80052390 &other);
-    UnkBulletMotion_80052390 &operator=(const UnkBulletMotion_80052390 &other);
+    /* operator= is implicit (USA (GUPE8P) 0x8005246C). */
 
     /* 0x00 */ Fn8040Vector3 position;
     /* 0x0C */ Fn8040Vector3 velocity;
@@ -46,10 +46,10 @@ namespace Bullet {
  * (0x8005230C) and destructor (0x80052240) are out of line; the constructor copies field_0x34 of
  * the parameters to field_0x28 and the parameters' owner to m_owner, sets field_0x34 to 3 when
  * field_0x28 is 0 and to 6 otherwise, sets m_distance to 0 and passes the bullet to fn_80058B80
- * with the object that fn_800522A8 returns; the destructor passes it to fn_80058B5C with the same
- * object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual function). Member names are
- * inferred where they are not placeholders; the reference parameter of the constructor is
- * inferred. */
+ * with the object that UnkManagerSingleton_800522A8::Instance() returns; the destructor passes it
+ * to fn_80058B5C with the same object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual
+ * function). Member names are inferred where they are not placeholders; the reference parameter of
+ * the constructor is inferred. */
 class BulletBase {
   public:
     BulletBase(const UnkParams_80051D10 &params);

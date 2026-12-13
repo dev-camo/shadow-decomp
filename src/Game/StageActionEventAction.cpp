@@ -1,5 +1,6 @@
 /* StageAction::EventAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/BulletManagerTask.h"
 #include "Game/PlayerManage.h"
 #include "Game/StageAction.h"
 #include "Game/TPauseManager.h"
@@ -33,7 +34,7 @@ EventAction::EventAction() {
 
     s_soundMode = (fn_801723E0()->field_0x0 == 0) ? 1 : 0;
     fn_801D4E20(fn_80053164(), s_soundMode);
-    fn_80058B38(fn_800522A8());
+    fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(fn_80074194());
 
     UnkState_8016F0CC *sub = &fn_80079808()->field_0x70C;

@@ -159,7 +159,7 @@ class RestartAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), sets
      * lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, calls
-     * fn_80058B38(fn_800522A8()), and initializes m_state/m_timer = 0. */
+     * fn_80058B38(UnkManagerSingleton_800522A8::Instance()), and initializes m_state/m_timer = 0. */
     RestartAction();
     /* Unlocks stage action requests, restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, and resets
      * timer via fn_80336FE4(&lbl_8057D6A0.field_0x88). */
@@ -399,8 +399,6 @@ CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x14, 0x14);
 CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x29, 0x29);
 
 extern "C" {
-/* Lazily initializes and returns the static manager pointer (USA 0x800522A8). */
-UnkManager_800522A8 *fn_800522A8(void);
 /* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
  * (GUPE8P) 0x80058B38; requires manager to be non-null). */
 void fn_80058B38(UnkManager_800522A8 *manager);

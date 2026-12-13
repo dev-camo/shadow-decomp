@@ -1,5 +1,6 @@
 /* StageAction::FlashbackAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/BulletManagerTask.h"
 #include "Game/PlayerManage.h"
 #include "Game/StageAction.h"
 #include "Game/StageManager.h"
@@ -28,7 +29,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     }
 
     fn_801D4E78(fn_80053164());
-    fn_80058B38(fn_800522A8());
+    fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(fn_80074194());
     UnkManager_80109D64 *msg = fn_80109D64();
     msg->field_0x2C = 1;
