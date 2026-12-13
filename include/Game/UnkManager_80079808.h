@@ -119,6 +119,12 @@ s32 fn_8016EEC8(const UnkEntry_80178B5C *entry);
 s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
 /* Sets the entry's word at 0x18 (behaviour from its body). */
 void fn_8016EED8(UnkEntry_80178B5C *entry, int value);
+/* Set the entry's words at 0xC (fn_8016EEF0), 0x8 (fn_8016EEF8), 0x4 (fn_8016EF00), and 0x0
+ * (fn_8016EF08) (behaviour from their bodies; entry must be non-null, unchecked). */
+void fn_8016EEF0(UnkEntry_80178B5C *entry, int value);
+void fn_8016EEF8(UnkEntry_80178B5C *entry, int value);
+void fn_8016EF00(UnkEntry_80178B5C *entry, int value);
+void fn_8016EF08(UnkEntry_80178B5C *entry, int value);
 /* Set the floats at 0x48 (fn_8016F66C) and 0x44 (fn_8016F674) of an entry when passed
  * &entry->field_0x44 (behaviour from their bodies). */
 void fn_8016F66C(float *meter, float value);

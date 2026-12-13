@@ -7,7 +7,12 @@
 #include "layout_check.h"
 
 class CharInfo;
+class PickupCharInfo;
 class Target;
+
+namespace Vehicle {
+class TVehicleBase;
+}
 
 /* Commands that the player's controls (Player::Control) and its controller (Player::Controller)
  * send to their own player; the commands that gadgets send are in Game/PlayerCommands.h. Class
@@ -102,6 +107,247 @@ class CancelUseWeaponCommand : public PlayerCommand {
     CancelUseWeaponCommand(int arg1) : PlayerCommand(0x116, arg1) {}
 };
 CHECK_SIZEOF(CancelUseWeaponCommand, 0x14);
+
+/* Player::StartAttackCommand (id 0x102; class name from RTTI of vtable 0x8052154C in USA
+ * (GUPE8P)). The destructor (0x8009DB58) and handler (0x8009C9F0) are defined elsewhere; the
+ * inline constructor's kept copy is at 0x8006ED90. */
+class StartAttackCommand : public PlayerCommand {
+  public:
+    StartAttackCommand(int arg1) : PlayerCommand(0x102, arg1) {}
+    virtual ~StartAttackCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C9F0 */
+};
+CHECK_SIZEOF(StartAttackCommand, 0x14);
+
+/* Player::EndAttackCommand (id 0x103; class name from RTTI of vtable 0x80521520). The destructor
+ * (0x8009DAFC) and handler (0x8009C9E0) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A21A4. */
+class EndAttackCommand : public PlayerCommand {
+  public:
+    EndAttackCommand(int arg1) : PlayerCommand(0x103, arg1) {}
+    virtual ~EndAttackCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C9E0 */
+};
+CHECK_SIZEOF(EndAttackCommand, 0x14);
+
+/* Player::EndJumpCommand (id 0x105; class name from RTTI of vtable 0x8051FD28). The inline
+ * constructor's kept copy is at 0x8006FED8 and the implicit destructor's copy is at 0x80070404. */
+class EndJumpCommand : public PlayerCommand {
+  public:
+    EndJumpCommand(int arg1) : PlayerCommand(0x105, arg1) {}
+};
+CHECK_SIZEOF(EndJumpCommand, 0x14);
+
+/* Player::EndActionCommand (id 0x107; class name from RTTI of vtable 0x8052149C). The destructor
+ * (0x8009D9E8) and handler (0x8009C7BC) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A2160. */
+class EndActionCommand : public PlayerCommand {
+  public:
+    EndActionCommand(int arg1) : PlayerCommand(0x107, arg1) {}
+    virtual ~EndActionCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C7BC */
+};
+CHECK_SIZEOF(EndActionCommand, 0x14);
+
+/* Player::JumpDashCommand (id 0x108; class name from RTTI of vtable 0x805217B8). Its inline
+ * constructor (0x800A10C0), implicit destructor (0x800A24C8), and vtable are in
+ * PlayerControlUserInput.cpp. */
+class JumpDashCommand : public PlayerCommand {
+  public:
+    JumpDashCommand(int arg1) : PlayerCommand(0x108, arg1) {}
+};
+CHECK_SIZEOF(JumpDashCommand, 0x14);
+
+/* Player::SlidingCommand (id 0x109; class name from RTTI of vtable 0x80521470). The destructor
+ * (0x8009D98C) and handler (0x8009C714) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A1148. */
+class SlidingCommand : public PlayerCommand {
+  public:
+    SlidingCommand(int arg1) : PlayerCommand(0x109, arg1) {}
+    virtual ~SlidingCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C714 */
+};
+CHECK_SIZEOF(SlidingCommand, 0x14);
+
+/* Player::HomingAttackCommand (id 0x10A; class name from RTTI of vtable 0x80521444). The
+ * destructor (0x8009D920) and handler (0x8009C59C) are defined elsewhere; the inline
+ * constructor's kept copy is at 0x8006FE88. Member name inferred. */
+class HomingAttackCommand : public PlayerCommand {
+  public:
+    HomingAttackCommand(const boost::weak_ptr<Target> &target, int arg1)
+        : PlayerCommand(0x10A, arg1), m_target(target) {}
+    virtual ~HomingAttackCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C59C */
+
+    /* 0x14 */ boost::weak_ptr<Target> m_target;
+};
+CHECK_SIZEOF(HomingAttackCommand, 0x1C);
+
+/* Player::SpinDashCommand (id 0x10E; class name from RTTI of vtable 0x80521394). The destructor
+ * (0x8009D790) and handler (0x8009C2E4) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A1104. */
+class SpinDashCommand : public PlayerCommand {
+  public:
+    SpinDashCommand(int arg1) : PlayerCommand(0x10E, arg1) {}
+    virtual ~SpinDashCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C2E4 */
+};
+CHECK_SIZEOF(SpinDashCommand, 0x14);
+
+/* Player::DarkSpinCommand (id 0x10F; class name from RTTI of vtable 0x80521368). The destructor
+ * (0x8009D724) and handler (0x8009C184) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A11D0. Member name inferred. */
+class DarkSpinCommand : public PlayerCommand {
+  public:
+    DarkSpinCommand(const UnkHandle_800ABCE8 &handle, int arg1)
+        : PlayerCommand(0x10F, arg1), m_handle(handle) {}
+    virtual ~DarkSpinCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C184 */
+
+    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
+};
+CHECK_SIZEOF(DarkSpinCommand, 0x1C);
+
+/* Player::LightDashCommand (id 0x110; class name from RTTI of vtable 0x8052133C). The destructor
+ * (0x8009D6C8) and handler (0x8009C0DC) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A118C. */
+class LightDashCommand : public PlayerCommand {
+  public:
+    LightDashCommand(int arg1) : PlayerCommand(0x110, arg1) {}
+    virtual ~LightDashCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C0DC */
+};
+CHECK_SIZEOF(LightDashCommand, 0x14);
+
+/* Player::ChaosBlastCommand (id 0x113; class name from RTTI of vtable 0x805212B8). The destructor
+ * (0x8009D588) and handler (0x8009BCD8) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A12F8. */
+class ChaosBlastCommand : public PlayerCommand {
+  public:
+    ChaosBlastCommand(int arg1) : PlayerCommand(0x113, arg1) {}
+    virtual ~ChaosBlastCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BCD8 */
+};
+CHECK_SIZEOF(ChaosBlastCommand, 0x14);
+
+/* Player::ChaosControlCommand (id 0x114; class name from RTTI of vtable 0x8052128C). The
+ * destructor (0x8009D52C) and handler (0x8009BC30) are defined elsewhere; the inline
+ * constructor's kept copy is at 0x800A12B4. */
+class ChaosControlCommand : public PlayerCommand {
+  public:
+    ChaosControlCommand(int arg1) : PlayerCommand(0x114, arg1) {}
+    virtual ~ChaosControlCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BC30 */
+};
+CHECK_SIZEOF(ChaosControlCommand, 0x14);
+
+/* Player::StartUseWeaponCommand (id 0x115; class name from RTTI of vtable 0x80521760). Its inline
+ * constructor (0x800A1380), implicit destructor (0x800A2410), and vtable are in
+ * PlayerControlUserInput.cpp. */
+class StartUseWeaponCommand : public PlayerCommand {
+  public:
+    StartUseWeaponCommand(int arg1) : PlayerCommand(0x115, arg1) {}
+};
+CHECK_SIZEOF(StartUseWeaponCommand, 0x14);
+
+/* Player::EndUseWeaponCommand (id 0x117; class name from RTTI of vtable 0x8052178C). Its inline
+ * constructor (0x800A133C), implicit destructor (0x800A246C), and vtable are in
+ * PlayerControlUserInput.cpp. */
+class EndUseWeaponCommand : public PlayerCommand {
+  public:
+    EndUseWeaponCommand(int arg1) : PlayerCommand(0x117, arg1) {}
+};
+CHECK_SIZEOF(EndUseWeaponCommand, 0x14);
+
+/* Player::PickupWeaponCommand (id 0x118; class name from RTTI of vtable 0x80521260). The
+ * destructor (0x8009D4C0) and handler (0x8009B9CC) are defined elsewhere; the inline
+ * constructor's kept copy is at 0x800A0F78. Member name inferred. */
+class PickupWeaponCommand : public PlayerCommand {
+  public:
+    PickupWeaponCommand(const boost::weak_ptr<CharInfo> &weapon, int arg1)
+        : PlayerCommand(0x118, arg1), m_weapon(weapon) {}
+    virtual ~PickupWeaponCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B9CC */
+
+    /* 0x14 */ boost::weak_ptr<CharInfo> m_weapon;
+};
+CHECK_SIZEOF(PickupWeaponCommand, 0x1C);
+
+/* Player::CastWeaponCommand (id 0x119; class name from RTTI of vtable 0x80521234). The destructor
+ * (0x8009D464) and handler (0x8009B810) are defined elsewhere; the inline constructor's kept copy
+ * is at 0x800A1270. */
+class CastWeaponCommand : public PlayerCommand {
+  public:
+    CastWeaponCommand(int arg1) : PlayerCommand(0x119, arg1) {}
+    virtual ~CastWeaponCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B810 */
+};
+CHECK_SIZEOF(CastWeaponCommand, 0x14);
+
+/* Player::ApproachControlCommand (id 0x11C; class name from RTTI of vtable 0x805211B0). The
+ * destructor (0x8009D340) and handler (0x8009B360) are defined elsewhere; the inline
+ * constructor's kept copy is at 0x800A1064. Member names inferred. */
+class ApproachControlCommand : public PlayerCommand {
+  public:
+    ApproachControlCommand(int mode, const boost::weak_ptr<Target> &target, int arg2)
+        : PlayerCommand(0x11C, arg2), m_mode(mode), m_target(target) {}
+    virtual ~ApproachControlCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B360 */
+
+    /* 0x14 */ int m_mode;
+    /* 0x18 */ boost::weak_ptr<Target> m_target;
+};
+CHECK_SIZEOF(ApproachControlCommand, 0x20);
+
+/* Player::ThrowCommand (id 0x11E; class name from RTTI of vtable 0x80521158; distinct from global
+ * ThrowCommand id 0x13 in Game/PlayerCommands.h). The destructor (0x8009D268) and handler
+ * (0x8009B0A0) are defined elsewhere; the inline constructor's kept copy is at 0x800A1220. Member
+ * name inferred. */
+class ThrowCommand : public PlayerCommand {
+  public:
+    ThrowCommand(const boost::weak_ptr<PickupCharInfo> &pickup, int arg1)
+        : PlayerCommand(0x11E, arg1), m_pickup(pickup) {}
+    virtual ~ThrowCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B0A0 */
+
+    /* 0x14 */ boost::weak_ptr<PickupCharInfo> m_pickup;
+};
+CHECK_SIZEOF(ThrowCommand, 0x1C);
+
+/* Player::GetOnVehicleCommand (id 0x123; class name from RTTI of vtable 0x805210A8). Its
+ * constructor (0x8009AC80), destructor (0x8009AC14), and handler (0x8009AA74) are defined
+ * elsewhere. Member name inferred. */
+class GetOnVehicleCommand : public PlayerCommand {
+  public:
+    GetOnVehicleCommand(const boost::weak_ptr<Vehicle::TVehicleBase> &vehicle, int arg1);
+    virtual ~GetOnVehicleCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009AA74 */
+
+    /* 0x14 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
+};
+CHECK_SIZEOF(GetOnVehicleCommand, 0x1C);
+
+/* Player::StartParallelMoveCommand (id 0x124; class name from RTTI of vtable 0x8052107C). The
+ * destructor (0x8009D0E8) and handler (0x8009A9F4) are defined elsewhere; the inline
+ * constructor's kept copy is at 0x800A222C. */
+class StartParallelMoveCommand : public PlayerCommand {
+  public:
+    StartParallelMoveCommand(int arg1) : PlayerCommand(0x124, arg1) {}
+    virtual ~StartParallelMoveCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A9F4 */
+};
+CHECK_SIZEOF(StartParallelMoveCommand, 0x14);
+
+/* Player::EndParallelMoveCommand (id 0x125; class name from RTTI of vtable 0x80521050). The
+ * destructor (0x8009D08C) and handler (0x8009A974) are defined elsewhere; the inline
+ * constructor's kept copy is at 0x800A21E8. */
+class EndParallelMoveCommand : public PlayerCommand {
+  public:
+    EndParallelMoveCommand(int arg1) : PlayerCommand(0x125, arg1) {}
+    virtual ~EndParallelMoveCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A974 */
+};
+CHECK_SIZEOF(EndParallelMoveCommand, 0x14);
 
 } // namespace Player
 
