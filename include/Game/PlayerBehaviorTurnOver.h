@@ -17,7 +17,9 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsTurnOver (class name from RTTI at 0x804B0FAC in USA (GUPE8P),
  * with Player::Behavior::InitializeArgs as its only base): the arguments for TurnOver (id 0xB),
- * 0x10 bytes. Holds a weak_ptr to the Target to turn over at 0x8. Member name is inferred. */
+ * 0x10 bytes. Holds a weak_ptr to the Target to turn over at 0x8. Constructor and destructor are
+ * kept out of line in the unit of USA (GUPE8P) 0x8009AF40 (0x8009B04C and 0x8009AFDC, inferred
+ * from that caller). Member name is inferred. */
 class InitializeArgsTurnOver : public InitializeArgs {
   public:
     InitializeArgsTurnOver(const boost::weak_ptr<Target> &target);
