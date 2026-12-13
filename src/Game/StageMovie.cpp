@@ -180,7 +180,7 @@ void StageMovie::Draw(RednerDrawArgs & /* args */) {
     if (lbl_805EE0B0 != 0) {
         fn_80036570(0, 0, 1.0f, 1.0f);
         if (lbl_805EE0B0 != 0) {
-            m_curFrame = lbl_805EE0B0->m_frmid;
+            m_curFrame = lbl_805EE0B0->m_frame.frmid;
             m_subtitles->Update(m_prevFrame, m_curFrame);
             m_prevFrame = m_curFrame;
         }
