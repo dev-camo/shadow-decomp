@@ -5,7 +5,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/TPauseManager.h"
 #include "Game/UnkObject_801AC1B4.h"
-#include "Game/UnkSceneMotions_8003DD20.h"
+#include "Game/TPjsSceneTour.h"
 #include "layout_check.h"
 
 /* folderStoryRoute (class name from RTTI: the type records of
@@ -38,9 +38,9 @@ class folderStoryRoute {
      * fn_800BADF0 queues around each change). */
     /* 0x000 */ int m_state;
     /* 0x004 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/StoryRoute" */
-    /* 0x008 */ UnkSceneMotions_8003DD20 m_storyRoute;            /* "StoryRoute" */
-    /* 0x01C */ UnkSceneMotions_8003DD20 m_iconsBG;               /* "SRIconsBG" */
-    /* 0x030 */ UnkSceneMotions_8003DD20 m_icons;                 /* "SRIcons" */
+    /* 0x008 */ TPjsSceneTour m_storyRoute;                       /* "StoryRoute" */
+    /* 0x01C */ TPjsSceneTour m_iconsBG;                          /* "SRIconsBG" */
+    /* 0x030 */ TPjsSceneTour m_icons;                            /* "SRIcons" */
     /* The value of field_0x30 of the object of fn_800BADE8 that the folder last acted on, and
      * the copy of its field_0x34 that the constructor takes (nothing in this file reads the
      * copy). */

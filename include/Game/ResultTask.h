@@ -4,7 +4,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/TGiNumberDisplay.h"
 #include "Game/Task.h"
-#include "Game/UnkSceneMotions_8003DD20.h"
+#include "Game/TPjsSceneTour.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -58,8 +58,8 @@ class ResultTask : public Task {
     void ComputeTotal();
 
     /* 0x28 */ Chao::CSD::CProject m_project;
-    /* 0x74 */ UnkSceneMotions_8003DD20 m_main;
-    /* 0x88 */ UnkSceneMotions_8003DD20 m_rank;
+    /* 0x74 */ TPjsSceneTour m_main;
+    /* 0x88 */ TPjsSceneTour m_rank;
     /* 0x9C */ s32 m_type;
     /* 0 while the project loads (and for good when the request was not queued), 1 once loaded, 2
      * while the lines appear, 3 after the rank, 4 while it waits, 5 when done, 7 when the request

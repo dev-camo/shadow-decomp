@@ -1,19 +1,22 @@
-#ifndef GAME_UNKSCENEMOTIONS_8003DD20_H
-#define GAME_UNKSCENEMOTIONS_8003DD20_H
+#ifndef GAME_TPJSSCENETOUR_H
+#define GAME_TPJSSCENETOUR_H
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmScene.h"
 #include "layout_check.h"
 
-/* A CSD scene with a queue of motions to play on it one after another (placeholder name; the
- * original class name is unknown). Its functions are between 0x8003CBEC and 0x8003DD58 in the USA
- * release, in a file that has no source yet; only what the pause screen's folder classes use is
- * declared, and the descriptions come from the bodies. The functions keep placeholder names. */
-class UnkSceneMotions_8003DD20 {
+/* TPjsSceneTour: a CSD scene with a queue of motions to play on it one after another. The class
+ * name comes from RTTI: the boost::shared_ptr control block whose RTTI names
+ * sp_counted_base_impl<TPjsSceneTour *, boost::checked_deleter<TPjsSceneTour>> (vtable at USA
+ * (GUPE8P) 0x8051CF70) deletes it through this class's destructor (fn_8003D328 calls
+ * 0x8003D34C). Its functions are between 0x8003CBEC and 0x8003DD58 in the USA release, in a file
+ * that has no source yet; only what the pause screen's folder classes use is declared, and the
+ * descriptions come from the bodies. The functions keep placeholder names. */
+class TPjsSceneTour {
   public:
     /* Leaves the queue and the scene pointer empty; it does not store field_0x10. */
-    UnkSceneMotions_8003DD20();
-    ~UnkSceneMotions_8003DD20();
+    TPjsSceneTour();
+    ~TPjsSceneTour();
 
     /* Returns a pointer to the scene. */
     Chao::CSD::RCPtr<Chao::CSD::CScene> fn_8003CBEC();
@@ -42,8 +45,8 @@ class UnkSceneMotions_8003DD20 {
   private:
     /* Reconstruction safeguards: the object owns its queue and the native copy contract is
      * unknown, so copying and assignment are declared private and left undefined. */
-    UnkSceneMotions_8003DD20(const UnkSceneMotions_8003DD20 &);
-    UnkSceneMotions_8003DD20 &operator=(const UnkSceneMotions_8003DD20 &);
+    TPjsSceneTour(const TPjsSceneTour &);
+    TPjsSceneTour &operator=(const TPjsSceneTour &);
 
     /* The queue: fn_8003DB1C takes the word at 0x8 as the start of 0x10-byte records (a string
      * and the mode) and the word at 0x4 as their count. Its type is not recovered. */
@@ -53,6 +56,6 @@ class UnkSceneMotions_8003DD20 {
      * set the current motion counts as over. */
     /* 0x10 */ bool field_0x10;
 };
-CHECK_SIZEOF(UnkSceneMotions_8003DD20, 0x14);
+CHECK_SIZEOF(TPjsSceneTour, 0x14);
 
 #endif

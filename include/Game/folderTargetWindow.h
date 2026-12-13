@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
 #include "Game/TGiNumberDisplay.h"
-#include "Game/UnkSceneMotions_8003DD20.h"
+#include "Game/TPjsSceneTour.h"
 #include "layout_check.h"
 
 /* folderTargetWindow (class name from RTTI: the type records of
@@ -21,7 +21,7 @@ class folderTargetWindow {
     ~folderTargetWindow();
 
     /* TGiPause's update calls it and ignores the result. Updates the two windows' states, then
-     * calls fn_8003D914(false) on each window's UnkSceneMotions_8003DD20 and returns whether
+     * calls fn_8003D914(false) on each window's TPjsSceneTour and returns whether
      * either call returned true. That call updates the window's CSD scene while a motion is
      * playing or when it starts a queued one, and leaves the scene alone when the current motion
      * is over and nothing is queued. */
@@ -57,7 +57,7 @@ class folderTargetWindow {
          * the mission does not exist. ResetWindows leaves it unset in matching builds and
          * sets it to false in portable builds. */
         /* 0x05 */ bool field_0x5;
-        /* 0x08 */ UnkSceneMotions_8003DD20 scene;
+        /* 0x08 */ TPjsSceneTour scene;
     };
 
     /* 0x000 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/TargetWindow" */
