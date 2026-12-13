@@ -232,6 +232,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * is unknown and the signatures are inferred from the implementations and callers noted. */
 class PlayerBase : public PlayerObject {
   public:
+    PlayerBase(int arg0, int character, const char *name);
     virtual ~PlayerBase();
     /* 0x800798E8: also stores the argument at 0x54, then passes it on to the object at 0x254. */
     virtual void fn_8007A4CC(int arg0);

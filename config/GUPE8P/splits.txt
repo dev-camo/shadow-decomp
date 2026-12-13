@@ -225,6 +225,12 @@ Game/WeaponStickBase.cpp:
 	.sbss       start:0x805EE2D0 end:0x805EE2E8
 	.sdata2     start:0x805F2208 end:0x805F2230
 
+Game/Player.cpp:
+	.text       start:0x80076CFC end:0x80077360
+	.rodata     start:0x804AF4B8 end:0x804AF500
+	.data       start:0x80520070 end:0x80520100
+	.sdata      start:0x805E4048 end:0x805E4068
+
 Game/PlayerActingInput.cpp:
 	.text       start:0x80077360 end:0x800778B8
 	.rodata     start:0x804AF500 end:0x804AF548
