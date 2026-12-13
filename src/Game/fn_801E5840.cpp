@@ -81,6 +81,7 @@
 #include "Game/WaitInitialize.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_801A1FA0.h"
+#include "Game/fn_801B982C.h"
 #include "Game/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -188,7 +189,6 @@ void fn_8009B6A0(void);
 void fn_8016F990(void);
 void fn_80170234(void);
 void fn_801702E4(void);
-void fn_801B8828(void);
 void fn_802BEB90(void);
 }
 
@@ -223,7 +223,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
     fn_80170D8C();
     fn_8016A4C8();
-    fn_801B8828();
+    UnkCarResources::Instance();
     UnkRenderManagerSingleton_800289B0::Instance();
     Singleton<UnkLightColliManager_801EEA70,
               CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
@@ -312,7 +312,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     fn_8006D6A8();
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();
-    fn_801B8828();
+    UnkCarResources::Instance();
     fn_800522A8();
 }
 

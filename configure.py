@@ -1533,14 +1533,14 @@ config.libs = [
             # vector destructor and its __alloc, __data and __cap copies here. The original
             # puts those four first. After adjusting the branches and function addresses for
             # that order, 459 of the 1,557 words differ by position in each region.
-            # The candidate defines 89 extra functions in USA (0x1720 bytes) and 88 in Japan
-            # and PAL (0x16BC). Two are local std::swap instances. The rest are weak copies of
+            # The candidate defines 105 extra functions in USA (0x1D94 bytes) and 104 in Japan
+            # and PAL (0x1D30). Two are local std::swap instances. The rest are weak copies of
             # singleton accessors, creators, constructors, destructors and container and smart
             # pointer helpers. They include the character table accessor kept in Tornado, the
-            # switch counter accessor kept in CandleStick and the four accessors kept in
-            # ResourceOneFile.
-            # The extra .bss storage totals 0x3F64 bytes in USA and 0x3F10 in Japan and PAL.
-            # The named .sbss objects occupy 0xDF bytes here and 0x55 in the original. The
+            # switch counter accessor kept in CandleStick, the four accessors kept in
+            # ResourceOneFile and the car resources accessor kept in TVehicleCar.
+            # The extra .bss storage totals 0x4474 bytes in USA and 0x4420 in Japan and PAL.
+            # The named .sbss objects occupy 0x110 bytes here and 0x55 in the original. The
             # helpers also add three strings in .rodata (0x57 bytes), the sp_counted_base vtable
             # in .data (0x18) and its RTTI in .sdata (0x8). Normal builds link the original.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
