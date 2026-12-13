@@ -2,11 +2,11 @@
 #define GAME_PLAYERBASE_H
 
 #include "Game/CharInfo.h"
+#include "Game/CharaColliMoveArgs.h"
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
-#include "boost/scoped_ptr.hpp"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -24,6 +24,7 @@ class CharCommandUnit;
 
 class Target;
 class UnkPlayerOptions_800AAF64;
+class UnkCharaColliMove_800940D0;
 
 namespace SonicteamUSA {
 namespace System {
@@ -221,9 +222,9 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14), the vectors at
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
  * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
- * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the flags at 0x214, the owner at 0x218
- * at 0x218 (boost::scoped_ptr<UnkObject_80079F8C>), the command unit at 0x21C, the weak pointer at 0x260, the tasks at 0x268
- * and 0x26C and the pointers
+ * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the flags at 0x214, the owned
+ * UnkObject_80079F8C at 0x218 (a boost::scoped_ptr), the command unit at 0x21C, the weak pointer
+ * at 0x260, the tasks at 0x268 and 0x26C and the pointers
  * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
  * Player::PlayerMotion), 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C
  * (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see
@@ -361,7 +362,7 @@ class PlayerBase : public PlayerObject {
     /* The constructor clears it. Player::Controller's constructor stores the new task here
      * (0x8009ED98). */
     /* 0x224 */ Controller *field_0x224;
-    /* 0x228 */ void *field_0x228;
+    /* 0x228 */ UnkCharaColliMove_800940D0 *field_0x228;
     /* May be null. The Player::Executer task stores itself here when it is constructed and clears
      * it when it is destroyed. The command handlers of Player::ExternalOption and
      * Player::InternalOption pass a command of type 0x1C to its fn_800A78FC. */
@@ -507,15 +508,17 @@ CHECK_SIZEOF(UnkPlayerHistory_800A83D0, 0x20);
 /* Returns the record index places before the newest one in the ring that the pointer at 0x250 of
  * player refers to (behaviour inferred). fn_800A82C8 subtracts index from the ring's newest index
  * and adds 120 (0x78) once if the result is negative, so only indices 0 to 119 are supported; the
- * ELEC_BAR gadget passes 0 and 1. */
+ * ELEC_BAR gadget passes 0 and 1. player and player->field_0x250 (created by fn_80079AB0, not the
+ * constructor) must be non-null (unchecked). */
 extern "C" UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int index);
 
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
  * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
-/* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls fn_80078C2C on
- * the address 0x4 bytes into the command unit that field_0x21C holds (0x80078C0C-14). Behaviour
- * inferred. */
+/* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls
+ * UnkCharCommandCallback_801DA7C0::Clear on the address 0x4 bytes into the command unit that
+ * field_0x21C holds (0x80078C0C-14). Behaviour inferred. player and player->field_0x21C must be
+ * non-null (unchecked). */
 extern "C" void fn_80078B54(Player::PlayerBase *player);
 /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
  * to the player's fn_801DC980 virtual function (behaviour inferred). */
@@ -619,7 +622,8 @@ void fn_80095AF4(UnkObject_80095BD4 *object);
 extern "C" {
 /* Returns the object that the owner at 0x218 of player holds. */
 UnkObject_80079F8C *fn_8006F8D0(Player::PlayerBase *player);
-/* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280 of player. */
+/* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280 of player.
+ * player must be non-null and index must be 0 or 1 (unchecked). */
 void fn_80078F2C(Player::PlayerBase *player, int index, bool add);
 /* Add 1 to (add true) or subtract 1 from the counter at 0x84 (fn_80079334) or 0x80 (fn_8007939C)
  * of player, then set bit 0x3F (fn_80079334) or 0x17 (fn_8007939C) of the bit set at 0xA8 while
@@ -679,7 +683,8 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
  * returns and the parameter types are inferred; the behaviour comes from their bodies). */
 extern "C" {
 /* Pass the history ring at 0x250 of player to its fn_800A82E8 (fn_80078D10) and fn_800A82EC
- * (fn_80078D34). */
+ * (fn_80078D34). player and player->field_0x250 (created by fn_80079AB0, not the constructor) must
+ * be non-null (unchecked). */
 void fn_80078D10(Player::PlayerBase *player);
 void fn_80078D34(Player::PlayerBase *player);
 /* Returns fn_800940D0(player->field_0x228) when player->field_0x228 is non-null, otherwise a copy
@@ -700,7 +705,8 @@ void fn_80078E2C(Player::PlayerBase *player);
  * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and
  * otherwise the float at 0x288 or 0x28C. */
 void fn_80078E84(Player::PlayerBase *player);
-/* Stores value in the float at 0x288 + 4 * index of player. */
+/* Stores value in the float at 0x288 + 4 * index of player. player must be non-null and index must
+ * be 0 or 1 (unchecked). */
 void fn_80078F1C(Player::PlayerBase *player, int index, float value);
 /* Raises player->field_0x27C to duration when duration >= player->field_0x27C, and sets bit 0x18
  * of player->field_0xA8 when player->field_0x27C > 0.0f. player must be non-null (unchecked). */
@@ -753,12 +759,13 @@ void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */
 void fn_80094070(void);
 /* Collision-move helpers on PlayerBase::field_0x228 (USA (GUPE8P) 0x800940D0..0x800949E4). */
-Fn8040Vector3 fn_800940D0(void *colliMove);
-Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_800940F8(void *colliMove);
-void fn_80094104(void *colliMove);
-void fn_8009414C(void *colliMove, const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
-void fn_800946BC(void *colliMove);
-void fn_800949E4(void *colliMove, const void *callback);
+Fn8040Vector3 fn_800940D0(UnkCharaColliMove_800940D0 *colliMove);
+Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_800940F8(UnkCharaColliMove_800940D0 *colliMove);
+void fn_80094104(UnkCharaColliMove_800940D0 *colliMove);
+void fn_8009414C(UnkCharaColliMove_800940D0 *colliMove,
+                 const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
+void fn_800946BC(UnkCharaColliMove_800940D0 *colliMove);
+void fn_800949E4(UnkCharaColliMove_800940D0 *colliMove, const CharaColliMoveCallback *callback);
 /* Remaining PlayerBase helpers defined in Game/PlayerBase.cpp (USA (GUPE8P)
  * 0x80078FEC..0x80079508). */
 void fn_80078FEC(Player::PlayerBase *player);
