@@ -15,15 +15,13 @@ class PathCtrl;
 } // namespace SonicteamUSA
 
 namespace Player {
+class PathImpl;
 class PlayerBase;
 } // namespace Player
 
-/* What a handle wraps (placeholder name). */
-class UnkHandleTarget_800768D8;
-
-/* The handle that a command holds (placeholder name): a shared pointer in a class of its own. The
- * compiler-generated copy constructor is the function at 0x800811AC in USA (GUPE8P), after its
- * first caller, fn_80081080 (call at 0x800810B4). */
+/* The handle that a command holds (placeholder name): a shared pointer to Player::PathImpl in a
+ * class of its own. The compiler-generated copy constructor is at 0x800811AC in USA (GUPE8P),
+ * after its first caller, fn_80081080 (call at 0x800810B4). */
 struct UnkHandle_800ABCE8 {
     /* Default-constructs the shared pointer (0x800ABD9C, out of line); the Player::Controller
      * file's state constructs its handle with it. */
@@ -37,7 +35,7 @@ struct UnkHandle_800ABCE8 {
      * link. */
     ~UnkHandle_800ABCE8();
 
-    /* 0x0 */ boost::shared_ptr<UnkHandleTarget_800768D8> m_ptr;
+    /* 0x0 */ boost::shared_ptr<Player::PathImpl> m_ptr;
 };
 CHECK_SIZEOF(UnkHandle_800ABCE8, 0x8);
 
@@ -64,7 +62,7 @@ extern "C" {
 bool fn_8007646C(const UnkHandle_800ABCE8 *handle);
 UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHandle_800ABCE8 &src);
 void fn_800ABAA4(UnkHandle_800ABCE8 *handle, bool flag);
-void fn_800ABAE8(UnkHandle_800ABCE8 *handle, Fn8040Vector3 *position, Fn8040Vector3 *forward,
+void fn_800ABAE8(const UnkHandle_800ABCE8 *handle, Fn8040Vector3 *position, Fn8040Vector3 *forward,
                  Fn8040Vector3 *up);
 bool fn_800ABB14(UnkHandle_800ABCE8 *handle, float distance);
 int fn_800ABB48(UnkHandle_800ABCE8 *handle);

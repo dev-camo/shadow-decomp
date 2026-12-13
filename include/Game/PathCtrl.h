@@ -2,7 +2,10 @@
 #define GAME_PATHCTRL_H
 
 #include "Game/fn_8040_vector_types.h"
+#include "boost/function.hpp"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
+#include <list>
 #include "layout_check.h"
 
 /* Two vectors copied by the original constructor at 0x8001C4B8; type name unknown. */
@@ -20,16 +23,63 @@ struct UnkPathData_8001DB08;
 namespace SonicteamUSA {
 namespace System {
 
+/* Path data record pointed to by PathCtrl::m_data (placeholder name; only field_0x0 flags word is
+ * read in PlayerPath.cpp). */
+struct UnkPathData_80016718 {
+    /* 0x0 */ u32 field_0x0;
+};
+
+/* SonicteamUSA::System::JointPathData (class name from RTTI in PlayerPath.cpp): element of the
+ * branch list passed to the branch callback. */
+struct JointPathData {
+    /* 0x00 */ UnkRotation3 rot;
+    /* 0x0C */ u8 field_0xC[0x18 - 0xC];
+};
+CHECK_SIZEOF(JointPathData, 0x18);
+
+/* SonicteamUSA::System::BranchCallBackParam (class name from RTTI in PlayerPath.cpp). */
+struct BranchCallBackParam {
+    /* 0x0 */ std::list<JointPathData> *joints;
+};
+
+/* A 12-byte holder of one boost::function1 (placeholder name; original type unknown). The wrapper
+ * is evidenced by its separate implicit destructor (USA (GUPE8P) 0x80018838) and copy-assignment
+ * (0x8001907C) alongside PathCtrl::SetBranchCallback's assignment from boost::function1
+ * (0x800AC16C), all forwarding to boost::function1 (0x80018884 / 0x800190AC). */
+struct UnkBranchCallback_80018838 {
+    typedef boost::function1<JointPathData *, BranchCallBackParam &> FunctionType;
+
+    UnkBranchCallback_80018838 &operator=(const FunctionType &f) {
+        function = f;
+        return *this;
+    }
+
+    /* 0x0 */ FunctionType function;
+};
+CHECK_SIZEOF(UnkBranchCallback_80018838, 0xC);
+
 /* SonicteamUSA::System::PathCtrl (class name from the RTTI strings of its shared pointer's counter
  * in the Coaster unit's .rodata, whose deleter calls the destructor at 0x80018770). The members are
- * not mapped: the constructor initialises the words at 0x8 to 0x54, and the callback of
- * ElecCircuitEntrance that holds one on its stack reserves 0x58 bytes for it. */
+ * partially mapped: m_data at 0x00, m_branchCallback at 0x44, total size 0x58 bytes. */
 class PathCtrl {
   public:
+    typedef UnkBranchCallback_80018838::FunctionType BranchCallback;
+
     PathCtrl();
     ~PathCtrl();
 
-    u8 field_0x0[0x58];
+    void SetBranchCallback(const BranchCallback &cb) {
+        m_branchCallback = cb;
+    }
+
+    u32 GetFlags() const {
+        return m_data.expired() ? 0 : m_data.lock()->field_0x0;
+    }
+
+    /* 0x00 */ boost::weak_ptr<UnkPathData_80016718> m_data;
+    /* 0x08 */ u8 field_0x8[0x44 - 0x8];
+    /* 0x44 */ UnkBranchCallback_80018838 m_branchCallback;
+    /* 0x50 */ u8 field_0x50[0x58 - 0x50];
 };
 CHECK_SIZEOF(PathCtrl, 0x58);
 
@@ -61,7 +111,7 @@ bool fn_8001C7B4(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtr
  * type of flag is inferred: it is passed unchanged as arg1 of fn_80018434 (after the path), which
  * tests only its low byte (clrlwi.), and the callers pass 0, 1 or a loaded byte. */
 bool fn_8001C91C(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path,
-                 s32 reversed, Fn8040Vector3 *position, float distance, UnkRotation3 *rotation,
+                 int reversed, Fn8040Vector3 *position, float distance, UnkRotation3 *rotation,
                  u8 flag);
 /* Sets up path from resource at position and rotation (behaviour inferred). Argument 4 is passed
  * to fn_8001E070 as its third argument, like CharInfo::field_0x30 (rotation order, inferred),
@@ -101,6 +151,17 @@ UnkRotation3 fn_80018434(SonicteamUSA::System::PathCtrl *path, u8 arg1, int arg2
 
 /* External two-vector record read by fn_8001DB08. */
 extern UnkBss_80570B50 lbl_80570B50;
+
+/* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
+bool fn_80017E2C(SonicteamUSA::System::PathCtrl *path);
+bool fn_80018030(SonicteamUSA::System::PathCtrl *path);
+void fn_80018FFC(SonicteamUSA::System::PathCtrl *dst, const SonicteamUSA::System::PathCtrl *src);
+std::list<SonicteamUSA::System::JointPathData> *fn_80016BB4(SonicteamUSA::System::PathCtrl *path,
+                                                            float dist, int arg2, int arg3);
+SonicteamUSA::System::JointPathData *
+fn_8001C5D8(std::list<SonicteamUSA::System::JointPathData> *joints, u32 mask, bool flag);
+void fn_80018F1C(SonicteamUSA::System::JointPathData *joint, SonicteamUSA::System::PathCtrl *path,
+                 int *outDir);
 }
 
 #endif
