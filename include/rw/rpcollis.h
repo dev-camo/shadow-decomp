@@ -1,6 +1,7 @@
 #ifndef RW_RPCOLLIS_H
 #define RW_RPCOLLIS_H
 
+#include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
@@ -54,6 +55,33 @@ typedef struct RpCollisionTriangle {
     /* 0x1C */ RwV3d *vertices[3];
 } RpCollisionTriangle;
 CHECK_SIZEOF(RpCollisionTriangle, 0x28);
+
+/* An intersection primitive (0x1C bytes). */
+typedef struct RpIntersection {
+    /* 0x00 */ union {
+        RwLine line;
+        RwSphere sphere;
+        RwBBox box;
+        void *object;
+    } t;
+    /* 0x18 */ RwInt32 type; /* rpINTERSECT* */
+} RpIntersection;
+CHECK_SIZEOF(RpIntersection, 0x1C);
+
+#define rpINTERSECTLINE 1
+#define rpINTERSECTSPHERE 3
+#define rpINTERSECTBOX 4
+#define rpINTERSECTATOMIC 5
+
+typedef RpCollisionTriangle *(*RpIntersectionCallBackWorldTriangle)(RpIntersection *intersection,
+                                                                    RpWorldSector *sector,
+                                                                    RpCollisionTriangle *triangle,
+                                                                    RwReal distance, void *data);
+
+/* Calls callback for the triangles of a world that meet the intersection primitive (defined in
+ * rw/fn_80440410.c). */
+RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
+                     RpIntersectionCallBackWorldTriangle callback, void *data);
 
 /* the plugin's registration with the engine, atomics, world sectors and geometries */
 extern RwInt32 lbl_805F1410; /* open count */
