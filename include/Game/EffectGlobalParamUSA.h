@@ -2,26 +2,13 @@
 #define GAME_EFFECTGLOBALPARAMUSA_H
 
 #include "Game/EffectGlobalParamRW3.h"
+#include "Game/UnkRecord_8002893C.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
 namespace System {
 namespace Effect {
-
-/* 0xC-byte parameter record that EffectManagerUSA reads and applies through its object at 0x54
- * and EffectGlobalParamUSA keeps two of (placeholder name; original type name unknown). The
- * out-of-line constructor (0x8002893C) clears both bytes, sets field_0x4 to 8 and field_0x8 to
- * opaque white. */
-struct UnkRecord_8002893C {
-    UnkRecord_8002893C();
-
-    /* 0x00 */ unsigned char field_0x0;
-    /* 0x01 */ unsigned char field_0x1;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ RwRGBA field_0x8;
-};
-CHECK_SIZEOF(UnkRecord_8002893C, 0xC);
 
 /* Class and base names are recorded in RTTI; member names are inferred. Handles parameter
  * records of type 4 through EffectManagerUSA, as EffectGlobalParamRW3 does for types 0 to 3. */
