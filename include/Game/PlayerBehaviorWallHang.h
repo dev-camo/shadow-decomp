@@ -28,6 +28,10 @@ extern u32 lbl_805E4518;
  * CharInfo weak pointer at 0x14. */
 class InitializeArgsWallHang : public InitializeArgs {
   public:
+    InitializeArgsWallHang(const Fn8040Vector3 &wallNormal,
+                           const boost::weak_ptr<CharInfo> &target);
+    virtual ~InitializeArgsWallHang();
+
     /* 0x08 */ Fn8040Vector3 field_0x8;
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
 };
