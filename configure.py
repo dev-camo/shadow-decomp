@@ -1100,10 +1100,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_8040CAF8.cpp"),
             Object(Matching, "Game/fn_8040E310.c"),
             Object(Matching, "Game/fn_8040E38C.c"),
-            # The code matches; the literals continue the preceding functions' pool.
-            # This one-function unit's 8-aligned pool cannot begin at 0x805F1984 (4 mod 8):
-            # the object's .sdata2 is 0x8 writable bytes against the original's 0xC read-only ones.
-            Object(NonMatching, "Game/fn_80027D5C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectRayUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectSystemUSA.cpp", cflags=cflags_game_cpp),
