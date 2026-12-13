@@ -3961,6 +3961,7 @@ config.libs = [
             # 0xB4, 0x41 and 0x34 bytes against the original object's 0x19CC, 0x2C8, 0x1C8, 0x78,
             # 0x28 and 0x38. A normal build links the original object.
             Object(NonMatching, "Game/CatchStick.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8005A300.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
             # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
