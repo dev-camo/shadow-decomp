@@ -1,0 +1,121 @@
+/* Scripted/acting player input tasks (original filename from RTTI
+ * "@unnamed@PlayerActingInput_cpp@::AccelerateInput"). */
+#include "Game/PlayerActingInput.h"
+
+#include "Game/Player.h"
+#include "Game/PlayerBase.h"
+#include "Game/PlayerCommands.h"
+#include "Game/Task.h"
+#include "Game/UnkBitFlags_80014E04.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+namespace {
+
+/* Task that overrides player input with an AccelerateInputCommand(direction, 4) for up to duration
+ * seconds (or until fn_800B7AD0 changes from its state on update step 1), while holding an
+ * IgnoreInputCommand(2, 1) lock that is released with IgnoreInputCommand(3, 1) on finish/destroy.
+ * Class name from RTTI ("@unnamed@PlayerActingInput_cpp@::AccelerateInput"); member and method
+ * names inferred. */
+class AccelerateInput : public Task {
+  public:
+    AccelerateInput(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
+                    const Fn8040Vector3 &direction, float duration);
+    virtual ~AccelerateInput();
+    virtual void Update(float dt);
+
+    void ReleaseIgnoreInput();
+
+  private:
+    /* 0x28 */ boost::weak_ptr<Player::PlayerBase> m_player;
+    /* 0x30 */ Fn8040Vector3 m_direction;
+    /* 0x3C */ float m_timer;
+    /* 0x40 */ int m_step;
+    /* 0x44 */ u32 field_0x44;
+    /* 0x48 */ UnkBitFlagWord<u32> m_stateFlags;
+};
+CHECK_SIZEOF(AccelerateInput, 0x50);
+
+AccelerateInput::AccelerateInput(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
+                                 const Fn8040Vector3 &direction, float duration)
+    : Task(parent), m_player(player), m_direction(direction), m_timer(duration), m_stateFlags() {
+    m_name = "AccelerateInput";
+    boost::shared_ptr<Player::PlayerBase> p = m_player.lock();
+    if (p) {
+        p->fn_801DC980(new Player::IgnoreInputCommand(2, 1));
+        m_stateFlags.Set(1);
+    } else {
+        m_flags |= 1;
+    }
+    m_step = 0;
+}
+
+AccelerateInput::~AccelerateInput() {
+    ReleaseIgnoreInput();
+}
+
+void AccelerateInput::Update(float dt) {
+    bool finished = false;
+    if (m_player.expired()) {
+        m_flags |= 1;
+        return;
+    }
+
+    boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
+    player->fn_801DC980(new AccelerateInputCommand(m_direction, 4));
+
+    switch (m_step) {
+    case 0:
+        m_step++;
+        break;
+    case 1:
+        if (fn_800B7AD0(player)) {
+            m_stateFlags.Set(0);
+        }
+        m_step++;
+        /* fallthrough */
+    default:
+        if (m_stateFlags.Test(0)) {
+            if (!fn_800B7AD0(player)) {
+                finished = true;
+            }
+        } else {
+            if (fn_800B7AD0(player)) {
+                finished = true;
+            }
+        }
+        break;
+    }
+
+    m_timer -= *player->field_0x60;
+    if (m_timer <= 0.0f) {
+        finished = true;
+    }
+    if (finished) {
+        ReleaseIgnoreInput();
+        m_flags |= 1;
+    }
+}
+
+void AccelerateInput::ReleaseIgnoreInput() {
+    if (m_stateFlags.Test(1)) {
+        boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
+        if (player) {
+            player->fn_801DC980(new Player::IgnoreInputCommand(3, 1));
+            m_stateFlags.Reset(1);
+        }
+    }
+}
+
+} // namespace
+
+extern "C" Task *fn_800773A4(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
+                             const Fn8040Vector3 &direction, float duration) {
+    return new AccelerateInput(parent, player, direction, duration);
+}
+
+extern "C" void fn_80077360(Task *task) {
+    if (AccelerateInput *input = dynamic_cast<AccelerateInput *>(task)) {
+        input->Finish();
+    }
+}
