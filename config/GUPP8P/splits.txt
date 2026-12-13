@@ -276,6 +276,14 @@ Game/PlayerBehaviorStream.cpp:
 	.sdata      start:0x805E5558 end:0x805E5570
 	.sdata2     start:0x805F39B0 end:0x805F39C0
 
+Game/PlayerBehaviorThrow.cpp:
+	.text       start:0x8008FD3C end:0x80090678
+	.rodata     start:0x804B1F10 end:0x804B2070
+	.data       start:0x80521C00 end:0x80521C48
+	.sdata      start:0x805E5570 end:0x805E55A0
+	.sbss       start:0x805EF560 end:0x805EF570
+	.sdata2     start:0x805F39C0 end:0x805F39D0
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096E54 end:0x80096E8C
 
