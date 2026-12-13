@@ -5,6 +5,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
+#include <list>
 #include "layout_check.h"
 
 namespace Player {
@@ -20,33 +21,12 @@ class CharaColliBaseCharInfo;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The container that fn_800979E8's arg7 points to (placeholder name; the type is not identified).
- * fn_800979E8 reads two words of it through fn_80097D64 and fn_80097DA0, which both call
- * fn_80097D98 on it, when the pointer is not null. Vehicle::AirSaucer builds one on the stack
- * (USA (GUPE8P) 0x801B0DE4, 0x801B1B94), adds probes to it with fn_8009514C and passes it to
- * the movement of its object at 0x9C and to fn_800935B4 (behaviour of that use inferred: the
- * probes it adds are its own). The members are out-of-line functions whose bodies look like the
- * instances of a list template (fn_8009514C inserts at the position that 0x80095198 returns).
- * The constructor (0x80095314, through 0x80095878) stores a zero word at 0x0 (0x80095934) and
- * the address this + 4 in the words at 0x4 and 0x8 (0x800958B0-0x800958B4), as a list whose
- * head node is kept at 0x4 and starts linked to itself would. The members are not mapped
- * further; the storage is three words, which keeps the word alignment these stores need. */
-struct UnkContainer_80097D98 {
-    UnkContainer_80097D98();
-    ~UnkContainer_80097D98();
-    /* Adds probe to the end of the container (USA (GUPE8P) 0x8009514C; behaviour inferred from
-     * the calls in its body). */
-    void
-    fn_8009514C(const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
-
-    /* 0x0 */ u32 field_0x0[3];
-
-  private:
-    /* Copying is not recovered: declared only, so that no copy can share the list. */
-    UnkContainer_80097D98(const UnkContainer_80097D98 &);
-    UnkContainer_80097D98 &operator=(const UnkContainer_80097D98 &);
-};
-/* The size comes from AirSaucer's stack frames, where the next object starts 12 bytes higher. */
+/* Ignore-list passed to fn_800979E8 and fn_8009728C (typedef name kept from placeholder).
+ * Player::CharaColliMove's default callback (USA (GUPE8P) 0x80094FA8), Vehicle::AirSaucer and
+ * Vehicle::Walker construct a std::list<boost::shared_ptr<CharaColliBase>> on the stack, push
+ * probes to ignore with push_back (0x8009514C), and pass its address on. */
+typedef std::list<boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> >
+    UnkContainer_80097D98;
 CHECK_SIZEOF(UnkContainer_80097D98, 0xC);
 
 extern "C" {
