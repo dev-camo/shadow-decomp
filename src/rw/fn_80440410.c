@@ -430,10 +430,6 @@ RwBool fn_80441028(void) {
     return success;
 }
 
-/* A component of a vector chosen by an axis stored as a byte offset (0, 4 or 8), the form the sector
- * and collision trees keep their split axes in */
-#define RwV3dGetCoord(vector, offset) (*(RwReal *)((RwUInt8 *)&(vector) + (offset)))
-
 #define RwRealMax2(a, b) ((a) >= (b) ? (a) : (b))
 
 /* A line in the form the line walks use (inferred): its direction and the reciprocals of the
@@ -785,142 +781,6 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
     }
 }
 
-/* A box walk of a world's sector tree (inferred): the sectors still to visit */
-typedef struct CollWorldBoxIt {
-    /* 0x000 */ RwBBox box;
-    /* 0x018 */ RpSector *stack[65];
-    /* 0x11C */ RpSector **top; /* the current entry; those below it are pending */
-} CollWorldBoxIt;
-CHECK_SIZEOF(CollWorldBoxIt, 0x120);
-
-/* A pending branch of a box walk of a collision tree, with the faces of the clip box that may cut
- * its triangles (bit 2 * axis: the low face, the next bit: the high face) */
-typedef struct CollTreeBoxEntry {
-    /* 0x0 */ RpCollTreeBranch *branch;
-    /* 0x4 */ RwUInt32 clipFlags;
-} CollTreeBoxEntry;
-CHECK_SIZEOF(CollTreeBoxEntry, 0x8);
-
-/* A box walk of a collision tree (inferred) */
-typedef struct CollTreeBoxIt {
-    /* 0x000 */ RpCollTree *tree;
-    /* 0x004 */ RwBBox box;     /* the branches that meet this box are visited */
-    /* 0x01C */ RwBBox clipBox; /* the triangles of a branch inside this box need no test */
-    /* 0x034 */ RpCollTreeBranch root;
-    /* 0x03C */ CollTreeBoxEntry stack[33];
-    /* 0x144 */ CollTreeBoxEntry *top;
-} CollTreeBoxIt;
-CHECK_SIZEOF(CollTreeBoxIt, 0x148);
-
-static inline void CollWorldBoxItStart(CollWorldBoxIt *it, RpWorld *world, const RwBBox *box) {
-    it->box = *box;
-    it->stack[0] = world->rootSector;
-    it->top = &it->stack[1];
-}
-
-/* Moves to the next world sector the box may meet, pushing the left side of each split the box
- * crosses; call while there are entries left */
-static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
-    it->top--;
-    while ((*it->top)->type >= 0) {
-        RpPlaneSector *plane = (RpPlaneSector *)*it->top;
-
-        if (plane->rightValue > RwV3dGetCoord(it->box.sup, plane->type)) {
-            *it->top = plane->leftSubTree;
-        } else {
-            *it->top = plane->rightSubTree;
-            if (plane->leftValue >= RwV3dGetCoord(it->box.inf, plane->type)) {
-                it->top++;
-                *it->top = plane->leftSubTree;
-            }
-        }
-    }
-}
-
-/* Starts a box walk of a collision tree: none if the tree is outside box */
-static inline void CollTreeBoxItStart(CollTreeBoxIt *it, RpCollTree *tree, const RwBBox *box,
-                                      const RwBBox *clipBox) {
-    if (tree->bbox.inf.x <= box->sup.x && tree->bbox.inf.y <= box->sup.y &&
-        tree->bbox.inf.z <= box->sup.z && tree->bbox.sup.x >= box->inf.x &&
-        tree->bbox.sup.y >= box->inf.y && tree->bbox.sup.z >= box->inf.z) {
-        it->tree = tree;
-        it->root.index = 0;
-        it->root.type = 0xFF;
-        if (tree->numSplits == 0) {
-            it->root.type = tree->numTriangles;
-        }
-        it->box = *box;
-        it->clipBox = *clipBox;
-        it->stack[0].branch = &it->root;
-        it->stack[0].clipFlags = ((tree->bbox.inf.x < clipBox->inf.x) ? 0x1 : 0) |
-                                 ((tree->bbox.inf.y < clipBox->inf.y) ? 0x4 : 0) |
-                                 ((tree->bbox.inf.z < clipBox->inf.z) ? 0x10 : 0) |
-                                 ((tree->bbox.sup.x > clipBox->sup.x) ? 0x2 : 0) |
-                                 ((tree->bbox.sup.y > clipBox->sup.y) ? 0x8 : 0) |
-                                 ((tree->bbox.sup.z > clipBox->sup.z) ? 0x20 : 0);
-        it->top = &it->stack[1];
-    } else {
-        it->top = it->stack;
-    }
-}
-
-/* Moves to the next leaf the box may meet, or to a branch inside the clip box (the triangles of its
- * leaves are a single range), and gives its triangles and clip flags; use while there are entries
- * left */
-#define CollTreeBoxItNextMacro(it, start, count, clipFlags)                                        \
-    do {                                                                                           \
-        (it)->top--;                                                                               \
-        for (;;) {                                                                                 \
-            RpCollTreeBranch *branch_ = (it)->top->branch;                                         \
-            RpCollTreeSplit *split_;                                                               \
-            RwUInt32 axis_;                                                                        \
-                                                                                                   \
-            if (branch_->type != 0xFF) {                                                           \
-                (start) = branch_->index;                                                          \
-                (clipFlags) = (it)->top->clipFlags;                                                \
-                (count) = branch_->type;                                                           \
-                break;                                                                             \
-            }                                                                                      \
-            if ((it)->top->clipFlags == 0) {                                                       \
-                RpCollTreeBranch *first_;                                                          \
-                RpCollTreeBranch *last_;                                                           \
-                                                                                                   \
-                split_ = &(it)->tree->splits[branch_->index];                                      \
-                first_ = &split_->left;                                                            \
-                while (first_->type == 0xFF) {                                                     \
-                    first_ = &(it)->tree->splits[first_->index].left;                              \
-                }                                                                                  \
-                last_ = &split_->right;                                                            \
-                while (last_->type == 0xFF) {                                                      \
-                    last_ = &(it)->tree->splits[last_->index].right;                               \
-                }                                                                                  \
-                (clipFlags) = 0;                                                                   \
-                (start) = first_->index;                                                           \
-                (count) = last_->index + last_->type - first_->index;                              \
-                break;                                                                             \
-            }                                                                                      \
-                                                                                                   \
-            split_ = &(it)->tree->splits[branch_->index];                                          \
-            axis_ = split_->left.field_0x0 & 0xC;                                                  \
-            if (split_->right.value > RwV3dGetCoord((it)->box.sup, axis_)) {                       \
-                (it)->top->branch = &split_->left;                                                 \
-                continue;                                                                          \
-            }                                                                                      \
-            (it)->top->branch = &split_->right;                                                    \
-            if (split_->left.value >= RwV3dGetCoord((it)->box.inf, axis_)) {                       \
-                (it)->top++;                                                                       \
-                (it)->top->branch = &split_->left;                                                 \
-                (it)->top->clipFlags = (it)->top[-1].clipFlags;                                    \
-                if (split_->left.value <= RwV3dGetCoord((it)->clipBox.sup, axis_)) {               \
-                    (it)->top->clipFlags &= ~(0x2 << (axis_ >> 1));                                \
-                }                                                                                  \
-                if (split_->right.value >= RwV3dGetCoord((it)->clipBox.inf, axis_)) {              \
-                    (it)->top[-1].clipFlags &= ~(0x1 << (axis_ >> 1));                             \
-                }                                                                                  \
-            }                                                                                      \
-        }                                                                                          \
-    } while (0)
-
 /* Calls callback for the triangles of a world that meet a box, with distance 0; stops when callback
  * returns NULL */
 void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
@@ -929,7 +789,7 @@ void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
     CollTreeBoxIt treeIt;
     RpCollisionTriangle collTri;
 
-    CollWorldBoxItStart(&worldIt, world, &intersection->t.box);
+    CollWorldBoxItStartMacro(&worldIt, world, &intersection->t.box);
     while (worldIt.top > worldIt.stack) {
         RpWorldSector *sector;
         RpCollTree *tree;
@@ -945,7 +805,7 @@ void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
         triangles = sector->triangles;
         vertices = sector->vertices;
 
-        CollTreeBoxItStart(&treeIt, tree, &intersection->t.box, &intersection->t.box);
+        CollTreeBoxItStartMacro(&treeIt, tree, &intersection->t.box, &intersection->t.box);
         while (treeIt.top > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
@@ -1036,7 +896,7 @@ void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *interse
     CollBBoxAround(&box, &center, sphere->radius);
     CollBBoxAround(&clipBox, &center, clipRadius);
 
-    CollWorldBoxItStart(&worldIt, world, &box);
+    CollWorldBoxItStartMacro(&worldIt, world, &box);
     while (worldIt.top > worldIt.stack) {
         RpWorldSector *sector;
         RpCollTree *tree;
@@ -1071,7 +931,7 @@ void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *interse
         triangles = sector->triangles;
         vertices = sector->vertices;
 
-        CollTreeBoxItStart(&treeIt, tree, &box, &clipBox);
+        CollTreeBoxItStartMacro(&treeIt, tree, &box, &clipBox);
         while (treeIt.top > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
