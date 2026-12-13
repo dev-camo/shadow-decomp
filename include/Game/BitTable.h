@@ -21,6 +21,8 @@ class BitTable {
     void fn_80039D0C(u32 x, u32 y);
     /* Clears the bit of column x in row y. */
     void fn_80039CD8(u32 x, u32 y);
+    /* Returns whether the bit of column x in row y is set (const inferred: it only reads). */
+    bool fn_80039CA0(u32 x, u32 y) const;
 
     /* 0x04 */ u32 m_width;
     /* 0x08 */ u32 m_height;
