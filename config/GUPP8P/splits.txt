@@ -206,6 +206,15 @@ Game/PlayerBehaviorDamage.cpp:
 	.sbss       start:0x805EF458 end:0x805EF460
 	.sdata2     start:0x805F35D0 end:0x805F3600
 
+Game/PlayerBehaviorChaosBlast.cpp:
+	.text       start:0x8007AD90 end:0x8007BA90
+	.ctors      start:0x804AACFC end:0x804AAD00
+	.rodata     start:0x804B0898 end:0x804B09C8
+	.data       start:0x80521528 end:0x80521568
+	.sdata      start:0x805E51B0 end:0x805E51D0
+	.sbss       start:0x805EF428 end:0x805EF440
+	.sdata2     start:0x805F3580 end:0x805F35A8
+
 Game/PlayerBehaviorDarkSpin.cpp:
 	.text       start:0x8007D164 end:0x8007D8E4
 	.ctors      start:0x804AAD08 end:0x804AAD0C

@@ -37,6 +37,8 @@ CHECK_SIZEOF(Attack, 0x30);
 
 /* Placeholder names and signatures inferred from the bodies and callers. */
 extern "C" {
+/* Forwards attack->field_0x28 and arg0 to fn_800786FC. attack must be non-null (unchecked). */
+void fn_80077908(Player::Attack *attack, float arg0);
 void fn_8007792C(Player::Attack *attack);
 /* Forwards attack->field_0x28 and arg0 to fn_8007876C. attack must be non-null (unchecked). */
 void fn_80077950(Player::Attack *attack, int arg0);
