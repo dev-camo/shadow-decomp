@@ -286,7 +286,7 @@ static inline void mwsfsfx_SetPln(SFX_SRCPLN *pln, Uint8 *buf, Sint32 pitch, Sin
 /* Component layout of the frame's header (YCC 4:2:0 planar without a valid entry). The frame's
  * gopno (its header number) selects the Sofdec header table entry. Helper and name inferred. */
 static inline Sint32 mwsfsfx_GetFrmFxType(MWPLY mwply, MWS_FRM *frm) {
-    Sint32 idx = frm->gopno % MWSFFRM_SFHINF_NUM;
+    Sint32 idx = frm->concat_cnt % MWSFFRM_SFHINF_NUM;
     Sint32 fxtype;
 
     if (mwply->sfhinf[idx].valid != 1) {
@@ -299,7 +299,7 @@ static inline Sint32 mwsfsfx_GetFrmFxType(MWPLY mwply, MWS_FRM *frm) {
 
 /* Whether the frame's header asks for colour-space conversion. Helper and name inferred. */
 static inline Bool mwsfsfx_IsFrmHdrCcs(MWPLY mwply, MWS_FRM *frm) {
-    Sint32 idx = frm->gopno % MWSFFRM_SFHINF_NUM;
+    Sint32 idx = frm->concat_cnt % MWSFFRM_SFHINF_NUM;
     Sint32 ccs;
 
     if (mwply->sfhinf[idx].valid != 1) {
@@ -377,7 +377,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
     } else {
         mwsfsfx_SetYccPlanes(src->pln, frm->bufadr, width, height);
     }
-    src->frmno = frm->time2;
+    src->frmno = frm->fno_per_file;
     SFX_GetTagInf(mwply->sfx, &tag_ptr, &tag_len);
     src->tag_ptr = tag_ptr;
     src->tag_len = tag_len;
@@ -445,10 +445,10 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
     }
     src->chromapos_v = val;
     src->usrdat = frm->sudat;
-    src->usrsiz = frm->sulen;
+    src->usrsiz = frm->sud_size;
     ccs = mwsfsfx_IsFrmHdrCcs(mwply, frm);
     if (frm->sudat != NULL) {
-        if (SUD_AnalyTypeCcs(frm->sudat, frm->sulen) == 1) {
+        if (SUD_AnalyTypeCcs(frm->sudat, frm->sud_size) == 1) {
             ccs = TRUE;
         } else {
             ccs = FALSE;

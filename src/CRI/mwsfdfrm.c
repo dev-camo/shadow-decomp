@@ -306,14 +306,14 @@ static inline Sint32 mwl_convPtypeFromSFD(Sint32 ptype) {
 /* Converts the decoder's frame record into the application's, including its picture user data and
  * the frame/field decision. */
 static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm) {
-    Sint32 time;
+    Sint32 fno;
     Sint32 ftype;
     Sint32 ptype;
     SFD sfd;
     Sint32 scale;
     void *bufadr;
     Sint32 fps;
-    Sint32 time2;
+    Sint32 fno_per_file;
     MWSFD_PICUSR *pptr;
     MWSFD_PICUSR *noptr;
     Sint32 usrlen;
@@ -353,42 +353,42 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
         MWSFSVM_Error("E201301: MWSFD: GetFps failed.");
     }
     scale = tunit * 1000;
-    time = UTY_MulDiv(x34, fps, scale);
-    time2 = UTY_MulDiv(x30, fps, scale);
+    fno = UTY_MulDiv(x34, fps, scale);
+    fno_per_file = UTY_MulDiv(x30, fps, scale);
     noptr = &mwply->picusr;
     frm->bufadr = bufadr;
     frm->fmt = fmt;
     frm->width = width;
     frm->height = height;
-    frm->mb_width = mb_width;
-    frm->mb_height = mb_height;
+    frm->x_mb = mb_width;
+    frm->y_mb = mb_height;
     frm->ptype = ptype;
     frm->fps = fps;
-    frm->time = time;
-    frm->x34 = x34;
+    frm->fno = fno;
+    frm->time = x34;
     frm->tunit = tunit;
-    frm->gopno = gopno;
-    frm->time2 = time2;
-    frm->x30 = x30;
-    frm->x3c = x24;
-    frm->x40 = x28;
+    frm->concat_cnt = gopno;
+    frm->fno_per_file = fno_per_file;
+    frm->time_per_file = x30;
+    frm->errcnt = x24;
+    frm->rcvcnt = x28;
 
     pptr = mwply->picusr_ptr;
     usrptr = vfrm->picusr->buf;
     usrlen = vfrm->picusr->len;
     if (MWSFD_GetUsePicUsr() != 1) {
         frm->usrdat = NULL;
-        frm->usrlen = 0;
+        frm->usrdatsize = 0;
     } else if (pptr == noptr) {
         frm->usrdat = NULL;
-        frm->usrlen = 0;
+        frm->usrdatsize = 0;
     } else {
         if (usrptr != NULL && usrlen > 4) {
             usrptr += 4;
             usrlen -= 4;
         }
         frm->usrdat = usrptr;
-        frm->usrlen = usrlen;
+        frm->usrdatsize = usrlen;
     }
 
     sudat = NULL;
@@ -397,16 +397,16 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
     usrptr = usr->buf;
     usrlen = usr->len;
     frm->sudat = NULL;
-    frm->sulen = 0;
+    frm->sud_size = 0;
     if (usrptr != NULL && usrlen > 4) {
         SUD_SearchSudDat(usrptr + 4, usrlen - 4, (void **)&sudat, &sulen);
     }
     if (sudat != NULL && sulen > 0) {
         frm->sudat = sudat;
-        frm->sulen = sulen;
+        frm->sud_size = sulen;
     }
 
-    len = frm->sulen;
+    len = frm->sud_size;
     dat = frm->sudat;
     /* Fields by the picture structure, or when the SUD record asks for field division. */
     mwsffrm_DecideFrmType(vfrm, &ftype);
@@ -481,12 +481,12 @@ void mwPlyGetCurFrm(void *obj, void *frmobj) {
         mwply->chromapos_v = inf->x40;
         mwply->xa4 = 0;
         mwl_convFrmInfFromSFD(mwply, vfrm, frm);
-        frm->x04 = frm->time;
-        mwply->sfh_cur = frm->gopno;
-        if (mwply->tag_no < frm->gopno) {
+        frm->frmid = frm->fno;
+        mwply->sfh_cur = frm->concat_cnt;
+        if (mwply->tag_no < frm->concat_cnt) {
             MWSFTAG_UpdateTagInf(mwply);
         }
-        mwply->tag_no = frm->gopno;
+        mwply->tag_no = frm->concat_cnt;
     } else {
         frm->bufadr = NULL;
     }
