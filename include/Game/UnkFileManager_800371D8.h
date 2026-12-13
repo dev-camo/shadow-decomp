@@ -10,6 +10,11 @@
  * static pointer. Only the word at 0x4 is mapped. */
 class UnkFileManager_800371D8 {
   public:
+    /* fn_80045290 (installs the function at 0x4, the store at 0x80045298 in the USA release) and
+     * fn_80045254; fn_800371D8 constructs the static object and registers the destructor. */
+    UnkFileManager_800371D8();
+    ~UnkFileManager_800371D8();
+
     /* 0x0 */ u8 field_0x0[0x4];
     /* The constructor stores fn_80044E80 here, which returns whether fn_8047A67C returns non-zero
      * for the path (the parameter and result types are inferred). TGiPause calls it with the copy
@@ -17,16 +22,12 @@ class UnkFileManager_800371D8 {
     /* 0x4 */ bool (*field_0x4)(const char *path);
 
   private:
-    /* Reconstruction safeguards: the view is only borrowed through fn_800371D8's pointer. The
-     * native constructor (fn_80045290) installs the function at 0x4 (the store at 0x80045298 in
-     * the USA release) and the native copy contract is unknown, so construction, copying,
-     * assignment and destruction are declared private and left undefined. */
-    UnkFileManager_800371D8();
+    /* The native copy contract is unknown, so copying and assignment are declared private and
+     * left undefined. */
     UnkFileManager_800371D8(const UnkFileManager_800371D8 &);
     UnkFileManager_800371D8 &operator=(const UnkFileManager_800371D8 &);
-    ~UnkFileManager_800371D8();
 };
-/* Checks only the mapped prefix, not the object's size. */
+/* The static object is 8 bytes (0x805EE0C8-0x805EE0D0 in the USA release). */
 CHECK_SIZEOF(UnkFileManager_800371D8, 0x8);
 
 /* A request for fn_80045044 (placeholder name; member names inferred). fn_800454F8, which
@@ -57,6 +58,10 @@ CHECK_SIZEOF(UnkDirEntry_80044EAC, 0x108);
 
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
+/* The pointer fn_800371D8 caches (placeholder name; defined with the data of an earlier file, USA
+ * (GUPE8P) 0x805EDFC4). */
+extern UnkFileManager_800371D8 *lbl_805EDFC4;
+
 extern "C" {
 UnkFileManager_800371D8 *fn_800371D8(void);
 /* Enumerates DVD directory dirPath (optionally filtering names by strstr(name, filter) when

@@ -1122,6 +1122,22 @@ config.libs = [
             Object(Matching, "Game/RangePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeSphere.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/RangeTriangle.cpp", cflags=cflags_game_cpp),
+            # TMovieManager. Matching workaround: -inline auto (game C++ is otherwise compiled with
+            # -inline noauto). The original expands fn_80036464 in fn_8003636C and fn_80036244 and
+            # fn_8003727C in fn_80036E78, and still keeps each of them as a function that other
+            # units call: automatic inlining of ordinary functions, as for Game/Gadget.cpp. Declaring
+            # them inline would drop the out-of-line copies. Revisit if the flags of this part of
+            # the game are recovered. NonMatching: the 0x1C zero bytes after the frame rotation axes
+            # in .rodata (USA 0x804AB11C) are not reproduced (their source is unknown, as in
+            # Game/HintRing.cpp), which moves UploadFrame's four .rodata offsets. The weak sqrtf
+            # constants of <cmath> start .sdata2 here (the linker keeps an earlier copy), and .data,
+            # .sdata and .bss end 4 bytes before the next file's start (alignment padding).
+            Object(
+                NonMatching,
+                "Game/TMovieManager.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto"],
+            ),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
