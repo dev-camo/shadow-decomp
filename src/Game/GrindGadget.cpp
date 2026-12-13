@@ -3,10 +3,7 @@
  * gadget type's hookA (fn_80228348) selects by the word at 0xAC of lbl_8057D6A0, probably the
  * stage (behaviour inferred). File name inferred from the class. Method names marked "(name
  * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
- *
- * NonMatching: hookA (fn_80228348) differs in 7 of its 23 words (the registers of the file pointer
- * and of the word at 0xAC, and one li placed earlier). */
+ * functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
@@ -75,12 +72,9 @@ GrindGadget::~GrindGadget() {
 }
 
 extern "C" void fn_80228348(void) {
-    const char *const *file = &s_fileA;
+    const s32 stage = lbl_8057D6A0.field_0xA8.field_0x4;
+    s_file = stage == 13 ? &s_fileB : &s_fileA;
 
-    if (lbl_8057D6A0.field_0xA8.field_0x4 == 13) {
-        file = &s_fileB;
-    }
-    s_file = file;
     fn_8006B474("GRINDGADGET.BIN", 1);
     fn_8006B474(*s_file, 0);
 }

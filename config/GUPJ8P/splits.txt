@@ -3029,6 +3029,13 @@ Game/ArkCannon.cpp:
 	.sbss       start:0x805F0408 end:0x805F0420
 	.sdata2     start:0x805F74F0 end:0x805F7540
 
+Game/GrindGadget.cpp:
+	.text       start:0x80228494 end:0x80228930
+	.rodata     start:0x804F1E00 end:0x804F1E58
+	.data       start:0x80546D88 end:0x80546DF0
+	.sdata      start:0x805EA118 end:0x805EA138
+	.sdata2     start:0x805F7540 end:0x805F7558
+
 Game/fn_802285A0.cpp:
 	.text       start:0x80228930 end:0x80228978
 	.rodata     start:0x804F1E58 end:0x804F2240

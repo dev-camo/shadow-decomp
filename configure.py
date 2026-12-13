@@ -704,7 +704,6 @@ config.libs = [
                 # 1.5f, 0.0f, 0.1f, 0.6f, 70.0f (UpdateRotation's order of first use), so the
                 # .sdata2 relocations of the functions point at other offsets.
                 Object(NonMatching, "Game/ElecCube.cpp", cflags=cflags_game_cpp),
-                Object(NonMatching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
                 Object(Matching, "Game/PopFooting.cpp", cflags=cflags_game_cpp),
                 # The remaining differences: five allocations pass lower __LINE__ values (one word
                 # each; the original passes 723, 965, 667, 773 and 1046); CopyFirstComponent
@@ -2233,6 +2232,7 @@ config.libs = [
             # 0x213 (0x1C8), and .sdata2 is writable where the original's is read-only. Normal
             # builds link the original object.
             Object(NonMatching, "Game/BASwitch.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802285A0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLocusUSA.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline off keeps the out-of-line call to HasExtension matching
