@@ -1102,6 +1102,7 @@ config.libs = [
             # This one-function unit's 8-aligned pool cannot begin at 0x805F1984 (4 mod 8):
             # the object's .sdata2 is 0x8 writable bytes against the original's 0xC read-only ones.
             Object(NonMatching, "Game/fn_80027D5C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EffectRayUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectSystemUSA.cpp", cflags=cflags_game_cpp),
             # The palette object of a scene (CMotionPalette, which owns the palette block
             # through a reference-counted handle) and the CMotionPattern constructor that wraps
