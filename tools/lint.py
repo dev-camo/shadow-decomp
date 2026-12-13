@@ -213,11 +213,29 @@ def unguarded_asm(file: Path) -> List[int]:
     return found
 
 
+def encoding_errors(file: Path) -> List[str]:
+    # Sources must be UTF-8 without NUL bytes. Neither clang-format nor
+    # cppcheck reports bad bytes, and the build's Shift JIS conversion may
+    # pass them on unnoticed.
+    errors: List[str] = []
+    for number, line in enumerate(file.read_bytes().split(b"\n"), 1):
+        if b"\0" in line:
+            errors.append(f"{number}: error: NUL byte")
+        try:
+            line.decode("utf-8")
+        except UnicodeDecodeError:
+            errors.append(f"{number}: error: invalid UTF-8")
+    return errors
+
+
 def run_clang_format(files: List[Path], fix: bool) -> bool:
     ok = True
     formattable: List[str] = []
     for file in files:
         name = os.path.relpath(file, ROOT)
+        for error in encoding_errors(file):
+            ok = False
+            print(f"{name}:{error}")
         asm_lines = unguarded_asm(file)
         if asm_lines:
             ok = False

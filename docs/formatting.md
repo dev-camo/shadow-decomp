@@ -27,7 +27,9 @@ uv run --locked python tools/lint.py src/Game       # only these files or direct
 
 The script checks the `paths` in `[tool.lint]` (`src/` and `include/`). In a git checkout it skips files matched by `.gitignore`, so generated headers under `build/` are left alone.
 
-The script exits with status 1 if a file needs formatting or cppcheck reports a problem.
+It also reports bytes that are not valid UTF-8 and NUL bytes, which neither tool notices.
+
+The script exits with status 1 if a file needs formatting, has such bytes, or cppcheck reports a problem.
 
 ## Style
 
