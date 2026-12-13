@@ -3089,6 +3089,14 @@ Game/WeaponLightShot.cpp:
 	.sdata      start:0x805E42A0 end:0x805E42C0
 	.sdata2     start:0x805F2600 end:0x805F2618
 
+Game/WeaponLockonMark.cpp:
+	.text       start:0x80061DF0 end:0x800631F8
+	.rodata     start:0x804ADE18 end:0x804ADF00
+	.data       start:0x8051F420 end:0x8051F448
+	.sdata      start:0x805E42F8 end:0x805E4310
+	.sbss       start:0x805EE8C0 end:0x805EE8D0
+	.sdata2     start:0x805F2628 end:0x805F2668
+
 Game/WeaponRingShot.cpp:
 	.text       start:0x800647FC end:0x80064C28
 	.ctors      start:0x804AA2B0 end:0x804AA2B4

@@ -18,6 +18,10 @@ class UnkSingleton_8000DCC0 {
      * (the current screen's, meaning inferred). Its three call sites call it through the object
      * that fn_8000DCC0 returns, so it is declared as a member (inferred). */
     int fn_800623A0();
+    /* Returns lbl_805F0170, the entry index fn_8000F654 projects with, without reading the object
+     * (USA (GUPE8P) 0x800623A8; declared as a member like fn_800623A0 because every caller passes
+     * fn_8000DCC0() in r3). */
+    int fn_800623A8();
     /* CameraMatrixChangeFor2D::Update calls fn_80271A68 when m_set2D is set (the task named
      * "CameraMatrix->Set2D") and fn_8027195C otherwise; names and return types not established. */
     void fn_8027195C();
