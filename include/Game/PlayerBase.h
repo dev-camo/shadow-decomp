@@ -269,9 +269,12 @@ class PlayerBase : public PlayerObject {
     void SetField0x274(float value) {
         field_0x274 = value;
     }
-    /* Returns field_0x274 (name unknown; out of line at 0x8007E514 in USA (GUPE8P), where
-     * Player::Behavior::Fall calls it through the smart pointer's operator->). */
-    float fn_8007E514();
+    /* Returns field_0x274 (name unknown; emitted out of line at 0x8007E514 in USA (GUPE8P) in
+     * PlayerBehaviorDriveVehicle, where Player::Behavior::Fall also calls it through the smart
+     * pointer's operator->). */
+    float fn_8007E514() {
+        return field_0x274;
+    }
 
     /* Collision-event callback (assigned via fn_80086228, cleared via fn_800858B0). */
     /* 0x068 */ CollisionEventCallback field_0x68;

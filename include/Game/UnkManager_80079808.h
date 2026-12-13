@@ -117,6 +117,12 @@ s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
  * entry that fn_80178B5C returns). */
 s32 fn_8016EEC8(const UnkEntry_80178B5C *entry);
 s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
+/* Sets the entry's word at 0x18 (behaviour from its body). */
+void fn_8016EED8(UnkEntry_80178B5C *entry, int value);
+/* Set the floats at 0x48 (fn_8016F66C) and 0x44 (fn_8016F674) of an entry when passed
+ * &entry->field_0x44 (behaviour from their bodies). */
+void fn_8016F66C(float *meter, float value);
+void fn_8016F674(float *meter, float value);
 /* Returns the count's field_0x0 (behaviour from its body). */
 s32 fn_8016EF84(const UnkCount_8016EF8C *count);
 /* Returns the count's field_0x4, the frame of its last nonzero adjustment (behaviour from its
