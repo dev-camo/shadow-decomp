@@ -2,7 +2,6 @@
 #define GAME_PLAYERCONTROLLER_H
 
 #include "Game/PlayerBase.h"
-#include "Game/PlayerActingInput.h"
 #include "Game/Task.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"

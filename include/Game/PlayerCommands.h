@@ -270,10 +270,11 @@ class IgnoreInputCommand : public PlayerCommand {
     IgnoreInputCommand(int arg0, float seconds)
         : PlayerCommand(0x127, 0), m_seconds(seconds), field_0x18(0), m_arg0(arg0) {}
     /* The second constructor (USA (GUPE8P) 0x800774C4, kept copy in PlayerActingInput.cpp) stores
-     * arg0 at 0x18 and arg1 at 0x1C and leaves m_seconds unset (the callers pass 1 to 3 and 0 or
-     * 1; meanings unknown; m_seconds is only used when field_0x18 == 0). */
-    IgnoreInputCommand(int arg0, int arg1)
-        : PlayerCommand(0x127, 0), field_0x18(arg0), m_arg0(arg1) {}
+     * field18Value into field_0x18 (0x18) and arg0Value into m_arg0 (0x1C), leaving m_seconds
+     * unset (callers pass 1 to 3 and 0 or 1; meanings unknown; m_seconds is only used when
+     * field_0x18 == 0). */
+    IgnoreInputCommand(int field18Value, int arg0Value)
+        : PlayerCommand(0x127, 0), field_0x18(field18Value), m_arg0(arg0Value) {}
     virtual ~IgnoreInputCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A77C */
 
