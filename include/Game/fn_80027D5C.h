@@ -4,6 +4,12 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
+/* Default colour {-1.0f, -1.0f, -1.0f, -1.0f} (name inferred). Its read-only data (0x804AB220 in
+ * the USA release) follows the RTTI name strings "TMovieManager", used from code at 0x8003718C,
+ * and "SonicteamUSA::System::CharaColli::CharaColliBase", so a later file defines it and the
+ * constructor below reaches it by an external reference. */
+extern const RwRGBAReal g_defaultColor;
+
 /* Original type name unknown; values are consumed by the material callbacks. */
 struct Unk801A35ACParameters {
     Unk801A35ACParameters(); // Original constructor at 0x80027D5C.
