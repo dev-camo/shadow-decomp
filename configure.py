@@ -3961,6 +3961,9 @@ config.libs = [
             # 0xB4, 0x41 and 0x34 bytes against the original object's 0x19CC, 0x2C8, 0x1C8, 0x78,
             # 0x28 and 0x38. A normal build links the original object.
             Object(NonMatching, "Game/CatchStick.cpp", cflags=cflags_game_cpp),
+            # All 32 functions and all 112 B data match 100% x3; NonMatching because MSL <list>
+            # defines list<T *>::remove out of class, emitting it at TU end instead of after Remove.
+            Object(NonMatching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8005A300.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),

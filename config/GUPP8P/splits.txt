@@ -286,6 +286,13 @@ Game/fn_800532F8.cpp:
 Game/fn_80054DD0.cpp:
 	.text       start:0x80054EF8 end:0x80054F50
 
+Game/BulletManagerTask.cpp:
+	.text       start:0x80058B2C end:0x80059220
+	.rodata     start:0x804AD6D8 end:0x804AD710
+	.data       start:0x8051EF98 end:0x8051EFB8
+	.sdata      start:0x805E4B58 end:0x805E4B68
+	.sdata2     start:0x805F2EA8 end:0x805F2EB0
+
 Game/BulletRing.cpp:
 	.text       start:0x80059510 end:0x8005A350
 	.ctors      start:0x804AAC9C end:0x804AACA0
