@@ -16,41 +16,48 @@ namespace Behavior {
  * (USA (GUPE8P) 0x805203C4). */
 class AirAttack : public Behavior {
   public:
-    /* Constructs AirAttack with name "AirAttack" and behaviour id 0x1A. Leaves m_state, m_timer
-     * and m_hasWeapon uninitialized in the matching build (matching the native constructor;
-     * fn_802EB4B8 initializes m_state, m_hasWeapon, and m_timer when entering state 2 before
-     * Update runs). Non-MWCC portable builds zero-initialize the scalar members. */
+    /* Constructs AirAttack with name "AirAttack" and behaviour id 0x1A; leaves m_state, m_timer
+     * and m_hasWeapon uninitialized, as the original does. fn_802EB4B8 sets m_state and
+     * m_hasWeapon on every path before Update runs, and m_timer is set before every state that
+     * reads it (state 2 in fn_802EB4B8; state 5 in states 4 and 7). */
     explicit AirAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~AirAttack();
-    /* Returns true when previousId != 0x1A (prevents re-entering AirAttack from itself). */
+    /* Returns true when previousId != 0x1A. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Resets m_state = 0, sets player flag 0x1D and field_0xA0 bits 6 and 7, dispatches by weapon
-     * category (field_0x238->UnkSlot6()) when flag 0x1F is set (otherwise plays motion 0x21 and
-     * clears m_hasWeapon), and notifies the effect task via fn_800A2D08. m_player, field_0x230,
-     * field_0x23C and (when flag 0x1F is set) field_0x238 must be non-null (unchecked). */
+    /* Resets m_state = 0, sets player flag 0x1D and field_0xA0 bits 6 and 7, dispatches on
+     * field_0x238->UnkSlot6() when flag 0x1F is set (categories 1/2/6 -> motion 0x23, UnkSlot8,
+     * m_timer = 0.3f, m_state = 2; category 3 -> motion 0x23, UnkSlot8, m_state = 3; category 5 ->
+     * motion 0x22; category 4 -> motion 0x23, UnkSlot8, m_state = 6; sets m_hasWeapon = true;
+     * otherwise plays motion 0x21 and clears m_hasWeapon), and calls fn_800A2D08 with field_0x23C.
+     * m_player, field_0x230, field_0x23C and (when flag 0x1F is set) field_0x238 must be non-null
+     * (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
-    /* Clears player flag 0x1D and field_0xA0 bits 6 and 7, and notifies the effect task via
-     * fn_800A2CE4. m_player and field_0x23C must be non-null (unchecked). */
+    /* Clears player flag 0x1D and field_0xA0 bits 6 and 7, and calls fn_800A2CE4 with field_0x23C.
+     * m_player and field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Marks command->m_flags |= 2 for command types 0x102 and 0x103. command must be non-null
      * (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Advances m_state (0: unarmed wait for fn_800A9E1C; 2: gun/ranged air shot with 0.3s timer;
-     * 3/4/5: melee/burst attack waiting for UnkSlot16() to clear plus 0.125s follow-through;
-     * 6/7/5: alternate weapon attack waiting for UnkSlot16() plus 0.125s follow-through); exits to
-     * behaviour 2 (Fall) when finished or when m_hasWeapon is true and flag 0x1F clears; otherwise
-     * calls fn_80079720 and fn_8009728C(m_player, 0). m_player and referenced sub-tasks must be
-     * non-null (unchecked). */
+    /* Dispatches on m_state (0: requests behaviour 2 when fn_800A9E1C succeeds; 2: calls
+     * fn_8007A5B8, resets m_timer to 0.3f and calls fn_800AA7B8(1.0f) when UnkSlot17() returns
+     * true, and requests behaviour 2 when m_timer <= 0.0f; 3: sets m_state = 4; 4: calls
+     * fn_80093AF8(m_player, 2.0f * dt), calls fn_800AA7B8(1.0f) when UnkSlot17() returns true, and
+     * sets m_timer = 0.125f and m_state = 5 when UnkSlot16() returns false; 5: decrements m_timer
+     * and requests behaviour 2 when m_timer <= 0.0f; 6: sets m_state = 7; 7: calls
+     * fn_80093AF8(m_player, 2.0f * dt) and sets m_timer = 0.125f and m_state = 5 when UnkSlot16()
+     * returns false). Exits to behaviour 2 (Fall) when m_hasWeapon is true and flag 0x1F is clear;
+     * otherwise calls fn_80079720 and fn_8009728C(m_player, 0). m_player and referenced sub-tasks
+     * must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void fn_80076CA4();
 
-    /* Behaviour factory callbacks registered in s_airAttackRecord (USA (GUPE8P) 0x804AF784). */
+    /* Behaviour factory callbacks registered in lbl_804AF784 (USA (GUPE8P) 0x804AF784). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void Init(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Turns the player toward the camera/aim direction (fn_80093FC0) when flag 0x3C is set, or
-     * toward movement velocity (fn_80093AF8) otherwise, at rate 2.0f * dt. */
+    /* Turns the player toward fn_80093FC0's direction via fn_80093BA0 when flag 0x3C is set, or
+     * calls fn_80093AF8 otherwise, at rate 2.0f * dt. */
     void fn_8007A5B8(float dt);
 
     /* 0x1C */ int m_state;
@@ -59,9 +66,9 @@ class AirAttack : public Behavior {
 };
 CHECK_SIZEOF(AirAttack, 0x28);
 
-extern const UnkBehaviorRecord_80521CC8 s_airAttackRecord;
-
 } // namespace Behavior
 } // namespace Player
+
+extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784;
 
 #endif

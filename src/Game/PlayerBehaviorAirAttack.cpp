@@ -15,13 +15,7 @@ namespace Behavior {
 static const char *s_name = "AirAttack";
 
 AirAttack::AirAttack(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x1A)
-#if !defined(__MWERKS__)
-      ,
-      m_state(0), m_timer(0.0f), m_hasWeapon(false)
-#endif
-{
-}
+    : Behavior(player, s_name, 0x1A) {}
 
 AirAttack::~AirAttack() {}
 
@@ -160,11 +154,11 @@ Behavior *AirAttack::Create(const boost::shared_ptr<PlayerBase> &player) {
 
 void AirAttack::Init(const boost::shared_ptr<PlayerBase> &) {}
 
-const UnkBehaviorRecord_80521CC8 s_airAttackRecord = {
-    &AirAttack::Create,
-    &AirAttack::Init,
-    0,
-};
-
 } // namespace Behavior
 } // namespace Player
+
+const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784 = {
+    &Player::Behavior::AirAttack::Create,
+    &Player::Behavior::AirAttack::Init,
+    0,
+};
