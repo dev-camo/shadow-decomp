@@ -15,74 +15,6 @@ struct UnkWeaponTableEntry_8051DF38 {
 };
 CHECK_SIZEOF(UnkWeaponTableEntry_8051DF38, 0x10);
 
-extern "C" {
-extern const UnkWeaponDescription_8005B9D4 g_handGunDescription;
-extern const UnkWeaponDescription_8005B9D4 g_subMachineGunDescription;
-extern const UnkWeaponDescription_8005B9D4 g_autoRifleDescription;
-extern const UnkWeaponDescription_8005B9D4 g_antiAircraftRifleDescription;
-extern const UnkWeaponDescription_8005B9D4 g_vulcanDescription;
-extern const UnkWeaponDescription_8005B9D4 lbl_80541E7C;
-extern const UnkWeaponDescription_8005B9D4 g_lightShotDescription;
-extern const UnkWeaponDescription_8005B9D4 g_flashShotDescription;
-extern const UnkWeaponDescription_8005B9D4 g_ringShotDescription;
-extern const UnkWeaponDescription_8005B9D4 lbl_80559E84;
-extern const UnkWeaponDescription_8005B9D4 g_grenadeDescription;
-extern const UnkWeaponDescription_8005B9D4 g_bazookaDescription;
-extern const UnkWeaponDescription_8005B9D4 g_tankCannonDescription;
-extern const UnkWeaponDescription_8005B9D4 g_blackBarrelDescription;
-extern const UnkWeaponDescription_8005B9D4 g_bigBarrelDescription;
-extern const UnkWeaponDescription_8005B9D4 lbl_80541DCC;
-extern const UnkWeaponDescription_8005B9D4 g_antiTankMissileDescription;
-extern const UnkWeaponDescription_8005B9D4 g_rocketLauncher4Description;
-extern const UnkWeaponDescription_8005B9D4 g_rocketLauncher8Description;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D0B8;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D10C;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D160;
-extern const UnkWeaponDescription_8005B9D4 g_vacuumPodDescription;
-extern const UnkWeaponDescription_8005B9D4 g_laserRifleDescription;
-extern const UnkWeaponDescription_8005B9D4 g_splitterDescription;
-extern const UnkWeaponDescription_8005B9D4 g_reflectorDescription;
-extern const UnkWeaponDescription_8005B9D4 lbl_80542080;
-extern const UnkWeaponDescription_8005B9D4 lbl_805420B0;
-extern const UnkWeaponDescription_8005B9D4 g_SurvivalKnifeDescription;
-extern const UnkWeaponDescription_8005B9D4 g_blackSwordDescription;
-extern const UnkWeaponDescription_8005B9D4 lbl_80559DD4;
-extern const UnkWeaponDescription_8005B9D4 g_EggSpearDescription;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0100Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0200Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0201Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0202Description;
-extern const UnkWeaponDescription_8005B9D4 lbl_80547D3C;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0301Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0302Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0400Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0401Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0402Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0403Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0404Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0501Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0502Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0503Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0504Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0600Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0601Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0602Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0603Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0604Description;
-extern const UnkWeaponDescription_8005B9D4 g_Stick0700Description;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D2C0;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D2F0;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D460;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D490;
-extern const UnkWeaponDescription_8005B9D4 UnkVacuumEgg01Desc_8054D5B0;
-extern const UnkWeaponDescription_8005B9D4 UnkVacuumEgg02Desc_8054D5E0;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D380;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D3B0;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D200;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D230;
-extern const UnkWeaponDescription_8005B9D4 lbl_8054D518;
-}
-
 UnkWeaponTableEntry_8051DF38 lbl_8051DF38[0x48] = {
     {0, false, -1, false},
     {&g_handGunDescription, false, 0, true},
@@ -280,10 +212,12 @@ extern "C" int fn_8005B7FC(void) {
 
 extern "C" void fn_8005B77C(void) {
     fn_800690E0();
-    for (int i = 0; i < 0x48; ++i) {
+    for (int i = 0; i < static_cast<int>(sizeof(lbl_8051DF38) / sizeof(lbl_8051DF38[0])); ++i) {
         lbl_8051DF38[i].available = false;
     }
-    for (int i = 0; i < 4; ++i) {
+    /* The original clears the four indices in lbl_8051E3B8 (0x44..0x47) again even though the
+     * loop above already cleared every entry in lbl_8051DF38. */
+    for (int i = 0; i < static_cast<int>(sizeof(lbl_8051E3B8) / sizeof(lbl_8051E3B8[0])); ++i) {
         lbl_8051DF38[lbl_8051E3B8[i]].available = false;
     }
 }
