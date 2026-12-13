@@ -2,9 +2,11 @@
 #define GAME_PLAYERMOTIONEVENTARGS_H
 
 #include "boost/function.hpp"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class CharInfo;
 struct Fn8040Vector3;
 struct MotionNodeCallbackData;
 
@@ -19,14 +21,18 @@ struct CollisionResult;
 namespace Player {
 
 /* The callback binders name this type in RTTI (e.g. Player::Behavior::WallHang's collision
- * callback at USA (GUPE8P) 0x80091528). Only field_0x8 (the CollisionResult pointer passed to
- * fn_80026588) is read by recovered callers; the rest of the layout and full extent are unknown. */
+ * callback at USA (GUPE8P) 0x80091528 and WallJump's at 0x80092500). field_0x8 (the CollisionResult
+ * pointer passed to fn_80026588) and field_0xC (the CharInfo weak pointer passed to
+ * InitializeArgsWallHang) are read by recovered callers; the rest of the layout and full extent
+ * are unknown. */
 struct CollisionEventArgs {
     /* 0x0 */ u8 field_0x0[0x8];
     /* 0x8 */ SonicteamUSA::System::Collision::CollisionResult *field_0x8;
+    /* 0xC */ boost::weak_ptr<CharInfo> field_0xC;
 };
-/* Checks only the recovered offset; the full event extent remains unknown. */
+/* Checks only the recovered offsets; the full event extent remains unknown. */
 CHECK_OFFSETOF(CollisionEventArgs, field_0x8, 0x8);
+CHECK_OFFSETOF(CollisionEventArgs, field_0xC, 0xC);
 
 typedef boost::function1<void, CollisionEventArgs &> CollisionEventCallback;
 CHECK_SIZEOF(CollisionEventCallback, 0xC);

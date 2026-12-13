@@ -328,6 +328,14 @@ Game/PlayerBehaviorWallHang.cpp:
 	.sbss       start:0x805EF580 end:0x805EF598
 	.sdata2     start:0x805F39D8 end:0x805F3A10
 
+Game/PlayerBehaviorWallJump.cpp:
+	.text       start:0x800927A4 end:0x8009339C
+	.rodata     start:0x804B2390 end:0x804B2510
+	.data       start:0x80521CF0 end:0x80521D38
+	.sdata      start:0x805E5610 end:0x805E5640
+	.sbss       start:0x805EF598 end:0x805EF5A8
+	.sdata2     start:0x805F3A10 end:0x805F3A48
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096E54 end:0x80096E8C
 
