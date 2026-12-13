@@ -258,8 +258,9 @@ Game/TBlockManage.cpp:
 	.sbss       start:0x805EE0F8 end:0x805EE100
 	.sdata2     start:0x805F1AD0 end:0x805F1AD8
 
-Game/fn_8003B9E8.cpp:
-	.text       start:0x8003B9E8 end:0x8003BADC
+Game/fn_8003B03C.cpp:
+	.text       start:0x8003B03C end:0x8003C79C
+	.sdata2     start:0x805F1AD8 end:0x805F1B20
 
 Game/fn_8004924C.cpp:
 	.text       start:0x8004924C end:0x8004962C
