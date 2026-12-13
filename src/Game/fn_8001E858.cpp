@@ -89,6 +89,10 @@ static inline u32 TriangleFlags(RpWorldSector *sector, const RpCollisionTriangle
 /* The unit vector along y (0x80570C00), built by the file's static initialiser. */
 Fn8040Vector3 lbl_80570C00(0.0f, 1.0f, 0.0f);
 
+/* The probe world's destructor (USA (GUPE8P) 0x80022150) follows the file's last function,
+ * fn_80021FE4, which a definition here gives (definitions are in reverse address order). */
+UnkWorld_80020D40::~UnkWorld_80020D40() {}
+
 CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment,
                                  int flags, int arg3, UnkProbePredicate predicate, void *context) {
     CollisionResultList *hits = 0;
@@ -116,7 +120,8 @@ CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_8002
         }
     }
     if (flags & 2) {
-        hits = fn_800C5D74(fn_80021B08(), segment, arg3, 1, hits, predicate, context, lbl_805EE6A0);
+        hits = fn_800C5D74(WorldSingleton::Instance(), segment, arg3, 1, hits, predicate, context,
+                           lbl_805EE6A0);
     }
     return hits;
 }
@@ -150,8 +155,8 @@ CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20
     }
     if (flags & 2) {
         CollisionResult *hit;
-        if ((hit = fn_800C5938(fn_80021B08(), &line, arg3, 1, predicate, context, lbl_805EE6A0)) !=
-            0) {
+        if ((hit = fn_800C5938(WorldSingleton::Instance(), &line, arg3, 1, predicate, context,
+                               lbl_805EE6A0)) != 0) {
             if (nearest != 0) {
                 delete nearest;
             }
@@ -184,7 +189,8 @@ CollisionResultList *fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021
         }
     }
     if (flags & 2) {
-        hits = fn_800C5478(fn_80021B08(), sphere, arg3, 1, hits, predicate, context, lbl_805EE6A0);
+        hits = fn_800C5478(WorldSingleton::Instance(), sphere, arg3, 1, hits, predicate, context,
+                           lbl_805EE6A0);
     }
     return hits;
 }
@@ -216,11 +222,11 @@ CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021
     if (flags & 2) {
         UnkSphere_80021C04 moved(&sphere->m_center, sphere->m_radius);
         if (arg8) {
-            hits = fn_800C4DE0(fn_80021B08(), &moved, motion, arg4, 1, hits, predicate, context,
-                               lbl_805EE6A0, arg5);
+            hits = fn_800C4DE0(WorldSingleton::Instance(), &moved, motion, arg4, 1, hits, predicate,
+                               context, lbl_805EE6A0, arg5);
         } else {
-            hits = fn_800C4DE0(fn_80021B08(), &moved, motion, arg4, 1, hits, predicate, context,
-                               lbl_805EE6A0, 0);
+            hits = fn_800C4DE0(WorldSingleton::Instance(), &moved, motion, arg4, 1, hits, predicate,
+                               context, lbl_805EE6A0, 0);
         }
     }
     return hits;
@@ -401,7 +407,7 @@ extern "C" RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorl
         if (lbl_805EE048 == 0 && distance < 0.0f) {
             return triangle;
         }
-        fn_800201D4(fn_80020D40(), intersection, sector, triangle, distance);
+        fn_800201D4(ProbeWorldSingleton::Instance(), intersection, sector, triangle, distance);
     }
     return triangle;
 }

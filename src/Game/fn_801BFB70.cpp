@@ -102,7 +102,7 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
 static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position,
                         Fn8040Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, float radius) {
-    UnkWorld_80020D40 *world = fn_80020D40();
+    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
     CollisionResult *node;
     CollisionResultList *previousHits = 0;
@@ -241,7 +241,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint,
                          Fn8040Vector3 *hitNormal, const UnkSegment_80020A20 *segment, u32 mask,
                          int arg5) {
-    UnkWorld_80020D40 *world = fn_80020D40();
+    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeContext_801BFF9C context;
 
     context.mask = mask;

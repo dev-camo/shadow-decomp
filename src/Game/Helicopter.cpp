@@ -93,8 +93,8 @@ Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     }
     {
         boost::shared_ptr<CharaColliBase> probeA =
-            fn_800C78D4(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0x10000002, 7, 0,
-                        &s_barCenterA, lbl_805E07B8, 0, s_barHalfLength, 1.0f);
+            fn_800C78D4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                        0x10000002, 7, 0, &s_barCenterA, lbl_805E07B8, 0, s_barHalfLength, 1.0f);
 
         probeA->SetField0x2C(1);
         m_barHandleA = fn_8015B8C4(probeA);
@@ -102,8 +102,8 @@ Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1)));
 
         boost::shared_ptr<CharaColliBase> probeB =
-            fn_800C78D4(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0x10000002, 7, 0,
-                        &s_barCenterB, lbl_805E07B8, 0, s_barHalfLength, 1.0f);
+            fn_800C78D4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                        0x10000002, 7, 0, &s_barCenterB, lbl_805E07B8, 0, s_barHalfLength, 1.0f);
 
         probeB->SetField0x2C(1);
         m_barHandleB = fn_8015B8C4(probeB);
@@ -422,7 +422,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
     for (UnkProbeIterator_80027374 iterator(args.m_hits->fn_8001EE04());
          iterator.node != args.m_hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
         boost::shared_ptr<CharInfo> charInfo =
-            fn_800C4568(fn_80021B08(), fn_800587A0(&iterator.node->target)).lock();
+            fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&iterator.node->target)).lock();
 
         if (charInfo.get() != 0 && player == charInfo) {
             Fn8040Matrix34 matrix;

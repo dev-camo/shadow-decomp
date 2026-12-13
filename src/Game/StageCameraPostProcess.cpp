@@ -106,12 +106,13 @@ void StageCameraPostProcess::Update(float) {
             {
                 UnkSegment_80020A20 segment(player->m_position, *camPos);
                 boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
-                    fn_80021FE4(fn_80020D40(), &segment, 2, 0xD, fn_801C7D04, 0));
+                    fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 2, 0xD, fn_801C7D04, 0));
                 if (hits.get() != 0) {
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
                          it != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
                         boost::shared_ptr<CharInfo> target(
-                            fn_800C4568(fn_80021B08(), fn_800587A0(&it.node->target)).lock());
+                            fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&it.node->target))
+                                .lock());
                         if (target.get() != 0) {
                             m_currentHits.push_back(target);
                         }

@@ -11,7 +11,7 @@ extern "C" {
 bool fn_8015D61C(Fn8040Vector3 *hit, const Fn8040Vector3 &start, const Fn8040Vector3 &end) {
     bool found = false;
     UnkSegment_80020A20 segment(start, end);
-    CollisionResult *node = fn_80021E24(fn_80020D40(), &segment, 1, 8, 0, 0);
+    CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 8, 0, 0);
     if (node != NULL) {
         if (node->hit != NULL) {
             if (hit != NULL) {
@@ -49,7 +49,7 @@ bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027374(&it, 0)) {
             boost::shared_ptr<CharInfo> info(
-                fn_800C4568(fn_80021B08(), fn_800587A0(&it.node->target)).lock());
+                fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&it.node->target)).lock());
             if (info.get() != NULL && info->fn_80078B2C()) {
                 return true;
             }
@@ -63,7 +63,7 @@ bool fn_8015D2EC(SonicteamUSA::System::Collision::CollisionResultList *hits) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027374(&it, 0)) {
             boost::shared_ptr<CharInfo> info(
-                fn_800C4568(fn_80021B08(), fn_800587A0(&it.node->target)).lock());
+                fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&it.node->target)).lock());
             if (info.get() != NULL && info->fn_80078B44()) {
                 return true;
             }

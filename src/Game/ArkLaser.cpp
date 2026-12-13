@@ -75,11 +75,12 @@ ArkLaser::ArkLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 
     m_probe =
-        fn_800C7A84(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0.5f * m_params.length,
-                    s_radius, 0x140000, 7, 0, &lbl_805E07A0, &rotation, 0);
+        fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                    0.5f * m_params.length, s_radius, 0x140000, 7, 0, &lbl_805E07A0, &rotation, 0);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack = fn_800C4374(fn_80021B08(), m_probe).lock();
+        boost::shared_ptr<CharaColliAttack> attack =
+            fn_800C4374(WorldSingleton::Instance(), m_probe).lock();
 
         attack->fn_80054DD0(4, 1.0f, 0x100,
                             AttackCallback(boost::bind(&ArkLaser::fn_8026DBB8, this, _1)),
@@ -178,7 +179,8 @@ void ArkLaser::UpdateModelMatrix() {
 void ArkLaser::SetState(int state) {
     switch (m_state) {
     case 3: {
-        boost::shared_ptr<CharaColliAttack> attack = fn_800C42D0(fn_80021B08(), m_probe).lock();
+        boost::shared_ptr<CharaColliAttack> attack =
+            fn_800C42D0(WorldSingleton::Instance(), m_probe).lock();
 
         attack->field_0x54 = 0;
         m_probe->UnkSlot2(-1);
@@ -196,7 +198,8 @@ void ArkLaser::SetState(int state) {
         m_timer = 0.0f;
         break;
     case 3: {
-        boost::shared_ptr<CharaColliAttack> attack = fn_800C42D0(fn_80021B08(), m_probe).lock();
+        boost::shared_ptr<CharaColliAttack> attack =
+            fn_800C42D0(WorldSingleton::Instance(), m_probe).lock();
 
         attack->field_0x54 = 1;
         m_probe->UnkSlot1(-1);

@@ -41,7 +41,7 @@ SetDoor::SetDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
 
 SetDoor::~SetDoor() {
     if (m_probe.get() != 0) {
-        fn_800C78B0(fn_80021B08(), &m_probe);
+        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
     }
 }
 
@@ -63,8 +63,8 @@ void SetDoor::Init() {
     Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Fn8040Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = fn_800C7C34(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), size, 0x40000, 10,
-                          0, &center, &lbl_805E07B8, 0);
+    m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
+                          0x40000, 10, 0, &center, &lbl_805E07B8, 0);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }
@@ -427,8 +427,8 @@ void SetMorphDoor::Init() {
     Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Fn8040Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = fn_800C7C34(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), size, 0x40000, 10,
-                          0, &center, &lbl_805E07B8, 0);
+    m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
+                          0x40000, 10, 0, &center, &lbl_805E07B8, 0);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }

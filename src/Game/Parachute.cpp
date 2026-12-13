@@ -153,7 +153,7 @@ void Parachute::UpdateMotion(float dt) {
      * loaded as fn_801BFC28's first argument), as the other callers of fn_801BFC28 that pass 0
      * there do (see fn_801BFC28.h); the source form behind the call, probably a shared inline
      * wrapper, is unknown. Revisit when the wrapper is recovered. */
-    fn_80021B08();
+    WorldSingleton::Instance();
     if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
         m_charInfo->m_position = position;
         m_charInfo->field_0x18 = movement * (1.0f / dt);
@@ -169,7 +169,8 @@ void Parachute::UpdateMotion(float dt) {
     end.y -= s_groundDistance;
 
     UnkSegment_80020A20 segment(start, end);
-    CollisionResult *hit = fn_80021E24(fn_80020D40(), &segment, 3, 8, fn_802937E4, 0);
+    CollisionResult *hit =
+        fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_802937E4, 0);
 
     if (hit != 0) {
         if (hit->hit != 0) {

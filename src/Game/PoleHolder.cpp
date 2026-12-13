@@ -566,10 +566,11 @@ void StonePole::CreateCollision() {
             UnkResourceManager_800122D4::Instance()->GetData(1, "CN0000ROLLOBJECTNML.CCL");
 
         m_collision =
-            fn_800C86A8(fn_80021B08(), collision, &m_charInfo->m_position, &m_charInfo->m_rotation,
-                        1, 7, 0, boost::weak_ptr<CharInfo>(lbl_805EE698));
+            fn_800C86A8(WorldSingleton::Instance(), collision, &m_charInfo->m_position,
+                        &m_charInfo->m_rotation, 1, 7, 0, boost::weak_ptr<CharInfo>(lbl_805EE698));
 
-        boost::shared_ptr<CharaColliAttack> attack(fn_800C4374(fn_80021B08(), m_collision).lock());
+        boost::shared_ptr<CharaColliAttack> attack(
+            fn_800C4374(WorldSingleton::Instance(), m_collision).lock());
 
         if (attack.get() != 0) {
             attack->field_0x54 = 0;

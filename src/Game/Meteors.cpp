@@ -216,8 +216,9 @@ void Meteors::Update(float dt) {
                 UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius.value);
 
                 Fn8040Vector3 motion = m_charInfo->field_0x18;
-                boost::shared_ptr<CollisionResultList> hits(fn_80021934(
-                    fn_80020D40(), &sphere, &motion, 3, 0xF, 0, fn_8021FE5C, probe.get(), false));
+                boost::shared_ptr<CollisionResultList> hits(
+                    fn_80021934(ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 0xF, 0,
+                                fn_8021FE5C, probe.get(), false));
                 if (hits.get() != 0) {
                     m_flags.Set(1);
                 }

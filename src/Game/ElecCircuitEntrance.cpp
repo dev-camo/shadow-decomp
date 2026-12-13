@@ -149,8 +149,8 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, UnkGadgetOwner_800C9CD0 *
     m_charInfo = fn_8015CB88(0x59, 4, "ElecCircuitEntrance");
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7A84(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 7.5f, 20.0f, 0x40000, 10,
-                    0, &lbl_805E07A0, &lbl_80583B78, 0);
+        fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 7.5f, 20.0f,
+                    0x40000, 10, 0, &lbl_805E07A0, &lbl_80583B78, 0);
     field_0x3C = fn_8015B8C4(probe);
 
     field_0x3C->field_0x0.fn_800F5980(

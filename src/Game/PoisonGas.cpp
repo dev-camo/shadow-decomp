@@ -70,14 +70,16 @@ PoisonGas::PoisonGas(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_effect = fn_8015D794(&m_charInfo->m_position, 0x8B);
 
     {
-        boost::shared_ptr<CharaColliBase> probe = fn_800C7DEC(
-            fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0, 10, 0, &lbl_805E07A0, 10.0f);
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0, 10, 0,
+                        &lbl_805E07A0, 10.0f);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0.fn_800F5980(
             GadgetColliDetectCallback(boost::bind(&PoisonGas::OnCollision, this, _1)));
 
-        boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(fn_80021B08(), probe);
+        boost::weak_ptr<CharaColliAttack> attackWeak =
+            fn_800C4374(WorldSingleton::Instance(), probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 0;

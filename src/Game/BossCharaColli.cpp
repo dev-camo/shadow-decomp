@@ -56,7 +56,7 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
     : m_param(param), field_0x14(1) {
     if (m_param->m_charInfo.get() != 0 && m_param->field_0x3C != 0) {
         boost::shared_ptr<CharaColliBase> probe;
-        UnkWorld_80021B08 *world = fn_80021B08();
+        UnkWorld_80021B08 *world = WorldSingleton::Instance();
         const UnkBossParamRecord *record = m_param->field_0x4->field_0x14;
 
         if (record != 0) {
@@ -112,7 +112,7 @@ UnkBossCharaColliImpl_8017956C::~UnkBossCharaColliImpl_8017956C() {
 void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     const UnkBossParamRecord *record = m_param->field_0x4->field_0x14;
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
         if (*it) {
@@ -151,7 +151,8 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 
         Fn8040Vector3 center = matrix * *sphereRecord->field_0x0;
         UnkSphere_80021C04 sphere(&center, sphereRecord->field_0x4);
-        CollisionResultList *hits = fn_80021CA4(fn_80020D40(), &sphere, 1, 4, 0, 0, 0);
+        CollisionResultList *hits =
+            fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 1, 4, 0, 0, 0);
 
         if (hits != 0) {
             Fn8040Vector3 push(lbl_805E07A0);

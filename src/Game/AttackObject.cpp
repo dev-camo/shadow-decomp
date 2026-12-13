@@ -37,12 +37,13 @@ AttackObject::AttackObject(const AttackObjectParams &params)
     field_0x74 = 0;
 
     if (m_params.field_0x4 != 0) {
-        m_probe = fn_800C86A8(fn_80021B08(), m_params.field_0x4, &m_position, &m_rotation,
-                              m_params.field_0x8, m_params.field_0xC, 0,
+        m_probe = fn_800C86A8(WorldSingleton::Instance(), m_params.field_0x4, &m_position,
+                              &m_rotation, m_params.field_0x8, m_params.field_0xC, 0,
                               boost::weak_ptr<CharInfo>(lbl_805EE698));
 
         if (m_probe) {
-            boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(fn_80021B08(), m_probe);
+            boost::weak_ptr<CharaColliAttack> attackWeak =
+                fn_800C4374(WorldSingleton::Instance(), m_probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80054DD0(
@@ -66,7 +67,7 @@ AttackObject::~AttackObject() {
 
 void AttackObject::fn_80198F24() {
     if (m_probe) {
-        fn_800C78B0(fn_80021B08(), &m_probe);
+        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
     }
 }
 
@@ -84,7 +85,7 @@ void AttackObject::fn_80198E80(AttackCallbackParam &param) {
 
 int AttackObject::fn_80198DD8() {
     int result = 0;
-    UnkWorld_80020D40 *world = fn_80020D40();
+    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkSegment_80020A20 segment(field_0x10, m_position);
     CollisionResult *node = fn_80021E24(world, &segment, 1, 6, 0, 0);
 

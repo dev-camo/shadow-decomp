@@ -46,7 +46,7 @@ fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback callback0, AttackCal
 }
 
 void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBase> probe) {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     if (vehicle->fn_801B67C4().expired()) {
         return;

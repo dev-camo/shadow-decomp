@@ -18,7 +18,7 @@ class CharaColliAttack;
 /* CharaColliBaseCharInfo (class name from RTTI, with CharaColliBase as its only base): the base of
  * CharaColliBody and CharaColliGeneral, named by RTTI. Its constructor (0x800C0720) passes arg0 and
  * arg1 to CharaColliBase's, stores the vtable at 0x80522694 and constructs the two members; its
- * destructor (0x800C06A0) passes the object to 0x800C46DC with the world object of fn_80021B08,
+ * destructor (0x800C06A0) passes the object to 0x800C46DC with the world object of WorldSingleton,
  * then destroys the members and the base. The next derived constructor (0x800C15A8) starts its own
  * members at 0x40. */
 class CharaColliBaseCharInfo : public CharaColliBase {

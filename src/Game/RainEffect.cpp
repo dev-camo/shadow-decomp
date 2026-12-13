@@ -87,8 +87,9 @@ RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     Fn8040Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = fn_800C7D04(fn_80021B08(), &m_position, halfExtents, m_rotation, 0, 0, 0xE, 0,
-                          boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+    m_probe =
+        fn_800C7D04(WorldSingleton::Instance(), &m_position, halfExtents, m_rotation, 0, 0, 0xE, 0,
+                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
 }
 
 RainEffect::~RainEffect() {
@@ -108,7 +109,8 @@ void RainEffect::Create(UnkGadgetOwner_800C9CD0 *owner) {
 void RainEffect::UpdateBody(float dt) {
     UnkSphere_80021C04 sphere(fn_80010244(fn_80009548(), 0), 0.0f);
 
-    if (fn_800C5878(fn_80021B08(), &sphere, boost::weak_ptr<CharaColliBase>(m_probe), 0)) {
+    if (fn_800C5878(WorldSingleton::Instance(), &sphere, boost::weak_ptr<CharaColliBase>(m_probe),
+                    0)) {
         if (m_state == 0) {
             m_model->fn_8016271C();
             m_sound = fn_801D3EF0(0x733E, this);

@@ -1,4 +1,4 @@
-/* fn_801DDDD4 and its 18 by 18 table, which it installs in the world of fn_80021B08 (file name
+/* fn_801DDDD4 and its 18 by 18 table, which it installs in the world of WorldSingleton (file name
  * unknown). The table ends 4 bytes before an 8-byte boundary in .rodata, and the class name string
  * of Game/DeltaMorphAnimManagerTask.cpp starts at that boundary instead of right after the table,
  * as the .rodata of a new file does; so the table and this function are a file of their own. */
@@ -41,6 +41,6 @@ extern "C" void fn_801DDDD4(void) {
             }
         }
     }
-    fn_800C76C0(fn_80021B08(), 18);
-    fn_80021B08()->field_0x8 = table;
+    fn_800C76C0(WorldSingleton::Instance(), 18);
+    WorldSingleton::Instance()->field_0x8 = table;
 }

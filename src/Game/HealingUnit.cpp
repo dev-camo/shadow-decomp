@@ -255,7 +255,7 @@ void HealingUnit::UpdateMotion(float dt) {
          * pass 0 there do (see fn_801BFC28.h); the source form behind the call, probably a shared
          * inline wrapper, is unknown. Revisit when one of those callers or the wrapper is
          * recovered. */
-        fn_80021B08();
+        WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
             m_charInfo->field_0x18 = movement * (1.0f / dt);
@@ -299,7 +299,7 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
     }
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(fn_80021B08(), &m_charInfo->m_position, 0x40000, 3, 0,
+        fn_800C7EA8(WorldSingleton::Instance(), &m_charInfo->m_position, 0x40000, 3, 0,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0, radius);
 
     m_handle = fn_8015B8C4(probe);

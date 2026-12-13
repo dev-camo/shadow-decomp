@@ -126,7 +126,7 @@ void Barrier::UpdateCollision() {
 }
 
 void Barrier::CreateCollision() {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     if (m_probe.get() != 0) {
         DestroyCollision();

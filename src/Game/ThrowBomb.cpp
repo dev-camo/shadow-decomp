@@ -305,7 +305,7 @@ ThrowBombImpl::~ThrowBombImpl() {
         m_effect.reset();
     }
     if (m_colli.get() != 0) {
-        fn_800C78B0(fn_80021B08(), &m_colli);
+        fn_800C78B0(WorldSingleton::Instance(), &m_colli);
     }
 }
 
@@ -481,7 +481,8 @@ void ThrowBombImpl::UpdateContacts() {
 
     UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
 
-    m_contacts = fn_80021CA4(fn_80020D40(), &sphere, 2, 1, IsBombTarget, m_colli.get(), 0);
+    m_contacts =
+        fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 2, 1, IsBombTarget, m_colli.get(), 0);
 }
 
 void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
@@ -540,8 +541,8 @@ void ThrowBombImpl::Sweep(float dt) {
 
     for (int i = 0; i < s_maxSteps; i++) {
         Fn8040Vector3 previousMotion = motion;
-        list = fn_80021934(fn_80020D40(), &sphere, &motion, 3, 1, m_contacts, IsBombTarget,
-                           m_colli.get(), true);
+        list = fn_80021934(ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 1, m_contacts,
+                           IsBombTarget, m_colli.get(), true);
 
         if (list == 0) {
             break;
@@ -809,11 +810,12 @@ void ThrowBombImpl::CreateCharInfo() {
 }
 
 void ThrowBombImpl::CreateCollision() {
-    m_colli = fn_800C7DEC(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 7, 0,
-                          &lbl_805E07A0, s_radius);
+    m_colli = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0x80,
+                          7, 0, &lbl_805E07A0, s_radius);
 
     if (m_colli.get() != 0) {
-        boost::weak_ptr<CharaColliAttack> weakAttack = fn_800C4374(fn_80021B08(), m_colli);
+        boost::weak_ptr<CharaColliAttack> weakAttack =
+            fn_800C4374(WorldSingleton::Instance(), m_colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;

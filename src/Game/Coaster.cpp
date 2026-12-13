@@ -196,8 +196,8 @@ Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe = fn_800C7EA8(
-            fn_80021B08(), &m_position, 0x100, 10, 0, boost::weak_ptr<CharInfo>(lbl_805EE698),
-            &lbl_805E07A0, s_probeRadius.value);
+            WorldSingleton::Instance(), &m_position, 0x100, 10, 0,
+            boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0, s_probeRadius.value);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0.fn_800F5980(

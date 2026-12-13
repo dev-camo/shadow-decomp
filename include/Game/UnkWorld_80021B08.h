@@ -12,11 +12,15 @@
 struct RwV3d;
 struct UnkWorldEntry_800C7768;
 
-/* The world object that owns the probes (placeholder name; see fn_80021B08). The functions below
+/* The world object that owns the probes (placeholder name; see WorldSingleton). The functions below
  * create and query its probes, which are CharaColliBase objects. Layout from its constructor (USA
- * 0x800C8C2C, for the static object of 0x1C bytes that fn_80021B08 returns) and fn_800C76C0. */
+ * 0x800C8C2C, for the static object of 0x1C bytes that WorldSingleton::Instance returns) and
+ * fn_800C76C0. */
 class UnkWorld_80021B08 {
   public:
+    UnkWorld_80021B08();
+    ~UnkWorld_80021B08();
+
     /* 0x00 */ UnkWorldEntry_800C7768 *field_0x0; /* field_0x4 entries (new[]) */
     /* 0x04 */ u32 field_0x4;
     /* A field_0x4 by field_0x4 table; fn_801DDDD4 fills it from the table in
@@ -46,9 +50,16 @@ struct UnkSphere_80021C04 {
 };
 CHECK_SIZEOF(UnkSphere_80021C04, 0x10);
 
+/* Instance() is kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80021B08), the first file in
+ * the link that calls it, with Create() expanded in it because the constructor is out of line. The
+ * copies the other callers compile are discarded by the linker. PoleHolder's object still keeps
+ * the 0xC-byte destructor record its copy registers (0x8057D8A0) and the copy's 0x1C-byte instance
+ * slot after it; nothing references either. */
+typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
+                                     Sonicteam::System::CreateStatic<UnkWorld_80021B08> >
+    WorldSingleton;
+
 extern "C" {
-/* The single world object that owns the probes, constructed on first use (behaviour inferred). */
-UnkWorld_80021B08 *fn_80021B08(void);
 /* Locks the node's target and, when present, passes it with the attack, node and payload
  * to fn_800C6220 for the attack callbacks. The world and payload are forwarded unchanged;
  * the payload reaches the callbacks as AttackCallbackParam::field_0x58 (see there for what
@@ -75,8 +86,8 @@ void fn_800C4190(UnkWorld_80021B08 *world,
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 *position, int flags, int arg3, int arg4,
             boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 *arg6, float radius);
-/* Creates a probe in the world that fn_80021B08 returns (placeholder name; the arguments are not
- * understood). */
+/* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
+ * arguments are not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, float arg2,
             float arg3, int arg4, int arg5, int arg6, const Fn8040Vector3 *arg7,

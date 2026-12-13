@@ -300,8 +300,8 @@ void SetSecurityLaser::UpdateBeam() {
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
         if (colli.get() != 0) {
-            CollisionResult *node =
-                fn_80021E24(fn_80020D40(), &segment, 3, 8, IsNotOwnColli, colli.get());
+            CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8,
+                                                IsNotOwnColli, colli.get());
 
             if (node != 0) {
                 Fn8040Vector3 hitPosition = *fn_8001E9BC(node->hit);

@@ -54,9 +54,10 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
          * constructor (0x800091EC). */
         Fn8040Vector3 halfExtents = Fn8040Vector3(0.0f, 0.0f, 0.0f);
 
-        boost::shared_ptr<CharaColliBase> probe = fn_800C7D04(
-            fn_80021B08(), &m_charInfo->m_position, halfExtents, m_charInfo->m_rotation, 2, 0x40100,
-            10, 0, boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7D04(WorldSingleton::Instance(), &m_charInfo->m_position, halfExtents,
+                        m_charInfo->m_rotation, 2, 0x40100, 10, 0,
+                        boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0.fn_800F5980(
@@ -311,7 +312,8 @@ bool SetWatchCamera::CanSeeTarget() {
         m_targetPosition = targetInfo->m_position;
 
         UnkSegment_80020A20 segment(start, end);
-        CollisionResult *node = fn_80021E24(fn_80020D40(), &segment, 3, 13, IsSightBlocker, 0);
+        CollisionResult *node =
+            fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 13, IsSightBlocker, 0);
 
         if (node != 0) {
             if (node->hit != 0) {

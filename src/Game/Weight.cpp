@@ -120,8 +120,8 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     {
         Fn8040Vector3 pressSize = s_pressSize;
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7C34(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), pressSize, 4, 7, 0,
-                        &lbl_805E07A0, &lbl_805E07B8, 0);
+            fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                        pressSize, 4, 7, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
         m_pressHandle = fn_8015B8C4(probe);
 
         m_pressHandle->field_0x0.fn_800F5980(
@@ -130,9 +130,10 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
 
     {
         Fn8040Vector3 triggerSize = s_triggerSize;
-        boost::shared_ptr<CharaColliBase> probe = fn_800C7D04(
-            fn_80021B08(), &m_charInfo->m_position, triggerSize, m_charInfo->m_rotation, 2, 0x40000,
-            7, 0, boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7D04(WorldSingleton::Instance(), &m_charInfo->m_position, triggerSize,
+                        m_charInfo->m_rotation, 2, 0x40000, 7, 0,
+                        boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
         m_triggerHandle = fn_8015B8C4(probe);
 
         m_triggerHandle->field_0x0.fn_800F5980(

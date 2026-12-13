@@ -157,19 +157,20 @@ bool IsScatterTarget(const UnkProbeFilterRecord *record) {
     return (record->flags & 0xC0018) == 0;
 }
 
-/* Probes the segment from origin to position plus twice the unit direction from origin to
- * position. When the probe returns a list, moves position to the list's first hit, lifted along
- * the hit's vector at 0x20 (taken as the surface normal) by fn_8005AE20(0.1f), and reflects
- * velocity on that normal when it points into the surface. Requires a live world from
- * fn_80020D40(), and a returned list whose first node holds a hit (neither is checked). Leaves
- * both vectors unchanged when no list is returned. */
+/* Probes the segment from origin to position plus twice the unit direction from origin to position.
+ * When the probe returns a list, moves position to the list's first hit, lifted along the hit's
+ * vector at 0x20 (taken as the surface normal) by fn_8005AE20(0.1f), and reflects velocity on that
+ * normal when it points into the surface. Requires a live world from
+ * ProbeWorldSingleton::Instance(), and a returned list whose first node holds a hit (neither is
+ * checked). Leaves both vectors unchanged when no list is returned. */
 void ClipToSurface(Fn8040Vector3 *position, Fn8040Vector3 *velocity, const Fn8040Vector3 &origin) {
     UnkProbeHit_8001E9BC *hit;
     UnkSegment_80020A20 segment;
     segment.start = origin;
     segment.end = *position + fn_8040CEE8(*position - origin) * 2.0f;
 
-    CollisionResultList *hits = fn_80021FE4(fn_80020D40(), &segment, 1, 1, IsScatterTarget, 0);
+    CollisionResultList *hits =
+        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 1, IsScatterTarget, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;
         *position = *fn_8001E9BC(hit);

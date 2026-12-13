@@ -383,9 +383,10 @@ void TurnOverTask::CreateProbe() {
     if (collision != 0) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = motionWeak.lock()) {
             boost::shared_ptr<CharaColliBase> probe =
-                fn_800C7F7C(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), collision,
-                            motion.get(), 3, 0);
-            boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(fn_80021B08(), probe);
+                fn_800C7F7C(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                            collision, motion.get(), 3, 0);
+            boost::weak_ptr<CharaColliAttack> attackWeak =
+                fn_800C4374(WorldSingleton::Instance(), probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80054DD0(

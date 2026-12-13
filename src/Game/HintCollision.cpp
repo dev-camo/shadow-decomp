@@ -126,16 +126,16 @@ void SetHintCollision::CreateCollision() {
 
     switch (m_params.form) {
     case 0:
-        probe = fn_800C7DEC(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0x40100, 10, 0,
-                            &lbl_805E07A0, 1.0f);
+        probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                            0x40100, 10, 0, &lbl_805E07A0, 1.0f);
         break;
     case 1:
-        probe = fn_800C7C34(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), halfExtents,
-                            0x40100, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                            halfExtents, 0x40100, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
         break;
     case 2:
-        probe = fn_800C7A84(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 1.0f, 1.0f,
-                            0x40100, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 1.0f,
+                            1.0f, 0x40100, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
         break;
     }
 

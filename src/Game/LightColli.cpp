@@ -88,7 +88,7 @@ void LightColli::UpdateBody(float) {
         target = fn_800587A0(&iterator.node->target);
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(fn_80021B08(), collider);
+            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->field_0x5C == 1 && charInfo->field_0x50 == 1) {
@@ -188,7 +188,7 @@ void LightColli::Create(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void LightColli::CreateCollision() {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     switch (m_params.shape) {
     case SHAPE_BOX: {

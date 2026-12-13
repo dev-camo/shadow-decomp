@@ -12,7 +12,7 @@ extern "C" {
  *
  * fn_801C7C70 returns the node of the accepted hit nearest to from on the segment from from to to,
  * or null: without a test when the two points are equal, or when there is no accepted hit. It
- * calls fn_80021E24 on the world of fn_80020D40 with flags 1, arg3 13 and the predicate at
+ * calls fn_80021E24 on the world of ProbeWorldSingleton with flags 1, arg3 13 and the predicate at
  * 0x801C7D20, which rejects a record when its flags word (0xC) has any bit of 0x00100108 set.
  * Its three callers (fn_801C282C at 0x801C2968, fn_801C7A20 and
  * ProcessDeltaMoveNoLook::fn_801C6A98) manage the returned node with a shared_ptr and

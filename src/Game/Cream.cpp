@@ -113,10 +113,10 @@ Cream::Cream(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_model = fn_8015F800(1, "CREAM.BIN");
     m_model->fn_80162A68(0, 0);
 
-    m_probe = fn_800C7DEC(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 2, 7, 0,
-                          &lbl_805E07A0, s_probeRadius.value);
+    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 2, 7,
+                          0, &lbl_805E07A0, s_probeRadius.value);
 
-    boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(fn_80021B08(), m_probe);
+    boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(WorldSingleton::Instance(), m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
     attack->fn_80096B64(1, AttackCallback(boost::bind(&Cream::OnAttack, this, _1)));

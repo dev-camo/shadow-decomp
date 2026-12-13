@@ -11,12 +11,21 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The world probe that the TestNakazawa task calls, with placeholder names: fn_80020D40 returns
- * a world object, and fn_80021FE4 asks it for the objects along a line segment, returning a newly
- * allocated CollisionResultList of 0x1C bytes (nullable). The list is a doubly linked list of
- * nodes whose first eight bytes are a weak pointer to the object found; the original class names
- * of the world, the nodes and the iterator are unknown. */
-class UnkWorld_80020D40;
+/* The world probe that the TestNakazawa task calls, with placeholder names: ProbeWorldSingleton
+ * returns a world object, and fn_80021FE4 asks it for the objects along a line segment, returning a
+ * newly allocated CollisionResultList of 0x1C bytes (nullable). The list is a doubly linked list of
+ * nodes whose first eight bytes are a weak pointer to the object found; the original class names of
+ * the world, the nodes and the iterator are unknown. */
+/* The world the probes below search (placeholder name). It has no members that the code reads: its
+ * creating function (USA (GUPE8P) 0x80020D74) constructs nothing and registers the destructor
+ * (0x80022150), which is defined out of line in Game/fn_8001E858.cpp. The empty inline constructor
+ * is inferred: without a constructor the compiler expands the creating function into the accessor,
+ * while the original keeps it as a function of its own. */
+class UnkWorld_80020D40 {
+  public:
+    UnkWorld_80020D40() {}
+    ~UnkWorld_80020D40();
+};
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -294,9 +303,14 @@ typedef Sonicteam::System::Singleton<UnkResultListPool_80026964,
                                      Sonicteam::System::CreateStatic<UnkResultListPool_80026964> >
     UnkResultListPool;
 
+/* Instance() and Create() are kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80020D40 and
+ * 0x80020D74), the first file in the link that calls them; the copies the other callers compile are
+ * discarded by the linker. */
+typedef Sonicteam::System::Singleton<UnkWorld_80020D40,
+                                     Sonicteam::System::CreateStatic<UnkWorld_80020D40> >
+    ProbeWorldSingleton;
+
 extern "C" {
-/* The single world object, constructed on first use (behaviour inferred). */
-UnkWorld_80020D40 *fn_80020D40(void);
 /* Collects the objects along the segment; flags and the three further arguments are passed on to
  * the world's collision tests (behaviour inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *

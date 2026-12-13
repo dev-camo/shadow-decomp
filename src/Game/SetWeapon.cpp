@@ -289,7 +289,8 @@ extern "C" void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation
     end.y -= 1000.0f;
 
     UnkSegment_80020A20 segment(start, end);
-    CollisionResult *hit = fn_80021E24(fn_80020D40(), &segment, 3, 8, fn_8011EB7C, 0);
+    CollisionResult *hit =
+        fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_8011EB7C, 0);
 
     if (hit != 0) {
         if (hit->hit != 0) {

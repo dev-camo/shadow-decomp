@@ -68,11 +68,12 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x4D, 4);
     CopyFromOwner(owner);
-    m_probe = fn_800C7DEC(fn_80021B08(), boost::weak_ptr<CharInfo>(m_charInfo), 0x40100, 7, 0,
-                          &lbl_805E07A0, 30.0f);
+    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                          0x40100, 7, 0, &lbl_805E07A0, 30.0f);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack(fn_800C4374(fn_80021B08(), m_probe).lock());
+        boost::shared_ptr<CharaColliAttack> attack(
+            fn_800C4374(WorldSingleton::Instance(), m_probe).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
@@ -86,7 +87,8 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
 
-        boost::shared_ptr<CharaColliAttack> attack(fn_800C42D0(fn_80021B08(), m_probe).lock());
+        boost::shared_ptr<CharaColliAttack> attack(
+            fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
 
         if (attack.get() != 0) {
             attack->field_0x55 = 0;
@@ -101,7 +103,8 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         const Fn8040Vector3 &objectPosition = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &objectPosition);
 
-        boost::shared_ptr<CharaColliAttack> attack(fn_800C42D0(fn_80021B08(), m_probe).lock());
+        boost::shared_ptr<CharaColliAttack> attack(
+            fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
 
         if (attack.get() != 0) {
             attack->field_0x54 = 0;
@@ -141,7 +144,8 @@ void GiantLantern::UpdateBody(float dt) {
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
 
         {
-            boost::shared_ptr<CharaColliAttack> attack(fn_800C42D0(fn_80021B08(), m_probe).lock());
+            boost::shared_ptr<CharaColliAttack> attack(
+                fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
 
             if (attack.get() != 0) {
                 attack->field_0x55 = 0;

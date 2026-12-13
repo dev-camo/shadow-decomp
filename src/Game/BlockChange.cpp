@@ -30,13 +30,13 @@ BlockChange::BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(pa
         fn_800C9CD0(m_owner, this);
     }
     ReadOwner(m_owner);
-    m_probe = fn_800C7EA8(fn_80021B08(), &m_position, 0xC0100, 10, 0x35, lbl_805EE698,
+    m_probe = fn_800C7EA8(WorldSingleton::Instance(), &m_position, 0xC0100, 10, 0x35, lbl_805EE698,
                           &lbl_805E07A0, m_params.radius);
 }
 
 BlockChange::~BlockChange() {
     if (m_probe.get() != 0) {
-        fn_800C78B0(fn_80021B08(), &m_probe);
+        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
     }
     if (m_owner != 0) {
         fn_800C9BE8(m_owner);
@@ -53,7 +53,7 @@ void BlockChange::ProcessHits(float) {
         boost::weak_ptr<CharaColliBase> target = fn_800587A0(&iterator.node->target);
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            boost::weak_ptr<CharInfo> ownerRef = fn_800C4568(fn_80021B08(), collider);
+            boost::weak_ptr<CharInfo> ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->field_0x5C == 1) {

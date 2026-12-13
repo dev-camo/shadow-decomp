@@ -32,9 +32,10 @@ ContainerBehavior::ContainerBehavior(const Fn8040Vector3 *position,
         /* The original copies the static size into a local before the call and releases the
          * probe handle before the stores below. */
         Fn8040Vector3 probeSize = s_probeSize;
-        boost::shared_ptr<CharaColliBase> probe = fn_800C7D04(
-            fn_80021B08(), &m_state.m_position, probeSize, m_state.m_rotation, 2, 0x80002, 10, 0,
-            boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+        boost::shared_ptr<CharaColliBase> probe =
+            fn_800C7D04(WorldSingleton::Instance(), &m_state.m_position, probeSize,
+                        m_state.m_rotation, 2, 0x80002, 10, 0,
+                        boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
         field_0x14 = fn_8015B8C4(probe);
     }
 
@@ -117,8 +118,8 @@ int ContainerBehavior::ProbeGround(const Fn8040Vector3 &start, const Fn8040Vecto
 
     if (model.get() != 0) {
         UnkSegment_80020A20 segment(start, end);
-        CollisionResult *node = fn_80021E24(fn_80020D40(), &segment, 3, 8, IsNotModelColli,
-                                            model->fn_80161614(0).lock().get());
+        CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8,
+                                            IsNotModelColli, model->fn_80161614(0).lock().get());
 
         if (node != 0) {
             UnkProbeHit_8001E9BC *hit = node->hit;

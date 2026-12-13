@@ -139,7 +139,7 @@ void Bomb::Update(float dt) {
 
 void Bomb::CreateProbe(const Fn8040Vector3 *position, boost::weak_ptr<CharInfo> owner,
                        float value) {
-    UnkWorld_80021B08 *world = fn_80021B08();
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     if (m_probe.get() != 0) {
         ReleaseProbe();

@@ -1028,10 +1028,13 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorElectricCircuit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
-            # NonMatching: four weak functions of the two world singletons (fn_80020D40, its
-            # Create fn_80020D74 and object destructor fn_80022150, and fn_80021B08) are not
-            # defined here while their callers declare them as plain functions. The remaining
-            # differences are compiler-local names of literals and of the pools' guard records.
+            # NonMatching: the order of the file's static data differs. In .sbss the guards and
+            # objects of the creating functions and the accessors' static pointers come out in
+            # another order (the original starts with the result-list pool's guard at USA
+            # 0x805EE058, this build with the probe world's). In .bss the unit vector (0x80570C00)
+            # and the 0x28-byte object after it swap places, the result-list pool's object comes
+            # first in the original and last here, and the original has a 0x10-byte object at
+            # 0x80570C70 that this build lacks. The literals' compiler-local names differ too.
             Object(NonMatching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             # Both original units own C++ exception-table records.
             Object(
