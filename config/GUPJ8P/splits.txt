@@ -3097,6 +3097,12 @@ Game/WeaponLockonMark.cpp:
 	.sbss       start:0x805EE8C0 end:0x805EE8D0
 	.sdata2     start:0x805F2628 end:0x805F2668
 
+Game/UnkWeaponModel_800631FC.cpp:
+	.text       start:0x800631F8 end:0x800647FC
+	.ctors      start:0x804AA2AC end:0x804AA2B0
+	.bss        start:0x80576528 end:0x80576558
+	.sdata2     start:0x805F2668 end:0x805F2678
+
 Game/WeaponRingShot.cpp:
 	.text       start:0x800647FC end:0x80064C28
 	.ctors      start:0x804AA2B0 end:0x804AA2B4

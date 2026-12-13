@@ -306,8 +306,6 @@ void fn_800163F4(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source);
 float *fn_8040C17C(Fn8040Matrix34 *matrix, int row, int column);
 /* Returns the element at the given row and column. */
 float fn_8040C168(const Fn8040Matrix34 *matrix, int row, int column);
-/* Builds a scale matrix from the components of the vector. */
-void fn_8040B07C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *scale);
 /* Build the rotation matrices about the z, y and x axes (the angle is passed to the sine and
  * cosine helper fn_80031568). All three return the matrix by value (inferred; the code is that of
  * a result pointer): fn_8040B0C0's and fn_8040B1B0's bodies match the original only in that form
@@ -812,6 +810,10 @@ extern "C" float fn_8003BC14(const UnkSegment_80020A20 *a, const UnkSegment_8002
  * fn_8031E3B0 at 0x8031E440-0x8031E44C; a constructor call written as the argument gives that
  * code. */
 extern "C" Fn8040Matrix34 fn_8040B034(const Fn8040Vector3 &translation);
+/* Builds a scale matrix from the components of the vector. Returned by value (inferred from
+ * fn_80063508 in Game/UnkWeaponModel_800631FC.cpp, which passes the temporary straight to
+ * operator*= so its stack slot sits below fn_800635A4's temporary). */
+extern "C" Fn8040Matrix34 fn_8040B07C(const Fn8040Vector3 &scale);
 
 /* Returns the matrix that rotates by angle about the axis (by-value result inferred). Callers
  * copy the result into a matrix or use it directly. The by-value boundary keeps Aim's argument

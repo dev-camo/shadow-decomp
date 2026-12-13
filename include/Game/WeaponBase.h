@@ -6,12 +6,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-/* The model object a weapon may carry at 0x1C (placeholder name: the original class is unknown).
- * fn_800631FC stores a vector in the entry index of the table the model's first member points to
- * (behaviour inferred); the weapon stick stores its stretch scale there. */
+/* The model object a weapon may carry at 0x1C (placeholder name: the original class is unknown). */
 class UnkWeaponModel_800631FC;
-
-extern "C" void fn_800631FC(UnkWeaponModel_800631FC *model, int index, const Fn8040Vector3 *value);
 
 /* Forward declarations for Weapon::WeaponBase. */
 
