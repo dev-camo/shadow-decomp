@@ -2260,9 +2260,14 @@ config.libs = [
             Object(Matching, "Game/ElecCircuitColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetSeLoop.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetSeOneShot.cpp", cflags=cflags_game_cpp),
-            # Constructor temporary cleanup, rotation registers, and literal order still differ.
-            # Constructor temporary cleanup and float literal pool order still differ.
-            Object(NonMatching, "Game/ElecSmallCube.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: auto expands PickNextRotation in the constructor and
+            # UpdateRotation. With noauto both calls remain. See ElecSmallCube.cpp for the
+            # float order. Revisit when the original definitions or compiler flags are known.
+            Object(
+                Matching,
+                "Game/ElecSmallCube.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             # Matching workaround: auto expands ApplyScale and PickNextRotation twice each.
             # With noauto the four calls remain. See ElecCube.cpp for the literal order.
             # Revisit when the original compiler settings or definitions are known.
