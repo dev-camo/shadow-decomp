@@ -12,30 +12,6 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *ElecSmallCube::s_name = "ElecSmallCube";
 
-/* Selects the next rotation; helper name inferred from its repeated operation. */
-inline void ElecSmallCube::PickNextRotation() {
-    m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.z = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    switch (fn_8040EA90(3)) {
-    case 0:
-        m_rotationTo.x +=
-            m_rotationTo.x < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
-        break;
-    case 1:
-        m_rotationTo.y +=
-            m_rotationTo.y < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
-        break;
-    case 2:
-        m_rotationTo.z +=
-            m_rotationTo.z < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
-        break;
-    }
-    m_rotationTo.x += m_rotationFrom.x;
-    m_rotationTo.y += m_rotationFrom.y;
-    m_rotationTo.z += m_rotationFrom.z;
-}
-
 ElecSmallCube::ElecSmallCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_rotationFrom.x = 0.0f;
     m_rotationFrom.y = 0.0f;
@@ -49,11 +25,8 @@ ElecSmallCube::ElecSmallCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
-    {
-        boost::shared_ptr<CharaColliAttack> attack(weakAttack.lock());
-        if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));
-        }
+    if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
+        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -150,6 +123,33 @@ void ElecSmallCube::UpdateRotation(float dt) {
         m_rotationFrom = m_rotationTo;
         PickNextRotation();
     }
+}
+
+/* Picks the next target rotation for the constructor and UpdateRotation (name inferred).
+ * Matching workaround: automatic inlining expands both calls and leaves an unused copy.
+ * Defining this member before UpdateRotation or marking it inline moves eight floats and
+ * changes 34 load offsets. Revisit with the original source or compiler settings. */
+void ElecSmallCube::PickNextRotation() {
+    m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.z = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    switch (fn_8040EA90(3)) {
+    case 0:
+        m_rotationTo.x +=
+            m_rotationTo.x < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
+        break;
+    case 1:
+        m_rotationTo.y +=
+            m_rotationTo.y < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
+        break;
+    case 2:
+        m_rotationTo.z +=
+            m_rotationTo.z < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
+        break;
+    }
+    m_rotationTo.x += m_rotationFrom.x;
+    m_rotationTo.y += m_rotationFrom.y;
+    m_rotationTo.z += m_rotationFrom.z;
 }
 
 void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
