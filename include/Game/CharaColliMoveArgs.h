@@ -41,4 +41,14 @@ CHECK_SIZEOF(CharaColliMoveArgs, 0x44);
 typedef boost::function1<void, CharaColliMoveArgs &> CharaColliMoveCallback;
 CHECK_SIZEOF(CharaColliMoveCallback, 0xC);
 
+namespace Player {
+class PlayerBase;
+}
+
+extern "C" {
+/* Sets the collision-move callback on player->field_0x228 when non-null (USA (GUPE8P) 0x80078E58).
+ * player must be non-null (unchecked). */
+void fn_80078E58(Player::PlayerBase *player, const CharaColliMoveCallback &callback);
+}
+
 #endif

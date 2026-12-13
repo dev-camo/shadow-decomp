@@ -265,6 +265,15 @@ Game/PlayerBehaviorDriveVehicle.cpp:
 	.sdata      start:0x805E5240 end:0x805E5260
 	.sdata2     start:0x805F3628 end:0x805F3658
 
+Game/PlayerBehaviorEdgeHang.cpp:
+	.text       start:0x8007F150 end:0x80080218
+	.ctors      start:0x804AAD10 end:0x804AAD14
+	.rodata     start:0x804B0C78 end:0x804B0DF0
+	.data       start:0x80521678 end:0x805216C0
+	.sdata      start:0x805E5260 end:0x805E5290
+	.sbss       start:0x805EF468 end:0x805EF488
+	.sdata2     start:0x805F3658 end:0x805F3688
+
 Game/PlayerBehaviorExternalControl.cpp:
 	.text       start:0x80080218 end:0x80080720
 	.rodata     start:0x804B0DF0 end:0x804B0EA0
