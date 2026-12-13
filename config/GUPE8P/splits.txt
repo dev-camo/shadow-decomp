@@ -283,10 +283,20 @@ Game/PlayerBehaviorLightDash.cpp:
 
 Game/PlayerBehaviorOttotto.cpp:
 	.text       start:0x8008BC5C end:0x8008BE98
-	.rodata     start:0x804B0988 end:0x804B09CC
+	.rodata     start:0x804B0988 end:0x804B09D0
 	.data       start:0x80520950 end:0x80520980
 	.sdata      start:0x805E43D8 end:0x805E43E8
 	.sdata2     start:0x805F2868 end:0x805F2874
+
+Game/PlayerBehaviorPickupObject.cpp:
+	.text       start:0x8008BE98 end:0x8008CCA8
+	.ctors      start:0x804A9CC8 end:0x804A9CCC
+	.rodata     start:0x804B09D0 end:0x804B0B78
+	.data       start:0x80520980 end:0x805209D8
+	.bss        start:0x805767B0 end:0x805767C0
+	.sdata      start:0x805E43E8 end:0x805E4428
+	.sbss       start:0x805EE478 end:0x805EE490
+	.sdata2     start:0x805F2878 end:0x805F2890
 
 Game/PlayerBehaviorPickupWeapon.cpp:
 	.text       start:0x8008CCA8 end:0x8008D838
