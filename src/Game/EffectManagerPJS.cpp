@@ -13,7 +13,7 @@
 #include "Game/EffectParticleUSA.h"
 #include "Game/EffectRayRW3.h"
 #include "Game/EffectRayUSA.h"
-#include "Game/EffectShimmerRW3.h"
+#include "Game/EffectShimmerUSA.h"
 #include "Game/UnkEffectFileData.h"
 #include "layout_check.h"
 
@@ -32,18 +32,6 @@ class EffectArrangerUSA : public ::Effect::RW3::EffectArrangerRW3 {
     virtual ~EffectArrangerUSA();
 };
 CHECK_SIZEOF(EffectArrangerUSA, 0x11C);
-
-class EffectShimmerUSA : public ::Effect::RW3::EffectShimmerRW3 {
-  public:
-    EffectShimmerUSA(::Effect::System::UnkEffectElementData10 *definition,
-                     ::Effect::System::EffectLaunchInfo *info,
-                     ::Effect::System::EffectManager *manager)
-        : EffectShimmerRW3(definition, info, manager) {
-        field_0x30 = 6;
-    }
-    virtual ~EffectShimmerUSA();
-};
-CHECK_SIZEOF(EffectShimmerUSA, 0x1D8);
 
 } // namespace Effect
 } // namespace System

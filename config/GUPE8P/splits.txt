@@ -124,6 +124,12 @@ Game/fn_8001E858.cpp:
 	.sdata      start:0x805E3550 end:0x805E3560
 	.sdata2     start:0x805F1908 end:0x805F1928
 
+Game/EffectShimmerUSA.cpp:
+	.text       start:0x800279E4 end:0x80027A4C
+	.rodata     start:0x804AAA60 end:0x804AAAF0
+	.data       start:0x8051C850 end:0x8051C8A0
+	.sdata      start:0x805E35B8 end:0x805E35D8
+
 Game/EffectObjectUSA.cpp:
 	.text       start:0x80027A4C end:0x80027DC4
 	.rodata     start:0x804AAAF0 end:0x804AABD8
