@@ -211,7 +211,7 @@ extern "C" void fn_801E59C4(void) {
     fn_8006D6A8();
     fn_800C9B84();
     UnkResourceManager_800122D4::Instance();
-    fn_80028B30();
+    UnkPtrListPoolSingleton_80028B30::Instance();
     fn_8005A91C();
     UnkProbeHitPool::Instance();
     fn_800264A8();
@@ -224,7 +224,7 @@ extern "C" void fn_801E59C4(void) {
     fn_80170D8C();
     fn_8016A4C8();
     fn_801B8828();
-    fn_800289B0();
+    UnkRenderManagerSingleton_800289B0::Instance();
     Singleton<UnkLightColliManager_801EEA70,
               CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
     UnkManagerSingleton_80013BC4::Instance();

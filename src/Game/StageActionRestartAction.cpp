@@ -101,7 +101,7 @@ void RestartAction::fn_8017458C() {
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A2520();
-            fn_8004851C(fn_800289B0());
+            fn_8004851C(UnkRenderManagerSingleton_800289B0::Instance());
             fn_800A8DFC(fn_80074194());
             const UnkRecord_80176C3C *record =
                 fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);

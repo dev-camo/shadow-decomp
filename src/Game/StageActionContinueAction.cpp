@@ -111,7 +111,7 @@ void ContinueAction::fn_8017458C() {
 #if !defined(VERSION_GUPE8P)
             fn_8006D6A8()->fn_8016DF7C();
 #endif
-            fn_8004851C(fn_800289B0());
+            fn_8004851C(UnkRenderManagerSingleton_800289B0::Instance());
             const UnkRecord_80176C3C *record =
                 fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
             if (record != 0 && record->field_0x10 != 0) {

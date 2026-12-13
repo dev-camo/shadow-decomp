@@ -1,6 +1,7 @@
 #ifndef GAME_UNKPTRLIST_80028B30_H
 #define GAME_UNKPTRLIST_80028B30_H
 
+#include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -47,11 +48,19 @@ extern "C" {
 void fn_80028A1C(boost::shared_ptr<UnkPoolElement_80028B30> *value);
 }
 
-/* The pool that fn_80028B30 returns: an array of 0x200 nodes (the constructor, 0x8004E920, links
- * them into the free list), the first free node, the number of nodes and the number in use. Every
+/* The pool that UnkPtrListPoolSingleton_80028B30::Instance() returns: an array of 0x200 nodes (the
+ * constructor links them into the free list), the first free node, the number of nodes and the
+ * number in use. Every
  * list takes its nodes from it, whatever its element type, so a list's nodes are pool nodes viewed
  * with the list's element type: the layout does not depend on it. */
 struct UnkPtrListPool_80028B30 {
+    /* Allocates an array of capacity nodes and links them into the free list (USA (GUPE8P)
+     * 0x8004E920). The default argument is inferred: the singleton's creating function constructs
+     * its static pool with 0x200 nodes, and a function-local static object takes no arguments. */
+    UnkPtrListPool_80028B30(s32 capacity = 0x200);
+    /* Destroys the node array (USA (GUPE8P) 0x8004E870). */
+    ~UnkPtrListPool_80028B30();
+
     /* Releases the node's element, puts the node back at the head of the free list, resets its
      * pointer again as a pool node (fn_80028A1C) and counts it as free. */
     template <class T> void Free(UnkPtrListNode_80028B30<T> *node) {
@@ -73,19 +82,20 @@ struct UnkPtrListPool_80028B30 {
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: fn_80028B30 creates the only pool, and a memberwise copy would share its node
+     * unrecovered: the singleton creates the only pool, and a memberwise copy would share its node
      * array and free list. Declared and not defined. */
     UnkPtrListPool_80028B30(const UnkPtrListPool_80028B30 &);
     UnkPtrListPool_80028B30 &operator=(const UnkPtrListPool_80028B30 &);
 };
 CHECK_SIZEOF(UnkPtrListPool_80028B30, 0x10);
 
-extern "C" {
-/* Returns the pool, constructing it with 0x200 nodes on the first call (behaviour from its body,
- * which has the shape of the Singleton accessors in Game/Singleton.h with the creating function
- * expanded). */
-UnkPtrListPool_80028B30 *fn_80028B30(void);
-}
+/* The accessor constructs the pool on the first call. It and its creating function are expanded
+ * into one out-of-line copy (USA (GUPE8P) 0x80028B30), as for the other classes with out-of-line
+ * constructors in Game/Singleton.h; that the pool uses these templates is inferred from that
+ * code. */
+typedef Sonicteam::System::Singleton<UnkPtrListPool_80028B30,
+                                     Sonicteam::System::CreateStatic<UnkPtrListPool_80028B30> >
+    UnkPtrListPoolSingleton_80028B30;
 
 /* An iterator over the nodes of a list. */
 template <class T> struct UnkPtrListIterator_80028B30 {
@@ -127,7 +137,7 @@ template <class T> class UnkPtrList_80028B30 {
     UnkPtrList_80028B30() {
         Node *node;
 
-        m_pool = fn_80028B30();
+        m_pool = UnkPtrListPoolSingleton_80028B30::Instance();
         AllocateNode(node);
         node->m_value.reset();
         node->m_ptr = 0;

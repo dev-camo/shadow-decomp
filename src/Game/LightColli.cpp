@@ -325,7 +325,8 @@ LightColliMasterTask::~LightColliMasterTask() {
 
     for (entry = manager->m_currentLights.begin(); entry != manager->m_currentLights.end();
          entry++) {
-        fn_80047DD4(fn_800289B0(), 0, manager->GetDefaultLight(entry->first));
+        fn_80047DD4(UnkRenderManagerSingleton_800289B0::Instance(), 0,
+                    manager->GetDefaultLight(entry->first));
     }
 
     LightColliManager::Instance()->m_masterTask = 0;
