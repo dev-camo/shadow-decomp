@@ -39,8 +39,8 @@ static inline void ScaleVector(Fn8040Vector3 *v, float s) {
     fn_8040CE38(v, s);
 }
 
-/* Inline collision-kind predicate standing for the original out-of-line helpers at USA (GUPE8P)
- * 0x80089884 and 0x800898C8 (names inferred). */
+/* Collision-kind helpers; the compiler keeps IsPassableColli (USA (GUPE8P) 0x80089884) and
+ * GetColliKind (0x800898C8) out of line as local functions (names inferred). */
 static inline u16 GetColliKind(const SonicteamUSA::System::CharaColli::CharaColliBase *colli) {
     return colli->field_0x4;
 }
