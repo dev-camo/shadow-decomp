@@ -4062,6 +4062,7 @@ config.libs = [
             # vector's copy constructor).
             Object(NonMatching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStickBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FallBuildingHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
