@@ -35,8 +35,8 @@ bool Sliding::fn_802EB530(int previousId, const InitializeArgs &) {
 }
 
 void Sliding::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 7);
+    m_player->field_0xA8.Set(0);
+    m_player->field_0xA8.Set(7);
     m_player->field_0xA0.Set(1);
     m_player->field_0x230->fn_8006CB7C(8, 10.0f);
     m_player->field_0x230->fn_800AA7B8(1.0f);
@@ -48,8 +48,8 @@ void Sliding::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void Sliding::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 7);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(7);
     m_player->field_0xA0.Reset(1);
     m_player->SetField0x274(m_savedHeight);
     fn_8008D960();
@@ -143,13 +143,13 @@ void Sliding::fn_8008DA10(float) {
 
 void Sliding::fn_8008D9B0() {
     fn_800A2D54(m_player->field_0x23C, s_minHeight - 0.01f * 10.0f);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 6);
 }
 
 void Sliding::fn_8008D960() {
     fn_800A2D30(m_player->field_0x23C);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
 }
 

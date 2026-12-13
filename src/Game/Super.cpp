@@ -138,7 +138,7 @@ void Super::fn_802EB0C4(float dt) {
     }
 
     fn_80079720(m_player.get());
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {

@@ -23,12 +23,12 @@ bool Stream::fn_802EB530(int, const InitializeArgs &) {
 
 void Stream::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0x230->fn_8006CB7C(0x27, 0.0f);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0xF);
+    m_player->field_0xA8.Set(0xF);
     m_player->fn_80073600();
 }
 
 void Stream::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0xF);
+    m_player->field_0xA8.Reset(0xF);
 }
 
 void Stream::fn_80072420(CharCommand *command) {
@@ -45,7 +45,7 @@ void Stream::fn_80072420(CharCommand *command) {
 void Stream::Update(float) {
     AddVector(&m_player->field_0x24, m_player->field_0xB8 * 220.0f);
     fn_80079720(m_player.get());
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 }
 

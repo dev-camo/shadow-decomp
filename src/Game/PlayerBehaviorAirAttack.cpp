@@ -25,7 +25,7 @@ bool AirAttack::fn_802EB530(int previousId, const InitializeArgs &) {
 
 void AirAttack::fn_802EB4B8(int, const InitializeArgs &) {
     m_state = 0;
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x1D);
+    m_player->field_0xA8.Set(0x1D);
     m_player->field_0xA0.Set(6);
     m_player->field_0xA0.Set(7);
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
@@ -61,7 +61,7 @@ void AirAttack::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void AirAttack::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x1D);
+    m_player->field_0xA8.Reset(0x1D);
     m_player->field_0xA0.Reset(6);
     m_player->field_0xA0.Reset(7);
     fn_800A2CE4(m_player->field_0x23C);

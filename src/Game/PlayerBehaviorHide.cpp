@@ -18,13 +18,13 @@ bool Hide::fn_802EB530(int previousId, const InitializeArgs &) {
 }
 
 void Hide::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x27);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x43);
+    m_player->field_0xA8.Set(0x27);
+    m_player->field_0xA8.Set(0x43);
 }
 
 void Hide::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x27);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x43);
+    m_player->field_0xA8.Reset(0x27);
+    m_player->field_0xA8.Reset(0x43);
 }
 
 void Hide::fn_80072420(CharCommand *) {}

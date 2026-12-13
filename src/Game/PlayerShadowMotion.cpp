@@ -319,8 +319,8 @@ void ShadowMotion::fn_800B4B44() {
         field_0x7E8 = fn_8034F890(this, m_owner);
         fn_800B4328();
         field_0x458 = 1;
-        fn_80076CA8(m_owner->field_0xA8.field_0x0, 0x47);
-        fn_80076CA8(m_owner->field_0xA8.field_0x0, 0x46);
+        m_owner->field_0xA8.Set(0x47);
+        m_owner->field_0xA8.Set(0x46);
         int state = field_0x42C;
         if (state != 0x30) {
             field_0x42C = 0x30;

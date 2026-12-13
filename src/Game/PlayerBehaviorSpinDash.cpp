@@ -50,9 +50,9 @@ bool SpinDash::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void SpinDash::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x3E);
+    m_player->field_0xA8.Set(0x3E);
     m_player->field_0xA0.Set(1);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Set(0);
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
     fn_8040CE60(&m_player->field_0x18);
     m_savedHeight = m_player->field_0x274;
@@ -68,10 +68,10 @@ void SpinDash::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void SpinDash::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x3E);
+    m_player->field_0xA8.Reset(0x3E);
     m_player->field_0xA0.Reset(1);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 9);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(9);
     m_player->SetField0x274(m_savedHeight);
     fn_8008ECDC();
     m_sound.fn_801D455C();
@@ -178,13 +178,13 @@ void SpinDash::fn_8008F044(float dt) {
     fn_80093AF8(m_player, 2.0f * dt);
     if (m_released) {
         float charge = m_chargeTimer > 1.0f ? 1.0f : m_chargeTimer;
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 9);
+        m_player->field_0xA8.Set(9);
         fn_8008ED2C();
         m_dashTimer = 2.0f * charge;
         m_player->field_0x18 = fn_800796DC(m_player.get()) * (850.0f * charge + 150.0f);
         m_player->field_0x240->fn_80305CA8(0xD);
         fn_8034DF48(1, m_player->field_0x54);
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x3E);
+        m_player->field_0xA8.Reset(0x3E);
         m_state = 2;
     }
 }
@@ -225,13 +225,13 @@ void SpinDash::fn_8008ED8C(float dt) {
 
 void SpinDash::fn_8008ED2C() {
     fn_800A2D54(m_player->field_0x23C, s_minHeight - 0.01f * 10.0f);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 5);
 }
 
 void SpinDash::fn_8008ECDC() {
     fn_800A2D30(m_player->field_0x23C);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
 }
 

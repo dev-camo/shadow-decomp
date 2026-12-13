@@ -46,8 +46,8 @@ bool Idle::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Idle::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x3E);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Set(0x3E);
+    m_player->field_0xA8.Set(0);
     m_player->field_0xA0.Reset(0);
     m_player->field_0xA0.Set(1);
     m_player->field_0xA0.Set(3);
@@ -61,9 +61,9 @@ void Idle::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void Idle::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x3E);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 1);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(0x3E);
+    m_player->field_0xA8.Reset(1);
     m_player->field_0xA0.Reset(1);
     m_player->field_0xA0.Reset(3);
     m_player->field_0xA0.Reset(5);
@@ -83,9 +83,9 @@ void Idle::Update(float) {
 
     if (fn_8009330C(m_player) && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
         IsNearZero(m_player->field_0x18) && fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 1);
+        m_player->field_0xA8.Set(1);
     } else {
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 1);
+        m_player->field_0xA8.Reset(1);
     }
 
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {

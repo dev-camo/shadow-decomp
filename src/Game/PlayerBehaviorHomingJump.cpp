@@ -39,11 +39,11 @@ void HomingJump::fn_802EB4B8(int, const InitializeArgs &args) {
         m_player->field_0x18 = direction * 150.0f;
         m_accel = direction * 100.0f;
     }
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Reset(2);
+    m_player->field_0xA8.Set(0);
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(6);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 4);
     m_player->field_0x230->fn_8006CB7C(0x1D, 2.0f);
     m_state = 0;
@@ -51,10 +51,10 @@ void HomingJump::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void HomingJump::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Reset(0);
     m_player->field_0xA0.Reset(2);
     m_player->field_0xA0.Reset(6);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
 }
 

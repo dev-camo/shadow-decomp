@@ -70,14 +70,14 @@ bool LightDash::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void LightDash::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x38);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x32);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x36);
+    m_player->field_0xA8.Reset(2);
+    m_player->field_0xA8.Set(0x38);
+    m_player->field_0xA8.Reset(0x32);
+    m_player->field_0xA8.Set(0x36);
     m_player->field_0x1C8 = m_player->field_0xE8;
     m_player->field_0x230->fn_8006CB7C(6, 0.0f);
     fn_800A2D54(m_player->field_0x23C, 5.0f);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 5);
     m_target = m_player->field_0x24C->UnkSlot8();
     m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
@@ -90,10 +90,10 @@ void LightDash::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void LightDash::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x38);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x36);
+    m_player->field_0xA8.Reset(0x38);
+    m_player->field_0xA8.Reset(0x36);
     fn_800A2D30(m_player->field_0x23C);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x35);
+    m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
     float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;
     ScaleVector(&m_player->field_0x18, scale);
@@ -156,7 +156,7 @@ void LightDash::Update(float dt) {
     Fn8040Vector3 up = fn_8040CEE8(fn_8040CFB8(side, dir));
     m_player->m_rotation = fn_80093D34(m_player, dir, up);
     fn_8009728C(m_player, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Reset(2);
 
 #if !defined(VERSION_GUPE8P)
     if (fn_8040D180(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {

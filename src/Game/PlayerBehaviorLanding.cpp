@@ -18,8 +18,8 @@ bool Landing::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Landing::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x3E);
+    m_player->field_0xA8.Set(0);
+    m_player->field_0xA8.Set(0x3E);
     m_player->field_0xA0.Reset(0);
     m_player->field_0xA0.Set(5);
     m_player->field_0xA0.Set(7);
@@ -29,8 +29,8 @@ void Landing::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void Landing::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x3E);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(0x3E);
     m_player->field_0xA0.Reset(1);
     m_player->field_0xA0.Reset(5);
     m_player->field_0xA0.Reset(6);

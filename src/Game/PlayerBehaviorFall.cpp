@@ -34,8 +34,8 @@ bool Fall::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Fall::fn_802EB4B8(int previousId, const InitializeArgs &) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Reset(2);
+    m_player->field_0xA8.Set(0);
     m_player->field_0xA0.Set(3);
     m_player->field_0xA0.Set(7);
     m_timer = 0.5f;
@@ -68,7 +68,7 @@ void Fall::fn_802EB4B8(int previousId, const InitializeArgs &) {
 
 void Fall::fn_802EB454(int) {
     fn_80080628();
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Reset(0);
     m_player->field_0xA0.Reset(3);
     m_player->field_0xA0.Reset(7);
     m_player->field_0xA0.Reset(6);
@@ -133,7 +133,7 @@ void Fall::fn_80080784() {
 
 void Fall::fn_800806D0() {
     if (lbl_804F1834[m_player->field_0x64].field_0xA) {
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x35);
+        m_player->field_0xA8.Set(0x35);
         fn_80077950(m_player->field_0x234, 4);
         m_effect = fn_800A2814(m_player->field_0x23C, &m_effectMatrix,
                                lbl_804F1834[m_player->field_0x64].field_0x1C);
@@ -143,7 +143,7 @@ void Fall::fn_800806D0() {
 
 void Fall::fn_80080628() {
     if (lbl_804F1834[m_player->field_0x64].field_0xA) {
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x35);
+        m_player->field_0xA8.Reset(0x35);
         fn_8007792C(m_player->field_0x234);
         if (!m_effect.expired()) {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);

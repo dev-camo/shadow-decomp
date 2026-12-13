@@ -33,16 +33,16 @@ void Launch::fn_802EB4B8(int, const InitializeArgs &args) {
         m_flags.Set(0);
     }
     if ((launchArgs.field_0x8 & 0x2) != 0) {
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x40);
+        m_player->field_0xA8.Set(0x40);
     }
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x38);
+    m_player->field_0xA8.Reset(2);
+    m_player->field_0xA8.Set(0);
+    m_player->field_0xA8.Set(0x38);
     if (m_flags.Test(0)) {
         m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
         m_player->field_0xA0.Set(2);
         m_player->field_0xA0.Set(6);
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x35);
+        m_player->field_0xA8.Set(0x35);
         fn_80077950(m_player->field_0x234, 4);
     } else {
         m_player->field_0xA0.Set(7);
@@ -54,16 +54,16 @@ void Launch::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void Launch::fn_802EB454(int nextId) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x38);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x40);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(0x38);
+    m_player->field_0xA8.Reset(0x40);
     m_player->field_0xA0.Reset(7);
     m_player->field_0x230->fn_800AA700(false);
     if (m_flags.Test(0)) {
         if (nextId != 2) {
             m_player->field_0xA0.Reset(2);
         }
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x35);
+        m_player->field_0xA8.Reset(0x35);
         fn_8007792C(m_player->field_0x234);
     }
 }
@@ -75,7 +75,7 @@ void Launch::Update(float dt) {
     fn_80079720(m_player.get());
     fn_8009728C(m_player, 0);
     if (m_player->field_0xA4.Test(8)) {
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x40);
+        m_player->field_0xA8.Set(0x40);
     } else {
         float dot = fn_8040CF90(fn_8040CEE8(m_player->field_0x18), m_launchDir);
         if (dot <= std::cos(DegreesToRadians(45.0f))) {

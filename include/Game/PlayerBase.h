@@ -29,16 +29,30 @@ class TVehicleBase;
 class UnkCharaColliMoveRecord_803334A4;
 } // namespace Vehicle
 
-/* The three-word bit set at PlayerBase offset 0xA8 (placeholder type; signatures inferred).
- * The constructor at 0x8007A4D4 clears its three words. PlayerBase constructs it at this+0xA8,
- * and history records copy it with its assignment (0x80095364, which copies the three words). */
-class UnkPlayerFlags_8007A4D4 {
+/* Multi-word bit set template used for PlayerBase offset 0xA8 (placeholder type; method names
+ * Set/Reset inferred, matching UnkBitFlagWord<T>). The 3-word constructor at 0x8007A4D4 clears its
+ * three words, and history records copy it with its assignment at 0x80095364. Out-of-class template
+ * definitions of Set (USA (GUPE8P) 0x80076CA8) and Reset (0x80076CC8) place their weak copies
+ * after vtable-triggered inline virtuals in PlayerBehaviorElectricCircuit.cpp. */
+template <int N> class UnkBitFlagArray {
   public:
-    UnkPlayerFlags_8007A4D4();
-    UnkPlayerFlags_8007A4D4 &operator=(const UnkPlayerFlags_8007A4D4 &bits);
+    UnkBitFlagArray();
+    UnkBitFlagArray &operator=(const UnkBitFlagArray &bits);
+    void Set(int bit);
+    void Reset(int bit);
 
-    /* 0x0 */ u32 field_0x0[3];
+    /* 0x0 */ u32 field_0x0[N];
 };
+
+template <int N> void UnkBitFlagArray<N>::Set(int bit) {
+    field_0x0[static_cast<u32>(bit) >> 5] |= 1u << (bit & 31);
+}
+
+template <int N> void UnkBitFlagArray<N>::Reset(int bit) {
+    field_0x0[static_cast<u32>(bit) >> 5] &= ~(1u << (bit & 31));
+}
+
+typedef UnkBitFlagArray<3> UnkPlayerFlags_8007A4D4;
 CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
 
 namespace Player {

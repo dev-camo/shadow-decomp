@@ -49,8 +49,8 @@ bool WallHang::fn_802EB530(int, const InitializeArgs &) {
 
 void WallHang::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsWallHang *wallArgs = dynamic_cast<const InitializeArgsWallHang *>(&args);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0xE);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x36);
+    m_player->field_0xA8.Set(0xE);
+    m_player->field_0xA8.Set(0x36);
     m_player->field_0xA0.Set(1);
     fn_8040CE60(&m_player->field_0x18);
     fn_800913C8(wallArgs->field_0x8);
@@ -63,21 +63,21 @@ void WallHang::fn_802EB4B8(int, const InitializeArgs &args) {
         Vehicle::UnkCharaColliMoveRecord_803334A4 record;
         record.fn_803333A4(m_wallInfo);
         fn_80078E00(m_player.get(), record);
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x37);
+        m_player->field_0xA8.Set(0x37);
     }
     m_player->field_0x240->fn_80305CA8(0x13);
     fn_8034DF48(10, m_player->field_0x54);
 }
 
 void WallHang::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0xD);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0xE);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x36);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x39);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(0xD);
+    m_player->field_0xA8.Reset(0xE);
+    m_player->field_0xA8.Reset(0x36);
+    m_player->field_0xA8.Reset(0x39);
     m_player->field_0xA0.Reset(1);
     fn_800858B0(&m_player->field_0x68);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x37);
+    m_player->field_0xA8.Reset(0x37);
     fn_80078DD4(m_player.get());
 }
 
@@ -149,10 +149,10 @@ void WallHang::Update(float dt) {
         }
         break;
     case 1:
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0xD);
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0xE);
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x39);
+        m_player->field_0xA8.Set(0);
+        m_player->field_0xA8.Set(0xD);
+        m_player->field_0xA8.Reset(0xE);
+        m_player->field_0xA8.Set(0x39);
         m_player->field_0xF4 = m_wallNormal;
         fn_80086228(&m_player->field_0x68,
                     CollisionEventCallback(boost::bind(&WallHang::fn_80091528, this, _1)));
@@ -184,7 +184,7 @@ void WallHang::Update(float dt) {
     if (m_player->field_0x278->field_0x24 && m_player->field_0x278->field_0x20 < 10.0f) {
         fn_80091640();
     }
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Set(2);
     fn_8009728C(m_player, 0);
 }
 

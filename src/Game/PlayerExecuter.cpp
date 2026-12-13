@@ -121,7 +121,7 @@ void Executer::fn_800A7D78() {
 
     fn_8040CE60(&m_player->field_0x24);
     fn_8040CE60(&m_player->field_0xB8);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x1B);
+    m_player->field_0xA8.Reset(0x1B);
     m_player->field_0xD0 = m_player->m_position;
     fn_80078E84(m_player.get());
 }
@@ -156,7 +156,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         if (!(input->m_vector.x * input->m_vector.x + input->m_vector.y * input->m_vector.y +
                   input->m_vector.z * input->m_vector.z <
               1e-4f)) {
-            fn_80076CA8(m_player->field_0xA8.field_0x0, 0x1B);
+            m_player->field_0xA8.Set(0x1B);
             Fn8040Vector3 vector(input->m_vector);
             AddVector(&m_player->field_0xB8, vector);
         }
@@ -174,7 +174,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
     case 5:
         AddVector(&m_player->field_0x18, static_cast<SetVelocityCommand *>(command)->m_velocity);
         if (fn_8040CF90(m_player->field_0x18, m_player->field_0x1C8) > 0.0f) {
-            fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+            m_player->field_0xA8.Reset(2);
         }
         command->m_flags |= 2;
         break;

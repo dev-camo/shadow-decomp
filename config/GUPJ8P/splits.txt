@@ -177,6 +177,15 @@ Game/PlayerBehaviorAirAttack.cpp:
 	.sdata      start:0x805E46F8 end:0x805E4710
 	.sdata2     start:0x805F2AE8 end:0x805F2B00
 
+Game/PlayerBehaviorElectricCircuit.cpp:
+	.text       start:0x800763C0 end:0x80076DF4
+	.ctors      start:0x804AA2D4 end:0x804AA2D8
+	.rodata     start:0x804AFAA8 end:0x804AFB50
+	.data       start:0x805206A0 end:0x80520710
+	.sdata      start:0x805E4640 end:0x805E4668
+	.sbss       start:0x805EE958 end:0x805EE960
+	.sdata2     start:0x805F2A78 end:0x805F2A98
+
 Game/PlayerBehaviorDamage.cpp:
 	.text       start:0x8007CAA0 end:0x8007D128
 	.ctors      start:0x804AA2E4 end:0x804AA2E8

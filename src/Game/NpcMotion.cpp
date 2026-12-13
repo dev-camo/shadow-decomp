@@ -56,8 +56,8 @@ bool NpcMotion::fn_801FD3F0() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     if (manager->GetLoadState(fn_80078C4C(m_npcOwner.get())) == 3) {
         fn_801ECD34();
-        fn_80076CA8(m_npcOwner->field_0xA8.field_0x0, 0x47);
-        fn_80076CA8(m_npcOwner->field_0xA8.field_0x0, 0x46);
+        m_npcOwner->field_0xA8.Set(0x47);
+        m_npcOwner->field_0xA8.Set(0x46);
         int state = field_0x42C;
         if (state != 0x30) {
             field_0x42C = 0x30;

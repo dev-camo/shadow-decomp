@@ -35,8 +35,8 @@ bool Damage::fn_802EB530(int, const InitializeArgs &) {
 void Damage::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsDamage &damageArgs = dynamic_cast<const InitializeArgsDamage &>(args);
     m_player->fn_80073600();
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x11);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x44);
+    m_player->field_0xA8.Set(0x11);
+    m_player->field_0xA8.Set(0x44);
     fn_80095AD0(m_player->field_0x248);
 
     if (!(damageArgs.field_0x8.x * damageArgs.field_0x8.x +
@@ -48,12 +48,12 @@ void Damage::fn_802EB4B8(int, const InitializeArgs &args) {
 
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x25)) {
         m_player->field_0x230->fn_8006CB7C(0x2D, 5.0f);
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+        m_player->field_0xA8.Reset(2);
         m_player->field_0x18 = fn_800796DC(m_player.get()) * -s_flag25KnockbackSpeed;
     } else {
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
+        m_player->field_0xA8.Set(0);
         m_player->field_0x230->fn_8006CB7C(0x29, 5.0f);
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+        m_player->field_0xA8.Reset(2);
         m_player->field_0x18 =
             fn_80079698(m_player.get()) * 100.0f - fn_800796DC(m_player.get()) * 100.0f;
         fn_800B7D48(m_player, 10);
@@ -67,9 +67,9 @@ void Damage::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void Damage::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x11);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x44);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(0x11);
+    m_player->field_0xA8.Reset(0x44);
     fn_80079028(m_player.get(), 2.0f);
 }
 
@@ -105,7 +105,7 @@ void Damage::fn_8007C9F4() {
         fn_80079028(m_player.get(), 2.0f);
         switch (m_subState) {
         case 0: {
-            fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+            m_player->field_0xA8.Reset(2);
             AddVector(&m_player->field_0x18, m_player->field_0xF4 * 130.0f);
             Fn8040Vector3 groundVel(fn_80078D58(m_player.get()));
             if (fn_8040CF90(groundVel, m_player->field_0x18) >= 0.0f) {
