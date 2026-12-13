@@ -71,7 +71,8 @@ class ElectricCircuit : public Behavior {
 
   private:
     /* Approaches s_maxSpeed (800.0f), steps m_handle by dt * m_speed, updates position/rotation
-     * via fn_80076318, and writes player velocity when !fn_8000A950(dt). */
+     * via fn_80076318, and writes player velocity when !fn_8000A950(dt). Returns false when
+     * m_handle is empty or fn_800ABB14 returns false, and true otherwise. */
     bool fn_80076390(float dt);
     /* Samples position/forward/up from m_handle and writes player position and rotation. */
     void fn_80076318(float dt);
