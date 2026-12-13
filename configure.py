@@ -1001,11 +1001,8 @@ config.libs = [
                 cflags=cflags_game,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # The next two functions have identical instructions; each reads a float outside
-            # its split that other functions also read (0x805F1AF8; 0x805F18E8), where these
-            # one-function units keep local copies. fn_8003B9E8 also emits weak std::sin,
-            # std::cos and sqrtf constant copies, which the linker discards.
-            Object(NonMatching, "Game/fn_8003B9E8.cpp", cflags=cflags_game_cpp),
+            # fn_8001E070 reads a float outside its split that other functions also read
+            # (0x805F18E8), where this one-function unit keeps a local copy.
             Object(NonMatching, "Game/fn_8001E070.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8040CBF8.cpp"),
             Object(Matching, "Game/fn_8040CA84.c", cflags=cflags_game),
@@ -1141,6 +1138,7 @@ config.libs = [
             Object(Matching, "Game/CharaColliBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TBlockManage.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8003B03C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

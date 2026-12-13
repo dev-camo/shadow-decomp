@@ -492,7 +492,8 @@ Fn8040Vector3 fn_8040FC78(float *fraction, const UnkSegment_80020A20 *segment,
  * fn_8040C148 (0x801B0D40). */
 Fn8040Matrix34 fn_8040FEBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order);
 /* A segment helper outside fn_8040F364.cpp: the distance from point to the closest point of the
- * segment, which it also stores in closest unless that is null (behaviour inferred). */
+ * segment, which it also stores in closest unless that is null (the square root of fn_8003C660;
+ * behaviour from its body). */
 float fn_8003C63C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
                   Fn8040Vector3 *closest);
 /* Advances a position and a velocity under a constant acceleration and a drag coefficient over
@@ -761,16 +762,18 @@ extern "C" bool fn_8040FB88(const UnkSegment_80020A20 *segment, const Fn8040Vect
 
 /* The squared distance from point to the line through the segment's ends; when closest is not
  * null it receives that line's point nearest to point (USA (GUPE8P) 0x8003C55C; behaviour from
- * its body). */
+ * its body). It divides by the segment's squared length unchecked, so the segment must not have
+ * zero length. */
 extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
                              Fn8040Vector3 *closest);
 /* The squared distance from point to the segment; when closest is not null it receives the
- * segment's point nearest to point (behaviour inferred). */
+ * segment's point nearest to point: the start when point projects before it, the end when it
+ * projects at or past the end (behaviour from its body). */
 extern "C" float fn_8003C660(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
                              Fn8040Vector3 *closest);
-/* The squared distance between two segments (behaviour inferred). closestA and closestB are
- * passed on to fn_8003BC14 with the segments' normalised directions; the ELEC_BAR gadget passes
- * null for both, and what they receive otherwise is inferred from the name only. */
+/* The squared distance between segments a and b: normalises copies of their directions and
+ * passes them, with closestA and closestB, to fn_8003BC14 (behaviour from its body). The ELEC_BAR
+ * gadget passes null for both closest points. */
 extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
                              Fn8040Vector3 *closestA, Fn8040Vector3 *closestB);
 /* Solves a * t * t + b * t + c = 0, storing two real roots (in no particular order) through root0
@@ -782,15 +785,18 @@ extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_8002
 extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float c);
 /* Solves t * t * t * t + b * t * t * t + c * t * t + d * t + e = 0, storing the roots through
  * root0 to root3 and returning whether there are real roots (USA (GUPE8P) 0x8003B03C; behaviour
- * inferred from its body, which solves a resolvent cubic (fn_8003B304) and two quadratics
- * (fn_8003B6C4)). RangeCylinder's swept sphere test passes the coefficients of a sphere meeting
- * the rim of a cap. */
+ * from its body, which solves a resolvent cubic (fn_8003B304) and two quadratics
+ * (fn_8003B6C4)). When only one of the two quadratics has roots, its pair is stored in both
+ * pairs. RangeCylinder's swept sphere test passes the coefficients of a sphere meeting the rim of
+ * a cap. */
 extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *root3, float b,
                             float c, float d, float e);
-/* The squared distance between two segments given their normalised directions (USA (GUPE8P)
- * 0x8003BC14; behaviour inferred from fn_8003C4C4, which normalises the directions and passes its
- * other arguments on). RangeCapsule's test against another capsule passes null for both closest
- * points. */
+/* The squared distance between segments a and b given their unit directions; when closestA and
+ * closestB are not null they receive the points of a and b at that distance (USA (GUPE8P)
+ * 0x8003BC14; behaviour from its body). Parallel segments (each component of the directions'
+ * cross product below 1e-4 in magnitude) are compared along a; otherwise the closest points of
+ * the two lines are used, or fn_8003C660 from an end when they fall outside the segments.
+ * RangeCapsule's test against another capsule passes null for both closest points. */
 extern "C" float fn_8003BC14(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
                              const Fn8040Vector3 *directionA, const Fn8040Vector3 *directionB,
                              Fn8040Vector3 *closestA, Fn8040Vector3 *closestB);
