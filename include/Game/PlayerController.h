@@ -2,6 +2,7 @@
 #define GAME_PLAYERCONTROLLER_H
 
 #include "Game/PlayerBase.h"
+#include "Game/PlayerActingInput.h"
 #include "Game/Task.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -49,11 +50,5 @@ class Controller : public Task {
 CHECK_SIZEOF(Controller, 0x30);
 
 } // namespace Player
-
-extern "C" {
-/* Sets bit 0 of the flags (0x4) of task when it is a "@unnamed@PlayerActingInput_cpp@::
- * AccelerateInput" (a dynamic cast; behaviour from its body). */
-void fn_80077360(Task *task);
-}
 
 #endif
