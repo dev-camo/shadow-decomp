@@ -32,6 +32,7 @@
 #include "Game/VehicleResource.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_80015B60.h"
+#include "Game/fn_80015D68.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040C874.h"

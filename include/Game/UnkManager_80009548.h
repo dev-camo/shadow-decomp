@@ -62,7 +62,9 @@ struct UnkEntry_8000D0F0 {
      * returns its address). */
     /* 0x3C */ Fn8040Matrix34 field_0x3C;
     /* 0x6C */ Fn8040Matrix34 field_0x6C;
-    /* 0x9C */ u8 field_0x9C[0xF4 - 0x9C];
+    /* Passed to fn_8000A3BC by fn_80093F74. */
+    /* 0x9C */ UnkCameraModePoints_8000AA70 field_0x9C;
+    /* 0xD0 */ u8 field_0xD0[0xF4 - 0xD0];
     /* Read by fn_801C0B98. The class is inferred from PJSCamera::CameraModeGeneral, which copies
      * the object into a PJSCameraTargetInfo member with that class's assignment (USA (GUPE8P)
      * 0x801C4198, called at 0x801C4364); PJSCameraTargetInfo::UnkSlot1 uses the same
@@ -74,6 +76,7 @@ struct UnkEntry_8000D0F0 {
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x8, 0x8);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x3C, 0x3C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x6C, 0x6C);
+CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x9C, 0x9C);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF4, 0xF4);
 CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF8, 0xF8);
 CHECK_SIZEOF(UnkEntry_8000D0F0, 0x144);
