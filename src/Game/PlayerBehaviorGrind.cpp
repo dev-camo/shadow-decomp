@@ -41,8 +41,8 @@ static inline Fn8040Vector3 RotateOffset(PlayerBase *player, const Fn8040Vector3
     return fn_80079628(player, &offset);
 }
 
-/* Rotates from toward to by at most half the angle between them (capped at maxAngle), or returns
- * to directly when from and to are nearly collinear. */
+/* Rotates from toward to by 0.5f * min(angle, maxAngle) (at most maxAngle / 2), or returns to
+ * directly when from and to are nearly collinear. */
 static Fn8040Vector3 fn_800829E8(const Fn8040Vector3 &from, const Fn8040Vector3 &to,
                                  float maxAngle) {
     Fn8040Vector3 axis;

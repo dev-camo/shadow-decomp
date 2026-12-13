@@ -59,10 +59,10 @@ class Grind : public Behavior {
     virtual void fn_802EB454(int nextId);
     /* Handles commands during Grind (command must be non-null, unchecked): marks handled commands
      * with flag 2 (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when player flag
-     * 0x1E is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3 (SetAngleCommand) copies
-     * m_angles to player rotation and refreshes m_rail/m_forward if m_rail is valid; 4
-     * (ClrVelocityCommand) zeroes m_speed; 5 (SetVelocityCommand) sets m_speed to velocity
-     * magnitude). */
+     * 0x1E is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3 (SetAngleCommand) when
+     * fn_8007646C(&m_rail) is true copies m_angles to player rotation and refreshes
+     * m_rail/m_forward, and marks handled either way; 4 (ClrVelocityCommand) zeroes m_speed;
+     * 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances along m_rail by m_speed * dt (requests behaviour 2 and returns if m_rail is empty
      * or fn_800ABB14 fails), dispatches on m_state (0: plays motion 0x15 and falls through to 1;
@@ -82,14 +82,17 @@ class Grind : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Searches for an adjacent grind rail in the stick direction (1 = left, 2 = right, written to
-     * *outDir when non-null) when player flag 0x1B is set. */
+    /* Searches for an adjacent grind rail on the local +X side (outDir = 1) or -X side
+     * (outDir = 2) selected by fn_80093C60 (written to *outDir when non-null) when player flag
+     * 0x1B is set. */
     UnkHandle_800ABCE8 fn_80081788(int *outDir);
     /* Updates player position and orientation along m_rail for step dt. */
     void fn_8008156C(float dt);
     /* Updates player position and orientation during a rail switch (m_state == 3). */
     void fn_800813D8(float dt);
-    /* Updates m_speed from weapon drag, slope gravity, and speed bounds [10.0f, 360.0f]. */
+    /* Updates m_speed: applies weapon drag when carrying a weapon with UnkSlot17() true; then,
+     * while player flag 0x2E is clear, applies slope acceleration, decays speeds above 360.0f
+     * toward 360.0f by 100.0f * dt (not clamped below 360.0f), and enforces a 10.0f lower floor. */
     void fn_8008121C(float dt);
     /* Attempts a rail switch via fn_80081788; on success enters m_state = 3 and returns true. */
     bool fn_80081080();
