@@ -142,7 +142,7 @@ void SpinDash::Update(float dt) {
         }
 #if !defined(VERSION_GUPE8P)
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-            fn_8040D180(&m_player->m_position, &m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
+            fn_8040D180(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
             m_stuckTimer += dt;
             if (m_stuckTimer >= 0.1f && fn_8008EDB4()) {
                 fn_8008ECDC();

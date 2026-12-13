@@ -424,8 +424,7 @@ extern "C" float fn_80020A60(const Fn8040Vector3 *point, RwV3d start, RwV3d end,
             }
             *kind = 2;
             *value = endValue;
-            const Fn8040Vector3 &endPoint = fn_800169F8(&end);
-            return fn_8040D180(point, &endPoint);
+            return fn_8040D180(*point, fn_800169F8(&end));
         }
         Fn8040Vector3 nearest(fn_800169F8(&start) + direction * (t / lengthSquared));
         if (closest != 0) {
@@ -433,7 +432,7 @@ extern "C" float fn_80020A60(const Fn8040Vector3 *point, RwV3d start, RwV3d end,
         }
         *kind = 1;
         *value = middleValue;
-        return fn_8040D180(point, &nearest);
+        return fn_8040D180(*point, nearest);
     }
     if (closest != 0) {
         *closest = fn_800169F8(&start);
@@ -789,7 +788,7 @@ Fn8040Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit,
     case 2: {
         float along = fn_8040CF90(fn_80016284(*fn_8001E9C4(hit)), *fn_8001E9BC(hit) - *center);
         Fn8040Vector3 nearest = *fn_8001E9BC(hit) + *fn_8001E9C4(hit) * along;
-        float depth = std::sqrt(radius * radius - fn_8040D180(&nearest, center));
+        float depth = std::sqrt(radius * radius - fn_8040D180(nearest, *center));
         return *fn_8001E9C4(hit) * (depth - along);
     }
     default:

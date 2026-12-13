@@ -357,7 +357,7 @@ float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point,
             if (fraction != 0) {
                 *fraction = 0.0f;
             }
-            return fn_8040D180(point, &segment->end);
+            return fn_8040D180(*point, segment->end);
         }
 
         projection /= lengthSquared;
@@ -369,7 +369,7 @@ float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point,
         if (fraction != 0) {
             *fraction = projection;
         }
-        return fn_8040D180(point, &nearest);
+        return fn_8040D180(*point, nearest);
     }
 
     if (closest != 0) {
