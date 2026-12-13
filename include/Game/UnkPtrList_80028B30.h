@@ -42,12 +42,6 @@ class UnkPoolElement_80028B30;
 typedef UnkPtrListNode_80028B30<UnkPoolElement_80028B30> UnkPoolNode_80028B30;
 CHECK_SIZEOF(UnkPoolNode_80028B30, 0x18);
 
-extern "C" {
-/* Resets the shared pointer of a pool node: it swaps the pointer with an empty one and destroys
- * that (behaviour from its body). */
-void fn_80028A1C(boost::shared_ptr<UnkPoolElement_80028B30> *value);
-}
-
 /* The pool that UnkPtrListPoolSingleton_80028B30::Instance() returns: an array of 0x200 nodes (the
  * constructor links them into the free list), the first free node, the number of nodes and the
  * number in use. Every
@@ -62,7 +56,9 @@ struct UnkPtrListPool_80028B30 {
     ~UnkPtrListPool_80028B30();
 
     /* Releases the node's element, puts the node back at the head of the free list, resets its
-     * pointer again as a pool node (fn_80028A1C) and counts it as free. */
+     * pointer again as a pool node and counts it as free. The second reset is
+     * shared_ptr<UnkPoolElement_80028B30>::reset (USA (GUPE8P) 0x80028A1C), whose out-of-line
+     * copy the linker keeps from Game/EffectManagerUSA.cpp. */
     template <class T> void Free(UnkPtrListNode_80028B30<T> *node) {
         UnkPoolNode_80028B30 *poolNode = reinterpret_cast<UnkPoolNode_80028B30 *>(node);
 
@@ -71,7 +67,7 @@ struct UnkPtrListPool_80028B30 {
         poolNode->m_next = m_free;
         poolNode->m_prev = 0;
         m_free = poolNode;
-        fn_80028A1C(&m_free->m_value);
+        m_free->m_value.reset();
         m_used--;
     }
 

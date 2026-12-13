@@ -168,6 +168,15 @@ Game/EffectSystemUSA.cpp:
 	.data       start:0x8051C9F0 end:0x8051CA38
 	.sdata      start:0x805E3668 end:0x805E3680
 
+Game/EffectManagerUSA.cpp:
+	.text       start:0x800288D8 end:0x80028C94
+	.rodata     start:0x804AAE10 end:0x804AAE80
+	.data       start:0x8051CA38 end:0x8051CA78
+	.sdata      start:0x805E3680 end:0x805E3698
+	.sbss       start:0x805EE090 end:0x805EE0A0
+	.sdata2     start:0x805F19B0 end:0x805F19C0
+	.bss        start:0x80570CF0 end:0x80571178
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003B9E8 end:0x8003BADC
 

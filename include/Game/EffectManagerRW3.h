@@ -43,6 +43,16 @@ class EffectManagerRW3 : public System::EffectManager {
     virtual System::EffectElement *CreateElement(System::UnkEffectElementData *definition,
                                                  System::EffectLaunchInfo *info);
     virtual void fn_80437C14(RpClump *clump, unsigned char flag, int count, const RwRGBA &color);
+    /* The volume-shadow steps, called by the volume-shadow manager of EffectManagerUSA before its
+     * first pass, between its two passes and after them. Each forwards to the object at 0x4C when
+     * it exists: the first to fn_804376EC, which saves the render state and clears the shadow
+     * raster, the last to fn_804372A8, which composes the shadows with the colour. Only the RC1
+     * prototype (disc ID GUPP8P) keeps them (its 0x80434560, 0x80434534 and 0x80434508); the
+     * retail builds strip them with their only caller, so they are declared and not defined here.
+     * Names inferred from that call order. */
+    void BeginVolumeShadows();
+    void SwitchVolumeShadowPass();
+    void EndVolumeShadows(unsigned char flag, int count, const RwRGBA &color);
 
     UnkEffectRW3Param0 fn_80430844();
     void fn_804308C0(const UnkEffectRW3Param0 &parameters);
