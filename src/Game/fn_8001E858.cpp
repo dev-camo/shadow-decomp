@@ -293,7 +293,7 @@ extern "C" CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *r
                                             CollisionResultList *previous,
                                             UnkProbePredicate predicate, void *context,
                                             CollisionResultList *hits, bool arg8) {
-    if (fn_8040CF2C(*motion) < 0.00000001f) {
+    if (fn_8040CF2C(*motion) < 0.0001f * 0.0001f) {
         *motion = Fn8040Vector3(0.0f, 0.0f, 0.0f);
         return fn_800215C0(world, rpWorld, sphere, predicate, context, hits, 0);
     }
