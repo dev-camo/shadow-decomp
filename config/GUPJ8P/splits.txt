@@ -205,6 +205,12 @@ Game/RangeCylinder.cpp:
 	.sdata      start:0x805E3CE8 end:0x805E3CF8
 	.sdata2     start:0x805F2030 end:0x805F2058
 
+Game/RangePlane.cpp:
+	.text       start:0x800348D4 end:0x80034AD4
+	.rodata     start:0x804AB608 end:0x804AB680
+	.data       start:0x8051D2E8 end:0x8051D388
+	.sdata      start:0x805E3CF8 end:0x805E3D10
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04
 

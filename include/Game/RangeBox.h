@@ -82,6 +82,16 @@ class RangeBox : public RangeBase {
      * along the first, second and third axis (else the negative one). */
     virtual Fn8040Vector3 UnkSlot23(int corner);
 
+    /* Tests range, a box, against other, a sphere (0x8002A67C; placeholder name, from the kinds it
+     * tests). The box's table uses it for kind 0, and RangePlane's table calls it for kind 0 too
+     * (0x80034978), so it is not local to this file. Both must be non-null and of those kinds,
+     * unchecked. */
+    static bool TestSphere(RangeBase *range, RangeBase *other);
+    /* Tests range, a box, against other, a box (0x80029ED0; placeholder name, from the kinds it
+     * tests). The box's table uses it for kind 1, and RangePlane's table calls it for kinds 1 and 4
+     * (0x80034958, 0x800348E0), so it is not local to this file. Both must be non-null and of box
+     * kinds, unchecked. */
+    static bool TestBox(RangeBase *range, RangeBase *other);
     /* The world matrix (0x8002A674; placeholder name). RangeCapsule and the range after it call
      * it too. */
     const Fn8040Matrix34 *fn_8002A674();

@@ -44,12 +44,8 @@ inline int SmallestAxis(float x, float y, float z) {
     return (z < y) ? 2 : 1;
 }
 
-bool TestSphere(RangeBase *range, RangeBase *other);
-bool TestBox(RangeBase *range, RangeBase *other);
-
-/* The tests of UnkSlot16, by the other range's kind (RangeBase's word at 0x14). TestSphere and
- * TestBox are placeholder names, inferred from the kinds they test against. */
-bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere, TestBox};
+/* The tests of UnkSlot16, by the other range's kind (RangeBase's word at 0x14). */
+bool (*s_tests[])(RangeBase *range, RangeBase *other) = {RangeBox::TestSphere, RangeBox::TestBox};
 
 } // namespace
 
@@ -895,9 +891,7 @@ bool RangeBox::fn_8002A704(const Fn8040Vector3 *center, UnkProbeHitPart_8001E9E8
     }
 }
 
-namespace {
-
-bool TestSphere(RangeBase *range, RangeBase *other) {
+bool RangeBox::TestSphere(RangeBase *range, RangeBase *other) {
     RangeBox *box = static_cast<RangeBox *>(range);
     RangeSphere *sphere = static_cast<RangeSphere *>(other);
     if (box->fn_80029118(sphere)) {
@@ -907,15 +901,11 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
     return false;
 }
 
-} // namespace
-
 const Fn8040Matrix34 *RangeBox::fn_8002A674() {
     return &m_world;
 }
 
-namespace {
-
-bool TestBox(RangeBase *range, RangeBase *other) {
+bool RangeBox::TestBox(RangeBase *range, RangeBase *other) {
     RangeBox *box = static_cast<RangeBox *>(range);
     RangeBox *otherBox = static_cast<RangeBox *>(other);
     if (box->fn_80029118(otherBox)) {
@@ -1029,8 +1019,6 @@ bool TestBox(RangeBase *range, RangeBase *other) {
     }
     return false;
 }
-
-} // namespace
 
 void RangeBox::fn_80029DA8(const Fn8040Vector3 *point, int *x, int *y, int *z, int *region) {
     const Fn8040Vector3 &halfSize = fn_8002988C();
