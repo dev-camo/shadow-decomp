@@ -1,8 +1,9 @@
 /* folderTargetWindow (class name from RTTI): the part of the pause screen with the two target
- * windows. File name inferred from the class. Method names are placeholders. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+ * windows. File name inferred from the class. Helper names are inferred. Deferred inlining
+ * emits the out-of-line definitions in reverse order. */
 #include "Game/folderTargetWindow.h"
 #include "Game/Mission.h"
+#include "Game/TGameInfomation.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "boost/shared_ptr.hpp"
@@ -11,11 +12,6 @@
 using Chao::CSD::CProject;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
-
-/* The texture dictionary that TGameInfomation's file loads and releases (0x800C04E0-0x800C04FC
- * and 0x800C043C-0x800C0450 in the USA release); that file has no source yet. fn_800BC4D0 reads
- * it once; the font keeps a texture and raster from it without adding a reference. */
-extern RwTexDictionary *lbl_805EE68C;
 
 /* How a window's counts are drawn (names inferred). */
 struct WindowText {
@@ -79,24 +75,35 @@ static float s_narrowScale = 0.8f;
 /* The id of each window's mission for fn_800740E4 (name inferred). */
 static int s_missionIds[2] = {0, 2};
 
-folderTargetWindow::folderTargetWindow(CProject *project) {
-    fn_800BC4D0(project);
+/* Matching workaround: both callers fetch the mission id before calling fn_8006D6A8.
+ * An inline lookup gives the same temporary in both. Direct subscripts change two words in
+ * fn_800BC364 and six in fn_800BC0C0. Revisit if the original table interface is recovered. */
+static inline int GetMissionId(int index) {
+    return s_missionIds[index];
+}
 
+/* Matching workaround: as in the display cleanup loops, the original copies the loop
+ * counter's zero into the array offset. Writing the loop in the constructor loads zero twice
+ * and changes four words. Revisit if a direct form reproduces the copy. */
+inline void folderTargetWindow::ResetWindows() {
     for (int i = 0; i < 2; i++) {
         m_windows[i].scene.fn_8003D9B0();
         m_windows[i].state = 0;
         m_windows[i].field_0x4 = false;
-        /* Original behaviour: the original constructor leaves field_0x5 unset (it stores only state
-         * and field_0x4: 0x800BC758 and 0x800BC768 in the USA release, 0x800BCB04 and 0x800BCB14 in
-         * the Japanese one, 0x800BCB40 and 0x800BCB50 in the PAL one), and TGiPause allocates the
-         * object with operator new, which takes it from the malloc pool without clearing it. While
-         * a window's mission exists and its byte at 0x14 has been zero at every call so far,
-         * fn_800BC0C0 has not assigned field_0x5, and in state 0 it reads the value whenever the
-         * mission's word at 0x8 equals the manager's word at 0x20 (the read at 0x800BC214 in the
-         * USA release). This source sets it to false so that read has a defined value; the
-         * constructor is 0xB0 bytes instead of 0xA4. */
+        //! @bug The original leaves field_0x5 unset in storage that operator new does not clear.
+        /* Matching workaround: keep the original stores in matching builds. If the mission
+         * exists with byte 0x14 still zero and its index is selected, state 0 reads this flag
+         * before writing it (USA (GUPE8P) 0x800BC214). Start closed in portable builds.
+         * Revisit if an earlier write is found. */
+#ifndef SHADOW_MATCHING
         m_windows[i].field_0x5 = false;
+#endif
     }
+}
+
+folderTargetWindow::folderTargetWindow(CProject *project) {
+    fn_800BC4D0(project);
+    ResetWindows();
 }
 
 folderTargetWindow::~folderTargetWindow() {}
@@ -116,6 +123,7 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
         }
     }
 
+    /* The font borrows the texture and raster from TGameInfomation. */
     m_font.fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
     m_font.fn_800BCC54(64, 64, 16, 18, 4);
     fn_800BC040();
@@ -128,7 +136,7 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
  * writes into a 16-byte buffer without a length limit, so the two numbers together must take at
  * most 14 characters. */
 void folderTargetWindow::fn_800BC364(int index) {
-    int id = s_missionIds[index];
+    int id = GetMissionId(index);
     boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), id).lock();
 
     if (mission) {
@@ -146,6 +154,29 @@ void folderTargetWindow::fn_800BC364(int index) {
     }
 }
 
+/* Matching workaround: both transitions compute their own window address. With a signed
+ * index or the two calls written directly in the loop, MWCC shares the earlier address and
+ * drops three words. Revisit when the original motion interface is known. */
+inline void folderTargetWindow::StartMotion(unsigned index, bool open) {
+    const WindowData &data = s_windowData[index];
+    m_windows[index].scene.fn_8003DA58(open ? data.openMotion : data.closeMotion, 1);
+    m_windows[index].state = open ? 1 : 3;
+}
+
+/* Matching workaround: the last loop copies the count's zero to the counter. Moving this
+ * loop into fn_800BC0C0 changes four words. Declaring i in the for statement changes seven.
+ * Revisit if a direct loop matches both the copy and the register order. */
+inline bool folderTargetWindow::UpdateScenes() {
+    int i;
+    int count = 0;
+
+    for (i = 0; i < 2; i++) {
+        count += m_windows[i].scene.fn_8003D914(false);
+    }
+
+    return count != 0;
+}
+
 /* For each window: looks its mission up and updates field_0x5 from it, then, when the mission
  * exists, steps the window's state (a state other than 0 to 3 changes nothing):
  * - 0: updates field_0x4; when field_0x4 and field_0x5 are both set, queues the open motion and
@@ -157,10 +188,15 @@ void folderTargetWindow::fn_800BC364(int index) {
  * field_0x5 becomes true when the mission's word at 0x4 is from 1 to 32, 34 or 35 and false for
  * any other value, but only while the mission's byte at 0x14 is non-zero; without a mission it
  * becomes false. */
+/* Matching workaround: keep the mission index local through both comparisons. With default
+ * settings MWCC folds it into each test, changing six of 169 words. Reversing the operands
+ * leaves two different compares. Disabling dead assignment elimination file-wide changes four
+ * words in fn_800BC364. Revisit if the original index accessors or compiler options turn up. */
+#pragma opt_dead_assignments off
 bool folderTargetWindow::fn_800BC0C0() {
     for (int i = 0; i < 2; i++) {
-        int id = s_missionIds[i];
         Window *window = &m_windows[i];
+        int id = GetMissionId(i);
         boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), id).lock();
 
         if (mission) {
@@ -214,17 +250,17 @@ bool folderTargetWindow::fn_800BC0C0() {
         if (mission) {
             switch (window->state) {
             case 0: {
-                int managerWord = fn_8006D6A8()->field_0x20;
+                const UnkManager_8006D6A8 *manager = fn_8006D6A8();
+                const int missionIndex = mission->field_0x8;
 
-                if (managerWord == mission->field_0x8) {
+                if (manager->field_0x20 == missionIndex) {
                     window->field_0x4 = true;
                 } else {
                     window->field_0x4 = false;
                 }
 
                 if (window->field_0x4 && window->field_0x5) {
-                    m_windows[i].scene.fn_8003DA58(s_windowData[i].openMotion, 1);
-                    m_windows[i].state = 1;
+                    StartMotion(i, true);
                 }
                 break;
             }
@@ -234,17 +270,17 @@ bool folderTargetWindow::fn_800BC0C0() {
                 }
                 break;
             case 2: {
-                int managerWord = fn_8006D6A8()->field_0x20;
+                const UnkManager_8006D6A8 *manager = fn_8006D6A8();
+                const int missionIndex = mission->field_0x8;
 
-                if (managerWord != mission->field_0x8) {
+                if (manager->field_0x20 != missionIndex) {
                     window->field_0x4 = false;
                 } else {
                     window->field_0x4 = true;
                 }
 
                 if (!window->field_0x4 || !window->field_0x5) {
-                    m_windows[i].scene.fn_8003DA58(s_windowData[i].closeMotion, 1);
-                    m_windows[i].state = 3;
+                    StartMotion(i, false);
                 }
                 break;
             }
@@ -257,14 +293,9 @@ bool folderTargetWindow::fn_800BC0C0() {
         }
     }
 
-    int count = 0;
-
-    for (int i = 0; i < 2; i++) {
-        count += m_windows[i].scene.fn_8003D914(false);
-    }
-
-    return count != 0;
+    return UpdateScenes();
 }
+#pragma opt_dead_assignments reset
 
 /* Gives the font each window's colours, depth argument, scales and spacing in turn, so the
  * second window's settings are the ones that stay. */
