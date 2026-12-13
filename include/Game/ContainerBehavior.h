@@ -1,6 +1,7 @@
 #ifndef GAME_CONTAINERBEHAVIOR_H
 #define GAME_CONTAINERBEHAVIOR_H
 
+#include "Game/TBlockManage.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -9,7 +10,6 @@
 
 class GadgetModelInfo;
 class UnkHandleBTarget_8015BE64;
-class UnkIdList_8003A154;
 
 /* The 0x20-byte block at 0x1C of ContainerBehavior (placeholder name; the original type name is
  * unknown). The ContainerBehavior constructor initialises the block with one call on this+0x1C
@@ -104,7 +104,7 @@ class ContainerBehavior {
     /* 0x04 */ boost::weak_ptr<GadgetModelInfo> m_model;
     /* Built for the position by the constructor (fn_8003A154 may leave it empty); Update does
      * nothing while it is set and fn_80039EDC is true for it. */
-    /* 0x0C */ boost::shared_ptr<UnkIdList_8003A154> field_0xC;
+    /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> field_0xC;
     /* 0x14 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> field_0x14;
     /* 0x1C */ UnkState_800F9570 m_state;
     /* 0x3C */ u32 m_flags; /* cleared by the constructor and Reset; Update sets bit 0 */

@@ -6,7 +6,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkHandleBTarget_8015BE64.h"
-#include "Game/UnkIdList_8003A154.h"
+#include "Game/TBlockManage.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"

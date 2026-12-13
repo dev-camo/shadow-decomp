@@ -2,7 +2,7 @@
 #define GAME_SETVEHICLE_H
 
 #include "Game/Gadget.h"
-#include "Game/UnkIdList_8003A154.h"
+#include "Game/TBlockManage.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -60,7 +60,7 @@ class SetVehicleTask : public Gadget {
     /* 0x38 */ Fn8040Vector3 m_position;
     /* 0x44 */ UnkRotation3 m_rotation;
     /* Built for m_position; the vehicle is not created while fn_80039EDC is true for it. */
-    /* 0x50 */ boost::shared_ptr<UnkIdList_8003A154> m_idList;
+    /* 0x50 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_idList;
     /* Set once a vehicle of an available type has been created, or when the constructor's com id
      * check fails; from then on UpdateBody only watches the vehicle (inferred). */
     /* 0x58 */ u8 m_vehicleCreated;
