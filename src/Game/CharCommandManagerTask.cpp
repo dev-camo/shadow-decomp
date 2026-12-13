@@ -1,29 +1,19 @@
-/* Game/fn_801D9C0C.cpp (placeholder file name): the members of CharCommand that are not inline,
- * the command manager (UnkCharCommandManager_8009978C) with its task CharCommandManagerTask, and
- * CharCommandUnit's constructor and destructor. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first); each template function follows the
- * first function that uses it. */
-#include "Game/CharCommand.h"
+/* CharCommandManagerTask and the two sets of command queues it dispatches.
+ * File name inferred from CharCommandManagerTask (class name from RTTI). */
 #include "Game/CharCommandManagerTask.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/Gadget.h"
 #include "Game/Singleton.h"
 #include "Game/UnkCharCommandManager_8009978C.h"
-#include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
-#include "Game/UnkString_8004F888.h"
 #include "boost/shared_ptr.hpp"
-#include "boost/weak_ptr.hpp"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 typedef Singleton<UnkCharCommandManager_8009978C, CreateStatic<UnkCharCommandManager_8009978C> >
     ManagerSingleton;
-
-CharCommandUnit::CharCommandUnit() {}
-
-CharCommandUnit::~CharCommandUnit() {}
 
 UnkCharCommandManager_8009978C::UnkCharCommandManager_8009978C() {
     for (int set = 0; set < 2; set++) {
@@ -155,26 +145,4 @@ CharCommandManagerTask::~CharCommandManagerTask() {
 
 void CharCommandManagerTask::Update(float dt) {
     ManagerSingleton::Instance()->fn_801DA204(dt);
-}
-
-void CharCommand::fn_801D9CFC(boost::weak_ptr<CharInfo>) {}
-
-std::string CharCommand::fn_801D9CB0() const {
-    return std::string(fn_801D9CA8());
-}
-
-const char *CharCommand::fn_801D9CA8() const {
-    return "Unknown";
-}
-
-void *CharCommand::operator new(size_t size) {
-    return fn_80049B90(size, 2);
-}
-
-void CharCommand::operator delete(void *command, size_t) {
-    fn_80049B34(command);
-}
-
-extern "C" void fn_801D9C0C(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command) {
-    ManagerSingleton::Instance()->fn_801D9F3C(command, unit, 4, 0xFE);
 }

@@ -1676,32 +1676,12 @@ config.libs = [
             # (USA 0x801D45C4-0x801D4B3C, still unsplit), and fn_801D455C keeps its own unit.
             Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
-            # Every function body matches; only data placement differs. The original has
-            # CharCommand's RTTI record before CharCommandManagerTask::s_name in .sdata and
-            # "CharCommand" before "CharCommandManagerTask" in .rodata, the order the compiler gives
-            # when the record is created before s_name's definition (a dynamic_cast or typeid naming
-            # CharCommand earlier in the file; none is known). Here the record is created with
-            # CharCommand's vtable at the end of the file, after s_name. Object sections, the same
-            # in all three regions (compiled object vs original split): .text 0x13FC vs 0xBF8, the
-            # 36 extra functions being linker-discarded weak copies (the Singleton accessor among
-            # them); .rodata 0x84 vs 0x38, .data 0x84 vs 0x48 and .sdata 0x3C vs 0x28, the compiled
-            # object also holding the linker-discarded type data of the weak std::exception,
-            # boost::bad_weak_ptr and boost::detail::sp_counted_base copies (three vtables and
-            # bad_weak_ptr's base list in .data, three RTTI records in .sdata, their names and
-            # "exception" in .rodata); .bss 0xC4 and .sbss 0x8, absent from the original split: the
-            # Singleton's statics (Create's static instance and its destructor registration record,
-            # the guard byte and the instance pointer), which the original defines in an earlier
-            # unit and which here are weak or used only by the weak accessor copy; .sdata2 0xD vs
-            # 0x10, the original's 3 extra bytes being trailing padding, and writable (WA) here
-            # because the compiler marks .sdata2 so (the split marks it A). Both have the local copy
-            # of Task's RTTI record. The retained objects have the same bytes and relocations
-            # (offset in the object and target); besides the order above, the original has a 4-byte
-            # zero gap after "CharCommand" in .rodata, after CharCommandManagerTask's vtable in
-            # .data and after its RTTI record in .sdata, and 4 bytes of trailing padding in .data.
-            # Linked in USA (GUPE8P), 3 of 766 .text words (relocated addresses), 12 of 14 .rodata,
-            # 5 of 18 .data and 5 of 10 .sdata words differ at the same addresses, and the .data
-            # that follows moves by -8.
-            Object(NonMatching, "Game/fn_801D9C0C.cpp", cflags=cflags_game_cpp),
+            # Inferred file boundaries. The three groups of methods have separate names
+            # and RTTI records. The first name ends four bytes before the next aligned string,
+            # and both the task vtable and RTTI record end four bytes before CharCommandUnit's.
+            Object(Matching, "Game/CharCommand.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CharCommandManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CharCommandUnit.cpp", cflags=cflags_game_cpp),
             # 109 of the 110 functions are identical in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). SetAngleCommand::fn_801D9CB0 (USA 0x801DBB70, 0x8C bytes on both sides)
             # differs in 7 paired words and 0 unpaired words in each region: the original loads and
