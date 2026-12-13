@@ -3,12 +3,8 @@
  * inferred from the class (the file holds no strings). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/TGiNumberDisplay.h"
+#include "Game/TPjsCsd.h"
 #include <cstring>
-
-/* A byte that is 1 in the executable's data; TPjsCsd's fn_8003FDF4 draws its project only while
- * it is non-zero. The file that defines it (at 0x805E3780 in the USA release) has no source
- * yet. */
-extern u8 lbl_805E3780;
 
 /* Where fn_800BCEA8's callback stores what it finds (names inferred). */
 static RwRaster **s_foundRaster;

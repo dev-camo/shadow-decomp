@@ -1139,6 +1139,15 @@ config.libs = [
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TBlockManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8003B03C.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining expands one level of the two recursive tree
+            # cleanups at USA (GUPE8P) 0x800417A8 and 0x80041A74 (as in Game/ResourceManagerTask.cpp).
+            # Revisit when the original MSL inlining settings are known. NonMatching: see the
+            # residual at the top of the file.
+            Object(
+                NonMatching,
+                "Game/TPjsCsd.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

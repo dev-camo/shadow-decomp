@@ -25,7 +25,7 @@
 #include "Game/UnkLayer_8004DFB0.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkRegistry_8010A458.h"

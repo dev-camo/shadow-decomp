@@ -2,21 +2,34 @@
 #define GAME_TPJSSCENETOUR_H
 
 #include <dolphin/types.h>
+#include <string>
+#include <vector>
+#include "boost/shared_ptr.hpp"
+#include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "layout_check.h"
+
+/* A motion waiting in a TPjsSceneTour's queue (placeholder name): the motion's name and how it
+ * starts (see TPjsSceneTour::fn_8003DA58). */
+struct UnkMotionRequest_8003DA58 {
+    /* 0x00 */ std::string motion;
+    /* 0x0C */ int mode;
+};
+CHECK_SIZEOF(UnkMotionRequest_8003DA58, 0x10);
 
 /* TPjsSceneTour: a CSD scene with a queue of motions to play on it one after another. The class
  * name comes from RTTI: the boost::shared_ptr control block whose RTTI names
  * sp_counted_base_impl<TPjsSceneTour *, boost::checked_deleter<TPjsSceneTour>> (vtable at USA
  * (GUPE8P) 0x8051CF70) deletes it through this class's destructor (fn_8003D328 calls
- * 0x8003D34C). Its functions are between 0x8003CBEC and 0x8003DD58 in the USA release, in a file
- * that has no source yet; only what the pause screen's folder classes use is declared, and the
- * descriptions come from the bodies. The functions keep placeholder names. */
+ * 0x8003D34C). Its functions are in Game/TPjsCsd.cpp; they keep placeholder names, and the
+ * descriptions come from the bodies. */
 class TPjsSceneTour {
   public:
     /* Leaves the queue and the scene pointer empty; it does not store field_0x10. */
     TPjsSceneTour();
-    ~TPjsSceneTour();
+    /* Takes the scene with an empty queue and sets field_0x10, so the scene counts as idle until
+     * a motion is queued. */
+    explicit TPjsSceneTour(const Chao::CSD::RCPtr<Chao::CSD::CScene> &scene);
 
     /* Returns a pointer to the scene. */
     Chao::CSD::RCPtr<Chao::CSD::CScene> fn_8003CBEC();
@@ -48,14 +61,71 @@ class TPjsSceneTour {
     TPjsSceneTour(const TPjsSceneTour &);
     TPjsSceneTour &operator=(const TPjsSceneTour &);
 
-    /* The queue: fn_8003DB1C takes the word at 0x8 as the start of 0x10-byte records (a string
-     * and the mode) and the word at 0x4 as their count. Its type is not recovered. */
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* Selects the motion, sets the frame to 0 and resumes the scene, then applies mode as
+     * described at fn_8003DA58. */
+    void fn_8003D6E8(const char *motion, int mode);
+    /* Whether the current motion is over (see fn_8003D914). */
+    bool fn_8003D7D8();
+    /* Starts the first queued motion and removes it from the queue; returns false when the queue
+     * is empty. */
+    bool fn_8003D870();
+
+    /* 0x00 */ std::vector<UnkMotionRequest_8003DA58> m_queue;
     /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CScene> field_0xC;
     /* fn_8003D9B0 sets it and starting a queued motion with mode 1 or 2 clears it; while it is
      * set the current motion counts as over. */
     /* 0x10 */ bool field_0x10;
 };
 CHECK_SIZEOF(TPjsSceneTour, 0x14);
+
+/* A named TPjsSceneTour in a UnkSceneTourList_8003CEF8 (placeholder name). */
+struct UnkSceneTourEntry_8003D080 {
+    /* 0x00 */ boost::shared_ptr<TPjsSceneTour> tour;
+    /* 0x08 */ std::string name;
+    /* Set by fn_8003C8D8; fn_8003C92C passes the texture list only to the enabled tours. */
+    /* 0x14 */ bool enabled;
+};
+CHECK_SIZEOF(UnkSceneTourEntry_8003D080, 0x18);
+
+/* A list of named scene tours (placeholder name: the original class is unknown; only code that
+ * has no source yet uses it). */
+class UnkSceneTourList_8003CEF8 {
+  public:
+    /* Calls fn_8003D514. */
+    UnkSceneTourList_8003CEF8();
+    /* Calls fn_8003D4D4. */
+    ~UnkSceneTourList_8003CEF8();
+
+    /* Finds the entry with that name, or returns end(). */
+    std::vector<UnkSceneTourEntry_8003D080>::iterator fn_8003C79C(const char *name);
+    /* Sets the enabled flag of the entry with that name; returns false when there is none. */
+    bool fn_8003C8D8(const char *name, bool enabled);
+    /* Passes textures to the scene of every enabled tour (the scene's virtual function at 0x24);
+     * always returns true. */
+    bool fn_8003C92C(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &textures);
+    /* Calls fn_8003D914(true) on every tour; returns whether any of them returned true. */
+    bool fn_8003CDF4();
+    /* Calls fn_8003D9B0 on every tour. */
+    void fn_8003CE5C();
+    /* Returns the tour with that name, or null. */
+    TPjsSceneTour *fn_8003CEAC(const char *name);
+    /* Returns false when scenes is the null scene list. Otherwise creates a tour for each of the
+     * count names with the scene of that name and adds it under the name; returns false when a
+     * scene is missing (that tour is not added and not deleted) or an addition fails. */
+    bool fn_8003CEF8(const Chao::CSD::RCPtr<Chao::CSD::CSceneList> &scenes,
+                     const char *const *names, int count);
+    /* Adds tour, which the list then owns, under name with the enabled flag clear; returns false
+     * (and adds nothing) when tour is null. */
+    bool fn_8003D080(TPjsSceneTour *tour, const char *name);
+
+  private:
+    /* Removes every entry (called by the destructor). */
+    void fn_8003D4D4();
+    /* Removes every entry (called by the constructor). */
+    void fn_8003D514();
+
+    /* 0x00 */ std::vector<UnkSceneTourEntry_8003D080> m_entries;
+};
+CHECK_SIZEOF(UnkSceneTourList_8003CEF8, 0xC);
 
 #endif

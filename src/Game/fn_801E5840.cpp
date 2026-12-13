@@ -54,7 +54,7 @@
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkMessageData_80049E1C.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"

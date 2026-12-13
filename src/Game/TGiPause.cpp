@@ -9,7 +9,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/TPauseManager.h"
 #include "Game/folderPause.h"
@@ -111,9 +111,9 @@ bool TGiPause::LoadProjects() {
         if (LoadTextures(fn_800C02CC(name))) {
             /* Matching workaround: two statements stand for a call of a static member function
              * through the object (fn_8003F8D4()->fn_800421BC(...), inferred): the original calls
-             * fn_8003F8D4, discards the result and passes no object to fn_800421BC. Its class is
-             * only declared (layout and size unknown), so it cannot have the member here. Revisit
-             * when UnkObject_8003F8D4 is defined. */
+             * fn_8003F8D4, discards the result and passes no object to fn_800421BC. fn_800421BC is
+             * in a file that has no source yet and keeps its placeholder C symbol, so it is not a
+             * TCsdSystem member here. Revisit when that file is decompiled. */
             fn_8003F8D4();
             fn_800421BC(&m_projects.pause, m_texDict);
             fn_8003F8D4();

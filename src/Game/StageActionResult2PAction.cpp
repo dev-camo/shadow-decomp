@@ -14,7 +14,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkObject_8003F8D4.h"
+#include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80204874.h"
 #include "boost/bind.hpp"
