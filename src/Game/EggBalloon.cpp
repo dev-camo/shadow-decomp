@@ -97,8 +97,7 @@ void SetEggBalloon::Initialize() {
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
-        attack->field_0x1C.field_0x0 =
-            AttackCallback(boost::bind(&SetEggBalloon::OnAttack, this, _1));
+        attack->field_0x1C = AttackCallback(boost::bind(&SetEggBalloon::OnAttack, this, _1));
     }
 
     FindFrames(0);

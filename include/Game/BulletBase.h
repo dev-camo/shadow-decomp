@@ -53,6 +53,9 @@ namespace Bullet {
 class BulletBase {
   public:
     BulletBase(const UnkParams_80051D10 &params);
+    /* Copies motion, field_0x28, field_0x34 and m_owner from other, resets m_distance to 0 and
+     * registers with the bullet list (USA (GUPE8P) 0x800523A4). */
+    BulletBase(const BulletBase &other);
     virtual ~BulletBase();
     /* Weapon::Bullet::ChaosSpear::ChaosSpear moves its motion by dt (name inferred). */
     virtual void Update(float dt) = 0;

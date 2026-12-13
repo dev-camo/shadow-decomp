@@ -76,7 +76,7 @@ void Bomb::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
-        attack->field_0x1C.field_0x0 = AttackCallback(boost::bind(&Bomb::OnAttack, this, _1));
+        attack->field_0x1C = AttackCallback(boost::bind(&Bomb::OnAttack, this, _1));
     }
 
     m_state = STATE_START;
@@ -335,8 +335,8 @@ BombBlast::BombBlast(Task *parent, const Fn8040Vector3 *position) : Task(parent)
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(WorldSingleton::Instance(), &m_position, 0x40000, 0xF, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0, 1.0f);
+        fn_800C7EA8(WorldSingleton::Instance(), &m_position, 1.0f, 0x40000, 0xF, 0,
+                    boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
 
@@ -372,7 +372,7 @@ void BombBlast::Update(float dt) {
                     attack->field_0x38 = 3;
                     attack->field_0x34 = 4.0f;
                     attack->field_0x40 = 0x200;
-                    attack->field_0x10.field_0x0 =
+                    attack->field_0x10 =
                         AttackCallback(boost::bind(&BombBlast::OnAttack, this, _1));
                 }
                 m_handle->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);

@@ -77,8 +77,7 @@ StoneStatue::StoneStatue(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         if (attack.get() != 0) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 =
-                AttackCallback(boost::bind(&StoneStatue::OnAttack, this, _1));
+            attack->field_0x1C = AttackCallback(boost::bind(&StoneStatue::OnAttack, this, _1));
         }
     }
 

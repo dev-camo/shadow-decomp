@@ -61,10 +61,9 @@ Fire::Fire(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
             attack->field_0x54 = 1;
             attack->field_0x38 = 1;
             attack->field_0x34 = 1.0f;
-            attack->field_0x10.field_0x0 =
-                AttackCallback(boost::bind(&Fire::fn_80104040, this, _1));
+            attack->field_0x10 = AttackCallback(boost::bind(&Fire::fn_80104040, this, _1));
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 = AttackCallback(boost::bind(&Fire::OnAttack, this, _1));
+            attack->field_0x1C = AttackCallback(boost::bind(&Fire::OnAttack, this, _1));
         }
     }
 

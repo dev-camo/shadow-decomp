@@ -124,8 +124,8 @@ void AttackImpl::fn_801B5688(const AttackCallback &callback0, const AttackCallba
                             AttackCallback(boost::bind(&AttackImpl::fn_801B507C, this, _1)),
                             AttackCallback(boost::bind(&AttackImpl::fn_801B5034, this, _1)));
     }
-    field_0x14.field_0x0 = callback0;
-    field_0x20.field_0x0 = callback1;
+    field_0x14 = callback0;
+    field_0x20 = callback1;
 }
 
 void AttackImpl::fn_801B545C() {
@@ -139,7 +139,7 @@ void AttackImpl::fn_801B5108(const AttackCallback &callback) {
     if (attack) {
         attack->fn_80096B64(0, AttackCallback(boost::bind(&AttackImpl::fn_801B4F04, this, _1)));
     }
-    field_0x2C.field_0x0 = callback;
+    field_0x2C = callback;
 }
 
 void AttackImpl::fn_801B50C4() {

@@ -266,8 +266,8 @@ void Ring::CreateRings(const RingParams &params) {
                 }
 
                 m_rings[i].m_probe =
-                    fn_800C7EA8(WorldSingleton::Instance(), &m_rings[i].m_position, 0x40000, 0xA, 0,
-                                lbl_805EE698, &lbl_805E07A0, 5.0f);
+                    fn_800C7EA8(WorldSingleton::Instance(), &m_rings[i].m_position, 5.0f, 0x40000,
+                                0xA, 0, lbl_805EE698, &lbl_805E07A0);
             }
         }
 

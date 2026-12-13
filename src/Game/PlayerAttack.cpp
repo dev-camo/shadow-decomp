@@ -11,6 +11,7 @@
  * otherwise unwritten m_effect member) likely triggered its earlier emission. */
 #include "Game/PlayerAttack.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
@@ -226,9 +227,8 @@ void AttackImpl::CreateCollision() {
     if (m_colli) {
         DestroyCollision();
     }
-    m_colli = fn_800C7EA8(world, &lbl_805E07A0, 0x40000, 3, 0,
-                          m_player->field_0x254->fn_800AADA4(param.optionIndex), &lbl_805E07A0,
-                          param.radius);
+    m_colli = fn_800C7EA8(world, &lbl_805E07A0, param.radius, 0x40000, 3, 0,
+                          m_player->field_0x254->fn_800AADA4(param.optionIndex), &lbl_805E07A0);
     m_colli->SetField0x2C(1);
     m_attack = fn_800C4374(world, m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
@@ -236,7 +236,7 @@ void AttackImpl::CreateCollision() {
         if (prevColli) {
             boost::shared_ptr<CharaColliBaseCharInfo> prevCharInfo =
                 boost::static_pointer_cast<CharaColliBaseCharInfo>(prevColli);
-            fn_80054C6C(attack.get(), fn_8005AFC0(prevCharInfo.get()));
+            attack->fn_80054C6C(fn_8005AFC0(prevCharInfo.get()));
         }
         attack->fn_80054DD0(3, param.power, param.flags,
                             boost::bind(&AttackImpl::OnHitBefore, this, _1),

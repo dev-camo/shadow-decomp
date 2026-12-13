@@ -210,7 +210,7 @@ void ThreatObj::Update(float dt) {
                 if (attack.get() != 0) {
                     attack->field_0x54 = 0;
                     attack->field_0x55 = 1;
-                    attack->field_0x1C.field_0x0 =
+                    attack->field_0x1C =
                         AttackCallback(boost::bind(&ThreatObj::fn_8013F390, this, _1));
                 }
             }

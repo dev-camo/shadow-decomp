@@ -82,10 +82,12 @@ void fn_800C4190(UnkWorld_80021B08 *world,
 /* Creates a probe sphere at position and returns it (behaviour inferred; flags, arg3, arg4 and
  * arg6 are not understood). owner is passed by value (inferred from the callers: every call in
  * USA (GUPE8P) passes the address of a temporary, and the two that pass a weak pointer they hold,
- * 0x80054A54 and 0x801DD788, copy it first). */
+ * 0x80054A54 and 0x801DD788, copy it first). The position of radius right after position is
+ * inferred from caller argument evaluation order (CannonBomb::SetupCollision at USA (GUPE8P)
+ * 0x80054A54). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 *position, int flags, int arg3, int arg4,
-            boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 *arg6, float radius);
+fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 *position, float radius, int flags,
+            int arg3, int arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 *arg6);
 /* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
  * arguments are not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>

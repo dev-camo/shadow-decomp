@@ -3990,7 +3990,7 @@ config.libs = [
             # fn_8005AFE4 (98.65%) and fn_8005B2F0 (99.47%) around the CollisionResultList loop
             # and LICM address temps.
             Object(NonMatching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80054DD0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
             # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
             # 87/90 USA (88/91 Japan/PAL) functions match; remaining residuals are in
             # Player::PlayerCharaColliImpl::PlayerCharaColliImpl, ResolveOverlap and SweepSphere.

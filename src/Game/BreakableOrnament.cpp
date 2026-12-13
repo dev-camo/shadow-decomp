@@ -76,7 +76,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owne
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 =
+            attack->field_0x1C =
                 AttackCallback(boost::bind(&BreakableOrnament::OnAttack, this, _1));
         }
     }
@@ -262,7 +262,7 @@ void BreakableOrnament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                 attack->field_0x54 = 0;
                 attack->field_0x55 = 1;
-                attack->field_0x1C.field_0x0 =
+                attack->field_0x1C =
                     AttackCallback(boost::bind(&BreakableOrnament::OnAttack, this, _1));
             }
         }
