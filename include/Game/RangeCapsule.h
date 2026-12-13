@@ -97,6 +97,11 @@ class RangeCapsule : public RangeBase {
      * capsule's bounding sphere). */
     virtual void UnkSlot20();
 
+    /* Tests range, a capsule, against other, a box (0x8002EC10; placeholder name, from the kinds
+     * it tests). The capsule's table uses it for kind 1, and RangePlane's test against a capsule
+     * calls it too (0x80034938), so it is not local to this file. Both must be non-null and of
+     * those kinds, unchecked. */
+    static bool TestBox(RangeBase *range, RangeBase *other);
     /* The half length (0x8002F2C0; placeholder name). */
     float fn_8002F2C0();
     /* Stores the axis in world space: the segment from the centre minus to the centre plus the
