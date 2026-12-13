@@ -325,7 +325,8 @@ class PlayerBase : public PlayerObject {
     /* 0x10C */ Fn8040Vector4 field_0x10C;
     /* 0x11C */ Fn8040Matrix34 field_0x11C;
     /* 0x14C */ Fn8040Matrix34 field_0x14C;
-    /* 0x17C */ u8 field_0x17C[0x198 - 0x17C];
+    /* 0x17C */ Fn8040Vector3 field_0x17C;
+    /* 0x188 */ u8 field_0x188[0x198 - 0x188];
     /* ShadowMotion copies it to the matrix at 0xA0 of Player::PlayerMotion before it turns it by
      * CharInfo::m_rotation (0x800B4834-0x800B4870). */
     /* 0x198 */ Fn8040Matrix34 field_0x198;

@@ -1754,6 +1754,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLaunch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLightDash.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorLineHang.cpp", cflags=cflags_game_cpp),
             # NonMatching. 17 of 18 functions in USA (GUPE8P) and 18 of 19 in Japan (GUPJ8P) and
             # PAL (GUPP8P) match byte-for-byte. Only SpinDash::fn_8008ED8C differs (0x2B0 vs 0x2B8
             # bytes): 92 positional word differences and 2 unpaired words in every region. After
