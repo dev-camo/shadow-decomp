@@ -12,6 +12,7 @@
  * last-defined first. The out-of-line copies come after fn_801E59C4 in the reverse order of their
  * first call, each followed by the destructor it registers. */
 #include "Game/Advertise.h"
+#include "Game/BulletManagerTask.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/GetTaskGroup.h"
@@ -208,7 +209,7 @@ u32 lbl_805EFA04;
 extern "C" void fn_801E59C4(void) {
     fn_80074194();
     fn_8006F754();
-    fn_800522A8();
+    UnkManagerSingleton_800522A8::Instance();
     fn_8006D6A8();
     fn_800C9B84();
     UnkResourceManager_800122D4::Instance();
@@ -314,7 +315,7 @@ extern "C" void fn_801E59C4(void) {
     fn_8006D6A8();
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();
     UnkCarResources::Instance();
-    fn_800522A8();
+    UnkManagerSingleton_800522A8::Instance();
 }
 
 UnkObject_801E59B8::UnkObject_801E59B8() {

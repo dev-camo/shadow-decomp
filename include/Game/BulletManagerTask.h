@@ -1,6 +1,7 @@
 #ifndef GAME_BULLETMANAGERTASK_H
 #define GAME_BULLETMANAGERTASK_H
 
+#include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
@@ -12,8 +13,8 @@ struct UnkBulletList_80058C60;
 } // namespace Bullet
 } // namespace Weapon
 
-/* Bullet list manager returned by fn_800522A8 (placeholder name; original class name unknown).
- * Owns the BulletBase pointer list through boost::scoped_ptr. */
+/* Bullet list manager returned by UnkManagerSingleton_800522A8::Instance() (placeholder name;
+ * original class name unknown). Owns the BulletBase pointer list through boost::scoped_ptr. */
 struct UnkManager_800522A8 {
     UnkManager_800522A8();
     ~UnkManager_800522A8();
@@ -21,6 +22,11 @@ struct UnkManager_800522A8 {
     /* 0x00 */ boost::scoped_ptr<Weapon::Bullet::UnkBulletList_80058C60> m_impl;
 };
 CHECK_SIZEOF(UnkManager_800522A8, 0x4);
+
+/* Singleton accessor kept in Game/BulletBase.cpp (USA (GUPE8P) 0x800522A8; placeholder typedef). */
+typedef Sonicteam::System::Singleton<UnkManager_800522A8,
+                                     Sonicteam::System::CreateStatic<UnkManager_800522A8> >
+    UnkManagerSingleton_800522A8;
 
 namespace Weapon {
 namespace Bullet {

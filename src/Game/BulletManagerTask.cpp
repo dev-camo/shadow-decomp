@@ -12,7 +12,6 @@
 #include "Game/BulletBase.h"
 #include "Game/BulletManagerTask.h"
 #include "Game/CharInfo.h"
-#include "Game/StageAction.h"
 
 namespace Weapon {
 namespace Bullet {
@@ -92,15 +91,15 @@ namespace Bullet {
 
 BulletManagerTask::BulletManagerTask(Task *parent) : Task(parent) {
     m_name = "BulletManager";
-    fn_800522A8();
+    UnkManagerSingleton_800522A8::Instance();
 }
 
 BulletManagerTask::~BulletManagerTask() {
-    fn_800522A8()->m_impl->Clear();
+    UnkManagerSingleton_800522A8::Instance()->m_impl->Clear();
 }
 
 void BulletManagerTask::Update(float dt) {
-    fn_800522A8()->m_impl->Update(dt);
+    UnkManagerSingleton_800522A8::Instance()->m_impl->Update(dt);
 }
 
 } // namespace Bullet

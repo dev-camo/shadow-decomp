@@ -1,5 +1,6 @@
 /* StageAction::RestartAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/BulletManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/Gadget.h"
 #include "Game/GetTaskGroup.h"
@@ -41,7 +42,7 @@ RestartAction::RestartAction() : m_state(0), m_timer(0) {
     fn_80173878(1.0f, 1, 1);
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
-    fn_80058B38(fn_800522A8());
+    fn_80058B38(UnkManagerSingleton_800522A8::Instance());
 }
 
 RestartAction::~RestartAction() {

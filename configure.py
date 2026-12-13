@@ -3993,6 +3993,7 @@ config.libs = [
             # fn_8005AFE4 (98.65%) and fn_8005B2F0 (99.47%) around the CollisionResultList loop
             # and LICM address temps.
             Object(NonMatching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
             # NonMatching: 65/66 fns match; fn_800582AC has a GPR allocation permutation on r22..r31
