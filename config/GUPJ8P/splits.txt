@@ -191,6 +191,13 @@ Game/RangeBox.cpp:
 	.sdata      start:0x805E3CC0 end:0x805E3CD8
 	.sdata2     start:0x805F1FF0 end:0x805F2000
 
+Game/RangeCapsule.cpp:
+	.text       start:0x8002DC88 end:0x80030ADC
+	.rodata     start:0x804AB548 end:0x804AB5A8
+	.data       start:0x8051D1F0 end:0x8051D268
+	.sdata      start:0x805E3CD8 end:0x805E3CE8
+	.sdata2     start:0x805F2000 end:0x805F2030
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04
 

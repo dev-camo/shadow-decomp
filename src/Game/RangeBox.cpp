@@ -342,7 +342,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
             region == 20 || region == 24 || region == 26) {
             int corner = (z == 2 ? 4 : 0) + (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
             Fn8040Vector3 point = UnkSlot23(corner);
-            if (fn_80034C1C(&point, sphere, motion, info, 0.0f)) {
+            if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                 if (info != NULL) {
                     info->field_0x2C = 2;
                     info->field_0x30 = corner;
@@ -444,7 +444,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Fn8040Vector3 point = UnkSlot23(corner);
-                if (fn_80034C1C(&point, sphere, motion, info, 0.0f)) {
+                if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
                         info->field_0x2C = 2;
                         info->field_0x30 = corner;
@@ -526,7 +526,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Fn8040Vector3 point = UnkSlot23(corner);
-                if (fn_80034C1C(&point, sphere, motion, info, 0.0f)) {
+                if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
                         info->field_0x2C = 2;
                         info->field_0x30 = corner;
@@ -608,7 +608,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Fn8040Vector3 point = UnkSlot23(corner);
-                if (fn_80034C1C(&point, sphere, motion, info, 0.0f)) {
+                if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
                         info->field_0x2C = 2;
                         info->field_0x30 = corner;
