@@ -78,10 +78,23 @@ Player::MotionEventCallback *fn_8007B470(Player::MotionEventCallback *callback,
                                          const Player::MotionEventCallback &value);
 Player::MotionEventCallback *fn_8007AFE8(Player::MotionEventCallback *callback);
 /* Assigns or clears the collision-event callback at PlayerBase::field_0x68 (signatures inferred
- * from Player::Behavior::WallHang::Update and fn_802EB454). */
-void fn_80086228(Player::CollisionEventCallback *callback,
-                 const Player::CollisionEventCallback &value);
-void fn_800858B0(Player::CollisionEventCallback *callback);
+ * from Player::Behavior::HomingAttack, WallHang, WallJump, and JumpDash).
+ * Matching workaround: from the original bytes, fn_80086228 forwards to
+ * boost::function1::operator=(const function1 &) (USA (GUPE8P) 0x80086258) and returns the
+ * callback, and fn_800858B0 forwards to boost::function1::clear() (USA (GUPE8P) 0x80079D08) and
+ * returns the callback, indicating member functions of a callback class derived from or wrapping
+ * boost::function1 whose original class name is not yet recovered. Keep these inline stand-ins
+ * declared consistently across all translation units until the callback class is recovered. */
+inline Player::CollisionEventCallback *fn_80086228(Player::CollisionEventCallback *callback,
+                                                   const Player::CollisionEventCallback &value) {
+    *callback = value;
+    return callback;
+}
+
+inline Player::CollisionEventCallback *fn_800858B0(Player::CollisionEventCallback *callback) {
+    callback->clear();
+    return callback;
+}
 }
 
 #endif

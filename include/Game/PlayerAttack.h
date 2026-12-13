@@ -37,6 +37,9 @@ CHECK_SIZEOF(Attack, 0x30);
 
 /* Placeholder names and signatures inferred from the bodies and callers. */
 extern "C" {
+/* Clears the attack callback on attack->field_0x28 (USA (GUPE8P) 0x800778B8). attack must be
+ * non-null (unchecked). */
+void fn_800778B8(Player::Attack *attack);
 /* Forwards attack->field_0x28 and arg0 to fn_800786FC. attack must be non-null (unchecked). */
 void fn_80077908(Player::Attack *attack, float arg0);
 void fn_8007792C(Player::Attack *attack);

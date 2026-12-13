@@ -14,12 +14,13 @@ struct UnkCharacterRecord_804F1834 {
     /* 0x00 */ s32 field_0x0;
     /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
     /* 0x04 */ float field_0x4;
-    /* Four bytes of 0 or 1 (the last one is always 0). */
-    /* 0x08 */ u8 field_0x8;
+    /* Player::Behavior::HomingAttack::fn_802EB530 returns this flag directly as bool. */
+    /* 0x08 */ bool field_0x8;
     /* Player::Behavior::JumpDash::fn_802EB530 returns this flag directly as bool. */
     /* 0x09 */ bool field_0x9;
     /* Player::Behavior::Fall shows its trail effect (id field_0x1C) only when this byte is set. */
     /* 0x0A */ u8 field_0xA;
+    /* Always 0 across all twenty records (together with field_0x8..0xA, four 0/1 bytes). */
     /* 0x0B */ u8 field_0xB;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ float field_0x10;

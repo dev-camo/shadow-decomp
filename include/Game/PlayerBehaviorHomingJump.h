@@ -9,14 +9,16 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsHomingJump (class name from RTTI at 0x804B047C, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for HomingJump (id 0x9),
- * 0x18 bytes. Its constructor (USA 0x800857B0) passes 9 to InitializeArgs, copies the vector at
- * 0x8, and stores the flag at 0x14; its destructor (USA 0x80085754) is out of line. */
+/* Player::Behavior::InitializeArgsHomingJump (class name from RTTI at USA (GUPE8P) 0x804B047C,
+ * with Player::Behavior::InitializeArgs as its only base): the arguments for HomingJump (id 0x9),
+ * 0x18 bytes. Its inline constructor (USA 0x800857B0) passes 9 to InitializeArgs, copies the
+ * vector at 0x8, and stores the flag at 0x14; its inline destructor (USA 0x80085754) is emitted
+ * out of line in PlayerBehaviorHomingAttack. */
 class InitializeArgsHomingJump : public InitializeArgs {
   public:
-    InitializeArgsHomingJump(const Fn8040Vector3 &arg0, bool arg1);
-    virtual ~InitializeArgsHomingJump();
+    InitializeArgsHomingJump(const Fn8040Vector3 &arg0, bool arg1)
+        : InitializeArgs(9), field_0x8(arg0), field_0x14(arg1) {}
+    virtual ~InitializeArgsHomingJump() {}
 
     /* 0x08 */ Fn8040Vector3 field_0x8;
     /* 0x14 */ bool field_0x14;
