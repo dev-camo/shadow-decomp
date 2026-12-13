@@ -51,6 +51,14 @@ class StageStaffroll : public StageBase::Base {
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);
 
+extern "C" {
+/* Returns non-zero (1) when the staffroll singleton (lbl_805F0D60) is null (USA 0x80342388). */
+int fn_80342388(void);
+/* Allocates and constructs the staffroll singleton (lbl_805F0D60) if null, forwarding (arg0, arg1)
+ * to its constructor (USA 0x80342398). */
+void fn_80342398(int arg0, int arg1);
+}
+
 /* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).
  * When stageId == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise
  * it launches StageManager(stageId, false). */

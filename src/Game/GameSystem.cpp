@@ -84,8 +84,6 @@ CHECK_SIZEOF(UnkObject_80359424, 0x10);
 
 extern "C" {
 void fn_800436FC(void);
-void fn_8003723C(void);
-void fn_8003727C(Task *task, bool arg1);
 void fn_80044148(void);
 void fn_8004414C(Task *task, Task *level);
 void fn_80045220(UnkFileManager_800371D8 *manager, Task *task);
@@ -267,9 +265,9 @@ bool fn_801E2234(void) {
     fn_801D656C(fn_80053164());
 
     if (lbl_8057D6A0.field_0x50 == 50) {
-        fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), true);
+        fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), 1);
     } else {
-        fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), false);
+        fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), 0);
     }
 
     Sonicteam::System::Singleton<UnkObject_801E59B8,

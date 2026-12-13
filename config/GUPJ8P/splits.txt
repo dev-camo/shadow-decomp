@@ -227,6 +227,15 @@ Game/RangeTriangle.cpp:
 	.data       start:0x8051D400 end:0x8051D470
 	.sdata      start:0x805E3D28 end:0x805E3D38
 
+Game/TMovieManager.cpp:
+	.text       start:0x800361D8 end:0x80037380
+	.rodata     start:0x804AB738 end:0x804AB828
+	.data       start:0x8051D470 end:0x8051D490
+	.bss        start:0x80571808 end:0x80571938
+	.sdata      start:0x805E3D38 end:0x805E3D50
+	.sbss       start:0x805EE6A8 end:0x805EE6D0
+	.sdata2     start:0x805F2070 end:0x805F20A0
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04
 

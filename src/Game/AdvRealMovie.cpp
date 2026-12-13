@@ -15,7 +15,6 @@ using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 extern "C" {
-void fn_80036244(void);
 bool fn_802B7D5C(int pad, int mask);
 }
 

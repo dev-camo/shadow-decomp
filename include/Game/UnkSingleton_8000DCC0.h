@@ -30,7 +30,12 @@ class UnkSingleton_8000DCC0 {
     /* 0x04 */ RwRaster *field_0x4;
     /* 0x08 */ RwRaster *field_0x8;
     /* 0x0C */ RwRaster *field_0xC;
+    /* A raster whose width and height TMovieManager::UploadFrame uses as the screen size of the
+     * movie quad (meaning otherwise unknown). */
+    /* 0x10 */ RwRaster *field_0x10;
 };
+/* Only the first 0x14 bytes of the 0x6C-byte object are mapped. */
+CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x10, 0x10);
 
 extern "C" {
 UnkSingleton_8000DCC0 *fn_8000DCC0(void);
