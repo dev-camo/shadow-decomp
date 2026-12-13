@@ -35,7 +35,8 @@ CHECK_SIZEOF(PlayerShadow, 0x29C);
 } // namespace Player
 
 extern "C" {
-/* Creates and registers a PlayerShadow for charId and playerIdx (0 or 1; unk is unused). */
+/* Creates and registers a PlayerShadow for charId and playerIdx (0 or 1; callers pass playerIdx
+ * as unk, which the body does not read). */
 void fn_800AD298(s32 charId, s32 playerIdx, s32 unk);
 /* Adds resource references for common index 0xC and fn_8027A994(charId). */
 void fn_800AD3A8(int charId);

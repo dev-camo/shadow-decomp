@@ -35,7 +35,7 @@ namespace {
  * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
  * places this float in .sbss and initializes it in __sinit_PlayerShadow_cpp (USA (GUPE8P)
  * 0x800AE324 / 0x805EE5B8). Revisit when the original initializer is identified. */
-static const float s_initialField0x274 = UnkStartupFloat_800E2570(5.0f).value;
+const float s_initialField0x274 = UnkStartupFloat_800E2570(5.0f).value;
 
 } // namespace
 
