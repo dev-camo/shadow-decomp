@@ -20,9 +20,6 @@ extern "C" {
 float fn_80015B60(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
                   const Fn8040Vector3 *target, const Fn8040Matrix34 *frame, float length0,
                   float length1, float length2);
-/* Returns 0.0f for value > 1.0f, half of lbl_805FAD38 (pi) for value < -1.0f, and acos(value) for
- * value in [-1.0f, 1.0f] (including -1.0f and 1.0f; behaviour from its body). */
-float fn_80015D68(float value);
 float fn_80015DBC(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
                   const Fn8040Vector3 *target, const Fn8040Matrix34 *frame, float length0,
                   float length1, float length2);

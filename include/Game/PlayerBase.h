@@ -25,6 +25,7 @@ class CharCommandUnit;
 class Target;
 class UnkPlayerOptions_800AAF64;
 class UnkCharaColliMove_800940D0;
+class UnkManager_80009548;
 
 namespace SonicteamUSA {
 namespace System {
@@ -155,7 +156,7 @@ struct UnkPlayerRecord_800A2FC8 {
     /* 0x0C */ Fn8040Vector3 field_0xC;
     /* A flag word; Player::Behavior::Fall tests bit 0 (0x80080A54 in USA (GUPE8P)). */
     /* 0x18 */ u32 field_0x18;
-    /* 0x1C */ s32 field_0x1C;
+    /* 0x1C */ u32 field_0x1C;
     /* 0x20 */ float field_0x20;
     /* 0x24 */ bool field_0x24;
 };
@@ -548,6 +549,9 @@ int fn_80078C4C(Player::PlayerBase *player);
  * (0x8006D754 in USA (GUPE8P)) makes from the weak pointer at 0x260 of player and with the float
  * that CharInfo's pointer at 0x60 refers to. */
 void fn_80079720(Player::PlayerBase *player);
+/* Returns fn_8000A3BC's vector for the points record at 0x9C of manager's entry at index (USA
+ * (GUPE8P) 0x80093F74; manager and entry must be non-null, unchecked). */
+Fn8040Vector3 fn_80093F74(UnkManager_80009548 *manager, int index);
 /* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes a
  * vector from fn_80093F74 for that word, normalises it (fn_8040CE74), crosses the vector at 0x1C8
  * with it, crosses that result with the vector at 0x1C8 again and returns the normalised result

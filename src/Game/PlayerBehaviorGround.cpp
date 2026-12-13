@@ -15,6 +15,7 @@
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80015B60.h"
+#include "Game/fn_80015D68.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>

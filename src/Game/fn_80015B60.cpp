@@ -2,6 +2,7 @@
  * inferred). Definitions are in reverse address order (deferred inlining emits last-defined
  * first). */
 #include "Game/fn_80015B60.h"
+#include "Game/fn_80015D68.h"
 
 #include <cmath>
 
@@ -178,16 +179,6 @@ extern "C" float fn_80015DBC(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn80
                              const Fn8040Vector3 *target, const Fn8040Matrix34 *frame,
                              float length0, float length1, float length2) {
     return fn_80015EC8(first, second, third, target, frame, length0, length1, length2, false);
-}
-
-extern "C" float fn_80015D68(float value) {
-    if (value > 1.0f) {
-        return 0.0f;
-    }
-    if (value < -1.0f) {
-        return 0.5f * lbl_805FAD38;
-    }
-    return acos(value);
 }
 
 extern "C" float fn_80015B60(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
