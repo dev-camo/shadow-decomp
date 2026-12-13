@@ -149,9 +149,9 @@ class CharaColliBase {
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context) = 0;
-    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere,
-                                        const Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info,
-                                        UnkProbePredicate predicate, void *context) = 0;
+    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) = 0;
     /* Called without arguments right after slot 16 by the GravityChangeCollision gadget (purpose
      * unknown). */
     virtual void UnkSlot26() = 0;

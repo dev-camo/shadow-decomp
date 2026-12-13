@@ -187,13 +187,18 @@ CHECK_SIZEOF(Fn8040Matrix34, 0x30);
  * are, and the copy constructor and the assignment copy them one after the other with the vector's
  * copy constructor and assignment; all three are called out of line (their copies at 0x80029DA4,
  * 0x80021DE4 and 0x8002CCF0), as the weapon stick does for its array of segments and the debug
- * marker of DebugMissionClearCollision for the segments it copies. */
+ * marker of DebugMissionClearCollision for the segments it copies. The default constructor and the
+ * assignment are inline: their kept copies sit in the RangeBox unit next to their first callers. */
 typedef struct UnkSegment_80020A20 {
 #ifdef __cplusplus
-    UnkSegment_80020A20();
+    UnkSegment_80020A20() {}
     UnkSegment_80020A20(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
     UnkSegment_80020A20(const UnkSegment_80020A20 &other);
-    UnkSegment_80020A20 &operator=(const UnkSegment_80020A20 &other);
+    UnkSegment_80020A20 &operator=(const UnkSegment_80020A20 &other) {
+        start = other.start;
+        end = other.end;
+        return *this;
+    }
 #endif
     /* 0x00 */ Fn8040Vector3 start;
     /* 0x0C */ Fn8040Vector3 end;
