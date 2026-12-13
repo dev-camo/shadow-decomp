@@ -258,7 +258,7 @@ void ManagerTask::Update(float dt) {
             TBlockManage *object = lbl_8051CE88[0];
 
             if (object != 0) {
-                fn_8003A52C(object);
+                object->fn_8003A52C();
                 object->field_0x40 = 2;
             }
 

@@ -248,6 +248,16 @@ Game/BitTable.cpp:
 	.data       start:0x8051D518 end:0x8051D528
 	.sdata      start:0x805E3D60 end:0x805E3D68
 
+Game/TBlockManage.cpp:
+	.text       start:0x80039EFC end:0x8003B064
+	.ctors      start:0x804AA258 end:0x804AA25C
+	.rodata     start:0x804AB890 end:0x804AB988
+	.data       start:0x8051D528 end:0x8051D5A0
+	.bss        start:0x80571AF8 end:0x80573338
+	.sdata      start:0x805E3D68 end:0x805E3DA0
+	.sbss       start:0x805EE6F8 end:0x805EE700
+	.sdata2     start:0x805F20F0 end:0x805F20F8
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04
 

@@ -189,7 +189,7 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 #endif
     memset(mask, 0, sizeof(mask));
     for (int i = 0; i < 0xA8; i++) {
-        if (fn_8003AA30(object, i, 1)) {
+        if (object->fn_8003AA30(i, 1)) {
             mask[i / 32] |= 1u << (i % 32);
         }
     }

@@ -19,7 +19,6 @@ int fn_802BEB68(void);
 void fn_802BEB90(void);
 const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 void fn_800B7E44(s32 playerId);
-void fn_8003ACA8(TBlockManage *object, const Fn8040Vector3 *pos);
 void fn_800452F8(bool enable);
 }
 
@@ -52,8 +51,8 @@ void TStageInitalizeTask::Update(float dt) {
     if (m_blockTriggered == 0 && (m_pendingMask & 3) != 0) {
         if (lbl_8051CE88[0] != 0) {
             m_startPos = *fn_8016F380(fn_80079808(), 0);
-            fn_8003ACA8(lbl_8051CE88[0], &m_startPos);
-            fn_8003A52C(lbl_8051CE88[0]);
+            lbl_8051CE88[0]->fn_8003ACA8(&m_startPos);
+            lbl_8051CE88[0]->fn_8003A52C();
             m_blockTriggered = 1;
         } else {
             return;
@@ -124,7 +123,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
         if (current != 0 && (current->field_0x8 & 8) != 0) {
             fn_800B7E44(lbl_805EE588);
         }
-        fn_8003ACA8(lbl_8051CE88[0], 0);
+        lbl_8051CE88[0]->fn_8003ACA8(0);
         return true;
     }
     return false;

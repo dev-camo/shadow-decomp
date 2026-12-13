@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The two halfwords a HandleUser holds (placeholder name): HandleUser's constructor stores 0 and
+/* The two halfwords a HandleUser holds (placeholder name): the default constructor stores 0 and
  * -1 in them, and fn_80045A64 copies a table slot's two halfwords into them.
  * Matching workaround: the empty inline destructor is inferred. Under the project's inline depth
  * of 1, an inline function whose body calls another inline function is not expanded, and the
@@ -14,7 +14,7 @@
  * destructor, so it counts as calling an inline function even though that call expands to
  * nothing. Revisit when the type and its other members are recovered. */
 struct UnkHandle_80039ED4 {
-    UnkHandle_80039ED4() {}
+    UnkHandle_80039ED4() : field_0x0(0), field_0x2(-1) {}
     UnkHandle_80039ED4(const UnkHandle_80039ED4 &other)
         : field_0x0(other.field_0x0), field_0x2(other.field_0x2) {}
     ~UnkHandle_80039ED4() {}
@@ -24,8 +24,8 @@ struct UnkHandle_80039ED4 {
 };
 CHECK_SIZEOF(UnkHandle_80039ED4, 0x4);
 
-/* HandleUser (class name from RTTI). Its constructor (0x8003AE70) stores 0 and -1 in the handle.
- * Member names are placeholders.
+/* HandleUser (class name from RTTI). Its inline constructor (kept copy at 0x8003AE70) default
+ * constructs the handle. Member names are placeholders.
  *
  * The destructor and fn_80039ED4 are inline (inferred). The original Game/CameraRender.cpp object
  * has HandleUser's type record between those of CameraMatrixChangeFor2D and RenderStop. The
@@ -34,7 +34,7 @@ CHECK_SIZEOF(UnkHandle_80039ED4, 0x4);
  * the copies of the vtable and the two bodies that the link kept. */
 class HandleUser {
   public:
-    HandleUser();
+    HandleUser() {}
     virtual ~HandleUser() {}
     virtual UnkHandle_80039ED4 *fn_80039ED4() {
         return &field_0x4;
@@ -51,6 +51,9 @@ extern "C" {
  * at 0x2 into user's handle and stores user; it returns 1 then, or 0 when no slot
  * was free (behaviour from its body and fn_80045D84's; the return type is inferred). */
 int fn_80045A64(HandleUser &user);
+/* Frees the slot of user's handle in the table that fn_80045A00 returns (fn_80045D0C) (behaviour
+ * from its body; the return type is inferred). */
+void fn_800459CC(HandleUser &user);
 }
 
 #endif

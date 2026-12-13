@@ -9,6 +9,9 @@ class LandDispManager;
 
 /* The object that fn_8003A840 returns (placeholder name; the original class is unknown). Only the
  * bytes at 0x1809 and 0x180A are mapped; the size is unknown. */
+struct UnkBlockFile_8003AB68;
+struct UnkBlockPart_8003A540;
+
 class UnkManager_8003A840 {
   public:
     /* 0x0000 */ u8 field_0x0[0x1809];
@@ -21,17 +24,20 @@ class UnkManager_8003A840 {
     /* 0x180B */ u8 field_0x180B[0x1810 - 0x180B];
     /* Set to 1 by StageAction::EndAction::EndAction (meaning unknown). */
     /* 0x1810 */ u8 field_0x1810;
+    /* 0x1811 */ u8 field_0x1811[0x1818 - 0x1811];
+
+    /* Out of line (USA (GUPE8P) 0x800475F0 and 0x800474B4); fn_8003A840 constructs the one
+     * instance and registers its destructor. */
+    UnkManager_8003A840();
+    ~UnkManager_8003A840();
 
   private:
-    /* Reconstruction safeguard: this is a partial view of an object that fn_8003A840 owns, whose
-     * construction, copying and destruction are not recovered. */
-    UnkManager_8003A840();
+    /* Reconstruction safeguard: copying is not recovered. */
     UnkManager_8003A840(const UnkManager_8003A840 &);
     UnkManager_8003A840 &operator=(const UnkManager_8003A840 &);
-    ~UnkManager_8003A840();
 };
-/* Checks only the mapped prefix, not the object's size. */
-CHECK_SIZEOF(UnkManager_8003A840, 0x1811);
+/* The size of the instance in Game/TBlockManage.cpp's .bss. */
+CHECK_SIZEOF(UnkManager_8003A840, 0x1818);
 
 /* The original world table has fifteen records with a 0x18 stride. */
 struct UnkWorldEntry_8051D208 {
@@ -46,8 +52,25 @@ CHECK_SIZEOF(UnkWorldEntry_8051D208, 0x18);
 
 extern UnkWorldEntry_8051D208 lbl_8051D208[15];
 
+/* The pointer fn_8003A840 caches (placeholder name; defined with the data of an earlier file, USA
+ * (GUPE8P) 0x805EDFBC). */
+extern UnkManager_8003A840 *lbl_805EDFBC;
+
 extern "C" {
-UnkManager_8003A840 *fn_8003A840();
+/* Returns the manager, which CreateStatic<UnkManager_8003A840>::Create (Game/Singleton.h)
+ * constructs on the first call. */
+UnkManager_8003A840 *fn_8003A840(void);
+/* Creates the part of block index of data (behaviour inferred from TBlockManage's use; the
+ * parameter types are inferred). */
+UnkBlockPart_8003A540 *fn_800462C4(UnkManager_8003A840 *manager, UnkBlockFile_8003AB68 *data,
+                                   s32 index);
+/* Frees part (inferred, as for fn_800462C4). */
+void fn_80047380(UnkManager_8003A840 *manager, UnkBlockPart_8003A540 *part);
+/* Frees what the manager loaded for the blocks (inferred from TBlockManage's and
+ * StageAction::GoalAction's use). */
+void fn_80047310(UnkManager_8003A840 *manager);
+/* Loads the block textures from path (inferred; TBlockManage passes 0 as the third argument). */
+void fn_80046B8C(UnkManager_8003A840 *manager, const char *path, int arg2);
 /* When world is not null: if bit 0x1 of flags is set, sets rpWORLDNORMALS and rpWORLDLIGHT in the
  * world's flags and passes the render manager singleton's object and world to fn_80047DFC; otherwise clears the two
  * flags and passes that object and null. Then sets further render state for other bits of flags
