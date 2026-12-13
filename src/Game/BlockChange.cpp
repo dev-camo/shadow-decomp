@@ -66,9 +66,9 @@ void BlockChange::ProcessHits(float) {
                             for (int i = 0; i < 4; i++) {
                                 if (m_params.blocks[i] >= 0) {
                                     if (m_params.onOff != 0) {
-                                        fn_8003AAB0(object, m_params.blocks[i], 1);
+                                        object->fn_8003AAB0(m_params.blocks[i], 1);
                                     } else {
-                                        fn_8003AAB0(object, m_params.blocks[i], 2);
+                                        object->fn_8003AAB0(m_params.blocks[i], 2);
                                     }
                                 }
                             }

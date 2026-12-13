@@ -19,14 +19,7 @@ using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeTriangle;
 
-/* WIP declarations (to move into the headers once the unit is settled). */
-struct UnkBlockPart_8003A540 {
-    /* 0x00 */ u8 field_0x0[0xB8];
-    /* 0xB8 */ RpWorld *world;
-};
-
 extern "C" {
-UnkBlockPart_8003A540 *fn_8003A540(TBlockManage *block, int index);
 CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld,
                              const UnkSegment_80020A20 *segment, UnkProbePredicate predicate,
                              void *context, float *distance, float arg6);
@@ -43,8 +36,6 @@ fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int ar
             UnkProbePredicate predicate, void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 }
-
-extern UnkHandle_80039ED4 lbl_80571484[];
 
 extern "C" {
 RwV3d fn_8001DFE8(const Fn8040Vector3 *vector);
@@ -103,7 +94,7 @@ CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_8002
             const s16 *entry = block->field_0x828;
             int index;
             while ((index = *entry++) != -1) {
-                UnkBlockPart_8003A540 *part = fn_8003A540(block, index);
+                UnkBlockPart_8003A540 *part = block->fn_8003A540(index);
                 if (part != 0 && part->world != 0) {
                     CollisionResult *hit =
                         fn_80021678(world, part->world, segment, predicate, context, 0, 0.0f);
@@ -137,7 +128,7 @@ CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20
             const s16 *entry = block->field_0x828;
             int index;
             while ((index = *entry++) != -1) {
-                UnkBlockPart_8003A540 *part = fn_8003A540(block, index);
+                UnkBlockPart_8003A540 *part = block->fn_8003A540(index);
                 if (part != 0 && part->world != 0) {
                     float distance;
                     CollisionResult *hit =
@@ -178,8 +169,8 @@ CollisionResultList *fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021
         TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
         if (block != 0) {
             for (int i = 0; i < 0xA8; i++) {
-                if (fn_8003AA30(block, i, 0)) {
-                    UnkBlockPart_8003A540 *part = fn_8003A540(block, i);
+                if (block->fn_8003AA30(i, 0)) {
+                    UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
                     if (part != 0 && part->world != 0) {
                         hits = fn_800215C0(world, part->world, sphere, predicate, context, hits,
                                            negativeHits);
@@ -209,8 +200,8 @@ CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021
         TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
         if (block != 0) {
             for (int i = 0; i < 0xA8; i++) {
-                if (fn_8003AA30(block, i, 0)) {
-                    UnkBlockPart_8003A540 *part = fn_8003A540(block, i);
+                if (block->fn_8003AA30(i, 0)) {
+                    UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
                     if (part != 0 && part->world != 0) {
                         hits = fn_80021480(world, part->world, sphere, motion, arg5, predicate,
                                            context, hits, !arg8);
