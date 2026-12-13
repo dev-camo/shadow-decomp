@@ -6,6 +6,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+static const int kFogRecordCount = 24;
+
 /* One of the 24 0x28-byte records of a stage's fog file (placeholder name). The loader reverses
  * the byte order of every word except the four bytes at 0x24. */
 struct UnkFogRecord_8016A108 {
@@ -59,6 +61,10 @@ class UnkFogData_8016A4C8 {
     /* 0x09 */ char m_path[0x30 - 0x9];
 
   private:
+    /* The cached pointer belongs to the loader file. Its form as a class static is inferred. */
+    static UnkFogData_8016A4C8 *s_instance;
+    friend UnkFogData_8016A4C8 *fn_8016A4C8();
+
     /* Sets m_state to 0 and nothing else (0x8016A350): Load and Unload rely on the zeroed storage
      * of the one static instance for m_data, so only CreateStatic::Create constructs it. */
     UnkFogData_8016A4C8();
@@ -100,10 +106,9 @@ class TFogSet : public Task {
 
     /* Sets active[i] to 1 for each fog record i whose field_0x0 has a bit set for an index for
      * which fn_8003AA30 is true with mode 1 for lbl_8051CE88[field_0x28], and to 0 for the
-     * others; only indices below 0x80 can mark a record (see the bug comment in the source). Does
-     * nothing when that object is null, so Update then reads active uninitialised, as in the
-     * original (0x8016A3A4). */
-    /* active must point to 24 writable bytes. */
+     * others. Only indices below 0x80 can mark a record. With a null block manager the
+     * original leaves active unset (USA (GUPE8P) 0x8016A3D0). Portable builds clear it.
+     * active must point to 24 writable bytes (USA function start 0x8016A3A4). */
     void fn_8016A3A4(u8 *active);
     /* Clears field_0x1809 of fn_8003A840's object and stores 0 in the blue, green and red of the
      * fog colour at the start of lbl_8057D6A0 (0x8016A35C). */

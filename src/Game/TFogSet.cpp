@@ -1,27 +1,16 @@
-/* Game/TFogSet.cpp: TFogSet (class name from RTTI) and the fog file it reads. The file name is
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* TFogSet blends the active fog records for the stage. File name inferred
+ * from the class name in RTTI. */
 #include "Game/TFogSet.h"
 #include "Game/Singleton.h"
-#include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003A840.h"
 #include "rw/rwcore.h"
-#include <cstdio>
+#include <cstdint>
 #include <cstring>
 
 using Sonicteam::System::CreateStatic;
-
-/* The number of records in a fog file. */
-#define FOG_RECORD_COUNT 24
-
-/* The loader replaces a record's field_0x20 with its field_0x14 when field_0x20 is below the
- * first float; nothing reads the second (name inferred). The original's 8-byte object
- * {1.0f, 0.0f} comes first in the file's .sdata2 and the loader reads it from there, apart from
- * the pooled 1.0f literal at 0x805F4BA0, so it is a distinct const object. */
-static const float s_field0x20Min[2] = {1.0f, 0.0f};
 
 const char *TFogSet::s_name = "TFogSet";
 
@@ -40,7 +29,7 @@ TFogSet::~TFogSet() {
     fn_8016A35C();
 }
 
-void TFogSet::Update(float dt) {
+void TFogSet::Update(float) {
     if (fn_8016A4C8()->m_state != 2) {
         return;
     }
@@ -48,7 +37,7 @@ void TFogSet::Update(float dt) {
         return;
     }
 
-    u8 active[FOG_RECORD_COUNT];
+    u8 active[kFogRecordCount];
     fn_8016A3A4(active);
 
     int fogCount = 0;
@@ -56,8 +45,21 @@ void TFogSet::Update(float dt) {
     float nearPlane = fn_8000DCC0()->field_0x0->nearPlane;
     float farPlane = fn_8000DCC0()->field_0x0->farPlane;
     float fogPlane = fn_8000DCC0()->field_0x0->fogPlane;
+    /* Matching workaround: MWCC passes the four bytes as a native word. Explicit packing
+     * and unpacking avoid aliasing in portable builds. On their own these operations shorten
+     * Update by 16 bytes. Revisit if one typed form reproduces both word accesses. */
     RwRGBA color;
+#ifdef SHADOW_MATCHING
     RwRenderStateGet(rwRENDERSTATEFOGCOLOR, &color);
+#else
+    /* The driver returns a word. Read its bytes in GameCube order on every host. */
+    RwUInt32 packed;
+    RwRenderStateGet(rwRENDERSTATEFOGCOLOR, &packed);
+    color.red = packed >> 24;
+    color.green = (packed >> 16) & 0xFF;
+    color.blue = (packed >> 8) & 0xFF;
+    color.alpha = packed & 0xFF;
+#endif
     if (field_0x2C) {
         nearPlane = 1.0f;
         farPlane = 30000.0f;
@@ -71,7 +73,7 @@ void TFogSet::Update(float dt) {
     int red = color.red;
     int green = color.green;
     int blue = color.blue;
-    for (int i = 0; i < FOG_RECORD_COUNT; i++) {
+    for (int i = 0; i < kFogRecordCount; i++) {
         if (active[i]) {
             UnkFogRecord_8016A108 *record = &fn_8016A4C8()->m_data[i];
             nearSum += record->field_0x10;
@@ -124,17 +126,29 @@ void TFogSet::Update(float dt) {
         /* The render state takes the colour's four bytes as one word. The GameCube driver's fog
          * colour setter (rw/fn_80497198.c) reads that word as alpha, red, green and blue from the
          * top byte down, so these red, green, blue and alpha bytes reach it as alpha, red, green
-         * and blue (blue always 0), as in the original. */
-        RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void *)*(RwUInt32 *)&fogColor);
-        RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void *)rwFOGTYPELINEAR);
+         * and blue (blue always 0), as in the original. See the workaround at RwRenderStateGet
+         * above for the native word access. */
+#ifdef SHADOW_MATCHING
+        RwUInt32 encoded = *reinterpret_cast<const RwUInt32 *>(&fogColor);
+#else
+        RwUInt32 encoded = (RwUInt32(fogColor.red) << 24) | (RwUInt32(fogColor.green) << 16) |
+                           (RwUInt32(fogColor.blue) << 8) | fogColor.alpha;
+#endif
+        RwRenderStateSet(rwRENDERSTATEFOGCOLOR, reinterpret_cast<void *>(std::uintptr_t(encoded)));
+        RwRenderStateSet(rwRENDERSTATEFOGTYPE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFOGTYPELINEAR)));
         UnkManager_8003A840 *manager = fn_8003A840();
         manager->field_0x1809 = 1;
-        /* Original bug: field_0x3 of the copy is never set, so the stored byte is undefined (the
-         * original stores a register that the function never sets). */
+        //! @bug Update and fn_8016A35C both copy the incoming low byte of r31.
+        /* Matching workaround: the original never sets field_0x3. Clear it in portable
+         * builds at both stores. Revisit if the original colour type is recovered. */
         UnkColor_8057D6A0 globalColor;
         globalColor.blue = fogColor.blue;
         globalColor.green = fogColor.green;
         globalColor.red = fogColor.red;
+#ifndef SHADOW_MATCHING
+        globalColor.field_0x3 = 0;
+#endif
         lbl_8057D6A0.field_0x0 = globalColor;
     } else {
         UnkManager_8003A840 *manager = fn_8003A840();
@@ -142,43 +156,48 @@ void TFogSet::Update(float dt) {
     }
 }
 
-/* The pointer (name inferred) comes before the guard of CreateStatic<UnkFogData_8016A4C8>::Create
- * in .sbss (USA (GUPE8P) 0x805EF250, guard at 0x805EF258), so it is not Singleton's static data
- * member, which would come after the guard (Game/Singleton.h). A static pointer of the accessor
- * gives that order; that it is function-local is inferred (a file-scope one gives the same
- * layout). */
+/* The loader defines the cached pointer. The inlined Create call here supplies the object
+ * and guard. In USA (GUPE8P) the pointer starts at 0x805EF250 and the guard at 0x805EF258. */
 UnkFogData_8016A4C8 *fn_8016A4C8() {
-    static UnkFogData_8016A4C8 *s_instance;
-
-    if (s_instance == 0) {
-        s_instance = CreateStatic<UnkFogData_8016A4C8>::Create();
+    if (UnkFogData_8016A4C8::s_instance == 0) {
+        UnkFogData_8016A4C8::s_instance = CreateStatic<UnkFogData_8016A4C8>::Create();
     }
 
-    return s_instance;
+    return UnkFogData_8016A4C8::s_instance;
 }
 
 void TFogSet::fn_8016A3A4(u8 *active) {
     TBlockManage *object = lbl_8051CE88[field_0x28];
-    /* Original behaviour: with no object this returns before writing active, and Update then reads
-     * its uninitialised buffer. */
     if (object == 0) {
+        //! @bug The original returns without filling the buffer that Update reads.
+        /* Matching workaround: the original branches straight to the epilogue. Treat all
+         * records as inactive in portable builds. Revisit if the caller initialises active. */
+#ifndef SHADOW_MATCHING
+        memset(active, 0, kFogRecordCount);
+#endif
         return;
     }
 
-    /* Original bug: indices 0x80 to 0xA7 set bits past the end of mask, in two words of the stack
-     * frame that nothing else uses; only the four words of mask are compared. */
+    //! @bug The original clears four words but can write six. Only the first four are tested.
+    /* Matching workaround: the original passes 16 to memset and uses two more stack words
+     * for indices 0x80 to 0xA7. Allow all 168 indices in portable builds. Revisit if the
+     * original mask declaration is found. */
+#ifdef SHADOW_MATCHING
     u32 mask[4];
+#else
+    u32 mask[(0xA8 + 31) / 32];
+#endif
     memset(mask, 0, sizeof(mask));
     for (int i = 0; i < 0xA8; i++) {
         if (fn_8003AA30(object, i, 1)) {
-            mask[i / 32] |= 1 << (i % 32);
+            mask[i / 32] |= 1u << (i % 32);
         }
     }
 
     int word;
     int record;
-    memset(active, 0, FOG_RECORD_COUNT);
-    for (record = 0; record < FOG_RECORD_COUNT; record++) {
+    memset(active, 0, kFogRecordCount);
+    for (record = 0; record < kFogRecordCount; record++) {
         for (word = 0; word < 4; word++) {
             if (mask[word] & fn_8016A4C8()->m_data[record].field_0x0[word]) {
                 active[record] = 1;
@@ -191,81 +210,13 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 void TFogSet::fn_8016A35C() {
     UnkManager_8003A840 *manager = fn_8003A840();
     manager->field_0x1809 = 0;
-    /* Original bug: as in Update, field_0x3 of the copy is never set. */
+    //! @bug As in Update, the original leaves the fourth byte unset.
     UnkColor_8057D6A0 globalColor;
     globalColor.blue = 0;
     globalColor.green = 0;
     globalColor.red = 0;
+#ifndef SHADOW_MATCHING
+    globalColor.field_0x3 = 0;
+#endif
     lbl_8057D6A0.field_0x0 = globalColor;
-}
-
-UnkFogData_8016A4C8::UnkFogData_8016A4C8() {
-    m_state = 0;
-}
-
-static void fn_8016A108(UnkFileRequest_80045044 *request);
-
-bool UnkFogData_8016A4C8::Load() {
-    if (m_state == 1) {
-        return false;
-    }
-
-    field_0x8 = 0;
-    m_state = 0;
-    if (m_data != 0) {
-        fn_80049B34(m_data);
-        m_data = 0;
-    }
-    FormatPath();
-
-    UnkFileRequest_80045044 request;
-    request.path = m_path;
-    request.data = 0;
-    request.field_0x8 = 0;
-    request.userData = this;
-    request.callback = fn_8016A108;
-    /* Original behaviour: request.field_0x14 is left unset, and fn_800454F8 copies it into the
-     * queue entry with the other five words. */
-    if (fn_80045044(fn_800371D8(), &request, 1)) {
-        m_state = 1;
-    } else {
-        m_state = 0;
-    }
-    return m_state == 1;
-}
-
-void UnkFogData_8016A4C8::Unload() {
-    m_state = 0;
-    if (m_data != 0) {
-        fn_80049B34(m_data);
-        m_data = 0;
-    }
-}
-
-void UnkFogData_8016A4C8::FormatPath() {
-    sprintf(m_path, "stg%04d/stg%04d.fog", lbl_8057D6A0.field_0xA8.field_0x0,
-            lbl_8057D6A0.field_0xA8.field_0x0);
-}
-
-/* The load callback: sets m_state to 2, stores the file's data, reverses the byte order of the
- * records' words and replaces each field_0x20 below s_field0x20Min[0] with the record's
- * field_0x14. */
-static void fn_8016A108(UnkFileRequest_80045044 *request) {
-    UnkFogData_8016A4C8 *fogData = static_cast<UnkFogData_8016A4C8 *>(request->userData);
-
-    fogData->m_state = 2;
-    fogData->m_data = static_cast<UnkFogRecord_8016A108 *>(request->data);
-    for (int i = 0; i < FOG_RECORD_COUNT; i++) {
-        fn_80043D0C(fogData->m_data[i].field_0x0, sizeof(fogData->m_data[i].field_0x0));
-        fn_80043D0C(&fogData->m_data[i].field_0x10, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x14, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x18, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x1C, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x20, 4);
-    }
-    for (int i = 0; i < FOG_RECORD_COUNT; i++) {
-        if (fogData->m_data[i].field_0x20 < s_field0x20Min[0]) {
-            fogData->m_data[i].field_0x20 = fogData->m_data[i].field_0x14;
-        }
-    }
 }
