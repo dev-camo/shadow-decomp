@@ -43,10 +43,10 @@ void SomethingHang::fn_802EB4B8(int, const InitializeArgs &args) {
     m_angles = hangArgs.m_angles;
     m_blendTimer = 0.1f;
     m_flags = hangArgs.m_flags;
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x34);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0xB);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x38);
+    m_player->field_0xA8.Set(0x34);
+    m_player->field_0xA8.Set(0xB);
+    m_player->field_0xA8.Reset(2);
+    m_player->field_0xA8.Set(0x38);
     m_player->field_0x230->fn_8006CB7C(0xE, 2.0f);
     fn_8040CE60(&m_player->field_0x18);
     if (!m_target.expired()) {
@@ -56,11 +56,11 @@ void SomethingHang::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void SomethingHang::fn_802EB454(int nextId) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x34);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0xB);
+    m_player->field_0xA8.Reset(0x34);
+    m_player->field_0xA8.Reset(0xB);
     m_player->field_0xA0.Reset(1);
     m_player->field_0xA0.Reset(7);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x38);
+    m_player->field_0xA8.Reset(0x38);
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         switch (nextId) {

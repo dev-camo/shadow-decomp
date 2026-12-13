@@ -33,7 +33,7 @@ void Throw::fn_802EB4B8(int, const InitializeArgs &args) {
     m_player->field_0x230->fn_8006CB7C(0x18, 0.0f);
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&Throw::fn_8008FA9C, this, _1)));
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x3D);
+    m_player->field_0xA8.Reset(0x3D);
     m_state = 0;
     m_flags.Clear();
 }

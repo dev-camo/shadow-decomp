@@ -36,8 +36,8 @@ void ExternalControl::fn_802EB4B8(int, const InitializeArgs &args) {
     m_rotPtr = extArgs->field_0x14;
     m_controlFlags = extArgs->field_0x18;
     m_flags.Clear();
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x29);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Set(0x29);
+    m_player->field_0xA8.Reset(2);
     if ((m_controlFlags & 0x1) != 0) {
         m_player->field_0xA0.Set(1);
     }
@@ -48,7 +48,7 @@ void ExternalControl::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void ExternalControl::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x29);
+    m_player->field_0xA8.Reset(0x29);
     m_player->field_0xA0.Reset(1);
     if ((m_controlFlags & 0x2) != 0 && !m_controller.expired()) {
         boost::shared_ptr<CharInfo> controller(m_controller.lock());

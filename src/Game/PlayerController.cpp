@@ -132,7 +132,7 @@ bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
 bool ControllerImpl::fn_8009F29C() {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x32)) {
         if (fn_800ABBD8(&m_handle, m_player) == 0) {
-            fn_80076CC8(m_player->field_0xA8.field_0x0, 0x32);
+            m_player->field_0xA8.Reset(0x32);
         }
         return false;
     }
@@ -186,17 +186,17 @@ void ControllerImpl::fn_8009EF64(float delta) {
             m_player->field_0x8C = 0.0f;
         }
     } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2B)) {
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x2B);
+        m_player->field_0xA8.Reset(0x2B);
         fn_800791BC(m_player.get());
     }
 
     if (m_player->field_0xA4.Test(9)) {
         if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2C)) {
-            fn_80076CA8(m_player->field_0xA8.field_0x0, 0x2C);
+            m_player->field_0xA8.Set(0x2C);
             fn_8007922C(m_player.get());
         }
     } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2C)) {
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x2C);
+        m_player->field_0xA8.Reset(0x2C);
         fn_800791BC(m_player.get());
     }
 
@@ -206,17 +206,17 @@ void ControllerImpl::fn_8009EF64(float delta) {
             m_player->field_0x94 = 0.0f;
         }
     } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2F)) {
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x2F);
+        m_player->field_0xA8.Reset(0x2F);
         fn_80079074(m_player.get());
     }
 
     if (fn_800B7B58(m_player) || fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2D)) {
-            fn_80076CC8(m_player->field_0xA8.field_0x0, 0x2D);
+            m_player->field_0xA8.Reset(0x2D);
             fn_800791BC(m_player.get());
         }
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x30)) {
-            fn_80076CC8(m_player->field_0xA8.field_0x0, 0x30);
+            m_player->field_0xA8.Reset(0x30);
             fn_80079074(m_player.get());
         }
     }
@@ -267,13 +267,13 @@ void ControllerImpl::fn_8009EDB0() {
 
     if (m_player->field_0xA4.Test(2)) {
         m_player->field_0xA4.Reset(2);
-        fn_80076CC8(m_player->field_0xA8.field_0x0, 0x13);
+        m_player->field_0xA8.Reset(0x13);
         changed = true;
     }
 
     if (m_player->field_0xA4.Test(3)) {
         m_player->field_0xA4.Reset(3);
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x13);
+        m_player->field_0xA8.Set(0x13);
         changed = true;
     }
 

@@ -160,7 +160,7 @@ void UnkBarrierObject_8033E5F8::SetBarrierKind(Task *parent, int kind) {
     if (m_barrierKind != kind) {
         EndBarrier();
         m_barrierKind = kind;
-        fn_80076CA8(m_player->field_0xA8.field_0x0, 0x20);
+        m_player->field_0xA8.Set(0x20);
 
         if (s_barrierEntries[m_barrierKind].effectId >= 0) {
             if (m_player->field_0x230 != 0) {
@@ -196,7 +196,7 @@ void UnkBarrierObject_8033E5F8::EndBarrier() {
         m_barrierTask = 0;
     }
 
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x20);
+    m_player->field_0xA8.Reset(0x20);
     m_barrierKind = 0;
 }
 

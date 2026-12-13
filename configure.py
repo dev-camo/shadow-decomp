@@ -1033,6 +1033,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorAirAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDamage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorElectricCircuit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
             # NonMatching: four weak functions of the two world singletons (fn_80020D40, its
             # Create fn_80020D74 and object destructor fn_80022150, and fn_80021B08) are not

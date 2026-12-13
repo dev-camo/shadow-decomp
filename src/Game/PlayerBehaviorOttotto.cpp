@@ -19,14 +19,14 @@ bool Ottotto::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Ottotto::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Set(0);
+    m_player->field_0xA8.Set(2);
     m_player->field_0x230->fn_8006CB7C(0xB, 0.0f);
     m_state = 0;
 }
 
 void Ottotto::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
+    m_player->field_0xA8.Reset(0);
 }
 
 void Ottotto::Update(float) {

@@ -38,8 +38,8 @@ void Dead::fn_802EB4B8(int, const InitializeArgs &) {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
         fn_800A2B44(m_player->field_0x23C);
     }
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x12);
+    m_player->field_0xA8.Set(0);
+    m_player->field_0xA8.Set(0x12);
     m_player->field_0x230->fn_8006CB7C(0x2A, 5.0f);
     fn_800794C8(m_player.get());
     fn_8007922C(m_player.get());
@@ -67,9 +67,9 @@ void Dead::fn_802EB4B8(int, const InitializeArgs &) {
 }
 
 void Dead::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x12);
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x13);
+    m_player->field_0xA8.Reset(0);
+    m_player->field_0xA8.Reset(0x12);
+    m_player->field_0xA8.Reset(0x13);
     fn_800791BC(m_player.get());
 }
 

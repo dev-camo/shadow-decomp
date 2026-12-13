@@ -1,0 +1,93 @@
+#ifndef GAME_PLAYERBEHAVIORELECTRICCIRCUIT_H
+#define GAME_PLAYERBEHAVIORELECTRICCIRCUIT_H
+
+#include "Game/PlayerBehavior.h"
+#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+class CharCommand;
+
+namespace Player {
+namespace Behavior {
+
+/* Player::Behavior::InitializeArgsElectricCircuit (class name from RTTI, with
+ * Player::Behavior::InitializeArgs as its only base): the arguments for ElectricCircuit (id 0x21),
+ * 0x14 bytes. ElectricCircuit::fn_802EB4B8 copies field_0x8 into m_handle and passes field_0x10 to
+ * fn_800ABAA4. */
+class InitializeArgsElectricCircuit : public InitializeArgs {
+  public:
+    InitializeArgsElectricCircuit(const UnkHandle_800ABCE8 &handle, bool flag)
+        : InitializeArgs(0x21), field_0x8(handle), field_0x10(flag) {}
+    virtual ~InitializeArgsElectricCircuit() {}
+
+    /* 0x08 */ UnkHandle_800ABCE8 field_0x8;
+    /* 0x10 */ bool field_0x10;
+};
+CHECK_SIZEOF(InitializeArgsElectricCircuit, 0x14);
+
+/* Player::Behavior::ElectricCircuit (class name from RTTI, with Player::Behavior::Behavior as its
+ * base): the player electric-circuit path-following behaviour with id 0x21 (0x44 bytes). Parameter
+ * and private member names are inferred. */
+class ElectricCircuit : public Behavior {
+  public:
+    /* Leaves m_up, m_forward, m_speed, and m_state uninitialized; fn_802EB4B8() initializes m_up,
+     * m_speed, and m_state before Update() runs. */
+    ElectricCircuit(const boost::shared_ptr<PlayerBase> &player);
+    virtual ~ElectricCircuit();
+    /* Always returns true. */
+    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    /* Enters ElectricCircuit: args must be an InitializeArgsElectricCircuit (static_cast); calls
+     * m_player->fn_80073600(), copies field_0x8 into m_handle and configures it via fn_800ABAA4,
+     * seeds m_speed and m_up from the player, sets player flags 0xA, 0x31, 0x34, 0x38 and clears
+     * flag 2, plays motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0.
+     * m_player and its field_0x230 and field_0x23C must be non-null (unchecked). */
+    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    /* Exits ElectricCircuit: clears player flags 0xA, 0x31, 0x34, 0x38, resets m_handle, zeroes
+     * player pitch and roll via DegreesToRadians(0.0f), and calls fn_800A2A78 and
+     * fn_8034DF48(5, -2). m_player and its field_0x23C must be non-null (unchecked). */
+    virtual void fn_802EB454(int nextId);
+    /* Handles command id 7: when player flags 0x17 and 0x18 are both clear, requests behaviour
+     * 0x1F if m_player->fn_80079770() is true, otherwise calls fn_800B7D48(m_player, 10) and
+     * fn_80079028(m_player.get(), 2.0f); always sets bit 1 of command->m_flags for id 7. */
+    virtual void fn_80072420(CharCommand *command);
+    /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
+     * along m_handle via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when
+     * finished; 2: request Jump with normalized velocity and rescale velocity to 250.0f when
+     * non-zero). Requires fn_802EB4B8() to have initialized m_state first; m_player and its
+     * field_0x22C must be non-null when reached (unchecked). */
+    virtual void Update(float dt);
+    /* Empty override. */
+    virtual void fn_80076CA4();
+
+    /* Allocates an ElectricCircuit for the player and constructs it when allocation succeeds (name
+     * inferred). */
+    static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    /* Empty behaviour-record init callback (field_0x4 of lbl_804AF420). */
+    static void fn_800762C8(const boost::shared_ptr<PlayerBase> &player);
+
+    static const char *s_name;
+
+  private:
+    /* Approaches s_maxSpeed (800.0f), steps m_handle by dt * m_speed, updates position/rotation
+     * via fn_80076318, and writes player velocity when !fn_8000A950(dt). */
+    bool fn_80076390(float dt);
+    /* Samples position/forward/up from m_handle and writes player position and rotation. */
+    void fn_80076318(float dt);
+
+    /* 0x1C */ Fn8040Vector3 m_up;
+    /* 0x28 */ Fn8040Vector3 m_forward;
+    /* 0x34 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x3C */ float m_speed;
+    /* 0x40 */ int m_state;
+};
+CHECK_SIZEOF(ElectricCircuit, 0x44);
+
+} // namespace Behavior
+} // namespace Player
+
+/* ElectricCircuit's behaviour record (placeholder name, USA GUPE8P address 0x804AF420). */
+extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF420;
+
+#endif

@@ -763,7 +763,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
             fn_800A48F8();
         }
     }
-    fn_80076CA8(m_player->field_0xA8.field_0x0, params->field_0x0);
+    m_player->field_0xA8.Set(params->field_0x0);
     m_player->field_0x240->fn_80305CA8(params->field_0xC);
     fn_801D3888(params->field_0x10);
     fn_8016F0B4(&fn_80079808()->field_0x70C, params->field_0x18);
@@ -803,7 +803,7 @@ void Awake::Update(float) {
         fn_8016F0CC(&manager->field_0x70C, params->field_0x14, -1500.0f * speed);
     }
     if (manager->field_0x70C.field_0x0[params->field_0x14][0] <= 0.0f) {
-        fn_80076CC8(m_player->field_0xA8.field_0x0, params->field_0x0);
+        m_player->field_0xA8.Reset(params->field_0x0);
     }
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, params->field_0x0)) {
         if (m_state < 500) {
@@ -915,7 +915,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
     }
     m_ending = false;
     m_level = 0.0f;
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x15);
+    m_player->field_0xA8.Set(0x15);
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 1);
     Effect::RW3::UnkEffectRW3Param2 parameters;
     parameters = EffectManagerPJS::Instance()->fn_804388A4();
@@ -925,7 +925,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
 }
 
 Slow::~Slow() {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x15);
+    m_player->field_0xA8.Reset(0x15);
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 0);
     lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0x30 = 1.0f;
     fn_801D3838(2);

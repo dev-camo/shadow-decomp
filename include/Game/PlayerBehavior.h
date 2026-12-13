@@ -47,11 +47,13 @@ CHECK_SIZEOF(InitializeArgsDamage, 0x14);
 /* Player::Behavior::InitializeArgsJump (class name from RTTI at 0x804AF490, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id 5,
  * 0x14 bytes. The constructor (0x8007660C in USA (GUPE8P)) passes 5 to the base constructor and
- * copies vector to 0x8; the destructor (0x800765B0) is out of line. */
+ * copies vector to 0x8; both constructor and destructor (0x800765B0) are defined in the class
+ * (inferred from their weak emission after ElectricCircuit::Update and vtable/RTTI placement after
+ * ElectricCircuit and Behavior). */
 class InitializeArgsJump : public InitializeArgs {
   public:
-    InitializeArgsJump(const Fn8040Vector3 &vector);
-    virtual ~InitializeArgsJump();
+    InitializeArgsJump(const Fn8040Vector3 &vector) : InitializeArgs(5), field_0x8(vector) {}
+    virtual ~InitializeArgsJump() {}
 
     /* 0x8 */ Fn8040Vector3 field_0x8;
 };
@@ -74,8 +76,10 @@ class InitializeArgsWallJump : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
 
 /* Player::Behavior::Behavior (class name from RTTI): the base of the player behaviours (Super,
- * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C)
- * and destructor (0x80076B38) are defined with the class elsewhere.
+ * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C),
+ * destructor (0x80076B38), fn_80072420 (0x80072420), and fn_80076CA4 (0x80076CA4) are defined in
+ * the class (inferred from their weak emission and vtable placement in
+ * PlayerBehaviorElectricCircuit).
  *
  * Its vtable (0x80520030) leaves slots 1, 2, 3 and 5 pure. The pure slots are named after
  * Player::Behavior::Super's implementations and the others after their own implementations; their
@@ -93,14 +97,15 @@ class Behavior {
     /* Stores the shared pointer, the name and the id at 0x4, 0xC and 0x10 and clears the weak
      * pointer at 0x14. Super passes its own name, "Super", and 0x22, the index of its record in
      * the table of pointers to behaviour records at 0x80521CC8 (USA, GUPE8P). */
-    Behavior(const boost::shared_ptr<PlayerBase> &player, const char *name, int id);
-    virtual ~Behavior();
+    Behavior(const boost::shared_ptr<PlayerBase> &player, const char *name, int id)
+        : m_player(player), m_name(name), m_id(id), field_0x14() {}
+    virtual ~Behavior() {}
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args) = 0;
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args) = 0;
     virtual void fn_802EB454(int nextId) = 0;
-    virtual void fn_80072420(CharCommand *command);
+    virtual void fn_80072420(CharCommand *) {}
     virtual void Update(float dt) = 0;
-    virtual void fn_80076CA4();
+    virtual void fn_80076CA4() {}
 
     /* Assigns the weak pointer at 0x14 (name inferred from the member's placeholder). Its callers
      * call the copy at 0x800AE5D8 (USA, GUPE8P), which follows the first of them,

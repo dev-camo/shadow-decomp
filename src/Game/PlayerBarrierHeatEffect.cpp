@@ -88,11 +88,11 @@ HeatEffect::HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase>
     : Task(parent), m_player(player), m_collision(), m_attack() {
     m_name = "HeatEffect";
     CreateCollision();
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x21);
+    m_player->field_0xA8.Set(0x21);
 }
 
 HeatEffect::~HeatEffect() {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x21);
+    m_player->field_0xA8.Reset(0x21);
     DestroyCollision();
 }
 

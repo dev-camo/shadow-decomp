@@ -23,21 +23,21 @@ bool Fly::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Fly::fn_802EB4B8(int, const InitializeArgs &) {
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x38);
+    m_player->field_0xA8.Set(0x38);
     m_player->field_0x230->fn_8006CB7C(0, 5.0f);
 }
 
 void Fly::fn_802EB454(int) {
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x38);
+    m_player->field_0xA8.Reset(0x38);
 }
 
 void Fly::fn_80072420(CharCommand *) {}
 
 void Fly::Update(float dt) {
     AddVector(&m_player->field_0x24, m_player->field_0xB8 * 1200.0f);
-    fn_80076CA8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Set(2);
     fn_80079720(m_player.get());
-    fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
+    m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 
     UnkRotation3 rot = m_player->m_rotation;
