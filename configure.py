@@ -1745,6 +1745,10 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorPickupWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorSliding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorSomethingHang.cpp", cflags=cflags_game_cpp),
+            # 11 of 14 functions match; Update expands inline std::max instead of calling the
+            # out-of-line copy at USA (GUPE8P) 0x80088094 (same MSL <algorithm> residual as
+            # Game/ThreatObjHolder.cpp), and fn_802EB4B8 has two tail codegen differences.
+            Object(NonMatching, "Game/PlayerBehaviorJump.cpp", cflags=cflags_game_cpp),
             # 26 of 29 functions match 100% in all three regions; fn_802EB530 has a single r3/r4
             # register swap on lbl_804F1834[m_player->field_0x64].field_0x9 (98.8% match), and
             # InitializeArgsWallHang's inline ctor/dtor remain out-of-line in PlayerBehaviorWallHang.h
