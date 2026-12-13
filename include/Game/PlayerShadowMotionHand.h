@@ -9,10 +9,10 @@
 
 struct _stMtnPlayWork;
 struct Fn8040Matrix34;
+struct UnkModelCommand_804CD558;
 
 namespace Player {
 class PlayerBase;
-struct UnkExternalMotionArgs_8009A6A4;
 
 namespace Shadow {
 
@@ -54,7 +54,7 @@ class MotionHand : public Task {
      * behaviour from body). Precondition: both pair-0 play-work pointers must be live (non-null),
      * because fn_80417568 and stMtnControlWorkFlag are called on them before later null tests
      * (resource loading can leave play-work slots null). */
-    void fn_800B0124(const UnkExternalMotionArgs_8009A6A4 &arg0, float arg1);
+    void fn_800B0124(const UnkModelCommand_804CD558 &arg0, float arg1);
     /* Requests hand motion state arg0 with blend duration arg1 when arg0 differs from the target
      * state (behaviour from body). Precondition: arg0 must be in 0..14 (indexed into the 15-entry
      * hand motion table without a bounds check). */

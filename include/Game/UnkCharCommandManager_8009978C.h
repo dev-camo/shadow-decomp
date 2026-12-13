@@ -69,4 +69,9 @@ class UnkCharCommandManager_8009978C {
 };
 CHECK_SIZEOF(UnkCharCommandManager_8009978C, 0xB8);
 
+typedef Sonicteam::System::Singleton<
+    UnkCharCommandManager_8009978C,
+    Sonicteam::System::CreateStatic<UnkCharCommandManager_8009978C> >
+    UnkCharCommandManagerSingleton;
+
 #endif

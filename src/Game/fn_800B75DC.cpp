@@ -36,51 +36,6 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-extern "C" void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
-
-namespace Player {
-
-/* Player::ResetCameraCommand (class name from RTTI on vtable 0x80520E14, with
- * Player::PlayerCommand as its base): 0x14-byte command with id 0x136. */
-class ResetCameraCommand : public PlayerCommand {
-  public:
-    ResetCameraCommand(int arg0) : PlayerCommand(0x136, arg0) {}
-    virtual ~ResetCameraCommand();
-    virtual void fn_80099898();
-};
-CHECK_SIZEOF(ResetCameraCommand, 0x14);
-
-/* Player::ResetCommand (class name from RTTI on vtable 0x80520C70, with
- * Player::PlayerCommand as its base): 0x14-byte command constructed by fn_80099854. */
-class ResetCommand : public PlayerCommand {
-  public:
-    ResetCommand();
-    virtual ~ResetCommand();
-};
-CHECK_SIZEOF(ResetCommand, 0x14);
-
-/* Player::CancelActingCommand (class name from RTTI on vtable 0x80520E40, with
- * Player::PlayerCommand as its base): 0x14-byte command constructed by fn_80099AD4. */
-class CancelActingCommand : public PlayerCommand {
-  public:
-    CancelActingCommand(int arg0);
-    virtual ~CancelActingCommand();
-};
-CHECK_SIZEOF(CancelActingCommand, 0x14);
-
-/* Player::ToSuperCommand (class name from RTTI on vtable 0x80520EF0, with
- * Player::PlayerCommand as its base): 0x18-byte command constructed by fn_8009A0CC. */
-class ToSuperCommand : public PlayerCommand {
-  public:
-    ToSuperCommand(bool arg0);
-    virtual ~ToSuperCommand();
-
-    /* 0x14 */ u32 field_0x14;
-};
-CHECK_SIZEOF(ToSuperCommand, 0x18);
-
-} // namespace Player
-
 SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, int order, int arg1)
     : CharCommand(3, arg1), m_angles(angles), m_order(order) {}
 

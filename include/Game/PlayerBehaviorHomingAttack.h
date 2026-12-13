@@ -28,6 +28,12 @@ namespace Behavior {
  * HomingAttack::fn_802EB4B8. */
 class InitializeArgsHomingAttack : public InitializeArgs {
   public:
+    /* Takes target by value: HomingAttackCommand::fn_801D9CFC (USA (GUPE8P) 0x8009C59C) copies the
+     * weak_ptr into a temporary before calling the constructor at 0x8009C6C0. */
+    InitializeArgsHomingAttack(boost::weak_ptr<Target> target)
+        : InitializeArgs(8), field_0x8(target) {}
+    virtual ~InitializeArgsHomingAttack() {}
+
     /* 0x08 */ boost::weak_ptr<Target> field_0x8;
 };
 CHECK_SIZEOF(InitializeArgsHomingAttack, 0x10);

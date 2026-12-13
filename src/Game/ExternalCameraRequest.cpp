@@ -41,7 +41,8 @@ fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, in
             int arg6) {
     boost::shared_ptr<PJSCamera::ExternalCameraRequest> request(
         new PJSCamera::ExternalCameraRequest(mode, arg1, arg2, arg3, arg4, arg5, arg6));
-    PJSCamera::StageCameraManager *manager = fn_80099954()->GetStageCameraManager(mode->field_0xA0);
+    PJSCamera::StageCameraManager *manager =
+        UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(mode->field_0xA0);
     if (manager != 0) {
         manager->AddRequest(request);
         return boost::weak_ptr<PJSCamera::ExternalCameraRequest>(request);
@@ -54,7 +55,8 @@ extern "C" void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &r
     boost::shared_ptr<PJSCamera::ExternalCameraRequest> locked(request.lock());
     if (locked.get() != 0) {
         PJSCamera::StageCameraManager *manager =
-            fn_80099954()->GetStageCameraManager(locked->GetCameraMode()->GetFieldA0());
+            UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(
+                locked->GetCameraMode()->GetFieldA0());
         if (manager != 0) {
             manager->RemoveRequest(locked);
         }

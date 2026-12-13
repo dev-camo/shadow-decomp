@@ -240,7 +240,7 @@ UnkStageCameraImpl_801CBB30::UnkStageCameraImpl_801CBB30(int index)
 #pragma auto_inline on
 UnkStageCameraImpl_801CBB30::~UnkStageCameraImpl_801CBB30() {
     Clear();
-    fn_80099954()->RemoveStageCameraManager(m_owner);
+    UnkFollowerManagerSingleton_80099954::Instance()->RemoveStageCameraManager(m_owner);
 }
 #pragma auto_inline reset
 
@@ -726,7 +726,7 @@ UnkStageCameraImpl_801CBB30::FindNoModeTrigger(boost::shared_ptr<CharInfo> charI
 void UnkStageCameraImpl_801CBB30::BuildTriggers() {
     std::vector<UnkSetCameraData_801C7D58 *>::iterator it;
     m_requests.clear();
-    SetCameraDataManager *setData = fn_80099954()->m_setData;
+    SetCameraDataManager *setData = UnkFollowerManagerSingleton_80099954::Instance()->m_setData;
     int count = setData->GetDataCount();
     m_modeTriggers.clear();
     m_noModeTriggers.clear();

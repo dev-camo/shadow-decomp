@@ -23,6 +23,10 @@ namespace Behavior {
  * DriveVehicle::fn_802EB530 and fn_802EB4B8. */
 class InitializeArgsDriveVehicle : public InitializeArgs {
   public:
+    InitializeArgsDriveVehicle(const boost::weak_ptr<Vehicle::TVehicleBase> &vehicle)
+        : InitializeArgs(0x1B), m_vehicle(vehicle) {}
+    virtual ~InitializeArgsDriveVehicle() {}
+
     /* 0x08 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
 };
 CHECK_SIZEOF(InitializeArgsDriveVehicle, 0x10);

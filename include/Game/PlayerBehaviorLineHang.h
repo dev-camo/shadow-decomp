@@ -19,6 +19,13 @@ namespace Behavior {
  * casts args with static_cast; layout inferred from LineHang::fn_802EB530 and fn_802EB4B8. */
 class InitializeArgsLineHang : public InitializeArgs {
   public:
+    /* Takes line by value: TouchLineCommand::fn_801D9CFC (USA (GUPE8P) 0x8009BF04) copies the
+     * weak_ptr into a temporary before calling the constructor at 0x8009C038. */
+    InitializeArgsLineHang(const boost::weak_ptr<CharInfo> &charInfo,
+                           boost::weak_ptr<UnkSegment_80020A20> line)
+        : InitializeArgs(0xE), m_charInfo(charInfo), m_line(line) {}
+    virtual ~InitializeArgsLineHang() {}
+
     /* 0x08 */ boost::weak_ptr<CharInfo> m_charInfo;
     /* 0x10 */ boost::weak_ptr<UnkSegment_80020A20> m_line;
 };

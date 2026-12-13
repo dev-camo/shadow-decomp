@@ -14,6 +14,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharCommand.h"
+#include "Game/PlayerCommands.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
@@ -37,26 +38,6 @@
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 class ElecCircuitEntrance;
-
-namespace Player {
-
-/* Player::ElectricCircuitCommand (class name from RTTI): what the entrance sends to the character
- * that touched it. The destructor and the override of CharCommand's fn_801D9CFC (USA address in
- * the comment) are defined elsewhere, together with the vtable. */
-class ElectricCircuitCommand : public PlayerCommand {
-  public:
-    /* The command id 0x131 is the value the original constructor loads; its meaning is unknown. */
-    ElectricCircuitCommand(const UnkHandle_800ABCE8 &handle, int arg1, bool flag)
-        : PlayerCommand(0x131, arg1), m_handle(handle), m_flag(flag) {}
-    virtual ~ElectricCircuitCommand();
-    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099DB0 */
-
-    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
-    /* 0x1C */ bool m_flag;
-};
-CHECK_SIZEOF(ElectricCircuitCommand, 0x20);
-
-} // namespace Player
 
 /* What the contact callback receives: the gadget's character info and the gadget itself
  * (placeholder name). */

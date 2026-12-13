@@ -3,6 +3,7 @@
 
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_80027D5C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
@@ -21,17 +22,6 @@ class EffectElement;
 namespace Player {
 class PlayerBase;
 struct IKEventArgs;
-/* The addressed three-word input of SetExternalMotionCommand (the command's words at 0x14 to 0x1F,
- * passed by the code at USA (GUPE8P) 0x8009A6A8). Its type name and the meaning of the last two
- * words remain unknown; Player::Shadow::ShadowMotion's implementation of the slot (0x800B4F98)
- * makes the first word its motion index. The const reference used by the virtual slot is
- * inferred. */
-struct UnkExternalMotionArgs_8009A6A4 {
-    /* 0x0 */ int field_0x0;
-    /* 0x4 */ int field_0x4;
-    /* 0x8 */ int field_0x8;
-};
-CHECK_SIZEOF(UnkExternalMotionArgs_8009A6A4, 0xC);
 
 /* The records at PlayerMotion +0xD0 have stride 0x38. Their matrix pointer is assigned by the
  * derived motion task; their vectors are updated by fn_800AAB78. Names and flag types inferred. */
@@ -63,7 +53,7 @@ class PlayerMotion : public Task {
     virtual void fn_8006CB7C(int arg0, float arg1) = 0;
     virtual void UnkSlot3(std::vector<void *> &objects) = 0;
     virtual void fn_8006C090(int arg0) {}
-    virtual void fn_8006C094(const UnkExternalMotionArgs_8009A6A4 &arg0, float arg1) {}
+    virtual void fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1) {}
     virtual void fn_8006C098(int arg0) {}
     virtual void fn_8006C0A0(int arg0, const Fn8040Matrix34 &matrix) {}
     virtual void fn_8006C09C(int arg0, const boost::function1<void, IKEventArgs &> &callback) {}

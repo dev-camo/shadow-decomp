@@ -2,6 +2,7 @@
 #define GAME_PLAYERCOMMANDS_H
 
 #include "Game/CharCommand.h"
+#include "Game/UnkHandle_800ABCE8.h"
 #include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -275,7 +276,6 @@ class IgnoreInputCommand : public PlayerCommand {
      * field_0x18 == 0). */
     IgnoreInputCommand(int field18Value, int arg0Value)
         : PlayerCommand(0x127, 0), field_0x18(field18Value), m_arg0(arg0Value) {}
-    virtual ~IgnoreInputCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A77C */
 
     /* 0x14 */ float m_seconds;
@@ -288,7 +288,6 @@ CHECK_SIZEOF(IgnoreInputCommand, 0x20);
 class LaunchCommand : public PlayerCommand {
   public:
     LaunchCommand(int arg0, int arg1);
-    virtual ~LaunchCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009ADD8 */
 
     /* 0x14 */ int m_arg0;
@@ -301,7 +300,6 @@ CHECK_SIZEOF(LaunchCommand, 0x18);
 class StreamCommand : public PlayerCommand {
   public:
     StreamCommand(bool arg0, int arg1);
-    virtual ~StreamCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009ACD8 */
 
     /* 0x14 */ int m_arg0;
@@ -323,7 +321,6 @@ class TouchHangCommand : public PlayerCommand {
                      const UnkRotation3 *angles, int arg3, int arg4)
         : PlayerCommand(0x112, arg4), m_target(target), field_0x1C(position), field_0x20(angles),
           field_0x24(arg3) {}
-    virtual ~TouchHangCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BD80 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
@@ -342,7 +339,6 @@ class AddWeaponCommand : public PlayerCommand {
   public:
     AddWeaponCommand(int weaponType, int arg1, int arg2)
         : PlayerCommand(0x11A, arg2), m_weaponType(weaponType), field_0x18(arg1) {}
-    virtual ~AddWeaponCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B70C */
 
     /* 0x14 */ int m_weaponType;
@@ -361,7 +357,6 @@ class GetItemCommand : public PlayerCommand {
   public:
     GetItemCommand(int item, int count, int arg2, int arg3)
         : PlayerCommand(0x11B, arg3), m_item(item), m_count(count), field_0x1C(arg2) {}
-    virtual ~GetItemCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B4CC */
 
     /* 0x14 */ int m_item;
@@ -378,7 +373,6 @@ CHECK_SIZEOF(GetItemCommand, 0x20);
 class ActingAccelerateCommand : public PlayerCommand {
   public:
     ActingAccelerateCommand(const Fn8040Vector3 *vector, float seconds);
-    virtual ~ActingAccelerateCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099B18 */
 
     /* 0x14 */ float m_seconds;
@@ -403,7 +397,6 @@ CHECK_SIZEOF(PressGroundCommand, 0x14);
 class CancelBehaviorCommand : public PlayerCommand {
   public:
     CancelBehaviorCommand(int arg1) : PlayerCommand(0x101, arg1) {}
-    virtual ~CancelBehaviorCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009CB90 */
 };
 CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
@@ -427,7 +420,6 @@ class StartExternalControlCommand : public PlayerCommand {
           field_0x24(arg3) {}
     StartExternalControlCommand(int arg0, int arg1)
         : PlayerCommand(0x12B, arg1), m_position(0), m_angles(0), field_0x24(arg0) {}
-    virtual ~StartExternalControlCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A414 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
@@ -446,7 +438,6 @@ class SetMotionCommand : public PlayerCommand {
   public:
     SetMotionCommand(int arg0, float arg1, int arg2)
         : PlayerCommand(0x129, arg2), field_0x14(arg0), field_0x18(arg1) {}
-    virtual ~SetMotionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A6EC */
 
     /* 0x14 */ int field_0x14;
@@ -466,7 +457,6 @@ class SetExternalMotionCommand : public PlayerCommand {
   public:
     SetExternalMotionCommand(const UnkModelCommand_804CD558 &motion, float blend, int arg2)
         : PlayerCommand(0x12A, arg2), field_0x14(motion), field_0x20(blend) {}
-    virtual ~SetExternalMotionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A65C */
     virtual std::string fn_801D9CB0() const;                      /* 0x8009A5E4 */
 
@@ -559,7 +549,6 @@ class HomingJumpCommand : public PlayerCommand {
   public:
     HomingJumpCommand(const Fn8040Vector3 &vector, int arg1)
         : PlayerCommand(0x10B, arg1), m_vector(vector) {}
-    virtual ~HomingJumpCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C4FC */
 
     /* 0x14 */ Fn8040Vector3 m_vector;
@@ -599,7 +588,6 @@ class TouchLineCommand : public PlayerCommand {
     TouchLineCommand(boost::weak_ptr<CharInfo> charInfo, boost::weak_ptr<UnkSegment_80020A20> line,
                      int arg2)
         : PlayerCommand(0x111, arg2), m_charInfo(charInfo), m_line(line) {}
-    virtual ~TouchLineCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BF04 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_charInfo;
@@ -631,7 +619,6 @@ CHECK_SIZEOF(SetLookAtPositionCommand, 0x24);
 class StartActionCommand : public PlayerCommand {
   public:
     StartActionCommand(int arg1) : PlayerCommand(0x106, arg1) {}
-    virtual ~StartActionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C7CC */
 };
 CHECK_SIZEOF(StartActionCommand, 0x14);
@@ -645,7 +632,6 @@ CHECK_SIZEOF(StartActionCommand, 0x14);
 class InvincibleCommand : public PlayerCommand {
   public:
     InvincibleCommand(bool enable, int arg1) : PlayerCommand(0x126, arg1), m_enable(enable) {}
-    virtual ~InvincibleCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A8F8 */
 
     /* 0x14 */ bool m_enable;
@@ -665,13 +651,68 @@ class StartJumpCommand : public PlayerCommand {
      * sends it with 4. */
     StartJumpCommand(const Fn8040Vector3 &direction, int arg1);
     StartJumpCommand(int arg1);
-    virtual ~StartJumpCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C850 */
     virtual std::string fn_801D9CB0() const;                      /* 0x8009C7DC */
 
     /* 0x14 */ Fn8040Vector3 field_0x14;
 };
 CHECK_SIZEOF(StartJumpCommand, 0x20);
+
+/* Remaining Player::*Command subclasses defined in Game/PlayerCommand.cpp (class names from RTTI,
+ * sizes from their deleting destructors in USA (GUPE8P) 0x80099658..0x8009DCC0). */
+
+/* Player::ToSuperCommand (class name from RTTI on vtable 0x80520EF0): id 0x12F, constructor at
+ * 0x8009A0CC. */
+class ToSuperCommand : public PlayerCommand {
+  public:
+    ToSuperCommand(bool enable);
+    virtual ~ToSuperCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099F1C */
+
+    /* 0x14 */ int m_enable;
+};
+CHECK_SIZEOF(ToSuperCommand, 0x18);
+
+/* Player::ElectricCircuitCommand (class name from RTTI on vtable 0x80520EC4): id 0x131, inline
+ * constructor (sent by ElecCircuitEntrance). */
+class ElectricCircuitCommand : public PlayerCommand {
+  public:
+    ElectricCircuitCommand(const UnkHandle_800ABCE8 &handle, int arg1, bool flag)
+        : PlayerCommand(0x131, arg1), m_handle(handle), m_flag(flag) {}
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099DB0 */
+
+    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x1C */ bool m_flag;
+};
+CHECK_SIZEOF(ElectricCircuitCommand, 0x20);
+
+/* Player::CancelActingCommand (class name from RTTI on vtable 0x80520E40): id 0x135, constructor at
+ * 0x80099AD4. */
+class CancelActingCommand : public PlayerCommand {
+  public:
+    CancelActingCommand(int arg1);
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099A50 */
+};
+CHECK_SIZEOF(CancelActingCommand, 0x14);
+
+/* Player::ResetCameraCommand (class name from RTTI on vtable 0x80520E14): id 0x136, inline
+ * constructor. */
+class ResetCameraCommand : public PlayerCommand {
+  public:
+    ResetCameraCommand(int arg0) : PlayerCommand(0x136, arg0) {}
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099898 */
+};
+CHECK_SIZEOF(ResetCameraCommand, 0x14);
+
+/* Player::ResetCommand (class name from RTTI on vtable 0x80520C70): id 0x137, constructor at
+ * 0x80099854. */
+class ResetCommand : public PlayerCommand {
+  public:
+    ResetCommand();
+    virtual ~ResetCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099658 */
+};
+CHECK_SIZEOF(ResetCommand, 0x14);
 
 } // namespace Player
 

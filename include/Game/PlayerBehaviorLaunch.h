@@ -16,7 +16,8 @@ namespace Behavior {
  * 0xC bytes. Layout inferred from Launch::fn_802EB4B8's read of the flag word at 0x8. */
 class InitializeArgsLaunch : public InitializeArgs {
   public:
-    virtual ~InitializeArgsLaunch();
+    InitializeArgsLaunch(u32 arg) : InitializeArgs(0x17), field_0x8(arg) {}
+    virtual ~InitializeArgsLaunch() {}
 
     /* 0x8 */ u32 field_0x8;
 };

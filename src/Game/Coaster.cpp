@@ -214,7 +214,7 @@ Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 Coaster::~Coaster() {
-    fn_80099954()->fn_801CE9F4(m_follower);
+    UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
     m_sound.fn_801D455C();
 }
 
@@ -287,7 +287,7 @@ void Coaster::UpdateBody(float dt) {
 
         BuildMatrices();
         if (arrived) {
-            fn_80099954()->fn_801CE9F4(m_follower);
+            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
 
             Fn8040Vector3 launch;
 
@@ -659,7 +659,8 @@ void Coaster::OnCommand(CharCommand &command) {
             {
                 UnkCameraParams_8000B31C params(s_stage->field_0x24);
 
-                fn_80099954()->fn_801CEA54(m_follower, 2, &params, 0, 1);
+                UnkFollowerManagerSingleton_80099954::Instance()->fn_801CEA54(m_follower, 2,
+                                                                              &params, 0, 1);
             }
 
             UnkResource_80012700 *resource = static_cast<UnkResource_80012700 *>(
@@ -679,7 +680,7 @@ void Coaster::OnCommand(CharCommand &command) {
         break;
 
     case 0xC:
-        fn_80099954()->fn_801CE9F4(m_follower);
+        UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
         m_state = 2;
         break;
 

@@ -13,7 +13,7 @@ const char *PJSCamera::PJSCameraPostTask::s_name = "PJSCameraPostTask";
 
 extern "C" void fn_801D0AD8(void) {
     GetTaskGroup();
-    fn_80099954();
+    UnkFollowerManagerSingleton_80099954::Instance();
 }
 
 UnkTaskGroup_801D0A78::UnkTaskGroup_801D0A78() {
