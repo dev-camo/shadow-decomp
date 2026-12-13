@@ -1031,6 +1031,7 @@ config.libs = [
             ),
             Object(Matching, "Game/fn_8040CAB4.cpp"),
             Object(Matching, "Game/fn_8040C244.c"),
+            Object(Matching, "Game/PlayerBehaviorAirAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDamage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),

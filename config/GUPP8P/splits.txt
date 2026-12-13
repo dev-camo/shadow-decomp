@@ -170,6 +170,13 @@ Game/WeaponStickBase.cpp:
 	.sbss       start:0x805EF370 end:0x805EF388
 	.sdata2     start:0x805F32A8 end:0x805F32D0
 
+Game/PlayerBehaviorAirAttack.cpp:
+	.text       start:0x8007A69C end:0x8007AD90
+	.rodata     start:0x804B0848 end:0x804B0898
+	.data       start:0x805214D8 end:0x80521528
+	.sdata      start:0x805E5198 end:0x805E51B0
+	.sdata2     start:0x805F3568 end:0x805F3580
+
 Game/PlayerBehaviorDamage.cpp:
 	.text       start:0x8007CADC end:0x8007D164
 	.ctors      start:0x804AAD04 end:0x804AAD08

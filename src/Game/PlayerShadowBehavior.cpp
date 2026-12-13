@@ -3,6 +3,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadowBehavior.h"
 #include "Game/Player.h"
+#include "Game/PlayerBehaviorAirAttack.h"
 #include "Game/Super.h"
 
 /* The records of the behaviours whose files are not recovered yet (placeholder names; the
@@ -34,7 +35,6 @@ extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0C90;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08A0;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DF8;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B011C;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB60;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF894;
 extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF9CC;
@@ -50,12 +50,18 @@ static const int kBehaviorTableSize = 37;
 /* The behaviour table (placeholder name): a pointer to the record of each behaviour id from 0 to
  * 0x22. The last two entries have no initialiser and are null. */
 const Player::Behavior::UnkBehaviorRecord_80521CC8 *lbl_80521CC8[kBehaviorTableSize] = {
-    &lbl_804B0518, &lbl_804B0000, &lbl_804AFDD0, &lbl_804B0858, &lbl_804B0988, &lbl_804B0694,
-    &lbl_804B07A4, &lbl_804B0D08, &lbl_804B03E0, &lbl_804B04CC, &lbl_804B0F44, &lbl_804B10B8,
-    &lbl_804AFCBC, &lbl_804B1234, &lbl_804B0944, &lbl_804B0D60, &lbl_804B13DC, &lbl_804AFF64,
-    &lbl_804B0DB4, &lbl_804AFACC, &lbl_804B08F4, &lbl_804B0AF8, &lbl_804B0C90, &lbl_804B08A0,
-    &lbl_804B0DF8, &lbl_804B011C, &lbl_804AF784, &lbl_804AFB60, &lbl_804AF894, &lbl_804AF9CC,
-    &lbl_804AFA7C, &lbl_804AFB10, &lbl_804AFD74, &lbl_804AF420, &lbl_80507B50,
+    &lbl_804B0518, &lbl_804B0000, &lbl_804AFDD0,
+    &lbl_804B0858, &lbl_804B0988, &lbl_804B0694,
+    &lbl_804B07A4, &lbl_804B0D08, &lbl_804B03E0,
+    &lbl_804B04CC, &lbl_804B0F44, &lbl_804B10B8,
+    &lbl_804AFCBC, &lbl_804B1234, &lbl_804B0944,
+    &lbl_804B0D60, &lbl_804B13DC, &lbl_804AFF64,
+    &lbl_804B0DB4, &lbl_804AFACC, &lbl_804B08F4,
+    &lbl_804B0AF8, &lbl_804B0C90, &lbl_804B08A0,
+    &lbl_804B0DF8, &lbl_804B011C, &Player::Behavior::s_airAttackRecord,
+    &lbl_804AFB60, &lbl_804AF894, &lbl_804AF9CC,
+    &lbl_804AFA7C, &lbl_804AFB10, &lbl_804AFD74,
+    &lbl_804AF420, &lbl_80507B50,
 };
 
 namespace Player {

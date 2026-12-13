@@ -1,0 +1,170 @@
+/* Player::Behavior::AirAttack (class name from RTTI): player aerial attack behaviour. File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/PlayerBehaviorAirAttack.h"
+#include "Game/CharCommand.h"
+#include "Game/Player.h"
+#include "Game/PlayerEffect.h"
+#include "Game/PlayerExecuter.h"
+#include "Game/PlayerMotion.h"
+#include "Game/PlayerWeaponBase.h"
+
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "AirAttack";
+
+AirAttack::AirAttack(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, 0x1A)
+#if !defined(__MWERKS__)
+      ,
+      m_state(0), m_timer(0.0f), m_hasWeapon(false)
+#endif
+{
+}
+
+AirAttack::~AirAttack() {}
+
+bool AirAttack::fn_802EB530(int previousId, const InitializeArgs &) {
+    return previousId != 0x1A;
+}
+
+void AirAttack::fn_802EB4B8(int, const InitializeArgs &) {
+    m_state = 0;
+    fn_80076CA8(m_player->field_0xA8.field_0x0, 0x1D);
+    m_player->field_0xA0.Set(6);
+    m_player->field_0xA0.Set(7);
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        switch (m_player->field_0x238->UnkSlot6()) {
+        case 1:
+        case 2:
+        case 6:
+            m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
+            m_player->field_0x238->UnkSlot8();
+            m_timer = 0.3f;
+            m_state = 2;
+            break;
+        case 3:
+            m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
+            m_player->field_0x238->UnkSlot8();
+            m_state = 3;
+            break;
+        case 5:
+            m_player->field_0x230->fn_8006CB7C(0x22, 0.0f);
+            break;
+        case 4:
+            m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
+            m_player->field_0x238->UnkSlot8();
+            m_state = 6;
+            break;
+        }
+        m_hasWeapon = true;
+    } else {
+        m_player->field_0x230->fn_8006CB7C(0x21, 0.0f);
+        m_hasWeapon = false;
+    }
+    fn_800A2D08(m_player->field_0x23C);
+}
+
+void AirAttack::fn_802EB454(int) {
+    fn_80076CC8(m_player->field_0xA8.field_0x0, 0x1D);
+    m_player->field_0xA0.Reset(6);
+    m_player->field_0xA0.Reset(7);
+    fn_800A2CE4(m_player->field_0x23C);
+}
+
+void AirAttack::fn_80072420(CharCommand *command) {
+    switch (command->m_type) {
+    case 0x102:
+        command->m_flags |= 2;
+        break;
+    case 0x103:
+        command->m_flags |= 2;
+        break;
+    }
+}
+
+void AirAttack::Update(float dt) {
+    switch (m_state) {
+    case 0:
+        if (fn_800A9E1C(m_player)) {
+            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            return;
+        }
+        break;
+    case 2:
+        fn_8007A5B8(dt);
+        if (m_player->field_0x238->UnkSlot17()) {
+            m_player->field_0x230->fn_800AA7B8(1.0f);
+            m_timer = 0.3f;
+        }
+        m_timer -= dt;
+        if (m_timer <= 0.0f) {
+            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            return;
+        }
+        break;
+    case 3:
+        m_state = 4;
+        break;
+    case 4:
+        fn_80093AF8(m_player, 2.0f * dt);
+        if (m_player->field_0x238->UnkSlot17()) {
+            m_player->field_0x230->fn_800AA7B8(1.0f);
+        }
+        if (!m_player->field_0x238->UnkSlot16()) {
+            m_timer = 0.125f;
+            m_state = 5;
+        }
+        break;
+    case 5:
+        m_timer -= dt;
+        if (m_timer <= 0.0f) {
+            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            return;
+        }
+        break;
+    case 6:
+        m_state = 7;
+        break;
+    case 7:
+        fn_80093AF8(m_player, 2.0f * dt);
+        if (!m_player->field_0x238->UnkSlot16()) {
+            m_timer = 0.125f;
+            m_state = 5;
+        }
+        break;
+    }
+
+    if (m_hasWeapon && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        return;
+    }
+    fn_80079720(m_player.get());
+    fn_8009728C(m_player, 0);
+}
+
+void AirAttack::fn_8007A5B8(float dt) {
+    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+        fn_80093BA0(m_player, fn_80093FC0(m_player), 2.0f * dt);
+    } else {
+        fn_80093AF8(m_player, 2.0f * dt);
+    }
+}
+
+void AirAttack::fn_80076CA4() {}
+
+Behavior *AirAttack::Create(const boost::shared_ptr<PlayerBase> &player) {
+    return new AirAttack(player);
+}
+
+void AirAttack::Init(const boost::shared_ptr<PlayerBase> &) {}
+
+const UnkBehaviorRecord_80521CC8 s_airAttackRecord = {
+    &AirAttack::Create,
+    &AirAttack::Init,
+    0,
+};
+
+} // namespace Behavior
+} // namespace Player
