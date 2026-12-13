@@ -315,8 +315,9 @@ Fn8040Matrix34 fn_8040B0C0(float angle) {
                           0.0f);
 }
 
-void fn_8040B07C(Fn8040Matrix34 *matrix, const Fn8040Vector3 *scale) {
-    matrix->Set(scale->x, 0.0f, 0.0f, 0.0f, 0.0f, scale->y, 0.0f, 0.0f, 0.0f, 0.0f, scale->z, 0.0f);
+Fn8040Matrix34 fn_8040B07C(const Fn8040Vector3 &scale) {
+    return Fn8040Matrix34(scale.x, 0.0f, 0.0f, 0.0f, 0.0f, scale.y, 0.0f, 0.0f, 0.0f, 0.0f, scale.z,
+                          0.0f);
 }
 
 Fn8040Matrix34 fn_8040B034(const Fn8040Vector3 &translation) {

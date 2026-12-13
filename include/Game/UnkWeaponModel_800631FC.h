@@ -2,6 +2,7 @@
 #define GAME_UNKWEAPONMODEL_800631FC_H
 
 #include "Game/fn_8040_vector_types.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -67,7 +68,7 @@ class UnkWeaponModel_800631FC {
     /* Destroys the object at 0x0 (0x8006330C, through 0x80063358 and 0x800633A4). */
     ~UnkWeaponModel_800631FC();
 
-    /* 0x00 */ UnkModel_8006465C *field_0x0;
+    /* 0x00 */ boost::scoped_ptr<UnkModel_8006465C> field_0x0;
 
   private:
     /* Copying has not been recovered; a shallow copy would destroy the object at 0x0 twice
@@ -89,9 +90,12 @@ void fn_8006310C(UnkWeaponModel_800631FC *model, const Unk801A35ACParameters *pa
 void fn_80063130(UnkWeaponModel_800631FC *model);
 /* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */
 void fn_80063154(UnkWeaponModel_800631FC *model);
-/* Sets bit 1 of the owned object's flag word (USA 0x800631D0; Weapon::Item::fn_8005F09C calls
- * it). */
+/* Sets bit 1 of the owned object's flag word (USA (GUPE8P) 0x800631D0; Weapon::Item::fn_8005F09C
+ * calls it). */
 void fn_800631D0(UnkWeaponModel_800631FC *model);
+/* Stores *scale into m_parts[partIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
+ * model, scale and partIndex are unchecked). */
+void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex, const Fn8040Vector3 *scale);
 /* Returns whether bit 1 of the owned object's flag word is set (USA (GUPE8P) 0x80063178, through
  * the getter at 0x800631A4). */
 bool fn_80063178(UnkWeaponModel_800631FC *model);
