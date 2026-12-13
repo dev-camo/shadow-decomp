@@ -523,6 +523,16 @@ Game/PlayerController.cpp:
 	.sdata      start:0x805E4860 end:0x805E4888
 	.sdata2     start:0x805F2AD0 end:0x805F2AE0
 
+Game/PlayerControlUserInput.cpp:
+	.ctors      start:0x804A9CE4 end:0x804A9CE8
+	.text       start:0x8009F9FC end:0x800A25E0
+	.rodata     start:0x804B24C8 end:0x804B25B0
+	.data       start:0x80521718 end:0x805217E0
+	.sdata      start:0x805E4888 end:0x805E48D8
+	.sbss       start:0x805EE560 end:0x805EE568
+	.sdata2     start:0x805F2AE0 end:0x805F2B10
+	.sbss2      start:0x805FB4F0 end:0x805FB510
+
 Game/PlayerEffect.cpp:
 	.text       start:0x800A25E0 end:0x800A72E4
 	.rodata     start:0x804B25B0 end:0x804B2AD8

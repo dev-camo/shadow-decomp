@@ -5,13 +5,9 @@
 #include "Game/PlayerControl.h"
 #include "Game/PlayerControlApproach.h"
 #include "Game/PlayerControlBukuu.h"
+#include "Game/PlayerControlUserInput.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
-
-extern "C" {
-/* Default control factory for id 0 (defined in Game/PlayerControlDefault; signature inferred). */
-Player::Control::ControlBase *fn_8009F9FC(const boost::shared_ptr<Player::PlayerBase> &player);
-}
 
 namespace Player {
 namespace Control {
@@ -38,9 +34,9 @@ class ShadowControl : public Control::Factory {
      * to be non-null and live. */
     explicit ShadowControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ShadowControl();
-    /* Creates a control for id 0 (fn_8009F9FC), 1 (Control::Approach), or 5 (Control::Bukuu), and
-     * returns an empty shared_ptr for any other id. Controls that use m_player require it to be
-     * non-null and live. */
+    /* Creates a control for id 0 (Control::UserInput), 1 (Control::Approach), or 5
+     * (Control::Bukuu), and returns an empty shared_ptr for any other id. Controls that use
+     * m_player require it to be non-null and live. */
     virtual boost::shared_ptr<Control::ControlBase> fn_800AECC8(int id);
 
     static boost::shared_ptr<ShadowControl> Create(const boost::shared_ptr<PlayerBase> &player);
@@ -57,7 +53,7 @@ boost::shared_ptr<Control::ControlBase> ShadowControl::fn_800AECC8(int id) {
     boost::shared_ptr<Control::ControlBase> result;
     switch (id) {
     case 0:
-        result = boost::shared_ptr<Control::ControlBase>(fn_8009F9FC(m_player));
+        result = boost::shared_ptr<Control::ControlBase>(Control::UserInput::Create(m_player));
         break;
     case 1:
         result = boost::shared_ptr<Control::ControlBase>(Control::Approach::Create(m_player));

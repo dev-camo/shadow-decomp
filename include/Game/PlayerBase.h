@@ -688,6 +688,10 @@ void fn_80079028(Player::PlayerBase *player, float duration);
  * subtracts dt from the float; once it is no longer positive, sets it to 0.0f and clears that
  * bit. */
 void fn_80078F64(Player::PlayerBase *player, float dt);
+/* Raises player->field_0x8C to duration when player->field_0x8C < duration, and if bit 0x2B of
+ * player->field_0xA8 is clear sets it and updates player state (USA (GUPE8P) 0x800792D4; player
+ * must be non-null, unchecked). */
+void fn_800792D4(Player::PlayerBase *player, float duration);
 /* Sets the player's vector at 0xF4 to the vector at 0x1C8 when fn_8009330C returns true for the
  * player and to the vector at 0xE8 otherwise. */
 void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);

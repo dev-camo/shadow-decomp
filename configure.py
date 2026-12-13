@@ -3212,6 +3212,7 @@ config.libs = [
             # displacements) and 26 in four functions elsewhere that call the moved copies. Normal
             # builds use the original object.
             Object(NonMatching, "Game/PlayerController.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerControlUserInput.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800A82C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800A85B0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerManage.cpp", cflags=cflags_game_cpp),
