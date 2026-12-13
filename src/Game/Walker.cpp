@@ -255,8 +255,8 @@ void Walker::Update(float dt) {
     {
         UnkContainer_80097D98 ignored;
 
-        ignored.fn_8009514C(fn_801B6380());
-        ignored.fn_8009514C(fn_801B6350());
+        ignored.push_back(fn_801B6380());
+        ignored.push_back(fn_801B6350());
         fn_800935B4(&field_0xAC, m_position, Fn8040Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
         field_0x104.Reset(7);
     }
@@ -408,16 +408,16 @@ void Walker::fn_801ADA88(float dt) {
 }
 
 void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
-    /* The transform from the old position and rotation (field_0x28, field_0x34) to the new ones
-     * (field_0xC, field_0x18): the rider moves and turns with the walker. */
+    /* The transform from the old pose (field_0x28: position field_0x0, rotation field_0xC) to the
+     * new pose (field_0xC): the rider moves and turns with the walker. */
     Fn8040Matrix34 matrix;
-    matrix = fn_8040B034(args.field_0xC);
-    matrix = fn_8040FFBC(matrix, &args.field_0x18, args.field_0x24);
-    matrix = fn_8040FEBC(&matrix, &args.field_0x34, args.field_0x40);
-    fn_8040B59C(&matrix, fn_80016284(args.field_0x28));
+    matrix = fn_8040B034(args.field_0xC.field_0x0);
+    matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
+    matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
+    fn_8040B59C(&matrix, fn_80016284(args.field_0x28.field_0x0));
 
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
-    args.field_0x4->m_rotation.y += args.field_0x18.y - args.field_0x34.y;
+    args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
 
     Fn8040Vector3 movement = m_position - field_0x64;
     Fn8040Vector3 position = field_0x64;
@@ -425,7 +425,7 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
 
     if (args.field_0x0 != 0 && args.field_0x0->fn_803333E8() &&
         !args.field_0x0->field_0xC.expired()) {
-        ignored.fn_8009514C(args.field_0x0->field_0xC.lock());
+        ignored.push_back(args.field_0x0->field_0xC.lock());
     }
     field_0xA8->fn_80333590(&position, &movement, 0, &ignored);
     m_position = position;

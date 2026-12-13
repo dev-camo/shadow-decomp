@@ -6,6 +6,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -13,7 +14,6 @@
 #include "layout_check.h"
 
 class Task;
-struct UnkContainer_80097D98;
 
 class CharCommand;
 struct Fn8040DB6CEntry;
@@ -24,7 +24,6 @@ class CharCommandUnit;
 
 class Target;
 class UnkPlayerOptions_800AAF64;
-class UnkCharaColliMove_800940D0;
 class UnkManager_80009548;
 
 namespace SonicteamUSA {
@@ -48,6 +47,7 @@ class UnkCharaColliMoveRecord_803334A4;
 template <int N> class UnkBitFlagArray {
   public:
     UnkBitFlagArray();
+    UnkBitFlagArray(const UnkBitFlagArray &bits);
     UnkBitFlagArray &operator=(const UnkBitFlagArray &bits);
     void Set(int bit);
     void Reset(int bit);
@@ -59,6 +59,19 @@ template <int N> UnkBitFlagArray<N>::UnkBitFlagArray() {
     for (int i = 0; i < N; ++i) {
         field_0x0[i] = 0;
     }
+}
+
+template <int N> UnkBitFlagArray<N>::UnkBitFlagArray(const UnkBitFlagArray &bits) {
+    for (int i = 0; i < N; ++i) {
+        field_0x0[i] = bits.field_0x0[i];
+    }
+}
+
+template <int N> UnkBitFlagArray<N> &UnkBitFlagArray<N>::operator=(const UnkBitFlagArray &bits) {
+    for (int i = 0; i < N; ++i) {
+        field_0x0[i] = bits.field_0x0[i];
+    }
+    return *this;
 }
 
 template <int N> void UnkBitFlagArray<N>::Set(int bit) {
@@ -74,6 +87,7 @@ CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
 
 namespace Player {
 class PlayerBase;
+class CharaColliMove;
 class Controller;
 class Executer;
 class PlayerMotion;
@@ -363,7 +377,7 @@ class PlayerBase : public PlayerObject {
     /* The constructor clears it. Player::Controller's constructor stores the new task here
      * (0x8009ED98). */
     /* 0x224 */ Controller *field_0x224;
-    /* 0x228 */ UnkCharaColliMove_800940D0 *field_0x228;
+    /* 0x228 */ CharaColliMove *field_0x228;
     /* May be null. The Player::Executer task stores itself here when it is constructed and clears
      * it when it is destroyed. The command handlers of Player::ExternalOption and
      * Player::InternalOption pass a command of type 0x1C to its fn_800A78FC. */
@@ -581,7 +595,8 @@ int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player,
 void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value);
 /* Starts by resetting bits 0 and 4 of the flags at 0xA4 of the player; the rest of its 0x714
  * bytes is not described here. */
-void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player, int arg1);
+void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
+                 UnkContainer_80097D98 *ignored);
 /* Overhead clearance check for player with vertical offset/height arg1 (signature and bool return
  * inferred from Player::Behavior::Sliding::fn_8008D888). player must be non-null (unchecked). */
 bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
@@ -762,14 +777,6 @@ void fn_800938CC(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */
 void fn_80094070(void);
-/* Collision-move helpers on PlayerBase::field_0x228 (USA (GUPE8P) 0x800940D0..0x800949E4). */
-Fn8040Vector3 fn_800940D0(UnkCharaColliMove_800940D0 *colliMove);
-Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_800940F8(UnkCharaColliMove_800940D0 *colliMove);
-void fn_80094104(UnkCharaColliMove_800940D0 *colliMove);
-void fn_8009414C(UnkCharaColliMove_800940D0 *colliMove,
-                 const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
-void fn_800946BC(UnkCharaColliMove_800940D0 *colliMove);
-void fn_800949E4(UnkCharaColliMove_800940D0 *colliMove, const CharaColliMoveCallback *callback);
 /* Remaining PlayerBase helpers defined in Game/PlayerBase.cpp (USA (GUPE8P)
  * 0x80078FEC..0x80079508). */
 void fn_80078FEC(Player::PlayerBase *player);

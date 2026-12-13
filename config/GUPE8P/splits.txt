@@ -561,6 +561,14 @@ Game/fn_800930AC.cpp:
 	.sbss       start:0x805EE500 end:0x805EE508
 	.sdata2     start:0x805F29A0 end:0x805F29D8
 
+Game/PlayerCharaColliMove.cpp:
+	.text       start:0x80094088 end:0x800959B0
+	.rodata     start:0x804B1440 end:0x804B14E0
+	.data       start:0x80520C18 end:0x80520C38
+	.sdata      start:0x805E45A0 end:0x805E45B8
+	.sbss       start:0x805EE508 end:0x805EE520
+	.sdata2     start:0x805F29D8 end:0x805F29E8
+
 Game/fn_80096B64.cpp:
 	.text       start:0x80096B64 end:0x80096B9C
 

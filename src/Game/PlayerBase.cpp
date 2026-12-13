@@ -2,6 +2,7 @@
  * (Player::PlayerBase at 0x804AF698, Player::PlayerObject at 0x804AF6B8). Definitions are ordered
  * in reverse address order for MWCC -inline deferred. */
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCharaColliMove.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -368,39 +369,39 @@ void fn_80078E84(Player::PlayerBase *player) {
 
 void fn_80078E58(Player::PlayerBase *player, const CharaColliMoveCallback &callback) {
     if (player->field_0x228 != NULL) {
-        fn_800949E4(player->field_0x228, &callback);
+        player->field_0x228->fn_800949E4(callback);
     }
 }
 
 void fn_80078E2C(Player::PlayerBase *player) {
     if (player->field_0x228 != NULL) {
-        fn_800946BC(player->field_0x228);
+        player->field_0x228->fn_800946BC();
     }
 }
 
 void fn_80078E00(Player::PlayerBase *player,
                  const Vehicle::UnkCharaColliMoveRecord_803334A4 &record) {
     if (player->field_0x228 != NULL) {
-        fn_8009414C(player->field_0x228, record);
+        player->field_0x228->fn_8009414C(record);
     }
 }
 
 void fn_80078DD4(Player::PlayerBase *player) {
     if (player->field_0x228 != NULL) {
-        fn_80094104(player->field_0x228);
+        player->field_0x228->fn_80094104();
     }
 }
 
 Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(const Player::PlayerBase *player) {
     if (player->field_0x228 != NULL) {
-        return fn_800940F8(player->field_0x228);
+        return player->field_0x228->fn_800940F8();
     }
     return NULL;
 }
 
 Fn8040Vector3 fn_80078D58(const Player::PlayerBase *player) {
     if (player->field_0x228 != NULL) {
-        return fn_800940D0(player->field_0x228);
+        return player->field_0x228->fn_800940D0();
     }
     return lbl_805E07A0;
 }
