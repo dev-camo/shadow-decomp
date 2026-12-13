@@ -4,11 +4,7 @@
  * sphere test and the sphere sweep along a segment).
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
- * last-defined first.
- *
- * NonMatching (all three regions): every function matches except fn_8002FF34 (USA 0x8002FF34),
- * 9 of 190 words, with no change of length: the original gives f31 to both half-length loads and
- * f30 to the root t, where this build gives f30 to the second half-length and f31 to t. */
+ * last-defined first. */
 
 #include "Game/RangeCapsule.h"
 
@@ -44,13 +40,13 @@ RangeCapsule::~RangeCapsule() {}
 namespace {
 
 bool TestSphere(RangeBase *range, RangeBase *other);
-bool TestBox(RangeBase *range, RangeBase *other);
 bool TestCapsule(RangeBase *range, RangeBase *other);
 
 /* The tests of a capsule against another range, by the other range's kind: sphere (0), box (1)
  * and capsule (2). TestSphere, TestBox and TestCapsule are placeholder names, inferred from the
  * kinds they test against. */
-bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere, TestBox, TestCapsule};
+bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere, RangeCapsule::TestBox,
+                                                         TestCapsule};
 
 } // namespace
 
@@ -79,20 +75,17 @@ bool RangeCapsule::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
 
 bool RangeCapsule::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
     if (fn_8002F2C0() < 0.0001f) {
-        return fn_800356A4(field_0x4, segment, info, m_capsule.m_radius);
+        return fn_800356A4(field_0x4, segment, info, m_capsule.GetRadius());
     }
-    /* radius holds the reach of the bounding sphere first and the capsule's radius after: one
-     * variable, which gives the original's register for both (f30 at USA (GUPE8P) 0x800303FC
-     * and 0x80030480). */
-    float radius = 0.001f + field_0x10;
-    if (fn_8003C660(&field_0x4, segment, NULL) > radius * radius) {
+    float reach = 0.001f + field_0x10;
+    if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
         return false;
     }
     Fn8040Vector3 delta = segment->end - segment->start;
     Fn8040Vector3 axis = m_axis.end - m_axis.start;
     Fn8040Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
-    radius = m_capsule.m_radius;
+    float radius = m_capsule.GetRadius();
     /* Where the segment's start lies along the axis: before its start (0), beside it (1) or
      * beyond its end (2). A start inside either cap is a hit. */
     int startRegion;
@@ -188,7 +181,7 @@ bool RangeCapsule::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart
 
 bool RangeCapsule::fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
                                const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
-    float radiusSq = m_capsule.m_radius * m_capsule.m_radius;
+    float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Fn8040Vector3 closest;
     bool hit = fn_8003C660(&center, segment, &closest) < radiusSq;
     if (hit) {
@@ -215,10 +208,9 @@ bool RangeCapsule::fn_8002FF34(const UnkSegment_80020A20 *segment, bool *inside,
     Fn8040Vector3 worldDelta = segment->end - segment->start;
     Fn8040Vector3 start = m_inverseWorld * segment->start;
     Fn8040Vector3 delta = fn_8040B618(m_inverseWorld, worldDelta);
-    float radius = m_capsule.m_radius;
+    float radius = m_capsule.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
-        float halfLength = m_capsule.m_halfLength;
-        if (fn_8000A980(start.z) <= halfLength) {
+        if (fn_8000A980(start.z) <= m_capsule.GetHalfLength()) {
             if (info != NULL) {
                 info->fn_8002B29C(segment->start);
                 info->field_0xC = 0.0f;
@@ -249,8 +241,7 @@ bool RangeCapsule::fn_8002FF34(const UnkSegment_80020A20 *segment, bool *inside,
                 return false;
             }
             Fn8040Vector3 point = start + delta * t;
-            float halfLength = m_capsule.m_halfLength;
-            if (fn_8000A980(point.z) <= halfLength) {
+            if (fn_8000A980(point.z) <= m_capsule.GetHalfLength()) {
                 if (info != NULL) {
                     info->fn_8002B29C(m_world * point);
                     info->field_0xC = t * fn_8040CF50(delta);
@@ -271,18 +262,17 @@ bool RangeCapsule::fn_8002FF34(const UnkSegment_80020A20 *segment, bool *inside,
 
 bool RangeCapsule::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
     if (fn_8002F2C0() < 0.0001f) {
-        return fn_80035840(field_0x4, segment, info, m_capsule.m_radius);
+        return fn_80035840(field_0x4, segment, info, m_capsule.GetRadius());
     }
-    /* As in UnkSlot10, radius holds the reach of the bounding sphere first. */
-    float radius = 0.001f + field_0x10;
-    if (!fn_80028F64(&field_0x4, segment, radius * radius, NULL, NULL)) {
+    float reach = 0.001f + field_0x10;
+    if (!fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
         return false;
     }
     Fn8040Vector3 delta = segment->end - segment->start;
     Fn8040Vector3 axis = m_axis.end - m_axis.start;
     Fn8040Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
-    radius = m_capsule.m_radius;
+    float radius = m_capsule.GetRadius();
     /* Where the segment's start lies along the axis: before its start (0), beside it (1) or
      * beyond its end (2). A start inside either cap is a hit. */
     int startRegion;
@@ -378,7 +368,7 @@ bool RangeCapsule::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart
 
 bool RangeCapsule::fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
                                const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
-    float radiusSq = m_capsule.m_radius * m_capsule.m_radius;
+    float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Fn8040Vector3 closest;
     float distanceSq;
     bool hit = fn_80028F64(&center, segment, radiusSq, &closest, &distanceSq);
@@ -401,7 +391,7 @@ bool RangeCapsule::fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 
 }
 
 bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) {
-    return fn_8002E4F4(&m_axis, sphere, info, m_capsule.m_radius, m_capsule.m_halfLength);
+    return fn_8002E4F4(&m_axis, sphere, info, m_capsule.GetRadius(), m_capsule.GetHalfLength());
 }
 
 bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
@@ -411,7 +401,8 @@ bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *mo
     if (fn_8003C660(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }
-    return fn_8002DFB4(&m_axis, sphere, motion, info, m_capsule.m_radius, m_capsule.m_halfLength);
+    return fn_8002DFB4(&m_axis, sphere, motion, info, m_capsule.GetRadius(),
+                       m_capsule.GetHalfLength());
 }
 
 void RangeCapsule::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
@@ -446,7 +437,7 @@ void RangeCapsule::fn_8002F5BC() {
 }
 
 void RangeCapsule::UnkSlot20() {
-    field_0x10 = m_capsule.m_halfLength + m_capsule.m_radius;
+    field_0x10 = m_capsule.GetHalfLength() + m_capsule.GetRadius();
 }
 
 void RangeCapsule::UnkSlot7(const Fn8040Vector3 *vector) {
@@ -461,15 +452,15 @@ void RangeCapsule::UnkSlot7(const Fn8040Vector3 *vector) {
     } else {
         fn_8002F5BC();
     }
-    UnkSlot8(vector->x * m_capsule.m_radius, 0.0f, vector->z * m_capsule.m_halfLength);
+    UnkSlot8(vector->x * m_capsule.GetRadius(), 0.0f, vector->z * m_capsule.GetHalfLength());
 }
 
 void RangeCapsule::UnkSlot4(float *out0, float *out1, float *out2) {
     if (out0 != NULL) {
-        *out0 = m_capsule.m_radius;
+        *out0 = m_capsule.GetRadius();
     }
     if (out2 != NULL) {
-        *out2 = m_capsule.m_halfLength;
+        *out2 = m_capsule.GetHalfLength();
     }
 }
 
@@ -486,21 +477,21 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
     RangeSphere *sphere = static_cast<RangeSphere *>(other);
     /* Matching workaround: the comparison's result is compared with 0.0f, as the original does
      * (it converts the bool to float and compares, USA (GUPE8P) 0x8002F2F8 to 0x8002F318);
-     * !(... < 0.0001f) gives a single branch instead. Revisit if an inline accessor returning
-     * float turns up.
+     * !(... < 0.0001f), >= and a bool local give a single branch instead, with the half-length
+     * accessor as without it.
      * The condition holds for a capsule with length (the branch at 0x8002F31C falls through to
      * the call of fn_80035010 when the converted result equals 0.0f), so a capsule with length
      * gets the sphere test around its centre and a capsule of almost no length the test against
      * its axis. TestBox, UnkSlot10 and UnkSlot11 do the reverse, so this looks like a slip in the
      * original; it is kept as the original behaves. */
-    if ((capsule->m_capsule.m_halfLength < 0.0001f) == 0.0f) {
-        float radius = capsule->m_capsule.m_radius;
+    if ((capsule->m_capsule.GetHalfLength() < 0.0001f) == 0.0f) {
+        float radius = capsule->m_capsule.GetRadius();
         float otherRadius = sphere->UnkSlot22();
         return fn_80035010(capsule->field_0x4, UnkSphere_80021C04(&sphere->field_0x4, otherRadius),
                            NULL, radius);
     }
     if (capsule->fn_80029118(sphere)) {
-        float radius = capsule->m_capsule.m_radius;
+        float radius = capsule->m_capsule.GetRadius();
         float reach = 0.001f + (radius + sphere->UnkSlot22());
         return fn_8003C660(&sphere->field_0x4, &capsule->m_axis, NULL) < reach * reach;
     }
@@ -510,18 +501,16 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
 } // namespace
 
 float RangeCapsule::fn_8002F2C0() {
-    return m_capsule.m_halfLength;
+    return m_capsule.GetHalfLength();
 }
 
-namespace {
-
-bool TestBox(RangeBase *range, RangeBase *other) {
+bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
     if (capsule->fn_8002F2C0() < 0.0001f) {
         /* Matching workaround: as in UnkSlot17, the sphere is a temporary whose address is
          * passed directly (MWCC extension; USA (GUPE8P) 0x8002EC5C). */
         return other->UnkSlot12(
-            &UnkSphere_80021C04(&capsule->field_0x4, capsule->m_capsule.m_radius), NULL);
+            &UnkSphere_80021C04(&capsule->field_0x4, capsule->m_capsule.GetRadius()), NULL);
     }
     RangeBox *box = static_cast<RangeBox *>(other);
     if (capsule->fn_80029118(box)) {
@@ -546,8 +535,8 @@ bool TestBox(RangeBase *range, RangeBase *other) {
         Fn8040Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Fn8040Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
         Fn8040Vector3 b = box->fn_8002988C();
-        float h = capsule->m_capsule.m_halfLength;
-        float r = capsule->m_capsule.m_radius;
+        float h = capsule->m_capsule.GetHalfLength();
+        float r = capsule->m_capsule.GetRadius();
         if (fn_8000A980(offset.x) >
             0.001f + (r + b.x * fn_8000A980(axisX.x) + b.y * fn_8000A980(axisY.x) +
                       b.z * fn_8000A980(axisZ.x))) {
@@ -627,13 +616,16 @@ bool TestBox(RangeBase *range, RangeBase *other) {
     return false;
 }
 
+namespace {
+
 bool TestCapsule(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
     RangeCapsule *otherCapsule = static_cast<RangeCapsule *>(other);
     if (capsule->fn_80029118(otherCapsule)) {
-        float reach = 0.001f + (capsule->m_capsule.m_radius + otherCapsule->m_capsule.m_radius);
-        bool point = capsule->m_capsule.m_halfLength < 0.0001f;
-        bool otherPoint = otherCapsule->m_capsule.m_halfLength < 0.0001f;
+        float reach =
+            0.001f + (capsule->m_capsule.GetRadius() + otherCapsule->m_capsule.GetRadius());
+        bool point = capsule->m_capsule.GetHalfLength() < 0.0001f;
+        bool otherPoint = otherCapsule->m_capsule.GetHalfLength() < 0.0001f;
         if (point || otherPoint) {
             if (point && otherPoint) {
                 return fn_8040D180(capsule->field_0x4, otherCapsule->field_0x4) < reach * reach;

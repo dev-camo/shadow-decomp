@@ -18,6 +18,19 @@ struct UnkCapsule_80030A5C {
     UnkCapsule_80030A5C(const Fn8040Vector3 *center, const UnkRotation3 *rotation, int arg2,
                         float halfLength, float radius);
 
+    /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line
+     * copy exists, so these inline accessors are inferred from register assignment. Reading the
+     * fields through them gives the original's registers in RangeCapsule's fn_8002FF34 (f31 for
+     * both half-length loads, f30 for the root t, USA (GUPE8P) 0x8002FFF0 and 0x80030154) and
+     * leaves every other function that reads them unchanged; reading the fields directly swaps
+     * f30 and f31 there. Revisit if a name source for the capsule's members turns up. */
+    float GetHalfLength() const {
+        return m_halfLength;
+    }
+    float GetRadius() const {
+        return m_radius;
+    }
+
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ float m_halfLength;
     /* 0x10 */ float m_radius;

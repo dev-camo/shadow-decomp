@@ -1117,9 +1117,7 @@ config.libs = [
             # NonMatching: register differences in UnkSlot13 (11 of 1328 words); see the file
             # comment.
             Object(NonMatching, "Game/RangeBox.cpp", cflags=cflags_game_cpp),
-            # NonMatching: register differences in fn_8002FF34 (9 of 190 words); see the file
-            # comment.
-            Object(NonMatching, "Game/RangeCapsule.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RangeCapsule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

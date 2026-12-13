@@ -39,7 +39,7 @@ DebugDispCapsule::DebugDispCapsule(const Fn8040Vector3 *center, const UnkRotatio
     : DebugDispBase(color), m_capsule(center, rotation, 0, halfLength, radius), m_order(order) {}
 
 void DebugDispCapsule::Draw() {
-    Render(fn_800169F8(&m_capsule.m_center), m_capsule.m_halfLength, m_capsule.m_radius,
+    Render(fn_800169F8(&m_capsule.m_center), m_capsule.GetHalfLength(), m_capsule.GetRadius(),
            &m_capsule.m_rotation, m_color, m_order);
 }
 
