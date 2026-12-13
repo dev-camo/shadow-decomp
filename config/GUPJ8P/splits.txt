@@ -281,6 +281,14 @@ Game/TCsdSystem.cpp:
 	.sbss       start:0x805EE710 end:0x805EE720
 	.sdata2     start:0x805F2150 end:0x805F2168
 
+Game/TDestroyManager.cpp:
+	.text       start:0x80043724 end:0x80043C80
+	.rodata     start:0x804ABD88 end:0x804ABDA8
+	.data       start:0x8051D6B8 end:0x8051D6D8
+	.sdata      start:0x805E3E20 end:0x805E3E30
+	.sbss       start:0x805EE720 end:0x805EE728
+	.sdata2     start:0x805F2168 end:0x805F2170
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2298 end:0x805F22A0
