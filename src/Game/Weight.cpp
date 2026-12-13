@@ -112,7 +112,7 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
-        attack->field_0x1C.field_0x0 = AttackCallback(boost::bind(&Weight::OnAttack, this, _1));
+        attack->field_0x1C = AttackCallback(boost::bind(&Weight::OnAttack, this, _1));
     }
 
     /* Each probe is a local of its own block: the original releases the press probe right after

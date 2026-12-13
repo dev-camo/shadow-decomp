@@ -150,14 +150,12 @@ FallingStoneHard::FallingStoneHard(UnkGadgetOwner_800C9CD0 *owner, StonePole *po
         attack->field_0x34 = 1.0f;
         attack->field_0x38 = 4;
         attack->field_0x40 = 1;
-        attack->field_0x10.field_0x0 =
+        attack->field_0x10 =
             AttackCallback(boost::bind(&FallingStoneHard::SetPushDirection, this, _1));
-        attack->field_0x28.field_0x0 =
-            AttackCallback(boost::bind(&FallingStoneHard::OnHit, this, _1));
+        attack->field_0x28 = AttackCallback(boost::bind(&FallingStoneHard::OnHit, this, _1));
         attack->field_0x55 = 1;
         attack->field_0x3C = 0;
-        attack->field_0x1C.field_0x0 =
-            AttackCallback(boost::bind(&FallingStoneHard::OnAttack, this, _1));
+        attack->field_0x1C = AttackCallback(boost::bind(&FallingStoneHard::OnAttack, this, _1));
     }
 }
 
@@ -276,8 +274,7 @@ FallingStoneSoft::FallingStoneSoft(UnkGadgetOwner_800C9CD0 *owner, StonePole *po
     if (attack.get() != 0) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
-        attack->field_0x1C.field_0x0 =
-            AttackCallback(boost::bind(&FallingStoneSoft::OnAttack, this, _1));
+        attack->field_0x1C = AttackCallback(boost::bind(&FallingStoneSoft::OnAttack, this, _1));
     }
 }
 
@@ -575,8 +572,7 @@ void StonePole::CreateCollision() {
         if (attack.get() != 0) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 =
-                AttackCallback(boost::bind(&StonePole::OnAttack, this, _1));
+            attack->field_0x1C = AttackCallback(boost::bind(&StonePole::OnAttack, this, _1));
         }
     }
 }

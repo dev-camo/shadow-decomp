@@ -103,6 +103,12 @@ class UnkAttackCallback_8005A98C {
     void Invoke(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Removes the callback (out-of-line copy at 0x801B50E8). */
     void Clear();
+    /* Assigns callback to field_0x0 and returns *this (name/signature inferred from USA (GUPE8P)
+     * 0x80054E28). */
+    UnkAttackCallback_8005A98C &operator=(const AttackCallback &callback) {
+        field_0x0 = callback;
+        return *this;
+    }
 
     /* 0x0 */ AttackCallback field_0x0;
 };
@@ -126,9 +132,13 @@ class UnkAttackList_8005A8C0 {
     /* Allocates a node from field_0x0 or operator new and writes it to *out (name inferred). */
     void AllocateNode(UnkAttackListNode_800535A4 **out);
     /* Returns the first list node (field_0x8; name inferred). */
-    UnkAttackListNode_800535A4 *Begin();
+    UnkAttackListNode_800535A4 *Begin() {
+        return field_0x8;
+    }
     /* Returns the sentinel end node (field_0xC; name inferred). */
-    UnkAttackListNode_800535A4 *End();
+    UnkAttackListNode_800535A4 *End() {
+        return field_0xC;
+    }
 
     /* Receives a copied weak pointer for registration in this list (behaviour inferred). */
     void fn_80053340(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
@@ -163,16 +173,27 @@ class CharaColliAttack {
      * constructor, which passes three members, loads the float between the two words (USA
      * (GUPE8P) 0x8019954C). */
     void fn_80054DD0(int arg0, float arg1, int arg2, AttackCallback callback0,
-                     AttackCallback callback1);
+                     AttackCallback callback1) {
+        field_0x54 = 1;
+        field_0x38 = arg0;
+        field_0x34 = arg1;
+        field_0x40 = arg2;
+        field_0x10 = callback0;
+        field_0x28 = callback1;
+    }
     /* Sets the byte at 0x55, stores arg0 at 0x3C and assigns callback to the second callback
      * member (behaviour inferred from its body). */
     void fn_80096B64(int arg0, const AttackCallback &callback) {
         field_0x55 = 1;
         field_0x3C = arg0;
-        field_0x1C.field_0x0 = callback;
+        field_0x1C = callback;
     }
     /* Passes the attack on to the member at 0x44 (behaviour inferred). */
     void fn_800532F8(boost::weak_ptr<CharaColliAttack> attack);
+    /* Copies every entry from other's field_0x44 hit list into this attack via fn_800532F8 when
+     * other is non-expired and locks (USA (GUPE8P) 0x80054C6C; defined inline in
+     * UnkAttackList_8005A8C0.h). */
+    inline void fn_80054C6C(boost::weak_ptr<CharaColliAttack> other);
 
     /* 0x00 */ boost::weak_ptr<CharaColliBase> field_0x0;
     /* 0x08 */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
@@ -200,10 +221,6 @@ class Attack;
 }
 
 extern "C" {
-/* Copies every entry from other's field_0x44 hit list into self via fn_800532F8 when other is
- * non-expired and locks (USA (GUPE8P) 0x80054C6C; self must be non-null, unchecked). */
-void fn_80054C6C(SonicteamUSA::System::CharaColli::CharaColliAttack *self,
-                 const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &other);
 /* Sets the attack callback on attack->field_0x28 (USA (GUPE8P) 0x800778DC). attack must be
  * non-null (unchecked). */
 void fn_800778DC(Player::Attack *attack, const AttackCallback &callback);

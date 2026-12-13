@@ -62,8 +62,7 @@ bool CharaColliAttack::HasHit(boost::weak_ptr<CharaColliAttack> attack) {
     if (attack.expired()) {
         return true;
     }
-    for (UnkAttackListIterator_80054D4C it(field_0x44.Begin()); it.m_node != field_0x44.End();
-         it++) {
+    for (UnkAttackListIterator_80054D4C it(field_0x44.Begin()); it != field_0x44.End(); it++) {
         if (!(*it).expired() && (*it).lock().get() == attack.lock().get()) {
             return true;
         }

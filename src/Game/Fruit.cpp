@@ -39,10 +39,9 @@ FruitTask::FruitTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
             attack->field_0x54 = 1;
             attack->field_0x38 = 1;
             attack->field_0x34 = 1.0f;
-            attack->field_0x10.field_0x0 = AttackCallback(boost::bind(&FruitTask::OnHit, this, _1));
+            attack->field_0x10 = AttackCallback(boost::bind(&FruitTask::OnHit, this, _1));
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 =
-                AttackCallback(boost::bind(&FruitTask::OnAttack, this, _1));
+            attack->field_0x1C = AttackCallback(boost::bind(&FruitTask::OnAttack, this, _1));
         }
     }
 
@@ -190,8 +189,7 @@ bool FruitTask::SetupPart2000() {
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->field_0x54 = 0;
                 attack->field_0x55 = 1;
-                attack->field_0x1C.field_0x0 =
-                    AttackCallback(boost::bind(&FruitTask::OnAttack, this, _1));
+                attack->field_0x1C = AttackCallback(boost::bind(&FruitTask::OnAttack, this, _1));
             }
         }
 

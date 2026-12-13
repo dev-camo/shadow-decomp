@@ -109,7 +109,7 @@ Vine::Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
+            attack->field_0x1C = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
         }
         m_models[1]->fn_80161F08(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
         m_models[1]->fn_801611A4(s_seed, -1);
@@ -685,8 +685,8 @@ FireBallBlast::FireBallBlast(Task *parent, const Fn8040Vector3 *position) : Task
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(WorldSingleton::Instance(), &m_position, 0x40000, 6, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0, 1.0f);
+        fn_800C7EA8(WorldSingleton::Instance(), &m_position, 1.0f, 0x40000, 6, 0,
+                    boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
 
@@ -722,7 +722,7 @@ void FireBallBlast::Update(float dt) {
                     attack->field_0x38 = 3;
                     attack->field_0x34 = 2.0f;
                     attack->field_0x40 = 1;
-                    attack->field_0x10.field_0x0 =
+                    attack->field_0x10 =
                         AttackCallback(boost::bind(&FireBallBlast::OnAttack, this, _1));
                 }
                 m_handle->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);

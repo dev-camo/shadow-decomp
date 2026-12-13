@@ -302,8 +302,14 @@ Game/Task.cpp:
 Game/fn_800532F8.cpp:
 	.text       start:0x80053420 end:0x80053468
 
-Game/fn_80054DD0.cpp:
-	.text       start:0x80054EF8 end:0x80054F50
+Game/BulletCannonBomb.cpp:
+	.text       start:0x800545D0 end:0x800555AC
+	.ctors      start:0x804AAC90 end:0x804AAC94
+	.rodata     start:0x804AD1B0 end:0x804AD2E0
+	.data       start:0x8051EB48 end:0x8051EC30
+	.sdata      start:0x805E4AD0 end:0x805E4AE8
+	.sbss       start:0x805EF2E0 end:0x805EF2F0
+	.sdata2     start:0x805F2E28 end:0x805F2E48
 
 Game/BulletManagerTask.cpp:
 	.text       start:0x80058B2C end:0x80059220

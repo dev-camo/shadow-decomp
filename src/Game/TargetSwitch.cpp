@@ -36,8 +36,7 @@ TargetSwitch::TargetSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
-        attack->field_0x1C.field_0x0 =
-            AttackCallback(boost::bind(&TargetSwitch::OnAttack, this, _1));
+        attack->field_0x1C = AttackCallback(boost::bind(&TargetSwitch::OnAttack, this, _1));
     }
 
     m_model->fn_80160BA0("mtn");

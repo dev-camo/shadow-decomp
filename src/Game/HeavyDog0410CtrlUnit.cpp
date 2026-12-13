@@ -112,8 +112,8 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xA9));
 
     UnkWorld_80021B08 *probeWorld = WorldSingleton::Instance();
-    m_probe = fn_800C7EA8(probeWorld, &m_position, 0x80, 4, 0,
-                          boost::weak_ptr<CharInfo>(m_charInfo), &lbl_805E07A0, 0.25f);
+    m_probe = fn_800C7EA8(probeWorld, &m_position, 0.25f, 0x80, 4, 0,
+                          boost::weak_ptr<CharInfo>(m_charInfo), &lbl_805E07A0);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
@@ -123,7 +123,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
             attack->field_0x54 = 0;
             attack->field_0x3C = 1;
             attack->field_0x55 = 1;
-            attack->field_0x1C.field_0x0 = fn_80335A80();
+            attack->field_0x1C = fn_80335A80();
         }
     }
 
