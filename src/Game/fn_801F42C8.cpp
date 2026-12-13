@@ -24,11 +24,11 @@ extern "C" bool fn_801F42C8(const boost::weak_ptr<PlayerBase> &player,
         if (npc->fn_80073708()) {
             boost::shared_ptr<PlayerBase> followed = npc->fn_8007363C().lock();
             if (followed.get() != 0 &&
-                fn_8040D180(&npc->m_position, &followed->m_position) > range * range) {
+                fn_8040D180(npc->m_position, followed->m_position) > range * range) {
                 npc->field_0x224->fn_8009EBA4(InitializeArgs(4));
                 return true;
             }
-        } else if (fn_8040D180(&position, fn_80010244(fn_80009548(), 0)) > range * range) {
+        } else if (fn_8040D180(position, *fn_80010244(fn_80009548(), 0)) > range * range) {
             npc->fn_80073964();
             return true;
         }

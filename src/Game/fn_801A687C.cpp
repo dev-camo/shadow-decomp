@@ -34,14 +34,14 @@ void Unk8018A374::fn_801A69FC(const Fn8040Vector3 &position, const UnkRotation3 
 /* Tests a full position against the circle's squared-distance limit (inferred). */
 bool Unk8018A374::fn_801A69A0(const Fn8040Vector3 &position) const {
     Fn8040Vector3 point(position.x, position.y, position.z);
-    bool inside = fn_8040D180(&point, &field_0x0.field_0xC) < field_0x0.field_0x1C;
+    bool inside = fn_8040D180(point, field_0x0.field_0xC) < field_0x0.field_0x1C;
     return inside;
 }
 
 /* Tests a horizontal position against the boundary's squared-distance limit (inferred). */
 bool Unk8018A374::fn_801A6944(const Fn8040Vector3 &position) const {
     Fn8040Vector3 horizontal(position.x, 0.0f, position.z);
-    bool inside = fn_8040D180(&horizontal, &field_0x0.field_0x0) < field_0x0.field_0x1C;
+    bool inside = fn_8040D180(horizontal, field_0x0.field_0x0) < field_0x0.field_0x1C;
     return inside;
 }
 
@@ -51,7 +51,7 @@ bool Unk8018A374::fn_801A6944(const Fn8040Vector3 &position) const {
 bool Unk8018A374::fn_801A68C0(const Fn8040Vector3 &position) {
     if (fn_8000A980(position.y - field_0x20.field_0xC.y) < field_0x20.field_0x20) {
         Fn8040Vector3 horizontal(position.x, 0.0f, position.z);
-        if (fn_8040D180(&horizontal, &field_0x20.field_0x0) < field_0x20.field_0x1C) {
+        if (fn_8040D180(horizontal, field_0x20.field_0x0) < field_0x20.field_0x1C) {
             return true;
         }
     }

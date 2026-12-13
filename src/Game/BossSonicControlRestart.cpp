@@ -108,7 +108,7 @@ Fn8040Vector3 ControlRestart::SelectRestartPosition() {
     float bestDist = -1.0f;
     int bestIndex = 0;
     for (int i = 0; i < 4; ++i) {
-        float dist = fn_8040D180(&target->m_position, &s_restartPositions[i]);
+        float dist = fn_8040D180(target->m_position, s_restartPositions[i]);
         if (bestDist < dist) {
             bestDist = dist;
             bestIndex = i;

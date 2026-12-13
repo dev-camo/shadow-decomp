@@ -159,7 +159,7 @@ void LightDash::Update(float dt) {
     fn_80076CC8(m_player->field_0xA8.field_0x0, 2);
 
 #if !defined(VERSION_GUPE8P)
-    if (fn_8040D180(&m_player->m_position, &m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
+    if (fn_8040D180(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
         m_stuckTimer += dt;
         if (m_stuckTimer > 1.0f) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));

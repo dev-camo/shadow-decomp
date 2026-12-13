@@ -146,14 +146,14 @@ boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (nearest.get() != 0) {
-            float distance = fn_8040D180(position, &unit->field_0x0->m_position);
+            float distance = fn_8040D180(*position, unit->field_0x0->m_position);
             if (nearest_distance > distance) {
                 nearest = unit->field_0x0;
                 nearest_distance = distance;
             }
         } else {
             nearest = unit->field_0x0;
-            nearest_distance = fn_8040D180(position, &unit->field_0x0->m_position);
+            nearest_distance = fn_8040D180(*position, unit->field_0x0->m_position);
         }
     }
     return nearest;

@@ -109,7 +109,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
         }
     }
 
-    if (fn_8040D180(GetPosition(), &sphere->m_center) > radius * radius) {
+    if (fn_8040D180(*GetPosition(), sphere->m_center) > radius * radius) {
         return 0;
     }
 

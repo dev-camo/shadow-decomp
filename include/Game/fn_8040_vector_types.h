@@ -256,8 +256,12 @@ void fn_8040E970(UnkRotation3 *vector);
 void fn_8040E988(Fn8040Vector2 *vector);
 /* result += value (behaviour inferred). */
 void fn_8040CFF8(Fn8040Vector3 *result, const Fn8040Vector3 *value);
-/* Squared distance between two 3D vectors (behaviour inferred). */
-float fn_8040D180(const Fn8040Vector3 *a, const Fn8040Vector3 *b);
+#ifdef __cplusplus
+/* Squared distance between two 3D vectors (behaviour inferred). Both parameters are inferred as
+ * references: in fn_80020A60 the original passes a temporary directly as the second, and the first
+ * is taken to match it, as in fn_8040CF90. */
+float fn_8040D180(const Fn8040Vector3 &a, const Fn8040Vector3 &b);
+#endif
 /* The length of a - b (behaviour inferred). */
 float fn_8040D1B4(const Fn8040Vector3 *a, const Fn8040Vector3 *b);
 /* Matrix helpers of the segment in fn_8040B034.cpp. Their original names are unknown and their
