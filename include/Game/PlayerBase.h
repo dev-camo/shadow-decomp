@@ -24,6 +24,14 @@ class CharCommandUnit;
 class Target;
 class UnkPlayerOptions_800AAF64;
 
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliAttack;
+}
+} // namespace System
+} // namespace SonicteamUSA
+
 namespace Vehicle {
 class TVehicleBase;
 class UnkCharaColliMoveRecord_803334A4;
@@ -578,6 +586,10 @@ boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo)
  * (0x800B8260) gives a player whose word at 0x64 is less than 0x10 (signed compare), otherwise
  * false (behaviour from its body; the const reference is inferred). */
 bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
+/* Returns a copy of the weak pointer to the CharaColliAttack owned by object's inner state
+ * (USA (GUPE8P) 0x800959B0 -> fn_80095F54; object must be non-null, unchecked). */
+boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
+fn_800959B0(UnkObject_80095BD4 *object);
 /* Functions of the object at 0x248 of a player, which only pass on to functions of the 0x2C-byte
  * object it keeps (behaviour from their bodies; the void results are inferred). fn_80095A10
  * returns a copy of that object's weak pointer at 0x8 (fn_80095F9C); its three callers lock the
@@ -586,9 +598,12 @@ bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
 boost::weak_ptr<CharInfo> fn_80095A10(UnkObject_80095BD4 *object);
 void fn_80095A40(UnkObject_80095BD4 *object);
 void fn_80095A64(UnkObject_80095BD4 *object, const boost::weak_ptr<CharInfo> &info);
-/* Pass that 0x2C-byte object to fn_80096008 (fn_80095A88), fn_80096570 (fn_80095AD0) and
- * fn_800965A4 (fn_80095AF4) (behaviour from their bodies). */
+/* Pass that 0x2C-byte object to fn_80096008 (fn_80095A88), fn_800964BC (fn_80095AAC; increments
+ * or decrements the reference count at +0x28 when the locked attack is live, setting attack
+ * field_0x3C to 2 while positive and 0 otherwise), fn_80096570 (fn_80095AD0) and fn_800965A4
+ * (fn_80095AF4) (behaviour from their bodies; object must be non-null, unchecked). */
 void fn_80095A88(UnkObject_80095BD4 *object);
+void fn_80095AAC(UnkObject_80095BD4 *object, bool enable);
 void fn_80095AD0(UnkObject_80095BD4 *object);
 void fn_80095AF4(UnkObject_80095BD4 *object);
 }

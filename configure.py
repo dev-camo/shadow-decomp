@@ -1024,6 +1024,10 @@ config.libs = [
             Object(Matching, "Game/fn_8040CAB4.cpp"),
             Object(Matching, "Game/fn_8040C244.c"),
             Object(Matching, "Game/PlayerActingInput.cpp", cflags=cflags_game_cpp),
+            # NonMatching: all 56/56 functions match 100.00% across all three regions; order-only
+            # residual for boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900),
+            # see file comment.
+            Object(NonMatching, "Game/PlayerAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorAirAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorChaosBlast.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorChaosControl.cpp", cflags=cflags_game_cpp),

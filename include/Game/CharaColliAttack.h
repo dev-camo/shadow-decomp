@@ -183,6 +183,10 @@ class Attack;
 }
 
 extern "C" {
+/* Copies every entry from other's field_0x44 hit list into self via fn_800532F8 when other is
+ * non-expired and locks (USA (GUPE8P) 0x80054C6C; self must be non-null, unchecked). */
+void fn_80054C6C(SonicteamUSA::System::CharaColli::CharaColliAttack *self,
+                 const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &other);
 /* Sets the attack callback on attack->field_0x28 (USA (GUPE8P) 0x800778DC). attack must be
  * non-null (unchecked). */
 void fn_800778DC(Player::Attack *attack, const AttackCallback &callback);

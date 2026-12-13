@@ -6,29 +6,25 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-/* The 0x34-byte state of a Player::Attack (placeholder name). Its constructor (fn_80078898) copies
- * the player's shared pointer into its first member; its deleting destructor is fn_800787C8.
- * Declared incomplete: the functions below pass it on. */
-class UnkAttackState_80078898;
-
 namespace Player {
 
+class AttackImpl;
 class PlayerBase;
 
 /* Player::Attack (class name from RTTI, with Task as its base): the player's attack task, 0x30
- * bytes. The constructor (USA (GUPE8P) 0x80077B1C) names the task "Attack", creates the state at
+ * bytes. The constructor (USA (GUPE8P) 0x80077B1C) names the task "Attack", creates AttackImpl at
  * 0x28 from the player and stores the task in the word at 0x234 of the player that the state
  * refers to. The state's allocation is not checked and the player must be live: the registration
  * reads the player through the state. The destructor (0x80077A34) clears that word, then destroys
- * the state (fn_80077AAC, which deletes it through fn_80077AF8). The scoped_ptr makes the class
- * non-copyable. The word at 0x2C is not recovered, and the virtual functions other than the
- * destructor (the Update override at 0x80077A10 among them) are not declared. */
+ * the state through scoped_ptr<AttackImpl>. The scoped_ptr makes the class non-copyable. The word
+ * at 0x2C is not recovered. */
 class Attack : public Task {
   public:
     Attack(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~Attack();
+    virtual void Update(float dt);
 
-    /* 0x28 */ boost::scoped_ptr<UnkAttackState_80078898> field_0x28;
+    /* 0x28 */ boost::scoped_ptr<AttackImpl> field_0x28;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
 };
 CHECK_SIZEOF(Attack, 0x30);
