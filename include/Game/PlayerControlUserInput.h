@@ -22,7 +22,8 @@ namespace Control {
 /* Player::Control::UserInput (class name from RTTI, with Player::Control::ControlBase as its only
  * base): the player-input control with id 0, 0x1C bytes. Reads controller state, builds button
  * commands (and HUD prompt icons), and dispatches commands to the player or nearby interactables.
- * Member and helper names other than Update/Create/s_name are inferred or placeholders. */
+ * Member and helper names (including s_name) other than Update and Create are inferred or
+ * placeholders. */
 class UserInput : public ControlBase {
   public:
     struct CommandPair {
@@ -51,8 +52,9 @@ class UserInput : public ControlBase {
   private:
     /* Clears the Y-button HUD prompt slot via fn_8016EEF0 when the player's HUD entry exists. */
     void fn_8009FA44();
-    /* Maps the four button CommandPairs to HUD prompt icon indices and updates the player's HUD
-     * entry (and vehicle type when cmdB holds a GetOnVehicleCommand). */
+    /* Maps cmdX, cmdB, and cmdY to HUD prompt icon indices and updates the player's HUD entry
+     * (and vehicle type when cmdB holds a GetOnVehicleCommand). cmdA is unused and the A slot is
+     * always set to 0 via fn_8016EF00. */
     void fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA, const CommandPair *cmdB,
                      const CommandPair *cmdY);
     /* Populates cmdX/cmdA/cmdB/cmdY and targetA/targetB based on player state, nearby targets,

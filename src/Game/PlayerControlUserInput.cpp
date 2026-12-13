@@ -19,6 +19,7 @@
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80079808.h"
+#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_800979E8.h"
@@ -29,14 +30,6 @@
 #include "boost/weak_ptr.hpp"
 
 namespace {
-
-/* Matching workaround: non-constant inline initializer produces the .sbss float and
- * __sinit_PlayerControlUserInput_cpp / .ctors entry (USA (GUPE8P) 0x805EE560 / 0x800A25D4 /
- * 0x804A9CE4). A plain float constant folds into .sdata2 and drops the .ctors entry. Revisit
- * when the original unit-conversion helper or macro is identified. */
-inline float InitFloat(float v) {
-    return v;
-}
 
 inline Fn8040Vector3 ScaleVec(const Fn8040Vector3 &v, float s) {
     return fn_8040CDA8(&v, s);
@@ -50,8 +43,8 @@ inline Fn8040Vector3 AddVec(const Fn8040Vector3 &a, const Fn8040Vector3 &b) {
     return fn_8040CDD0(&a, &b);
 }
 
-/* LightDash target search range (5.0 m = 50.0 units; name inferred). */
-static const float s_lightDashDistance = InitFloat(50.0f);
+/* LightDash target search range (50.0f; name inferred). */
+static const float s_lightDashDistance = UnkStartupFloat_800E2570(50.0f).value;
 
 } // namespace
 
@@ -165,6 +158,8 @@ void UserInput::Update(float dt) {
             if (targetB != m_player) {
                 consumed = true;
 #if !defined(VERSION_GUPE8P)
+                /* Japan (GUPJ8P) and PAL (GUPP8P) only: when the B command sent to another
+                 * character has type 0xD, call fn_800792D4 with 0.25f. */
                 if (cmdB.press->m_type == 0xD) {
                     fn_800792D4(m_player.get(), 0.25f);
                 }
@@ -256,6 +251,8 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     UnkSegment_80020A20 seg(m_player->m_position, targetPos);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
     float hitDist = fn_800979E8(m_player, 0, 0, &hitColli, 0, 0, &seg, 0, 0x1A93, 0x40000, 2);
+    /* Original bytes compare the hit value from fn_800979E8 directly against the squared distance
+     * from fn_8040D180. */
     if (hitDist <= 0.0f || hitDist >= distSq - 1.0f) {
         return true;
     }
@@ -281,6 +278,8 @@ bool UserInput::fn_800A14E4(const Fn8040Vector3 &moveDir) {
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
             UnkSegment_80020A20 seg(m_player->m_position, targetPos);
             float hitDist = fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2);
+            /* Original bytes compare the hit value from fn_800979A0 directly against the squared
+             * distance from fn_8040D180. */
             if (hitDist <= 0.0f || hitDist >= distSq - 1.0f) {
                 return true;
             }
