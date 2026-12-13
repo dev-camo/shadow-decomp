@@ -87,12 +87,22 @@ CHECK_SIZEOF(UnkEffectParticleData120, 0x18);
 
 /* Accessed variant prefixes, not complete serialized record sizes. Unknown arrays represent
  * uninterpreted encoded storage; automatic alignment gaps are left to the compiler. */
+/* A texture reference in an effect file (placeholder name). The RW3 particles look the texture
+ * up by name; EffectParticleUSA and EffectParticle3DUSA first load the dictionary named after it
+ * (with ".txd" appended, into a 0x24-byte buffer). The 0x20-byte name lengths are inferred from
+ * the 0x20 offset of the dictionary name and that buffer size. */
+struct UnkEffectTextureName {
+    /* 0x00 */ char name[0x20];
+    /* 0x20 */ char dictionary[0x20];
+};
+CHECK_OFFSETOF(UnkEffectTextureName, dictionary, 0x20);
+
 struct UnkEffectElementData2 : UnkEffectElementData {
     /* 0x2C */ UnkEffectParticleData124 particle;
     /* 0x4C */ unsigned int field_0x4C;
     /* 0x50 */ int field_0x50;
     /* 0x54 */ unsigned char field_0x54[4];
-    /* 0x58 */ const char *field_0x58;
+    /* 0x58 */ const UnkEffectTextureName *field_0x58;
     /* 0x5C */ UnkEffectParticleData120 emitter;
 };
 CHECK_SIZEOF(UnkEffectElementData2, 0x74);
@@ -129,10 +139,11 @@ CHECK_SIZEOF(UnkEffectElementData4, 0x44);
 struct UnkEffectElementData5 : UnkEffectElementData {
     /* 0x2C */ UnkEffectParticleData124 particle;
     /* 0x4C */ unsigned int field_0x4C;
-    /* 0x50 */ unsigned char field_0x50[4];
+    /* 0x50 */ int field_0x50; /* Read signed by EffectParticle3DUSA's constructor. */
     /* 0x54 */ unsigned char field_0x54[4];
-    /* 0x58 */ void *field_0x58;
-    /* 0x5C */ void *field_0x5C;
+    /* 0x58 */ const UnkEffectTextureName *field_0x58;
+    /* Model name: EffectParticle3DUSA's constructor appends ".dff" to it. */
+    /* 0x5C */ const char *field_0x5C;
     /* 0x60 */ UnkEffectParticleData120 emitter;
 };
 CHECK_SIZEOF(UnkEffectElementData5, 0x78);

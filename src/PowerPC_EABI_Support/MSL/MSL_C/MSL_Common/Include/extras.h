@@ -10,6 +10,8 @@ extern "C" {
 int strnicmp(const char *str1, const char *str2, int n);
 int stricmp(const char *str1, const char *str2);
 size_t wcslen(const wchar_t *s);
+/* Converts string to upper case in place and returns it (original name unknown). */
+char *fn_803B1F68(char *string);
 
 #ifdef __cplusplus
 }

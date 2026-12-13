@@ -13,11 +13,6 @@
 #include <cstdio>
 #include <cstring>
 
-extern "C" {
-/* MSL extras uppercase helper (USA (GUPE8P) 0x803B1F68; no header declares it yet). */
-char *fn_803B1F68(char *str);
-}
-
 namespace Effect {
 namespace PJS {
 

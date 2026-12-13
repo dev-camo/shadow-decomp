@@ -11,14 +11,6 @@
 namespace Effect {
 namespace RW3 {
 
-/* Per-particle render storage, inferred from the vertex and clump operations. */
-struct UnkEffectParticle3DRW3Data {
-    /* 0x00 */ RwIm3DVertex vertices[4];
-    /* 0x90 */ RpClump *clump;
-    /* 0x94 */ unsigned char inWorld;
-};
-CHECK_SIZEOF(UnkEffectParticle3DRW3Data, 0x98);
-
 EffectParticleRW3::EffectParticleRW3(const System::UnkEffectElementData2 *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectParticle(definition, info, manager), m_atomic(0), m_frame(0), field_0x144(0) {
@@ -79,7 +71,7 @@ EffectParticleRW3::EffectParticleRW3(const System::UnkEffectElementData2 *defini
     if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {
         EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
         if (rwInfo != 0 && rwInfo->field_0x8 != 0) {
-            RwTexture *texture = fn_8048CFFC(rwInfo->field_0x8, definition->field_0x58);
+            RwTexture *texture = fn_8048CFFC(rwInfo->field_0x8, definition->field_0x58->name);
             if (texture != 0) {
                 fn_8045B270(m_atomic->geometry->matList.materials[0], texture);
             }
