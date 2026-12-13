@@ -30,7 +30,7 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@v6
 
-    # Only the dev group: clang-format, cppcheck, black, flake8 and cpplint,
+    # Only the dev group: clang-format, cppcheck, black and flake8,
     # at the versions pinned in uv.lock.
     - name: Set up Python environment
       run: uv sync --locked --only-group dev

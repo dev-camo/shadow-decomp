@@ -7,8 +7,6 @@ The C/C++ sources are checked by two tools:
 
 `uv sync --locked` installs both into `.venv`, at the versions pinned in `uv.lock`. [`tools/lint.py`](/tools/lint.py) runs them. The [Lint workflow](/.github/workflows/lint.yml) runs the same script on every pull request.
 
-[`tools/style.py`](/tools/style.py) runs clang-format with cpplint instead of cppcheck.
-
 - [Running the checks](#running-the-checks)
 - [Style](#style)
 - [Code clang-format must not touch](#code-clang-format-must-not-touch)
