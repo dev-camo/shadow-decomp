@@ -3179,16 +3179,7 @@ config.libs = [
             # builds use the original object.
             Object(NonMatching, "Game/PlayerController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800A82C8.cpp", cflags=cflags_game_cpp),
-            # In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), fn_800A871C differs in three of
-            # its 26 instruction words: the original adds the scaled index to the singleton
-            # pointer and loads at displacement 0x11C (add, lwz), where this build adds 0x11C to
-            # the scaled index and uses an indexed load (addi, lwzx), with the scaled index in r4
-            # instead of r0. The other three functions are identical, compared with relocation
-            # fields masked. The data bytes are identical apart from the trailing alignment
-            # padding that the original's .sdata and .sdata2 extents include, and the compiled
-            # .sdata2 is writable where the original's is read-only. Normal builds use the
-            # original object.
-            Object(NonMatching, "Game/fn_800A85B0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800A85B0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),

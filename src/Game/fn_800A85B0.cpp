@@ -21,11 +21,13 @@ UnkObject_80079F8C::UnkObject_80079F8C()
 
 UnkObject_80079F8C::~UnkObject_80079F8C() {}
 
+/* index must be 0 or 1. Only the resulting entry number is range-checked. */
 void UnkObject_80079F8C::fn_800A871C(int index) {
-    field_0x14 = fn_80051734()->field_0x11C[index];
-    u32 entry = field_0x14;
-    if (entry < 2) {
-        field_0x10 = fn_8040DB6C(fn_80009208()->m_entries, entry);
+    const UnkObject_80051734 *mapping = fn_80051734();
+    field_0x14 = mapping->field_0x11C[index];
+
+    if (field_0x14 < 2) {
+        field_0x10 = fn_8040DB6C(fn_80009208()->m_entries, field_0x14);
     } else {
         field_0x10 = 0;
     }
