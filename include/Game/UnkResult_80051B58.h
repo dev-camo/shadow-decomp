@@ -28,6 +28,12 @@ class UnkResult_80051B58 {
     /* Zero-initialises the three vectors, field_0x2C, field_0x30 and field_0x35, and stores hit in
      * field_0x34 (parameter name and bool type inferred from USA (GUPE8P) 0x80051B58). */
     UnkResult_80051B58(bool hit);
+    /* Initialises the three vectors from pos, normal and dir, zeroes field_0x2C, field_0x30 and
+     * field_0x35, and stores hit in field_0x34 (inferred from USA (GUPE8P) 0x80057428). */
+    UnkResult_80051B58(bool hit, const Fn8040Vector3 &pos, const Fn8040Vector3 &normal,
+                       const Fn8040Vector3 &dir)
+        : field_0x0(pos), field_0xC(normal), field_0x18(dir), field_0x2C(0), field_0x30(0),
+          field_0x34(hit), field_0x35(0) {}
 
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;

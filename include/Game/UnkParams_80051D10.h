@@ -119,9 +119,9 @@ CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);
 
 /* The Weapon::AirBolt::AirBolt shots go through lbl_8051DD8C, the ArkCannon gadget's shots
  * through lbl_8051DDC8, and the EggLastMech boss's through lbl_8051DDDC. */
-extern UnkFactory_8051DDC8 lbl_8051DD8C;
-extern UnkFactory_8051DDC8 lbl_8051DDC8;
-extern UnkFactory_8051DDC8 lbl_8051DDDC;
+extern const UnkFactory_8051DDC8 lbl_8051DD8C;
+extern const UnkFactory_8051DDC8 lbl_8051DDC8;
+extern const UnkFactory_8051DDC8 lbl_8051DDDC;
 
 extern "C" {
 /* Passes params to the function at 0x8 of the 0x14-byte record that the pointer at index kind of
