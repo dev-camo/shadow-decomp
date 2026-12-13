@@ -1113,8 +1113,8 @@ config.libs = [
             # regions; UnkSlot21's three bit bytes sit at the start of .sdata2 instead of after
             # the two float literals (see the file comment). Normal builds link the original.
             Object(NonMatching, "Game/RangeBase.cpp", cflags=cflags_game_cpp),
-            # NonMatching: register differences in UnkSlot13 (11 of 1328 words) and in the file's
-            # box-against-box test (4 words, one of them an extra copy); see the file comment.
+            # NonMatching: register differences in UnkSlot13 (11 of 1328 words); see the file
+            # comment.
             Object(NonMatching, "Game/RangeBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),

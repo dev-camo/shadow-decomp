@@ -6,15 +6,11 @@
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first.
  *
- * NonMatching (all three regions): every function matches except register differences in two.
- * - UnkSlot13 (USA 0x8002B830), 11 of 1328 words: in the x expansion of fn_8002B2BC inside the
- *   "near an edge or a corner" block, the original loads the coordinate before the limit and keeps
- *   the result in f3, where this build loads the limit first and uses f0 (7 words); and the corner
- *   index is in r27 in the original, r28 here (4 words).
- * - TestBox (USA 0x80029ED0), 4 words: the first extent is in f31 in the original, f30 here
- *   (2 words), and this build copies the first fn_8040CF90 result through f0 before moving it to
- *   f30, where the original moves it directly (1 changed and 1 extra word, so the function is 4
- *   bytes longer and everything after it in the unit shifts). */
+ * NonMatching (all three regions): every function matches except register differences in
+ * UnkSlot13 (USA 0x8002B830), 11 of 1328 words: in the x expansion of fn_8002B2BC inside the "near
+ * an edge or a corner" block, the original loads the coordinate before the limit and keeps the
+ * result in f3, where this build loads the limit first and uses f0 (7 words); and the corner index
+ * is in r27 in the original, r28 here (4 words). */
 
 #include "Game/RangeBox.h"
 
@@ -938,99 +934,98 @@ bool TestBox(RangeBase *range, RangeBase *other) {
          * fn_8002988C turns out to return a reference or a different type. */
         Fn8040Vector3 a = Fn8040Vector3(box->fn_8002988C());
         Fn8040Vector3 b = Fn8040Vector3(otherBox->fn_8002988C());
-        float extent;
         float distance;
 
-        extent = 0.001f + (a.x + b.x * fn_8000A980(axisX.x) + b.y * fn_8000A980(axisY.x) +
-                           b.z * fn_8000A980(axisZ.x));
-        if (fn_8000A980(offset.x) > extent) {
+        if (fn_8000A980(offset.x) >
+            0.001f + (a.x + b.x * fn_8000A980(axisX.x) + b.y * fn_8000A980(axisY.x) +
+                      b.z * fn_8000A980(axisZ.x))) {
             return false;
         }
 
-        extent = 0.001f + (a.y + b.x * fn_8000A980(axisX.y) + b.y * fn_8000A980(axisY.y) +
-                           b.z * fn_8000A980(axisZ.y));
-        if (fn_8000A980(offset.y) > extent) {
+        if (fn_8000A980(offset.y) >
+            0.001f + (a.y + b.x * fn_8000A980(axisX.y) + b.y * fn_8000A980(axisY.y) +
+                      b.z * fn_8000A980(axisZ.y))) {
             return false;
         }
 
-        extent = 0.001f + (a.z + b.x * fn_8000A980(axisX.z) + b.y * fn_8000A980(axisY.z) +
-                           b.z * fn_8000A980(axisZ.z));
-        if (fn_8000A980(offset.z) > extent) {
+        if (fn_8000A980(offset.z) >
+            0.001f + (a.z + b.x * fn_8000A980(axisX.z) + b.y * fn_8000A980(axisY.z) +
+                      b.z * fn_8000A980(axisZ.z))) {
             return false;
         }
 
-        distance = fn_8040CF90(offset, axisX);
-        extent = 0.001f + (b.x + a.x * fn_8000A980(axisX.x) + a.y * fn_8000A980(axisX.y) +
-                           a.z * fn_8000A980(axisX.z));
-        if (fn_8000A980(distance) > extent) {
+        distance = Dot(offset, axisX);
+        if (fn_8000A980(distance) >
+            0.001f + (b.x + a.x * fn_8000A980(axisX.x) + a.y * fn_8000A980(axisX.y) +
+                      a.z * fn_8000A980(axisX.z))) {
             return false;
         }
 
-        distance = fn_8040CF90(offset, axisY);
-        extent = 0.001f + (b.y + a.x * fn_8000A980(axisY.x) + a.y * fn_8000A980(axisY.y) +
-                           a.z * fn_8000A980(axisY.z));
-        if (fn_8000A980(distance) > extent) {
+        distance = Dot(offset, axisY);
+        if (fn_8000A980(distance) >
+            0.001f + (b.y + a.x * fn_8000A980(axisY.x) + a.y * fn_8000A980(axisY.y) +
+                      a.z * fn_8000A980(axisY.z))) {
             return false;
         }
 
-        distance = fn_8040CF90(offset, axisZ);
-        extent = 0.001f + (b.z + a.x * fn_8000A980(axisZ.x) + a.y * fn_8000A980(axisZ.y) +
-                           a.z * fn_8000A980(axisZ.z));
-        if (fn_8000A980(distance) > extent) {
+        distance = Dot(offset, axisZ);
+        if (fn_8000A980(distance) >
+            0.001f + (b.z + a.x * fn_8000A980(axisZ.x) + a.y * fn_8000A980(axisZ.y) +
+                      a.z * fn_8000A980(axisZ.z))) {
             return false;
         }
 
-        extent = 0.001f + (a.y * fn_8000A980(axisX.z) + a.z * fn_8000A980(axisX.y) +
-                           b.y * fn_8000A980(axisZ.x) + b.z * fn_8000A980(axisY.x));
-        if (fn_8000A980(-offset.y * axisX.z + offset.z * axisX.y) > extent) {
+        if (fn_8000A980(-offset.y * axisX.z + offset.z * axisX.y) >
+            0.001f + (a.y * fn_8000A980(axisX.z) + a.z * fn_8000A980(axisX.y) +
+                      b.y * fn_8000A980(axisZ.x) + b.z * fn_8000A980(axisY.x))) {
             return false;
         }
 
-        extent = 0.001f + (a.y * fn_8000A980(axisY.z) + a.z * fn_8000A980(axisY.y) +
-                           b.z * fn_8000A980(axisX.x) + b.x * fn_8000A980(axisZ.x));
-        if (fn_8000A980(-offset.y * axisY.z + offset.z * axisY.y) > extent) {
+        if (fn_8000A980(-offset.y * axisY.z + offset.z * axisY.y) >
+            0.001f + (a.y * fn_8000A980(axisY.z) + a.z * fn_8000A980(axisY.y) +
+                      b.z * fn_8000A980(axisX.x) + b.x * fn_8000A980(axisZ.x))) {
             return false;
         }
 
-        extent = 0.001f + (a.y * fn_8000A980(axisZ.z) + a.z * fn_8000A980(axisZ.y) +
-                           b.x * fn_8000A980(axisY.x) + b.y * fn_8000A980(axisX.x));
-        if (fn_8000A980(-offset.y * axisZ.z + offset.z * axisZ.y) > extent) {
+        if (fn_8000A980(-offset.y * axisZ.z + offset.z * axisZ.y) >
+            0.001f + (a.y * fn_8000A980(axisZ.z) + a.z * fn_8000A980(axisZ.y) +
+                      b.x * fn_8000A980(axisY.x) + b.y * fn_8000A980(axisX.x))) {
             return false;
         }
 
-        extent = 0.001f + (a.z * fn_8000A980(axisX.x) + a.x * fn_8000A980(axisX.z) +
-                           b.y * fn_8000A980(axisZ.y) + b.z * fn_8000A980(axisY.y));
-        if (fn_8000A980(-offset.z * axisX.x + offset.x * axisX.z) > extent) {
+        if (fn_8000A980(-offset.z * axisX.x + offset.x * axisX.z) >
+            0.001f + (a.z * fn_8000A980(axisX.x) + a.x * fn_8000A980(axisX.z) +
+                      b.y * fn_8000A980(axisZ.y) + b.z * fn_8000A980(axisY.y))) {
             return false;
         }
 
-        extent = 0.001f + (a.z * fn_8000A980(axisY.x) + a.x * fn_8000A980(axisY.z) +
-                           b.z * fn_8000A980(axisX.y) + b.x * fn_8000A980(axisZ.y));
-        if (fn_8000A980(-offset.z * axisY.x + offset.x * axisY.z) > extent) {
+        if (fn_8000A980(-offset.z * axisY.x + offset.x * axisY.z) >
+            0.001f + (a.z * fn_8000A980(axisY.x) + a.x * fn_8000A980(axisY.z) +
+                      b.z * fn_8000A980(axisX.y) + b.x * fn_8000A980(axisZ.y))) {
             return false;
         }
 
-        extent = 0.001f + (a.z * fn_8000A980(axisZ.x) + a.x * fn_8000A980(axisZ.z) +
-                           b.x * fn_8000A980(axisY.y) + b.y * fn_8000A980(axisX.y));
-        if (fn_8000A980(-offset.z * axisZ.x + offset.x * axisZ.z) > extent) {
+        if (fn_8000A980(-offset.z * axisZ.x + offset.x * axisZ.z) >
+            0.001f + (a.z * fn_8000A980(axisZ.x) + a.x * fn_8000A980(axisZ.z) +
+                      b.x * fn_8000A980(axisY.y) + b.y * fn_8000A980(axisX.y))) {
             return false;
         }
 
-        extent = 0.001f + (a.x * fn_8000A980(axisX.y) + a.y * fn_8000A980(axisX.x) +
-                           b.y * fn_8000A980(axisZ.z) + b.z * fn_8000A980(axisY.z));
-        if (fn_8000A980(-offset.x * axisX.y + offset.y * axisX.x) > extent) {
+        if (fn_8000A980(-offset.x * axisX.y + offset.y * axisX.x) >
+            0.001f + (a.x * fn_8000A980(axisX.y) + a.y * fn_8000A980(axisX.x) +
+                      b.y * fn_8000A980(axisZ.z) + b.z * fn_8000A980(axisY.z))) {
             return false;
         }
 
-        extent = 0.001f + (a.x * fn_8000A980(axisY.y) + a.y * fn_8000A980(axisY.x) +
-                           b.z * fn_8000A980(axisX.z) + b.x * fn_8000A980(axisZ.z));
-        if (fn_8000A980(-offset.x * axisY.y + offset.y * axisY.x) > extent) {
+        if (fn_8000A980(-offset.x * axisY.y + offset.y * axisY.x) >
+            0.001f + (a.x * fn_8000A980(axisY.y) + a.y * fn_8000A980(axisY.x) +
+                      b.z * fn_8000A980(axisX.z) + b.x * fn_8000A980(axisZ.z))) {
             return false;
         }
 
-        extent = 0.001f + (a.x * fn_8000A980(axisZ.y) + a.y * fn_8000A980(axisZ.x) +
-                           b.x * fn_8000A980(axisY.z) + b.y * fn_8000A980(axisX.z));
-        return !(fn_8000A980(-offset.x * axisZ.y + offset.y * axisZ.x) > extent);
+        return !(fn_8000A980(-offset.x * axisZ.y + offset.y * axisZ.x) >
+                 0.001f + (a.x * fn_8000A980(axisZ.y) + a.y * fn_8000A980(axisZ.x) +
+                           b.x * fn_8000A980(axisY.z) + b.y * fn_8000A980(axisX.z)));
     }
     return false;
 }
