@@ -124,9 +124,12 @@ Game/fn_8001E858.cpp:
 	.sdata      start:0x805E3550 end:0x805E3560
 	.sdata2     start:0x805F1908 end:0x805F1928
 
-Game/fn_80027D5C.cpp:
-	.text       start:0x80027D5C end:0x80027DC4
-	.sdata2     start:0x805F1984 end:0x805F1990
+Game/EffectObjectUSA.cpp:
+	.text       start:0x80027A4C end:0x80027DC4
+	.rodata     start:0x804AAAF0 end:0x804AABD8
+	.data       start:0x8051C8A0 end:0x8051C900
+	.sdata      start:0x805E35D8 end:0x805E3608
+	.sdata2     start:0x805F1968 end:0x805F1990
 
 Game/EffectParticleUSA.cpp:
 	.text       start:0x80027DC4 end:0x80028548
