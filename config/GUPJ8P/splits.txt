@@ -236,6 +236,12 @@ Game/TMovieManager.cpp:
 	.sbss       start:0x805EE6A8 end:0x805EE6D0
 	.sdata2     start:0x805F2070 end:0x805F20A0
 
+Game/CharaColliBase.cpp:
+	.text       start:0x80037380 end:0x80037A04
+	.rodata     start:0x804AB828 end:0x804AB860
+	.data       start:0x8051D490 end:0x8051D518
+	.sdata      start:0x805E3D50 end:0x805E3D58
+
 Game/fn_8003B9E8.cpp:
 	.text       start:0x8003BA10 end:0x8003BB04
 

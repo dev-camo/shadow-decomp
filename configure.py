@@ -1138,6 +1138,7 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-inline auto"],
             ),
+            Object(Matching, "Game/CharaColliBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

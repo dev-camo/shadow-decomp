@@ -27,7 +27,14 @@ namespace CharaColli {
  * slots that the vtable leaves null are pure. Slot names are inferred where a comment says so;
  * the UnkSlot placeholders are not understood. The parameter and return types of the non-pure
  * slots and of slots 8 and 9 follow their base or derived implementations and callers; the other
- * pure slots' signatures are not known unless a comment gives them. */
+ * pure slots' signatures are not known unless a comment gives them.
+ *
+ * A selector picks a range by its field_0x20 (u32); -2 stands for the first range and -1 for all of
+ * them. The selector type u32 is inferred: this class compares selectors with -2 as unsigned words
+ * (addis and cmplwi, for example at USA (GUPE8P) 0x8003736C) and CharaColliGeneral compares them
+ * with -1 the same way (0x800C3360), while CharaColliGeneral's UnkSlot20 compares its int arg1 with
+ * -1 as a signed word (cmpwi, 0x800C3468). An int compared with an unsigned constant would also
+ * give the unsigned compare. */
 class CharaColliBase {
   public:
     /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call
@@ -47,13 +54,13 @@ class CharaColliBase {
      * the same for a selector of -1. For another selector it takes the range that slot 9 returns;
      * when that range's word at 0x20 equals selector and its byte at 0x19 is clear, it clears the
      * byte at 0x2B, sets the range's byte at 0x19 and calls slot 31. */
-    virtual void UnkSlot1(int selector);
+    virtual void UnkSlot1(u32 selector);
     /* Copies the byte at 0x2A to 0x2B and clears 0x2A (0x800378E8, which ignores selector).
      * CharaColliGeneral's implementation (0x800C32B0) does the same for a selector of -1. For
      * another selector it takes the range that slot 9 returns; when that range's word at 0x20
      * equals selector and its byte at 0x19 is set, it clears the byte at 0x2B and the range's byte
      * at 0x19 and calls slot 31. */
-    virtual void UnkSlot2(int selector);
+    virtual void UnkSlot2(u32 selector);
     /* A pointer to the probe's position (name and behaviour inferred from the CityLaser gadget,
      * which subtracts the nearest point of a segment from the vector it points to). */
     virtual const Fn8040Vector3 *GetPosition() = 0;
@@ -63,10 +70,10 @@ class CharaColliBase {
      * slot 9 returns (its vtable offset 0x18) and returns the range's word at 0x14, or -1 when
      * there is no such range (0x800375AC). The ranges store a float through each non-null pointer
      * (RangeBox at 0x8002B394; RangeSphere at 0x800352D8 through the first). */
-    virtual int UnkSlot5(float *out0, float *out1, float *out2, int selector);
+    virtual int UnkSlot5(float *out0, float *out1, float *out2, u32 selector);
     /* Returns the vector that the selected range's function at vtable offset 0xC returns, or the
      * vector at 0x805E07A0 when there is no such range (0x80037418). */
-    virtual Fn8040Vector3 UnkSlot6(int selector);
+    virtual Fn8040Vector3 UnkSlot6(u32 selector);
     /* Returns 0 in this class and in CharaColliBaseCharInfo. Defined in the class: its kept copy
      * (0x80028F5C) follows RangeBase::fn_80028ECC, the first function in the link that calls it,
      * which is where this compiler places the copy of an inline function that a function
@@ -79,7 +86,7 @@ class CharaColliBase {
      * selector -2. Derived implementations (for example 0x800C07E8) return a range they hold. */
     virtual Range::RangeBase *UnkSlot8(int index) = 0;
     /* The range for selector, or 0 when there is none. */
-    virtual Range::RangeBase *UnkSlot9(int selector) = 0;
+    virtual Range::RangeBase *UnkSlot9(u32 selector) = 0;
     /* Returns the word that UnkSlot20 stores (0x800C0808 returns the word at 0x1C of the object
      * at 0x5C, where 0x800C0890 stores UnkSlot20's arg0). The Door gadgets pass 0 and hand the
      * result back to UnkSlot20 with bit 0x100 set or cleared; FootingMovable passes each range
@@ -88,7 +95,7 @@ class CharaColliBase {
     virtual int UnkSlot10(int arg0) = 0;
     /* CharaColliBody returns its range's flags when the range's word at 0x20 equals selector,
      * otherwise 0 (0x800C0814). */
-    virtual int UnkSlot11(int selector) = 0;
+    virtual int UnkSlot11(u32 selector) = 0;
     /* Returns the float at 0x8 (0x80037358). */
     virtual float UnkSlot12();
     /* Moves the probe to position (behaviour inferred). */
@@ -104,14 +111,14 @@ class CharaColliBase {
      * are inferred). */
     virtual void UnkSlot15(const Fn8040Vector3 *vector) = 0;
     /* Sets the probe's size (name inferred): TornadoCollision passes its radius as x and 0.0f as
-     * y and z, GravityChangeCollision the three half extents of its box. Both pass -2 as arg1,
-     * which 0x800374D0 uses as the range selector of slots 8 and 9. */
-    virtual void SetSize(float x, int arg1, float y, float z);
+     * y and z, GravityChangeCollision the three half extents of its box. Both pass -2 as the
+     * selector (0x800374D0). */
+    virtual void SetSize(float x, u32 selector, float y, float z);
     /* The base implementation (0x80037360) passes vector to the object that slot 8 (for a
      * selector of -2) or slot 9 (otherwise, given the selector) returns, then calls slot 31 and
      * sets the byte at 0x29 to 1 (behaviour inferred; the meaning of vector and selector is not
      * understood). */
-    virtual void UnkSlot17(const Fn8040Vector3 *vector, int selector);
+    virtual void UnkSlot17(const Fn8040Vector3 *vector, u32 selector);
     /* CharaColliBody returns slot 8's range for index 0 (0x800C0A20) and ignores color, which
      * LightColli passes (USA (GUPE8P) 0x801EF258). */
     virtual Range::RangeBase *UnkSlot18(const UnkDebugColor_802E0E84 &color) = 0;
@@ -130,7 +137,7 @@ class CharaColliBase {
     virtual void UnkSlot20(int arg0, int arg1) = 0;
     /* CharaColliBody stores arg0 as its range's flags when the range's word at 0x20 equals
      * selector (0x800C089C). */
-    virtual void UnkSlot21(int arg0, int selector) = 0;
+    virtual void UnkSlot21(int arg0, u32 selector) = 0;
     /* Tests against a segment (slots 22 and 23), a sphere (24) and a sphere moved along motion
      * (25). CharaColliBody's implementations (0x800C11B8, 0x800C1044, 0x800C0ECC, 0x800C0D20)
      * return null when a non-null predicate rejects the filter record built for their range or

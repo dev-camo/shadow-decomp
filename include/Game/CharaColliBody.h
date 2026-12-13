@@ -38,16 +38,16 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     virtual const UnkRotation3 *UnkSlot4();
     virtual int UnkSlot7();
     virtual Range::RangeBase *UnkSlot8(int index);
-    virtual Range::RangeBase *UnkSlot9(int selector);
+    virtual Range::RangeBase *UnkSlot9(u32 selector);
     virtual int UnkSlot10(int arg0);
-    virtual int UnkSlot11(int selector);
+    virtual int UnkSlot11(u32 selector);
     virtual void SetPosition(const Fn8040Vector3 *position);
     virtual void SetRotation(const UnkRotation3 &rotation);
     virtual void UnkSlot15(const Fn8040Vector3 *vector);
     virtual Range::RangeBase *UnkSlot18(const UnkDebugColor_802E0E84 &color);
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
     virtual void UnkSlot20(int arg0, int arg1);
-    virtual void UnkSlot21(int arg0, int selector);
+    virtual void UnkSlot21(int arg0, u32 selector);
     virtual Range::RangeBase *UnkSlot22(const UnkSegment_80020A20 *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
