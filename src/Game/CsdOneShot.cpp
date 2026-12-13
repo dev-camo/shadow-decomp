@@ -36,7 +36,7 @@ class CsdOneShot : public Task {
      *
      * Async-load ordering and rejection: StartLoad() fills a file-scope UnkFileRequest_80045044
      * with raw `this` in userData and calls fn_80045044 before setting m_state = 2 and calling
-     * fn_8025D1C4 (requires fn_8003F8D4() and fn_800371D8() non-null).
+     * fn_8025D1C4 (requires TCsdSystem::Instance() and fn_800371D8() non-null).
      * fn_80045044 copies the request into its queue, so the shared request must stay undisturbed
      * through that copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise
      * m_state = 2 and fn_8025D1C4 would overwrite the callback's state and unregister), and the
@@ -79,7 +79,7 @@ CHECK_SIZEOF(CsdOneShot, 0x138);
 static UnkFileRequest_80045044 s_fileRequest; /* name inferred; USA 0x80585898 */
 
 CsdOneShot *fn_8035367C(const char *file, const char *scene, const char *motion) {
-    const char *path = fn_800423B8(fn_8003F8D4(), file, 0);
+    const char *path = TCsdSystem::Instance()->fn_800423B8(file, 0);
     UnkFileManager_800371D8 *mgr = fn_800371D8();
     if (mgr->field_0x4(path)) {
         return new CsdOneShot(fn_801EB304(fn_8001C4F8(), 3), file, scene, motion);
@@ -125,7 +125,7 @@ void CsdOneShot::OnDraw(RednerDrawArgs &) {
 }
 
 void CsdOneShot::StartLoad() {
-    s_fileRequest.path = fn_800423B8(fn_8003F8D4(), m_fileName, 0);
+    s_fileRequest.path = TCsdSystem::Instance()->fn_800423B8(m_fileName, 0);
     s_fileRequest.data = 0;
     s_fileRequest.field_0x8 = 0;
     s_fileRequest.userData = this;

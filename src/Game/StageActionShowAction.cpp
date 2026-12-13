@@ -35,11 +35,8 @@ ShowAction::ShowAction() : m_state(0) {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
     if (m_project != 0) {
-        /* Matching workaround: as in TGiPause, two statements stand for a call of a static member
-         * function through the object (fn_8003F8D4()->fn_800422A8(...), inferred). */
-        fn_8003F8D4();
-        fn_800422A8(m_project, fn_800C02CC("CsdFiles/2P_Start"));
-        m_project->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/2P_Start", 0));
+        TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC("CsdFiles/2P_Start"));
+        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Start", 0));
         m_project->fn_8036D598(0);
     }
     lbl_8057D6A0.field_0x148 = 0;

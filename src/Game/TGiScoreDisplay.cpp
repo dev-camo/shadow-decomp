@@ -43,7 +43,7 @@ using Chao::CSD::RCPtr;
  * How it must be used (from what the functions check and what they do not):
  * - TGiScoreDisplay's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
- * - The constructor requires live fn_80046178() and, in two-player play, fn_8003F8D4() objects
+ * - The constructor requires live fn_80046178() and, in two-player play, TCsdSystem::Instance() objects
  *   and a non-null draw layer from fn_8004E24C. It uses the new project and number displays
  *   without a null check (operator new is assumed to succeed) and checks the scene and node
  *   lookups.
@@ -121,7 +121,7 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
 
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         m_project = new CProject;
-        m_project->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/2P_Star", 0));
+        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Star", 0));
         m_project->fn_8036D598(0);
 
         RCPtr<CScene> scene;

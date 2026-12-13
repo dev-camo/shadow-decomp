@@ -96,7 +96,8 @@ void TGiHdGage::Update(float dt) {
 void TGiHdGage::LoadProjects() {
     for (int i = 0; i < 2; i++) {
         m_gauges[i].project = new CProject;
-        m_gauges[i].project->LoadFile(fn_800423B8(fn_8003F8D4(), s_gaugeFiles[i].project, 0));
+        m_gauges[i].project->LoadFile(
+            TCsdSystem::Instance()->fn_800423B8(s_gaugeFiles[i].project, 0));
         m_gauges[i].project->CreateScene(s_gaugeFiles[i].scene, 0, 0);
     }
 }

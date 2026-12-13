@@ -34,7 +34,7 @@ using Chao::CSD::RCPtr;
  * How it must be used (from what the functions check and what they do not):
  * - TGiRingChallenge's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
- * - The constructor requires live fn_80046178() and fn_8003F8D4() objects and a non-null draw
+ * - The constructor requires live fn_80046178() and TCsdSystem::Instance() objects and a non-null draw
  *   layer from fn_8004E24C, and uses the new project and number displays without a null check
  *   (operator new is assumed to succeed). It checks each scene lookup.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is
@@ -73,7 +73,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
     RCPtr<CScene> scene;
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         m_project = new CProject;
-        m_project->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/2P_Ring", 0));
+        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Ring", 0));
         m_project->fn_8036D598(0);
 
         scene = m_project->GetScene("Ring1P");
@@ -88,7 +88,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         }
     } else {
         m_project = new CProject;
-        m_project->LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/InfoWindow", 0));
+        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/InfoWindow", 0));
         m_project->fn_8036D598(0);
 
         scene = m_project->GetScene("Ring");

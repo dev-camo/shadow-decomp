@@ -80,7 +80,7 @@ const char *TGiPause::GetPauseProjectPath() {
         sprintf(path, "CsdFiles/pause/pause");
     }
 
-    return fn_800423B8(fn_8003F8D4(), path, 0);
+    return TCsdSystem::Instance()->fn_800423B8(path, 0);
 }
 
 /* The texture dictionary is "CsdFiles/pause/pauseBoss" under the same conditions as the project
@@ -91,7 +91,8 @@ bool TGiPause::LoadProjects() {
     bool loaded = false;
 
     if (m_projects.pause.LoadFile(GetPauseProjectPath()) &&
-        m_projects.targetWindow.LoadFile(fn_800423B8(fn_8003F8D4(), "CsdFiles/TWindow", 0))) {
+        m_projects.targetWindow.LoadFile(
+            TCsdSystem::Instance()->fn_800423B8("CsdFiles/TWindow", 0))) {
         loaded = true;
     }
 
@@ -109,15 +110,8 @@ bool TGiPause::LoadProjects() {
         }
 
         if (LoadTextures(fn_800C02CC(name))) {
-            /* Matching workaround: two statements stand for a call of a static member function
-             * through the object (fn_8003F8D4()->fn_800421BC(...), inferred): the original calls
-             * fn_8003F8D4, discards the result and passes no object to fn_800421BC. fn_800421BC
-             * (Game/TCsdSystem.cpp) keeps its placeholder C symbol, so it is not a TCsdSystem
-             * member here. Revisit when it becomes a member. */
-            fn_8003F8D4();
-            fn_800421BC(&m_projects.pause, m_texDict);
-            fn_8003F8D4();
-            fn_800421BC(&m_projects.targetWindow, m_texDict);
+            TCsdSystem::Instance()->fn_800421BC(&m_projects.pause, m_texDict);
+            TCsdSystem::Instance()->fn_800421BC(&m_projects.targetWindow, m_texDict);
         }
     }
 
