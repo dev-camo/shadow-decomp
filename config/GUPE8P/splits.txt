@@ -339,6 +339,15 @@ Game/BulletGun.cpp:
 	.sbss       start:0x805EE250 end:0x805EE268
 	.sdata2     start:0x805F1DA8 end:0x805F1DE8
 
+Game/BulletHoming.cpp:
+	.text       start:0x80056B3C end:0x80058A04
+	.ctors      start:0x804A9C38 end:0x804A9C3C
+	.rodata     start:0x804AC380 end:0x804AC608
+	.data       start:0x8051DCF0 end:0x8051DE78
+	.sdata      start:0x805E3A50 end:0x805E3A98
+	.sbss       start:0x805EE268 end:0x805EE290
+	.sdata2     start:0x805F1DE8 end:0x805F1E08
+
 Game/BulletManagerTask.cpp:
 	.text       start:0x80058A04 end:0x800590F8
 	.rodata     start:0x804AC608 end:0x804AC640
