@@ -314,9 +314,13 @@ Game/BulletRing.cpp:
 	.sbss       start:0x805EE290 end:0x805EE2A8
 	.sdata2     start:0x805F1E10 end:0x805F1E28
 
-Game/fn_8005A300.cpp:
-	.text       start:0x8005A300 end:0x8005A4F0
+Game/fn_8005A228.cpp:
+	.text       start:0x8005A228 end:0x8005B760
+	.rodata     start:0x804AC760 end:0x804AC8E8
+	.data       start:0x8051DF08 end:0x8051DF38
+	.sdata      start:0x805E3AC0 end:0x805E3AE8
 	.sbss       start:0x805EE2A8 end:0x805EE2B0
+	.sdata2     start:0x805F1E28 end:0x805F1E38
 
 
 Game/WeaponStick.cpp:

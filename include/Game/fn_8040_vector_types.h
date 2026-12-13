@@ -99,6 +99,7 @@ typedef struct UnkRotation3 {
 #ifdef __cplusplus
     UnkRotation3() {}
     UnkRotation3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    UnkRotation3(const Fn8040Vector2 &angles, float z_) : x(angles.x), y(angles.y), z(z_) {}
     /* Stores the three components (name inferred), as Fn8040Vector3::Set does. */
     void Set(float x_, float y_, float z_) {
         x = x_;
