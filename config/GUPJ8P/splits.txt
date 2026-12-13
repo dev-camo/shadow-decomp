@@ -226,6 +226,14 @@ Game/PlayerBehaviorFall.cpp:
 	.sbss       start:0x805EE9E8 end:0x805EE9F0
 	.sdata2     start:0x805F2C08 end:0x805F2C30
 
+Game/PlayerBehaviorGroundAttack.cpp:
+	.text       start:0x800841C0 end:0x80084F18
+	.rodata     start:0x804B06E0 end:0x804B0868
+	.data       start:0x80520D60 end:0x80520DB8
+	.sdata      start:0x805E4898 end:0x805E48C8
+	.sbss       start:0x805EEA20 end:0x805EEA30
+	.sdata2     start:0x805F2D20 end:0x805F2D30
+
 Game/PlayerBehaviorHomingJump.cpp:
 	.text       start:0x800868A0 end:0x80086CFC
 	.rodata     start:0x804B0B08 end:0x804B0BB0
