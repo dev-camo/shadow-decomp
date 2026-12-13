@@ -588,6 +588,15 @@ Game/PlayerOption.cpp:
 	.sdata      start:0x805E4FC8 end:0x805E5010
 	.sbss       start:0x805EEB98 end:0x805EEBA0
 
+Game/PlayerShadow.cpp:
+	.text       start:0x800AD644 end:0x800AE6DC
+	.ctors      start:0x804AA32C end:0x804AA330
+	.rodata     start:0x804B36F0 end:0x804B3810
+	.data       start:0x80522290 end:0x80522368
+	.sdata      start:0x805E5030 end:0x805E5070
+	.sbss       start:0x805EEBC0 end:0x805EEBC8
+	.sdata2     start:0x805F3280 end:0x805F3290
+
 Game/PlayerShadowBehavior.cpp:
 	.text       start:0x800AE6DC end:0x800AEEBC
 	.rodata     start:0x804B3810 end:0x804B39D0

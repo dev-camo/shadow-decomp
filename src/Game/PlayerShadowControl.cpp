@@ -1,13 +1,10 @@
 /* Player::Shadow::ShadowControl (class name from RTTI, with Player::Control::Factory as its only
  * base). File name, constructor/destructor, and Create names are inferred. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerBase.h"
-#include "Game/PlayerControl.h"
+#include "Game/PlayerShadowControl.h"
 #include "Game/PlayerControlApproach.h"
 #include "Game/PlayerControlBukuu.h"
 #include "Game/PlayerControlUserInput.h"
-#include "boost/shared_ptr.hpp"
-#include "layout_check.h"
 
 namespace Player {
 namespace Control {
@@ -26,24 +23,6 @@ inline Factory::~Factory() {}
 } // namespace Control
 
 namespace Shadow {
-
-class ShadowControl : public Control::Factory {
-  public:
-    /* Stores player for subsequent fn_800AECC8 calls. Controls that use m_player (such as
-     * Control::Bukuu, which dereferences its player pointer during initialization) require player
-     * to be non-null and live. */
-    explicit ShadowControl(const boost::shared_ptr<PlayerBase> &player);
-    virtual ~ShadowControl();
-    /* Creates a control for id 0 (Control::UserInput), 1 (Control::Approach), or 5
-     * (Control::Bukuu), and returns an empty shared_ptr for any other id. Controls that use
-     * m_player require it to be non-null and live. */
-    virtual boost::shared_ptr<Control::ControlBase> fn_800AECC8(int id);
-
-    static boost::shared_ptr<ShadowControl> Create(const boost::shared_ptr<PlayerBase> &player);
-
-    /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
-};
-CHECK_SIZEOF(ShadowControl, 0xC);
 
 ShadowControl::ShadowControl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {}
 
@@ -65,9 +44,9 @@ boost::shared_ptr<Control::ControlBase> ShadowControl::fn_800AECC8(int id) {
     return result;
 }
 
-boost::shared_ptr<ShadowControl>
+boost::shared_ptr<Control::Factory>
 ShadowControl::Create(const boost::shared_ptr<PlayerBase> &player) {
-    return boost::shared_ptr<ShadowControl>(new ShadowControl(player));
+    return boost::shared_ptr<Control::Factory>(new ShadowControl(player));
 }
 
 } // namespace Shadow

@@ -153,7 +153,7 @@ void UnkManager_80078C88::UnloadAll() {
 }
 
 /* Precondition: kind must be in 0..19. */
-extern "C" int fn_8027A994(int kind) {
+int UnkManager_80078C88::fn_8027A994(int kind) {
     return s_kindToEntry[kind];
 }
 

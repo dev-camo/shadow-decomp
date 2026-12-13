@@ -39,6 +39,10 @@ class UnkManager_80078C88 {
      * UnkResourceManager_800122D4::GetData and UnkResourceManager_800122D4::GetChunk as the
      * resource key (behaviour from its body). Requires non-null m_impl and index in 0..19. */
     int GetResourceKey(int index);
+    /* Maps a character kind (0..19, unchecked) to a manager entry index (0x8027A994). Kind 0 maps
+     * to 20, which lies outside UnkManager_80078C88's 0..19 table and must not be passed to the
+     * indexed manager methods. */
+    static int fn_8027A994(int kind);
 
   private:
     /* 0x0 */ boost::scoped_ptr<UnkManagerImpl_8027AC84> m_impl;
@@ -47,10 +51,6 @@ CHECK_SIZEOF(UnkManager_80078C88, 0x4);
 
 extern "C" {
 UnkManager_80078C88 *fn_80078C88(void);
-/* Maps a character kind (0..19, unchecked) to a manager entry index (0x8027A994). Kind 0 maps to
- * 20, which lies outside UnkManager_80078C88's 0..19 table and must not be passed to the indexed
- * manager methods. */
-int fn_8027A994(int kind);
 }
 
 #endif
