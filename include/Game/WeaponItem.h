@@ -91,6 +91,20 @@ bool fn_8005B81C(int type);
 /* Sets the type's flag byte to 1 (behaviour from its body); the weapon files' load hooks call it
  * for their type. */
 void fn_8005B760(int type);
+/* Resets every type's availability flag byte to 0 after calling fn_800690E0. */
+void fn_8005B77C(void);
+/* Returns fn_800690D8(). */
+int fn_8005B7FC(void);
+/* Returns the int at 0x8 of the type's record (behaviour from its body). */
+int fn_8005B834(int type);
+/* Returns the float at 0x24 of the type's description, or 0.0f when the type has none. */
+float fn_8005B92C(int type);
+/* Returns the low 16 bits of the int at 0x20 of the type's description, or 0xFFFF when none. */
+unsigned short fn_8005B954(int type);
+/* Returns the int at 0x1C of the type's description, or 0 when the type has none. */
+int fn_8005B984(int type);
+/* Returns the int at 0x18 of the type's description, or 0 when the type has none. */
+int fn_8005B9AC(int type);
 /* Returns the name at the start of the type's description, or an empty string when the type has
  * none. */
 const char *fn_8005BEEC(int type);
