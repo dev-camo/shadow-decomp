@@ -4,15 +4,6 @@
 #include "Game/UnkPathFollower_801B42E0.h"
 #include <dolphin/types.h>
 
-extern "C" {
-/* Returns true when path has reached its end (behaviour inferred from callers). */
-bool fn_80018030(SonicteamUSA::System::PathCtrl *path);
-/* Attaches path to the named path entry with initial distance, direction, and output index
- * (behaviour inferred from callers; original signature unrecovered). */
-bool fn_80018150(SonicteamUSA::System::PathCtrl *path, const char *name, float distance,
-                 const Fn8040Vector3 *direction, int *result);
-}
-
 /* Filter callback for fn_8001CDA0 (requires non-null record). */
 static bool fn_801B483C(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x00410000) != 0;
@@ -41,8 +32,8 @@ bool UnkPathFollower_801B42E0::Impl::AttachNearest(const Fn8040Vector3 &position
     return false;
 }
 
-bool UnkPathFollower_801B42E0::Impl::AttachByName(const char *name) {
-    if (fn_80018150(&m_path, name, 0.0f, &lbl_805E07A0, 0)) {
+bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Fn8040Vector3 *position) {
+    if (fn_80018150(&m_path, position, &lbl_805E07A0, 0, 0.0f)) {
         return Advance(0.0f);
     }
     return false;
@@ -93,8 +84,8 @@ bool UnkPathFollower_801B42E0::AttachNearest(const Fn8040Vector3 &position) {
     return m_impl->AttachNearest(position);
 }
 
-bool UnkPathFollower_801B42E0::AttachByName(const char *name) {
-    return m_impl->AttachByName(name);
+bool UnkPathFollower_801B42E0::AttachAtPosition(const Fn8040Vector3 *position) {
+    return m_impl->AttachAtPosition(position);
 }
 
 bool UnkPathFollower_801B42E0::Advance(float distance) {

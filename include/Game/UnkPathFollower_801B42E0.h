@@ -15,7 +15,7 @@ class UnkPathFollower_801B42E0 {
         Impl();
 
         bool AttachNearest(const Fn8040Vector3 &position);
-        bool AttachByName(const char *name);
+        bool AttachAtPosition(const Fn8040Vector3 *position);
         bool Advance(float distance);
         void GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up) const;
         bool IsAttached() const;
@@ -35,10 +35,10 @@ class UnkPathFollower_801B42E0 {
      * the result of Advance(0.0f) if attachment succeeds (so a false return can still leave the
      * follower attached). */
     bool AttachNearest(const Fn8040Vector3 &position);
-    /* Attaches to the named path via fn_80018150; returns false if attachment fails, or the result
-     * of Advance(0.0f) if attachment succeeds (so a false return can still leave the follower
-     * attached). */
-    bool AttachByName(const char *name);
+    /* Attaches to a path near position via fn_80018150 (name inferred); returns false if
+     * attachment fails, or the result of Advance(0.0f) if attachment succeeds (so a false return
+     * can still leave the follower attached). */
+    bool AttachAtPosition(const Fn8040Vector3 *position);
     /* Advances along the attached path by distance and updates cached position/basis. Returns
      * false when unattached, or true when fn_8001C91C returns false or fn_80018030 reports the
      * path end (and false otherwise). */

@@ -41,6 +41,7 @@ CHECK_SIZEOF(JointPathData, 0x18);
 struct BranchCallBackParam {
     /* 0x0 */ std::list<JointPathData> *joints;
 };
+CHECK_SIZEOF(BranchCallBackParam, 0x4);
 
 /* A 12-byte holder of one boost::function1 (placeholder name; original type unknown). The wrapper
  * is evidenced by its separate implicit destructor (USA (GUPE8P) 0x80018838) and copy-assignment
@@ -59,8 +60,10 @@ struct UnkBranchCallback_80018838 {
 CHECK_SIZEOF(UnkBranchCallback_80018838, 0xC);
 
 /* SonicteamUSA::System::PathCtrl (class name from the RTTI strings of its shared pointer's counter
- * in the Coaster unit's .rodata, whose deleter calls the destructor at 0x80018770). The members are
- * partially mapped: m_data at 0x00, m_branchCallback at 0x44, total size 0x58 bytes. */
+ * in the Coaster unit's .rodata, whose deleter calls the destructor at 0x80018770). Its
+ * constructor initialises the words at 0x8 to 0x54, and ElecCircuitEntrance's callback reserves
+ * 0x58 bytes for one on its stack. The mapped members are m_data at 0x00 and m_branchCallback at
+ * 0x44. */
 class PathCtrl {
   public:
     typedef UnkBranchCallback_80018838::FunctionType BranchCallback;
@@ -155,6 +158,10 @@ extern UnkBss_80570B50 lbl_80570B50;
 /* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
 bool fn_80017E2C(SonicteamUSA::System::PathCtrl *path);
 bool fn_80018030(SonicteamUSA::System::PathCtrl *path);
+/* Searches for a path near pos along dir within radius, writing direction to outDir when non-null
+ * (behaviour inferred from fn_8001A0EC and callers). */
+bool fn_80018150(SonicteamUSA::System::PathCtrl *path, const Fn8040Vector3 *pos,
+                 const Fn8040Vector3 *dir, int *outDir, float radius);
 void fn_80018FFC(SonicteamUSA::System::PathCtrl *dst, const SonicteamUSA::System::PathCtrl *src);
 std::list<SonicteamUSA::System::JointPathData> *fn_80016BB4(SonicteamUSA::System::PathCtrl *path,
                                                             float dist, int arg2, int arg3);

@@ -24,14 +24,6 @@
 #include "layout_check.h"
 #include <list>
 
-extern "C" {
-/* Declared locally because src/Game/fn_801B42E0.cpp currently declares fn_80018150 with a
- * conflicting const char * second parameter (r4 is actually a const Fn8040Vector3 * position;
- * revisit once fn_801B42E0.cpp is updated). */
-bool fn_80018150(SonicteamUSA::System::PathCtrl *path, const Fn8040Vector3 *pos,
-                 const Fn8040Vector3 *dir, int *outDir, float radius);
-}
-
 namespace {
 
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
@@ -47,6 +39,7 @@ namespace Player {
 
 class PathImpl {
   public:
+    /* Search parameters passed to fn_800ABECC (name inferred). */
     struct SearchParams {
         SearchParams(const Fn8040Vector3 &p, const Fn8040Vector3 &d, float r)
             : pos(p), dir(d), radius(r), flag(false) {}
@@ -93,7 +86,7 @@ class PathImpl {
     /* 0x08 */ Fn8040Vector3 m_position;
     /* 0x14 */ Fn8040Vector3 m_forward;
     /* 0x20 */ Fn8040Vector3 m_up;
-    /* 0x2C */ s32 m_kind;
+    /* 0x2C */ s32 m_kind; /* name inferred */
     /* 0x30 */ u8 field_0x30;
     /* 0x34 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x8C */ int m_direction;
@@ -125,6 +118,8 @@ void PathImpl::fn_800ACF34() {
 
 namespace {
 
+/* Path filter callbacks passed to fn_8001CDA0 (names inferred; mask 0x6000 is used by
+ * fn_800ACB90, mask 0x88300 by fn_800ABECC). */
 bool FilterMain(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x88300) != 0;
 }
