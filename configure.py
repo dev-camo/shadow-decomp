@@ -3222,6 +3222,9 @@ config.libs = [
             Object(Matching, "Game/PlayerManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),
+            # 67/68 functions match; residual is a 2-word float-load swap in fn_800ABDF8 (USA
+            # 0x800ABDF8) and .sdata2 literal order (40.0f emitted before 0.0f/1.0f/-1.0f/10.0f).
+            Object(NonMatching, "Game/PlayerPath.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowControl.cpp", cflags=cflags_game_cpp),
