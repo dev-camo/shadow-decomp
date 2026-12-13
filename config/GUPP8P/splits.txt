@@ -324,6 +324,15 @@ Game/PlayerBehaviorLightDash.cpp:
 	.sbss       start:0x805EF500 end:0x805EF508
 	.sdata2     start:0x805F38A8 end:0x805F38C8
 
+Game/PlayerBehaviorLineHang.cpp:
+	.text       start:0x8008A7F8 end:0x8008BE48
+	.ctors      start:0x804AAD24 end:0x804AAD28
+	.rodata     start:0x804B1A08 end:0x804B1A58
+	.data       start:0x80521A40 end:0x80521A70
+	.sdata      start:0x805E5480 end:0x805E5498
+	.sbss       start:0x805EF508 end:0x805EF518
+	.sdata2     start:0x805F38C8 end:0x805F3908
+
 Game/PlayerBehaviorOttotto.cpp:
 	.text       start:0x8008BE48 end:0x8008C084
 	.rodata     start:0x804B1A58 end:0x804B1AA0
