@@ -1148,6 +1148,15 @@ config.libs = [
                 "Game/TPjsCsd.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
+            # Matching workaround: automatic inlining expands one level of the recursive tree
+            # cleanup at USA (GUPE8P) 0x80043218, as in Game/TPjsCsd.cpp. Revisit when the
+            # original MSL inlining settings are known. NonMatching: see the residual at the top
+            # of the file.
+            Object(
+                NonMatching,
+                "Game/TCsdSystem.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

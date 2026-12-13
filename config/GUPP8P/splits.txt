@@ -271,6 +271,16 @@ Game/TPjsCsd.cpp:
 	.sbss       start:0x805EF1A0 end:0x805EF1B0
 	.sdata2     start:0x805F2BC0 end:0x805F2BD0
 
+Game/TCsdSystem.cpp:
+	.text       start:0x8004218C end:0x80043724
+	.ctors      start:0x804AAC7C end:0x804AAC80
+	.rodata     start:0x804AC698 end:0x804AC7A8
+	.data       start:0x8051E0C0 end:0x8051E138
+	.bss        start:0x80573D88 end:0x80573E48
+	.sdata      start:0x805E4898 end:0x805E48C0
+	.sbss       start:0x805EF1B0 end:0x805EF1C0
+	.sdata2     start:0x805F2BD0 end:0x805F2BE8
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2D18 end:0x805F2D20

@@ -74,4 +74,8 @@ void TermLibrary();
 } // namespace CSD
 } // namespace Chao
 
+/* Shuts the library down through TermLibrary (behaviour from its body; placeholder name, USA
+ * (GUPE8P) 0x80361CF8). TCsdSystem's destructor calls it. */
+extern "C" void fn_80361CF8(void);
+
 #endif
