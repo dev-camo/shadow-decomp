@@ -293,6 +293,13 @@ Game/fn_80043C58.cpp:
 	.text       start:0x80043C80 end:0x80043D5C
 	.data       start:0x8051D6D8 end:0x8051D7B0
 
+Game/TExpandBG.cpp:
+	.text       start:0x80043D5C end:0x80044170
+	.rodata     start:0x804ABDA8 end:0x804ABDF0
+	.data       start:0x8051D7B0 end:0x8051D7F0
+	.sdata      start:0x805E3E30 end:0x805E3E58
+	.sdata2     start:0x805F2170 end:0x805F2178
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2298 end:0x805F22A0

@@ -1,0 +1,45 @@
+#ifndef GAME_THREAD_H
+#define GAME_THREAD_H
+
+#include <dolphin/os/OSThread.h>
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+namespace SonicteamUSA {
+namespace System {
+
+/* A game thread (class name from RTTI). The constructor allocates the stack (0x1000 bytes when
+ * stackSize is 0), sets its first 0x10 bytes to 0xCD, creates and resumes the OS thread and
+ * registers the thread. The thread calls Step until it returns false or m_running is cleared,
+ * then calls OnExit. Its functions are at USA (GUPE8P) 0x8035925C..0x803593C8, in a file that is
+ * not decompiled yet. */
+class Thread {
+  public:
+    /* 0x000 */ int m_id;     /* the registration id, -1 before it (name inferred) */
+    /* 0x004 */ u8 m_running; /* the thread keeps stepping while set (name inferred) */
+    /* 0x005 */ u8 field_0x5;
+    /* 0x006 */ u8 m_finished;     /* set when the thread has run its exit step (name inferred) */
+    /* 0x008 */ int m_priority;    /* 0x10, passed to OSCreateThread (name inferred) */
+    /* 0x00C */ u8 *m_stack;       /* the stack (name inferred) */
+    /* 0x010 */ OSThread m_thread; /* name inferred */
+
+    Thread(u32 stackSize);
+    virtual ~Thread();
+    /* Runs one step of the thread's work and returns true to run another (name inferred; the base
+     * returns true). */
+    virtual bool Step();
+    /* Called once after the last step (name inferred; the base does nothing). */
+    virtual void OnExit();
+};
+CHECK_SIZEOF(Thread, 0x330);
+
+} // namespace System
+} // namespace SonicteamUSA
+
+extern "C" {
+/* Returns the thread queue at USA 0x805F0BBC when the flag at 0x805F0BB0 is set, otherwise null
+ * (behaviour from its body; the threads sleep on it before they start their work). */
+OSThreadQueue *fn_8032BAE0(void);
+}
+
+#endif
