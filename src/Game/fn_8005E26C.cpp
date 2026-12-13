@@ -1,17 +1,13 @@
 /* WeaponDataStart and WeaponDataEnd set-object hooks (loading/unloading
  * "common/WeaponResource.one") and weapon effect launcher helpers. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
+#include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80275AC4.h"
-
-extern "C" {
-void fn_8005B77C(void);
-void fn_8005B7FC(void);
-}
 
 GadgetTypeInfo lbl_8051E968 = {
     "WeaponDataStart", fn_8005E300, fn_8005E2FC, 0, 0, 0x80, 0x2584, 1, 0, 0, 0,

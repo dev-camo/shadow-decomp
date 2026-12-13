@@ -3002,6 +3002,14 @@ Game/WeaponHandGun.cpp:
 	.sdata      start:0x805E4D18 end:0x805E4D38
 	.sdata2     start:0x805F3048 end:0x805F3070
 
+Game/fn_8005B760.cpp:
+	.text       start:0x8005B888 end:0x8005C1F4
+	.rodata     start:0x804AD9B8 end:0x804ADAF0
+	.data       start:0x8051F058 end:0x8051F530
+	.sdata      start:0x805E4BA8 end:0x805E4BD0
+	.sbss       start:0x805EF350 end:0x805EF358
+	.sdata2     start:0x805F2ED8 end:0x805F2EE0
+
 Game/WeaponItem.cpp:
 	.text       start:0x8005F1C4 end:0x8005F538
 	.rodata     start:0x804AE570 end:0x804AE580
