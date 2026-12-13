@@ -40,6 +40,8 @@ template <class T> class UnkBitFlagWord {
     UnkBitFlagWord &Set(int bit);
     bool Test(int bit) const;
     void Reset(int bit);
+    /* Flips the bit at index bit (0x80082AE4 in USA (GUPE8P); name inferred). */
+    void Flip(int bit);
     /* Copies the bits (0x8000B21C; the FireRing gadget assigns a flags object made with the value
      * constructor through it). */
     UnkBitFlagWord &operator=(const UnkBitFlagWord &other);
@@ -69,6 +71,10 @@ template <class T> bool UnkBitFlagWord<T>::Test(int bit) const {
 
 template <class T> void UnkBitFlagWord<T>::Reset(int bit) {
     m_bits &= ~(1U << bit);
+}
+
+template <class T> void UnkBitFlagWord<T>::Flip(int bit) {
+    m_bits ^= 1U << bit;
 }
 
 template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::operator=(const UnkBitFlagWord &other) {
