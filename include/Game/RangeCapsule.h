@@ -102,6 +102,9 @@ class RangeCapsule : public RangeBase {
      * calls it too (0x80034938), so it is not local to this file. Both must be non-null and of
      * those kinds, unchecked. */
     static bool TestBox(RangeBase *range, RangeBase *other);
+    /* The world matrix (0x80031EE4; placeholder name). Only the cylinder's test against a
+     * capsule calls it, and it follows that test in Game/RangeCylinder.cpp. */
+    const Fn8040Matrix34 *fn_80031EE4();
     /* The half length (0x8002F2C0; placeholder name). */
     float fn_8002F2C0();
     /* Stores the axis in world space: the segment from the centre minus to the centre plus the
