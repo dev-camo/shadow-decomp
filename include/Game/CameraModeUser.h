@@ -349,6 +349,7 @@ template <class T> class UnkCameraCallback_80009D58 {
     UnkCameraCallback_80009D58() {}
     ~UnkCameraCallback_80009D58() {}
 
+    /* Check and dispatch helpers (names inferred). */
     bool IsEmpty() const {
         return field_0x0.empty();
     }
@@ -372,8 +373,9 @@ template <class T> class UnkCameraCallback_80009D58 {
  * sets the class's vtable and constructs the three callback wrappers at 0xAC, 0xB8, and 0xC4. */
 class CameraModeUser : public CameraMode {
   public:
-    /* The arguments of the camera's update event (class name from RTTI; member names inferred
-     * from CameraModeUser::UnkSlot1 at 0x800099B8). */
+    /* The arguments of the camera's update event (class name from RTTI; member names inferred:
+     * m_request from CameraModeUser::UnkSlot1 at 0x800099B8, m_dt from the call chain
+     * fn_8000D170(manager, dt) -> fn_80270618 -> fn_8000E928 at 0x802706D4 -> UnkSlot1). */
     class UpdateEventArgs {
       public:
         /* 0x0 */ float m_dt;

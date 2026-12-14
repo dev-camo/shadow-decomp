@@ -20,7 +20,8 @@ class CameraFactory;
  * release) that the function constructs and registers for destruction on first use. Its class and
  * the original function names are unknown.
  * Recovered view: only the factory pointer at 0x0 is mapped; the remaining bytes at 0x4..0x14
- * (passed to fn_8000DD4C by the constructor at USA (GUPE8P) 0x8000DC88) are unmapped. */
+ * (the entry vector described on fn_8000D170/fn_8000D1E0 below, passed to fn_8000DD4C by the
+ * constructor at USA (GUPE8P) 0x8000DC88) are left as raw bytes here. */
 class UnkManager_80009548 {
   public:
     UnkManager_80009548();
