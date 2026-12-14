@@ -71,8 +71,8 @@ CHECK_SIZEOF(UnkFile_8004CFB0, 0x58);
 /* The function that the loader tasks of fn_8004C358 (Game/UnkArchive_8004CA28.h), fn_8004BF40 and
  * fn_8004B2F0 call with their result pointer and the user pointer when they finish (name inferred;
  * the parameter types are inferred from the two words that the tasks pass). For fn_8004C358 the
- * result pointer is the loaded data, or null when the read failed: fn_8004C3E0 then frees its
- * buffer and still calls the function. */
+ * result pointer is the loaded data, or null when the read failed: TOneFileAsync<void>::Step then
+ * frees its buffer and still calls the function. */
 typedef void (*UnkArchiveCallback_8004C358)(void *data, void *user);
 
 extern "C" {
@@ -81,8 +81,8 @@ extern "C" {
  * matches (behaviour inferred from its body). */
 int fn_8004C910(UnkFile_8004CFB0 *file, const char *name);
 /* Creates the clump stored in entry index of file and returns it (behaviour inferred). callback
- * and data go to the loader object it creates (fn_8004BE94); with a callback it returns null
- * (inferred). The callback's signature is unknown: every caller in this file passes null. */
+ * and data go to the TOneFileAsync<RpClump> task it creates; with a callback it returns null
+ * (behaviour from its body). */
 RpClump *fn_8004BB24(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
 /* Return the texture dictionary (fn_8004BF40) or the RtDict (fn_8004B70C) stored in entry index of
  * file, like fn_8004BB24: with a callback they return null, otherwise they step the loader object
@@ -95,8 +95,8 @@ RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, void *callback, void *dat
 RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C358 callback,
                      void *data);
 /* Returns the delta-morph animation stored in entry index of file in the same way (returns null
- * when callback is given; otherwise steps the loader with fn_8004AE38 until done; behaviour from
- * its body). */
+ * when callback is given; otherwise steps TOneFileAsync<RpDMorphAnimation>::Step until done;
+ * behaviour from its body). */
 RpDMorphAnimation *fn_8004ADB0(UnkFile_8004CFB0 *file, int index,
                                UnkArchiveCallback_8004C358 callback, void *data);
 /* Returns the index of the first entry of file, from entry start on, whose name contains

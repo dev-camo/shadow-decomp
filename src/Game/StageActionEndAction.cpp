@@ -1,6 +1,7 @@
 /* StageAction::EndAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
+#include "Game/TOneFileAsyncManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -35,7 +36,7 @@ EndAction::~EndAction() {
 void EndAction::fn_8017458C() {
     if (fn_80044E10() == 1) {
         if (fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) ||
-            !fn_8004D4D4(fn_8004B13C()) || lbl_805EE194 != 0) {
+            !fn_8004D4D4(TOneFileAsyncManagerSingleton::Instance()) || lbl_805EE194 != 0) {
             if (!m_flag) {
                 m_flag = 1;
             }

@@ -1,6 +1,7 @@
 #ifndef GAME_TONEFILEASYNCMANAGER_H
 #define GAME_TONEFILEASYNCMANAGER_H
 
+#include "Game/Singleton.h"
 #include "layout_check.h"
 #include <vector>
 
@@ -19,6 +20,10 @@ class TOneFileAsyncManager {
     /* 0x0 */ std::vector<void *> m_list;
 };
 CHECK_SIZEOF(TOneFileAsyncManager, 0xC);
+
+typedef Sonicteam::System::Singleton<TOneFileAsyncManager,
+                                     Sonicteam::System::CreateStatic<TOneFileAsyncManager> >
+    TOneFileAsyncManagerSingleton;
 
 /* A copy of the unclamped frame time, stored by GameSystem's fn_801E1EB8; lives in
  * TOneFileAsyncManager's .sbss (USA (GUPE8P) 0x805EE1A8; placeholder name). */
