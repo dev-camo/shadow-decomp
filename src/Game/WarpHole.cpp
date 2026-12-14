@@ -235,7 +235,7 @@ void ManagerTask::Update(float dt) {
     case 0:
         fn_800446D0(fn_80044254(), 1.0f, 1, 1);
         m_state = 1;
-        fn_801D560C(fn_80053164(), 0xE014, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE014, 0, 0);
         break;
     case 1:
         if (fn_80044254()->field_0x14 == 1) {
@@ -280,7 +280,7 @@ void ManagerTask::Update(float dt) {
             }
 
             fn_800447B8(fn_80044254(), 0.0f, 1);
-            fn_801D560C(fn_80053164(), 0xE015, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE015, 0, 0);
             m_state = 5;
             m_warpFlags.Set(1);
         } else if (user.get() != 0) {

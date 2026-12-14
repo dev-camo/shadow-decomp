@@ -299,7 +299,8 @@ void Homing::OnHit(const UnkResult_80051B58 &hit) {
     fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xED, m_owner);
     int soundId = s_homingParams[m_kind].hitSoundId;
     if (soundId >= 0) {
-        fn_801D54F4(fn_80053164(), static_cast<u16>(soundId), &hit.field_0x0, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), static_cast<u16>(soundId),
+                    &hit.field_0x0, 0, 1);
     }
 }
 

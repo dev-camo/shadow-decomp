@@ -158,9 +158,9 @@ void MessageTask::Update(float dt) {
             }
 
             if (started && id >= 0) {
-                fn_801D517C(fn_80053164(), manager->field_0x20);
+                fn_801D517C(UnkSoundManagerSingleton_80053164::Instance(), manager->field_0x20);
                 manager->field_0x20 = id;
-                fn_801D51A0(fn_80053164(), id, -1, -1);
+                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), id, -1, -1);
             }
         } else {
             manager->field_0x14 = -1;
@@ -267,7 +267,7 @@ int fn_801FAC44(UnkManager_80109D64 *manager, int id, int arg2) {
 
 void fn_801FABE4(UnkManager_80109D64 *manager) {
     manager->field_0x0.clear();
-    fn_801D517C(fn_80053164(), manager->field_0x20);
+    fn_801D517C(UnkSoundManagerSingleton_80053164::Instance(), manager->field_0x20);
     manager->field_0x14 = -1;
 }
 

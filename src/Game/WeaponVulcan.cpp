@@ -43,14 +43,15 @@ class Vulcan : public WeaponGunBase {
     static void Initialize();
 
     /* Triggers fn_80063258(field_0x1C, 1), plays sound 0x200C at frame 0 (requiring a live sound
-     * manager from fn_80053164()), and spawns effects 0x17E (at frame 0) and 0xDE (at frame 1,
-     * falling back to frame 0 when index 1 is out of range) through fn_8005E418. Requires a live
-     * field_0x1C model with usable frame-0 storage (fn_80063234(field_0x1C, 0) is dereferenced by
-     * fn_8040FB08, and fn_80063234(field_0x1C, 1) returns frame 0's matrix when the model has fewer
-     * than two frames). When m_owner is live, fn_8005E418 derives each effect's time-scale float
-     * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
-     * before returning; that float storage must remain valid while the effects are updated (an
-     * expired owner falls back to global storage). */
+     * manager from UnkSoundManagerSingleton_80053164::Instance()), and spawns effects 0x17E (at
+     * frame 0) and 0xDE (at frame 1, falling back to frame 0 when index 1 is out of range) through
+     * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
+     * (fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08, and fn_80063234(field_0x1C, 1)
+     * returns frame 0's matrix when the model has fewer than two frames). When m_owner is live,
+     * fn_8005E418 derives each effect's time-scale float pointer from offset 0x4 of the object at
+     * CharInfo::field_0x60 and releases the owner lock before returning; that float storage must
+     * remain valid while the effects are updated (an expired owner falls back to global storage).
+     */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -121,7 +122,7 @@ void Vulcan::PlayShotEffects() {
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(fn_80053164(), 0x200C, &position, 0, 1, 0, 0);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200C, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x17E, m_owner);
     fn_8005E418(fn_80063234(field_0x1C, 1), 0xDE, m_owner);
 }

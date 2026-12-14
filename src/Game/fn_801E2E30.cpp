@@ -107,7 +107,7 @@ void TPauseManager::Update(float dt) {
     if (field_0x3E == 0) {
         field_0x40 -= dt;
         if (field_0x40 <= 0.0f) {
-            fn_801D560C(fn_80053164(), 0xE000, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE000, 0, 0);
             field_0x3E = 1;
         }
     }
@@ -309,11 +309,11 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
         manager->field_0x34.field_0x0[1]++;
         if (manager->field_0x3D == 0 && manager->field_0x34.field_0x0[1] == 1) {
             manager->field_0x34.field_0x0[1] = 2;
-            fn_801D560C(fn_80053164(), 0xE002, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
         } else if (manager->field_0x34.field_0x0[1] >= 3) {
             manager->field_0x34.field_0x0[1] = 2;
         } else {
-            fn_801D560C(fn_80053164(), 0xE002, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
         }
     } else {
         UnkObject_80051734 *object = fn_80051734();
@@ -331,11 +331,11 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
             manager->field_0x34.field_0x0[1]--;
             if (manager->field_0x3D == 0 && manager->field_0x34.field_0x0[1] == 1) {
                 manager->field_0x34.field_0x0[1] = 0;
-                fn_801D560C(fn_80053164(), 0xE002, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
             } else if (manager->field_0x34.field_0x0[1] < 0) {
                 manager->field_0x34.field_0x0[1] = 0;
             } else {
-                fn_801D560C(fn_80053164(), 0xE002, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
             }
         } else {
             UnkObject_80051734 *object = fn_80051734();
@@ -427,12 +427,12 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(fn_8006D6A8(), selection).lock();
             if (selection == 1 && record->field_0x1C[selection][1] == -1) {
-                fn_801D560C(fn_80053164(), 0xE005, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
-                fn_801D560C(fn_80053164(), 0xE005, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else {
                 fn_8006D6A8()->fn_8016DE3C(manager->field_0x34.field_0x0[0]);
-                fn_801D560C(fn_80053164(), 0xE003, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
                 return fn_801E333C(manager);
             }
         } else {
@@ -575,7 +575,7 @@ extern "C" void fn_801E2F88(TPauseManager *manager) {
     object->field_0x180A = 1;
     manager->field_0x3E = 0;
     manager->field_0x40 = 0.2f;
-    fn_801D520C(fn_80053164());
+    fn_801D520C(UnkSoundManagerSingleton_80053164::Instance());
     manager->field_0x4C = 1;
     fn_80074470()->fn_80175EEC(5, true);
     lbl_8057D6A0.field_0xA8.field_0xD = 1;
@@ -585,7 +585,7 @@ extern "C" void fn_801E2F28(TPauseManager *manager) {
     UnkManager_8003A840 *object = fn_8003A840();
     object->field_0x180A = 0;
     if (manager->field_0x4C) {
-        fn_801D560C(fn_80053164(), 0xE001, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE001, 0, 0);
         manager->field_0x4C = 0;
     }
 }
@@ -593,7 +593,7 @@ extern "C" void fn_801E2F28(TPauseManager *manager) {
 extern "C" void fn_801E2EDC(TPauseManager *manager) {
     manager->field_0x48 = 2;
     lbl_8057D6A0.field_0x84 = 0;
-    fn_801D51EC(fn_80053164());
+    fn_801D51EC(UnkSoundManagerSingleton_80053164::Instance());
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
 }
 

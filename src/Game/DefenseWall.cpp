@@ -93,9 +93,11 @@ void SetDefenseWall::UpdateBody(float dt) {
 
         if (m_offset <= 0.0f) {
             m_state = 3;
-            fn_801D54F4(fn_80053164(), 0x7847, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7847,
+                        &m_charInfo->m_position, 0, 1);
         } else {
-            fn_801D53C4(fn_80053164(), 0x7849, &m_charInfo->m_position, this, 3, 0, 2);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7849,
+                        &m_charInfo->m_position, this, 3, 0, 2);
         }
         break;
 
@@ -103,7 +105,8 @@ void SetDefenseWall::UpdateBody(float dt) {
         break;
 
     case 4:
-        fn_801D54F4(fn_80053164(), 0x7848, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7848, &m_charInfo->m_position,
+                    0, 1);
         StartCrashEffect();
         fn_8015A794(this);
         m_state = 5;

@@ -79,7 +79,7 @@ void SecretDisk::UpdateBody(float dt) {
         Fn8040Vector3 effectPosition = m_charInfo->m_position;
         effectPosition.y += -6.0f;
         fn_80168B38(&effectPosition, &m_charInfo->m_rotation, 0x33);
-        fn_801D560C(fn_80053164(), 0xE017, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
         fn_8015A768(this);
         m_flags |= 1;
         break;

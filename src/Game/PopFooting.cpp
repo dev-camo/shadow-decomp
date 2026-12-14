@@ -111,7 +111,8 @@ void SetPopFooting::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(0)) {
-        fn_801D53C4(fn_80053164(), 0x783A, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x783A, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
 
     switch (m_state) {

@@ -74,7 +74,7 @@ void EggBazooka::PlayShotEffects() {
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(fn_80053164(), 0x2015, &position, 0, 1, 0, 0);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2015, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0xF7, m_owner);
     fn_8005E418(fn_80063234(field_0x1C, 1), 0xFD, m_owner);
 }

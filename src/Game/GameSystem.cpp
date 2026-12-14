@@ -250,12 +250,12 @@ bool fn_801E2234(void) {
     fn_803563C0();
     fn_8034B4F4(fn_80177F38());
     fn_801D0AD8();
-    fn_801D6858(fn_80053164());
+    fn_801D6858(UnkSoundManagerSingleton_80053164::Instance());
     new AudioManagerTask(fn_801EB304(fn_8001C4F8(), 1));
     new AudioLoopManagerTask(fn_801EB304(fn_8001C4F8(), 1));
     new TDestroyManager(fn_801EB304(fn_8001C4F8(), 0));
-    fn_801D6644(fn_80053164());
-    fn_801D656C(fn_80053164());
+    fn_801D6644(UnkSoundManagerSingleton_80053164::Instance());
+    fn_801D656C(UnkSoundManagerSingleton_80053164::Instance());
 
     if (lbl_8057D6A0.field_0x50 == 50) {
         fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), 1);
@@ -308,9 +308,9 @@ bool fn_801E21E4(void) {
     fn_804743AC();
     fn_8003723C();
     fn_80044148();
-    fn_801D654C(fn_80053164());
-    fn_801D658C(fn_80053164());
-    fn_801D6760(fn_80053164());
+    fn_801D654C(UnkSoundManagerSingleton_80053164::Instance());
+    fn_801D658C(UnkSoundManagerSingleton_80053164::Instance());
+    fn_801D6760(UnkSoundManagerSingleton_80053164::Instance());
     fn_80349F24(fn_80051734());
     fn_8004EA40();
     return true;

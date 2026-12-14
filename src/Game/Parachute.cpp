@@ -87,7 +87,7 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider,
     m_stateFlags.Clear();
     m_stateFlags.Set(FLAG_MOVING);
     m_sweepFlags.Set(1);
-    fn_801D560C(fn_80053164(), 0x100C, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x100C, 0, 0);
 }
 
 Parachute::~Parachute() {}
@@ -194,7 +194,7 @@ void Parachute::UpdateMotion(float dt) {
     m_charInfo->m_position.x = m_anchor.x + drift.x;
     m_charInfo->m_position.z = m_anchor.z + drift.z;
 
-    fn_801D53C4(fn_80053164(), 0x100D, 0, this, 2, 0, 2);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x100D, 0, this, 2, 0, 2);
 }
 
 void Parachute::OnCommand(CharCommand &command) {

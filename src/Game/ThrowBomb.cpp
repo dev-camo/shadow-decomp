@@ -621,7 +621,8 @@ void ThrowBombImpl::Sweep(float dt) {
         }
         m_charInfo->m_position = sphere.m_center + motion;
         if (bounced) {
-            fn_801D54F4(fn_80053164(), 0x6038, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6038,
+                        &m_charInfo->m_position, 0, 1);
         }
     }
 }
@@ -853,7 +854,8 @@ void ThrowBombImpl::Explode() {
             fn_8000D8EC(fn_80009548(), 0.5f, 0, 0);
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);
-        fn_801D54F4(fn_80053164(), 0x6039, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6039, &m_charInfo->m_position,
+                    0, 1);
     }
 }
 

@@ -28,7 +28,7 @@ namespace StageAction {
 
 ShowAction::ShowAction() : m_state(0) {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    fn_801D4FBC(fn_80053164(), 1);
+    fn_801D4FBC(UnkSoundManagerSingleton_80053164::Instance(), 1);
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     lbl_8057D6A0.field_0xCC.field_0x5 = 0;
     m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
@@ -40,17 +40,17 @@ ShowAction::ShowAction() : m_state(0) {
         m_project->fn_8036D598(0);
     }
     lbl_8057D6A0.field_0x148 = 0;
-    fn_801D522C(fn_80053164());
+    fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
 }
 
 ShowAction::~ShowAction() {
-    fn_801D4EA0(fn_80053164());
+    fn_801D4EA0(UnkSoundManagerSingleton_80053164::Instance());
     lbl_8057D6A0.field_0xCC.field_0x5 = 1;
     if (m_project != 0) {
         delete m_project;
     }
     lbl_8057D6A0.field_0x148 = 1;
-    fn_801D524C(fn_80053164(), "sng_stg0800.adx");
+    fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), "sng_stg0800.adx");
 }
 
 } // namespace StageAction
@@ -164,7 +164,7 @@ void ShowAction::fn_8017458C() {
             lbl_8057D6A0.field_0x60.field_0x4[1] = 1;
             m_state = 3;
             m_sceneStarted = false;
-            fn_801D4EA0(fn_80053164());
+            fn_801D4EA0(UnkSoundManagerSingleton_80053164::Instance());
         }
         break;
     case 3:
@@ -205,16 +205,16 @@ void ShowAction::fn_8034888C(int player) {
     if (lbl_8057D6A0.field_0xCC.field_0x64 == 0) {
         switch (player) {
         case 0:
-            fn_801D51A0(fn_80053164(), 0x1B, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1B, -1, -1);
             break;
         case 1:
-            fn_801D51A0(fn_80053164(), 0x1D, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1D, -1, -1);
             break;
         }
     } else if (lbl_8057D6A0.field_0x144 == player) {
-        fn_801D51A0(fn_80053164(), 0x1E, -1, -1);
+        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1E, -1, -1);
     } else {
-        fn_801D51A0(fn_80053164(), 0x20, -1, -1);
+        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x20, -1, -1);
     }
 }
 

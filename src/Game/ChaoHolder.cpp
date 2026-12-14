@@ -253,7 +253,8 @@ void Chao::Update(float dt) {
                 if (m_state != 1 && m_state != 2) {
                     SetMotion(&m_entry->motions[1], false);
                     m_state = 1;
-                    fn_801D54F4(fn_80053164(), 0x745E, &m_charInfo->m_position, 0, 1);
+                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x745E,
+                                &m_charInfo->m_position, 0, 1);
 
                     if (!m_data->m_flags.Test(0)) {
                         m_data->m_flags.Set(0);
@@ -282,7 +283,8 @@ void Chao::Update(float dt) {
             } else if (m_state == 0) {
                 SetMotion(&m_entry->motions[1], true);
                 m_state = 1;
-                fn_801D54F4(fn_80053164(), 0x745E, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x745E,
+                            &m_charInfo->m_position, 0, 1);
 
                 if (!m_data->m_flags.Test(0)) {
                     m_data->m_flags.Set(0);
@@ -302,7 +304,8 @@ void Chao::Update(float dt) {
         if (m_timer < 0.0f) {
             u16 sound = s_idleSounds[fn_8040EA90(2)];
 
-            fn_801D54F4(fn_80053164(), sound, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), sound,
+                        &m_charInfo->m_position, 0, 1);
             m_timer = fn_8040EC80(6.0f, 12.0f);
         }
         break;
@@ -472,7 +475,8 @@ void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
                 }
             }
 
-            fn_801D54F4(fn_80053164(), 0x7448, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7448,
+                        &m_charInfo->m_position, 0, 1);
             m_data->m_flags.Set(1);
         }
     } else {

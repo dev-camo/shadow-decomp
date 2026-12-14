@@ -172,7 +172,8 @@ void BkWingLargeAI::fn_801811C4() {
         } else {
             task->fn_801B5D1C(500.0f);
         }
-        fn_801D54F4(fn_80053164(), 0x6045, fn_8017C690(m_enemy), 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6045, fn_8017C690(m_enemy), 0,
+                    1);
         m_enemy->m_display->fn_801812C8();
     }
 }

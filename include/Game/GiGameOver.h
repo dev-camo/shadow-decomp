@@ -16,8 +16,8 @@ class UnkLayer_8004DFB0;
 
 /* GiGameOver (class name from RTTI): the task of the game-over screen, the CSD project
  * csdFiles/GameOver with its "yes"/"no" choice, which StageAction::TryAgainAction drives through
- * the functions below. It draws through its own draw layer. Method and member names are
- * inferred (OnDraw's signature comes from the RTTI name of its draw callback's binder).
+ * the functions below. It draws through its own draw layer. Method and member names are inferred
+ * (OnDraw's signature comes from the RTTI name of its draw callback's binder).
  *
  * The scene "GameOver" plays these motions, one state each (m_state):
  * - 0: once "GameoverOpen" has stopped, plays "ContinueOpen". In two-player play
@@ -25,18 +25,18 @@ class UnkLayer_8004DFB0;
  *   state 1.
  * - 1: once that has stopped, plays "Select" (wrapping at its end) and clears m_busy.
  * - 2: once fn_802E3AEC has confirmed the choice, plays "On". For "yes" in one-player play it
- *   passes 0x2A, -1 and -1 to fn_801D51A0 (with fn_80053164's manager) and sets m_wait to 3.29
+ *   passes 0x2A, -1 and -1 to fn_801D51A0 (with UnkSoundManagerSingleton_80053164::Instance's
+ *   manager) and sets m_wait to 3.29
  *   (language 0, lbl_8057D6A0.field_0x58.field_0x0) or 1.97 (any other language); for "yes" in
  *   two-player play it sets m_wait to 0. For "no" it leaves m_wait as it is (0 from the
  *   constructor).
  * - 3: subtracts dt from m_wait; once m_wait is below 0, plays "ContinueOpen" backwards from its
  *   end.
- * - 4: once that has stopped, marks the task finished.
- * Each update then colours the four corners of the chosen node 0xFFFFFFFF and those of the other
- * 0x660000FF; while in state 2 it also clears the chosen node's tint and tints the other
- * 0xFFFFFFFF. Last it updates the project.
+ * - 4: once that has stopped, marks the task finished. Each update then colours the four corners of
+ *   the chosen node 0xFFFFFFFF and those of the other 0x660000FF; while in state 2 it also clears
+ *   the chosen node's tint and tints the other 0xFFFFFFFF. Last it updates the project.
  *
- * How it must be used (from what the functions check and what they do not):
+ * - How it must be used (from what the functions check and what they do not):
  * - Update checks the project only. It uses the "GameOver" scene and its "yes" and "no" nodes
  *   without a null check, so the project file must hold them; the constructor sets m_state only
  *   when it finds that scene. The scene must also hold readable frame-range entries for the

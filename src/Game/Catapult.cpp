@@ -229,7 +229,8 @@ void Catapult::OnCommand(CharCommand &command) {
             m_state = 2;
             m_model->fn_80160A84(m_modelIndex, 1);
             m_charInfo->SetField0x50(0x37);
-            fn_801D54F4(fn_80053164(), 0x7548, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7548,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 
@@ -251,7 +252,7 @@ void Catapult::OnCommand(CharCommand &command) {
             m_flags.Set(0);
             m_flags.Reset(1);
             m_charInfo->SetField0x50(0x36);
-            fn_801D560C(fn_80053164(), 0x7549, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7549, 0, 0);
         }
         break;
     }

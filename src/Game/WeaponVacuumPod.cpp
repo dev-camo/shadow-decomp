@@ -10,7 +10,8 @@
  *   or binds it. fn_80239CEC passes &m_muzzlePos to fn_801D3DC8, which borrows it for the looping
  *   sound until m_soundHandle.fn_801D455C() removes the handle (called by fn_80239CAC, fn_80239CEC
  *   before re-binding, and ~VacuumPod).
- * - fn_80239C8C and PlayShootEffects require a live sound manager from fn_80053164().
+ * - fn_80239C8C and PlayShootEffects require a live sound manager from
+ *   UnkSoundManagerSingleton_80053164::Instance().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or
  *   lbl_8057D6A0.field_0xC.field_0x10 when expired).
@@ -219,7 +220,7 @@ void VacuumPod::fn_80239CAC() {
 
 void VacuumPod::fn_80239C8C(int count) {
     WeaponVacuumBase::fn_80239C8C(count);
-    fn_801D54F4(fn_80053164(), 0x2025, &m_muzzlePos, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2025, &m_muzzlePos, 0, 1);
 }
 
 void VacuumPod::fn_80239A34() {
@@ -248,7 +249,7 @@ void VacuumPod::StopEffect() {
 void VacuumPod::PlayShootEffects() {
     fn_80063258(field_0x1C, 1);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x141, m_owner);
-    fn_801D54F4(fn_80053164(), 0x2027, &m_muzzlePos, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2027, &m_muzzlePos, 0, 1);
 }
 
 void VacuumPod::Initialize() {

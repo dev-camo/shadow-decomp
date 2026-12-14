@@ -115,7 +115,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             fn_8040B80C(&matrix, info->m_rotation.z);
             position = matrix * position;
             fn_8016F3D4(fn_80079808(), &position, &info->m_rotation, *context->m_priority);
-            fn_801D560C(fn_80053164(), 0xE013, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE013, 0, 0);
         }
 
         fn_80074AEC(fn_8006F754());

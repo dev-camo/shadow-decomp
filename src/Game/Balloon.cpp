@@ -92,7 +92,7 @@ static void fn_800E8438(boost::shared_ptr<CharInfo> hit, void *context) {
 
         fn_8015F6EC(hit, s_getItemIds[give->item], count, 1);
         fn_8015D794(&give->position, 0xA9);
-        fn_801D560C(fn_80053164(), 0xE01D, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01D, 0, 0);
 
         give->done = true;
     }

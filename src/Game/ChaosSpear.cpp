@@ -40,7 +40,7 @@ void ChaosSpear::Update(float dt) {
 
         if (!m_chargeSound && m_charge >= 2.4f) {
             m_chargeSound = true;
-            fn_801D51A0(fn_80053164(), 0xF, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0xF, -1, -1);
         }
     }
 
@@ -102,7 +102,7 @@ float ChaosSpear::fn_8005C0CC(const Fn8040Vector3 &arg) {
         sound = 0x8130;
         effect = 0xF;
         object = 3;
-        fn_801D51A0(fn_80053164(), 0x10, -1, -1);
+        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x10, -1, -1);
     } else {
         scale = 1.0f + charge;
         sound = 0x812E;
@@ -117,7 +117,7 @@ float ChaosSpear::fn_8005C0CC(const Fn8040Vector3 &arg) {
         }
     }
 
-    fn_801D560C(fn_80053164(), sound, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), sound, 0, 0);
 
     Fn8040Matrix34 matrix(fn_8040B034(position));
     fn_8040B848(&matrix, rotation.y);

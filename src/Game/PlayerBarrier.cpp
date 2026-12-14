@@ -179,7 +179,7 @@ void UnkBarrierObject_8033E5F8::SetBarrierKind(Task *parent, int kind) {
         }
     }
 
-    fn_801D560C(fn_80053164(), 0xE01E, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01E, 0, 0);
 }
 
 void UnkBarrierObject_8033E5F8::EndBarrier() {

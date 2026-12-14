@@ -68,15 +68,16 @@ class Barrier : public PartsBase {
     virtual void Update(float dt);
 
     /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.field_0x54,
-     * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18
-     * to m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->fn_802DC998
+     * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18 to
+     * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->fn_802DC998
      * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
      * m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at m_diablon->m_position via
-     * fn_801D54F4(fn_80053164(), ...). Preconditions: this Barrier must still be alive when the
-     * callback runs, m_diablon and m_diablon->m_effect (when m_effect has expired) must be
-     * non-null, the sound manager must be initialised, and the spawned effect may only read
-     * m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop clears the
-     * matrix source when m_effectTimer expires; ~Barrier only deactivates the effect). */
+     * fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), ...). Preconditions: this Barrier
+     * must still be alive when the callback runs, m_diablon and m_diablon->m_effect (when m_effect
+     * has expired) must be non-null, the sound manager must be initialised, and the spawned effect
+     * may only read m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop
+     * clears the matrix source when m_effectTimer expires; ~Barrier only deactivates the effect).
+     */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Resets m_probe when it is not null. */
     void DestroyCollision();

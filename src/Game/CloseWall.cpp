@@ -103,7 +103,7 @@ void SetCloseWall::UpdateBody(float dt) {
         m_charInfo[0]->m_position = m_position - axis;
         m_charInfo[1]->m_position = m_position + axis;
 
-        fn_801D53C4(fn_80053164(), 0x7849, 0, this, 2, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7849, 0, this, 2, 0, 2);
         break;
     }
 

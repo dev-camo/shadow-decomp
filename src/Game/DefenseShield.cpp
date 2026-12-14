@@ -66,7 +66,8 @@ void DefenseShield::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(1)) {
-        fn_801D54F4(fn_80053164(), 0x7734, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7734, &m_charInfo->m_position,
+                    0, 1);
         ChangeState(m_state, 3);
         m_flags.Reset(1);
         m_flags.Reset(0);
@@ -205,7 +206,8 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
             }
 
             if (param.field_0x50 >= 1.0f) {
-                fn_801D54F4(fn_80053164(), 0x7733, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7733,
+                            &m_charInfo->m_position, 0, 1);
             }
         }
     }

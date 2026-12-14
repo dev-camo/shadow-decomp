@@ -290,7 +290,8 @@ void FallBuilding::Update(float dt) {
             }
 
             if (m_config->fallSound != -1) {
-                fn_801D54F4(fn_80053164(), m_config->fallSound, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->fallSound,
+                            &m_charInfo->m_position, 0, 1);
             }
             fn_8000D664(fn_80009548(), 0, m_config->field_0x24, m_config->field_0x28,
                         m_config->field_0x2C);
@@ -338,7 +339,8 @@ void FallBuilding::Update(float dt) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
                 m_model->fn_80160480(m_config->field_0x8);
                 if (m_flags.Test(1) && m_config->endSound != -1) {
-                    fn_801D54F4(fn_80053164(), m_config->endSound, &m_charInfo->m_position, 0, 1);
+                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->endSound,
+                                &m_charInfo->m_position, 0, 1);
                 }
                 m_state = 3;
             }

@@ -89,10 +89,11 @@ void Reflector::Update(float dt) {
 }
 
 /* Shoot, ShootAt, Fire, and PlayShotEffects require a non-null field_0x1C with usable frame 0
- * storage (fn_80063234(field_0x1C, 0)), a live sound manager from fn_80053164() (passed directly
- * to fn_801D53C4), and valid borrowed time-scale float storage from fn_8005E418(m_owner) for as
- * long as the created effect updates (a live m_owner requires readable storage at field_0x60 + 1;
- * an expired m_owner falls back to global storage at lbl_8057D6A0.field_0xC.field_0x10). */
+ * storage (fn_80063234(field_0x1C, 0)), a live sound manager from
+ * UnkSoundManagerSingleton_80053164::Instance() (passed directly to fn_801D53C4), and valid
+ * borrowed time-scale float storage from fn_8005E418(m_owner) for as long as the created effect
+ * updates (a live m_owner requires readable storage at field_0x60 + 1; an expired m_owner falls
+ * back to global storage at lbl_8057D6A0.field_0xC.field_0x10). */
 float Reflector::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     params.field_0x38 = field_0x3C;
@@ -118,7 +119,7 @@ void Reflector::PlayShotEffects() {
      * the same code is found. */
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
-    fn_801D53C4(fn_80053164(), 0x202A, &position, 0, 1, 0, 0);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x202A, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x1A2, m_owner);
 }
 

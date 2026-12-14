@@ -55,7 +55,7 @@ void SoundBase::fn_802DBBE0(const UnkSoundEntry_805020F8 *entry, int idOffset) {
             if (entry->field_0xC > 0) {
                 id = id + field_0x30++ % entry->field_0xC;
             }
-            UnkSoundManager_80053164 *manager = fn_80053164();
+            UnkSoundManager_80053164 *manager = UnkSoundManagerSingleton_80053164::Instance();
             /* Matching workaround: the conversion of id, already a u16, stands in for an
              * unrecovered int-typed step (an inline parameter or another expression). The
              * original truncates id again after the manager call (clrlwi at USA (GUPE8P)
@@ -65,7 +65,7 @@ void SoundBase::fn_802DBBE0(const UnkSoundEntry_805020F8 *entry, int idOffset) {
             fn_801D560C(manager, static_cast<u16>(id), 0, 0);
         }
         if (entry->field_0x14 >= 0) {
-            UnkSoundManager_80053164 *manager = fn_80053164();
+            UnkSoundManager_80053164 *manager = UnkSoundManagerSingleton_80053164::Instance();
             fn_801D51A0(manager, entry->field_0x14, -1, -1);
         }
     }

@@ -62,7 +62,8 @@ void BombingWall::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_801D54F4(fn_80053164(), 0x764A, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x764A, &m_charInfo->m_position,
+                    0, 1);
         m_model->fn_80162790();
         m_model->fn_80161880();
 

@@ -251,7 +251,8 @@ void LineHang::fn_8008AD14(float dt) {
                 m_player->field_0x230->fn_800AA7B8(-1.0f);
                 m_flags.Reset(1);
                 if (!m_flags.Test(0)) {
-                    fn_801D53C4(fn_80053164(), 0x3007, 0, this, 2, 0, 5);
+                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x3007, 0, this, 2,
+                                0, 5);
                 }
             }
         }

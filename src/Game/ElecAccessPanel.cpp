@@ -143,7 +143,8 @@ void ElecAccessPanel::UpdateBody(float dt) {
                     0.5f);
         break;
     case 3:
-        fn_801D53C4(fn_80053164(), 0x7249, &m_charInfo->m_position, this, 3, 0, 5);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7249, &m_charInfo->m_position,
+                    this, 3, 0, 5);
         break;
     }
 

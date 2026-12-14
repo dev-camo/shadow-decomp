@@ -142,7 +142,8 @@ void DefenseSystem::UpdateBody(float dt) {
         }
 
         fn_802B4510(m_object2.get(), 0);
-        fn_801D54F4(fn_80053164(), 0x7732, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7732, &m_charInfo->m_position,
+                    0, 1);
         fn_800C9B04(m_owner);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
         m_attackFlags.Reset(1);
@@ -161,7 +162,8 @@ void DefenseSystem::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_801D54F4(fn_80053164(), 0x7732, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7732, &m_charInfo->m_position,
+                    0, 1);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DAMAGED);
         m_attackFlags.Reset(0);
     }
@@ -322,7 +324,8 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
     }
 
     if (param.field_0x50 >= 1.0f) {
-        fn_801D54F4(fn_80053164(), 0x7731, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7731, &m_charInfo->m_position,
+                    0, 1);
     }
 }
 

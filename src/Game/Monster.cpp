@@ -241,8 +241,8 @@ void Monster::UpdateBody(float dt) {
                     m_target->fn_80167448(*static_cast<int *>(payload));
                 } else if (eventId == 0x5001) {
                     u32 *sound = static_cast<u32 *>(payload);
-                    fn_801D54F4(fn_80053164(), static_cast<u16>(*sound), &m_charInfo->m_position, 0,
-                                1);
+                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                                static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
                 }
                 /* A null control continues with the same player's next event. */
                 control = 0;
@@ -315,7 +315,8 @@ void Monster::OnControl(int kind) {
             m_model->fn_8016271C();
             m_target->fn_80167010(1);
             UpdateModelMatrix();
-            fn_801D54F4(fn_80053164(), s_actionSound, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
+                        &m_charInfo->m_position, 0, 1);
             m_started = 0;
             m_state = 1;
         }
@@ -324,13 +325,15 @@ void Monster::OnControl(int kind) {
     case 1: /* MISS */
         if (m_state == 2) {
             m_leadDistance -= s_missDistance;
-            fn_801D54F4(fn_80053164(), s_actionSound, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 
     case 2: /* END */
         m_target->fn_80166F88();
-        fn_801D54F4(fn_80053164(), s_actionSound, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
+                    &m_charInfo->m_position, 0, 1);
         m_flags |= 1;
         break;
     }
@@ -349,7 +352,8 @@ void Monster::OnAttack(AttackCallbackParam &param) {
                 fn_8020642C(attacker, 0x30);
             }
 
-            fn_801D54F4(fn_80053164(), s_actionSound, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
+                        &m_charInfo->m_position, 0, 1);
             m_flags |= 1;
             return;
         }

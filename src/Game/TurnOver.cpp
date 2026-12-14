@@ -166,7 +166,8 @@ void TurnOverTask::UpdateBody(float dt) {
             u32 sound[2];
 
             if (fn_80415A18(motion.get(), 0, 0x5001, sound, 0) != 0) {
-                fn_801D54F4(fn_80053164(), sound[0], &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), sound[0],
+                            &m_charInfo->m_position, 0, 1);
             }
 
             s32 selector[2];
@@ -414,7 +415,7 @@ void TurnOverTask::PlaySound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            fn_801D560C(fn_80053164(), record->field_0x8, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, 0, 0);
         }
         break;
     }
@@ -426,7 +427,7 @@ void TurnOverTask::PlaySound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            fn_801D560C(fn_80053164(), record->field_0x8, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, 0, 0);
         }
         break;
     }

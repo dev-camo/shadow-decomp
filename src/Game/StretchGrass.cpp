@@ -218,7 +218,7 @@ void SetStretchGrass::UpdateBody(float dt) {
             m_state.m_mode = StretchGrassState::MODE_HOLDING;
             m_state.m_timer = m_params.charge;
         } else {
-            fn_801D53C4(fn_80053164(), 0x7531, 0, this, 2, 0, 2);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7531, 0, this, 2, 0, 2);
         }
         moved = true;
         break;
@@ -243,10 +243,10 @@ void SetStretchGrass::UpdateBody(float dt) {
         m_state.m_timer -= dt;
         /* The original keeps both arms, each with its own sound call and mode store. */
         if (m_state.field_0x28) {
-            fn_801D560C(fn_80053164(), 0x7532, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7532, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         } else if (m_state.m_timer <= 0.0f) {
-            fn_801D560C(fn_80053164(), 0x7532, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7532, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         }
         moved = true;

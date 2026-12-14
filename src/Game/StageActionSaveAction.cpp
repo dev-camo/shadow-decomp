@@ -15,7 +15,7 @@
 namespace StageAction {
 
 SaveAction::SaveAction() : m_state(0), m_started(false) {
-    fn_801D522C(fn_80053164());
+    fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
     UnkManager_80074470 *mgr = fn_80074470();
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 0, 1);

@@ -138,7 +138,8 @@ void ElecFan::BlowCharacter() {
 
                     m_target = target;
                     m_state.Set(0);
-                    fn_801D53C4(fn_80053164(), 0x7245, 0, this, 2, 0, 5);
+                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7245, 0, this, 2,
+                                0, 5);
                 }
             }
 
@@ -151,7 +152,7 @@ void ElecFan::BlowCharacter() {
                  * starts there, so the distance is always 0 (kept as in the original). */
                 float distance = fn_8003C63C(&target->m_position, &segment, 0);
                 if (distance < 10.0f + m_params.radius) {
-                    fn_801D53C4(fn_80053164(), 0x7245, 0, this, 2,
+                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7245, 0, this, 2,
                                 (s8)(-127.0f * ((distance - m_params.radius) / 10.0f)), 5);
                 }
             }

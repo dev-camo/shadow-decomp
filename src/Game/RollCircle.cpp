@@ -148,7 +148,8 @@ void RollCircleObj::Break() {
     effect.field_0x54 = 1;
     fn_8015D93C(&effect);
 
-    fn_801D54F4(fn_80053164(), 0x7330, &m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7330, &m_charInfo->m_position, 0,
+                1);
 }
 
 void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {

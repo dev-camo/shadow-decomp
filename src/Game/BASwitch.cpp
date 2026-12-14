@@ -77,7 +77,8 @@ BASwitch::~BASwitch() {
 
 void BASwitch::UpdateBody(float dt) {
     if (m_flags.Test(1) && m_models[0]->fn_80160040(0)) {
-        fn_801D54F4(fn_80053164(), 0x793A, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x793A, &m_charInfo->m_position,
+                    0, 1);
         m_flags.Reset(1);
     }
 
@@ -198,7 +199,8 @@ void BASwitch::Toggle() {
         fn_80301D90(m_comId);
     }
 
-    fn_801D54F4(fn_80053164(), 0x7939, &m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7939, &m_charInfo->m_position, 0,
+                1);
 }
 
 void BASwitch::SetupModels() {

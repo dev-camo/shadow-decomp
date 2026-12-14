@@ -320,7 +320,8 @@ void Coaster::UpdateBody(float dt) {
                             1);
 
             if (record != 0) {
-                fn_801D54F4(fn_80053164(), record->field_0x8, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
+                            &m_charInfo->m_position, 0, 1);
             }
             m_sound.fn_801D455C();
 
@@ -378,7 +379,8 @@ void Coaster::UpdateBody(float dt) {
                             1);
 
             if (record != 0) {
-                fn_801D54F4(fn_80053164(), record->field_0x8, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
+                            &m_charInfo->m_position, 0, 1);
             }
             m_sound.fn_801D455C();
 
@@ -668,7 +670,8 @@ void Coaster::OnCommand(CharCommand &command) {
             UnkResourceRecord_80208848 *record = fn_80208848(resource, 0);
 
             if (record != 0) {
-                fn_801D54F4(fn_80053164(), record->field_0x8, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
+                            &m_charInfo->m_position, 0, 1);
             }
 
             record = fn_80208848(resource, 2);

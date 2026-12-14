@@ -95,7 +95,7 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
         fn_8015F6EC(hit, s_getItemIds[give->item], count, 1);
         fn_8020642C(hit, s_useIds[give->item]);
         fn_8015D794(&give->position, 0xA9);
-        fn_801D560C(fn_80053164(), 0xE01C, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01C, 0, 0);
 
         if (hit->fn_80078B44() && !fn_800B7AD0(hit)) {
             /* The original stores the zero vector before the allocation (0x8010DF70-0x8010DF80);

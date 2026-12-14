@@ -107,7 +107,8 @@ void GravityChangeZone::UpdateBody(float dt) {
             fn_801690D0(fn_800CB69C(), m_comId, 1);
         }
 
-        fn_801D54F4(fn_80053164(), 0x773B, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773B, &m_charInfo->m_position,
+                    0, 1);
         m_hitFlags.Reset(0);
     } else {
         UpdateState();

@@ -287,7 +287,7 @@ float WeaponStickBase::GetScale() const {
 }
 
 void WeaponStickBase::PlaySound(int index) {
-    fn_801D54F4(fn_80053164(), index + 0x2005, &m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), index + 0x2005, &m_position, 0, 1);
 }
 
 int WeaponStickBase::GetHitCount() const {

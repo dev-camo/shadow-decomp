@@ -269,7 +269,8 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
         break;
     }
@@ -287,7 +288,8 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
         break;
     }
@@ -305,7 +307,8 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
         break;
     }
@@ -323,7 +326,8 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
         break;
     }

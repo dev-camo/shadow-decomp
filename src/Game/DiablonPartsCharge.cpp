@@ -59,7 +59,8 @@ void Charge::Update(float dt) {
             if (m_diablon->field_0xD0 >= 5) {
                 UnkManager_80109D64 *manager = fn_80109D64();
                 fn_801FAF00(manager, m_diablon->m_params->field_0xBC, 0, 1, 0);
-                fn_801D54F4(fn_80053164(), 0x7E2F, &m_diablon->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E2F,
+                            &m_diablon->m_position, 0, 1);
             }
         }
     } else if (m_sound.field_0x0 != 0) {

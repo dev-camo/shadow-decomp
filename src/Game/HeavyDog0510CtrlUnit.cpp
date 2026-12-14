@@ -107,8 +107,8 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
 
         if (fn_8040CF50(m_heavyDog0510Param->field_0x11C) >
             m_heavyDog0510Param->m_params.field_0x14) {
-            fn_801D53C4(fn_80053164(), 0x7D43, &m_heavyDog0510Param->m_charInfo->m_position, this,
-                        3, 0, 3);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D43,
+                        &m_heavyDog0510Param->m_charInfo->m_position, this, 3, 0, 3);
         }
     } else {
         m_heavyDog0510Param->field_0x11C = lbl_805E07A0;

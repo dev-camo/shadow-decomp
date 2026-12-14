@@ -113,7 +113,8 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= m_params.waitSec) {
-            fn_801D54F4(fn_80053164(), 0x773E, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773E,
+                        &m_charInfo->m_position, 0, 1);
             SetState(3);
         }
         break;
@@ -130,7 +131,8 @@ void FootingBreak::UpdateBody(float dt) {
         }
         m_timer += dt;
         if (m_timer >= 2.0f) {
-            fn_801D54F4(fn_80053164(), 0x773E, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773E,
+                        &m_charInfo->m_position, 0, 1);
             SetState(4);
             UpdateModel2Matrix();
             m_model2->fn_80162FB0(dt);
@@ -169,7 +171,8 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= 1.0f) {
-            fn_801D54F4(fn_80053164(), 0x773E, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773E,
+                        &m_charInfo->m_position, 0, 1);
             SetState(6);
         }
         UpdateModel2Matrix();

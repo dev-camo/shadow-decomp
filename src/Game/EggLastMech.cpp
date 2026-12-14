@@ -567,7 +567,7 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
                                       lbl_805E07A0);
             lbl_8051DDDC.create(&params);
             field_0xFC->fn_80336B58(0x201E);
-            fn_801D560C(fn_80053164(), 0x201D, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201D, 0, 0);
         }
     }
 }
@@ -584,7 +584,7 @@ void EggLastMech::fn_802FACE8(int arg) {
     UnkParams_80145B58 params(position, offset, 10.0f, true);
     params.field_0x1C = 20.0f;
     fn_80209B58(fn_801EB304(fn_8001C4F8(), 14), 2, &params);
-    fn_801D54F4(fn_80053164(), 0x6037, &position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037, &position, 0, 1);
 }
 
 /* Whether the squared lengths of field_0x18 and field_0x24 are both below 0.0001. The conditional

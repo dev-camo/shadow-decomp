@@ -133,13 +133,13 @@ void ElectricCircuit::Update(float dt) {
     switch (m_state) {
     case 0:
         m_state = 1;
-        fn_801D560C(fn_80053164(), 0x722F, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x722F, 0, 0);
         break;
     case 1:
         if (!fn_80076390(dt)) {
             m_state = 2;
         } else {
-            fn_801D53C4(fn_80053164(), 0x7230, 0, this, 2, 0, 5);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7230, 0, this, 2, 0, 5);
         }
         break;
     case 2: {

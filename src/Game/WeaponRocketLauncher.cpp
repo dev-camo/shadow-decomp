@@ -50,7 +50,8 @@ class RocketLauncher : public WeaponLockonBase {
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns 0) to return 1. */
     virtual int fn_8005C0DC();
-    /* Plays lock-on sound 0x201D (requiring a live sound manager from fn_80053164()). */
+    /* Plays lock-on sound 0x201D (requiring a live sound manager from
+     * UnkSoundManagerSingleton_80053164::Instance()). */
     virtual void fn_80276BB4();
     /* Fires a rocket from frame (frameIndex + 2) (fn_80063234 falls back to frame 0 when out of
      * range, though negative indices are not rejected), plays backblast and shot effects, advances
@@ -70,11 +71,11 @@ class RocketLauncher : public WeaponLockonBase {
     static void Initialize8();
 
     /* Plays sound 0x201E at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from fn_80053164()) and spawns effect 0x166 at matrix through fn_8005E418. When
-     * owner is live, fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of
-     * the object at CharInfo::field_0x60 and releases the owner lock before returning; that float
-     * storage must remain valid while the effect is updated (an expired owner falls back to global
-     * storage). */
+     * manager from UnkSoundManagerSingleton_80053164::Instance()) and spawns effect 0x166 at matrix
+     * through fn_8005E418. When owner is live, fn_8005E418 derives the effect's time-scale float
+     * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
+     * before returning; that float storage must remain valid while the effect is updated (an
+     * expired owner falls back to global storage). */
     static void PlayShotEffects(int kind, const Fn8040Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
     /* Forwards kRocketLauncher4Type, matrix, and lbl_805EF980 to PlayShotEffects (same matrix and
@@ -172,7 +173,7 @@ float RocketLauncher::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target,
 }
 
 void RocketLauncher::fn_80276BB4() {
-    fn_801D560C(fn_80053164(), 0x201D, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201D, 0, 0);
 }
 
 void RocketLauncher::PlayShotEffects(int kind, const Fn8040Matrix34 *matrix,
@@ -180,7 +181,7 @@ void RocketLauncher::PlayShotEffects(int kind, const Fn8040Matrix34 *matrix,
     (void)kind;
     /* fn_8040FB08 only reads matrix's translation column (USA 0x8040FB08). */
     Fn8040Vector3 position = fn_8040FB08(const_cast<Fn8040Matrix34 *>(matrix));
-    fn_801D54F4(fn_80053164(), 0x201E, &position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x201E, &position, 0, 1);
     fn_8005E418(matrix, 0x166, owner);
 }
 

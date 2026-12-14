@@ -72,7 +72,8 @@ void SetBaseDoor::UpdateBody(float dt) {
         m_target->fn_8016761C(dt);
     }
     if (m_flags.Test(1)) {
-        fn_801D53C4(fn_80053164(), 0x7849, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7849, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
 
     switch (m_state) {
@@ -117,7 +118,8 @@ void SetBaseDoor::UpdateBody(float dt) {
             if (m_target.get() != 0) {
                 m_target->fn_80166C70();
             }
-            fn_801D54F4(fn_80053164(), 0x783C, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x783C,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 
@@ -142,7 +144,8 @@ void SetBaseDoor::UpdateBody(float dt) {
         if (m_motionModel->fn_80160040(m_modelIndex + MOTION_MODEL_OFFSET)) {
             m_state = 4;
             m_flags.Reset(1);
-            fn_801D54F4(fn_80053164(), 0x7847, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7847,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 
@@ -172,7 +175,8 @@ void SetBaseDoor::UpdateBody(float dt) {
                 m_target->fn_80166B70();
             }
             m_flags.Reset(1);
-            fn_801D54F4(fn_80053164(), 0x7847, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7847,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
     }

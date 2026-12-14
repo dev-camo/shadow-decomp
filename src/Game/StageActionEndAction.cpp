@@ -23,11 +23,11 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
     pause->field_0x30 = 0;
     UnkManager_8003A840 *render = fn_8003A840();
     render->field_0x1810 = 1;
-    fn_801D4E78(fn_80053164());
+    fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
 }
 
 EndAction::~EndAction() {
-    fn_801D4E50(fn_80053164());
+    fn_801D4E50(UnkSoundManagerSingleton_80053164::Instance());
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     fn_80178778(fn_80177D14());
 }

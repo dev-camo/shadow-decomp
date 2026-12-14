@@ -11,12 +11,12 @@
 /* The description callbacks: each plays a sound and creates an effect at the matrix it is passed
  * (behaviour inferred). */
 extern "C" void fn_801F653C(const Fn8040Matrix34 *matrix) {
-    fn_801D560C(fn_80053164(), 0x200B, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, 0, 0);
     fn_8005E418(matrix, 0x18C, boost::weak_ptr<CharInfo>(lbl_805EF980));
 }
 
 extern "C" void fn_801F6488(const Fn8040Matrix34 *matrix) {
-    fn_801D560C(fn_80053164(), 0x201B, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201B, 0, 0);
     fn_8005E418(matrix, 0x192, boost::weak_ptr<CharInfo>(lbl_805EF980));
 }
 

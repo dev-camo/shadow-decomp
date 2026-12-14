@@ -11,9 +11,9 @@
  * 0x60; fn_801DF6A0 stores only to 0x4 of it, and the original type may be larger. Revisit when
  * the original type is identified. */
 struct UnkLanguage_801DF6A0 {
-    /* Stores voice in field_0x4. When noReload is false, it first calls fn_801D4C5C and
-     * fn_801D654C and afterwards fn_801D656C, each with fn_80053164's manager (the parameter names
-     * are inferred). */
+    /* Stores voice in field_0x4. When noReload is false, it first calls fn_801D4C5C and fn_801D654C
+     * and afterwards fn_801D656C, each with UnkSoundManagerSingleton_80053164::Instance's manager
+     * (the parameter names are inferred). */
     void fn_801DF6A0(s32 voice, bool noReload);
 
     /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C

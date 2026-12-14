@@ -421,7 +421,7 @@ void ElecSearchLight::PullTarget() {
     Fn8040Vector3 toLight = m_charInfo->m_position - m_target->m_position;
     Fn8040Vector3 position = m_target->m_position + fn_8040CEE8(toLight) * 20.0f;
     m_target->fn_801DC980(new SetPositionCommand(position, 4));
-    fn_801D53C4(fn_80053164(), 0x7230, 0, this, 2, 0, 5);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7230, 0, this, 2, 0, 5);
 
     if (fn_8040CF2C(toLight) < 2500.0f) {
         m_target->fn_801DC980(new Player::EndExternalControlCommand(4));
@@ -466,7 +466,7 @@ void ElecSearchLight::StartBreakEffect() {
         }
     }
 
-    fn_801D560C(fn_80053164(), 0x7231, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7231, 0, 0);
 }
 
 void ElecSearchLight::TurnToTarget(float dt) {

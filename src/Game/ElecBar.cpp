@@ -267,7 +267,8 @@ void ElecBarSub::Update(float dt) {
 
     if (m_time < m_parent->m_fadeTime) {
         if (m_state == 2) {
-            fn_801D54F4(fn_80053164(), 0x7239, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7239,
+                        &m_charInfo->m_position, 0, 1);
         }
         m_state = 0;
 

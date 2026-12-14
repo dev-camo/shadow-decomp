@@ -186,10 +186,12 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
         if (m_hitpoints <= 0.0f) {
             param.field_0x54 = 3;
             m_state = STATE_DESTROYED;
-            fn_801D54F4(fn_80053164(), 0x100F, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x100F,
+                        &m_charInfo->m_position, 0, 1);
         } else {
             param.field_0x54 = 1;
-            fn_801D54F4(fn_80053164(), 0x100E, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x100E,
+                        &m_charInfo->m_position, 0, 1);
         }
 
         if (m_model.get() != 0) {

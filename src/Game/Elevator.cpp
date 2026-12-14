@@ -112,9 +112,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y < destination) {
                 m_charInfo->m_position.y = destination;
                 m_state = STATE_AT_DESTINATION;
-                fn_801D54F4(fn_80053164(), m_endSound, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
+                            &m_charInfo->m_position, 0, 1);
             } else {
-                fn_801D53C4(fn_80053164(), m_loopSound, 0, this, 2, 0, lbl_805F4A80);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
+                            0, lbl_805F4A80);
             }
         } else {
             m_charInfo->m_position.y += dt * (30.0f * m_params.speed);
@@ -123,9 +125,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y > destination) {
                 m_charInfo->m_position.y = destination;
                 m_state = STATE_AT_DESTINATION;
-                fn_801D54F4(fn_80053164(), m_endSound, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
+                            &m_charInfo->m_position, 0, 1);
             } else {
-                fn_801D53C4(fn_80053164(), m_loopSound, 0, this, 2, 0, lbl_805F4A80);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
+                            0, lbl_805F4A80);
             }
         }
         UpdateModelMatrix();
@@ -139,9 +143,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y > m_start.y) {
                 m_charInfo->m_position.y = m_start.y;
                 m_state = STATE_AT_START;
-                fn_801D54F4(fn_80053164(), m_endSound, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
+                            &m_charInfo->m_position, 0, 1);
             } else {
-                fn_801D53C4(fn_80053164(), m_loopSound, 0, this, 2, 0, lbl_805F4A80);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
+                            0, lbl_805F4A80);
             }
         } else {
             m_charInfo->m_position.y -= dt * (30.0f * m_params.speed);
@@ -149,9 +155,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y < m_start.y) {
                 m_charInfo->m_position.y = m_start.y;
                 m_state = STATE_AT_START;
-                fn_801D54F4(fn_80053164(), m_endSound, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
+                            &m_charInfo->m_position, 0, 1);
             } else {
-                fn_801D53C4(fn_80053164(), m_loopSound, 0, this, 2, 0, lbl_805F4A80);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
+                            0, lbl_805F4A80);
             }
         }
         UpdateModelMatrix();

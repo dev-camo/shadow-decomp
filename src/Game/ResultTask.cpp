@@ -568,7 +568,7 @@ void ResultTask::Update(float dt) {
         m_timer -= dt;
         field_0xB4 -= dt;
         if (field_0xB4 <= 0.0f) {
-            fn_801D560C(fn_80053164(), 0xE009, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE009, 0, 0);
             field_0xB4 = 10000.0f;
         }
         if (m_timer <= 0.0f) {
@@ -584,7 +584,7 @@ void ResultTask::Update(float dt) {
         if (field_0xB8 < 0.0f) {
             if (lbl_8057D6A0.field_0xA8.field_0x14 == 0) {
                 field_0xB8 = 10000.0f;
-                fn_801D51A0(fn_80053164(), 0x24E, -1, -1);
+                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x24E, -1, -1);
             }
         } else {
             field_0xB8 -= dt;
@@ -743,7 +743,7 @@ bool ResultTask::RevealNext(float dt) {
         if (m_items[m_count - 1].type == -1) {
             return true;
         }
-        fn_801D560C(fn_80053164(), 0xE007, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE007, 0, 0);
     }
     return false;
 }

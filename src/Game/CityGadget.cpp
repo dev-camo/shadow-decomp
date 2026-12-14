@@ -76,7 +76,8 @@ void CityGadget::UpdateBody(float dt) {
         parameters.field_0x54 = 1;
         fn_8015D93C(&parameters);
 
-        fn_801D54F4(fn_80053164(), m_type->sound, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_type->sound,
+                    &m_charInfo->m_position, 0, 1);
 
         if (m_type->brokenModelId == -1) {
             m_model->fn_80162790();

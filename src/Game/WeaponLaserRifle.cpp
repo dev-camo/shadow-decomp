@@ -92,11 +92,11 @@ void LaserRifle::Update(float dt) {
  * type 0x19 and its creation function exist; whatever happens there, Fire then requests the sound
  * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
  * non-null field_0x1C with usable frame 0 storage (fn_80063234(field_0x1C, 0)) and a live sound
- * manager from fn_80053164() (passed directly to fn_801D53C4). The effect that fn_8005E418 creates
- * borrows its time-scale float from fn_8005E4B8(m_owner): for a live owner, the float 4 bytes into
- * the object that the word at 0x60 of the owner's character info points to; for an expired owner,
- * the global one 0x1C bytes into lbl_8057D6A0. Nothing keeps that object alive, so its float must
- * stay valid for as long as the effect is updated. */
+ * manager from UnkSoundManagerSingleton_80053164::Instance() (passed directly to fn_801D53C4). The
+ * effect that fn_8005E418 creates borrows its time-scale float from fn_8005E4B8(m_owner): for a
+ * live owner, the float 4 bytes into the object that the word at 0x60 of the owner's character info
+ * points to; for an expired owner, the global one 0x1C bytes into lbl_8057D6A0. Nothing keeps that
+ * object alive, so its float must stay valid for as long as the effect is updated. */
 float LaserRifle::Shoot(const Fn8040Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     params.field_0x38 = field_0x3C;
@@ -122,7 +122,7 @@ void LaserRifle::PlayShotEffects() {
      * code is found. */
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
-    fn_801D53C4(fn_80053164(), 0x2028, &position, 0, 1, 0, 0);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2028, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x1A0, m_owner);
 }
 

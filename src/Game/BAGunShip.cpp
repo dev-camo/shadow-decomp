@@ -132,7 +132,8 @@ void BAGunShip::UpdateBody(float dt) {
     }
 
     if (m_gunFlags.Test(3)) {
-        fn_801D53C4(fn_80053164(), 0x792F, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x792F, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
 
     switch (m_state) {
@@ -176,7 +177,8 @@ void BAGunShip::UpdateBody(float dt) {
                     m_target->fn_80167010(-1);
                 }
 
-                fn_801D54F4(fn_80053164(), 0x792E, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x792E,
+                            &m_charInfo->m_position, 0, 1);
                 m_gunFlags.Set(3);
                 m_object->SetFlags(1);
             }
@@ -371,7 +373,8 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
 
             if (m_health > 0.0f) {
                 param.field_0x54 = 1;
-                fn_801D54F4(fn_80053164(), 0x7931, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7931,
+                            &m_charInfo->m_position, 0, 1);
             } else {
                 param.field_0x54 = 3;
                 m_state = 6;
@@ -380,7 +383,8 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
                     fn_8020642C(attacker, 0x4E);
                 }
 
-                fn_801D54F4(fn_80053164(), 0x7932, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7932,
+                            &m_charInfo->m_position, 0, 1);
             }
         }
     }
@@ -432,7 +436,8 @@ float BAGunShip::Shoot() {
                                   Fn8040Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1D, params);
-        fn_801D54F4(fn_80053164(), 0x7930, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7930, &m_charInfo->m_position,
+                    0, 1);
     }
 
     return m_params.interval;

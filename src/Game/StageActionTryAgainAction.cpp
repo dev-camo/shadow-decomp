@@ -85,13 +85,13 @@ void TryAgainAction::fn_8017458C() {
             if (!m_selection && up) {
                 m_selection = true;
                 fn_802E3B0C(m_selection);
-                fn_801D560C(fn_80053164(), 0xE002, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
             } else if (m_selection && down) {
                 m_selection = false;
                 fn_802E3B0C(m_selection);
-                fn_801D560C(fn_80053164(), 0xE002, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
             } else if (confirm) {
-                fn_801D560C(fn_80053164(), 0xE003, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
                 fn_802E3AEC();
                 m_state = 2;
             }

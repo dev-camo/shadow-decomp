@@ -322,8 +322,10 @@ void CityLaser::SetState(int state) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
             m_target->fn_80167010(-1);
         }
-        fn_801D54F4(fn_80053164(), 0x7131, &m_charInfo->m_position, 0, 1);
-        fn_801D54F4(fn_80053164(), 0x7132, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7131, &m_charInfo->m_position,
+                    0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7132, &m_charInfo->m_position,
+                    0, 1);
         break;
     case 3: {
         m_model->fn_80162A68(1, 0);
@@ -348,8 +350,10 @@ void CityLaser::SetState(int state) {
             m_target->fn_80167010(-1);
         }
         fn_8000D664(fn_80009548(), 0, 0.3f, 1.24f, 10.0f);
-        fn_801D54F4(fn_80053164(), 0x7133, &m_charInfo->m_position, 0, 1);
-        fn_801D54F4(fn_80053164(), 0x7134, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7133, &m_charInfo->m_position,
+                    0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7134, &m_charInfo->m_position,
+                    0, 1);
         break;
     }
     }

@@ -86,7 +86,7 @@ void SecretKey::UpdateBody(float dt) {
     }
     case 2:
         fn_8011BED0(m_keyId);
-        fn_801D560C(fn_80053164(), 0xE017, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
         Finish();
         break;
     case 3:

@@ -173,7 +173,7 @@ void Katana::EndAttack() {
 }
 
 void Katana::PlaySound(int index) {
-    fn_801D54F4(fn_80053164(), index + 0xE024, &m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), index + 0xE024, &m_position, 0, 1);
 }
 
 void Katana::RequestBullet() {

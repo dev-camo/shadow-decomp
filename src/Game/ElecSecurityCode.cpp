@@ -90,7 +90,8 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Fn8040Vector3 &position,
 
     UpdateModelMatrix();
     m_generator = generator;
-    fn_801D54F4(fn_80053164(), 0x723A, &m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723A, &m_charInfo->m_position, 0,
+                1);
 }
 
 ElecSecurityCode::~ElecSecurityCode() {
@@ -143,7 +144,8 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
 
     case 1:
         Chase(dt);
-        fn_801D53C4(fn_80053164(), 0x723B, &m_charInfo->m_position, this, 3, 0, 5);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x723B, &m_charInfo->m_position,
+                    this, 3, 0, 5);
         break;
 
     case 2:
@@ -155,7 +157,8 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
             }
         }
 
-        fn_801D54F4(fn_80053164(), 0x7241, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7241, &m_charInfo->m_position,
+                    0, 1);
 
         if (m_type == 0 || m_type == 1) {
             /* Creates two codes of the next type, 5 units from the code on either side along a

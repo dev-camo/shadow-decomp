@@ -150,7 +150,7 @@ void GiGameOver::Update(float dt) {
             scene.Get()->Resume();
             if (m_yes) {
                 if (!lbl_8057D6A0.field_0xA8.field_0xA) {
-                    fn_801D51A0(fn_80053164(), 0x2A, -1, -1);
+                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x2A, -1, -1);
                     if (lbl_8057D6A0.field_0x58.field_0x0 == 0) {
                         m_wait = 3.29f;
                     } else {

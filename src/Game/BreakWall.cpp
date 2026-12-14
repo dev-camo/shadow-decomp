@@ -254,7 +254,8 @@ void BreakWall::StartCrashEffect() {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
     }
 }
@@ -304,7 +305,8 @@ bool BreakWall::ShowCrackedModel() {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
     }
     return cracked;

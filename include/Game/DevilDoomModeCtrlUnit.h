@@ -162,7 +162,7 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
             field_0x10 = 0;
         }
         fn_801FAF00(fn_80109D64(), 429, 0, 0, 0);
-        fn_801D560C(fn_80053164(), 0x8134, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8134, 0, 0);
         fn_8034DF48(8, -2);
     }
     virtual ~DevilDoomModeCtrlUnit_CHAOS_CONTROL();
@@ -334,7 +334,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x19C = 0;
         m_devilDoomParam->field_0x19A = 0;
         fn_801FAF00(fn_80109D64(), 420, 0, 0, 0);
-        fn_801D560C(fn_80053164(), 0x8144, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8144, 0, 0);
         fn_8035367C("CsdFiles/BChara_DevDoom", "bchara", "open");
     }
     virtual ~DevilDoomModeCtrlUnit_START();
@@ -384,7 +384,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
             new DevilDoomCtrlUnit_DoomsEye(m_devilDoomParam, m_devilDoomParam->field_0x44 + 25));
         m_devilDoomParam->field_0x19C = 0;
         fn_801FAF00(fn_80109D64(), 424, 0, 0, 0);
-        fn_801D560C(fn_80053164(), 0x8144, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8144, 0, 0);
         fn_8034DF48(12, -2);
     }
     virtual ~DevilDoomModeCtrlUnit_BELOW_HALF();
@@ -424,7 +424,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x19C = 0;
         m_devilDoomParam->field_0x19A = 0;
         fn_801FAF00(fn_80109D64(), 425, 0, 0, 0);
-        fn_801D560C(fn_80053164(), 0x8145, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8145, 0, 0);
         fn_8034DF48(7, -2);
     }
     virtual ~DevilDoomModeCtrlUnit_DEATH();

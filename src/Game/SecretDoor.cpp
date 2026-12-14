@@ -80,7 +80,7 @@ static UnkModelPart_8015FA78 *RemoveLockPart(UnkModelPart_8015FA78 *part, void *
                         matrix.values[2][3] = ltm->pos.z;
 
                         fn_8015D754(&matrix, 0x296);
-                        fn_801D560C(fn_80053164(), 0xE018, 0, 0);
+                        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE018, 0, 0);
                     }
                 }
 
@@ -120,7 +120,7 @@ void SecretDoor::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(0)) {
-        fn_801D53C4(fn_80053164(), 0xE019, 0, this, 2, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0xE019, 0, this, 2, 0, 2);
     }
 
     switch (m_state) {

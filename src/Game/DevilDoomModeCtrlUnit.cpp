@@ -309,7 +309,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
             m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
         }
         if (previousTimer <= m_devilDoomParam->m_params.field_0x20) {
-            fn_801D560C(fn_80053164(), 0x8135, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8135, 0, 0);
         }
     }
     return false;

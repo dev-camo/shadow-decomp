@@ -140,7 +140,8 @@ void GiantLantern::UpdateBody(float dt) {
             m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         }
 
-        fn_801D54F4(fn_80053164(), 0x7431, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7431, &m_charInfo->m_position,
+                    0, 1);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
 
         {

@@ -271,7 +271,7 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                 }
 
                 if (m_messageId != -1) {
-                    fn_801D560C(fn_80053164(), 0xE01B, 0, 0);
+                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01B, 0, 0);
                     m_flags.Set(5);
                     m_state = 2;
                 }
