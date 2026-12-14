@@ -271,6 +271,13 @@ Game/fn_800379DC.cpp:
 	.sdata2     start:0x805F1A80 end:0x805F1A88
 	.sbss2      start:0x805FB4D0 end:0x805FB4D8
 
+Game/fn_80038120.cpp:
+	.text       start:0x80038120 end:0x80039528
+	.rodata     start:0x804AB220 end:0x804AB230
+	.bss        start:0x805712B8 end:0x805712F8
+	.sbss       start:0x805EE0D0 end:0x805EE0E8
+	.sdata2     start:0x805F1A88 end:0x805F1AB8
+
 Game/fn_80039528.cpp:
 	.text       start:0x80039528 end:0x800396D0
 	.sbss       start:0x805EE0E8 end:0x805EE0F0
