@@ -140,6 +140,10 @@ RpAtomic *fn_80444284(RpAtomic *atomic);
 RpAtomic *fn_804442A4(RpAtomic *atomic, RwInt32 pipelineIndex);
 /* the weight of each target, allocated on first use; NULL if the allocation fails */
 RwReal *fn_804442E4(RpAtomic *atomic);
+/* sets the animation and starts each target at its first frame; NULL stops it */
+RpAtomic *fn_804443A0(RpAtomic *atomic, RpDMorphAnimation *animation);
+/* advances the animation by delta */
+RpAtomic *fn_80444630(RpAtomic *atomic, RwReal delta);
 RpAtomic *fn_80445CE0(RpAtomic *atomic, RwInt32 pipelineIndex); /* inferred: sets its pipeline */
 
 /* plugin attachment and pipelines */
