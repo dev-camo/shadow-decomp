@@ -1313,6 +1313,18 @@ Game/CharaColliGeneral.cpp:
 	.data       start:0x805239C8 end:0x80523A78
 	.sdata      start:0x805E5D78 end:0x805E5D90
 
+Game/CharaColliGeneralBone.cpp:
+	.text       start:0x800C3C34 end:0x800C409C
+	.rodata     start:0x804B6E88 end:0x804B6FA0
+	.data       start:0x80523A78 end:0x80523B70
+	.sdata      start:0x805E5D90 end:0x805E5DB8
+
+Game/CharaColliGeneralCharInfo.cpp:
+	.text       start:0x800C409C end:0x800C42BC
+	.rodata     start:0x804B6FA0 end:0x804B7080
+	.data       start:0x80523B70 end:0x80523C40
+	.sdata      start:0x805E5DB8 end:0x805E5DD8
+
 Game/MotionSequenceModule.cpp:
 	.text       start:0x800C9560 end:0x800C9A78
 	.sdata2     start:0x805F4138 end:0x805F4148

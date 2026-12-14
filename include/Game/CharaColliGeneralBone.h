@@ -1,0 +1,49 @@
+#ifndef GAME_CHARACOLLIGENERALBONE_H
+#define GAME_CHARACOLLIGENERALBONE_H
+
+#include "Game/CharaColliGeneralCharInfo.h"
+#include "Game/fn_804157E8_motion_control.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+class CharInfo;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+
+/* CharaColliGeneralBone (class name from RTTI, with CharaColliGeneralCharInfo, CharaColliGeneral,
+ * CharaColliBaseCharInfo and CharaColliBase as bases): a CharaColliGeneralCharInfo whose ranges
+ * follow nodes of a motion. The constructor (0x800C3B4C) looks up one transform per range, and
+ * UnkSlot34 passes each transform's matrix to its range. The creator fn_800C7F7C allocates 0x70
+ * bytes for it (0x800C7FAC). */
+class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
+  public:
+    /* motion is the control whose transforms the ranges follow: each range's word at 0x20 is the
+     * node id passed to fn_80415E70 (0x800C3BF4). owner, descs, arg0 and arg1 are passed on
+     * unchanged to CharaColliGeneralCharInfo's constructor. */
+    CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *descs,
+                          _stMtnPlayWork *motion, u16 arg0, s16 arg1);
+    virtual ~CharaColliGeneralBone();
+
+    virtual void UnkSlot29();
+    virtual void UnkSlot31();
+    virtual void UnkSlot32();
+    /* Passes each range the matrix of its transform (behaviour inferred from 0x800C3A18). */
+    virtual void UnkSlot34();
+
+    /* One transform per range, in the order of m_ranges; an entry is null when motion is null or
+     * has no node with the range's id, as fn_80415E70 then returns null (name inferred). The
+     * entries point into the motion's nodes, which must outlive this object; the destructor frees
+     * only the array. UnkSlot34 walks the array alongside m_ranges, so the list must keep the
+     * length it had in the constructor. */
+    /* 0x6C */ MotionTransform **m_transforms;
+};
+CHECK_OFFSETOF(CharaColliGeneralBone, m_transforms, 0x6C);
+CHECK_SIZEOF(CharaColliGeneralBone, 0x70);
+
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
+
+#endif

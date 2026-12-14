@@ -38,11 +38,11 @@ namespace CharaColli {
 class CharaColliBase {
   public:
     /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call
-     * CharaColliBody's, CharaColliBodyCharInfo's and CharaColliGeneral's constructors,
-     * fn_800C3E04 and fn_800C3B4C (0x800C8720, 0x800C8258, 0x800C87FC, 0x800C8328 and 0x800C7FDC
-     * in USA (GUPE8P)), and every function between those calls and this constructor passes it on
-     * unchanged. It is stored at 0x4 with a halfword store. The bytes do not determine arg1's
-     * signedness: no caller extends it. */
+     * the constructors of CharaColliBody, CharaColliBodyCharInfo, CharaColliGeneral,
+     * CharaColliGeneralCharInfo and CharaColliGeneralBone (0x800C8720, 0x800C8258, 0x800C87FC,
+     * 0x800C8328 and 0x800C7FDC in USA (GUPE8P)), and every function between those calls and
+     * this constructor passes it on unchanged. It is stored at 0x4 with a halfword store. The
+     * bytes do not determine arg1's signedness: no caller extends it. */
     CharaColliBase(u16 arg0, s16 arg1);
 
     /* The number of ranges the probe holds (type inferred): CharaColliGeneral returns its halfword
