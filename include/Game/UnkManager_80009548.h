@@ -16,21 +16,24 @@ class CameraFactory;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The object that fn_80009548 returns: a static object (at 0x8056EE14 in the USA release) that
- * the function constructs and registers for destruction on first use. Its class and the original
- * function names are unknown.
- * Recovered view: only the factory pointer at 0x0 is mapped. The original object continues at
- * 0x4: its constructor passes that address to fn_8000DD4C (USA (GUPE8P) 0x8000DC88), so the size
- * checked below is the view's, not the object's. */
+/* The object that fn_80009548 returns: a static 0x14-byte object (at 0x8056EE14 in the USA
+ * release) that the function constructs and registers for destruction on first use. Its class and
+ * the original function names are unknown.
+ * Recovered view: only the factory pointer at 0x0 is mapped; the remaining bytes at 0x4..0x14
+ * (passed to fn_8000DD4C by the constructor at USA (GUPE8P) 0x8000DC88) are unmapped. */
 class UnkManager_80009548 {
   public:
+    UnkManager_80009548();
+    ~UnkManager_80009548();
+
     /* The camera factory: fn_8000D1E0 stores the factory it is given here while the word is null,
      * and SonicteamUSA::System::Camera::CameraRequest's constructor and fn_8000EC44 create their
      * adjusters with it (USA (GUPE8P) 0x8000ED90, 0x8000ECAC). */
     /* 0x00 */ SonicteamUSA::System::Camera::CameraFactory *field_0x0;
+    /* 0x04 */ u8 field_0x4[0x14 - 0x4];
 };
 CHECK_OFFSETOF(UnkManager_80009548, field_0x0, 0x0);
-CHECK_SIZEOF(UnkManager_80009548, 0x4);
+CHECK_SIZEOF(UnkManager_80009548, 0x14);
 
 namespace PJSCamera {
 class PJSCameraFactory;

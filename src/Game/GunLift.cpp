@@ -81,7 +81,7 @@ GunLift::~GunLift() {
     if (!m_cameraRequest.expired()) {
         fn_801CEAD4(m_cameraRequest);
     }
-    m_camera.reset();
+    fn_80009618(m_camera);
 
     m_moveSound.fn_801D455C();
     m_accelerateSound.fn_801D455C();
