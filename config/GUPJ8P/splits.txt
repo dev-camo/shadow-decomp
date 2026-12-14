@@ -269,6 +269,10 @@ Game/fn_80039528.cpp:
 	.text       start:0x80039550 end:0x800396F8
 	.sbss       start:0x805EE6E8 end:0x805EE6F0
 
+Game/fn_80039B94.cpp:
+	.text       start:0x80039BBC end:0x80039CC8
+	.sdata2     start:0x805F20E8 end:0x805F20F0
+
 Game/BitTable.cpp:
 	.text       start:0x80039CC8 end:0x80039EFC
 	.rodata     start:0x804AB870 end:0x804AB890

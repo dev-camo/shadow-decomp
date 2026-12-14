@@ -1139,6 +1139,7 @@ config.libs = [
             ),
             Object(Matching, "Game/CharaColliBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80039528.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80039B94.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TBlockManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8003B03C.cpp", cflags=cflags_game_cpp),

@@ -16,11 +16,14 @@ extern "C" void fn_80038C84(RpClump *clump);
  * (fn_8048752C with 0x80038DD8). Returns null when no node has the id (behaviour from its
  * body). */
 extern "C" RwFrame *fn_80038D24(RpClump *clump, int id);
-/* Pass color (fn_80039114) or the two floats (fn_80039B94) with a callback (0x800393E4,
- * 0x80039BD0) to fn_80456C54 for the clump; fn_80039B94 does nothing for a null clump (behaviour
- * from their bodies; the meanings of the values are not known). */
+/* Passes color with a callback (0x800393E4) to fn_80456C54 for the clump (behaviour from its
+ * body; the meaning of the colour is not known). */
 extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color);
-extern "C" void fn_80039B94(RpClump *clump, float arg1, float arg2);
+/* For each material of each atomic of clump that has UV animations: sets their time to time when
+ * it is not negative, advances them by delta and applies them when the material's MatFX effect is
+ * a UV transform. Does nothing for a null clump (behaviour from its body in
+ * Game/fn_80039B94.cpp; the callers pass a time step and -1.0f). */
+extern "C" void fn_80039B94(RpClump *clump, float delta, float time);
 /* Store flag in the byte at USA (GUPE8P) 0x805EE0D8, then pass frame with a callback (0x80039178,
  * 0x80039288) to fn_80456C54 for the clump (behaviour from their bodies; what the callbacks do
  * with the frame and the flag is not known). */
