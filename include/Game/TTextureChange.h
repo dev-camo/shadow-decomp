@@ -21,7 +21,7 @@ CHECK_SIZEOF(UnkTextureAnimFrame_8004F0A4, 0x8);
 struct UnkTextureAnimData_8004F0A4 {
     /* 0x00 */ int totalTime;
     /* 0x04 */ char baseName[0x20];
-    /* 0x24 */ char prefix[0x24];
+    /* 0x24 */ char prefix[0x24]; /* 0x44..0x47 unread; could be char[0x20] + 4 bytes */
     /* 0x48 */ int frameCount;
     /* 0x4C */ UnkTextureAnimFrame_8004F0A4 frames[1];
 };
@@ -32,7 +32,8 @@ struct UnkTextureAnimHolder_8004F22C {
     /* 0x4 */ UnkTextureAnimData_8004F0A4 *data;
 };
 
-/* Input descriptor pair passed to TTextureChange::TTextureChange / fn_8004F22C (placeholder name). */
+/* Input descriptor pair passed to TTextureChange::TTextureChange / TTextureChange::Setup
+ * (placeholder name). */
 struct UnkTextureAnimDesc_8004F22C {
     /* 0x0 */ RpMaterial *material;
     /* 0x4 */ UnkTextureAnimHolder_8004F22C *holder;
@@ -54,16 +55,21 @@ CHECK_SIZEOF(UnkTextureAnimEntry_8004F0A4, 0x14);
  * RTTI; member and non-virtual method names inferred). */
 class TTextureChange : public Task, public HandleUser {
   public:
+    /* Reads descs->holder->data->baseName even when count is 0 (unchecked). */
     TTextureChange(Task *parent, UnkTextureAnimDesc_8004F22C *descs, int count, const char *name);
     virtual ~TTextureChange();
     virtual void Update(float dt);
 
+    /* Does not check the result of new. */
     static UnkHandle_80039ED4 Create(UnkTextureAnimDesc_8004F22C *descs, int count,
                                      const char *name, Task *parent);
 
+    /* Does not check count against 32 or fn_80049B90's result. */
     bool Setup(UnkTextureAnimDesc_8004F22C *descs, int count);
     void ReleaseEntries();
     void ApplyEntry(int index);
+    /* Divides by data->totalTime and converts the quotient to int (requires totalTime != 0 and
+     * quotient in int range). */
     int CalcFrameIndex(UnkTextureAnimEntry_8004F0A4 *entry);
 
     /* 0x30 */ int m_entryCount;
@@ -72,5 +78,9 @@ class TTextureChange : public Task, public HandleUser {
     /* 0x44 */ UnkTextureAnimEntry_8004F0A4 m_entries[32];
 };
 CHECK_SIZEOF(TTextureChange, 0x2C8);
+
+/* When >= 0.0f, overrides m_time in CalcFrameIndex (placeholder name; defined in the following
+ * unit's .sdata at USA 0x805E39A0). */
+extern float lbl_805E39A0;
 
 #endif

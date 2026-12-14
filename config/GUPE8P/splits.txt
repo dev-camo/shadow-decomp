@@ -371,8 +371,8 @@ Game/TTextureChange.cpp:
 	.text       start:0x8004F0A4 end:0x8004F930
 	.rodata     start:0x804ABE28 end:0x804ABEA8
 	.data       start:0x8051D658 end:0x8051D690
-	.sdata      start:0x805E3988 end:0x805E39A4
-	.sdata2     start:0x805F1D08 end:0x805F1D28
+	.sdata      start:0x805E3988 end:0x805E39A0
+	.sdata2     start:0x805F1D00 end:0x805F1D28
 
 Game/UnkNodePool_8005A91C.cpp:
 	.text       start:0x8005097C end:0x80050BA0

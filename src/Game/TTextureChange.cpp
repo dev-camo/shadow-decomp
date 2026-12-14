@@ -8,9 +8,6 @@
 #include <cstdio>
 #include <cstring>
 
-/* When >= 0.0f, overrides m_time in CalcFrameIndex (placeholder name). */
-float lbl_805E39A0 = -1.0f;
-
 UnkHandle_80039ED4 TTextureChange::Create(UnkTextureAnimDesc_8004F22C *descs, int count,
                                           const char *name, Task *parent) {
     if (parent != NULL) {
@@ -41,9 +38,10 @@ void TTextureChange::Update(float dt) {
     }
 }
 
-/* Residual (NonMatching, 88.85%): register assignment in the outer loop (i/dict in r31/r29 vs
- * r29/r31) and inner-loop frame index addressing (addi+lwzx vs add+lwz 0x50). All other 14/15
- * functions in this unit match 100%. */
+/* Residual (NonMatching, 18/80 words in Setup): outer-loop i/dict swap (r31/r29 vs r29/r31),
+ * inner-loop counter initialization order (li r22,0 / stw / mr r23,r22), entry->data reload
+ * register (r4 vs r5), and frame-index addressing (addi+lwzx vs add+lwz 0x50). All other 14/15
+ * functions match 100%, and data sections differ only by dead weak-copy material. */
 bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
     m_entryCount = 0;
     m_time = 0.0f;

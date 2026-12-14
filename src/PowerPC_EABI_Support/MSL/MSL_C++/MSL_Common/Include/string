@@ -96,7 +96,9 @@ class basic_string {
      * the first pos characters with replace and then truncates. */
     basic_string &assign(const basic_string &str, size_type pos, size_type n);
     basic_string &append(const basic_string &str, size_type pos = 0, size_type n = npos);
-    basic_string &append(const charT *s);
+    basic_string &append(const charT *s) {
+        return append(s, traits::length(s));
+    }
     basic_string &append(const charT *s, size_type n);
     /* Replaces the n1 characters from pos (fewer if the string ends first) with n2 copies of c.
      * pos beyond the end is fatal ("basic_string::replace pos out of range"), as is a result
@@ -272,6 +274,8 @@ basic_string<charT, traits, Allocator>::basic_string(const charT *s, const Alloc
         fprintf(stderr, "string constructor: n > max_size\n");
         abort();
     }
+    /* const_cast reaches the same __init<char *> instantiation used by the copy constructor and
+     * called by the game's basic_string(const char *, const allocator &) (USA 0x80041EB8). */
     __init(const_cast<charT *>(s), const_cast<charT *>(s) + n, a, random_access_iterator_tag());
 }
 
@@ -367,12 +371,6 @@ basic_string<charT, traits, Allocator>::append(const basic_string &str, size_typ
 
 template <class charT, class traits, class Allocator>
 basic_string<charT, traits, Allocator> &
-basic_string<charT, traits, Allocator>::append(const charT *s) {
-    return append(s, traits::length(s));
-}
-
-template <class charT, class traits, class Allocator>
-basic_string<charT, traits, Allocator> &
 basic_string<charT, traits, Allocator>::append(const charT *s, size_type n) {
     if (n > 0) {
         size_type old_size = size_;
@@ -387,15 +385,29 @@ inline bool operator==(const basic_string<charT, traits, Allocator> &lhs, const 
     return lhs.compare(rhs) == 0;
 }
 
+/* Matching workaround: declare operator+ without inline before the inline definitions below (as
+ * std::swap in <utility>). This compiler takes a template's linkage from its first declaration:
+ * inline-first makes local copies (breaking shared calls from PlayerCommand.o), while non-inline
+ * out-of-line templates emit after Create instead of in the original's inline-after-caller order.
+ * Revisit if a cleaner inline-linkage form is found. */
 template <class charT, class traits, class Allocator>
 basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator> &lhs,
-                                                 const basic_string<charT, traits, Allocator> &rhs) {
+                                                 const basic_string<charT, traits, Allocator> &rhs);
+
+template <class charT, class traits, class Allocator>
+basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator> &lhs,
+                                                 const charT *rhs);
+
+template <class charT, class traits, class Allocator>
+inline basic_string<charT, traits, Allocator>
+operator+(const basic_string<charT, traits, Allocator> &lhs,
+          const basic_string<charT, traits, Allocator> &rhs) {
     return basic_string<charT, traits, Allocator>(lhs).append(rhs);
 }
 
 template <class charT, class traits, class Allocator>
-basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator> &lhs,
-                                                 const charT *rhs) {
+inline basic_string<charT, traits, Allocator>
+operator+(const basic_string<charT, traits, Allocator> &lhs, const charT *rhs) {
     return basic_string<charT, traits, Allocator>(lhs).append(rhs);
 }
 
