@@ -4,10 +4,12 @@
  *
  * NonMatching: 10/12 functions, .rodata ("One Ver %f") and .sdata2 (0.59f) match 100% in all three
  * regions; fn_8004C850 (91.67%) and fn_8004C910 (97.14%) have identical instructions, registers and
- * relocations, differing only in prologue scheduling (lwz r0, 0x2c(r3) after stmw instead of before
- * it). In addition, .rodata starts at 4-byte-aligned 0x804ABC54 (inside the .rodata of the
- * surrounding code, between the "TOneFileNoice" and "TOneFileAsync<void>" strings), so linking
- * this sub-unit separately pads .rodata to 8 bytes. */
+ * relocations, differing only in the order of the first block's instructions (5 differing words at
+ * 0x0C..0x1C in fn_8004C850 and 3 at 0x0C..0x14 in fn_8004C910: the original hoists lwz r0,
+ * 0x2c(r3) above stmw and, in fn_8004C850, places mr r29, r4 after cmplwi). In addition, .rodata
+ * starts at 4-byte-aligned 0x804ABC54 (inside the .rodata of the surrounding code, between the
+ * "TOneFileNoice" and "TOneFileAsync<void>" strings), so linking this sub-unit separately pads
+ * .rodata to 8 bytes. */
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/Heap.h"
 #include "Game/UnkArchive_8004CA28.h"
@@ -226,10 +228,12 @@ extern "C" int fn_8004C910(UnkFile_8004CFB0 *file, const char *name) {
     if (name == NULL) {
         return -1;
     }
+    /* Unchecked: if name has 0x2C or more characters before its terminator, upper is left
+     * unterminated. */
     char upper[0x2C];
-    for (int i = 0; i < 0x2C; i++) {
+    for (int i = 0; i < static_cast<int>(sizeof(upper)); i++) {
         if (name[i] >= 'a' && name[i] <= 'z') {
-            upper[i] = name[i] - 0x20;
+            upper[i] = name[i] - ('a' - 'A');
         } else {
             upper[i] = name[i];
         }
