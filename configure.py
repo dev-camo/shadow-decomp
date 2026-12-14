@@ -3458,6 +3458,7 @@ config.libs = [
             Object(Matching, "Game/CharaColliBaseCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBody.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBodyCharInfo.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CharaColliGeneral.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800C961C, an
             # ordinary member that Vine.cpp and other files call, into the kept copy of the inline

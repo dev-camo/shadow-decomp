@@ -223,8 +223,11 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
     return false;
 }
 
-RangeBase *CharaColliBody::UnkSlot18(const UnkDebugColor_802E0E84 &) {
-    return UnkSlot8(0);
+void CharaColliBody::UnkSlot18(const UnkDebugColor_802E0E84 &) {
+    /* Matching workaround: slot 8 is called on its own and its result is unused (USA (GUPE8P)
+     * 0x800C0A3C), as CharaColliGeneral's UnkSlot18 reads each of its ranges and uses none; the
+     * source form behind the call is unknown. Revisit with CharaColliGeneral's UnkSlot18. */
+    UnkSlot8(0);
 }
 
 void CharaColliBody::UnkSlot26() {
@@ -268,25 +271,25 @@ void CharaColliBody::SetPosition(const Fn8040Vector3 *position) {
     field_0x28 = 1;
 }
 
-int CharaColliBody::UnkSlot11(u32 selector) {
+int CharaColliBody::UnkSlot11(u32 selector) const {
     if (selector == m_range->field_0x20) {
         return m_range->flags;
     }
     return 0;
 }
 
-int CharaColliBody::UnkSlot10(int arg0) {
+int CharaColliBody::UnkSlot10(int arg0) const {
     return m_range->flags;
 }
 
-RangeBase *CharaColliBody::UnkSlot9(u32 selector) {
+RangeBase *CharaColliBody::UnkSlot9(u32 selector) const {
     if (selector == m_range->field_0x20) {
         return m_range;
     }
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot8(int index) {
+RangeBase *CharaColliBody::UnkSlot8(int index) const {
     return m_range;
 }
 

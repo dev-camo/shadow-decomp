@@ -20,9 +20,10 @@ CHECK_SIZEOF(UnkRangeShape_80037668, 0x8);
 /* The description that CharaColliBase::fn_80037668 turns into a range (placeholder name).
  * Descriptions come in lists that end with an entry whose shape.data is null: fn_800C86A8 tests
  * the second entry's data (USA (GUPE8P) 0x800C86B4) and, when it is not null, passes the list to
- * fn_800C36D8 (0x800C8808), which walks it in steps of 0x10 bytes until that null entry
- * (0x800C37B0). The boss collision tables' UnkBossParamRecordData entries have the same layout
- * (fn_800C36D8 passes each one to fn_80037668 at 0x800C378C); the two types are not merged yet. */
+ * CharaColliGeneral's constructor (0x800C8808), which walks it in steps of 0x10 bytes until that
+ * null entry (0x800C37B0). The boss collision tables' UnkBossParamRecordData entries have the
+ * same layout (that constructor passes each one to fn_80037668 at 0x800C378C); the two types are
+ * not merged yet. */
 struct UnkRangeDesc_80037668 {
     /* 0x00 */ UnkRangeShape_80037668 shape;
     /* The sphere range passes both words to the RangeBase constructor (0x800292C4), which

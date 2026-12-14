@@ -80,6 +80,29 @@ template <class T, class Allocator> class __list_imp {
         __list_node_base *node_;
     };
 
+    /* The iterator of a const list: the game's begin() const reads the sentinel through its own
+     * copy of __tail() const (in the USA release 0x800C1F30 and 0x800C1E80, kept with the
+     * collision code that first uses them). */
+    class const_iterator {
+      public:
+        const_iterator() {}
+        const_iterator(const __list_node_base *n) : node_(n) {}
+
+        const T &operator*() const {
+            return static_cast<const node *>(node_)->data_;
+        }
+        const_iterator &operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+        bool operator!=(const const_iterator &other) const {
+            return node_ != other.node_;
+        }
+
+      private:
+        const __list_node_base *node_;
+    };
+
     __list_imp();
     ~__list_imp() {
         erase(begin(), end());
@@ -90,6 +113,12 @@ template <class T, class Allocator> class __list_imp {
     }
     iterator end() {
         return iterator(__tail());
+    }
+    const_iterator begin() const {
+        return const_iterator(__tail()->next_);
+    }
+    const_iterator end() const {
+        return const_iterator(__tail());
     }
     size_type size() const {
         return __size();
@@ -122,6 +151,9 @@ template <class T, class Allocator> class __list_imp {
     __list_imp &operator=(const __list_imp &);
 
     __list_node_base *__tail() {
+        return &tail_.first();
+    }
+    const __list_node_base *__tail() const {
         return &tail_.first();
     }
     size_type &__size() {
@@ -508,6 +540,7 @@ template <class T, class Allocator>
 class list<T *, Allocator> : private list<void *, allocator<void *> > {
     typedef list<void *, allocator<void *> > base;
     typedef base::iterator base_iterator;
+    typedef base::const_iterator base_const_iterator;
 
   public:
     typedef size_t size_type;
@@ -543,11 +576,45 @@ class list<T *, Allocator> : private list<void *, allocator<void *> > {
         base_iterator i_;
     };
 
+    class const_iterator {
+      public:
+        const_iterator() {}
+        /* By value: begin() const and end() const (USA 0x800C1EEC and 0x800C1DFC) copy the
+         * iterator they get from the void-pointer list before they pass its address here
+         * (0x800C1E40). */
+        const_iterator(base_const_iterator i) : i_(i) {}
+        /* User-declared, as iterator's: the game copies these iterators with an out-of-line call
+         * (0x800C1ED4). */
+        const_iterator(const const_iterator &x) : i_(x.i_) {}
+
+        T *const &operator*() const {
+            return (T *const &)*i_;
+        }
+        const_iterator operator++(int) {
+            const_iterator tmp(*this);
+            ++i_;
+            return tmp;
+        }
+
+        friend bool operator!=(const const_iterator &x, const const_iterator &y) {
+            return x.i_ != y.i_;
+        }
+
+      private:
+        base_const_iterator i_;
+    };
+
     iterator begin() {
         return iterator(base::begin());
     }
     iterator end() {
         return iterator(base::end());
+    }
+    const_iterator begin() const {
+        return const_iterator(base::begin());
+    }
+    const_iterator end() const {
+        return const_iterator(base::end());
     }
     using base::clear;
     using base::pop_front;
