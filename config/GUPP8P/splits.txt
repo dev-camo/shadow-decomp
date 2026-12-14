@@ -619,6 +619,13 @@ Game/SonicTypeExecuter.cpp:
 	.sdata      start:0x805E5010 end:0x805E5050
 	.sbss       start:0x805EF3C0 end:0x805EF3D0
 	.sdata2     start:0x805F34B0 end:0x805F34B8
+Game/NpcCommand.cpp:
+	.text       start:0x80072F90 end:0x800736F8
+	.rodata     start:0x804B0250 end:0x804B0348
+	.data       start:0x80520F28 end:0x80521010
+	.sdata      start:0x805E5050 end:0x805E5098
+	.sbss       start:0x805EF3D0 end:0x805EF3D8
+	.sdata2     start:0x805F34B8 end:0x805F34C8
 
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800763FC end:0x80076E30
