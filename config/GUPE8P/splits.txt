@@ -643,6 +643,15 @@ Game/fn_80076218.cpp:
 	.text       start:0x80076218 end:0x800762C8
 	.data       start:0x8051FFC8 end:0x80520000
 
+Game/Npc.cpp:
+	.text       start:0x800735D0 end:0x800746E0
+	.rodata     start:0x804AF278 end:0x804AF2C8
+	.data       start:0x8051FEF0 end:0x8051FF80
+	.bss        start:0x80575F60 end:0x80575FB0
+	.sdata      start:0x805E3FD8 end:0x805E3FF8
+	.sbss       start:0x805EE338 end:0x805EE348
+	.sdata2     start:0x805F2428 end:0x805F2450
+
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800762C8 end:0x80076CFC
 	.ctors      start:0x804A9C94 end:0x804A9C98
