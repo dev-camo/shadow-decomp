@@ -429,7 +429,7 @@ RpLight *UnkLight_80047D10::Create(s8 type) {
             RwFrame *frame = fn_80486D00();
             if (frame == NULL) {
                 //! @bug Destroy leaves m_light pointing to the destroyed light, and the caller keeps
-                //! the object: its destructor and all setters but SetConeAngle use that light again.
+                //! the object: the members that test m_light, except SetConeAngle, use it again.
                 Destroy();
                 return NULL;
             }
@@ -451,7 +451,7 @@ RpLight *UnkLight_80047D10::Create(UnkLightParams_80047848 *params) {
             RwFrame *frame = fn_80486D00();
             if (frame == NULL) {
                 //! @bug Destroy leaves m_light pointing to the destroyed light, and the caller keeps
-                //! the object: its destructor and all setters but SetConeAngle use that light again.
+                //! the object: the members that test m_light, except SetConeAngle, use it again.
                 Destroy();
                 return NULL;
             }
