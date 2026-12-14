@@ -29,7 +29,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkStartupFloat_800E2570.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/Target.h"
 #include "Game/UnkCylinder_80034854.h"

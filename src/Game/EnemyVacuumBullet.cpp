@@ -7,7 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EnemyVacuumObject.h"
 #include "Game/ThrowObject.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VacuumObject.h"
 #include "layout_check.h"
@@ -27,7 +27,7 @@ class TEnemyVacuumBullet : public ThrowObject {
     /* Requires angles non-null (read without a test); model is kept and used by every update
      * unchecked. */
     TEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
-                       const boost::shared_ptr<Unk802CD448> &model, const Fn8040Vector3 &position,
+                       const boost::shared_ptr<EnemyRender> &model, const Fn8040Vector3 &position,
                        const Fn8040Vector3 &velocity, const UnkRotation3 *angles);
     virtual ~TEnemyVacuumBullet();
     /* ThrowObject's update; then, while the model's fn_802CD614 value is below 1, raises it by
@@ -39,7 +39,7 @@ class TEnemyVacuumBullet : public ThrowObject {
     virtual void OnHit();
 
   private:
-    /* 0x30 */ boost::shared_ptr<Unk802CD448> m_model;
+    /* 0x30 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0x38 */ UnkRotation3 m_rotation;
 };
 CHECK_SIZEOF(TEnemyVacuumBullet, 0x48);
@@ -47,7 +47,7 @@ CHECK_SIZEOF(TEnemyVacuumBullet, 0x48);
 } // namespace
 
 TEnemyVacuumBullet::TEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
-                                       const boost::shared_ptr<Unk802CD448> &model,
+                                       const boost::shared_ptr<EnemyRender> &model,
                                        const Fn8040Vector3 &position, const Fn8040Vector3 &velocity,
                                        const UnkRotation3 *angles)
     : ThrowObject(owner, position, velocity, Fn8040Vector3(0.0f, 0.0f, 0.0f), s_radius, s_range),
@@ -84,7 +84,7 @@ void TEnemyVacuumBullet::OnHit() {
 }
 
 void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<Unk802CD448> &model, const Fn8040Vector3 &position,
+                 const boost::shared_ptr<EnemyRender> &model, const Fn8040Vector3 &position,
                  const Fn8040Vector3 &velocity, const UnkRotation3 *angles) {
     new TEnemyVacuumBullet(owner, model, position, velocity, angles);
 }

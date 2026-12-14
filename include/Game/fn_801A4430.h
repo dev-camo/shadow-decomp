@@ -13,6 +13,16 @@ class Unk801A4430Callback {
   public:
     Unk801A4430Callback();
     ~Unk801A4430Callback();
+    /* Clears m_function (name inferred; out-of-line copy in Game/EnemyRender.cpp at USA
+     * 0x802CD250). */
+    void Clear() {
+        m_function.clear();
+    }
+    /* Replaces m_function (out-of-line copy in Game/EnemyRender.cpp at USA 0x802CD298). */
+    Unk801A4430Callback &operator=(const boost::function1<void, EnemyMotionEventArg &> &fn) {
+        m_function = fn;
+        return *this;
+    }
     bool fn_801A4A74() const;
     void fn_801A4A48(EnemyMotionEventArg &event);
 
@@ -26,14 +36,14 @@ class Unk801A4430 {
     typedef std::map<unsigned int, Fn8040Matrix34> MatrixMap;
     Unk801A4430();
     ~Unk801A4430();
-    Fn8040Matrix34 fn_801A4430(const Fn8040Vector3 &rotation);
+    Fn8040Matrix34 fn_801A4430(const UnkRotation3 &rotation);
     unsigned short fn_801A4494();
     void fn_801A44DC(bool enabled);
     void fn_801A4548(bool enabled);
-    void fn_801A4584(const Fn8040Vector3 &rotation);
+    void fn_801A4584(const UnkRotation3 &rotation);
     void fn_801A45E0(const Fn8040Vector3 *offset);
     void fn_801A4604(const Fn8040Matrix34 &matrix);
-    void fn_801A4640(const Fn8040Vector3 &position, const Fn8040Vector3 &rotation);
+    void fn_801A4640(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
     void fn_801A469C(Fn8040Vector3 *vector);
     void fn_801A46C0(Fn8040Vector3 *vector);
     Fn8040Matrix34 *fn_801A46E4(unsigned int nodeId);
