@@ -9,6 +9,7 @@
 
 struct RpMaterial;
 struct RwTexture;
+struct UnkManagerNode_80013BC4;
 
 /* Keyframe record inside UnkTextureAnimData_8004F0A4 (placeholder name; member names inferred). */
 struct UnkTextureAnimFrame_8004F0A4 {
@@ -21,22 +22,17 @@ CHECK_SIZEOF(UnkTextureAnimFrame_8004F0A4, 0x8);
 struct UnkTextureAnimData_8004F0A4 {
     /* 0x00 */ int totalTime;
     /* 0x04 */ char baseName[0x20];
-    /* 0x24 */ char prefix[0x24]; /* 0x44..0x47 unread; could be char[0x20] + 4 bytes */
+    /* 0x24 */ char prefix[0x20];
+    /* 0x44 */ s32 field_0x44;
     /* 0x48 */ int frameCount;
     /* 0x4C */ UnkTextureAnimFrame_8004F0A4 frames[1];
-};
-
-/* Wrapper holding a pointer to UnkTextureAnimData_8004F0A4 at offset 0x4 (placeholder name). */
-struct UnkTextureAnimHolder_8004F22C {
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ UnkTextureAnimData_8004F0A4 *data;
 };
 
 /* Input descriptor pair passed to TTextureChange::TTextureChange / TTextureChange::Setup
  * (placeholder name). */
 struct UnkTextureAnimDesc_8004F22C {
     /* 0x0 */ RpMaterial *material;
-    /* 0x4 */ UnkTextureAnimHolder_8004F22C *holder;
+    /* 0x4 */ UnkManagerNode_80013BC4 *holder;
 };
 CHECK_SIZEOF(UnkTextureAnimDesc_8004F22C, 0x8);
 

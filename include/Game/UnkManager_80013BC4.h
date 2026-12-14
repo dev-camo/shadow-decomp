@@ -10,12 +10,13 @@
 class Task;
 struct RpClump;
 struct RpWorld;
+struct UnkTextureAnimData_8004F0A4;
 
 /* A node of the list that UnkManager_80013BC4 keeps (placeholder name; layout from fn_8004FE88,
  * which allocates the 8 bytes, and fn_8004FE00, which unlinks and frees it). */
 struct UnkManagerNode_80013BC4 {
     /* 0x0 */ UnkManagerNode_80013BC4 *next;
-    /* 0x4 */ void *data;
+    /* 0x4 */ UnkTextureAnimData_8004F0A4 *data;
 };
 CHECK_SIZEOF(UnkManagerNode_80013BC4, 0x8);
 
@@ -39,6 +40,8 @@ typedef Sonicteam::System::Singleton<UnkManager_80013BC4,
     UnkManagerSingleton_80013BC4;
 
 extern "C" {
+void fn_8005001C(void);
+void fn_8004FF84(UnkManager_80013BC4 *manager);
 /* Swaps the byte order of the .ADB file data (the words at 0x0, 0x44 and 0x48, then the pairs of
  * words from 0x4C on, as many as the word at 0x48 counts), appends a node for it at the end of
  * the list and returns the node; returns null when data is null (behaviour from its body). */
@@ -46,6 +49,15 @@ UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data);
 /* Unlinks node from the list and frees its data (fn_80049B34) and the node itself; returns true,
  * or false when node is not in the list (behaviour from its body). */
 bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node);
+bool fn_8004FCC8(UnkManager_80013BC4 *manager, void *target);
+UnkHandle_80039ED4 fn_8004FB78(UnkManager_80013BC4 *manager, RpWorld *world,
+                               UnkManagerNode_80013BC4 *node, const char *name, bool checkSeen,
+                               Task *parent);
+UnkHandle_80039ED4 fn_8004F9E8(UnkManager_80013BC4 *manager, RpClump *clump,
+                               UnkManagerNode_80013BC4 *node, const char *name, bool checkSeen,
+                               Task *parent);
+void fn_8004F99C(UnkManager_80013BC4 *manager, UnkHandle_80039ED4 handle);
+UnkHandle_80039ED4 fn_8004F930(UnkManager_80013BC4 *manager, const char *name, Task *parent);
 }
 
 #endif
