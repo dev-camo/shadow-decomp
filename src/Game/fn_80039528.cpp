@@ -15,9 +15,7 @@ static RwInt32 s_filterMode;
 static RwTexture *fn_80039528(RwTexture *texture, void *data);
 
 /* Reads the texture dictionary that stream holds and adds its textures to the cache (fn_802E0658);
- * NULL when stream is NULL or has no texture dictionary chunk (name inferred). The dictionary is
- * passed on without a check, so a chunk whose read fails gives fn_802E0658 the NULL it does not
- * accept.
+ * NULL when stream is NULL or has no texture dictionary chunk (name inferred).
  * Matching workaround: an inferred inline function. After its own test of the stream, fn_80039650
  * sets its result to NULL and tests the stream again (USA (GUPE8P) 0x8003967C..0x80039680), as an
  * expanded function that checks its argument does. Revisit if an out-of-line copy is found. */
@@ -25,6 +23,8 @@ static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
     RwTexDictionary *dictionary = NULL;
     if (stream != NULL && fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
         dictionary = fn_80483FBC(stream);
+        //! @bug A chunk whose read fails gives fn_802E0658 a null dictionary, which it passes to
+        //! fn_8048CBE0 without a check.
         fn_802E0658(dictionary);
     }
     return dictionary;
@@ -48,7 +48,8 @@ extern "C" void fn_80039618(UnkObject_80014534 *manager, RwTexDictionary *dictio
 
 /* Gives a texture whose raster has mip levels the filter mode s_filterMode and, for a palettized
  * raster or for a mipmapped one with rwFILTERLINEARMIPLINEAR, sets its LOD values again with edge
- * LOD on (the anisotropy is 2 in the second case). A texture without mip levels gets
+ * LOD on. In the second case the maximum anisotropy becomes GX_ANISO_4: fn_8049A518 passes its
+ * last argument, 2, to GXInitTexObjLOD unchanged. A texture without mip levels gets
  * rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and rwFILTERNEAREST otherwise. */
 static RwTexture *fn_80039528(RwTexture *texture, void *data) {
     RwReal lodBias;
