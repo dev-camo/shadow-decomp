@@ -44,7 +44,7 @@
 #include <typeinfo>
 
 /* Parent task for TOneFileAsync<T> and TOneFileNotice (USA .sbss 0x805EE190; stored by
- * GameSystem::fn_801E2234). */
+ * fn_801E2234 in GameSystem.cpp). */
 Task *lbl_805EE190;
 /* Count of active asynchronous TOneFileAsync<T> tasks (USA .sbss 0x805EE194; read by
  * StageActionEndAction). */
@@ -130,6 +130,7 @@ template <class T> class TOneFileAsync : public Task {
             if (!m_reading) {
                 if (m_mem.length == 0) {
                     fn_80049B34(m_buf);
+                    /* Matching workaround: original leaves m_buf dangling on failed reads. */
 #ifndef SHADOW_MATCHING
                     m_buf = NULL;
 #endif
@@ -239,6 +240,7 @@ TOneFileAsync<T>::TOneFileAsync(Task *parent, UnkFile_8004CFB0 *archive, int ind
     m_index = index;
     m_result = NULL;
     m_archive = archive;
+    /* Matching workaround: original leaves m_stream uninitialized in the constructor. */
 #ifndef SHADOW_MATCHING
     m_stream = NULL;
 #endif
