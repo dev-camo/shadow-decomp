@@ -1591,6 +1591,7 @@ config.libs = [
             Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/UnkObject_801AC1B4.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TEnemySetTask.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,

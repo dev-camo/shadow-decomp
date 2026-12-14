@@ -2527,6 +2527,12 @@ Game/EnemyWeapon.cpp:
 	.sbss       start:0x805F07F8 end:0x805F0820
 	.sdata2     start:0x805F6938 end:0x805F6950
 
+Game/UnkObject_801AC1B4.cpp:
+	.text       start:0x801AC158 end:0x801ACC84
+	.rodata     start:0x804CDEB0 end:0x804CDEF8
+	.bss        start:0x805820F8 end:0x80582118
+	.sdata      start:0x805E9450 end:0x805E9458
+
 Game/Walker.cpp:
 	.text       start:0x801ACC84 end:0x801AF9E4
 	.ctors      start:0x804AAE0C end:0x804AAE10
