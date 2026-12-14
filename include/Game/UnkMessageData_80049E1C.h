@@ -18,8 +18,9 @@ struct UnkMessageFontSlot_80049E1C {
 CHECK_SIZEOF(UnkMessageFontSlot_80049E1C, 0x8);
 
 /* The 0x74-byte object that fn_80049E1C and fn_80049BC0 search (placeholder name; the original
- * class is unknown). UnkManager_80109D64 holds a weak pointer to it. StageSequence::PlayHard
- * allocates 0x74 bytes via the constructor at USA 0x8004ABD0 and destroys it via USA 0x8004AB88. */
+ * class is unknown; member names m_txd, m_fonts, m_activeFont, m_brush and m_table are inferred
+ * from use). UnkManager_80109D64 holds a weak pointer to it. StageSequence::PlayHard allocates
+ * 0x74 bytes via the constructor at USA 0x8004ABD0 and destroys it via USA 0x8004AB88. */
 class UnkMessageData_80049E1C {
   public:
     UnkMessageData_80049E1C(const char *name, bool arg1);
@@ -51,7 +52,9 @@ CHECK_SIZEOF(UnkMessageData_80049E1C, 0x74);
 /* An entry of the sorted table at 0x5C of UnkMessageData_80049E1C (placeholder name): fn_80049E1C
  * and fn_80049BC0 return one, and fn_80049E1C steps through the table in 0x14-byte strides. */
 struct UnkMessageEntry_80049BC0 {
-    /* 0x00 */ u8 field_0x0[0x4];
+    /* On-disk byte offset from the start of UnkMessageTable_80049E1C, fixed up in place by
+     * fn_8004A684 into a pointer to the UTF-16 message text. */
+    /* 0x00 */ u16 *field_0x0;
     /* The key fn_80049E1C searches for: 1000 times the first number plus 100 times the second
      * plus the third. */
     /* 0x04 */ s32 field_0x4;
