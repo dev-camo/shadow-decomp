@@ -4,10 +4,11 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-/* Default colour {-1.0f, -1.0f, -1.0f, -1.0f} (name inferred). Its read-only data (0x804AB220 in
- * the USA release) follows the RTTI name strings "TMovieManager", used from code at 0x8003718C,
- * and "SonicteamUSA::System::CharaColli::CharaColliBase", so a later file defines it and the
- * constructor below reaches it by an external reference. */
+/* Default colour {-1.0f, -1.0f, -1.0f, -1.0f} (name inferred). The material colour callbacks of
+ * Game/fn_80038120.cpp leave a component unchanged when its value is negative, so this colour
+ * changes none. Its read-only data (0x804AB220 in the USA release) lies between the data of
+ * Game/CharaColliBase.cpp and Game/BitTable.cpp; that file is taken to define it (inferred from
+ * those callbacks), and the constructor below reaches it by an external reference. */
 extern const RwRGBAReal g_defaultColor;
 
 /* Original type name unknown; values are consumed by the material callbacks. */
@@ -45,7 +46,9 @@ struct Unk801A35ACParameters {
 
     /* 0x00 */ RwRGBAReal field_0x0;
     /* 0x10 */ float field_0x10[5]; /* Inferred grouping: two alpha factors, then RGB factors. */
-    /* 0x24 */ signed char field_0x24;
+    /* The render manager entry that the colour render callbacks of Game/fn_80038120.cpp select.
+     * Unsigned: they load it with lbz and sign-extend it for SelectEntry's s8 argument. */
+    /* 0x24 */ unsigned char field_0x24;
     /* 0x28 */ float field_0x28;
 };
 CHECK_SIZEOF(Unk801A35ACParameters, 0x2C);

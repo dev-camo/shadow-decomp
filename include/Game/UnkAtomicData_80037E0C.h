@@ -7,7 +7,8 @@
 /* The render callback that a game render callback calls after its own work, with the data that
  * its installer keeps for the game callback (placeholder name). fn_80037BB0 (Game/fn_800379DC.cpp)
  * stores the colour it applies, the installer at USA (GUPE8P) 0x800381C4 the material parameters
- * that its render callbacks read, and the installer at 0x80164168 leaves data unset. The link
+ * that its render callbacks read, the installer at 0x80038A24 a render manager entry index (an
+ * integer passed as the pointer), and the installer at 0x80164168 leaves data unset. The link
  * borrows data: it is not copied, so the installer's object must outlive the callback's use. The
  * debug display callers of fn_80037B84, for example, pass a local colour, and fn_80037C4C reads the
  * copy that fn_80037BB0 stored in the plugin, not the link's data. */

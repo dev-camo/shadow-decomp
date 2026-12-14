@@ -27,8 +27,9 @@ extern "C" void fn_800379E8(RpClump *clump, float value);
  * (behaviour inferred from its atomic callback at 0x80038B44). */
 extern "C" void fn_80038B18(RpClump *clump);
 
-/* Calls fn_80038A24 for each atomic of clump with value as its data (behaviour from its body; the
- * meaning of the value is not known). */
+/* Installs on each atomic of clump a render callback (USA (GUPE8P) 0x80038AB8) that selects and
+ * applies the render manager entry value (UnkRenderManager_800289B0::SelectEntry and
+ * ApplySelectedEntry) before it calls the render callback it replaced (behaviour from its body). */
 extern "C" void fn_800389F8(RpClump *clump, int value);
 
 /* Registers the game's 0x20-byte plugin (ID 0x1FF) with fn_80458B6C and its stream callbacks
