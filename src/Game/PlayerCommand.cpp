@@ -208,7 +208,7 @@ void StartJumpCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 std::string StartJumpCommand::fn_801D9CB0() const {
     char buf[0x40];
     sprintf(buf, " Dir%6.3f % 6.3f % 6.3f", field_0x14.x, field_0x14.y, field_0x14.z);
-    return fn_8004F5DC(CharCommand::fn_801D9CB0(), buf);
+    return CharCommand::fn_801D9CB0() + buf;
 }
 
 void StartActionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
@@ -577,7 +577,7 @@ std::string SetExternalMotionCommand::fn_801D9CB0() const {
     char buf[0x40];
     sprintf(buf, " %4d %4d %4d T%6.3f", field_0x14.field_0x0, field_0x14.field_0x4,
             field_0x14.field_0x8, field_0x20);
-    return fn_8004F5DC(CharCommand::fn_801D9CB0(), buf);
+    return CharCommand::fn_801D9CB0() + buf;
 }
 
 void StartExternalControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
@@ -623,7 +623,7 @@ std::string SetGravityCommand::fn_801D9CB0() const {
     /* Original bug (USA (GUPE8P) 0x8009A234..0x8009A254): passes three float arguments to "%4d"
      * integer format specifiers (undefined behaviour, reproduced verbatim for byte matching). */
     sprintf(buf, " %4d %4d %4d", m_direction.x, m_direction.y, m_direction.z);
-    return fn_8004F5DC(CharCommand::fn_801D9CB0(), buf);
+    return CharCommand::fn_801D9CB0() + buf;
 }
 
 PressGroundCommand::PressGroundCommand(int arg1) : PlayerCommand(0x12E, arg1) {}

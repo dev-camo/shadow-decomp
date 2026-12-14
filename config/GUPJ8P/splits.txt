@@ -367,6 +367,13 @@ Game/Task.cpp:
 	.sbss       start:0x805EE7D0 end:0x805EE7E8
 	.sdata2     start:0x805F2318 end:0x805F2320
 
+Game/TTextureChange.cpp:
+	.text       start:0x8004F0FC end:0x8004F988
+	.rodata     start:0x804AC468 end:0x804AC4E8
+	.data       start:0x8051DCF8 end:0x8051DD30
+	.sdata      start:0x805E3FA8 end:0x805E3FC4
+	.sdata2     start:0x805F2328 end:0x805F2348
+
 Game/UnkNodePool_8005A91C.cpp:
 	.text       start:0x800509D4 end:0x80050BF8
 
