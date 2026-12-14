@@ -24,6 +24,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkLayer_8004DFB0.h"
+#include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TCsdSystem.h"
@@ -77,8 +78,6 @@ CHECK_SIZEOF(UnkObject_80359424, 0x10);
 
 extern "C" {
 void fn_800436FC(void);
-void fn_80044148(void);
-void fn_8004414C(Task *task, Task *level);
 void fn_80045220(UnkFileManager_800371D8 *manager, Task *task);
 void fn_80045A00(void);
 void fn_8004EA40(void);

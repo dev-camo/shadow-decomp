@@ -33,7 +33,7 @@ void InitAction::fn_8017458C() {
         } else {
             fn_80074470()->fn_80175EEC(3, true);
             fn_8025DBC0(fn_80178678(), 0);
-            fn_80044648(fn_80044254(), 1.0f);
+            UnkManagerSingleton_80044254::Instance()->SetAlpha(1.0f);
         }
         break;
     }

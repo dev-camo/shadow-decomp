@@ -28,7 +28,7 @@ DeadAction::~DeadAction() {}
 } // namespace StageAction
 
 void fn_80204874(const RwRGBA *color) {
-    fn_800445D0(fn_80044254(), color);
+    UnkManagerSingleton_80044254::Instance()->SetColor(color);
 }
 
 namespace StageAction {
