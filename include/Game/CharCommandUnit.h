@@ -25,7 +25,8 @@ class UnkCharCommandCallback_801DA7C0 {
         field_0x0.clear();
     }
     /* Replaces the stored handler (out-of-line copy at USA (GUPE8P) 0x800729B0, calling
-     * function1::operator= at 0x800729E0). */
+     * function1::operator= at 0x800729E0; called e.g. by FlyTypeExecuter's constructor at
+     * 0x801EC9EC). */
     UnkCharCommandCallback_801DA7C0 &operator=(const CharCommandHandler &f) {
         field_0x0 = f;
         return *this;

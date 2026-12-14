@@ -1,5 +1,5 @@
 /* Player::Npc::SonicType::SonicTypeExecuter (class name from RTTI; USA (GUPE8P)
- * 0x80072030..0x80072FF4): the executer of a SonicType NPC. The file name is inferred from the
+ * 0x80072030..0x80072E68): the executer of a SonicType NPC. The file name is inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *
@@ -47,7 +47,7 @@ void SonicTypeExecuter::Update(float) {
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
  * A command with id 7 that passes the flag and behaviour-id checks must be a DamageCommand or
  * derived from it: the handler casts it with a reference dynamic_cast (__dynamic_cast with its
- * reference flag at USA (GUPE8P) 0x80072244) whose result it uses without a test. */
+ * reference flag, called at USA (GUPE8P) 0x80072244) whose result it uses without a test. */
 void SonicTypeExecuter::fn_80072080(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         fn_80078D10(m_player.get());
