@@ -338,6 +338,12 @@ Game/UnkHandleTable_80045E58.cpp:
 	.ctors      start:0x804AA260 end:0x804AA264
 	.sbss       start:0x805EE758 end:0x805EE768
 
+Game/fn_80045F9C.cpp:
+	.text       start:0x80045FC4 end:0x80045FDC
+	.rodata     start:0x804ABF20 end:0x804ABF40
+	.data       start:0x8051D880 end:0x8051D8A8
+	.sdata      start:0x805E3EA8 end:0x805E3EB0
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2298 end:0x805F22A0

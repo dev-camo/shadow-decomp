@@ -1,6 +1,7 @@
 #ifndef GAME_HEAP_H
 #define GAME_HEAP_H
 
+#include <cstdint>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -16,8 +17,11 @@ class IHeap {
     virtual void *AllocAligned(u32 alignment, u32 size) = 0;
     /* Allocates size bytes and clears them (name inferred). */
     virtual void *AllocZeroed(u32 size) = 0;
-    /* Unknown no-op in the interface (behaviour inferred from the empty default). */
-    virtual void Unknown3() {}
+    /* Unknown no-op in the interface (behaviour inferred from its empty body). It is defined out
+     * of line, in the file of USA (GUPE8P) 0x80045F9C: that file holds IHeap's vtable and type
+     * record, which this compiler emits with the first virtual function that is neither inline
+     * nor pure. */
+    virtual void Unknown3();
     /* Returns a block from Alloc to the heap (name inferred). */
     virtual void Free(void *block) = 0;
     /* Returns the size of the largest free block (name inferred). */
@@ -68,5 +72,10 @@ CHECK_SIZEOF(Heap, 0x8);
 
 } // namespace System
 } // namespace Sonicteam
+
+/* Rounds value up to a multiple of the power-of-two alignment (name inferred). It aligns both
+ * sizes and addresses, so it takes std::uintptr_t, which is the same unsigned long as u32 here (the
+ * symbol is AlignUp__FUlUl). Defined in the file of IHeap::Unknown3. */
+std::uintptr_t AlignUp(std::uintptr_t value, std::uintptr_t alignment);
 
 #endif
