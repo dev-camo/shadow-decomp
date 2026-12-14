@@ -10,11 +10,25 @@
 #include <dolphin/os.h>
 #include <dolphin/types.h>
 
+#include "Game/fn_80050BA0.h"
 #include "rw/rwcore.h"
 
 static OSHeapHandle lbl_805EE1F0;
 #ifndef VERSION_GUPE8P
-static volatile bool s_inCriticalRegion;
+/* Reentrancy flag checked by BeginCritical/EndCritical (name inferred from OSReport texts). */
+static bool s_inCriticalRegion;
+
+/* Inferred inline helpers (names inferred). Evidence: the same guard sequence appears in both
+ * fn_80050DFC and fn_80050E64, and Japan/Europe keep fn_80050DFC/fn_80050E64 out of line while
+ * USA inlines them into fn_80050C44/fn_80050D7C (under -inline auto,level=1,deferred, a function
+ * stays out of line only when it calls another inline function). */
+static inline void BeginCritical() {
+    __begin_critical_region(malloc_pool_access);
+    while (s_inCriticalRegion) {
+        OSReport("Critical Region [begin critical] Wait\n");
+    }
+    s_inCriticalRegion = true;
+}
 
 static inline void EndCritical() {
     if (!s_inCriticalRegion) {
@@ -22,14 +36,6 @@ static inline void EndCritical() {
     }
     s_inCriticalRegion = false;
     __end_critical_region(malloc_pool_access);
-}
-
-static inline void BeginCritical() {
-    __begin_critical_region(malloc_pool_access);
-    while (s_inCriticalRegion) {
-        OSReport("Critical Region [begin critical] Wait\n");
-    }
-    s_inCriticalRegion = true;
 }
 #endif
 
@@ -53,7 +59,8 @@ void fn_80050E64(void *mem) {
 
 /* Residual (NonMatching): r30/r31 swap between size/mem and enabled (declaring enabled before
  * mem matches fn_80050DFC itself but swaps r30/r31 when inlined into fn_80050C44/fn_80050D7C). */
-void *fn_80050DFC(unsigned int size, unsigned int) {
+void *fn_80050DFC(RwUInt32 size, RwUInt32 hint) {
+    (void)hint;
     void *mem;
     if (size == 0) {
         return 0;
@@ -72,8 +79,8 @@ void *fn_80050DFC(unsigned int size, unsigned int) {
     return mem;
 }
 
-void *fn_80050D7C(unsigned int count, unsigned int size, unsigned int hint) {
-    unsigned int total = count * size;
+void *fn_80050D7C(RwUInt32 count, RwUInt32 size, RwUInt32 hint) {
+    RwUInt32 total = count * size;
     void *mem = fn_80050DFC(total, hint);
     if (mem != 0) {
         memset(mem, 0, total);
@@ -81,11 +88,13 @@ void *fn_80050D7C(unsigned int count, unsigned int size, unsigned int hint) {
     return mem;
 }
 
-void *fn_80050C44(void *mem, unsigned int newSize, unsigned int hint) {
+void *fn_80050C44(void *mem, RwUInt32 newSize, RwUInt32 hint) {
     if (newSize == 0) {
         fn_80050E64(mem);
         return 0;
     }
+    /* OSHeap places a 0x20-byte Cell header before each allocation; its size field sits at
+     * offset 0x08 (0x18 bytes before mem) and includes the 0x20-byte header itself. */
     u32 oldSize = (mem != 0) ? (*(u32 *)((u8 *)mem - 0x18) - 0x20) : 0;
     void *newMem = fn_80050DFC(newSize, hint);
     if (newMem != 0 && oldSize != 0) {

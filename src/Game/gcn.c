@@ -7,6 +7,7 @@
 #include <dolphin/vi.h>
 
 #include "Game/UnkAppGlobal_80575CF0.h"
+#include "Game/fn_80050BA0.h"
 #include "Game/fn_80051850.h"
 #include "Game/fn_8032BAF8.h"
 #include "Game/gcn.h"
@@ -26,7 +27,6 @@ typedef struct UnkGcnDisplayParams_80573CC0 {
 } UnkGcnDisplayParams_80573CC0;
 CHECK_SIZEOF(UnkGcnDisplayParams_80573CC0, 0x20);
 
-extern int fn_80050BA0(void *param);
 extern void fn_8032BD7C(RwInt32 error, void *data);
 extern void fn_8032BDEC(void);
 extern void fn_8032CCFC(void);
@@ -37,7 +37,7 @@ static u8 lbl_80573CE0[0x2000];
 int fn_80050EBC(int command, void *payload) {
     switch (command) {
     case 0x1E:
-        if (!fn_80050BA0(payload)) {
+        if (!fn_80050BA0((RwMemoryFunctions *)payload)) {
             return 0;
         }
         break;

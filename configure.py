@@ -4012,6 +4012,9 @@ config.libs = [
                 "Game/fn_80050BA0.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-inline auto,level=1,deferred"],
+            ),
+            Object(
+                NonMatching,
                 "Game/gcn.c",
                 cflags=[
                     *cflags_game,
