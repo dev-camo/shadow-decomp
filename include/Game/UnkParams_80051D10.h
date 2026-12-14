@@ -97,7 +97,7 @@ class UnkParams_80051D10 {
 CHECK_SIZEOF(UnkParams_80051D10, 0x44);
 
 /* The object that the callback at 0xC of UnkFactory_8051DDC8 returns (placeholder name; the
- * original class is unknown). fn_80051B58 constructs it when there is no callback. */
+ * original class is unknown). UnkResult_80051B58(false) constructs it when there is no callback. */
 class UnkResult_80051B58;
 
 /* A 0x14-byte record of the table that fn_80051C34 indexes, whose function at 0x8 creates an object
@@ -117,6 +117,49 @@ struct UnkFactory_8051DDC8 {
 };
 CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);
 
+/* Bullet factory records referenced by the dispatch table in Game/fn_80051AC8.cpp.
+ * Gun and cannon factory names are inferred; remaining records keep placeholder names. */
+extern const UnkFactory_8051DDC8 g_bulletGunFactory0;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory1;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory2;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory3;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory4;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory5;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory6;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory7;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory8;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory9;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory10;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory11;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory12;
+extern const UnkFactory_8051DDC8 g_bulletGunFactory13;
+
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory0;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory1;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory2;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory3;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory4;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory5;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory6;
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory7;
+
+extern const UnkFactory_8051DDC8 lbl_8051DD14;
+extern const UnkFactory_8051DDC8 lbl_8051DD28;
+extern const UnkFactory_8051DDC8 lbl_8051DD3C;
+extern const UnkFactory_8051DDC8 lbl_8051DD50;
+extern const UnkFactory_8051DDC8 lbl_8051DD64;
+extern const UnkFactory_8051DDC8 lbl_8051DD78;
+
+extern UnkFactory_8051DDC8 lbl_8051DEB0;
+extern UnkFactory_8051DDC8 lbl_80546018;
+extern UnkFactory_8051DDC8 lbl_8054602C;
+extern UnkFactory_8051DDC8 lbl_80546040;
+extern UnkFactory_8051DDC8 lbl_80546054;
+extern UnkFactory_8051DDC8 lbl_80546068;
+extern UnkFactory_8051DDC8 lbl_8054DB28;
+extern UnkFactory_8051DDC8 lbl_8054DB3C;
+extern UnkFactory_8051DDC8 lbl_8054DB70;
+
 /* The Weapon::AirBolt::AirBolt shots go through lbl_8051DD8C, the ArkCannon gadget's shots
  * through lbl_8051DDC8, and the EggLastMech boss's through lbl_8051DDDC. */
 extern const UnkFactory_8051DDC8 lbl_8051DD8C;
@@ -126,15 +169,15 @@ extern const UnkFactory_8051DDC8 lbl_8051DDDC;
 extern "C" {
 /* Passes params to the function at 0x8 of the 0x14-byte record that the pointer at index kind of
  * the table lbl_8051D720 addresses, when the pointer and that function are set (behaviour inferred
- * from its body; the BA GUNSHIP gadget passes 0x1D for its shots). The bytes show only an address:
- * Weapon::HeavyShot builds the block that fn_80069424 or fn_80069298 returns at r1+0x8, passes
- * that address and destroys the block right after the call (USA (GUPE8P) 0x802F1A50-0x802F1A68).
- * The const reference spelling is inferred; a pointer to a named or bound temporary gives the
- * same code. */
+ * from its body; the BA GUNSHIP gadget passes 0x1D for its shots; requires 0 <= kind < 72). The
+ * bytes show only an address: Weapon::HeavyShot builds the block that fn_80069424 or fn_80069298
+ * returns at r1+0x8, passes that address and destroys the block right after the call (USA (GUPE8P)
+ * 0x802F1A50-0x802F1A68). The const reference spelling is inferred; a pointer to a named or bound
+ * temporary gives the same code. */
 void fn_80051C34(int kind, const UnkParams_80051D10 &params);
 /* Call the function at 0x4 (fn_80051C80) or at 0x0 (fn_80051CC8) of the same record for kind when
- * the pointer and that function are set (behaviour from their bodies). Weapon::HeavyShot's unload
- * and load hooks pass 0xB. */
+ * the pointer and that function are set (behaviour from their bodies; requires 0 <= kind < 72).
+ * Weapon::HeavyShot's unload and load hooks pass 0xB. */
 void fn_80051C80(int kind);
 void fn_80051CC8(int kind);
 /* Build the parameters for a bullet of weapon from the position of matrix with the second
@@ -150,8 +193,12 @@ UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
                                const Fn8040Vector3 &arg);
 UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
                                const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
-/* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA 0x80051AC8). */
+/* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA (GUPE8P)
+ * 0x80051AC8; requires 0 <= kind < 72). */
 float fn_80051AC8(int kind);
+/* Calls field_0xC of the UnkFactory_8051DDC8 record for kind with params and arg, or returns
+ * UnkResult_80051B58(false) if unset (USA (GUPE8P) 0x80051AF0; requires 0 <= kind < 72). */
+UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg);
 /* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
 int fn_800690D8(void);
 void fn_800690E0(void);

@@ -318,6 +318,11 @@ Game/Task.cpp:
 	.sbss       start:0x805EF278 end:0x805EF27C
 	.sdata2     start:0x805F2D98 end:0x805F2DA0
 
+Game/fn_80051AC8.cpp:
+	.text       start:0x80051BF0 end:0x80052368
+	.data       start:0x8051E840 end:0x8051E960
+	.sdata2     start:0x805F2DF8 end:0x805F2E00
+
 Game/BulletBase.cpp:
 	.text       start:0x80052368 end:0x800525EC
 	.rodata     start:0x804AD018 end:0x804AD038
