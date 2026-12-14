@@ -309,6 +309,20 @@ Game/Fade.cpp:
 	.sbss       start:0x805EE728 end:0x805EE730
 	.sdata2     start:0x805F2178 end:0x805F21B8
 
+Game/UnkFileManager_800371D8.cpp:
+	.text       start:0x80044E5C end:0x800452C8
+	.sdata      start:0x805E3E70 end:0x805E3E78
+	.sdata2     start:0x805F21B8 end:0x805F21C0
+
+Game/TBGReadManager.cpp:
+	.text       start:0x800452C8 end:0x800459F4
+	.rodata     start:0x804ABEB0 end:0x804ABF20
+	.data       start:0x8051D828 end:0x8051D880
+	.bss        start:0x80573860 end:0x80573870
+	.sdata      start:0x805E3E78 end:0x805E3EA8
+	.sbss       start:0x805EE738 end:0x805EE740
+	.sdata2     start:0x805F21C0 end:0x805F21D0
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2298 end:0x805F22A0

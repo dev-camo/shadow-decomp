@@ -17,7 +17,7 @@ class phaseImpl;
 class Phase : public StageSequenceBase {
   public:
     /* Allocates the 0x320-byte phaseImpl (storing null on allocation failure). phaseImpl::phaseImpl
-     * scans "." via fn_80044EAC(fn_800371D8(), ...) for regular files containing ".sfd" (at most
+     * scans "." via fn_800371D8()->ReadDirectory(...) for regular files containing ".sfd" (at most
      * 64 entries are expected; more than 64 overflows the fixed 64-entry array unchecked, and the
      * menu draw path formats each name into a 64-byte buffer with a 2-byte prefix and trailing
      * NUL, requiring each filename to be at most 61 bytes), creates a render layer under

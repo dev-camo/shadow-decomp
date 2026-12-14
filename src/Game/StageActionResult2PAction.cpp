@@ -43,7 +43,7 @@ Result2PAction::Result2PAction() {
     req.field_0x8 = 0;
     req.userData = this;
     req.callback = &Result2PAction::OnTexListLoaded;
-    fn_80045044(fn_800371D8(), &req, 1);
+    fn_800371D8()->LoadAsync(&req, 1);
     m_texListData = 0;
     m_texListSize = 0;
     m_texListLoadFailed = false;
@@ -53,7 +53,7 @@ Result2PAction::Result2PAction() {
     req.field_0x8 = 0;
     req.userData = this;
     req.callback = &Result2PAction::OnProjectLoaded;
-    fn_80045044(fn_800371D8(), &req, 1);
+    fn_800371D8()->LoadAsync(&req, 1);
     m_projectData = 0;
     m_projectSize = 0;
     m_projectLoadFailed = false;

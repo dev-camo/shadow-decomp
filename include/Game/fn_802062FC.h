@@ -19,7 +19,7 @@ void fn_80206354(UnkRecord_802062FC *record);
  * non-sentinel id after unloading (sentinel id 0x27 returns 0 before reading the cache). */
 void fn_80206494(void);
 
-/* Loads "common/ScoreData.bin" via fn_8004509C(fn_800371D8(), ...) (requires fn_800371D8()
+/* Loads "common/ScoreData.bin" via fn_800371D8()->Load(...) (requires fn_800371D8()
  * non-null). When the load returns null, the previous UnkTable_8040E61C wrapper and cached row
  * pointer are left untouched. Otherwise wraps the borrowed file buffer in a heap-allocated
  * UnkTable_8040E61C (requires allocation to succeed) and reads a row-base pointer through

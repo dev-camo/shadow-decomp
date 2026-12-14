@@ -183,7 +183,7 @@ extern "C" void fn_802F2E44(void) {
     s_table = 0;
     s_entries = 0;
 
-    s_data = fn_8004509C(fn_800371D8(), path, &size);
+    s_data = fn_800371D8()->Load(path, &size);
     if (s_data != 0) {
         s_table = new UnkTable_8040E61C(s_data);
         s_entries = static_cast<const UnkHintEntry_802F2F5C *>(s_table->field_0x14);

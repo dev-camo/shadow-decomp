@@ -60,7 +60,7 @@ bool UnkSoundData_801D8890::fn_801D875C(const char *path, int index) {
     }
 
     u32 size;
-    void *data = fn_8004509C(fn_800371D8(), path, &size);
+    void *data = fn_800371D8()->Load(path, &size);
     if (data == 0) {
         return false;
     }

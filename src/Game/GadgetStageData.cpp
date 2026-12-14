@@ -41,7 +41,7 @@ void fn_80168E64(void) {
             lbl_8057D6A0.field_0xA8.field_0x0);
 
     UnkFileManager_800371D8 *files = fn_800371D8();
-    if (files->field_0x4(gadgetPath)) {
+    if (files->m_exists(gadgetPath)) {
         UnkResourceManager_800122D4::Instance()->Register(
             1, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
     }
@@ -50,7 +50,7 @@ void fn_80168E64(void) {
             lbl_8057D6A0.field_0xA8.field_0x0);
 
     files = fn_800371D8();
-    if (files->field_0x4(effectPath)) {
+    if (files->m_exists(effectPath)) {
         s_stageLaunchInfo = fn_80304F40(effectPath);
     }
 }

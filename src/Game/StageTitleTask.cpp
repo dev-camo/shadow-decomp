@@ -45,7 +45,7 @@ bool UnkObject_80208D4C::Load(int stage) {
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
             lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
     UnkFileManager_800371D8 *files = fn_800371D8();
-    if (!files->field_0x4(textures)) {
+    if (!files->m_exists(textures)) {
         return false;
     }
     if (m_csd.fn_8003F938("csdFiles/stageTitle/StageTitle", textures)) {

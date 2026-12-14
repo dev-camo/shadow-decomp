@@ -143,7 +143,7 @@ bool AudioGCN::fn_801F29D4(const char *path) {
 
     u32 size;
     void *load = NULL;
-    void *file = fn_8004509C(fn_800371D8(), path, &size);
+    void *file = fn_800371D8()->Load(path, &size);
     if (file == NULL) {
         return false;
     }
