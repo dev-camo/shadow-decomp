@@ -99,7 +99,7 @@ static RwStream *fn_80037E98(RwStream *stream, RwInt32 length, const void *objec
      * 0x80037EB4..0x80037F04) before it writes all 0x20. Clear the link outside matching builds.
      * Revisit if a writer of the link part is found. */
 #ifndef SHADOW_MATCHING
-    data.renderLink.color = NULL;
+    data.renderLink.data = NULL;
     data.renderLink.renderCallBack = NULL;
 #endif
     fn_8047D158(&data, sizeof(data));
@@ -203,7 +203,7 @@ static RpAtomic *fn_80037BB0(RpAtomic *atomic, void *data) {
     } else {
         link.renderCallBack = atomic->renderCallBack;
     }
-    link.color = color;
+    link.data = data;
     fn_80037D28(atomic, &link);
     RpAtomicSetRenderCallBack(atomic, fn_80037C4C);
     return atomic;
