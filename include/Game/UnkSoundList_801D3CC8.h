@@ -11,9 +11,13 @@
  * (placeholder name). Its one instance is constructed on first use by
  * Sonicteam::System::CreateStatic<UnkSoundList_801D3CC8>::Create (0x801D3CFC), which the accessor
  * Singleton<...>::Instance (USA (GUPE8P) 0x801D3CC8) calls (template use inferred from identical
- * code); AudioLoopManagerTask's Update passes every stored
- * handle to fn_801D53C4 each frame. */
-class UnkSoundList_801D3CC8 {
+ * code); AudioLoopManagerTask's Update passes every stored handle to fn_801D53C4 each frame.
+ * Inheriting from Singleton<...> is inferred from BulletCannon.o's .sbss (USA 0x805EE23C, Japan
+ * 0x805EE83C, Europe/Australia 0x805EF2DC), which emits s_instance right after EffectManagerPJS's
+ * s_instance even though BulletCannon.cpp never calls Instance(). */
+class UnkSoundList_801D3CC8
+    : public Sonicteam::System::Singleton<UnkSoundList_801D3CC8,
+                                          Sonicteam::System::CreateStatic<UnkSoundList_801D3CC8> > {
   public:
     UnkSoundList_801D3CC8();
     ~UnkSoundList_801D3CC8();
