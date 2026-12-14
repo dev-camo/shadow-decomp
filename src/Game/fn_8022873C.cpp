@@ -4,15 +4,10 @@
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkLightAnim_80048A44.h"
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-extern "C" {
-int fn_8004883C(void *obj, float step);
-void fn_800489C0(void *obj, short flag);
-void *fn_80048A44(void *obj, void *data, int arg2, int arg3, int arg4);
-}
 
 /* Placeholder type for the .SNN loader object (original class name unknown; 0x54-byte extent
  * bounded by enclosing constructor fn_80171A68 placing this member at 0x1E0 and the next member at
@@ -20,9 +15,9 @@ void *fn_80048A44(void *obj, void *data, int arg2, int arg3, int arg4);
 struct UnkSnnLoader_8022873C {
     void fn_802287C4();
 
-    /* 0x00 */ void *field_0x0;
+    /* 0x00 */ const UnkCameraMotion_80012510 *field_0x0;
     /* 0x04 */ void *field_0x4;
-    /* 0x08 */ void *field_0x8;
+    /* 0x08 */ UnkLightAnim_80048A44 *field_0x8;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ u8 field_0x10;
     /* 0x11 */ u8 field_0x11;
@@ -40,9 +35,12 @@ extern const char UnkSnnExtension_805F6F80[] = ".SNN";
  * retains the self pointer until the asynchronous read completes, so self must remain live until
  * fn_8022873C runs. On failure paths, the original preserves unchecked behavior: if fn_8004C358
  * invokes fn_8022873C with null data after a failed read, data is passed unchecked to fn_80010648;
- * if ::operator new(0x24) returns null, field_0x8 is stored as null and fn_802287C4 is still
- * called, passing null field_0x8 to fn_8004883C (which reads offset 0x18) whenever field_0xC >= 0.
- * fn_802287C4 also requires non-zero lbl_8057D6A0.field_0x50 when field_0xC >= 0. */
+ * if the light animation cannot be allocated, field_0x8 is stored as null and fn_802287C4 is still
+ * called, passing the null field_0x8 to UnkLightAnim_80048A44::Update (which reads offset 0x18)
+ * whenever field_0xC >= 0. When field_0x0 is still null (no NSML chunk was found), the light
+ * animation is created without its values, which Update and its destructor then use (see
+ * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero lbl_8057D6A0.field_0x50 when
+ * field_0xC >= 0. */
 void fn_802289B0(UnkSnnLoader_8022873C *self);
 UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag);
 void fn_8022890C(UnkSnnLoader_8022873C *self);
@@ -73,7 +71,7 @@ UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag) {
 
 void fn_8022890C(UnkSnnLoader_8022873C *self) {
     if (self->field_0x8 != 0) {
-        fn_800489C0(self->field_0x8, 1);
+        delete self->field_0x8;
         self->field_0x8 = 0;
     }
     if (self->field_0x4 != 0) {
@@ -108,7 +106,7 @@ void UnkSnnLoader_8022873C::fn_802287C4() {
     if (field_0xC < 0.0f) {
         return;
     }
-    if (fn_8004883C(field_0x8, 1.0f / static_cast<float>(lbl_8057D6A0.field_0x50)) != 0) {
+    if (field_0x8->Update(1.0f / static_cast<float>(lbl_8057D6A0.field_0x50)) != 0) {
         field_0x10 = 1;
     }
 }
@@ -119,14 +117,11 @@ void fn_8022873C(void *data, void *user) {
     self->field_0x4 = data;
     if (fn_80010648(self->field_0x4) != 0) {
         /* Kind 4: the data of the loaded file's NSML chunk, or null when it has none. */
-        self->field_0x0 =
-            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(self->field_0x4), 4);
+        self->field_0x0 = static_cast<const UnkCameraMotion_80012510 *>(
+            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(self->field_0x4), 4));
     }
-    void *mem = ::operator new(0x24);
-    if (mem != 0) {
-        mem = fn_80048A44(mem, self->field_0x0, 0, 0, 0);
-    }
-    self->field_0x8 = mem;
+    self->field_0x8 =
+        new UnkLightAnim_80048A44(self->field_0x0, UnkLightAnim_80048A44::KIND_ENTRY, 0, NULL);
     self->fn_802287C4();
     self->field_0x11 = 0;
 }

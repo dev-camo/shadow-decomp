@@ -128,11 +128,12 @@ class UnkRenderManager_800289B0 {
 
     /* 0x000 */ UnkLight_80047D10 *m_lights[LIGHT_COUNT];
     /* 0x020 */ UnkLightEntry_80047F34 m_entries[ENTRY_COUNT];
-    /* Not written by any recovered function. fn_80048A44 (USA (GUPE8P) 0x80048A44) compares the
-     * type of element n with a light type that it takes from a table, n being the light index it
-     * is given. A light index is at most 7, and fn_80048A44 does not check n: an n above 3 reads
-     * past this member. The element type is inferred from the 0x30-byte stride and the signed
-     * type byte at offset 0. */
+    /* Not written by any recovered function. UnkLightAnim_80048A44's constructor (USA (GUPE8P)
+     * 0x80048A44) reads element n as the description of light n: when the element's type is the
+     * light type of the animation's kind, it copies the element's colour and its angles or
+     * position. A light index is at most 7, and the constructor does not check n: an n above 3
+     * reads past this member. The element type is inferred from the 0x30-byte stride, the signed
+     * type byte at offset 0 and those copies. */
     /* 0x394 */ UnkLightParams_80047848 field_0x394[4];
     /* 0x454 */ s8 m_appliedEntry;
     /* 0x455 */ s8 m_defaultEntry;
