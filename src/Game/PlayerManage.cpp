@@ -2,37 +2,11 @@
  * the original filename is unknown. */
 #include "Game/PlayerManage.h"
 #include "Game/Player.h"
+#include "Game/UnkManager_80074194.h"
 #include <vector>
 #include "layout_check.h"
 
 s32 lbl_805EE588;
-
-namespace Player {
-
-/* Class name from the counted-pointer RTTI. Each list entry owns one player's shared pointer. */
-class PlayerManageUnit {
-  public:
-    explicit PlayerManageUnit(const boost::shared_ptr<Player> &player);
-    ~PlayerManageUnit();
-
-    /* 0x0 */ boost::shared_ptr<Player> field_0x0;
-};
-CHECK_SIZEOF(PlayerManageUnit, 0x8);
-
-} // namespace Player
-
-/* The manager returned by fn_80074194 (placeholder name). Its constructor reserves four list
- * entries. The list holds PlayerManageUnit objects through shared pointers. */
-class UnkManager_80074194 {
-  public:
-    typedef std::vector<boost::shared_ptr<Player::PlayerManageUnit> > UnitList;
-
-    UnkManager_80074194();
-    ~UnkManager_80074194();
-
-    /* 0x0 */ UnitList field_0x0;
-};
-CHECK_SIZEOF(UnkManager_80074194, 0xC);
 
 namespace Player {
 

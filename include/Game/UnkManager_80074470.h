@@ -2,6 +2,7 @@
 #define GAME_UNKMANAGER_80074470_H
 
 #include "Game/StageAction.h"
+#include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -58,11 +59,13 @@ class UnkManager_80074470 {
     /* 0x17 */ bool field_0x17[17];
 
   private:
-    /* Only fn_80074470 constructs the manager, once, in its zero-filled static storage: the
-     * constructor sets only m_action, field_0x8 and field_0x14 and leaves field_0xC, field_0x10,
-     * field_0x15 and field_0x17 to that zero fill. */
+    /* Only CreateStatic<UnkManager_80074470>::Create() (called by fn_80074470) constructs the
+     * manager, once, in its zero-filled static storage: the constructor sets only m_action,
+     * field_0x8 and field_0x14 and leaves field_0xC, field_0x10, field_0x15 and field_0x17 to that
+     * zero fill. */
     UnkManager_80074470();
     friend UnkManager_80074470 *fn_80074470(void);
+    friend class Sonicteam::System::CreateStatic<UnkManager_80074470>;
 
     /* Safeguards: the original copy behaviour is not established. */
     UnkManager_80074470(const UnkManager_80074470 &);

@@ -10,8 +10,8 @@
 namespace Player {
 namespace Npc {
 
-/* The 0x24-byte object that Player::Npc::Npc owns at 0x290 (placeholder name; its constructor is
- * fn_800745C8 and its destructor fn_80074578). Declared incomplete: the Npc methods below reach its
+/* The 0x24-byte object that Player::Npc::Npc owns at 0x290 (placeholder name; constructor at USA
+ * 0x800745C8, destructor at USA 0x80074578). Declared incomplete: the Npc methods below reach its
  * words and floats. */
 class UnkNpcState_800745C8;
 
@@ -19,17 +19,17 @@ class UnkNpcState_800745C8;
  * Player::PlayerBase as its bases), 0x294 bytes: each NPC file allocates 0x294 bytes for its
  * class, which adds no members. Only the methods that the NPC files, the SET_CHARACTOR gadget,
  * the HintController file, NpcControlFlyType and fn_801F42C8 call are declared. They are defined
- * with the class elsewhere and named after their addresses; most reach the object at 0x290. */
+ * in Game/Npc.cpp and named after their addresses; most reach the object at 0x290. */
 class Npc : public PlayerBase {
   public:
-    /* fn_800742FC: passes arg0, character and name to PlayerBase's constructor (fn_80079F04),
-     * then creates the object at 0x290 from arg3 (fn_800745C8). Its 13 callers pass 2 or 3 as
-     * arg0 and 0 or 2 as arg3. The 12 NPC files that fn_80076218 dispatches to pass the number for
-     * which it calls them as character (Knuckles 3); the 13th caller passes 13 (parameter names
-     * and int types inferred). */
+    /* USA 0x800742FC: passes arg0, character and name to PlayerBase's constructor (fn_80079F04),
+     * then creates the object at 0x290 from arg3 (UnkNpcState_800745C8::UnkNpcState_800745C8).
+     * Its 13 callers pass 2 or 3 as arg0 and 0 or 2 as arg3. The 12 NPC files that fn_80076218
+     * dispatches to pass the number for which it calls them as character (Knuckles 3); the 13th
+     * caller passes 13 (parameter names and int types inferred). */
     Npc(int arg0, int character, const char *name, int arg3);
-    /* fn_80074224: destroys the member at 0x290 (its destructor is fn_8007428C), then the
-     * PlayerBase part. */
+    /* USA 0x80074224: destroys the member at 0x290 (boost::scoped_ptr<UnkNpcState_800745C8>
+     * destructor at USA 0x8007428C), then the PlayerBase part. */
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */
@@ -38,8 +38,8 @@ class Npc : public PlayerBase {
     virtual bool fn_80078B3C();
     virtual bool fn_80078B44();
     virtual bool fn_80078B4C();
-    /* Npc's implementations of PlayerBase's pure virtual functions (named after their
-     * addresses; behaviour not recovered here). */
+    /* Npc's implementations of PlayerBase's pure virtual functions (named after their USA
+     * addresses; defined in Game/Npc.cpp). */
     virtual void fn_80073AA8();
     virtual void fn_80073A80();
     virtual bool fn_80073A20();
@@ -47,8 +47,8 @@ class Npc : public PlayerBase {
     /* Stores value in the float at 0x14 of the object at 0x290 (behaviour from its body; the
      * value that fn_80073814 returns). */
     void fn_80073820(float value);
-    /* Stores the float at USA (GUPE8P) 0x805F242C in the float at 0x8 of the object at 0x290,
-     * then calls fn_80073964 (behaviour from its body). */
+    /* Stores 1.0f in the float at 0x8 of the object at 0x290, then calls fn_80073964 (behaviour
+     * from its body). */
     void fn_8007398C();
     /* Returns UnkBitFlags_80014E04::Test(0), called with the pointer at 0x290 as the flags
      * object (behaviour inferred from its body; bool inferred from the caller, which tests the
@@ -75,6 +75,9 @@ class Npc : public PlayerBase {
      * (behaviour from its body; unchecked non-null pointer at 0x290; the int parameter is
      * inferred from that return). */
     void fn_80073A14(int value);
+    /* Stores target in the weak pointer at 0x1C of the object at 0x290 and sets bit 3 of its flag
+     * word at 0x0 (behaviour from its body; unchecked non-null pointer at 0x290). */
+    void fn_80073664(const boost::weak_ptr<PlayerBase> &target);
     /* Returns a copy of the weak pointer at 0x1C of the object at 0x290 (behaviour from its body;
      * unchecked non-null pointer at 0x290). NpcControlFlyType and fn_801F42C8 lock the result into
      * a shared pointer to a player that the NPC follows (purpose inferred); fn_801F42C8 and
@@ -93,11 +96,20 @@ class Npc : public PlayerBase {
     bool fn_80073914();
     void fn_8007393C();
     void fn_80073964();
-    /* Called from FlyTypeExecuter's Update (behaviour not recovered). The caller ignores any
-     * result, so the void return is inferred. */
+    /* fn_800739B8 returns UnkBitFlags_80014E04::Test(4) and fn_800739E0 calls Set(4) on the
+     * object at 0x290 (behaviour from their bodies; unchecked non-null pointer at 0x290). */
+    bool fn_800739B8();
+    void fn_800739E0();
+    /* Called from FlyTypeExecuter's Update (defined in Game/Npc.cpp): switches the executer's
+     * behaviour between 0x23 and 0 based on fn_80073A20(); moves field_0x290->field_0x8 toward
+     * 1.0f (by dt / 0.1f, then returns) while bit 2 is set and toward 0.0f otherwise; and while
+     * bit 0 is clear, checks the nearest character via fn_800A8A7C/fn_8007435C and activates the
+     * mission/flag state when it qualifies. */
     void fn_80073AD0();
-    /* Unrecovered methods called by Player::Npc::DoomsEye::MotionImpl (signatures inferred from
-     * calls at USA 0x801ED07C, 0x801ED0D0, 0x801ED0EC). */
+    /* Defined in Game/Npc.cpp; called by Player::Npc::DoomsEye::MotionImpl (fn_8007378C applies
+     * m_rotation.y/x/z to the matrix at 0x198 and multiplies by (0, -fn_80073814(), 0),
+     * fn_80073844 builds a scaled transform matrix from field_0x290->field_0x8, and fn_80073908
+     * returns field_0x290->field_0x8). */
     Fn8040Vector3 fn_8007378C();
     Fn8040Matrix34 fn_80073844();
     float fn_80073908();
