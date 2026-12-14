@@ -1,0 +1,559 @@
+/* CharaColliGeneral (class described in Game/CharaColliGeneral.h). File name inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/CharaColliGeneral.h"
+#include "Game/DebugDisp.h"
+#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/UnkWorld_80021B08.h"
+
+using namespace SonicteamUSA::System::CharaColli;
+using namespace SonicteamUSA::System::Range;
+
+CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs,
+                                     const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+                                     int arg3, u16 arg0, s16 arg1, boost::weak_ptr<CharInfo> owner)
+    : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
+      field_0x58(arg3), m_rangeCount(0) {
+    /* descs must end with an entry whose shape.data is null, and must not start with it:
+     * UnkSlot31 below reads the first range. fn_80037668 returns null for an unknown shape kind;
+     * that null would be stored and counted like a range, and UnkSlot31, called at the end of this
+     * constructor, reads every range unchecked. */
+    for (; descs->shape.data != 0; descs++) {
+        m_ranges.push_back(fn_80037668(descs, position, rotation, arg3));
+        m_rangeCount++;
+    }
+    UnkSlot29();
+    UnkSlot31();
+}
+
+CharaColliGeneral::~CharaColliGeneral() {
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        delete *it;
+    }
+}
+
+void CharaColliGeneral::UnkSlot19(boost::weak_ptr<CharaColliBase> owner) {
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        (*it)->SetOwner(owner);
+    }
+}
+
+void CharaColliGeneral::UnkSlot20(int arg0, int arg1) {
+    std::list<RangeBase *>::iterator it;
+    if (arg1 == -1) {
+        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+            (*it)->flags = arg0;
+        }
+    } else {
+        RangeBase *range = UnkSlot8(arg1);
+        if (range != 0) {
+            range->flags = arg0;
+        }
+    }
+}
+
+void CharaColliGeneral::UnkSlot21(int arg0, u32 selector) {
+    RangeBase *range = UnkSlot9(selector);
+    if (range != 0) {
+        range->flags = arg0;
+    }
+}
+
+/* In UnkSlot1 and UnkSlot2, the selector test on the range always holds: this class's UnkSlot9
+ * only returns a range whose field_0x20 equals selector. */
+void CharaColliGeneral::UnkSlot1(u32 selector) {
+    if (selector == -1) {
+        if (field_0x2A == 0) {
+            field_0x2B = 0;
+            field_0x2A = 1;
+            field_0x28 = 1;
+        }
+    } else {
+        RangeBase *range = UnkSlot9(selector);
+        if (range != 0 && selector == range->field_0x20 && range->field_0x19 == 0) {
+            field_0x2B = 0;
+            range->field_0x19 = 1;
+            UnkSlot31();
+        }
+    }
+}
+
+void CharaColliGeneral::UnkSlot2(u32 selector) {
+    if (selector == -1) {
+        field_0x2B = field_0x2A;
+        field_0x2A = 0;
+    } else {
+        RangeBase *range = UnkSlot9(selector);
+        if (range != 0 && selector == range->field_0x20 && range->field_0x19 != 0) {
+            field_0x2B = 0;
+            range->field_0x19 = 0;
+            UnkSlot31();
+        }
+    }
+}
+
+void CharaColliGeneral::UnkSlot15(const Fn8040Vector3 *vector) {
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        (*it)->UnkSlot7(vector);
+    }
+    UnkSlot31();
+    field_0x29 = 1;
+}
+
+void CharaColliGeneral::UnkSlot29() {
+    UnkSlot32();
+    UnkSlot33();
+}
+
+void CharaColliGeneral::UnkSlot33() {
+    if (field_0x28 != 0) {
+        std::list<RangeBase *>::iterator it;
+        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+            (*it)->UnkSlot18(&m_position, &m_rotation, field_0x58);
+        }
+        field_0x29 = 1;
+        field_0x28 = 0;
+    }
+}
+
+RangeBase *CharaColliGeneral::UnkSlot22(const UnkSegment_80020A20 *segment,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) {
+    UnkSlot32();
+    if (fn_8003C660(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
+        return 0;
+    }
+
+    UnkSlot33();
+    /* Without a hit record, the first range that the predicate accepts and that reports a hit is
+     * returned. With one, every range is tested and the nearest hit wins: each test that hits
+     * writes into info, nearest keeps the hit with the smallest field_0xC (a later equal one
+     * replaces it) and hitRange its range, and info gets nearest back at the end when a farther
+     * hit overwrote it. UnkSlot23, UnkSlot24 and UnkSlot25 do the same with their own tests. */
+    if (info == 0) {
+        std::list<RangeBase *>::iterator it;
+        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+            RangeBase *range = *it;
+            if (predicate != 0) {
+                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+                if (!predicate(&record)) {
+                    continue;
+                }
+            }
+            if (range->UnkSlot10(segment, info)) {
+                return range;
+            }
+        }
+        return 0;
+    }
+
+    bool restore = false;
+    RangeBase *hitRange = 0;
+    UnkProbeHitPart_8001E9E8 nearest;
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        RangeBase *range = *it;
+        if (predicate != 0) {
+            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+            if (!predicate(&record)) {
+                continue;
+            }
+        }
+        if (range->UnkSlot10(segment, info)) {
+            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+                restore = true;
+            }
+            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+                hitRange = range;
+                nearest = *info;
+            }
+        }
+    }
+    if (restore) {
+        *info = nearest;
+    }
+    return hitRange;
+}
+
+RangeBase *CharaColliGeneral::UnkSlot23(const UnkSegment_80020A20 *segment,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) {
+    UnkSlot32();
+    if (fn_8003C660(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (info == 0) {
+        std::list<RangeBase *>::iterator it;
+        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+            RangeBase *range = *it;
+            if (predicate != 0) {
+                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+                if (!predicate(&record)) {
+                    continue;
+                }
+            }
+            if (range->UnkSlot11(segment, info)) {
+                return range;
+            }
+        }
+        return 0;
+    }
+
+    bool restore = false;
+    RangeBase *hitRange = 0;
+    UnkProbeHitPart_8001E9E8 nearest;
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        RangeBase *range = *it;
+        if (predicate != 0) {
+            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+            if (!predicate(&record)) {
+                continue;
+            }
+        }
+        if (range->UnkSlot11(segment, info)) {
+            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+                restore = true;
+            }
+            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+                hitRange = range;
+                nearest = *info;
+            }
+        }
+    }
+    if (restore) {
+        *info = nearest;
+    }
+    return hitRange;
+}
+
+RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) {
+    UnkSlot32();
+    float radius = field_0x8 + sphere->m_radius;
+    if (fn_8040D180(*GetPosition(), sphere->m_center) > radius * radius) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (info == 0) {
+        std::list<RangeBase *>::iterator it;
+        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+            RangeBase *range = *it;
+            if (predicate != 0) {
+                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+                if (!predicate(&record)) {
+                    continue;
+                }
+            }
+            if (range->UnkSlot12(sphere, info)) {
+                return range;
+            }
+        }
+        return 0;
+    }
+
+    bool restore = false;
+    RangeBase *hitRange = 0;
+    UnkProbeHitPart_8001E9E8 nearest;
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        RangeBase *range = *it;
+        if (predicate != 0) {
+            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+            if (!predicate(&record)) {
+                continue;
+            }
+        }
+        if (range->UnkSlot12(sphere, info)) {
+            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+                restore = true;
+            }
+            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+                hitRange = range;
+                nearest = *info;
+            }
+        }
+    }
+    if (restore) {
+        *info = nearest;
+    }
+    return hitRange;
+}
+
+RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        void *context) {
+    UnkSlot32();
+    float radius = field_0x8 + sphere->m_radius;
+
+    /* radius already includes the sphere's radius, which is added a second time here (as in
+     * CharaColliBody). */
+    UnkSegment_80020A20 path(sphere->m_center, sphere->m_center + *motion);
+    if (fn_8003C660(GetPosition(), &path, 0) >
+        (radius + sphere->m_radius) * (radius + sphere->m_radius)) {
+        return 0;
+    }
+
+    UnkSlot33();
+    if (info == 0) {
+        std::list<RangeBase *>::iterator it;
+        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+            RangeBase *range = *it;
+            if (predicate != 0) {
+                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+                if (!predicate(&record)) {
+                    continue;
+                }
+            }
+            if (range->UnkSlot13(sphere, motion, info)) {
+                return range;
+            }
+        }
+        return 0;
+    }
+
+    bool restore = false;
+    RangeBase *hitRange = 0;
+    UnkProbeHitPart_8001E9E8 nearest;
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        RangeBase *range = *it;
+        if (predicate != 0) {
+            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
+            if (!predicate(&record)) {
+                continue;
+            }
+        }
+        if (range->UnkSlot13(sphere, motion, info)) {
+            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+                restore = true;
+            }
+            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+                hitRange = range;
+                nearest = *info;
+            }
+        }
+    }
+    if (restore) {
+        *info = nearest;
+    }
+    return hitRange;
+}
+
+/* The contract is CharaColliBase's (see UnkSlot30 there). Both sides are walked by index through
+ * slot 8, from 0 to their slot 0 count; ranges whose byte at 0x19 is 0 are skipped, and every
+ * range is read unchecked, so neither list may hold a null range. */
+bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBase **otherRange,
+                                  UnkProbeHit_8001E9BC **hit, UnkProbeHit_8001E9BC **otherHit) {
+    for (int i = 0; i < UnkSlot0(); i++) {
+        RangeBase *mine = UnkSlot8(i);
+        if (mine->field_0x19 == 0) {
+            continue;
+        }
+
+        for (int j = 0; j < other->UnkSlot0(); j++) {
+            RangeBase *theirs = other->UnkSlot8(j);
+            if (theirs->field_0x19 == 0) {
+                continue;
+            }
+
+            RangeBase *first;
+            RangeBase *second;
+            bool wantHit;
+            bool wantOtherHit;
+
+            int value = mine->field_0x14;
+            int otherValue = theirs->field_0x14;
+
+            if (value >= otherValue) {
+                first = mine;
+                second = theirs;
+                wantHit = field_0x2C != 0 && value == 0;
+                wantOtherHit = other->field_0x2C != 0 && otherValue == 0;
+            } else {
+                first = theirs;
+                second = mine;
+                wantHit = other->field_0x2C != 0 && otherValue == 0;
+                wantOtherHit = field_0x2C != 0 && value == 0;
+            }
+
+            if (wantHit || wantOtherHit) {
+                UnkProbeHitPart_8001E9E8 info;
+                UnkProbeHitPart_8001E9E8 otherInfo;
+
+                UnkProbeHitPart_8001E9E8 *infoOut = 0;
+                UnkProbeHitPart_8001E9E8 *otherInfoOut = 0;
+                if (wantHit) {
+                    infoOut = &info;
+                }
+                if (wantOtherHit) {
+                    otherInfoOut = &otherInfo;
+                }
+                if (first->UnkSlot17(second, infoOut, otherInfoOut)) {
+                    *range = mine;
+                    *otherRange = theirs;
+                    if (wantHit) {
+                        if (mine->field_0x14 >= theirs->field_0x14) {
+                            *hit = new UnkProbeHit_8001E9BC(theirs, info);
+                        } else {
+                            *otherHit = new UnkProbeHit_8001E9BC(mine, info);
+                        }
+                    }
+                    if (wantOtherHit) {
+                        if (mine->field_0x14 >= theirs->field_0x14) {
+                            *otherHit = new UnkProbeHit_8001E9BC(mine, otherInfo);
+                        } else {
+                            *hit = new UnkProbeHit_8001E9BC(theirs, otherInfo);
+                        }
+                    }
+                    return true;
+                }
+            } else if (first->UnkSlot16(second)) {
+                *range = mine;
+                *otherRange = theirs;
+                if (hit != 0) {
+                    *hit = 0;
+                }
+                if (otherHit != 0) {
+                    *otherHit = 0;
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+RangeBase *CharaColliGeneral::UnkSlot8(int index) const {
+    std::list<RangeBase *>::const_iterator it;
+    /* Unsigned: the original compares the count with index as unsigned words (cmplw, USA
+     * (GUPE8P) 0x800C20F4; UnkSlot10's at 0x800C1FA8). The bytes do not show whether the counter
+     * or the index was unsigned; the index keeps CharaColliBase's int. A negative index matches
+     * no range. */
+    u32 i = 0;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        if (i == index) {
+            return *it;
+        }
+        i++;
+    }
+    return 0;
+}
+
+RangeBase *CharaColliGeneral::UnkSlot9(u32 selector) const {
+    std::list<RangeBase *>::const_iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        if (selector == (*it)->field_0x20) {
+            return *it;
+        }
+    }
+    return 0;
+}
+
+int CharaColliGeneral::UnkSlot10(int arg0) const {
+    std::list<RangeBase *>::const_iterator it;
+    u32 i = 0;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        if (i == arg0) {
+            return (*it)->flags;
+        }
+        i++;
+    }
+    return 0;
+}
+
+int CharaColliGeneral::UnkSlot11(u32 selector) const {
+    std::list<RangeBase *>::const_iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        if (selector == (*it)->field_0x20) {
+            return (*it)->flags;
+        }
+    }
+    return 0;
+}
+
+void CharaColliGeneral::UnkSlot18(const UnkDebugColor_802E0E84 &) {
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        /* Matching workaround: each range is read on its own and not used. The original calls the
+         * iterator's operator* for each range and uses neither the range nor color (USA (GUPE8P)
+         * 0x800C1CF0), as CharaColliBody's UnkSlot18 calls slot 8 and ignores the result; the
+         * source form behind the read, probably a call of an inline function that is empty in
+         * this build, is unknown. Revisit when that function is found. */
+        *it;
+    }
+}
+
+void CharaColliGeneral::UnkSlot26() {
+    UnkSlot29();
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        (*it)->UnkSlot14();
+    }
+}
+
+void CharaColliGeneral::UnkSlot27() {
+    UnkSlot29();
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        (*it)->UnkSlot15();
+    }
+    fn_802E0E84(GetPosition(), lbl_805F06D8, field_0x8);
+}
+
+/* Sets field_0x8 to the largest extent of the ranges: the length of a range's slot 1 vector plus
+ * its float at 0x10. The first range always counts, whether or not its byte at 0x19 is set, and
+ * the loop visits it again. The list must not be empty (the first range is read unchecked). */
+void CharaColliGeneral::UnkSlot31() {
+    std::list<RangeBase *>::iterator it = m_ranges.begin();
+    RangeBase *range = *it;
+    float rangeRadius = range->field_0x10;
+    float length = fn_8040CF50(range->UnkSlot1());
+    float radius = length + rangeRadius;
+    for (; it != m_ranges.end(); it++) {
+        range = *it;
+        if (range->field_0x19 != 0) {
+            rangeRadius = range->field_0x10;
+            length = fn_8040CF50(range->UnkSlot1());
+            if (radius < length + rangeRadius) {
+                radius = length + rangeRadius;
+            }
+        }
+    }
+    field_0x8 = radius;
+}
+
+void CharaColliGeneral::UnkSlot32() {}
+
+void CharaColliGeneral::SetRotation(const UnkRotation3 &rotation) {
+    m_rotation = rotation;
+    field_0x28 = 1;
+}
+
+void CharaColliGeneral::SetPosition(const Fn8040Vector3 *position) {
+    m_position = *position;
+    field_0x28 = 1;
+}
+
+int CharaColliGeneral::UnkSlot7() {
+    return field_0x58;
+}
+
+const UnkRotation3 *CharaColliGeneral::UnkSlot4() {
+    return &m_rotation;
+}
+
+const Fn8040Vector3 *CharaColliGeneral::GetPosition() {
+    return &m_position;
+}
+
+u16 CharaColliGeneral::UnkSlot0() {
+    return m_rangeCount;
+}

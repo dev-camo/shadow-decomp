@@ -38,9 +38,9 @@ namespace CharaColli {
 class CharaColliBase {
   public:
     /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call
-     * CharaColliBody's and CharaColliBodyCharInfo's constructors, fn_800C3E04, fn_800C36D8 and
-     * fn_800C3B4C (0x800C8720, 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA
-     * (GUPE8P)), and every function between those calls and this constructor passes it on
+     * CharaColliBody's, CharaColliBodyCharInfo's and CharaColliGeneral's constructors,
+     * fn_800C3E04 and fn_800C3B4C (0x800C8720, 0x800C8258, 0x800C87FC, 0x800C8328 and 0x800C7FDC
+     * in USA (GUPE8P)), and every function between those calls and this constructor passes it on
      * unchanged. It is stored at 0x4 with a halfword store. The bytes do not determine arg1's
      * signedness: no caller extends it. */
     CharaColliBase(u16 arg0, s16 arg1);
@@ -83,19 +83,23 @@ class CharaColliBase {
     }
     /* The range with the given index (the loop at 0x800C2188 passes indices below slot 0's count;
      * 0x800C20B8 selects that element of its list). The base implementation passes 0 for the
-     * selector -2. Derived implementations (for example 0x800C07E8) return a range they hold. */
-    virtual Range::RangeBase *UnkSlot8(int index) = 0;
+     * selector -2. Derived implementations (for example 0x800C07E8) return a range they hold.
+     * Slots 8 to 11 are const (inferred): CharaColliGeneral's implementations (0x800C20B8,
+     * 0x800C2010, 0x800C1F6C and 0x800C1D38) walk its range list with a second, separate set of
+     * out-of-line list and iterator functions, which fit the list's begin() const and end()
+     * const, where its other slots use the ones of the non-const begin() and end(). */
+    virtual Range::RangeBase *UnkSlot8(int index) const = 0;
     /* The range for selector, or 0 when there is none. */
-    virtual Range::RangeBase *UnkSlot9(u32 selector) = 0;
+    virtual Range::RangeBase *UnkSlot9(u32 selector) const = 0;
     /* Returns the word that UnkSlot20 stores (0x800C0808 returns the word at 0x1C of the object
      * at 0x5C, where 0x800C0890 stores UnkSlot20's arg0). The Door gadgets pass 0 and hand the
      * result back to UnkSlot20 with bit 0x100 set or cleared; FootingMovable passes each range
      * index below slot 0's count (at most 16) and hands the result back with bit 0x100 set. The
      * signature is inferred from those calls. */
-    virtual int UnkSlot10(int arg0) = 0;
+    virtual int UnkSlot10(int arg0) const = 0;
     /* CharaColliBody returns its range's flags when the range's word at 0x20 equals selector,
      * otherwise 0 (0x800C0814). */
-    virtual int UnkSlot11(u32 selector) = 0;
+    virtual int UnkSlot11(u32 selector) const = 0;
     /* Returns the float at 0x8 (0x80037358). */
     virtual float UnkSlot12();
     /* Moves the probe to position (behaviour inferred). */
@@ -119,9 +123,11 @@ class CharaColliBase {
      * sets the byte at 0x29 to 1 (behaviour inferred; the meaning of vector and selector is not
      * understood). */
     virtual void UnkSlot17(const Fn8040Vector3 *vector, u32 selector);
-    /* CharaColliBody returns slot 8's range for index 0 (0x800C0A20) and ignores color, which
-     * LightColli passes (USA (GUPE8P) 0x801EF258). */
-    virtual Range::RangeBase *UnkSlot18(const UnkDebugColor_802E0E84 &color) = 0;
+    /* Returns no value (return type inferred): CharaColliGeneral's implementation (0x800C1CB8)
+     * reads each of its ranges, uses none of them and sets no return value, and LightColli, which
+     * passes color (USA (GUPE8P) 0x801EF258), uses no result. CharaColliBody's (0x800C0A20)
+     * calls slot 8 for index 0 and ignores color. */
+    virtual void UnkSlot18(const UnkDebugColor_802E0E84 &color) = 0;
     /* The creators at 0x800C81F4 and 0x800C86A8 pass a weak pointer made from the new object's own
      * shared pointer (0x800C8290-0x800C82A8, 0x800C875C-0x800C8774), and CharaColliBody and
      * CharaColliGeneral hand it to their ranges (name of the parameter inferred). */
