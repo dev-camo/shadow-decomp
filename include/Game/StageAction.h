@@ -391,8 +391,7 @@ struct UnkManager_800522A8;
 /* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
 struct UnkManager_80178678;
 
-/* Opaque manager returned by fn_8004B13C (placeholder name; original class and size unknown). */
-struct UnkManager_8004B13C;
+class TOneFileAsyncManager;
 
 /* Placeholder view of the manager returned by fn_80177D14 (USA 0x80177D14). Only the bytes at
  * 0x14 and 0x29 are mapped; full size and class name are not established. */
@@ -419,11 +418,12 @@ UnkManager_80178678 *fn_80178678(void);
  * launches the event, and returns true (USA 0x8025DBC0; returns false if no matching entry;
  * requires manager non-null). */
 bool fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
-/* Lazily initializes and returns the static manager pointer (USA 0x8004B13C). */
-UnkManager_8004B13C *fn_8004B13C(void);
-/* Queries whether manager has finished pending work (USA 0x8004D4D4; requires manager to be
- * non-null). */
-bool fn_8004D4D4(UnkManager_8004B13C *manager);
+/* Lazily constructs (via TOneFileAsyncManager::TOneFileAsyncManager) and returns the static
+ * TOneFileAsyncManager instance (USA 0x8004B13C). */
+TOneFileAsyncManager *fn_8004B13C(void);
+/* Queries whether manager's list is empty (std::vector::empty at offset 0; USA 0x8004D4D4;
+ * requires manager to be non-null). */
+bool fn_8004D4D4(TOneFileAsyncManager *manager);
 /* Returns the stage manager singleton (USA 0x80177D14). */
 UnkStageManager_80177D14 *fn_80177D14(void);
 /* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
