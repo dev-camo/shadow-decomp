@@ -75,8 +75,9 @@ CHECK_SIZEOF(UnkFile_8004CFB0, 0x58);
 typedef void (*UnkArchiveCallback_8004C358)(void *data, void *user);
 
 extern "C" {
-/* Returns the index of the entry called name in file, or -1 when the file is not loaded, name is
- * null or no entry has that name (behaviour inferred from its body). */
+/* Returns the index of the entry matching an upper-case copy of name (converting 'a'..'z' and
+ * copying at most 0x2C characters), or -1 when the file is not loaded, name is null or no entry
+ * matches (behaviour inferred from its body). */
 int fn_8004C910(UnkFile_8004CFB0 *file, const char *name);
 /* Creates the clump stored in entry index of file and returns it (behaviour inferred). callback
  * and data go to the loader object it creates (fn_8004BE94); with a callback it returns null
