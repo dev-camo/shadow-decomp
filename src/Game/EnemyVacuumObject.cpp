@@ -6,7 +6,7 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/EnemyVacuumObject.h"
 #include "Game/EnemyVacuumBullet.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_8040_vector_types.h"
@@ -22,7 +22,7 @@ namespace {
 class CEnemyVacuumObject : public VacuumObject {
   public:
     /* The VacuumObject argument is 1 when flag is set, otherwise fn_80237E34(command). */
-    CEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<Unk802CD448> &model,
+    CEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                        bool flag);
     virtual ~CEnemyVacuumObject();
     /* Passes the rotation to VacuumObject's version and keeps it in m_rotation. Requires rotation
@@ -54,13 +54,13 @@ class CEnemyVacuumObject : public VacuumObject {
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ float m_spinX;
     /* 0x30 */ float m_spinZ;
-    /* 0x34 */ boost::shared_ptr<Unk802CD448> m_model;
+    /* 0x34 */ boost::shared_ptr<EnemyRender> m_model;
 };
 CHECK_SIZEOF(CEnemyVacuumObject, 0x3C);
 
 /* Creates a CEnemyVacuumObject, gives it position and rotation and effect 0x252 and starts a
  * VacuumObjectTask for it (behaviour from its body; name inferred). */
-void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<Unk802CD448> &model,
+void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                  const Fn8040Vector3 *position, const UnkRotation3 *rotation, bool flag) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new CEnemyVacuumObject(command, model, flag));
@@ -72,7 +72,7 @@ void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<Unk802CD448> &m
 }
 
 CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
-                                       const boost::shared_ptr<Unk802CD448> &model, bool flag)
+                                       const boost::shared_ptr<EnemyRender> &model, bool flag)
     : VacuumObject(flag ? 1 : fn_80237E34(command), command), m_forward(0.0f, 0.0f, -1.0f),
       m_up(0.0f, -1.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f) {
     m_model = model;
@@ -162,7 +162,7 @@ void CEnemyVacuumObject::UpdateModelMatrix() {
 
 } // namespace
 
-void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<Unk802CD448> &model,
+void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                  const Fn8040Vector3 *position, const UnkRotation3 *rotation, bool flag) {
     fn_8028D520(command, model, position, rotation, flag);
 }

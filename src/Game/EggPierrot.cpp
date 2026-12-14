@@ -14,7 +14,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/ThrowBomb.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"

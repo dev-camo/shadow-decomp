@@ -41,7 +41,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     }
     virtual Unk801A35AC *fn_8019B3B4();
     virtual Unk801A4430 *fn_8017CC74();
-    virtual boost::shared_ptr<Unk802CD448> fn_80181038() {
+    virtual boost::shared_ptr<EnemyRender> fn_80181038() {
         return field_0x14;
     }
     virtual Fn8040Matrix34 *fn_8019448C(unsigned int);
@@ -62,7 +62,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     }
     virtual void fn_801919C0() = 0;
 
-    /* 0x14 */ boost::shared_ptr<Unk802CD448> field_0x14;
+    /* 0x14 */ boost::shared_ptr<EnemyRender> field_0x14;
     /* 0x1C */ float field_0x1C;
     // Flags (bool inferred); the constructor sets all three. Slot 0x3C stores its argument in 0x21
     // (0x801A0B10, USA) and slot 0x58 in 0x22.

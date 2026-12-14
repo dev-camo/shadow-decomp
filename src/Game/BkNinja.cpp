@@ -11,7 +11,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/TVehicleBase.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
