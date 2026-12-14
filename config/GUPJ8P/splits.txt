@@ -626,6 +626,17 @@ Game/NpcCommand.cpp:
 	.sdata      start:0x805E45B0 end:0x805E45F8
 	.sbss       start:0x805EE930 end:0x805EE938
 	.sdata2     start:0x805F2A38 end:0x805F2A48
+Game/NpcWatch.cpp:
+	.text       start:0x80075F28 end:0x80076310
+	.rodata     start:0x804AFA88 end:0x804AFAA8
+	.data       start:0x80520648 end:0x80520668
+	.sdata      start:0x805E4630 end:0x805E4640
+	.sbss       start:0x805EE950 end:0x805EE958
+	.sdata2     start:0x805F2A70 end:0x805F2A78
+
+Game/fn_80076218.cpp:
+	.text       start:0x80076310 end:0x800763C0
+	.data       start:0x80520668 end:0x805206A0
 
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800763C0 end:0x80076DF4
