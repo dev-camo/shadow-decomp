@@ -1661,6 +1661,7 @@ config.libs = [
             Object(Matching, "Game/WeaponLockonMark.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponVulcan.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlNoControl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcControlRestartFollow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkWeaponModel_800631FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponRingShot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponRocketLauncher.cpp", cflags=cflags_game_cpp),

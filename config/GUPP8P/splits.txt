@@ -595,6 +595,15 @@ Game/NpcControlNoControl.cpp:
 	.data       start:0x80520D38 end:0x80520D80
 	.sdata      start:0x805E4F38 end:0x805E4F50
 
+Game/NpcControlRestartFollow.cpp:
+	.text       start:0x8006D390 end:0x8006DF5C
+	.rodata     start:0x804AFD40 end:0x804AFEB8
+	.data       start:0x80520D80 end:0x80520E00
+	.bss        start:0x80576FB0 end:0x80577000
+	.sdata      start:0x805E4F50 end:0x805E4FA0
+	.sbss       start:0x805EF398 end:0x805EF3A8
+	.sdata2     start:0x805F33F8 end:0x805F3410
+
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800763FC end:0x80076E30
 	.ctors      start:0x804AACF4 end:0x804AACF8
