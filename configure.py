@@ -1178,6 +1178,7 @@ config.libs = [
             Object(Matching, "Game/fn_80045AD0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkHandleTable_80045E58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80045F9C.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/LandManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

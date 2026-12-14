@@ -117,7 +117,7 @@ class GoalAction : public IAction {
      * sound (requires live sound manager), runs fn_802050A0(), saves/clears field_0xD1, sets
      * field_0xA8.field_0xD, and calls fn_801D3928(). */
     GoalAction();
-    /* Unfreezes players, restores field_0xD1, calls fn_80047310(fn_8003A840()), sets
+    /* Unfreezes players, restores field_0xD1, calls fn_8003A840()->FreeAll(), sets
      * fn_8003A840()->field_0x1810 = 1, clears field_0xA8.field_0xD, resumes message manager, and
      * stops all sounds via fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance()) (requires
      * live sound manager). */

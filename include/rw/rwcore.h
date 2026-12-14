@@ -192,6 +192,7 @@ typedef struct RwCamera RwCamera;
 #define rwRENDERSTATEALPHATESTFUNCTIONREF 30
 
 /* render state values */
+#define rwFILTERNAFILTERMODE 0
 #define rwFILTERNEAREST 1
 #define rwFILTERLINEAR 2
 #define rwFILTERMIPNEAREST 3

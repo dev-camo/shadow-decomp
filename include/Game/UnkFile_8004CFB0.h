@@ -5,6 +5,7 @@
 #include "layout_check.h"
 
 struct RpClump;
+struct RpWorld;
 struct RtDict;
 struct RwTexDictionary;
 namespace Sonicteam {
@@ -53,6 +54,13 @@ class UnkFile_8004CFB0 {
 };
 CHECK_SIZEOF(UnkFile_8004CFB0, 0x58);
 
+/* The function that the loader tasks of fn_8004C358 (Game/UnkArchive_8004CA28.h), fn_8004BF40 and
+ * fn_8004B2F0 call with their result pointer and the user pointer when they finish (name inferred;
+ * the parameter types are inferred from the two words that the tasks pass). For fn_8004C358 the
+ * result pointer is the loaded data, or null when the read failed: fn_8004C3E0 then frees its
+ * buffer and still calls the function. */
+typedef void (*UnkArchiveCallback_8004C358)(void *data, void *user);
+
 extern "C" {
 /* Returns the index of the entry called name in file, or -1 when the file is not loaded, name is
  * null or no entry has that name (behaviour inferred from its body). */
@@ -64,9 +72,17 @@ RpClump *fn_8004BB24(UnkFile_8004CFB0 *file, int index, void *callback, void *da
 /* Return the texture dictionary (fn_8004BF40) or the RtDict (fn_8004B70C) stored in entry index of
  * file, like fn_8004BB24: with a callback they return null, otherwise they step the loader object
  * they create until it finishes (behaviour from their bodies). ResourceOneFile passes null for
- * both callback and data. */
-RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+ * both callback and data; the land manager passes a callback to fn_8004BF40. */
+RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *file, int index,
+                             UnkArchiveCallback_8004C358 callback, void *data);
 RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+/* Returns the world stored in entry index of file in the same way (behaviour from its body). */
+RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C358 callback,
+                     void *data);
+/* Returns the index of the first entry of file, from entry start on, whose name contains
+ * substring; -1 when the file is not loaded, substring is null or no such entry comes before an
+ * entry that fn_8004CA28 does not return (behaviour from its body). */
+int fn_8004C850(UnkFile_8004CFB0 *file, const char *substring, int start);
 /* Returns whether file is loaded: its word at 0x2C is not null or its name is not empty
  * (behaviour from its body). */
 bool fn_8004CAF8(UnkFile_8004CFB0 *file);

@@ -344,6 +344,16 @@ Game/fn_80045F9C.cpp:
 	.data       start:0x8051E300 end:0x8051E328
 	.sdata      start:0x805E4948 end:0x805E4950
 
+Game/LandManager.cpp:
+	.text       start:0x80045FDC end:0x800477A8
+	.ctors      start:0x804AAC84 end:0x804AAC88
+	.rodata     start:0x804AC960 end:0x804ACB08
+	.data       start:0x8051E328 end:0x8051E518
+	.bss        start:0x805742E0 end:0x805743F0
+	.sdata      start:0x805E4950 end:0x805E4978
+	.sbss       start:0x805EF208 end:0x805EF210
+	.sdata2     start:0x805F2C50 end:0x805F2CD8
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2D18 end:0x805F2D20

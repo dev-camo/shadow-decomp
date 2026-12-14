@@ -17,12 +17,6 @@ struct UnkArchiveEntry_8004CA28 {
 };
 CHECK_SIZEOF(UnkArchiveEntry_8004CA28, 0x38);
 
-/* The function that the task of fn_8004C358 calls with its result pointer and the user pointer
- * when it finishes (name inferred; the parameter types are inferred from the two words that
- * fn_8004C3E0 passes). The result pointer is the loaded data, or null when the read failed:
- * fn_8004C3E0 then frees its buffer and still calls the function. */
-typedef void (*UnkArchiveCallback_8004C358)(void *data, void *user);
-
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
 extern "C" {

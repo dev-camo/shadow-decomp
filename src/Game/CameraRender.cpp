@@ -28,7 +28,7 @@ CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
 }
 
 void CameraRender::fn_801D01B4() {
-    fn_80046D58(fn_8003A840(), field_0x30, 0);
+    fn_8003A840()->SetRenderState(field_0x30, 0);
 }
 
 /* Requires fn_8000DCC0's object to hold a live camera: the camera is used without a null check.

@@ -343,11 +343,11 @@ void fn_800CBBFC(u8 *dst, int value, u32 count);
 void fn_80336FE4(void *timer);
 }
 
-/* A float -7 in .sdata2 (USA (GUPE8P) 0x805F1C08; name, meaning and defining file unknown).
- * fn_801E0258 and fn_8027DE0C, which are in different files, both read this one object, so it is
- * a variable with external linkage and not a literal. The const is measured: declared without
- * it, fn_8027DE0C loads the float after its three word stores, where the original loads it
- * before them (4 words differ). */
+/* A float -7 in .sdata2 (USA (GUPE8P) 0x805F1C08; name and meaning unknown), defined in
+ * Game/LandManager.cpp. fn_801E0258 and fn_8027DE0C, which are in different files, both read this
+ * one object, so it is a variable with external linkage and not a literal. The const is measured:
+ * declared without it, fn_8027DE0C loads the float after its three word stores, where the
+ * original loads it before them (4 words differ). */
 extern const float lbl_805F1C08;
 
 #endif

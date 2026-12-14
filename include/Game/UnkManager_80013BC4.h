@@ -52,12 +52,19 @@ UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data);
  * or false when node is not in the list (behaviour from its body). */
 bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node);
 bool fn_8004FCC8(UnkManager_80013BC4 *manager, void *target);
+/* Collects the materials of world whose textures the animations of node's list (the manager's
+ * own list when node is null) name, and returns the handle of the TTextureChange task that
+ * fn_8004F930 creates for them under parent. Returns the invalid handle when no material matches,
+ * or when checkSeen is set and world was seen before (behaviour from its body). */
 UnkHandle_80039ED4 fn_8004FB78(UnkManager_80013BC4 *manager, RpWorld *world,
                                UnkManagerNode_80013BC4 *node, const char *name, bool checkSeen,
                                Task *parent);
 UnkHandle_80039ED4 fn_8004F9E8(UnkManager_80013BC4 *manager, RpClump *clump,
                                UnkManagerNode_80013BC4 *node, const char *name, bool checkSeen,
                                Task *parent);
+/* Finishes the TTextureChange task that handle refers to, if it still exists. manager is not
+ * read, and the handle must refer to a TTextureChange: the cast's result is not checked
+ * (behaviour from its body). */
 void fn_8004F99C(UnkManager_80013BC4 *manager, UnkHandle_80039ED4 handle);
 UnkHandle_80039ED4 fn_8004F930(UnkManager_80013BC4 *manager, const char *name, Task *parent);
 }
