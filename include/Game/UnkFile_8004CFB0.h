@@ -99,12 +99,16 @@ int fn_8004C850(UnkFile_8004CFB0 *file, const char *substring, int start);
 /* Returns whether file is loaded: m_asyncBuf.ptr is not null or field_0x0 is not empty
  * (behaviour from its body). */
 bool fn_8004CAF8(UnkFile_8004CFB0 *file);
-/* Synchronously opens and parses the archive called name into file (behaviour from its body). */
+/* Synchronously opens and parses the archive called name into file. Returns true once the archive
+ * is loaded (including when the same name is already loaded or name is null and a file is loaded),
+ * or false while an asynchronous read is pending, when the stream does not open, or when
+ * allocation fails (behaviour from its body). */
 bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name);
 /* Starts reading the archive called name into file: stores callback in m_callback and user in
- * m_user and queues the read (UnkFileManager_800371D8::LoadAsync) with optional caller-allocated
- * buffer and size (null/0 lets the reader allocate). Returns true when the read was queued, false
- * when m_loading is already set or the queue refused it (behaviour from its body). */
+ * m_user and queues the read (UnkFileManager_800371D8::LoadAsync) with an optional
+ * caller-allocated buffer and size (null lets the reader allocate; the size is not checked against
+ * the file). Returns true when the read was queued, false when m_loading is already set or the
+ * queue refused it (behaviour from its body). */
 bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *), void *user,
                  void *buffer, u32 size);
 }

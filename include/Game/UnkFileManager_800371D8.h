@@ -99,10 +99,12 @@ extern UnkFileManager_800371D8 *lbl_805EDFC4;
 
 extern "C" {
 UnkFileManager_800371D8 *fn_800371D8(void);
-/* Calls the function pointer at 0x10C of the object that lbl_805F15B4 points to with data (the
- * void return is inferred). */
+/* Wrappers of the setters in Game/fn_80051AB4.c (fn_80049AF4 calls fn_80051AB4; fn_80049B14 passes
+ * value to fn_80051AC0). */
 void fn_80049AF4(void);
 void fn_80049B14(s32 value);
+/* Calls the function pointer at 0x10C of the object that lbl_805F15B4 points to with data (the
+ * void return is inferred). */
 void fn_80049B34(void *data);
 /* Calls the function pointer at 0x108 of the same object with size and kind + 0x32 and returns
  * its result; callers use the result as storage of size bytes and release it with fn_80049B34
