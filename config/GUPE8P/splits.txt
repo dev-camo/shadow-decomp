@@ -351,6 +351,12 @@ Game/fn_80049AF4.cpp:
 
 Game/UnkMessageData_80049E1C.cpp:
 	.text       start:0x80049BC0 end:0x8004AC50
+	.rodata     start:0x804ABB88 end:0x804ABBE8
+	.bss        start:0x80573340 end:0x80573B60
+	.sdata      start:0x805E38C8 end:0x805E38D0
+	.sbss       start:0x805EE184 end:0x805EE190
+	.sdata2     start:0x805F1CA0 end:0x805F1CD8
+	.sbss2      start:0x805FB4E0 end:0x805FB4F0
 
 Game/Render.cpp:
 	.text       start:0x8004DFB0 end:0x8004E85C

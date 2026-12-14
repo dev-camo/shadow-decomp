@@ -202,7 +202,10 @@ CHECK_SIZEOF(UnkRecord_802062FC, 0x78);
 
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
-    /* 0x04 */ u8 field_0x4[0xC - 0x4];
+    /* 0x04 */ u8 field_0x4[0xA - 0x4];
+    /* Checked by fn_80049BC0; returns null immediately when 0 (meaning unknown). */
+    /* 0x0A */ u8 field_0xA;
+    /* 0x0B */ u8 field_0xB;
     /* 0x0C */ UnkRecord_80203A10 field_0xC;
     /* Player::Effect's slow task stores the same value here as in field_0xC.field_0x18 (meaning
      * unknown). */

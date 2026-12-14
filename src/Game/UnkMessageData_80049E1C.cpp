@@ -6,7 +6,9 @@
  * NonMatching: 13/21 functions have identical instructions (fn_8004A074, fn_80049FB8, fn_8004A47C,
  * fn_8004A534, fn_8004A560, fn_8004A584, fn_8004A604, fn_8004AAE4, fn_8004AB28, fn_80049EC4,
  * __ct__, __dt__, fn_8004AC3C); the remaining 8 have small register/loop-tail diffs (fn_80049BC0,
- * fn_80049D38, fn_80049E1C, fn_80049F2C, fn_80049F68, fn_8004A684, fn_8004A7B4, fn_8004A86C). */
+ * fn_80049D38, fn_80049E1C, fn_80049F2C, fn_80049F68, fn_8004A684, fn_8004A7B4, fn_8004A86C).
+ * Data sections match in bytes (.rodata, .sdata2, .sbss, .sbss2), with 4-byte tail alignment
+ * differences on .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8). */
 #include "Game/UnkMessageData_80049E1C.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
@@ -167,6 +169,7 @@ extern "C" void fn_8004A7B4(UnkMessageData_80049E1C *self) {
             }
         }
     }
+    //! @bug Stores null into m_activeFont only when it is already null (matches original bne).
     if (self->m_activeFont == NULL) {
         self->m_activeFont = NULL;
     }
@@ -202,12 +205,13 @@ extern "C" bool fn_8004A684(UnkMessageData_80049E1C *self, const char *path) {
         fn_80043D0C(&entry->field_0xC, 4);
         fn_80043D0C(&entry->field_0x10, 4);
 
-        *reinterpret_cast<u32 *>(&entry->field_0x0) +=
-            reinterpret_cast<std::uintptr_t>(self->m_table);
-        u16 *text = *reinterpret_cast<u16 **>(&entry->field_0x0);
+        entry->field_0x0 =
+            reinterpret_cast<u16 *>(reinterpret_cast<std::uintptr_t>(entry->field_0x0) +
+                                    reinterpret_cast<std::uintptr_t>(self->m_table));
+        s16 *text = reinterpret_cast<s16 *>(entry->field_0x0);
         for (;;) {
             fn_80043CE4(text, 2);
-            if (*reinterpret_cast<s16 *>(text) == 0) {
+            if (*text == 0) {
                 break;
             }
             text++;
@@ -260,6 +264,9 @@ extern "C" void fn_8004A534(UnkMessageData_80049E1C *self, RwV2d *origin, float 
     *height = lbl_80573340.height;
 }
 
+/* Matching workaround: inferred inline helper (name inferred). Its early return from both loops
+ * is needed to match fn_8004A47C (writing the loops directly gives 75.6% with goto or 65.2% with
+ * a flag). */
 static inline Rt2dFont *FindFontForChar(UnkMessageData_80049E1C *self, u16 ch) {
     for (int i = 0; i < 10; i++) {
         int *table = self->m_fonts[i].charTable;
@@ -289,8 +296,8 @@ extern "C" void fn_8004A47C(UnkMessageData_80049E1C *self, const u16 *text) {
 }
 
 extern "C" bool fn_8004A074(UnkMessageData_80049E1C *self, const u16 *text, float x, float y) {
-    static const RwV2d kScale = {1.0666667f, 1.0f};
     static const RwV2d kWideScale = {1.0f, 1.0f};
+    static const RwV2d kScale = {1.0666667f, 1.0f};
     x *= kScale.x;
     y *= kScale.y;
     bool rebuilt = true;
@@ -364,8 +371,8 @@ extern "C" bool fn_8004A074(UnkMessageData_80049E1C *self, const u16 *text, floa
     const u16 *p = text;
     if (lbl_805EE0B0 == NULL) {
         lbl_80573340.cursor = 0;
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(1));
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(4));
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(rwBLENDZERO));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(rwBLENDINVSRCCOLOR));
         while (*p != 0) {
             if (*p != '\n') {
                 fn_80049FB8(self, *p, &drawPos, true);
@@ -377,8 +384,8 @@ extern "C" bool fn_8004A074(UnkMessageData_80049E1C *self, const u16 *text, floa
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(2));
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(2));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(rwBLENDONE));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(rwBLENDONE));
     drawPos.x = origin.x;
     drawPos.y = origin.y;
     lbl_80573340.cursor = 0;
@@ -458,6 +465,8 @@ extern "C" void fn_80049EC4(UnkMessageData_80049E1C *self) {
     fn_80470694(self->m_brush, &color, &color, &color, &color);
 }
 
+/* Matching workaround: inferred inline helper (name inferred). Its body is the whole of
+ * fn_80049E1C and is expanded again in fn_80049D38 and fn_80049BC0. */
 static inline UnkMessageEntry_80049BC0 *FindMessageEntry(UnkMessageData_80049E1C *self, int arg1,
                                                          int arg2, int arg3) {
     if (self->m_table == NULL) {
@@ -504,7 +513,7 @@ extern "C" const u16 *fn_80049D38(UnkMessageData_80049E1C *self, int arg1, int a
         if (outVoiceId != NULL) {
             *outVoiceId = entry->field_0x10;
         }
-        return *reinterpret_cast<const u16 *const *>(&entry->field_0x0);
+        return entry->field_0x0;
     }
     return NULL;
 }
@@ -513,7 +522,7 @@ extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(UnkMessageData_80049E1C *data, 
                                                  int arg3, s32 *arg4, float arg5, float arg6,
                                                  int arg7) {
     (void)arg7;
-    if (lbl_8057D6A0.field_0x4[0xA - 0x4] == 0) {
+    if (lbl_8057D6A0.field_0xA == 0) {
         return NULL;
     }
     const u16 *text = fn_80049D38(data, arg1, arg2, arg3, NULL, arg4);
