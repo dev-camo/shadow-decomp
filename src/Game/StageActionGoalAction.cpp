@@ -89,7 +89,7 @@ GoalAction::GoalAction() {
 GoalAction::~GoalAction() {
     fn_800A8DFC(fn_80074194());
     lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
-    fn_80047310(fn_8003A840());
+    fn_8003A840()->FreeAll();
     UnkManager_8003A840 *mgr = fn_8003A840();
     mgr->field_0x1810 = 1;
     lbl_8057D6A0.field_0xA8.field_0xD = 0;

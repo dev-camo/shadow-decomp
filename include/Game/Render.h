@@ -82,12 +82,24 @@ class UnkLayerManager_80046178 {
     UnkLayerManager_80046178();
     ~UnkLayerManager_80046178();
 
+    /* Returns m_levels[index], a render-level task (name inferred). Defined out of line in
+     * Game/LandManager.cpp (USA (GUPE8P) 0x8004616C), whose LandDispManager::CreateAll is its
+     * only caller; that it is a member rather than a free function taking the manager is
+     * inferred. */
+    Task *GetLevel(int index);
+
     /* 0x00 */ Task *m_levels[23];
     /* 0x5C */ Task *m_attach[4];
 };
 CHECK_SIZEOF(UnkLayerManager_80046178, 0x6C);
 
+/* The pointer fn_80046178 caches (placeholder name; defined with the data of an earlier file, USA
+ * (GUPE8P) 0x805EDFC0). */
+extern UnkLayerManager_80046178 *lbl_805EDFC0;
+
 extern "C" {
+/* Returns the layer manager, which CreateStatic<UnkLayerManager_80046178>::Create
+ * (Game/Singleton.h) constructs on the first call (defined in Game/LandManager.cpp). */
 UnkLayerManager_80046178 *fn_80046178(void);
 boost::shared_ptr<Render> fn_8004DFB0(Task *parent, const char *name);
 /* Creates a draw layer under parent as fn_8004DFB0 does, without giving its task a name

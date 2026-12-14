@@ -9,6 +9,7 @@
 #include "Game/UnkLock_800379E4.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_8003A840.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpcollis.h"
 #include "rw/rpusrdat.h"

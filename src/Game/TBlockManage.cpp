@@ -83,7 +83,7 @@ bool TBlockManage::fn_8003AB68(UnkBlockFile_8003AB68 *data) {
      * check it: the name must leave room for itself twice plus 12 characters (unchecked). */
     char path[0x40];
     sprintf(path, "%s/%s_texCM.one", m_data->m_name, m_data->m_name);
-    fn_80046B8C(fn_8003A840(), path, 0);
+    fn_8003A840()->LoadBlockTextures(path, NULL);
     return true;
 }
 
@@ -92,7 +92,7 @@ void TBlockManage::fn_8003AB08() {
         fn_80049B34(m_data);
         m_data = NULL;
     }
-    fn_80047310(fn_8003A840());
+    fn_8003A840()->FreeAll();
     memset(&m_current, 0, offsetof(TBlockManage, field_0x978) - offsetof(TBlockManage, m_current));
     field_0x979 = 0;
 }
@@ -200,12 +200,12 @@ void TBlockManage::fn_8003A6B4() {
         }
         if (needed) {
             if (field_0x588[i] == NULL) {
-                field_0x588[i] = fn_800462C4(fn_8003A840(), m_data, i);
+                field_0x588[i] = fn_8003A840()->CreatePart(m_data, i);
             } else if (field_0x588[i]->m_state == 5) {
                 field_0x828[count++] = i;
             }
         } else if (field_0x588[i] != NULL && field_0x588[i]->m_state == 5) {
-            fn_80047380(fn_8003A840(), field_0x588[i]);
+            fn_8003A840()->FreePart(field_0x588[i]);
             field_0x588[i] = NULL;
         }
         if (field_0x48[m_current][i] != 0) {

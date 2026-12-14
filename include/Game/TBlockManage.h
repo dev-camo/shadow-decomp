@@ -10,6 +10,8 @@
 #include "layout_check.h"
 
 struct RpWorld;
+/* Defined in Game/fn_8003A840.h. */
+struct UnkBlockPart_8003A540;
 
 /* One record of a block table (placeholder name; the original type name is unknown): the block
  * and the box it covers. fn_8003AB68 swaps each word of the record; the member names are
@@ -32,17 +34,6 @@ struct UnkBlockFile_8003AB68 {
     /* 0x44 */ UnkBlockRecord_8003AB68 m_records[1];
 };
 CHECK_OFFSETOF(UnkBlockFile_8003AB68, m_records, 0x44);
-
-/* A block's part as fn_800462C4 creates it (placeholder name). Only the members below are
- * mapped; the size is unknown. */
-struct UnkBlockPart_8003A540 {
-    /* fn_8003A6B4 treats 5 as loaded and 1 to 4 as still loading (meaning inferred from the
-     * bodies). */
-    /* 0x00 */ s32 m_state;
-    /* 0x04 */ u8 field_0x4[0xB8 - 0x4];
-    /* 0xB8 */ RpWorld *world;
-};
-CHECK_OFFSETOF(UnkBlockPart_8003A540, world, 0xB8);
 
 /* TBlockManage (class name from RTTI; derives from Task at 0x0 and HandleUser at 0x28). The objects
  * whose addresses lbl_8051CE88 holds are of this class: in Japan (GUPJ8P) and PAL (GUPP8P),
@@ -77,7 +68,7 @@ class TBlockManage : public Task, public HandleUser {
      * BLOCK_MAX and has fn_8003A840's manager load "<name>/<name>_texCM.one". Returns false when
      * data is null. */
     bool fn_8003AB68(UnkBlockFile_8003AB68 *data);
-    /* Frees the table, has fn_8003A840's manager free what it loaded (fn_80047310) and clears
+    /* Frees the table, has fn_8003A840's manager free what it loaded (FreeAll) and clears
      * the members from m_current up to, but not including, field_0x978, then field_0x979. */
     void fn_8003AB08();
     /* Requests a block for the next fn_8003A8AC: 1 counts it as inside, 2 as outside, anything
