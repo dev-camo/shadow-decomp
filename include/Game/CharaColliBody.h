@@ -22,12 +22,12 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     /* desc, position and rotation are passed on to the range factory; arg3 is stored at 0x58,
      * arg0, arg1 and owner are passed on unchanged to CharaColliBaseCharInfo's constructor. arg0 is
      * unsigned: the creator functions zero-extend it (clrlwi) right before they call this
-     * constructor, CharaColliBodyCharInfo's, fn_800C3E04, CharaColliGeneral's and fn_800C3B4C
-     * (USA names), which all pass it down unchanged; the clrlwi are at 0x800C8720, 0x800C8258,
-     * 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P), 0x800C8ACC, 0x800C8604,
-     * 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and 0x800C8B08, 0x800C8640,
-     * 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). The bytes do not determine arg1's
-     * signedness: no caller extends it. */
+     * constructor, CharaColliBodyCharInfo's, CharaColliGeneralCharInfo's, CharaColliGeneral's and
+     * CharaColliGeneralBone's, which all pass it down unchanged; the clrlwi are at 0x800C8720,
+     * 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P), 0x800C8ACC,
+     * 0x800C8604, 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and 0x800C8B08,
+     * 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). The bytes do not
+     * determine arg1's signedness: no caller extends it. */
     CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
                    const UnkRotation3 &rotation, int arg3, u16 arg0, s16 arg1,
                    boost::weak_ptr<CharInfo> owner);
