@@ -48,11 +48,11 @@ class UnkFile_8004CFB0 {
     ~UnkFile_8004CFB0();
 
     /* The constructor clears the first byte; fn_8004C910 treats the file as loaded when this
-     * string is not empty or 0x2C is not null (inferred). */
+     * string is not empty or m_asyncBuf.ptr is not null (inferred). */
     /* 0x00 */ char field_0x0[0x2C];
     /* 0x2C */ UnkFileBuffer_8004CFB0 m_asyncBuf;
     /* 0x34 */ UnkArchiveHeader_8004CFB0 *m_header;
-    /* 0x38 */ UnkFileBuffer_8004CFB0 m_syncBuf;
+    /* 0x38 */ UnkFileBuffer_8004CFB0 m_data;
     /* The heap the file's buffers go back to, or null for the default free (fn_80049B34). The
      * release function that the destructor calls (USA 0x8004CB20) passes each buffer to slot
      * 0x18 of its vtable, which is IHeap::Free (the type is inferred from that call). */
@@ -96,15 +96,17 @@ RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C
  * substring; -1 when the file is not loaded, substring is null or no such entry comes before an
  * entry that fn_8004CA28 does not return (behaviour from its body). */
 int fn_8004C850(UnkFile_8004CFB0 *file, const char *substring, int start);
-/* Returns whether file is loaded: its word at 0x2C is not null or its name is not empty
+/* Returns whether file is loaded: m_asyncBuf.ptr is not null or field_0x0 is not empty
  * (behaviour from its body). */
 bool fn_8004CAF8(UnkFile_8004CFB0 *file);
-/* Starts reading the archive called name into file: stores callback at 0x48 and user at 0x4C
- * and queues the read (UnkFileManager_800371D8::LoadAsync). Returns true when the read was queued,
- * false when one is already in progress (the byte at 0x44) or the queue refused it (behaviour from
- * its body; the last two arguments go into the request, and ResourceOneFile passes 0 for both). */
+/* Synchronously opens and parses the archive called name into file (behaviour from its body). */
+bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name);
+/* Starts reading the archive called name into file: stores callback in m_callback and user in
+ * m_user and queues the read (UnkFileManager_800371D8::LoadAsync) with optional caller-allocated
+ * buffer and size (null/0 lets the reader allocate). Returns true when the read was queued, false
+ * when m_loading is already set or the queue refused it (behaviour from its body). */
 bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *), void *user,
-                 int arg4, int arg5);
+                 void *buffer, u32 size);
 }
 
 #endif

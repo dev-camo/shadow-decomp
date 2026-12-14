@@ -3,27 +3,24 @@
  * compiler emits them in reverse definition order.
  *
  * NonMatching: all 10/10 functions, .rodata ("One Ver %f") and .sdata2 (0.59f) match 100% in all
- * three regions, but .rodata starts at 4-byte-aligned 0x804ABC54 (inside the surrounding TOneFile
- * translation unit's .rodata), so linking this sub-unit separately pads .rodata to 8 bytes. */
+ * three regions, but .rodata starts at 4-byte-aligned 0x804ABC54 (inside the .rodata of the
+ * surrounding code, between the "TOneFileNoice" and "TOneFileAsync<void>" strings), so linking
+ * this sub-unit separately pads .rodata to 8 bytes. */
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/Heap.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80043C58.h"
-#include "Game/fn_80051AB4.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 
 extern "C" {
-bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name);
 void fn_8004CD10(UnkFile_8004CFB0 *file);
 void fn_8004CC00(UnkFileRequest_80045044 *request);
 bool fn_8004CB20(UnkFile_8004CFB0 *file);
 bool fn_8004CA98(UnkFile_8004CFB0 *file, void *buffer, u32 size);
-void fn_80049AF4(void);
-void fn_80049B14(s32 value);
 }
 
 /* Matching workaround: inferred inline helper (name inferred). Its body is the whole of
@@ -41,7 +38,7 @@ UnkFile_8004CFB0::UnkFile_8004CFB0(const char *name, Sonicteam::System::IHeap *h
     m_heap = heap;
     field_0x0[0] = '\0';
     memset(&m_asyncBuf, 0, sizeof(m_asyncBuf));
-    memset(&m_syncBuf, 0, sizeof(m_syncBuf));
+    memset(&m_data, 0, sizeof(m_data));
     m_header = NULL;
     m_loading = false;
     if (name != NULL) {
@@ -74,6 +71,8 @@ extern "C" bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name) {
     if (stream == NULL) {
         return false;
     }
+    /* Unchecked: fn_8047D94C's return value is ignored; on allocation failure the stream is not
+     * closed; strcpy into the 0x2C-byte field_0x0 does not check length. */
     RwChunkHeaderInfo chunk;
     fn_8047D94C(stream, &chunk);
     u32 length = chunk.length;
@@ -91,44 +90,48 @@ extern "C" bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name) {
     chunk.length = fn_80480D4C(stream, buffer, chunk.length);
     fn_8048124C(stream, NULL);
     strcpy(file->field_0x0, name);
-    file->m_syncBuf.ptr = buffer;
-    file->m_syncBuf.size = chunk.length;
-    file->m_header = static_cast<UnkArchiveHeader_8004CFB0 *>(file->m_syncBuf.ptr);
+    file->m_data.ptr = buffer;
+    file->m_data.size = chunk.length;
+    file->m_header = static_cast<UnkArchiveHeader_8004CFB0 *>(file->m_data.ptr);
     fn_8004CD10(file);
     return true;
 }
 
 extern "C" void fn_8004CD10(UnkFile_8004CFB0 *file) {
     float version;
+    /* Unchecked: ignores sscanf's return value, leaving version uninitialized if parsing fails. */
     sscanf(reinterpret_cast<const char *>(file->m_header), "One Ver %f", &version);
     fn_80043D0C(&file->m_header->m_entryCount, 4);
     for (int i = 0; i < file->m_header->m_entryCount + 2; i++) {
         UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(file, i);
         if (entry != NULL) {
             if (version <= 0.59f) {
-                u32 *words = reinterpret_cast<u32 *>(entry->name + 0x20);
-                entry->field_0x34 = words[2];
-                entry->field_0x30 = words[1];
-                entry->field_0x2C = words[0];
+                UnkArchiveEntryOld_8004CA28 *old =
+                    reinterpret_cast<UnkArchiveEntryOld_8004CA28 *>(entry);
+                entry->field_0x34 = old->words[2];
+                entry->field_0x30 = old->words[1];
+                entry->field_0x2C = old->words[0];
             }
             fn_80043D0C(&entry->field_0x2C, 4);
             fn_80043D0C(&entry->field_0x30, 4);
             fn_80043D0C(&entry->field_0x34, 4);
-            entry->field_0x30 += reinterpret_cast<std::uintptr_t>(file->m_header);
+            /* Turns the 32-bit file offset into a pointer in place (assumes 32-bit pointers). */
+            entry->field_0x30 =
+                reinterpret_cast<std::uintptr_t>(file->m_header) + entry->field_0x30;
         }
     }
 }
 
 extern "C" bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *),
-                            void *user, int arg4, int arg5) {
+                            void *user, void *buffer, u32 size) {
     if (file->m_loading) {
         return false;
     }
     fn_8004CB20(file);
     UnkFileRequest_80045044 request;
     request.path = name;
-    request.data = reinterpret_cast<void *>(arg4);
-    request.field_0x8 = arg5;
+    request.data = buffer;
+    request.field_0x8 = size;
     request.callback = fn_8004CC00;
     request.userData = file;
     file->m_callback = callback;
@@ -148,6 +151,8 @@ extern "C" void fn_8004CC00(UnkFileRequest_80045044 *request) {
             file->m_callback(file->m_user);
         }
     } else {
+        /* Original behaviour: m_header is null here (cleared by fn_8004CC6C's fn_8004CB20 call),
+         * so fn_8004CD10 passes null to sscanf. */
         fn_8004CD10(file);
     }
     file->m_loading = false;
@@ -163,7 +168,7 @@ extern "C" bool fn_8004CB20(UnkFile_8004CFB0 *file) {
             }
             memset(&file->m_asyncBuf, 0, sizeof(file->m_asyncBuf));
         } else {
-            void *ptr = file->m_syncBuf.ptr;
+            void *ptr = file->m_data.ptr;
             if (file->m_heap != NULL) {
                 file->m_heap->Free(ptr);
             } else {
@@ -171,7 +176,7 @@ extern "C" bool fn_8004CB20(UnkFile_8004CFB0 *file) {
             }
         }
         file->m_header = NULL;
-        file->m_syncBuf.ptr = NULL;
+        file->m_data.ptr = NULL;
         file->field_0x0[0] = '\0';
         return true;
     }
@@ -186,10 +191,11 @@ extern "C" bool fn_8004CA98(UnkFile_8004CFB0 *file, void *buffer, u32 size) {
     fn_8004CB20(file);
     file->m_asyncBuf.ptr = buffer;
     file->m_asyncBuf.size = size;
+    /* Skips the 0xC-byte RenderWare chunk header (unchecked: wraps if size < 0xC). */
     buffer = static_cast<u8 *>(buffer) + 0xC;
-    file->m_syncBuf.ptr = buffer;
-    file->m_syncBuf.size = size - 0xC;
-    file->m_header = static_cast<UnkArchiveHeader_8004CFB0 *>(file->m_syncBuf.ptr);
+    file->m_data.ptr = buffer;
+    file->m_data.size = size - 0xC;
+    file->m_header = static_cast<UnkArchiveHeader_8004CFB0 *>(file->m_data.ptr);
     fn_8004CD10(file);
     return true;
 }
@@ -204,6 +210,8 @@ extern "C" UnkArchiveEntry_8004CA28 *fn_8004CA28(UnkFile_8004CFB0 *archive, int 
     if (index >= archive->m_header->m_entryCount + 2) {
         return NULL;
     }
+    /* Index counts from 0x34 into the header, so the first returned entry (index 2) is at 0xA4. */
     return reinterpret_cast<UnkArchiveEntry_8004CA28 *>(reinterpret_cast<u8 *>(archive->m_header) +
-                                                        index * 0x38 + 0x34);
+                                                        index * sizeof(UnkArchiveEntry_8004CA28) +
+                                                        0x34);
 }

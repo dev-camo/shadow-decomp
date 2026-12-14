@@ -18,6 +18,13 @@ struct UnkArchiveEntry_8004CA28 {
 };
 CHECK_SIZEOF(UnkArchiveEntry_8004CA28, 0x38);
 
+/* Pre-0.60 archive entry layout (placeholder name): in archives up to version 0.59, the three
+ * metadata words sit at 0x20..0x2B and fn_8004CD10 shifts them in place to 0x2C..0x37. */
+struct UnkArchiveEntryOld_8004CA28 {
+    /* 0x00 */ char name[0x20];
+    /* 0x20 */ u32 words[3];
+};
+CHECK_SIZEOF(UnkArchiveEntryOld_8004CA28, 0x2C);
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
 extern "C" {
