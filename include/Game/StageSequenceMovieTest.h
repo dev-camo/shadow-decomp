@@ -30,11 +30,12 @@ class Phase : public StageSequenceBase {
     virtual ~Phase();
     /* Drives the 2-state movie test phase:
      * - If m_isFinished is set (via UnkSlot2), resets m_stage and returns false.
-     * - state 0 (menu): polls pad 0's trigger word (fn_80051734()->field_0x28[0].field_0x8;
-     *   requires fn_80051734() non-null): bit 0x40 decrements selection (clamped >= 0), bit 0x80
-     *   increments selection (clamped to m_movieCount - 1 when >= m_movieCount), bit 0x400
-     *   launches StageMovie for m_movieNames[m_selectedIndex] and enters state 1. Launching
-     *   requires a populated selection (0 <= m_selectedIndex < m_movieCount and a valid
+     * - state 0 (menu): polls pad 0's trigger word
+     *   (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8; requires
+     *   UnkObjectSingleton_80051734::Instance() non-null): bit 0x40 decrements selection (clamped
+     *   >= 0), bit 0x80 increments selection (clamped to m_movieCount - 1 when >= m_movieCount),
+     *   bit 0x400 launches StageMovie for m_movieNames[m_selectedIndex] and enters state 1.
+     *   Launching requires a populated selection (0 <= m_selectedIndex < m_movieCount and a valid
      *   StageMovie allocation): with m_movieCount == 0, the initial index 0 passes an empty
      *   string to StageMovie, and pressing Down (0x80) clamps m_selectedIndex to -1 (which would
      *   read m_movieNames[-1] out of bounds if confirmed). CollectMovieFiles() only filters for a

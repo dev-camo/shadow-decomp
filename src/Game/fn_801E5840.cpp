@@ -266,7 +266,7 @@ extern "C" void fn_801E59C4(void) {
     fn_80130B2C();
     Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();
     fn_800CBAA4();
-    fn_80051734();
+    UnkObjectSingleton_80051734::Instance();
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();
     fn_80109D64();
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();

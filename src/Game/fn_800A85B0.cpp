@@ -23,7 +23,7 @@ UnkObject_80079F8C::~UnkObject_80079F8C() {}
 
 /* index must be 0 or 1. Only the resulting entry number is range-checked. */
 void UnkObject_80079F8C::fn_800A871C(int index) {
-    const UnkObject_80051734 *mapping = fn_80051734();
+    const UnkObject_80051734 *mapping = UnkObjectSingleton_80051734::Instance();
     field_0x14 = mapping->field_0x11C[index];
 
     if (field_0x14 < 2) {

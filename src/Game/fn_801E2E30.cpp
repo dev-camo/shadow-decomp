@@ -144,9 +144,9 @@ void TPauseManager::Update(float dt) {
     case 2:
     case 3:
         if (state != 2) {
-            field_0x50 = fn_80051734()->field_0x11C[1];
+            field_0x50 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
         } else {
-            field_0x50 = fn_80051734()->field_0x11C[0];
+            field_0x50 = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
         }
         switch (fn_801E3404(this)) {
         case 1:
@@ -180,7 +180,7 @@ void TPauseManager::Update(float dt) {
             field_0x30 = 1;
             break;
         case 2: {
-            UnkObject_80051734 *object = fn_80051734();
+            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             if (field_0x50 == object->field_0x11C[1]) {
                 field_0x30 = 3;
             } else {
@@ -198,7 +198,7 @@ void TPauseManager::Update(float dt) {
             field_0x30 = 1;
             break;
         case 2: {
-            UnkObject_80051734 *object = fn_80051734();
+            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             if (field_0x50 == object->field_0x11C[1]) {
                 field_0x30 = 3;
             } else {
@@ -228,7 +228,8 @@ void TPauseManager::Update(float dt) {
 extern "C" void fn_801E3B40(TPauseManager *manager, u32 pad) {
     if (fn_80074470()->field_0x8 == 3 && fn_80074470()->field_0xC == 0 && fn_80044E10() == 0 &&
         manager->field_0x30 != 0) {
-        manager->field_0x54 = fn_80051734()->field_0x11C[1] == pad ? 1 : 0;
+        manager->field_0x54 =
+            UnkObjectSingleton_80051734::Instance()->field_0x11C[1] == pad ? 1 : 0;
     }
 }
 
@@ -248,17 +249,17 @@ extern "C" int fn_801E3A28(TPauseManager *manager) {
 
     /* Both pad words at 0x11C must be 0 to 5: they index the element array unchecked at
      * 0x801E3AB4 and 0x801E3B00 (USA). */
-    u32 pad = fn_80051734()->field_0x11C[0];
+    u32 pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
     if (manager->field_0x4D) {
-        UnkObject_80051734 *object = fn_80051734();
+        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
         if ((object->field_0x28[pad].field_0x8 & 0x400) == 0x400) {
             return 0;
         }
     }
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
-        pad = fn_80051734()->field_0x11C[1];
+        pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
         if (manager->field_0x4D) {
-            UnkObject_80051734 *object = fn_80051734();
+            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             if ((object->field_0x28[pad].field_0x8 & 0x400) == 0x400) {
                 return 1;
             }
@@ -289,12 +290,12 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
     const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
     u32 pad;
     if (manager->field_0x30 != 2) {
-        pad = fn_80051734()->field_0x11C[1];
+        pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
     } else {
-        pad = fn_80051734()->field_0x11C[0];
+        pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
     }
 
-    UnkObject_80051734 *object = fn_80051734();
+    UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
     bool down;
     if ((object->field_0x28[pad].field_0x8 & 0x80080) == 0x80080) {
         down = true;
@@ -316,7 +317,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
         }
     } else {
-        UnkObject_80051734 *object = fn_80051734();
+        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
         bool up;
         if ((object->field_0x28[pad].field_0x8 & 0x40040) == 0x40040) {
             up = true;
@@ -338,7 +339,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
             }
         } else {
-            UnkObject_80051734 *object = fn_80051734();
+            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             bool left;
             if ((object->field_0x28[pad].field_0x8 & 0x100100) == 0x100100) {
                 left = true;
@@ -370,7 +371,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
                     fn_801E32C4(manager);
                 }
             } else {
-                UnkObject_80051734 *object = fn_80051734();
+                UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
                 bool right;
                 if ((object->field_0x28[pad].field_0x8 & 0x200200) == 0x200200) {
                     right = true;
@@ -410,7 +411,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
         lbl_8057D6A0.field_0xCC.field_0x59 == 0 &&
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) == 0 &&
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4) == 0 &&
-        (fn_80051734()->field_0x28[pad].field_0x8 & 0x10) == 0x10) {
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[pad].field_0x8 & 0x10) == 0x10) {
         if (lbl_8057D6A0.field_0x38 >= 6 || lbl_8057D6A0.field_0x38 < 3) {
             return 2;
         }
@@ -479,9 +480,9 @@ extern "C" void fn_801E32C4(TPauseManager *manager) {
 
 extern "C" bool fn_801E3260(TPauseManager *manager) {
     /* The pad word must be 0 to 5: it indexes the element array unchecked at 0x801E3294 (USA). */
-    u32 pad = fn_80051734()->field_0x11C[0];
+    u32 pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
     if (manager->field_0x4D) {
-        UnkObject_80051734 *object = fn_80051734();
+        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
         if ((object->field_0x28[pad].field_0x8 & 0x10) == 0x10) {
             return true;
         }

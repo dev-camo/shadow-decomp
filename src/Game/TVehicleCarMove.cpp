@@ -240,7 +240,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
         field_0x268.reset();
         break;
     case 2: {
-        UnkObject_80051734 *object = fn_80051734();
+        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
         field_0x260 = object->field_0x11C[arg];
         field_0x268 = boost::shared_ptr<TVehicleCamera>(new TVehicleCamera(
             &field_0x2A8.field_0x0, &m_bodies[0].m_rotation, s_params[m_index].field_0x88));
@@ -662,7 +662,7 @@ void TVehicleCarMove::fn_801BDA84() {
 
 /* The element of fn_80051734's singleton for a pad index (name inferred). */
 static inline const UnkElement_8040DD24 &GetPadElement(u32 pad) {
-    UnkObject_80051734 *object = fn_80051734();
+    UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
     return object->field_0x28[pad];
 }
 
@@ -797,7 +797,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
             if (body->field_0x54.field_0x6 != 0) {
                 /* The pad index from fn_801BEE58 indexes the six elements unchecked. */
                 u32 pad = field_0x260;
-                UnkObject_80051734 *object = fn_80051734();
+                UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
                 if (fn_8000A980(object->field_0x28[pad].field_0x10) > 0.4f) {
                     body->field_0x6C.field_0x0 += dt;
                 } else {

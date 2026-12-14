@@ -96,7 +96,6 @@ void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
 void fn_80336FF8(void *record, u8 flag);
 void fn_80349F24(UnkObject_80051734 *object);
-void fn_80349F28(UnkObject_80051734 *object);
 void fn_8034B4F4(void *object);
 void fn_803563C0(void);
 void fn_8035947C(UnkObject_80359424 *object);
@@ -245,7 +244,7 @@ bool fn_801E2234(void) {
     file_manager->field_0x4 = fn_801E2718;
     fn_800CBB10(&lbl_8057D6A0);
     lbl_805EE190 = fn_801EB304(fn_8001C4F8(), 0);
-    fn_80349F28(fn_80051734());
+    fn_80349F28(UnkObjectSingleton_80051734::Instance());
     new GamePeripheralTask(fn_801EB304(fn_8001C4F8(), 0));
     fn_803563C0();
     fn_8034B4F4(fn_80177F38());
@@ -311,7 +310,7 @@ bool fn_801E21E4(void) {
     fn_801D654C(UnkSoundManagerSingleton_80053164::Instance());
     fn_801D658C(UnkSoundManagerSingleton_80053164::Instance());
     fn_801D6760(UnkSoundManagerSingleton_80053164::Instance());
-    fn_80349F24(fn_80051734());
+    fn_80349F24(UnkObjectSingleton_80051734::Instance());
     fn_8004EA40();
     return true;
 }
