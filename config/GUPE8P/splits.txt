@@ -334,6 +334,14 @@ Game/fn_8004962C.cpp:
 Game/fn_8004EDAC.cpp:
 	.text       start:0x8004EDAC end:0x8004EE88
 
+Game/Render.cpp:
+	.text       start:0x8004DFB0 end:0x8004E85C
+	.rodata     start:0x804ABD88 end:0x804ABE28
+	.data       start:0x8051D608 end:0x8051D648
+	.sdata      start:0x805E3948 end:0x805E3978
+	.sbss       start:0x805EE1C8 end:0x805EE1D0
+	.sdata2     start:0x805F1CF0 end:0x805F1CF8
+
 Game/fn_8004E85C.cpp:
 	.text       start:0x8004E85C end:0x8004E870
 

@@ -5,6 +5,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/UnkSphere_80021C04.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -37,18 +38,6 @@ class CharaColliAttack;
 } // namespace CharaColli
 } // namespace System
 } // namespace SonicteamUSA
-
-/* A sphere of a centre and a radius (placeholder name; layout from the constructor at 0x80021C04,
- * which copies the centre to 0x0 and stores the radius at 0xC). */
-struct UnkSphere_80021C04 {
-    UnkSphere_80021C04();
-    UnkSphere_80021C04(const Fn8040Vector3 *center, float radius)
-        : m_center(*center), m_radius(radius) {}
-
-    /* 0x00 */ Fn8040Vector3 m_center;
-    /* 0x0C */ float m_radius;
-};
-CHECK_SIZEOF(UnkSphere_80021C04, 0x10);
 
 /* Instance() is kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80021B08), the first file in
  * the link that calls it, with Create() expanded in it because the constructor is out of line. The
