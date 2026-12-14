@@ -300,6 +300,15 @@ Game/TExpandBG.cpp:
 	.sdata      start:0x805E48D0 end:0x805E48F8
 	.sdata2     start:0x805F2BF0 end:0x805F2BF8
 
+Game/Fade.cpp:
+	.text       start:0x80044170 end:0x80044E5C
+	.rodata     start:0x804AC810 end:0x804AC8D0
+	.data       start:0x8051E270 end:0x8051E2A8
+	.bss        start:0x80573E48 end:0x805742A0
+	.sdata      start:0x805E48F8 end:0x805E4910
+	.sbss       start:0x805EF1C8 end:0x805EF1D0
+	.sdata2     start:0x805F2BF8 end:0x805F2C38
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2D18 end:0x805F2D20

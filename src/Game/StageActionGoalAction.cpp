@@ -423,9 +423,9 @@ void GoalAction::fn_8017458C() {
 } // namespace StageAction
 
 extern "C" void fn_802051F8(float value) {
-    UnkManager_80044254 *mgr = fn_80044254();
-    mgr->field_0x4 = value;
-    mgr->field_0x8 = 1.0f / value;
+    UnkManager_80044254 *mgr = UnkManagerSingleton_80044254::Instance();
+    mgr->m_duration = value;
+    mgr->m_rate = 1.0f / value;
 }
 
 namespace StageAction {

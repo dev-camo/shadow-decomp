@@ -233,12 +233,12 @@ void ManagerTask::Update(float dt) {
 
     switch (m_state) {
     case 0:
-        fn_800446D0(fn_80044254(), 1.0f, 1, 1);
+        UnkManagerSingleton_80044254::Instance()->FadeOut(1.0f, TRUE, TRUE);
         m_state = 1;
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE014, 0, 0);
         break;
     case 1:
-        if (fn_80044254()->field_0x14 == 1) {
+        if (UnkManagerSingleton_80044254::Instance()->m_state == 1) {
             boost::shared_ptr<Player::Player> user = m_user.lock();
 
             if (user.get() != 0) {
@@ -279,7 +279,7 @@ void ManagerTask::Update(float dt) {
                 user->fn_801DC980(new Player::EndExternalControlCommand(4));
             }
 
-            fn_800447B8(fn_80044254(), 0.0f, 1);
+            UnkManagerSingleton_80044254::Instance()->FadeIn(0.0f, TRUE);
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE015, 0, 0);
             m_state = 5;
             m_warpFlags.Set(1);

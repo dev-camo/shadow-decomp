@@ -240,7 +240,7 @@ extern "C" void fn_801E59C4(void) {
     RangeTrianglePool::Instance();
     UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();
-    fn_80044254();
+    UnkManagerSingleton_80044254::Instance();
     fn_800371D8();
     fn_80045AD0();
     fn_80045A00();

@@ -4,6 +4,7 @@
 #include "Game/TStageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/fn_800B8000.h"
+#include "Game/fn_802BEB68.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -15,7 +16,6 @@
 
 extern "C" {
 /* External helpers (signatures inferred from call sites and callee bodies). */
-int fn_802BEB68(void);
 void fn_802BEB90(void);
 const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 void fn_800B7E44(s32 playerId);

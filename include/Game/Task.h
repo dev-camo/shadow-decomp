@@ -30,6 +30,17 @@ class Task {
     void Finish() {
         m_flags |= 1;
     }
+    /* Sets flag 0x100, with which fn_8004EC68 keeps updating the task while lbl_805EE1DC pauses
+     * the task tree (name inferred).
+     * Matching workaround: an inline member. The inline constructors of
+     * SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA 0x80044200 and 0x800441AC) stay
+     * out of line in fn_8004414C, which this compiler (-inline level=1) does only to an inline
+     * function that itself calls an inline function; with a plain flag update they are inlined.
+     * Their name store is the other candidate for that call. Revisit if the original accessor is
+     * identified. */
+    void SetUpdateWhilePaused() {
+        m_flags |= 0x100;
+    }
 
     /* 0x1C */ u32 field_0x1C;
     /* 0x20 */ UnkTick field_0x20;

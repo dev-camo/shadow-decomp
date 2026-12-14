@@ -53,10 +53,10 @@ void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
 void fn_801742E0(UnkObject_801723E0 *obj);
 /* Sets pause/hold state on a TPjsEventActionManager (USA 0x80172F48; requires manager non-null). */
 void fn_80172F48(TPjsEventActionManager *manager, bool arg1);
-/* Calls fn_800447B8 on fn_80044254's manager with value and arg2. The float and the integer
+/* Calls UnkManager_80044254::FadeIn on the fade with value and arg2. The float and the integer
  * arrive in different registers, so the code does not show which parameter comes first. */
 void fn_80173834(float value, int arg2);
-/* Calls fn_800446D0 on fn_80044254's manager with value, arg2 and arg3. As for fn_80173834, the
+/* Calls UnkManager_80044254::FadeOut on the fade with value, arg2 and arg3. As for fn_80173834, the
  * code does not show where the float stands among the parameters. */
 void fn_80173878(float value, int arg2, int arg3);
 }
