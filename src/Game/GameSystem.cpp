@@ -79,8 +79,6 @@ CHECK_SIZEOF(UnkObject_80359424, 0x10);
 extern "C" {
 void fn_800436FC(void);
 void fn_80045A00(void);
-void fn_8004EA40(void);
-void fn_8004EA88(int *arg0);
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);

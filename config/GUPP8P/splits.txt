@@ -331,9 +331,6 @@ Game/fn_8004962C.cpp:
 	.text       start:0x80049654 end:0x80049B1C
 	.sdata2     start:0x805F2D20 end:0x805F2D28
 
-Game/fn_8004EDAC.cpp:
-	.text       start:0x8004EDF0 end:0x8004EECC
-
 Game/Render.cpp:
 	.text       start:0x8004DFF4 end:0x8004E8A0
 	.rodata     start:0x804ACDE8 end:0x804ACE88
@@ -349,10 +346,10 @@ Game/UnkPtrListPool_80028B30.cpp:
 	.text       start:0x8004E8B4 end:0x8004EA80
 
 Game/Task.cpp:
-	.text       start:0x8004EF18 end:0x8004F0FC
+	.text       start:0x8004EA80 end:0x8004F0FC
 	.data       start:0x8051E768 end:0x8051E778
 	.sdata      start:0x805E4A38 end:0x805E4A48
-	.sbss       start:0x805EF278 end:0x805EF27C
+	.sbss       start:0x805EF270 end:0x805EF288
 	.sdata2     start:0x805F2D98 end:0x805F2DA0
 
 Game/UnkNodePool_8005A91C.cpp:
