@@ -26,8 +26,6 @@
 #include "boost/weak_ptr.hpp"
 
 extern "C" {
-void fn_80074B58(UnkManager_8006F754 *manager);
-void fn_80074C10(UnkManager_8006F754 *manager);
 void fn_800CB654(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB758(UnkOwnerManager_800C9B84 *manager);
 void fn_80178B80(UnkManager_80079808 *manager);

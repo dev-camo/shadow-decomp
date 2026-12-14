@@ -640,6 +640,13 @@ Game/NpcCommand.cpp:
 	.sdata      start:0x805E5050 end:0x805E5098
 	.sbss       start:0x805EF3D0 end:0x805EF3D8
 	.sdata2     start:0x805F34B8 end:0x805F34C8
+Game/NpcManage.cpp:
+	.text       start:0x80074808 end:0x80075F64
+	.rodata     start:0x804B0398 end:0x804B04C0
+	.data       start:0x805210A0 end:0x805210C8
+	.sdata      start:0x805E50B8 end:0x805E50D0
+	.sbss       start:0x805EF3E8 end:0x805EF3F0
+
 Game/NpcWatch.cpp:
 	.text       start:0x80075F64 end:0x8007634C
 	.rodata     start:0x804B04C0 end:0x804B04E0

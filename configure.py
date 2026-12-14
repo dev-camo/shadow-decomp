@@ -688,14 +688,15 @@ config.libs = [
                 Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
                 # All 78 functions have identical instructions (some refer to symbols that keep
                 # placeholder names). checked_delete<CityLaser> is a local symbol here where the
-                # original's is weak. 63 of the 78 functions are in the original's relative order:
-                # among others, the vector implementation's clear (0x800E2404) is emitted after
-                # the vector's clear here, and remove_copy_if (0x800E24E4) after find_if. Raw
-                # section sizes as emitted, with the weak copies that the link discards (the
-                # original's in brackets): .text 0x30BC (0x2000), .rodata 0x1B2 (0x168), .data
-                # 0x188 (0x128), .sdata 0x4C (0x38), .sbss 0x11 (0x18) and .sdata2 0x3C (0x38;
-                # writable here, read-only in the original). The unit is split in USA (GUPE8P)
-                # only. Normal builds link the original object.
+                # original's is weak. 67 of the 78 functions are in the original's relative order
+                # (longest in-order subsequence): among others, the vector implementation's clear
+                # (0x800E2404) is emitted after the vector's clear here, while remove_copy_if
+                # (0x800E24E4) is in its original second-to-last position. Raw section sizes as
+                # emitted, with the weak copies that the link discards (the original's in brackets):
+                # .text 0x3128 (0x2000), .rodata 0x1B2 (0x168), .data 0x188 (0x128), .sdata 0x4C
+                # (0x38), .sbss 0x11 (0x18) and .sdata2 0x3C (0x38; writable here, read-only in the
+                # original). The unit is split in USA (GUPE8P) only. Normal builds link the original
+                # object.
                 Object(NonMatching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
                 Object(Matching, "Game/PopFooting.cpp", cflags=cflags_game_cpp),
                 # The remaining differences: five allocations pass lower __LINE__ values (one word
@@ -1667,6 +1668,7 @@ config.libs = [
             Object(Matching, "Game/NpcHand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SonicTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcCommand.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcWatch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80076218.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/Npc.cpp", cflags=cflags_game_cpp),
@@ -2551,10 +2553,9 @@ config.libs = [
             # (instructions matched up, branch displacements masked), 3 paired words differ, 1 is
             # original-only and 1 source-only, register and scheduling only: the original compares
             # find_if's result in r3 and copies it to r5 afterwards, this build copies it first;
-            # opcodes, relocation targets and load/store counts are identical. 66 of the 71
-            # functions are in the original's relative order: the vector implementation's clear with
-            # __alloc and the allocator's destroy, the shared_ptr assignment and remove_copy_if are
-            # emitted elsewhere. This object also has 14 weak copies that the original unit does not
+            # opcodes, relocation targets and load/store counts are identical. All 71 functions are
+            # in the original's relative order (including remove_copy_if at the end, USA
+            # 0x802ECF20). This object also has 14 weak copies that the original unit does not
             # have and the link discards, among them the destructor of the vector's __vector_obj
             # layer, which nothing calls. The data match by contents, relocation targets included,
             # once the compiled copies that the original unit does not have are set aside: 4 .rodata
