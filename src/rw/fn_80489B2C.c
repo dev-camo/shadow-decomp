@@ -61,7 +61,15 @@ RwInt32 fn_80489C54(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor c
 RwUInt8 *fn_80489C94(RwRaster *raster, RwInt32 lockMode) {
     RwUInt8 *palette;
 
+    /* (sic) the device function fn_80496268 returns TRUE without setting palette when raster is
+     * not its own parent or its palette is already locked, so this returns an unset pointer.
+     * Matching workaround: setting it adds a store, so only portable builds start from NULL. See
+     * cflags_game_guarded. */
+#ifndef SHADOW_MATCHING
+    palette = NULL;
+#endif
     if (lbl_805F15B4->stdFunc[rwSTANDARDRASTERLOCKPALETTE](&palette, raster, lockMode)) {
+        /* cppcheck-suppress uninitvar ; palette can be unset, see above */
         return palette;
     }
     return NULL;
@@ -75,6 +83,7 @@ RwInt32 fn_80489CE4(RwRaster *raster) {
         return 1;
     }
     if (lbl_805F15B4->stdFunc[rwSTANDARDRASTERGETMIPLEVELS](&numLevels, raster, 0)) {
+        /* cppcheck-suppress uninitvar ; fn_80495688 always sets numLevels */
         return numLevels;
     }
     return -1;
@@ -140,6 +149,7 @@ RwUInt8 *fn_80489F70(RwRaster *raster, RwUInt8 level, RwInt32 lockMode) {
     RwUInt8 *pixels;
 
     if (lbl_805F15B4->stdFunc[rwSTANDARDRASTERLOCK](&pixels, raster, lockMode + (level << 8))) {
+        /* cppcheck-suppress uninitvar ; fn_80495C54 sets pixels before it returns TRUE */
         return pixels;
     }
     return NULL;

@@ -48,7 +48,6 @@ invalidPrintfArgType_uint:src/CRI/mwsfdlib.c
 invalidPrintfArgType_uint:src/CRI/mwsfdply.c
 memsetClassFloat:src/Game/fn_80416198.cpp
 nullPointer:src/Game/fn_8042A2D8.cpp
-nullPointer:src/rw/fn_80487914.c
 nullPointerArithmetic:src/Game/fn_80411714.c
 nullPointerArithmeticRedundantCheck:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
 nullPointerRedundantCheck:src/CRI/adx_lsc.c
@@ -76,14 +75,6 @@ shiftTooManyBitsSigned:src/dolphin/SIBios.c
 shiftTooManyBitsSigned:src/dolphin/vi.c
 shiftTooManyBitsSigned:src/rw/fn_8047B720.c
 shiftTooManyBitsSigned:src/rw/fn_804842C8.c
-uninitStructMember:src/rw/fn_80445CF4.c
-uninitStructMember:src/rw/fn_804A2C90.c
 uninitvar:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c
 uninitvar:src/PowerPC_EABI_Support/MetroTRK/support.c
 uninitvar:src/dolphin/DebuggerDriver.c
-uninitvar:src/rw/fn_80440410.c
-uninitvar:src/rw/fn_80445CF4.c
-uninitvar:src/rw/fn_80483AFC.c
-uninitvar:src/rw/fn_80487914.c
-uninitvar:src/rw/fn_80489B2C.c
-uninitvar:src/rw/fn_804A2C90.c

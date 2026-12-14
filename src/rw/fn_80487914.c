@@ -703,7 +703,18 @@ RwImage *fn_804893B8(RwImage *destImage, const RwImage *sourceImage) {
         destImage = NULL;
     }
 
+    /* (sic) when fn_8048915C cannot convert between the two depths (32 to 8 bits, for example),
+     * destImage is NULL here and the flags are written through it.
+     * Matching workaround: the original has no test here, so only portable builds return NULL
+     * first. See cflags_game_guarded. */
+#ifndef SHADOW_MATCHING
+    if (destImage == NULL) {
+        return NULL;
+    }
+#endif
+    /* cppcheck-suppress nullPointer ; destImage is NULL after a failed copy, see above */
     destImage->flags &= ~rwIMAGEGAMMACORRECTED;
+    /* cppcheck-suppress nullPointer ; as above */
     destImage->flags |= sourceImage->flags & rwIMAGEGAMMACORRECTED;
     return destImage;
 }
@@ -809,6 +820,7 @@ RwImage *fn_80489A90(RwImage *image, RwInt32 rasterType, RwInt32 *width, RwInt32
     if (!lbl_805F15B4->stdFunc[rwSTANDARDIMAGEFINDRASTERFORMAT](&raster, image, rasterType)) {
         return NULL;
     }
+    /* cppcheck-suppress uninitvar ; fn_80493888 fills raster before it returns TRUE */
     *format = (raster.cFormat << 8) | raster.cType;
     *width = raster.width;
     *height = raster.height;
