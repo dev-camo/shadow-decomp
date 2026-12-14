@@ -63,7 +63,7 @@ extern "C" bool fn_8004D52C(TOneFileAsyncManager *manager, Task *item, UnkFile_8
             return false;
         }
     }
-    /* Matching workaround: push_back takes const void *&, so passing item directly makes the
+    /* Matching workaround: push_back takes void *const &, so passing item directly makes the
      * parameter address-taken and spills it at entry; a local of the element type stores it only
      * before push_back, matching the original. */
     void *ptr = item;

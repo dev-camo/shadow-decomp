@@ -20,7 +20,8 @@ class TOneFileAsyncManager {
 };
 CHECK_SIZEOF(TOneFileAsyncManager, 0xC);
 
-/* Frame time written by GameSystem; lives in TOneFileAsyncManager's .sbss (placeholder name). */
+/* A copy of the unclamped frame time, stored by GameSystem's fn_801E1EB8; lives in
+ * TOneFileAsyncManager's .sbss (USA (GUPE8P) 0x805EE1A8; placeholder name). */
 extern float lbl_805EE1A8;
 
 extern "C" {

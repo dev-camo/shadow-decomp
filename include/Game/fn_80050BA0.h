@@ -13,8 +13,8 @@ void *fn_80050D7C(RwUInt32 count, RwUInt32 size, RwUInt32 hint);
 void *fn_80050DFC(RwUInt32 size, RwUInt32 hint);
 void fn_80050E64(void *mem);
 #ifndef VERSION_GUPE8P
-/* Japan/PAL: waits until the guard byte is clear (reporting each pass through OSReport), then sets
- * it and enters critical region 1. */
+/* Japan/PAL: enters critical region 1, waits until the guard byte is clear (reporting each pass
+ * through OSReport), then sets it. */
 void fn_80050C40(void);
 /* Japan/PAL: reports if the guard byte is already clear, clears it, and leaves critical region 1. */
 void fn_80050BF8(void);
