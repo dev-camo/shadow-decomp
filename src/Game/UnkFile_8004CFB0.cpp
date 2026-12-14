@@ -1,9 +1,11 @@
-/* UnkFile_8004CFB0 (placeholder name; USA .text 0x8004CA28..0x8004D034). Loads, parses, and
+/* UnkFile_8004CFB0 (placeholder name; USA .text 0x8004C850..0x8004D034). Loads, parses, and
  * releases ".one" archive files. Definitions are in reverse address order because the C++
  * compiler emits them in reverse definition order.
  *
- * NonMatching: all 10/10 functions, .rodata ("One Ver %f") and .sdata2 (0.59f) match 100% in all
- * three regions, but .rodata starts at 4-byte-aligned 0x804ABC54 (inside the .rodata of the
+ * NonMatching: 10/12 functions, .rodata ("One Ver %f") and .sdata2 (0.59f) match 100% in all three
+ * regions; fn_8004C850 (91.67%) and fn_8004C910 (97.14%) have identical instructions, registers and
+ * relocations, differing only in prologue scheduling (lwz r0, 0x2c(r3) after stmw instead of before
+ * it). In addition, .rodata starts at 4-byte-aligned 0x804ABC54 (inside the .rodata of the
  * surrounding code, between the "TOneFileNoice" and "TOneFileAsync<void>" strings), so linking
  * this sub-unit separately pads .rodata to 8 bytes. */
 #include "Game/UnkFile_8004CFB0.h"
@@ -24,7 +26,8 @@ bool fn_8004CA98(UnkFile_8004CFB0 *file, void *buffer, u32 size);
 }
 
 /* Matching workaround: inferred inline helper (name inferred). Its body is the whole of
- * fn_8004CAF8 and is expanded again in fn_8004CA28, fn_8004CB20 and fn_8004CDF4. */
+ * fn_8004CAF8 and is expanded again in fn_8004C850, fn_8004C910, fn_8004CA28, fn_8004CB20 and
+ * fn_8004CDF4. */
 static inline bool IsLoaded(UnkFile_8004CFB0 *file) {
     if (file->m_asyncBuf.ptr != NULL) {
         return true;
@@ -214,4 +217,55 @@ extern "C" UnkArchiveEntry_8004CA28 *fn_8004CA28(UnkFile_8004CFB0 *archive, int 
     return reinterpret_cast<UnkArchiveEntry_8004CA28 *>(reinterpret_cast<u8 *>(archive->m_header) +
                                                         index * sizeof(UnkArchiveEntry_8004CA28) +
                                                         0x34);
+}
+
+extern "C" int fn_8004C910(UnkFile_8004CFB0 *file, const char *name) {
+    if (!IsLoaded(file)) {
+        return -1;
+    }
+    if (name == NULL) {
+        return -1;
+    }
+    char upper[0x2C];
+    for (int i = 0; i < 0x2C; i++) {
+        if (name[i] >= 'a' && name[i] <= 'z') {
+            upper[i] = name[i] - 0x20;
+        } else {
+            upper[i] = name[i];
+        }
+        if (upper[i] == '\0') {
+            break;
+        }
+    }
+    UnkArchiveHeader_8004CFB0 *header = file->m_header;
+    for (int i = 2; i < header->m_entryCount + 2; i++) {
+        UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(file, i);
+        if (entry == NULL) {
+            break;
+        }
+        if (strcmp(entry->name, upper) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+extern "C" int fn_8004C850(UnkFile_8004CFB0 *file, const char *substring, int start) {
+    if (!IsLoaded(file)) {
+        return -1;
+    }
+    if (substring == NULL) {
+        return -1;
+    }
+    UnkArchiveHeader_8004CFB0 *header = file->m_header;
+    for (int i = start; i < header->m_entryCount + 2; i++) {
+        UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(file, i);
+        if (entry == NULL) {
+            break;
+        }
+        if (strstr(entry->name, substring) != NULL) {
+            return i;
+        }
+    }
+    return -1;
 }
