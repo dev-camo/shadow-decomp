@@ -171,8 +171,6 @@ void fn_8003AE90(void);
 /* The handle of slot index in the table at lbl_80571484 (behaviour from its body: it copies the
  * slot's two halfwords). */
 UnkHandle_80039ED4 fn_80021C80(int index);
-/* The HandleUser that handle refers to (signature inferred from the callers). */
-HandleUser *fn_80045A98(const UnkHandle_80039ED4 &handle);
 }
 
 #endif

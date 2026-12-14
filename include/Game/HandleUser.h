@@ -4,8 +4,10 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The two halfwords a HandleUser holds (placeholder name): the default constructor stores 0 and
- * -1 in them, and fn_80045A64 copies a table slot's two halfwords into them.
+/* The handle a HandleUser holds (placeholder name): a serial and the index of a slot of
+ * UnkHandleTable_80045E58 (member names inferred: registering a user copies the slot's handle after
+ * incrementing the serial, and the slots are numbered 0 to 0xFFF). The default handle (0, -1) is
+ * invalid.
  * Matching workaround: the empty inline destructor is inferred. Under the project's inline depth
  * of 1, an inline function whose body calls another inline function is not expanded, and the
  * original calls HandleUser's destructor (USA (GUPE8P) 0x8003AD44) out of line at all six call
@@ -14,13 +16,33 @@
  * destructor, so it counts as calling an inline function even though that call expands to
  * nothing. Revisit when the type and its other members are recovered. */
 struct UnkHandle_80039ED4 {
-    UnkHandle_80039ED4() : field_0x0(0), field_0x2(-1) {}
+    UnkHandle_80039ED4() : m_serial(0), m_index(-1) {}
     UnkHandle_80039ED4(const UnkHandle_80039ED4 &other)
-        : field_0x0(other.field_0x0), field_0x2(other.field_0x2) {}
+        : m_serial(other.m_serial), m_index(other.m_index) {}
     ~UnkHandle_80039ED4() {}
 
-    /* 0x0 */ u16 field_0x0;
-    /* 0x2 */ s16 field_0x2;
+    /* The slot index (USA (GUPE8P) 0x80045D7C; name inferred). Out of line in
+     * Game/UnkHandleTable_80045E58.cpp. */
+    s16 GetIndex() const;
+    /* Makes the handle the default, invalid one. Matching workaround: an inferred inline function.
+     * The handle table's Unregister and the node pool's constructor store the two values
+     * directly, and the pool's constructor is called out of line, which under the inline depth of
+     * 1 means that its body calls an inline function. Revisit when the handle type's original
+     * members are known. */
+    void Reset() {
+        m_serial = 0;
+        m_index = -1;
+    }
+    /* Compares the index, then the serial. Matching workaround: an inferred inline function.
+     * UnkHandleSlot_80045ED8::Get, at USA (GUPE8P) 0x80045CCC, computes the comparison as a bool
+     * value and then tests it, as it does for the result of an expanded inline function. Revisit
+     * when the handle type's original members are known. */
+    bool operator==(const UnkHandle_80039ED4 &other) const {
+        return m_index == other.m_index && m_serial == other.m_serial;
+    }
+
+    /* 0x0 */ u16 m_serial;
+    /* 0x2 */ s16 m_index;
 };
 CHECK_SIZEOF(UnkHandle_80039ED4, 0x4);
 
@@ -45,15 +67,16 @@ class HandleUser {
 CHECK_SIZEOF(HandleUser, 0x8);
 
 extern "C" {
-/* Looks for a free slot (one whose user pointer is null) in the table that fn_80045A00 returns,
- * trying at most 0x1001 slots from the table's cursor, which advances past each used slot and
- * wraps at 0x1000. In the free slot it increments the halfword at 0x0, copies it and the halfword
- * at 0x2 into user's handle and stores user; it returns 1 then, or 0 when no slot
- * was free (behaviour from its body and fn_80045D84's; the return type is inferred). */
+/* Registers user in the handle table (UnkHandleTable_80045E58::Register) and returns its result:
+ * 1, or 0 when no slot was free. The return type is inferred: the callers ignore it. */
 int fn_80045A64(HandleUser &user);
-/* Frees the slot of user's handle in the table that fn_80045A00 returns (fn_80045D0C) (behaviour
- * from its body; the return type is inferred). */
+/* Frees the slot of user's handle in the handle table and resets the handle
+ * (UnkHandleTable_80045E58::Unregister). The void return is inferred. */
 void fn_800459CC(HandleUser &user);
+/* The HandleUser that handle refers to, or null when the handle is invalid or its slot has been
+ * given out again (UnkHandleTable_80045E58::Find; the parameter type is inferred from the
+ * callers). */
+HandleUser *fn_80045A98(const UnkHandle_80039ED4 &handle);
 }
 
 #endif

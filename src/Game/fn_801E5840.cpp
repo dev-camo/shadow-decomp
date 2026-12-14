@@ -38,6 +38,7 @@
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFollowerManager_80099954.h"
+#include "Game/UnkHandleTable_80045E58.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkGameTime_801E45A4.h"
@@ -185,8 +186,6 @@ extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
 void fn_800264A8(void);
-void fn_80045A00(void);
-void fn_80045AD0(void);
 void fn_8005A91C(void);
 void fn_8016F990(void);
 void fn_80170234(void);
@@ -242,8 +241,8 @@ extern "C" void fn_801E59C4(void) {
     UnkObjectSingleton_80014534::Instance();
     UnkManagerSingleton_80044254::Instance();
     fn_800371D8();
-    fn_80045AD0();
-    fn_80045A00();
+    UnkHandleListPoolSingleton_80045AD0::Instance();
+    UnkHandleTableSingleton_80045A00::Instance();
     UnkManagerSingleton_80014B90::Instance();
     fn_8003A840();
     fn_8004B13C();

@@ -323,6 +323,21 @@ Game/TBGReadManager.cpp:
 	.sbss       start:0x805EE738 end:0x805EE740
 	.sdata2     start:0x805F21C0 end:0x805F21D0
 
+Game/fn_800459CC.cpp:
+	.text       start:0x800459F4 end:0x80045AF8
+	.bss        start:0x80573870 end:0x80573880
+	.sbss       start:0x805EE740 end:0x805EE750
+
+Game/fn_80045AD0.cpp:
+	.text       start:0x80045AF8 end:0x80045CA4
+	.bss        start:0x80573880 end:0x805738A0
+	.sbss       start:0x805EE750 end:0x805EE758
+
+Game/UnkHandleTable_80045E58.cpp:
+	.text       start:0x80045CA4 end:0x80045FC4
+	.ctors      start:0x804AA260 end:0x804AA264
+	.sbss       start:0x805EE758 end:0x805EE768
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2298 end:0x805F22A0
