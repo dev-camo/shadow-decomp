@@ -4009,6 +4009,18 @@ config.libs = [
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
             Object(
                 NonMatching,
+                "Game/gcn.c",
+                cflags=[
+                    *cflags_game,
+                    "-O4,s",
+                    "-use_lmw_stmw",
+                    "on",
+                    "-str",
+                    "reuse,readonly",
+                ],
+            ),
+            Object(
+                NonMatching,
                 "Game/fn_80051528.cpp",
                 cflags=[
                     *cflags_base,

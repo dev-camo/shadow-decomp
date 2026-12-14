@@ -7,6 +7,12 @@
  * is at most 0x1C. Only then does the command's case of a jump table give the result. Some cases
  * read payload as a string (one compares it with strcmp) or pass it on, so it is a pointer here;
  * the types are inferred. */
-extern "C" int fn_80051850(int command, void *payload);
+#ifdef __cplusplus
+extern "C" {
+#endif
+int fn_80051850(int command, void *payload);
+#ifdef __cplusplus
+}
+#endif
 
 #endif
