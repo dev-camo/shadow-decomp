@@ -23,8 +23,15 @@ struct UnkArchiveHeader_8004CFB0 {
 /* Checks only the mapped prefix. */
 CHECK_SIZEOF(UnkArchiveHeader_8004CFB0, 0x14);
 
+/* Buffer pointer + size pair inside UnkFile_8004CFB0 (placeholder name). */
+struct UnkFileBuffer_8004CFB0 {
+    /* 0x0 */ void *ptr;
+    /* 0x4 */ u32 size;
+};
+CHECK_SIZEOF(UnkFileBuffer_8004CFB0, 0x8);
+
 /* A 0x58-byte file object that holds a ".one" archive (placeholder name, after its constructor;
- * no RTTI). Only the members the constructor touches are mapped. fn_8004CA28 and fn_8004C358
+ * no RTTI; member names inferred from use). fn_8004CA28 and fn_8004C358
  * (Game/UnkArchive_8004CA28.h) take the same object: ResourceOneFile constructs one (USA (GUPE8P)
  * 0x80014A60) and passes it to its loader, which calls both. The word at 0x34 points to the
  * archive's header (the loader reads the pointer at 0x80013C4C), whose word at 0x10 is the number
@@ -43,14 +50,20 @@ class UnkFile_8004CFB0 {
     /* The constructor clears the first byte; fn_8004C910 treats the file as loaded when this
      * string is not empty or 0x2C is not null (inferred). */
     /* 0x00 */ char field_0x0[0x2C];
-    /* 0x2C */ u8 field_0x2C[0x34 - 0x2C];
+    /* 0x2C */ UnkFileBuffer_8004CFB0 m_asyncBuf;
     /* 0x34 */ UnkArchiveHeader_8004CFB0 *m_header;
-    /* 0x38 */ u8 field_0x38[0x40 - 0x38];
+    /* 0x38 */ UnkFileBuffer_8004CFB0 m_syncBuf;
     /* The heap the file's buffers go back to, or null for the default free (fn_80049B34). The
      * release function that the destructor calls (USA 0x8004CB20) passes each buffer to slot
      * 0x18 of its vtable, which is IHeap::Free (the type is inferred from that call). */
     /* 0x40 */ Sonicteam::System::IHeap *m_heap;
-    /* 0x44 */ u8 field_0x44[0x58 - 0x44];
+    /* 0x44 */ bool m_loading;
+    /* 0x45 */ u8 field_0x45[3];
+    /* 0x48 */ void (*m_callback)(void *);
+    /* 0x4C */ void *m_user;
+    /* 0x50 */ u8 field_0x50;
+    /* 0x51 */ u8 field_0x51[3];
+    /* 0x54 */ u32 field_0x54;
 };
 CHECK_SIZEOF(UnkFile_8004CFB0, 0x58);
 
