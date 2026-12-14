@@ -4009,6 +4009,9 @@ config.libs = [
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
             Object(
                 NonMatching,
+                "Game/fn_80050BA0.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto,level=1,deferred"],
                 "Game/gcn.c",
                 cflags=[
                     *cflags_game,
