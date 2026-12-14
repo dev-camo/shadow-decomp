@@ -349,6 +349,9 @@ Game/fn_8004962C.cpp:
 Game/fn_80049AF4.cpp:
 	.text       start:0x80049AF4 end:0x80049BC0
 
+Game/UnkMessageData_80049E1C.cpp:
+	.text       start:0x80049BC0 end:0x8004AC50
+
 Game/Render.cpp:
 	.text       start:0x8004DFB0 end:0x8004E85C
 	.rodata     start:0x804ABD88 end:0x804ABE28
