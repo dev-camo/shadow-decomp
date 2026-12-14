@@ -37,7 +37,7 @@ TVehicleCamera::TVehicleCamera(const Fn8040Vector3 *position, const UnkRotation3
 
 TVehicleCamera::~TVehicleCamera() {
     fn_801CEAD4(m_request);
-    m_camera.reset();
+    fn_80009618(m_camera);
 }
 
 void TVehicleCamera::OnEnter(CameraModeUser::SwitchEventArgs &args) {

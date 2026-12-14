@@ -282,7 +282,7 @@ void SetWatchCamera::StartCamera() {
 void SetWatchCamera::StopCamera() {
     fn_801CEAD4(m_cameraRequest);
     if (m_cameraMode.get() != 0) {
-        m_cameraMode.reset();
+        fn_80009618(m_cameraMode);
     }
     if (m_monitor.get() != 0) {
         m_monitor->Hide();

@@ -341,18 +341,52 @@ class CameraMode {
 };
 CHECK_SIZEOF(CameraMode, 0xAC);
 
+/* Callback wrapper used by CameraModeUser's switch and update events (placeholder name; same 0xC
+ * wrapper pattern as UnkAttackCallback_8005A98C in CharaColliAttack.h: its destructor passes -1
+ * to boost::function1's destructor, proving function1 is a member rather than a base). */
+template <class T> class UnkCameraCallback_80009D58 {
+  public:
+    UnkCameraCallback_80009D58() {}
+    ~UnkCameraCallback_80009D58() {}
+
+    bool IsEmpty() const {
+        return field_0x0.empty();
+    }
+
+    void Invoke(T &args) {
+        if (!field_0x0.empty()) {
+            field_0x0(args);
+        }
+    }
+
+    UnkCameraCallback_80009D58 &operator=(const boost::function1<void, T &> &callback) {
+        field_0x0 = callback;
+        return *this;
+    }
+
+    /* 0x0 */ boost::function1<void, T &> field_0x0;
+};
+
 /* SonicteamUSA::System::Camera::CameraModeUser (class name from RTTI): the camera mode that
  * fn_80009704 creates. Its create function allocates 0xD0 bytes (0x800098AC), and its constructor
- * sets the class's vtable and constructs the last member, the callback at 0xC4. */
+ * sets the class's vtable and constructs the three callback wrappers at 0xAC, 0xB8, and 0xC4. */
 class CameraModeUser : public CameraMode {
   public:
-    /* The arguments of the camera's update event (class name from RTTI). Its layout is not
-     * mapped: the code reconstructed so far only passes it by reference. */
-    class UpdateEventArgs;
-    /* The arguments of the camera's switch events (class name from RTTI: the type names of the
-     * bind objects of Game/LamborghiniCamera.cpp take it by reference). Its layout is not mapped:
-     * the code reconstructed so far only passes it by reference. */
-    class SwitchEventArgs;
+    /* The arguments of the camera's update event (class name from RTTI; member names inferred
+     * from CameraModeUser::UnkSlot1 at 0x800099B8). */
+    class UpdateEventArgs {
+      public:
+        /* 0x0 */ float m_dt;
+        /* 0x4 */ CameraRequest *m_request;
+    };
+    /* The arguments of the camera's switch events (class name from RTTI; member name inferred
+     * from CameraModeUser::UnkSlot2/UnkSlot3 at 0x8000996C/0x800098E4). */
+    class SwitchEventArgs {
+      public:
+        /* 0x0 */ CameraRequest *m_request;
+    };
+
+    CameraModeUser(const UnkCameraModeParams_8000EBB0 *params, int arg1);
 
     /* Creates a mode with new (0x80009894; name inferred): it allocates 0xD0 bytes, the end of
      * the callback at 0xC4. CameraFactory's constructor (0x8000BD6C) registers it with the id
@@ -374,12 +408,14 @@ class CameraModeUser : public CameraMode {
 
     /* The switch callbacks that UnkSlot2 (field_0xAC) and UnkSlot3 (field_0xB8) call when they
      * are not empty, constructed by 0x80009D58. LamborghiniImpl's constructor assigns them through
-     * the function's assignment operator (0x800A6A24). */
-    /* 0xAC */ boost::function1<void, SwitchEventArgs &> field_0xAC;
-    /* 0xB8 */ boost::function1<void, SwitchEventArgs &> field_0xB8;
+     * the wrapper's assignment operator (0x800A6A24). */
+    /* 0xAC */ UnkCameraCallback_80009D58<SwitchEventArgs> field_0xAC;
+    /* 0xB8 */ UnkCameraCallback_80009D58<SwitchEventArgs> field_0xB8;
     /* Called with the update event arguments. */
-    /* 0xC4 */ boost::function1<void, UpdateEventArgs &> m_callback;
+    /* 0xC4 */ UnkCameraCallback_80009D58<UpdateEventArgs> m_callback;
 };
+CHECK_SIZEOF(CameraModeUser::UpdateEventArgs, 0x8);
+CHECK_SIZEOF(CameraModeUser::SwitchEventArgs, 0x4);
 CHECK_OFFSETOF(CameraModeUser, field_0xAC, 0xAC);
 CHECK_OFFSETOF(CameraModeUser, field_0xB8, 0xB8);
 CHECK_OFFSETOF(CameraModeUser, m_callback, 0xC4);
@@ -447,9 +483,12 @@ struct UnkCameraMotionSample_8000F9E8 {
 CHECK_SIZEOF(UnkCameraMotionSample_8000F9E8, 0x24);
 
 extern "C" {
-/* Creates a camera mode user (behaviour inferred: fn_8026F6A4 creates a camera mode, which is
- * converted with a dynamic cast; the numbers are not understood). */
-boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> fn_80009704(int arg0, int arg1);
+/* Creates a camera mode user (behaviour from its body: calls fn_8026F6A4(-0x3FE, params, arg1)
+ * and dynamic_pointer_casts the result to CameraModeUser). */
+boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser>
+fn_80009704(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+/* Resets a CameraModeUser shared_ptr (behaviour from its body: calls mode.reset()). */
+void fn_80009618(boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> &mode);
 /* Pass the camera mode to fn_8000A5D4 with a new first point and the mode's own vector at 0xC as
  * the second (fn_8000DB78), or with the mode's own vector at 0x0 as the first point and a new
  * second (fn_8000DB50) (behaviour from their bodies; the const pointer spellings are inferred).

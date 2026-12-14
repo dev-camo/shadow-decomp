@@ -59,7 +59,7 @@ BatteryArmy::~BatteryArmy() {
     }
 
     fn_801CEAD4(m_cameraRequest);
-    m_camera.reset();
+    fn_80009618(m_camera);
     m_flags.Reset(0);
     m_shotTimer = 0.0f;
 }
@@ -297,7 +297,7 @@ void BatteryArmy::fn_801B6254() {
     }
 
     fn_801CEAD4(m_cameraRequest);
-    m_camera.reset();
+    fn_80009618(m_camera);
     m_flags.Reset(0);
     m_shotTimer = 0.0f;
 }

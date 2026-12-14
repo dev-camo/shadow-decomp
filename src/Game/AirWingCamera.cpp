@@ -76,7 +76,7 @@ AirWingCameraImpl::AirWingCameraImpl(const Fn8040Vector3 *targetPosition,
 AirWingCameraImpl::~AirWingCameraImpl() {
     fn_801CEAD4(m_request);
     if (m_camera.get() != 0) {
-        m_camera.reset();
+        fn_80009618(m_camera);
     }
 }
 #pragma auto_inline reset

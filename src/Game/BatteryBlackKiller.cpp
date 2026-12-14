@@ -58,7 +58,7 @@ BatteryBlackKiller::~BatteryBlackKiller() {
     }
 
     fn_801CEAD4(m_cameraRequest);
-    m_camera.reset();
+    fn_80009618(m_camera);
 }
 
 void BatteryBlackKiller::fn_801B634C() {
@@ -301,7 +301,7 @@ void BatteryBlackKiller::fn_801B6254() {
     }
 
     fn_801CEAD4(m_cameraRequest);
-    m_camera.reset();
+    fn_80009618(m_camera);
 }
 
 float BatteryBlackKiller::Shoot() {
