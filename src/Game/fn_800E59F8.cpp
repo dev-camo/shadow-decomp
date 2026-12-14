@@ -95,8 +95,8 @@ void ArtWork::Ornament::UpdateBody(float dt) {
                 while (fn_80415854(control, 0, &eventId, &payload, 0)) {
                     if (eventId == 0x5001) {
                         u32 *sound = static_cast<u32 *>(payload);
-                        fn_801D54F4(fn_80053164(), static_cast<u16>(*sound),
-                                    &m_charInfo->m_position, 0, 1);
+                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                                    static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
                     }
                     control = 0;
                 }

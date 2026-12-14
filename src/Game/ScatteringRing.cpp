@@ -88,7 +88,7 @@ void ScatteringRing::Create(const UnkScatterRecord_800B7E40 &record, bool arg1) 
         new ScatteringRing(fn_801EB304(fn_8001C4F8(), 11), param);
     }
 
-    fn_801D560C(fn_80053164(), 0xE00C, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00C, 0, 0);
 }
 
 /* The callback that fn_8015B004 calls for each hit whose collision object and character info
@@ -149,7 +149,7 @@ void ScatteringRing::Update(float dt) {
             args.field_0x4 = 0;
 
             if (IsTouched(args)) {
-                fn_801D5300(fn_80053164());
+                fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
                 fn_8015D794(&m_param.position, 0x8A);
                 Task::m_flags |= 1;
                 return;

@@ -141,9 +141,9 @@ void ActStageController::Update(float) {
 
     /* Original behaviour: whether flag 0 is set or not, both branches make the same call. */
     if (s_flags.Test(0)) {
-        fn_801D524C(fn_80053164(), s_songFile);
+        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), s_songFile);
     } else {
-        fn_801D524C(fn_80053164(), s_songFile);
+        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), s_songFile);
     }
     s_songStarted = true;
     s_flags.Reset(0);
@@ -176,9 +176,9 @@ void fn_801D3888(int index) {
         file = s_jingleFiles[index][1];
     }
     if (index == 3 || index == 4) {
-        fn_801D524C(fn_80053164(), file);
+        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), file);
     } else {
-        fn_801D5138(fn_80053164(), file);
+        fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), file);
     }
 }
 
@@ -190,7 +190,7 @@ void fn_801D3838(int index) {
     if (index == 3 || index == 4) {
         fn_801D3950();
     } else {
-        fn_801D5118(fn_80053164());
+        fn_801D5118(UnkSoundManagerSingleton_80053164::Instance());
     }
 }
 }

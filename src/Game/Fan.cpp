@@ -396,9 +396,11 @@ void Fan::UpdateRunning(float dt) {
             }
 
             if (m_state.Test(4)) {
-                fn_801D53C4(fn_80053164(), 0x101A, 0, this, 2, 0, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x101A, 0, this, 2, 0,
+                            2);
             } else {
-                fn_801D53C4(fn_80053164(), 0x101A, &m_charInfo->m_position, this, 3, 0, 5);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x101A,
+                            &m_charInfo->m_position, this, 3, 0, 5);
             }
         }
     } else {

@@ -128,7 +128,8 @@ void SetMagmaGuard::UpdateBody(float dt) {
     UpdateModelMatrix();
 
     if (m_flags.Test(3)) {
-        fn_801D53C4(fn_80053164(), 0x784C, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x784C, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
 }
 
@@ -188,7 +189,8 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
             m_model->fn_80160A84(0, 2);
             m_recoveryTime = 0.5f;
         }
-        fn_801D54F4(fn_80053164(), 0x784A, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x784A, &m_charInfo->m_position,
+                    0, 1);
 
         /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
          * unit below the nearest float to 10.8. */

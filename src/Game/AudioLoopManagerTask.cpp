@@ -41,15 +41,15 @@ void UnkSoundList_801D3CC8::fn_801D42B0(float) {
          ++it) {
         if (it->field_0xB & 1) {
             if (it->field_0xB & 4) {
-                fn_801D53C4(fn_80053164(), it->field_0x4, it->field_0x18, it->field_0x0,
-                            it->field_0x8, it->field_0xA, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), it->field_0x4,
+                            it->field_0x18, it->field_0x0, it->field_0x8, it->field_0xA, 2);
             } else {
-                fn_801D53C4(fn_80053164(), it->field_0x4, &it->field_0xC, it->field_0x0,
-                            it->field_0x8, it->field_0xA, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), it->field_0x4,
+                            &it->field_0xC, it->field_0x0, it->field_0x8, it->field_0xA, 2);
             }
         } else {
-            fn_801D53C4(fn_80053164(), it->field_0x4, 0, it->field_0x0, it->field_0x8,
-                        it->field_0xA, 2);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), it->field_0x4, 0,
+                        it->field_0x0, it->field_0x8, it->field_0xA, 2);
         }
     }
 }

@@ -87,7 +87,8 @@ void BAMine::UpdateBody(float dt) {
 
     case STATE_EXPLODE:
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 1.0f);
-        fn_801D54F4(fn_80053164(), 0x7934, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7934, &m_charInfo->m_position,
+                    0, 1);
         fn_8015A794(this);
         m_flags |= 1;
         break;
@@ -156,7 +157,8 @@ void BAMine::UpdateMove(float dt) {
         }
 
         if (m_moveFlags.Test(MOVE_PLAY_SOUND)) {
-            fn_801D54F4(fn_80053164(), 0x7933, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7933,
+                        &m_charInfo->m_position, 0, 1);
             m_moveFlags.Reset(MOVE_PLAY_SOUND);
         }
     }

@@ -33,7 +33,7 @@ EventAction::EventAction() {
     }
 
     s_soundMode = (fn_801723E0()->field_0x0 == 0) ? 1 : 0;
-    fn_801D4E20(fn_80053164(), s_soundMode);
+    fn_801D4E20(UnkSoundManagerSingleton_80053164::Instance(), s_soundMode);
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(fn_80074194());
 
@@ -56,7 +56,7 @@ EventAction::~EventAction() {
     fn_8016F094(sub, 0);
     fn_8016F094(sub, 1);
 
-    fn_801D4DF0(fn_80053164(), s_soundMode);
+    fn_801D4DF0(UnkSoundManagerSingleton_80053164::Instance(), s_soundMode);
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(fn_80074194());
     fn_801FAAA4(fn_80109D64());

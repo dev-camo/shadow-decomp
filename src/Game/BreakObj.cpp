@@ -162,9 +162,11 @@ void BreakObj::StartBreakEffect() {
             fn_8015D93C(&parameters);
 
             if (strcmp(entry->name, "BRKOBJGUNCRSH.DFF") == 0) {
-                fn_801D54F4(fn_80053164(), 0x101C, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x101C,
+                            &m_charInfo->m_position, 0, 1);
             } else {
-                fn_801D54F4(fn_80053164(), 0x101D, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x101D,
+                            &m_charInfo->m_position, 0, 1);
 
                 Fn8040Vector3 position = m_charInfo->m_position;
 

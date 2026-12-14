@@ -119,7 +119,7 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
             m_angles.x = maxAngle;
         }
 
-        fn_801D53C4(fn_80053164(), 0x1016, 0, this, 2, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x1016, 0, this, 2, 0, 2);
         command->m_flags |= 2;
         break;
     }

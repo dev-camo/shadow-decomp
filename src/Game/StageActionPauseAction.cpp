@@ -8,11 +8,11 @@ namespace StageAction {
 
 PauseAction::PauseAction() {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    fn_801D4FBC(fn_80053164(), 1);
+    fn_801D4FBC(UnkSoundManagerSingleton_80053164::Instance(), 1);
 }
 
 PauseAction::~PauseAction() {
-    fn_801D4EA0(fn_80053164());
+    fn_801D4EA0(UnkSoundManagerSingleton_80053164::Instance());
 }
 
 void PauseAction::fn_8017458C() {}

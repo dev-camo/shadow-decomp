@@ -192,7 +192,8 @@ void ArkLaser::SetState(int state) {
     switch (state) {
     case 1:
         m_timer = 0.0f;
-        fn_801D54F4(fn_80053164(), 0x7737, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7737, &m_charInfo->m_position,
+                    0, 1);
         break;
     case 5:
         m_timer = 0.0f;

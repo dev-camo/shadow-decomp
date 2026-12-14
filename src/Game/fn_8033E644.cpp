@@ -5,10 +5,10 @@
  * fn_80208848 and fn_801D54F4, and spawns effect 0xB6 via fn_8015D794.
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
- * non-null before the sound lookup (model->field_0x30 is read without a null check even though
- * the earlier clump lookup checks model.get() != 0); UnkResourceManager_800122D4::Instance() must
- * be live when any debris entry is present; fn_80053164() must return a live sound manager when a
- * sound record is found. */
+ * non-null before the sound lookup (model->field_0x30 is read without a null check even though the
+ * earlier clump lookup checks model.get() != 0); UnkResourceManager_800122D4::Instance() must be
+ * live when any debris entry is present; UnkSoundManagerSingleton_80053164::Instance() must return
+ * a live sound manager when a sound record is found. */
 #include "Game/fn_8033E644.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetCrash3D.h"
@@ -73,7 +73,8 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
     if (model->field_0x30 != 0) {
         UnkResourceRecord_80208848 *record = fn_80208848(model->field_0x30, modelIndex);
         if (record != 0) {
-            fn_801D54F4(fn_80053164(), (u16)record->field_0x8, position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), (u16)record->field_0x8,
+                        position, 0, 1);
         }
     }
 

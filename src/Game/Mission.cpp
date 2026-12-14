@@ -250,7 +250,7 @@ void Mission::fn_8016AF4C() {
         } else if (field_0x8 == 0) {
             fn_8035367C(file, "mf", "Dark");
         }
-        fn_801D560C(fn_80053164(), 0x1028, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x1028, 0, 0);
     }
 
     manager->fn_8016D9D8();

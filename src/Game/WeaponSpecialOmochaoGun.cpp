@@ -165,7 +165,7 @@ void OmochaoGun::PlayShotSound() {
      * the same code is found. */
     Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Fn8040Vector3 position = fn_8040FB08(matrix);
-    fn_801D54F4(fn_80053164(), 0xE029, &position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE029, &position, 0, 1);
 }
 
 } // namespace

@@ -294,7 +294,8 @@ bool HeavyDog0410ModeCtrlUnit_WAIT::Update(float arg) {
     } else {
         m_heavyDog0410Param->field_0x14 = 4; /* mode 4: ESCAPE */
     }
-    fn_801D54F4(fn_80053164(), 0x7D3F, &m_heavyDog0410Param->m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D3F,
+                &m_heavyDog0410Param->m_charInfo->m_position, 0, 1);
     return false;
 }
 

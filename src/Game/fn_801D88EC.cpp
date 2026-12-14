@@ -322,12 +322,12 @@ void UnkSound_801D9888::fn_801D8FAC() {
     if (lbl_8057D6A0.field_0x78 == 2) {
         rear = field_0x5;
         if (rear != 0) {
-            fn_801D5DF0(fn_80053164(), rear, high, low);
+            fn_801D5DF0(UnkSoundManagerSingleton_80053164::Instance(), rear, high, low);
         } else {
-            fn_801D5E28(fn_80053164(), field_0x4, high, low);
+            fn_801D5E28(UnkSoundManagerSingleton_80053164::Instance(), field_0x4, high, low);
         }
     } else {
-        fn_801D5E28(fn_80053164(), field_0x4, high, low);
+        fn_801D5E28(UnkSoundManagerSingleton_80053164::Instance(), field_0x4, high, low);
     }
 }
 
@@ -340,7 +340,8 @@ void UnkSound_801D9888::fn_801D898C() {
     if (field_0x14 & 0x1) {
         field_0x2C = 0.0f;
         if (field_0x0 < 0x26) {
-            fn_801D5D10(fn_80053164(), high, low, field_0x1, field_0x2);
+            fn_801D5D10(UnkSoundManagerSingleton_80053164::Instance(), high, low, field_0x1,
+                        field_0x2);
         }
 
         if (field_0x14 & 0x10) {
@@ -368,7 +369,7 @@ void UnkSound_801D9888::fn_801D898C() {
             }
             adjusted = value;
         }
-        fn_801D5DB8(fn_80053164(), adjusted, high, low);
+        fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
 
         if (field_0x14 & 0x40) {
             field_0x4 = fn_801D9214(&field_0x5);
@@ -384,8 +385,9 @@ void UnkSound_801D9888::fn_801D898C() {
         if (field_0x14 & 0x200) {
             field_0x14 &= ~0x200;
         }
-        fn_801D5D80(fn_80053164(), field_0xA, high, low);
-        fn_801D5E98(fn_80053164(), field_0x1, field_0x2, field_0x3, high, low, field_0x28);
+        fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), field_0xA, high, low);
+        fn_801D5E98(UnkSoundManagerSingleton_80053164::Instance(), field_0x1, field_0x2, field_0x3,
+                    high, low, field_0x28);
 
         field_0x14 &= ~0x1;
         field_0x9 |= s_lbl_805F5E08;
@@ -408,7 +410,7 @@ void UnkSound_801D9888::fn_801D898C() {
                     }
                     adjusted = value;
                 }
-                fn_801D5DB8(fn_80053164(), adjusted, high, low);
+                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
                 field_0x6 = volume;
             }
 
@@ -431,7 +433,7 @@ void UnkSound_801D9888::fn_801D898C() {
                     }
                     adjusted = value;
                 }
-                fn_801D5DB8(fn_80053164(), adjusted, high, low);
+                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
                 field_0x6 = volume;
             }
             field_0x14 &= ~0x20;
@@ -448,7 +450,7 @@ void UnkSound_801D9888::fn_801D898C() {
         }
 
         if (field_0x14 & 0x80) {
-            fn_801D5E28(fn_80053164(), field_0x4, high, low);
+            fn_801D5E28(UnkSoundManagerSingleton_80053164::Instance(), field_0x4, high, low);
             field_0x14 &= ~0x80;
         }
 
@@ -457,13 +459,13 @@ void UnkSound_801D9888::fn_801D898C() {
             s16 previous = field_0xA;
             if (previous != pitch) {
                 /* Original behaviour: the previous pitch is passed on, not the new one. */
-                fn_801D5D80(fn_80053164(), previous, high, low);
+                fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), previous, high, low);
                 field_0xA = pitch;
             }
         }
 
         if (field_0x14 & 0x200) {
-            fn_801D5D80(fn_80053164(), field_0xA, high, low);
+            fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), field_0xA, high, low);
             field_0x14 &= ~0x200;
         }
 
@@ -480,15 +482,15 @@ void UnkSound_801D9888::fn_801D898C() {
             field_0x14 |= 0x4;
         } else if (field_0x14 & 0x4) {
             if (field_0x4 != 0 || field_0x5 != 0) {
-                fn_801D5D48(fn_80053164(), high, low);
+                fn_801D5D48(UnkSoundManagerSingleton_80053164::Instance(), high, low);
                 field_0x4 = 0;
                 field_0x5 = 0;
             }
             if (field_0xA != 0) {
-                fn_801D5D80(fn_80053164(), 0, high, low);
+                fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), 0, high, low);
                 field_0xA = 0;
             }
-            fn_801D5E60(fn_80053164(), high, low);
+            fn_801D5E60(UnkSoundManagerSingleton_80053164::Instance(), high, low);
             field_0x18 = 0;
             field_0x12 = 0;
             field_0xC = 0;
@@ -504,10 +506,10 @@ void UnkSound_801D9888::fn_801D88EC() {
     s8 low;
     fn_801D984C(&high, &low);
 
-    fn_801D5D48(fn_80053164(), high, low);
+    fn_801D5D48(UnkSoundManagerSingleton_80053164::Instance(), high, low);
     field_0x4 = 0;
     field_0x5 = 0;
-    fn_801D5E60(fn_80053164(), high, low);
+    fn_801D5E60(UnkSoundManagerSingleton_80053164::Instance(), high, low);
     field_0x18 = 0;
     field_0x12 = 0;
     field_0xC = 0;

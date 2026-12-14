@@ -61,7 +61,8 @@ void ElecBlock::UpdateBody(float dt) {
     case 0:
         if (IsCharInfoInRange()) {
             m_state = 1;
-            fn_801D54F4(fn_80053164(), 0x723D, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723D,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 

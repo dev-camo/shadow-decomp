@@ -155,11 +155,13 @@ void Body::OnAction(const Action &action) {
         switch (static_cast<const ActionMove &>(action).m_direction) {
         case 0:
             fn_802DA880(2, 30.0f);
-            fn_801D54F4(fn_80053164(), 0x7E3A, &m_diablon->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3A,
+                        &m_diablon->m_position, 0, 1);
             break;
         case 1:
             fn_802DA880(3, 30.0f);
-            fn_801D54F4(fn_80053164(), 0x7E3B, &m_diablon->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3B,
+                        &m_diablon->m_position, 0, 1);
             break;
         case 2:
             fn_802DA838(variant, variant + 4, 10.0f);
@@ -215,7 +217,8 @@ void Body::OnAction(const Action &action) {
         break;
     case 12:
         field_0x48 = fn_801D2C28(0, fn_802DA7B8(8), 0x228, m_diablon->GetField0x60() + 1);
-        fn_801D54F4(fn_80053164(), 0x7E42, &m_diablon->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E42, &m_diablon->m_position,
+                    0, 1);
         break;
     case 15:
         fn_802DA880(19, 0.0f);
@@ -249,15 +252,18 @@ void Body::HandleMotionEvents() {
         case 0x5003:
             switch (*static_cast<const int *>(payload)) {
             case 0x1D:
-                fn_801D54F4(fn_80053164(), 0x7E41, &m_diablon->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E41,
+                            &m_diablon->m_position, 0, 1);
                 fn_8034DF48(12, -2);
                 break;
             case 0x1F:
-                fn_801D54F4(fn_80053164(), 0x7E36, &m_diablon->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E36,
+                            &m_diablon->m_position, 0, 1);
                 fn_8034DE08(8, &m_diablon->m_position, -2);
                 break;
             case 0x20:
-                fn_801D54F4(fn_80053164(), 0x7E37, &m_diablon->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E37,
+                            &m_diablon->m_position, 0, 1);
                 break;
             case 0x21:
                 fn_8034DF48(12, -2);
@@ -398,7 +404,8 @@ void Body::OnDamage(AttackCallbackParam &param) {
             fn_8020642C(owner, 0x70);
         }
     }
-    fn_801D54F4(fn_80053164(), 0x7E3C, &m_diablon->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3C, &m_diablon->m_position, 0,
+                1);
 }
 
 } // namespace Parts

@@ -107,13 +107,18 @@ void Balloon::Update(float dt) {
         fn_80168C48(&position, &up, s_effects[m_param.m_kind]);
 
         if (m_param.m_kind == Kind::B || m_param.m_kind == Kind::N) {
-            fn_801D54F4(fn_80053164(), 0x7433, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7433,
+                        &m_charInfo->m_position, 0, 1);
         } else if (m_param.m_kind == Kind::E) {
-            fn_801D54F4(fn_80053164(), 0x7433, &m_charInfo->m_position, 0, 1);
-            fn_801D54F4(fn_80053164(), 0xE005, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7433,
+                        &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE005,
+                        &m_charInfo->m_position, 0, 1);
         } else {
-            fn_801D54F4(fn_80053164(), 0x7434, &m_charInfo->m_position, 0, 1);
-            fn_801D54F4(fn_80053164(), 0x7435, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7434,
+                        &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7435,
+                        &m_charInfo->m_position, 0, 1);
         }
 
         m_state = 3;

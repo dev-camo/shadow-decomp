@@ -223,7 +223,8 @@ void ThreatObj::Update(float dt) {
                 0);
 
             if (record != 0) {
-                fn_801D54F4(fn_80053164(), record->field_0x8, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
+                            &m_charInfo->m_position, 0, 1);
             }
         }
         break;
@@ -246,7 +247,8 @@ void ThreatObj::Update(float dt) {
             m_repeatTimer -= dt;
 
             if (m_repeatTimer < 0.0f) {
-                fn_801D54F4(fn_80053164(), m_recordValue, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_recordValue,
+                            &m_charInfo->m_position, 0, 1);
                 m_repeatTimer = fn_8040EC80(2.5f, 3.0f);
             }
         }
@@ -326,7 +328,8 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
                 1);
 
             if (record != 0) {
-                fn_801D54F4(fn_80053164(), record->field_0x8, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
+                            &m_charInfo->m_position, 0, 1);
             }
 
             m_state = 2;

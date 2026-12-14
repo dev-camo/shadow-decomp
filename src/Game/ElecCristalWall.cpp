@@ -114,7 +114,7 @@ void ElecCristalWall::UpdateBody(float dt) {
 
             fn_800C9F14(m_owner, &m_position);
             fn_8040CFF8(&m_position, &m_appearOffset);
-            fn_801D54F4(fn_80053164(), 0x723F, &m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723F, &m_position, 0, 1);
         }
         break;
 
@@ -251,10 +251,12 @@ void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
         if (m_health <= 0) {
             param.field_0x54 = 3;
             m_state = STATE_HEALTH_USED_UP;
-            fn_801D54F4(fn_80053164(), 0x7241, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7241,
+                        &m_charInfo->m_position, 0, 1);
         } else {
             param.field_0x54 = 1;
-            fn_801D54F4(fn_80053164(), 0x7240, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7240,
+                        &m_charInfo->m_position, 0, 1);
         }
     } else {
         param.field_0x54 = 1;

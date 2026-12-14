@@ -111,7 +111,7 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     /* Passes sound 0x7238 and the position the character was placed at to fn_801D54F4, and
      * kind 5 to fn_8034DF48, discarding its result (behaviour inferred). */
-    fn_801D54F4(fn_80053164(), 0x7238, context->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7238, context->m_position, 0, 1);
     fn_8034DF48(5, -2);
     context->m_hit = true;
 }

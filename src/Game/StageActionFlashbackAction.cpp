@@ -28,7 +28,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
         pause->field_0x30 = 0;
     }
 
-    fn_801D4E78(fn_80053164());
+    fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(fn_80074194());
     UnkManager_80109D64 *msg = fn_80109D64();
@@ -39,7 +39,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 }
 
 FlashbackAction::~FlashbackAction() {
-    fn_801D4E50(fn_80053164());
+    fn_801D4E50(UnkSoundManagerSingleton_80053164::Instance());
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(fn_80074194());
     fn_801FAAA4(fn_80109D64());

@@ -16,18 +16,20 @@ extern "C" {
  * - If at least one clump is resolved, fills an UnkEffectParams_8015F4AC from position and
  *   rotation, probes the floor via fn_8015F358, and launches GadgetCrash3D debris via fn_8015D97C.
  * - Reads model->field_0x30 unconditionally; if non-null and fn_80208848 finds a record for
- *   modelIndex, plays its 16-bit sound id at position via fn_801D54F4(fn_80053164(), ...).
+ *   modelIndex, plays its 16-bit sound id at position via
+ *   fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), ...).
  * - Finally spawns effect 0xB6 at position via fn_8015D794.
  *
- * Preconditions (unchecked in the bytes): model must be non-null (model->field_0x30 is
- * dereferenced without a null check even though the earlier clump lookup tests model.get() != 0),
- * position and rotation must be non-null (position is passed to fn_8015D794/fn_801D54F4 and both
- * are dereferenced when any debris clump is present), UnkResourceManager_800122D4::Instance() must
- * be live when any debris entry is present, and fn_80053164() must return a live sound manager when
- * a sound record is found.
+ * - Preconditions (unchecked in the bytes): model must be non-null (model->field_0x30 is
+ *   dereferenced without a null check even though the earlier clump lookup tests model.get() != 0),
+ *   position and rotation must be non-null (position is passed to fn_8015D794/fn_801D54F4 and both
+ *   are dereferenced when any debris clump is present), UnkResourceManager_800122D4::Instance()
+ *   must be live when any debris entry is present, and
+ *   UnkSoundManagerSingleton_80053164::Instance() must return a live sound manager when a sound
+ *   record is found.
  *
- * Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),
- * and WEAPON_CONTAINER (Game/ContainerWeapon.h, modelIndex = kind). The signature is inferred. */
+ * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),
+ *   and WEAPON_CONTAINER (Game/ContainerWeapon.h, modelIndex = kind). The signature is inferred. */
 void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
                  const Fn8040Vector3 *position, const UnkRotation3 *rotation);
 /* Dispatches container rewards by select through a jump table (USA (GUPE8P) 0x8033E828; original

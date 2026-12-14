@@ -102,7 +102,7 @@ float SatelliteLaser::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> 
 }
 
 void SatelliteLaser::fn_80276BB4() {
-    fn_801D560C(fn_80053164(), 0x2020, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2020, 0, 0);
 }
 
 } // namespace WeaponSpecialSatelliteLaser

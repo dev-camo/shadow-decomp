@@ -172,7 +172,8 @@ void FruitTask::StartBreakEffect() {
             parameters.field_0x54 = 1;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);
-            fn_801D54F4(fn_80053164(), 0x1022, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1022,
+                        &m_charInfo->m_position, 0, 1);
         }
     }
 }

@@ -24,7 +24,7 @@ void UnkShootingGameTable_8013D818::AddCount(int id, int delta) {
         m_entries[id].m_count += delta;
 
         if (delta <= 0) {
-            fn_801D560C(fn_80053164(), 0x743C, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x743C, 0, 0);
         }
     }
 }
@@ -42,7 +42,7 @@ void UnkShootingGameTable_8013D818::Start(int id) {
         m_entries[id].m_count = 0;
         m_entries[id].m_state = kShootingGameStarted;
         m_entries[id].m_flags.Clear();
-        fn_801D560C(fn_80053164(), 0x7436, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7436, 0, 0);
     }
 }
 

@@ -109,7 +109,7 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 
-    fn_801D560C(fn_80053164(), 0x742E, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x742E, 0, 0);
     context->m_hit = true;
 }
 
@@ -211,7 +211,8 @@ void CircusBall::UpdateBody(float dt) {
                 fn_80208888(m_resource, fn_801626D8(m_model.get()));
 
             if (record != 0) {
-                fn_801D54F4(fn_80053164(), record->field_0x8, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
+                            &m_charInfo->m_position, 0, 1);
             }
         }
         break;

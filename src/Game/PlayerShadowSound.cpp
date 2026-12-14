@@ -686,28 +686,28 @@ void Sound::fn_80305CA8(int index) {
     switch (index) {
     case 15:
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
-            fn_801D560C(fn_80053164(), 0x8131, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8131, 0, 0);
             if ((++field_0x38 & 1) == 0) {
-                fn_801D51A0(fn_80053164(), 0x1150, -1, -1);
+                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1150, -1, -1);
             }
         } else if ((++field_0x38 & 1) == 0) {
             fn_802DBD1C(&s_shadowSoundTable, index);
         } else {
-            fn_801D51A0(fn_80053164(), 0x1150, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1150, -1, -1);
         }
         break;
     case 16:
         if ((++field_0x3C & 1) == 0) {
-            fn_801D51A0(fn_80053164(), 1, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 1, -1, -1);
         } else {
-            fn_801D51A0(fn_80053164(), 2, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 2, -1, -1);
         }
         break;
     case 17:
         if (lbl_8057D6A0.field_0xA8.field_0x0 == 710) {
-            fn_801D51A0(fn_80053164(), 0x11, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x11, -1, -1);
         } else {
-            fn_801D51A0(fn_80053164(), 3, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 3, -1, -1);
         }
         break;
     default:

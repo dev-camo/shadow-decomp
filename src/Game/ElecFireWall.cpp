@@ -100,7 +100,8 @@ void ElecFireWall::UpdateBody(float dt) {
     case 0:
         if (IsCharInfoInRange()) {
             m_state = 1;
-            fn_801D54F4(fn_80053164(), 0x723D, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723D,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 
@@ -281,7 +282,7 @@ void ElecFireWall::ShowBreakEffect() {
         }
     }
 
-    fn_801D560C(fn_80053164(), 0x723E, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x723E, 0, 0);
 }
 
 extern "C" void fn_801F6634(void) {

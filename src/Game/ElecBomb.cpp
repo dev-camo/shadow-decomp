@@ -94,7 +94,7 @@ void ElecBomb::UpdateBody(float dt) {
             m_state = 1;
             m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x3));
             m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x8004));
-            fn_801D560C(fn_80053164(), 0x7248, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7248, 0, 0);
         }
         break;
     case 1: {

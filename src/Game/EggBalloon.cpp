@@ -320,10 +320,12 @@ void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
             param.field_0x54 = 1;
 
             if (m_flags.Test(FLAG_HIT_SOUND)) {
-                fn_801D54F4(fn_80053164(), 0x754F, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x754F,
+                            &m_charInfo->m_position, 0, 1);
                 m_flags.Reset(FLAG_HIT_SOUND);
             } else {
-                fn_801D54F4(fn_80053164(), 0x754E, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x754E,
+                            &m_charInfo->m_position, 0, 1);
                 m_flags.Set(FLAG_HIT_SOUND);
             }
         } else {
@@ -368,7 +370,8 @@ void SetEggBalloon::SetStage(int stage) {
         if (field_0x1C.get() != 0) {
             field_0x1C->fn_80167010(0x29A);
         }
-        fn_801D54F4(fn_80053164(), 0x7550, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
+                    0, 1);
         break;
 
     case 1:
@@ -377,7 +380,8 @@ void SetEggBalloon::SetStage(int stage) {
             field_0x14->fn_80167448(0x32);
             field_0x14->fn_80167010(0x32);
         }
-        fn_801D54F4(fn_80053164(), 0x7550, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
+                    0, 1);
         break;
 
     case 2:
@@ -387,14 +391,16 @@ void SetEggBalloon::SetStage(int stage) {
             field_0x14->fn_80167448(0x4B);
             field_0x14->fn_80167010(0x4B);
         }
-        fn_801D54F4(fn_80053164(), 0x7550, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
+                    0, 1);
         break;
 
     case 3:
         if (field_0x14.get() != 0) {
             field_0x14->fn_80167448(0x64);
         }
-        fn_801D54F4(fn_80053164(), 0x7550, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
+                    0, 1);
         break;
     }
 }

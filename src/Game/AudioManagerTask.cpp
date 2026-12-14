@@ -786,7 +786,7 @@ AudioManagerTask::AudioManagerTask(Task *parent) : Task(parent) {
 AudioManagerTask::~AudioManagerTask() {}
 
 void AudioManagerTask::Update(float dt) {
-    fn_801D6094(fn_80053164(), dt);
+    fn_801D6094(UnkSoundManagerSingleton_80053164::Instance(), dt);
 }
 
 const char *AudioManagerTask::s_name = "AudioManagerTask";

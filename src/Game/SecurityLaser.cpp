@@ -236,7 +236,8 @@ void SetSecurityLaser::UpdateModelMatrices() {
             Fn8040Vector3 position(0.0f, 0.0f, 0.0f);
 
             position = matrix * position;
-            fn_801D53C4(fn_80053164(), m_loopSoundId, &position, this, 3, 0, 2);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSoundId, &position,
+                        this, 3, 0, 2);
         }
     }
 }

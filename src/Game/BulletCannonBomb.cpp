@@ -50,8 +50,8 @@ CannonBomb::CannonBomb(const BulletBase &parent, int kind,
     : BulletBase(parent), m_kind(kind) {
     m_maxRadius = s_bombParams[m_kind].maxRadius;
     m_timer = 0.0f;
-    fn_801D54F4(fn_80053164(), static_cast<u16>(s_bombParams[m_kind].soundId), &m_motion.position,
-                0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                static_cast<u16>(s_bombParams[m_kind].soundId), &m_motion.position, 0, 1);
     fn_8005E32C(m_motion.position, Fn8040Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
                 parent.m_owner);
     SetupCollision(parent, prevAttack, s_bombParams[m_kind].attackPower);

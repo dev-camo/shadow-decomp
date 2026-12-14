@@ -52,7 +52,8 @@ void SpaceGadget::UpdateBody(float dt) {
     case 1: {
         m_model->fn_80162790();
         m_model->fn_80161880();
-        fn_801D54F4(fn_80053164(), 0x774C, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x774C, &m_charInfo->m_position,
+                    0, 1);
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
         UnkModelEntry_8015F7BC *entry = m_model->fn_8015F7BC(m_params.model + 1000);

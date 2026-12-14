@@ -16,8 +16,8 @@ class UnkBarrierObject_8033E5F8;
 
 /* Player::Barrier (class name and base from RTTI): a 0x30-byte task that Player::Effect's
  * implementation creates (Game/PlayerEffect.cpp). Its constructor (USA (GUPE8P) 0x8033DE30)
- * allocates a 0x18-byte implementation object owned via boost::scoped_ptr at 0x28; Update and
- * the three methods below forward to it without a null check, so the allocation must succeed.
+ * allocates a 0x18-byte implementation object owned via boost::scoped_ptr at 0x28; Update and the
+ * three methods below forward to it without a null check, so the allocation must succeed.
  *
  * Preconditions on the forwarded operations:
  * - player must be non-null.
@@ -28,7 +28,8 @@ class UnkBarrierObject_8033E5F8;
  *   EndBarrier() clears the raw pointer on clear (fn_8033DCBC / fn_8033DCE0) or replacement
  *   (fn_8033DD04); by contrast, ~Barrier() clears that pointer before calling EndBarrierImmediate()
  *   so destruction does not dereference the child task.
- * - A live sound manager (fn_80053164()) is required on barrier activation (fn_801D560C) and
+ * - A live sound manager (UnkSoundManagerSingleton_80053164::Instance()) is required on barrier
+ *   activation (fn_801D560C) and
  *   across invincibility jingle start (fn_801D3888(5)) and stop (fn_801D3838(5), reachable from
  *   timer expiry in Update, from ~Barrier(), or from cleanup after an invincibility item).
  * - When fn_8033DD04 changes the barrier kind to 2 (heat) or 3 (magnet), the respective factory

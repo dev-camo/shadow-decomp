@@ -193,7 +193,8 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     switch (m_state) {
     case 0:
         if (m_flags.Test(0)) {
-            fn_801D54F4(fn_80053164(), 0x733B, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x733B,
+                        &m_charInfo->m_position, 0, 1);
 
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 

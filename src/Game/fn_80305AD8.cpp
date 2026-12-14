@@ -24,9 +24,10 @@ void fn_8034B390(void *arg0);
 
 /* When mode differs from self->mode, stores mode in self->mode, passes OS_SOUND_MODE_MONO to
  * OSSetSoundMode only when mode == 1 (and OS_SOUND_MODE_STEREO for any other value), and forwards
- * the original stored mode value to fn_801D4D0C(fn_80053164(), self->mode). Requires a non-null
- * self, and on the change path requires a live sound manager from fn_80053164() (fn_801D4D0C
- * dereferences the manager without a null check; behaviour inferred). */
+ * the original stored mode value to fn_801D4D0C(UnkSoundManagerSingleton_80053164::Instance(),
+ * self->mode). Requires a non-null self, and on the change path requires a live sound manager from
+ * UnkSoundManagerSingleton_80053164::Instance() (fn_801D4D0C dereferences the manager without a
+ * null check; behaviour inferred). */
 void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode) {
     if (mode != self->mode) {
         self->mode = mode;
@@ -35,7 +36,7 @@ void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode) {
         } else {
             OSSetSoundMode(OS_SOUND_MODE_STEREO);
         }
-        fn_801D4D0C(fn_80053164(), self->mode);
+        fn_801D4D0C(UnkSoundManagerSingleton_80053164::Instance(), self->mode);
     }
 }
 

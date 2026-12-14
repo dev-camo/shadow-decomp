@@ -463,10 +463,10 @@ void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
 
 void UnkLanguage_801DF6A0::fn_801DF6A0(s32 voice, bool noReload) {
     if (!noReload) {
-        fn_801D4C5C(fn_80053164());
-        fn_801D654C(fn_80053164());
+        fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance());
+        fn_801D654C(UnkSoundManagerSingleton_80053164::Instance());
         field_0x4 = voice;
-        fn_801D656C(fn_80053164());
+        fn_801D656C(UnkSoundManagerSingleton_80053164::Instance());
     } else {
         field_0x4 = voice;
     }

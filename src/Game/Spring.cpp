@@ -119,7 +119,7 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 
-    fn_801D560C(fn_80053164(), 0xE00F, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00F, 0, 0);
     context->m_hit = true;
 }
 

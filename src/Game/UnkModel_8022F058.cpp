@@ -397,8 +397,8 @@ void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
         case 0x5003: {
             const int *index = static_cast<const int *>(payload);
             if (lbl_804F2458[*index].soundId >= 0) {
-                fn_801D54F4(fn_80053164(), lbl_804F2458[*index].soundId, &m_owner->m_position, 0,
-                            1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                            lbl_804F2458[*index].soundId, &m_owner->m_position, 0, 1);
             }
             if (lbl_804F2458[*index].effectKind != -1 && !m_owner->fn_801B67C4().expired()) {
                 fn_8034DF48(lbl_804F2458[*index].effectKind,
@@ -409,7 +409,8 @@ void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
         case 0xD004: {
             const int *index = static_cast<const int *>(payload);
             if (lbl_804F2458[*index].soundId >= 0) {
-                fn_801D53C4(fn_80053164(), lbl_804F2458[*index].soundId, 0, this, 2, 0, 5);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(),
+                            lbl_804F2458[*index].soundId, 0, this, 2, 0, 5);
             }
             break;
         }

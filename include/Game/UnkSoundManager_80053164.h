@@ -2,6 +2,7 @@
 #define GAME_UNKSOUNDMANAGER_80053164_H
 
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -52,8 +53,32 @@ class UnkSoundManager_80053164 {
 };
 CHECK_SIZEOF(UnkSoundManager_80053164, 0x1C);
 
+/* Matching workaround: explicit class specialization of Singleton<UnkSoundManager_80053164,
+ * CreateStatic<UnkSoundManager_80053164> > defined in the header with Instance() defined
+ * elsewhere (the accessor's code lies in BulletCannon's part of the original, USA (GUPE8P)
+ * 0x80053164; placeholder typedef). Evidence: the original PoleHolder.o and DevilDoom.o .bss
+ * sections hold no copies of CreateStatic's statics or destructor record, whereas the generic
+ * Singleton template instantiates CreateStatic at parse time, adding 0x40 and 0x28 bytes there
+ * (pinned by ...bss.0) and breaking the USA SHA-1. The whole class is specialized because MWCC
+ * rejects an explicit specialization of Instance() alone and still instantiates the generic body
+ * from a member declaration. Revisit if the original declaration form is recovered. */
+namespace Sonicteam {
+namespace System {
+template <> class Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> > {
+  public:
+    static UnkSoundManager_80053164 *Instance();
+
+  private:
+    static UnkSoundManager_80053164 *s_instance;
+};
+} // namespace System
+} // namespace Sonicteam
+
+typedef Sonicteam::System::Singleton<UnkSoundManager_80053164,
+                                     Sonicteam::System::CreateStatic<UnkSoundManager_80053164> >
+    UnkSoundManagerSingleton_80053164;
+
 extern "C" {
-UnkSoundManager_80053164 *fn_80053164(void);
 /* Plays sound id at position, or renews the sound that owner already has (behaviour inferred; arg4
  * is passed on and not understood). Returns false for id 0xFFFF or when fn_801D5B74 gives no slot.
  * owner is a key, as in fn_801D53C4: fn_801D5A64 (called at USA 0x801D5538) compares it and id with

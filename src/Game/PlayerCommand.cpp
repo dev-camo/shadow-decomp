@@ -387,14 +387,14 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             case 5:
                 if (!player->field_0x258.expired()) {
                     player->field_0x258.lock()->fn_801B64E8();
-                    fn_801D560C(fn_80053164(), 0xE020, 0, 0);
+                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE020, 0, 0);
                 }
                 break;
             case 6:
                 fn_8016EF8C(&entry->field_0x20, 1);
                 break;
             case 9:
-                fn_801D560C(fn_80053164(), 0xE01F, 0, 0);
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01F, 0, 0);
                 break;
             }
             if (field_0x1C != 0) {

@@ -79,7 +79,8 @@ void ContainerBehavior::Update() {
             m_state.m_position.y = m_state.field_0x1C;
             if ((m_flags & 1) == 0) {
                 m_flags |= 1;
-                fn_801D54F4(fn_80053164(), 0x1003, &m_state.m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1003,
+                            &m_state.m_position, 0, 1);
             }
         }
     }

@@ -137,8 +137,8 @@ void Stick::UpdateBody(float dt) {
                     if (eventId == 0x5001) {
                         u32 *sound = static_cast<u32 *>(payload);
 
-                        fn_801D54F4(fn_80053164(), static_cast<u16>(*sound),
-                                    &m_charInfo->m_position, 0, 1);
+                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                                    static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
                     }
                     control = 0;
                 }
@@ -313,7 +313,8 @@ void Stick::StartCrashEffect() {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(fn_80053164(), record->field_0x8, &position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
+                        0, 1);
         }
     }
 }

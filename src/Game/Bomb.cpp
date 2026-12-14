@@ -356,7 +356,7 @@ void BombBlast::Update(float dt) {
         m_timer = 0.0f;
         m_state = STATE_WAITING;
         m_radius = 5.0f;
-        fn_801D54F4(fn_80053164(), 0x1008, &m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1008, &m_position, 0, 1);
         break;
     case STATE_WAITING:
         m_timer += dt;

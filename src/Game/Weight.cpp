@@ -221,7 +221,8 @@ void Weight::UpdateBody(float dt) {
             m_charInfo->m_position.y = m_baseY;
             m_state = STATE_BOTTOM_WAIT;
             m_timer = m_params.intervalLower;
-            fn_801D54F4(fn_80053164(), 0x1019, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1019,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 

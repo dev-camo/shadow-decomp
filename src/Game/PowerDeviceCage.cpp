@@ -250,7 +250,8 @@ void PowerDeviceCage::OnAttack(AttackCallbackParam &param) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
 
         if (attack.get() != 0 && !(attack->field_0x40 & 2)) {
-            fn_801D54F4(fn_80053164(), 0x733C, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x733C,
+                        &m_charInfo->m_position, 0, 1);
         }
     }
 

@@ -195,7 +195,8 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
             m_time = 0.0f;
         } else if (static_cast<int>(m_time / 0.1f) % 2 == 0) {
             if (static_cast<int>((m_time - arg) / 0.1f) % 2 != 0) {
-                fn_801D54F4(fn_80053164(), 0x7D38, &m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D38, &m_position, 0,
+                            1);
             }
             color.alpha = 0;
         }
@@ -300,6 +301,7 @@ HeavyDog0410CtrlUnit_Dust::~HeavyDog0410CtrlUnit_Dust() {
 }
 
 bool HeavyDog0410CtrlUnit_Dust::Update(float arg) {
-    fn_801D53C4(fn_80053164(), 0x7D3C, &m_heavyDog0410Param->m_charInfo->m_position, this, 3, 0, 3);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D3C,
+                &m_heavyDog0410Param->m_charInfo->m_position, this, 3, 0, 3);
     return false;
 }

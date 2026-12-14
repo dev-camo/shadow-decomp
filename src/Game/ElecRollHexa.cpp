@@ -99,7 +99,7 @@ void ElecRollHexa::fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackP
 }
 
 void ElecRollHexa::fn_80267164() {
-    fn_801D560C(fn_80053164(), 0x7241, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7241, 0, 0);
     if (m_model != 0) {
         UnkModelEntry_8015F7BC *entry = m_model->fn_8015F7BC(1);
         if (entry != 0) {

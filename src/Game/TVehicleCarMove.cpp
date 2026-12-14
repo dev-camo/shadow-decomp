@@ -302,7 +302,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
     }
 
     if (m_car->fn_801B64F8() <= 0.0f) {
-        fn_801D560C(fn_80053164(), 0x202E, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x202E, 0, 0);
         if (m_car->field_0x74 != 0) {
             Fn8040Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
             fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
@@ -377,9 +377,9 @@ void TVehicleCarMove::fn_801BDFA8() {
         m_car->fn_801B8C68(body->field_0x38);
         fn_801BA618(body->field_0x54.field_0x8);
         if (m_index == 3) {
-            fn_801D560C(fn_80053164(), 0x202E, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x202E, 0, 0);
         } else {
-            fn_801D560C(fn_80053164(), 0x203C, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x203C, 0, 0);
         }
     }
 
@@ -569,7 +569,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
  * byte object, so they are formed as std::uintptr_t integers and never as object pointers. */
 void TVehicleCarMove::fn_801BDA84() {
     if (m_bodies[0].field_0x0 == 2 && m_bodies[0].field_0x54.field_0x8 != 0) {
-        fn_801D53C4(fn_80053164(), 0x202C, 0,
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x202C, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x202C),
                     2, 0, 5);
     }
@@ -578,12 +578,12 @@ void TVehicleCarMove::fn_801BDA84() {
         if (volume > 127) {
             volume = 127;
         }
-        fn_801D53C4(fn_80053164(), 0x203B, 0,
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x203B, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x203B),
                     2, static_cast<s8>(volume), 3);
     }
     if (field_0x23C.field_0x14 != 0) {
-        fn_801D560C(fn_80053164(), 0x2030, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2030, 0, 0);
         field_0x23C.field_0x14 = 0;
     }
     if (m_bodies[0].field_0x0 == 2) {
@@ -598,25 +598,25 @@ void TVehicleCarMove::fn_801BDA84() {
             switch (m_index) {
             case 0:
                 fn_801D53C4(
-                    fn_80053164(), 0x2034, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2034, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2034),
                     2, static_cast<s8>(volume), 3);
                 break;
             case 1:
                 fn_801D53C4(
-                    fn_80053164(), 0x2031, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2031, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2031),
                     2, static_cast<s8>(volume), 3);
                 break;
             case 2:
                 fn_801D53C4(
-                    fn_80053164(), 0x2037, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2037, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2037),
                     2, static_cast<s8>(volume), 3);
                 break;
             case 3:
                 fn_801D53C4(
-                    fn_80053164(), 0x203F, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x203F, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x203F),
                     2, static_cast<s8>(volume), 3);
                 break;
@@ -633,25 +633,25 @@ void TVehicleCarMove::fn_801BDA84() {
             switch (m_index) {
             case 0:
                 fn_801D53C4(
-                    fn_80053164(), 0x2036, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2036, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2036),
                     2, static_cast<s8>(volume), 3);
                 break;
             case 1:
                 fn_801D53C4(
-                    fn_80053164(), 0x2033, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2033, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2033),
                     2, static_cast<s8>(volume), 3);
                 break;
             case 2:
                 fn_801D53C4(
-                    fn_80053164(), 0x2039, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2039, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2039),
                     2, static_cast<s8>(volume), 3);
                 break;
             case 3:
                 fn_801D53C4(
-                    fn_80053164(), 0x2041, 0,
+                    UnkSoundManagerSingleton_80053164::Instance(), 0x2041, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2041),
                     2, static_cast<s8>(volume), 3);
                 break;
@@ -1360,7 +1360,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         !fn_801B9B18(body, &body->m_wheels[1])) {
         m_car->fn_801B6510(-5.0f);
         body->field_0x40 = 60;
-        fn_801D560C(fn_80053164(), 0x202F, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x202F, 0, 0);
         if (m_car->fn_801B64F8() < 0.0f) {
             m_car->fn_801B6504(0.0f);
         }
@@ -1415,7 +1415,7 @@ void TVehicleCarMove::fn_801BB5F4(AttackCallbackParam &param) {
         m_car->fn_801B6510(-param.field_0x50);
         if (m_car->fn_801B64F8() > 0.0f) {
             param.field_0x54 = 1;
-            fn_801D560C(fn_80053164(), 0x202F, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x202F, 0, 0);
         } else {
             param.field_0x54 = 3;
             m_car->fn_801B6504(0.0f);

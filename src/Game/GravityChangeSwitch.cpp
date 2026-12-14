@@ -77,7 +77,8 @@ void GravityChangeSwitch::UpdateBody(float dt) {
         }
 
         fn_80293928(m_params.gravity);
-        fn_801D54F4(fn_80053164(), 0x773B, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773B, &m_charInfo->m_position,
+                    0, 1);
         fn_8034DF48(5, -2);
 
         if (m_comId != 0) {

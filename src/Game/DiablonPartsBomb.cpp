@@ -142,7 +142,8 @@ void Bomb::Explode() {
     }
 
     m_sound.fn_801D455C();
-    fn_801D54F4(fn_80053164(), 0x7E34, &m_diablon->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E34, &m_diablon->m_position, 0,
+                1);
     fn_8034DE08(7, &m_diablon->m_position, -2);
 }
 

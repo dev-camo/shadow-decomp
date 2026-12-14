@@ -129,7 +129,8 @@ void Switch::OnTouch(ColliDetectArgs &args) {
             fn_801690D0(fn_800CB69C(), m_comId, 1);
         }
 
-        fn_801D54F4(fn_80053164(), 0xE016, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE016, &m_charInfo->m_position,
+                    0, 1);
         break;
 
     /* Matching workaround: the two cases repeat the same code, as the original does (it has a
@@ -138,14 +139,16 @@ void Switch::OnTouch(ColliDetectArgs &args) {
     case TYPE_ON_TOUCH:
         if (fn_8016904C(fn_800CB69C(), m_comId) != 1) {
             fn_801690D0(fn_800CB69C(), m_comId, 1);
-            fn_801D54F4(fn_80053164(), 0xE016, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE016,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
 
     case TYPE_ON_ALWAYS:
         if (fn_8016904C(fn_800CB69C(), m_comId) != 1) {
             fn_801690D0(fn_800CB69C(), m_comId, 1);
-            fn_801D54F4(fn_80053164(), 0xE016, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE016,
+                        &m_charInfo->m_position, 0, 1);
         }
         break;
     }

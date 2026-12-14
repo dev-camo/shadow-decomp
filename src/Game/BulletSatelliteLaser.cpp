@@ -43,7 +43,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
         fn_80425E4C(effect.get(), &m_position);
     }
 
-    fn_801D54F4(fn_80053164(), 0xE027, &m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE027, &m_position, 0, 1);
 }
 
 SatelliteLaser::~SatelliteLaser() {}
@@ -85,7 +85,7 @@ void SatelliteLaser::Explode() {
     }
 
     fn_801DD040(m_owner, &m_position, type, mask, value);
-    fn_801D54F4(fn_80053164(), 0xE028, &m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE028, &m_position, 0, 1);
     fn_8034DF48(7, -2);
 }
 

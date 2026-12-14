@@ -34,7 +34,7 @@ Advertise::~Advertise() {}
 
 bool Advertise::UnkSlot1() {
     m_finished = 0;
-    fn_801D6340(fn_80053164(), -1, 0, 0);
+    fn_801D6340(UnkSoundManagerSingleton_80053164::Instance(), -1, 0, 0);
     switch (lbl_8057D6A0.field_0x38) {
     case 6:
     case 7:
@@ -62,7 +62,7 @@ bool Advertise::UnkSlot3() {
     if (m_task != 0) {
         m_task->m_flags |= 1;
     }
-    fn_801D615C(fn_80053164(), 0);
+    fn_801D615C(UnkSoundManagerSingleton_80053164::Instance(), 0);
     fn_801EB314(fn_8001C4F8());
     return true;
 }

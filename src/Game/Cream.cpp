@@ -259,7 +259,8 @@ void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
         param.field_0x54 = 1;
         m_state = 3;
         m_model->fn_80160A84(0, 4);
-        fn_801D54F4(fn_80053164(), 0x7446, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7446, &m_charInfo->m_position,
+                    0, 1);
 
         if (!m_data->m_flags.Test(1)) {
             {

@@ -75,13 +75,15 @@ void SetRailSwitch::UpdateBody(float dt) {
     if (m_flags.Test(0)) {
         m_soundTime -= dt;
         if (m_soundTime <= 0.0f) {
-            fn_801D54F4(fn_80053164(), 0x7836, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7836,
+                        &m_charInfo->m_position, 0, 1);
             m_flags.Reset(0);
         }
     }
 
     if (m_flags.Test(1)) {
-        fn_801D53C4(fn_80053164(), 0x7837, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7837, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
 
     m_hitDelay -= dt;
@@ -152,7 +154,8 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
         }
 
         fn_80169B80(9, &m_charInfo->m_position);
-        fn_801D54F4(fn_80053164(), 0x7835, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7835, &m_charInfo->m_position,
+                    0, 1);
 
         UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x80);
         if (node != 0) {

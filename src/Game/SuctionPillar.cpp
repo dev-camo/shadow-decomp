@@ -88,9 +88,11 @@ void SuctionPillar::UpdateBody(float dt) {
                 m_rise = s_riseLimit;
                 m_state = 2;
                 fn_8034DB60(m_commandObject);
-                fn_801D54F4(fn_80053164(), 0x793F, &m_charInfo->m_position, 0, 1);
+                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x793F,
+                            &m_charInfo->m_position, 0, 1);
             } else {
-                fn_801D53C4(fn_80053164(), 0x793E, &m_charInfo->m_position, this, 3, 0, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x793E,
+                            &m_charInfo->m_position, this, 3, 0, 2);
             }
 
             Fn8040Vector3 offset(0.0f, 0.0f, m_rise);

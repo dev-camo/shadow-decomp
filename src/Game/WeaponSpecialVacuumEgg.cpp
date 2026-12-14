@@ -235,7 +235,7 @@ void VacuumEgg::fn_80239CAC() {
 
 void VacuumEgg::fn_80239C8C(int count) {
     Weapon::WeaponVacuumBase::fn_80239C8C(count);
-    fn_801D54F4(fn_80053164(), 0xE02B, &m_muzzlePos, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02B, &m_muzzlePos, 0, 1);
 
     int capacity;
     int itemCount;
@@ -259,7 +259,7 @@ void VacuumEgg::fn_80239C8C(int count) {
             for (int i = 0; i < itemCount; ++i) {
                 owner->fn_801DC980(new Player::GetItemCommand(6, 1, 1, 4));
             }
-            fn_801D54F4(fn_80053164(), 0xE02C, &m_muzzlePos, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02C, &m_muzzlePos, 0, 1);
             fn_8005E418(fn_80063234(field_0x1C, 1), 0xB6, owner);
         }
     }

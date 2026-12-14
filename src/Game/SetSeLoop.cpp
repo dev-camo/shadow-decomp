@@ -70,7 +70,8 @@ void SetSeLoop::UpdateBody(float dt) {
 
                     if (distance <= m_params.dampingRate ||
                         fn_801C455C(m_params.dampingRate, 1.0f)) {
-                        fn_801D53C4(fn_80053164(), m_params.seId, 0, this, 2, 0, 2);
+                        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId, 0,
+                                    this, 2, 0, 2);
                     } else {
                         /* From 0 at "DampingRate" down to -128 at the range's edge: truncated
                          * to an integer, clamped, then narrowed to a signed byte. The divisor is
@@ -85,11 +86,12 @@ void SetSeLoop::UpdateBody(float dt) {
                          * conversion follows the manager call). */
                         s8 level = volume;
 
-                        fn_801D53C4(fn_80053164(), m_params.seId, 0, this, 2, level, 2);
+                        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId, 0,
+                                    this, 2, level, 2);
                     }
                 } else {
-                    fn_801D53C4(fn_80053164(), m_params.seId, &m_charInfo->m_position, this, 3, 0,
-                                2);
+                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId,
+                                &m_charInfo->m_position, this, 3, 0, 2);
                 }
             }
         }

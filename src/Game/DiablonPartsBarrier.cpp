@@ -160,7 +160,8 @@ void Barrier::OnAttack(AttackCallbackParam &param) {
         m_effect = m_diablon->m_effect->fn_802DC998(&m_matrix, 10);
     }
     m_diablon->field_0x88.Set(5);
-    fn_801D54F4(fn_80053164(), 0x7E40, &m_diablon->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E40, &m_diablon->m_position, 0,
+                1);
 }
 
 } // namespace Parts

@@ -78,10 +78,12 @@ void SetSuperComputer::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(1)) {
-        fn_801D53C4(fn_80053164(), 0x7845, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7845, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
     if (!m_flags.Test(0)) {
-        fn_801D53C4(fn_80053164(), 0x785F, &m_charInfo->m_position, this, 3, 0, 2);
+        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x785F, &m_charInfo->m_position,
+                    this, 3, 0, 2);
     }
 
     switch (m_state) {
@@ -205,7 +207,8 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
             }
             param.field_0x54 = 3;
         } else {
-            fn_801D54F4(fn_80053164(), 0x7841, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7841,
+                        &m_charInfo->m_position, 0, 1);
             param.field_0x54 = 1;
         }
     }
@@ -226,21 +229,24 @@ void SetSuperComputer::EnterDamageStage(int stage) {
         if (m_target.get() != 0) {
             m_target->fn_80167180(25);
         }
-        fn_801D54F4(fn_80053164(), 0x7843, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
+                    0, 1);
         break;
     case 1:
         if (m_target.get() != 0) {
             m_target->fn_80166E20(25);
             m_target->fn_80167180(50);
         }
-        fn_801D54F4(fn_80053164(), 0x7843, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
+                    0, 1);
         break;
     case 2:
         if (m_target.get() != 0) {
             m_target->fn_80166E20(50);
             m_target->fn_80167180(75);
         }
-        fn_801D54F4(fn_80053164(), 0x7843, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
+                    0, 1);
         break;
     case 3:
         StartCrashEffect();
@@ -259,7 +265,8 @@ void SetSuperComputer::EnterDamageStage(int stage) {
             m_target->fn_80167180(-1);
         }
         UpdateModelMatrix();
-        fn_801D54F4(fn_80053164(), 0x7843, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
+                    0, 1);
         break;
     }
 

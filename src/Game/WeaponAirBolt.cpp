@@ -71,12 +71,12 @@ float AirBolt::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int fr
 }
 
 void AirBolt::fn_80276BB4() {
-    fn_801D560C(fn_80053164(), 0x2020, 0, 0);
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2020, 0, 0);
 }
 
 void AirBolt::fn_802CCDDC(Fn8040Matrix34 *matrix) {
     Fn8040Vector3 pos(fn_8040FB08(matrix));
-    fn_801D53C4(fn_80053164(), 0x201E, &pos, 0, 1, 0, 0);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x201E, &pos, 0, 1, 0, 0);
 }
 
 boost::shared_ptr<WeaponLockonBase> AirBolt::Create(const boost::weak_ptr<CharInfo> &owner,

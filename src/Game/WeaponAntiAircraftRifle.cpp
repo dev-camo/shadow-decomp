@@ -54,11 +54,11 @@ class AntiAircraftRifle : public WeaponGunBase {
     static void Initialize();
 
     /* Plays sound 0x200B at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from fn_80053164()) and spawns effect 0x158 at matrix through fn_8005E418. When
-     * owner is live, fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of
-     * the object at CharInfo::field_0x60 and releases the owner lock before returning; that float
-     * storage must remain valid while the effect is updated (an expired owner falls back to global
-     * storage). */
+     * manager from UnkSoundManagerSingleton_80053164::Instance()) and spawns effect 0x158 at matrix
+     * through fn_8005E418. When owner is live, fn_8005E418 derives the effect's time-scale float
+     * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
+     * before returning; that float storage must remain valid while the effect is updated (an
+     * expired owner falls back to global storage). */
     static void PlayShotEffects(const Fn8040Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
     /* Forwards matrix and lbl_805EF980 to PlayShotEffects (same matrix and sound-manager
@@ -127,7 +127,7 @@ void AntiAircraftRifle::PlayShotEffects(const Fn8040Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
     /* fn_8040FB08 only reads matrix's translation column (USA (GUPE8P) 0x8040FB08). */
     Fn8040Vector3 position = fn_8040FB08(const_cast<Fn8040Matrix34 *>(matrix));
-    fn_801D53C4(fn_80053164(), 0x200B, &position, 0, 1, 0, 0);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, &position, 0, 1, 0, 0);
     fn_8005E418(matrix, 0x158, owner);
 }
 

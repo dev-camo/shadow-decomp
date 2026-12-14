@@ -82,7 +82,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
 
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
-        fn_801D560C(fn_80053164(), 0xE017, 0, 0);
+        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
         lbl_8057D6A0.field_0xA8.field_0x19 = 1;
         fn_8016907C(fn_800CB69C(), m_comId, 1);
         fn_800C9B04(m_owner);

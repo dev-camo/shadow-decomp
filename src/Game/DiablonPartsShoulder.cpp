@@ -84,7 +84,8 @@ void Shoulder::EnterBarrierOn() {
     Fn8040Matrix34 *nodeMatrix = fn_802DA7B8(0);
     m_barrierEffect1 = m_diablon->m_effect->fn_802DC998(nodeMatrix, 7);
     m_barrierEffect2 = m_diablon->m_effect->fn_802DC998(nodeMatrix, 0xE);
-    fn_801D54F4(fn_80053164(), 0x7E3E, &m_diablon->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3E, &m_diablon->m_position, 0,
+                1);
 }
 
 /* Plays motion 0 unless it is the current one, asks effects 7 and 0xE to stop
@@ -105,7 +106,8 @@ void Shoulder::EnterBarrierOff() {
         m_barrierEffect2.lock()->RequestStop();
         m_barrierEffect2.reset();
     }
-    fn_801D54F4(fn_80053164(), 0x7E3F, &m_diablon->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3F, &m_diablon->m_position, 0,
+                1);
 }
 
 } // namespace Parts

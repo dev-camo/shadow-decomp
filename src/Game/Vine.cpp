@@ -299,7 +299,7 @@ void Vine::ShootFireBall() {
         param.m_velocity = fn_8040CEE8(m_targetPosition - param.m_position);
         fn_8040CE38(&param.m_velocity, 3.0f);
         FireBall::Create(param);
-        fn_801D54F4(fn_80053164(), 0x7543, &param.m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7543, &param.m_position, 0, 1);
     }
 }
 
@@ -461,7 +461,8 @@ void Vine::UpdateRevive(float dt) {
     case 0:
         m_step = 1;
         m_health = 3.0f;
-        fn_801D54F4(fn_80053164(), 0x7530, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7530, &m_charInfo->m_position,
+                    0, 1);
         break;
     case 1:
         if (IsSequenceFinished(0)) {
@@ -706,7 +707,7 @@ void FireBallBlast::Update(float dt) {
         m_timer = 0.0f;
         m_state = 1;
         m_radius = 5.0f;
-        fn_801D54F4(fn_80053164(), 0x7544, &m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7544, &m_position, 0, 1);
         break;
     case 1:
         m_timer += dt;

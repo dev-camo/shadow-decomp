@@ -40,10 +40,11 @@ using Chao::CSD::RCPtr;
  *   while field_0xCC.field_0x68 is above 0 and 1, and star2P_1 and star2P_2 while
  *   field_0xCC.field_0x6C is (inferred: the rounds each player has won).
  *
- * How it must be used (from what the functions check and what they do not):
+ *   How it must be used (from what the functions check and what they do not):
  * - TGiScoreDisplay's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
- * - The constructor requires live fn_80046178() and, in two-player play, TCsdSystem::Instance() objects
+ * - The constructor requires live fn_80046178() and, in two-player play, TCsdSystem::Instance()
+ *   objects
  *   and a non-null draw layer from fn_8004E24C. It uses the new project and number displays
  *   without a null check (operator new is assumed to succeed) and checks the scene and node
  *   lookups.
@@ -57,7 +58,8 @@ using Chao::CSD::RCPtr;
  *   measured against the time of the last call that reached fn_8020114C, starting from the zero
  *   time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
- * - The sound request uses fn_80053164(), which constructs its manager on first use, and ignores
+ * - The sound request uses UnkSoundManagerSingleton_80053164::Instance(), which constructs its
+ *   manager on first use, and ignores
  *   the result of fn_801D560C, which can return false without playing anything.
  * - The times are split by UnkGameTime_801E45A4, which requires finite values whose truncated
  *   seconds fit in s32. A time of 100 minutes or more is shown as 99:59:99. The text buffer
@@ -297,7 +299,7 @@ void TGiScoreDisplayImpl::fn_8020114C(boost::shared_ptr<TGiNumberDisplay> number
     if (step) {
         m_pulse = 1.5f;
         if (lbl_8057D6A0.field_0x14A) {
-            fn_801D560C(fn_80053164(), 0xE016, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE016, 0, 0);
         }
     }
     m_lastTime = time;

@@ -161,7 +161,8 @@ void Helicopter::UpdateBody(float dt) {
         fn_8000D664(fn_80009548(), 0, 0.7f, 1.6f, 8.0f);
         ReleaseRider();
         m_sound.fn_801D455C();
-        fn_801D54F4(fn_80053164(), 0x713C, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x713C, &m_charInfo->m_position,
+                    0, 1);
         fn_800C9AD4(m_owner);
         m_flags |= 1;
     } else {

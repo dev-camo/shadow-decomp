@@ -78,7 +78,7 @@ GoalAction::GoalAction() {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     UnkManager_80074470 *mgr = fn_80074470();
     mgr->field_0x14 = 1;
-    fn_801D522C(fn_80053164());
+    fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
     fn_802050A0();
     m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
     lbl_8057D6A0.field_0xCC.field_0x5 = 0;
@@ -94,7 +94,7 @@ GoalAction::~GoalAction() {
     mgr->field_0x1810 = 1;
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
     fn_801FAAA4(fn_80109D64());
-    fn_801D4C5C(fn_80053164());
+    fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance());
 }
 
 void GoalAction::fn_8017458C() {
@@ -178,7 +178,7 @@ void GoalAction::fn_8017458C() {
             UnkManager_80109D64 *msgMgr = fn_80109D64();
             msgMgr->field_0x2C = 0;
             fn_8017430C(fn_801723E0(), eventId);
-            fn_801D4E78(fn_80053164());
+            fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
             lbl_8057D6A0.field_0x148 = 0;
             fn_800C0358();
         }
@@ -217,10 +217,10 @@ void GoalAction::fn_8017458C() {
     case 3:
         m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
         if (m_timer < 0x5A && m_prevTimer >= 0x5A && m_voiceId >= 0) {
-            fn_801D51A0(fn_80053164(), m_voiceId, -1, -1);
+            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), m_voiceId, -1, -1);
         }
         if (m_timer <= 0) {
-            fn_801D524C(fn_80053164(), "sng_jin_roundclear.adx");
+            fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), "sng_jin_roundclear.adx");
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 m_state = 6;
                 m_timer = 0;

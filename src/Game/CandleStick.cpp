@@ -186,7 +186,8 @@ void CandleStick::UpdateBody(float dt) {
 
         const Fn8040Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
-        fn_801D54F4(fn_80053164(), 0x7431, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7431, &m_charInfo->m_position,
+                    0, 1);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
         SwitchCounterSingleton::Instance()->fn_801658AC(m_comId, 1);
         m_data->m_flags.Set(1);

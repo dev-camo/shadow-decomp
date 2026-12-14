@@ -147,7 +147,8 @@ void BkWormBase::fn_801A84DC() {
 void BkWormBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (!fn_8017B750() && fn_8017B738() && !fn_8017B760()) {
-        fn_801D54F4(fn_80053164(), 0x602A, fn_8017C690(m_enemy), 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x602A, fn_8017C690(m_enemy), 0,
+                    1);
     } else {
         const Fn8040Vector3 *position = m_enemy->m_control->fn_8017C3C8();
         if (m_enemy->m_boundary.fn_801A68C0(*position)) {
@@ -179,8 +180,10 @@ int BkWormBase::fn_8019B4D0() {
 void BkWormBase::fn_801834D4() {
     Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        fn_801D54F4(fn_80053164(), 0x6009, fn_8017C690(m_enemy), 0, 1);
-        fn_801D54F4(fn_80053164(), 0x602B, fn_8017C690(m_enemy), 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6009, fn_8017C690(m_enemy), 0,
+                    1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x602B, fn_8017C690(m_enemy), 0,
+                    1);
         fn_801A1ED8(frame, 0x6E);
     }
 }
@@ -214,7 +217,8 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8000D8EC(fn_80009548(), 0.5f, 0, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_80192744(1);
-        fn_801D54F4(fn_80053164(), 0x6023, &m_enemy->field_0x6C, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6023, &m_enemy->field_0x6C, 0,
+                    1);
         if (lbl_8057D6A0.field_0xA8.field_0x0 == 0x259) {
             fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x293);
         } else {

@@ -57,7 +57,8 @@ void BAShield::UpdateBody(float dt) {
                     TurnOn();
                     m_flags.Reset(0);
                 }
-                fn_801D53C4(fn_80053164(), 0x793D, &m_charInfo->m_position, this, 3, 0, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x793D,
+                            &m_charInfo->m_position, this, 3, 0, 2);
             }
         } else {
             if (fn_80301F4C(m_comId)) {
@@ -65,7 +66,8 @@ void BAShield::UpdateBody(float dt) {
                     TurnOn();
                     m_flags.Reset(0);
                 }
-                fn_801D53C4(fn_80053164(), 0x793D, &m_charInfo->m_position, this, 3, 0, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x793D,
+                            &m_charInfo->m_position, this, 3, 0, 2);
             } else {
                 if (!m_flags.Test(0)) {
                     TurnOff();
@@ -133,7 +135,8 @@ void BAShield::TurnOff() {
     if (m_model.get() != 0) {
         m_model->fn_80161230(m_modelType, -1);
     }
-    fn_801D54F4(fn_80053164(), 0x793C, &m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x793C, &m_charInfo->m_position, 0,
+                1);
 }
 
 void BAShield::TurnOn() {
@@ -145,7 +148,8 @@ void BAShield::TurnOn() {
     if (m_model.get() != 0) {
         m_model->fn_8016111C(m_modelType, -1);
     }
-    fn_801D54F4(fn_80053164(), 0x793B, &m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x793B, &m_charInfo->m_position, 0,
+                1);
 }
 
 void BAShield::CreateTarget() {

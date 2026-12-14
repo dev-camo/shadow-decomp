@@ -168,7 +168,8 @@ void Meteor::UpdateBody(float dt) {
             m_target.reset();
         }
         m_model->fn_80162790();
-        fn_801D54F4(fn_80053164(), 0x772F, &m_charInfo->m_position, 0, 1);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x772F, &m_charInfo->m_position,
+                    0, 1);
 
         for (u32 i = 0; i < 3; i++) {
             Fn8040Matrix34 matrix;

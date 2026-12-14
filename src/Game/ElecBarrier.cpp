@@ -77,7 +77,7 @@ void ElecBarrier::UpdateBody(float dt) {
         if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
             m_state = 1;
             m_timer = 0.0f;
-            fn_801D560C(fn_80053164(), 0x7242, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7242, 0, 0);
         }
         break;
     case 1: {

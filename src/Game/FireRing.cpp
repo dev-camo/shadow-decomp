@@ -103,7 +103,8 @@ void FireRing::UpdateBody(float dt) {
 
     fn_8015BE9C(m_handleA.get(), dt);
     fn_8015BE9C(m_handleB.get(), dt);
-    fn_801D53C4(fn_80053164(), 0x7444, &m_charInfo->m_position, this, 3, 0, 2);
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7444, &m_charInfo->m_position,
+                this, 3, 0, 2);
 
     switch (m_state) {
     case 0:

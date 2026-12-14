@@ -105,7 +105,8 @@ static bool IsSameAngle(float a, float b) {
 void StoneStatue::UpdateBody(float dt) {
     if (m_params.active != 0) {
         if (!m_tracking && IsCharacterInRange()) {
-            fn_801D54F4(fn_80053164(), 0x7336, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7336,
+                        &m_charInfo->m_position, 0, 1);
             m_tracking = true;
         }
 
@@ -258,7 +259,8 @@ void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
 }
 
 void StoneStatue::Break() {
-    fn_801D54F4(fn_80053164(), 0x7335, &m_charInfo->m_position, 0, 1);
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7335, &m_charInfo->m_position, 0,
+                1);
 
     {
         UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);

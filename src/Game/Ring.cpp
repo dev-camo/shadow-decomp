@@ -105,7 +105,7 @@ static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
         if (!context->m_ghost && !context->m_hit) {
             fn_8015F6EC(hit, 0, 1, 0);
             fn_8020642C(hit, 0);
-            fn_801D5300(fn_80053164());
+            fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
         }
 
         context->m_hit = true;

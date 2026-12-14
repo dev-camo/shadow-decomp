@@ -283,7 +283,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance();
     Singleton<UnkObject_801E5C8C, CreateStatic<UnkObject_801E5C8C> >::Instance();
     Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance();
-    fn_80053164();
+    UnkSoundManagerSingleton_80053164::Instance();
     GetTaskGroup();
     UnkFollowerManagerSingleton_80099954::Instance();
     Singleton<UnkObject_800C18AC, CreateStatic<UnkObject_800C18AC> >::Instance();

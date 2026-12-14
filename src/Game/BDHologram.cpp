@@ -125,9 +125,11 @@ void BDHologram::UpdateBody(float dt) {
             if (arg2 != -1) {
                 fn_801FAF00(fn_80109D64(), m_params.voiceId, arg2, 0, 0);
             }
-            fn_801D54F4(fn_80053164(), 0x7941, &m_charInfo->m_position, 0, 1);
+            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7941,
+                        &m_charInfo->m_position, 0, 1);
         } else {
-            fn_801D53C4(fn_80053164(), 0x7940, &m_charInfo->m_position, this, 3, 0, 2);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7940,
+                        &m_charInfo->m_position, this, 3, 0, 2);
         }
         break;
     }

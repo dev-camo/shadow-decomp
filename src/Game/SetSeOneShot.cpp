@@ -55,13 +55,14 @@ void SetSeOneShot::UpdateBody(float dt) {
                 if (charInfo.get() != 0 && charInfo->fn_80078B4C()) {
                     if (m_params.type == 1) {
                         if (!m_played) {
-                            fn_801D54F4(fn_80053164(), m_params.seId, &m_charInfo->m_position, 0,
-                                        1);
+                            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                                        m_params.seId, &m_charInfo->m_position, 0, 1);
                         }
                         m_played = true;
                         return;
                     } else if (m_params.type == 0) {
-                        fn_801D54F4(fn_80053164(), m_params.seId, &m_charInfo->m_position, 0, 1);
+                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId,
+                                    &m_charInfo->m_position, 0, 1);
                         fn_800C9B34(m_owner);
                         m_flags |= 1;
                         return;

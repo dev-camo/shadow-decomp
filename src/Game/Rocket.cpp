@@ -122,7 +122,7 @@ void Rocket::Update(float dt) {
                 fn_8034DB60(field_0x68);
             }
             field_0x68 = fn_80169B4C(m_rider, 11);
-            fn_801D560C(fn_80053164(), 0x100A, 0, 0);
+            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x100A, 0, 0);
         }
         break;
 
