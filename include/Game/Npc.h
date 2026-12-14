@@ -54,6 +54,12 @@ class Npc : public PlayerBase {
      * object (behaviour inferred from its body; bool inferred from the caller, which tests the
      * low byte). */
     bool fn_80073708();
+    /* Returns whether the signed word at 0x18 of the object at 0x290 is greater than zero
+     * (behaviour from its body; unchecked non-null pointer at 0x290). */
+    bool fn_800736E4();
+    /* Sets (enable != 0) or clears (enable == 0) bit 0 of the flag word at 0x0 of the object at
+     * 0x290 (behaviour from its body; unchecked non-null pointer at 0x290). */
+    void fn_80073730(bool enable);
     /* Stores value in the float at 0x10 of the object at 0x290; when the word at 0x64 is 0xD it
      * stores 0.0f instead (behaviour inferred from its body). */
     void fn_80073770(float value);

@@ -512,6 +512,17 @@ class EnemyDeadByPlayerCommand : public NpcCommand {
 };
 CHECK_SIZEOF(EnemyDeadByPlayerCommand, 0x1C);
 
+/* Player::Npc::HideCommand (class name from RTTI, with Player::Npc::NpcCommand as its base). Its
+ * constructor (0x80073444) passes 0x401 and 4 to the base constructor. */
+class HideCommand : public NpcCommand {
+  public:
+    HideCommand();
+    virtual ~HideCommand();
+    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80073320 */
+    virtual const char *fn_801D9CA8() const;                      /* 0x80073318 */
+};
+CHECK_SIZEOF(HideCommand, 0x14);
+
 /* Player::Npc::ShowCommand (class name from RTTI, with Player::Npc::NpcCommand as its base). Its
  * constructor (0x800732D0) passes 0x402 and arg1 to the base constructor and stores arg0 at 0x14
  * (parameter types inferred). The SET_CHARACTOR gadget sends it with 0 and 4 (meanings
