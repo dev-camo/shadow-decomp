@@ -143,6 +143,7 @@ RwReal *fn_804442E4(RpAtomic *atomic);
 RpAtomic *fn_80445CE0(RpAtomic *atomic, RwInt32 pipelineIndex); /* inferred: sets its pipeline */
 
 /* plugin attachment and pipelines */
+RwBool fn_8044484C(void); /* attaches the plugin to the engine, geometries and atomics */
 RwBool fn_804437B0(void);
 RwBool fn_8044420C(void);
 RwBool fn_80445C38(RwInt32 pluginData); /* inferred: creates the plugin's pipelines */

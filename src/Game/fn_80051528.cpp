@@ -15,6 +15,8 @@
 #ifdef VERSION_GUPP8P
 #include "Game/UnkPalSel_803070B4.h"
 #endif
+#include "Game/fn_80048E90.h"
+#include "Game/fn_80051528.h"
 #include "Game/fn_80051850.h"
 #include "Game/fn_80051A94.h"
 #include "Game/gcn.h"
@@ -23,7 +25,6 @@
 #include "rw/rwcore.h"
 
 extern "C" {
-int fn_80048E90(int command, void *payload);
 void fn_80332E7C(RwEngineOpenParams *openParams);
 RwTexDictionary *fn_800517E0(RwTexDictionary *dict, void *);
 }
@@ -207,7 +208,7 @@ void fn_800519F0(RwCamera *camera) {
     fn_800513B4(camera);
 }
 
-void fn_80051A10(void) {
+void fn_80051A10(const char *message) {
     int keyStatus[2];
     fn_800513DC();
     keyStatus[0] = 0xFF;

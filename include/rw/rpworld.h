@@ -544,6 +544,8 @@ RpWorld *fn_80462578(RpWorld *world, RpLight *light); /* adds a light */
 RpWorld *fn_80462618(RpWorld *world, RpLight *light); /* removes a light */
 /* attaches the pipeline plugin: nothing to attach, returns TRUE */
 RwBool fn_80462884(void);
+/* attaches the world plugins to the engine: TRUE on success (defined in rw/fn_8045F9E8.c) */
+RwBool fn_8046080C(void);
 RpWorld *fn_8045FEA0(RpWorldSector *sector); /* the world a sector belongs to */
 /* collects the world sectors in a camera's view frustum */
 RpWorld *fn_80461658(RpWorld *world, RwCamera *camera);
