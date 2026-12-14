@@ -374,6 +374,11 @@ Game/UnkMessageData_80049E1C.cpp:
 	.sdata2     start:0x805F1CA0 end:0x805F1CD8
 	.sbss2      start:0x805FB4E0 end:0x805FB4F0
 
+Game/UnkFile_8004CFB0.cpp:
+	.text       start:0x8004CA28 end:0x8004D034
+	.rodata     start:0x804ABC54 end:0x804ABC60
+	.sdata2     start:0x805F1CE8 end:0x805F1CF0
+
 Game/Render.cpp:
 	.text       start:0x8004DFB0 end:0x8004E85C
 	.rodata     start:0x804ABD88 end:0x804ABE28

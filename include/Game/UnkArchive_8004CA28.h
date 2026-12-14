@@ -13,7 +13,8 @@
 struct UnkArchiveEntry_8004CA28 {
     /* 0x00 */ char name[0x2C];
     /* 0x2C */ u32 field_0x2C;
-    /* 0x30 */ u8 field_0x30[0x38 - 0x30];
+    /* 0x30 */ u32 field_0x30;
+    /* 0x34 */ u32 field_0x34;
 };
 CHECK_SIZEOF(UnkArchiveEntry_8004CA28, 0x38);
 
