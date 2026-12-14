@@ -8,7 +8,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/Player.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -152,7 +152,7 @@ class SetWarpHole : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;   /* of the sphere probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle;         /* of the sphere probe */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0xE1 */
     /* 0 after construction or a reset; the next update moves it to 3, in which the hole can be
      * used. In state 4 the update returns to 3 once the table entry of the com id is clear, and

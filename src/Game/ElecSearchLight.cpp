@@ -20,7 +20,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"

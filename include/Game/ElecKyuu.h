@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -36,7 +36,7 @@ class ElecKyuu : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<Render> m_layer;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x40 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x48 */ RpClump *m_clump;
     /* Unclassified storage in the original 0x50-byte allocation; no accesses are identified. */
     /* 0x4C */ unsigned char field_0x4C[4];

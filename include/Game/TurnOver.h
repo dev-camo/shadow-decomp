@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/LineTarget.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "rw/rwcore.h"
@@ -150,7 +150,7 @@ class TurnOverTask : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<LineTarget> m_lineTarget;
     /* 0x48 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
-    /* 0x50 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* The motion control of the model entry, kept by the UseCommand. */
     /* 0x58 */ boost::weak_ptr<_stMtnPlayWork> m_motion;
     /* The user of the last accepted UseCommand; an accepted command 15 clears it; resets do not

@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -117,7 +117,7 @@ class CommandCollision : public Gadget {
 
     /* 0x30 */ UnkCallbackSlot_8025E1BC m_callback;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x44 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle; /* of the box probe */
+    /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the box probe */
     /* 0x4C */ Params m_params;
     /* 0x64 */ s32 m_state;
     /* The callback receives its address; the gadget files' callbacks set bit 0. */

@@ -2,7 +2,7 @@
 #define GAME_MONSTERCONTROL_H
 
 #include "Game/Gadget.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -47,7 +47,7 @@ class MonsterControl : public Gadget {
     /* 0x30 */ Fn8040Vector3 m_position;
     /* 0x3C */ UnkRotation3 m_rotation;
     /* 0x48 */ MonsterControlParams m_params;
-    /* 0x58 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_handle;
 };
 CHECK_SIZEOF(MonsterControl, 0x60);
 

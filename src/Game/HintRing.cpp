@@ -17,7 +17,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80109D64.h"

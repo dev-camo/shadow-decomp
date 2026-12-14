@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -34,7 +34,7 @@ class DarkSpinEntrance : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x40 */ float m_radius; /* the "radius" parameter */
     /* Unclassified storage in the original 0x48-byte allocation; no accesses are identified. */
     /* 0x44 */ unsigned char field_0x44[4];

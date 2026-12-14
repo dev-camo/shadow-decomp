@@ -12,7 +12,7 @@
 
 class GadgetCharInfo;
 class GadgetModelInfo;
-class UnkHandleBTarget_8015BE64;
+class GadgetCharCollision;
 class UnkTarget_80166AF4;
 namespace Effect {
 namespace System {
@@ -174,7 +174,7 @@ class SetBKTank : public PathObject {
      * computed by Update when dt is not 0. */
     /* 0x4C */ float m_speed;
     /* The handle target of the sphere probe that Initialize creates; SetStage(0) resets it. */
-    /* 0x50 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* Created by fn_80168C48 (3, 4 and 6) and fn_80168A50 (0, 1, 2, 5, 8 and 9); nothing in this
      * file creates effect 7. */
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[10];

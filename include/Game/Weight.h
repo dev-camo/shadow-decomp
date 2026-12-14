@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -131,8 +131,8 @@ class Weight : public Gadget {
     /* 0x64 */ float m_timer;
     /* 0x68 */ float m_baseY; /* the owner's height: the bottom of the drop */
     /* 0x6C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x74 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_pressHandle;
-    /* 0x7C */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_triggerHandle;
+    /* 0x74 */ boost::shared_ptr<GadgetCharCollision> m_pressHandle;
+    /* 0x7C */ boost::shared_ptr<GadgetCharCollision> m_triggerHandle;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_target; /* the last character caught */
     /* 0x8C */ float m_health;
     /* 0x90 */ u8 m_comId; /* the owner's com id (fn_800C9E60) */

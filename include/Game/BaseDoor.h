@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -105,7 +105,7 @@ class SetBaseDoor : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_motionModel;
-    /* 0x48 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;       /* m_model's part clumps */
     /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_motionTarget; /* m_motionModel's, likewise */
     /* 0x60 */ SetDoorParams m_params;

@@ -28,7 +28,7 @@
 #include "Game/Target.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"

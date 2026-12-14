@@ -18,7 +18,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"

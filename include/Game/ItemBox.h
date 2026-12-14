@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/Render.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_8040_vector_types.h"

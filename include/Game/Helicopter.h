@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -180,8 +180,8 @@ class Helicopter : public Gadget {
     /* 0x30 */ HelicopterParams m_params;
     /* 0x48 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x58 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_barHandleA;
-    /* 0x60 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_barHandleB;
+    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_barHandleA;
+    /* 0x60 */ boost::shared_ptr<GadgetCharCollision> m_barHandleB;
     /* 0x68 */ boost::shared_ptr<UnkTarget_80166AF4> m_effectTarget;
     /* 0x70 */ UnkSoundHandle_801D3DC8 m_sound;        /* sound 0x713B */
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */
