@@ -10,9 +10,6 @@
 CHECK_SIZEOF(std::string, 0xC);
 
 extern "C" {
-/* Returns a copy of string with text appended (behaviour from its body: it copies string, appends
- * text with fn_8004F634 and copy-constructs the result from the copy). */
-std::string fn_8004F5DC(const std::string &string, const char *text);
 /* Compares the characters of left with those of right; a negative result orders left first
  * (behaviour inferred from its callers). */
 int fn_801AC364(const std::string *left, const std::string *right);

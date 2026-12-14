@@ -1368,6 +1368,7 @@ config.libs = [
             Object(Matching, "Game/fn_8004E85C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPtrListPool_80028B30.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/TTextureChange.cpp", cflags=cflags_game_cpp),
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x801662D0 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
             Object(
