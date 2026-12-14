@@ -91,7 +91,6 @@ void *fn_80177F38(void);
  * when its flag is false, to the next two as well, and updates the floats at record 0xC to 0x18
  * (behaviour from its body). The global declares those members one by one. */
 void fn_802BEBE0(int arg0);
-void fn_802E59A0(UnkManager_80117514 *manager);
 void fn_80336FF8(void *record, u8 flag);
 void fn_80349F24(UnkObject_80051734 *object);
 void fn_8034B4F4(void *object);
