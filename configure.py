@@ -4021,6 +4021,7 @@ config.libs = [
                     "-lang=c++",
                 ],
             ),
+            Object(Matching, "Game/fn_80051AB4.c", cflags=cflags_game),
             Object(Matching, "Game/fn_80051AC8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80422070.cpp", cflags=cflags_effect),

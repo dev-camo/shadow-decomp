@@ -327,6 +327,10 @@ Game/fn_80051528.cpp:
 	.sbss       start:0x805EF298 end:0x805EF2A0
 	.sdata2     start:0x805F2DF0 end:0x805F2DF8
 
+Game/fn_80051AB4.c:
+	.text       start:0x80051BDC end:0x80051BF0
+	.sdata      start:0x805E4A88 end:0x805E4A90
+
 Game/fn_80051AC8.cpp:
 	.text       start:0x80051BF0 end:0x80052368
 	.data       start:0x8051E840 end:0x8051E960
