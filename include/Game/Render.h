@@ -36,9 +36,9 @@ class Task;
 /* The 0x28-byte draw layer that fn_8004DFB0 creates (class name from RTTI:
  * boost::detail::sp_counted_base_impl<Render *, boost::checked_deleter<Render>> at USA (GUPE8P)
  * 0x804ABD94; only the members the gadgets use are mapped). Its constructor (0x8004E618) calls an
- * first 0x10 bytes, whose class is not established, and creates the layer's task at 0x24 with the
- * parent that fn_8004DFB0 receives; fn_8004DFB0 then stores its name argument as that task's
- * name. */
+ * empty constructor (0x8004E6CC) on the first 0x10 bytes, whose class is not established, and
+ * creates the layer's task at 0x24 with the parent that fn_8004DFB0 receives; fn_8004DFB0 then
+ * stores its name argument as that task's name. */
 class Render {
   public:
     /* Marks the layer's task finished and clears it, then destroys the draw callback (0x8004E4B0;
