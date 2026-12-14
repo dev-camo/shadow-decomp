@@ -47,12 +47,14 @@ class Task;
 
 /* The 0x28-byte draw layer that fn_8004DFB0 creates (class name from RTTI:
  * boost::detail::sp_counted_base_impl<Render *, boost::checked_deleter<Render>> at USA (GUPE8P)
- * 0x804ABD94; only the members the gadgets use are mapped). Its constructor (0x8004E618) calls an
- * empty constructor (0x8004E6CC) on the first 0x10 bytes, whose class is not established, and
- * creates the layer's task at 0x24 with the parent that fn_8004DFB0 receives; fn_8004DFB0 then
- * stores its name argument as that task's name. */
+ * 0x804ABD94; only the members the gadgets use are mapped). Both constructors construct the
+ * UnkSphere_80021C04 at 0x0 (0x8004E6CC), and the 3-argument constructor (0x8004E618) creates
+ * the layer's task at 0x24 with the parent that fn_8004DFB0 receives; fn_8004DFB0 then stores
+ * its name argument as that task's name. */
 class Render {
   public:
+    /* Leaves field_0x24 unset (the only caller, fn_8004E2D4, initializes it right after
+     * construction before ~Render can read it). */
     Render(Task *owner, void (*callback)());
     Render(Task *parent, Task *owner, void (*callback)());
     /* Marks the layer's task finished and clears it, then destroys the draw callback (0x8004E4B0;

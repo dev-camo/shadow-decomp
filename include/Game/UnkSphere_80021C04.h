@@ -1,5 +1,5 @@
-#ifndef GAME_UNK_SPHERE_80021C04_H
-#define GAME_UNK_SPHERE_80021C04_H
+#ifndef GAME_UNKSPHERE_80021C04_H
+#define GAME_UNKSPHERE_80021C04_H
 
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
