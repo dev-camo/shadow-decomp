@@ -5,7 +5,7 @@
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -66,7 +66,7 @@ class NpcNameDisplay : public Task, public TPjsCsd {
 
     /* 0x7C */ s32 m_state;    /* 1 while the project loads, 2 once it has loaded */
     /* 0x80 */ bool m_closing; /* set by fn_80204214; Update then marks the task finished */
-    /* 0x84 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x84 */ boost::shared_ptr<Render> m_layer;
 };
 CHECK_SIZEOF(NpcNameDisplay, 0x90);
 

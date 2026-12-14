@@ -10,7 +10,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/TGiNumberDisplay.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -57,7 +57,7 @@ class TGiRingChallengeImpl {
     void OnDraw(RednerDrawArgs &args);
 
   private:
-    /* 0x00 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x00 */ boost::shared_ptr<Render> m_layer;
     /* 0x08 */ CProject *m_project;
     /* The ring counts of players 0 and 1 (in one-player play: the ring count and the lives
      * count), then the key count. */

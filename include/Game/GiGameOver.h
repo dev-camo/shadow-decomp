@@ -12,7 +12,7 @@ class CProject;
 } // namespace Chao
 
 class RednerDrawArgs;
-class UnkLayer_8004DFB0;
+class Render;
 
 /* GiGameOver (class name from RTTI): the task of the game-over screen, the CSD project
  * csdFiles/GameOver with its "yes"/"no" choice, which StageAction::TryAgainAction drives through
@@ -63,7 +63,7 @@ class GiGameOver : public Task {
     void OnDraw(RednerDrawArgs &args);
 
     /* 0x28 */ Chao::CSD::CProject *m_project;
-    /* 0x2C */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x2C */ boost::shared_ptr<Render> m_layer;
     /* 0x34 */ float m_wait;     /* the time left in state 3 */
     /* 0x38 */ s32 m_state;      /* see above */
     /* 0x3C */ bool m_yes;       /* the choice: true for "yes" */

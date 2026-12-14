@@ -2,7 +2,7 @@
 #define GAME_TGIHDGAGE_H
 
 #include "Game/Task.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -37,7 +37,7 @@ class TGiHdGage : public Task {
         /* 0x4 */ s32 value; /* the displayed value, which follows the entry's first word */
     };
 
-    /* 0x28 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ Gauge m_gauges[2];
 };
 CHECK_SIZEOF(TGiHdGage::Gauge, 0x8);

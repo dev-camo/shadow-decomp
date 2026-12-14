@@ -6,7 +6,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
@@ -142,7 +142,7 @@ class ScatteringRing : public Task {
     /* The class name the constructor stores in m_name (name inferred). */
     static const char *s_name;
 
-    /* 0x28 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

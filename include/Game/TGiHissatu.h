@@ -3,7 +3,7 @@
 
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -33,7 +33,7 @@ class TGiHissatu : public Task {
     };
 
     /* 0x28 */ Display m_displays[2];
-    /* 0xD8 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0xD8 */ boost::shared_ptr<Render> m_layer;
 };
 CHECK_SIZEOF(TGiHissatu, 0xE0);
 

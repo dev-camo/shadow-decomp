@@ -7,7 +7,7 @@
 #include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "boost/bind.hpp"

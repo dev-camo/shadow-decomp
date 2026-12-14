@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkLayer_8004DFB0;
+class Render;
 class RednerDrawArgs;
 
 namespace Chao {
@@ -54,10 +54,10 @@ class ShowAction : public IAction {
      * field_0x144 (requires live sound manager). */
     void fn_8034888C(int player); /* 0x8034888C */
 
-    /* 0x04 */ s32 m_state;                                  /* name inferred; 0..4 */
-    /* 0x08 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer; /* name inferred */
-    /* 0x10 */ Chao::CSD::CProject *m_project;               /* name inferred */
-    /* 0x14 */ bool m_sceneStarted;                          /* name inferred */
+    /* 0x04 */ s32 m_state;                       /* name inferred; 0..4 */
+    /* 0x08 */ boost::shared_ptr<Render> m_layer; /* name inferred */
+    /* 0x10 */ Chao::CSD::CProject *m_project;    /* name inferred */
+    /* 0x14 */ bool m_sceneStarted;               /* name inferred */
 
   private:
     ShowAction(const ShowAction &);

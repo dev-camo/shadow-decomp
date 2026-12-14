@@ -7,7 +7,7 @@
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>

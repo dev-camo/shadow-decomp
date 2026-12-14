@@ -4,7 +4,7 @@
 #include "Game/StageAction.h"
 #include "Game/StageSequencePlayHard.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80117514.h"

@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rwcore.h"
 #include "boost/shared_ptr.hpp"
@@ -110,7 +110,7 @@ class ElecSearchLight : public Gadget {
     /* 0x060 */ float m_timer;
     /* 0x064 */ Fn8040Vector3 m_beamEnd;
     /* 0x070 */ boost::shared_ptr<CharInfo> m_target;
-    /* 0x078 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x078 */ boost::shared_ptr<Render> m_layer;
     /* Twelve pairs of a vertex near the light and one at the beam's end, around the beam, and a
      * copy of the first pair that closes the strip. */
     /* 0x080 */ RwIm3DVertex m_cone[26];

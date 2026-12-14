@@ -8,7 +8,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/TCsdSystem.h"

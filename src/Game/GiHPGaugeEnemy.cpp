@@ -6,7 +6,7 @@
 #include "Game/GiHPGaugeEnemy.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkScreen_80272E94.h"
@@ -90,7 +90,7 @@ class GiHPGaugeEnemyImpl {
         return m_enabled;
     }
 
-    /* 0x00 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x00 */ boost::shared_ptr<Render> m_layer;
     /* 0x08 */ CProject *m_project; /* left unset when there is no project to copy */
     /* 0x0C */ bool m_enabled;
     /* 0x10 */ float m_value;

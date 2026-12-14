@@ -3,7 +3,7 @@
 
 #include "Game/CSD/csdmProject.h"
 #include "Game/Task.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -53,7 +53,7 @@ class TGiPause : public Task {
     /* 0xC4 */ boost::shared_ptr<folderPause> m_pause;
     /* 0xCC */ boost::shared_ptr<folderStoryRoute> m_storyRoute;
     /* 0xD4 */ boost::shared_ptr<folderTargetWindow> m_targetWindow;
-    /* 0xDC */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0xDC */ boost::shared_ptr<Render> m_layer;
     /* 0xE4 */ RwTexDictionary *m_texDict;
 };
 CHECK_SIZEOF(TGiPause::Projects, 0x9C);

@@ -6,7 +6,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -91,7 +91,7 @@ class SetHintRing : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
-    /* 0x48 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x48 */ boost::shared_ptr<Render> m_layer;
     /* 0x50 */ SetHintRingParams m_params;
     /* 0 after ReadOwner, 1 idle (the flag and model updates run), 2 from a collision that passes
      * the bit 4 and 5 tests; entered also when no message was requested (message id 0). UpdateBody

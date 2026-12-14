@@ -41,7 +41,7 @@
 #include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkGameTime_801E45A4.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkLock_800379E4.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80013BC4.h"

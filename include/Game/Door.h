@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -135,7 +135,7 @@ class SetMorphDoor : public SetDoor {
     /* 0x88 */ float m_morphTime;
     /* 0x8C */ float m_drawRadius;
     /* 0x90 */ RpClump *m_clump;
-    /* 0x94 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x94 */ boost::shared_ptr<Render> m_layer;
     /* 0x9C */ s32 m_motion;         /* the motion that PlayMotion started: 1 opens, 2 closes */
     /* 0xA0 */ s32 m_motionFinished; /* 1 once the morph has run out */
     /* 0xA4 */ float m_morphTimer;

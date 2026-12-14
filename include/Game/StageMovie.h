@@ -7,7 +7,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkLayer_8004DFB0;
+class Render;
 struct RednerDrawArgs;
 
 /* StageMovie (class name from RTTI, base StageBase::Base, vtable at USA 0x80558478): 0x58-byte
@@ -54,7 +54,7 @@ class StageMovie : public StageBase::Base {
     bool StartMovie();
     void Draw(RednerDrawArgs &args);
 
-    /* 0x08 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;  /* name inferred */
+    /* 0x08 */ boost::shared_ptr<Render> m_layer;             /* name inferred */
     /* 0x10 */ s32 m_curFrame;                                /* name inferred */
     /* 0x14 */ s32 m_prevFrame;                               /* name inferred */
     /* 0x18 */ bool m_unskippable;                            /* name inferred */
