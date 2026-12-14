@@ -2,8 +2,14 @@
 #define GAME_UNKMANAGER_80013BC4_H
 
 #include <dolphin/types.h>
+#include <vector>
+#include "Game/HandleUser.h"
 #include "Game/Singleton.h"
 #include "layout_check.h"
+
+class Task;
+struct RpClump;
+struct RpWorld;
 
 /* A node of the list that UnkManager_80013BC4 keeps (placeholder name; layout from fn_8004FE88,
  * which allocates the 8 bytes, and fn_8004FE00, which unlinks and frees it). */
@@ -24,7 +30,7 @@ class UnkManager_80013BC4 {
     ~UnkManager_80013BC4();
 
     /* 0x0 */ UnkManagerNode_80013BC4 *m_first;
-    /* 0x4 */ u8 field_0x4[0x10 - 0x4];
+    /* 0x4 */ std::vector<void *> m_seen;
 };
 CHECK_SIZEOF(UnkManager_80013BC4, 0x10);
 
