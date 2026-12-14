@@ -5,6 +5,7 @@
 #include "layout_check.h"
 
 struct RpClump;
+struct RpDMorphAnimation;
 struct RpWorld;
 struct RtDict;
 struct RwTexDictionary;
@@ -93,6 +94,11 @@ RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, void *callback, void *dat
 /* Returns the world stored in entry index of file in the same way (behaviour from its body). */
 RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C358 callback,
                      void *data);
+/* Returns the delta-morph animation stored in entry index of file in the same way (returns null
+ * when callback is given; otherwise steps the loader with fn_8004AE38 until done; behaviour from
+ * its body). */
+RpDMorphAnimation *fn_8004ADB0(UnkFile_8004CFB0 *file, int index,
+                               UnkArchiveCallback_8004C358 callback, void *data);
 /* Returns the index of the first entry of file, from entry start on, whose name contains
  * substring; -1 when the file is not loaded, substring is null or no such entry comes before an
  * entry that fn_8004CA28 does not return (behaviour from its body). */

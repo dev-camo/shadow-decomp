@@ -1662,6 +1662,7 @@ config.libs = [
             Object(Matching, "Game/WeaponLockonBase.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/WeaponLockonMark.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponVulcan.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/ResourceOneFileReq.cpp", cflags=cflags_guarded),
             Object(NonMatching, "Game/SonicMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlNoControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlRestartFollow.cpp", cflags=cflags_game_cpp),

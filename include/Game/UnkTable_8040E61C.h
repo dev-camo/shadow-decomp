@@ -46,4 +46,10 @@ CHECK_OFFSETOF(UnkTable_8040E61C, field_0x1C, 0x1C);
 CHECK_OFFSETOF(UnkTable_8040E61C, field_0x20, 0x20);
 CHECK_OFFSETOF(UnkTable_8040E61C, field_0x24, 0x24);
 
+extern "C" {
+/* Looks name up in table's name list and returns a pointer into table's data, or null when not
+ * found (behaviour from its body). */
+void *fn_8040E4BC(UnkTable_8040E61C *table, const char *name);
+}
+
 #endif
