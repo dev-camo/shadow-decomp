@@ -12,6 +12,10 @@ struct RwRaster;
  * fn_80009548). The original class is unknown. */
 class UnkSingleton_8000DCC0 {
   public:
+    UnkSingleton_8000DCC0();
+    ~UnkSingleton_8000DCC0();
+    void fn_80271DB0();
+
     /* Returns the int at 0x805F0174 in the USA release without reading the object: the index that
      * fn_80271D28 stores there together with the first word of that record of the table at
      * 0x80584104 (lbl_805F0170). GiHPGaugeEnemyImpl passes it as the index of that table's record
@@ -37,9 +41,14 @@ class UnkSingleton_8000DCC0 {
     /* A raster whose width and height TMovieManager::UploadFrame uses as the screen size of the
      * movie quad (meaning otherwise unknown). */
     /* 0x10 */ RwRaster *field_0x10;
+    /* 0x14 */ u8 field_0x14[0x6C - 0x14];
 };
-/* Only the first 0x14 bytes of the 0x6C-byte object are mapped. */
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x10, 0x10);
+CHECK_SIZEOF(UnkSingleton_8000DCC0, 0x6C);
+
+/* The pointer fn_8000DCC0 caches (placeholder name; USA (GUPE8P) 0x805EDFC8, Japan (GUPJ8P)
+ * 0x805EE5C8, PAL (GUPP8P) 0x805EF068; defining file unknown). */
+extern UnkSingleton_8000DCC0 *g_unkSingleton_8000DCC0;
 
 extern "C" {
 UnkSingleton_8000DCC0 *fn_8000DCC0(void);

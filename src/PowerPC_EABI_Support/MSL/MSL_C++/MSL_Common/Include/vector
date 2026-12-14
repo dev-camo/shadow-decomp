@@ -341,6 +341,7 @@ template <class T, class Allocator> class __vector_obj_imp {
     value_type &operator[](size_type n) {
         return __data()[n];
     }
+    value_type &at(size_type n);
     size_type size() const {
         return size_;
     }
@@ -477,6 +478,16 @@ template <class T, class Allocator> void __vector_obj_imp<T, Allocator>::reserve
 }
 
 template <class T, class Allocator>
+typename __vector_obj_imp<T, Allocator>::value_type &
+__vector_obj_imp<T, Allocator>::at(size_type n) {
+    if (n >= size_) {
+        fprintf(stderr, "vector::at index out of range");
+        abort();
+    }
+    return data_[n];
+}
+
+template <class T, class Allocator>
 void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, const value_type &x) {
     if (n == 0) {
         return;
@@ -593,6 +604,9 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
     }
     T &operator[](size_type n) {
         return base::operator[](n);
+    }
+    T &at(size_type n) {
+        return base::at(n);
     }
     T &back() {
         return base::back();
