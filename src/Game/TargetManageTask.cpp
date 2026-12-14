@@ -15,11 +15,12 @@
  * - Six of the eight std::remove_if copies: three (0x801E9270, 0x801E9554 and 0x801E96B0) keep
  *   find_if's result in another register; two (0x801E9A18 and 0x801E9C40, 0x88 bytes against the
  *   build's 0x74) destroy their copy of the bind object under a flag that is set only when find_if
- *   found an entry; the original's copy for CreateSearchList's function pointer (0x801E9E68) has
- *   find_if expanded in place.
+ *   found an entry; the copy for CreateSearchList's function pointer (0x801E9E68, 0x80 bytes
+ *   against the build's 0x7C) expands find_if in place, leaving only the tail (the
+ *   original moves remove_copy_if's result through r31 and branches its nothing-found path there).
  * The build has 45 more functions than the original (242 against 197), among them weak
  * boost::shared_ptr/weak_ptr helpers, boost::bad_weak_ptr and std::exception members and the
- * void-pointer vector's accessors, with their data: raw .text 0x4394 against 0x3AF8, .rodata 0xCD
+ * void-pointer vector's accessors, with their data: raw .text 0x43CC against 0x3AF8, .rodata 0xCD
  * against 0x80, .data 0x78 against 0x38, .sdata 0x38 against 0x20. .sbss holds the nine
  * placeholders and nine compiler temporaries (0x45 bytes) against the original's _1 and twelve
  * temporaries (0x38). .sdata2 has the original's 16 bytes but is writable, where the original's

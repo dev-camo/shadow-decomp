@@ -14,7 +14,6 @@
 boost::shared_ptr<Mission::Mission> fn_8016B384(const UnkTable_8016C764 *table, int id, int index);
 
 extern "C" {
-void fn_800749FC(UnkManager_8006F754 *manager, int index);
 /* Timer record operations on &lbl_8057D6A0.field_0x88 (names and types inferred). */
 void fn_80336F98(void *timer);
 void fn_80336FB4(void *timer);

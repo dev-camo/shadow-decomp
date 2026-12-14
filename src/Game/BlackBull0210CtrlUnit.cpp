@@ -3,8 +3,8 @@
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/BlackBull0210CtrlUnit.h"
+#include "Game/NpcManage.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"

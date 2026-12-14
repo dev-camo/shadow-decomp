@@ -75,8 +75,13 @@ ForwardIterator upper_bound(ForwardIterator first, ForwardIterator last, const T
     return first;
 }
 
+/* Defined inline, like find below. Among the units that use remove_if, only TargetManageTask's
+ * CreateSearchList (its predicate takes a plain pointer) expands find_if in place; predicates
+ * that take a boost::shared_ptr or weak_ptr by value, and boost::bind objects, keep a local
+ * out-of-line copy. remove_copy_if then comes last in NpcManage and BasicMessage and just before
+ * the static initializer in CityLaserHolder and StageCameraPostProcess, as in the originals. */
 template<class InputIt, class UnaryPredicate>
-InputIt find_if(InputIt first, InputIt last, UnaryPredicate p) {
+inline InputIt find_if(InputIt first, InputIt last, UnaryPredicate p) {
     while (first != last && !p(*first)) {
         ++first;
     }
