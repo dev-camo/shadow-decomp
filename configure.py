@@ -1666,6 +1666,7 @@ config.libs = [
             Object(NonMatching, "Game/SonicMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlNoControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlRestartFollow.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/NpcControlSonicType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcHand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SonicTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcCommand.cpp", cflags=cflags_game_cpp),
