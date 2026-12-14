@@ -19,19 +19,26 @@ struct UnkValue_801AC810 {
 CHECK_SIZEOF(UnkValue_801AC810, 0xC);
 
 /* The 0x100-byte member at 0x50 of folderStoryRoute (placeholder name after its constructor; the
- * original class is unknown). Its functions are between 0x801ABDB8 and 0x801AC1F0 in the USA
- * release, in a file that has no source yet; only what folderStoryRoute uses is declared. The
- * destructor is implicit: folderStoryRoute's file holds its out-of-line copy, which destroys the
- * tree at 0x4 and, in each 0x24-byte node, the string at 0xC. */
+ * original class is unknown). Defined in Game/UnkObject_801AC1B4.cpp (USA (GUPE8P)
+ * 0x801ABDB8..0x801AC8E4). The destructor is implicit: folderStoryRoute's file holds its
+ * out-of-line copy, which destroys the tree at 0x4 and, in each 0x24-byte node, the string at
+ * 0xC. */
 class UnkObject_801AC1B4 {
   public:
     /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; fn_802C8338
      * passes fn_800BB74C()). */
     UnkObject_801AC1B4(UnkObject_800BB74C *value);
 
-    /* folderStoryRoute calls it when it opens (behaviour not recovered; the void result is
-     * inferred from that call, which ignores it). */
-    void fn_801ABDB8();
+    /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or fn_800BB74C() when field_0x0 is null).
+     * Returns false when no save object is available, true otherwise (the bool return type is
+     * inferred from the 0/1 results in r3; all known callers ignore the return value).
+     * Preconditions: in the route at field_0x0.field_0x30 of the save object, the record indices
+     * field_0x4[0] up to and including field_0x4[count] (where count is the route's field_0x0),
+     * as well as lbl_804C4A18[i].field_0x1C[j][0], must be in 0..0x3A (indexed unchecked). */
+    bool fn_801ABDB8();
+
+    /* Returns field_0x14[index] without bounds checking (index must be in 0..0x3A). */
+    s32 fn_801AC1A4(int index);
 
   private:
     /* Reconstruction safeguards: the object owns its tree and the native copy contract is
