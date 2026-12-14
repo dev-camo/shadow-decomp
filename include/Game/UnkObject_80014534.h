@@ -15,12 +15,16 @@ typedef Sonicteam::System::Singleton<UnkObject_80014534,
     UnkObjectSingleton_80014534;
 
 extern "C" {
-/* Loads a texture dictionary by name through the manager (USA (GUPE8P) 0x80039650). */
+/* Opens the file name through fn_800371D8's OpenStream and returns the texture dictionary it
+ * holds, after adding its textures to the cache (fn_802E0658); NULL when the file cannot be opened
+ * or has no texture dictionary chunk (behaviour from its body in Game/fn_80039528.cpp). manager
+ * is not read. */
 RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name);
-/* Stores arg2 in a static word (lbl_805EE0E8) and calls fn_80039528 for every texture of
- * dictionary (fn_8048CBE0) (behaviour from its body; the role of arg2 is unknown, ResourceOneFile
- * passes 6). manager is not read. */
-void fn_80039618(UnkObject_80014534 *manager, RwTexDictionary *dictionary, int arg2);
+/* Sets the filter mode of each texture of dictionary whose raster has mip levels to filterMode
+ * (rwFILTER*), and of the others to rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and to
+ * rwFILTERNEAREST otherwise (behaviour from its body in Game/fn_80039528.cpp; ResourceOneFile
+ * passes rwFILTERLINEARMIPLINEAR). manager is not read. */
+void fn_80039618(UnkObject_80014534 *manager, RwTexDictionary *dictionary, int filterMode);
 }
 
 #endif

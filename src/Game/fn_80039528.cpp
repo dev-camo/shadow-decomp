@@ -1,0 +1,75 @@
+/* The functions of the texture manager UnkObject_80014534 that load a texture dictionary from a
+ * file and set the filter mode of the textures of a dictionary (USA (GUPE8P)
+ * 0x80039528..0x800396D0; original file name unknown). Neither reads the manager. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/UnkObject_80014534.h"
+#include "Game/UnkFileManager_800371D8.h"
+#include "Game/UnkRasterCache_802E0514.h"
+#include "rw/rpworld.h"
+#include "rw/rwcore.h"
+#include <cstddef>
+
+/* The filter mode that fn_80039618 stores for fn_80039528. */
+static RwInt32 s_filterMode;
+
+static RwTexture *fn_80039528(RwTexture *texture, void *data);
+
+/* Reads the texture dictionary that stream holds and adds its textures to the cache (fn_802E0658);
+ * NULL when stream is NULL or has no texture dictionary chunk (name inferred). The dictionary is
+ * passed on without a check, so a chunk whose read fails gives fn_802E0658 the NULL it does not
+ * accept.
+ * Matching workaround: an inferred inline function. After its own test of the stream, fn_80039650
+ * sets its result to NULL and tests the stream again (USA (GUPE8P) 0x8003967C..0x80039680), as an
+ * expanded function that checks its argument does. Revisit if an out-of-line copy is found. */
+static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
+    RwTexDictionary *dictionary = NULL;
+    if (stream != NULL && fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+        dictionary = fn_80483FBC(stream);
+        fn_802E0658(dictionary);
+    }
+    return dictionary;
+}
+
+extern "C" RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name) {
+    RwTexDictionary *dictionary = NULL;
+    RwStream *stream = fn_800371D8()->OpenStream(name);
+    if (stream != NULL) {
+        dictionary = ReadTexDictionary(stream);
+        fn_8048124C(stream, NULL);
+    }
+    return dictionary;
+}
+
+extern "C" void fn_80039618(UnkObject_80014534 *manager, RwTexDictionary *dictionary,
+                            int filterMode) {
+    s_filterMode = filterMode;
+    fn_8048CBE0(dictionary, fn_80039528, NULL);
+}
+
+/* Gives a texture whose raster has mip levels the filter mode s_filterMode and, for a palettized
+ * raster or for a mipmapped one with rwFILTERLINEARMIPLINEAR, sets its LOD values again with edge
+ * LOD on (the anisotropy is 2 in the second case). A texture without mip levels gets
+ * rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and rwFILTERNEAREST otherwise. */
+static RwTexture *fn_80039528(RwTexture *texture, void *data) {
+    RwReal lodBias;
+    RwBool biasClamp;
+    RwBool edgeLOD;
+    RwInt32 maxAniso;
+    fn_8049A6E4(texture, &lodBias, &biasClamp, &edgeLOD, &maxAniso);
+    RwRaster *raster = texture->raster;
+    if (fn_80489CE4(raster) > 1) {
+        RwTextureSetFilterMode(texture, s_filterMode);
+        RwInt32 format = RwRasterGetFormat(raster);
+        if (format & rwRASTERFORMATPALMASK) {
+            fn_8049A518(texture, lodBias, biasClamp, TRUE, 0);
+        } else if ((format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) &&
+                   s_filterMode == rwFILTERLINEARMIPLINEAR) {
+            fn_8049A518(texture, lodBias, biasClamp, TRUE, 2);
+        }
+    } else if (s_filterMode == rwFILTERLINEARMIPLINEAR) {
+        RwTextureSetFilterMode(texture, rwFILTERLINEAR);
+    } else {
+        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
+    }
+    return texture;
+}
