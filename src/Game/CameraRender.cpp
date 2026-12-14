@@ -35,9 +35,9 @@ void CameraRender::fn_801D01B4() {
  * The render manager's world is optional. When the manager has a world, adds the camera to it.
  * Then begins the camera's update and calls fn_801D01B4, with or without a world. Then, again only
  * when there is a world, sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes
- * the render manager singleton's object and the world to fn_80047DFC. */
+ * the world to the render manager's SetWorld. */
 void CameraRender::Update(float dt) {
-    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->field_0x45C;
+    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
 
     if (world != 0) {
         fn_80462130(world, fn_8000DCC0()->field_0x0);
@@ -47,7 +47,7 @@ void CameraRender::Update(float dt) {
 
     if (world != 0) {
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
-        fn_80047DFC(UnkRenderManagerSingleton_800289B0::Instance(), world);
+        UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
     }
 }
 
@@ -63,7 +63,7 @@ CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
 void CameraRenderClose::Update(float dt) {
     fn_804854B4(fn_8000DCC0()->field_0x0);
 
-    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->field_0x45C;
+    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
     if (world != 0) {
         fn_80462184(world, fn_8000DCC0()->field_0x0);
     }

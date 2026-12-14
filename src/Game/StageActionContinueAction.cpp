@@ -26,7 +26,6 @@
 #include "boost/weak_ptr.hpp"
 
 extern "C" {
-void fn_8004851C(UnkRenderManager_800289B0 *manager);
 void fn_80074B58(UnkManager_8006F754 *manager);
 void fn_80074C10(UnkManager_8006F754 *manager);
 void fn_800CB654(UnkOwnerManager_800C9B84 *manager);
@@ -111,7 +110,7 @@ void ContinueAction::fn_8017458C() {
 #if !defined(VERSION_GUPE8P)
             fn_8006D6A8()->fn_8016DF7C();
 #endif
-            fn_8004851C(UnkRenderManagerSingleton_800289B0::Instance());
+            UnkRenderManagerSingleton_800289B0::Instance()->ClearSlots();
             const UnkRecord_80176C3C *record =
                 fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
             if (record != 0 && record->field_0x10 != 0) {

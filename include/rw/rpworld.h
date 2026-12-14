@@ -560,6 +560,7 @@ typedef enum RpLightType {
 } RpLightType;
 
 #define RpLightGetType(light) ((RpLightType)(light)->object.subType)
+#define RpLightGetFrame(light) ((RwFrame *)(light)->object.parent)
 
 /* RpLight flags */
 #define rpLIGHTLIGHTATOMICS 0x1
@@ -571,6 +572,15 @@ RpLight *fn_8045AD34(RwInt32 type);       /* create */
 RwReal fn_8045A818(const RpLight *light); /* the cone angle of a spot light, in radians */
 RpLight *fn_8045AB1C(RwStream *stream);   /* stream read */
 RwBool fn_8045ACD4(RpLight *light);       /* destroy */
+
+/* Sets the radius of a light. */
+RpLight *fn_8045A784(RpLight *light, RwReal radius);
+/* Sets the colour of a light. */
+RpLight *fn_8045A7C4(RpLight *light, const RwRGBAReal *color);
+/* Sets the cone angle of a spot light: 0 to pi/2 radians, otherwise returns NULL. */
+RpLight *fn_8045AA44(RpLight *light, RwReal angle);
+/* The world a light is in. */
+RpWorld *fn_804626EC(const RpLight *light);
 
 /* The geometries of a clump stream (8 bytes) */
 typedef struct RpGeometryList {

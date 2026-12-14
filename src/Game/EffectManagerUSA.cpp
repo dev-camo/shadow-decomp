@@ -111,11 +111,11 @@ void UnkVolumeShadowManager_80028AE8::Render() {
         it++;
     }
 
-    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->field_0x45C;
+    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
     if (world != 0) {
         fn_80462130(world, fn_8000DCC0()->field_0x0);
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
-        fn_80047DFC(UnkRenderManagerSingleton_800289B0::Instance(), world);
+        UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
     }
 
     m_manager->BeginVolumeShadows();

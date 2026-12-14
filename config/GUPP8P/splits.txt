@@ -354,6 +354,13 @@ Game/LandManager.cpp:
 	.sbss       start:0x805EF208 end:0x805EF210
 	.sdata2     start:0x805F2C50 end:0x805F2CD8
 
+Game/UnkRenderManager_800289B0.cpp:
+	.text       start:0x800477A8 end:0x80048864
+	.rodata     start:0x804ACB08 end:0x804ACB38
+	.data       start:0x8051E518 end:0x8051E598
+	.sdata      start:0x805E4978 end:0x805E4980
+	.sdata2     start:0x805F2CD8 end:0x805F2CE8
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2D18 end:0x805F2D20
