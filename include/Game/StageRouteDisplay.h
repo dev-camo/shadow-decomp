@@ -12,7 +12,7 @@ class CProject;
 } // namespace CSD
 } // namespace Chao
 
-class UnkLayer_8004DFB0;
+class Render;
 struct RednerDrawArgs;
 
 /* StageRouteDisplay (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F560):
@@ -52,10 +52,10 @@ class StageRouteDisplay : public StageBase::Base {
   private:
     void Draw(RednerDrawArgs &args);
 
-    /* 0x08 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer; /* name inferred */
-    /* 0x10 */ Chao::CSD::CProject *m_project;               /* name inferred */
-    /* 0x14 */ float m_elapsedTime;                          /* name inferred */
-    /* 0x18 */ s32 m_state;                                  /* name inferred */
+    /* 0x08 */ boost::shared_ptr<Render> m_layer; /* name inferred */
+    /* 0x10 */ Chao::CSD::CProject *m_project;    /* name inferred */
+    /* 0x14 */ float m_elapsedTime;               /* name inferred */
+    /* 0x18 */ s32 m_state;                       /* name inferred */
 };
 CHECK_SIZEOF(StageRouteDisplay, 0x1C);
 

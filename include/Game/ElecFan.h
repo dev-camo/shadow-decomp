@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -67,7 +67,7 @@ class ElecFanDraw : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ RpClump *m_clump;
     /* 0x34 */ float m_timer;
     /* 0x38 */ float m_radius;     /* the fan's radius */

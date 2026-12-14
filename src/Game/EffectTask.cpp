@@ -14,7 +14,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8042A444.h"
 #include "Game/fn_80430A54.h"

@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkLayer_8004DFB0;
+class Render;
 class RednerDrawArgs;
 struct UnkFileRequest_80045044;
 
@@ -79,19 +79,19 @@ class Result2PAction : public IAction {
     static void OnTexListLoaded(UnkFileRequest_80045044 *request); /* 0x80350898 */
     static void OnProjectLoaded(UnkFileRequest_80045044 *request); /* 0x80350870 */
 
-    /* 0x04 */ s32 m_waitFrames;                             /* name inferred */
-    /* 0x08 */ u8 m_savedField0xD1;                          /* name inferred */
-    /* 0x0C */ Chao::CSD::CProject *m_project;               /* name inferred */
-    /* 0x10 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer; /* name inferred */
-    /* 0x18 */ f32 m_timer;                                  /* name inferred */
-    /* 0x1C */ void *m_texListData;                          /* name inferred */
-    /* 0x20 */ u32 m_texListSize;                            /* name inferred */
-    /* 0x24 */ bool m_texListLoadFailed;                     /* name inferred */
-    /* 0x28 */ void *m_projectData;                          /* name inferred */
-    /* 0x2C */ u32 m_projectSize;                            /* name inferred */
-    /* 0x30 */ bool m_projectLoadFailed;                     /* name inferred */
-    /* 0x34 */ s32 m_result; /* name inferred; 0=draw, 1=round, 2=match */
-    /* 0x38 */ s32 m_state;  /* name inferred; 0..11 */
+    /* 0x04 */ s32 m_waitFrames;                  /* name inferred */
+    /* 0x08 */ u8 m_savedField0xD1;               /* name inferred */
+    /* 0x0C */ Chao::CSD::CProject *m_project;    /* name inferred */
+    /* 0x10 */ boost::shared_ptr<Render> m_layer; /* name inferred */
+    /* 0x18 */ f32 m_timer;                       /* name inferred */
+    /* 0x1C */ void *m_texListData;               /* name inferred */
+    /* 0x20 */ u32 m_texListSize;                 /* name inferred */
+    /* 0x24 */ bool m_texListLoadFailed;          /* name inferred */
+    /* 0x28 */ void *m_projectData;               /* name inferred */
+    /* 0x2C */ u32 m_projectSize;                 /* name inferred */
+    /* 0x30 */ bool m_projectLoadFailed;          /* name inferred */
+    /* 0x34 */ s32 m_result;                      /* name inferred; 0=draw, 1=round, 2=match */
+    /* 0x38 */ s32 m_state;                       /* name inferred; 0..11 */
 
   private:
     Result2PAction(const Result2PAction &);

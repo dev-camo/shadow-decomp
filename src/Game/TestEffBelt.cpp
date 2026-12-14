@@ -1,7 +1,7 @@
 #include "Game/TestEffBelt.h"
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/fn_8040C874.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"

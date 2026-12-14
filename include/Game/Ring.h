@@ -7,7 +7,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
@@ -173,7 +173,7 @@ class Ring : public Gadget {
     /* 0x34 */ s32 m_count;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ RingParams m_params;
-    /* 0x54 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x54 */ boost::shared_ptr<Render> m_layer;
     /* 0x5C */ s32 m_comId; /* the owner's com id (fn_800C9E50) */
     /* 0 at the start, 1 while waiting for the com id's switch, 2 once the rings are active
      * (inferred from UpdateBody). */

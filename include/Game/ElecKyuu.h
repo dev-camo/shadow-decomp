@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/UnkHandleBTarget_8015BE64.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -34,7 +34,7 @@ class ElecKyuu : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x30 */ boost::shared_ptr<Render> m_layer;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
     /* 0x48 */ RpClump *m_clump;

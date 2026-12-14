@@ -6,7 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkScreen_80272E94.h"
@@ -62,7 +62,7 @@ class LockonMarkImpl {
     /* 0x28 */ RwTexture *m_texture0;
     /* 0x2C */ RwTexture *m_texture1;
     /* 0x30 */ int m_state;
-    /* 0x34 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x34 */ boost::shared_ptr<Render> m_layer;
 };
 CHECK_SIZEOF(Weapon::LockonMarkImpl, 0x3C);
 

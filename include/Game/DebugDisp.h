@@ -26,7 +26,7 @@ struct UnkDebugColor_802E0E84 {
 CHECK_SIZEOF(UnkDebugColor_802E0E84, 0x4);
 
 struct UnkSphere_80021C04;
-class UnkLayer_8004DFB0;
+class Render;
 
 namespace SonicteamUSA {
 namespace System {
@@ -53,9 +53,9 @@ class DebugDisp : public Task {
 
     /* The layers that draw the shapes at render levels 2, 6 and 14 (names inferred). Level 2 draws
      * the opaque shapes (colour byte 0 is 0xFF), level 6 the others. */
-    /* 0x28 */ UnkLayer_8004DFB0 *m_opaqueLayer;
-    /* 0x2C */ UnkLayer_8004DFB0 *m_translucentLayer;
-    /* 0x30 */ UnkLayer_8004DFB0 *m_level14Layer;
+    /* 0x28 */ Render *m_opaqueLayer;
+    /* 0x2C */ Render *m_translucentLayer;
+    /* 0x30 */ Render *m_level14Layer;
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];
 };
 CHECK_SIZEOF(DebugDisp, 0x38);

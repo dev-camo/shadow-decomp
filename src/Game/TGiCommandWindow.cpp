@@ -10,7 +10,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/TGiNumberDisplay.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -79,7 +79,7 @@ class TGiCommandWindowImpl {
     Patterns GetVehiclePatterns(UnkEntry_80178B5C *entry);
     Patterns GetWeaponPatterns(UnkEntry_80178B5C *entry);
 
-    /* 0x00 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x00 */ boost::shared_ptr<Render> m_layer;
     /* 0x08 */ CProject *m_projects[2];
     /* 0x10 */ PlayerWindow m_windows[2];
     /* 0x40 */ boost::shared_ptr<TGiNumberDisplay> m_numbers[2];

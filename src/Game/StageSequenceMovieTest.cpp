@@ -5,7 +5,7 @@
 #include "Game/TMovieManager.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkString_8004F888.h"
 #include "boost/bind.hpp"
@@ -36,13 +36,13 @@ class phaseImpl {
         m_isFinished = true;
     }
 
-    /* 0x000 */ boost::shared_ptr<StageBase::Base> m_stage;   /* name inferred */
-    /* 0x008 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer; /* name inferred */
-    /* 0x010 */ std::string m_movieNames[64];                 /* name inferred */
-    /* 0x310 */ s32 m_movieCount;                             /* name inferred */
-    /* 0x314 */ s32 m_selectedIndex;                          /* name inferred */
-    /* 0x318 */ bool m_isFinished;                            /* name inferred */
-    /* 0x31C */ s32 m_state;                                  /* name inferred; 0=menu, 1=playing */
+    /* 0x000 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
+    /* 0x008 */ boost::shared_ptr<Render> m_layer;          /* name inferred */
+    /* 0x010 */ std::string m_movieNames[64];               /* name inferred */
+    /* 0x310 */ s32 m_movieCount;                           /* name inferred */
+    /* 0x314 */ s32 m_selectedIndex;                        /* name inferred */
+    /* 0x318 */ bool m_isFinished;                          /* name inferred */
+    /* 0x31C */ s32 m_state;                                /* name inferred; 0=menu, 1=playing */
 };
 CHECK_SIZEOF(phaseImpl, 0x320);
 

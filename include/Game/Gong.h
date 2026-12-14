@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkObject_801695B8.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -83,7 +83,7 @@ class GongCSD : public Task {
     /* The draw layer's callback: draws the project. */
     void OnDraw(RednerDrawArgs &args);
 
-    /* 0x28 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ Chao::CSD::CProject *m_project;
     /* 0x34 */ float m_soundTimer;
     /* 0x38 */ UnkBitFlags_80014E04 m_soundFlags; /* bit 0: repeat a sound every 0.2 seconds */

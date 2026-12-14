@@ -6,7 +6,7 @@
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -34,7 +34,7 @@ class TGiHPGaugeBossImpl {
      * the gauge is enabled. */
     void OnDraw(RednerDrawArgs &args) const;
 
-    /* 0x0 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x0 */ boost::shared_ptr<Render> m_layer;
     /* 0x8 */ CProject *m_project;
 };
 CHECK_SIZEOF(TGiHPGaugeBossImpl, 0xC);

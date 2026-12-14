@@ -7,7 +7,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkMessageData_80049E1C.h"
 #include "Game/UnkObject_80051734.h"

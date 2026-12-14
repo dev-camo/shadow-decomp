@@ -39,7 +39,7 @@
 #include "Game/DebugDispSphere.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/UnkFile_8004CFB0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkWorld_80021B08.h"
 #include <list>
 #include <rw/rpworld.h>

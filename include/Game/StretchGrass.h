@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -103,7 +103,7 @@ class SetStretchGrass : public Gadget {
     /* 0x88 */ StretchGrassState *m_drawState; /* &m_state */
     /* 0x8C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x94 */ boost::shared_ptr<Target> m_target;
-    /* 0x9C */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x9C */ boost::shared_ptr<Render> m_layer;
     /* The point and the angles the character is carried at: 5 beyond the tip, facing back. */
     /* 0xA4 */ Fn8040Vector3 m_launchPosition;
     /* 0xB0 */ UnkRotation3 m_launchAngles;

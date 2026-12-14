@@ -1,5 +1,5 @@
-#ifndef GAME_UNKLAYER_8004DFB0_H
-#define GAME_UNKLAYER_8004DFB0_H
+#ifndef GAME_RENDER_H
+#define GAME_RENDER_H
 
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -12,7 +12,7 @@ class RednerDrawArgs;
 typedef boost::function1<void, RednerDrawArgs &> RenderDrawCallback;
 CHECK_SIZEOF(RenderDrawCallback, 0xC);
 
-/* Wrapper around RenderDrawCallback at UnkLayer_8004DFB0::m_drawCallback (placeholder name after
+/* Wrapper around RenderDrawCallback at Render::m_drawCallback (placeholder name after
  * its assignment operator at USA (GUPE8P) 0x80062CD0, which forwards to
  * boost::function1::operator= at 0x80062D00 and returns *this). */
 class UnkRenderDrawCallback_80062CD0 {
@@ -33,16 +33,17 @@ CHECK_SIZEOF(UnkRenderDrawCallback_80062CD0, 0xC);
 
 class Task;
 
-/* The 0x28-byte draw layer that fn_8004DFB0 creates (placeholder name; only the members the gadgets
- * use are mapped). Its constructor (0x8004E618) calls an empty constructor (0x8004E6CC) on the
+/* The 0x28-byte draw layer that fn_8004DFB0 creates (class name from RTTI:
+ * boost::detail::sp_counted_base_impl<Render *, boost::checked_deleter<Render>> at USA (GUPE8P)
+ * 0x804ABD94; only the members the gadgets use are mapped). Its constructor (0x8004E618) calls an
  * first 0x10 bytes, whose class is not established, and creates the layer's task at 0x24 with the
  * parent that fn_8004DFB0 receives; fn_8004DFB0 then stores its name argument as that task's
  * name. */
-class UnkLayer_8004DFB0 {
+class Render {
   public:
     /* Marks the layer's task finished and clears it, then destroys the draw callback (0x8004E4B0;
      * behaviour from its body). */
-    ~UnkLayer_8004DFB0();
+    ~Render();
 
     /* 0x00 */ u8 field_0x0[0x10];
     /* Called by the layer task's update when set (0x8004E368-7C). The functions that fn_8004E2D4
@@ -55,7 +56,7 @@ class UnkLayer_8004DFB0 {
      * (0x8004E4CC-E8). */
     /* 0x24 */ Task *field_0x24;
 };
-CHECK_SIZEOF(UnkLayer_8004DFB0, 0x28);
+CHECK_SIZEOF(Render, 0x28);
 
 /* The 0x6C-byte manager that fn_80046178 returns (placeholder; a static object constructed in
  * RenderStatic.cpp, which creates 23 render-level tasks in m_levels and 4 attach tasks in
@@ -72,15 +73,15 @@ CHECK_SIZEOF(UnkLayerManager_80046178, 0x6C);
 
 extern "C" {
 UnkLayerManager_80046178 *fn_80046178(void);
-boost::shared_ptr<UnkLayer_8004DFB0> fn_8004DFB0(Task *parent, const char *name);
+boost::shared_ptr<Render> fn_8004DFB0(Task *parent, const char *name);
 /* Creates a draw layer under parent as fn_8004DFB0 does, without giving its task a name
  * (behaviour inferred from its body). */
-boost::shared_ptr<UnkLayer_8004DFB0> fn_8004E24C(Task *parent);
+boost::shared_ptr<Render> fn_8004E24C(Task *parent);
 /* Creates a draw layer whose task is a child of parent, with owner stored at 0x20 and callback at
  * 0x10, and returns it; the caller owns the layer (SonicteamUSA::System::DebugDisp deletes its
  * three). Behaviour from its body; the owner type is inferred from the only caller, which passes
  * itself. */
-UnkLayer_8004DFB0 *fn_8004E2D4(Task *parent, Task *owner, void (*callback)());
+Render *fn_8004E2D4(Task *parent, Task *owner, void (*callback)());
 }
 
 #endif

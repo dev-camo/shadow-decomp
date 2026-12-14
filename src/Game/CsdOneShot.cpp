@@ -6,7 +6,7 @@
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -67,7 +67,7 @@ class CsdOneShot : public Task {
 
     /* 0x028 */ s32 m_state; /* 2 = loading, 3 = playing, 4 = load failed */
     /* 0x02C */ bool m_stop;
-    /* 0x030 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x030 */ boost::shared_ptr<Render> m_layer;
     /* 0x038 */ TPjsCsd m_csd;
     /* 0x08C */ Chao::CSD::CProject m_project;
     /* 0x0D8 */ char m_fileName[0x20];

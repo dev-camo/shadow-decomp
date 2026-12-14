@@ -9,7 +9,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkHandleBTarget_8015BE64.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -120,7 +120,7 @@ class ItemBox {
 
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x10 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x10 */ boost::shared_ptr<Render> m_layer;
     /* 0x18 */ boost::shared_ptr<Target> m_target;
     /* 0x20 */ ItemBoxIcon m_icon;
     /* 0x48 */ s32 m_type;

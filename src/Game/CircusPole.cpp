@@ -20,7 +20,7 @@
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80037A80.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -52,7 +52,7 @@ class CircusPole : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ float m_scaleY;
-    /* 0x44 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x44 */ boost::shared_ptr<Render> m_layer;
     /* 0x4C */ RpClump *m_clump;
 };
 CHECK_SIZEOF(CircusPole, 0x50);

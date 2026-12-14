@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/UnkHandleBTarget_8015BE64.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -48,7 +48,7 @@ class ElecCoreWall : public Gadget {
     /* 0x30 */ State m_state;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
-    /* 0x44 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x44 */ boost::shared_ptr<Render> m_layer;
     /* The clumps of DE0403COREWALL11.DFF, 21.DFF, 12.DFF and 22.DFF. */
     /* 0x4C */ RpClump *m_clump11;
     /* 0x50 */ RpClump *m_clump21;

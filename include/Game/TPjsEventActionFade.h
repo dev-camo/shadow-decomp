@@ -2,7 +2,7 @@
 #define GAME_TPJSEVENTACTIONFADE_H
 
 #include "Game/Task.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rwcore.h"
 #include "layout_check.h"
@@ -41,7 +41,7 @@ class TPjsEventActionFade : public Task {
     /* Set only by kind 3. */
     /* 0x34 */ RwRect m_rect;
     /* Kind 3's draw layer; null for the other kinds. */
-    /* 0x44 */ boost::shared_ptr<UnkLayer_8004DFB0> m_layer;
+    /* 0x44 */ boost::shared_ptr<Render> m_layer;
     /* Unclassified storage in the original 0x50-byte allocation; no accesses are identified. */
     /* 0x4C */ unsigned char field_0x4C[4];
 };

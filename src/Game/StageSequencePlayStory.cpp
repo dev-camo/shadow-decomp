@@ -6,7 +6,7 @@
 #include "Game/StageMovie.h"
 #include "Game/StageSequencePlayHard.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkLayer_8004DFB0.h"
+#include "Game/Render.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkMessageData_80049E1C.h"
