@@ -5,8 +5,8 @@
 
 struct Fn8040Vector2;
 
-/* 2D integer point and size stored in UnkRect_80272E94 (constructor USA 0x80045EFC; placeholder
- * names, member names inferred). */
+/* 2D integer point and size stored in UnkRect_80272E94 (placeholder names, member names
+ * inferred). */
 struct UnkPoint_80272EDC {
 #ifdef __cplusplus
     UnkPoint_80272EDC() {}
@@ -35,13 +35,36 @@ CHECK_SIZEOF(UnkSize_80272EDC, 0x8);
  * and the sums that fn_80063018 and fn_80063008 return. */
 struct UnkRect_80272E94 {
 #ifdef __cplusplus
-    UnkRect_80272E94(const UnkPoint_80272EDC &pos_, const UnkSize_80272EDC &size_);
+    /* Inline (inferred): its copy that the link keeps (USA (GUPE8P) 0x80045EFC) is in
+     * Game/UnkHandleTable_80045E58.cpp, the first file in link order that calls it, and the E3
+     * 2005 prototype (G9SJ8P) keeps the same code in another file (0x800225A8). It calls the
+     * member copy constructors, so it is called out of line rather than expanded. */
+    UnkRect_80272E94(const UnkPoint_80272EDC &pos_, const UnkSize_80272EDC &size_)
+        : pos(pos_), size(size_) {}
     UnkRect_80272E94(const UnkRect_80272E94 &other) : pos(other.pos), size(other.size) {}
 #endif
     /* 0x0 */ UnkPoint_80272EDC pos;
     /* 0x8 */ UnkSize_80272EDC size;
 };
 CHECK_SIZEOF(UnkRect_80272E94, 0x10);
+
+#ifdef __cplusplus
+/* Matching workaround: helpers that return a point and a size (inferred functions and names).
+ * Game/UnkHandleTable_80045E58.cpp's static constructor and the one at USA (GUPE8P) 0x8004DEDC
+ * initialize their point and size statics through out-of-line functions that store their two
+ * arguments in the returned object (0x80045F90 for the points, 0x80045F84 for the sizes; the
+ * copies that the link keeps follow Game/UnkHandleTable_80045E58.cpp's static constructor). The
+ * constructors above are expanded where they are called (Game/fn_80272BFC.cpp), so the called
+ * functions are inline functions that call them. The E3 2005 prototype (G9SJ8P) stores the same
+ * values directly. Revisit when the original helpers or types are known. */
+inline UnkPoint_80272EDC MakePoint(int x, int y) {
+    return UnkPoint_80272EDC(x, y);
+}
+
+inline UnkSize_80272EDC MakeSize(int w, int h) {
+    return UnkSize_80272EDC(w, h);
+}
+#endif
 
 /* The first word of the table record of the current screen (0x805F0170 in the USA release, a
  * placeholder name): fn_80271D28 stores it together with the screen's index (0x805F0174). It is

@@ -23,6 +23,7 @@
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkHandleTable_80045E58.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
@@ -78,7 +79,6 @@ CHECK_SIZEOF(UnkObject_80359424, 0x10);
 
 extern "C" {
 void fn_800436FC(void);
-void fn_80045A00(void);
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
@@ -222,7 +222,7 @@ bool fn_801E2234(void) {
     int arg = 0x70000;
 
     fn_8004EA88(&arg);
-    fn_80045A00();
+    UnkHandleTableSingleton_80045A00::Instance();
     fn_8001C4F8();
     fn_80046178();
     fn_802E59A0(Sonicteam::System::Singleton<
