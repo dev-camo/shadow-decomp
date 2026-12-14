@@ -1,0 +1,92 @@
+/* Immediate-mode drawing of a screen rectangle and of a world-space line, and a white colour that
+ * nothing reads (USA (GUPE8P) 0x800396D0..0x80039B94; original file name unknown). Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/fn_800396D0.h"
+#include "Game/DebugDispBase.h"
+#include "Game/fn_80039920.h"
+#include "rw/rwcore.h"
+#include <cstddef>
+
+/* Opaque white (name inferred from its value): the static initializer constructs it, and no code
+ * reads it. */
+static UnkDebugColor_802E0E84 s_white(0xFF, 0xFF, 0xFF, 0xFF);
+
+/* The vertices of the line. fn_80039920 uses the first two of the eight. */
+static RwIm3DVertex s_lineVertices[8];
+
+/* The vertices of the rectangle, a triangle strip. */
+static RwIm2DVertex s_rectVertices[4];
+
+extern "C" void fn_80039920(const UnkSegment_80020A20 &segment,
+                            const UnkDebugColor_802E0E84 &color) {
+    RwBool zWrite;
+    RwBool fog;
+    RwInt32 cullMode;
+    RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
+    RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    RwRGBA rgba = ToRwRGBA(color);
+    RwIm3DVertexSetPos(&s_lineVertices[0], segment.start.x, segment.start.y, segment.start.z);
+    RwIm3DVertexSetPos(&s_lineVertices[1], segment.end.x, segment.end.y, segment.end.z);
+    s_lineVertices[0].u = 0.0f;
+    s_lineVertices[0].v = 0.0f;
+    s_lineVertices[1].u = 0.0f;
+    s_lineVertices[1].v = 0.0f;
+    s_lineVertices[0].color = rgba;
+    s_lineVertices[1].color = rgba;
+
+    RwUInt32 flags = rgba.alpha == 0xFF ? rwIM3D_ALLOPAQUE : 0;
+    if (fn_8049A82C(s_lineVertices, 2, NULL, flags) != NULL) {
+        fn_8049AAF8(rwPRIMTYPELINELIST);
+        fn_8049A90C();
+    }
+
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
+}
+
+extern "C" void fn_800396D0(const RwRect *rect, const RwRGBA *color, RwRaster *raster) {
+    RwBool vertexAlpha;
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlpha);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+    RwReal nearZ = RwIm2DGetNearScreenZ();
+    s_rectVertices[0].x = rect->x;
+    s_rectVertices[0].y = rect->y;
+    s_rectVertices[0].z = nearZ;
+    s_rectVertices[1].x = rect->x;
+    s_rectVertices[1].y = (RwReal)rect->y + rect->h;
+    s_rectVertices[1].z = nearZ;
+    s_rectVertices[2].x = (RwReal)rect->x + rect->w;
+    s_rectVertices[2].y = rect->y;
+    s_rectVertices[2].z = nearZ;
+    s_rectVertices[3].x = (RwReal)rect->x + rect->w;
+    s_rectVertices[3].y = (RwReal)rect->y + rect->h;
+    s_rectVertices[3].z = nearZ;
+    if (raster != NULL) {
+        s_rectVertices[0].u = 0.0f;
+        s_rectVertices[0].v = 0.0f;
+        s_rectVertices[1].u = 0.0f;
+        s_rectVertices[1].v = 1.0f;
+        s_rectVertices[2].u = 1.0f;
+        s_rectVertices[2].v = 0.0f;
+        s_rectVertices[3].u = 1.0f;
+        s_rectVertices[3].v = 1.0f;
+    }
+    for (RwInt32 i = 0; i < 4; i++) {
+        s_rectVertices[i].emissiveColor = *color;
+    }
+
+    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, s_rectVertices, 4);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
+}

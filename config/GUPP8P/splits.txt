@@ -282,6 +282,14 @@ Game/fn_80039528.cpp:
 	.text       start:0x80039550 end:0x800396F8
 	.sbss       start:0x805EF188 end:0x805EF190
 
+Game/fn_800396D0.cpp:
+	.text       start:0x800396F8 end:0x80039BBC
+	.ctors      start:0x804AAC74 end:0x804AAC78
+	.bss        start:0x805723B8 end:0x80572538
+	.sbss       start:0x805EF190 end:0x805EF198
+	.sdata2     start:0x805F2B58 end:0x805F2B68
+	.sbss2      start:0x805FC558 end:0x805FC560
+
 Game/fn_80039B94.cpp:
 	.text       start:0x80039BBC end:0x80039CC8
 	.sdata2     start:0x805F2B68 end:0x805F2B70
