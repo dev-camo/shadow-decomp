@@ -530,7 +530,7 @@ RwInt32 fn_80458BAC(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor c
                     RwPluginObjectDestructor destructor, RwPluginObjectCopy copy); /* clumps */
 
 /* world objects (inferred) */
-RpWorld *fn_8046066C(RpWorld *world, RpMaterialCallBack fpCallBack, void *pData);
+RpWorld *fn_8046066C(RpWorld *world, RpMaterialCallBack callBack, void *data);
 RpWorld *fn_80462130(RpWorld *world, RwCamera *camera); /* adds a camera */
 RpWorld *fn_80462184(RpWorld *world, RwCamera *camera); /* removes a camera */
 RpWorld *fn_804621B0(const RwCamera *camera);           /* the camera's world */
@@ -637,8 +637,6 @@ RpMeshHeader *fn_8045F1FC(RpBuildMesh *buildMesh, RwUInt32 flags);
 /* builds a world sector's mesh (inferred) */
 RpWorld *fn_8045F458(RpWorld *world, RpBuildMesh *buildMesh, RpWorldSector *sector,
                      RpMaterial **materials);
-
-typedef RpMaterial *(*RpMaterialCallBack)(RpMaterial *material, void *data);
 
 /* geometries (inferred from their use) */
 RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 format); /* create */

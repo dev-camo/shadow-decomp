@@ -95,7 +95,8 @@ UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data) {
     return NULL;
 }
 
-/* Calling RemoveNode(manager, node) swaps r30 and r31, so the loop is kept directly here. */
+/* Matching workaround: calling RemoveNode(manager, node) swaps r30 and r31, so the loop is kept
+ * directly here. */
 bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *cur = manager->m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
