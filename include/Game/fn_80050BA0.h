@@ -12,6 +12,12 @@ void *fn_80050C44(void *mem, RwUInt32 newSize, RwUInt32 hint);
 void *fn_80050D7C(RwUInt32 count, RwUInt32 size, RwUInt32 hint);
 void *fn_80050DFC(RwUInt32 size, RwUInt32 hint);
 void fn_80050E64(void *mem);
+#ifndef VERSION_GUPE8P
+/* Japan/PAL: enters critical region 1 and waits for the guard byte. */
+void fn_80050C40(void);
+/* Japan/PAL: clears the guard byte and leaves critical region 1. */
+void fn_80050BF8(void);
+#endif
 
 #ifdef __cplusplus
 }

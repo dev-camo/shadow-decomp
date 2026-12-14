@@ -379,6 +379,12 @@ Game/UnkFile_8004CFB0.cpp:
 	.rodata     start:0x804ACCB4 end:0x804ACCC0
 	.sdata2     start:0x805F2D88 end:0x805F2D90
 
+Game/TOneFileAsyncManager.cpp:
+	.text       start:0x8004D344 end:0x8004DFF4
+	.ctors      start:0x804AAC88 end:0x804AAC8C
+	.rodata     start:0x804ACD70 end:0x804ACDE8
+	.sbss       start:0x805EF240 end:0x805EF268
+
 Game/Render.cpp:
 	.text       start:0x8004DFF4 end:0x8004E8A0
 	.rodata     start:0x804ACDE8 end:0x804ACE88
