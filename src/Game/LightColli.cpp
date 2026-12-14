@@ -43,7 +43,7 @@ LightColli::LightColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
 
     m_charInfo = fn_8015CB88(5, 4, "LightColli");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_charInfo->m_commandUnit->m_handler.field_0x0 =
+    m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&LightColli::OnCommand, this, _1));
 
     CreateCollision();

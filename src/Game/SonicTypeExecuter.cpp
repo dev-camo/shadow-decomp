@@ -1,0 +1,118 @@
+/* Player::Npc::SonicType::SonicTypeExecuter (class name from RTTI; USA (GUPE8P)
+ * 0x80072030..0x80072FF4): the executer of a SonicType NPC. The file name is inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first).
+ *
+ * The player's command handler is a boost::function object built with
+ * boost::bind(&SonicTypeExecuter::fn_80072080, this, _1); its manager, invoker and copy functions
+ * come from the boost headers. */
+#include "Game/SonicTypeExecuter.h"
+#include "Game/CharCommand.h"
+#include "Game/CharCommandUnit.h"
+#include "Game/Player.h"
+#include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommands.h"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
+
+namespace Player {
+namespace Npc {
+namespace SonicType {
+
+SonicTypeExecuter::SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc)
+    : Executer(parent, npc), m_npc(npc) {
+    m_name = "Npc::SonicTypeExecuter";
+    m_player->field_0x21C->m_handler =
+        CharCommandHandler(boost::bind(&SonicTypeExecuter::fn_80072080, this, _1));
+}
+
+SonicTypeExecuter::~SonicTypeExecuter() {}
+
+void SonicTypeExecuter::Update(float) {
+    m_npc->fn_80073AD0();
+    fn_800A7D78();
+}
+
+/* Handles a command in steps, returning before each step after the first when bit 1 of the
+ * command's flags is set:
+ * - for every command except ids 1 and 6 it first calls fn_80078D10 for the player, and for id
+ *   0x11B, when the weak pointer that the NPC's fn_8007363C returns has not expired, it calls the
+ *   command's fn_801D9CFC with that pointer and sets the bit;
+ * - the current behaviour's fn_80072420, when there is a current behaviour;
+ * - Player::Executer's fn_800A78FC;
+ * - ids 7, 8, 0x101 and 0x108 set the bit: id 7 (DamageCommand) first passes fn_800A7F14
+ *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when bits 0x17 and 0x18 of
+ *   m_player->field_0xA8 are clear and m_behavior->m_id != 0x1E; id 0x108 passes fn_800A7F14
+ *   InitializeArgs(6);
+ * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
+ * A command with id 7 that passes the flag and behaviour-id checks must be a DamageCommand or
+ * derived from it: the handler casts it with a reference dynamic_cast (__dynamic_cast with its
+ * reference flag at USA (GUPE8P) 0x80072244) whose result it uses without a test. */
+void SonicTypeExecuter::fn_80072080(CharCommand &command) {
+    if (command.m_type != 1 && command.m_type != 6) {
+        fn_80078D10(m_player.get());
+    }
+    switch (command.m_type) {
+    case 0x11B:
+        if (!m_npc->fn_8007363C().expired()) {
+            command.fn_801D9CFC(m_npc->fn_8007363C());
+            command.m_flags |= 2;
+        }
+        break;
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    if (m_behavior.get() != 0) {
+        boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
+        behavior->fn_80072420(&command);
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    fn_800A78FC(&command);
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    switch (command.m_type) {
+    case 0x101:
+        command.m_flags |= 2;
+        break;
+    case 7:
+        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x17) &&
+            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x18) && m_behavior->m_id != 0x1E) {
+            DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
+            fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
+        }
+        command.m_flags |= 2;
+        break;
+    case 8:
+        command.m_flags |= 2;
+        break;
+    case 0x108:
+        fn_800A7F14(Behavior::InitializeArgs(6));
+        command.m_flags |= 2;
+        break;
+    }
+    if (command.m_flags & 2) {
+        return;
+    }
+
+    command.fn_801D9CFC(m_player->field_0x260);
+    /* Every step is followed by the same test, the last one included (USA (GUPE8P)
+     * 0x8007230C-0x80072310), matching FlyTypeExecuter and ShadowExecuter. */
+    if (command.m_flags & 2) {
+        return;
+    }
+}
+
+} // namespace SonicType
+} // namespace Npc
+} // namespace Player
+
+Player::Executer *fn_80072030(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc) {
+    return new Player::Npc::SonicType::SonicTypeExecuter(parent, npc);
+}

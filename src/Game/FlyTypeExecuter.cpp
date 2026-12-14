@@ -20,7 +20,7 @@ namespace FlyType {
 FlyTypeExecuter::FlyTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc)
     : Executer(parent, npc), m_npc(npc) {
     m_name = "Npc::FlyTypeExecuter";
-    m_player->field_0x21C->m_handler.field_0x0 =
+    m_player->field_0x21C->m_handler =
         CharCommandHandler(boost::bind(&FlyTypeExecuter::fn_801EC308, this, _1));
 }
 

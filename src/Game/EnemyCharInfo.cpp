@@ -66,7 +66,7 @@ void EnemyCharInfo::fn_8019FED0(CharCommand *command) {
 
 void EnemyCharInfo::fn_8019FD64(const CharCommandHandler &handler) {
     field_0x64 = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    field_0x64->m_handler.field_0x0 = handler;
+    field_0x64->m_handler = handler;
 }
 
 bool EnemyCharInfo::fn_80073634() {

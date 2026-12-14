@@ -796,7 +796,7 @@ void ThrowBombImpl::SetupModel(int kind) {
 
 void ThrowBombImpl::CreateCharInfo() {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(0x98));
-    m_charInfo->m_commandUnit->m_handler.field_0x0 =
+    m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ThrowBombImpl::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
     m_charInfo->fn_801DC984("ThrowBomb");
