@@ -594,6 +594,14 @@ Game/PlayerBehaviorAirAttack.cpp:
 	.sdata      start:0x805E40D8 end:0x805E40F0
 	.sdata2     start:0x805F24C8 end:0x805F24E0
 
+Game/SonicMotion.cpp:
+	.text       start:0x8006C090 end:0x8006D14C
+	.ctors      start:0x804A9C90 end:0x804A9C94
+	.rodata     start:0x804AE9B0 end:0x804AEC10
+	.data       start:0x8051FAB0 end:0x8051FC18
+	.sdata      start:0x805E3E50 end:0x805E3E78
+	.sdata2     start:0x805F2338 end:0x805F2358
+
 Game/NpcControlNoControl.cpp:
 	.text       start:0x8006D14C end:0x8006D268
 	.rodata     start:0x804AEC10 end:0x804AEC70
