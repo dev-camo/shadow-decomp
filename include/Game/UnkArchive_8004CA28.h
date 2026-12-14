@@ -25,6 +25,7 @@ struct UnkArchiveEntryOld_8004CA28 {
     /* 0x20 */ u32 words[3];
 };
 CHECK_SIZEOF(UnkArchiveEntryOld_8004CA28, 0x2C);
+
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
 extern "C" {
