@@ -4022,7 +4022,7 @@ config.libs = [
                 ],
             ),
             Object(Matching, "Game/fn_80051AC8.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_800532F8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80422070.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_804220CC.cpp", cflags=cflags_effect),
             # These slices cover USA (GUPE8P) 0x80425170-0x8042631C.

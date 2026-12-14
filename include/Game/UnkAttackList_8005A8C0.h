@@ -10,6 +10,8 @@
  * UnkPtrListNode_80028B30 with a weak_ptr<CharaColliAttack> element). */
 class UnkAttackListNode_800535A4 {
   public:
+    UnkAttackListNode_800535A4() : m_ptr(0), m_prev(0), m_next(0), m_allocated(false) {}
+
     /* Returns a copy of m_value (name inferred; USA (GUPE8P) 0x80054DA0). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> GetValue() const {
         return m_value;
@@ -72,6 +74,54 @@ class UnkAttackListIterator_80054D4C {
     /* 0x0 */ UnkAttackListNode_800535A4 *m_node;
 };
 CHECK_SIZEOF(UnkAttackListIterator_80054D4C, 0x4);
+
+/* Matching workaround: AllocateNode, fn_80053340 and fn_800532F8 are defined inline here rather
+ * than in CharaColliAttack.h so their weak copies land on-demand after Cannon::OnAttackCallback1
+ * (USA (GUPE8P) 0x800532F8, 0x80053340, 0x800535A4), while callers that include only
+ * CharaColliAttack.h call them out of line without emitting extra copies (including this header in
+ * CommonBomb.cpp or BulletGun.cpp changes those objects). Those callers use the inline functions
+ * without their definition (C++03 7.1.2/4), relying on BulletCannon.o's copy, so a port must make
+ * the definitions visible. Revisit if the original header split is recovered. */
+inline void UnkAttackList_8005A8C0::AllocateNode(UnkAttackListNode_800535A4 **out) {
+    UnkAttackListNode_800535A4 *node;
+    UnkNodePool_8005A91C *pool = field_0x0;
+    node = pool->m_free;
+    if (pool->m_used == pool->m_capacity - 1) {
+        node = 0;
+    } else {
+        node->m_next->m_prev = 0;
+        pool->m_used++;
+        pool->m_free = node->m_next;
+        node->m_next = 0;
+    }
+    if (node == 0) {
+        node = new UnkAttackListNode_800535A4();
+        node->m_allocated = true;
+    }
+    *out = node;
+}
+
+inline void UnkAttackList_8005A8C0::fn_80053340(
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack) {
+    UnkAttackListNode_800535A4 *node;
+    AllocateNode(&node);
+    node->m_prev = 0;
+    node->m_value = attack;
+    if (attack.lock().get() != 0) {
+        node->m_ptr = attack.lock().get();
+    } else {
+        node->m_ptr = 0;
+    }
+    node->m_next = field_0x8;
+    field_0x8->m_prev = node;
+    field_0x8 = node;
+    field_0x4++;
+}
+
+inline void SonicteamUSA::System::CharaColli::CharaColliAttack::fn_800532F8(
+    boost::weak_ptr<CharaColliAttack> attack) {
+    field_0x44.fn_80053340(attack);
+}
 
 inline void SonicteamUSA::System::CharaColli::CharaColliAttack::fn_80054C6C(
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> other) {

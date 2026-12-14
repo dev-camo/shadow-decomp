@@ -54,19 +54,19 @@ class UnkSoundManager_80053164 {
 CHECK_SIZEOF(UnkSoundManager_80053164, 0x1C);
 
 /* Matching workaround: explicit class specialization of Singleton<UnkSoundManager_80053164,
- * CreateStatic<UnkSoundManager_80053164> > defined in the header with Instance() defined
- * elsewhere (the accessor's code lies in BulletCannon's part of the original, USA (GUPE8P)
- * 0x80053164; placeholder typedef). Evidence: the original PoleHolder.o and DevilDoom.o .bss
- * sections hold no copies of CreateStatic's statics or destructor record, whereas the generic
- * Singleton template instantiates CreateStatic at parse time, adding 0x40 and 0x28 bytes there
- * (pinned by ...bss.0) and breaking the USA SHA-1. The whole class is specialized because MWCC
- * rejects an explicit specialization of Instance() alone and still instantiates the generic body
- * from a member declaration. Revisit if the original declaration form is recovered. */
+ * CreateStatic<UnkSoundManager_80053164> > defined in the header with Instance() declared inline
+ * and defined in Game/BulletCannon.cpp (USA (GUPE8P) 0x80053164; placeholder typedef). Evidence:
+ * the original PoleHolder.o and DevilDoom.o .bss sections hold no copies of CreateStatic's statics
+ * or destructor record, whereas the generic Singleton template instantiates CreateStatic at parse
+ * time, adding 0x40 and 0x28 bytes there (pinned by ...bss.0) and breaking the USA SHA-1. The
+ * whole class is specialized because MWCC rejects an explicit specialization of Instance() alone
+ * and still instantiates the generic body from a member declaration. Revisit if the original
+ * declaration form is recovered. */
 namespace Sonicteam {
 namespace System {
 template <> class Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> > {
   public:
-    static UnkSoundManager_80053164 *Instance();
+    static inline UnkSoundManager_80053164 *Instance();
 
   private:
     static UnkSoundManager_80053164 *s_instance;

@@ -43,7 +43,7 @@ class UnkResult_80051B58 {
     /* 0x30 */ u32 field_0x30;
     /* 0x34 */ u8 field_0x34;
     /* 0x35 */ u8 field_0x35;
-    /* 0x38 */ u32 field_0x38;
+    /* 0x38 */ s32 field_0x38;
 };
 CHECK_SIZEOF(UnkResult_80051B58, 0x3C);
 

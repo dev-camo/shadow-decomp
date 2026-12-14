@@ -19,10 +19,9 @@ class CharInfo;
 class UnkBulletMotion_80052390 {
   public:
     UnkBulletMotion_80052390();
-    UnkBulletMotion_80052390(const Fn8040Vector3 &position, const Fn8040Vector3 &velocity,
-                             const UnkRotation3 &rotation);
-    UnkBulletMotion_80052390(const UnkBulletMotion_80052390 &other);
-    /* operator= is implicit (USA (GUPE8P) 0x8005246C). */
+    UnkBulletMotion_80052390(const Fn8040Vector3 &pos, const Fn8040Vector3 &vel,
+                             const UnkRotation3 &rot);
+    /* Copy constructor (USA (GUPE8P) 0x80052914) and operator= (0x8005246C) are implicit. */
 
     /* 0x00 */ Fn8040Vector3 position;
     /* 0x0C */ Fn8040Vector3 velocity;
