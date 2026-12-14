@@ -517,6 +517,7 @@ typedef struct RpLight {
 } RpLight;
 CHECK_SIZEOF(RpLight, 0x40);
 
+typedef RpMaterial *(*RpMaterialCallBack)(RpMaterial *material, void *data);
 typedef RpAtomic *(*RpAtomicCallBack)(RpAtomic *atomic, void *data);
 typedef RpLight *(*RpLightCallBack)(RpLight *light, void *data);
 typedef RwCamera *(*RwCameraCallBack)(RwCamera *camera, void *data);
@@ -529,6 +530,7 @@ RwInt32 fn_80458BAC(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor c
                     RwPluginObjectDestructor destructor, RwPluginObjectCopy copy); /* clumps */
 
 /* world objects (inferred) */
+RpWorld *fn_8046066C(RpWorld *world, RpMaterialCallBack fpCallBack, void *pData);
 RpWorld *fn_80462130(RpWorld *world, RwCamera *camera); /* adds a camera */
 RpWorld *fn_80462184(RpWorld *world, RwCamera *camera); /* removes a camera */
 RpWorld *fn_804621B0(const RwCamera *camera);           /* the camera's world */

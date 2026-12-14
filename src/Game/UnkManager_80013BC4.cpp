@@ -3,9 +3,10 @@
  * are in reverse address order because the compiler emits them in reverse definition order.
  *
  * NonMatching: 12/13 non-template functions have identical instructions in all three regions
- * (fn_8004FE88 has a 1-instruction li scheduling diff and a r27/r30 register diff on cur); the 15
- * missing weak template functions and .rodata error strings are std::vector<void *>::reserve /
- * insert, which are declared-only in the project's partial MSL <vector> header. */
+ * (fn_8004FE88 has a 1-instruction li scheduling diff and a r27/r30 register diff on cur). The
+ * remaining mismatch is the std::vector<void *> template instantiations, which differ from the
+ * original's (middle level inlined in the original, reserve/insert bodies missing in the project's
+ * partial MSL <vector> header). */
 #include "Game/UnkManager_80013BC4.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -18,11 +19,6 @@ float lbl_805E39A0 = -1.0f;
 
 static UnkTextureAnimDesc_8004F22C s_pendingDescs[32];
 static int s_pendingDescCount;
-
-extern "C" {
-RpClump *fn_80456C54(RpClump *clump, RpAtomic *(*callback)(RpAtomic *, void *), void *data);
-RpWorld *fn_8046066C(RpWorld *world, RpMaterial *(*callback)(RpMaterial *, void *), void *data);
-}
 
 UnkManager_80013BC4::UnkManager_80013BC4() {
     m_first = NULL;
@@ -69,7 +65,7 @@ UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data) {
     if (data != NULL) {
         UnkTextureAnimData_8004F0A4 *anim = static_cast<UnkTextureAnimData_8004F0A4 *>(data);
         fn_80043D0C(&anim->totalTime, 4);
-        fn_80043D0C(reinterpret_cast<u8 *>(anim) + 0x44, 4);
+        fn_80043D0C(&anim->field_0x44, 4);
         fn_80043D0C(&anim->frameCount, 4);
         int i = 0;
         UnkTextureAnimFrame_8004F0A4 *frames = anim->frames;
@@ -93,12 +89,13 @@ UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data) {
                 fn_80049B60(sizeof(UnkManagerNode_80013BC4), 1, 1));
             cur->next = node;
         }
-        node->data = data;
+        node->data = anim;
         return node;
     }
     return NULL;
 }
 
+/* Calling RemoveNode(manager, node) swaps r30 and r31, so the loop is kept directly here. */
 bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *cur = manager->m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
@@ -138,20 +135,16 @@ extern "C" RpMaterial *fn_8004FC34(RpMaterial *material, void *data) {
     }
     UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
     while (node != NULL) {
-        UnkTextureAnimData_8004F0A4 *anim = static_cast<UnkTextureAnimData_8004F0A4 *>(node->data);
+        UnkTextureAnimData_8004F0A4 *anim = node->data;
         if (strcmp(tex->name, anim->baseName) == 0 && s_pendingDescCount < 31) {
             s_pendingDescs[s_pendingDescCount].material = material;
-            s_pendingDescs[s_pendingDescCount].holder =
-                reinterpret_cast<UnkTextureAnimHolder_8004F22C *>(node);
+            s_pendingDescs[s_pendingDescCount].holder = node;
             s_pendingDescCount++;
         }
         node = node->next;
     }
     return material;
 }
-
-extern "C" UnkHandle_80039ED4 fn_8004F930(UnkManager_80013BC4 *manager, const char *name,
-                                          Task *parent);
 
 extern "C" UnkHandle_80039ED4 fn_8004FB78(UnkManager_80013BC4 *manager, RpWorld *world,
                                           UnkManagerNode_80013BC4 *node, const char *name,
@@ -185,12 +178,10 @@ extern "C" RpAtomic *fn_8004FAA4(RpAtomic *atomic, void *data) {
         }
         UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
         while (node != NULL) {
-            UnkTextureAnimData_8004F0A4 *anim =
-                static_cast<UnkTextureAnimData_8004F0A4 *>(node->data);
+            UnkTextureAnimData_8004F0A4 *anim = node->data;
             if (strcmp(tex->name, anim->baseName) == 0 && s_pendingDescCount < 31) {
                 s_pendingDescs[s_pendingDescCount].material = mat;
-                s_pendingDescs[s_pendingDescCount].holder =
-                    reinterpret_cast<UnkTextureAnimHolder_8004F22C *>(node);
+                s_pendingDescs[s_pendingDescCount].holder = node;
                 s_pendingDescCount++;
             }
             node = node->next;
@@ -214,7 +205,7 @@ extern "C" UnkHandle_80039ED4 fn_8004F9E8(UnkManager_80013BC4 *manager, RpClump 
     return fn_8004F930(manager, name, parent);
 }
 
-extern "C" void fn_8004F99C(UnkManager_80013BC4 *manager, const UnkHandle_80039ED4 &handle) {
+extern "C" void fn_8004F99C(UnkManager_80013BC4 *manager, UnkHandle_80039ED4 handle) {
     (void)manager;
     HandleUser *user = fn_80045A98(handle);
     if (user != NULL) {

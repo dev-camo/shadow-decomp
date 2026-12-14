@@ -384,7 +384,7 @@ Game/UnkManager_80013BC4.cpp:
 	.bss        start:0x80574238 end:0x80574340
 	.sdata      start:0x805E3FC0 end:0x805E3FE0
 	.sbss       start:0x805EE7E8 end:0x805EE7F0
-	.sdata2     start:0x805F2348 end:0x805F2350
+	.sdata2     start:0x805F2348 end:0x805F2358
 
 Game/UnkNodePool_8005A91C.cpp:
 	.text       start:0x800509D4 end:0x80050BF8
