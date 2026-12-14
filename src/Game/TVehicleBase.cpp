@@ -94,8 +94,7 @@ CHECK_SIZEOF(Vehicle::VehicleBaseImpl, 0x2C);
  * first dispatch (see OnCommand). */
 VehicleBaseImpl::VehicleBaseImpl(int type) : m_type(type), field_0x4(0.0f), field_0x8(0.0f) {
     m_unit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    m_unit->m_handler.field_0x0 =
-        CharCommandHandler(boost::bind(&VehicleBaseImpl::OnCommand, this, _1));
+    m_unit->m_handler = CharCommandHandler(boost::bind(&VehicleBaseImpl::OnCommand, this, _1));
 }
 
 /* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<VehicleBaseImpl> out of
