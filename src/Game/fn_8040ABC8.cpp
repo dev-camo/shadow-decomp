@@ -13,12 +13,6 @@
 #include "Game/Heap.h"
 #include "Game/UnkTickSource_8040ABC8.h"
 
-/* Rounds value up to a multiple of the power-of-two alignment (name inferred). The behaviour comes
- * from its code; the parameter types are unverified, since its own unit is not decompiled. It
- * aligns both sizes and addresses, so it takes std::uintptr_t, which is the same unsigned long as
- * u32 here (the symbol is AlignUp__FUlUl). */
-std::uintptr_t AlignUp(std::uintptr_t value, std::uintptr_t alignment);
-
 namespace Sonicteam {
 namespace System {
 
