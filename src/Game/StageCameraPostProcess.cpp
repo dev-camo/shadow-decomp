@@ -19,7 +19,7 @@
 
 extern "C" {
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
-fn_80270950(UnkEntry_8000D0F0 *entry);
+fn_80270950(SonicteamUSA::System::Camera::CameraManagerUnit *entry);
 }
 
 namespace {

@@ -976,6 +976,7 @@ config.libs = [
                 "Game/CameraFactory.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
+            Object(NonMatching, "Game/CameraManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),

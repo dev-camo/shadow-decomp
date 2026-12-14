@@ -17,7 +17,7 @@
 namespace {
 
 inline void DisableManagerEntry(UnkManager_80009548 *manager, int index) {
-    fn_8000D0F0(manager, index)->field_0x0[0] = 0;
+    fn_8000D0F0(manager, index)->field_0x0 = 0;
 }
 
 } // namespace

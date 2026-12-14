@@ -62,6 +62,14 @@ Game/CameraFactory.cpp:
 	.sdata      start:0x805E3498 end:0x805E34A8
 	.sdata2     start:0x805F1748 end:0x805F1758
 
+Game/CameraManager.cpp:
+	.text       start:0x8000D094 end:0x8000E88C
+	.rodata     start:0x804AA308 end:0x804AA590
+	.data       start:0x8051C530 end:0x8051C598
+	.bss        start:0x8056EE50 end:0x8056EEC8
+	.sdata      start:0x805E34A8 end:0x805E34E0
+	.sbss       start:0x805EDFB0 end:0x805EDFBC
+
 Game/CameraMode.cpp:
 	.text       start:0x8000E88C end:0x8000EC28
 	.rodata     start:0x804AA590 end:0x804AA5C0

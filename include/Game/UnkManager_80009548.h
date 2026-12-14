@@ -5,6 +5,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
+#include <vector>
 
 struct UnkPoint_80272EDC;
 
@@ -12,16 +13,15 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraFactory;
+class CameraManagerUnit;
+class CameraShake;
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The object that fn_80009548 returns: a static 0x14-byte object (at 0x8056EE14 in the USA
- * release) that the function constructs and registers for destruction on first use. Its class and
- * the original function names are unknown.
- * Recovered view: only the factory pointer at 0x0 is mapped; the remaining bytes at 0x4..0x14
- * (the entry vector described on fn_8000D170/fn_8000D1E0 below, passed to fn_8000DD4C by the
- * constructor at USA (GUPE8P) 0x8000DC88) are left as raw bytes here. */
+/* The object that fn_80009548 returns: a static object (at 0x8056EE14 in the USA release) that
+ * the function constructs and registers for destruction on first use. Its class and the original
+ * function names are unknown. */
 class UnkManager_80009548 {
   public:
     UnkManager_80009548();
@@ -31,10 +31,12 @@ class UnkManager_80009548 {
      * and SonicteamUSA::System::Camera::CameraRequest's constructor and fn_8000EC44 create their
      * adjusters with it (USA (GUPE8P) 0x8000ED90, 0x8000ECAC). */
     /* 0x00 */ SonicteamUSA::System::Camera::CameraFactory *field_0x0;
-    /* 0x04 */ u8 field_0x4[0x14 - 0x4];
+    /* 0x04 */ std::vector<boost::shared_ptr<SonicteamUSA::System::Camera::CameraManagerUnit> >
+        m_units;
 };
 CHECK_OFFSETOF(UnkManager_80009548, field_0x0, 0x0);
-CHECK_SIZEOF(UnkManager_80009548, 0x14);
+CHECK_OFFSETOF(UnkManager_80009548, m_units, 0x4);
+CHECK_SIZEOF(UnkManager_80009548, 0x10);
 
 namespace PJSCamera {
 class PJSCameraFactory;
@@ -58,8 +60,25 @@ CHECK_SIZEOF(UnkEntryPart_801CFA4C, 0x4C);
  * fn_800101F8 return), the matrices at 0x3C and 0x6C, the pointer at 0xF4 and the member at 0xF8
  * are mapped here. The mapped members end at 0x144 (0xF8 + 0x4C), the size that fn_8000D1E0
  * allocates for each entry (USA (GUPE8P) 0x8000D208). */
-struct UnkEntry_8000D0F0 {
-    /* 0x00 */ u8 field_0x0[0x8];
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+
+/* SonicteamUSA::System::Camera::CameraManagerUnit (class name from RTTI). Its constructor
+ * (USA (GUPE8P) 0x8026FCFC) and destructor (USA (GUPE8P) 0x8026F94C) live in the unsplit camera
+ * unit file. */
+class CameraManagerUnit {
+  public:
+    CameraManagerUnit(int index);
+    ~CameraManagerUnit();
+    void fn_80270618(float dt);
+    boost::shared_ptr<CameraMode> fn_802709D8();
+
+    /* Cleared to 0 by the constructor, set to 1 by fn_8000D270, and tested by fn_8000D170. */
+    /* 0x00 */ u8 field_0x0;
+    /* 0x01 */ u8 field_0x1[0x4 - 0x1];
+    /* Index stored by the constructor (USA (GUPE8P) 0x8026FCFC). */
+    /* 0x04 */ s32 field_0x4;
     /* The record that fn_80009370 returns and fn_80109B80 passes to fn_8000A610. */
     /* 0x08 */ UnkCameraModePoints_8000AA70 field_0x8;
     /* The matrix that fn_8000F654 transforms positions with before projecting them (fn_8000F808
@@ -68,7 +87,8 @@ struct UnkEntry_8000D0F0 {
     /* 0x6C */ Fn8040Matrix34 field_0x6C;
     /* Passed to fn_8000A3BC by fn_80093F74. */
     /* 0x9C */ UnkCameraModePoints_8000AA70 field_0x9C;
-    /* 0xD0 */ u8 field_0xD0[0xF4 - 0xD0];
+    /* 0xD0 */ u8 field_0xD0[0xEC - 0xD0];
+    /* 0xEC */ boost::shared_ptr<CameraShake> m_shake;
     /* Read by fn_801C0B98. The class is inferred from PJSCamera::CameraModeGeneral, which copies
      * the object into a PJSCameraTargetInfo member with that class's assignment (USA (GUPE8P)
      * 0x801C4198, called at 0x801C4364); PJSCameraTargetInfo::UnkSlot1 uses the same
@@ -77,13 +97,18 @@ struct UnkEntry_8000D0F0 {
     /* fn_801CFA4C returns its address. */
     /* 0xF8 */ UnkEntryPart_801CFA4C field_0xF8;
 };
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x8, 0x8);
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x3C, 0x3C);
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x6C, 0x6C);
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0x9C, 0x9C);
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF4, 0xF4);
-CHECK_OFFSETOF(UnkEntry_8000D0F0, field_0xF8, 0xF8);
-CHECK_SIZEOF(UnkEntry_8000D0F0, 0x144);
+CHECK_OFFSETOF(CameraManagerUnit, field_0x8, 0x8);
+CHECK_OFFSETOF(CameraManagerUnit, field_0x3C, 0x3C);
+CHECK_OFFSETOF(CameraManagerUnit, field_0x6C, 0x6C);
+CHECK_OFFSETOF(CameraManagerUnit, field_0x9C, 0x9C);
+CHECK_OFFSETOF(CameraManagerUnit, m_shake, 0xEC);
+CHECK_OFFSETOF(CameraManagerUnit, field_0xF4, 0xF4);
+CHECK_OFFSETOF(CameraManagerUnit, field_0xF8, 0xF8);
+CHECK_SIZEOF(CameraManagerUnit, 0x144);
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 extern "C" {
 /* Returns the object, constructing it on first use. */
@@ -126,7 +151,8 @@ UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
 Fn8040Vector3 *fn_80010244(UnkManager_80009548 *manager, int index);
 /* Looks up the entry with the given index (behaviour inferred from its callers: fn_80010244 and
  * fn_800101F8 return the addresses of the record's points, 0x8 and 0x14 bytes into the entry). */
-boost::shared_ptr<UnkEntry_8000D0F0> fn_8000D0F0(UnkManager_80009548 *manager, int index);
+boost::shared_ptr<SonicteamUSA::System::Camera::CameraManagerUnit>
+fn_8000D0F0(UnkManager_80009548 *manager, int index);
 /* Returns angles whose x and y come from the direction of the difference of the record's start and
  * end points, and whose z is its float at 0x18, copied unchanged (behaviour inferred from its body).
  * The record type is inferred: the function reads exactly those three members, and every caller
@@ -193,7 +219,7 @@ UnkPoint_80272EDC fn_8000F4A0(const Fn8040Vector2 &position, int screen);
 inline Fn8040Matrix34 *GetEntryMatrix(UnkManager_80009548 *manager, int index) {
     /* The original returns the address after the temporary is destroyed, so it relies on the
      * manager holding another reference to the entry. */
-    UnkEntry_8000D0F0 *entry = fn_8000D0F0(manager, index).get();
+    SonicteamUSA::System::Camera::CameraManagerUnit *entry = fn_8000D0F0(manager, index).get();
 
     return &entry->field_0x6C;
 }

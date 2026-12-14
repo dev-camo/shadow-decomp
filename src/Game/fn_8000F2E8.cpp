@@ -21,7 +21,7 @@ int fn_8000F850(const UnkRect_80272E94 *rect) {
 }
 
 Fn8040Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index) {
-    UnkEntry_8000D0F0 *entry = fn_8000D0F0(manager, index).get();
+    SonicteamUSA::System::Camera::CameraManagerUnit *entry = fn_8000D0F0(manager, index).get();
 
     return &entry->field_0x3C;
 }
