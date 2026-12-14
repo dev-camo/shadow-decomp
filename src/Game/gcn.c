@@ -206,9 +206,9 @@ void *fn_800513E0(const RwChar *name, const RwChar *access) {
     return fn_8047A178(name, access);
 }
 
-/* Draws str at character-cell coordinates (col, row). Flag bits: 1/2 add a 5-column inset on
- * the left/right, 4/8 add a 2- or 5-row inset at the top/bottom, and an axis with no flag
- * (flags 0, 1, 2 vertically; 0, 4, 8 horizontally) is centred. */
+/* Draws str at character-cell coordinates (col, row), scaled to pixels in place. Flag bits: 1/2
+ * add a 5-column inset on the left/right, 4/8 add a 2- or 5-row inset at the top/bottom, and an
+ * axis with no flag (flags 0, 1, 2 vertically; 0, 4, 8 horizontally) is centred. */
 void fn_80051400(RtCharset *charset, const RwChar *str, int col, int row, int flags) {
     RtCharsetDesc desc;
     u32 width = ((RwCamera *)lbl_805F15B4->curCamera)->frameBuffer->width;
