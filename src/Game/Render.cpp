@@ -33,6 +33,9 @@ Render::Render(Task *owner, void (*callback)()) {
     field_0x10 = callback;
 }
 
+/* The game's linked copy of UnkSphere_80021C04::UnkSphere_80021C04() sits here at USA 0x8004E6CC
+ * (kept here rather than inline in the header to avoid emitting extra weak copies in other
+ * callers). */
 UnkSphere_80021C04::UnkSphere_80021C04() {}
 
 Render::Render(Task *parent, Task *owner, void (*callback)()) {
@@ -41,8 +44,10 @@ Render::Render(Task *parent, Task *owner, void (*callback)()) {
     field_0x24 = new RenderUnit(parent, this);
 }
 
-/* Matching workaround: auto_inline on prevents boost::checked_delete<Render> from being inlined
- * into boost::checked_deleter<Render>::operator(), matching the original out-of-line chain. */
+/* Matching workaround: auto_inline on prevents boost::checked_delete<Render> (USA 0x8004E1F4)
+ * from being inlined into boost::checked_deleter<Render>::operator() (USA 0x8004E1D0), keeping
+ * the original out-of-line call chain into ~Render (USA 0x8004E4B0). Revisit if a cleaner inline
+ * trigger is found. */
 #pragma auto_inline on
 Render::~Render() {
     if (field_0x24 != 0) {
