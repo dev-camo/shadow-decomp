@@ -74,19 +74,19 @@ class UnkNpcHandImpl_80071508 {
 CHECK_SIZEOF(UnkNpcHandImpl_80071508::HandPair, 0xC);
 CHECK_SIZEOF(UnkNpcHandImpl_80071508, 0x18);
 
-/* Matching workaround: auto_inline around this destructor. The original keeps
+/* Copies share the clumps, and destroying any copy removes them from their world when active.
+ * Matching workaround: auto_inline around this destructor. The original keeps
  * std::allocator<UnkNpcHandImpl_80071508::HandPair>::destroy out of line (USA (GUPE8P) 0x800717E8,
  * called from __vector_obj_imp::erase and __vector_obj_imp::clear) and emits this destructor at
  * its definition; with GC/2.7 -inline noauto that needs auto_inline here: without it, destroy is
  * expanded into erase and clear, which also pulls __data() into erase (measured). A tooling
  * constraint, not a claim about the original source; revisit if the file's original inline flags
  * are found. */
-#pragma push
 #pragma auto_inline on
 UnkNpcHandImpl_80071508::HandPair::~HandPair() {
     Hide();
 }
-#pragma pop
+#pragma auto_inline reset
 
 void UnkNpcHandImpl_80071508::HandPair::Show() {
     if (!active) {
@@ -112,12 +112,11 @@ UnkNpcHandImpl_80071508::UnkNpcHandImpl_80071508(const boost::shared_ptr<Npc> &o
  * GC/2.7 -inline noauto that needs auto_inline here: without it, checked_delete is expanded into
  * ~scoped_ptr and has no out-of-line copy (measured). A tooling constraint, not a claim about the
  * original source; revisit if the file's original inline flags are found. */
-#pragma push
 #pragma auto_inline on
 UnkNpcHandImpl_80071508::~UnkNpcHandImpl_80071508() {
     Clear();
 }
-#pragma pop
+#pragma auto_inline reset
 
 void UnkNpcHandImpl_80071508::Update() {
     UpdateTransform();
