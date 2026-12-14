@@ -15,14 +15,13 @@ namespace Npc {
 
 class Npc;
 
-/* Player::Npc::NpcHand (class name from RTTI, base Task): a task that loads and updates models
- * for an NPC's motion (purpose inferred from the class name and the model loads); motion tasks
- * such as Espio's create it under themselves. Its functions (USA (GUPE8P) 0x80070C40-0x80070E58)
- * are not in a split unit yet, so only what the motion files use is declared, with method names
- * keeping the USA addresses. The vtable (0x8051FD84) holds the destructor and Update; its fifth
- * word is zero (padding or an unknown entry). The methods other than the constructor and
- * destructor forward to the object at 0x28 without checking it: the constructor stores a null
- * pointer there when that object's allocation fails, so they require a successful allocation. */
+/* Player::Npc::NpcHand (class name from RTTI, base Task): a task that loads and updates pairs of
+ * hand clumps for an NPC's motion (defined in Game/NpcHand.cpp; purpose inferred from the class
+ * name and the model loads); motion tasks such as Espio's create it under themselves. The vtable
+ * (USA (GUPE8P) 0x8051FD84) holds the destructor and Update. The methods other than the
+ * constructor and destructor forward to the object at 0x28 without checking it: the constructor
+ * stores a null pointer there when that object's allocation fails, so they require a successful
+ * allocation. */
 class NpcHand : public Task {
   public:
     /* Stores the task name "NpcHand" and creates the object at 0x28 for owner (0x80070DF0). */
@@ -30,8 +29,11 @@ class NpcHand : public Task {
     virtual ~NpcHand();
     virtual void Update(float dt);
 
-    /* Called by the motion's UnkSlot14 and UnkSlot13 (behaviour not traced). */
+    /* Removes the current pair's clumps from their RenderWare world if attached (called by the
+     * motion's UnkSlot14). Requires at least one loaded pair and a valid current index. */
     void fn_80070C40();
+    /* Attaches the current pair's clumps to their RenderWare world if not already attached (called
+     * by the motion's UnkSlot13). Requires at least one loaded pair and a valid current index. */
     void fn_80070C64();
     /* Loads the models: for each of the count pairs of ids, looks both up with resourceKey through
      * UnkResourceManager_800122D4::GetData and passes each result straight to fn_80038198 with
