@@ -1145,6 +1145,17 @@ config.libs = [
                 extra_cflags=["-inline auto"],
             ),
             Object(Matching, "Game/CharaColliBase.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining for this unit, as for Game/fn_80048E90.cpp.
+            # The original expands fn_80037D80, which other files call, into the stream read
+            # callback (USA (GUPE8P) 0x80037FC8..0x80038004, where its loop bound 3 / 4 is 0) while
+            # fn_80037BB0 keeps its calls; with -inline noauto fn_80037D80 stays a call. Revisit if
+            # the original flags of this file are found.
+            Object(
+                NonMatching,
+                "Game/fn_800379DC.cpp",
+                cflags=cflags_guarded,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/fn_80039528.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80039B94.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),

@@ -20,8 +20,9 @@ extern "C" void fn_80037B84(RpClump *clump, const RwRGBA *color);
 /* Sets every delta morph target weight of each atomic of clump to value, clamped to 0..1; does
  * nothing when clump is null (behaviour inferred: it passes the clamped value to fn_80037AB4,
  * which stores it in each weight that fn_804442E4 returns for the atomic). The MORPHDOOR gadget
- * passes its morph time fraction. */
-extern "C" void fn_800379E8(RpClump *clump, float value);
+ * passes its morph time fraction. value is a double: the function rounds it to single precision
+ * before it compares it (frsp at USA (GUPE8P) 0x800379F0). */
+extern "C" void fn_800379E8(RpClump *clump, double value);
 
 /* Clears the lighting flag (0x20, rpGEOMETRYLIGHT) of the geometry of each atomic of clump
  * (behaviour inferred from its atomic callback at 0x80038B44). */
@@ -32,11 +33,11 @@ extern "C" void fn_80038B18(RpClump *clump);
 extern "C" void fn_800389F8(RpClump *clump, int value);
 
 /* Registers the game's 0x20-byte plugin (ID 0x1FF) with fn_80458B6C and its stream callbacks
- * with fn_80458BEC, keeping the plugin's offset in lbl_805E3738. Returns 1 when the stream
- * registration returns that offset and 0 otherwise, also when the first registration fails
- * (behaviour from its body; the result is a RenderWare boolean, declared int here so that this
- * header needs no RenderWare header). Game/fn_80048E90.cpp calls it with the plugin attach
- * functions. */
+ * with fn_80458BEC, keeping the plugin's offset for the accessors of Game/fn_800379DC.cpp.
+ * Returns 1 when the stream registration returns that offset and 0 otherwise, also when the
+ * first registration fails (behaviour from its body; the result is a RenderWare boolean, declared
+ * int here so that this header needs no RenderWare header). Game/fn_80048E90.cpp calls it with
+ * the plugin attach functions. */
 extern "C" int fn_80037E0C(void);
 
 #endif

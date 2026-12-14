@@ -265,6 +265,12 @@ Game/CharaColliBase.cpp:
 	.data       start:0x8051D490 end:0x8051D518
 	.sdata      start:0x805E3D50 end:0x805E3D58
 
+Game/fn_800379DC.cpp:
+	.text       start:0x80037A04 end:0x80038148
+	.sdata      start:0x805E3D58 end:0x805E3D60
+	.sdata2     start:0x805F20A0 end:0x805F20A8
+	.sbss2      start:0x805FBB10 end:0x805FBB18
+
 Game/fn_80039528.cpp:
 	.text       start:0x80039550 end:0x800396F8
 	.sbss       start:0x805EE6E8 end:0x805EE6F0
