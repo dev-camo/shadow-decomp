@@ -56,8 +56,7 @@ void TBlockManage::fn_8003ACA8(const Fn8040Vector3 *position) {
 bool TBlockManage::fn_8003AC4C(const char *path) {
     fn_8003AB08();
     if (path != NULL) {
-        return fn_8003AB68(
-            static_cast<UnkBlockFile_8003AB68 *>(fn_800371D8()->Load(path, NULL)));
+        return fn_8003AB68(static_cast<UnkBlockFile_8003AB68 *>(fn_800371D8()->Load(path, NULL)));
     }
     return true;
 }
