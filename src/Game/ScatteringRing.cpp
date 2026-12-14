@@ -254,8 +254,8 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
     RwSphere sphere;
 
     sphere.radius = lbl_805F3CB0;
-    fn_80048390(UnkRenderManagerSingleton_800289B0::Instance(), 5);
-    UnkRenderManagerSingleton_800289B0::Instance()->ApplyIndex();
+    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(5);
+    UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
 
     if (m_param.clump != 0) {
         sphere.center.x = m_param.position.x;
@@ -271,7 +271,7 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
         }
     }
 
-    fn_80047780(UnkRenderManagerSingleton_800289B0::Instance());
+    UnkRenderManagerSingleton_800289B0::Instance()->RestoreDefaultEntry();
 }
 
 void ScatteringRing::OnCommand(CharCommand &command) {

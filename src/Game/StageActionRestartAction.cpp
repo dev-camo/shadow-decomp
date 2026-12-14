@@ -27,7 +27,6 @@
 #include "boost/weak_ptr.hpp"
 
 extern "C" {
-void fn_8004851C(UnkRenderManager_800289B0 *manager);
 void fn_80074CA8(UnkManager_8006F754 *manager);
 void fn_800CB798(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager);
@@ -102,7 +101,7 @@ void RestartAction::fn_8017458C() {
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A2520();
-            fn_8004851C(UnkRenderManagerSingleton_800289B0::Instance());
+            UnkRenderManagerSingleton_800289B0::Instance()->ClearSlots();
             fn_800A8DFC(fn_80074194());
             const UnkRecord_80176C3C *record =
                 fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);

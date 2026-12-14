@@ -1179,6 +1179,17 @@ config.libs = [
             Object(Matching, "Game/UnkHandleTable_80045E58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80045F9C.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/LandManager.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining for this unit. The original expands
+            # SelectEntry in RestoreDefaultEntry (USA (GUPE8P) 0x80047780) and ClearSlots in
+            # CreateLights (0x8004854C), while other files call both, so they are not inline
+            # functions; with -inline noauto they stay calls. It also expands LoadLightFile into
+            # LoadStageLights, which the original calls (the comment there says why). Revisit if
+            # the original flags of this file are found.
+            Object(
+                NonMatching,
+                "Game/UnkRenderManager_800289B0.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

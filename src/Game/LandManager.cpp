@@ -255,10 +255,10 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
         RwUInt32 worldFlags = world->flags;
         if (flags & 0x1) {
             world->flags = worldFlags | rpWORLDNORMALS | rpWORLDLIGHT;
-            fn_80047DFC(UnkRenderManagerSingleton_800289B0::Instance(), world);
+            UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
         } else {
             world->flags = worldFlags & ~(rpWORLDNORMALS | rpWORLDLIGHT);
-            fn_80047DFC(UnkRenderManagerSingleton_800289B0::Instance(), NULL);
+            UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(NULL);
         }
     }
     if (flags & 0x40) {

@@ -26,7 +26,7 @@ class LightColliMasterTask : public Task {
         m_name = s_name;
     }
     /* For every character with a current light, passes the character's default light number to
-     * the render manager's fn_80047DD4 with slot 0; then clears the manager's task pointer, its
+     * the render manager's SetSlotEntry with slot 0; then clears the manager's task pointer, its
      * three maps and its list of gadgets. */
     virtual ~LightColliMasterTask();
     /* See the comment at the definition. */

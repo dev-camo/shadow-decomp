@@ -452,8 +452,8 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     RwSphere sphere;
 
     sphere.radius = 5.0f;
-    fn_80048390(UnkRenderManagerSingleton_800289B0::Instance(), 5);
-    UnkRenderManagerSingleton_800289B0::Instance()->ApplyIndex();
+    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(5);
+    UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
 
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_flags.Test(1)) {
@@ -479,7 +479,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
         }
     }
 
-    fn_80047780(UnkRenderManagerSingleton_800289B0::Instance());
+    UnkRenderManagerSingleton_800289B0::Instance()->RestoreDefaultEntry();
 }
 
 /* A VacuumCommand (id 0x14) or a UseCommand (id 0xD) whose weak pointer (m_target, field_0x1C)
