@@ -604,6 +604,14 @@ Game/NpcControlRestartFollow.cpp:
 	.sbss       start:0x805EF398 end:0x805EF3A8
 	.sdata2     start:0x805F33F8 end:0x805F3410
 
+Game/NpcHand.cpp:
+	.text       start:0x80070D68 end:0x80072158
+	.rodata     start:0x804B0028 end:0x804B00A0
+	.data       start:0x80520E98 end:0x80520EB8
+	.sdata      start:0x805E4FF8 end:0x805E5010
+	.sbss       start:0x805EF3B8 end:0x805EF3C0
+	.sdata2     start:0x805F3490 end:0x805F34B0
+
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800763FC end:0x80076E30
 	.ctors      start:0x804AACF4 end:0x804AACF8
