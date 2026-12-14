@@ -36,8 +36,8 @@ template <class T> struct UnkPtrListNode_80028B30 {
     UnkPtrListNode_80028B30 &operator=(const UnkPtrListNode_80028B30 &);
 };
 
-/* The element type of the pool's own nodes is not known; its code (the constructor 0x8004E920 and
- * the functions around it) is not recovered. */
+/* The element type of the pool's own nodes is not known; the pool's constructor (USA (GUPE8P)
+ * 0x8004E920) and destructor (0x8004E870) live in Game/UnkPtrListPool_80028B30.cpp. */
 class UnkPoolElement_80028B30;
 typedef UnkPtrListNode_80028B30<UnkPoolElement_80028B30> UnkPoolNode_80028B30;
 CHECK_SIZEOF(UnkPoolNode_80028B30, 0x18);
@@ -49,8 +49,9 @@ CHECK_SIZEOF(UnkPoolNode_80028B30, 0x18);
  * with the list's element type: the layout does not depend on it. */
 struct UnkPtrListPool_80028B30 {
     /* Allocates an array of capacity nodes and links them into the free list (USA (GUPE8P)
-     * 0x8004E920). The default argument is inferred: the singleton's creating function constructs
-     * its static pool with 0x200 nodes, and a function-local static object takes no arguments. */
+     * 0x8004E920). Contract: requires capacity >= 1; hangs in an infinite loop if allocation
+     * fails. The default argument is inferred: the singleton's creating function constructs its
+     * static pool with 0x200 nodes, and a function-local static object takes no arguments. */
     UnkPtrListPool_80028B30(s32 capacity = 0x200);
     /* Destroys the node array (USA (GUPE8P) 0x8004E870). */
     ~UnkPtrListPool_80028B30();

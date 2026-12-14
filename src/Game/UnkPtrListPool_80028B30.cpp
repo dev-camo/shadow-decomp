@@ -14,6 +14,7 @@ UnkPtrListPool_80028B30::UnkPtrListPool_80028B30(s32 capacity) {
 
     UnkPoolNode_80028B30 *node = m_free;
     for (s32 i = 0; i < capacity; i++, node++) {
+        /* Original resets each freshly default-constructed node's shared_ptr. */
         node->m_value.reset();
         if (i == 0) {
             node->m_prev = 0;
