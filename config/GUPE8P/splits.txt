@@ -320,6 +320,9 @@ Game/fn_8004962C.cpp:
 Game/fn_8004EDAC.cpp:
 	.text       start:0x8004EDAC end:0x8004EE88
 
+Game/UnkPtrListPool_80028B30.cpp:
+	.text       start:0x8004E870 end:0x8004EA3C
+
 Game/Task.cpp:
 	.text       start:0x8004EED4 end:0x8004F0A4
 	.data       start:0x8051D648 end:0x8051D658
