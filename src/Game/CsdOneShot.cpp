@@ -35,12 +35,12 @@ class CsdOneShot : public Task {
      * dispatch once teardown starts or after the task is destroyed.
      *
      * Async-load ordering and rejection: StartLoad() fills a file-scope UnkFileRequest_80045044
-     * with raw `this` in userData and calls fn_80045044 before setting m_state = 2 and calling
-     * fn_8025D1C4 (requires TCsdSystem::Instance() and fn_800371D8() non-null).
-     * fn_80045044 copies the request into its queue, so the shared request must stay undisturbed
+     * with raw `this` in userData and calls the file manager's LoadAsync before setting m_state = 2
+     * and calling fn_8025D1C4 (requires TCsdSystem::Instance() and fn_800371D8() non-null).
+     * LoadAsync copies the request into its queue, so the shared request must stay undisturbed
      * through that copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise
      * m_state = 2 and fn_8025D1C4 would overwrite the callback's state and unregister), and the
-     * task must remain live until OnLoadComplete returns. If fn_80045044 rejects the request,
+     * task must remain live until OnLoadComplete returns. If LoadAsync rejects the request,
      * StartLoad() still sets m_state = 2 and attempts registration (unlike a delivered buffer that
      * fails TPjsCsd::fn_8003E750, which enters state 4, frees request->data, and unregisters). */
     CsdOneShot(Task *parent, const char *fileName, const char *sceneName, const char *motionName);
@@ -81,7 +81,7 @@ static UnkFileRequest_80045044 s_fileRequest; /* name inferred; USA 0x80585898 *
 CsdOneShot *fn_8035367C(const char *file, const char *scene, const char *motion) {
     const char *path = TCsdSystem::Instance()->fn_800423B8(file, 0);
     UnkFileManager_800371D8 *mgr = fn_800371D8();
-    if (mgr->field_0x4(path)) {
+    if (mgr->m_exists(path)) {
         return new CsdOneShot(fn_801EB304(fn_8001C4F8(), 3), file, scene, motion);
     }
     return 0;
@@ -130,7 +130,7 @@ void CsdOneShot::StartLoad() {
     s_fileRequest.field_0x8 = 0;
     s_fileRequest.userData = this;
     s_fileRequest.callback = OnLoadComplete;
-    fn_80045044(fn_800371D8(), &s_fileRequest, 1);
+    fn_800371D8()->LoadAsync(&s_fileRequest, 1);
     m_state = 2;
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "CsdOneShot");
 }

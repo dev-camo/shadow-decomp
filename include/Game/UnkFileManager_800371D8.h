@@ -4,22 +4,56 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The object that fn_800371D8 returns (placeholder class name; the original class is unknown): a
- * static object (at 0x805EE0C8 in the USA release, GUPE8P) that the function constructs
- * (fn_80045290) on the first call, registering its destructor (fn_80045254), and caches in a
- * static pointer. Only the word at 0x4 is mapped. */
+class Task;
+struct RtFile;
+struct RwStream;
+struct UnkDirEntry_80044EAC;
+struct UnkFileRequest_80045044;
+
+/* The object that fn_800371D8 returns (placeholder class name; the original class has no RTTI): a
+ * static object (at 0x805EE0C8 in the USA release, GUPE8P) that the function constructs on the
+ * first call, registering its destructor, and caches in a static pointer. Its functions are in
+ * Game/UnkFileManager_800371D8.cpp; their names and the member names are inferred from the code. */
 class UnkFileManager_800371D8 {
   public:
-    /* fn_80045290 (installs the function at 0x4, the store at 0x80045298 in the USA release) and
-     * fn_80045254; fn_800371D8 constructs the static object and registers the destructor. */
+    /* Installs Exists as the existence check. It leaves m_parent unset; Init sets it. */
     UnkFileManager_800371D8();
     ~UnkFileManager_800371D8();
 
-    /* 0x0 */ u8 field_0x0[0x4];
-    /* The constructor stores fn_80044E80 here, which returns whether fn_8047A67C returns non-zero
-     * for the path (the parameter and result types are inferred). TGiPause calls it with the copy
-     * that fn_80051810 makes of a texture dictionary's path before it reads the file. */
-    /* 0x4 */ bool (*field_0x4)(const char *path);
+    /* Returns the size of the file at path (the low word of its 64-bit length), or 0 when it
+     * cannot be opened. */
+    u32 GetFileSize(const char *path);
+    /* Whether a file exists at path; the constructor stores this function in m_exists. */
+    static bool Exists(const char *path);
+    /* Lists the DVD directory dirPath: allocates an array of UnkDirEntry_80044EAC records with
+     * fn_80049B90, stores it in *outEntries and returns the number of entries. When filter is not
+     * null, only names that contain it are listed. When the directory cannot be opened,
+     * *outEntries is null and the result is 0. The caller frees a non-null *outEntries with
+     * fn_80049B34. At most s_maxDirEntries entries fit; the code does not check the count. */
+    int ReadDirectory(UnkDirEntry_80044EAC **outEntries, const char *dirPath, const char *filter);
+    /* Opens a RenderWare stream that reads the file at path, after fn_80051810 has made the
+     * path's full form. */
+    RwStream *OpenStream(const char *path);
+    /* Queues request for the background reader in queue 0, 1 or 2 (0 is read first) when
+     * m_exists accepts its path. Returns whether it was queued; the queue keeps its own copy of
+     * the request and of the path. */
+    bool LoadAsync(UnkFileRequest_80045044 *request, int queue);
+    /* Reads the whole file at path into a buffer from fn_80049B90 and returns it, or null when the
+     * file cannot be opened. When size is not null it receives the number of bytes read; it is
+     * left unchanged when the file cannot be opened. */
+    void *Load(const char *path, u32 *size);
+    /* Reads file into *buffer, allocating a buffer of the file's length first when *buffer is
+     * null, and returns the number of bytes read. With a chunkSize other than 0 it reads in chunks
+     * of that size and counts the last chunk rounded up to 32 bytes. bufferSize is not used.
+     * Returns 0 when file is null. */
+    u32 Read(RtFile *file, void **buffer, u32 bufferSize, int chunkSize);
+    /* Stores the parent task for the reader tasks and creates the TBGReadManager task. */
+    void Init(Task *parent);
+
+    /* 0x0 */ Task *m_parent; /* the parent of TBGReadManager and TFileControlAsycManager */
+    /* The existence check that LoadAsync and the callers apply to a path before they read it
+     * (Exists, from the constructor). */
+    /* 0x4 */ bool (*m_exists)(const char *path);
 
   private:
     /* The native copy contract is unknown, so copying and assignment are declared private and
@@ -30,10 +64,12 @@ class UnkFileManager_800371D8 {
 /* The static object is 8 bytes (0x805EE0C8-0x805EE0D0 in the USA release). */
 CHECK_SIZEOF(UnkFileManager_800371D8, 0x8);
 
-/* A request for fn_80045044 (placeholder name; member names inferred). fn_800454F8, which
- * fn_80045044 calls, copies its six words into a queue entry (USA (GUPE8P) 0x80045574-0x800455A4).
- * The fog loader in Game/fn_8016A108.cpp sets path, userData and callback and clears the words at
- * 0x4 and 0x8. The original leaves the word at 0x14 unset. Portable builds clear it. The callback
+/* A request for LoadAsync (placeholder name; member names inferred). The queue entry and the
+ * reading thread copy its six words. The fog loader in Game/fn_8016A108.cpp sets path, userData
+ * and callback and clears the words at 0x4 and 0x8. The original leaves the word at 0x14 unset.
+ * Portable builds clear it. When data is null, the reader allocates a buffer of the file's length
+ * rounded up to 32 bytes and stores its size in the word at 0x8; after the read that word holds
+ * the number of bytes read. The callback runs on the task thread, after the file is closed, and
  * reads the file's data from data and the object from userData. */
 struct UnkFileRequest_80045044 {
     /* 0x00 */ const char *path;
@@ -45,10 +81,9 @@ struct UnkFileRequest_80045044 {
 };
 CHECK_SIZEOF(UnkFileRequest_80045044, 0x18);
 
-/* Directory entry record populated by fn_80044EAC (placeholder name; member names inferred).
- * fn_80044EAC allocates an array of these records via fn_80049B90 (caller frees with fn_80049B34),
- * copying each DVDDirEntry name into name, setting flags to 1 (size -1) for subdirectories or 2
- * for regular files. */
+/* Directory entry record that ReadDirectory fills (placeholder name; member names inferred):
+ * flags is 1 for a subdirectory, whose size is -1, and 2 for a file, whose size is its length or
+ * -1 when it cannot be opened. */
 struct UnkDirEntry_80044EAC {
     /* 0x000 */ char name[0x100];
     /* 0x100 */ s32 size;
@@ -64,17 +99,6 @@ extern UnkFileManager_800371D8 *lbl_805EDFC4;
 
 extern "C" {
 UnkFileManager_800371D8 *fn_800371D8(void);
-/* Enumerates DVD directory dirPath (optionally filtering names by strstr(name, filter) when
- * filter is non-null), allocating an array of UnkDirEntry_80044EAC records with fn_80049B90,
- * storing the array pointer in *outEntries (or null on DVDOpenDir failure), and returning the
- * entry count. Caller releases a non-null *outEntries with fn_80049B34. Does not read manager. */
-int fn_80044EAC(UnkFileManager_800371D8 *manager, UnkDirEntry_80044EAC **outEntries,
-                const char *dirPath, const char *filter);
-/* Opens the file at path with fn_800513E0 (mode "rb"), reads it into a buffer allocated with
- * fn_80049B90 and returns the buffer; when size is not null it also stores the file's size (the
- * word at 0x4 of the file record) times the count that fn_8047A3E0 returns in *size. It returns
- * null and leaves *size unchanged when fn_800513E0 returns null. It does not read manager. */
-void *fn_8004509C(UnkFileManager_800371D8 *manager, const char *path, u32 *size);
 /* Calls the function pointer at 0x10C of the object that lbl_805F15B4 points to with data (the
  * void return is inferred). */
 void fn_80049B34(void *data);
@@ -84,10 +108,6 @@ void fn_80049B34(void *data);
 void *fn_80049B90(u32 size, int kind);
 /* Zero-initialized allocation from the game's kind-tagged allocator (freed via fn_80049B34). */
 void *fn_80049B60(unsigned long count, unsigned long size, int kind);
-/* Calls the function pointer at 0x4 of manager with the request's path and, only when it returns
- * true, returns fn_800454F8's result for the request and arg2; returns false otherwise. The fog
- * loader in Game/fn_8016A108.cpp passes 1 as arg2. */
-bool fn_80045044(UnkFileManager_800371D8 *manager, UnkFileRequest_80045044 *request, int arg2);
 }
 
 #endif

@@ -40,8 +40,8 @@ CHECK_SIZEOF(UnkObject_802E4908, 0x8);
 
 extern "C" {
 /* Called before the task is created: for each of four statics still null (USA .sbss 0x805F0388
- * and the three words at .bss 0x805843B8), stores fn_8004509C's result for a name, then stores
- * fn_800BB74C() at .sbss 0x805F0390 (behaviour from its body). */
+ * and the three words at .bss 0x805843B8), stores the file manager's Load result for a name, then
+ * stores fn_800BB74C() at .sbss 0x805F0390 (behaviour from its body). */
 void fn_80299FE0(void);
 /* Allocates a 0x280-byte TMemoryCardCtrl (the RTTI name of the vtable, USA 0x805528D8, that its
  * constructor at 0x80299D70 installs; no source yet) under parent and returns it, or null when

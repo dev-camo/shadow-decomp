@@ -54,7 +54,7 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
 
 void fn_802064E4(void) {
     u32 size = 0;
-    s_scoreDataBuf = fn_8004509C(fn_800371D8(), "common/ScoreData.bin", &size);
+    s_scoreDataBuf = fn_800371D8()->Load("common/ScoreData.bin", &size);
     if (s_scoreDataBuf != 0) {
         s_scoreTable = new UnkTable_8040E61C(s_scoreDataBuf);
         s_scoreRows = *static_cast<UnkScoreRow_8020642C **>(s_scoreTable->field_0x14);

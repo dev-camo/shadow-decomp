@@ -8,6 +8,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
+#include "Game/TBGReadManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -19,7 +20,6 @@ extern "C" {
 void fn_802BEB90(void);
 const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 void fn_800B7E44(s32 playerId);
-void fn_800452F8(bool enable);
 }
 
 const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
@@ -46,7 +46,7 @@ void TStageInitalizeTask::Update(float dt) {
     (void)dt;
     m_countdown--;
     if (m_countdown == 0) {
-        fn_800452F8(false);
+        TBGReadManager::SetPaused(false);
     }
     if (m_blockTriggered == 0 && (m_pendingMask & 3) != 0) {
         if (lbl_8051CE88[0] != 0) {

@@ -137,7 +137,7 @@ UnkFileManager_800371D8 *fn_800371D8(void) {
 bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
                  void *callbackArg) {
     UnkFileManager_800371D8 *fileManager = fn_800371D8();
-    if (!fileManager->field_0x4(path)) {
+    if (!fileManager->m_exists(path)) {
         return false;
     }
     /* Task::Finish only marks a running movie task, so its destructor runs later, after the new

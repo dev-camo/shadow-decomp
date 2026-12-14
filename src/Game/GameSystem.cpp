@@ -78,7 +78,6 @@ CHECK_SIZEOF(UnkObject_80359424, 0x10);
 
 extern "C" {
 void fn_800436FC(void);
-void fn_80045220(UnkFileManager_800371D8 *manager, Task *task);
 void fn_80045A00(void);
 void fn_8004EA40(void);
 void fn_8004EA88(int *arg0);
@@ -231,7 +230,7 @@ bool fn_801E2234(void) {
     fn_802E59A0(Sonicteam::System::Singleton<
                 UnkManager_80117514,
                 Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
-    fn_80045220(fn_800371D8(), fn_801EB304(fn_8001C4F8(), 0));
+    fn_800371D8()->Init(fn_801EB304(fn_8001C4F8(), 0));
     fn_800CBAA4()->fn_801E0258();
     fn_800CBAA4()->fn_801E0194("nukkoro.inf");
     fn_800CBAA4()->fn_801E0194("nukkoro2.inf");
@@ -240,7 +239,7 @@ bool fn_801E2234(void) {
 
     UnkFileManager_800371D8 *file_manager = fn_800371D8();
 
-    file_manager->field_0x4 = fn_801E2718;
+    file_manager->m_exists = fn_801E2718;
     fn_800CBB10(&lbl_8057D6A0);
     lbl_805EE190 = fn_801EB304(fn_8001C4F8(), 0);
     fn_80349F28(UnkObjectSingleton_80051734::Instance());

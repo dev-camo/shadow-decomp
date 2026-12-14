@@ -125,9 +125,9 @@ bool TGiPause::LoadTextures(const char *path) {
     bool loaded = false;
 
     UnkFileManager_800371D8 *files = fn_800371D8();
-    if (files->field_0x4(checkedPath)) {
+    if (files->m_exists(checkedPath)) {
         u32 size;
-        void *data = fn_8004509C(fn_800371D8(), path, &size);
+        void *data = fn_800371D8()->Load(path, &size);
 
         if (data != 0) {
             RwMemory memory;

@@ -190,7 +190,7 @@ static void DrawMovieStat(const char *label, s32 value, int row) {
 
 void phaseImpl::CollectMovieFiles() {
     UnkDirEntry_80044EAC *entries;
-    int count = fn_80044EAC(fn_800371D8(), &entries, ".", 0);
+    int count = fn_800371D8()->ReadDirectory(&entries, ".", 0);
     m_movieCount = 0;
     m_selectedIndex = 0;
     if (entries != 0) {

@@ -39,7 +39,7 @@ bool UnkFogData_8016A4C8::Load() {
 #ifndef SHADOW_MATCHING
     request.field_0x14 = 0;
 #endif
-    if (fn_80045044(fn_800371D8(), &request, 1)) {
+    if (fn_800371D8()->LoadAsync(&request, 1)) {
         m_state = 1;
     } else {
         m_state = 0;

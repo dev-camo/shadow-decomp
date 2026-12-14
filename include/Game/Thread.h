@@ -40,6 +40,11 @@ extern "C" {
 /* Returns the thread queue at USA 0x805F0BBC when the flag at 0x805F0BB0 is set, otherwise null
  * (behaviour from its body; the threads sleep on it before they start their work). */
 OSThreadQueue *fn_8032BAE0(void);
+/* Empty in this build (4 bytes each, USA 0x803591B8 and 0x803591B4, shortly before the thread
+ * code). TBGReadManager::Update calls the first before it creates a TBGRead and passes the new
+ * thread to the second (names and parameter types unknown). */
+void fn_803591B8(void);
+void fn_803591B4(SonicteamUSA::System::Thread *thread);
 }
 
 #endif

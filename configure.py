@@ -1161,6 +1161,19 @@ config.libs = [
             Object(Matching, "Game/fn_80043C58.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TExpandBG.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Fade.cpp", cflags=cflags_game_cpp),
+            # The file manager. Matching workaround: -inline auto (game C++ is otherwise compiled
+            # with -inline noauto). The original expands Read in Load and still keeps Read as a
+            # function that Game/TBGReadManager.cpp calls (TBGRead::Step): automatic inlining of
+            # an ordinary function, as for Game/TMovieManager.cpp. Declaring Read inline would
+            # drop the out-of-line copy. The E3 2005 prototype (G9SJ8P) has the same expansion
+            # and call. Revisit if the flags of this part of the game are recovered.
+            Object(
+                Matching,
+                "Game/UnkFileManager_800371D8.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto"],
+            ),
+            Object(Matching, "Game/TBGReadManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

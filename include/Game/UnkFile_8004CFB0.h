@@ -71,9 +71,9 @@ RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, void *callback, void *dat
  * (behaviour from its body). */
 bool fn_8004CAF8(UnkFile_8004CFB0 *file);
 /* Starts reading the archive called name into file: stores callback at 0x48 and user at 0x4C
- * and queues the read (fn_80045044). Returns true when the read was queued, false when one is
- * already in progress (the byte at 0x44) or the queue refused it (behaviour from its body; the
- * last two arguments go into the request, and ResourceOneFile passes 0 for both). */
+ * and queues the read (UnkFileManager_800371D8::LoadAsync). Returns true when the read was queued,
+ * false when one is already in progress (the byte at 0x44) or the queue refused it (behaviour from
+ * its body; the last two arguments go into the request, and ResourceOneFile passes 0 for both). */
 bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *), void *user,
                  int arg4, int arg5);
 }

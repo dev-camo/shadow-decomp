@@ -45,15 +45,15 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     void OnDraw(RednerDrawArgs &args);
 
     /* Fills the file-scope request with the path of s_projectPaths[character], the raw `this`
-     * and OnLoadComplete, passes it to fn_80045044 and sets state 1. The path is the static
-     * buffer that fn_800423B8 formats ("<name>.gncp"), and every later call to it overwrites
-     * it; fn_80045044 copies the request's six words into its queue entry and the path string
-     * into the entry's own 0x40-byte buffer before it returns, so neither the static request nor
-     * the static path has to outlive the call (the path must fit that buffer, which the longest
+     * and OnLoadComplete, passes it to the file manager's LoadAsync and sets state 1. The path is
+     * the static buffer that fn_800423B8 formats ("<name>.gncp"), and every later call to it
+     * overwrites it; LoadAsync copies the request's six words into its queue entry and the path
+     * string into the entry's own 0x40-byte buffer before it returns, so neither the static request
+     * nor the static path has to outlive the call (the path must fit that buffer, which the longest
      * name here does). The queued copy keeps the raw task pointer: the task must stay live until
      * OnLoadComplete runs, and nothing cancels the load when it is destroyed. The result of
-     * fn_80045044 is ignored: when the request is not queued the task stays in state 1, never
-     * draws and never finishes, even after fn_80204214. */
+     * LoadAsync is ignored: when the request is not queued the task stays in state 1, never draws
+     * and never finishes, even after fn_80204214. */
     void StartLoad(int character);
 
     /* File-load callback: loads the delivered buffer into the project (fn_8003E750), frees the
@@ -155,7 +155,7 @@ void NpcNameDisplay::StartLoad(int character) {
     s_fileRequest.field_0x8 = 0;
     s_fileRequest.userData = this;
     s_fileRequest.callback = OnLoadComplete;
-    fn_80045044(fn_800371D8(), &s_fileRequest, 1);
+    fn_800371D8()->LoadAsync(&s_fileRequest, 1);
     m_state = 1;
 }
 

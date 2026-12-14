@@ -109,7 +109,7 @@ void TGameDefaultParam::fn_801E0258() {
     }
 }
 
-/* Reads the file at path with fn_8004509C (fn_800371D8's manager) and returns false when that
+/* Reads the file at path with the file manager's Load and returns false when that
  * returns null. Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the
  * end of the data, releases the data with fn_80049B34 and returns true; when field_0x0 is 5
  * (TGS) it also sets the text language to 0 and passes 0 and false to fn_801DF6A0. The data is not
@@ -118,7 +118,7 @@ void TGameDefaultParam::fn_801E0258() {
  * '\r', since fn_801DFFB4 scans each line up to one of those and writes there. */
 bool TGameDefaultParam::fn_801E0194(const char *path) {
     u32 size;
-    char *data = (char *)fn_8004509C(fn_800371D8(), path, &size);
+    char *data = (char *)fn_800371D8()->Load(path, &size);
 
     if (data == 0) {
         return false;

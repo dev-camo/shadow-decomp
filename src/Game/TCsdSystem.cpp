@@ -74,7 +74,7 @@ bool TCsdSystem::fn_800422A8(CProject *project, const char *name) {
     if (project != NULL) {
         char *path = fn_80051810(name);
         UnkFileManager_800371D8 *manager = fn_800371D8();
-        if (manager->field_0x4(path)) {
+        if (manager->m_exists(path)) {
             RCPtr<CTexList> texList = Chao::CSD::CreateTexList(0x2E525754);
             texList->LoadFile(path);
             project->SetTexList(texList);

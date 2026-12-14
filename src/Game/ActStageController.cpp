@@ -108,7 +108,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
     }
 
     UnkFileManager_800371D8 *manager = fn_800371D8();
-    if (!manager->field_0x4(s_songFile)) {
+    if (!manager->m_exists(s_songFile)) {
         strcpy(s_songFile, "");
     }
 }

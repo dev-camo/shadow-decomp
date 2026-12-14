@@ -41,8 +41,8 @@ class UnkFogData_8016A4C8 {
   public:
     /* Returns false while a load is in progress (m_state 1). Otherwise clears field_0x8, releases
      * the data when there is some, formats the path and requests the file with fn_8016A108 as the
-     * callback; m_state becomes 1 when fn_80045044 accepts the request and 0 otherwise, and the
-     * result is whether it is 1 (0x8016A288). */
+     * callback; m_state becomes 1 when the file manager's LoadAsync accepts the request and 0
+     * otherwise, and the result is whether it is 1 (0x8016A288). */
     bool Load();
     /* Sets m_state to 0 and releases the data when there is some (0x8016A240). */
     void Unload();

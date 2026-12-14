@@ -68,7 +68,7 @@ StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
         char scriptPath[64];
         std::sprintf(scriptPath, "event/event%04d.scr", eventId);
         m_script =
-            static_cast<UnkEventScript_80173ED0 *>(fn_8004509C(fn_800371D8(), scriptPath, 0));
+            static_cast<UnkEventScript_80173ED0 *>(fn_800371D8()->Load(scriptPath, 0));
         if (m_script != 0) {
             fn_80173ED0(m_script);
         }

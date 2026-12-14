@@ -31,7 +31,7 @@ class Result2PAction : public IAction {
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction
      * before the first fn_8017458C() update.
      *
-     * Async-load ordering and ownership: both fn_80045044 requests carry raw `this` in userData,
+     * Async-load ordering and ownership: both LoadAsync requests carry raw `this` in userData,
      * and the constructor clears each result slot (data, size, load-failed flag) immediately after
      * queueing its request. Completions must therefore dispatch asynchronously after that
      * initialization, and must either finish while this action is live or be prevented from

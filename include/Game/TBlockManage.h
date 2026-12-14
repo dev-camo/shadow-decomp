@@ -23,8 +23,9 @@ struct UnkBlockRecord_8003AB68 {
 };
 CHECK_SIZEOF(UnkBlockRecord_8003AB68, 0x20);
 
-/* A stage's block table file as fn_8004509C loads it (placeholder name). Its first bytes are the
- * name that fn_8003AB68 builds the texture file name from; m_count records follow the header. */
+/* A stage's block table file as the file manager's Load reads it (placeholder name). Its first
+ * bytes are the name that fn_8003AB68 builds the texture file name from; m_count records follow the
+ * header. */
 struct UnkBlockFile_8003AB68 {
     /* 0x00 */ char m_name[0x40];
     /* 0x40 */ s32 m_count;
@@ -69,8 +70,8 @@ class TBlockManage : public Task, public HandleUser {
     virtual ~TBlockManage();
     virtual void Update(float dt);
 
-    /* Unloads the table (fn_8003AB08), then loads path with fn_8004509C and passes the file to
-     * fn_8003AB68; returns true without loading when path is null. */
+    /* Unloads the table (fn_8003AB08), then loads path with the file manager's Load and passes the
+     * file to fn_8003AB68; returns true without loading when path is null. */
     bool fn_8003AC4C(const char *path);
     /* Takes data as the table: swaps its words to the CPU's byte order, limits m_count to
      * BLOCK_MAX and has fn_8003A840's manager load "<name>/<name>_texCM.one". Returns false when

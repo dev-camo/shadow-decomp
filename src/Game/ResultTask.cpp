@@ -500,12 +500,12 @@ static UnkFileRequest_80045044 s_request;
 /* How it must be used (from what the functions check and what they do not):
  * - Init requires live TCsdSystem::Instance() and fn_800371D8() objects and a language index in
  *   lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the static request
- *   (whose user data is the raw `this`) and passes it to fn_80045044, ignoring the result: when the
- *   request is not queued, OnLoaded is never called and the task stays in state 0. The file queue
- *   takes the request's words, including the raw task pointer, so the task must outlive the
- *   queued load (nothing here cancels it). The descriptor is one static object that every Init
- *   overwrites; nothing checks that a previous request is still queued, so a caller must not
- *   start a second result screen while one is loading.
+ *   (whose user data is the raw `this`) and passes it to the file manager's LoadAsync, ignoring the
+ *   result: when the request is not queued, OnLoaded is never called and the task stays in state 0.
+ *   The file queue takes the request's words, including the raw task pointer, so the task must
+ *   outlive the queued load (nothing here cancels it). The descriptor is one static object that
+ *   every Init overwrites; nothing checks that a previous request is still queued, so a caller must
+ *   not start a second result screen while one is loading.
  * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
  *   and ShowRank then use both scenes.
@@ -618,7 +618,7 @@ bool ResultTask::Init() {
     s_request.field_0x8 = 0;
     s_request.userData = this;
     s_request.callback = OnLoaded;
-    fn_80045044(fn_800371D8(), &s_request, 1);
+    fn_800371D8()->LoadAsync(&s_request, 1);
 
     m_numbers = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
     m_numbers->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");

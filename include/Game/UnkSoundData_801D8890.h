@@ -57,7 +57,7 @@ struct UnkSoundGroup_801D88D4 {
 
     /* 0x0 */ s32 m_count;
     /* 0x4 */ UnkSoundEntry_801D852C *m_entries;
-    /* 0x8 */ void *m_data; /* the file, from fn_8004509C; freed with fn_80049B34 */
+    /* 0x8 */ void *m_data; /* the file, from the file manager's Load; freed with fn_80049B34 */
     /* 0xC */ UnkTable_8040E61C *m_table;
 };
 CHECK_SIZEOF(UnkSoundGroup_801D88D4, 0x10);
@@ -90,12 +90,13 @@ class UnkSoundData_801D8890 {
      * Game/fn_801D844C.cpp. Returns fn_801D875C's result, or false for another kind or a stage
      * that is not in the table. */
     bool fn_801D8680(int stage, int kind);
-    /* Unloads group index, then loads path into it with fn_8004509C and builds its table and its
-     * record list. Returns false for an index outside 0 to 7 or when the file is not found. The
-     * unload frees the old file (fn_80049B34 at USA 0x801D87CC), with the same requirement as
-     * fn_801D8600. The file must be a valid sound file: the table that new returns is stored
-     * (0x801D8820) and read without a null test, and its field_0x14 and the record pointer and
-     * count at the start of its first array are read without checks (0x801D882C to 0x801D8838). */
+    /* Unloads group index, then loads path into it with the file manager's Load and builds its
+     * table and its record list. Returns false for an index outside 0 to 7 or when the file is not
+     * found. The unload frees the old file (fn_80049B34 at USA 0x801D87CC), with the same
+     * requirement as fn_801D8600. The file must be a valid sound file: the table that new returns
+     * is stored (0x801D8820) and read without a null test, and its field_0x14 and the record
+     * pointer and count at the start of its first array are read without checks (0x801D882C to
+     * 0x801D8838). */
     bool fn_801D875C(const char *path, int index);
 
     /* 0x00 */ UnkSoundGroup_801D88D4 m_groups[8]; /* name inferred: indexed by group number */
