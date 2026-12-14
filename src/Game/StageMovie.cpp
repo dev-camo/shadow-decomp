@@ -151,7 +151,9 @@ int StageMovie::UnkSlot1() {
 
     case 1:
         if (lbl_805EE0B0 != 0) {
-            if ((!m_unskippable && (fn_80051734()->field_0x28[4].field_0x8 & 0x400) == 0x400) ||
+            if ((!m_unskippable &&
+                 (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 & 0x400) ==
+                     0x400) ||
                 m_forceStop) {
                 GetMovieManager()->m_flags |= 1;
             }

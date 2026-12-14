@@ -318,6 +318,15 @@ Game/Task.cpp:
 	.sbss       start:0x805EE1D8 end:0x805EE1DC
 	.sdata2     start:0x805F1CF8 end:0x805F1D00
 
+Game/fn_80051528.cpp:
+	.text       start:0x80051528 end:0x80051AB4
+	.rodata     start:0x804ABF30 end:0x804ABF48
+	.data       start:0x8051D6A8 end:0x8051D720
+	.bss        start:0x80575CE0 end:0x80575E58
+	.sdata      start:0x805E39C0 end:0x805E39C8
+	.sbss       start:0x805EE1F8 end:0x805EE200
+	.sdata2     start:0x805F1D50 end:0x805F1D58
+
 Game/fn_80051AC8.cpp:
 	.text       start:0x80051AC8 end:0x80052240
 	.data       start:0x8051D720 end:0x8051D840

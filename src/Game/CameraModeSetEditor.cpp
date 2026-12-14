@@ -43,10 +43,10 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
 void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     Fn8040Vector3 end(m_points.m_end);
 
-    if ((fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
-        (fn_80051734()->field_0x28[0].field_0x4 & 0x8) == 0x8) {
-        float moveX = fn_80051734()->field_0x28[0].field_0x10;
-        float moveZ = fn_80051734()->field_0x28[0].field_0x14;
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8) {
+        float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10;
+        float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x14;
         Fn8040Vector3 move(moveX, 0.0f, moveZ);
         RwCamera *camera = fn_8000DCC0()->field_0x0;
 
@@ -61,19 +61,19 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         end.x += move.x * field_0xB8;
     }
 
-    float turnY = fn_80051734()->field_0x28[0].field_0x1C;
-    float turnX = fn_80051734()->field_0x28[0].field_0x20;
+    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C;
+    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x20;
 
     field_0xAC.y += DegreesToRadians(turnY);
     field_0xAC.x += DegreesToRadians(turnX);
 
-    if ((fn_80051734()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
-        const UnkElement_8040DD24 &element = fn_80051734()->field_0x28[0];
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
+        const UnkElement_8040DD24 &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
 
         field_0xBC += 2.0f * element.field_0x14;
     }
-    if ((fn_80051734()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
-        const UnkElement_8040DD24 &element = fn_80051734()->field_0x28[0];
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
+        const UnkElement_8040DD24 &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
 
         end.y += -10.0f * element.field_0x14;
     }

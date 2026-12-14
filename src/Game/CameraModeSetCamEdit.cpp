@@ -57,11 +57,12 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
 void CameraModeSetCamEdit::fn_801C593C() {
     Fn8040Vector3 end(m_points.m_end);
 
-    if (field_0xC0 != 0 && (fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
-        (fn_80051734()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
-        (fn_80051734()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
-        float moveX = fn_80051734()->field_0x28[0].field_0x10;
-        float moveZ = fn_80051734()->field_0x28[0].field_0x14;
+    if (field_0xC0 != 0 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
+        float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10;
+        float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x14;
         Fn8040Vector3 move(moveX, 0.0f, moveZ);
         Fn8040Vector3 view = fn_8000A3BC(&m_points);
 
@@ -71,25 +72,26 @@ void CameraModeSetCamEdit::fn_801C593C() {
     }
 
     if (field_0xC4 != 0 && field_0xC8 != 0 &&
-        (fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
-        (fn_80051734()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
-        (fn_80051734()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
-        float turnY = fn_80051734()->field_0x28[0].field_0x1C;
-        float turnX = fn_80051734()->field_0x28[0].field_0x20;
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
+        float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C;
+        float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x20;
 
         field_0xAC.y += DegreesToRadians(turnY);
         field_0xAC.x += DegreesToRadians(turnX);
     }
 
     if (field_0xC4 != 0 && field_0xCC != 0 &&
-        (fn_80051734()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
-        const UnkElement_8040DD24 &element = fn_80051734()->field_0x28[0];
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
+        const UnkElement_8040DD24 &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
 
         field_0xBC += 0.4f * (field_0xB8 * element.field_0x14);
     }
 
-    if (field_0xC0 != 0 && (fn_80051734()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
-        const UnkElement_8040DD24 &element = fn_80051734()->field_0x28[0];
+    if (field_0xC0 != 0 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
+        const UnkElement_8040DD24 &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
 
         end.y += -field_0xB8 * element.field_0x14;
     }
@@ -127,25 +129,26 @@ void CameraModeSetCamEdit::fn_801C593C() {
 void CameraModeSetCamEdit::fn_801C562C() {
     Fn8040Vector3 end(m_points.m_end);
     int orbit = 0;
-    float moveX = fn_80051734()->field_0x28[0].field_0x10;
-    float moveZ = fn_80051734()->field_0x28[0].field_0x14;
-    float turnY = fn_80051734()->field_0x28[0].field_0x1C;
-    float turnX = fn_80051734()->field_0x28[0].field_0x20;
+    float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10;
+    float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x14;
+    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C;
+    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x20;
     Fn8040Vector2 turn(turnY, turnX);
 
-    if (fn_8040CCEC(&turn) > 0.25f || (fn_80051734()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
+    if (fn_8040CCEC(&turn) > 0.25f ||
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
         orbit = 1;
     }
 
     if (orbit) {
-        if ((fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
-            (fn_80051734()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
-            (fn_80051734()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
+        if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
+            (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
+            (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
             field_0xAC.y += DegreesToRadians(turnY);
             field_0xAC.x += DegreesToRadians(turnX);
         }
 
-        if ((fn_80051734()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
+        if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
             field_0xBC += 0.4f * (moveZ * field_0xB8);
         }
 
@@ -158,9 +161,9 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         fn_8000A5D4(&m_points, &start, &end);
     } else {
-        if ((fn_80051734()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
-            (fn_80051734()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
-            (fn_80051734()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
+        if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
+            (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
+            (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
             Fn8040Vector3 move(moveX, 0.0f, moveZ);
             Fn8040Vector3 view = fn_8000A3BC(&m_points);
 
@@ -169,7 +172,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
             end.x += move.x * field_0xB8;
         }
 
-        if ((fn_80051734()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
+        if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
             end.y += moveZ * -field_0xB8;
         }
 
