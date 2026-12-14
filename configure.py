@@ -4009,6 +4009,7 @@ config.libs = [
             Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkNodePool_8005A91C.cpp", cflags=cflags_game_cpp),
             Object(
                 NonMatching,
                 "Game/fn_80050BA0.cpp",
