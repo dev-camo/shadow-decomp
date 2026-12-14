@@ -361,6 +361,12 @@ Game/UnkRenderManager_800289B0.cpp:
 	.sdata      start:0x805E4978 end:0x805E4980
 	.sdata2     start:0x805F2CD8 end:0x805F2CE8
 
+Game/UnkLightAnim_80048A44.cpp:
+	.text       start:0x80048864 end:0x80048EB8
+	.rodata     start:0x804ACB38 end:0x804ACB48
+	.data       start:0x8051E598 end:0x8051E5E0
+	.sdata2     start:0x805F2CE8 end:0x805F2D10
+
 Game/fn_8004924C.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2D18 end:0x805F2D20
