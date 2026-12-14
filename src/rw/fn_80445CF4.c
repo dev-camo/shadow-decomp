@@ -187,7 +187,15 @@ void fn_80446790(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start) {
     RwReal norm = start->q.imag.x * start->q.imag.x + start->q.imag.y * start->q.imag.y +
                   start->q.imag.z * start->q.imag.z + start->q.real * start->q.real;
 
-    /* (sic) recip is left uninitialised when the norm is not positive, as in the original */
+    /* (sic) recip stays unset when the norm is not positive, and the rotation below reads it.
+     * Matching workaround: setting it adds stores, so only portable builds start from the zero
+     * quaternion (a zero start rotation then gives a zero rotation). See cflags_game_guarded. */
+#ifndef SHADOW_MATCHING
+    recip.real = 0.0f;
+    recip.imag.x = 0.0f;
+    recip.imag.y = 0.0f;
+    recip.imag.z = 0.0f;
+#endif
     if (norm > 0.0f) {
         RwReal recipNorm = 1.0f / norm;
 
@@ -198,6 +206,7 @@ void fn_80446790(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start) {
     }
 
     q = frame->q;
+    /* cppcheck-suppress [uninitvar, uninitStructMember] ; recip can be unset, see above */
     frame->q.real = recip.real * q.real -
                     (recip.imag.x * q.imag.x + recip.imag.y * q.imag.y + recip.imag.z * q.imag.z);
     frame->q.imag.x = recip.imag.y * q.imag.z - recip.imag.z * q.imag.y;

@@ -291,6 +291,13 @@ cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
 
+# Matching workaround: the C counterpart of cflags_guarded. Four RenderWare units keep the
+# original's unset values and an unchecked result in matching builds and use defined values in
+# portable builds. Revisit if a form that sets them reproduces the original bytes.
+cflags_game_guarded = (
+    cflags_game if config.non_matching else [*cflags_game, "-DSHADOW_MATCHING"]
+)
+
 # Effect commands have C++ exception tables, RTTI in .data and float literals in .rodata.
 # Matching workaround: vector command constructors address each literal independently;
 # data pooling instead introduces a shared constant-base register. Revisit when the original
@@ -549,7 +556,7 @@ config.libs = [
                 Object(NonMatching, "Game/fn_8043BD80.c", cflags=cflags_game_gcax),
                 Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80445CF4.c", cflags=cflags_game),
+                Object(NonMatching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
                 # Two functions differ. The hierarchy create function fn_804472AC: 7 of its 91
                 # words, and it saves r26-r31 (its two relocations name _savegpr_26/_restgpr_26
                 # instead of _savegpr_27/_restgpr_27) because maxInterpKeyFrameSize and the new
@@ -632,7 +639,7 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8048222C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80482BC4.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804842C8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game),
+                Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
                 # USA raw differing words: fn_8048A178 16 (eight first-block instructions in
                 # another order: lis, the y shift, a store, two lfd, the compare, fsubs and fmuls;
                 # registers and operands identical), fn_8048A790 40 (non-volatile register
@@ -1499,7 +1506,7 @@ config.libs = [
             Object(Matching, "rw/fn_80483AFC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80485BCC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80486888.c", cflags=cflags_game),
-            Object(Matching, "rw/fn_80489B2C.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80489B2C.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8048ADE0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048B6AC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048D7C0.c", cflags=cflags_game),
@@ -1527,7 +1534,7 @@ config.libs = [
             # limit inlines it, an inline_max_size of 350 to 480 keeps the call. Revisit when the
             # unit's real inline settings, or a source shape that keeps the call at the default
             # limit, are found.
-            Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game, "-pragma \"inline_max_size(400)\""]),
+            Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game_guarded, "-pragma \"inline_max_size(400)\""]),
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),

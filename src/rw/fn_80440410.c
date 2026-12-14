@@ -618,6 +618,7 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
             treeIt.top--;
 
             /* descend the same way to the leaves of the sector's tree */
+            /* cppcheck-suppress uninitvar ; each stack entry is set before top moves onto it */
             while ((branch = (curr = treeIt.top)->branch)->type == 0xFF) {
                 RpCollTreeSplit *split;
                 RwReal lineStart;

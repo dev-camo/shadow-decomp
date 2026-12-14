@@ -461,6 +461,16 @@ void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *displayList, RwMatrix *ltm
         } else {
             kColor.a = 255;
         }
+        /* (sic) only the alpha of kColor is set, the one channel that stage 2 selects
+         * (GX_TEV_KASEL_K0_A); red, green and blue are passed unset.
+         * Matching workaround: setting them adds stores, so only portable builds clear them. See
+         * cflags_game_guarded. */
+#ifndef SHADOW_MATCHING
+        kColor.r = 0;
+        kColor.g = 0;
+        kColor.b = 0;
+#endif
+        /* cppcheck-suppress [uninitvar, uninitStructMember] ; see above */
         GXSetTevKColor(GX_KCOLOR0, kColor);
         GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
         GXSetTevKAlphaSel(GX_TEVSTAGE2, GX_TEV_KASEL_K0_A);

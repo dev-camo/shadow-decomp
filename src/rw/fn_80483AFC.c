@@ -210,6 +210,7 @@ RwTexDictionary *fn_80483FBC(RwStream *stream) {
                 fn_8048CB38(dict);
                 return NULL;
             }
+            /* cppcheck-suppress uninitvar ; fn_8049988C sets texture before it returns TRUE */
             if (texture == NULL) {
                 fn_8048CBE0(dict, fn_80483F8C, NULL);
                 fn_8048CB38(dict);
