@@ -120,18 +120,19 @@ void NpcRestartFollow::fn_8009E17C(int) {}
 } // namespace
 
 /* Matching workaround: fn_8006D6A8 has the Singleton<UnkManager_8006D6A8,
- * CreateStatic<UnkManager_8006D6A8>>::Instance() shape, kept as extern "C" here so the existing
- * callers of UnkActor_800740E4.h are not migrated in this PR. The inline helper (name inferred)
- * emits the guard byte before s_instance in .sbss, matching CreateStatic::Create(), and
- * dont_inline + inline emits fn_8006D6A8 in Update's deferred-instantiation order (between
- * weak_ptr<CharInfo>'s converting ctor and weak_ptr<PlayerBase>'s methods). */
+ * CreateStatic<UnkManager_8006D6A8>>::Instance() shape, kept as extern "C" inline here so the
+ * existing callers of UnkActor_800740E4.h are not migrated in this PR. Calling
+ * CreateStatic<UnkManager_8006D6A8>::Create() instead of the inline helper (name inferred) keeps
+ * both functions' instructions, but reorders .sbss (s_instance before the guard byte) and .bss
+ * (the manager object moves after both destructor records, instead of record, object, record at
+ * USA (GUPE8P) 0x80575EF0, 0x80575EFC, 0x80575F3C). Revisit when fn_8006D6A8 is migrated to
+ * Singleton<UnkManager_8006D6A8, CreateStatic<UnkManager_8006D6A8>>::Instance() across all callers.
+ */
 static inline UnkManager_8006D6A8 *CreateUnkManager_8006D6A8() {
     static UnkManager_8006D6A8 instance;
     return &instance;
 }
 
-#pragma push
-#pragma dont_inline on
 extern "C" inline UnkManager_8006D6A8 *fn_8006D6A8(void) {
     static UnkManager_8006D6A8 *s_instance;
     if (s_instance == NULL) {
@@ -139,7 +140,6 @@ extern "C" inline UnkManager_8006D6A8 *fn_8006D6A8(void) {
     }
     return s_instance;
 }
-#pragma pop
 
 namespace {
 
@@ -150,8 +150,8 @@ void NpcRestartFollow::Update(float) {
             fn_8006D360();
             return;
         }
-        int missionId = fn_8006D6A8()->field_0x20;
-        if (missionId != m_npc->fn_80073A08()) {
+        int missionSlot = fn_8006D6A8()->field_0x20;
+        if (missionSlot != m_npc->fn_80073A08()) {
             fn_8006D360();
             return;
         }
