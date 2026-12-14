@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class Task;
 struct RpClump;
 struct RpDMorphAnimation;
 struct RpWorld;
@@ -83,14 +84,16 @@ int fn_8004C910(UnkFile_8004CFB0 *file, const char *name);
 /* Creates the clump stored in entry index of file and returns it (behaviour inferred). callback
  * and data go to the TOneFileAsync<RpClump> task it creates; with a callback it returns null
  * (behaviour from its body). */
-RpClump *fn_8004BB24(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+RpClump *fn_8004BB24(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C358 callback,
+                     void *data);
 /* Return the texture dictionary (fn_8004BF40) or the RtDict (fn_8004B70C) stored in entry index of
  * file, like fn_8004BB24: with a callback they return null, otherwise they step the loader object
  * they create until it finishes (behaviour from their bodies). ResourceOneFile passes null for
  * both callback and data; the land manager passes a callback to fn_8004BF40. */
 RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *file, int index,
                              UnkArchiveCallback_8004C358 callback, void *data);
-RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, void *callback, void *data);
+RtDict *fn_8004B70C(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C358 callback,
+                    void *data);
 /* Returns the world stored in entry index of file in the same way (behaviour from its body). */
 RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *file, int index, UnkArchiveCallback_8004C358 callback,
                      void *data);
@@ -119,5 +122,13 @@ bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name);
 bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *), void *user,
                  void *buffer, u32 size);
 }
+
+/* The task of layer 0, stored by GameSystem's fn_801E2234 and used as parent for TOneFileNotice
+ * and TOneFileAsync<T> tasks (USA (GUPE8P) .sbss 0x805EE190; defined in UnkFile_8004CFB0.cpp). */
+extern Task *lbl_805EE190;
+/* Count of asynchronous TOneFileAsync<T> loads in flight, checked by
+ * StageAction::EndAction::fn_8017458C (USA (GUPE8P) .sbss 0x805EE194; defined in
+ * UnkFile_8004CFB0.cpp). */
+extern s32 lbl_805EE194;
 
 #endif
