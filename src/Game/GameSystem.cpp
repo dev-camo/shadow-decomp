@@ -99,9 +99,6 @@ void fn_8035947C(UnkObject_80359424 *object);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
 
 void fn_801E1BD4(void);
-bool fn_801E1EB8(void);
-bool fn_801E21E4(void);
-bool fn_801E2234(void);
 }
 
 /* The task of layer 0, stored by fn_801E2234 (USA (GUPE8P) .sbss 0x805EE190; name and defining

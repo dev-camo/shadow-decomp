@@ -1192,6 +1192,18 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
             Object(NonMatching, "Game/UnkLightAnim_80048A44.cpp", cflags=cflags_guarded),
+            # Matching workaround: automatic inlining for this unit, as for
+            # Game/UnkRenderManager_800289B0.cpp. The original expands AttachRenderWarePlugins and
+            # InitializeRenderWare, which only fn_80048E90 calls, into it (USA (GUPE8P) 0x80048E90,
+            # 0x1F8 bytes) and keeps InitializeApplication out of line (0x80049088); with
+            # -inline noauto the two stay calls (0xD0 bytes). Revisit if the original flags of
+            # this file are found.
+            Object(
+                Matching,
+                "Game/fn_80048E90.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

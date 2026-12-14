@@ -231,6 +231,10 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
 RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
                      RpIntersectionCallBackWorldTriangle callback, void *data);
 
+/* Registers the plugin with the engine, atomics, world sectors and geometries: TRUE on success
+ * (defined in rw/fn_80440410.c) */
+RwBool fn_80441028(void);
+
 /* the plugin's registration with the engine, atomics, world sectors and geometries */
 extern RwInt32 lbl_805F1410; /* open count */
 extern RwInt32 lbl_805F1414; /* engine plugin offset */

@@ -12,15 +12,11 @@
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
 #include "Game/gcn.h"
+#include "Game/fn_80048E90.h"
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-extern "C" {
-/* Debug font handle passed as the first argument to fn_80051400 (USA 0x805EE170). */
-extern RtCharset *lbl_805EE170;
-}
 
 namespace StageSequence {
 namespace MovieTest {
