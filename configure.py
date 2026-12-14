@@ -4013,10 +4013,8 @@ config.libs = [
                 cflags=[
                     *cflags_game,
                     "-O4,s",
-                    "-use_lmw_stmw",
-                    "on",
-                    "-str",
-                    "reuse,readonly",
+                    "-use_lmw_stmw on",
+                    "-str reuse,readonly",
                 ],
             ),
             Object(
