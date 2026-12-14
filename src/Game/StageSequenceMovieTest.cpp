@@ -11,18 +11,15 @@
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
+#include "Game/gcn.h"
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 extern "C" {
-/* Debug font handle passed as the first argument to fn_80051400 (USA 0x805EE170; type/name
- * unknown). */
-extern void *lbl_805EE170;
-/* Draws debug text at character grid coordinates (col, row) with alignment flags using font
- * (USA 0x80051400; name/types inferred from body and callers). */
-void fn_80051400(void *font, const char *text, int col, int row, int align);
+/* Debug font handle passed as the first argument to fn_80051400 (USA 0x805EE170). */
+extern RtCharset *lbl_805EE170;
 }
 
 namespace StageSequence {

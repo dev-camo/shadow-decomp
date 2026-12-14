@@ -6,7 +6,10 @@
 #include <dolphin/types.h>
 #include <dolphin/vi.h>
 
+#include "Game/UnkAppGlobal_80575CF0.h"
 #include "Game/fn_80051850.h"
+#include "Game/fn_8032BAF8.h"
+#include "Game/gcn.h"
 #include "rw/rtcharset.h"
 #include "rw/rtfsyst.h"
 #include "rw/rtgcnfs.h"
@@ -14,7 +17,7 @@
 #include "layout_check.h"
 
 /* Partial view of the GameCube display/open parameters struct at USA (GUPE8P) 0x80573CC0
- * (0x20 bytes; member names inferred from fn_80050F3C and main). */
+ * (0x20 bytes; renderMode name inferred from fn_80050F3C). */
 typedef struct UnkGcnDisplayParams_80573CC0 {
     /* 0x00 */ GXRenderModeObj *renderMode;
     /* 0x04 */ u32 field_0x04;
@@ -23,22 +26,7 @@ typedef struct UnkGcnDisplayParams_80573CC0 {
 } UnkGcnDisplayParams_80573CC0;
 CHECK_SIZEOF(UnkGcnDisplayParams_80573CC0, 0x20);
 
-/* Partial view of the application skeleton global at USA (GUPE8P) 0x80575CF0 (defined in
- * Game/fn_80051528.cpp). */
-typedef struct UnkAppGlobal_80575CF0 {
-    /* 0x00 */ const char *appName;
-    /* 0x04 */ int maximumWidth;
-    /* 0x08 */ int maximumHeight;
-    /* 0x0C */ int quit;
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ u8 field_0x14[0x24];
-} UnkAppGlobal_80575CF0;
-CHECK_SIZEOF(UnkAppGlobal_80575CF0, 0x38);
-
-extern UnkAppGlobal_80575CF0 lbl_80575CF0;
-
 extern int fn_80050BA0(void *param);
-extern void fn_8032BAF8(void);
 extern void fn_8032BD7C(RwInt32 error, void *data);
 extern void fn_8032BDEC(void);
 extern void fn_8032CCFC(void);
@@ -119,13 +107,13 @@ int main(int argc, char **argv) {
 
     fn_80485DE4(&videoMode, fn_80485E70());
 
-    lbl_80575CF0.maximumWidth = videoMode.width;
-    lbl_80575CF0.maximumHeight = videoMode.height;
+    lbl_80575CF0.field_0x04 = videoMode.width;
+    lbl_80575CF0.field_0x08 = videoMode.height;
 
     rect.x = 0;
     rect.y = 0;
-    rect.w = lbl_80575CF0.maximumWidth;
-    rect.h = lbl_80575CF0.maximumHeight;
+    rect.w = lbl_80575CF0.field_0x04;
+    rect.h = lbl_80575CF0.field_0x08;
 
     fn_80051850(0x00, &rect);
 
@@ -144,8 +132,10 @@ int fn_80051144(void) {
     return 1;
 }
 
-/* Residual (NonMatching): MWCC schedules lis r4, lbl_80573CE0@ha; addi r4, r4, lbl_80573CE0@l
- * instead of the original's lis r3, lbl_80573CE0@ha; addi r4, r3, lbl_80573CE0@l. */
+/* Residual (NonMatching, 6 of 35 words): the argument setup order before fn_8047B40C differs.
+ * The original builds the cache address through r3 (lis r3; addi r4, r3) and sets r6/r7
+ * ("dvd:", "dvd") before li r3, 4 and li r5, 0x800; ours loads r3 = 4 second and builds the
+ * cache address in r4. */
 int fn_8005114C(void) {
     RtFileSystem *fs = fn_8047B40C(4, lbl_80573CE0, 0x800, "dvd:", "dvd");
     if (fs != 0) {
@@ -168,8 +158,8 @@ void fn_800511D8(char *path) {
     }
 }
 
-/* Residual (NonMatching): MWCC allocates r29..r31 (0x20 frame) for path/len/dst instead of
- * coalescing len and dst into r30 with path in r31 (0x10 frame). */
+/* Residual (NonMatching, 18 of 68 words): MWCC allocates r29..r31 (0x20 frame) for path/len/dst
+ * instead of coalescing len and dst into r30 with path in r31 (0x10 frame). */
 char *fn_80051218(const char *path) {
     size_t len = rwstrlen(path) + 1;
     char *dst = (char *)fn_80480530()->rwmalloc(len, 0);
@@ -216,7 +206,10 @@ void *fn_800513E0(const RwChar *name, const RwChar *access) {
     return fn_8047A178(name, access);
 }
 
-void fn_80051400(RtCharset *charset, const RwChar *str, int x, int y, int flags) {
+/* Draws str at character-cell coordinates (col, row). Flag bits: 1/2 add a 5-column inset on
+ * the left/right, 4/8 add a 2- or 5-row inset at the top/bottom, and an axis with no flag
+ * (flags 0, 1, 2 vertically; 0, 4, 8 horizontally) is centred. */
+void fn_80051400(RtCharset *charset, const RwChar *str, int col, int row, int flags) {
     RtCharsetDesc desc;
     u32 width = ((RwCamera *)lbl_805F15B4->curCamera)->frameBuffer->width;
     u32 height = ((RwCamera *)lbl_805F15B4->curCamera)->frameBuffer->height;
@@ -225,28 +218,28 @@ void fn_80051400(RtCharset *charset, const RwChar *str, int x, int y, int flags)
     fn_80478B5C(charset, &desc);
     len = (int)rwstrlen(str);
 
-    x *= desc.width;
-    y *= desc.height;
+    col *= desc.width;
+    row *= desc.height;
 
     if (flags & 1) {
-        x += desc.width * 5;
+        col += desc.width * 5;
     } else if (flags & 2) {
-        x += width - desc.width * (len + 5);
+        col += width - desc.width * (len + 5);
     }
 
     if (flags == 1 || flags == 2 || flags == 0) {
-        y += (height - desc.height) / 2;
+        row += (height - desc.height) / 2;
     }
 
     if (flags & 4) {
-        y += desc.height * 2;
+        row += desc.height * 2;
     } else if (flags & 8) {
-        y += height - desc.height * 5;
+        row += height - desc.height * 5;
     }
 
     if (flags == 4 || flags == 8 || flags == 0) {
-        x += (width - desc.width * len) / 2;
+        col += (width - desc.width * len) / 2;
     }
 
-    fn_80478AC8(charset, str, x, y);
+    fn_80478AC8(charset, str, col, row);
 }

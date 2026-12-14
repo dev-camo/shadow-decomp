@@ -9,6 +9,7 @@
 #endif
 
 #include "Game/Singleton.h"
+#include "Game/UnkAppGlobal_80575CF0.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkObject_80051734.h"
 #ifdef VERSION_GUPP8P
@@ -16,48 +17,13 @@
 #endif
 #include "Game/fn_80051850.h"
 #include "Game/fn_80051A94.h"
+#include "Game/gcn.h"
 #include "rw/rtcharset.h"
 #include "rw/rtfsyst.h"
 #include "rw/rwcore.h"
-#include "layout_check.h"
-
-/* Input device slot inside UnkAppGlobal_80575CF0 (placeholder struct name; deviceType and used are
- * inferred from the 0/1/2 init stores and nonzero guard in fn_80051A10). */
-struct UnkInputDevice_80051528 {
-    /* 0x00 */ int deviceType;
-    /* 0x04 */ int used;
-    /* 0x08 */ int (*eventHandler)(int command, void *payload);
-};
-CHECK_SIZEOF(UnkInputDevice_80051528, 0xC);
-
-/* Global application skeleton state (placeholder name; USA (GUPE8P) 0x80575CF0). Only appName
- * (receives "RenderWare Application") is supported here; field_0x0C is set to 1 on command 0x15,
- * and field_0x14/0x20/0x2C are initialized with deviceType 0, 1 and 2. */
-struct UnkAppGlobal_80575CF0 {
-    /* 0x00 */ const char *appName;
-    /* 0x04 */ int field_0x04;
-    /* 0x08 */ int field_0x08;
-    /* 0x0C */ int field_0x0C;
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ UnkInputDevice_80051528 field_0x14;
-    /* 0x20 */ UnkInputDevice_80051528 field_0x20;
-    /* 0x2C */ UnkInputDevice_80051528 field_0x2C;
-};
-CHECK_SIZEOF(UnkAppGlobal_80575CF0, 0x38);
 
 extern "C" {
 int fn_80048E90(int command, void *payload);
-int fn_80050EBC(int command, void *payload);
-int fn_80050F00(int arg);
-void fn_80050F08(void);
-int fn_80050F3C(void);
-int fn_80051144(void);
-int fn_8005114C(void);
-void fn_800511D8(char *path);
-char *fn_80051218(const char *path);
-s64 fn_80051328(void);
-void fn_800513B4(RwCamera *camera);
-void fn_800513DC(void);
 void fn_80332E7C(RwEngineOpenParams *openParams);
 RwTexDictionary *fn_800517E0(RwTexDictionary *dict, void *);
 }
@@ -94,7 +60,7 @@ int fn_80051528(void) {
     lbl_80575CF0.appName = "RenderWare Application";
     lbl_80575CF0.field_0x04 = 0;
     lbl_80575CF0.field_0x08 = 0;
-    lbl_80575CF0.field_0x0C = 0;
+    lbl_80575CF0.quit = 0;
     lbl_80575CF0.field_0x14.deviceType = 0;
     lbl_80575CF0.field_0x14.eventHandler = 0;
     lbl_80575CF0.field_0x14.used = 0;
@@ -205,7 +171,7 @@ int fn_80051850(int command, void *payload) {
     }
     result = fn_80048E90(command, payload);
     if (command == 0x15) {
-        lbl_80575CF0.field_0x0C = 1;
+        lbl_80575CF0.quit = 1;
     }
     if (result == 2) {
         switch (command) {
