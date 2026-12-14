@@ -627,6 +627,15 @@ Game/NpcControlRestartFollow.cpp:
 	.sbss       start:0x805EF398 end:0x805EF3A8
 	.sdata2     start:0x805F33F8 end:0x805F3410
 
+Game/NpcControlSonicType.cpp:
+	.text       start:0x8006DF5C end:0x80070D68
+	.rodata     start:0x804AFEB8 end:0x804B0028
+	.data       start:0x80520E00 end:0x80520E98
+	.bss        start:0x80577000 end:0x80577020
+	.sdata      start:0x805E4FA0 end:0x805E4FF8
+	.sbss       start:0x805EF3A8 end:0x805EF3B8
+	.sdata2     start:0x805F3410 end:0x805F3490
+
 Game/NpcHand.cpp:
 	.text       start:0x80070D68 end:0x80072158
 	.rodata     start:0x804B0028 end:0x804B00A0
