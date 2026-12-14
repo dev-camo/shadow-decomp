@@ -1,13 +1,9 @@
 /* Task is the class name from RTTI; the original source filename is unknown. */
 #include "Game/Task.h"
 #include "Game/UnkTickSource_8040ABC8.h"
-
-extern "C" {
-/* Japan/PAL: enters critical region 1 and waits for the guard byte. */
-void fn_80050C40(void);
-/* Japan/PAL: clears the guard byte and leaves critical region 1. */
-void fn_80050BF8(void);
-}
+#ifndef VERSION_GUPE8P
+#include "Game/fn_80050BA0.h"
+#endif
 
 /* Counts the nesting depth of fn_8004EC68; nothing else reads it. */
 u32 lbl_805EE1D0;

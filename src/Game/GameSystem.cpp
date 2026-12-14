@@ -17,6 +17,7 @@
 #include "Game/TDestroyManager.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
+#include "Game/TOneFileAsyncManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/Task.h"
 #include "Game/TextureUVAnimManagerTask.h"
@@ -108,7 +109,6 @@ bool fn_801E2234(void);
 extern Task *lbl_805EE190;
 /* A copy of the unclamped frame time, stored by fn_801E1EB8 (USA (GUPE8P) .sbss 0x805EE1A8; name
  * and defining file unknown). */
-extern float lbl_805EE1A8;
 GameSystem *g_unk805EF9A8;
 /* Whether the current GameSystem's UnkSlot1 has returned true (name inferred). */
 static u8 l_started;
