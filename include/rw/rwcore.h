@@ -1942,6 +1942,8 @@ void fn_8049742C(void);              /* starts stopping the device */
 
 /* immediate mode 3D vertex flags (RwIm3DTransformFlags) */
 #define rwIM3D_VERTEXUV 0x1
+/* every vertex is opaque: Game/fn_800396D0.cpp passes it when its colour's alpha is 0xFF */
+#define rwIM3D_ALLOPAQUE 0x2
 #define rwIM3D_NOCLIP 0x4
 #define rwIM3D_VERTEXXYZ 0x8
 #define rwIM3D_VERTEXRGBA 0x10
