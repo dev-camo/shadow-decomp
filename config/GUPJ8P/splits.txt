@@ -576,6 +576,12 @@ Game/PlayerBehaviorAirAttack.cpp:
 	.sdata      start:0x805E46F8 end:0x805E4710
 	.sdata2     start:0x805F2AE8 end:0x805F2B00
 
+Game/NpcControlNoControl.cpp:
+	.text       start:0x8006D238 end:0x8006D354
+	.rodata     start:0x804AF2A8 end:0x804AF308
+	.data       start:0x805202B8 end:0x80520300
+	.sdata      start:0x805E4498 end:0x805E44B0
+
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800763C0 end:0x80076DF4
 	.ctors      start:0x804AA2D4 end:0x804AA2D8
