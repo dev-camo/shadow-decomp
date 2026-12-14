@@ -23,6 +23,7 @@
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
+#include "Game/UnkFile_8004CFB0.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/Render.h"
@@ -101,9 +102,6 @@ void fn_8042A5E0(Effect::System::EffectSystem *system);
 void fn_801E1BD4(void);
 }
 
-/* The task of layer 0, stored by fn_801E2234 (USA (GUPE8P) .sbss 0x805EE190; name and defining
- * file unknown). */
-extern Task *lbl_805EE190;
 GameSystem *g_unk805EF9A8;
 /* Whether the current GameSystem's UnkSlot1 has returned true (name inferred). */
 static u8 l_started;

@@ -429,8 +429,4 @@ UnkStageManager_80177D14 *fn_80177D14(void);
 void fn_80178778(UnkStageManager_80177D14 *manager);
 }
 
-/* Global counter checked by StageAction::EndAction::fn_8017458C (USA .sbss 0x805EE194; meaning
- * unknown). */
-extern s32 lbl_805EE194;
-
 #endif

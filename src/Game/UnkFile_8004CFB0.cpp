@@ -11,15 +11,20 @@
  *   0x0C..0x1C) and fn_8004C910 (97.14%, 3 words at 0x0C..0x14) have identical instructions,
  *   registers and relocations, differing only in block-0 scheduling (the original hoists lwz r0,
  *   0x2c(r3) above stmw and, in fn_8004C850, places mr r29, r4 after cmplwi).
- * - std::vector<void *>::~vector() (95.00%, 76 B vs 80 B) and 4 extra weak vector helper copies
- *   reflect MSL's 3-level __vector_ptr<void> specialization vs the original's 2-level
- *   __vector_imp<void *, std::allocator<void *> >.
+ * - Function order: the six TOneFileAsync<T> constructors and six OnReadDone functions emit after
+ *   UnkFile_8004CFB0's constructor, before the destructor/Update pairs, whereas the original keeps
+ *   each constructor/OnReadDone pair with its Step.
+ * - std::vector<void *>::~vector() (95.00%, 76 B vs 80 B): the original has a second beq at
+ *   0x8004B210 (from an inlined intermediate destructor) before calling fn_8004D31C, whereas ours
+ *   calls __vector_ptr<void>::~__vector_ptr out of line and emits four extra weak vector helpers.
  * - .bss, .sbss and .sdata2 match in content/layout; .rodata string order (pointer RTTI strings
- *   and s_oneFileAsyncName) and .sdata unnamed RTTI placeholder symbols differ. */
+ *   and s_oneFileAsyncName) and .sdata order/names differ (s_oneFileAsyncName is first here vs
+ *   last at 0x805E3940 in the original, whose trailing padding gives 0x78 vs 0x74, and the six
+ *   pointer type_info records emit in RpDMorphAnimation *, void *, RpWorld *, RtDict *, RpClump *,
+ *   RwTexDictionary * order vs void *..RpDMorphAnimation * at 0x805E38D0..0x805E38FF). */
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/Heap.h"
 #include "Game/Singleton.h"
-#include "Game/StageAction.h"
 #include "Game/TExpandBG.h"
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/Task.h"
@@ -40,7 +45,6 @@
 
 /* Parent task for TOneFileAsync<T> and TOneFileNotice (USA .sbss 0x805EE190; stored by
  * GameSystem::fn_801E2234). */
-extern "C" Task *lbl_805EE190;
 Task *lbl_805EE190;
 /* Count of active asynchronous TOneFileAsync<T> tasks (USA .sbss 0x805EE194; read by
  * StageActionEndAction). */
@@ -76,10 +80,13 @@ CHECK_SIZEOF(TOneFileNotice, 0x38);
  * (class name from RTTI; member and method names Step, ReadStream and OnReadDone inferred). Step
  * assumes m_archive is non-null/loaded and fn_8004CA28(m_archive, m_index) is non-null; the
  * fallback heap-1 allocation in state 0 and RwStreamOpen result in state 2 are unchecked, matching
- * the original. */
+ * the original. On the failed-read path (m_mem.length == 0 in state 1), the original frees m_buf
+ * without clearing it (causing state 4 to free m_buf a second time for T != void) and jumps to
+ * state 4 where m_stream is tested even though the constructor never initializes it; portable
+ * builds (!SHADOW_MATCHING) clear m_buf after the first free and initialize m_stream to NULL. */
 template <class T> class TOneFileAsync : public Task {
   public:
-    typedef void (*Callback)(T *result, void *user);
+    typedef UnkArchiveCallback_8004C358 Callback;
 
     TOneFileAsync(Task *parent, UnkFile_8004CFB0 *archive, int index, Callback callback,
                   void *user);
@@ -123,6 +130,9 @@ template <class T> class TOneFileAsync : public Task {
             if (!m_reading) {
                 if (m_mem.length == 0) {
                     fn_80049B34(m_buf);
+#ifndef SHADOW_MATCHING
+                    m_buf = NULL;
+#endif
                     m_state = 4;
                     return false;
                 }
@@ -229,6 +239,9 @@ TOneFileAsync<T>::TOneFileAsync(Task *parent, UnkFile_8004CFB0 *archive, int ind
     m_index = index;
     m_result = NULL;
     m_archive = archive;
+#ifndef SHADOW_MATCHING
+    m_stream = NULL;
+#endif
     m_texDict = fn_8048D0D8();
     m_flags |= 0x100;
     if (m_callback != NULL) {
@@ -533,9 +546,8 @@ extern "C" void *fn_8004C358(UnkFile_8004CFB0 *archive, int index,
 
 extern "C" RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *archive, int index,
                                         UnkArchiveCallback_8004C358 callback, void *user) {
-    TOneFileAsync<RwTexDictionary> *task = new TOneFileAsync<RwTexDictionary>(
-        lbl_805EE190, archive, index,
-        reinterpret_cast<TOneFileAsync<RwTexDictionary>::Callback>(callback), user);
+    TOneFileAsync<RwTexDictionary> *task =
+        new TOneFileAsync<RwTexDictionary>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
         return NULL;
     }
@@ -545,10 +557,10 @@ extern "C" RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *archive, int index,
     return result;
 }
 
-extern "C" RpClump *fn_8004BB24(UnkFile_8004CFB0 *archive, int index, void *callback, void *user) {
-    TOneFileAsync<RpClump> *task = new TOneFileAsync<RpClump>(
-        lbl_805EE190, archive, index, reinterpret_cast<TOneFileAsync<RpClump>::Callback>(callback),
-        user);
+extern "C" RpClump *fn_8004BB24(UnkFile_8004CFB0 *archive, int index,
+                                UnkArchiveCallback_8004C358 callback, void *user) {
+    TOneFileAsync<RpClump> *task =
+        new TOneFileAsync<RpClump>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
         return NULL;
     }
@@ -558,10 +570,10 @@ extern "C" RpClump *fn_8004BB24(UnkFile_8004CFB0 *archive, int index, void *call
     return result;
 }
 
-extern "C" RtDict *fn_8004B70C(UnkFile_8004CFB0 *archive, int index, void *callback, void *user) {
-    TOneFileAsync<RtDict> *task = new TOneFileAsync<RtDict>(
-        lbl_805EE190, archive, index, reinterpret_cast<TOneFileAsync<RtDict>::Callback>(callback),
-        user);
+extern "C" RtDict *fn_8004B70C(UnkFile_8004CFB0 *archive, int index,
+                               UnkArchiveCallback_8004C358 callback, void *user) {
+    TOneFileAsync<RtDict> *task =
+        new TOneFileAsync<RtDict>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
         return NULL;
     }
@@ -573,9 +585,8 @@ extern "C" RtDict *fn_8004B70C(UnkFile_8004CFB0 *archive, int index, void *callb
 
 extern "C" RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *archive, int index,
                                 UnkArchiveCallback_8004C358 callback, void *user) {
-    TOneFileAsync<RpWorld> *task = new TOneFileAsync<RpWorld>(
-        lbl_805EE190, archive, index, reinterpret_cast<TOneFileAsync<RpWorld>::Callback>(callback),
-        user);
+    TOneFileAsync<RpWorld> *task =
+        new TOneFileAsync<RpWorld>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
         return NULL;
     }
@@ -587,9 +598,8 @@ extern "C" RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *archive, int index,
 
 extern "C" RpDMorphAnimation *fn_8004ADB0(UnkFile_8004CFB0 *archive, int index,
                                           UnkArchiveCallback_8004C358 callback, void *user) {
-    TOneFileAsync<RpDMorphAnimation> *task = new TOneFileAsync<RpDMorphAnimation>(
-        lbl_805EE190, archive, index,
-        reinterpret_cast<TOneFileAsync<RpDMorphAnimation>::Callback>(callback), user);
+    TOneFileAsync<RpDMorphAnimation> *task =
+        new TOneFileAsync<RpDMorphAnimation>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
         return NULL;
     }

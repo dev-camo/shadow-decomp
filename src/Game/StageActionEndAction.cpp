@@ -5,6 +5,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkFile_8004CFB0.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
