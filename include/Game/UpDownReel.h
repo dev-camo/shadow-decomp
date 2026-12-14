@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -117,7 +117,7 @@ class UpDownReel : public Gadget {
     /* 0x44 */ UpDownReelParams m_params;
     /* 0x54 */ s32 m_state;
     /* 0x58 */ float m_ropeLength;
-    /* 0x5C */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x5C */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* The line across the handle, from (10, -14, 0) to (-10, -14, 0) in the handle's space. */
     /* 0x64 */ boost::shared_ptr<UnkSegment_80020A20> m_line;
     /* The middle of m_line: the position in the TouchHangCommands. */

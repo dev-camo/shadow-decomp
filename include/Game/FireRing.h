@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -50,8 +50,8 @@ class FireRing : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The handle targets of the probes offset by (0, 0, 14) and (0, 0, -14). */
-    /* 0x40 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handleA;
-    /* 0x48 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handleB;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handleA;
+    /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handleB;
     /* 0x50 */ boost::weak_ptr<CharInfo> m_character; /* the character that touched a probe first */
     /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
     /* The state (names inferred from the code that sets them): 0 after construction or a reset,

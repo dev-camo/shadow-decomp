@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -204,7 +204,7 @@ class SetWatchCamera : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* The model's motion, whose sound events the update plays. */
     /* 0x48 */ boost::weak_ptr<_stMtnPlayWork> m_motion;
     /* 0 at the start, 1 inactive, 2 searching, 3 after CanSeeTarget has returned true in state 2

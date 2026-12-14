@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"

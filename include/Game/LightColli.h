@@ -8,7 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -140,7 +140,7 @@ class LightColli : public Gadget {
     /* 0x68 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The gadget's placement, which the effect follows. */
     /* 0x70 */ Fn8040Matrix34 m_matrix;
-    /* 0xA0 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0xA0 */ boost::shared_ptr<GadgetCharCollision> m_handle;
 };
 CHECK_SIZEOF(LightColli::Params, 0x24);
 CHECK_SIZEOF(LightColli, 0xA8);

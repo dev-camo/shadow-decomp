@@ -4,7 +4,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/GadgetModelInfoStorage.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

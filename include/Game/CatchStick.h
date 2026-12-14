@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -51,7 +51,7 @@ class CatchStick : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ float m_length; /* the "length" parameter */
-    /* 0x3C */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x44 */ boost::shared_ptr<UnkSegment_80020A20> m_line;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

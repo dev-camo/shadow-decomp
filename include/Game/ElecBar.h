@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -61,7 +61,7 @@ class ElecBarSub {
     /* 0x00 */ ElecBar *m_parent;
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x0C */ GadgetModelInfo *m_model;
-    /* 0x10 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x10 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* The line between the bar's ends. The shared pointer's RTTI names its object
      * Sonicteam::System::Geometry::Line; this code uses the segment type it constructs. */
     /* 0x18 */ boost::shared_ptr<UnkSegment_80020A20> m_line;

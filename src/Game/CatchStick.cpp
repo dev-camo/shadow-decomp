@@ -83,7 +83,7 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
  * caller here, emits after itself, which is where MWCC puts an inline function's out-of-line copy;
  * as a strong global, it and the four function1 members it calls (0x188 bytes) follow the
  * constructor's other out-of-line functions instead of sitting among them. Defined inline in its
- * header (UnkHandleBTarget_8015BE64.h), it takes that place and this file's function order is the
+ * header (GadgetCharCollision.h), it takes that place and this file's function order is the
  * original's, but other objects then emit weak copies of it and of function1 members, which the
  * linker discards. Revisit with a change of its own that defines it inline in that header. */
 UnkCallbackSlot_800F5980 &

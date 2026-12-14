@@ -30,7 +30,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkResource_80012700.h"
@@ -128,7 +128,7 @@ class Coaster : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x50 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
     /* States 0 and 3 wait at the path's current position, which is an end of the path after a
      * ride: from state 0 the next ride goes forward and from state 3 it goes in reverse. When a

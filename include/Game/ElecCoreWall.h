@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -47,7 +47,7 @@ class ElecCoreWall : public Gadget {
      * backwards and STATE_DONE once OnDraw has drawn the end of the animation in STATE_FORWARD. */
     /* 0x30 */ State m_state;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x3C */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x44 */ boost::shared_ptr<Render> m_layer;
     /* The clumps of DE0403COREWALL11.DFF, 21.DFF, 12.DFF and 22.DFF. */
     /* 0x4C */ RpClump *m_clump11;

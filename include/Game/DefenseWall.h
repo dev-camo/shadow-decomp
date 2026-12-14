@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -68,7 +68,7 @@ class SetDefenseWall : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x48 */ SetDefenseWallParams m_params;
     /* 0 after reading the owner, 1 waiting for the probe, 2 lowering, 3 lowered, 4 broken (the
      * next update shows the crash effect), 5 finished (inferred). */

@@ -9,7 +9,7 @@
 #include "Game/PickupCharInfo.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -62,7 +62,7 @@ class HealingBlast : public Task {
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x30 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle; /* of the sphere probe */
+    /* 0x30 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
     /* 0x38 */ boost::weak_ptr<CharInfo> m_owner; /* the sender of the RecoverCommands */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x48 */ s32 m_state;    /* a State */

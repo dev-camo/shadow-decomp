@@ -21,7 +21,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/Player.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"

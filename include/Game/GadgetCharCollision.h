@@ -1,5 +1,5 @@
-#ifndef GAME_UNKHANDLEBTARGET_8015BE64_H
-#define GAME_UNKHANDLEBTARGET_8015BE64_H
+#ifndef GAME_GADGETCHARCOLLISION_H
+#define GAME_GADGETCHARCOLLISION_H
 
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -103,19 +103,21 @@ class UnkArray_8015C2A0 {
 };
 CHECK_SIZEOF(UnkArray_8015C2A0, 0xC);
 
-/* The 0x40-byte object that fn_8015B8C4 creates and returns in a shared pointer (placeholder
- * name); many gadgets call fn_8015B8C4, the entrance among them. Each frame, fn_8015BE9C passes
- * the probe's hits to the callbacks (behaviour inferred): while the probe has hits it calls
- * field_0xC once (setting bit 2 of the flags) and field_0x0 every time, and once the hits are gone
- * it calls field_0x18 and clears bit 2. */
-class UnkHandleBTarget_8015BE64 {
+/* The 0x40-byte object that fn_8015B8C4 creates and returns in a shared pointer; many gadgets call
+ * fn_8015B8C4, the entrance among them. The class name comes from the RTTI of that pointer's
+ * counter, boost::detail::sp_counted_base_impl<GadgetCharCollision *,
+ * boost::checked_deleter<GadgetCharCollision>> (string at USA (GUPE8P) 0x804C2458, vtable at
+ * 0x8052AF24), whose dispose deletes the object through this class's destructor. Each frame,
+ * fn_8015BE9C passes the probe's hits to the callbacks (behaviour inferred): while the probe has
+ * hits it calls field_0xC once (setting bit 2 of the flags) and field_0x0 every time, and once the
+ * hits are gone it calls field_0x18 and clears bit 2. */
+class GadgetCharCollision {
   public:
     /* Constructs the members, stores probe and clears the flags and the timer (0x8015C228). */
-    UnkHandleBTarget_8015BE64(
-        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
+    GadgetCharCollision(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
     /* Clears the array and, when there is a probe, passes it to fn_800C78B0 with the world object
      * of WorldSingleton before the members are destroyed (0x8015C0CC). */
-    ~UnkHandleBTarget_8015BE64();
+    ~GadgetCharCollision();
 
     /* Matching workaround: as in Effect::System::EffectElement::ClearFlags, calling this inline
      * keeps the smart pointer's operator-> out of line, as in the original. The original accessor is
@@ -148,11 +150,11 @@ class UnkHandleBTarget_8015BE64 {
     /* 0x30 */ float field_0x30; /* the time left of the suspension (inferred) */
     /* 0x34 */ UnkArray_8015C2A0 field_0x34;
 };
-CHECK_OFFSETOF(UnkHandleBTarget_8015BE64, field_0x18, 0x18);
-CHECK_OFFSETOF(UnkHandleBTarget_8015BE64, m_probe, 0x24);
-CHECK_OFFSETOF(UnkHandleBTarget_8015BE64, m_flags, 0x2C);
-CHECK_OFFSETOF(UnkHandleBTarget_8015BE64, field_0x34, 0x34);
-CHECK_SIZEOF(UnkHandleBTarget_8015BE64, 0x40);
+CHECK_OFFSETOF(GadgetCharCollision, field_0x18, 0x18);
+CHECK_OFFSETOF(GadgetCharCollision, m_probe, 0x24);
+CHECK_OFFSETOF(GadgetCharCollision, m_flags, 0x2C);
+CHECK_OFFSETOF(GadgetCharCollision, field_0x34, 0x34);
+CHECK_SIZEOF(GadgetCharCollision, 0x40);
 
 /* What the walks below that take a callback call for each character info they take from the hits
  * (name inferred). context is the pointer the caller passed to the walk, forwarded unchanged
@@ -170,13 +172,13 @@ void fn_8015AA84(ColliDetectArgs *args, ColliHitCallback callback, void *context
  * same lock and null-callback conditions, with fn_80078B4C). */
 void fn_8015AE44(ColliDetectArgs *args, ColliHitCallback callback, void *context);
 /* Wraps a probe in a handle target (behaviour inferred). */
-boost::shared_ptr<UnkHandleBTarget_8015BE64>
+boost::shared_ptr<GadgetCharCollision>
 fn_8015B8C4(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
-void fn_8015BE64(UnkHandleBTarget_8015BE64 *target);
-void fn_8015BE9C(UnkHandleBTarget_8015BE64 *target, float dt);
+void fn_8015BE64(GadgetCharCollision *target);
+void fn_8015BE9C(GadgetCharCollision *target, float dt);
 /* Passes the array at 0x34 and an 8-byte pair holding arg0 and arg1 to fn_8015BE00 (purpose
  * unknown; the Fan gadget passes 1 and 2). */
-void fn_8015BDC4(UnkHandleBTarget_8015BE64 *target, int arg0, int arg1);
+void fn_8015BDC4(GadgetCharCollision *target, int arg0, int arg1);
 /* True when one of the hits of args whose collision object and character info still lock belongs
  * to a character info whose fn_80078B4C reports true (behaviour inferred; the counterpart of
  * fn_8015D2EC in UnkWorld_80021B08.h for the next virtual function, taking the collision

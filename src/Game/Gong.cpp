@@ -16,7 +16,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/UnkResource_80012700.h"

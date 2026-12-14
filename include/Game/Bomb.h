@@ -9,7 +9,7 @@
 #include "Game/PickupCharInfo.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -63,7 +63,7 @@ class BombBlast : public Task {
     static const char *s_name;
 
     /* 0x28 */ Fn8040Vector3 m_position;
-    /* 0x34 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle; /* of the sphere probe */
+    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
     /* 0x44 */ s32 m_state; /* a State */

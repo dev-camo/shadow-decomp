@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -94,7 +94,7 @@ class SetCollision : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle; /* of the probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the probe */
     /* 0x40 */ SetCollisionParams m_params;
     /* 0 after construction, 1 waiting for "Id", 2 active, 3 finishing (inferred). */
     /* 0x5C */ s32 m_state;

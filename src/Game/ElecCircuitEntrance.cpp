@@ -22,7 +22,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/Player.h"
 #include "Game/UnkManager_800CB69C.h"
@@ -73,7 +73,7 @@ class ElecCircuitEntrance : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ u8 field_0x38; /* copied from the owner; the id passed to fn_8016904C (inferred) */
-    /* 0x3C */ boost::shared_ptr<UnkHandleBTarget_8015BE64> field_0x3C;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> field_0x3C;
     /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
     /* 0x4C */ u32 field_0x4C;
 };

@@ -19,7 +19,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80169BE4.h"
 #include "boost/bind.hpp"
@@ -70,7 +70,7 @@ class EnergyCore {
     }
 
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x08 */ boost::shared_ptr<UnkHandleBTarget_8015BE64> m_handle;
+    /* 0x08 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x18 */ s32 m_type;
     /* 0x1C */ UnkBitFlags_80014E04 m_flags; /* bit 0 once a hit has led to an item request */

@@ -1,5 +1,5 @@
 /* The walks over the hits of a collision callback's arguments (declared in
- * Game/UnkHandleBTarget_8015BE64.h). The original file name is unknown; the unit is named after
+ * Game/GadgetCharCollision.h). The original file name is unknown; the unit is named after
  * its first function. The code from fn_8015B8C4 on calls its own local copy of the weak_ptr
  * converting constructor that these walks share, so it belongs to another file; whether the
  * walks start a file or continue the Gadget code before them is not established. Definitions are
@@ -8,7 +8,7 @@
  * Each walk takes the collision object of every hit, and for each one that still locks, the
  * character info that fn_800C4568 finds for it; a hit is skipped when either does not lock. */
 #include "Game/CharInfo.h"
-#include "Game/UnkHandleBTarget_8015BE64.h"
+#include "Game/GadgetCharCollision.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/weak_ptr.hpp"
