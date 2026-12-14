@@ -3,12 +3,13 @@
  * message strings. Definitions are in reverse address order because the C++ compiler emits them
  * in reverse definition order.
  *
- * NonMatching: 13/21 functions have identical instructions (fn_8004A074, fn_80049FB8, fn_8004A47C,
- * fn_8004A534, fn_8004A560, fn_8004A584, fn_8004A604, fn_8004AAE4, fn_8004AB28, fn_80049EC4,
- * __ct__, __dt__, fn_8004AC3C); the remaining 8 have small register/loop-tail diffs (fn_80049BC0,
- * fn_80049D38, fn_80049E1C, fn_80049F2C, fn_80049F68, fn_8004A684, fn_8004A7B4, fn_8004A86C).
- * Data sections match in bytes (.rodata, .sdata2, .sbss, .sbss2), with 4-byte tail alignment
- * differences on .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8). */
+ * NonMatching: 15/21 functions have identical instructions (fn_8004A074, fn_80049FB8, fn_80049F68,
+ * fn_80049F2C, fn_8004A47C, fn_8004A534, fn_8004A560, fn_8004A584, fn_8004A604, fn_8004AAE4,
+ * fn_8004AB28, fn_80049EC4, __ct__, __dt__, fn_8004AC3C); the remaining 6 have small register
+ * diffs (fn_80049BC0, fn_80049D38, fn_80049E1C, fn_8004A684, fn_8004A7B4, fn_8004A86C). Data
+ * sections match in bytes (.rodata, .sdata2, .sbss, .sbss2), with 8-byte section-tail padding
+ * differences on .rodata (0x5D vs 0x60), .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8), plus 8
+ * bytes of weak Singleton<UnkObject_80014534> statics in .sbss discarded at link time. */
 #include "Game/UnkMessageData_80049E1C.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
@@ -425,17 +426,20 @@ extern "C" bool fn_80049FB8(UnkMessageData_80049E1C *self, u16 ch, RwV2d *pos, b
     return true;
 }
 
-extern "C" bool fn_80049F68(UnkMessageData_80049E1C *self, Rt2dFont *font) {
-    int i;
-    for (i = 0; i < 10; i++) {
+/* Matching workaround: inferred inline helper (name inferred). Expanded in fn_80049F68 and
+ * fn_80049F2C; without it, direct loops give 80.9% in fn_80049F68 and 74.5%..87.9% in
+ * fn_80049F2C. */
+static inline int FindFontSlot(UnkMessageData_80049E1C *self, Rt2dFont *font) {
+    for (int i = 0; i < 10; i++) {
         if (self->m_fonts[i].font == font) {
-            break;
+            return i;
         }
     }
-    if (i == 10) {
-        i = -1;
-    }
-    if (i < 0) {
+    return -1;
+}
+
+extern "C" bool fn_80049F68(UnkMessageData_80049E1C *self, Rt2dFont *font) {
+    if (FindFontSlot(self, font) < 0) {
         return false;
     }
     self->m_activeFont = font;
@@ -443,16 +447,7 @@ extern "C" bool fn_80049F68(UnkMessageData_80049E1C *self, Rt2dFont *font) {
 }
 
 extern "C" int fn_80049F2C(UnkMessageData_80049E1C *self) {
-    int i;
-    for (i = 0; i < 10; i++) {
-        if (self->m_fonts[i].font == NULL) {
-            break;
-        }
-    }
-    if (i == 10) {
-        i = -1;
-    }
-    return i;
+    return FindFontSlot(self, NULL);
 }
 
 extern "C" void fn_80049EC4(UnkMessageData_80049E1C *self) {
