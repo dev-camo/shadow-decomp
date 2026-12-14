@@ -4,11 +4,12 @@
 #include "layout_check.h"
 #include "rw/rpworld.h"
 
-/* The render callback that a game render callback calls after its own work, with a value that
- * its installer stores (placeholder name). fn_80037BB0 (Game/fn_800379DC.cpp) stores the colour it
- * applies in color; the installer at USA (GUPE8P) 0x80164168 leaves color unset. */
+/* The render callback that a game render callback calls after its own work, with the data that
+ * its installer keeps for the game callback (placeholder name). fn_80037BB0 (Game/fn_800379DC.cpp)
+ * stores the colour it applies, the installer at USA (GUPE8P) 0x800381C4 the material parameters
+ * that its render callbacks read, and the installer at 0x80164168 leaves data unset. */
 struct UnkAtomicRenderLink_80037D04 {
-    /* 0x0 */ const RwRGBA *color;
+    /* 0x0 */ void *data;
     /* 0x4 */ RpAtomicCallBackRender renderCallBack;
 };
 CHECK_SIZEOF(UnkAtomicRenderLink_80037D04, 0x8);
