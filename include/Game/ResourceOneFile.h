@@ -101,69 +101,6 @@ class ResourceOneFile : public Resource {
 };
 CHECK_SIZEOF(ResourceOneFile, 0x28);
 
-struct UnkResourceRequest_8006B384;
-
-/* The list of requests that ResourceOneFileReq's constructor goes through (placeholder name): the
- * word at 0x4 is the number of requests (fn_8006B394) and the word at 0x8 points to the requests,
- * 0x2C bytes each (fn_8006B384). lbl_80575EE4 is one; fn_8006B5A0 empties it (behaviour inferred
- * from these bodies). */
-class UnkResourceRequestList_80575EE4 {
-  public:
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ u32 field_0x4;
-    /* 0x8 */ UnkResourceRequest_8006B384 *field_0x8;
-
-  private:
-    /* Reconstruction safeguards: the view is only borrowed through lbl_80575EE4 and
-     * ResourceOneFileReq's member, the native constructor and destructor are not recovered and the
-     * native copy contract is unknown, so copying and assignment are declared private and left
-     * undefined. */
-    UnkResourceRequestList_80575EE4(const UnkResourceRequestList_80575EE4 &);
-    UnkResourceRequestList_80575EE4 &operator=(const UnkResourceRequestList_80575EE4 &);
-};
-CHECK_SIZEOF(UnkResourceRequestList_80575EE4, 0xC);
-
-/* ResourceOneFileReq (class name from RTTI, with Resource as its only base): a one-file resource
- * built with a request list. The constructor (0x8006B2A4) stores the name in its string at 0x8,
- * clears the words at 0x4, 0x14 and 0x18 and adds each request of requests to its own list at 0x1C
- * (behaviour inferred from its body). It only borrows requests and keeps no pointer to it; the
- * object owns its list at 0x1C, which the destructor (0x8006B1D8) destroys (fn_8006B254) before
- * the string at 0x8. */
-class ResourceOneFileReq : public Resource {
-  public:
-    ResourceOneFileReq(const char *name, UnkResourceRequestList_80575EE4 *requests);
-    virtual ~ResourceOneFileReq();
-    virtual void UnkSlot1();
-    virtual void UnkSlot2();
-    virtual int UnkSlot3();
-    virtual void *UnkSlot4(int index);
-    virtual void *UnkSlot5(const char *name);
-    virtual unsigned int UnkSlot6(int index);
-    virtual unsigned int UnkSlot7(const char *name);
-    virtual unsigned int UnkSlot8(int index);
-    virtual unsigned int UnkSlot9(const char *name);
-    virtual void *UnkSlot10(int index);
-    virtual void *UnkSlot11(const char *name);
-    virtual int UnkSlot12(const char *name);
-    virtual u32 UnkSlot13(int index);
-    virtual u32 UnkSlot14(const char *name);
-
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ std::string field_0x8;
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ int field_0x18;
-    /* 0x1C */ UnkResourceRequestList_80575EE4 field_0x1C;
-
-  private:
-    /* Reconstruction safeguards: the native copy contract is unknown, so copying and assignment
-     * are declared private and left undefined. */
-    ResourceOneFileReq(const ResourceOneFileReq &);
-    ResourceOneFileReq &operator=(const ResourceOneFileReq &);
-};
-CHECK_SIZEOF(ResourceOneFileReq, 0x28);
-
-extern UnkResourceRequestList_80575EE4 lbl_80575EE4;
-
 extern "C" {
 /* The archive read callback of ResourceOneFile: user is its UnkArchiveRead_80014DAC, whose
  * state the function sets to 2; nothing when user is null (behaviour from its body). */
@@ -172,10 +109,6 @@ void fn_80014DAC(void *user);
  * (fn_80049B34). */
 void fn_80014DC4(void *data);
 void fn_80014DE4(void *data);
-/* Empties lbl_80575EE4: reserves room for 0x200 requests (fn_8006BE70, which aborts with a
- * reserve length error when that is too many), then goes through the requests and sets the count
- * to 0 (fn_8006B5D8) (behaviour from the bodies). */
-void fn_8006B5A0(void);
 }
 
 #endif

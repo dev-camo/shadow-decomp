@@ -6,7 +6,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/PJSLauncher.h"
-#include "Game/ResourceOneFile.h"
+#include "Game/ResourceOneFileReq.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"

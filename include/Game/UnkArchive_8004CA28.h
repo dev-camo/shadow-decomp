@@ -39,6 +39,12 @@ UnkArchiveEntry_8004CA28 *fn_8004CA28(UnkFile_8004CFB0 *archive, int index);
  * returns the result pointer. */
 void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
                   void *user);
+/* Copies or decompresses entry index of archive into buffer and returns the byte count written
+ * (0 when archive is not loaded, the entry is missing, or the read is queued with callback;
+ * fn_80043FB8's result when bit 0 of the entry's word at 0x34 is set; otherwise the entry's word
+ * at 0x2C) (behaviour from its body). */
+u32 fn_8004C748(UnkFile_8004CFB0 *archive, int index, void *buffer,
+                UnkArchiveCallback_8004C358 callback, void *user);
 }
 
 /* Matching workaround: an inferred inline function. Its name, the const qualifiers of its

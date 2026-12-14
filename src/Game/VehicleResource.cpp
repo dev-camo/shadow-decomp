@@ -7,7 +7,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
-#include "Game/ResourceOneFile.h"
+#include "Game/ResourceOneFileReq.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorldProbe_80021FE4.h"

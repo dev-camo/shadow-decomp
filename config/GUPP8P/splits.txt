@@ -595,6 +595,15 @@ Game/PlayerBehaviorAirAttack.cpp:
 	.sdata      start:0x805E5198 end:0x805E51B0
 	.sdata2     start:0x805F3568 end:0x805F3580
 
+Game/ResourceOneFileReq.cpp:
+	.text       start:0x80069BC8 end:0x8006C1B8
+	.ctors      start:0x804AACEC end:0x804AACF0
+	.rodata     start:0x804AF9F8 end:0x804AFA80
+	.data       start:0x80520B50 end:0x80520BD0
+	.bss        start:0x80576F98 end:0x80576FB0
+	.sdata      start:0x805E4F00 end:0x805E4F10
+	.sdata2     start:0x805F3338 end:0x805F33D8
+
 Game/SonicMotion.cpp:
 	.text       start:0x8006C1B8 end:0x8006D274
 	.ctors      start:0x804AACF0 end:0x804AACF4

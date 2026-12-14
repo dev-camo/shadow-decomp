@@ -4,7 +4,7 @@
 #include "Game/GadgetCommonData.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/ResourceOneFile.h"
+#include "Game/ResourceOneFileReq.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 
