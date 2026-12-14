@@ -33,6 +33,8 @@ boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id);
  * its body). */
 void fn_80074AEC(UnkManager_8006F754 *manager);
 void fn_80074CA8(UnkManager_8006F754 *manager);
+/* Removes the first entry matching npc from the manager's list (behaviour inferred from its body). */
+void fn_80074CE8(UnkManager_8006F754 *manager, const boost::shared_ptr<Player::Npc::Npc> &npc);
 /* Called by each NPC file's factory with the new NPC (behaviour not recovered; it allocates an
  * 8-byte object). */
 void fn_80074D94(UnkManager_8006F754 *manager, const boost::shared_ptr<Player::Npc::Npc> &npc);
