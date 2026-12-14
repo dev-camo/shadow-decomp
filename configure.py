@@ -1190,7 +1190,7 @@ config.libs = [
                 "Game/UnkRenderManager_800289B0.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
-            Object(NonMatching, "Game/UnkLightAnim_80048A44.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/UnkLightAnim_80048A44.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),

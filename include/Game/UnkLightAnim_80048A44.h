@@ -154,8 +154,10 @@ class UnkLightAnim_80048A44 {
      * values is not null, the holder then becomes a copy of *values: the values just created are
      * leaked, and the destructor frees values->m_values.
      * Unchecked: when motion is null the constructor returns before it creates the values,
-     * leaving m_value and the floats at 0xC to 0x14 unset, which the destructor and Update then
-     * use. kind must be 0, 1 or 2 (it indexes two tables of three). For the light kinds a
+     * leaving the floats at 0xC to 0x14 unset and, in matching builds, m_value too, which the
+     * destructor then deletes; other builds clear m_value. Update reads through the motion and
+     * m_value without testing them, so it must not be called on such an animation. kind must
+     * be 0, 1 or 2 (it indexes two tables of three). For the light kinds a
      * non-negative index is not bounded: an index of LIGHT_COUNT or more reads past the
      * manager's m_lights, and for an existing light an index above 3 reads past field_0x394.
      * The parameter types are inferred: the only caller (Game/fn_8022873C.cpp) passes a motion,

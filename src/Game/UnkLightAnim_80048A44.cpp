@@ -46,6 +46,14 @@ UnkLightAnim_80048A44::UnkLightAnim_80048A44(const UnkCameraMotion_80012510 *mot
                          UnkLightMotionValue_80048D3C::TYPE_POSITION};
 
     if (m_motion == NULL) {
+        //! @bug The original returns without setting m_value, which the destructor then tests and
+        //! deletes.
+        /* Matching workaround: at USA (GUPE8P) 0x80048AA0 the original branches to its epilogue
+         * before m_value is stored, and the destructor loads it at 0x800489F4. Clear it outside
+         * matching builds. Revisit if an earlier writer of m_value is found. */
+#ifndef SHADOW_MATCHING
+        m_value = NULL;
+#endif
         return;
     }
     m_value = new UnkLightMotionValue_80048D3C(valueTypes[m_kind]);
