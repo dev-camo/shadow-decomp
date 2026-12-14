@@ -6,7 +6,8 @@
  *   13/13 functions at 100.00% (836/836 code bytes; 100.00% fuzzy match); .rodata, .data, .bss,
  *   and .sdata match. Kept NonMatching because lbl_805EDF94 (fn_80009548's s_instance pointer) is
  *   4-byte-aligned at the end of CameraModeMtnViewer.o's .sbss (0x805EDF80..0x805EDF98) while
- *   lbl_805EDF98 (the init guard) starts CameraModeStop.o's 8-byte-aligned .sbss; defining
+ *   lbl_805EDF98 (the init guard) starts CameraModeStop.o's 8-byte-aligned .sbss; the split keeps
+ *   0x805EDF94 in this unit because CameraModeMtnViewer.cpp does not emit the pointer, and defining
  *   s_instance inside fn_80009548 here places both at 0x805EDF98 instead of 0x805EDF94/0x805EDF98.
  *   Whole-object USA sizes: .text 0x348 vs 0x344 (+4 B discarded weak CameraMode::UnkSlot4),
  *   .rodata 0x7B vs 0x80, .data 0x44 vs 0x48, .bss 0x20 vs 0x20, .sdata 0x18 vs 0x18,

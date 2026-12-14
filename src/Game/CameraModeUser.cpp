@@ -3,14 +3,15 @@
  * order (deferred inlining emits functions last-defined first).
  *
  * NonMatching residual (identical across GUPE8P/GUPJ8P/GUPP8P):
- *   47/47 functions at 100.00% (3,268/3,268 code bytes; 100.00% fuzzy match); .data, .sdata, and
- *   .sbss match (apart from discarded weak sp_counted_base metadata). Kept NonMatching because the
- *   final two weak template instantiations, std::_RefCountedPtr<char>::~_RefCountedPtr (0x8000A1D0,
- *   0x70 B) and std::_RefCountedPtr<char>::_RefCountedPtr(char *) (0x8000A240, 0x94 B), emit in
- *   reversed order in our object, which also moves "_RefCountedPtr out of memory" earlier in
- *   .rodata. Whole-object USA sizes: .text 0xE54 vs 0xCC4 (extra discarded weak CameraMode/boost/
- *   _MSLstring copies), .rodata 0x105 vs 0xE8, .data 0x94 vs 0x80, .sdata 0x30 vs 0x28,
- *   .sbss 0x1 vs 0x8. */
+ *   47/47 functions at 100.00% (3,268/3,268 code bytes; 100.00% fuzzy match); .rodata, .data,
+ *   .sdata, and .sbss match apart from discarded weak sp_counted_base metadata (.rodata has the
+ *   original eight strings in the original order plus one extra "boost::detail::sp_counted_base"
+ *   type name, 0x1F bytes at +0x5C). Kept NonMatching because the final two weak template
+ *   instantiations, std::_RefCountedPtr<char>::~_RefCountedPtr (0x8000A1D0, 0x70 B) and
+ *   std::_RefCountedPtr<char>::_RefCountedPtr(char *) (0x8000A240, 0x94 B), emit in reversed
+ *   order in our object. Whole-object USA sizes: .text 0xE54 vs 0xCC4 (extra discarded weak
+ *   CameraMode/boost/_MSLstring copies), .rodata 0x105 vs 0xE8, .data 0x94 vs 0x80,
+ *   .sdata 0x30 vs 0x28, .sbss 0x1 vs 0x8. */
 #include "Game/CameraModeUser.h"
 
 using SonicteamUSA::System::Camera::CameraMode;
