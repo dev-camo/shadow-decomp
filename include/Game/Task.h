@@ -73,6 +73,11 @@ void fn_801EB370(UnkTaskManager_8001C4F8 *manager, float dt);
  * manager from fn_8001C4F8). */
 void fn_801EB358(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB364(UnkTaskManager_8001C4F8 *manager);
+/* Frees lbl_805EE1E0 (if non-null) and deletes lbl_TickSource_805EE1E4 (behaviour from its body). */
+void fn_8004EA40(void);
+/* Allocates lbl_TickSource_805EE1E4; arg0 is unused (behaviour from its body; GameSystem.cpp
+ * passes an int*). */
+void fn_8004EA88(int *arg0);
 /* True when neither the task nor any of its parents has flag 0x01 set (behaviour inferred from
  * its body). */
 bool fn_8004EAC0(Task *task);
@@ -83,9 +88,17 @@ void fn_8004EAEC(Task *task, int *count);
  * appends it to parent's children, or, when parent is null, makes it its own m_prev with no m_next
  * (behaviour from its body). */
 void fn_8004EB80(Task *task, Task *parent);
-/* Walks task's child list and updates active children with dt (behaviour inferred from its body;
- * RenderDiv::Update calls it between the two split-screen passes). */
+/* Walks task's child list: deletes children marked finished (flag 0x01) unless lbl_805EE1DC is set
+ * or flag 0x20 is set (finishing and processing their subtrees first), updates active children
+ * (only those with flag 0x100 while lbl_805EE1DC is set, using fn_8004EDAC if lbl_805EE1D4 is
+ * non-zero), and recurses into every active child (behaviour from its body; RenderDiv::Update
+ * calls it between the two split-screen passes). */
 void fn_8004EC68(Task *task, float dt);
+/* Records the tick difference around task->Update(dt) in task->field_0x20 (behaviour from its
+ * body). */
+void fn_8004EDAC(Task *task, float dt);
+/* Returns second.ticks - first.ticks (behaviour from its body). */
+UnkTick fn_8004EE64(const UnkTick &second, const UnkTick &first);
 /* Recursively marks every descendant of task with flag 0x01 (finished) (behaviour inferred from
  * its body). */
 void fn_8004EE88(Task *task);
