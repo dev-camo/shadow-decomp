@@ -1,13 +1,21 @@
 #ifndef GAME_RENDER_H
 #define GAME_RENDER_H
 
+#include "Game/UnkSphere_80021C04.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class Render;
+
 // RednerDrawArgs is the original spelling (from the RTTI name).
-class RednerDrawArgs;
+class RednerDrawArgs {
+  public:
+    /* 0x0 */ Render *render; /* name inferred */
+    /* 0x4 */ float dt;       /* name inferred */
+};
+CHECK_SIZEOF(RednerDrawArgs, 0x8);
 
 typedef boost::function1<void, RednerDrawArgs &> RenderDrawCallback;
 CHECK_SIZEOF(RenderDrawCallback, 0xC);
@@ -27,6 +35,10 @@ class UnkRenderDrawCallback_80062CD0 {
         return *this;
     }
 
+    /* Defined inline in Game/Render.cpp, the only file that calls them. */
+    inline bool Empty() const;
+    inline void operator()(RednerDrawArgs &args);
+
     /* 0x0 */ RenderDrawCallback m_callback;
 };
 CHECK_SIZEOF(UnkRenderDrawCallback_80062CD0, 0xC);
@@ -41,17 +53,19 @@ class Task;
  * stores its name argument as that task's name. */
 class Render {
   public:
+    Render(Task *owner, void (*callback)());
+    Render(Task *parent, Task *owner, void (*callback)());
     /* Marks the layer's task finished and clears it, then destroys the draw callback (0x8004E4B0;
      * behaviour from its body). */
     ~Render();
 
-    /* 0x00 */ u8 field_0x0[0x10];
+    /* 0x00 */ UnkSphere_80021C04 field_0x0;
     /* Called by the layer task's update when set (0x8004E368-7C). The functions that fn_8004E2D4
      * installs here (0x802E1534-74: DrawLevel14, DrawTranslucent and DrawOpaque in DebugDisp.cpp)
      * read no arguments and return no value, so the signature is inferred. */
     /* 0x10 */ void (*field_0x10)();
     /* 0x14 */ UnkRenderDrawCallback_80062CD0 m_drawCallback; /* called when the layer is drawn */
-    /* 0x20 */ u8 field_0x20[0x4];
+    /* 0x20 */ Task *field_0x20;
     /* The layer's task; the layer's destructor marks it finished and clears the pointer
      * (0x8004E4CC-E8). */
     /* 0x24 */ Task *field_0x24;
