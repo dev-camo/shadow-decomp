@@ -57,6 +57,7 @@
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkMessageData_80049E1C.h"
 #include "Game/TCsdSystem.h"
+#include "Game/TOneFileAsyncManager.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -245,7 +246,7 @@ extern "C" void fn_801E59C4(void) {
     UnkHandleTableSingleton_80045A00::Instance();
     UnkManagerSingleton_80014B90::Instance();
     fn_8003A840();
-    fn_8004B13C();
+    TOneFileAsyncManagerSingleton::Instance();
     Singleton<UnkObject_801E6488, CreateStatic<UnkObject_801E6488> >::Instance();
     fn_80009548();
     fn_8000DCC0();

@@ -367,7 +367,8 @@ class EndAction : public IAction {
     ~EndAction();
 
     /* Once fn_80044E10() == 1, waits for fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2)
-     * == false, fn_8004D4D4(fn_8004B13C()) == true, and lbl_805EE194 == 0, then counts down m_timer
+     * == false, fn_8004D4D4(TOneFileAsyncManagerSingleton::Instance()) == true, and
+     * lbl_805EE194 == 0, then counts down m_timer
      * from 10 before requesting action 1 and unlocking stage action requests. */
     virtual void fn_8017458C(); /* 0x80204950 */
 
@@ -418,9 +419,6 @@ UnkManager_80178678 *fn_80178678(void);
  * launches the event, and returns true (USA 0x8025DBC0; returns false if no matching entry;
  * requires manager non-null). */
 bool fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
-/* Lazily constructs (via TOneFileAsyncManager::TOneFileAsyncManager) and returns the static
- * TOneFileAsyncManager instance (USA 0x8004B13C). */
-TOneFileAsyncManager *fn_8004B13C(void);
 /* Queries whether manager's list is empty (std::vector::empty at offset 0; USA 0x8004D4D4;
  * requires manager to be non-null). */
 bool fn_8004D4D4(TOneFileAsyncManager *manager);
