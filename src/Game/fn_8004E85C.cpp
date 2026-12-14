@@ -1,0 +1,9 @@
+/* Power-of-two alignment helper (USA (GUPE8P) 0x8004E85C..0x8004E870; original file name
+ * unknown). Rounds value up to the next multiple of align (requires align to be a power of two;
+ * u32 types inferred from the 32-bit add/subi/andc instructions). */
+#include <dolphin/types.h>
+
+extern "C" u32 fn_8004E85C(u32 value, u32 align) {
+    value = align + value;
+    return (value - 1) & ~(align - 1);
+}
