@@ -5,20 +5,40 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct RwTexDictionary;
+struct Rt2dBrush;
+struct Rt2dFont;
+struct UnkMessageTable_80049E1C;
+
+/* Font slot inside UnkMessageData_80049E1C (placeholder name; layout from fn_8004A584/A604/A7B4). */
+struct UnkMessageFontSlot_80049E1C {
+    /* 0x0 */ Rt2dFont *font;
+    /* 0x4 */ int *charTable;
+};
+CHECK_SIZEOF(UnkMessageFontSlot_80049E1C, 0x8);
+
 /* The 0x74-byte object that fn_80049E1C and fn_80049BC0 search (placeholder name; the original
- * class is unknown). UnkManager_80109D64 holds a weak pointer to it. Only the float at 0x64 is
- * mapped; StageSequence::PlayHard allocates 0x74 bytes via the constructor at USA 0x8004ABD0 and
- * destroys it via USA 0x8004AB88. */
+ * class is unknown). UnkManager_80109D64 holds a weak pointer to it. StageSequence::PlayHard
+ * allocates 0x74 bytes via the constructor at USA 0x8004ABD0 and destroys it via USA 0x8004AB88. */
 class UnkMessageData_80049E1C {
   public:
     UnkMessageData_80049E1C(const char *name, bool arg1);
     ~UnkMessageData_80049E1C();
 
-    /* 0x00 */ u8 field_0x0[0x64];
+    /* 0x00 */ RwTexDictionary *m_txd;
+    /* 0x04 */ UnkMessageFontSlot_80049E1C m_fonts[10];
+    /* 0x54 */ Rt2dFont *m_activeFont;
+    /* 0x58 */ Rt2dBrush *m_brush;
+    /* 0x5C */ UnkMessageTable_80049E1C *m_table;
+    /* 0x60 */ u8 field_0x60;
+    /* 0x61 */ bool field_0x61;
+    /* 0x62 */ u8 field_0x62[2];
     /* folderPause and MessageTask store a value from a float table here before they call
      * fn_80049BC0 (meaning unknown). */
     /* 0x64 */ float field_0x64;
-    /* 0x68 */ u8 field_0x68[0x74 - 0x68];
+    /* 0x68 */ float field_0x68;
+    /* 0x6C */ float field_0x6C;
+    /* 0x70 */ s32 field_0x70;
 
   private:
     /* Copy contract is not recovered, so copying and assignment are declared private and left
@@ -47,6 +67,12 @@ struct UnkMessageEntry_80049BC0 {
     /* 0x10 */ s32 field_0x10;
 };
 CHECK_SIZEOF(UnkMessageEntry_80049BC0, 0x14);
+
+/* Header of the .fnt message table at UnkMessageData_80049E1C::m_table (placeholder name). */
+struct UnkMessageTable_80049E1C {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ UnkMessageEntry_80049BC0 entries[1];
+};
 
 extern "C" {
 /* Loads message data by name (or clears when name is null) and returns a shared pointer to it

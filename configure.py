@@ -1365,6 +1365,7 @@ config.libs = [
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80049AF4.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/UnkMessageData_80049E1C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Render.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004E85C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPtrListPool_80028B30.cpp", cflags=cflags_game_cpp),
