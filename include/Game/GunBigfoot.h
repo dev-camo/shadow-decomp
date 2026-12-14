@@ -20,7 +20,7 @@ class GunBigfoot : public EnemyWalkerCommon {
   public:
     /* The original (0x80288004, USA) deletes the object held at 0x298 through its virtual
      * destructor when set and clears the pointer, calls fn_801D455C on the UnkSoundHandle_801D3DC8
-     * at 0x2BC, and when the Unk802CD448 pointer at 0x1BC is set and its fn_802CD420 returns
+     * at 0x2BC, and when the EnemyRender pointer at 0x1BC is set and its fn_802CD420 returns
      * non-null, passes that result, 0xC9E, 0 and 0 to fn_80415808; then it runs
      * EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
