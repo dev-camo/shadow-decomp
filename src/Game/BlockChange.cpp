@@ -31,7 +31,7 @@ BlockChange::BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(pa
     }
     ReadOwner(m_owner);
     m_probe = fn_800C7EA8(WorldSingleton::Instance(), &m_position, m_params.radius, 0xC0100, 10,
-                          0x35, lbl_805EE698, &lbl_805E07A0);
+                          0x35, lbl_805EE698, lbl_805E07A0);
 }
 
 BlockChange::~BlockChange() {

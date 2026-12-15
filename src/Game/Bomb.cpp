@@ -336,7 +336,7 @@ BombBlast::BombBlast(Task *parent, const Fn8040Vector3 *position) : Task(parent)
 
     boost::shared_ptr<CharaColliBase> probe =
         fn_800C7EA8(WorldSingleton::Instance(), &m_position, 1.0f, 0x40000, 0xF, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), &lbl_805E07A0);
+                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
 

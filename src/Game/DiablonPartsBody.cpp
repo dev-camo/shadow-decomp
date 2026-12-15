@@ -315,7 +315,7 @@ void Body::CreateColliders() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         m_colliders[i] = fn_800C7EA8(world, &lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,
-                                     boost::weak_ptr<CharInfo>(m_diablon), &lbl_805E07A0);
+                                     boost::weak_ptr<CharInfo>(m_diablon), lbl_805E07A0);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);

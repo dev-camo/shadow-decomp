@@ -40,7 +40,7 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
     switch (type) {
     case 0:
         probe = fn_800C7EA8(WorldSingleton::Instance(), &shape->GetPos(), shape->m_size.v[0], 0,
-                            0xE, 0, lbl_805EE698, &lbl_805E07A0);
+                            0xE, 0, lbl_805EE698, lbl_805E07A0);
         break;
     case 1:
         probe = fn_800C7D04(

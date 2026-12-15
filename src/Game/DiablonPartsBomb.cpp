@@ -125,7 +125,7 @@ void Bomb::fn_8031E3B0() {
 void Bomb::Explode() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
-    m_probe = fn_800C7EA8(world, &lbl_805E07A0, 0.0f, 0x40000, 6, 0, m_diablon, &lbl_805E07A0);
+    m_probe = fn_800C7EA8(world, &lbl_805E07A0, 0.0f, 0x40000, 6, 0, m_diablon, lbl_805E07A0);
 
     if (m_probe.get() != 0) {
         m_probe->SetField0x2C(1);
