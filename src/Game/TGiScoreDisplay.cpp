@@ -28,13 +28,14 @@ using Chao::CSD::RCPtr;
 /* The time display, drawn through a draw layer in its draw callback. The callback returns at once
  * while lbl_8057D6A0.field_0x148 is clear, and in one-player play also when entry 0 of the
  * fn_80079808() manager is null. Otherwise:
- * - while lbl_8057D6A0.field_0x88.field_0x14 is positive, it processes the time in field_0x88.field_0x18: fn_8020114C
- *   colours m_numbers[4], updates the step state and pulse, and at a step asks for sound 0xE016
- *   when field_0x14A is set. The time itself is drawn only while field_0x14A is set too;
+ * - while lbl_8057D6A0.field_0x88.field_0x14 is positive, it processes the time in
+ *   field_0x88.field_0x18: fn_8020114C colours m_numbers[4], updates the step state and pulse, and
+ *   at a step asks for sound 0xE016 when field_0x14A is set. The time itself is drawn only while
+ *   field_0x14A is set too;
  * - it draws the stage time (field_0x88.field_0xC) with m_numbers[0], except in two-player play
- *   (lbl_8057D6A0.field_0xA8.field_0xA set) when the time in field_0x88.field_0x18 was just drawn: that
- *   time then takes its place at (320, 41). In one-player play both are drawn, the time in
- *   field_0x88.field_0x18 below the stage time;
+ *   (lbl_8057D6A0.field_0xA8.field_0xA set) when the time in field_0x88.field_0x18 was just
+ *   drawn: that time then takes its place at (320, 41). In one-player play both are drawn, the time
+ *   in field_0x88.field_0x18 below the stage time;
  * - in one-player play, the three counters of player 0's entry (field_0x2C.field_0x0[0..2]);
  * - in two-player play, the CSD project 2P_Star, whose star nodes star1P_1 and star1P_2 are shown
  *   while field_0xCC.field_0x68 is above 0 and 1, and star2P_1 and star2P_2 while

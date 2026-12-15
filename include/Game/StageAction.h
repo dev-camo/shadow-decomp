@@ -139,8 +139,9 @@ class GoalAction : public IAction {
      * 0x10 is clear, incoming signed data->field_0x0 must be in 0..0x16 (writes field_0x4[index]
      * and field_0x4[index + 1] unchecked); on the stage-record path (field_0x125 == 0),
      * lbl_8057D6A0.field_0xA8.field_0x4 must be in 0..0x3A (indexes 59 rows unchecked),
-     * m_missionType must be in 0..2 when field_0xA8.field_0x9 == 0, and lbl_8057D6A0.field_0x88.field_0xC
-     * must be finite with a truncated value fitting in s32 for UnkGameTime_801E45A4(float); paths
+     * m_missionType must be in 0..2 when field_0xA8.field_0x9 == 0, and
+     * lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value fitting in s32 for
+     * UnkGameTime_801E45A4(float); paths
      * reading fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0 require a non-null entry 0. */
     void fn_80204D00(); /* 0x80204D00 */
 
