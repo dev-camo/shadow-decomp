@@ -42,6 +42,18 @@ struct BossSonicWork {
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
 
+    /* Stores value in field_0x4 (name inferred).
+     * Matching workaround: SubControlJump's Start and End (USA 0x8033770C and 0x803376B8) call
+     * shared_ptr<BossSonicWork>::operator-> out of line (USA 0x80294AD0) where they store 1 and 0
+     * there. Going through this one-statement inline keeps that call; a direct store
+     * m_work->field_0x4 inlines the operator. fn_802949EC and fn_80294E40 (still assembly, after
+     * Game/BossSonic.cpp) store 1 to field_0x8 through the same out-of-line call (stores at USA
+     * 0x80294A7C, 0x80294FAC, 0x80294FD8 and 0x80294FF8). Revisit if another BossSonicWork user
+     * shows the real accessor. */
+    void SetField0x4(bool value) {
+        field_0x4 = value;
+    }
+
     /* 0x00 */ UnkBitFlagWord<u32> field_0x0;
     /* 0x04 */ u8 field_0x4;
     /* Set to 1 by the constructor. */

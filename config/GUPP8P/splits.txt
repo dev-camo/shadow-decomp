@@ -5431,6 +5431,13 @@ Game/fn_803370C8.cpp:
 	.text       start:0x80337EA4 end:0x803383FC
 	.sdata2     start:0x805FB020 end:0x805FB028
 
+Game/BossSonicSubControlJump.cpp:
+	.text       start:0x803383FC end:0x80338914
+	.rodata     start:0x80510ED8 end:0x80510F10
+	.data       start:0x8055E4C8 end:0x8055E4E8
+	.sdata      start:0x805EE600 end:0x805EE610
+	.sdata2     start:0x805FB028 end:0x805FB030
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033C854 end:0x8033D3B8
 	.ctors      start:0x804AB078 end:0x804AB07C
