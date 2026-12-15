@@ -2210,12 +2210,7 @@ config.libs = [
             Object(Matching, "Game/MaterialBlink.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80336AE4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80336F98.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 16 of the 17 functions match. fn_803370C8 is 0x198 bytes against 0x1A0:
-            # where it reads a desire's value (USA (GUPE8P) 0x80337174) the original calls the
-            # desire pointer's operator-> out of line (0x803372A8) and reloads the pointer for the
-            # next flag test, while the source inlines both, so the code after it is two words
-            # earlier. Normal links use the original object.
-            Object(NonMatching, "Game/fn_803370C8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_803370C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonicSubControlJump.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonicDesireBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonicDesireCounterAttack.cpp", cflags=cflags_game_cpp),

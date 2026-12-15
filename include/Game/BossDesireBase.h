@@ -39,6 +39,15 @@ class DesireBase {
     void SetValue(float value) {
         m_value = value;
     }
+    /* Returns whether m_value has reached 1 (name inferred).
+     * Matching workaround: the desire manager's update (USA 0x803370C8) calls
+     * boost::shared_ptr<DesireBase>::operator-> (0x803372A8) out of line at 0x80337174 before
+     * this test and reloads the pointer for the next flag test; going through this inline
+     * predicate reproduces that, a direct m_value comparison inlines the operator. Revisit with
+     * the real accessor. */
+    bool IsFull() const {
+        return m_value >= 1.0f;
+    }
 
     /* 0x04 */ UnkBitFlags_80014E04 field_0x4;
     /* 0x08 */ const char *m_name;
