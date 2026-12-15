@@ -1636,15 +1636,7 @@ config.libs = [
             Object(Matching, "Game/CameraModeTestPlayerNoRot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerPJS.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraRender.cpp", cflags=cflags_game_cpp),
-            # NonMatching: all five functions (fn_801E45A4..fn_801E4700) have identical instruction
-            # words across GUPE8P, GUPJ8P and GUPP8P, and normal links use the original object.
-            # Data residual in all three regions: original .sdata2 places 0.0f, 100.0f, the
-            # conversion double and "%s %s" at 0x0, 0x4, 0x8 and 0x10 (0x18 bytes with 2 trailing
-            # pad bytes, read-only); the candidate places 100.0f at 0x0, 4 pad bytes before the
-            # double at 0x8, 0.0f at 0x10 and "%s %s" at 0x14 (0x1A bytes without the 2 trailing
-            # pad bytes, marked writable WA). Candidate .rodata (0x15 bytes) also omits 3 trailing
-            # pad bytes after the date and time strings (0x18 bytes in the original).
-            Object(NonMatching, "Game/fn_801E45A4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801E45A4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RenderStatic.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8005B760.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponAntiAircraftRifle.cpp", cflags=cflags_game_cpp),
@@ -1652,17 +1644,7 @@ config.libs = [
             Object(Matching, "Game/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_cpp),
-            # Game/fn_801E5840.cpp. All 87 original functions have identical instruction
-            # words before relocation. The five map and set destruction groups precede
-            # the vector destructor and its __alloc, __data and __cap copies here. The
-            # original puts those four first. That leaves 31 bodies at other offsets.
-            # USA (GUPE8P) also emits 137 extra functions (0x27E8 bytes), Japan (GUPJ8P)
-            # and PAL (GUPP8P) 136 (0x2784). Two are local std::swap instances. The rest
-            # are weak copies, including the result node pool accessor. The .bss extent
-            # exceeds the split by 0x4B18 in USA and 0x4AC4 in Japan and PAL. The .sbss
-            # extent is 0x194 vs 0x60. Extra sections are .rodata (0x5A), .data (0x18),
-            # .sdata (8) and .sdata2 (4). Normal builds link the original object.
-            Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggBazooka.cpp", cflags=cflags_game_cpp),

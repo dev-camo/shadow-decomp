@@ -11,6 +11,9 @@
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. The out-of-line copies come after fn_801E59C4 in the reverse order of their
  * first call, each followed by the destructor it registers. */
+/* Include vector first. Otherwise the tree cleanups precede the vector destructor and its
+ * three accessors instead of following them. */
+#include <vector>
 #include "Game/Advertise.h"
 #include "Game/BulletManagerTask.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
@@ -95,7 +98,6 @@
 #include <dolphin/types.h>
 #include <map>
 #include <set>
-#include <vector>
 #include "layout_check.h"
 
 using Sonicteam::System::CreateStatic;
@@ -192,18 +194,6 @@ extern "C" {
 void fn_80170234(void);
 void fn_802BEB90(void);
 }
-
-/* The accessor of UnkBuildDate_801E4700 reads a pointer that this file defines as ordinary data:
- * it comes first in the file's .sbss (0x805EFA00), before the function-local statics, while the
- * pointers that Singleton's template definition provides come after them (0x805EFA44 on). */
-template <>
-UnkBuildDate_801E4700
-    *Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::s_instance = 0;
-
-/* Matching workaround: placeholder for the 4 bytes of .sbss after that pointer (0x805EFA04),
- * which nothing in the game references and nothing names; it keeps the function-local statics
- * at their offsets. Revisit when the storage is identified. */
-u32 lbl_805EFA04;
 
 extern "C" void fn_801E59C4(void) {
     fn_80074194();
