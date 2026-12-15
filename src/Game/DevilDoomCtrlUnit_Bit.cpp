@@ -245,6 +245,12 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
     for (int slot = 0; slot < 8; slot++) {
         slots[slot].m_position = matrix * Fn8040Vector3(0.0f, 0.0f, s_groupRadii[m_index]);
         slots[slot].m_blend = 0.0f;
+        //! @bug The original leaves the slot angles unset until the bit's first Appear randomizes
+        //! them. That Appear turns the bit's matrix by them first, and the first blend starts from
+        //! that matrix; a bit waiting to appear also adds its spin to them.
+#ifndef SHADOW_MATCHING
+        slots[slot].m_rotation = lbl_805E07A0;
+#endif
         fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
     }
 }
@@ -328,8 +334,8 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
             }
             for (int count = m_devilDoomParam->m_params.field_0xE4; held != 0 && count != 0;
                  held--, count--) {
-                /* When fn_8040EE90 returns 1.0f, pick equals held and no bit is released in this
-                 * pass. */
+                /* When fn_8040EE90 returns 1.0f, pick equals held and this pass releases nothing.
+                 * held still drops by one, so a later pass can release a bit it skipped. */
                 int pick = (int)(held * fn_8040EE90());
                 for (int slot = 0; slot < 8; slot++) {
                     if (entry->m_slots[slot].m_hold) {
