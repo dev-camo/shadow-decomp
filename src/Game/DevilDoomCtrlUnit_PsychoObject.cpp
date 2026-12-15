@@ -59,6 +59,7 @@ struct UnkPsychoObjectKind_8055C9C0 {
     /* 0x28 */ s32 m_breakEffect;
     /* 0x2C */ s32 m_breakSound;
 };
+CHECK_SIZEOF(UnkPsychoObjectKind_8055C9C0, 0x30);
 
 /* The number of kinds of each category: kind 0 is the only kind of category 0, and the kinds of
  * the other categories follow in order (name inferred). */
@@ -92,6 +93,27 @@ static UnkPsychoObjectKind_8055C9C0 s_kinds[14] = {
     {3, {0x1D, -1}, 0x1E, 0x1C, -1, 12.0f, 2000, 0, -1, 0x2F, 0x8138},
     {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, 0x33, 0x8138},
 };
+
+/* A random index below count, the truncated product of count and fn_8040EE90. This helper belongs
+ * to this source only: the original writes the expression at each of its four uses, and matching
+ * builds expand the macro to exactly that expression. */
+//! @bug fn_8040EE90 can return 1.0f: it rounds a 32-bit fraction to float, and the top values round
+//! up to one. The index is then count, which in the control's Update picks the first kind of the
+//! next category (past the last kind for category 3) or walks past the end of the list that it
+//! shuffles.
+#ifdef SHADOW_MATCHING
+#define RANDOM_INDEX(count) ((int)((count) * fn_8040EE90()))
+#else
+/* Builds without SHADOW_MATCHING cap the index at count - 1. */
+static int RandomIndex(int count) {
+    int index = (int)(count * fn_8040EE90());
+    if (index >= count) {
+        index = count - 1;
+    }
+    return index;
+}
+#define RANDOM_INDEX(count) RandomIndex(count)
+#endif
 
 DevilDoomCtrlUnit_PsychoObjectControl::DevilDoomCtrlUnit_PsychoObjectControl(
     DevilDoomVarParam *param)
@@ -152,7 +174,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         total += count;
         for (; count != 0; count--) {
             m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_PsychoObject(
-                m_devilDoomParam, &objects, firstKind + (int)(s_kindCounts[1] * fn_8040EE90())));
+                m_devilDoomParam, &objects, firstKind + RANDOM_INDEX(s_kindCounts[1])));
         }
 
         firstKind += s_kindCounts[1];
@@ -160,7 +182,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         total += count;
         for (; count != 0; count--) {
             m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_PsychoObject(
-                m_devilDoomParam, &objects, firstKind + (int)(s_kindCounts[2] * fn_8040EE90())));
+                m_devilDoomParam, &objects, firstKind + RANDOM_INDEX(s_kindCounts[2])));
         }
 
         firstKind += s_kindCounts[2];
@@ -168,12 +190,12 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         total += count;
         for (; count != 0; count--) {
             m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_PsychoObject(
-                m_devilDoomParam, &objects, firstKind + (int)(s_kindCounts[3] * fn_8040EE90())));
+                m_devilDoomParam, &objects, firstKind + RANDOM_INDEX(s_kindCounts[3])));
         }
 
         int list = 0;
         for (int remaining = total; remaining != 0; remaining--) {
-            int index = (int)(remaining * fn_8040EE90());
+            int index = RANDOM_INDEX(remaining);
             UnkPsychoObjectLink_80323BDC *link = objects;
             for (int i = 0; link != 0; i++) {
                 if (i == index) {
@@ -683,7 +705,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 }
 
 /* The first callback of the probe's attack: stores the hit position relative to the boss in
- * param.field_0x34 and the attack's power in param.field_0x50, and breaks the object (state 6). */
+ * param.field_0x34 and the attack's power in param.field_0x50, and breaks the object (state 6).
+ * The attack must still exist: the lock's result is used without a check. */
 void DevilDoomCtrlUnit_PsychoObject::fn_80233574(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak(param.field_0x0);
     param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
@@ -692,8 +715,8 @@ void DevilDoomCtrlUnit_PsychoObject::fn_80233574(AttackCallbackParam &param) {
 }
 
 /* The third callback of the probe's attack: takes param.field_0x50 from the health, and when
- * none is left adds the kind's score, gives the player the kind's item and breaks the object
- * (state 6). */
+ * none is left adds the kind's score, gives the player the kind's item when the player's
+ * character can be locked, and breaks the object (state 6). */
 void DevilDoomCtrlUnit_PsychoObject::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.field_0x50;
