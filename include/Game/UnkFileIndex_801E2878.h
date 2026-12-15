@@ -22,7 +22,7 @@ class UnkFileIndex_801E2878 {
         memset(lbl_80583AF8, 0xFF, sizeof(lbl_80583AF8));
 
         for (int i = g_unk805F6498 - 1; i >= 0; i--) {
-            char letter = lbl_8053E530[i][0];
+            const char letter = lbl_8053E530[i][0];
 
             if (letter >= 'A' && letter <= 'Z') {
                 lbl_80583AF8[letter - 'A'] = i;
