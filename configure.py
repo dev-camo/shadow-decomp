@@ -1151,7 +1151,7 @@ config.libs = [
             # fn_80037BB0 keeps its calls; with -inline noauto fn_80037D80 stays a call. Revisit if
             # the original flags of this file are found.
             Object(
-                NonMatching,
+                Matching,
                 "Game/fn_800379DC.cpp",
                 cflags=cflags_guarded,
                 extra_cflags=["-inline auto,level=1,deferred"],
