@@ -31,6 +31,12 @@ class DesireBase {
     void AddValue(float delta) {
         m_value += delta;
     }
+    /* Stores value in m_value (name inferred). The desire manager's update (USA 0x803370C8)
+     * calls boost::shared_ptr<DesireBase>::operator-> out of line (0x803372A8) where it stores
+     * 0.98f in a desire's m_value, as for AddValue above; this helper reproduces that call. */
+    void SetValue(float value) {
+        m_value = value;
+    }
 
     /* 0x04 */ UnkBitFlags_80014E04 field_0x4;
     /* 0x08 */ const char *m_name;
