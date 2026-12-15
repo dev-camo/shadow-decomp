@@ -3520,11 +3520,7 @@ config.libs = [
             # in earlier objects. The linker leaves 84 zero bytes between the retained records.
             Object(Matching, "Game/RollCircle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FireRing.cpp", cflags=cflags_game_cpp),
-            # 48 of the 49 functions have identical instructions and relocations. With the
-            # linker-discarded weak and local copies set aside, the whole object differs only in 2
-            # words of the constructor: the order of the two argument moves of the vector assignment
-            # that copies the path's start position.
-            Object(NonMatching, "Game/Monster.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Monster.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MonsterControl.cpp", cflags=cflags_game_cpp),
             # 58 of the 59 functions have identical instruction words and relocation types and are
             # in the original's order. The GongCSD constructor differs in 3 words, the offsets of

@@ -1,10 +1,7 @@
 /* The Monster gadget (class and behaviour described in Game/Monster.h) and the methods of its
  * MonsterCharInfo. File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). The lengths in metres below assume that
- * fn_8005AE20 converts metres to the game's units (inferred).
- *
- * NonMatching: the constructor differs in 2 words, the order of the two argument moves of the
- * assignment call that copies the path's start position. */
+ * fn_8005AE20 converts metres to the game's units (inferred). */
 #include "Game/Monster.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -64,12 +61,12 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->SetField0x5C(4);
     m_charInfo->field_0x30 = 1;
 
-    /* The constructor's 2 differing words are in this copy (see the top of the file). */
+    /* Matching workaround: the local keeps the path load before the character info load.
+     * Passing m_path.get() directly reverses the loads. Saving both the character info
+     * pointer and the returned vector reference reverses the assignment argument moves.
+     * Recheck when the original path accessor is known. */
     PathCtrl *path = m_path.get();
-    MonsterCharInfo *info = m_charInfo.get();
-    const Fn8040Vector3 &start = fn_80018634(path);
-
-    info->m_position = start;
+    m_charInfo->m_position = fn_80018634(path);
     m_charInfo->m_rotation = fn_80018434(m_path.get(), 1, 0);
     fn_8040CE60(&m_charInfo->field_0x18);
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
