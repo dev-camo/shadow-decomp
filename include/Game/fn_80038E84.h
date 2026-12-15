@@ -22,7 +22,8 @@ extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color);
 /* For each material of each atomic of clump that has UV animations: sets their time to time when
  * it is not negative, advances them by delta and applies them when the material's MatFX effect is
  * a UV transform. Does nothing for a null clump (behaviour from its body in
- * Game/fn_80039B94.cpp; the callers pass a time step and -1.0f). */
+ * Game/fn_80039B94.cpp). Six of its callers pass a time step and -1.0f; fn_8032EFE4 passes 0.0f
+ * and the float at 0x38 of its object (USA (GUPE8P) 0x8032F1CC), which sets the time. */
 extern "C" void fn_80039B94(RpClump *clump, float delta, float time);
 /* Store flag in the byte at USA (GUPE8P) 0x805EE0D8, then pass frame with a callback (0x80039178,
  * 0x80039288) to fn_80456C54 for the clump (behaviour from their bodies; what the callbacks do
