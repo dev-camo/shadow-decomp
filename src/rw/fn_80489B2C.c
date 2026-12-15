@@ -61,8 +61,9 @@ RwInt32 fn_80489C54(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor c
 RwUInt8 *fn_80489C94(RwRaster *raster, RwInt32 lockMode) {
     RwUInt8 *palette;
 
-    /* (sic) the device function fn_80496268 returns TRUE without setting palette when raster is
-     * not its own parent or its palette is already locked, so this returns an unset pointer.
+    /* (sic) for a normal or texture raster, the device function fn_80496268 returns TRUE without
+     * setting palette when the raster is not its own parent or its palette is already locked, so
+     * this returns an unset pointer; other raster types take the failure path.
      * Matching workaround: setting it adds a store, so only portable builds start from NULL. See
      * cflags_game_guarded. */
 #ifndef SHADOW_MATCHING
