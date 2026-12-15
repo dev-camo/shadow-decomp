@@ -1116,10 +1116,7 @@ config.libs = [
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EffectManagerUSA.cpp", cflags=cflags_game_cpp),
-            # NonMatching: all functions have the original instruction words in all three
-            # regions; UnkSlot21's three bit bytes sit at the start of .sdata2 instead of after
-            # the two float literals (see the file comment). Normal builds link the original.
-            Object(NonMatching, "Game/RangeBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RangeBase.cpp", cflags=cflags_game_cpp),
             # NonMatching: register differences in UnkSlot13 (11 of 1328 words); see the file
             # comment.
             Object(NonMatching, "Game/RangeBox.cpp", cflags=cflags_game_cpp),

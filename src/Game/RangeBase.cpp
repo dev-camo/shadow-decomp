@@ -4,15 +4,7 @@
  * its owner tests use, and of CharaColliBase::UnkSlot7.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
- * last-defined first.
- *
- * Not matching: every function has the original instruction words in USA (GUPE8P), Japan (GUPJ8P)
- * and PAL (GUPP8P), but the three bytes that UnkSlot21 ORs into the byte at 0x18 (2, 4 and 8)
- * sit first in this file's .sdata2 and the original's sit last, after 0.0f and 0.001f (USA
- * 0x805F19C8). This compiler creates a declared array, static or not, local or at file scope,
- * while it parses the file, and the float literals when it generates code, so the array comes
- * first; the original's bytes were created with the literals (a string literal "\x02\x04\x08"
- * gives the original order). The source keeps the array until the original form is known. */
+ * last-defined first. */
 
 #include "Game/RangeBase.h"
 
@@ -31,8 +23,9 @@ RangeBase::RangeBase(s32 arg0, const Fn8040Vector3 &vector, u32 flags, u32 arg3,
 RangeBase::~RangeBase() {}
 
 void RangeBase::UnkSlot21() {
-    /* The bits for the x, y and z angles of slot 2's rotation. */
-    static const u8 axisBits[3] = {2, 4, 8};
+    const u8 xAxisBit = 2;
+    const u8 yAxisBit = 4;
+    const u8 zAxisBit = 8;
 
     const Fn8040Vector3 &vector = UnkSlot1();
     if (0.0f == vector.x && 0.0f == vector.y && 0.0f == vector.z) {
@@ -43,13 +36,13 @@ void RangeBase::UnkSlot21() {
 
     const UnkRotation3 *axes = UnkSlot2();
     if (0.0f != axes->x) {
-        field_0x18 |= axisBits[0];
+        field_0x18 |= xAxisBit;
     }
     if (0.0f != axes->y) {
-        field_0x18 |= axisBits[1];
+        field_0x18 |= yAxisBit;
     }
     if (0.0f != axes->z) {
-        field_0x18 |= axisBits[2];
+        field_0x18 |= zAxisBit;
     }
 }
 
