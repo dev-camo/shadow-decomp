@@ -19,7 +19,6 @@ class CharCommand;
 class Target;
 class Unk801A4430;
 class Unk802CD448;
-class Unk80336A58;
 class UnkGadgetOwner_800C9CD0;
 struct RpClump;
 struct Unk801A35ACParameters;
@@ -403,22 +402,38 @@ CHECK_SIZEOF(Unk80334C78, 0x2C);
 /* (0, 20, 0) in stage 40, otherwise lbl_805E07A0 (fn_80334918.cpp; meaning unknown). */
 Fn8040Vector3 fn_80334918();
 
+/* The boss's effect and sound helper (placeholder name; Game/fn_80336AE4.cpp defines its
+ * members). It keeps ten effect slots, which follow eight distinct model frames; the modes of
+ * fn_80336DF4 and fn_80336D38 select the slots 0-3 (modes 0 and 4), 4, 5-6, 7-8 or 9 (behaviour
+ * from their bodies; member names are placeholders). */
 class Unk80336F48 {
   public:
     Unk80336F48(EggLastMech *mech);
+    /* Stops every slot's effect. */
     ~Unk80336F48();
+    /* Plays sound id at the boss's position (fn_801D54F4, with id cut to 16 bits there). */
     void fn_80336B58(int id);
-    /* Starts sound id for the object at 0x00 and returns its handle (behaviour from its body: it
-     * passes them to fn_801D3C38). */
-    UnkSoundHandle_801D3DC8 fn_80336AE4(int id);
+    /* Starts sound id at the boss's position with this as its owner and returns its handle
+     * (behaviour from its body: it passes them to fn_801D3C38). */
+    UnkSoundHandle_801D3DC8 fn_80336AE4(u16 id);
     /* Plays sound id once through the sound manager (behaviour from its body: fn_801D560C, with id
      * cut to 16 bits there). It does not read this; it is a member here only because the reaction
      * code calls it with field_0xFC (inferred). */
     void fn_80336B1C(int id);
-    void fn_80336D38(int arg0);
-    void fn_80336DF4(int arg0);
+    /* Stops the effects of the slots that mode selects. mode must be 0 to 5 to do anything. */
+    void fn_80336D38(int mode);
+    /* Starts mode's effect in the slots that mode selects. mode must be 0 to 5 to do anything. */
+    void fn_80336DF4(int mode);
 
-    /* 0x00 */ u8 field_0x0[0x54];
+  private:
+    /* Starts mode's effect in slot at its model frame unless the slot already holds a live effect
+     * with that id, stopping the old one first. slot must be 0 to 9 and mode 0 to 5. */
+    void fn_80336C48(int slot, int mode);
+    /* Stops the slot's effect when it is still alive and forgets it. slot must be 0 to 9. */
+    void fn_80336B9C(int slot);
+
+    /* 0x00 */ EggLastMech *m_mech;
+    /* 0x04 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[10];
 };
 CHECK_SIZEOF(Unk80336F48, 0x54);
 
@@ -631,11 +646,6 @@ void fn_803577D4(const UnkParams_803577D4 *params);
  * fn_80356400 is passed a position, a direction and a size. */
 void *fn_8019A890(int key, int index);
 void fn_80356400(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float size);
-/* Allocates a 0x40-byte object (constructor fn_80336A58) under parent with the parameters and the
- * four floats and returns it, null when the allocation fails (behaviour from its body). The boss
- * passes the parameters of its model's part 0 and (1, 0, 0, 1) when an attack hurts it. */
-Unk80336A58 *fn_80336888(Task *parent, const Unk801A35ACParameters *parameters, float arg2,
-                         float arg3, float arg4, float arg5);
 }
 
 #endif

@@ -5491,6 +5491,17 @@ Game/fn_803357B0.cpp:
 	.sdata      start:0x805ED508 end:0x805ED540
 	.sbss       start:0x805F0C80 end:0x805F0CA0
 
+Game/MaterialBlink.cpp:
+	.text       start:0x80336888 end:0x80336AE4
+	.rodata     start:0x8050FD28 end:0x8050FD68
+	.data       start:0x8055D3A0 end:0x8055D3C0
+	.sdata      start:0x805ED540 end:0x805ED550
+	.sdata2     start:0x805F9F98 end:0x805F9FA8
+
+Game/fn_80336AE4.cpp:
+	.text       start:0x80336AE4 end:0x80336F98
+	.rodata     start:0x8050FD68 end:0x8050FDC0
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033BA78 end:0x8033C5DC
 	.ctors      start:0x804AA018 end:0x804AA01C

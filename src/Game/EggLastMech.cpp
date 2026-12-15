@@ -18,6 +18,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
+#include "Game/MaterialBlink.h"
 #include "Game/EggLastMechAIState.h"
 #include "Game/EggLastMechCamera.h"
 #include "Game/BossForceClear.h"
