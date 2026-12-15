@@ -68,10 +68,10 @@ namespace Camera {
  * Does nothing when there is no element or when bit 0x4000 or bit 0x8000 of its flags is set.
  * Otherwise, with "offset" for the start point minus the end point:
  * - builds a matrix from the identity with three rotations in this order: about the y axis by
- *   the offset's yaw plus 2 degrees times field_0x1C, about the x axis by 2 degrees times
- *   field_0x20, and about the y axis by minus the yaw; sets the start point to the end point
+ *   the offset's yaw plus 2 degrees times field_0x1C.x, about the x axis by 2 degrees times
+ *   field_0x1C.y, and about the y axis by minus the yaw; sets the start point to the end point
  *   plus the offset transformed by that matrix;
- * - adds to both points the vector (field_0x10, 0, field_0x14), transformed by the rotation
+ * - adds to both points the vector (field_0x10.x, 0, field_0x10.y), transformed by the rotation
  *   about the y axis by the new offset's yaw and scaled by a 25th of the new offset's length;
  * - adds half that scale to the y of both points when bit 0x40 is set and subtracts it when bit
  *   0x80 is set;
@@ -95,8 +95,8 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     Fn8040Vector3 end(m_points.m_end);
 
     {
-        float turnY = element->state.field_0x1C;
-        float turnX = element->state.field_0x20;
+        float turnY = element->state.field_0x1C.x;
+        float turnX = element->state.field_0x1C.y;
         Fn8040Matrix34 matrix(lbl_805E0720);
 
         offset = start - end;
@@ -112,8 +112,8 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     float scale = fn_8040CF50(start - end) / 25.0f;
 
     {
-        float moveX = element->state.field_0x10;
-        float moveZ = element->state.field_0x14;
+        float moveX = element->state.field_0x10.x;
+        float moveZ = element->state.field_0x10.y;
         Fn8040Matrix34 matrix(lbl_805E0720);
 
         offset = start - end;

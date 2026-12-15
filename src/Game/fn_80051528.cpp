@@ -14,6 +14,8 @@
 #include "Game/UnkObject_80051734.h"
 #ifdef VERSION_GUPP8P
 #include "Game/UnkPalSel_803070B4.h"
+#else
+#include "Game/UnkProgressiveSel_80332E7C.h"
 #endif
 #include "Game/fn_80048E90.h"
 #include "Game/fn_80051528.h"
@@ -25,7 +27,6 @@
 #include "rw/rwcore.h"
 
 extern "C" {
-void fn_80332E7C(RwEngineOpenParams *openParams);
 RwTexDictionary *fn_800517E0(RwTexDictionary *dict, void *);
 }
 
@@ -130,7 +131,7 @@ int fn_80051598(void *displayID) {
         UnkPalSel_803070B4::Execute(&palParams);
     }
 #else
-    fn_80332E7C(&openParams);
+    UnkProgressiveSel_80332E7C::Execute(&openParams);
 #endif
     fn_80051850(0xA, 0);
     fn_80051144();

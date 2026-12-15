@@ -9,19 +9,32 @@
  * the floats; of the readers, the camera mode's update at USA (GUPE8P) 0x80008E2C tests bits of
  * the first word and reads the four floats, which it uses as two pairs of signed amounts, and the
  * PAL (GUPP8P) 50/60 Hz selection screen ORs the word at 0x08 of the elements whose word at 0x28
- * is 0. The bytes at 0x18 and 0x24 are not mapped. What the state holds is not established. */
+ * is 0. The bytes at 0x18 and 0x24 are not mapped. What the state holds is not established.
+ * The floats are two 8-byte pairs: a whole-state copy (UnkProgressiveSel_80332E7C::ReadInput and
+ * the copy at USA 0x803499C4) moves each pair as two words, which a plain pair struct gives and
+ * four separate float members do not. */
+
+/* One pair of floats in Fn8040DD24State (placeholder name; the camera mode uses the pairs as
+ * two-axis amounts). A plain aggregate: a constructor would make the state's default
+ * construction a call. */
+typedef struct Fn8040DD24Pair {
+    /* 0x0 */ float x;
+    /* 0x4 */ float y;
+} Fn8040DD24Pair;
+CHECK_SIZEOF(Fn8040DD24Pair, 0x8);
+
 typedef struct Fn8040DD24State {
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ unsigned int field_0x4;
     /* The PAL (GUPP8P) 50/60 Hz selection screen ORs this word of every element whose word at
-     * 0x28 is 0 and tests bits 0x401, 0x200 and 0x100 of the result (meaning inferred). */
+     * 0x28 is 0 and tests bits 0x401, 0x200 and 0x100 of the result; the USA and Japan
+     * progressive mode question tests the same bits of the first such element (meaning
+     * inferred: confirm, next and previous). */
     /* 0x08 */ unsigned int field_0x8;
     /* 0x0C */ unsigned int field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
+    /* 0x10 */ Fn8040DD24Pair field_0x10;
     /* 0x18 */ char field_0x18[0x4];
-    /* 0x1C */ float field_0x1C;
-    /* 0x20 */ float field_0x20;
+    /* 0x1C */ Fn8040DD24Pair field_0x1C;
     /* 0x24 */ char field_0x24[0x4];
 } Fn8040DD24State;
 CHECK_SIZEOF(Fn8040DD24State, 0x28);
@@ -43,6 +56,9 @@ Fn8040DB6CEntry *fn_8040DB6C(Fn8040DB6CEntry *base, unsigned int index);
 /* Clears the words at 0x0 to 0xC and the halfwords at 0x18, 0x1A, 0x24 and 0x26 of state and
  * stores lbl_805FAD90 in its four floats (behaviour from its body; placeholder name). */
 void fn_8040DD24(Fn8040DD24State *state);
+/* Returns &entry->state (behaviour from its body; placeholder name). Defined in
+ * Game/fn_80332918.cpp; PAL (GUPP8P) keeps it for its other callers. */
+const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry);
 #ifdef __cplusplus
 }
 
