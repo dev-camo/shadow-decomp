@@ -12,7 +12,7 @@ int fn_80305BE8(void) {
 #include "Game/UnkPalSel_803070B4.h"
 #include "Game/fn_800396D0.h"
 #include "Game/fn_80051850.h"
-#include "Game/fn_8032BAF8.h"
+#include "Game/fn_8032BAE0.h"
 #include "Game/fn_8040DB6C.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "rw/rtfsyst.h"

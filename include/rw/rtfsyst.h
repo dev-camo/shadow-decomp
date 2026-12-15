@@ -110,7 +110,9 @@ struct RtFileSystem {
     /* 0x4C */ RwBool (*fileExists)(RtFileSystem *fileSystem, const RwChar *name);
     /* 0x50 */ RwChar name[8];
     /* 0x58 */ void *files; /* the implementation's array of its files */
-    /* 0x5C */ void (*errorCallBack)(RwInt32 error, void *data); /* told of device errors */
+    /* Told of device errors. The return type is inferred: the game's callback (fn_8032BD7C)
+     * returns TRUE, and the library ignores the value. */
+    /* 0x5C */ RwBool (*errorCallBack)(RwInt32 error, void *data);
     /* 0x60 */ void *errorCallBackData;
 };
 CHECK_SIZEOF(struct RtFileSystem, 0x64);

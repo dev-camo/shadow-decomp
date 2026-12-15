@@ -2669,6 +2669,18 @@ config.libs = [
             Object(Matching, "Game/FallRoad.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakRoad.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBuilding.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining for this unit, with the flag set other game
+            # units use. The original expands fn_8032BAE0, fn_8032C0F4, fn_8032CC30 and
+            # fn_8032CC84 into their callers in this file. USA (GUPE8P) and Japan (GUPJ8P) keep
+            # all four separate copies for other files; PAL (GUPP8P) keeps only fn_8032BAE0's.
+            # Under -inline noauto they stay calls. The other functions stay calls either way
+            # (the same with or without level=1). Revisit if the unit's original flags are
+            # recovered.
+            Object(
+                Matching,
+                "Game/fn_8032BAE0.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its

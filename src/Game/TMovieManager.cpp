@@ -374,13 +374,13 @@ void fn_80036244(void) {
     }
 }
 
-bool fn_800361D8(void) {
+BOOL fn_800361D8(void) {
     if (lbl_805EE0B0 != NULL) {
         Sint32 stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlySfdGetPaStat(s_work.ply) != 0) {
-            return true;
+            return TRUE;
         }
     }
-    return false;
+    return FALSE;
 }

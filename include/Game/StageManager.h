@@ -57,6 +57,9 @@ int fn_80342388(void);
 /* Allocates and constructs the staffroll singleton (lbl_805F0D60) if null, forwarding (arg0, arg1)
  * to its constructor (USA 0x80342398). */
 void fn_80342398(int arg0, int arg1);
+/* Sets the word at 0x74 of the staffroll singleton (lbl_805F0D60) to 1 when it exists (USA
+ * 0x80342370; behaviour from its body). */
+void fn_80342370(void);
 }
 
 /* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).

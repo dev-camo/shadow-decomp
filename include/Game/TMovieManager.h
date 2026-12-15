@@ -79,8 +79,9 @@ float fn_80036464(float volume);
 void fn_8003636C(void);
 /* Resumes a paused movie with the volume fn_8003636C saved. */
 void fn_80036244(void);
-/* Returns whether a movie is paused (and has neither ended nor failed). */
-bool fn_800361D8(void);
+/* Returns whether a movie is paused (and has neither ended nor failed). Its one caller tests the
+ * whole result word, so it returns BOOL. */
+BOOL fn_800361D8(void);
 }
 
 #endif
