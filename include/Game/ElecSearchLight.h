@@ -58,10 +58,9 @@ class ElecSearchLight : public Gadget {
     /* Advances the timer by the global step at 0x28 of lbl_8057D6A0 and sets the yaw to the sine
      * of the timer times the rotation speed, scaled by the rotation range. */
     void Sweep();
-    /* Catches the character info nearest to the beam when its distance from the beam is within a
-     * radius that grows from 25 at the light to 50 at the beam's end. Outside the segment the
-     * fractions that GetSegmentDistance gives make the radius 50 for a point behind the light and
-     * 25 for a point beyond the beam's end. */
+    /* Catches the nearest character when its distance to the segment is strictly less than
+     * the interpolated radius. Inside the segment the radius grows from 25 towards 50. At or
+     * behind the start it is 50, and at or beyond the end it is 25 (see GetSegmentDistance). */
     void Search();
     /* Turns the beam towards m_target by at most s_turnSpeed * dt per angle and catches the
      * target once the beam points at it. */
@@ -81,8 +80,9 @@ class ElecSearchLight : public Gadget {
      * shown, and parts 1 and 2 stay hidden from the break. */
     void FadeIn(float dt);
     /* Returns the squared distance from point to the segment, storing the closest point and its
-     * fraction along the segment; a point before the segment's start gets the fraction 1 and a
-     * point beyond its end the fraction 0. Either output may be null. */
+     * fraction along the segment. A projection at or before the start gets fraction 1, even
+     * for a zero-length segment. A projection at or beyond the other end gets 0. Either output
+     * may be null. */
     float GetSegmentDistance(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
                              Fn8040Vector3 *closest, float *fraction);
     /* The character info's command handler; it ignores every command. */
