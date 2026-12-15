@@ -81,7 +81,6 @@ class UnkObject_80359424 {
 CHECK_SIZEOF(UnkObject_80359424, 0x10);
 
 extern "C" {
-void fn_800436FC(void);
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
@@ -355,7 +354,7 @@ bool fn_801E1EB8(void) {
         fn_801EB370(fn_8001C4F8(), l_frameTime);
         fn_801EB370(fn_8001C4F8(), l_frameTime);
         fn_801EB370(fn_8001C4F8(), l_frameTime);
-        fn_800436FC();
+        TDestroyManager::DestroyAll();
         Sonicteam::System::Singleton<
             UnkObject_801E59B8, Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
             ->fn_801E5860();
