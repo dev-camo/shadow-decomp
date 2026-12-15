@@ -50,10 +50,10 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
             bit <<= 1;
             ++mask;
         }
-        field_0x0.x = entry->state.field_0x10;
-        field_0x0.y = entry->state.field_0x14;
-        field_0x8.x = entry->state.field_0x1C;
-        field_0x8.y = entry->state.field_0x20;
+        field_0x0.x = entry->state.field_0x10.x;
+        field_0x0.y = entry->state.field_0x10.y;
+        field_0x8.x = entry->state.field_0x1C.x;
+        field_0x8.y = entry->state.field_0x1C.y;
         if (fn_8040CCD4(&field_0x0) > 1.0f) {
             fn_8040CC6C(&field_0x0);
         }

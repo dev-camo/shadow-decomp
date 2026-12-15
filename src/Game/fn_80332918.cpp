@@ -1,0 +1,302 @@
+/* The startup progressive mode question (class described in Game/UnkProgressiveSel_80332E7C.h),
+ * USA (GUPE8P) 0x80332918-0x80333098 and Japan (GUPJ8P) 0x80332EC8-0x80333648. PAL (GUPP8P)
+ * keeps only fn_80333094, which other files call; it shows UnkPalSel_803070B4 instead. The file
+ * name is a placeholder. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). The texts are Shift-JIS byte escapes in the Japanese entries,
+ * shown in UTF-8 comments. */
+#include "Game/UnkProgressiveSel_80332E7C.h"
+#include "Game/fn_80051850.h"
+#include "Game/fn_8032BAE0.h"
+#include "Game/fn_8040DB6C.h"
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
+#include <dolphin/pad.h>
+#include <dolphin/si.h>
+#include <dolphin/vi.h>
+
+/* Whether the question ended with progressive mode (name inferred). Execute stores it; no reader
+ * is found. */
+static BOOL s_isProgressive;
+
+const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry) {
+    return &entry->state;
+}
+
+BOOL UnkProgressiveSel_80332E7C::ReadInput(Fn8040DD24State *input) {
+    BOOL found = FALSE;
+
+    fn_8040D9EC(fn_80009208());
+    for (unsigned int i = 0; i < fn_8040DB78(fn_80009208()); i++) {
+        Fn8040DB6CEntry *entry = fn_8040DB6C(fn_80009208()->m_entries, i);
+        if (entry != NULL && entry->field_0x28 == 0) {
+            *input = *fn_80333094(entry);
+            found = TRUE;
+            break;
+        }
+    }
+    return found;
+}
+
+/* Matching workaround: an empty destructor. With it, Execute's delete keeps its own null check
+ * after Run (as in the original); without one the compiler drops that check. Revisit if the
+ * class's real members show what the destructor did. */
+inline UnkProgressiveSel_80332E7C::~UnkProgressiveSel_80332E7C() {}
+
+inline UnkProgressiveSel_80332E7C::UnkProgressiveSel_80332E7C(RwEngineOpenParams *openParams,
+                                                              BOOL skipQuestion) {
+    m_openParams = openParams;
+    m_selection = 0;
+    m_state = 0;
+    m_fade = 0;
+    m_timer = 0;
+    m_alpha = 0.0f;
+    m_skipQuestion = skipQuestion;
+    m_screenReady = FALSE;
+}
+
+void UnkProgressiveSel_80332E7C::Execute(RwEngineOpenParams *openParams) {
+    /* Only a component cable can carry progressive video. */
+    if (VIGetDTVStatus() == 0) {
+        return;
+    }
+
+    /* When progressive mode is not set yet, the question is asked only while B is held. The scan
+     * stops at the first controller that holds B. A transfer error on a controller scanned before
+     * that reads all controllers again, and a B press already seen still counts. */
+    if (OSGetProgressiveMode() == 0) {
+        BOOL retry;
+        BOOL buttonHeld = FALSE;
+
+        do {
+            PADStatus status[PAD_MAX_CONTROLLERS];
+
+            retry = FALSE;
+            PADRead(status);
+            for (int i = 0; i < PAD_MAX_CONTROLLERS; i++) {
+                if (status[i].err == PAD_ERR_NONE) {
+                    if (status[i].button & PAD_BUTTON_B) {
+                        buttonHeld = TRUE;
+                        break;
+                    }
+                } else if (status[i].err != PAD_ERR_NO_CONTROLLER) {
+                    retry = TRUE;
+                }
+            }
+            OSYieldThread();
+        } while (retry);
+
+        if (!buttonHeld) {
+            return;
+        }
+    }
+
+    BOOL isProgressive = FALSE;
+    /* After a restart (reset code bit 31) in progressive mode, the question is not asked
+     * again. */
+    BOOL restarted = OSGetResetCode() >> 31;
+    BOOL skipQuestion = restarted & (OSGetProgressiveMode() == 1);
+    UnkProgressiveSel_80332E7C *screen = new UnkProgressiveSel_80332E7C(openParams, skipQuestion);
+
+    if (screen != NULL) {
+        isProgressive = screen->Run();
+        delete screen;
+    }
+    if (isProgressive) {
+        s_isProgressive = TRUE;
+        return;
+    }
+    s_isProgressive = FALSE;
+}
+
+/* Reopens the engine in the selected video mode, closing and restoring the disc error screen's
+ * drawing setup around it when it is in place. */
+inline void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
+    if (m_screenReady) {
+        fn_8032C0F4();
+    }
+    fn_80485EF4();
+    fn_80486138();
+    GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_openParams->displayID);
+    if (m_selection == 0) {
+        display->renderMode = &GXNtsc480Prog;
+    } else {
+        display->renderMode = &GXNtsc480IntDf;
+    }
+    fn_80051850(9, NULL);
+    fn_80486204(m_openParams);
+    fn_80485FE0();
+    if (m_screenReady) {
+        fn_8032C190();
+    }
+    fn_8032BAF8();
+    SISetSamplingRate(0);
+}
+
+/* Draws the question with the two answers; the highlighted one is yellow. */
+inline void UnkProgressiveSel_80332E7C::DrawQuestion() {
+    const u8 alpha = s_colorScale * m_alpha;
+    const char *questions[] = {
+        "Do you want to display the game in\n"
+        "Progressive Mode?",
+        /* プログレッシブモードで表示しますか？ */
+        "\x83\x76\x83\x8D\x83\x4F\x83\x8C\x83\x62\x83\x56\x83\x75\x83\x82\x81\x5B\x83\x68\x82\xC5"
+        "\x95\x5C\x8E\xA6\x82\xB5\x82\xDC\x82\xB7\x82\xA9\x81\x48",
+    };
+    const char *yes[] = {
+        "Yes",
+        /* はい */
+        "\x82\xCD\x82\xA2",
+    };
+    const char *no[] = {
+        "No",
+        /* いいえ */
+        "\x82\xA2\x82\xA2\x82\xA6",
+    };
+    const char *question = questions[m_fontEncode];
+    const char *yesText = yes[m_fontEncode];
+    const char *noText = no[m_fontEncode];
+    u32 white = 0xFFFFFF00 | alpha;
+    u32 yellow = 0xFFFF0000 | alpha;
+    u32 yesColor;
+    u32 noColor;
+
+    fn_8032CC84();
+    fn_8032C8CC(question, white, 0, -70);
+    if (m_selection == 1) {
+        yesColor = white;
+        noColor = yellow;
+    } else {
+        yesColor = yellow;
+        noColor = white;
+    }
+    fn_8032C8CC(yesText, yesColor, -100, 50);
+    fn_8032C8CC(noText, noColor, 100, 50);
+    fn_8032CC30();
+}
+
+/* Draws the mode the screen was set to. */
+inline void UnkProgressiveSel_80332E7C::DrawResult() {
+    const u8 alpha = s_colorScale * m_alpha;
+    const char *progressive[] = {
+        "Screen has been set to\n"
+        "Progressive Mode.",
+        /* 画面表示モードはプログレッシブモード / にセットされました。 */
+        "\x89\xE6\x96\xCA\x95\x5C\x8E\xA6\x83\x82\x81\x5B\x83\x68\x82\xCD\x83\x76\x83\x8D\x83\x4F"
+        "\x83\x8C\x83\x62\x83\x56\x83\x75\x83\x82\x81\x5B\x83\x68\n"
+        "\x82\xC9\x83\x5A\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42",
+    };
+    const char *interlaced[] = {
+        "Progressive Mode has been turned off.",
+        /* 画面表示モードはインターレースモード / にセットされました。 */
+        "\x89\xE6\x96\xCA\x95\x5C\x8E\xA6\x83\x82\x81\x5B\x83\x68\x82\xCD\x83\x43\x83\x93\x83\x5E"
+        "\x81\x5B\x83\x8C\x81\x5B\x83\x58\x83\x82\x81\x5B\x83\x68\n"
+        "\x82\xC9\x83\x5A\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42",
+    };
+    u32 white = 0xFFFFFF00 | alpha;
+    const char *text;
+
+    fn_8032CC84();
+    if (m_selection == 1) {
+        text = interlaced[m_fontEncode];
+    } else {
+        text = progressive[m_fontEncode];
+    }
+    fn_8032C8CC(text, white, 0, 0);
+    fn_8032CC30();
+}
+
+BOOL UnkProgressiveSel_80332E7C::Run() {
+    if (!m_skipQuestion) {
+        m_fontEncode = OSGetFontEncode();
+        m_screenReady = TRUE;
+        if (fn_8032C190()) {
+            while (Update()) {
+                fn_8032BB78(false);
+                if (m_state == 0) {
+                    DrawQuestion();
+                } else if (m_state == 1) {
+                    DrawResult();
+                }
+            }
+        }
+        if (m_screenReady) {
+            fn_8032C0F4();
+            m_screenReady = FALSE;
+        }
+    } else {
+        m_selection = 0;
+        SwitchVideoMode();
+    }
+    if (m_selection == 0) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL UnkProgressiveSel_80332E7C::Update() {
+    if (m_fade == 0) {
+        if (m_timer++ >= 30) {
+            m_fade = 1;
+        }
+        m_alpha = m_timer / 30.0f;
+        m_alpha = m_alpha <= 1.0f ? m_alpha : 1.0f;
+    } else if (m_fade == 2) {
+        m_timer++;
+        m_alpha = 1.0f - m_timer / 30.0f;
+        m_alpha = m_alpha >= 0.0f ? m_alpha : 0.0f;
+        if (m_timer > 31) {
+            if (m_selection == 0) {
+                m_state = 2;
+            }
+            return FALSE;
+        }
+    } else if (m_state == 0) {
+        Fn8040DD24State input;
+        fn_8040DD24(&input);
+        BOOL timedOut = FALSE;
+        BOOL pressed = ReadInput(&input);
+
+        /* After 600 frames without a choice, the highlighted answer is taken. */
+        if (++m_timer >= 600) {
+            timedOut = TRUE;
+        }
+        if (pressed || timedOut) {
+            if ((input.field_0x8 & 0x401) || timedOut) {
+                switch (m_selection) {
+                case 1:
+                    m_state = 1;
+                    OSSetProgressiveMode(0);
+                    break;
+                case 0:
+                    m_state = 1;
+                    OSSetProgressiveMode(1);
+                    SwitchVideoMode();
+                    break;
+                }
+                m_timer = 0;
+            } else if (input.field_0x8 & 0x200) {
+                if (m_selection < 1) {
+                    m_selection++;
+                }
+                m_timer = 0;
+            } else if (input.field_0x8 & 0x100) {
+                if (m_selection > 0) {
+                    m_selection--;
+                }
+                m_timer = 0;
+            }
+        }
+    } else if (m_state == 1) {
+        if (m_timer++ >= 240) {
+            m_fade = 2;
+            m_timer = 0;
+        }
+    }
+    return TRUE;
+}
+
+/* Matching workaround: defined after all of its uses. Both uses load this object (USA .sdata2
+ * 0x805F9F28), which lies before the literals of Update. When this compiler has read the
+ * definition first, it folds the value into each use as a literal of the function. Revisit if
+ * the original's form of the constant is identified. */
+const float UnkProgressiveSel_80332E7C::s_colorScale = 255.0f;

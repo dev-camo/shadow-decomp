@@ -2681,6 +2681,7 @@ config.libs = [
                 "Game/fn_8032BAE0.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
+            Object(Matching, "Game/fn_80332918.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its
