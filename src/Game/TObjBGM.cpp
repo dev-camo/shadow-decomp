@@ -46,6 +46,28 @@ class TObjSERIF : public Task {
     virtual void Update(float dt);
     void fn_801D6BC0();
 
+    /* Matching workaround: Play and Stop are inferred inline members. Stop repeats in five
+     * places. Calling both through s_serif[index] in fn_801D7A50 preserves the second lookup
+     * after ADXT_Pause and reuses r30 for the task. Writing Play out there changes seven
+     * instructions. Revisit when the original voice task interface is known. */
+    void Play(int fid, int priority, int id) {
+        field_0x2C = fid;
+        field_0x2A = priority;
+        field_0x30 = id;
+        ADXT_StartAfs(m_adxt, 0, field_0x2C);
+        field_0x29 = 1;
+    }
+
+    void Stop() {
+        ADXT_Stop(m_adxt);
+        ADXT_Pause(m_adxt, 0);
+        field_0x2C = -1;
+        field_0x30 = -1;
+        field_0x2A = -1;
+        field_0x29 = 0;
+        field_0x2B &= ~1;
+    }
+
     static const char *s_name;
 
     /* 0x28 */ s8 field_0x28;  /* its index in s_serif */
@@ -69,6 +91,22 @@ class TObjBGM : public Task {
     TObjBGM(Task *parent, s8 index, void *work);
     virtual ~TObjBGM();
     virtual void Update(float dt);
+
+    /* Mute active playback immediately (name inferred). The same switch runs in fn_801D76A0
+     * and inside case 1 of fn_801D7088, which tests the state a second time. */
+    void Silence() {
+        switch (field_0x29) {
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+            ADXT_SetOutVol(m_adxt, -999);
+            field_0x38 = -999;
+            field_0x29 = 6;
+            break;
+        }
+    }
+
     void fn_801D7088();
     void fn_801D7128();
     /* Stores name as the file name the next fn_801D71EC plays and returns true; returns false
@@ -427,43 +465,39 @@ int fn_801D7B0C(void) {
 }
 
 int fn_801D7A50(int fid, int priority, int id) {
-    TObjSERIF *serif;
     int index = fn_801D78C4(id, priority);
     if (index >= 0) {
-        serif = s_serif[index];
-        ADXT_Stop(serif->m_adxt);
-        ADXT_Pause(serif->m_adxt, 0);
-        serif->field_0x2C = -1;
-        serif->field_0x30 = -1;
-        serif->field_0x2A = -1;
-        serif->field_0x29 = 0;
-        serif->field_0x2B &= ~1;
-        serif = s_serif[index];
-        serif->field_0x2C = fid;
-        serif->field_0x2A = priority;
-        serif->field_0x30 = id;
-        ADXT_StartAfs(serif->m_adxt, 0, serif->field_0x2C);
-        serif->field_0x29 = 1;
+        s_serif[index]->Stop();
+        s_serif[index]->Play(fid, priority, id);
         return index;
     }
     return -1;
 }
 
+/* Compare the playing voice with a proposed replacement (name inferred). Priority 3
+ * cannot be interrupted, and a nonpositive priority always gives way. */
+static inline bool CanReplace(s8 playing, s8 priority) {
+    if (playing == 3) {
+        return false;
+    }
+    if (playing <= 0) {
+        return true;
+    }
+    return playing < priority;
+}
+
+/* Matching workaround: the two scans share the task pointer. Separate loop locals swap
+ * r7 and r8 in the first scan. The const priority bytes keep the sign extensions, and only
+ * the second scan compares the results with true. Plain conditions there lose two words.
+ * Revisit when the original priority comparison is known. */
 int fn_801D78C4(int id, s8 priority) {
+    TObjSERIF *serif;
     if (id >= 0) {
         for (int i = 0; i < 2; i++) {
-            TObjSERIF *serif = s_serif[i];
+            serif = s_serif[i];
             if (serif && serif->field_0x30 == id) {
-                s8 playing = serif->field_0x2A;
-                bool usable;
-                if (playing == 3) {
-                    usable = false;
-                } else if (playing <= 0) {
-                    usable = true;
-                } else {
-                    usable = playing < priority;
-                }
-                if (usable) {
+                const s8 playing = serif->field_0x2A;
+                if (CanReplace(playing, priority)) {
                     return i;
                 }
                 return -1;
@@ -472,33 +506,18 @@ int fn_801D78C4(int id, s8 priority) {
     }
     int found = -1;
     for (int i = 0; i < 2; i++) {
-        TObjSERIF *serif = s_serif[i];
+        serif = s_serif[i];
         if (serif) {
             if (serif->field_0x29 != 1) {
                 return i;
             }
-            s8 playing = serif->field_0x2A;
-            bool usable;
-            if (playing == 3) {
-                usable = false;
-            } else if (playing <= 0) {
-                usable = true;
-            } else {
-                usable = playing < priority;
-            }
-            if (usable == true) {
+            const s8 playing = serif->field_0x2A;
+            if (CanReplace(playing, priority) == true) {
                 if (found < 0) {
                     found = i;
                 } else {
-                    s8 other = s_serif[found]->field_0x2A;
-                    if (playing == 3) {
-                        usable = false;
-                    } else if (playing <= 0) {
-                        usable = true;
-                    } else {
-                        usable = playing < other;
-                    }
-                    if (usable == true) {
+                    const s8 other = s_serif[found]->field_0x2A;
+                    if (CanReplace(playing, other) == true) {
                         found = i;
                     }
                 }
@@ -513,13 +532,7 @@ void fn_801D7830(int fid) {
     for (int i = 0; i < 2; i++) {
         serif = s_serif[i];
         if (serif && fid == serif->field_0x2C) {
-            ADXT_Stop(serif->m_adxt);
-            ADXT_Pause(serif->m_adxt, 0);
-            serif->field_0x2C = -1;
-            serif->field_0x30 = -1;
-            serif->field_0x2A = -1;
-            serif->field_0x29 = 0;
-            serif->field_0x2B &= ~1;
+            serif->Stop();
         }
     }
 }
@@ -529,13 +542,7 @@ void fn_801D77AC(void) {
     for (int i = 0; i < 2; i++) {
         serif = s_serif[i];
         if (serif) {
-            ADXT_Stop(serif->m_adxt);
-            ADXT_Pause(serif->m_adxt, 0);
-            serif->field_0x2C = -1;
-            serif->field_0x30 = -1;
-            serif->field_0x2A = -1;
-            serif->field_0x29 = 0;
-            serif->field_0x2B &= ~1;
+            serif->Stop();
         }
     }
 }
@@ -555,16 +562,7 @@ void fn_801D76A0(void) {
             other->fn_801D7128();
             other->fn_801D7194(strlen(other->field_0x70) == 0 ? 0 : other->field_0x70);
             other->fn_801D71EC();
-            switch (other->field_0x29) {
-            case 1:
-            case 2:
-            case 3:
-            case 5:
-                ADXT_SetOutVol(other->m_adxt, -999);
-                other->field_0x38 = -999;
-                other->field_0x29 = 6;
-                break;
-            }
+            other->Silence();
         }
     }
 }
@@ -695,6 +693,18 @@ TObjBGM::~TObjBGM() {
     s_bgm[field_0x28] = 0;
 }
 
+/* Matching workaround: infer a lookup returning hundredths of a second (name inferred).
+ * Starting a local at zero in fn_801D71EC keeps it live across strcmp and doubles the
+ * stack frame. Revisit when the original timing table interface is known. */
+static inline s32 GetLoopTime(const char *name) {
+    for (BgmTime *entry = s_loopTimes; entry->seconds >= 0; entry++) {
+        if (strcmp(entry->fileName, name) == 0) {
+            return entry->seconds * 100 + entry->hundredths;
+        }
+    }
+    return 0;
+}
+
 void TObjBGM::fn_801D71EC() {
     if (field_0x2A != 2 && strlen(m_fileName) == 0) {
         return;
@@ -709,14 +719,7 @@ void TObjBGM::fn_801D71EC() {
     }
     field_0x29 = 1;
     field_0x2C = 2;
-    s32 time = 0;
-    for (BgmTime *entry = s_loopTimes; entry->seconds >= 0; entry++) {
-        if (strcmp(entry->fileName, m_fileName) == 0) {
-            time = entry->seconds * 100 + entry->hundredths;
-            break;
-        }
-    }
-    field_0x40 = time;
+    field_0x40 = GetLoopTime(m_fileName);
     ADXT adxt = m_adxt;
     ADXT_SetOutVol(adxt, field_0x34);
     ADXT_Pause(adxt, 1);
@@ -752,9 +755,7 @@ void TObjBGM::fn_801D7128() {
 void TObjBGM::fn_801D7088() {
     switch (field_0x29) {
     case 1:
-        ADXT_SetOutVol(m_adxt, -999);
-        field_0x38 = -999;
-        field_0x29 = 6;
+        Silence();
         break;
     case 2:
     case 3:
@@ -911,13 +912,7 @@ TObjSERIF::TObjSERIF(Task *parent, s8 index, void *work, void *arg4) : Task(pare
 }
 
 void TObjSERIF::fn_801D6BC0() {
-    ADXT_Stop(m_adxt);
-    ADXT_Pause(m_adxt, 0);
-    field_0x2C = -1;
-    field_0x30 = -1;
-    field_0x2A = -1;
-    field_0x29 = 0;
-    field_0x2B &= ~1;
+    Stop();
     field_0x29 = 0;
     field_0x2A = -1;
     field_0x2C = -1;
@@ -929,13 +924,7 @@ void TObjSERIF::fn_801D6BC0() {
 }
 
 TObjSERIF::~TObjSERIF() {
-    ADXT_Stop(m_adxt);
-    ADXT_Pause(m_adxt, 0);
-    field_0x2C = -1;
-    field_0x30 = -1;
-    field_0x2A = -1;
-    field_0x29 = 0;
-    field_0x2B &= ~1;
+    Stop();
     if (m_adxt) {
         ADXT_Destroy(m_adxt);
     }
