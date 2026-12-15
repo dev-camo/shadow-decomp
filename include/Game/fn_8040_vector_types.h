@@ -861,6 +861,16 @@ extern "C" Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 &matrix, const UnkRot
  * the zero vector at 0x800B2080-0x800B2098. */
 extern "C" void fn_8040FA20(Fn8040Matrix34 *matrix, const Fn8040Vector3 &translation);
 
+/* Divide in place by multiplying by the reciprocal. Matching workaround: the operator is
+ * inferred. Dividing by CollisionResultList::Size keeps its call in fn_8026EF38 at
+ * USA (GUPE8P) 0x8026F060. Scaling directly with fn_8040CE38 expands Size and loses that
+ * call. The divisions in RollCircle and the effect commands keep the same code either way.
+ * Revisit if the original vector interface is recovered. */
+inline Fn8040Vector3 &operator/=(Fn8040Vector3 &value, float scalar) {
+    fn_8040CE38(&value, 1.0f / scalar);
+    return value;
+}
+
 /* result += value (name inferred).
  * Matching workaround: AddVector is an inline wrapper of fn_8040CFF8 so that the inline calls in
  * its argument stay calls, as in the original: a smart pointer's operator-> supplying the

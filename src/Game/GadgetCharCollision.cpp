@@ -30,7 +30,7 @@ extern "C" void fn_8015BE9C(GadgetCharCollision *target, float dt) {
     if ((target->m_flags & 1) == 0 && (target->m_flags & 2) == 0) {
         GadgetColliDetectArgs args;
         CollisionResultList *hits = target->m_probe->GetHits();
-        if (hits != 0 && hits->field_0x4 > 0) {
+        if (hits != 0 && hits->Size() > 0) {
             if (target->field_0x34.size() == 0 || !fn_8015BB28(target, hits)) {
                 if ((target->m_flags & 4) == 0) {
                     if (!target->field_0xC.IsEmpty()) {

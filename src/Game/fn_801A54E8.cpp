@@ -28,7 +28,7 @@ unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vec
     CollisionResultList *hits =
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, flags, arg, fn_801A61D0, 0);
     unsigned int result = 0;
-    if (hits != 0 && hits->field_0x4 > 0) {
+    if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it.node != hits->fn_8001EDEC();
              fn_80027398(&it)) {
             hit = it.node->hit;

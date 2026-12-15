@@ -278,7 +278,7 @@ class CollisionResultList {
     void fn_80026EA0(SonicteamUSA::System::Collision::CollisionResult *node);
     /* Destroys the nodes (behaviour inferred); delete also frees the list. */
     ~CollisionResultList();
-    /* Unlinks the iterator's node, deletes it and decrements the word at 0x4; does nothing when
+    /* Unlinks the iterator's node, deletes it and decrements the count; does nothing when
      * the node is null (0x80026AAC; behaviour from its body). The iterator is left on the deleted
      * node, so the caller must have moved past it first. */
     void fn_80026AAC(const UnkProbeIterator_80027374 &iterator);
@@ -288,11 +288,16 @@ class CollisionResultList {
     /* Returns first unless bit 0x2 of its flags is set, in which case it returns null.
      * The original does not test first for null. Behaviour and member spelling inferred. */
     SonicteamUSA::System::Collision::CollisionResult *fn_8002735C();
-    /* The word at 0x4 (0x8026F0B4, defined in fn_8026EE9C.cpp; see the note there). */
-    s32 fn_8026F0B4();
+    /* The result count (name and const inferred). The append at USA (GUPE8P) 0x80026B98
+     * compares the stored count as unsigned. fn_8026EF38 tests it as signed at 0x8026EF58
+     * and calls the copy of Size at 0x8026F0B4 when averaging its offsets. UnkPtrList_80028B30
+     * also returns a signed size over an unsigned count. */
+    s32 Size() const {
+        return m_count;
+    }
 
     /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ s32 field_0x4;
+    /* 0x04 */ u32 m_count;
     /* 0x08 */ SonicteamUSA::System::Collision::CollisionResult *first;
     /* 0x0C */ SonicteamUSA::System::Collision::CollisionResult *end;
     /* The pool's free-list links and whether the block came from the heap, as in
