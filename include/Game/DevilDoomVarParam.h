@@ -162,21 +162,46 @@ struct UnkDevilDoomParams_8030C86C {
 };
 CHECK_SIZEOF(UnkDevilDoomParams_8030C86C, 0x118);
 
-/* An 0x20-byte entry of UnkDevilDoomEntry_8030C820::field_0x5C (placeholder name; the layout is
- * not mapped). Its constructor (0x8030C868) does nothing, but the original passes it to
- * __construct_array, so the type has a constructor of its own. */
+/* The place of one bit of a bit group (placeholder name): DevilDoomCtrlUnit_Bit moves its bit to
+ * m_position in its group's frame and turns it by m_rotation. The member names are inferred from
+ * the bit and control units in DevilDoomCtrlUnit_Bit.cpp. Its constructor (0x8030C868) does
+ * nothing, but the original passes it to __construct_array, so the type has a constructor of its
+ * own. */
 struct UnkDevilDoomSubEntry_8030C868 {
     UnkDevilDoomSubEntry_8030C868() {}
 
-    /* 0x00 */ u8 field_0x0[0x20]; /* unknown */
+    /* 0x00 */ Fn8040Vector3 m_position;
+    /* Angles in radians about x, y and z. */
+    /* 0x0C */ Fn8040Vector3 m_rotation;
+    /* Goes from 0 to 1 as the bit moves from where it was to m_position. */
+    /* 0x18 */ float m_blend;
+    /* Set while the bit must not fire. */
+    /* 0x1C */ u8 m_hold;
+    /* Set when the bit has fired its following laser and gone. */
+    /* 0x1D */ u8 m_done;
+    /* Set while the bit exists. */
+    /* 0x1E */ u8 m_active;
+    /* Set to call the bit back from its attack. */
+    /* 0x1F */ u8 m_recall;
 };
 CHECK_SIZEOF(UnkDevilDoomSubEntry_8030C868, 0x20);
 
-/* An 0x15C-byte entry of DevilDoomVarParam::field_0x214 (placeholder name; the layout is not
- * mapped). Its constructor (0x8030C820) only constructs the eight entries at 0x5C. */
+/* A group of eight bits (placeholder name), one of the three at DevilDoomVarParam::m_bitGroups:
+ * a frame that DevilDoomCtrlUnit_BitGroupControl turns and moves around the boss, and the places of
+ * its bits. The member names are inferred like those above. Its constructor (0x8030C820) only
+ * constructs the eight places. */
 struct UnkDevilDoomEntry_8030C820 {
-    /* 0x00 */ u8 field_0x0[0x5C]; /* unknown */
-    /* 0x5C */ UnkDevilDoomSubEntry_8030C868 field_0x5C[8];
+    /* The frame's offset from the boss. */
+    /* 0x00 */ Fn8040Vector3 m_position;
+    /* Angles in radians about x, y and z. */
+    /* 0x0C */ Fn8040Vector3 m_rotation;
+    /* 0x18 */ Fn8040Vector3 m_scale;
+    /* 0x24 */ Fn8040Matrix34 m_matrix;
+    /* Goes from 0 to 1 as the frame moves from where it was to the values above. */
+    /* 0x54 */ float m_blend;
+    /* Set while the group's bits must not fire. */
+    /* 0x58 */ u8 m_hold;
+    /* 0x5C */ UnkDevilDoomSubEntry_8030C868 m_slots[8];
 };
 CHECK_SIZEOF(UnkDevilDoomEntry_8030C820, 0x15C);
 
@@ -271,7 +296,8 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x208 */ float field_0x208;
     /* The heads of the two lists of psycho objects (name inferred). */
     /* 0x20C */ UnkPsychoObjectLink_80323BDC *m_psychoObjects[2];
-    /* 0x214 */ UnkDevilDoomEntry_8030C820 field_0x214[3];
+    /* The three groups of bits (name inferred). */
+    /* 0x214 */ UnkDevilDoomEntry_8030C820 m_bitGroups[3];
     /* 0x628 */ s32 field_0x628; /* signedness inferred */
     /* 0x62C */ float field_0x62C;
     /* 0x630 */ float field_0x630;

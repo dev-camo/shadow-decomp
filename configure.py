@@ -3591,6 +3591,7 @@ config.libs = [
             # copies, and the unit's .rodata, .data, .sdata and .sdata2 match. Normal links
             # use the original object.
             Object(NonMatching, "Game/DevilDoomCtrlUnit_PsychoObject.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/DevilDoomCtrlUnit_Bit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/FrameEffectPool.cpp", cflags=cflags_game_cpp),
             # 24 of the 26 functions have identical instructions and relocations; the other two
             # are shorter than the original's, the same in every region.

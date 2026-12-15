@@ -287,25 +287,129 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObject, 0xCC);
 
-/* Constructor at 0x803274A8. */
+/* A laser of the DEVIL_DOOM boss's bits (class name from RTTI): a beam that grows from a start
+ * point along a direction, with an attack probe along it. It either keeps its own start and
+ * direction or follows two vectors of its owner, and fades out when it is told to stop or reaches
+ * the player behind its end. The member names are inferred from what the functions do with them. */
+class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallbackContainer {
+  public:
+    /* A laser with a fixed start and direction (parameter names inferred). */
+    DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param, const Fn8040Vector3 &start,
+                               const Fn8040Vector3 &direction, float maxLength);
+    /* A laser that follows startSource and directionSource until the byte at stopFlag is set
+     * (parameter names inferred). */
+    DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param, const Fn8040Vector3 *startSource,
+                               const Fn8040Vector3 *directionSource, const u8 *stopFlag,
+                               float maxLength);
+    virtual ~DevilDoomCtrlUnit_BitLaser();
+    virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Creates the two effects and the attack probe (name inferred). */
+    void Init();
+
+    /* Set by the constructor that follows its owner's vectors. */
+    /* 0x10 */ u8 m_follows;
+    /* 0x11 */ u8 m_stopping;
+    /* 0x14 */ const u8 *m_stopFlag;
+    /* 0x18 */ float m_time;
+    /* 0x1C */ float m_maxLength;
+    /* 0x20 */ float m_length;
+    /* The beam's width, from 0 to 1. */
+    /* 0x24 */ float m_width;
+    /* 0x28 */ Fn8040Vector3 m_start;
+    /* 0x34 */ const Fn8040Vector3 *m_startSource;
+    /* 0x38 */ Fn8040Vector3 m_direction;
+    /* 0x44 */ const Fn8040Vector3 *m_directionSource;
+    /* 0x48 */ Fn8040Vector3 m_soundPosition;
+    /* The beam's matrix: m_matrix, moved and scaled to the beam. */
+    /* 0x54 */ Fn8040Matrix34 m_beamMatrix;
+    /* 0x84 */ Fn8040Matrix34 m_matrix;
+    /* 0xB4 */ boost::weak_ptr<Effect::System::EffectElement> m_beamEffect;
+    /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_startEffect;
+    /* 0xC4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+};
+CHECK_SIZEOF(DevilDoomCtrlUnit_BitLaser, 0xDC);
+
+/* One of the DEVIL_DOOM boss's bits (class name from RTTI): it appears at the nearest of three
+ * points of the boss's model, moves to its place in its group (m_group, m_slot) and fires lasers at
+ * the player by the attack pattern in DevilDoomVarParam::field_0x628. The member and method names
+ * are inferred from what the functions do with them. */
+class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackContainer {
+  public:
+    DevilDoomCtrlUnit_Bit(DevilDoomVarParam *param, int group, int slot);
+    virtual ~DevilDoomCtrlUnit_Bit();
+    virtual bool Update(float arg);
+    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Removes the bit without breaking it. */
+    void Remove();
+    /* Breaks the bit with an effect and a sound. */
+    void Break();
+    void StopCharge();
+    void StartCharge();
+    /* Creates the bit's effect, probe and target once the boss's appear delay has run out, and
+     * returns whether it did. */
+    bool Appear();
+
+    /* 0x10 */ int m_group;
+    /* 0x14 */ int m_slot;
+    /* 0x18 */ float m_health;
+    /* 0x1C */ float m_timer;
+    /* 0x20 */ Fn8040Matrix34 m_matrix;
+    /* m_matrix's rotation when the bit left its last place. */
+    /* 0x50 */ Fn8040Matrix34 m_previousRotation;
+    /* The bit's position in its group's frame. */
+    /* 0x80 */ Fn8040Vector3 m_position;
+    /* 0x8C */ Fn8040Vector3 m_previousPosition;
+    /* The change of the bit's angles per frame. */
+    /* 0x98 */ Fn8040Vector3 m_spin;
+    /* The start and the direction or target of the bit's laser. */
+    /* 0xA4 */ Fn8040Vector3 m_laserStart;
+    /* 0xB0 */ Fn8040Vector3 m_laserTarget;
+    /* 0xBC */ int m_state;
+    /* The state that follows the attack. */
+    /* 0xC0 */ int m_nextState;
+    /* 0xC4 */ boost::weak_ptr<Effect::System::EffectElement> m_bodyEffect;
+    /* 0xCC */ boost::weak_ptr<Effect::System::EffectElement> m_chargeEffect;
+    /* 0xD4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xDC */ boost::shared_ptr<Target> m_target;
+    /* The stop flag of the bit's following laser. */
+    /* 0xE4 */ u8 m_laserStopped;
+};
+CHECK_SIZEOF(DevilDoomCtrlUnit_Bit, 0xF8);
+
+/* The control of one group of bits (class name from RTTI): it creates the group's eight bits, turns
+ * the group's frame and holds or releases its bits by the attack pattern. The member names are
+ * inferred. */
 class DevilDoomCtrlUnit_BitGroupControl : public DevilDoomCtrlUnit {
   public:
     DevilDoomCtrlUnit_BitGroupControl(DevilDoomVarParam *param, int index);
     virtual ~DevilDoomCtrlUnit_BitGroupControl();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0xB4 - 0xC]; /* unknown */
+    /* 0x0C */ u8 m_created;
+    /* 0x10 */ float m_timer;
+    /* 0x14 */ int m_index;
+    /* 0x18 */ Fn8040Vector3 m_position;
+    /* 0x24 */ Fn8040Vector3 m_previousPosition;
+    /* 0x30 */ Fn8040Matrix34 m_rotation;
+    /* 0x60 */ Fn8040Matrix34 m_previousRotation;
+    /* 0x90 */ Fn8040Vector3 m_scale;
+    /* 0x9C */ Fn8040Vector3 m_previousScale;
+    /* 0xA8 */ Fn8040Vector3 m_worldPosition;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BitGroupControl, 0xC4);
 
-/* Constructor at 0x80327B94. */
+/* The control of a bit attack (class name from RTTI): it holds all bits, arranges the groups for
+ * the attack pattern and releases the groups over time. */
 class DevilDoomCtrlUnit_BitAttackControl : public DevilDoomCtrlUnit {
   public:
     DevilDoomCtrlUnit_BitAttackControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_BitAttackControl();
     virtual bool Update(float arg);
+    /* Puts the groups back in their places and ends the attack (name inferred). */
+    void Finish();
 
-    /* 0x0C */ u8 field_0xC[0x10 - 0xC]; /* unknown */
+    /* 0x0C */ float m_timer; /* name inferred */
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BitAttackControl, 0x20);
 

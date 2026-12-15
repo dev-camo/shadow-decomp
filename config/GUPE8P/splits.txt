@@ -5337,6 +5337,13 @@ Game/DevilDoomCtrlUnit_PsychoObject.cpp:
 	.sdata      start:0x805ED358 end:0x805ED380
 	.sdata2     start:0x805F9BF8 end:0x805F9C38
 
+Game/DevilDoomCtrlUnit_Bit.cpp:
+	.text       start:0x80324A34 end:0x80328048
+	.rodata     start:0x8050D7A8 end:0x8050D888
+	.data       start:0x8055CD20 end:0x8055CE80
+	.sdata      start:0x805ED380 end:0x805ED3B8
+	.sdata2     start:0x805F9C38 end:0x805F9C80
+
 Game/FrameEffectPool.cpp:
 	.text       start:0x80328048 end:0x803285EC
 	.ctors      start:0x804AA004 end:0x804AA008
