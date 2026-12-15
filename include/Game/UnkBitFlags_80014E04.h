@@ -39,7 +39,8 @@ template <class T> class UnkBitFlagWord {
      * command handler reads the flags word through the result (0x8019E07C). */
     UnkBitFlagWord &Set(int bit);
     /* Sets the bit at index bit when value is true and clears it otherwise (0x803375E8 in USA
-     * (GUPE8P); name inferred). */
+     * (GUPE8P)). The name and the void return are inferred: r3 still holds the object on both
+     * paths, and the one caller (fn_80337300) ignores it. */
     void Set(int bit, bool value);
     bool Test(int bit) const;
     void Reset(int bit);
