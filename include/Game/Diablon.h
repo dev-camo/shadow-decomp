@@ -141,12 +141,19 @@ struct UnkDiablonParams_80558710 {
      * after a kind 14 action, 0xBC when the charge level reaches 5 (roles inferred). */
     /* 0xB8 */ s32 field_0xB8;
     /* 0xBC */ s32 field_0xBC;
-    /* Boss Sonic's work points at the same tables (BossSonicWork::field_0x2C). Only 0xD4 is read
-     * here (as a float, USA (GUPE8P) 0x80337E78); the other float types are inferred from the
-     * values the three tables hold. */
+    /* Boss Sonic's work points at the same tables (BossSonicWork::field_0x2C). Its desires read
+     * 0xC0 to 0xD4 as floats (USA (GUPE8P) 0x80338BD8, 0x80338910, 0x80338A30, 0x803386D0 and
+     * 0x80337E78); the types of 0xD8 to 0xE0 are inferred from the values the three tables hold. */
+    /* The time in which Boss Sonic's Move desire fills; 0 or less fills it in one update (role
+     * inferred from that desire's Update). */
     /* 0xC0 */ float field_0xC0;
+    /* The distance below which the Move desire heads for the point in front of its partner
+     * (role inferred). */
     /* 0xC4 */ float field_0xC4;
+    /* The Move desire's sideways offset from the partner-target midpoint (role inferred). */
     /* 0xC8 */ float field_0xC8;
+    /* The Move desire's sideways offset from the point in front of its partner (role
+     * inferred). */
     /* 0xCC */ float field_0xCC;
     /* 0xD0 */ float field_0xD0;
     /* The time in which Boss Sonic's CounterAttack desire fills while it can counter; 0 or less
