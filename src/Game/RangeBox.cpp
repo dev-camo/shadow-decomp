@@ -4,13 +4,7 @@
  * too (the hit record's accessors, the world matrix and half-size accessors and the angle helper).
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
- * last-defined first.
- *
- * NonMatching (all three regions): every function matches except register differences in
- * UnkSlot13 (USA 0x8002B830), 11 of 1328 words: in the x expansion of fn_8002B2BC inside the "near
- * an edge or a corner" block, the original loads the coordinate before the limit and keeps the
- * result in f3, where this build loads the limit first and uses f0 (7 words); and the corner index
- * is in r27 in the original, r28 here (4 words). */
+ * last-defined first. */
 
 #include "Game/RangeBox.h"
 
@@ -315,7 +309,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
         return true;
     }
 
-    Fn8040Vector3 halfSize = fn_8002988C();
+    const Fn8040Vector3 halfSize = fn_8002988C();
     int x;
     int y;
     int z;
@@ -329,36 +323,36 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                                 fn_8002B2BC(center.y, halfSize.y, &y),
                                 fn_8002B2BC(center.z, halfSize.z, &z));
         int region = y * 3 + z * 9 + x;
+        int featureIndex;
         if (region == 0 || region == 2 || region == 6 || region == 8 || region == 18 ||
             region == 20 || region == 24 || region == 26) {
-            int corner = (z == 2 ? 4 : 0) + (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
-            Fn8040Vector3 point = UnkSlot23(corner);
+            featureIndex = (z == 2 ? 4 : 0) + (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
+            Fn8040Vector3 point = UnkSlot23(featureIndex);
             if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                 if (info != NULL) {
                     info->field_0x2C = 2;
-                    info->field_0x30 = corner;
+                    info->field_0x30 = featureIndex;
                 }
                 return true;
             }
             return false;
         }
-        int index;
         float length;
         if (z == 1) {
-            index = (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
+            featureIndex = (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
             length = fn_8002988C().z;
         } else if (y == 1) {
-            index = 4 + (z == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
+            featureIndex = 4 + (z == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
             length = fn_8002988C().y;
         } else {
-            index = 8 + (z == 2 ? 2 : 0) + (y == 2 ? 1 : 0);
+            featureIndex = 8 + (z == 2 ? 2 : 0) + (y == 2 ? 1 : 0);
             length = fn_8002988C().x;
         }
-        UnkSegment_80020A20 edge = UnkSlot22(index);
+        UnkSegment_80020A20 edge = UnkSlot22(featureIndex);
         if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, length)) {
             if (info != NULL) {
                 info->field_0x2C = 1;
-                info->field_0x30 = index;
+                info->field_0x30 = featureIndex;
                 info->fn_8002B24C(fn_8040B618(m_world, fn_8002CD30(&center, &halfSize)));
             }
             return true;
