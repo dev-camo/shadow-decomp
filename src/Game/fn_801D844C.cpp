@@ -133,9 +133,12 @@ UnkSoundEntry_801D852C *UnkSoundData_801D8890::fn_801D852C(u16 id) {
         return 0;
     }
 
+    /* Matching workaround: widen the ID to the record's type before declaring entry.
+     * Comparing id directly swaps r5 and r6. Revisit when the original lookup is known. */
+    const s32 soundId = id;
     UnkSoundEntry_801D852C *entry = 0;
     for (int i = 0; i < group->m_count; i++) {
-        if (id == group->m_entries[i].field_0x4) {
+        if (soundId == group->m_entries[i].field_0x4) {
             entry = &group->m_entries[i];
             break;
         }
