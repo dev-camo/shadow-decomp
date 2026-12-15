@@ -60,23 +60,23 @@ UnkGadgetOwner_800C9CD0 *fn_801ED600(UnkGadgetOwner_800C9CD0 *owner, SetAdapterE
     return owner;
 }
 
-void fn_801ED5A8(u8 arg0) {
+void fn_801ED5A8(int arg0) {
     SetAdapterEventArgs args;
-    args.field_0x0 = arg0;
+    args.field_0x0 = static_cast<u8>(arg0);
     fn_800CB47C(fn_800C9B84(), fn_801ED720, &args);
 }
 
-void fn_801ED4B0(u8 arg0, const Fn8040Vector3 &center, float rangeSq) {
+void fn_801ED4B0(int arg0, const Fn8040Vector3 &center, float rangeSq) {
     SetControl::WakeupByRangeEventArgs args;
-    args.field_0x0 = arg0;
+    args.field_0x0 = static_cast<u8>(arg0);
     args.field_0x8 = center;
     args.field_0x14 = rangeSq;
     fn_800CB47C(fn_800C9B84(), fn_801ED660, &args);
 }
 
-void fn_801ED410(u8 arg0) {
+void fn_801ED410(int arg0) {
     SetAdapterEventArgs args;
-    args.field_0x0 = arg0;
+    args.field_0x0 = static_cast<u8>(arg0);
     fn_800CB47C(fn_800C9B84(), fn_801ED600, &args);
 }
 

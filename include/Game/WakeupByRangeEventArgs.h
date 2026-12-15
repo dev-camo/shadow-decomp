@@ -46,10 +46,14 @@ void fn_800CB47C(UnkOwnerManager_800C9B84 *manager, UnkSetAdapterCallback_800CB4
                  SetAdapterEventArgs *args);
 
 /* Dispatches fn_801ED600 / fn_801ED660 / fn_801ED720 across the owner manager (behaviour from
- * their bodies). */
-void fn_801ED410(u8 arg0);
-void fn_801ED4B0(u8 arg0, const Fn8040Vector3 &center, float rangeSq);
-void fn_801ED5A8(u8 arg0);
+ * their bodies). Each stores the low byte of arg0 in the event arguments. fn_801ED410 and
+ * fn_801ED5A8 take a full word: their callers pass words without narrowing them (USA (GUPE8P)
+ * 0x80234818, 0x80234AD8, 0x80234F68, 0x80234F8C and 0x8031027C), and MWCC narrows the argument
+ * at every call to a u8 parameter. The only call to fn_801ED4B0 passes the constant 100
+ * (0x803125A0), so its int is inferred from the other two and from the same low-byte store. */
+void fn_801ED410(int arg0);
+void fn_801ED4B0(int arg0, const Fn8040Vector3 &center, float rangeSq);
+void fn_801ED5A8(int arg0);
 }
 
 #endif
