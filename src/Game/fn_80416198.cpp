@@ -1144,7 +1144,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
         }
     }
     if (node->callback != 0) {
-        MotionNodeCallbackData data;
+        _stMtnCallbackParam data;
         data.nodeId = node->definition->id;
         data.matrix = TopMatrix();
         data.argument = node->callbackArgument;

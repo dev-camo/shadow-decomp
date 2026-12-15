@@ -9,7 +9,7 @@
 
 class CharInfo;
 struct Fn8040Vector3;
-struct MotionNodeCallbackData;
+struct _stMtnCallbackParam;
 
 namespace SonicteamUSA {
 namespace System {
@@ -95,7 +95,7 @@ CHECK_SIZEOF(UnkMotionEventCallback_8007A390, 0xC);
  * node it is processing and the vector that receives the target position; member names and this
  * accessed view are inferred. */
 struct IKEventArgs {
-    /* 0x0 */ MotionNodeCallbackData *field_0x0;
+    /* 0x0 */ _stMtnCallbackParam *field_0x0;
     /* 0x4 */ Fn8040Vector3 *field_0x4;
 };
 CHECK_SIZEOF(IKEventArgs, 0x8);

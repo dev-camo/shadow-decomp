@@ -130,15 +130,18 @@ typedef struct MotionNodeEntry {
 CHECK_SIZEOF(MotionNodeEntry, 0x20);
 
 /* The node callback receives the current matrix, its registered argument, and the pack node ID
- * (name inferred from the call in fn_804186A0). */
-typedef struct MotionNodeCallbackData {
+ * (field names inferred from the call in fn_804186A0). The struct's name comes from the DOL's RTTI
+ * string for MotionCallbackContainer's binding (boost::_mfi::mf1<void, MotionCallbackContainer,
+ * _stMtnCallbackParam &>): fn_80335844 passes its data to the boost::function that such a binding
+ * fills (USA (GUPE8P) 0x80306F20..0x80306F68). */
+typedef struct _stMtnCallbackParam {
     /* 0x00 */ Fn8040Matrix34 *matrix;
     /* 0x04 */ void *argument;
     /* 0x08 */ unsigned int nodeId;
-} MotionNodeCallbackData;
-CHECK_SIZEOF(MotionNodeCallbackData, 0xC);
+} _stMtnCallbackParam;
+CHECK_SIZEOF(_stMtnCallbackParam, 0xC);
 
-typedef void (*MotionNodeCallback)(MotionNodeCallbackData *data);
+typedef void (*MotionNodeCallback)(_stMtnCallbackParam *data);
 
 /* A node of the tree of a control: the functions that
  * search or walk the tree follow its two child links recursively. Its definition is the node of

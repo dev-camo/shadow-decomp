@@ -74,7 +74,7 @@ class UnkModel_8006465C {
 
     /* Motion node callback writing the parent frame's LTM (optionally scaled by Part::m_scale)
      * into the motion node matrix (USA 0x80063508; name inferred). */
-    static void UpdateMotionNodeCallback(MotionNodeCallbackData *args);
+    static void UpdateMotionNodeCallback(_stMtnCallbackParam *args);
 
     /* Refreshes each tracked frame's cached matrix from its RwFrame (USA 0x80063628; inferred). */
     void UpdateFrames();
@@ -426,7 +426,7 @@ extern "C" Fn8040Matrix34 fn_800635A4(const RwMatrix *matrix) {
     return dst;
 }
 
-void UnkModel_8006465C::UpdateMotionNodeCallback(MotionNodeCallbackData *args) {
+void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     Part *part = static_cast<Part *>(args->argument);
     const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
     Fn8040Matrix34 matrix = fn_800635A4(ltm);

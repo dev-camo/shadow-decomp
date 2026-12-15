@@ -10,7 +10,7 @@
 #include "layout_check.h"
 
 class Unk80015A7C;
-struct MotionNodeCallbackData;
+struct _stMtnCallbackParam;
 
 namespace Player {
 class PlayerBase;
@@ -91,7 +91,7 @@ CHECK_SIZEOF(UnkIKRecord_800B1264, 0xD4);
 class UnkRotation_800B1618 {
   public:
     UnkRotation_800B1618();
-    void fn_800B1308(MotionNodeCallbackData *data, float dt);
+    void fn_800B1308(_stMtnCallbackParam *data, float dt);
 
     /* 0x0 */ Fn8040Vector4 field_0x0;
 };
