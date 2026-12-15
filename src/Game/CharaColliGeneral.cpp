@@ -482,12 +482,13 @@ int CharaColliGeneral::UnkSlot11(u32 selector) const {
 void CharaColliGeneral::UnkSlot18(const UnkDebugColor_802E0E84 &) {
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-        /* Matching workaround: each range is read on its own and not used. The original calls the
-         * iterator's operator* for each range and uses neither the range nor color (USA (GUPE8P)
-         * 0x800C1CF0), as CharaColliBody's UnkSlot18 calls slot 8 and ignores the result; the
-         * source form behind the read, probably a call of an inline function that is empty in
+        /* Matching workaround: the original calls the iterator's dereference operator for each
+         * range and discards the result (USA (GUPE8P) 0x800C1CF0: the operator returns the node
+         * address + 8, and the pointer stored there is never loaded); it uses neither the range
+         * nor color, as CharaColliBody's UnkSlot18 calls slot 8 and ignores the result. The
+         * source form behind the call, probably a call of an inline function that is empty in
          * this build, is unknown. Revisit when that function is found. */
-        *it;
+        (void)*it;
     }
 }
 
