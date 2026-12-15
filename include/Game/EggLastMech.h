@@ -10,6 +10,7 @@
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/PathCtrl.h"
 #include "boost/enable_shared_from_this.hpp"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -101,25 +102,32 @@ CHECK_SIZEOF(UnkStateMachine_802FD008, 0x14);
  * the ones Init allocates. Only the members that this file uses are declared; the rest of each
  * layout is not recovered. */
 
-/* The object that Unk803142C0 holds in a shared pointer (placeholder name after its constructor;
- * fn_8032D744 allocates it with 4 bytes). Its members, defined with it from USA (GUPE8P)
- * 0x8032D518 on, forward to the object that its one pointer refers to. Placed in the boss's
- * namespace like the other parts (assumed). */
-class Unk8032DB1C {
+/* EggLastMech::EggLastMechSlotDisp2D (class name from the RTTI name of its shared pointer's
+ * counter, USA (GUPE8P) 0x8050EF18; Game/EggLastMechSlotDisp2D.cpp): the slot machine's 2D
+ * display, which Unk803142C0 holds in a shared pointer. Its members forward to the
+ * implementation (class name from the RTTI name of its draw callback's bind type, USA
+ * 0x8050EA84), defined in the display's file, without testing m_impl: the constructor's
+ * allocation must have succeeded. Method names are placeholders. */
+class EggLastMechSlotDisp2D {
   public:
+    class Impl;
+
+    EggLastMechSlotDisp2D();
+    ~EggLastMechSlotDisp2D();
+
     void fn_8032D9D8();
     void fn_8032D9E8();
     void fn_8032DA18(int part, float value);
     void fn_8032DA3C(int choice, int kind);
 
-    /* 0x00 */ void *field_0x0;
+    /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
 };
-CHECK_SIZEOF(Unk8032DB1C, 0x4);
+CHECK_SIZEOF(EggLastMechSlotDisp2D, 0x4);
 
-/* Returns a new Unk8032DB1C in a shared pointer (behaviour from its body). When the allocation
- * fails it skips the constructor and returns a shared pointer holding null (USA (GUPE8P)
- * 0x8032D764). */
-boost::shared_ptr<Unk8032DB1C> fn_8032D744();
+/* Returns a new EggLastMechSlotDisp2D in a shared pointer (behaviour from its body). When the
+ * allocation fails it skips the constructor and returns a shared pointer holding null (USA
+ * (GUPE8P) 0x8032D764). */
+boost::shared_ptr<EggLastMechSlotDisp2D> fn_8032D744();
 
 /* EggLastMech::SlotSwitch (class name from the RTTI name of its attack callback's bind type,
  * USA (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that
@@ -172,10 +180,10 @@ class SlotSwitch {
     /* 0x28 */ boost::shared_ptr<Target> field_0x28;
     /* 0x30 */ boost::weak_ptr<Effect::System::EffectElement> field_0x30;
     /* The reel's position, nominally from 0 up to 5/6, one sixth per symbol. Passed to
-     * Unk8032DB1C's fn_8032DA18 with the object's index after every update. While settling
-     * (state 3) a decaying wobble of up to 1/120 is added to the chosen symbol's position and
-     * only values above 5/6 wrap, so at choice 0 it can go slightly negative (+0.0066 and then
-     * -0.0060 for the first two updates at a 1/60 step). */
+     * EggLastMechSlotDisp2D's fn_8032DA18 with the object's index after every update. While
+     * settling (state 3) a decaying wobble of up to 1/120 is added to the chosen symbol's position
+     * and only values above 5/6 wrap, so at choice 0 it can go slightly negative (+0.0066 and
+     * then -0.0060 for the first two updates at a 1/60 step). */
     /* 0x38 */ float field_0x38;
     /* Set while the switch can be hit (fn_8032ED90), cleared by fn_8032EEB8. */
     /* 0x3C */ bool field_0x3C;
@@ -298,7 +306,7 @@ class Unk803142C0 {
     /* 0x24 */ SlotSwitch *field_0x24[3];
     /* From fn_8032D744, so it can hold null. fn_80313C60 and fn_80313C34 check it; fn_80313C10
      * and the reaction in state 3 of fn_80313CC0 use it unchecked. */
-    /* 0x30 */ boost::shared_ptr<Unk8032DB1C> field_0x30;
+    /* 0x30 */ boost::shared_ptr<EggLastMechSlotDisp2D> field_0x30;
     /* 0x38 */ UnkSoundHandle_801D3DC8 field_0x38;
     /* Bit i is set while object i has no choice (7: none has one). */
     /* 0x54 */ u32 field_0x54;
