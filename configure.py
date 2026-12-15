@@ -2696,7 +2696,7 @@ config.libs = [
             # has zero bytes of their sizes there) and the type records of the last two; the type
             # records of CharaColliBaseCharInfo, TNumEditHex, TNumEditInt and TNumEditFloat at the
             # start of .sdata; and 17 destructor records in .bss for the shared AI states'
-            # instances; nothing here refers to the last two groups): 163 of the 170 functions have
+            # instances; nothing here refers to the last two groups): 164 of the 170 functions have
             # identical instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
             # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
             # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
@@ -2704,11 +2704,10 @@ config.libs = [
             # loads m_status before the link register save, as this compiler does for a const this.
             # fn_8019B3A0 (28 words) loads the weapon type after building the owner temporaries,
             # where the original loads it first, and gives this and the two temporaries' flags other
-            # registers. fn_8017D22C (6 words) places its descriptor and its named copy in each
-            # other's stack slots. fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and
-            # .rodata at other offsets (see below). The original emits the set data's three
-            # accessors and fn_8017D810 after EnemySetFunc's and EnemyTemplate's fn_8017D788 copies,
-            # with the thunks; this build emits them before both. Data: the original's .rodata
+            # registers. fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and .rodata
+            # at other offsets (see below). The original emits the set data's three accessors and
+            # fn_8017D810 after EnemySetFunc's and EnemyTemplate's fn_8017D788 copies, with the
+            # thunks; this build emits them before both. Data: the original's .rodata
             # starts with 0x28 zero bytes that nothing here produces, and puts fn_8017D810's strings
             # (the WaitActMoveType labels and its four entry names) after the type names, where this
             # build has the labels before the AppearType labels and the four names before

@@ -310,17 +310,13 @@ void EggPawnBase::fn_801919C0() {
     int key = Enemy::field_0x24;
     unsigned int resourceId = resources->GetPackId(key, 5);
     u32 resourceValue = resources->GetMotionId(key, 7);
-    Unk801A35ACDescriptor parts;
-    parts.m_entries = lbl_805F4F48;
-    parts.m_count = 1;
-    EnemyDispCommon::field_0x14 = fn_802CDB08(key, &parts, resourceId, resourceValue);
+    EnemyDispCommon::field_0x14 =
+        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), resourceId, resourceValue);
 }
 
 boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {
-    Unk801A35ACDescriptor parts;
-    parts.m_entries = lbl_805F4F4C;
-    parts.m_count = 1;
-    boost::weak_ptr<EnemyShield> shield = fn_801A752C(this, &parts, 0xD4A);
+    boost::weak_ptr<EnemyShield> shield =
+        fn_801A752C(this, Unk801A35ACDescriptor(lbl_805F4F4C, 1), 0xD4A);
     return shield;
 }
 
