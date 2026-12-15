@@ -613,18 +613,26 @@ extern "C" Fn8040Vector3 fn_8040B67C(const Fn8040Matrix34 &matrix, const Fn8040V
  * destination pointer; operator names inferred). The original has out-of-line copies of these
  * inline functions that keep the hidden result pointer and call the core (USA addresses): the
  * sum at 0x80093204, the difference at 0x8000AD64, the scaled vector at 0x800091A4 and the
- * transformed vector at 0x8007E4E8. It calls a copy where the operator is in the arguments of
- * an inline function that is called as a statement of its own and expanded there, and expands
- * the operator, so that the core is called, in every other statement. This compiler does the
- * same (see the three-float constructor of Fn8040Vector3). fn_8040F268 returns
+ * transformed vector at 0x8007E4E8.
+ *
+ * An operator in the arguments of an expanded inline call can stay out of line (see the
+ * three-float constructor of Fn8040Vector3). fn_8040F268 returns
  * `*from + (*to - *from) * t`: the returned sum is expanded (fn_8040CDD0 at 0x8040F2F4) and the
  * difference and the product in its arguments are calls of the copies (0x8040F2D4,
  * 0x8040F2E4). The scaled vectors that CameraModeMtnViewer's UnkSlot1 passes to AddVector are
  * calls of the copy (0x80009040, 0x8000905C). The sums that fn_804103E8 assigns to a vector
- * call the cores, because the vector's assignment is not expanded. A copy of a result into a
- * named vector goes through the out-of-line copy constructor. Callers that use a
- * result in place pass it on or bind it to a const reference, also when they pass its address to
- * a pointer parameter, so the temporary is used in place without a copy, as in the original. */
+ * call the cores, because the vector's assignment is not expanded.
+ *
+ * In ElecSecurityCodeGenerator::UpdateBody, neither outer function is inline. The expression
+ * fn_8040F760(fn_8040CEE8(nearest->m_position - m_charInfo->m_position)) still calls
+ * operator-> at 0x80157FB4 and 0x80157FC0 and operator- at 0x80157FD0. Binding fn_8040CEE8's
+ * result to a const reference first makes the compiler expand all three. Nesting alone does
+ * not determine this. In RangeCapsule.cpp, fn_8002E4F4 calls the subtraction core
+ * fn_8040CD74 at 0x8002E694, followed by fn_8040CEE8 at 0x8002E6A0 and fn_8002B278 at 0x8002E6AC.
+ *
+ * A copy into a named Fn8040Vector3 goes through its out-of-line copy constructor.
+ * Callers that use a result in place pass it on or bind it to a const reference, also when
+ * they pass its address to a pointer parameter, so the temporary is used without a copy. */
 inline Fn8040Vector3 operator+(const Fn8040Vector3 &left, const Fn8040Vector3 &right) {
     return fn_8040CDD0(&left, &right);
 }
