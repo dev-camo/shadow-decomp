@@ -127,8 +127,9 @@ void fn_8000DAB8(UnkManager_80009548 *manager, const Fn8040Vector3 *start, const
                  int index);
 void fn_8000DA24(UnkManager_80009548 *manager, int index, float value);
 void fn_8000D988(UnkManager_80009548 *manager, int index, float angle);
-/* Behaviour inferred from the CityLaser gadget's call only: three floats and an integer (0). */
-void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3, float arg4);
+/* Replace the shake on the live entry at index with one created by CameraShake::fn_8000D728. */
+void fn_8000D664(UnkManager_80009548 *manager, int index, float duration, float amplitude,
+                 float frequency);
 /* Looks up the entry with the given index (behaviour inferred from its callers: fn_80010244 and
  * fn_800101F8 return the addresses of the record's points, 0x8 and 0x14 bytes into the entry). */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraManagerUnit>
@@ -199,7 +200,6 @@ void fn_8000D170(UnkManager_80009548 *manager, float dt);
  * passes 0 to fn_8000D270. Otherwise does nothing (behaviour from its body). The factory parameter
  * type comes from the task group's constructor, its only caller here. */
 void fn_8000D1E0(UnkManager_80009548 *manager, PJSCamera::PJSCameraFactory *factory);
-void fn_8000D270(UnkManager_80009548 *manager, int index);
 /* Returns where position appears on the screen from the entry with the given index (behaviour
  * inferred from its body): it transforms position by the matrix at 0x3C of the entry
  * (fn_8000F808), divides the result's x and y by its z times the tangents of half the two angles of

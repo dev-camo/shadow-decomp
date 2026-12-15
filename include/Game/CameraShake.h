@@ -23,6 +23,16 @@ class CameraShake {
     /* 0x8000F288. */
     ~CameraShake();
 
+    /* Creates a shake with explicit settings (USA 0x8000D728, static member inferred
+     * from the two-argument factory). Matching workaround: the in-class body
+     * puts the manager unit's dispose/get_deleter pair and deleter type name before
+     * the shake's. A free function or out-of-class inline reverses both. Recheck
+     * with an original factory declaration or different shared pointer headers. */
+    static boost::shared_ptr<CameraShake> fn_8000D728(float duration, float amplitude,
+                                                      float frequency) {
+        return boost::shared_ptr<CameraShake>(new CameraShake(duration, amplitude, frequency));
+    }
+
     /* Creates a shake of the given duration with the amplitude and frequency of type (0x8000EDD0;
      * placeholder name, static member inferred). type must be 0, 1 or 2: it indexes a three-entry
      * table without a check. */

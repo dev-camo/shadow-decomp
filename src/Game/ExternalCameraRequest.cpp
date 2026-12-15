@@ -1,3 +1,8 @@
+/* Matching workaround: <vector> before Boost places __vector_imp::at after the counter's
+ * dispose/get_deleter pair, with the range error string after the deleter name. The reverse
+ * order swaps both. Recheck when the container or shared pointer headers change. */
+#include <vector>
+
 #include "Game/ExternalCameraRequest.h"
 
 #include "Game/GetTaskGroup.h"
@@ -6,13 +11,13 @@
 #include "Game/Task.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkManager_80009548.h"
+#include "Game/fn_8000D270.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <algorithm>
-#include <vector>
 
 namespace {
 
