@@ -66,7 +66,9 @@ void ElecFan::UpdateBody(float dt) {
     if (target.get() != 0 && fn_800B7938(target)) {
         Fn8040Vector3 offset = target->m_position - m_charInfo->m_position;
 
-        if (offset.x * offset.x + offset.z * offset.z > m_params.radius * m_params.radius ||
+        const float horizontalDistanceSquared = offset.x * offset.x + offset.z * offset.z;
+
+        if (horizontalDistanceSquared > m_params.radius * m_params.radius ||
             ((offset.y < 0.0f || m_params.height < offset.y) && fn_800B7AD0(target))) {
             target->fn_801DC980(new Player::StreamCommand(false, 4));
             m_target.reset();
@@ -83,8 +85,13 @@ void ElecFan::UpdateBody(float dt) {
         float angle = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
         Fn8040Vector3 position;
 
-        /* The original never sets position.y: the draw task's height is the character info's
-         * height plus whatever the stack held there (kept as in the original). */
+        //! @bug fn_801F8040 sets only x and z. AddVector also reads y (USA (GUPE8P)
+        //! 0x8040D010), so the draw task starts at the fan's height plus an unset stack value.
+        /* Matching workaround: portable builds use zero vertical offset. The store adds
+         * two instructions to UpdateBody. Revisit if an earlier write is found. */
+#ifndef SHADOW_MATCHING
+        position.y = 0.0f;
+#endif
         fn_801F8040(&position.x, &position.z, angle, m_params.radius);
         AddVector(&position, m_charInfo->m_position);
         new ElecFanDraw(fn_801EB304(fn_8001C4F8(), 11), position, angle, m_params.radius,
@@ -152,8 +159,12 @@ void ElecFan::BlowCharacter() {
                  * starts there, so the distance is always 0 (kept as in the original). */
                 float distance = fn_8003C63C(&target->m_position, &segment, 0);
                 if (distance < 10.0f + m_params.radius) {
+                    /* At radius 25 and distance 0 the value is 317.5. The original truncates
+                     * to an int before sign-extending its low byte (USA (GUPE8P) 0x802669E8). */
+                    const int soundValue =
+                        static_cast<int>(-127.0f * ((distance - m_params.radius) / 10.0f));
                     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7245, 0, this, 2,
-                                (s8)(-127.0f * ((distance - m_params.radius) / 10.0f)), 5);
+                                static_cast<s8>(soundValue), 5);
                 }
             }
         }

@@ -2435,14 +2435,7 @@ config.libs = [
                 "Game/ElecCube.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
-            # 33 of the 34 functions have the original's words and relocations, with local symbols
-            # paired. UpdateBody (0x80266BAC) differs in 6 of its 174 words, in register numbers
-            # only: the loads from 0x48(r1) and 0x50(r1) take f1 and f0 where the original has f0
-            # and f1, the load from 0x44(r31) takes f3 instead of f0, and the three multiplications
-            # that square these values read those registers; the offsets and the registers of the
-            # three squares are the same. The compiled .sdata2 is writable (WA) where the original's
-            # is allocatable only (A).
-            Object(NonMatching, "Game/ElecFan.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecFan.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Meteor.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Meteors.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecRollHexa.cpp", cflags=cflags_guarded),
