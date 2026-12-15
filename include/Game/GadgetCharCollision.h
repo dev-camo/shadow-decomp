@@ -1,6 +1,13 @@
 #ifndef GAME_GADGETCHARCOLLISION_H
 #define GAME_GADGETCHARCOLLISION_H
 
+/* Matching workaround: <vector> comes before boost/function.hpp. In Game/GadgetCharCollision.cpp
+ * the original emits function1's call operator (USA (GUPE8P) 0x8015CB14) after the vector code it
+ * instantiates; with boost/function.hpp first the call operator comes before the vector's insert,
+ * as it does in no matched unit that reaches <vector> first (WeaponLockonBase). Revisit if the
+ * original include order of these headers is found. */
+#include <utility>
+#include <vector>
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -8,7 +15,6 @@
 
 class CharInfo;
 class GadgetModelInfo;
-class UnkPair_8015C9DC;
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -55,7 +61,7 @@ CHECK_SIZEOF(ColliDetectCallback, 0xC);
  * its own is assumed (inferred). */
 class GadgetColliDetectArgs : public ColliDetectArgs {
   public:
-    virtual ~GadgetColliDetectArgs();
+    virtual ~GadgetColliDetectArgs() {}
 };
 CHECK_SIZEOF(GadgetColliDetectArgs, 0xC);
 
@@ -68,14 +74,27 @@ CHECK_SIZEOF(GadgetColliDetectArgs, 0xC);
 typedef boost::function1<void, GadgetColliDetectArgs &> GadgetColliDetectCallback;
 CHECK_SIZEOF(GadgetColliDetectCallback, 0xC);
 
-/* The class of the handle target's callback members (placeholder name: the binary does not name
+/* The class of GadgetCharCollision's callback members (placeholder name: the binary does not name
  * it). Its constructor (0x8015C378) only runs function1's default constructor, and its destructor
  * (0x8015C16C) only destroys the function1 at offset 0, passing -1 as for a member: the function1
- * is its one member. */
+ * is its one member. Both are inline: Game/GadgetCharCollision.cpp keeps their copies right after
+ * the GadgetCharCollision constructor and destructor, their first users. */
 class UnkCallbackSlot_800F5980 {
   public:
-    UnkCallbackSlot_800F5980();
-    ~UnkCallbackSlot_800F5980();
+    UnkCallbackSlot_800F5980() {}
+    ~UnkCallbackSlot_800F5980() {}
+
+    /* True when no callback is set (0x8015C030; name inferred). */
+    bool IsEmpty() const {
+        return m_callback.empty();
+    }
+    /* Calls the callback with args when one is set (0x8015C004; name inferred). fn_8015BE9C tests
+     * IsEmpty first, so the test here is repeated there. */
+    void Call(GadgetColliDetectArgs &args) {
+        if (!m_callback.empty()) {
+            m_callback(args);
+        }
+    }
 
     /* Assigns callback to the member and returns the slot (behaviour inferred: it calls function1's
      * assignment with the slot as this). */
@@ -85,38 +104,21 @@ class UnkCallbackSlot_800F5980 {
 };
 CHECK_SIZEOF(UnkCallbackSlot_800F5980, 0xC);
 
-/* The array at 0x34 of the handle target (placeholder name): fn_8015C040 reads its count at 0x4.
- * Its constructor (0x8015C2A0) zeroes the count and the buffer pointer. Its clear (0x8015C208,
- * through 0x8015CA3C) destroys the 8-byte elements of the buffer at 0x8 from the last one and
- * zeroes the count. Its destructor (0x8015C1B8, through 0x8015CA94) clears it and frees the buffer
- * (0x8015CAE0). The element type is not recovered. */
-class UnkArray_8015C2A0 {
-  public:
-    UnkArray_8015C2A0();
-    ~UnkArray_8015C2A0();
-    /* Destroys the elements (name inferred). */
-    void Clear();
-
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 m_count;
-    /* 0x08 */ UnkPair_8015C9DC *m_data;
-};
-CHECK_SIZEOF(UnkArray_8015C2A0, 0xC);
-
 /* The 0x40-byte object that fn_8015B8C4 creates and returns in a shared pointer; many gadgets call
  * fn_8015B8C4, the entrance among them. The class name comes from the RTTI of that pointer's
  * counter, boost::detail::sp_counted_base_impl<GadgetCharCollision *,
  * boost::checked_deleter<GadgetCharCollision>> (string at USA (GUPE8P) 0x804C2458, vtable at
  * 0x8052AF24), whose dispose deletes the object through this class's destructor. Each frame,
  * fn_8015BE9C passes the probe's hits to the callbacks (behaviour inferred): while the probe has
- * hits it calls field_0xC once (setting bit 2 of the flags) and field_0x0 every time, and once the
- * hits are gone it calls field_0x18 and clears bit 2. */
+ * hits of a character type that is not ignored it calls field_0xC once (setting bit 2 of the
+ * flags) and field_0x0 every time, and once the hits are gone it calls field_0x18 and clears
+ * bit 2. */
 class GadgetCharCollision {
   public:
     /* Constructs the members, stores probe and clears the flags and the timer (0x8015C228). */
     GadgetCharCollision(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
-    /* Clears the array and, when there is a probe, passes it to fn_800C78B0 with the world object
-     * of WorldSingleton before the members are destroyed (0x8015C0CC). */
+    /* Clears the ignored types and, when there is a probe, passes it to fn_800C78B0 with the world
+     * object of WorldSingleton before the members are destroyed (0x8015C0CC). */
     ~GadgetCharCollision();
 
     /* Matching workaround: as in Effect::System::EffectElement::ClearFlags, calling this inline
@@ -148,7 +150,9 @@ class GadgetCharCollision {
     /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x2C */ u32 m_flags;
     /* 0x30 */ float field_0x30; /* the time left of the suspension (inferred) */
-    /* 0x34 */ UnkArray_8015C2A0 field_0x34;
+    /* The character types whose hits are ignored: each pair holds the values of a character
+     * info's words at 0x5C and 0x50 (fn_8015BDC4 adds one; fn_8015BB28 tests the hits). */
+    /* 0x34 */ std::vector<std::pair<s32, s32> > field_0x34;
 };
 CHECK_OFFSETOF(GadgetCharCollision, field_0x18, 0x18);
 CHECK_OFFSETOF(GadgetCharCollision, m_probe, 0x24);
@@ -171,13 +175,21 @@ void fn_8015AA84(ColliDetectArgs *args, ColliHitCallback callback, void *context
  * true, passing context through (behaviour inferred; fn_8015AA84 makes the same walk, with the
  * same lock and null-callback conditions, with fn_80078B4C). */
 void fn_8015AE44(ColliDetectArgs *args, ColliHitCallback callback, void *context);
-/* Wraps a probe in a handle target (behaviour inferred). */
+/* Wraps a probe in a new GadgetCharCollision (behaviour inferred). */
 boost::shared_ptr<GadgetCharCollision>
 fn_8015B8C4(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
+/* Calls the probe's slot 26 when target has a probe (behaviour from its body). */
 void fn_8015BE64(GadgetCharCollision *target);
+/* True when every hit in hits whose collision object and character info still lock belongs to one
+ * of target's ignored types (behaviour from its body); hits must not be null. */
+bool fn_8015BB28(GadgetCharCollision *target,
+                 SonicteamUSA::System::Collision::CollisionResultList *hits);
+/* The per-frame update described at GadgetCharCollision (behaviour inferred). While bits 0 and 1
+ * of the flags are clear the probe is read without a null check; the null test in the body is on
+ * the probe's hit list, which a live probe always has. */
 void fn_8015BE9C(GadgetCharCollision *target, float dt);
-/* Passes the array at 0x34 and an 8-byte pair holding arg0 and arg1 to fn_8015BE00 (purpose
- * unknown; the Fan gadget passes 1 and 2). */
+/* Adds the character type (arg0, arg1) to target's ignored types (behaviour from its body; the Fan
+ * gadget passes 1 and 2, the WatchCamera 2 and 1). */
 void fn_8015BDC4(GadgetCharCollision *target, int arg0, int arg1);
 /* True when one of the hits of args whose collision object and character info still lock belongs
  * to a character info whose fn_80078B4C reports true (behaviour inferred; the counterpart of

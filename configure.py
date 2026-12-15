@@ -2167,6 +2167,17 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining for this unit. The original keeps
+            # checked_delete<GadgetCharCollision> out of line (USA (GUPE8P) 0x8015BAD0, called from
+            # checked_deleter's operator() at 0x8015BAAC) and emits the destructor at its
+            # definition; with -inline noauto that copy is missing. Revisit if the original flags of
+            # this file are found.
+            Object(
+                Matching,
+                "Game/GadgetCharCollision.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/GadgetCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8015D2EC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommand.cpp", cflags=cflags_game_cpp),
