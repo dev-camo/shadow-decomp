@@ -2317,6 +2317,9 @@ config.libs = [
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
+            # 26 of 28 functions match; ResolveOverlap and SweepSphere keep the residuals
+            # described at the top of the file.
+            Object(NonMatching, "Game/fn_80333098.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80334480.cpp", cflags=cflags_game_cpp),
             # NonMatching: of the eight original functions (with the weak_ptr assignment at USA
             # 0x80334D44 and the static initializer at 0x80334D9C), six match. fn_803349A0 differs
