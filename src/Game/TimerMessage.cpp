@@ -1,6 +1,10 @@
 /* Mission::TimerMessageManage and Mission::TimerMessage (class names from RTTI): the message
  * manager of a timer mission and its messages. File name inferred from the classes. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
+/* Matching workaround: including vector before the shared pointer places clear after
+ * dispose and get_deleter. The reverse order emits clear first. Revisit when the original
+ * include order is known. */
+#include <vector>
 #include "Game/TimerMessage.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
