@@ -2106,28 +2106,19 @@ config.libs = [
             # data relocations (the descriptor name, two RTTI names and s_name).
             Object(NonMatching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
-            # Compared as relocatable objects, with the weak and local copies the linker discards
-            # removed and the local names and the data section alias (@2 against ...data.0)
-            # resolved, 36 of the 37 functions have identical instructions and relocations. In a
-            # diagnostic link of this object (normal builds link the original object), 17 of the 37
-            # functions have identical raw words in each region; fn_80156C78 aside, the others
-            # differ only in address operands, as code and data after it are placed at other
-            # addresses. fn_80156C78 (0x80156C78) is 0x4A8 bytes
-            # against the original's 0x4A4: aligned, 16 of its 297 words differ (274 by position).
-            # Its switch on the state compares 1, 0 and 3 (9 words) where the original compares 2
-            # and 0 and sends every value above 2 to the code after the switch (8 words, as for a
-            # fourth case label leading there; nothing in this file sets a state above 2), and for
-            # both codes a split creates, the original calls operator new before the fn_8040CDA8
-            # and fn_8040CDD0/fn_8040CD74 calls that build the position (they are part of the
-            # argument evaluation), where this build calls it after them (4 words placed after the
-            # 8-word block instead of before it). The literal "ElecSecurityCode" that the
-            # constructor passes to fn_8015CB88 (0x80157518/0x80157520) is in another place in
-            # .rodata. The original has it directly after s_targetHeights, before the bind_t type
-            # name and "Memory allocation failure". This build puts it after them, just before
-            # "SECURITY.BIN", so the 0xF8 bytes between s_targetHeights and "SECURITY.BIN" hold the
-            # same three strings in another order. Set aside: the TNumEdit subclasses' RTTI records
-            # and names, the weak vtables of std::exception, boost::bad_weak_ptr and sp_counted_base
-            # with their RTTI records and names, and the placeholders _2 to _9.
+            # 36 of 37 functions match as relocatable code. In fn_80156C78, the state switch
+            # tests 1, 0 and 3 in nine words. The original tests 2 and 0 in eight, ending with
+            # two branches to the same exit. The constructor, update and attack callback set
+            # only 0, 1 and 2. The 3 in OnAttack is the reply to the caller.
+            # The extra word also lengthens the earlier branch to the epilogue. The remaining
+            # instructions align exactly. Of the original's 297 words (0x4A4 bytes), 273 differ
+            # by position, with one extra word here (0x4A8 bytes). All 299 relocations match
+            # after accounting for local names, the .data alias and the four-byte shift.
+            # Retained data matches in content and order. The source .sdata2 has the write
+            # flag. A diagnostic link drops 24 locals and 66 weak copies. In that link, 22
+            # functions have identical raw words, 14 differ only in address operands and
+            # fn_80156C78 differs in 276 positions plus the extra word. The .ctors entry points
+            # four bytes later, to the same initializer. Normal builds link the original object.
             Object(NonMatching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching, "Game/ElecSecurityCodeGenerator.cpp", cflags=cflags_guarded
