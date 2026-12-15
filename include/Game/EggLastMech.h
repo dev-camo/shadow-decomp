@@ -8,6 +8,7 @@
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/PathCtrl.h"
 #include "boost/enable_shared_from_this.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -260,27 +261,40 @@ CHECK_OFFSETOF(Unk803142C0, field_0x54, 0x54);
 CHECK_OFFSETOF(Unk803142C0, field_0x64, 0x64);
 CHECK_SIZEOF(Unk803142C0, 0x6C);
 
-/* The part at 0xF0 (placeholder name after its constructor). The boss's Pursuit and Flee states
- * take their destination and their turn target from it. */
+/* The part at 0xF0 (placeholder name after its constructor; Game/fn_8032D518.cpp): moves the boss
+ * along a path. The boss's Pursuit and Flee states take their destination and their turn target
+ * from it. */
 class Unk8032D6FC {
   public:
+    /* Sets up m_path for path number 1 (fn_8001C7B4, whose result is not checked). field_0x5C is
+     * left unset until fn_8032D674 writes it (0 in builds without SHADOW_MATCHING). */
     Unk8032D6FC(EggLastMech *mech);
     ~Unk8032D6FC();
-    /* The boss's states read both vectors afterwards. arg0 is passed to fn_8001C91C, and arg1, when
-     * it is not null, is assigned a vector at the end. When the fn_80018150 call at the start
-     * returns false, it returns before either (USA (GUPE8P) 0x8032D568; behaviour from its body,
-     * meanings unknown). */
+    /* When fn_80018150 (with the boss's position, the zero vector and a radius of 0) returns
+     * false, returns before writing either vector (USA (GUPE8P) 0x8032D568). Otherwise moves arg0
+     * along m_path (fn_8001C91C, direction field_0x5C) by the distance from the boss to the path's
+     * current point (fn_80018634) plus the length of the boss's field_0x18 times fn_8019FFE0's
+     * result, and, when arg1 is not null, sets arg1 to (0, 0, 1) when field_0x5C is 1, or to
+     * (0, 0, -1) otherwise, rotated by the rotation fn_8001C91C gives (behaviour from its body,
+     * meanings inferred). */
     void fn_8032D518(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1);
-    /* Passes its object at 0x4, the word at 0x0, position, 0 and the address of field_0x5C to
-     * fn_80018150 (behaviour from its body; the return type is not known, and the boss's states
-     * ignore the result). */
-    void fn_8032D674(const Fn8040Vector3 &position);
+    /* Passes m_path, the boss's position, direction, the address of field_0x5C and a radius of 0
+     * to fn_80018150 (behaviour from its body; the boss's states ignore the result). Pursuit
+     * passes the vector from the boss to the player and Flee its negation (name inferred). */
+    void fn_8032D674(const Fn8040Vector3 &direction);
 
-    /* 0x00 */ u8 field_0x0[0x5C];
-    /* fn_80311900 in the AI state file picks motion 15 when it is 1 and motion 14 otherwise
-     * (meaning unknown). */
+    /* 0x00 */ EggLastMech *m_mech;
+    /* 0x04 */ SonicteamUSA::System::PathCtrl m_path;
+    /* The direction along m_path: fn_8032D518 passes it to fn_8001C91C, and fn_8032D674 lets
+     * fn_80018150 write it (0 or 1), which happens only when the path is found and direction is not
+     * the zero vector (USA (GUPE8P) 0x8001A6C0-0x8001A7A8). The constructor does not set it in the
+     * original, so fn_8032D518 needs an earlier fn_8032D674 that wrote it: the boss's Flee and
+     * Pursuit states call fn_8032D674 on entry, but with a zero vector (no player) the value stays
+     * unset. fn_80311900 in the AI state file picks motion 15 when it is 1 and
+     * motion 14 otherwise. */
     /* 0x5C */ int field_0x5C;
 };
+CHECK_OFFSETOF(Unk8032D6FC, m_path, 0x4);
 CHECK_OFFSETOF(Unk8032D6FC, field_0x5C, 0x5C);
 CHECK_SIZEOF(Unk8032D6FC, 0x60);
 
