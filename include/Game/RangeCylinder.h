@@ -84,13 +84,13 @@ class RangeCylinder : public RangeBase {
     virtual void UnkSlot20();
 
     /* Tests range, a cylinder, against other, a box (0x80031EEC; placeholder name, from the
-     * kinds it tests). The cylinder's table uses it for kind 1, and RangePlane's test against a
-     * cylinder calls it too (0x8003490C), so it is not local to this file. Both must be non-null
-     * and of those kinds, unchecked. */
-    static bool TestBox(RangeBase *range, RangeBase *other);
-    /* The world matrix (0x800314FC; placeholder name). The cylinder test calls it for the other
-     * cylinder. */
-    const Fn8040Matrix34 *fn_800314FC();
+     * kinds it tests). Both inputs are read-only (const inferred). The cylinder's table uses it for
+     * kind 1. RangePlane's test against a cylinder also calls it (0x8003490C). Both inputs
+     * must be non-null and of the stated kinds, unchecked. */
+    static bool TestBox(const RangeBase *range, const RangeBase *other);
+    /* The world matrix (0x800314FC; placeholder name, const inferred). The cylinder test
+     * calls it for the other cylinder. */
+    const Fn8040Matrix34 *fn_800314FC() const;
     /* The half length (0x80032914; placeholder name). */
     float fn_80032914();
     /* Stores the axis in world space: the segment from the centre minus to the centre plus the

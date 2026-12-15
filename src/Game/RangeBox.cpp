@@ -890,7 +890,7 @@ bool RangeBox::TestSphere(RangeBase *range, RangeBase *other) {
     return false;
 }
 
-const Fn8040Matrix34 *RangeBox::fn_8002A674() {
+const Fn8040Matrix34 *RangeBox::fn_8002A674() const {
     return &m_world;
 }
 
@@ -1089,7 +1089,7 @@ UnkSegment_80020A20 RangeBox::UnkSlot22(int index) {
     return edge;
 }
 
-Fn8040Vector3 RangeBox::fn_8002988C() {
+Fn8040Vector3 RangeBox::fn_8002988C() const {
     return fn_800169F8(&m_box.m_halfSize);
 }
 

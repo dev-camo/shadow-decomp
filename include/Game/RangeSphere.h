@@ -76,10 +76,10 @@ class RangeSphere : public RangeBase {
     /* Sets RangeBase's float at 0x10 to the radius. */
     virtual void UnkSlot20();
 
-    /* The sphere's radius (slot 22). RangeBox's test against a sphere calls it through the vtable,
+    /* The sphere's radius (slot 22, const inferred). RangeBox's sphere test calls it virtually,
      * and the copy RangeSphere's vtable uses (0x8002A6FC) is the one kept in RangeBox's object,
      * after that test. */
-    virtual float UnkSlot22() {
+    virtual float UnkSlot22() const {
         return field_0x2C.m_radius;
     }
     /* Sets the sphere's radius (slot 23, 0x80034B30). */

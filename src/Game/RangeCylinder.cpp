@@ -4,22 +4,7 @@
  * other files call too.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
- * last-defined first.
- *
- * NonMatching (all three regions): every function matches except three, each with the same
- * instructions in another order or with other registers:
- * - TestCylinder (USA 0x80030E08): 15 of 445 words differ (aligned: 2 paired, 5 moved). After
- *   the rotation the original loads the first axis component and both cylinders' half lengths
- *   and radii between the axis stores; this build loads them after the stores.
- * - TestCapsule (USA 0x800315C4): 584 words against 582 here; 261 differ positionally, because
- *   every saved register is numbered one higher here (aligned: 42 paired, 5 original-only, 3
- *   here only). The original keeps the address of the capsule's segment end in r31 through the
- *   second end test, one more saved register, and copies the half length through f0 before
- *   negating it in the first end test.
- * - fn_80033548 (USA 0x80033548): 42 of 190 words differ (aligned: 37 paired, 3 moved), all in
- *   the scheduling of the quartic's coefficients.
- * .sdata2 is writable here (WA) against read-only (A) in the original. Normal links use the
- * original object. */
+ * last-defined first. */
 
 #include "Game/RangeCylinder.h"
 
@@ -59,15 +44,20 @@ RangeCylinder::~RangeCylinder() {}
 
 namespace {
 
-bool TestSphere(RangeBase *range, RangeBase *other);
-bool TestCapsule(RangeBase *range, RangeBase *other);
-bool TestCylinder(RangeBase *range, RangeBase *other);
+bool TestSphere(const RangeBase *range, const RangeBase *other);
+bool TestCapsule(const RangeBase *range, const RangeBase *other);
+bool TestCylinder(const RangeBase *range, const RangeBase *other);
 
 /* The tests of a cylinder against another range, by the other range's kind: sphere (0), box (1),
  * capsule (2) and cylinder (3). The names are placeholders, inferred from the kinds they test
- * against. */
-bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere, RangeCylinder::TestBox,
-                                                         TestCapsule, TestCylinder};
+ * against. The const inputs are inferred from the loads of the cylinder dimensions
+ * in TestCapsule and TestCylinder. */
+bool (*s_tests[])(const RangeBase *range, const RangeBase *other) = {
+    TestSphere,
+    RangeCylinder::TestBox,
+    TestCapsule,
+    TestCylinder,
+};
 
 } // namespace
 
@@ -383,24 +373,38 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
     fn_8003B8F4(delta, &pitch, &roll);
     Fn8040Vector3 direction(fn_8040D044(*delta, -roll));
     Fn8040Vector3 position(fn_8040D044(*start, -roll));
-    float slope = direction.y / direction.z;
     position.z -= capZ;
+
+    float slope = direction.y / direction.z;
     float offset = position.y - slope * position.z;
+
+    /* Let d be the distance from the cylinder axis. Contact with the rim satisfies
+     * (d^2 + z^2 + R^2 - r^2)^2 = 4 R^2 d^2 for rim radius R and sphere radius r.
+     * Substituting the line for y gives d^2 = slope^2 * z^2 + b * z + q, so the
+     * left side is (a * z^2 + b * z + c)^2. */
     float a = slope * slope + 1.0f;
-    float inverse = 1.0f / (a * a);
     float radiusSquared = m_cylinder.GetRadius() * m_cylinder.GetRadius();
     float q = offset * offset + position.x * position.x;
-    float w = radiusSquared + q - sphere->m_radius * sphere->m_radius;
+    float c = radiusSquared + q - sphere->m_radius * sphere->m_radius;
     float fourRadiusSquared = 4.0f * radiusSquared;
-    float twoSlopeOffset = 2.0f * slope * offset;
-    float twoW = 2.0f * w;
+    float b = 2.0f * slope * offset;
+
+    /* Divide the four lower coefficients by the leading coefficient a^2. */
+    float scale = a * a;
+    float cubic = 2.0f * a * b;
+    float quadratic = b * b + (2.0f * c) * a - fourRadiusSquared * slope * slope;
+    float linear = b * ((2.0f * c) - fourRadiusSquared);
+    float constant = c * c - fourRadiusSquared * q;
+
+    scale = 1.0f / scale;
+    cubic *= scale;
+    quadratic *= scale;
+    linear *= scale;
+    constant *= scale;
+
     float roots[4];
-    if (fn_8003B03C(
-            &roots[0], &roots[1], &roots[2], &roots[3], 2.0f * a * twoSlopeOffset * inverse,
-            (twoSlopeOffset * twoSlopeOffset + twoW * a - fourRadiusSquared * slope * slope) *
-                inverse,
-            twoSlopeOffset * (twoW - fourRadiusSquared) * inverse,
-            (w * w - fourRadiusSquared * q) * inverse)) {
+    if (fn_8003B03C(&roots[0], &roots[1], &roots[2], &roots[3], cubic, quadratic, linear,
+                    constant)) {
         float t = 100.0f;
         for (int i = 0; i < 4; i++) {
             float candidate = (roots[i] - position.z) / direction.z;
@@ -411,7 +415,7 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
         if (0.0f <= t && t <= 1.0f) {
             fn_8040CE38(motion, t);
             if (info != NULL) {
-                Fn8040Vector3 point(*start + *delta * t);
+                Fn8040Vector3 point(*delta * t + *start);
                 Fn8040Vector3 rim(point.x, point.y, 0.0f);
                 rim = fn_8040CEE8(rim) * m_cylinder.GetRadius();
                 rim.z = capZ;
@@ -686,21 +690,25 @@ void RangeCylinder::UnkSlot8(float x, float y, float z) {
 
 namespace {
 
-bool TestSphere(RangeBase *range, RangeBase *other) {
-    RangeCylinder *cylinder = static_cast<RangeCylinder *>(range);
-    RangeSphere *sphere = static_cast<RangeSphere *>(other);
+bool TestSphere(const RangeBase *range, const RangeBase *other) {
+    const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
+    const RangeSphere *sphere = static_cast<const RangeSphere *>(other);
     if (cylinder->fn_80029118(sphere)) {
         UnkSphere_80021C04 bounds(&sphere->field_0x4, sphere->UnkSlot22());
-        return cylinder->UnkSlot12(bounds, NULL);
+        /* Matching workaround: the table receives UnkSlot16's mutable this. This virtual
+         * test only reads the cylinder. Making UnkSlot12 const changes two instructions in
+         * RangeCapsule::UnkSlot12 and four in RangeBox::fn_8002A704. Revisit when a const
+         * slot keeps both matches. */
+        return const_cast<RangeCylinder *>(cylinder)->UnkSlot12(bounds, NULL);
     }
     return false;
 }
 
 } // namespace
 
-bool RangeCylinder::TestBox(RangeBase *range, RangeBase *other) {
-    RangeCylinder *cylinder = static_cast<RangeCylinder *>(range);
-    RangeBox *box = static_cast<RangeBox *>(other);
+bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
+    const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
+    const RangeBox *box = static_cast<const RangeBox *>(other);
     if (cylinder->fn_80029118(box)) {
         /* As in TestCylinder, the cylinder is first turned about its axis until the box's centre
          * lies in its x-z plane. */
@@ -805,15 +813,18 @@ bool RangeCylinder::TestBox(RangeBase *range, RangeBase *other) {
     return false;
 }
 
-const Fn8040Matrix34 *RangeCapsule::fn_80031EE4() {
+const Fn8040Matrix34 *RangeCapsule::fn_80031EE4() const {
     return &m_world;
 }
 
 namespace {
 
-bool TestCapsule(RangeBase *range, RangeBase *other) {
-    RangeCylinder *cylinder = static_cast<RangeCylinder *>(range);
-    RangeCapsule *capsule = static_cast<RangeCapsule *>(other);
+bool TestCapsule(const RangeBase *range, const RangeBase *other) {
+    /* Declaring capsuleEnd at its first use swaps r30 and r31 in 15 instructions. */
+    const Fn8040Vector3 *capsuleEnd;
+
+    const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
+    const RangeCapsule *capsule = static_cast<const RangeCapsule *>(other);
     if (cylinder->fn_80029118(capsule)) {
         /* As in TestCylinder: the cylinder is turned about its axis until the capsule's centre
          * lies in its x-z plane, and the capsule about its own axis likewise. */
@@ -908,7 +919,11 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
          * axis, the rim direction and the centre offset. */
         offset = capsule->m_axis.start - cylinder->field_0x4;
         float along = Dot(offset, cylinder->m_direction);
-        Fn8040Vector3 capCenter = cylinder->m_direction * (along > 0.0f ? h : -h);
+        /* As with the radius below, the first end uses the getters and the second uses
+         * the saved dimensions. The negative arm copies the half length before negation. */
+        Fn8040Vector3 capCenter =
+            cylinder->m_direction * (along > 0.0f ? cylinder->m_cylinder.GetHalfLength()
+                                                  : -cylinder->m_cylinder.GetHalfLength());
         Fn8040Vector3 rim = fn_8040CFB8(capCenter, offset);
         /* The original tests whether the end lies on the cylinder's axis here but does nothing
          * with the result. */
@@ -929,7 +944,8 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
             }
         }
 
-        offset = capsule->m_axis.end - cylinder->field_0x4;
+        capsuleEnd = &capsule->m_axis.end;
+        offset = *capsuleEnd - cylinder->field_0x4;
         along = Dot(offset, cylinder->m_direction);
         capCenter = cylinder->m_direction * (along > 0.0f ? h : -h);
         rim = fn_8040CFB8(capCenter, offset);
@@ -938,7 +954,7 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
         }
         rim = fn_8040CEE8(fn_8040CFB8(rim, capCenter)) * r;
         rimPoint = cylinder->field_0x4 + capCenter + rim;
-        toEnd = capsule->m_axis.end - rimPoint;
+        toEnd = *capsuleEnd - rimPoint;
         if (Dot(toEnd, capsule->m_direction) < 0.001f) {
             fn_8040CE74(&toEnd);
             float alongAxis = Dot(toEnd, capCenter);
@@ -981,15 +997,15 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-const Fn8040Matrix34 *RangeCylinder::fn_800314FC() {
+const Fn8040Matrix34 *RangeCylinder::fn_800314FC() const {
     return &m_world;
 }
 
 namespace {
 
-bool TestCylinder(RangeBase *range, RangeBase *other) {
-    RangeCylinder *cylinder = static_cast<RangeCylinder *>(range);
-    RangeCylinder *otherCylinder = static_cast<RangeCylinder *>(other);
+bool TestCylinder(const RangeBase *range, const RangeBase *other) {
+    const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
+    const RangeCylinder *otherCylinder = static_cast<const RangeCylinder *>(other);
     if (cylinder->fn_80029118(otherCylinder)) {
         /* Both cylinders are round about their axes (local z), so each is first turned about its
          * axis until the other's centre lies in its x-z plane. */
