@@ -1154,7 +1154,7 @@ void TVehicleCarMove::fn_801BC3F8() {
     UnkSegment_80020A20 segment;
     segment.start = m_bodies[1].m_position;
     segment.end = m_bodies[0].m_position;
-    if (fn_801BFB70(&segment)) {
+    if (fn_801BFB70(segment)) {
         field_0x280->fn_801B4CF4();
         field_0x280->fn_801B4D60();
         fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);

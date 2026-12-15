@@ -299,8 +299,8 @@ bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *position, Fn8040
 }
 
 /* point, normal and kind receive outputs that are not used. */
-bool fn_801BFB70(const UnkSegment_80020A20 *segment) {
-    if (fn_8040CF2C(segment->start - segment->end) < 0.0001f) {
+bool fn_801BFB70(const UnkSegment_80020A20 &segment) {
+    if (fn_8040CF2C(segment.start - segment.end) < 0.0001f) {
         return false;
     }
 
@@ -310,6 +310,6 @@ bool fn_801BFB70(const UnkSegment_80020A20 *segment) {
     Fn8040Vector3 normal;
 
     fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &point, &normal, 0, &attribute, &kind,
-                segment, 0, 0x20, 0x40000, 2);
+                &segment, 0, 0x20, 0x40000, 2);
     return (attribute >> 5) & 1;
 }
