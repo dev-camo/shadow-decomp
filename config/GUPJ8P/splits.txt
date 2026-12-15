@@ -4452,6 +4452,14 @@ Game/WeaponAirBolt.cpp:
 	.sbss       start:0x805F0BF8 end:0x805F0C00
 	.sdata2     start:0x805F9450 end:0x805F9458
 
+Game/EnemyRender.cpp:
+	.text       start:0x802CD780 end:0x802CE658
+	.rodata     start:0x80500D88 end:0x80500EB8
+	.data       start:0x805587A0 end:0x805587E8
+	.sdata      start:0x805EC750 end:0x805EC778
+	.sbss       start:0x805F0C00 end:0x805F0C08
+	.sdata2     start:0x805F9458 end:0x805F9460
+
 Game/StageSequenceBase.cpp:
 	.text       start:0x802CE658 end:0x802CE6BC
 	.rodata     start:0x80500EB8 end:0x80500EE0

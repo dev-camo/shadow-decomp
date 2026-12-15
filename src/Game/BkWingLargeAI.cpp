@@ -10,7 +10,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/Gadget.h"
 #include "Game/TEnemyAIState.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8040_vector_types.h"

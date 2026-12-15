@@ -29,7 +29,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/Target.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80079808.h"
