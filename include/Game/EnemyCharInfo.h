@@ -64,4 +64,11 @@ CHECK_SIZEOF(EnemyCharInfo, 0xBC);
  * placeholder). */
 extern "C" boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0);
 
+/* Turns chara's m_rotation.y toward the direction of target with fn_8012773C, by at most turnSpeed
+ * times fn_8019FFE0's result (field_0xB4 instead of a negative turnSpeed), and returns whether the
+ * angle is within 0.0001 of that direction (fn_801C455C) (USA (GUPE8P) 0x8029EB5C; behaviour from
+ * its body, name a placeholder). The boss's AI states pass 4 or -1, and the enemy code at 0x8029E820
+ * passes a player's position and 10. */
+extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Fn8040Vector3 &target, float turnSpeed);
+
 #endif

@@ -5120,6 +5120,16 @@ Game/DevilDoomModeCtrlUnit.cpp:
 	.sdata      start:0x805ED568 end:0x805ED5F8
 	.sdata2     start:0x805F9F08 end:0x805F9F50
 
+Game/EggLastMechAIState.cpp:
+	.text       start:0x803105DC end:0x80312C94
+	.ctors      start:0x804AA624 end:0x804AA628
+	.rodata     start:0x8050C550 end:0x8050C828
+	.data       start:0x8055C220 end:0x8055C4C0
+	.bss        start:0x80585428 end:0x80585510
+	.sdata      start:0x805ED5F8 end:0x805ED680
+	.sbss       start:0x805F0F80 end:0x805F1010
+	.sdata2     start:0x805F9F50 end:0x805F9FB0
+
 Game/EggLastMechCamera.cpp:
 	.text       start:0x80312C94 end:0x803141B8
 	.ctors      start:0x804AA628 end:0x804AA62C

@@ -1,0 +1,259 @@
+#ifndef GAME_EGGLASTMECHAISTATE_H
+#define GAME_EGGLASTMECHAISTATE_H
+
+#include "Game/EggLastMech.h"
+#include "layout_check.h"
+
+namespace EggLastMech {
+namespace AIState {
+
+/* EggLastMech::AIState::* (class names from RTTI): the boss's AI states, defined in
+ * Game/EggLastMechAIState.cpp in the order they are declared here. Each has one instance,
+ * constructed on first use by Instance (name inferred, as for the enemy AI states). GetId returns
+ * the state's number (values from the code; EggLastMech::fn_802FCE60 tests for Event's 4). The
+ * boss changes state through fn_802FCFE4; the argument it passes is described at
+ * EggLastMechAIStateBase::Enter. Behaviour descriptions come from the code; the meanings of the
+ * motion, sound and camera numbers are not known. */
+
+/* Does nothing. The boss's state machine starts with it as its current and previous state. */
+class Nop : public EggLastMechAIStateBase {
+  public:
+    static Nop *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 0;
+    }
+};
+CHECK_SIZEOF(Nop, 0x4);
+
+/* Holds the state machine (fn_802FCFD0) and waits until the boss has stopped (fn_802FAC7C), then
+ * changes to Event with its own argument, the event to play. */
+class EventStart : public EggLastMechAIStateBase {
+  public:
+    static EventStart *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 3;
+    }
+
+    /* 0x4 */ int m_event;
+};
+CHECK_SIZEOF(EventStart, 0x8);
+
+/* Plays event arg of the event table in Game/EggLastMechAIState.cpp: a motion, a camera motion,
+ * a sound and a message, then the follow-up the event asks for. The state machine is held while
+ * it runs. */
+class Event : public EggLastMechAIStateBase {
+  public:
+    static Event *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 4;
+    }
+
+    /* The original's instance is 8 bytes (USA (GUPE8P) .sbss 0x805F0998), but nothing in this
+     * file reads or writes the bytes after the vtable pointer, so their type is not known. */
+    /* 0x4 */ u8 field_0x4[0x8 - 0x4];
+};
+CHECK_SIZEOF(Event, 0x8);
+
+/* The first state. Holds the state machine until the manager that fn_80074470 returns reaches
+ * step 3, then shows the boss's name card and changes to Event 0. */
+class Start : public EggLastMechAIStateBase {
+  public:
+    static Start *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 1;
+    }
+};
+CHECK_SIZEOF(Start, 0x4);
+
+/* Waits for the time at the address that arg holds, or 1 when arg is 0, then changes to Flee. */
+class Idle : public EggLastMechAIStateBase {
+  public:
+    static Idle *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 2;
+    }
+};
+CHECK_SIZEOF(Idle, 0x4);
+
+/* Moves the boss toward the destination that its part at 0xF0 gives (Unk8032D6FC::fn_8032D518)
+ * for a random 8 to 12 time units, then gives the next reaction a choice (Unk803142C0::fn_80314004)
+ * and either keeps fleeing or brakes into Idle. */
+class Flee : public EggLastMechAIStateBase {
+  public:
+    static Flee *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 5;
+    }
+};
+CHECK_SIZEOF(Flee, 0x4);
+
+/* Chases the destination that the part at 0xF0 gives toward the player for 10 time units at
+ * speed 800 (fn_802FACE8 every 0.6 of them while more than 1 is left), then brakes into Idle. */
+class Pursuit : public EggLastMechAIStateBase {
+  public:
+    static Pursuit *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 6;
+    }
+
+    /* The boss's speed (EnemyCharInfo::field_0xAC) before Enter set it, restored by Exit (name
+     * inferred). */
+    /* 0x4 */ float m_savedSpeed;
+    /* Counts down to the next fn_802FACE8 call (name inferred). */
+    /* 0x8 */ float m_effectTimer;
+};
+CHECK_SIZEOF(Pursuit, 0xC);
+
+/* Plays the braking motion until the boss has stopped (fn_802FAC7C), then changes to the state
+ * whose pointer arg holds. */
+class Brake : public EggLastMechAIStateBase {
+  public:
+    static Brake *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 15;
+    }
+
+    /* 0x4 */ EggLastMechAIStateBase *m_next;
+};
+CHECK_SIZEOF(Brake, 0x8);
+
+/* The reaction states, which the boss enters through Brake (EggLastMech::fn_802FCEDC). */
+
+/* Fires (motion 6, sound 0x7F3C) once the boss has stopped, then changes to Idle, waiting 2.5 time
+ * units when the reaction's kind is 0 (Unk803141C4::field_0x10). */
+class FeverMissile : public EggLastMechAIStateBase {
+  public:
+    static FeverMissile *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 7;
+    }
+};
+CHECK_SIZEOF(FeverMissile, 0x4);
+
+/* Drops the bomb (motion 4) once the boss has stopped, then changes to FeverBombFailed when the
+ * reaction's kind is 0 and to Pursuit otherwise. */
+class FeverBomb : public EggLastMechAIStateBase {
+  public:
+    static FeverBomb *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 8;
+    }
+};
+CHECK_SIZEOF(FeverBomb, 0x4);
+
+/* Four timed motion steps (0x11 to 0x13) with sound 0x7F37 and fn_802FACE8, then Idle. */
+class FeverBombFailed : public EggLastMechAIStateBase {
+  public:
+    static FeverBombFailed *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 9;
+    }
+};
+CHECK_SIZEOF(FeverBombFailed, 0x4);
+
+/* Plays motion 8; at its end, wakes the objects near the player (fn_80312584) and plays sound
+ * 0x7F40 if the player still exists, then changes to Idle. */
+class FeverPawn : public EggLastMechAIStateBase {
+  public:
+    static FeverPawn *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 10;
+    }
+};
+CHECK_SIZEOF(FeverPawn, 0x4);
+
+/* Plays motion 8 and sound 0x7F47; at the motion's end, calls fn_80312600 and changes to Idle. */
+class FeverShadow : public EggLastMechAIStateBase {
+  public:
+    static FeverShadow *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 11;
+    }
+};
+CHECK_SIZEOF(FeverShadow, 0x4);
+
+/* Plays motion 8; at its end, calls fn_803125B4 if the player still exists, then changes to
+ * Idle. */
+class FeverRing : public EggLastMechAIStateBase {
+  public:
+    static FeverRing *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 12;
+    }
+};
+CHECK_SIZEOF(FeverRing, 0x4);
+
+/* Waits 1 time unit, wakes the objects of the player's cell (fn_801ED5A8), then changes to
+ * Flee. */
+class BreakTime : public EggLastMechAIStateBase {
+  public:
+    static BreakTime *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 13;
+    }
+};
+CHECK_SIZEOF(BreakTime, 0x4);
+
+/* The boss is defeated (EggLastMech::fn_802FD2F8): plays event 2, then waits until the camera
+ * motion has less than 180 left, calls fn_8032D970 and passes 6 to the manager's fn_80175EEC. */
+class End : public EggLastMechAIStateBase {
+  public:
+    static End *Instance();
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Execute(EggLastMech *mech);
+    virtual void Exit(EggLastMech *mech);
+    virtual int GetId() {
+        return 14;
+    }
+};
+CHECK_SIZEOF(End, 0x4);
+
+} // namespace AIState
+} // namespace EggLastMech
+
+#endif

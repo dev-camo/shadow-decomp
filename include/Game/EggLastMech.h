@@ -1,6 +1,7 @@
 #ifndef GAME_EGGLASTMECH_H
 #define GAME_EGGLASTMECH_H
 
+#include <cstdint>
 #include "Game/CharaColliAttack.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Task.h"
@@ -41,16 +42,18 @@ static const int kResourceKey = 0x16;
 static const int kTargetFrame = 0x36;
 
 /* EggLastMech::EggLastMechAIStateBase (class name from RTTI): the base of the boss's AI states
- * (EggLastMech::AIState::*, defined in another file). Its vtable (0x8055BBC0, USA (GUPE8P)) has the
- * destructor and four null slots, which the states fill. Only those slots are declared here; their
- * names are inferred from the state changes and the update (UnkStateMachine_802FD008). */
+ * (EggLastMech::AIState::*, Game/EggLastMechAIState.h). Its vtable (0x8055BBC0, USA (GUPE8P)) has
+ * the destructor and four null slots, which the states fill. The slot names are inferred from the
+ * state changes and the update (UnkStateMachine_802FD008). */
 class EggLastMechAIStateBase {
   public:
-    virtual ~EggLastMechAIStateBase();
-    /* Called with the boss and the state change's argument when the state is entered. The boss
-     * passes numbers (0, 1 or a bit index of field_0x110), except that fn_802FCEDC passes
-     * fn_80311060's state a reaction state's pointer converted to int. */
-    virtual void Enter(EggLastMech *mech, int arg) = 0;
+    virtual ~EggLastMechAIStateBase() {}
+    /* Called with the boss and the state change's argument when the state is entered. The
+     * argument is a number (0, 1, a bit index of field_0x110 or an event index) or a pointer
+     * converted to std::intptr_t: the Brake state receives the state to change to next
+     * (fn_802FCEDC, Pursuit and Flee), and the Idle state the address of the time to wait
+     * (FeverMissile) or 0. Each converts it back to the pointer type it was made from. */
+    virtual void Enter(EggLastMech *mech, std::intptr_t arg) = 0;
     /* Called with the boss on every update while the state is current. */
     virtual void Execute(EggLastMech *mech) = 0;
     /* Called with the boss when the state is left. */
@@ -73,7 +76,7 @@ class UnkStateMachine_802FD008 {
     /* When m_lock is 0 or m_updating is set, and there is a current state: makes the current state
      * the previous one, calls its Exit, makes state current and calls its Enter with arg.
      * Otherwise nothing changes and the request is dropped (behaviour from its body). */
-    void fn_802FD008(EggLastMechAIStateBase *state, int arg);
+    void fn_802FD008(EggLastMechAIStateBase *state, std::intptr_t arg);
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ EggLastMechAIStateBase *m_current;
@@ -213,6 +216,19 @@ class Unk803142C0 {
      * is checked. */
     void fn_80314004(int arg0, int arg1, UnkChoice_803142C0 arg2);
 
+    /* Matching workaround: the two inline helpers below are inferred (names too). The boss's Flee
+     * state reads field_0x8's fn_80314190 and field_0x54 through the boss's out-of-line accessor
+     * GetField0xEC (USA (GUPE8P) 0x803114B4, 0x8031154C and 0x80311590). MWCC calls an accessor
+     * out of line only where it is an argument or the object of an inline call that makes up the
+     * whole condition; written as a plain member access, the accessor is expanded in place.
+     * Revisit if the original helpers are found. */
+    bool fn_80314190() const {
+        return field_0x8.fn_80314190();
+    }
+    u32 GetField0x54() const {
+        return field_0x54;
+    }
+
     /* 0x00 */ EggLastMech *m_mech;
     /* fn_802FD384 picks a reaction for it when it is 0 or more. */
     /* 0x04 */ int field_0x4;
@@ -244,13 +260,28 @@ CHECK_OFFSETOF(Unk803142C0, field_0x54, 0x54);
 CHECK_OFFSETOF(Unk803142C0, field_0x64, 0x64);
 CHECK_SIZEOF(Unk803142C0, 0x6C);
 
+/* The part at 0xF0 (placeholder name after its constructor). The boss's Pursuit and Flee states
+ * take their destination and their turn target from it. */
 class Unk8032D6FC {
   public:
     Unk8032D6FC(EggLastMech *mech);
     ~Unk8032D6FC();
+    /* The boss's states read both vectors afterwards. arg0 is passed to fn_8001C91C, and arg1, when
+     * it is not null, is assigned a vector at the end. When the fn_80018150 call at the start
+     * returns false, it returns before either (USA (GUPE8P) 0x8032D568; behaviour from its body,
+     * meanings unknown). */
+    void fn_8032D518(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1);
+    /* Passes its object at 0x4, the word at 0x0, position, 0 and the address of field_0x5C to
+     * fn_80018150 (behaviour from its body; the return type is not known, and the boss's states
+     * ignore the result). */
+    void fn_8032D674(const Fn8040Vector3 &position);
 
-    /* 0x00 */ u8 field_0x0[0x60];
+    /* 0x00 */ u8 field_0x0[0x5C];
+    /* fn_80311900 in the AI state file picks motion 15 when it is 1 and motion 14 otherwise
+     * (meaning unknown). */
+    /* 0x5C */ int field_0x5C;
 };
+CHECK_OFFSETOF(Unk8032D6FC, field_0x5C, 0x5C);
 CHECK_SIZEOF(Unk8032D6FC, 0x60);
 
 /* The boss's camera (Game/EggLastMechCamera.h). */
@@ -274,6 +305,11 @@ class Unk80334C78 {
      * a corner and they share no row or column, and otherwise the sum of the row and column
      * differences. The cells must be valid (not -1). */
     int fn_803349A0();
+    /* The player's cell (name inferred). The AI state file keeps an out-of-line copy (USA (GUPE8P)
+     * 0x803102A8), which the BreakTime state calls. */
+    int GetPlayerCell() const {
+        return m_cell[0];
+    }
 
     /* 0x00 */ EggLastMech *m_mech;
     /* The player ([0]) and the boss ([1]). */
@@ -308,6 +344,41 @@ class Unk80336F48 {
 };
 CHECK_SIZEOF(Unk80336F48, 0x54);
 
+/* The boss's countdown at 0x118 (placeholder name after the boss's accessor that returns it, USA
+ * (GUPE8P) 0x803102B8): the time left and the time it was last set to. The boss's update subtracts
+ * fn_8019FFE0's result from m_time every frame; the AI states set and test it through the inline
+ * members, which every caller expands (names inferred from their bodies). EnemyBaseAI's floats at
+ * 0x6C and 0x70 are set and read the same way; whether they are the same class is not known. */
+class UnkTimer_803102B8 {
+  public:
+    /* Whether the time has run out (m_time below 0). The callers test the bool that this result
+     * variable holds (USA (GUPE8P) 0x80310254..0x8031026C); a plain return of the comparison
+     * branches on it directly. */
+    bool IsExpired() const {
+        bool expired = false;
+        if (m_time < 0.0f) {
+            expired = true;
+        }
+        return expired;
+    }
+    void Set(float time) {
+        m_time = time;
+        m_duration = time;
+    }
+    /* The time left, 0 once it has run out. */
+    float GetRemaining() const {
+        return m_time < 0.0f ? 0.0f : m_time;
+    }
+    /* The fraction of the time left, or 0 when the time was set to 0.01 or less. */
+    float GetRatio() const {
+        return m_duration > 0.01f ? m_time / m_duration : 0.0f;
+    }
+
+    /* 0x0 */ float m_time;
+    /* 0x4 */ float m_duration;
+};
+CHECK_SIZEOF(UnkTimer_803102B8, 0x8);
+
 /* EggLastMech::EggLastMech (class name from RTTI, with EnemyCharInfo and
  * boost::enable_shared_from_this<EggLastMech::EggLastMech> as its bases): the character info and
  * logic of the boss that the gadget's task, EggLastMech::EggLastMechTask, creates. Method names are
@@ -333,7 +404,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
 
     /* Reads the position and rotation from the owner, installs the command handler, builds the
      * model wrapper, the probe, the Target, the state machine and the parts, and enters
-     * fn_80311C5C's state (name inferred). */
+     * the Start state (name inferred). */
     void Init(UnkGadgetOwner_800C9CD0 *owner);
     void Update(float dt);
 
@@ -358,7 +429,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     void fn_802FCEDC(int kind);
     void fn_802FCFBC();
     void fn_802FCFD0();
-    void fn_802FCFE4(EggLastMechAIStateBase *state, int arg);
+    void fn_802FCFE4(EggLastMechAIStateBase *state, std::intptr_t arg);
     void fn_802FD2F8();
     void fn_802FD384();
 
@@ -374,6 +445,34 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     }
     boost::shared_ptr<EggLastMech> fn_802FCE30() {
         return shared_from_this();
+    }
+
+    /* Accessors whose out-of-line copies the AI state file keeps (USA (GUPE8P) 0x803102B8,
+     * 0x803102B0 and 0x80311710; names inferred). MWCC calls them out of line where the result is
+     * the object or an argument of an inline call that makes up a whole statement or condition,
+     * and expands them everywhere else. */
+    UnkTimer_803102B8 *GetTimer() {
+        return &m_timer;
+    }
+    Unk80334C78 *GetField0xF8() {
+        return field_0xF8;
+    }
+    Unk803142C0 *GetField0xEC() {
+        return field_0xEC;
+    }
+    /* Matching workaround: accessors for the parts at 0xF0 and 0xF4, inferred from evaluation
+     * order alone (names inferred): no region keeps an out-of-line copy of either. Pursuit::Enter,
+     * Flee::Enter and Event::Execute load the part pointer before the call that computes the
+     * argument and keep it across that call (USA (GUPE8P) 0x80311320, 0x80311738 and
+     * 0x80311F78). MWCC does that for an inline accessor as the object of the call, and loads a
+     * member read after the call. A named local holding the pointer gives the same code. Every
+     * other read of the two parts in the states compiles the same through these accessors.
+     * Revisit if a copy or another expansion turns up. */
+    Unk8032D6FC *GetField0xF0() {
+        return field_0xF0;
+    }
+    EggLastMechCamera *GetCamera() {
+        return m_camera;
     }
 
     /* 0xC4 */ UnkBitFlags_80014E04 field_0xC4;
@@ -407,17 +506,45 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* Every update subtracts the time and sets it to 0 when the result is below 0;
      * fn_802FBA28 tests whether it is > 0. */
     /* 0x114 */ float field_0x114;
-    /* Every update subtracts fn_8019FFE0's result from it (no lower limit). */
-    /* 0x118 */ float field_0x118;
-    /* 0x11C */ float field_0x11C;
-    /* Not touched by this file; the constructor does not initialise it. */
-    /* 0x120 */ u8 field_0x120[0x128 - 0x120];
+    /* Set and tested by the AI states (name inferred). Every update subtracts fn_8019FFE0's result
+     * from its time (no lower limit). */
+    /* 0x118 */ UnkTimer_803102B8 m_timer;
+    /* The step of the AI states that have several (End, FeverBombFailed, FeverBomb, FeverMissile
+     * and Event), reset to 0 when they are entered; Flee resets it too (name inferred). The
+     * constructor does not initialise it. */
+    /* 0x120 */ int m_phase;
+    /* Set by the Flee state when Unk80334C78::fn_803349A0 gives at most 2, cleared by Pursuit and
+     * by Flee as its time runs down. While it is set, Brake and Flee start other motions, and Flee
+     * moves at 0.6 times the speed and turns toward its position minus the turn vector instead of
+     * plus it (meaning unknown). The constructor does not initialise it. */
+    /* 0x124 */ bool field_0x124;
 };
+CHECK_OFFSETOF(EggLastMech, m_timer, 0x118);
+CHECK_OFFSETOF(EggLastMech, m_phase, 0x120);
+CHECK_OFFSETOF(EggLastMech, field_0x124, 0x124);
 CHECK_SIZEOF(EggLastMech, 0x128);
 
 } // namespace EggLastMech
 
+/* The parameters of fn_803577D4 (placeholder name). The generator's constructor (USA (GUPE8P)
+ * 0x80357B24) copies them to its 0x28 and replaces a field_0xC that is not positive with
+ * lbl_805F3CA8, the default ring count of ScatteringRing::Create, whose record
+ * (ScatteringRing::UnkScatterRecord_800B7E40) has the same two members. It is another type: the
+ * boss's FeverRing reaction calls this file's own copy of the compiler-generated constructor
+ * (0x803125FC), not the record's (0x800B7E40), and then stores the position that
+ * EggLastMech::fn_80334918 returns and 30. */
+struct UnkParams_803577D4 {
+    /* 0x0 */ Fn8040Vector3 position;
+    /* 0xC */ int field_0xC;
+};
+CHECK_SIZEOF(UnkParams_803577D4, 0x10);
+
 extern "C" {
+/* Creates an EggLastMechFeverRing::EggLastMechFeverRingGenerator task (class name from RTTI, USA
+ * (GUPE8P) 0x80512B94) with params under the task that fn_801EB304 returns for fn_8001C4F8's
+ * object and 11 (behaviour from its body; the return type is not known, and the caller ignores
+ * the result). */
+void fn_803577D4(const UnkParams_803577D4 *params);
 /* Called by the boss but defined in files that have no header yet (placeholder names; the
  * descriptions come from their bodies, the parameter and return types are inferred).
  * fn_8019A890 returns the resource that UnkResourceManager_800122D4::GetData gives for key and
@@ -431,22 +558,6 @@ void fn_80356400(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, 
  * passes the parameters of its model's part 0 and (1, 0, 0, 1) when an attack hurts it. */
 Unk80336A58 *fn_80336888(Task *parent, const Unk801A35ACParameters *parameters, float arg2,
                          float arg3, float arg4, float arg5);
-
-/* Return AI states; defined in the AI state file (placeholder names, return types inferred from
- * the boss's use). */
-EggLastMech::EggLastMechAIStateBase *fn_8031017C(void);
-EggLastMech::EggLastMechAIStateBase *fn_80310314(void);
-EggLastMech::EggLastMechAIStateBase *fn_803104C0(void);
-EggLastMech::EggLastMechAIStateBase *fn_8031062C(void);
-EggLastMech::EggLastMechAIStateBase *fn_803107FC(void);
-EggLastMech::EggLastMechAIStateBase *fn_80310C9C(void);
-EggLastMech::EggLastMechAIStateBase *fn_80310EA0(void);
-EggLastMech::EggLastMechAIStateBase *fn_80311060(void);
-EggLastMech::EggLastMechAIStateBase *fn_80311AE4(void);
-EggLastMech::EggLastMechAIStateBase *fn_80311C5C(void);
-EggLastMech::EggLastMechAIStateBase *fn_80312274(void);
-EggLastMech::EggLastMechAIStateBase *fn_803123E8(void);
-EggLastMech::EggLastMechAIStateBase *fn_803124BC(void);
 }
 
 #endif

@@ -98,6 +98,10 @@ UnkManager_80079808 *fn_80079808(void);
  * (called with pointers to that word, the word at 0x805E6808 and the entry's second word)
  * (behaviour inferred from its body). The attack callback of FallBuildingHolder passes 1 and 900. */
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
+/* Stores value in the first word of entry index, then stores back the word that fn_8016F21C
+ * returns a pointer to (called with pointers to that word, the word at 0x805E6808 and the entry's
+ * second word) (behaviour from its body). The boss's FeverShadow state passes 1 and 30000. */
+void fn_8016F178(UnkState_8016F0CC *state, int index, int value);
 /* Returns state->field_0x0[0][1], the bound that fn_8016F0CC checks entry 0's first word
  * against (behaviour from its body). */
 int fn_8016F1C0(const UnkState_8016F0CC *state);
