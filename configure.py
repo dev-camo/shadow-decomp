@@ -3577,6 +3577,7 @@ config.libs = [
             Object(NonMatching, "Game/Gong.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameBalloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggLastMechCamera.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_80313C10.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BombingWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BombServer.cpp", cflags=cflags_game_cpp),
