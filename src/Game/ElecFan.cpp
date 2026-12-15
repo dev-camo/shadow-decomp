@@ -139,7 +139,8 @@ void ElecFan::BlowCharacter() {
                     if (above < 0.0f) {
                         above = 0.0f;
                     }
-                    float top = 5.0f * std::cos(lbl_8057D6A0.field_0x98) + m_params.height;
+                    float top =
+                        5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10) + m_params.height;
                     fn_8040CE38(&acceleration, (top - above) / top);
                     target->fn_801DC980(new AccelerateCommand(acceleration, 4));
 

@@ -26,7 +26,7 @@ class BkSoldierBase : public SoldierCommonBase {
 
     // Unclassified storage; no accesses are identified here.
     /* 0x2E8 */ unsigned char field_0x2E8[0x60];
-    // The BkSoldierAI NearAttack and Attack states store bit 0 of lbl_8057D6A0.field_0x88 here.
+    // The BkSoldierAI NearAttack and Attack states store bit 0 of lbl_8057D6A0.field_0x88.field_0x0 here.
     /* 0x348 */ int field_0x348;
     // Unclassified storage; fn_8018D34C and fn_8018D3B0 read a pointer at 0x354.
     /* 0x34C */ unsigned char field_0x34C[0xD];

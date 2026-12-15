@@ -363,7 +363,7 @@ void ThrowBombImpl::UpdateColor() {
     if (m_timer > 5.0f || m_state == STATE_IDLE) {
         m_model.fn_801A395C(1.0f, 1.0f, 1.0f, m_alpha);
     } else if (m_timer < 1.0f) {
-        if (lbl_8057D6A0.field_0x90 & 1) {
+        if (lbl_8057D6A0.field_0x88.field_0x8 & 1) {
             m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue,
                                 s_flashColor.alpha * m_alpha);
         } else {

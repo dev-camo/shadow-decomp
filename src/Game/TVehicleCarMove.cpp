@@ -1503,7 +1503,7 @@ void TVehicleCarMove::fn_801BB01C() {
     int slot;
     Fn8040Vector3 offset;
     if (m_index == 3) {
-        slot = lbl_8057D6A0.field_0x90 & 1;
+        slot = lbl_8057D6A0.field_0x88.field_0x8 & 1;
         switch (slot) {
         case 0:
             offset.x = 0.0f;
@@ -1517,7 +1517,7 @@ void TVehicleCarMove::fn_801BB01C() {
             break;
         }
     } else {
-        slot = lbl_8057D6A0.field_0x90 & 3;
+        slot = lbl_8057D6A0.field_0x88.field_0x8 & 3;
         switch (slot) {
         case 0:
             offset.x = -param->field_0x84->x;

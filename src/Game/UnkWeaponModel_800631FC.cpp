@@ -186,7 +186,7 @@ void UnkModel_8006465C::SetMatrix(const Fn8040Matrix34 *matrix) {
 
 void UnkModel_8006465C::Update(float dt) {
     if (m_flags.Test(1)) {
-        if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88 & 1) == 0) {
+        if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88.field_0x0 & 1) == 0) {
             Show();
         } else {
             Hide();

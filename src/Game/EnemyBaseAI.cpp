@@ -402,7 +402,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         command.m_flags |= 2;
         break;
     case 0x1A:
-        if (lbl_8057D6A0.field_0x90 - m_enemy->field_0xF8 < 10 &&
+        if (lbl_8057D6A0.field_0x88.field_0x8 - m_enemy->field_0xF8 < 10 &&
             !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->fn_8017B750()) {
             m_enemy->m_status->fn_8017B83C()->Set(0xE);
             field_0x28.fn_8019F9F0();

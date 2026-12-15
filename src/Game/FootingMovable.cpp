@@ -105,7 +105,7 @@ void FootingMovable::UpdateWaitSwitch(float dt) {
 
 void FootingMovable::UpdateNormalStart(float dt) {
     /* The start phase from "spd" (see the class comment). */
-    m_angle = ModuloRounded(lbl_8057D6A0.field_0x90, m_params.spd);
+    m_angle = ModuloRounded(lbl_8057D6A0.field_0x88.field_0x8, m_params.spd);
     m_state = STATE_NORMAL;
     SetupTarget();
 }
@@ -117,7 +117,7 @@ void FootingMovable::UpdatePathStart(float dt) {
         m_charInfo->m_rotation = fn_80018434(&m_path, 0, 0);
 
         /* The start phase from "spd" (see the class comment). */
-        m_angle = ModuloRounded(lbl_8057D6A0.field_0x90, m_params.spd);
+        m_angle = ModuloRounded(lbl_8057D6A0.field_0x88.field_0x8, m_params.spd);
         m_state = STATE_PATH;
     }
     SetupTarget();
@@ -194,7 +194,7 @@ void FootingMovable::UpdateOneWay(float dt) {
 }
 
 void FootingMovable::UpdateNormalSyncStart(float dt) {
-    m_syncTime = lbl_8057D6A0.field_0x94;
+    m_syncTime = lbl_8057D6A0.field_0x88.field_0xC;
     MoveNormalSync(m_syncTime);
     UpdateModelMatrix();
     m_state = STATE_NORMAL_SYNC;
@@ -215,7 +215,7 @@ void FootingMovable::UpdatePathSyncStart(float dt) {
         m_state = STATE_PATH_SYNC;
         UpdateModelMatrix();
     }
-    m_syncTime = lbl_8057D6A0.field_0x94;
+    m_syncTime = lbl_8057D6A0.field_0x88.field_0xC;
     SetupTarget();
 }
 

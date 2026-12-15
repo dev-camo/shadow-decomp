@@ -91,7 +91,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
     case 0:
         break;
     case 1:
-        if ((lbl_8057D6A0.field_0x90 & 1) != 0) {
+        if ((lbl_8057D6A0.field_0x88.field_0x8 & 1) != 0) {
             m_model.fn_801A3AFC();
         } else {
             m_model.fn_801A3AA0();

@@ -13,14 +13,6 @@
 
 boost::shared_ptr<Mission::Mission> fn_8016B384(const UnkTable_8016C764 *table, int id, int index);
 
-extern "C" {
-/* Timer record operations on &lbl_8057D6A0.field_0x88 (names and types inferred). */
-void fn_80336F98(void *timer);
-void fn_80336FB4(void *timer);
-void fn_80336FC0(void *timer, float duration);
-void fn_80336FD0(void *timer);
-}
-
 static inline const UnkRecord_80176C3C *GetStageRecord(UnkObject_800B74B4 *object, int index) {
     (void)object;
     return &lbl_804C4A18[index];

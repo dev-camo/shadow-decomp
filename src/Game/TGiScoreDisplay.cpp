@@ -28,13 +28,13 @@ using Chao::CSD::RCPtr;
 /* The time display, drawn through a draw layer in its draw callback. The callback returns at once
  * while lbl_8057D6A0.field_0x148 is clear, and in one-player play also when entry 0 of the
  * fn_80079808() manager is null. Otherwise:
- * - while lbl_8057D6A0.field_0x9C is positive, it processes the time in field_0xA0: fn_8020114C
+ * - while lbl_8057D6A0.field_0x88.field_0x14 is positive, it processes the time in field_0x88.field_0x18: fn_8020114C
  *   colours m_numbers[4], updates the step state and pulse, and at a step asks for sound 0xE016
  *   when field_0x14A is set. The time itself is drawn only while field_0x14A is set too;
- * - it draws the stage time (field_0x94) with m_numbers[0], except in two-player play
- *   (lbl_8057D6A0.field_0xA8.field_0xA set) when the time in field_0xA0 was just drawn: that
+ * - it draws the stage time (field_0x88.field_0xC) with m_numbers[0], except in two-player play
+ *   (lbl_8057D6A0.field_0xA8.field_0xA set) when the time in field_0x88.field_0x18 was just drawn: that
  *   time then takes its place at (320, 41). In one-player play both are drawn, the time in
- *   field_0xA0 below the stage time;
+ *   field_0x88.field_0x18 below the stage time;
  * - in one-player play, the three counters of player 0's entry (field_0x2C.field_0x0[0..2]);
  * - in two-player play, the CSD project 2P_Star, whose star nodes star1P_1 and star1P_2 are shown
  *   while field_0xCC.field_0x68 is above 0 and 1, and star2P_1 and star2P_2 while
@@ -95,7 +95,7 @@ class TGiScoreDisplayImpl {
     /* Created only in two-player play; null otherwise. */
     /* 0x08 */ CProject *m_project;
     /* The stage time, the three counters of player 0's entry (one-player play) and the time in
-     * lbl_8057D6A0.field_0xA0. */
+     * lbl_8057D6A0.field_0x88.field_0x18. */
     /* 0x0C */ boost::shared_ptr<TGiNumberDisplay> m_numbers[5];
     /* The time that fn_8020114C was last given. */
     /* 0x34 */ UnkGameTime_801E45A4 m_lastTime;
@@ -187,8 +187,8 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
 
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         bool drawn = false;
-        if (lbl_8057D6A0.field_0x9C > 0.0f) {
-            time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0xA0);
+        if (lbl_8057D6A0.field_0x88.field_0x14 > 0.0f) {
+            time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x88.field_0x18);
             fn_8020114C(m_numbers[4], time);
             if (lbl_8057D6A0.field_0x14A) {
                 drawn = true;
@@ -197,7 +197,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
             }
         }
         if (!drawn) {
-            time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x94);
+            time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x88.field_0xC);
             FormatTime(text, time);
             m_numbers[0]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
         }
@@ -243,7 +243,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
             return;
         }
 
-        time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x94);
+        time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x88.field_0xC);
         FormatTime(text, time);
         m_numbers[0]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
 
@@ -254,8 +254,8 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         sprintf(text, "%07d", entry->field_0x2C.field_0x0[2]);
         m_numbers[3]->fn_800BC7BC(text, 0, 54.0f, 61.0f);
 
-        if (lbl_8057D6A0.field_0x9C > 0.0f) {
-            time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0xA0);
+        if (lbl_8057D6A0.field_0x88.field_0x14 > 0.0f) {
+            time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x88.field_0x18);
             fn_8020114C(m_numbers[4], time);
             if (lbl_8057D6A0.field_0x14A) {
                 FormatTime(text, time);

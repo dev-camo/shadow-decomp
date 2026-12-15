@@ -67,14 +67,14 @@ void fn_80335844(_stMtnCallbackParam *param) {
 }
 
 void fn_80335808(u32 *value) {
-    *value = lbl_8057D6A0.field_0x90;
+    *value = lbl_8057D6A0.field_0x88.field_0x8;
     if (lbl_8057D6A0.field_0xA8.field_0x9) {
         fn_8011BE14();
     }
 }
 
 void fn_803357F4(u32 *value) {
-    *value = lbl_8057D6A0.field_0x90;
+    *value = lbl_8057D6A0.field_0x88.field_0x8;
 }
 
 u32 fn_803357B8(const u32 *value) {
