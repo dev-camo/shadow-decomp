@@ -5385,6 +5385,15 @@ Game/fn_8032D518.cpp:
 	.text       start:0x8032D518 end:0x8032D744
 	.sdata2     start:0x805F9DC0 end:0x805F9DD0
 
+Game/EggLastMechSlotSwitch.cpp:
+	.text       start:0x8032EC7C end:0x8032FD00
+	.ctors      start:0x804AA008 end:0x804AA00C
+	.rodata     start:0x8050F038 end:0x8050F138
+	.data       start:0x8055D268 end:0x8055D278
+	.sdata      start:0x805ED490 end:0x805ED498
+	.sbss       start:0x805F0C00 end:0x805F0C20
+	.sdata2     start:0x805F9E10 end:0x805F9E50
+
 Game/fn_80334480.cpp:
 	.text       start:0x80334480 end:0x80334918
 	.sdata2     start:0x805F9F68 end:0x805F9F78

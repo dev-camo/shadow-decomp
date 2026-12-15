@@ -50,6 +50,12 @@ class Target {
     void SetField20(float value) {
         field_0x20 = value;
     }
+    /* Matching workaround: the same kind of stand-in for the float at 0x24, which the boss's
+     * SlotSwitch constructor stores through an out-of-line operator-> (USA (GUPE8P) 0x8032F848).
+     * Revisit with the accessors above. Name inferred from what it does. */
+    void SetField24(float value) {
+        field_0x24 = value;
+    }
     /* Matching workaround: the same kind of stand-in for a store of the whole flag word, which the
      * RING gadget makes through an out-of-line operator-> (0x801125B8, 0x80112774, 0x80112BD8); a
      * direct store to the member expands the operator in place. Revisit with the accessors above.
