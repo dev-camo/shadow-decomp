@@ -27,13 +27,17 @@ class DesireBase {
      * at 0x8031C440) all call boost::shared_ptr<Diablon>::operator->() out of line before loading
      * m_value and m_params' fill time, dividing dt by fill time, adding, and storing to m_value;
      * under GC/2.7 -inline noauto that out-of-line operator-> call occurs when the argument is
-     * passed to an inline statement-level helper rather than a direct += expression. */
+     * passed to an inline statement-level helper rather than a direct += expression.
+     * Matching workaround: the helper exists for that call (revisit if a Diablon desire shows
+     * the real accessor). */
     void AddValue(float delta) {
         m_value += delta;
     }
-    /* Stores value in m_value (name inferred). The desire manager's update (USA 0x803370C8)
-     * calls boost::shared_ptr<DesireBase>::operator-> out of line (0x803372A8) where it stores
-     * 0.98f in a desire's m_value, as for AddValue above; this helper reproduces that call. */
+    /* Stores value in m_value (name inferred).
+     * Matching workaround: the desire manager's update (USA 0x803370C8) calls
+     * boost::shared_ptr<DesireBase>::operator-> out of line (0x803372A8) where it stores 0.98f in
+     * a desire's m_value, as for AddValue above; going through this helper keeps that call, a
+     * direct store inlines it. Revisit with the real accessor. */
     void SetValue(float value) {
         m_value = value;
     }

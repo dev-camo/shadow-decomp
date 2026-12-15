@@ -22,8 +22,9 @@ class UnkDesireManagerState_80337558;
  * chain. fn_8033735C allocates the slot array through m_state, fn_80337328 registers a desire
  * into that array by index, fn_80337300 sets a flag bit, and fn_803370C8 updates the desires
  * (behaviour inferred from callers). Preconditions: the state allocation in the constructor must
- * succeed before calling fn_8033735C, and the slot allocation in fn_8033735C must succeed before
- * calling fn_80337328. */
+ * succeed before any of these functions is called, and the slot allocation in fn_8033735C must
+ * succeed before fn_80337328 or fn_803370C8 is called (on a failed allocation the count is kept
+ * and the update would read a null array). */
 class UnkDesireManager_80337510 {
   public:
     UnkDesireManager_80337510();
@@ -49,7 +50,8 @@ void fn_80337300(UnkDesireManager_80337510 *manager, int flagIndex, bool value);
 void fn_80337328(UnkDesireManager_80337510 *manager, int desireIndex,
                  const boost::shared_ptr<Boss::Desire::DesireBase> &desire);
 /* Replaces the slot array with count empty slots (count must not be negative), destroying the
- * previous slots and releasing their desires. */
+ * previous slots and releasing their desires. It stores count before the allocation and does not
+ * check it, so the allocation must succeed (see the class comment). */
 void fn_8033735C(UnkDesireManager_80337510 *manager, int count);
 }
 
