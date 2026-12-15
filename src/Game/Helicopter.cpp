@@ -46,14 +46,9 @@ static const float s_barHalfLength = 13.5f;
  * inferred: the bar probes sit at the centres, the bar Targets follow them and OnCollision hangs
  * the character on the segments).
  *
- * The original's .bss for this file is 0x168 bytes (0x80584B78-0x80584CE0 in USA (GUPE8P)) and
- * holds these four objects at 0xC, 0x18, 0x24 and 0x3C. The static initialiser forms the pooled
- * base address 0x80584B78, the first byte of the 0xC bytes before them, but no instruction in the
- * file reads or writes those 0xC bytes or the 0x114 bytes after the objects, and what occupies
- * them is unknown. This source's .bss is the four objects alone (0x48 bytes, at 0x0, 0xC, 0x18
- * and 0x30), so the displacements from the pooled base are 0xC lower: nine words of the static
- * initialiser differ (the other functions reach the objects through their own symbols and match).
- * Revisit when the original declarations of the objects around them are found. */
+ * The static initialiser uses the start of .bss (USA (GUPE8P) 0x80584B78) as its base.
+ * The attack list pool's 0xC-byte registration record precedes the centres at offsets
+ * 0xC and 0x18 and the segments at 0x24 and 0x3C. */
 static Fn8040Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
 static Fn8040Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
 static UnkSegment_80020A20 s_barA(s_barCenterA + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),

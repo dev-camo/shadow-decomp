@@ -134,8 +134,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
                         int maxHits, UnkBitFlags_80014E04 *flags, float radius,
                         Fn8040Vector3 *ground, Fn8040Vector3 *hitPoint);
 
-/* Two vectors that nothing reads (placeholder names). */
-static Fn8040Vector3 lbl_80581068;
+/* The attack list pool's destructor record precedes this unreferenced vector
+ * (placeholder name and type). */
 static Fn8040Vector3 lbl_80581074;
 
 /* The three vectors of each car type's parameter record (placeholder names). */

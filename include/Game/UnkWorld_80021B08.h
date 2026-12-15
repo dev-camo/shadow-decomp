@@ -41,9 +41,9 @@ class CharaColliAttack;
 
 /* Instance() is kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80021B08), the first file in
  * the link that calls it, with Create() expanded in it because the constructor is out of line. The
- * copies the other callers compile are discarded by the linker. PoleHolder's object still keeps
- * the 0xC-byte destructor record its copy registers (0x8057D8A0) and the copy's 0x1C-byte instance
- * slot after it; nothing references either. */
+ * copies the other callers compile are discarded by the linker. PoleHolder's pooled .bss keeps
+ * its 0xC-byte destructor record (0x8057D8A0) and, after the attack list pool's slot,
+ * its 0x1C-byte instance slot. Nothing references that copy. */
 typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
                                      Sonicteam::System::CreateStatic<UnkWorld_80021B08> >
     WorldSingleton;

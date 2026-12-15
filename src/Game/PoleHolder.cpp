@@ -44,12 +44,12 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const float s_rollRadius = UnkStartupFloat_800E2570(30.0f).value;
 static const float s_collisionHeight = UnkStartupFloat_800E2570(30.0f).value;
 
-/* Matching workaround: the initializer uses the start of .bss as a base and adds
- * 0x3C, 0x48 and 0x54 to reach the three velocities. No access to the first 0x3C
- * bytes is known. The array only preserves the extent and four-byte alignment.
- * Replace it when the number, types and names of the original objects are known. */
-static float s_unkHead[15];
-CHECK_SIZEOF(s_unkHead, 0x3C);
+/* Matching workaround: the three velocities lie at .bss+0x3C, +0x48 and +0x54. The
+ * attack list pool's destructor record fills the first 0xC bytes. The array preserves
+ * the remaining 0x30 bytes and four-byte alignment. Replace it when the original
+ * declarations are known. */
+static float s_unkHead[12];
+CHECK_SIZEOF(s_unkHead, 0x30);
 
 /* Each is copied from a temporary, as the original's start-up function does. */
 Fn8040Vector3 StonePoleFlat::s_rollVelocity = Fn8040Vector3(0.0f, 0.0f, 0.0f);
