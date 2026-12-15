@@ -35,8 +35,11 @@ class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
     /* One transform per range, in the order of m_ranges; an entry is null when motion is null or
      * has no node with the range's id, as fn_80415E70 then returns null (name inferred). The
      * entries point into the motion's nodes, which must outlive this object; the destructor frees
-     * only the array. UnkSlot34 walks the array alongside m_ranges, so the list must keep the
-     * length it had in the constructor. */
+     * only the array. The constructor allocates the array for the 16-bit description count and
+     * fills it by walking the whole range list, so that count must fit in a u16 and match the
+     * list. UnkSlot34 walks the array alongside m_ranges, so the list must keep the length and
+     * order it had in the constructor. A non-null motion must have valid root and node
+     * definitions: fn_8041D31C reads the first node's definition before it tests the children. */
     /* 0x6C */ MotionTransform **m_transforms;
 };
 CHECK_OFFSETOF(CharaColliGeneralBone, m_transforms, 0x6C);
