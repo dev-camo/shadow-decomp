@@ -132,7 +132,9 @@ template <class T> class RCPtr : public CBase {
 
     /* The holder's name and CBase base come from RTTI. Member names are inferred except
      * m_eDealloctor, named by the library's error text. Native allocations pass csdRCObject.h
-     * and line 410 for explicit policies or 428 for the no-policy path. */
+     * and line 410 for explicit policies or 428 for the no-policy path. The two CSD_NEW
+     * expressions in Assign pass this file's own lines instead, also 18 apart: the original's
+     * declarations above them are not recovered. */
     template <class U> class RCObject : public CBase {
       public:
         /* The native no-policy constructor leaves m_eDealloctor uninitialized. */
@@ -156,10 +158,6 @@ template <class T> class RCPtr : public CBase {
         }
 
         void SetRelease(FunctionRelease release);
-
-        static void *operator new(size_t size) {
-            return GetMemoryAlloc()->AllocObject(size, __FILE__, __LINE__);
-        }
 
         /* Name and nesting come from the native type-name pool. Association with the holder's
          * +0x0C pointer and CBase inheritance are inferred from that pool's ordering. */
@@ -276,7 +274,7 @@ template <class T> class RCPtr : public CBase {
         }
 
         if (object != NULL) {
-            field_0x0 = new RCObject<T>(object, release);
+            field_0x0 = CSD_NEW RCObject<T>(object, release);
             field_0x0->m_refCount++;
         }
     }
@@ -294,7 +292,7 @@ template <class T> class RCPtr : public CBase {
         }
 
         if (object != NULL) {
-            field_0x0 = new RCObject<T>(object);
+            field_0x0 = CSD_NEW RCObject<T>(object);
             field_0x0->m_refCount++;
         }
     }
