@@ -3718,13 +3718,7 @@ config.libs = [
             Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiantLantern.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravityChangeSwitch.cpp", cflags=cflags_game_cpp),
-            # 35 of 36 functions have identical words and relocations, and the data matches once
-            # the linker-discarded weak and local copies are set aside. The constructor is 185
-            # words in the original and 184 here: in the branch for a stored state of 3, the
-            # original loads the com id into r30 before the fn_800CB69C call and zero-extends it
-            # with clrlwi for fn_801690D0, where this build loads it into r4 after the call (a
-            # local copy of m_comId moves the load but leaves mr for the clrlwi).
-            Object(NonMatching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_game_cpp),
