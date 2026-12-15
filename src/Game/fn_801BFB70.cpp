@@ -86,25 +86,16 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * (fn_800586EC), so every collision object that the tests can return must be one. The nodes and
  * hits the vehicle sees belong to the pass's list, which is deleted before this function returns.
  *
- * Not matching: two non-volatile registers are swapped. The original keeps the context pointer in
- * r17 and the hit pointer (probeHit) in r18; this source gives them the other way round, which
- * changes 7 of the function's 358 instruction words in all three regions (instructions that use
- * those two values; every other word and every relocation match). Declaring probeHit, the context pointer
- * or the loops' other locals in other orders or scopes, naming the result of fn_80099080 and
- * writing the kind test as a switch did not swap them.
- *
- * Source shape, from the original's registers: the context pointer is a local (the original keeps
- * it and the predicate's address in registers from before the loop; with the address written in
- * the call it is recomputed in each pass), hits and node are declared before previousHits, the
- * node is assigned in the loop condition (the original keeps it in a register across the loop
- * body), and 0.5f * cosine is its own statement (the original multiplies and adds with two
- * instructions; in one expression this compiler fuses them). */
+ * The sweep tests the iterator against the end marker before using the result.
+ * Matching workaround: the inline dereference is inferred. Reading iterator.node
+ * directly in the loop or using a reference return and a reference local changes
+ * 21 words. Assigning the node in the condition changes seven. Revisit when the
+ * original iterator interface is known. */
 static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position,
                         Fn8040Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, float radius) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
-    CollisionResult *node;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
     Fn8040Vector3 motion(*movement);
@@ -116,6 +107,9 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
         context.ignored2 = vehicle->fn_801B6380();
     }
 
+    /* Matching workaround: the original computes the context address once. Passing
+     * &context directly computes it inside the loop. Revisit if the query takes a
+     * typed context. */
     void *predicateContext = &context;
     bool hit = false;
     bool again;
@@ -142,7 +136,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
             float pushCount = 0.0f;
 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 (node = iterator.node) != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                CollisionResult *node = *iterator;
                 UnkProbeHit_8001E9BC *probeHit = node->hit;
                 Fn8040Vector3 normal(*fn_800266D4(probeHit));
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
@@ -165,6 +160,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
                         fn_8040CE60(movement);
                     } else if (slide) {
                         float cosine = fn_8040CF90(fn_8040CEE8(*movement), fn_8040CEE8(along));
+                        /* The original rounds this product before the addition. */
                         float halfCosine = 0.5f * cosine;
                         Fn8040Vector3 bounce = fn_80016284(along) * (1.0f + halfCosine);
 
@@ -235,9 +231,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
  * or -1.0f when there is no hit or that float is not positive (behaviour inferred). Only for a
  * positive value does it store the hit's vectors at 0xC and 0x20 in hitPoint and hitNormal, each
  * when not null. vehicle may be null. The list's first node comes from fn_8002735C, which returns
- * null when bit 0x2 of the list's flags is set; the original reads the node's hit without a test.
- * hit is declared before hits: declared at its first assignment, it takes the register of hits
- * and hits the other one. */
+ * null when the first node has NON_OWNING set. The original reads the node's hit
+ * without a null check, so a returned list must contain a result. */
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint,
                          Fn8040Vector3 *hitNormal, const UnkSegment_80020A20 *segment, u32 mask,
                          int arg5) {
@@ -250,6 +245,8 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint
         context.ignored2 = vehicle->fn_801B6380();
     }
 
+    /* Matching workaround: declaring hit at first use swaps the list and hit
+     * registers in six instructions. Revisit if the first-node getter changes. */
     UnkProbeHit_8001E9BC *hit;
     CollisionResultList *hits = fn_80021FE4(world, segment, 3, arg5, IsProbeTarget, &context);
     if (hits != 0) {

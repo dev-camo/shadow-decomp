@@ -246,6 +246,13 @@ struct UnkProbeIterator_80027374 {
     UnkProbeIterator_80027374(SonicteamUSA::System::Collision::CollisionResult *start)
         : node(start) {}
 
+    /* Returns the result at this position (inferred from the ground sweep). The list
+     * owns the node. As with UnkAttackListIterator_80054D4C, compare with the end
+     * marker before dereferencing. */
+    SonicteamUSA::System::Collision::CollisionResult *operator*() const {
+        return node;
+    }
+
     /* Compares the iterator's current node against a sentinel node pointer such as
      * CollisionResultList::fn_8001EDEC() (inferred from Game/fn_801C72B8.cpp). */
     bool operator!=(SonicteamUSA::System::Collision::CollisionResult *other) const {
