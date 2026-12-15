@@ -65,7 +65,9 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         data->m_state = 0;
         m_state = 0;
     } else if (dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState)->m_state == 3) {
-        fn_801690D0(fn_800CB69C(), m_comId, 1);
+        const u8 comId = m_comId;
+
+        fn_801690D0(fn_800CB69C(), comId, 1);
     }
 
     m_model = new GadgetModelInfo(1, "ACCESS.BIN");
