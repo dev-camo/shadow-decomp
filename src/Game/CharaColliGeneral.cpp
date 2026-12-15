@@ -5,6 +5,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/CollisionResultPool.h"
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;

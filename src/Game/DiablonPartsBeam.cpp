@@ -217,8 +217,8 @@ void Beam::ApplyAttack() {
         CollisionResultList *hits = fn_80021FE4(probeWorld, &segment, 3, 6, 0, 0);
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
-            while (iterator.node != hits->fn_8001EDEC()) {
-                CollisionResult *node = iterator.node;
+            while (iterator != hits->fn_8001EDEC()) {
+                CollisionResult *node = *iterator;
                 fn_800C40C4(world, m_attack, node, 0);
                 fn_80027374(&iterator, 0);
             }

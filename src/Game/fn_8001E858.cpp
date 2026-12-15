@@ -1,13 +1,14 @@
 /* The collision queries against the world's blocks and probes (USA (GUPE8P) 0x8001E858-0x800221A8;
  * the original filename is unknown). */
+#include "Game/RangeTriangle.h"
+#include "Game/UnkLock_800379E4.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/HandleUser.h"
-#include "Game/RangeTriangle.h"
 #include "Game/Singleton.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkLock_800379E4.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultPool.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040_vector_types.h"
@@ -68,7 +69,6 @@ static CollisionResultList *lbl_805EE048;
 static u32 lbl_805EE04C;
 static UnkProbePredicate lbl_805EE050;
 static void *lbl_805EE054;
-static RpCollisionTriangle lbl_80570C0C;
 
 /* The user data flags of a world triangle (behaviour from the callbacks, which read them twice). */
 static inline u32 TriangleFlags(RpWorldSector *sector, const RpCollisionTriangle *triangle) {
@@ -80,6 +80,7 @@ static inline u32 TriangleFlags(RpWorldSector *sector, const RpCollisionTriangle
 
 /* The unit vector along y (0x80570C00), built by the file's static initialiser. */
 Fn8040Vector3 lbl_80570C00(0.0f, 1.0f, 0.0f);
+static RpCollisionTriangle lbl_80570C0C;
 
 /* The probe world's destructor (USA (GUPE8P) 0x80022150) follows the file's last function,
  * fn_80021FE4, which a definition here gives (definitions are in reverse address order). */
@@ -599,68 +600,6 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
     }
 }
 
-void *RangeTriangle::operator new(unsigned long size) {
-    RangeTriangle *block = 0;
-    RangeTrianglePool::Instance()->Take(&block);
-    if (block != 0) {
-        block->m_poolHeap = false;
-    } else {
-        block = static_cast<RangeTriangle *>(fn_80049B90(size, 2));
-        if (block != 0) {
-            block->m_poolHeap = true;
-        }
-    }
-    block->m_poolNext = 0;
-    block->m_poolPrev = 0;
-    return block;
-}
-
-UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Fn8040Vector3 &point,
-                                                   const Fn8040Vector3 &normal, int arg2, int arg3,
-                                                   int arg4, const Fn8040Vector3 &arg5, float arg6,
-                                                   float arg7)
-    : field_0x0(point), field_0xC(arg6), field_0x10(arg7), field_0x14(normal), field_0x20(arg5),
-      field_0x2C(arg2), field_0x30(arg3), field_0x34(arg4) {}
-
-UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8()
-    : field_0x2C(0), field_0x30(-1), field_0x34(1) {}
-
-void *UnkProbeHit_8001E9BC::operator new(unsigned long size) {
-    UnkProbeHit_8001E9BC *block = 0;
-    UnkProbeHitPool::Instance()->Take(&block);
-    if (block != 0) {
-        block->m_poolHeap = false;
-    } else {
-        block = static_cast<UnkProbeHit_8001E9BC *>(fn_80049B90(size, 2));
-        if (block != 0) {
-            block->m_poolHeap = true;
-        }
-    }
-    block->m_poolNext = 0;
-    block->m_poolPrev = 0;
-    return block;
-}
-
-CollisionResult::CollisionResult(SonicteamUSA::System::Range::RangeBase *range,
-                                 UnkProbeHit_8001E9BC *hit, int arg2)
-    : field_0x8(arg2), field_0xC(range), field_0x10(0), hit(hit) {}
-
-void *CollisionResultList::operator new(unsigned long size) {
-    CollisionResultList *block = 0;
-    UnkResultListPool::Instance()->fn_800268B0(&block);
-    if (block != 0) {
-        block->m_poolHeap = false;
-    } else {
-        block = static_cast<CollisionResultList *>(fn_80049B90(size, 2));
-        if (block != 0) {
-            block->m_poolHeap = true;
-        }
-    }
-    block->m_poolNext = 0;
-    block->m_poolPrev = 0;
-    return block;
-}
-
 /* The box that a sphere of the given radius around center covers while it moves by motion
  * (inferred: fn_8001EE0C builds it three times with the same code). */
 static inline void SweptSphereBBox(RwBBox *box, const RwV3d *center, const RwV3d *motion,
@@ -869,12 +808,8 @@ CollisionResult *CollisionResultList::fn_8001EE04() {
 }
 
 /* The word at 0x3C of the hit (its part's word at 0x30; behaviour from its body). */
-extern "C" int fn_8001EDF4(UnkProbeHit_8001E9BC *hit) {
-    return hit->field_0xC.field_0x30;
-}
-
-CollisionResult *CollisionResultList::fn_8001EDEC() {
-    return end;
+extern "C" inline int fn_8001EDF4(UnkProbeHit_8001E9BC *hit) {
+    return hit->field_0xC.GetIndex();
 }
 
 /* Removes the edge and vertex hits that duplicate a face hit (behaviour from its body; names

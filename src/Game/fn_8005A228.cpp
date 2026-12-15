@@ -106,9 +106,9 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Fn8040Vector3 *start,
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 3, arg0, fn_8005B5A0, &context);
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        CollisionResult *node;
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
-             (node = it.node) != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
+             fn_80027374(&it, 0)) {
+            CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->hit;
             result.field_0x0 = *fn_8001E9BC(hit);
             result.field_0xC = *fn_800266D4(hit);
@@ -159,9 +159,9 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Fn8040Vector3 *start,
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 3, arg0, fn_8005B5A0, &context);
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        CollisionResult *node;
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
-             (node = it.node) != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
+             fn_80027374(&it, 0)) {
+            CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->hit;
             result.field_0x0 = *fn_8001E9BC(hit);
             result.field_0xC = *fn_800266D4(hit);
@@ -176,8 +176,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Fn8040Vector3 *start,
                 result.field_0x34 = 1;
                 result.field_0x35 = 1;
             }
-            /* Both branches set field_0x34 = 1, so the loop always breaks on the first hit
-             * (matches USA (GUPE8P) 0x8005B3F8..0x8005B418). */
+            /* Continue if the callback leaves the hit flag clear. */
             if (result.field_0x34 != 0) {
                 break;
             }
@@ -202,9 +201,9 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Fn8040Vector3 *start,
     CollisionResultList *hits = fn_80021FE4(probeWorld, &segment, 3, arg0, fn_8005B5A0, &context);
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        CollisionResult *node;
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
-             (node = it.node) != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
+             fn_80027374(&it, 0)) {
+            CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->hit;
             boost::shared_ptr<CharInfo> hitCharInfo;
             result.field_0x35 = 1;

@@ -1766,15 +1766,14 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * Not matching: the original calls the out-of-line copy of CollisionResult::fn_800F8E88
  * (0x800F8E88, as ContainerBehavior::ProbeGround does); this build expands the inline function,
  * which changes the instructions of that test and renumbers the non-volatile registers r24-r31
- * across the function. With fn_800F8E88 declared out of line the function's instructions and
- * relocations are identical (measured in USA (GUPE8P)). */
+ * across the function. With fn_800F8E88 declared out of line, the function has the original
+ * 531 words but r30 and r31 still trade places in 12 of them. */
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position,
                         Fn8040Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, UnkBitFlags_80014E04 *flags, float radius,
                         Fn8040Vector3 *ground, Fn8040Vector3 *hitPoint) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeHit_8001E9BC *probeHit;
-    CollisionResult *node;
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
@@ -1812,7 +1811,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
             float pushCount = 0.0f;
 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 (node = iterator.node) != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                CollisionResult *node = *iterator;
                 probeHit = node->hit;
 
                 if (!node->fn_800F8E88() && node->field_0xC->field_0x14 == 1) {

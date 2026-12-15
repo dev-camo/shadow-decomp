@@ -304,7 +304,7 @@ void Meteors::UpdateModelMatrix() {
 void Meteors::OnCollision(ColliDetectArgs &args) {
     if (m_state != 2 && args.m_hits != 0) {
         for (UnkProbeIterator_80027374 iterator(args.m_hits->fn_8001EE04());
-             iterator.node != args.m_hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+             iterator != args.m_hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
             if ((iterator.node->field_0xC->flags & s_ignoredFlags) == 0) {
                 m_flags.Set(1);
                 return;

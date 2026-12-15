@@ -224,7 +224,7 @@ void CityLaser::Update(float dt) {
                         Fn8040Vector3(position.x, s_hitHeight + position.y, position.z), position);
 
                     for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
-                         iterator.node != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                         iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
                         boost::shared_ptr<CharaColliBase> target =
                             fn_800587A0(&iterator.node->target).lock();
 

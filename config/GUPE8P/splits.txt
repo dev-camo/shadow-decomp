@@ -144,7 +144,9 @@ Game/fn_8001E858.cpp:
 	.ctors      start:0x804A9C0C end:0x804A9C10
 	.rodata     start:0x804AA820 end:0x804AA8B0
 	.data       start:0x8051C770 end:0x8051C780
+	.bss        start:0x80570C00 end:0x80570CD0
 	.sdata      start:0x805E3550 end:0x805E3560
+	.sbss       start:0x805EE040 end:0x805EE088
 	.sdata2     start:0x805F1908 end:0x805F1928
 
 Game/CollisionResultList.cpp:

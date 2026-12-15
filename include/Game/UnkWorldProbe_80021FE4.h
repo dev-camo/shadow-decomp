@@ -11,6 +11,9 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* Include Game/CollisionResultPool.h to allocate probe hits or result lists, or to
+ * access the pools. Queries that only inspect results need just this header. */
+
 /* The world probe that the TestNakazawa task calls, with placeholder names: ProbeWorldSingleton
  * returns a world object, and fn_80021FE4 asks it for the objects along a line segment, returning a
  * newly allocated CollisionResultList of 0x1C bytes (nullable). The list is a doubly linked list of
@@ -86,6 +89,13 @@ struct UnkProbeHitPart_8001E9E8 {
         return GetField0xC();
     }
 
+    /* Edge or vertex index for a triangle hit (name inferred from fn_8001E9F8).
+     * Matching workaround: a direct read in fn_8001EDF4 inlines that call as well.
+     * Revisit if the original hit accessors are identified. */
+    int GetIndex() const {
+        return field_0x30;
+    }
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ float field_0xC;
     /* While this is negative, fn_8026EF38 adds the hit's vector at 0x20 times its negation; when
@@ -117,7 +127,7 @@ struct UnkProbeHit_8001E9BC {
     /* Takes a block from UnkProbeHitPool's pool, or, when Take() returns 0, from fn_80049B90 (an
      * unchecked null from it is then written through); sets m_poolHeap to whether the block came
      * from the heap, clears the links and returns it (behaviour from its body, 0x8001FC88). */
-    static void *operator new(unsigned long size);
+    static inline void *operator new(unsigned long size);
     /* The pool's blocks (0x8001FEB8). */
     UnkProbeHit_8001E9BC() : m_poolPrev(0), m_poolNext(0), field_0x44(0.0f) {}
     /* Copies info into 0xC and info's float at 0xC into 0x44 (0x8002686C); range is not used (its
@@ -255,6 +265,10 @@ struct UnkProbeIterator_80027374 {
 
     /* Compares the iterator's current node against a sentinel node pointer such as
      * CollisionResultList::fn_8001EDEC() (inferred from Game/fn_801C72B8.cpp). */
+    bool operator==(SonicteamUSA::System::Collision::CollisionResult *other) const {
+        return node == other;
+    }
+
     bool operator!=(SonicteamUSA::System::Collision::CollisionResult *other) const {
         return node != other;
     }
@@ -267,23 +281,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Collision {
 
-/* The node pool (name, namespace and member names inferred). The list constructor stores
- * the pool at 0x0. Take unlinks the first free node unless only one remains (0x800271A8).
- * Free links a node back at the head (0x80027170). The constructor at 0x80027284 expects
- * a positive count. The accessor passes 0x80. */
-class UnkResultPool_80027284 {
-  public:
-    UnkResultPool_80027284(int count = 0x80);
-    ~UnkResultPool_80027284();
-    CollisionResult *Take();
-    void Free(CollisionResult *node);
-
-    /* 0x00 */ CollisionResult *m_blocks;
-    /* 0x04 */ CollisionResult *m_free;
-    /* 0x08 */ int m_count;
-    /* 0x0C */ int m_used;
-};
-CHECK_SIZEOF(UnkResultPool_80027284, 0x10);
+class UnkResultPool_80027284;
 
 /* The accessor at USA (GUPE8P) 0x800264A8. Its cached pointer (0x805EE078) precedes the
  * guard at 0x805EE088. The instance is at 0x80570CDC. */
@@ -301,7 +299,7 @@ class CollisionResultList {
   public:
     /* Takes a block from UnkResultListPool's pool, or from fn_80049B90 when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FADC). */
-    static void *operator new(unsigned long size);
+    static inline void *operator new(unsigned long size);
     /* Delete unlinks the block and returns it to that pool or the heap (0x80027054). */
     static void operator delete(void *block);
     /* Makes a list containing just its end marker (0x800270CC). The allocation must succeed.
@@ -337,7 +335,10 @@ class CollisionResultList {
     void fn_80026AAC(const UnkProbeIterator_80027374 &iterator);
     /* The first node and the end marker, which iteration compares against (behaviour inferred). */
     SonicteamUSA::System::Collision::CollisionResult *fn_8001EE04();
-    SonicteamUSA::System::Collision::CollisionResult *fn_8001EDEC();
+    CollisionResult *fn_8001EDEC() {
+        return end;
+    }
+
     /* Returns first unless bit 0x2 of its flags is set, in which case it returns null.
      * The original does not test first for null. Behaviour and member spelling inferred. */
     SonicteamUSA::System::Collision::CollisionResult *fn_8002735C();
@@ -366,25 +367,7 @@ CHECK_SIZEOF(CollisionResultList, 0x1C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The pool of CollisionResultList blocks (placeholder name). It has the layout of
- * UnkPool_8001FD6C, but its constructor (0x80026964 in USA (GUPE8P)), destructor (0x80026900)
- * and take (0x800268B0, which stores the block or 0 in *out like UnkPool_8001FD6C::Take) are out
- * of line in another file, and the constructor's loop also releases each block's nodes, so it is
- * declared as its own class. */
-class UnkResultListPool_80026964 {
-  public:
-    UnkResultListPool_80026964(int count = 0x20);
-    ~UnkResultListPool_80026964();
-    void fn_800268B0(SonicteamUSA::System::Collision::CollisionResultList **out);
-    /* Links block at the head of the free list (0x800273B8, name inferred). */
-    void Free(SonicteamUSA::System::Collision::CollisionResultList *block);
-
-    /* 0x0 */ SonicteamUSA::System::Collision::CollisionResultList *m_blocks;
-    /* 0x4 */ SonicteamUSA::System::Collision::CollisionResultList *m_free;
-    /* 0x8 */ int m_count;
-    /* 0xC */ int m_used;
-};
-CHECK_SIZEOF(UnkResultListPool_80026964, 0x10);
+class UnkResultListPool_80026964;
 
 /* Instance() is kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x8001FB68, the pool at
  * 0x80570C80). */
@@ -479,5 +462,28 @@ float fn_80097D0C(UnkProbeHit_8001E9BC *hit);
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800587A0(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> *source);
 }
+
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+
+inline CollisionResult::CollisionResult(SonicteamUSA::System::Range::RangeBase *range,
+                                        UnkProbeHit_8001E9BC *hit, int arg2)
+    : field_0x8(arg2), field_0xC(range), field_0x10(0), hit(hit) {}
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
+
+inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Fn8040Vector3 &point,
+                                                          const Fn8040Vector3 &normal, int arg2,
+                                                          int arg3, int arg4,
+                                                          const Fn8040Vector3 &arg5, float arg6,
+                                                          float arg7)
+    : field_0x0(point), field_0xC(arg6), field_0x10(arg7), field_0x14(normal), field_0x20(arg5),
+      field_0x2C(arg2), field_0x30(arg3), field_0x34(arg4) {}
+
+inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8()
+    : field_0x2C(0), field_0x30(-1), field_0x34(1) {}
 
 #endif
