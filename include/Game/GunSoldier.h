@@ -24,7 +24,8 @@ class GunSoldierBase : public SoldierCommonBase {
 
     // Unclassified storage; no accesses are identified here.
     /* 0x2E8 */ unsigned char field_0x2E8[0x5C];
-    // The GunSoldierAI NearAttack and Attack states store bit 0 of lbl_8057D6A0.field_0x88.field_0x0 here.
+    // The GunSoldierAI NearAttack and Attack states store bit 0 of
+    // lbl_8057D6A0.field_0x88.field_0x0 here.
     /* 0x344 */ int field_0x344;
     // Unclassified storage; no accesses are identified here.
     /* 0x348 */ unsigned char field_0x348[0xE];

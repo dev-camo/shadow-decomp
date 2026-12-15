@@ -518,8 +518,8 @@ static UnkFileRequest_80045044 s_request;
  *   or ring line and when ComputeTotal runs for types 0 to 2. ShowRank reads the static
  *   TGameDefaultParam object's records with lbl_8057D6A0.field_0xA8.field_0x4 as the index,
  *   which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set. The
- *   stage time lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value that fits in s32
- *   (UnkGameTime_801E45A4's conversion). */
+ *   stage time lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value that
+ *   fits in s32 (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
     Init();

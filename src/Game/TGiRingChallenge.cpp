@@ -44,11 +44,11 @@ using Chao::CSD::RCPtr;
  * - In one-player play, once the Zanki scene has stopped, the lives and key counts are drawn
  *   only while its speed is positive, before any change of direction. Each frame stamp
  *   (field_0x4 of the entry's count and the manager's field_0x724) gives its own unsigned test
- *   frame - stamp < 180 against the frame count at lbl_8057D6A0.field_0x88.field_0x8, so the test holds
- *   across a wrap of the count, and a stamp later than the count fails that test only; the flag
- *   at 0x84 or the other stamp can still ask the scene to open. The stored words are tested
- *   as they are, so a stamp that holds zero before any adjustment passes while the frame count
- *   is below 180. */
+ *   frame - stamp < 180 against the frame count at lbl_8057D6A0.field_0x88.field_0x8, so the
+ *   test holds across a wrap of the count, and a stamp later than the count fails that test only;
+ *   the flag at 0x84 or the other stamp can still ask the scene to open. The stored words are
+ *   tested as they are, so a stamp that holds zero before any adjustment passes while the frame
+ *   count is below 180. */
 class TGiRingChallengeImpl {
   public:
     TGiRingChallengeImpl();
