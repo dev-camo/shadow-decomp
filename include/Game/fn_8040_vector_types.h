@@ -651,6 +651,16 @@ inline Fn8040Vector3 operator*(const Fn8040Vector3 &vector, float factor) {
     return fn_8040CDA8(&vector, factor);
 }
 
+/* left += right through the core fn_8040CFF8 (operator form inferred, like the operators above).
+ * Matching workaround: Boss Sonic's Move desire (USA (GUPE8P) 0x80338D38) adds a character's
+ * position through a smart pointer and calls shared_ptr<CharInfo>::operator-> out of line for it
+ * (0x80338D74). As an argument of this expanded operator that access stays a call; a direct
+ * fn_8040CFF8 call expands it. Revisit if the original operator is found. */
+inline Fn8040Vector3 &operator+=(Fn8040Vector3 &left, const Fn8040Vector3 &right) {
+    fn_8040CFF8(&left, &right);
+    return left;
+}
+
 inline Fn8040Vector3 operator*(const Fn8040Matrix34 &matrix, const Fn8040Vector3 &vector) {
     return fn_8040B67C(matrix, vector);
 }

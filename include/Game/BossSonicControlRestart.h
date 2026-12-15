@@ -4,6 +4,7 @@
 #include "Game/PlayerControl.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkDesireManager_80337510.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -55,6 +56,7 @@ struct UnkBossSonicWorkState_8033A8DC {
 
     /* Set by SubControlJump while its task runs. */
     /* 0x0 */ u8 field_0x0;
+    /* Compared with 1 by the Move desire's Update (USA 0x80338BC4), which fills only then. */
     /* 0x4 */ s32 field_0x4;
     /* 0x8 */ s32 field_0x8;
 };
@@ -93,7 +95,9 @@ struct BossSonicWork {
     /* 0x20 */ boost::weak_ptr<CharInfo> field_0x20;
     /* 0x28 */ UnkDesireManager_80337510 field_0x28;
     /* 0x2C */ const Boss::Diablon::UnkDiablonParams_80558710 *field_0x2C;
-    /* 0x30 */ u8 field_0x30[0xC];
+    /* The point that the Move desire chooses (role as a movement goal inferred; no reader
+     * recovered). */
+    /* 0x30 */ Fn8040Vector3 field_0x30;
     /* 0x3C */ boost::scoped_ptr<UnkObject_8033A8B4> field_0x3C;
 };
 CHECK_OFFSETOF(BossSonicWork, m_npc, 0x10);
