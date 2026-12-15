@@ -54,27 +54,38 @@ static void *fn_80038020(void *dst, const void *src, RwInt32 offset, RwInt32 siz
     return dst;
 }
 
-/* The stream read callback: reads the 0x20 bytes that fn_80037E98 writes and sets the colour,
- * field_0x4, field_0x8 and the parameters from them. Returns NULL when fewer bytes are read. */
+/* Stores value in field_0x4 or field_0x8 of the atomic's data when the plugin is registered
+ * (inferred helpers, names inferred).
+ * Matching workaround: the original loads each value before its offset test (USA (GUPE8P)
+ * 0x80037F9C and 0x80037FB4), as for the argument of an expanded call; stores written out in
+ * fn_80037F4C load it after the test. The game has no out-of-line copy of either setter, so their
+ * form is inferred from that load order alone. Revisit if a copy or another expansion is found. */
+static inline void SetField0x4(RpAtomic *atomic, RwInt32 value) {
+    if (s_atomicDataOffset > 0) {
+        ATOMICDATA(atomic)->field_0x4 = value;
+    }
+}
+
+static inline void SetField0x8(RpAtomic *atomic, RwInt32 value) {
+    if (s_atomicDataOffset > 0) {
+        ATOMICDATA(atomic)->field_0x8 = value;
+    }
+}
+
+/* The stream read callback: reads the 0x20-byte record that fn_80037E98 writes and sets the
+ * colour, field_0x4, field_0x8 and the parameters from it. Returns NULL when fewer bytes are
+ * read. */
 static RwStream *fn_80037F4C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                              RwInt32 size) {
-    UnkAtomicData_80037E0C data;
+    UnkAtomicStreamData_80037E0C data;
     if (fn_80480D4C(stream, &data, sizeof(data)) != sizeof(data)) {
         return NULL;
     }
     fn_8047D254(&data, sizeof(data));
     RpAtomic *atomic = static_cast<RpAtomic *>(object);
     fn_80037DCC(atomic, &data.color);
-    /* Not matching: the original loads data.field_0x4 and data.field_0x8 before each offset test
-     * (USA (GUPE8P) 0x80037F9C and 0x80037FB4), as for the argument of an expanded call, and
-     * this source loads them after it (6 words). The game has no out-of-line function that
-     * stores either field, so the source writes the stores out. */
-    if (s_atomicDataOffset > 0) {
-        ATOMICDATA(atomic)->field_0x4 = data.field_0x4;
-    }
-    if (s_atomicDataOffset > 0) {
-        ATOMICDATA(atomic)->field_0x8 = data.field_0x8;
-    }
+    SetField0x4(atomic, data.field_0x4);
+    SetField0x8(atomic, data.field_0x8);
     //! @bug The size is the number of parameters, not their byte count, so fn_80037D80 copies
     //! 3 / 4 = 0 words and the parameters are not read back.
     fn_80037D80(atomic, data.field_0xC, 3);
@@ -82,25 +93,25 @@ static RwStream *fn_80037F4C(RwStream *stream, RwInt32 length, void *object, RwI
 }
 
 /* The stream write callback: writes the colour, field_0x4, field_0x8 and the parameters as a
- * 0x20-byte chunk. Returns NULL when the write fails. */
+ * 0x20-byte record. Returns NULL when the write fails. */
 static RwStream *fn_80037E98(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
                              RwInt32 size) {
     const UnkAtomicData_80037E0C *src = ATOMICDATA(object);
-    UnkAtomicData_80037E0C data;
+    UnkAtomicStreamData_80037E0C data;
     data.color = src->color;
     data.field_0x4 = src->field_0x4;
     data.field_0x8 = src->field_0x8;
     for (RwInt32 i = 0; i < 3; i++) {
         data.field_0xC[i] = src->field_0xC[i];
     }
-    //! @bug The render link of data is not set, so its 8 bytes are written as they are on the
-    //! stack. The read callback ignores them.
+    //! @bug The two reserved words of data are not set, so their 8 bytes are written as they are
+    //! on the stack. The read callback ignores them.
     /* Matching workaround: the original fills only the first 0x18 bytes of its buffer (USA (GUPE8P)
-     * 0x80037EB4..0x80037F04) before it writes all 0x20. Clear the link outside matching builds.
-     * Revisit if a writer of the link part is found. */
+     * 0x80037EB4..0x80037F04) before it writes all 0x20. Clear the reserved words outside matching
+     * builds. Revisit if a writer of that part is found. */
 #ifndef SHADOW_MATCHING
-    data.renderLink.data = NULL;
-    data.renderLink.renderCallBack = NULL;
+    data.reserved[0] = 0;
+    data.reserved[1] = 0;
 #endif
     fn_8047D158(&data, sizeof(data));
     if (fn_80480ED0(stream, &data, sizeof(data)) != NULL) {
@@ -109,9 +120,9 @@ static RwStream *fn_80037E98(RwStream *stream, RwInt32 length, const void *objec
     return NULL;
 }
 
-/* The stream size callback. */
+/* The stream size callback: the size of the stream record, not of the plugin data. */
 static RwInt32 fn_80037E90(const void *object, RwInt32 offset, RwInt32 size) {
-    return sizeof(UnkAtomicData_80037E0C);
+    return sizeof(UnkAtomicStreamData_80037E0C);
 }
 
 extern "C" int fn_80037E0C(void) {
@@ -253,18 +264,14 @@ extern "C" void fn_80037A48(RpClump *clump, float dt) {
     }
 }
 
-/* Not matching: the original keeps value in f1 for the store and compares a rounded copy in f2
- * (USA (GUPE8P) 0x800379F0..0x80037A14), while this source rounds value into f1 and uses it for
- * both (3 words, the register only). */
-extern "C" void fn_800379E8(RpClump *clump, double value) {
-    RwReal weight = value;
-    if (weight < 0.0f) {
-        weight = 0.0f;
-    } else if (weight > 1.0f) {
-        weight = 1.0f;
+extern "C" void fn_800379E8(RpClump *clump, float value) {
+    if (value < 0.0f) {
+        value = 0.0f;
+    } else if (value > 1.0f) {
+        value = 1.0f;
     }
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80037AB4, &weight);
+        fn_80456C54(clump, fn_80037AB4, &value);
     }
 }
 
