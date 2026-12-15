@@ -403,7 +403,7 @@ void Ring::CollectTouchedRings() {
         if (m_rings[i].m_probe != 0) {
             CollisionResultList *hits = m_rings[i].m_probe->GetHits();
 
-            if (hits != 0 && hits->field_0x4 > 0) {
+            if (hits != 0 && hits->Size() > 0) {
                 args.m_hits = hits;
                 args.field_0x4 = 0;
 

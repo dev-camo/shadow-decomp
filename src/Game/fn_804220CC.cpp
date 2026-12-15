@@ -109,7 +109,7 @@ EffCmdVector2Exec::EffCmdVector2Exec(const UnkCommandData *command, unsigned int
         if (data->relative == 0) {
             fn_8040CE04(&m_rate, m_target);
         }
-        fn_8040CE38(&m_rate, 1.0f / m_duration);
+        m_rate /= m_duration;
         m_duration += 0.0001f;
     }
 }
@@ -165,7 +165,7 @@ EffCmdVector3Exec::EffCmdVector3Exec(const UnkCommandData *command, unsigned int
         if (data->relative == 0) {
             fn_8040CE04(&m_rate, m_target);
         }
-        fn_8040CE38(&m_rate, 1.0f / m_duration);
+        m_rate /= m_duration;
         m_duration += 0.0001f;
     }
 }
@@ -332,7 +332,7 @@ EffCmd3DSclExec::EffCmd3DSclExec(const UnkCommandData *command, unsigned int *fl
             m_rate.z *= m_target->z;
         }
         fn_8040CE04(&m_rate, target);
-        fn_8040CE38(&m_rate, 1.0f / m_duration);
+        m_rate /= m_duration;
         m_duration += 0.0001f;
     }
 }
@@ -390,7 +390,7 @@ EffCmd2DSclExec::EffCmd2DSclExec(const UnkCommandData *command, unsigned int *fl
             m_rate.y *= m_target->y;
         }
         fn_8040CE04(&m_rate, m_target);
-        fn_8040CE38(&m_rate, 1.0f / m_duration);
+        m_rate /= m_duration;
         m_duration += 0.0001f;
     }
 }

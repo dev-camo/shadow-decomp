@@ -205,7 +205,7 @@ bool SetDoor::IsTouched() {
     if (m_probe.get() != 0) {
         CollisionResultList *hits = m_probe->GetHits();
 
-        if (hits != 0 && hits->field_0x4 > 0) {
+        if (hits != 0 && hits->Size() > 0) {
             ColliDetectArgs args;
 
             args.m_hits = hits;

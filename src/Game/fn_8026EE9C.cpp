@@ -83,19 +83,8 @@ Fn8040Vector3 fn_8026F0BC(Fn8040Vector3 *velocity, const Fn8040Vector3 *motion,
     return result;
 }
 
-/* Matching workaround: this member of the list class is defined here as an ordinary function.
- * The original has these two instructions at this place, after fn_8026EF38, its only caller in
- * the game, where this compiler puts the out-of-line copy of an inline function; fn_8026EF38
- * also reads the word directly. So it is probably an inline member of the list whose copy the
- * original calls. Defined inline in the class, this compiler expands it at the call and emits no
- * copy. Revisit when the source form that keeps such a call is known, or the list's own file is
- * recovered. */
-s32 CollisionResultList::fn_8026F0B4() {
-    return field_0x4;
-}
-
 Fn8040Vector3 fn_8026EF38(CollisionResultList *hits) {
-    if (hits == 0 || hits->field_0x4 == 0) {
+    if (hits == 0 || hits->Size() == 0) {
         return lbl_805E07A0;
     }
 
@@ -115,7 +104,7 @@ Fn8040Vector3 fn_8026EF38(CollisionResultList *hits) {
         AddVector(&offset, normal * 0.02f);
     }
 
-    fn_8040CE38(&offset, 1.0f / hits->fn_8026F0B4());
+    offset /= hits->Size();
     return push + offset;
 }
 
