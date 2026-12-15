@@ -5154,6 +5154,12 @@ Game/DevilDoomModeCtrlUnit.cpp:
 	.sdata      start:0x805ECF58 end:0x805ECFE8
 	.sdata2     start:0x805F98E0 end:0x805F9928
 
+Game/fn_80313C10.cpp:
+	.text       start:0x80313C10 end:0x80314410
+	.rodata     start:0x8050C3B0 end:0x8050C3D8
+	.sdata      start:0x805ED090 end:0x805ED098
+	.sdata2     start:0x805F99B8 end:0x805F99C8
+
 Game/BombingWall.cpp:
 	.text       start:0x80314410 end:0x80315198
 	.rodata     start:0x8050C3D8 end:0x8050C4F0
