@@ -48,10 +48,11 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
         if (IsCharInfoInRange()) {
             boost::shared_ptr<CharInfo> nearest =
                 fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
-            const Fn8040Vector3 &direction =
-                fn_8040CEE8(nearest->m_position - m_charInfo->m_position);
-
-            Fn8040Vector2 rotation = fn_8040F760(direction);
+            /* The second lookup must still return a live character. The original calls both
+             * operator-> functions and operator- here. Naming the result of fn_8040CEE8
+             * makes the compiler inline all three. */
+            Fn8040Vector2 rotation =
+                fn_8040F760(fn_8040CEE8(nearest->m_position - m_charInfo->m_position));
 
             m_codes.push_back(
                 new ElecSecurityCode(m_loadedType, m_charInfo->m_position, this, rotation, 0));
@@ -78,13 +79,26 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
         } else {
             std::list<ElecSecurityCode *>::iterator it;
 
-            /* As shipped, the it++ after an erase skips the code that follows a deleted one, and
-             * after deleting the last code it steps from end() round to the first code. */
-            for (it = m_codes.begin(); it != m_codes.end(); it++) {
+            //! @bug Incrementing the result of erase skips the next code. After the last
+            //! element is erased, the original list's circular links lead back to the first.
+            //! This can update a surviving code twice in the same frame.
+            /* Matching workaround: the explicit wrap in portable builds avoids incrementing
+             * end() and adds 14 instructions. Revisit if the list implementation changes. */
+            it = m_codes.begin();
+            while (it != m_codes.end()) {
                 if (!(*it)->fn_80156C78(dt)) {
                     delete *it;
                     it = m_codes.erase(it);
                 }
+#ifdef SHADOW_MATCHING
+                it++;
+#else
+                if (it != m_codes.end()) {
+                    it++;
+                } else {
+                    it = m_codes.begin();
+                }
+#endif
             }
         }
         break;

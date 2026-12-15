@@ -2129,16 +2129,9 @@ config.libs = [
             # and names, the weak vtables of std::exception, boost::bad_weak_ptr and sp_counted_base
             # with their RTTI records and names, and the placeholders _2 to _9.
             Object(NonMatching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
-            # Every function except UpdateBody is identical in every word and relocation, and the
-            # data matches once the linker-discarded weak copies are set aside. UpdateBody
-            # (0x80157F24) is 0x26C bytes against the original's 0x280: the original subtracts the
-            # two positions with the out-of-line copy of operator- (0x8000AD64) and calls the
-            # smart pointers' operator-> out of line for them (0x800CD638 and 0x80096434), keeping
-            # the first result in r30, nine instructions where this build has four (it loads both
-            # pointers in place and calls the subtraction itself). Aligned, that is the only
-            # difference; the 0x14-byte shift after it makes 125 of the original's 160 words differ
-            # by position.
-            Object(NonMatching, "Game/ElecSecurityCodeGenerator.cpp", cflags=cflags_game_cpp),
+            Object(
+                Matching, "Game/ElecSecurityCodeGenerator.cpp", cflags=cflags_guarded
+            ),
             Object(Matching, "Game/ElecBlock.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SpringPanel.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
