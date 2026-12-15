@@ -135,7 +135,10 @@ void UnkSound_801D9888::fn_801D9714(u16 flags, s16 time) {
 }
 
 void UnkSound_801D9888::fn_801D9688(u16 flags, const Fn8040Vector3 *position) {
-    if ((flags & 0x1) && position != 0) {
+    /* Matching workaround: the original checks bit 0, tests position and tests the same
+     * masked value again (USA 0x801D96B0). Removing the second test drops two instructions.
+     * Revisit if the original flag helpers are recovered. */
+    if ((flags & 0x1) && position != 0 && (flags & 0x1)) {
         m_position = *position;
         field_0x14 |= 0x10;
         if (!(m_entry->field_0xE & 0x8)) {
@@ -331,6 +334,24 @@ void UnkSound_801D9888::fn_801D8FAC() {
     }
 }
 
+/* Apply the record's percentage of full volume at all three update sites (name inferred).
+ * Matching workaround: the first adjustment loads field_0x6 directly into r28. With the
+ * calculation written out and a volume local, it loads r5 and copies it to r28. Revisit
+ * when the original volume calculation is known. */
+static inline s8 AdjustVolume(s16 percent, s8 volume) {
+    if (percent == 0) {
+        return volume;
+    }
+
+    float value = 127.0f * (0.01f * percent) + volume;
+    if (value < -127.0f) {
+        value = -127.0f;
+    } else if (value >= 127.0f) {
+        value = 127.0f;
+    }
+    return value;
+}
+
 void UnkSound_801D9888::fn_801D898C() {
     s8 high;
     s8 low;
@@ -357,18 +378,7 @@ void UnkSound_801D9888::fn_801D898C() {
             field_0x6 = field_0x7;
         }
 
-        s8 volume = field_0x6;
-        if (m_entry->field_0xA == 0) {
-            adjusted = volume;
-        } else {
-            float value = 127.0f * (0.01f * m_entry->field_0xA) + volume;
-            if (value < -127.0f) {
-                value = -127.0f;
-            } else if (value >= 127.0f) {
-                value = 127.0f;
-            }
-            adjusted = value;
-        }
+        adjusted = AdjustVolume(m_entry->field_0xA, field_0x6);
         fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
 
         if (field_0x14 & 0x40) {
@@ -399,17 +409,7 @@ void UnkSound_801D9888::fn_801D898C() {
         if (field_0x14 & 0x10) {
             s8 volume = fn_801D93FC();
             if (field_0x6 != volume) {
-                if (m_entry->field_0xA == 0) {
-                    adjusted = volume;
-                } else {
-                    float value = 127.0f * (0.01f * m_entry->field_0xA) + volume;
-                    if (value < -127.0f) {
-                        value = -127.0f;
-                    } else if (value >= 127.0f) {
-                        value = 127.0f;
-                    }
-                    adjusted = value;
-                }
+                adjusted = AdjustVolume(m_entry->field_0xA, volume);
                 fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
                 field_0x6 = volume;
             }
@@ -422,17 +422,7 @@ void UnkSound_801D9888::fn_801D898C() {
         if (field_0x14 & 0x20) {
             s8 volume = field_0x7;
             if (field_0x6 != volume) {
-                if (m_entry->field_0xA == 0) {
-                    adjusted = volume;
-                } else {
-                    float value = 127.0f * (0.01f * m_entry->field_0xA) + volume;
-                    if (value < -127.0f) {
-                        value = -127.0f;
-                    } else if (value >= 127.0f) {
-                        value = 127.0f;
-                    }
-                    adjusted = value;
-                }
+                adjusted = AdjustVolume(m_entry->field_0xA, volume);
                 fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
                 field_0x6 = volume;
             }
