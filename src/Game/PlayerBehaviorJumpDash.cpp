@@ -97,10 +97,6 @@ void JumpDash::Update(float dt) {
     }
 }
 
-/* Residual (NonMatching): fn_800880F8 matches 100.0%, but PlayerBehaviorWallHang.h declares
- * InitializeArgsWallHang's constructor and destructor non-inline so WallHang and WallJump stay
- * unchanged, leaving this object without those two out-of-line copies (USA (GUPE8P) 0x800881D0
- * and 0x80088240). */
 void JumpDash::fn_800880F8(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     u32 attr = fn_80026588(result) & 0x0FFFFFFF;
