@@ -23,6 +23,7 @@
 #include "Game/DiablonPartsHead.h"
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/EggLastMech.h"
+#include "Game/MaterialBlink.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkObject_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
