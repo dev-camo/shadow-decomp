@@ -172,14 +172,24 @@ namespace Collision {
  * (GUPE8P), which the type info at 0x805E86C4 references; that type info heads the counter vtable
  * at 0x8053C0E4, whose dispose slot (0x801C4BE4) deletes through this class's destructor). */
 struct CollisionResult {
-    /* 0x800265A4: releases the hit's objects and the weak pointer; delete also frees the node with
-     * the allocator's own function (behaviour inferred from its body). The list's destructor calls
-     * it for each node, and SecurityLaser.cpp and SetWeapon.cpp, like most callers of fn_80021E24,
-     * delete the node that function returns with it. */
-    /* WIP: the node allocator (0x80026518) and constructor (0x8001FBD8). */
+    enum Flag { FROM_HEAP = 1, NON_OWNING = 2 };
+
+    /* Takes a node from UnkResultPool, or uses the heap when only the reserve node remains.
+     * The heap allocation must succeed. It writes the links and hit without a null check
+     * (USA (GUPE8P) 0x80026518).
+     * Delete unlinks the node and returns it according to bit 0 of m_flags (0x80026430). */
     static void *operator new(unsigned long size);
+    static void operator delete(void *block);
+
+    /* Pool storage and end markers (0x80027134). Only the object pointer at 0x10, hit and
+     * the weak pointer are cleared in the original. The node allocator supplies the links and
+     * flags for individual allocations. */
+    CollisionResult();
+    /* The node for a query result (0x8001FBD8). */
     CollisionResult(SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
                     int arg2);
+    /* Releases the owned range and hit under the conditions below, then resets the weak
+     * pointer (0x800265A4). */
     ~CollisionResult();
 
     /* Whether the word at 0x14 of the object at 0x0C is -1 (placeholder name; behaviour from the
@@ -202,12 +212,11 @@ struct CollisionResult {
      * pointer here and destroys the temporary shared pointer; otherwise it stores 0. */
     /* 0x10 */ SonicteamUSA::System::CharaColli::CharaColliBase *field_0x10;
     /* 0x14 */ UnkProbeHit_8001E9BC *hit;
-    /* 0x18 */ CollisionResult *field_0x18;
+    /* 0x18 */ CollisionResult *prev;
     /* 0x1C */ CollisionResult *next;
-    /* 0x20: a flag word. The node allocator (0x80026518) stores 0 or 1 here, depending on where
-     * it took the memory. When bit 0x2 is set, the destructor leaves the objects at 0x0C and 0x14
-     * alone (inferred: the node does not own them). What sets that bit is not known. */
-    /* 0x20 */ u32 field_0x20;
+    /* Bit 0 marks heap allocation. Bit 1 marks a node that does not own its range or hit.
+     * The list sets it on its end marker (USA (GUPE8P) 0x8002710C). Meanings inferred. */
+    /* 0x20 */ u32 m_flags;
 
   private:
     // Reconstruction safeguard: unless bit 0x2 of the word at 0x20 is set (tested at USA
@@ -217,6 +226,9 @@ struct CollisionResult {
     CollisionResult &operator=(const CollisionResult &);
 };
 /* Both producers allocate 0x24 bytes per node (0x80021890, 0x800C5C3C). */
+CHECK_OFFSETOF(CollisionResult, prev, 0x18);
+CHECK_OFFSETOF(CollisionResult, next, 0x1C);
+CHECK_OFFSETOF(CollisionResult, m_flags, 0x20);
 CHECK_SIZEOF(CollisionResult, 0x24);
 
 } // namespace Collision
@@ -248,6 +260,30 @@ namespace SonicteamUSA {
 namespace System {
 namespace Collision {
 
+/* The node pool (name, namespace and member names inferred). The list constructor stores
+ * the pool at 0x0. Take unlinks the first free node unless only one remains (0x800271A8).
+ * Free links a node back at the head (0x80027170). The constructor at 0x80027284 expects
+ * a positive count. The accessor passes 0x80. */
+class UnkResultPool_80027284 {
+  public:
+    UnkResultPool_80027284(int count = 0x80);
+    ~UnkResultPool_80027284();
+    CollisionResult *Take();
+    void Free(CollisionResult *node);
+
+    /* 0x00 */ CollisionResult *m_blocks;
+    /* 0x04 */ CollisionResult *m_free;
+    /* 0x08 */ int m_count;
+    /* 0x0C */ int m_used;
+};
+CHECK_SIZEOF(UnkResultPool_80027284, 0x10);
+
+/* The accessor at USA (GUPE8P) 0x800264A8. Its cached pointer (0x805EE078) precedes the
+ * guard at 0x805EE088. The instance is at 0x80570CDC. */
+typedef Sonicteam::System::Singleton<UnkResultPool_80027284,
+                                     Sonicteam::System::CreateStatic<UnkResultPool_80027284> >
+    UnkResultPool;
+
 /* The list returned by fn_80021FE4. Its class name comes from the type name
  * boost::detail::sp_counted_base_impl<SonicteamUSA::System::Collision::CollisionResultList *,
  * boost::checked_deleter<SonicteamUSA::System::Collision::CollisionResultList>> (0x804B6C90),
@@ -259,11 +295,21 @@ class CollisionResultList {
     /* Takes a block from UnkResultListPool's pool, or from fn_80049B90 when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FADC). */
     static void *operator new(unsigned long size);
-    /* WIP: the constructor (0x800270CC) and the two insertions (0x80026BB4 for the first node,
-     * 0x80026D8C for later ones). */
+    /* Delete unlinks the block and returns it to that pool or the heap (0x80027054). */
+    static void operator delete(void *block);
+    /* Makes a list containing just its end marker (0x800270CC). The allocation must succeed.
+     * The insertions below take a live, unlinked node, unchecked. */
     CollisionResultList();
-    void fn_80026BB4(SonicteamUSA::System::Collision::CollisionResult *node);
-    void fn_80026D8C(SonicteamUSA::System::Collision::CollisionResult *node);
+    /* Inserts before it unless its node is null (iterator reference inferred, 0x80026B20). */
+    void fn_80026B20(const UnkProbeIterator_80027374 &it, CollisionResult *node);
+    /* Appends before the end marker (0x80026B64). */
+    void fn_80026B64(CollisionResult *node);
+    /* Prepends a result (0x80026BB4). On a nonempty list it also changes the back link
+     * of the old head's successor. */
+    void fn_80026BB4(CollisionResult *node);
+    /* Inserts before a node with no hit or one with an equal or greater distance (the float
+     * at byte 0x18 of the hit, 0x80026D8C). The new node must have a hit for the comparison. */
+    void fn_80026D8C(CollisionResult *node);
     /* Two more insertions, which fn_8001EE0C uses for its later hits (behaviour from their
      * bodies). Both keep the nodes ordered by their hit's field_0x44: the new node goes before
      * the first node whose hit has a value at least as large (fn_80026EA0 also stops at a node
@@ -296,7 +342,8 @@ class CollisionResultList {
         return m_count;
     }
 
-    /* 0x00 */ u32 field_0x0;
+    /* The result node pool (name inferred from the call of Instance at 0x800270E0). */
+    /* 0x00 */ UnkResultPool_80027284 *m_pool;
     /* 0x04 */ u32 m_count;
     /* 0x08 */ SonicteamUSA::System::Collision::CollisionResult *first;
     /* 0x0C */ SonicteamUSA::System::Collision::CollisionResult *end;
@@ -322,6 +369,8 @@ class UnkResultListPool_80026964 {
     UnkResultListPool_80026964(int count = 0x20);
     ~UnkResultListPool_80026964();
     void fn_800268B0(SonicteamUSA::System::Collision::CollisionResultList **out);
+    /* Links block at the head of the free list (0x800273B8, name inferred). */
+    void Free(SonicteamUSA::System::Collision::CollisionResultList *block);
 
     /* 0x0 */ SonicteamUSA::System::Collision::CollisionResultList *m_blocks;
     /* 0x4 */ SonicteamUSA::System::Collision::CollisionResultList *m_free;

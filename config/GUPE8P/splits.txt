@@ -147,6 +147,12 @@ Game/fn_8001E858.cpp:
 	.sdata      start:0x805E3550 end:0x805E3560
 	.sdata2     start:0x805F1908 end:0x805F1928
 
+Game/CollisionResultList.cpp:
+	.text       start:0x80026430 end:0x800273E4
+	.bss        start:0x80570CD0 end:0x80570CF0
+	.sbss       start:0x805EE088 end:0x805EE090
+	.sdata2     start:0x805F1960 end:0x805F1968
+
 Game/EffectArrangerUSA.cpp:
 	.text       start:0x800273E4 end:0x8002761C
 	.rodata     start:0x804AA8B0 end:0x804AA998
