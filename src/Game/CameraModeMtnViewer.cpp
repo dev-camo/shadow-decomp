@@ -98,7 +98,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         offset = start - end;
 
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-        fn_8003B9E8(&offset, &angles.x, &angles.y);
+        fn_8003B9E8(offset, &angles.x, &angles.y);
         fn_8040B848(&matrix, angles.y + DegreesToRadians(2.0f * turnY));
         fn_8040B884(&matrix, DegreesToRadians(2.0f * turnX));
         fn_8040B848(&matrix, -angles.y);
@@ -115,7 +115,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         offset = start - end;
 
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-        fn_8003B9E8(&offset, &angles.x, &angles.y);
+        fn_8003B9E8(offset, &angles.x, &angles.y);
         fn_8040B848(&matrix, angles.y);
         offset = Fn8040Vector3(moveX, 0.0f, moveZ);
         offset = matrix * offset;

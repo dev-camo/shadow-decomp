@@ -474,8 +474,14 @@ UnkRotation3 fn_8040F5F4(const Fn8040Vector3 *forward, const Fn8040Vector3 *up, 
  * (fn_8040F7F8). */
 UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction);
 /* Stores the pitch and the yaw of a direction (behaviour inferred from its body, which takes
- * atan2 of the x and z components and corrects the quadrant). */
+ * atan2 of the x and z components and corrects the quadrant). C++ takes the direction by
+ * const reference (inferred). TVehicleCarMove passes the result of fn_80016284 directly.
+ * C sees a pointer. */
+#ifdef __cplusplus
+void fn_8003B9E8(const Fn8040Vector3 &direction, float *pitch, float *yaw);
+#else
 void fn_8003B9E8(const Fn8040Vector3 *direction, float *pitch, float *yaw);
+#endif
 /* Angle between two vectors, in radians. */
 float fn_8040F8FC(const Fn8040Vector3 *a, const Fn8040Vector3 *b);
 /* Reads the translation column of the matrix into a vector (fn_8040FAA0, and fn_8040FB08 that

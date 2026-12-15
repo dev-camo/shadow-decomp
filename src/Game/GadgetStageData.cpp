@@ -72,7 +72,7 @@ boost::weak_ptr<EffectElement> fn_80168C48(const Fn8040Vector3 *position,
         const Fn8040Vector3 &negated = fn_80016284(*direction);
         Fn8040Vector3 rotation;
 
-        fn_8003B9E8(&negated, &rotation.x, &rotation.y);
+        fn_8003B9E8(negated, &rotation.x, &rotation.y);
         rotation.z = 0.0f;
         fn_80425E4C(effect.get(), position);
         fn_80425D94(effect.get(), rotation);

@@ -110,7 +110,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
 
         field_0xBC = fn_8040CF50(direction);
         fn_8040CE74(&direction);
-        fn_8003B9E8(&direction, &field_0xAC.x, &field_0xAC.y);
+        fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
         fn_8000A5D4(&m_points, &m_points.m_start, &end);
     }
 }
@@ -180,7 +180,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         field_0xBC = fn_8040CF50(direction);
         fn_8040CE74(&direction);
-        fn_8003B9E8(&direction, &field_0xAC.x, &field_0xAC.y);
+        fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
         fn_8000A5D4(&m_points, &m_points.m_start, &end);
     }
 }

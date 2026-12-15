@@ -41,7 +41,7 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
         Fn8040Vector3 offset(start - target);
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
 
-        fn_8003B9E8(&offset, &angles.x, &angles.y);
+        fn_8003B9E8(offset, &angles.x, &angles.y);
 
         float pitch = angles.x + DegreesToRadians(2.0f * turnX);
         float yaw = angles.y + DegreesToRadians(2.0f * turnY);

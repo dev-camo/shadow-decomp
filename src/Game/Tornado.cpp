@@ -328,7 +328,7 @@ void Tornado::UpdateModelMatrix() {
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         toPoint.y = 0.0f;
         fn_8040CE74(&toPoint);
-        fn_8003B9E8(&toPoint, &angles.x, &angles.y);
+        fn_8003B9E8(toPoint, &angles.x, &angles.y);
 
         Fn8040Matrix34 matrix;
         fn_8040C148(&matrix, &lbl_805E0720);

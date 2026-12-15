@@ -294,18 +294,18 @@ bool fn_8003BADC(const UnkSegment_80020A20 *segment, const UnkBss_80570B50 *reco
     return false;
 }
 
-extern "C" void fn_8003B9E8(const Fn8040Vector3 *direction, float *pitch, float *yaw) {
-    float yawAngle = fn_80016260(direction->x, direction->z);
+extern "C" void fn_8003B9E8(const Fn8040Vector3 &direction, float *pitch, float *yaw) {
+    float yawAngle = fn_80016260(direction.x, direction.z);
     *yaw = yawAngle;
 
     float trig;
     float angle;
-    if (fn_8000A980(direction->x) > fn_8000A980(direction->z)) {
+    if (fn_8000A980(direction.x) > fn_8000A980(direction.z)) {
         trig = std::sin(yawAngle);
-        angle = fn_80016260(-direction->y * trig, direction->x);
+        angle = fn_80016260(-direction.y * trig, direction.x);
     } else {
         trig = std::cos(yawAngle);
-        angle = fn_80016260(-direction->y * trig, direction->z);
+        angle = fn_80016260(-direction.y * trig, direction.z);
     }
     if (trig < 0.0f) {
         angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;

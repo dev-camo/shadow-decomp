@@ -536,12 +536,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
             fn_8040B80C(&matrix, -m_bodies[0].m_rotation.z);
             Fn8040Vector3 local(fn_8040B618(matrix, velocity->m_velocity));
             UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-            /* Original form: the address of fn_80016284's result temporary is passed directly
-             * (built at sp+0x8 by the call at USA (GUPE8P) 0x801BDF4C and passed at 0x801BDF54),
-             * with the pointer to angles.y computed before that call. This compiler accepts the
-             * address of a class rvalue, which ISO C++ does not; a named copy adds a copy, and a
-             * reference-bound result moves the pointer's copy into r5 (measured). */
-            fn_8003B9E8(&fn_80016284(local), &angles.x, &angles.y);
+            fn_8003B9E8(fn_80016284(local), &angles.x, &angles.y);
             m_bodies[0].m_rotation.y = angles.y;
             fn_801BA770();
         }
@@ -1272,7 +1267,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
 
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
     Fn8040Vector3 axis = wheelPositions[0] - wheelPositions[1];
-    fn_8003B9E8(&fn_80016284(axis), &angles.x, &angles.y);
+    fn_8003B9E8(fn_80016284(axis), &angles.x, &angles.y);
 
     Fn8040Vector3 up(lbl_805E07A0);
     if (fn_801B9B18(body, &body->m_wheels[0]) || fn_801B9B18(body, &body->m_wheels[1])) {
@@ -1387,7 +1382,7 @@ void TVehicleCarMove::fn_801BB750() {
     Fn8040Vector3 direction(0.0f, body->m_wheels[0].field_0x28 - body->m_wheels[1].field_0x28,
                             2.0f * -param->field_0x94);
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-    fn_8003B9E8(&direction, &angles.x, &angles.y);
+    fn_8003B9E8(direction, &angles.x, &angles.y);
     body->field_0x44 = angles.x;
 }
 
