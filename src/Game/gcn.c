@@ -9,7 +9,7 @@
 #include "Game/UnkAppGlobal_80575CF0.h"
 #include "Game/fn_80050BA0.h"
 #include "Game/fn_80051850.h"
-#include "Game/fn_8032BAF8.h"
+#include "Game/fn_8032BAE0.h"
 #include "Game/gcn.h"
 #include "rw/rtcharset.h"
 #include "rw/rtfsyst.h"
@@ -26,10 +26,6 @@ typedef struct UnkGcnDisplayParams_80573CC0 {
     /* 0x0C */ u8 field_0x0C[0x14];
 } UnkGcnDisplayParams_80573CC0;
 CHECK_SIZEOF(UnkGcnDisplayParams_80573CC0, 0x20);
-
-extern void fn_8032BD7C(RwInt32 error, void *data);
-extern void fn_8032BDEC(void);
-extern void fn_8032CCFC(void);
 
 static UnkGcnDisplayParams_80573CC0 lbl_80573CC0;
 static u8 lbl_80573CE0[0x2000];

@@ -22,7 +22,6 @@ CHECK_SIZEOF(AdvFolder, 0x28);
 } // namespace AdvReal
 
 extern "C" {
-void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
 void fn_802BEB90(void);
 }
 

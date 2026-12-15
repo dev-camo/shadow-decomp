@@ -41,7 +41,8 @@
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80051A94.h"
-#include "Game/fn_8032BAF8.h"
+#include "Game/fn_80177F38.h"
+#include "Game/fn_8032BAE0.h"
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "CRI/mwsfd.h"
@@ -84,7 +85,6 @@ void fn_800436FC(void);
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
-void *fn_80177F38(void);
 /* fn_80336FF8 takes the start of a record inside lbl_8057D6A0 whose type is not recovered, so
  * the parameter stays opaque (fn_801E1BD4 is the only caller in this build). Its record starts at
  * field_0x88 and reaches its offset 0x18 (global 0x88-0xA3): it adds 1 to the first word and,
@@ -98,8 +98,6 @@ void fn_8034B4F4(void *object);
 void fn_803563C0(void);
 void fn_8035947C(UnkObject_80359424 *object);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
-
-void fn_801E1BD4(void);
 }
 
 GameSystem *g_unk805EF9A8;

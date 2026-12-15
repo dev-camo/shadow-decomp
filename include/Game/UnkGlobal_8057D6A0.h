@@ -341,6 +341,9 @@ void fn_800CBBFC(u8 *dst, int value, u32 count);
  * +0x8 (field_0x90) and 0.0f to +0xC (field_0x94) (USA 0x80336FE4; requires at least 0x10 writable
  * bytes starting at timer). */
 void fn_80336FE4(void *timer);
+/* Waits for the frame and updates the frame-time record at field_0xC (defined in
+ * Game/GameSystem.cpp). */
+void fn_801E1BD4(void);
 }
 
 /* A float -7 in .sdata2 (USA (GUPE8P) 0x805F1C08; name and meaning unknown), defined in

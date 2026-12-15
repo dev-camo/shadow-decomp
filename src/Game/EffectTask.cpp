@@ -16,6 +16,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/fn_8032BAE0.h"
 #include "Game/fn_8042A444.h"
 #include "Game/fn_80430A54.h"
 
@@ -23,9 +24,6 @@ extern "C" {
 /* Tear down / create the companion task at lbl_805F0E44 (USA (GUPE8P) 0x803566B0, 0x803566D4). */
 void fn_803566B0(void);
 void fn_803566D4(void);
-/* Backing buffer pointer allocated for EffectSystem::Init (USA (GUPE8P) 0x805F0B88; placeholder
- * name to avoid colliding with unrelated regional lbl_805F0B88 addresses). */
-extern void *g_unk805F0B88;
 }
 
 namespace Effect {

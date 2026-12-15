@@ -2,6 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  */
 #include "Game/UnkSoundManager_80053164.h"
+#include "Game/fn_80177F38.h"
 #include <dolphin/os.h>
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -19,9 +20,6 @@ struct UnkSoundModeOption_80305B34 {
 CHECK_SIZEOF(UnkSoundModeOption_80305B34, 0x4);
 
 extern "C" {
-void *fn_80177F38(void);
-void fn_8034B390(void *arg0);
-
 /* When mode differs from self->mode, stores mode in self->mode, passes OS_SOUND_MODE_MONO to
  * OSSetSoundMode only when mode == 1 (and OS_SOUND_MODE_STEREO for any other value), and forwards
  * the original stored mode value to fn_801D4D0C(UnkSoundManagerSingleton_80053164::Instance(),
