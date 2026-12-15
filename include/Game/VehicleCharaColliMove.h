@@ -16,6 +16,9 @@ namespace System {
 namespace CharaColli {
 class CharaColliBase;
 } // namespace CharaColli
+namespace Range {
+class RangeBase;
+} // namespace Range
 } // namespace System
 } // namespace SonicteamUSA
 
@@ -29,8 +32,8 @@ class UnkCharaColliMoveObject_80335588;
 
 /* The record at 0x74 of the object at 0x28 (placeholder name): a flag byte at 0x0, a weak pointer
  * to a character info at 0x4 and one to a CharaColliBase at 0xC (constructor USA (GUPE8P)
- * 0x803334A4, destructor 0x80333448), and a word at 0x14 that the constructor clears. The complete
- * size is not known. */
+ * 0x803334A4, destructor 0x80333448), and the hit's range at 0x14, which the constructor clears.
+ * The complete size is not known. */
 class UnkCharaColliMoveRecord_803334A4 {
   public:
     /* Clears field_0x0, default-constructs both weak pointers, and clears field_0x14 (USA (GUPE8P)
@@ -49,7 +52,7 @@ class UnkCharaColliMoveRecord_803334A4 {
     /* 0x00 */ u8 field_0x0;
     /* 0x04 */ boost::weak_ptr<CharInfo> field_0x4;
     /* 0x0C */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0xC;
-    /* 0x14 */ u32 field_0x14;
+    /* 0x14 */ SonicteamUSA::System::Range::RangeBase *field_0x14;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkCharaColliMoveRecord_803334A4, 0x18);
@@ -82,14 +85,6 @@ class CharaColliMove : public Task {
 CHECK_SIZEOF(Vehicle::CharaColliMove, 0x30);
 
 } // namespace Vehicle
-
-namespace SonicteamUSA {
-namespace System {
-namespace Range {
-class RangeBase;
-} // namespace Range
-} // namespace System
-} // namespace SonicteamUSA
 
 extern "C" {
 /* Clears a collision-move record (USA (GUPE8P) 0x80333314). */
