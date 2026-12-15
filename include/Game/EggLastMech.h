@@ -20,7 +20,14 @@ class Unk801A4430;
 class Unk802CD448;
 class Unk80336A58;
 class UnkGadgetOwner_800C9CD0;
+struct RpClump;
 struct Unk801A35ACParameters;
+
+namespace Effect {
+namespace System {
+class EffectElement;
+} // namespace System
+} // namespace Effect
 
 namespace SonicteamUSA {
 namespace System {
@@ -114,23 +121,72 @@ CHECK_SIZEOF(Unk8032DB1C, 0x4);
  * 0x8032D764). */
 boost::shared_ptr<Unk8032DB1C> fn_8032D744();
 
-/* One of the three 0x44-byte objects that Unk803142C0 creates with the boss and its index
- * (placeholder name after its constructor; namespace assumed as for Unk8032DB1C). */
-class Unk8032F704 {
+/* EggLastMech::SlotSwitch (class name from the RTTI name of its attack callback's bind type,
+ * USA (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that
+ * Unk803142C0 creates with the boss and their index (0 to 2). Each turns a five-symbol reel
+ * (field_0x38) and carries its own model, probe, target and effect. Method names are
+ * placeholders. */
+class SlotSwitch {
   public:
-    Unk8032F704(EggLastMech *mech, int index);
-    ~Unk8032F704();
+    /* index must be 0 to 2: it selects the model data from a three-entry table without a
+     * check. The model (fn_802CDB08) and the target (fn_801E72DC) must be created: they are used
+     * without a check. The probe (fn_800C7EA8) is tested before the callback is installed, but
+     * fn_8032EFE4, fn_8032ED90 and fn_8032EEB8 use it unconditionally, so it must be created too.
+     * The callback holds a raw this, so its calls must end before the switch is destroyed. */
+    SlotSwitch(EggLastMech *mech, int index);
+    ~SlotSwitch();
+    /* The probe's attack callback (behaviour from its body): an attack whose word at 0x40 has
+     * bit 3 set is accepted (param.field_0x54 = 1) and passes the hit to the boss, which then
+     * gives this switch a choice (Unk803142C0::fn_80313C98); any other attack is answered with
+     * 5. The attack locked from param.field_0x0 is used without a null check (USA (GUPE8P)
+     * 0x8032ECB4), so it must still be alive when the callback runs. */
+    void fn_8032EC7C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Makes the switch hittable again (behaviour from its body): sets field_0x3C and the
+     * target's bit 0, enables the probe and returns to state 0. */
     void fn_8032ED90();
+    /* Stops the reel at choice (behaviour from its body): clears field_0x3C and the target's
+     * bit 0, disables the probe and enters state 2, in which the reel turns on until it reaches
+     * the symbol of choice. */
     void fn_8032EEB8(int choice);
+    /* Turns the reel and moves the model, the probe and the target with it (behaviour from its
+     * body). Both matrix lookups must succeed: GetNodeMatrix's and the model's fn_802CD560 (both
+     * through fn_801A46E4, which can return null) are used without a check. fn_80039B94 accepts
+     * a null clump. */
     void fn_8032EFE4();
+    /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
+    Fn8040Matrix34 *GetNodeMatrix();
 
-    /* 0x00 */ u8 field_0x0[0x38];
-    /* Passed to Unk8032DB1C's fn_8032DA18 with the object's index after every update. */
+    /* The state: 0 after fn_8032ED90 and the constructor, 1 while turning, 2 until the reel
+     * reaches field_0x10, 3 while it settles and 4 once stopped. */
+    /* 0x00 */ int field_0x0;
+    /* 0x04 */ EggLastMech *m_mech;
+    /* 0x08 */ int m_index;
+    /* The boss model's node for this switch (0x13DA minus the index), passed to fn_801A46E4. */
+    /* 0x0C */ unsigned int field_0xC;
+    /* The symbol to stop at, from fn_8032EEB8. */
+    /* 0x10 */ int field_0x10;
+    /* The time left to settle in state 3 (0.2 seconds at first). */
+    /* 0x14 */ float field_0x14;
+    /* 0x18 */ boost::shared_ptr<Unk802CD448> field_0x18;
+    /* 0x20 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x20;
+    /* 0x28 */ boost::shared_ptr<Target> field_0x28;
+    /* 0x30 */ boost::weak_ptr<Effect::System::EffectElement> field_0x30;
+    /* The reel's position, nominally from 0 up to 5/6, one sixth per symbol. Passed to
+     * Unk8032DB1C's fn_8032DA18 with the object's index after every update. While settling
+     * (state 3) a decaying wobble of up to 1/120 is added to the chosen symbol's position and
+     * only values above 5/6 wrap, so at choice 0 it can go slightly negative (+0.0066 and then
+     * -0.0060 for the first two updates at a 1/60 step). */
     /* 0x38 */ float field_0x38;
-    /* 0x3C */ u8 field_0x3C[0x44 - 0x3C];
+    /* Set while the switch can be hit (fn_8032ED90), cleared by fn_8032EEB8. */
+    /* 0x3C */ bool field_0x3C;
+    /* The reel's model data (resource 0x16, file 6, 4 or 8 by index). */
+    /* 0x40 */ RpClump *field_0x40;
 };
-CHECK_OFFSETOF(Unk8032F704, field_0x38, 0x38);
-CHECK_SIZEOF(Unk8032F704, 0x44);
+CHECK_OFFSETOF(SlotSwitch, field_0x18, 0x18);
+CHECK_OFFSETOF(SlotSwitch, field_0x30, 0x30);
+CHECK_OFFSETOF(SlotSwitch, field_0x38, 0x38);
+CHECK_OFFSETOF(SlotSwitch, field_0x40, 0x40);
+CHECK_SIZEOF(SlotSwitch, 0x44);
 
 /* One of the five choices of a kind (placeholder name and enumerators; the meaning of each choice
  * is not known). Unk803142C0 picks a choice for each of its two kinds from the kind's bits (bit i
@@ -152,7 +208,7 @@ enum UnkChoice_803142C0 {
 };
 
 /* The record at 0x08 of Unk803142C0 (placeholder name after its constructor): the choice given to
- * each of the three Unk8032F704 objects and whether all three were the same. Unk803142C0's
+ * each of the three SlotSwitch objects and whether all three were the same. Unk803142C0's
  * fn_80314004 stores the choices; the boss's AI states test fn_80314190. */
 class Unk803141C4 {
   public:
@@ -187,14 +243,14 @@ class Unk803141C4 {
     bool fn_80314190() const;
 
     /* 0x00 */ bool field_0x0;
-    /* The choice given to each Unk8032F704 (UNK_CHOICE_NONE when none is). */
+    /* The choice given to each SlotSwitch (UNK_CHOICE_NONE when none is). */
     /* 0x04 */ UnkChoice_803142C0 field_0x4[3];
     /* The kind (0 or 1) of the last choice stored; fn_802FADB4 receives it. */
     /* 0x10 */ int field_0x10;
 };
 CHECK_SIZEOF(Unk803141C4, 0x14);
 
-/* The part at 0xEC: the boss's reaction sequence, with three Unk8032F704 objects (behaviour
+/* The part at 0xEC: the boss's reaction sequence, with three SlotSwitch objects (behaviour
  * inferred). */
 class Unk803142C0 {
   public:
@@ -207,7 +263,7 @@ class Unk803142C0 {
     void fn_80313C8C();
     /* part is an object index, 0 to 2 (not checked). */
     void fn_80313C98(int part);
-    /* Runs the sequence's state (field_0x20), then updates the three Unk8032F704 objects. */
+    /* Runs the sequence's state (field_0x20), then updates the three SlotSwitch objects. */
     void fn_80313CC0();
     /* The index of the first object whose bit in field_0x54 is set, or 0. */
     int fn_80313F48();
@@ -239,7 +295,7 @@ class Unk803142C0 {
     /* Owned: created by the constructor, deleted by the destructor in reverse order, and assumed
      * non-null on every update. The class has no copy operations of its own, so a copy would
      * share these pointers and delete them twice. */
-    /* 0x24 */ Unk8032F704 *field_0x24[3];
+    /* 0x24 */ SlotSwitch *field_0x24[3];
     /* From fn_8032D744, so it can hold null. fn_80313C60 and fn_80313C34 check it; fn_80313C10
      * and the reaction in state 3 of fn_80313CC0 use it unchecked. */
     /* 0x30 */ boost::shared_ptr<Unk8032DB1C> field_0x30;

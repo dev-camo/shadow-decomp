@@ -59,6 +59,9 @@ class Unk802CD448 {
      * from its body). */
     void fn_802CD68C(unsigned short motionId, float blendFrames);
     void fn_802CD638(float arg0);
+    /* Passes matrix to fn_801A4604 of the model's Unk801A4430 (behaviour from its body; the
+     * reference is fn_801A4604's parameter type). */
+    void fn_802CD6F0(const Fn8040Matrix34 &matrix);
     /* Places the model at position, turned by rotation. */
     void fn_802CD728(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
     void fn_802CD7E8();

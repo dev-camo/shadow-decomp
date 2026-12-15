@@ -33,7 +33,7 @@ Unk803142C0::Unk803142C0(EggLastMech *mech) : m_mech(mech) {
         field_0x64[i] = UNK_CHOICE_2;
     }
     for (int i = 0; i < 3; i++) {
-        field_0x24[i] = new Unk8032F704(mech, i);
+        field_0x24[i] = new SlotSwitch(mech, i);
     }
     field_0x30 = fn_8032D744();
 }
