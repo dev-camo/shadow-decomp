@@ -90,7 +90,8 @@ struct UnkProbeHitPart_8001E9E8 {
     }
 
     /* Edge or vertex index for a triangle hit (name inferred from fn_8001E9F8).
-     * Matching workaround: a direct read in fn_8001EDF4 inlines that call as well.
+     * Matching workaround: a direct field read in fn_8001EDF4 makes fn_8001E9F8 inline
+     * fn_8001EDF4, shortening the caller from 0x3F4 bytes to 0x3EC.
      * Revisit if the original hit accessors are identified. */
     int GetIndex() const {
         return field_0x30;
