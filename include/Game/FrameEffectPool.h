@@ -5,10 +5,11 @@
 #include "layout_check.h"
 
 /* Keeps effects on frames of a clump (see Game/FrameEffectPool.cpp). The original name is unknown
- * and the method names are inferred. fn_8016F990, in code that is not recovered yet, constructs
- * the only object in a four-byte .sbss slot of the file that contains fn_8016F990 and returns
- * its address; its callers call the members below on that address. No member reads or writes the
- * object: the effects are in this file's array. Whether the class has data members is unknown. */
+ * and the method names are inferred. Its Singleton accessor (USA (GUPE8P) 0x8016F990, in code that
+ * is not recovered yet) constructs the only object, a function-local static in four bytes of .sbss,
+ * and returns its address; its callers call the members below on that address. No member reads or
+ * writes the object: the effects are in this file's array. Whether the class has data members is
+ * unknown. */
 class UnkFrameEffectPool_803284B4 {
   public:
     /* Clears the matrix pointer of every array entry. */

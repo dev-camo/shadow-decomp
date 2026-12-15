@@ -19,9 +19,9 @@ struct UnkPackListEntry_801702E4 {
 CHECK_SIZEOF(UnkPackListEntry_801702E4, 0x8);
 
 /* A list of the ids of packs made from single entries (placeholder name; no RTTI). The only
- * instance is a function-local static of fn_801702E4, which returns it. Its .bss slot (USA
- * 0x805801B8) is 0x10 bytes up to the next object; no known code reads or writes the last word,
- * and the instance's destructor (USA 0x80170350) destroys only the vector. */
+ * instance is a function-local static of its Singleton accessor (USA 0x801702E4), which returns it.
+ * Its .bss slot (USA 0x805801B8) is 0x10 bytes up to the next object; no known code reads or writes
+ * the last word, and the instance's destructor (USA 0x80170350) destroys only the vector. */
 class UnkPackList_801702E4 {
   public:
     /* Reserves room for 64 entries (USA) or 128 (Japan and PAL). */

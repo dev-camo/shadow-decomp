@@ -1663,11 +1663,11 @@ config.libs = [
             # words before relocation. The five map and set destruction groups precede
             # the vector destructor and its __alloc, __data and __cap copies here. The
             # original puts those four first. That leaves 31 bodies at other offsets.
-            # USA (GUPE8P) also emits 125 extra functions (0x24B8 bytes), Japan (GUPJ8P)
-            # and PAL (GUPP8P) 124 (0x2454). Two are local std::swap instances. The rest
+            # USA (GUPE8P) also emits 135 extra functions (0x2760 bytes), Japan (GUPJ8P)
+            # and PAL (GUPP8P) 134 (0x26FC). Two are local std::swap instances. The rest
             # are weak copies, including the result node pool accessor. The .bss extent
-            # exceeds the split by 0x4AC8 in USA and 0x4A74 in Japan and PAL. The .sbss
-            # extent is 0x17C vs 0x60. Extra sections are .rodata (0x5A), .data (0x18),
+            # exceeds the split by 0x4AFC in USA and 0x4AA8 in Japan and PAL. The .sbss
+            # extent is 0x18C vs 0x60. Extra sections are .rodata (0x5A), .data (0x18),
             # .sdata (8) and .sdata2 (4). Normal builds link the original object.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
