@@ -158,7 +158,7 @@ void RainEffect::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void RainEffect::UpdateProbe() {
-    m_probe->SetPosition(&m_position);
+    m_probe->SetPosition(m_position);
     m_probe->SetRotation(m_rotation);
     m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
 }

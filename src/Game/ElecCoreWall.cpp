@@ -121,7 +121,7 @@ void ElecCoreWall::UpdateBody(float dt) {
 void ElecCoreWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     CopyFromOwner(owner);
     if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(&m_charInfo->m_position);
+        m_handle->m_probe->SetPosition(m_charInfo->m_position);
         m_handle->m_probe->SetRotation(m_charInfo->m_rotation);
         fn_8015BE64(m_handle.get());
     }

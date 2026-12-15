@@ -451,7 +451,7 @@ void ThrowBombImpl::fn_8020C194(const Fn8040Matrix34 *matrix) {
 
                         Fn8040Vector3 position = fn_800496F8(&world);
 
-                        fn_80425E4C(effect.get(), &position);
+                        fn_80425E4C(effect.get(), position);
                     }
                 }
             } else {

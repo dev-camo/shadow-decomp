@@ -79,9 +79,11 @@ void fn_800C4190(UnkWorld_80021B08 *world,
  * each region, 33 pass the shared vector lbl_805E07A0, and the constructor at 0x8032F704 builds
  * its vector inside the call (0x8032F870), right after the owner temporary. Portable C++ can pass
  * that temporary only by reference: a pointer would need a named vector, constructed before the
- * owner temporary (this compiler also accepts the address of a temporary). */
+ * owner temporary (this compiler also accepts the address of a temporary). position is a reference
+ * for the same reason: DevilDoomCtrlUnit_Bit::Appear passes the vector that fn_8040FB08 returns by
+ * value at USA (GUPE8P) 0x80325CCC to the call at 0x80325CF8 without a copy. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 *position, float radius, int flags,
+fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radius, int flags,
             int arg3, int arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
 /* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
  * arguments are not understood). */

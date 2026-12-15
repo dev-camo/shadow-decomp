@@ -338,7 +338,7 @@ void BatteryArmy::UpdateAimEffect() {
                 boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
                 effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
-                fn_80425E4C(effect.get(), &result.field_0x0);
+                fn_80425E4C(effect.get(), result.field_0x0);
             }
         } else if (!m_effect.expired()) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();

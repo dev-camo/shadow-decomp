@@ -136,10 +136,10 @@ extern "C" void fn_80425E68(Effect::System::EffectElement *effect, const Fn8040M
     fn_8040C148(&effect->m_baseTransform, &matrix);
 }
 
-extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Fn8040Vector3 *position) {
-    effect->m_baseTransform.values[0][3] = position->x;
-    effect->m_baseTransform.values[1][3] = position->y;
-    effect->m_baseTransform.values[2][3] = position->z;
+extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Fn8040Vector3 &position) {
+    effect->m_baseTransform.values[0][3] = position.x;
+    effect->m_baseTransform.values[1][3] = position.y;
+    effect->m_baseTransform.values[2][3] = position.z;
 }
 
 extern "C" void fn_80425D94(Effect::System::EffectElement *effect, const Fn8040Vector3 &rotation) {

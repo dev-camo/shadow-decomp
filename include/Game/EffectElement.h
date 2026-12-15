@@ -136,8 +136,11 @@ boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Fn8040Vector3 *
  * it tests is loaded before that call and reused as the first argument after it (0x8031FBE8-
  * 0x8031FC08). A pointer parameter needs a name for that result: a named matrix adds a copy of it
  * at each of Update's six calls (three instructions more), and a named reference to it reloads the
- * effect pointer after the call (three words differ at each call) (both measured). */
-void fn_80425E4C(Effect::System::EffectElement *effect, const Fn8040Vector3 *position);
+ * effect pointer after the call (three words differ at each call) (both measured). The const
+ * reference of fn_80425E4C is inferred the same way from DevilDoomCtrlUnit_Bit::Break: the effect
+ * pointer stays in r30 across the call at USA (GUPE8P) 0x803259D8 that returns the position by
+ * value, and fn_80425E4C takes that result in place at 0x803259E4. */
+void fn_80425E4C(Effect::System::EffectElement *effect, const Fn8040Vector3 &position);
 void fn_80425E68(Effect::System::EffectElement *effect, const Fn8040Matrix34 &matrix);
 void fn_80425D94(Effect::System::EffectElement *effect, const Fn8040Vector3 &rotation);
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803054D0 with the

@@ -145,7 +145,7 @@ void Bomb::CreateProbe(const Fn8040Vector3 *position, boost::weak_ptr<CharInfo> 
         ReleaseProbe();
     }
 
-    m_probe = fn_800C7EA8(world, &lbl_805E07A0, 0.0f, 0x100000, 0xF, 0, owner, lbl_805E07A0);
+    m_probe = fn_800C7EA8(world, lbl_805E07A0, 0.0f, 0x100000, 0xF, 0, owner, lbl_805E07A0);
     m_attack = fn_800C4374(world, m_probe);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
@@ -156,7 +156,7 @@ void Bomb::CreateProbe(const Fn8040Vector3 *position, boost::weak_ptr<CharInfo> 
                             AttackCallback(boost::bind(&Bomb::fn_801DD158, this, _1)));
     }
 
-    m_probe->SetPosition(position);
+    m_probe->SetPosition(*position);
     UpdateProbeSize();
 }
 

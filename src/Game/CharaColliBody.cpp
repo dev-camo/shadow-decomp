@@ -267,8 +267,8 @@ void CharaColliBody::SetRotation(const UnkRotation3 &rotation) {
     field_0x28 = 1;
 }
 
-void CharaColliBody::SetPosition(const Fn8040Vector3 *position) {
-    m_position = *position;
+void CharaColliBody::SetPosition(const Fn8040Vector3 &position) {
+    m_position = position;
     field_0x28 = 1;
 }
 

@@ -870,7 +870,7 @@ void PlayerCharaColliImpl::fn_80096008() {
     rot.x = angles.x;
     rot.y = angles.y;
     rot.z = 0.0f;
-    field_0x18->SetPosition(&midPos);
+    field_0x18->SetPosition(midPos);
     field_0x18->SetRotation(rot);
     radius = m_player->field_0x274;
     field_0x18->SetSize(1.1f * radius, -2, 0.0f, fn_8040CF50(delta) / 2.0f);

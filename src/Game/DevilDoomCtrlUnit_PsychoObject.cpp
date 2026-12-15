@@ -237,7 +237,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             Fn8040Vector3 position(m_devilDoomParam->m_charInfo->m_position);
             position.y = 0.5f * (m_devilDoomParam->m_params.field_0x44 +
                                  m_devilDoomParam->m_params.field_0x40);
-            fn_80425E4C(effect.get(), &position);
+            fn_80425E4C(effect.get(), position);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
         m_created = 1;
@@ -634,7 +634,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                     s_kinds[m_link.m_kind].m_breakEffect));
             boost::shared_ptr<EffectElement> effect(effectWeak.lock());
             if (effect) {
-                fn_80425E4C(effect.get(), &m_position);
+                fn_80425E4C(effect.get(), m_position);
                 effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
             }
             if (s_kinds[m_link.m_kind].m_breakSound != -1) {
@@ -695,7 +695,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         m_parameters->field_0x0.alpha = m_alpha;
     }
     if (m_probe) {
-        m_probe->SetPosition(&m_position);
+        m_probe->SetPosition(m_position);
         m_probe->SetRotation(m_rotation);
     }
     if (m_target) {

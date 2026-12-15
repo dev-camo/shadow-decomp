@@ -125,7 +125,7 @@ void SetDefenseWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     UpdateModelMatrix();
 
     if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(&m_probePosition);
+        m_handle->m_probe->SetPosition(m_probePosition);
         m_handle->m_probe->SetRotation(m_probeRotation);
         m_handle->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
         fn_8015BE64(m_handle.get());

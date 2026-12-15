@@ -86,7 +86,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
     pos.y = 0.0f;
     pos.z = 0.0f;
 #endif
-    m_colli = fn_800C7EA8(world, &pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, lbl_805E07A0);
+    m_colli = fn_800C7EA8(world, pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, lbl_805E07A0);
     m_attack = fn_800C4374(world, m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
@@ -109,7 +109,7 @@ void CannonBomb::ClearCollision() {
 
 void CannonBomb::UpdateCollision() {
     if (m_colli.get() != 0) {
-        m_colli->SetPosition(&m_motion.position);
+        m_colli->SetPosition(m_motion.position);
         m_colli->SetSize(m_maxRadius * m_timer / s_bombParams[m_kind].duration, -2, 0.0f, 0.0f);
     }
 }

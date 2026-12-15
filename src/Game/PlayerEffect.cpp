@@ -1007,7 +1007,7 @@ void Footmark::Update(float) {
         }
         if (element.get() != 0) {
             Fn8040Vector2 angles = fn_8040F664(fn_80016284(direction));
-            fn_80425E4C(element.get(), &position);
+            fn_80425E4C(element.get(), position);
             fn_80425D94(element.get(), Fn8040Vector3(angles.x, angles.y, 0.0f));
             if (m_player->fn_80073A20()) {
                 element->SetFlags(Effect::System::ELEMENT_FLAG_8);

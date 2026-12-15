@@ -85,7 +85,7 @@ UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_state = STATE_WAITING;
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(WorldSingleton::Instance(), &m_charInfo->m_position, 12.0f, 0x40000, 10, 0,
+        fn_800C7EA8(WorldSingleton::Instance(), m_charInfo->m_position, 12.0f, 0x40000, 10, 0,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
@@ -302,7 +302,7 @@ void UpDownReel::UpdateModelMatrix() {
         if (m_handle.get() != 0) {
             Fn8040Vector3 probePosition(0.0f, -8.0f, 0.0f);
             probePosition = matrix * probePosition;
-            m_handle->m_probe->SetPosition(&probePosition);
+            m_handle->m_probe->SetPosition(probePosition);
         }
 
         Fn8040Vector3 right(10.0f, -14.0f, 0.0f);

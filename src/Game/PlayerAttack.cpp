@@ -227,7 +227,7 @@ void AttackImpl::CreateCollision() {
     if (m_colli) {
         DestroyCollision();
     }
-    m_colli = fn_800C7EA8(world, &lbl_805E07A0, param.radius, 0x40000, 3, 0,
+    m_colli = fn_800C7EA8(world, lbl_805E07A0, param.radius, 0x40000, 3, 0,
                           m_player->field_0x254->fn_800AADA4(param.optionIndex), lbl_805E07A0);
     m_colli->SetField0x2C(1);
     m_attack = fn_800C4374(world, m_colli);
@@ -263,9 +263,10 @@ void AttackImpl::DestroyCollision() {
     }
 }
 
+/* position must be non-null while a collision exists (it is forwarded by reference). */
 void AttackImpl::SetCollisionPosition(const Fn8040Vector3 *position) {
     if (m_colli) {
-        m_colli->SetPosition(position);
+        m_colli->SetPosition(*position);
     }
 }
 

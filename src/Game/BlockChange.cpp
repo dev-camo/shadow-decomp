@@ -30,7 +30,7 @@ BlockChange::BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(pa
         fn_800C9CD0(m_owner, this);
     }
     ReadOwner(m_owner);
-    m_probe = fn_800C7EA8(WorldSingleton::Instance(), &m_position, m_params.radius, 0xC0100, 10,
+    m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_position, m_params.radius, 0xC0100, 10,
                           0x35, lbl_805EE698, lbl_805E07A0);
 }
 
@@ -87,7 +87,7 @@ void BlockChange::Update(float dt) {
              * 0x800ED4A0). */
             fn_800C9F14(m_owner, &m_position);
             ReadOwner(m_owner);
-            m_probe->SetPosition(&m_position);
+            m_probe->SetPosition(m_position);
             m_probe->SetSize(m_params.radius, -2, 0.0f, 0.0f);
             fn_800C9CF8(m_owner);
         }

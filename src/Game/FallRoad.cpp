@@ -123,7 +123,7 @@ void FallRoad::UpdateBody(float dt) {
 
 void FallRoad::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     ReadOwner(owner);
-    m_probe->SetPosition(&m_charInfo->m_position);
+    m_probe->SetPosition(m_charInfo->m_position);
     m_probe->SetRotation(UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f));
 
     m_position = m_charInfo->m_position;

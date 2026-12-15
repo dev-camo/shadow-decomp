@@ -244,7 +244,7 @@ void SetWatchCamera::UpdateProbe() {
         rotation.y = DegreesToRadians(m_params.angY);
         rotation.z = DegreesToRadians(m_params.angZ);
 
-        m_handle->m_probe->SetPosition(&position);
+        m_handle->m_probe->SetPosition(position);
         m_handle->m_probe->SetRotation(rotation);
         m_handle->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
     }

@@ -131,7 +131,7 @@ void FlyingObject::fn_80198BE0(float dt) {
         fn_80198DD8();
     }
     if (m_probe) {
-        m_probe->SetPosition(&m_position);
+        m_probe->SetPosition(m_position);
         m_probe->SetRotation(m_rotation);
     }
 }
