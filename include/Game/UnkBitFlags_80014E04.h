@@ -38,6 +38,9 @@ template <class T> class UnkBitFlagWord {
     /* Returns the object: the copy at 0x80014E1C leaves its address in r3, and EnemyBaseAI's
      * command handler reads the flags word through the result (0x8019E07C). */
     UnkBitFlagWord &Set(int bit);
+    /* Sets the bit at index bit when value is true and clears it otherwise (0x803375E8 in USA
+     * (GUPE8P); name inferred). */
+    void Set(int bit, bool value);
     bool Test(int bit) const;
     void Reset(int bit);
     /* Flips the bit at index bit (0x80082AE4 in USA (GUPE8P); name inferred). */
@@ -63,6 +66,14 @@ template <class T> void UnkBitFlagWord<T>::Clear() {
 template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Set(int bit) {
     m_bits |= 1U << bit;
     return *this;
+}
+
+template <class T> void UnkBitFlagWord<T>::Set(int bit, bool value) {
+    if (value) {
+        m_bits |= 1U << bit;
+    } else {
+        m_bits &= ~(1U << bit);
+    }
 }
 
 template <class T> bool UnkBitFlagWord<T>::Test(int bit) const {

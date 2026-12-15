@@ -12,7 +12,8 @@ class DesireBase;
 } // namespace Boss
 
 /* The 0xC-byte state that a desire manager owns (placeholder name; its destructor is at USA
- * (GUPE8P) 0x80337558, and its layout is not recovered here). */
+ * (GUPE8P) 0x80337558). Game/fn_803370C8.cpp defines it: the slot count, the manager's flags
+ * and the slot array. */
 class UnkDesireManagerState_80337558;
 
 /* Boss AI desire manager (placeholder name; original class name unknown). Its constructor
@@ -33,16 +34,22 @@ class UnkDesireManager_80337510 {
 CHECK_SIZEOF(UnkDesireManager_80337510, 0x4);
 
 extern "C" {
-/* Scans every slot. A slot's desire gets its virtual Update (vtable 0xC) with dt only when its
- * flag 2 is set, or when neither its flag 0 nor the state's flag 0 is set (0x80337118-0x80337170);
- * the rest of the scan runs for the desire whether or not Update was called. */
+/* Updates the desires and selects one (behaviour from its body). Every desire whose flag 2 is set,
+ * or whose flag 0 and the state's flag 0 are both clear, gets Update(dt). A desire whose value has
+ * reached 1 becomes the selection when its flag 3 is set, or when its flag 1 and the state's flag
+ * 1 are both clear; a later selection drops the earlier one's value to 0.98. The last selection
+ * gets OnSelect. Empty slots are skipped. */
 void fn_803370C8(UnkDesireManager_80337510 *manager, float dt);
+/* Sets (value true) or clears the state's flag flagIndex: 0 suspends the updates and 1 the
+ * selection of desires that do not override it. flagIndex must be in [0, 32). */
 void fn_80337300(UnkDesireManager_80337510 *manager, int flagIndex, bool value);
 /* Stores desire in slot desireIndex. The index is not checked: the slot is at 8 bytes per index
  * from the array (0x80337334-0x80337348), so desireIndex must be in [0, count) for the count given
  * to fn_8033735C. */
 void fn_80337328(UnkDesireManager_80337510 *manager, int desireIndex,
                  const boost::shared_ptr<Boss::Desire::DesireBase> &desire);
+/* Replaces the slot array with count empty slots (count must not be negative), destroying the
+ * previous slots and releasing their desires. */
 void fn_8033735C(UnkDesireManager_80337510 *manager, int count);
 }
 
