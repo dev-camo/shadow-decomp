@@ -4429,6 +4429,15 @@ Game/fn_80293AC8.cpp:
 	.sbss       start:0x805F0340 end:0x805F0348
 	.sdata2     start:0x805F8590 end:0x805F85A0
 
+Game/BossSonic.cpp:
+	.text       start:0x80293C80 end:0x8029499C
+	.ctors      start:0x804A9F68 end:0x804A9F6C
+	.rodata     start:0x804FA158 end:0x804FA380
+	.data       start:0x805525F8 end:0x805526F8
+	.sdata      start:0x805EB420 end:0x805EB470
+	.sbss       start:0x805F0348 end:0x805F0358
+	.sdata2     start:0x805F85A0 end:0x805F85B0
+
 Game/EscapePlaneRail.cpp:
 	.text       start:0x802ABA94 end:0x802ABE8C
 	.rodata     start:0x804FCE00 end:0x804FCE58

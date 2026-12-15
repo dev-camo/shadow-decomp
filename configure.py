@@ -1412,6 +1412,7 @@ config.libs = [
             # The normal link retains the original project object.
             Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BossSonic.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80049AF4.cpp", cflags=cflags_game_cpp),

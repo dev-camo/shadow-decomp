@@ -4,3 +4,10 @@ hash: 72f47bca7b72ec385a6fa30e123a96cc0fd19bab
 symbols: config/GUPJ8P/symbols.txt
 splits: config/GUPJ8P/splits.txt
 mw_comment_version: 11
+add_relocations:
+# The vtable of boost::detail::sp_counted_base_impl<BossSonic *, checked_deleter<BossSonic> > in
+# Game/BossSonic.cpp points at its RTTI record, which lies at the small-data base address
+# (_SDA_BASE_ = 0x805EBA60). Name the record as the target so the split object refers to it.
+- source: 0x80552D40
+  type: abs
+  target: "__RTTI__Q35boost6detail117sp_counted_base_impl<PQ46Player3Npc9BossSonic9BossSonic,Q25boost50checked_deleter<Q46Player3Npc9BossSonic9BossSonic>>"
