@@ -5324,6 +5324,22 @@ Game/FallRoad.cpp:
 	.sdata      start:0x805ED9F0 end:0x805EDA10
 	.sdata2     start:0x805FA2F0 end:0x805FA340
 
+Game/BreakRoad.cpp:
+	.text       start:0x8032A484 end:0x8032B314
+	.rodata     start:0x8050E070 end:0x8050E178
+	.data       start:0x8055D678 end:0x8055D748
+	.sdata      start:0x805EDA10 end:0x805EDA38
+	.sbss       start:0x805F1170 end:0x805F1180
+	.sdata2     start:0x805FA340 end:0x805FA358
+
+Game/GunBuilding.cpp:
+	.text       start:0x8032B314 end:0x8032C090
+	.rodata     start:0x8050E178 end:0x8050E280
+	.data       start:0x8055D748 end:0x8055D7B8
+	.sdata      start:0x805EDA38 end:0x805EDA60
+	.sbss       start:0x805F1180 end:0x805F1190
+	.sdata2     start:0x805FA358 end:0x805FA380
+
 Game/TailsTail.cpp:
 	.text       start:0x8032D2E0 end:0x8032D70C
 	.rodata     start:0x8050EF80 end:0x8050F0C0

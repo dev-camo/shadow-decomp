@@ -195,6 +195,7 @@ CHECK_SIZEOF(CharaColliAttack, 0x58);
 namespace Player {
 class Attack;
 }
+class UnkWorld_80021B08;
 
 extern "C" {
 /* Sets the attack callback on attack->field_0x28 (USA (GUPE8P) 0x800778DC). attack must be
@@ -204,6 +205,12 @@ void fn_800778DC(Player::Attack *attack, const AttackCallback &callback);
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback callback0,
             AttackCallback callback1, float arg4);
+/* When attack still exists, sets its field_0x55 to 1 and its field_0x3C to arg2, stores callback
+ * as its callback (field_0x1C) and returns true; otherwise returns false (behaviour inferred; the
+ * world argument is unused). */
+bool fn_800C423C(UnkWorld_80021B08 *world,
+                 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
+                 int arg2, const AttackCallback &callback);
 }
 
 #endif
