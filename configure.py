@@ -749,7 +749,7 @@ config.libs = [
                 # the original's 319) differs in 201 (105): the original copies the vertices that
                 # change layout word by word through integer registers and addresses some stores
                 # differently. The DeleteRelease RCPtr::Assign has the original 120-word size and
-                # differs only in the holder allocation line: 156 in csdRCObject.h versus native
+                # differs only in the holder allocation line: 277 in csdRCObject.h versus native
                 # 410. Reset and the holder's constructor come after RenderState::End, as in the
                 # original; the out-of-line CMemoryAlloc::AllocObject that the holder allocation
                 # emits after them is a weak copy of a function the game has at 0x8003DF84.
@@ -780,7 +780,7 @@ config.libs = [
                 # constructor differs only in passing line 141 for line 70. InitLibraryRW (139
                 # words) differs in 25 only by the .bss offsets of its function-local statics: the
                 # original has 12 more bytes before the first record. The holder's Assign (at
-                # 0x8036342C, 120 words) differs only in its holder allocation line, 156 versus
+                # 0x8036342C, 120 words) differs only in its holder allocation line, 277 versus
                 # native 410 in csdRCObject.h. Weak copies of the allocator's default slots and of
                 # the CTexList, CMemoryAlloc and RCObject vtables are also emitted here. .data
                 # differs as well: the vtables come out in a different order from the original's.
@@ -802,7 +802,7 @@ config.libs = [
                 ),
                 # The texture list over an existing RenderWare texture dictionary (file name
                 # unknown). 6 of its 7 functions match in raw instruction words; the holder's Assign
-                # (120 words) differs only in allocation line 156 versus native 410. The constructor
+                # (120 words) differs only in allocation line 277 versus native 410. The constructor
                 # and destructor of the texture array are called out of line, as in the original.
                 # The constructors of CTexListRW2, CTexListRW and CTexList and the allocator's
                 # AllocObject and FreeObject are also emitted as weak copies, as are the CTexList
@@ -817,7 +817,7 @@ config.libs = [
                 # __LINE__ passed by their allocations (one word each, two in UpdateTransform; the
                 # original's lines run from 54 to 1067 in a file far longer than this one). The
                 # holder Assign for the free and function release policies has the original
-                # 115-word size and differs only in allocation line 156 versus native 410.
+                # 115-word size and differs only in allocation line 277 versus native 410.
                 # GetTranslation and GetScale (49 words, the original's 45) copy their result
                 # through the float registers where the original uses the integer ones. The .rodata
                 # holds the same four strings in a different order (the original has the holder's
@@ -1235,7 +1235,7 @@ config.libs = [
             # The CMotionPalette constructor and Rebuild differ in one word each, the __LINE__
             # of their allocations (the original passes 55 and 100). The holder Assign for the
             # function release policy has the original 115-word size and differs only in
-            # allocation line 156 versus native 410. GetPattern retains seven positional setup/load
+            # allocation line 277 versus native 410. GetPattern retains seven positional setup/load
             # scheduling differences, including an equivalent palette-pointer base register.
             # The holder's SetRelease matches but comes last in the unit, where the original
             # has it right after the holder constructor for the function policy (see csdRCObject.h).
@@ -1391,7 +1391,8 @@ config.libs = [
             # Scene, SceneList, CTexList, CNode, SceneCallback and UnkNodePayload references.
             # The pointer association and CBase inheritance remain inferred as in csdRCObject.h;
             # these emitted names do not identify the unnamed native tables. Holder allocations
-            # pass line 156, including the explicit DeleteRelease Reset overload.
+            # pass line 277 (295 without a release policy), including the explicit DeleteRelease
+            # Reset overload.
             # Inline reference-copy constructors and assignment operators call the inferred
             # counted-reference helpers directly. Their weak copies have the original bodies and
             # call targets; the combined source link retains the original external definitions.
