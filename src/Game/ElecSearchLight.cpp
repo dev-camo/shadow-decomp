@@ -397,7 +397,12 @@ void ElecSearchLight::Search() {
         return;
     }
 
-    float radius = 25.0f * (1.0f - fraction) + 50.0f * fraction;
+    /* Matching workaround: MWCC folds const radii into the expression. That swaps the
+     * registers for 25 and 1 - fraction, and reverses the operands of the multiply by 50.
+     * Revisit if the original interpolation code is found. */
+    float startRadius = 25.0f;
+    float endRadius = 50.0f;
+    float radius = (1.0f - fraction) * startRadius + fraction * endRadius;
 
     if (distanceSquared < radius * radius) {
         m_target = nearest;

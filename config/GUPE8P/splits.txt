@@ -2121,9 +2121,9 @@ Game/ElecBar.cpp:
 Game/ElecSearchLight.cpp:
 	.text       start:0x80153478 end:0x80156314
 	.ctors      start:0x804A9D74 end:0x804A9D78
-	.rodata     start:0x804C1C30 end:0x804C1EEC
-	.data       start:0x8052A7A0 end:0x8052A98C
-	.sdata      start:0x805E6468 end:0x805E64C4
+	.rodata     start:0x804C1C30 end:0x804C1F10
+	.data       start:0x8052A7A0 end:0x8052A9E0
+	.sdata      start:0x805E6468 end:0x805E64D8
 	.sbss       start:0x805EF140 end:0x805EF180
 	.sdata2     start:0x805F48B0 end:0x805F4960
 
@@ -2143,9 +2143,9 @@ Game/UnkOwnerSet_80260E48.cpp:
 Game/ElecSecurityCode.cpp:
 	.text       start:0x80156314 end:0x80157BB0
 	.ctors      start:0x804A9D78 end:0x804A9D7C
-	.rodata     start:0x804C1EEC end:0x804C20B0
-	.data       start:0x8052A98C end:0x8052AA78
-	.sdata      start:0x805E64C4 end:0x805E6500
+	.rodata     start:0x804C1F10 end:0x804C20B0
+	.data       start:0x8052A9E0 end:0x8052AA78
+	.sdata      start:0x805E64D8 end:0x805E6500
 	.sbss       start:0x805EF180 end:0x805EF198
 	.sdata2     start:0x805F4960 end:0x805F49A8
 

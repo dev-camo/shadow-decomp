@@ -2105,16 +2105,7 @@ config.libs = [
             # .rodata+0x230 in the original and .rodata+0x208 here) and the .rodata addends of four
             # data relocations (the descriptor name, two RTTI names and s_name).
             Object(NonMatching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
-            # 84 of the 85 functions have identical instructions and relocations once the weak and
-            # local copies are set aside. The data matches by contents in an object-relative
-            # comparison that sets those copies and the alignment aside. As raw relocatable
-            # sections the compiled object's .data, .rodata and .sdata are 0x204, 0x3E4 and 0x9C
-            # bytes against the original object's 0x1EC, 0x2BC and 0x5C in all three regions; no
-            # link with the compiled object was made, so what a link would keep is not measured.
-            # Search (0x801540F0) differs in 3 words (f2 and f3 swapped for 1 - fraction and 25, and
-            # the operand order of one fmuls). The compiled .sdata2 is writable (WA) where the
-            # original's is allocatable only (A).
-            Object(NonMatching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
             # Compared as relocatable objects, with the weak and local copies the linker discards
             # removed and the local names and the data section alias (@2 against ...data.0)
             # resolved, 36 of the 37 functions have identical instructions and relocations. In a
@@ -2129,16 +2120,10 @@ config.libs = [
             # both codes a split creates, the original calls operator new before the fn_8040CDA8
             # and fn_8040CDD0/fn_8040CD74 calls that build the position (they are part of the
             # argument evaluation), where this build calls it after them (4 words placed after the
-            # 8-word block instead of before it). Compared by contents with the absent copies set
-            # aside, every data object matches except a 0x54-byte block at the start of the
-            # original .data (the RTTI base lists of Player::PlayerCommand and of an unnamed class
-            # derived from it, then 13 zero words) and the CharCommand and Player::PlayerCommand
-            # RTTI records and names it refers to (.sdata 0x14 bytes, .rodata 0x24 bytes): no code
-            # in this file uses commands, and the declarations that emitted them are not
-            # identified. The literal "ElecSecurityCode" that the constructor passes to
-            # fn_8015CB88 (0x80157518/0x80157520) is in another place in .rodata: the original has
-            # it directly after s_targetHeights, before the bind_t type name and "Memory allocation
-            # failure", and this build emits it after those two strings, directly before
+            # 8-word block instead of before it). The literal "ElecSecurityCode" that the
+            # constructor passes to fn_8015CB88 (0x80157518/0x80157520) is in another place in
+            # .rodata. The original has it directly after s_targetHeights, before the bind_t type
+            # name and "Memory allocation failure". This build puts it after them, just before
             # "SECURITY.BIN", so the 0xF8 bytes between s_targetHeights and "SECURITY.BIN" hold the
             # same three strings in another order. Set aside: the TNumEdit subclasses' RTTI records
             # and names, the weak vtables of std::exception, boost::bad_weak_ptr and sp_counted_base
