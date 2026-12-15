@@ -70,9 +70,6 @@ Phase::phaseImpl::~phaseImpl() {
 }
 #pragma auto_inline reset
 
-/* Not matching: in the language check, the original loads m_language into r4 and the global's
- * language into r0, which it compares and stores; this build uses r0 and r3. Those four words
- * differ, the same in all three regions; every other function of the unit matches. */
 int Phase::phaseImpl::UnkSlot1() {
     if (m_check != 0) {
         switch (m_state) {
@@ -86,12 +83,18 @@ int Phase::phaseImpl::UnkSlot1() {
                 }
                 m_state = 1;
                 fn_80173878(1.0f, 1, 1);
-            } else if (m_language != lbl_8057D6A0.field_0x58.field_0x0) {
-                m_language = lbl_8057D6A0.field_0x58.field_0x0;
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEF78();
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEFB4();
+            } else {
+                /* Matching workaround: keeping the previous language index in an int
+                 * puts it in r4 and the new index in r0. Direct comparison and an s32
+                 * local use r0 and r3 instead. Recheck with the original language API. */
+                const int previousLanguage = m_language;
+                if (previousLanguage != lbl_8057D6A0.field_0x58.field_0x0) {
+                    m_language = lbl_8057D6A0.field_0x58.field_0x0;
+                    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
+                        ->fn_802BEF78();
+                    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
+                        ->fn_802BEFB4();
+                }
             }
             break;
 
