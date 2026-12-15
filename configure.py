@@ -2224,6 +2224,7 @@ config.libs = [
             # bytes of padding each. MWCC marks .sdata2 writable.
             Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleCharaColliMove.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_803357B0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             # 8 of the 9 functions are identical in every word and relocation target. ProcessHits
             # has 136 words against the original's 138; by position 67 of the 136 common words

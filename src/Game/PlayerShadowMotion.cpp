@@ -122,21 +122,21 @@ static const UnkMotionState_804B38A4 lbl_804B38A4[48] = {
 
 /* The node callbacks that fn_800B44B4 registers with the motion control; they are defined below in
  * reverse address order. */
-static void fn_800B1F8C(MotionNodeCallbackData *data);
-static void fn_800B1F68(MotionNodeCallbackData *data);
-static void fn_800B1F44(MotionNodeCallbackData *data);
-static void fn_800B1B1C(MotionNodeCallbackData *data);
-static void fn_800B1F20(MotionNodeCallbackData *data);
-static void fn_800B1EFC(MotionNodeCallbackData *data);
-static void fn_800B1ED8(MotionNodeCallbackData *data);
-static void fn_800B1838(MotionNodeCallbackData *data);
-static void fn_800B1808(MotionNodeCallbackData *data);
-static void fn_800B1798(MotionNodeCallbackData *data);
-static void fn_800B1760(MotionNodeCallbackData *data);
-static void fn_800B1728(MotionNodeCallbackData *data);
-static void fn_800B16B8(MotionNodeCallbackData *data);
-static void fn_800B1680(MotionNodeCallbackData *data);
-static void fn_800B1648(MotionNodeCallbackData *data);
+static void fn_800B1F8C(_stMtnCallbackParam *data);
+static void fn_800B1F68(_stMtnCallbackParam *data);
+static void fn_800B1F44(_stMtnCallbackParam *data);
+static void fn_800B1B1C(_stMtnCallbackParam *data);
+static void fn_800B1F20(_stMtnCallbackParam *data);
+static void fn_800B1EFC(_stMtnCallbackParam *data);
+static void fn_800B1ED8(_stMtnCallbackParam *data);
+static void fn_800B1838(_stMtnCallbackParam *data);
+static void fn_800B1808(_stMtnCallbackParam *data);
+static void fn_800B1798(_stMtnCallbackParam *data);
+static void fn_800B1760(_stMtnCallbackParam *data);
+static void fn_800B1728(_stMtnCallbackParam *data);
+static void fn_800B16B8(_stMtnCallbackParam *data);
+static void fn_800B1680(_stMtnCallbackParam *data);
+static void fn_800B1648(_stMtnCallbackParam *data);
 
 ShadowMotion::ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                            const UnkMotionResources_800B0D3C &resources)
@@ -1228,7 +1228,7 @@ extern "C" void fn_800B2784(UnkIKCallback_800B12C0 *callback, IKEventArgs &args)
  * target. Not matching: the original calls the owner pointer's operator-> out of line for the two
  * fn_8040BAC4 calls on the owner's field_0x198 (8 bytes longer), and its matrices take other stack
  * slots. */
-static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
+static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[index];
     if (record.field_0xD0 == 0.0f) {
@@ -1293,7 +1293,7 @@ static void fn_800B23B0(MotionNodeCallbackData *data, int index) {
 }
 
 /* The node callback of the middle joints of the IK chains (behaviour inferred; see fn_800B23B0). */
-static void fn_800B21A8(MotionNodeCallbackData *data, int index) {
+static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[index];
     if (record.field_0xD0 == 0.0f) {
@@ -1329,7 +1329,7 @@ static void fn_800B21A8(MotionNodeCallbackData *data, int index) {
 }
 
 /* The node callback of the end joints of the IK chains (behaviour inferred; see fn_800B23B0). */
-static void fn_800B1FB0(MotionNodeCallbackData *data, int index) {
+static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[index];
     if (record.field_0xD0 == 0.0f) {
@@ -1363,27 +1363,27 @@ static void fn_800B1FB0(MotionNodeCallbackData *data, int index) {
 }
 
 /* The node callbacks of the two IK chains (nodes 0x15-0x17 and 0x19-0x1B). */
-static void fn_800B1F8C(MotionNodeCallbackData *data) {
+static void fn_800B1F8C(_stMtnCallbackParam *data) {
     fn_800B23B0(data, 1);
 }
 
-static void fn_800B1F68(MotionNodeCallbackData *data) {
+static void fn_800B1F68(_stMtnCallbackParam *data) {
     fn_800B21A8(data, 1);
 }
 
-static void fn_800B1F44(MotionNodeCallbackData *data) {
+static void fn_800B1F44(_stMtnCallbackParam *data) {
     fn_800B1FB0(data, 1);
 }
 
-static void fn_800B1F20(MotionNodeCallbackData *data) {
+static void fn_800B1F20(_stMtnCallbackParam *data) {
     fn_800B23B0(data, 0);
 }
 
-static void fn_800B1EFC(MotionNodeCallbackData *data) {
+static void fn_800B1EFC(_stMtnCallbackParam *data) {
     fn_800B21A8(data, 0);
 }
 
-static void fn_800B1ED8(MotionNodeCallbackData *data) {
+static void fn_800B1ED8(_stMtnCallbackParam *data) {
     fn_800B1FB0(data, 0);
 }
 
@@ -1413,7 +1413,7 @@ static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, floa
 
 /* The node callback of node 0x1C (behaviour inferred): turns the node towards the owner's target
  * by the weight of IK target 1 when status bit 0x1F is set. */
-static void fn_800B1B1C(MotionNodeCallbackData *data) {
+static void fn_800B1B1C(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (fn_8006CD78(motion->m_owner->field_0xA8.field_0x0, 0x1F)) {
         Fn8040Matrix34 matrix;
@@ -1446,7 +1446,7 @@ static void fn_800B1B1C(MotionNodeCallbackData *data) {
 /* The node callback of node 0x18 (behaviour inferred): while status bit 0x1E is set and the owner
  * holds an object, turns the node towards the owner's facing by the weight of IK target 0 and
  * passes the node's frame to the held object's grab position handler. */
-static void fn_800B1838(MotionNodeCallbackData *data) {
+static void fn_800B1838(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (!fn_8006CD78(motion->m_owner->field_0xA8.field_0x0, 0x1E)) {
         return;
@@ -1490,7 +1490,7 @@ static void fn_800B1838(MotionNodeCallbackData *data) {
 }
 
 /* The node callback of node 0x1E: turns the node by the rotation at 0x47C (fn_800B1308). */
-static void fn_800B1808(MotionNodeCallbackData *data) {
+static void fn_800B1808(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     motion->field_0x47C.fn_800B1308(data, motion->field_0x478);
 }
@@ -1498,7 +1498,7 @@ static void fn_800B1808(MotionNodeCallbackData *data) {
 /* The node callbacks of nodes 0x29-0x2B and 0x2D-0x2F (behaviour inferred): while IK target 2 or 3
  * is set, they store its joint matrices in the nodes, the first after solving the two-joint chain
  * towards the target matrix. */
-static void fn_800B1798(MotionNodeCallbackData *data) {
+static void fn_800B1798(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[2];
     if (record.field_0xCC) {
@@ -1508,21 +1508,21 @@ static void fn_800B1798(MotionNodeCallbackData *data) {
     }
 }
 
-static void fn_800B1760(MotionNodeCallbackData *data) {
+static void fn_800B1760(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[2].field_0xCC) {
         fn_800163F4(data->matrix, &motion->field_0x490[2].field_0x0[1]);
     }
 }
 
-static void fn_800B1728(MotionNodeCallbackData *data) {
+static void fn_800B1728(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[2].field_0xCC) {
         fn_800163F4(data->matrix, &motion->field_0x490[2].field_0x90);
     }
 }
 
-static void fn_800B16B8(MotionNodeCallbackData *data) {
+static void fn_800B16B8(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[3];
     if (record.field_0xCC) {
@@ -1532,14 +1532,14 @@ static void fn_800B16B8(MotionNodeCallbackData *data) {
     }
 }
 
-static void fn_800B1680(MotionNodeCallbackData *data) {
+static void fn_800B1680(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[3].field_0xCC) {
         fn_800163F4(data->matrix, &motion->field_0x490[3].field_0x0[1]);
     }
 }
 
-static void fn_800B1648(MotionNodeCallbackData *data) {
+static void fn_800B1648(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[3].field_0xCC) {
         fn_800163F4(data->matrix, &motion->field_0x490[3].field_0x90);
@@ -1554,7 +1554,7 @@ UnkRotation_800B1618::UnkRotation_800B1618() {
  * flags is set and the target object reports one (slot 2), and back towards the rest pose
  * otherwise, at most by a rate per second (behaviour inferred). Not matching: the original places
  * its locals in other stack slots. */
-void UnkRotation_800B1618::fn_800B1308(MotionNodeCallbackData *data, float dt) {
+void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Fn8040Vector2 angles(0.0f, 0.0f);
     Fn8040Matrix34 matrix;

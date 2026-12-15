@@ -179,6 +179,10 @@ u32 fn_803357B0(const u32 *value);
  * fn_8011BE9C returns: the number of keys held (behaviour from its body; the parameter is unused, and
  * TGiRingChallenge passes the manager's field_0x724). */
 u32 fn_803357B8(const u32 *value);
+/* Stores the word at 0x90 of the global at 0x8057D6A0 in *value, then calls fn_8011BE14 when the
+ * byte at 0xB1 of that global is set (behaviour from its body; its caller at USA (GUPE8P)
+ * 0x80178C8C is not decompiled yet). */
+void fn_80335808(u32 *value);
 /* Returns the word that value points to (behaviour from its body). The SAVEPOINT gadget passes
  * the word at 0x28 of entry 0 of the table at 0x728. */
 s32 fn_8016F280(const s32 *value);
