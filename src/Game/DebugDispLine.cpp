@@ -39,7 +39,7 @@ void DebugDispLine::Render(const UnkSegment_80020A20 &segment, const UnkDebugCol
     fn_804875B0(frame, &position, rwCOMBINEREPLACE);
     float pitch;
     float yaw;
-    fn_8003B9E8(&direction, &pitch, &yaw);
+    fn_8003B9E8(direction, &pitch, &yaw);
     fn_800E9CEC(frame, rwCOMBINEPRECONCAT, yaw);
     fn_800E9C64(frame, rwCOMBINEPRECONCAT, pitch);
     fn_8048764C(frame, &scale, rwCOMBINEPRECONCAT);

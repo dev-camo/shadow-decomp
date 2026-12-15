@@ -358,7 +358,7 @@ void Chao::UpdateMovement(float dt) {
             Fn8040Vector3 heading = direction - m_data->m_position;
             heading.y = 0.0f;
             fn_8040CE74(&heading);
-            fn_8003B9E8(&heading, &m_charInfo->m_rotation.x, &m_charInfo->m_rotation.y);
+            fn_8003B9E8(heading, &m_charInfo->m_rotation.x, &m_charInfo->m_rotation.y);
             m_data->m_position = direction;
 
             boost::shared_ptr<_stMtnPlayWork> control =

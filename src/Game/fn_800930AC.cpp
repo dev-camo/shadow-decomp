@@ -115,7 +115,7 @@ void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player,
     Fn8040Vector3 localDir = fn_8040B67C(fn_8040BEF8(&player->field_0x1E4), direction);
     float pitch;
     float yaw;
-    fn_8003B9E8(&localDir, &pitch, &yaw);
+    fn_8003B9E8(localDir, &pitch, &yaw);
     float offset = 180.0f * (lbl_805FAD38 / 180.0f);
     yaw += offset;
     if (rate > 1.0f) {
