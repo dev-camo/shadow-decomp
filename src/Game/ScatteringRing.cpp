@@ -229,9 +229,9 @@ float ScatteringRing::GetGroundHeight(const Fn8040Vector3 &position) {
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
 
     if (hits != 0) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it.node != hits->fn_8001EDEC();
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027398(&it)) {
-            CollisionResult *node = it.node;
+            CollisionResult *node = *it;
 
             if (node != 0 && node->field_0xC != 0 && node->hit != 0) {
                 Fn8040Vector3 point(*fn_8001E9BC(node->hit));

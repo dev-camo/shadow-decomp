@@ -107,7 +107,7 @@ void TornadoCollision::ProcessHits(float) {
 
         if (hits != 0) {
             for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
-                 iterator.node != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
                 boost::shared_ptr<CharInfo> charInfo =
                     fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&iterator.node->target))
                         .lock();

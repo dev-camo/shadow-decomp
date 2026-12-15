@@ -79,7 +79,7 @@ extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hi
     boost::weak_ptr<CharaColliBase> collider;
     boost::weak_ptr<CharInfo> ownerRef;
 
-    for (; iterator.node != hits->fn_8001EDEC(); fn_80027398(&iterator)) {
+    for (; iterator != hits->fn_8001EDEC(); fn_80027398(&iterator)) {
         collider = fn_800587A0(&iterator.node->target);
         if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
             ownerRef = fn_800C4568(WorldSingleton::Instance(), probe);

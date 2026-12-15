@@ -84,7 +84,7 @@
 #include "Game/UnkString_8004F888.h"
 #include "Game/UnkSwitchCounter_801660A0.h"
 #include "Game/UnkVertexFormats_800144C8.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultPool.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WaitInitialize.h"
 #include "Game/fn_8003A840.h"

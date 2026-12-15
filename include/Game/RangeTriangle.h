@@ -2,6 +2,7 @@
 #define GAME_RANGETRIANGLE_H
 
 #include "Game/RangeBase.h"
+#include "Game/UnkFileManager_800371D8.h"
 #include "Game/Singleton.h"
 #include "Game/UnkPool_8001FD6C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -21,7 +22,7 @@ namespace Range {
 
 /* RangeTriangle (class name from RTTI, with RangeBase as its base): the range that a hit on a
  * world triangle creates (Game/fn_8001E858.cpp's line query). Defined in RangeTriangle.cpp (USA
- * (GUPE8P) 0x80035D84-0x800361D8) except operator new, which is in Game/fn_8001E858.cpp; the
+ * (GUPE8P) 0x80035D84-0x800361D8) except the inline allocator kept in fn_8001E858.cpp. The
  * virtual functions are declared in the order of the vtable at 0x8051CD6C, with RangeBase's
  * placeholder names. The triangle has no position or rotation of its own and tests nothing: the
  * slots return the zero vector or rotation, false, or do nothing. */
@@ -89,4 +90,26 @@ typedef Sonicteam::System::Singleton<
     Sonicteam::System::CreateStatic<UnkPool_8001FD6C<SonicteamUSA::System::Range::RangeTriangle> > >
     RangeTrianglePool;
 
+namespace SonicteamUSA {
+namespace System {
+namespace Range {
+inline void *RangeTriangle::operator new(unsigned long size) {
+    RangeTriangle *block = 0;
+    RangeTrianglePool::Instance()->Take(&block);
+    if (block != 0) {
+        block->m_poolHeap = false;
+    } else {
+        block = static_cast<RangeTriangle *>(fn_80049B90(size, 2));
+        if (block != 0) {
+            block->m_poolHeap = true;
+        }
+    }
+    block->m_poolNext = 0;
+    block->m_poolPrev = 0;
+    return block;
+}
+
+} // namespace Range
+} // namespace System
+} // namespace SonicteamUSA
 #endif

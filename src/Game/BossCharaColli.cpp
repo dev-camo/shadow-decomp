@@ -158,7 +158,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             Fn8040Vector3 push(lbl_805E07A0);
             UnkProbeIterator_80027374 iterator;
 
-            for (iterator = hits->fn_8001EE04(); iterator.node != hits->fn_8001EDEC();
+            for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
                  fn_80027374(&iterator, 0)) {
                 hit = iterator.node->hit;
                 if (hit != 0) {

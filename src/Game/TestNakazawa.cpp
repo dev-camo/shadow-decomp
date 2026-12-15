@@ -80,8 +80,8 @@ void TestNakazawa::Update(float dt) {
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
 
-            while (iterator.node != hits->fn_8001EDEC()) {
-                CollisionResult *node = iterator.node;
+            while (iterator != hits->fn_8001EDEC()) {
+                CollisionResult *node = *iterator;
 
                 if (node != 0) {
                     boost::shared_ptr<CharaColliBase> target = fn_800587A0(&node->target).lock();

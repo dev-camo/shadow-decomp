@@ -29,7 +29,7 @@ unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vec
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, flags, arg, fn_801A61D0, 0);
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it.node != hits->fn_8001EDEC();
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027398(&it)) {
             hit = it.node->hit;
             if (hit != 0 && fn_8001E9F0(hit) != 3) {
@@ -65,7 +65,7 @@ void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
     CollisionResultList *hits = fn_80021CA4(world, &m_sphere, 1, 0, 0, 0, 0);
     if (hits != 0) {
         fn_8001E9F8(hits);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it.node != hits->fn_8001EDEC();
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027398(&it)) {
             UnkProbeHit_8001E9BC *hit = it.node->hit;
             if (hit != 0) {

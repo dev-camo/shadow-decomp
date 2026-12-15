@@ -1,7 +1,7 @@
 /* Collision lists, their nodes and the hits they own (USA (GUPE8P) 0x80026430 to
  * 0x800273E4, end excluded). The filename and helper names are inferred. MWCC emits
  * the definitions in reverse order with deferred inlining. */
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultPool.h"
 
 #include "Game/UnkFileManager_800371D8.h"
 #ifndef SHADOW_MATCHING
@@ -211,7 +211,7 @@ void CollisionResultList::fn_80026BF4(CollisionResult *node) {
             break;
         }
     }
-    if (it.node == fn_8001EDEC()) {
+    if (it == fn_8001EDEC()) {
         InsertBefore(this, it.node, node);
     } else {
         /* Start at the displaced node. Advance before deleting so the next link
@@ -260,7 +260,7 @@ void CollisionResultList::fn_80026B20(const UnkProbeIterator_80027374 &it, Colli
 }
 
 void CollisionResultList::fn_80026AAC(const UnkProbeIterator_80027374 &iterator) {
-    CollisionResult *node = iterator.node;
+    CollisionResult *node = *iterator;
     if (node != 0) {
         if (node->prev == 0) {
             first = node->next;
