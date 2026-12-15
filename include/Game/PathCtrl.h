@@ -30,12 +30,25 @@ struct UnkPathData_80016718 {
 };
 
 /* SonicteamUSA::System::JointPathData (class name from RTTI in PlayerPath.cpp): element of the
- * branch list passed to the branch callback. */
+ * branch list passed to the branch callback. Layout from the code in USA (GUPE8P), Japan (GUPJ8P)
+ * and PAL (GUPP8P), whose addresses agree: the constructor at 0x800192D0 clears the three floats,
+ * constructs the weak pointer at 0xC and clears the bytes at 0x14 and 0x15; the assignment at
+ * 0x800179BC copies the floats, assigns the weak pointer and copies the two bytes. fn_80018F1C
+ * assigns the weak pointer to a temporary PathCtrl's m_data (0x80018F48), and the flags query at
+ * 0x80019320 locks it and reads the first word, as PathCtrl::GetFlags does. The list insertion
+ * helper at 0x8001AE40 stores the low bytes of its third and fourth arguments (r5, r6);
+ * fn_80018F1C reads the first to choose the endpoint and direction, and fn_8001C5D8 compares the
+ * second with its flag. Their meanings are not established, so they stay u8. The element
+ * destructor (0x800187E8) releases the weak pointer through its destructor at 0x80017404. */
 struct JointPathData {
     /* 0x00 */ UnkRotation3 rot;
-    /* 0x0C */ u8 field_0xC[0x18 - 0xC];
+    /* 0x0C */ boost::weak_ptr<UnkPathData_80016718> m_data;
+    /* 0x14 */ u8 field_0x14;
+    /* 0x15 */ u8 field_0x15;
 };
 CHECK_SIZEOF(JointPathData, 0x18);
+CHECK_OFFSETOF(JointPathData, m_data, 0xC);
+CHECK_OFFSETOF(JointPathData, field_0x14, 0x14);
 
 /* SonicteamUSA::System::BranchCallBackParam (class name from RTTI in PlayerPath.cpp). */
 struct BranchCallBackParam {
