@@ -6,6 +6,7 @@
 #include "Game/fn_80039920.h"
 #include "rw/rwcore.h"
 #include <cstddef>
+#include <cstdint>
 
 /* Opaque white (name inferred from its value): the static initializer constructs it, and no code
  * reads it. */
@@ -25,12 +26,15 @@ extern "C" void fn_80039920(const UnkSegment_80020A20 &segment,
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                     reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(TRUE)));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
     RwRGBA rgba = ToRwRGBA(color);
@@ -49,16 +53,26 @@ extern "C" void fn_80039920(const UnkSegment_80020A20 &segment,
         fn_8049A90C();
     }
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
 }
 
 extern "C" void fn_800396D0(const RwRect *rect, const RwRGBA *color, RwRaster *raster) {
     RwBool vertexAlpha;
+    //! @bug The device's render state getter has no case for rwRENDERSTATEVERTEXALPHAENABLE, so
+    //! it returns FALSE without writing vertexAlpha, and the last call passes an unset stack word.
+    //! The device's setter has no case for that state either and ignores it.
+    /* Matching workaround: the original leaves vertexAlpha unset (USA (GUPE8P) 0x800398FC).
+     * Builds without SHADOW_MATCHING set it to FALSE. Revisit if another device handles the
+     * state. */
+#ifndef SHADOW_MATCHING
+    vertexAlpha = FALSE;
+#endif
     RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlpha);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(TRUE)));
 
     RwReal nearZ = RwIm2DGetNearScreenZ();
     s_rectVertices[0].x = rect->x;
@@ -88,5 +102,6 @@ extern "C" void fn_800396D0(const RwRect *rect, const RwRGBA *color, RwRaster *r
     }
 
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, s_rectVertices, 4);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
 }
