@@ -18,6 +18,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
+#include "Game/EggLastMechAIState.h"
 #include "Game/EggLastMechCamera.h"
 #include "Game/BossForceClear.h"
 #include "Game/CharCommand.h"
@@ -53,7 +54,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 namespace EggLastMech {
 
 /* For the reactions of field_0xEC: the bits of field_0x110 that decide between a reaction state
- * and fn_803123E8's state (-1: always the reaction state), and the message ids that fn_802FD384
+ * and the EventStart state (-1: always the reaction state), and the message ids that fn_802FD384
  * plays. */
 static const int s_reactionBits[8] = {6, 6, 4, 4, 3, 5, 7, -1};
 static const int s_reactionMessages[8] = {4, 5, 6, 7, 8, 9, 10, -1};
@@ -71,8 +72,8 @@ boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
 EggLastMech::EggLastMech(Task *task)
     : EnemyCharInfo(0xAD), m_stateMachine(0), field_0xEC(0), field_0xF0(0), m_camera(0),
       field_0xF8(0), field_0xFC(0), m_task(task) {
-    field_0x118 = 0.0f;
-    field_0x11C = 0.0f;
+    m_timer.m_time = 0.0f;
+    m_timer.m_duration = 0.0f;
     field_0xAC = 700.0f;
     field_0xB4 = 2.0f;
     m_health = 150.0f;
@@ -126,9 +127,9 @@ void EggLastMech::Init(UnkGadgetOwner_800C9CD0 *owner) {
     m_target->SetFlags(1);
 
     m_stateMachine = new UnkStateMachine_802FD008(this);
-    m_stateMachine->m_current = fn_803124BC();
-    m_stateMachine->m_previous = fn_803124BC();
-    m_stateMachine->fn_802FD008(fn_80311C5C(), 0);
+    m_stateMachine->m_current = AIState::Nop::Instance();
+    m_stateMachine->m_previous = AIState::Nop::Instance();
+    m_stateMachine->fn_802FD008(AIState::Start::Instance(), 0);
 
     m_camera = new EggLastMechCamera(this);
     field_0xEC = new Unk803142C0(this);
@@ -140,7 +141,7 @@ void EggLastMech::Init(UnkGadgetOwner_800C9CD0 *owner) {
 
 /* When field_0xEC's reaction index (its field_0x4) is 0 or more: passes the reaction's message
  * to fn_802FAB88 (fn_802FDAC8), then enters the reaction state (fn_802FCEDC) when the reaction's
- * bit is -1 or set in field_0x110, and otherwise fn_803123E8's state with the bit as the
+ * bit is -1 or set in field_0x110, and otherwise the EventStart state with the bit as the
  * argument. */
 void EggLastMech::fn_802FD384() {
     int index = field_0xEC->field_0x4;
@@ -150,14 +151,14 @@ void EggLastMech::fn_802FD384() {
         if (bit == -1 || field_0x110.Test(bit)) {
             fn_802FCEDC(index);
         } else {
-            fn_802FCFE4(fn_803123E8(), bit);
+            fn_802FCFE4(AIState::EventStart::Instance(), bit);
         }
     }
 }
 
 /* Unless bit 2 of field_0x110 is set, once the health is <= 0: sets bit 0 of field_0xC4, calls
  * field_0xEC's fn_80313C10 and field_0xFC's fn_80336DF4 with 5 (when there is one) and changes to
- * fn_8031017C's state. */
+ * the End state. */
 void EggLastMech::fn_802FD2F8() {
     if (!field_0x110.Test(2) && m_health <= 0.0f) {
         field_0xC4.Set(0);
@@ -165,7 +166,7 @@ void EggLastMech::fn_802FD2F8() {
         if (field_0xFC != 0) {
             field_0xFC->fn_80336DF4(5);
         }
-        fn_802FCFE4(fn_8031017C(), 0);
+        fn_802FCFE4(AIState::End::Instance(), 0);
     }
 }
 
@@ -173,7 +174,7 @@ void EggLastMech::Update(float dt) {
     if (fn_802DFA00()) {
         m_health = 0.0f;
     }
-    field_0x118 -= fn_8019FFE0();
+    m_timer.m_time -= fn_8019FFE0();
     /* Compared in the assignment: as a separate statement the field is loaded again for the test
      * (one more instruction than the original). */
     if ((field_0x114 -= dt) < 0.0f) {
@@ -226,7 +227,7 @@ void EggLastMech::Update(float dt) {
     fn_80356400(position, Fn8040Vector3(0.0f, 1.0f, 0.0f), 25.0f);
 }
 
-void UnkStateMachine_802FD008::fn_802FD008(EggLastMechAIStateBase *state, int arg) {
+void UnkStateMachine_802FD008::fn_802FD008(EggLastMechAIStateBase *state, std::intptr_t arg) {
     if (m_lock == 0 || m_updating) {
         if (m_current != 0) {
             m_previous = m_current;
@@ -237,7 +238,7 @@ void UnkStateMachine_802FD008::fn_802FD008(EggLastMechAIStateBase *state, int ar
     }
 }
 
-void EggLastMech::fn_802FCFE4(EggLastMechAIStateBase *state, int arg) {
+void EggLastMech::fn_802FCFE4(EggLastMechAIStateBase *state, std::intptr_t arg) {
     m_stateMachine->fn_802FD008(state, arg);
 }
 
@@ -249,37 +250,37 @@ void EggLastMech::fn_802FCFBC() {
     m_stateMachine->m_lock--;
 }
 
-/* For kind 0 to 7, changes to fn_80311060's state with the reaction state of that kind as the
+/* For kind 0 to 7, changes to the Brake state with the reaction state of that kind as the
  * argument (the argument is an int, so the pointer is converted); for any other kind, changes to
- * fn_80311AE4's state with 0. */
+ * the Idle state with 0. */
 void EggLastMech::fn_802FCEDC(int kind) {
     EggLastMechAIStateBase *state = 0;
     switch (kind) {
     case 0:
     case 1:
-        state = fn_80310EA0();
+        state = AIState::FeverMissile::Instance();
         break;
     case 2:
     case 3:
-        state = fn_80310C9C();
+        state = AIState::FeverBomb::Instance();
         break;
     case 4:
-        state = fn_803107FC();
+        state = AIState::FeverPawn::Instance();
         break;
     case 5:
-        state = fn_8031062C();
+        state = AIState::FeverShadow::Instance();
         break;
     case 6:
-        state = fn_803104C0();
+        state = AIState::FeverRing::Instance();
         break;
     case 7:
-        state = fn_80310314();
+        state = AIState::BreakTime::Instance();
         break;
     }
     if (state != 0) {
-        fn_802FCFE4(fn_80311060(), reinterpret_cast<int>(state));
+        fn_802FCFE4(AIState::Brake::Instance(), reinterpret_cast<std::intptr_t>(state));
     } else {
-        fn_802FCFE4(fn_80311AE4(), 0);
+        fn_802FCFE4(AIState::Idle::Instance(), 0);
     }
 }
 
@@ -427,7 +428,7 @@ void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
 /* Subtracts param.field_0x50 from the health and sets it to 0 when the result is below 0, passes
  * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when fn_80079808
  * returns a manager, and halves field_0x18. When bit 1 of field_0x110 is clear and the health is
- * below 75, creates object 12 at the position (fn_8034DE08) and changes to fn_80312274's state
+ * below 75, creates object 12 at the position (fn_8034DE08) and changes to the Event state
  * with 1; otherwise fn_80336888 creates its object under m_task with the parameters of the
  * model's part 0. */
 void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
@@ -443,7 +444,7 @@ void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
     fn_8040CE38(&field_0x18, 0.5f);
     if (!field_0x110.Test(1) && m_health < 75.0f) {
         fn_8034DE08(12, &m_position, -2);
-        fn_802FCFE4(fn_80312274(), 1);
+        fn_802FCFE4(AIState::Event::Instance(), 1);
     } else {
         fn_80336888(m_task, m_model->fn_802CD5AC()->fn_801A3634(0), 1.0f, 0.0f, 0.0f, 1.0f);
     }
