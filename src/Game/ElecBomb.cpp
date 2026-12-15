@@ -113,7 +113,7 @@ void ElecBomb::UpdateBody(float dt) {
 
         data->m_state = 2;
         fn_800C985C(m_owner);
-        fn_8000D664(fn_80009548(), 0, 0.35f, 2.2f, 10.0f);
+        fn_8000D664(UnkManager_80009548::Instance(), 0, 0.35f, 2.2f, 10.0f);
         fn_8034DE74(8, -2, 2.0f);
         break;
     }

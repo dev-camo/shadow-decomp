@@ -98,10 +98,10 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
 }
 
 /* When the word at 0xC of entry is not 0, copies the points that fn_80009370 returns for entry 0
- * of fn_80009548's manager into the mode's points (fn_8000A544). */
+ * of the camera manager into the mode's points (fn_8000A544). */
 void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->field_0xC != 0) {
-        fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
+        fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));
     }
 }
 

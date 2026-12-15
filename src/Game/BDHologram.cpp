@@ -108,7 +108,7 @@ void BDHologram::UpdateBody(float dt) {
     case 1: {
         float triggerDistanceSquared = m_params.distance * m_params.distance;
 
-        Fn8040Vector3 *pointPosition = fn_80010244(fn_80009548(), 0);
+        Fn8040Vector3 *pointPosition = fn_80010244(UnkManager_80009548::Instance(), 0);
         Fn8040Vector3 point = *pointPosition;
         Fn8040Vector3 self = m_charInfo->m_position;
         self.y = 0.0f;

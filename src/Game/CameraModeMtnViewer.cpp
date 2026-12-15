@@ -31,6 +31,10 @@
 #include "Game/fn_8040D640.h"
 #include "Game/fn_8040DB6C.h"
 #include "Game/fn_8040_vector_types.h"
+/* Matching workaround: the manager's declaration supplies the last pointer in this file's
+ * .sbss (USA 0x805EDF94). Without it the first copy comes from CameraModeStop, after the guard
+ * at 0x805EDF98. Revisit when the original camera header dependencies are known. */
+#include "Game/UnkManager_80009548.h"
 #include "Game/CameraModeMtnViewer.h"
 
 namespace SonicteamUSA {

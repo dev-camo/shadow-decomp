@@ -206,7 +206,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             effect.field_0x54 = 1;
             fn_8015D93C(&effect);
 
-            fn_8000D664(fn_80009548(), 0, 4.0f, 1.0f, 20.0f);
+            fn_8000D664(UnkManager_80009548::Instance(), 0, 4.0f, 1.0f, 20.0f);
             m_state = 1;
             EnterState(m_state);
 

@@ -842,10 +842,10 @@ void ThrowBombImpl::Explode() {
         } else {
             fn_801DD0BC(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);
         }
-        const Fn8040Vector3 *camera = fn_80010244(fn_80009548(), 0);
+        const Fn8040Vector3 *camera = fn_80010244(UnkManager_80009548::Instance(), 0);
 
         if (fn_8040CF2C(*camera - m_charInfo->m_position) < 40000.0f) {
-            fn_8000D8EC(fn_80009548(), 0.5f, 0, 0);
+            fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, 0, 0);
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6039, &m_charInfo->m_position,

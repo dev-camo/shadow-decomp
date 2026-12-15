@@ -294,7 +294,7 @@ void ItemBox::OnDraw(RednerDrawArgs &args) {
 
     if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_icon.m_clump->object.parent);
-        UnkRotation3 angles = fn_80109B80(fn_80009548(), 0);
+        UnkRotation3 angles = fn_80109B80(UnkManager_80009548::Instance(), 0);
 
         fn_80109AF8(frame, rwCOMBINEREPLACE, angles.z);
         fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, angles.x);

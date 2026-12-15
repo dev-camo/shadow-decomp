@@ -91,7 +91,7 @@ class Helicopter : public Gadget {
      * info (with the resource that UnkResourceManager_800122D4::GetData looks up for key 1 under
      * the name of the model's entry 1000, which fn_8015F7BC finds and the code reads without a
      * test; the lookup result is null when the resource is absent and is not tested; and the y
-     * coordinate of the position) to fn_8015D93C, calls fn_8000D664 with fn_80009548's manager and
+     * coordinate of the position) to fn_8015D93C, calls fn_8000D664 with the camera manager and
      * (0, 0.7, 1.6, 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the
      * position, calls fn_800C9AD4 with the owner and sets Task flag 0x01. Otherwise moves
      * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement

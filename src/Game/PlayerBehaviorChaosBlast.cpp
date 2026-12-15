@@ -91,7 +91,7 @@ void ChaosBlast::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
     fn_8007AFE8(&m_player->field_0x74);
-    fn_8000D534(fn_80009548(), 0);
+    fn_8000D534(UnkManager_80009548::Instance(), 0);
     fn_801D3838(0);
     fn_80078F2C(m_player.get(), m_player->field_0x54, false);
 }
@@ -114,7 +114,7 @@ void ChaosBlast::Update(float dt) {
             fn_80077950(m_player->field_0x234, 0xA);
             m_radius = s_minRadius;
             m_timer = 0.0f;
-            fn_8000D664(fn_80009548(), 0, -1.0f, 2.0f, 15.0f);
+            fn_8000D664(UnkManager_80009548::Instance(), 0, -1.0f, 2.0f, 15.0f);
             fn_8016F0CC(&fn_80079808()->field_0x70C, 1, -10000);
             m_state = 2;
         } else {

@@ -1,6 +1,6 @@
 /* RainEffect (class name from RTTI): a gadget with a box probe whose size the parameters
  * COLLI_WIDTH m, COLLI_HEIGHT m and COLLI_DEPTH m give. The probe is tested against a sphere of
- * radius 0 at the position of entry 0 of the manager that fn_80009548 returns. On contact the
+ * radius 0 at the position of entry 0 of the camera manager. On contact the
  * gadget starts the model RAINEFFECT.BIN and sound 0x733E. During contact it places the model
  * relative to the entry and chooses another sound when a timer set to 3 to 6 seconds drops
  * below zero. When contact ends it stops the model and sound 0x733E (behaviour inferred).
@@ -107,7 +107,7 @@ void RainEffect::Create(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void RainEffect::UpdateBody(float dt) {
-    UnkSphere_80021C04 sphere(fn_80010244(fn_80009548(), 0), 0.0f);
+    UnkSphere_80021C04 sphere(fn_80010244(UnkManager_80009548::Instance(), 0), 0.0f);
 
     if (fn_800C5878(WorldSingleton::Instance(), &sphere, boost::weak_ptr<CharaColliBase>(m_probe),
                     0)) {
@@ -173,9 +173,9 @@ void RainEffect::UpdateModelMatrix() {
     Fn8040Matrix34 matrix;
     Fn8040Vector3 matrixPosition;
 
-    fn_8040C148(&matrix, GetEntryMatrix(fn_80009548(), 0));
+    fn_8040C148(&matrix, GetEntryMatrix(UnkManager_80009548::Instance(), 0));
     fn_8040FAA0(&matrixPosition, &matrix);
-    Fn8040Vector3 direction = *fn_800101F8(fn_80009548(), 0) - matrixPosition;
+    Fn8040Vector3 direction = *fn_800101F8(UnkManager_80009548::Instance(), 0) - matrixPosition;
     fn_8040CE74(&direction);
     fn_8040CE38(&direction, distance);
     const Fn8040Vector3 &modelPosition = matrixPosition + direction;

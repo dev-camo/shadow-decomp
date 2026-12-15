@@ -480,14 +480,14 @@ void TVehicleBase::fn_801B5FA4() {
 bool TVehicleBase::fn_801B5EE4(float radius) {
     Fn8040Vector3 player;
 
-    player = *fn_80010244(fn_80009548(), 0);
+    player = *fn_80010244(UnkManager_80009548::Instance(), 0);
     radius *= radius;
     if (fn_8040D180(player, m_position) < radius) {
         return false;
     }
 
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-        player = *fn_80010244(fn_80009548(), 1);
+        player = *fn_80010244(UnkManager_80009548::Instance(), 1);
         if (fn_8040D180(player, m_position) < radius) {
             return false;
         }

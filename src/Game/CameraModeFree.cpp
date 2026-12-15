@@ -101,7 +101,7 @@ void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
         character->fn_801DC980(new Player::IgnoreInputCommand(2, 0));
     }
 
-    fn_8000A544(&m_points, fn_80009370(fn_80009548(), 0));
+    fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));
 }
 
 void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {

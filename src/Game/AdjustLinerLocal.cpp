@@ -24,7 +24,7 @@ UnkEntryPart_801CFA4C *fn_801CFA4C(UnkManager_80009548 *manager, int index) {
 }
 
 void AdjustLinerLocal::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mode) {
-    UnkEntryPart_801CFA4C *part = fn_801CFA4C(fn_80009548(), mode->field_0xA0);
+    UnkEntryPart_801CFA4C *part = fn_801CFA4C(UnkManager_80009548::Instance(), mode->field_0xA0);
 
     field_0xB0 = field_0x30.m_start - part->field_0x40;
     field_0xBC = field_0x30.m_end - field_0x30.m_start;
@@ -53,7 +53,8 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), mode->field_0xA0).lock();
 
     if (character) {
-        PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), mode->field_0xA0);
+        PJSCamera::PJSCameraTargetInfo *target =
+            fn_801C0B98(UnkManager_80009548::Instance(), mode->field_0xA0);
         Fn8040Vector3 offset(modeStart - target->field_0x0);
 
         start = field_0xB0 * (1.0f - field_0x9C) + offset * field_0x9C + target->field_0x0;

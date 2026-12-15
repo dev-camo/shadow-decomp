@@ -9,7 +9,7 @@ struct RwRaster;
 
 /* The object that fn_8000DCC0 returns: a static object (at 0x8056EE5C in the USA release) that the
  * function constructs and registers for destruction on first use (behaviour inferred, as for
- * fn_80009548). The original class is unknown. */
+ * the camera manager). The original class is unknown. */
 class UnkSingleton_8000DCC0 {
   public:
     UnkSingleton_8000DCC0();

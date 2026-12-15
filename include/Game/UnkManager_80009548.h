@@ -2,6 +2,7 @@
 #define GAME_UNKMANAGER_80009548_H
 
 #include "Game/CameraModeUser.h"
+#include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -19,10 +20,13 @@ class CameraShake;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The object that fn_80009548 returns: a static object (at 0x8056EE14 in the USA release) that
- * the function constructs and registers for destruction on first use. Its class and the original
- * function names are unknown. */
-class UnkManager_80009548 {
+/* Camera manager (name unknown). The Singleton base is inferred from Instance (USA 0x80009548)
+ * and the location of its cached pointer. CameraModeMtnViewer emits the pointer at 0x805EDF94
+ * without calling Instance. CameraModeStop holds the first call and the guard at 0x805EDF98.
+ * Instance constructs the manager at 0x8056EE14 and registers its destructor on first use. */
+class UnkManager_80009548
+    : public Sonicteam::System::Singleton<UnkManager_80009548,
+                                          Sonicteam::System::CreateStatic<UnkManager_80009548> > {
   public:
     UnkManager_80009548();
     ~UnkManager_80009548();
@@ -111,8 +115,6 @@ CHECK_SIZEOF(CameraManagerUnit, 0x144);
 } // namespace SonicteamUSA
 
 extern "C" {
-/* Returns the object, constructing it on first use. */
-UnkManager_80009548 *fn_80009548(void);
 /* Looks up the entry with the given index (fn_8000D0F0) and passes value and arg2 to fn_8000EDD0,
  * whose result it hands to the entry's member at 0xEC (behaviour inferred from its body). BkWorm
  * passes 0.5, 0 and 0; the position of the float among the integer parameters is inferred. */
@@ -127,12 +129,24 @@ void fn_8000DA24(UnkManager_80009548 *manager, int index, float value);
 void fn_8000D988(UnkManager_80009548 *manager, int index, float angle);
 /* Behaviour inferred from the CityLaser gadget's call only: three floats and an integer (0). */
 void fn_8000D664(UnkManager_80009548 *manager, int arg1, float arg2, float arg3, float arg4);
+/* Looks up the entry with the given index (behaviour inferred from its callers: fn_80010244 and
+ * fn_800101F8 return the addresses of the record's points, 0x8 and 0x14 bytes into the entry). */
+boost::shared_ptr<SonicteamUSA::System::Camera::CameraManagerUnit>
+fn_8000D0F0(UnkManager_80009548 *manager, int index);
 /* Returns the address of the points record 0x8 bytes into the entry with the given index
  * (behaviour inferred from its body, which looks the entry up with fn_8000D0F0). The record type
  * is inferred from PJSCamera::CameraModeGeneral's fn_801C4344, which passes the result's vectors
  * at 0x0 and 0xC to fn_8000A5D4 and compares its float at 0x18 and its vector at 0x24 with those
- * of its own record (USA (GUPE8P) 0x801C43F0-0x801C4508). */
-UnkCameraModePoints_8000AA70 *fn_80009370(UnkManager_80009548 *manager, int index);
+ * of its own record (USA (GUPE8P) 0x801C43F0-0x801C4508).
+ * Matching workaround: inline is inferred from the order in CameraModeStop. An out-of-line
+ * definition puts Instance before this lookup instead of after its shared pointer helpers.
+ * Revisit if the original manager interface is recovered. */
+inline UnkCameraModePoints_8000AA70 *fn_80009370(UnkManager_80009548 *manager, int index) {
+    /* The slot must be populated. The manager keeps the entry alive after the temporary
+     * shared_ptr releases its reference. */
+    SonicteamUSA::System::Camera::CameraManagerUnit *entry = fn_8000D0F0(manager, index).get();
+    return &entry->field_0x8;
+}
 /* Returns position as projected for view, a points record such as the one that fn_80009370
  * returns (behaviour inferred: it builds a matrix from view and transforms position with it, then
  * divides x and y by z times the tangents of half of each view angle (the record's two floats at
@@ -149,10 +163,6 @@ UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
  * with the given index (behaviour inferred from its body). BDHologram and RainEffect pass 0 for
  * index. */
 Fn8040Vector3 *fn_80010244(UnkManager_80009548 *manager, int index);
-/* Looks up the entry with the given index (behaviour inferred from its callers: fn_80010244 and
- * fn_800101F8 return the addresses of the record's points, 0x8 and 0x14 bytes into the entry). */
-boost::shared_ptr<SonicteamUSA::System::Camera::CameraManagerUnit>
-fn_8000D0F0(UnkManager_80009548 *manager, int index);
 /* Returns angles whose x and y come from the direction of the difference of the record's start and
  * end points, and whose z is its float at 0x18, copied unchanged (behaviour inferred from its body).
  * The record type is inferred: the function reads exactly those three members, and every caller
