@@ -5502,6 +5502,10 @@ Game/fn_80336AE4.cpp:
 	.text       start:0x80336AE4 end:0x80336F98
 	.rodata     start:0x8050FD68 end:0x8050FDC0
 
+Game/fn_80336F98.cpp:
+	.text       start:0x80336F98 end:0x803370C8
+	.sdata2     start:0x805F9FA8 end:0x805F9FB0
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033BA78 end:0x8033C5DC
 	.ctors      start:0x804AA018 end:0x804AA01C
