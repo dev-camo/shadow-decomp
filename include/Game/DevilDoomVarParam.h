@@ -180,6 +180,22 @@ struct UnkDevilDoomEntry_8030C820 {
 };
 CHECK_SIZEOF(UnkDevilDoomEntry_8030C820, 0x15C);
 
+/* A link of one of DevilDoomVarParam's two lists of psycho objects (placeholder name), the member
+ * at 0x10 of DevilDoomCtrlUnit_PsychoObject. The object's constructor appends the link to a list,
+ * DevilDoomCtrlUnit_PsychoObjectControl's Update moves the links to the two lists in turns, and
+ * the object unlinks itself when it is thrown and when it is destroyed. The member names are
+ * inferred: DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects spaces the objects of a list
+ * by m_angle, the size of each object's kind (m_kind) in degrees, and the object's Update
+ * switches on m_state, which the control sets. */
+struct UnkPsychoObjectLink_80323BDC {
+    /* 0x00 */ float m_angle;
+    /* 0x04 */ s32 m_kind;
+    /* 0x08 */ s32 m_state;
+    /* 0x0C */ UnkPsychoObjectLink_80323BDC *m_next;
+    /* 0x10 */ UnkPsychoObjectLink_80323BDC *m_previous;
+};
+CHECK_SIZEOF(UnkPsychoObjectLink_80323BDC, 0x14);
+
 /* DevilDoomVarParam (class name from RTTI, with BossVarParam as its only base): the variables of
  * the DEVIL_DOOM boss. The members are mapped from the constructor, DevilDoom's Init and the
  * DEVIL_DOOM mode units; their meanings are unknown, and the regions marked unknown are used by
@@ -208,8 +224,8 @@ class DevilDoomVarParam : public BossVarParam {
         field_0x208 = lbl_805FAD38;
         field_0x19C = 0;
         field_0x1A4 = 0.0f;
-        field_0x210 = 0;
-        field_0x20C = 0;
+        m_psychoObjects[1] = 0;
+        m_psychoObjects[0] = 0;
         field_0x628 = 0;
         field_0x62C = 0.0f;
     }
@@ -237,9 +253,12 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x1A4 */ float field_0x1A4;
     /* 0x1A8 */ float field_0x1A8;
     /* 0x1AC */ float field_0x1AC;
-    /* 0x1B0 */ u8 field_0x1B0[0x1BC - 0x1B0]; /* unknown */
+    /* Selects the row of the psycho object counts (lbl_8055C970, 0 to 3; signedness inferred). */
+    /* 0x1B0 */ s32 field_0x1B0;
+    /* 0x1B4 */ float field_0x1B4;
+    /* 0x1B8 */ u8 field_0x1B8[4]; /* unknown */
     /* 0x1BC */ Fn8040Vector3 field_0x1BC;
-    /* 0x1C8 */ u8 field_0x1C8[0x1D4 - 0x1C8]; /* unknown */
+    /* 0x1C8 */ Fn8040Vector3 field_0x1C8;
     /* 0x1D4 */ Fn8040Vector3 field_0x1D4;
     /* 0x1E0 */ u8 field_0x1E0[0x1EC - 0x1E0]; /* unknown */
     /* 0x1EC */ float field_0x1EC;
@@ -250,8 +269,8 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x200 */ float field_0x200;
     /* 0x204 */ float field_0x204;
     /* 0x208 */ float field_0x208;
-    /* 0x20C */ s32 field_0x20C; /* signedness inferred */
-    /* 0x210 */ s32 field_0x210; /* signedness inferred */
+    /* The heads of the two lists of psycho objects (name inferred). */
+    /* 0x20C */ UnkPsychoObjectLink_80323BDC *m_psychoObjects[2];
     /* 0x214 */ UnkDevilDoomEntry_8030C820 field_0x214[3];
     /* 0x628 */ s32 field_0x628; /* signedness inferred */
     /* 0x62C */ float field_0x62C;

@@ -3,11 +3,20 @@
 
 #include "Game/AttackCallbackContainer.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/CharaColliBase.h"
 #include "Game/DevilDoomVarParam.h"
+#include "Game/EffectElement.h"
 #include "Game/MotionCallbackContainer.h"
+#include "Game/Target.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+struct RpClump;
+struct RwFrame;
+struct Unk801A35ACParameters;
 
 /* The control units of the DEVIL_DOOM boss (class names and bases from RTTI; see BossCtrlUnit.h).
  * Most are defined at 0x803060C4-0x8030BCD4 (USA); DevilDoomCtrlUnit_PsychoObjectControl,
@@ -221,10 +230,62 @@ class DevilDoomCtrlUnit_PsychoObjectControl : public DevilDoomCtrlUnit {
     DevilDoomCtrlUnit_PsychoObjectControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_PsychoObjectControl();
     virtual bool Update(float arg);
+    /* Places the objects of each list side by side by angle and sets DevilDoomVarParam's
+     * field_0x196 when a list holds an object of category 2 or 3 (name inferred). */
+    void ArrangeObjects();
 
-    /* 0x0C */ u8 field_0xC[0x10 - 0xC]; /* unknown */
+    /* Set once Update has created the psycho objects (name inferred). */
+    /* 0x0C */ u8 m_created;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObjectControl, 0x20);
+
+/* A psycho object of the DEVIL_DOOM boss (class name from RTTI): a model that circles the boss
+ * until DevilDoomCtrlUnit_PsychoObjectControl sends it towards the player, and breaks when it is
+ * hit hard enough. The control creates the objects with a kind, an index into the table of kinds
+ * in DevilDoomCtrlUnit_PsychoObject.cpp. The member names are inferred from what the functions do
+ * with them; the regions marked unknown are not used by this file. */
+class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCallbackContainer {
+  public:
+    DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam *param, UnkPsychoObjectLink_80323BDC **list,
+                                   int kind);
+    virtual ~DevilDoomCtrlUnit_PsychoObject();
+    virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The point on the object's orbit around the boss (name inferred). */
+    Fn8040Vector3 GetOrbitPosition();
+    /* Pulls the velocity towards the orbit position (name inferred). */
+    void FollowOrbit(float arg);
+    /* Adds gravity to the velocity (name inferred). */
+    void Fall(float arg);
+
+    /* 0x10 */ UnkPsychoObjectLink_80323BDC m_link;
+    /* 0x24 */ u8 field_0x24[4]; /* unknown */
+    /* 0x28 */ float m_health;
+    /* 0x2C */ float m_height;
+    /* 0x30 */ float m_radius;
+    /* 0x34 */ float m_time;
+    /* 0x38 */ float m_bobPhase;
+    /* 0x3C */ float m_bobHeight;
+    /* 0x40 */ float m_bobPeriod;
+    /* 0x44 */ float m_delay;
+    /* 0x48 */ Fn8040Vector3 m_position;
+    /* 0x54 */ UnkRotation3 m_rotation;
+    /* 0x60 */ Fn8040Vector3 m_velocity;
+    /* 0x6C */ Fn8040Vector3 m_spin;
+    /* 0x78 */ Fn8040Vector3 m_spinAcceleration;
+    /* Set once the sound for a near pass has been checked (name inferred). */
+    /* 0x84 */ u8 m_passChecked;
+    /* 0x88 */ RpClump *m_clumps[2];
+    /* 0x90 */ RwFrame *m_frames[2];
+    /* 0x98 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* 0xA0 */ float m_alpha;
+    /* 0xA4 */ float m_alphaSpeed;
+    /* 0xA8 */ Unk801A35ACParameters *m_parameters;
+    /* 0xAC */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xB4 */ boost::shared_ptr<Target> m_target;
+};
+CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObject, 0xCC);
 
 /* Constructor at 0x803274A8. */
 class DevilDoomCtrlUnit_BitGroupControl : public DevilDoomCtrlUnit {
