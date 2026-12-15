@@ -71,7 +71,10 @@ class RangeBase {
      * treats a true result as a hit. */
     virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) = 0;
     virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) = 0;
-    virtual bool UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) = 0;
+    /* The sphere is passed by const reference (inferred). UnkSlot17 in RangeBox,
+     * RangeCapsule, RangeCylinder and RangeSphere passes a temporary sphere directly.
+     * The hit record can be null, as in RangeCapsule::TestBox. */
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) = 0;
     /* Tests the sphere moving by motion: RangeBox zeroes motion when the sphere already touches
      * the box and scales it down to the hit when the sweep hits (0x8002B830), so motion is not
      * const. */

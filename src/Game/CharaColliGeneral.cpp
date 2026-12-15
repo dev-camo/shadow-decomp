@@ -252,7 +252,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
                     continue;
                 }
             }
-            if (range->UnkSlot12(sphere, info)) {
+            if (range->UnkSlot12(*sphere, info)) {
                 return range;
             }
         }
@@ -271,7 +271,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
                 continue;
             }
         }
-        if (range->UnkSlot12(sphere, info)) {
+        if (range->UnkSlot12(*sphere, info)) {
             if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
                 restore = true;
             }

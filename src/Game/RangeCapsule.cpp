@@ -62,10 +62,7 @@ bool RangeCapsule::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
         if (otherInfo != NULL) {
             float radius;
             other->UnkSlot4(&radius, NULL, NULL);
-            /* Matching workaround: the sphere is a temporary whose address is passed directly
-             * (MWCC extension), as in RangeBox's UnkSlot17 (call of the out-of-line constructor at
-             * USA (GUPE8P) 0x80030870). */
-            hit = UnkSlot12(&UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
+            hit = UnkSlot12(UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
         }
         return hit;
     }
@@ -390,8 +387,8 @@ bool RangeCapsule::fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 
     return hit;
 }
 
-bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) {
-    return fn_8002E4F4(&m_axis, sphere, info, m_capsule.GetRadius(), m_capsule.GetHalfLength());
+bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+    return fn_8002E4F4(&m_axis, &sphere, info, m_capsule.GetRadius(), m_capsule.GetHalfLength());
 }
 
 bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
@@ -507,10 +504,8 @@ float RangeCapsule::fn_8002F2C0() {
 bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
     if (capsule->fn_8002F2C0() < 0.0001f) {
-        /* Matching workaround: as in UnkSlot17, the sphere is a temporary whose address is
-         * passed directly (MWCC extension; USA (GUPE8P) 0x8002EC5C). */
         return other->UnkSlot12(
-            &UnkSphere_80021C04(&capsule->field_0x4, capsule->m_capsule.GetRadius()), NULL);
+            UnkSphere_80021C04(&capsule->field_0x4, capsule->m_capsule.GetRadius()), NULL);
     }
     RangeBox *box = static_cast<RangeBox *>(other);
     if (capsule->fn_80029118(box)) {

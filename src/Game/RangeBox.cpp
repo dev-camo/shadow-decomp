@@ -73,12 +73,7 @@ bool RangeBox::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
         if (otherInfo != NULL) {
             float radius;
             other->UnkSlot4(&radius, NULL, NULL);
-            /* Matching workaround: the sphere is a temporary whose address is passed directly
-             * (MWCC extension), as in the original, which calls the out-of-line constructor
-             * (call at USA (GUPE8P) 0x8002D9DC) and passes the pointer it returns. A named sphere has the
-             * constructor expanded, and binding the temporary to a const reference moves it on
-             * the stack. Revisit if UnkSlot12 is found to take a reference. */
-            hit = UnkSlot12(&UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
+            hit = UnkSlot12(UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
         }
         return hit;
     }
@@ -258,13 +253,13 @@ bool RangeBox::fn_8002CFAC(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8
     return false;
 }
 
-bool RangeBox::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) {
-    float reach = 0.001f + (sphere->m_radius + field_0x10);
-    if (fn_8040D180(field_0x4, sphere->m_center) > reach * reach) {
+bool RangeBox::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+    float reach = 0.001f + (sphere.m_radius + field_0x10);
+    if (fn_8040D180(field_0x4, sphere.m_center) > reach * reach) {
         return false;
     }
-    Fn8040Vector3 center = m_inverseWorld * sphere->m_center;
-    bool hit = fn_8002A704(&center, info, sphere->m_radius);
+    Fn8040Vector3 center = m_inverseWorld * sphere.m_center;
+    bool hit = fn_8002A704(&center, info, sphere.m_radius);
     if (hit && info != NULL) {
         info->fn_8002B29C(m_world * info->field_0x0);
         info->fn_8002B278(fn_8040B618(m_world, info->field_0x14));

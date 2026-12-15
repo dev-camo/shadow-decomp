@@ -82,7 +82,7 @@ bool RangeTriangle::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *m
     return false;
 }
 
-bool RangeTriangle::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeTriangle::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
     return false;
 }
 

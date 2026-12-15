@@ -53,17 +53,13 @@ bool RangeSphere::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     switch (other->field_0x14) {
     case 0: {
         bool hit = false;
-        /* Matching workaround: the spheres are temporaries whose addresses are passed directly
-         * (MWCC extension), as in RangeBox::UnkSlot17: the original calls the out-of-line
-         * constructor (calls at USA (GUPE8P) 0x80035AE0 and 0x80035B38) and passes the pointer it
-         * returns. Revisit if UnkSlot12 is found to take a reference. */
         if (info != NULL) {
-            hit = other->UnkSlot12(&UnkSphere_80021C04(&field_0x4, UnkSlot22()), info);
+            hit = other->UnkSlot12(UnkSphere_80021C04(&field_0x4, UnkSlot22()), info);
         }
         if (otherInfo != NULL) {
             float radius;
             other->UnkSlot4(&radius, NULL, NULL);
-            hit = UnkSlot12(&UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
+            hit = UnkSlot12(UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
         }
         return hit;
     }
@@ -161,8 +157,8 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-bool RangeSphere::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) {
-    return fn_80035010(field_0x4, *sphere, info, UnkSlot22());
+bool RangeSphere::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+    return fn_80035010(field_0x4, sphere, info, UnkSlot22());
 }
 
 bool RangeSphere::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,

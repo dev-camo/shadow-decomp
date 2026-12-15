@@ -114,7 +114,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
     }
 
     UnkSlot33();
-    if (range->UnkSlot12(sphere, info)) {
+    if (range->UnkSlot12(*sphere, info)) {
         return UnkSlot8(0);
     }
     return 0;
