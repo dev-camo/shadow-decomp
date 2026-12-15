@@ -353,7 +353,11 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         bool passCharPose = false;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, 0, -1, -1);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 13);
+        /* Matching workaround: passing the sum directly or using a mutable u16 puts
+         * passCharPose in r30 and this in r31. The const ID restores the original order
+         * in all 38 instructions. Revisit if the motion request interface changes. */
+        const u16 motionId = m_devilDoomParam->field_0x44 + 13;
+        fn_80417568(m_devilDoomParam->field_0x3C, motionId);
         if (m_devilDoomParam->field_0x191[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 7, 0);
             passCharPose = true;
