@@ -2,7 +2,7 @@
 #define GAME_BOSSSONICDESIREBASE_H
 
 #include "Game/BossSonic.h"
-#include "Game/DiablonDesireBase.h"
+#include "Game/BossDesireBase.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

@@ -31,6 +31,35 @@ namespace BossSonic {
  * constructor at USA 0x8033A8B4; layout not recovered here). */
 struct UnkObject_8033A8B4;
 
+/* The 0xC bytes at 0x4 of BossSonicWork (placeholder name, after its method at USA (GUPE8P)
+ * 0x8033A8DC; member meanings inferred). They form one object: the CounterAttack desire passes
+ * the work's address plus 4 to 0x8033A8DC (USA 0x80337E10), which reads the byte at its offset 0
+ * and writes the word at its offset 8. BossSonicWork's constructor clears field_0x0 and field_0x8
+ * and sets field_0x4 to 1. */
+struct UnkBossSonicWorkState_8033A8DC {
+    /* Stores value in field_0x0 (name inferred).
+     * Matching workaround: SubControlJump's Start and End (USA 0x8033770C and 0x803376B8) call
+     * shared_ptr<BossSonicWork>::operator-> out of line (USA 0x80294AD0) where they store 1 and 0
+     * here. Going through this one-statement inline keeps that call; a direct store
+     * m_work->field_0x4.field_0x0 inlines the operator. fn_802949EC and fn_80294E40 (still
+     * assembly, after Game/BossSonic.cpp) store 1 to field_0x4 through the same out-of-line call
+     * (stores at USA 0x80294A7C, 0x80294FAC, 0x80294FD8 and 0x80294FF8). Revisit if another
+     * BossSonicWork user shows the real accessor. */
+    void SetField0x0(bool value) {
+        field_0x0 = value;
+    }
+    /* Stores value in field_0x8 unless field_0x0 is set (USA 0x8033A8DC; behaviour from its body;
+     * the void return and the s32 parameter are inferred). The CounterAttack desire's OnSelect
+     * passes 4 when bit 1 of the work's field_0x0 is set, after resetting that bit. */
+    void fn_8033A8DC(s32 value);
+
+    /* Set by SubControlJump while its task runs. */
+    /* 0x0 */ u8 field_0x0;
+    /* 0x4 */ s32 field_0x4;
+    /* 0x8 */ s32 field_0x8;
+};
+CHECK_SIZEOF(UnkBossSonicWorkState_8033A8DC, 0xC);
+
 /* Player::Npc::BossSonic::BossSonicWork (class name from boost::checked_deleter RTTI): shared
  * state held by Boss Sonic's controls, created by BossSonic (Game/BossSonic.cpp). Member types
  * follow the constructor at USA 0x8033A790; the bytes at 0x30 are not touched there. */
@@ -42,23 +71,8 @@ struct BossSonicWork {
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
 
-    /* Stores value in field_0x4 (name inferred).
-     * Matching workaround: SubControlJump's Start and End (USA 0x8033770C and 0x803376B8) call
-     * shared_ptr<BossSonicWork>::operator-> out of line (USA 0x80294AD0) where they store 1 and 0
-     * there. Going through this one-statement inline keeps that call; a direct store
-     * m_work->field_0x4 inlines the operator. fn_802949EC and fn_80294E40 (still assembly, after
-     * Game/BossSonic.cpp) store 1 to field_0x8 through the same out-of-line call (stores at USA
-     * 0x80294A7C, 0x80294FAC, 0x80294FD8 and 0x80294FF8). Revisit if another BossSonicWork user
-     * shows the real accessor. */
-    void SetField0x4(bool value) {
-        field_0x4 = value;
-    }
-
     /* 0x00 */ UnkBitFlagWord<u32> field_0x0;
-    /* 0x04 */ u8 field_0x4;
-    /* Set to 1 by the constructor. */
-    /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ s32 field_0xC;
+    /* 0x04 */ UnkBossSonicWorkState_8033A8DC field_0x4;
     /* 0x10 */ boost::weak_ptr<Npc> m_npc;
     /* 0x18 */ boost::weak_ptr<CharInfo> m_target;
     /* The character that BossSonic's creator receives (Game/DiablonSetData.cpp passes its
