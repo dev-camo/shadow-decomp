@@ -1753,16 +1753,14 @@ config.libs = [
             # original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
-            # NonMatching: after accounting for relocations, 103 of 105 original instruction bodies
+            # NonMatching: after accounting for relocations, 104 of 105 original instruction bodies
             # match across all three regions (including constructor, destructor, ResetTransparency,
-            # RemoveIfNotOccluding, __sinit_StageCameraPostProcess_cpp, and 98 STL/boost helpers),
+            # RemoveIfNotOccluding, __sinit_StageCameraPostProcess_cpp, and 99 STL/boost helpers),
             # and the StageCameraPostProcess vtable matches the original (4 entries with
             # Update(float) in the Task::Update(float) slot). StageCameraPostProcess::Update(float)
             # (0x4A8 original / 298 words vs 0x4A4 candidate / 297 words: 84 raw paired word
             # differences, 1 original-only word, 0 candidate-only) differs by a 3-way register
-            # rotation (r28/r29/r30) and one mr r28, r30 in the final hit loop; std::remove_if
-            # (0x7C original / 31 words vs 0x7C candidate / 31 words: 16 raw paired word
-            # differences, 0 unpaired) differs by a r3/r5 register swap around the predicate copy.
+            # rotation (r28/r29/r30) and one mr r28, r30 in the final hit loop.
             # The candidate also emits 49 extra weak/local functions (154 total) and extra support
             # data (.rodata 0x1FE vs 0x98, .data 0xAC vs 0x28, .sdata 0x44 vs 0x18, .sbss 0x45 vs
             # 0x10, .sdata2 0x1C vs 0x18). Normal links use the original object.
@@ -2532,27 +2530,7 @@ config.libs = [
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyMission.cpp", cflags=cflags_game_cpp),
-            # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
-            # all 71 functions have a counterpart in this object and 70 of them have identical words
-            # and relocation targets once the compiler's numbers of the string literals (@N) are set
-            # aside: the game code, the boost instances and the
-            # std::vector<boost::shared_ptr<Mission::BasicMessage> > instance with its helpers. The
-            # other is std::remove_if, 0x70 bytes: 11 words differ by position; aligned
-            # (instructions matched up, branch displacements masked), 3 paired words differ, 1 is
-            # original-only and 1 source-only, register and scheduling only: the original compares
-            # find_if's result in r3 and copies it to r5 afterwards, this build copies it first;
-            # opcodes, relocation targets and load/store counts are identical. All 71 functions are
-            # in the original's relative order (including remove_copy_if at the end, USA
-            # 0x802ECF20). This object also has 14 weak copies that the original unit does not
-            # have and the link discards, among them the destructor of the vector's __vector_obj
-            # layer, which nothing calls. The data match by contents, relocation targets included,
-            # once the compiled copies that the original unit does not have are set aside: 4 .rodata
-            # strings (the names and what() texts of std::exception and std::bad_alloc), 4 .data
-            # objects (the std::exception, std::bad_alloc and boost::detail::sp_counted_base vtables
-            # and the std::bad_alloc base list), 2 .sdata RTTI records (std::exception,
-            # std::bad_alloc) and 8 .sbss objects (the boost placeholders _2 to _9). Neither object
-            # has .sdata2.
-            Object(NonMatching, "Game/BasicMessage.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BasicMessage.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
             # all 72 functions have a counterpart in this object and 71 of them have identical words
             # and relocation targets once the compiler's numbers of the string literals (@N) are set

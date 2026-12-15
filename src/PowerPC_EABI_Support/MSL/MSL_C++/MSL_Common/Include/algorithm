@@ -180,12 +180,8 @@ OutputIt remove_copy_if(InputIt first, InputIt last, OutputIt result, Predicate 
 template <class ForwardIt, class Predicate>
 ForwardIt remove_if(ForwardIt first, ForwardIt last, Predicate pred) {
     first = find_if<ForwardIt, Predicate &>(first, last, pred);
-    if (first == last) {
-        return first;
-    }
     ForwardIt next = first;
-    ++next;
-    return remove_copy_if(next, last, first, pred);
+    return first == last ? first : remove_copy_if(++next, last, first, pred);
 }
 
 template <class ForwardIt1, class ForwardIt2>
