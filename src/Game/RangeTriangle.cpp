@@ -21,18 +21,17 @@ RangeTriangle::RangeTriangle()
     : RangeBase(-1, lbl_805E07A0, 0, 0, g_emptyOwner), m_poolPrev(0), m_poolNext(0), field_0x68(0) {
 }
 
-/* triangle must be non-null with valid vertex pointers, unchecked. The range has no owner.
- *
- * Not matching: the vertex loop's stores. The original adds this to the index times 12 in the
- * loop and stores at displacements 0x38, 0x3C and 0x40 (USA (GUPE8P) 0x800360D4-0x800360F8);
- * this compiler folds the member offset into the index and stores with stfsx (two more
- * instructions). Component-wise stores, a reference or pointer to the element, a pointer to
- * the array and an accessor all give that code or worse. */
+/* The range has no owner. The constructor reads triangle and the three vertices it points
+ * to without checking for null. */
 RangeTriangle::RangeTriangle(const RpCollisionTriangle *triangle, u32 flags)
     : RangeBase(-1, fn_800169F8(&triangle->point), flags, 0, g_emptyOwner),
       field_0x5C(fn_800169F8(&triangle->normal)), field_0x68(1) {
     for (int i = 0; i < 3; i++) {
-        field_0x38[i] = *triangle->vertices[i];
+        /* Matching workaround: this local lets MWCC share the address for the three stores.
+         * Direct indexing adds two instructions and moving the pointer above the loop adds
+         * one. Revisit if a direct copy keeps the stores at offsets 0x38, 0x3C and 0x40. */
+        RwV3d *vertices = field_0x38;
+        vertices[i] = *triangle->vertices[i];
     }
 }
 
