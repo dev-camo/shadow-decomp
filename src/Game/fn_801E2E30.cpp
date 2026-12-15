@@ -59,6 +59,14 @@ static const int &ClampInt(const int &value, const int &low, const int &high) {
     return MinInt(MaxInt(value, low), high);
 }
 
+/* Tests all requested button bits (name inferred). The unchecked pad index must be 0 to 5.
+ * Matching workaround: with direct subscripts, the final 0x10 test in fn_801E3404 uses an
+ * indexed load where the original adds the pad offset first. Revisit when the original pad
+ * interface is known. */
+static inline bool HasButtons(const UnkObject_80051734 &input, u32 pad, u32 mask) {
+    return (input.field_0x28[pad].field_0x8 & mask) == mask;
+}
+
 extern "C" void fn_801E4094(TPauseManager *manager) {
     fn_801E2F28(manager);
     fn_801E2EDC(manager);
@@ -251,16 +259,14 @@ extern "C" int fn_801E3A28(TPauseManager *manager) {
      * 0x801E3AB4 and 0x801E3B00 (USA). */
     u32 pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
     if (manager->field_0x4D) {
-        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-        if ((object->field_0x28[pad].field_0x8 & 0x400) == 0x400) {
+        if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
             return 0;
         }
     }
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
         if (manager->field_0x4D) {
-            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-            if ((object->field_0x28[pad].field_0x8 & 0x400) == 0x400) {
+            if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
                 return 1;
             }
         }
@@ -297,11 +303,11 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
 
     UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
     bool down;
-    if ((object->field_0x28[pad].field_0x8 & 0x80080) == 0x80080) {
+    if (HasButtons(*object, pad, 0x80080)) {
         down = true;
-    } else if ((object->field_0x28[pad].field_0x8 & 0x80) == 0x80) {
+    } else if (HasButtons(*object, pad, 0x80)) {
         down = true;
-    } else if ((object->field_0x28[pad].field_0x8 & 0x80000) == 0x80000) {
+    } else if (HasButtons(*object, pad, 0x80000)) {
         down = true;
     } else {
         down = false;
@@ -319,11 +325,11 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
     } else {
         UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
         bool up;
-        if ((object->field_0x28[pad].field_0x8 & 0x40040) == 0x40040) {
+        if (HasButtons(*object, pad, 0x40040)) {
             up = true;
-        } else if ((object->field_0x28[pad].field_0x8 & 0x40) == 0x40) {
+        } else if (HasButtons(*object, pad, 0x40)) {
             up = true;
-        } else if ((object->field_0x28[pad].field_0x8 & 0x40000) == 0x40000) {
+        } else if (HasButtons(*object, pad, 0x40000)) {
             up = true;
         } else {
             up = false;
@@ -341,11 +347,11 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
         } else {
             UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             bool left;
-            if ((object->field_0x28[pad].field_0x8 & 0x100100) == 0x100100) {
+            if (HasButtons(*object, pad, 0x100100)) {
                 left = true;
-            } else if ((object->field_0x28[pad].field_0x8 & 0x100) == 0x100) {
+            } else if (HasButtons(*object, pad, 0x100)) {
                 left = true;
-            } else if ((object->field_0x28[pad].field_0x8 & 0x100000) == 0x100000) {
+            } else if (HasButtons(*object, pad, 0x100000)) {
                 left = true;
             } else {
                 left = false;
@@ -373,11 +379,11 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
             } else {
                 UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
                 bool right;
-                if ((object->field_0x28[pad].field_0x8 & 0x200200) == 0x200200) {
+                if (HasButtons(*object, pad, 0x200200)) {
                     right = true;
-                } else if ((object->field_0x28[pad].field_0x8 & 0x200) == 0x200) {
+                } else if (HasButtons(*object, pad, 0x200)) {
                     right = true;
-                } else if ((object->field_0x28[pad].field_0x8 & 0x200000) == 0x200000) {
+                } else if (HasButtons(*object, pad, 0x200000)) {
                     right = true;
                 } else {
                     right = false;
@@ -411,7 +417,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
         lbl_8057D6A0.field_0xCC.field_0x59 == 0 &&
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) == 0 &&
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4) == 0 &&
-        (UnkObjectSingleton_80051734::Instance()->field_0x28[pad].field_0x8 & 0x10) == 0x10) {
+        HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
         if (lbl_8057D6A0.field_0x38 >= 6 || lbl_8057D6A0.field_0x38 < 3) {
             return 2;
         }
@@ -482,8 +488,7 @@ extern "C" bool fn_801E3260(TPauseManager *manager) {
     /* The pad word must be 0 to 5: it indexes the element array unchecked at 0x801E3294 (USA). */
     u32 pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
     if (manager->field_0x4D) {
-        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-        if ((object->field_0x28[pad].field_0x8 & 0x10) == 0x10) {
+        if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
             return true;
         }
     }
