@@ -1122,7 +1122,7 @@ config.libs = [
             Object(Matching, "Game/RangeCylinder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeSphere.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/RangeTriangle.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RangeTriangle.cpp", cflags=cflags_game_cpp),
             # TMovieManager. Matching workaround: -inline auto (game C++ is otherwise compiled with
             # -inline noauto). The original expands fn_80036464 in fn_8003636C and fn_80036244 and
             # fn_8003727C in fn_80036E78, and still keeps each of them as a function that other
