@@ -25,12 +25,12 @@ extern u32 lbl_805E4518;
 /* Player::Behavior::InitializeArgsWallHang (class name from RTTI at USA (GUPE8P) 0x804B1124, with
  * Player::Behavior::InitializeArgs as its only base): arguments for WallHang (id 0xD), 0x1C bytes.
  * WallHang::fn_802EB4B8 dynamic_casts &args to this type and reads the vector at 0x8 and the
- * CharInfo weak pointer at 0x14. */
+ * CharInfo weak pointer at 0x14. JumpDash supplies the constructor and implicit destructor
+ * (USA 0x80088240 and 0x800881D0). WallJump calls the same copies. */
 class InitializeArgsWallHang : public InitializeArgs {
   public:
-    InitializeArgsWallHang(const Fn8040Vector3 &wallNormal,
-                           const boost::weak_ptr<CharInfo> &target);
-    virtual ~InitializeArgsWallHang();
+    InitializeArgsWallHang(const Fn8040Vector3 &wallNormal, const boost::weak_ptr<CharInfo> &target)
+        : InitializeArgs(0xD), field_0x8(wallNormal), field_0x14(target) {}
 
     /* 0x08 */ Fn8040Vector3 field_0x8;
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
