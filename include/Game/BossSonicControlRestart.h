@@ -72,10 +72,11 @@ struct BossSonicWork {
     ~BossSonicWork();
 
     /* Test and reset a bit of field_0x0 (names inferred).
-     * Matching workaround: the CounterAttack desire (USA 0x80337DC8 and 0x80337E34) calls
-     * shared_ptr<BossSonicWork>::operator-> out of line before each Test(1) and Reset(1) of
-     * field_0x0, but inline before its other uses of the work; going through these inline
-     * accessors reproduces that, direct m_work->field_0x0 calls inline the operator. */
+     * Matching workaround: the CounterAttack and Dodge desires (USA 0x80337DC8, 0x80337E34,
+     * 0x803381B0 and 0x8033821C) call shared_ptr<BossSonicWork>::operator-> out of line before
+     * each Test and Reset of field_0x0, but inline before their other uses of the work; going
+     * through these inline accessors reproduces that, direct m_work->field_0x0 calls inline the
+     * operator. */
     bool TestFlag(int bit) const {
         return field_0x0.Test(bit);
     }
