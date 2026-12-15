@@ -32,7 +32,9 @@ class BreakRoad : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ s32 m_roadType; /* the parameter "Road Type" */
+    /* The parameter "Road Type", copied as a 4-byte block from the owner's parameters, so it
+     * stays a 4-byte int on every host. */
+    /* 0x30 */ int m_roadType;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* Owned. The destructor, UpdateModelMatrix, ResetFromOwner and the start of UpdateBody test it
      * for null; the constructor, the state code in UpdateBody and OnAttack assume the allocation
@@ -43,8 +45,9 @@ class BreakRoad : public Gadget {
     /* 0x40 */ s32 m_state;
     /* 0x44 */ u8 m_tag;        /* copied from the owner with fn_800C9E60 */
     /* 0x48 */ float m_timer;   /* the time spent in state 2 */
-    /* 0x4C */ s32 m_modelType; /* the road type the model was set up for */
-    /* Created when the road breaks; used without a null test (fn_80166AF4 is assumed to succeed). */
+    /* 0x4C */ int m_modelType; /* the road type the model was set up for */
+    /* Created in state 1, after the tag starts the motion; an accepted attack skips state 1 and
+     * leaves it unset. Used without a null test (fn_80166AF4 is assumed to succeed). */
     /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
 };
 CHECK_SIZEOF(BreakRoad, 0x58);

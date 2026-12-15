@@ -26,6 +26,8 @@ const char *BreakRoad::s_name = "BreakRoad";
 
 BreakRoad::BreakRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
+    /* Assumes the owner holds a valid 4-byte parameter block; otherwise fn_800C9DBC flags the
+     * owner, skips the copy and m_roadType stays unset. */
     fn_800C9DBC(owner, &m_roadType, sizeof(m_roadType));
     m_charInfo = fn_8015CB88(0x94, 4, "BreakRoad");
     m_model = new GadgetModelInfo(1, "BREAKROAD.BIN");
