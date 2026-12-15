@@ -3464,7 +3464,7 @@ config.libs = [
             # 0xA0 before the word at 0xA8, the original after), PsychoObject::Update in 2
             # (the collision pointer is kept in r30 instead of r28) and
             # PsychoObjectControl::Update in 52 (register numbering: 49 words plus the
-            # register fields of 3 relocated addi). That link discards 95 weak and 15 local
+            # register fields of 3 relocated addi). That link discards 96 weak and 15 local
             # copies, and the unit's .rodata, .data, .sdata and .sdata2 match. Normal links
             # use the original object.
             Object(NonMatching, "Game/DevilDoomCtrlUnit_PsychoObject.cpp", cflags=cflags_guarded),
