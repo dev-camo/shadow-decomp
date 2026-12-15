@@ -22,15 +22,17 @@ ElecRollHexa::ElecRollHexa(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
-    {
-        boost::shared_ptr<CharaColliAttack> attack(weakAttack.lock());
-        if (attack.get() != 0) {
-            attack->fn_80096B64(1,
-                                AttackCallback(boost::bind(&ElecRollHexa::fn_80267264, this, _1)));
-        }
+    if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
+        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecRollHexa::fn_80267264, this, _1)));
     }
     fn_802673E8(m_owner);
-    /* The original applies the initial transform before the first height-offset update. */
+    //! @bug The first transform reads m_heightOffset at USA (GUPE8P) 0x80267378 before
+    //! fn_80267278 has set it.
+    /* Matching workaround: zeroing the offset adds two instructions to the constructor.
+     * Start at the owner's height in portable builds. Revisit if an earlier write is found. */
+#ifndef SHADOW_MATCHING
+    m_heightOffset = 0.0f;
+#endif
     fn_80267334();
     field_0x48 = 0;
     m_timer = 0.0f;
