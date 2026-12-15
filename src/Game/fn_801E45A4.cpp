@@ -1,6 +1,18 @@
 #include <dolphin/types.h>
 #include <cstdio>
 #include "Game/UnkGameTime_801E45A4.h"
+#include "Game/Singleton.h"
+
+/* Matching workaround: the build-date singleton pointer precedes the startup file's .sbss
+ * by eight bytes. Instantiating the template beside the constructor puts the four-byte
+ * pointer here and leaves four bytes of linker alignment. Defining it in the startup file
+ * shifts the guards there. Revisit if the original file boundary becomes known. */
+template class Sonicteam::System::Singleton<
+    UnkBuildDate_801E4700, Sonicteam::System::CreateStatic<UnkBuildDate_801E4700> >;
+
+namespace {
+extern const float kInitialSeconds;
+}
 
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -17,7 +29,7 @@ UnkBuildDate_801E4700::UnkBuildDate_801E4700() {
 
 /* Zeroes all members. */
 UnkGameTime_801E45A4::UnkGameTime_801E45A4() {
-    m_totalSeconds = 0.0f;
+    m_totalSeconds = kInitialSeconds;
     m_minutes = 0;
     m_seconds = 0;
     m_centiseconds = 0;
@@ -51,3 +63,10 @@ void UnkGameTime_801E45A4::fn_801E45A4(float seconds) {
     m_minutes = total / 60;
     m_seconds = (s8)(total % 60);
 }
+
+namespace {
+/* Matching workaround: the default constructor loads the first float in .sdata2. Defining
+ * this inferred constant before use folds it into the constructor and puts it after the
+ * conversion double. Revisit if the original time constants are recovered. */
+const float kInitialSeconds = 0.0f;
+} // namespace

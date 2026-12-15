@@ -3246,6 +3246,7 @@ Game/PickupCharInfo.cpp:
 Game/fn_801E45A4.cpp:
 	.text       start:0x801E48B4 end:0x801E4A58
 	.rodata     start:0x804D22D0 end:0x804D22E8
+	.sbss       start:0x805F0AA8 end:0x805F0AB0
 	.sdata2     start:0x805F70E8 end:0x805F7100
 
 Game/RenderStatic.cpp:
@@ -3264,7 +3265,7 @@ Game/fn_801E4F70.cpp:
 Game/fn_801E5840.cpp:
 	.text       start:0x801E5B50 end:0x801E73A4
 	.bss        start:0x80584980 end:0x80584B60
-	.sbss       start:0x805F0AA8 end:0x805F0B08
+	.sbss       start:0x805F0AB0 end:0x805F0B08
 
 Game/Target.cpp:
 	.text       start:0x801E73A4 end:0x801E79AC
