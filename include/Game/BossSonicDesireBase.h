@@ -36,4 +36,14 @@ CHECK_SIZEOF(BossSonicDesireBase, 0x1C);
 } // namespace Npc
 } // namespace Player
 
+extern "C" {
+/* The factories of Boss Sonic's desires (placeholder names): fn_80337BF8 creates the
+ * CounterAttack desire (Game/BossSonicDesireCounterAttack.cpp). BossSonic's setup (still
+ * assembly, USA (GUPE8P) 0x80294CCC) converts each result to the shared_ptr<DesireBase> it
+ * registers, so each factory returns the base pointer. The result is null when the allocation
+ * fails. */
+boost::shared_ptr<Player::Npc::BossSonic::Desire::BossSonicDesireBase>
+fn_80337BF8(const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work);
+}
+
 #endif

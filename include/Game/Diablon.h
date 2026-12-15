@@ -141,9 +141,24 @@ struct UnkDiablonParams_80558710 {
      * after a kind 14 action, 0xBC when the charge level reaches 5 (roles inferred). */
     /* 0xB8 */ s32 field_0xB8;
     /* 0xBC */ s32 field_0xBC;
+    /* Boss Sonic's work points at the same tables (BossSonicWork::field_0x2C). Only 0xD4 is read
+     * here (as a float, USA (GUPE8P) 0x80337E78); the other float types are inferred from the
+     * values the three tables hold. */
+    /* 0xC0 */ float field_0xC0;
+    /* 0xC4 */ float field_0xC4;
+    /* 0xC8 */ float field_0xC8;
+    /* 0xCC */ float field_0xCC;
+    /* 0xD0 */ float field_0xD0;
+    /* The time in which Boss Sonic's CounterAttack desire fills while it can counter; 0 or less
+     * fills it in one update (role inferred from that desire's Update). */
+    /* 0xD4 */ float field_0xD4;
+    /* 0xD8 */ float field_0xD8;
+    /* 0xDC */ float field_0xDC;
+    /* 0xE0 */ float field_0xE0;
 };
-/* Checks only the recovered view; the complete extent is not established (tables are 0xE4 apart). */
-CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xC0);
+/* The three tables are 0xE4 bytes apart; the third is followed by 4 zero bytes of padding before
+ * the 8-aligned vtable at 0x805589C0. */
+CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xE4);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
  * character info. Its factory (0x802D9B18) allocates 0xD4 bytes. */
