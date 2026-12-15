@@ -6,6 +6,7 @@
 #include "Game/Task.h"
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkSoundHandle_801D3DC8.h"
 #include "boost/enable_shared_from_this.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -88,23 +89,159 @@ CHECK_SIZEOF(UnkStateMachine_802FD008, 0x14);
  * are not known). Each is constructed with the boss and deleted by the destructor; the sizes are
  * the ones Init allocates. Only the members that this file uses are declared; the rest of each
  * layout is not recovered. */
+
+/* The object that Unk803142C0 holds in a shared pointer (placeholder name after its constructor;
+ * fn_8032D744 allocates it with 4 bytes). Its members, defined with it from USA (GUPE8P)
+ * 0x8032D518 on, forward to the object that its one pointer refers to. Placed in the boss's
+ * namespace like the other parts (assumed). */
+class Unk8032DB1C {
+  public:
+    void fn_8032D9D8();
+    void fn_8032D9E8();
+    void fn_8032DA18(int part, float value);
+    void fn_8032DA3C(int choice, int kind);
+
+    /* 0x00 */ void *field_0x0;
+};
+CHECK_SIZEOF(Unk8032DB1C, 0x4);
+
+/* Returns a new Unk8032DB1C in a shared pointer (behaviour from its body). When the allocation
+ * fails it skips the constructor and returns a shared pointer holding null (USA (GUPE8P)
+ * 0x8032D764). */
+boost::shared_ptr<Unk8032DB1C> fn_8032D744();
+
+/* One of the three 0x44-byte objects that Unk803142C0 creates with the boss and its index
+ * (placeholder name after its constructor; namespace assumed as for Unk8032DB1C). */
+class Unk8032F704 {
+  public:
+    Unk8032F704(EggLastMech *mech, int index);
+    ~Unk8032F704();
+    void fn_8032ED90();
+    void fn_8032EEB8(int choice);
+    void fn_8032EFE4();
+
+    /* 0x00 */ u8 field_0x0[0x38];
+    /* Passed to Unk8032DB1C's fn_8032DA18 with the object's index after every update. */
+    /* 0x38 */ float field_0x38;
+    /* 0x3C */ u8 field_0x3C[0x44 - 0x3C];
+};
+CHECK_OFFSETOF(Unk8032F704, field_0x38, 0x38);
+CHECK_SIZEOF(Unk8032F704, 0x44);
+
+/* One of the five choices of a kind (placeholder name and enumerators; the meaning of each choice
+ * is not known). Unk803142C0 picks a choice for each of its two kinds from the kind's bits (bit i
+ * stands for choice i), and the kind's table in Game/fn_80313C10.cpp turns a choice into the
+ * reaction stored in Unk803142C0's field_0x4.
+ *
+ * Matching workaround: the choices are an enum, as the original reloads one after testing it: in
+ * fn_80314004 (USA (GUPE8P) 0x80314064) the choice tested against 4 and 2 is loaded again to be
+ * copied, which MWCC does for an enum-typed field but not for an int one (with int the test's
+ * value is reused and the function is one word shorter). Revisit when the original type is
+ * known. */
+enum UnkChoice_803142C0 {
+    UNK_CHOICE_NONE = -1,
+    UNK_CHOICE_0 = 0,
+    UNK_CHOICE_1 = 1,
+    UNK_CHOICE_2 = 2,
+    UNK_CHOICE_3 = 3,
+    UNK_CHOICE_4 = 4
+};
+
+/* The record at 0x08 of Unk803142C0 (placeholder name after its constructor): the choice given to
+ * each of the three Unk8032F704 objects and whether all three were the same. Unk803142C0's
+ * fn_80314004 stores the choices; the boss's AI states test fn_80314190. */
+class Unk803141C4 {
+  public:
+    Unk803141C4();
+
+    /* Clears the flag and the choices (name inferred). The constructor and Unk803142C0's
+     * fn_80313F80 both expand it. */
+    void Reset() {
+        field_0x0 = false;
+        for (int i = 0; i < 3; i++) {
+            field_0x4[i] = UNK_CHOICE_NONE;
+        }
+        field_0x10 = 1;
+    }
+
+    /* True when the flag is set, or when all three choices are set and equal; in that case the
+     * flag is set (name inferred). Unk803142C0's fn_80314004 and fn_80313CC0 both expand the same
+     * code, each ending in a test of the returned bool. */
+    bool IsComplete() {
+        if (field_0x0) {
+            return true;
+        }
+        if (field_0x4[0] == field_0x4[1] && field_0x4[1] == field_0x4[2] &&
+            field_0x4[0] != UNK_CHOICE_NONE) {
+            field_0x0 = true;
+            return true;
+        }
+        return false;
+    }
+
+    /* True when the three choices are all different (behaviour from its body). */
+    bool fn_80314190() const;
+
+    /* 0x00 */ bool field_0x0;
+    /* The choice given to each Unk8032F704 (UNK_CHOICE_NONE when none is). */
+    /* 0x04 */ UnkChoice_803142C0 field_0x4[3];
+    /* The kind (0 or 1) of the last choice stored; fn_802FADB4 receives it. */
+    /* 0x10 */ int field_0x10;
+};
+CHECK_SIZEOF(Unk803141C4, 0x14);
+
+/* The part at 0xEC: the boss's reaction sequence, with three Unk8032F704 objects (behaviour
+ * inferred). */
 class Unk803142C0 {
   public:
     Unk803142C0(EggLastMech *mech);
     ~Unk803142C0();
     void fn_80313C10();
+    void fn_80313C34();
+    /* part is an object index, 0 to 2 (not checked). */
+    void fn_80313C60(int part, float value);
+    void fn_80313C8C();
+    /* part is an object index, 0 to 2 (not checked). */
+    void fn_80313C98(int part);
+    /* Runs the sequence's state (field_0x20), then updates the three Unk8032F704 objects. */
     void fn_80313CC0();
+    /* The index of the first object whose bit in field_0x54 is set, or 0. */
     int fn_80313F48();
-    void fn_80314004(int arg0, int arg1, int arg2);
+    void fn_80313F80();
+    /* Stores choice arg2 (unless it is UNK_CHOICE_NONE) for kind arg1 and gives kind arg1's
+     * choice to object arg0 (behaviour from its body). arg0 is 0 to 2 and arg1 is 0 or 1; neither
+     * is checked. */
+    void fn_80314004(int arg0, int arg1, UnkChoice_803142C0 arg2);
 
-    /* 0x00 */ u8 field_0x0[0x4];
+    /* 0x00 */ EggLastMech *m_mech;
     /* fn_802FD384 picks a reaction for it when it is 0 or more. */
     /* 0x04 */ int field_0x4;
-    /* 0x08 */ u8 field_0x8[0x18 - 0x8];
-    /* The motion event 0x5000 with payload 2 passes it to fn_802FADB4 as the kind. */
-    /* 0x18 */ int field_0x18;
-    /* 0x1C */ u8 field_0x1C[0x6C - 0x1C];
+    /* 0x08 */ Unk803141C4 field_0x8;
+    /* 0x1C */ float field_0x1C; /* counted down by the boss's frame time in state 3 */
+    /* 0x20 */ int field_0x20;   /* the state: 0 to 4 */
+    /* Owned: created by the constructor, deleted by the destructor in reverse order, and assumed
+     * non-null on every update. The class has no copy operations of its own, so a copy would
+     * share these pointers and delete them twice. */
+    /* 0x24 */ Unk8032F704 *field_0x24[3];
+    /* From fn_8032D744, so it can hold null. fn_80313C60 and fn_80313C34 check it; fn_80313C10
+     * and the reaction in state 3 of fn_80313CC0 use it unchecked. */
+    /* 0x30 */ boost::shared_ptr<Unk8032DB1C> field_0x30;
+    /* 0x38 */ UnkSoundHandle_801D3DC8 field_0x38;
+    /* Bit i is set while object i has no choice (7: none has one). */
+    /* 0x54 */ u32 field_0x54;
+    /* The choices (bits 0 to 4) not used yet (0x1F at first). */
+    /* 0x58 */ u32 field_0x58;
+    /* For each kind, the choices (bits 0 to 4) that it may still pick. */
+    /* 0x5C */ u32 field_0x5C[2];
+    /* For each kind, the choice picked (UNK_CHOICE_2 at first). */
+    /* 0x64 */ UnkChoice_803142C0 field_0x64[2];
 };
+CHECK_OFFSETOF(Unk803142C0, field_0x8, 0x8);
+CHECK_OFFSETOF(Unk803142C0, field_0x1C, 0x1C);
+CHECK_OFFSETOF(Unk803142C0, field_0x30, 0x30);
+CHECK_OFFSETOF(Unk803142C0, field_0x38, 0x38);
+CHECK_OFFSETOF(Unk803142C0, field_0x54, 0x54);
+CHECK_OFFSETOF(Unk803142C0, field_0x64, 0x64);
 CHECK_SIZEOF(Unk803142C0, 0x6C);
 
 class Unk8032D6FC {
@@ -163,6 +300,13 @@ class Unk80336F48 {
     Unk80336F48(EggLastMech *mech);
     ~Unk80336F48();
     void fn_80336B58(int id);
+    /* Starts sound id for the object at 0x00 and returns its handle (behaviour from its body: it
+     * passes them to fn_801D3C38). */
+    UnkSoundHandle_801D3DC8 fn_80336AE4(int id);
+    /* Plays sound id once through the sound manager (behaviour from its body: fn_801D560C, with id
+     * cut to 16 bits there). It does not read this; it is a member here only because the reaction
+     * code calls it with field_0xFC (inferred). */
+    void fn_80336B1C(int id);
     void fn_80336D38();
     void fn_80336DF4(int arg0);
 
