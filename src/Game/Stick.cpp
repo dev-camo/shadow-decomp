@@ -156,8 +156,8 @@ void Stick::UpdateBody(float dt) {
 
         /* Matching workaround: m_timer is set in both branches because the original has a
          * separate lfs/stfs pair in each (USA (GUPE8P) 0x801227C4 and 0x801227E0, the second
-         * after the fn_8015A794 call); a single store after the if/else makes UpdateBody 256
-         * words instead of 259. Revisit if the original form of this case is found. */
+         * after the fn_8015A794 call); a single store after the if/else makes UpdateBody 258
+         * words instead of 261. Revisit if the original form of this case is found. */
         if (ShowBrokenModel()) {
             m_timer = 0.5f;
         } else {
@@ -181,9 +181,10 @@ void Stick::UpdateBody(float dt) {
     case STATE_DROP_WAIT:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
+            const s32 weaponType = m_params.weapon;
             Fn8040Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight.value;
-            fn_8011E938(m_params.weapon, &position, &m_charInfo->m_rotation);
+            fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
             m_state = STATE_DROPPED;
         }
         break;
@@ -192,9 +193,10 @@ void Stick::UpdateBody(float dt) {
         if (m_timer <= 0.0f) {
             m_flags |= 1;
 
+            const s32 weaponType = m_params.weapon;
             Fn8040Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight.value;
-            fn_8011E938(m_params.weapon, &position, &m_charInfo->m_rotation);
+            fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
         }
         break;
     }

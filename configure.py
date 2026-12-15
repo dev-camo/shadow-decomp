@@ -3781,21 +3781,7 @@ config.libs = [
             Object(Matching, "Game/Switch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TargetSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UpDownReel.cpp", cflags=cflags_game_cpp),
-            # 34 of the 35 functions have identical instructions and relocations. By contents,
-            # with the 106 definitions that the linker discards set aside (86 weak and 20
-            # local), the data, symbols and relocations match, except four
-            # relocations that point 8 or 4 bytes lower: the jump table's entries for states 5 and
-            # 6 point into the tail of UpdateBody, and the vtable's destructor entry and the
-            # .ctors entry point after it. UpdateBody (USA (GUPE8P) 0x80122580) is 259 words
-            # against the original's 261: in each of its two weapon put-down blocks the original
-            # loads the "weapon" parameter into r30 before the position's copy construction
-            # (0x800091EC) and moves it to r3 for fn_8011E938, where this build loads it into r3
-            # just before that call, so each block is one word longer in the original. In the
-            # relocatable objects 54 of the 259 common words differ positionally: 8 earlier
-            # branches to the code after the switch, and 46 of the 48 words from the branch before
-            # the first block to the end, which this build has one word earlier after the first
-            # block and two after the second; 15 of the 54 original words are branches.
-            Object(NonMatching, "Game/Stick.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Stick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TurnOver.cpp", cflags=cflags_game_cpp),
             # 51 of 54 functions are identical in every word and relocation in USA, Japan and PAL.
             # The data contents and relocations match once the 121 linker-discarded copies
