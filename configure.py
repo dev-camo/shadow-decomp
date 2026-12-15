@@ -3296,7 +3296,7 @@ config.libs = [
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),
             # All 68 original function bodies match before relocation. A source link retains
-            # 27 extra Boost and list functions (1,648 bytes) in each region. Eleven direct call
+            # 26 extra Boost and list functions (1,636 bytes) in each region. Eleven direct call
             # targets still have address names in the earlier path code (e.g. fn_80016980 for
             # weak_ptr::expired). The .sdata2 pool begins with 40.0f instead of 0.0f, and the
             # first eight floats change position. Normal builds link the original object.
