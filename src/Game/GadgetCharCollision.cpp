@@ -90,7 +90,9 @@ extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hi
                     /* The locals are int, the parameter type of fn_8015BDC4, which adds the pairs.
                      * Matching workaround: with these locals and the two accessors the original's
                      * loads and registers come out (USA (GUPE8P) 0x8015BC4C-0x8015BC64); with s32
-                     * locals six words differ, and with only one of the accessors three. */
+                     * locals six words differ, and with only one of the accessors three.
+                     * Revisit when the original accessors at 0x5C and 0x50 are identified (see
+                     * CharInfo.h). */
                     const int first = it->first;
                     if (charInfo->GetField0x5C() != first) {
                         continue;
