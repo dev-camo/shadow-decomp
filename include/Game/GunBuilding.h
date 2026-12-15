@@ -1,0 +1,55 @@
+#ifndef GAME_GUNBUILDING_H
+#define GAME_GUNBUILDING_H
+
+#include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBase.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetCharInfo.h"
+#include "Game/GadgetModelInfo.h"
+#include "Game/Target.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+/* GunBuilding (class name from RTTI): the gadget type GUN_BUILDING. Member and method names are
+ * inferred (the virtual methods use Gadget's inferred names). */
+class GunBuilding : public Gadget {
+  public:
+    GunBuilding(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~GunBuilding();
+    virtual void UpdateBody(float dt);
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Allocates the gadget under task layer 11 (name inferred). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Copies the owner's position and rotation (keeping only the rotation about the y axis) and
+     * the owner's byte (name inferred). */
+    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* Places the model at the character info's position, turned about the y axis (name
+     * inferred). */
+    void UpdateModelMatrix();
+    /* The probe's attack callback (name inferred). */
+    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Shows the break effect with the file of the model's entry 2 (name inferred). */
+    void ShowBreakEffect();
+
+    static const char *s_name;
+
+    /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* Owned. The destructor, UpdateModelMatrix, ResetFromOwner, ShowBreakEffect and the start of
+     * UpdateBody test it for null; the constructor and the break in UpdateBody assume the
+     * allocation succeeded. */
+    /* 0x38 */ GadgetModelInfo *m_model;
+    /* 0 standing, 1 broken by an attack, 2 broken (inferred) */
+    /* 0x3C */ s32 m_state;
+    /* 0x40 */ u8 m_tag; /* copied from the owner with fn_800C9E60 */
+    /* 0x44 */ float m_health;
+    /* 0x48 */ float m_hitDelay; /* the time left before the next hit counts */
+    /* 0x4C */ boost::shared_ptr<Target> m_target;
+    /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* Not accessed by the functions of this file. */
+    /* 0x5C */ u32 field_0x5C;
+};
+CHECK_SIZEOF(GunBuilding, 0x60);
+
+#endif

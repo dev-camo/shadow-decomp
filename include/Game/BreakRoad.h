@@ -1,0 +1,52 @@
+#ifndef GAME_BREAKROAD_H
+#define GAME_BREAKROAD_H
+
+#include "Game/CharaColliAttack.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetCharInfo.h"
+#include "Game/GadgetModelInfo.h"
+#include "Game/UnkTarget_80166AF4.h"
+#include "boost/shared_ptr.hpp"
+#include "layout_check.h"
+
+/* BreakRoad (class name from RTTI): the gadget type FALL_HIWAY. Member and method names are
+ * inferred (the virtual methods use Gadget's inferred names). */
+class BreakRoad : public Gadget {
+  public:
+    BreakRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~BreakRoad();
+    virtual void UpdateBody(float dt);
+    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Allocates the gadget under task layer 11 (name inferred). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+
+    /* Copies the owner's position and rotation (keeping only the rotation about the y axis), the
+     * road type parameter and the owner's byte (name inferred). */
+    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    /* Places the model at the character info's position, turned about the y axis (name
+     * inferred). */
+    void UpdateModelMatrix();
+    /* The attack object's callback (name inferred). */
+    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+
+    static const char *s_name;
+
+    /* 0x30 */ s32 m_roadType; /* the parameter "Road Type" */
+    /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* Owned. The destructor, UpdateModelMatrix, ResetFromOwner and the start of UpdateBody test it
+     * for null; the constructor, the state code in UpdateBody and OnAttack assume the allocation
+     * succeeded. */
+    /* 0x3C */ GadgetModelInfo *m_model;
+    /* 0 waiting for the tag, 1 motion started by the tag, 2 breaking, 3 waiting for the motion to
+     * end (inferred) */
+    /* 0x40 */ s32 m_state;
+    /* 0x44 */ u8 m_tag;        /* copied from the owner with fn_800C9E60 */
+    /* 0x48 */ float m_timer;   /* the time spent in state 2 */
+    /* 0x4C */ s32 m_modelType; /* the road type the model was set up for */
+    /* Created when the road breaks; used without a null test (fn_80166AF4 is assumed to succeed). */
+    /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+};
+CHECK_SIZEOF(BreakRoad, 0x58);
+
+#endif

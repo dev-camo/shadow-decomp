@@ -2674,6 +2674,8 @@ config.libs = [
             # original.
             Object(Matching, "Game/BulletChaosSpear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FallRoad.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BreakRoad.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GunBuilding.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its
