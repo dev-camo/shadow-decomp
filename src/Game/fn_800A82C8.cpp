@@ -16,7 +16,7 @@ void UnkPlayerRecord_80078CEC::fn_800A849C(Player::PlayerBase *player) {
     field_0x54 = behavior.get() != 0 ? behavior->m_name : "";
     field_0x58 = player->field_0xA8;
     field_0x64 = player->field_0xA4;
-    field_0x68 = lbl_8057D6A0.field_0x90;
+    field_0x68 = lbl_8057D6A0.field_0x88.field_0x8;
     field_0x6C = *player->field_0x60;
 }
 

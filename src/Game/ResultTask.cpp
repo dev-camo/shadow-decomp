@@ -518,7 +518,7 @@ static UnkFileRequest_80045044 s_request;
  *   or ring line and when ComputeTotal runs for types 0 to 2. ShowRank reads the static
  *   TGameDefaultParam object's records with lbl_8057D6A0.field_0xA8.field_0x4 as the index,
  *   which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set. The
- *   stage time lbl_8057D6A0.field_0x94 must be finite with a truncated value that fits in s32
+ *   stage time lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value that fits in s32
  *   (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
@@ -694,7 +694,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            UnkGameTime_801E45A4 time(lbl_8057D6A0.field_0x94);
+            UnkGameTime_801E45A4 time(lbl_8057D6A0.field_0x88.field_0xC);
             if (time.m_minutes >= 100) {
                 sprintf(text, "99:59:99");
             } else {
@@ -803,7 +803,7 @@ void ResultTask::ShowRank() {
 }
 
 /* Computes the time bonus and the total. With the stage time's whole seconds (minutes * 60 +
- * seconds of lbl_8057D6A0.field_0x94), the bonus is 50000 below 90 seconds and otherwise
+ * seconds of lbl_8057D6A0.field_0x88.field_0xC), the bonus is 50000 below 90 seconds and otherwise
  * 50000 - 80 * seconds, not below 0 (so it drops to 42800 at 90 seconds). A hero result adds the
  * hero score and subtracts the dark score, a dark one the reverse, and both then add the normal
  * score and the bonus; a normal result adds the normal score and the bonus; a boss result (type 3)
@@ -814,7 +814,7 @@ void ResultTask::ComputeTotal() {
     lbl_8057D6A0.field_0xA8.field_0x10 = 0;
     m_timeBonus = 0;
 
-    UnkGameTime_801E45A4 time(lbl_8057D6A0.field_0x94);
+    UnkGameTime_801E45A4 time(lbl_8057D6A0.field_0x88.field_0xC);
     int seconds = time.m_minutes * 60 + time.m_seconds;
     if (seconds < 90) {
         m_timeBonus = 50000;

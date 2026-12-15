@@ -84,14 +84,8 @@ extern "C" {
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
-/* fn_80336FF8 takes the start of a record inside lbl_8057D6A0 whose type is not recovered, so
- * the parameter stays opaque (fn_801E1BD4 is the only caller in this build). Its record starts at
- * field_0x88 and reaches its offset 0x18 (global 0x88-0xA3): it adds 1 to the first word and,
- * when its flag is false, to the next two as well, and updates the floats at record 0xC to 0x18
- * (behaviour from its body). The global declares those members one by one. */
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
-void fn_80336FF8(void *record, u8 flag);
 void fn_80349F24(UnkObject_80051734 *object);
 void fn_8034B4F4(void *object);
 void fn_803563C0(void);

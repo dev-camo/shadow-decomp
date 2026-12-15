@@ -80,7 +80,8 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
         if (above < 0.0f) {
             above = 0.0f;
         }
-        float top = 2.0f * context->m_params->z + 5.0f * std::cos(lbl_8057D6A0.field_0x98);
+        float top =
+            2.0f * context->m_params->z + 5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10);
         fn_8040CE38(&acceleration, (top - above) / top);
     }
 

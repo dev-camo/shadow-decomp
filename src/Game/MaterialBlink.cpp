@@ -49,7 +49,7 @@ void MaterialBlinkTask::Update(float dt) {
     /* Apply the colour on odd frames and reset it on even ones. While the task tree is paused the
      * colour stays reset and the time does not run down. */
     bool blink = true;
-    if (lbl_805EE1DC || !(lbl_8057D6A0.field_0x88 & 1)) {
+    if (lbl_805EE1DC || !(lbl_8057D6A0.field_0x88.field_0x0 & 1)) {
         blink = false;
     }
     if (blink) {

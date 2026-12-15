@@ -200,6 +200,38 @@ struct UnkRecord_802062FC {
 };
 CHECK_SIZEOF(UnkRecord_802062FC, 0x78);
 
+/* The frame and time counters at 0x88 of lbl_8057D6A0 (placeholder name, after the function that
+ * updates them each frame). fn_8033709C clears the whole record when fn_800CBB10 sets up
+ * lbl_8057D6A0, and fn_80336FF8 advances it once per frame (behaviour from their bodies; member
+ * meanings inferred from those bodies and their users). */
+struct UnkRecord_80336FF8 {
+    /* Counts every frame. The BkSoldierAI NearAttack and Attack states store its bit 0 in
+     * BkSoldierBase::field_0x348. */
+    /* 0x00 */ u32 field_0x0;
+    /* Counts the frames that run while the game is not paused. Copied to
+     * UnkRecord_801E51E4::field_0x10 (offset 0x28 of UnkObject_800BB74C) on stage goal. */
+    /* 0x04 */ u32 field_0x4;
+    /* Counts the same frames as field_0x4; fn_80336FE4 clears it. */
+    /* 0x08 */ u32 field_0x8;
+    /* Seconds while field_0x20 of lbl_8057D6A0.field_0xA8 is clear; fn_80336FE4 clears it. The
+     * ELEC_BAR gadget adds it to the times of its bars' cycles, and SpringPanel's colour cycle
+     * follows its fractional part. */
+    /* 0x0C */ float field_0xC;
+    /* Seconds of every frame. ElecFan and Fan pass it to cos. */
+    /* 0x10 */ float field_0x10;
+    /* The value of field_0xC at which field_0x18 reaches zero; 0 or less means no limit. While it
+     * is positive, TGiScoreDisplay's draw callback (when it runs: field_0x148 of lbl_8057D6A0 set
+     * and, in one-player play, entry 0 present) colours its digits for the time in field_0x18,
+     * updates their step state and pulse, and draws that time when field_0x14A is also set. */
+    /* 0x14 */ float field_0x14;
+    /* field_0x14 minus field_0xC, not below 0, or -1 while field_0x14 is not positive. Read as
+     * the remaining mission time by TimerMission::fn_8016AA98. */
+    /* 0x18 */ float field_0x18;
+    /* The duration that fn_80336F98 restarts the limit with; fn_80336FB4 saves field_0x18 here. */
+    /* 0x1C */ float field_0x1C;
+};
+CHECK_SIZEOF(UnkRecord_80336FF8, 0x20);
+
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0xA - 0x4];
@@ -258,24 +290,7 @@ struct UnkGlobal_8057D6A0 {
      * the gadget's flags 0 and 1; fn_801E2EDC clears it (meaning unknown). */
     /* 0x84 */ u8 field_0x84;
     /* 0x85 */ u8 field_0x85[0x88 - 0x85];
-    /* The BkSoldierAI NearAttack and Attack states store its bit 0 in BkSoldierBase::field_0x348
-     * (meaning unknown). */
-    /* 0x88 */ u32 field_0x88;
-    /* Copied to UnkRecord_801E51E4::field_0x10 (offset 0x28 of UnkObject_800BB74C) on stage goal. */
-    /* 0x8C */ u32 field_0x8C;
-    /* 0x90 */ u32 field_0x90;
-    /* The ELEC_BAR gadget adds it to the times of its bars' cycles, and SpringPanel's colour
-     * cycle follows its fractional part (meaning unknown). */
-    /* 0x94 */ float field_0x94;
-    /* 0x98 */ float field_0x98; /* ElecFan and Fan pass it to cos (meaning unknown) */
-    /* While it is positive, TGiScoreDisplay's draw callback (when it runs: field_0x148 set and,
-     * in one-player play, entry 0 present) colours its digits for the time in field_0xA0,
-     * updates their step state and pulse, and draws that time when field_0x14A is also set
-     * (meaning unknown). */
-    /* 0x9C */ float field_0x9C;
-    /* Remaining mission timer value read by TimerMission::fn_8016AA98 (meaning inferred). */
-    /* 0xA0 */ float field_0xA0;
-    /* 0xA4 */ u8 field_0xA4[0xA8 - 0xA4];
+    /* 0x88 */ UnkRecord_80336FF8 field_0x88;
     /* 0xA8 */ UnkRecord_802039C8 field_0xA8;
     /* 0xCC */ UnkRecord_802062FC field_0xCC;
     /* Set to -2 by StageSequence::Play2POnce and Play2PThree when starting a 2P stage. */
@@ -337,10 +352,23 @@ void fn_80203A10(UnkRecord_80203A10 *record, int count, float time);
 /* Writes static_cast<u8>(value) to count consecutive bytes starting at dst (USA 0x800CBBFC;
  * returns immediately when count == 0). */
 void fn_800CBBFC(u8 *dst, int value, u32 count);
-/* Resets the timer record starting at timer (for example &lbl_8057D6A0.field_0x88), storing 0 to
- * +0x8 (field_0x90) and 0.0f to +0xC (field_0x94) (USA 0x80336FE4; requires at least 0x10 writable
- * bytes starting at timer). */
-void fn_80336FE4(void *timer);
+/* The clock record's operations (Game/fn_80336F98.cpp; behaviour from their bodies, names are
+ * placeholders). Every caller passes &lbl_8057D6A0.field_0x88. */
+/* Sets the limit to the current time plus field_0x1C and the remaining time to field_0x1C. */
+void fn_80336F98(UnkRecord_80336FF8 *clock);
+/* Saves the remaining time in field_0x1C. */
+void fn_80336FB4(UnkRecord_80336FF8 *clock);
+/* Stores duration as the limit, the remaining time and field_0x1C. */
+void fn_80336FC0(UnkRecord_80336FF8 *clock, float duration);
+/* Clears the limit, the remaining time and field_0x1C. */
+void fn_80336FD0(UnkRecord_80336FF8 *clock);
+/* Clears field_0x8 and field_0xC. */
+void fn_80336FE4(UnkRecord_80336FF8 *clock);
+/* Advances the record by one frame of lbl_8057D6A0's frame time; while paused (the caller passes
+ * lbl_805EE1DC) field_0x4 and field_0x8 hold. */
+void fn_80336FF8(UnkRecord_80336FF8 *clock, u8 paused);
+/* Clears every member. */
+void fn_8033709C(UnkRecord_80336FF8 *clock);
 /* Waits for the frame and updates the frame-time record at field_0xC (defined in
  * Game/GameSystem.cpp). */
 void fn_801E1BD4(void);

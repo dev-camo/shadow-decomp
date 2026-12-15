@@ -194,11 +194,11 @@ WalkerModelImpl::~WalkerModelImpl() {
 #pragma auto_inline reset
 
 /* While flag 1 is set, the model is shown while the task system's flag is set or bit 0 of
- * lbl_8057D6A0.field_0x88 is clear, and hidden otherwise. The motion advances in every case. */
+ * lbl_8057D6A0.field_0x88.field_0x0 is clear, and hidden otherwise. The motion advances in every case. */
 void WalkerModelImpl::Update(float dt) {
     m_flags.Reset(3);
     if (m_flags.Test(1)) {
-        if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88 & 1) == 0) {
+        if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88.field_0x0 & 1) == 0) {
             ShowModel();
         } else {
             HideModel();

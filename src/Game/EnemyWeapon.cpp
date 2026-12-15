@@ -107,10 +107,10 @@ void EnemyWeapon::fn_801AB3F0() {
 }
 
 void EnemyWeapon::fn_801AB310() {
-    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x90) {
+    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x88.field_0x8) {
         return;
     }
-    field_0x2C = lbl_8057D6A0.field_0x90;
+    field_0x2C = lbl_8057D6A0.field_0x88.field_0x8;
     boost::shared_ptr<Weapon::WeaponGunBase> gun =
         boost::dynamic_pointer_cast<Weapon::WeaponGunBase>(m_weapon);
     if (gun) {
@@ -119,10 +119,10 @@ void EnemyWeapon::fn_801AB310() {
 }
 
 void EnemyWeapon::fn_801AB244() {
-    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x90) {
+    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x88.field_0x8) {
         return;
     }
-    field_0x2C = lbl_8057D6A0.field_0x90;
+    field_0x2C = lbl_8057D6A0.field_0x88.field_0x8;
     boost::shared_ptr<Weapon::WeaponCannonBase> cannon =
         boost::dynamic_pointer_cast<Weapon::WeaponCannonBase>(m_weapon);
     if (cannon) {
@@ -131,10 +131,10 @@ void EnemyWeapon::fn_801AB244() {
 }
 
 void EnemyWeapon::fn_801AADC0() {
-    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x90) {
+    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x88.field_0x8) {
         return;
     }
-    field_0x2C = lbl_8057D6A0.field_0x90;
+    field_0x2C = lbl_8057D6A0.field_0x88.field_0x8;
     boost::shared_ptr<Weapon::WeaponLockonBase> lockon =
         boost::dynamic_pointer_cast<Weapon::WeaponLockonBase>(m_weapon);
     if (lockon) {
@@ -183,10 +183,10 @@ void EnemyWeapon::fn_801AADC0() {
 }
 
 void EnemyWeapon::fn_801AAC90() {
-    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x90) {
+    if (field_0x2C + 1 >= lbl_8057D6A0.field_0x88.field_0x8) {
         return;
     }
-    field_0x2C = lbl_8057D6A0.field_0x90;
+    field_0x2C = lbl_8057D6A0.field_0x88.field_0x8;
     boost::shared_ptr<Weapon::WeaponLaserBase> laser =
         boost::dynamic_pointer_cast<Weapon::WeaponLaserBase>(m_weapon);
     if (laser) {

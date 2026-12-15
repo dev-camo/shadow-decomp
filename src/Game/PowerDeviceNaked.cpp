@@ -234,7 +234,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             if (m_flashTimer < 0.0f) {
                 m_coreModel->fn_8016271C();
                 m_flags.Reset(1);
-            } else if (lbl_8057D6A0.field_0x90 & 2) {
+            } else if (lbl_8057D6A0.field_0x88.field_0x8 & 2) {
                 m_coreModel->fn_80162790();
             } else {
                 m_coreModel->fn_8016271C();

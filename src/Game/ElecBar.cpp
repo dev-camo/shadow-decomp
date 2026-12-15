@@ -261,7 +261,7 @@ void ElecBarSub::Update(float dt) {
 
     float period = m_parent->m_period;
     float shift = period * (m_parent->m_params.synchronize + m_phase);
-    float time = lbl_8057D6A0.field_0x94 + shift;
+    float time = lbl_8057D6A0.field_0x88.field_0xC + shift;
 
     m_time = TimeInCycle(time, period);
 

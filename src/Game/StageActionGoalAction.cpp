@@ -505,7 +505,7 @@ void GoalAction::fn_80204D00() {
         if (stageRec->field_0x4[slot].field_0x14 < lbl_8057D6A0.field_0xA8.field_0x10) {
             stageRec->field_0x4[slot].field_0x14 = lbl_8057D6A0.field_0xA8.field_0x10;
         }
-        UnkGameTime_801E45A4 clearTime(lbl_8057D6A0.field_0x94);
+        UnkGameTime_801E45A4 clearTime(lbl_8057D6A0.field_0x88.field_0xC);
         if (IsEarlierTime(clearTime, stageRec->field_0x4[slot].field_0x8)) {
             stageRec->field_0x4[slot].field_0x8 = clearTime;
         }
@@ -543,7 +543,7 @@ void GoalAction::fn_80204D00() {
             save->field_0x0.field_0x30.field_0x1699 = allA;
         }
     }
-    save->field_0x0.field_0x18.field_0x10 = lbl_8057D6A0.field_0x8C;
+    save->field_0x0.field_0x18.field_0x10 = lbl_8057D6A0.field_0x88.field_0x4;
 }
 
 } // namespace StageAction

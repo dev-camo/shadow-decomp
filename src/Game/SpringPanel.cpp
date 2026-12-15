@@ -189,7 +189,7 @@ void SpringPanel::fn_800CBC1C(float) {
 
 void SpringPanel::UpdateColor() {
     UnkModelAtomicState *state = m_model->fn_801621F0("mat");
-    float time = lbl_8057D6A0.field_0x94;
+    float time = lbl_8057D6A0.field_0x88.field_0xC;
     float t = time - (int)time;
 
     if (t < 0.5f) {

@@ -51,7 +51,7 @@ class EnemyWeapon {
     bool fn_801AAC40();
     bool fn_801AAC68();
     /* The shots of the laser, lock-on, cannon and gun weapons (fn_801AB3F0 picks one by kind).
-     * Each returns unless field_0x2C + 1 is below the frame counter lbl_8057D6A0.field_0x90, so
+     * Each returns unless field_0x2C + 1 is below the frame counter lbl_8057D6A0.field_0x88.field_0x8, so
      * normally an attempt is accepted at most every other frame. An accepted attempt stores the
      * counter in field_0x2C before the weapon's cast is tested, so it counts even when the
      * weapon is not of that kind and nothing is fired. The comparison is unsigned: when
