@@ -208,9 +208,9 @@ void SavePoint::UpdateBody(float dt) {
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
 
-                    task->field_0x28 = SavePointSelect::SelectCallback(
+                    task->m_onSelect.m_callback = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnSelect, this, _1));
-                    task->field_0x34 = SavePointSelect::SelectCallback(
+                    task->m_onCancel.m_callback = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnCancel, this, _1));
                     m_state = 3;
                     fn_80203970(&lbl_8057D6A0.field_0xA8, true);

@@ -2575,6 +2575,20 @@ config.libs = [
                 "Game/fn_8032BAE0.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
+            # NonMatching for data only: all 45 functions of the original object match in every
+            # word and relocation in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The original
+            # object's named data objects in .data (5), .sdata (9) and .sdata2 (5) appear in this
+            # build in the same order with the same bytes and relocation types, but this build
+            # adds other objects between them: three TNumEdit base lists (0x24 bytes) at the start
+            # of .data, weak vtables, local and weak RTTI records, and weak singleton statics.
+            # Sizes in all three regions, original against this build: .data 0x40/0x1B8, .sdata
+            # 0x38/0xC8, .sbss 0x18/0x54, .sdata2 0x20/0x1F. In .sbss the original puts the
+            # checkpoint file flag at 0x1, right after the one-byte boost placeholder _1; this
+            # build places the unreferenced placeholders _2 to _9 in between, four bytes apart.
+            # .rodata holds the same 35 strings, but this build puts
+            # "boost::detail::sp_counted_base" before the four CSD RCObject type names instead of
+            # after them.
+            Object(NonMatching, "Game/SavePointSelect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80332918.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
