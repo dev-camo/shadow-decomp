@@ -72,8 +72,10 @@ extern boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> lbl
 extern "C" {
 /* Returns a copy of the collider's owner, the weak pointer at 0x30 (behaviour inferred from its
  * body). */
-boost::weak_ptr<CharInfo>
-fn_800586EC(SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo *colli);
+inline boost::weak_ptr<CharInfo>
+fn_800586EC(SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo *colli) {
+    return colli->m_owner;
+}
 /* Returns a weak pointer to the collider's attack, the shared pointer at 0x38 (behaviour inferred
  * from its body). */
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
