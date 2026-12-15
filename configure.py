@@ -1745,12 +1745,10 @@ config.libs = [
             # NonMatching: all 46 retained instruction bodies match across all three regions after
             # accounting for relocations; the original places weak std::vector::end and
             # std::vector::begin wrappers before RemoveStageCameraManager (provenance inferred as
-            # an unrecovered dead-stripped caller) and places __vector_imp<void *, allocator<void *>
-            # >::at after sp_counted_base_impl::dispose and get_deleter (reversing the final two
-            # .rodata strings: checked_deleter RTTI before "vector::at index out of range"). The
-            # candidate emits 41 extra functions (87 total) including GetTaskGroup and the camera
-            # and follower manager accessors. Raw sizes are .rodata 0x149 vs 0x100, .data 0x84 vs
-            # 0x28, .bss 0x54 vs none, .sdata 0x30 vs 0x18 and .sbss 0x10 vs 0x8. The one-byte
+            # an unrecovered dead-stripped caller). The candidate emits 42 extra functions
+            # (88 total) including fn_8000D270, GetTaskGroup and the camera and follower manager
+            # accessors. Raw sizes are .rodata 0x14A vs 0x100, .data 0x84 vs 0x28,
+            # .bss 0x54 vs none, .sdata 0x30 vs 0x18 and .sbss 0x10 vs 0x8. The one-byte
             # checked_deleter is at .sbss+4 here and at 0 in the original. Normal links use the
             # original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
