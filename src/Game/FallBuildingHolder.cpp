@@ -293,8 +293,8 @@ void FallBuilding::Update(float dt) {
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->fallSound,
                             &m_charInfo->m_position, 0, 1);
             }
-            fn_8000D664(fn_80009548(), 0, m_config->field_0x24, m_config->field_0x28,
-                        m_config->field_0x2C);
+            fn_8000D664(UnkManager_80009548::Instance(), 0, m_config->field_0x24,
+                        m_config->field_0x28, m_config->field_0x2C);
 
             m_state = 2;
             m_data->m_fallen = 1;

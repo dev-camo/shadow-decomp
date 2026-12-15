@@ -247,7 +247,7 @@ extern "C" void fn_801E59C4(void) {
     fn_8003A840();
     TOneFileAsyncManagerSingleton::Instance();
     Singleton<UnkObject_801E6488, CreateStatic<UnkObject_801E6488> >::Instance();
-    fn_80009548();
+    UnkManager_80009548::Instance();
     fn_8000DCC0();
     UnkVertexFormatsSingleton_800144C8::Instance();
     fn_80170234();

@@ -42,7 +42,8 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
  * the start point is the second end (the one the constructor takes from the parameter block's
  * vector at 0x34) up to rounding, even when the first end is closer. */
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    PJSCamera::PJSCameraTargetInfo *target =
+        fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
     UnkSegment_80020A20 segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
     float fraction;
     Fn8040Vector3 start;

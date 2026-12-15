@@ -19,7 +19,7 @@ Game/CameraModeMtnViewer.cpp:
 	.data       start:0x8051C400 end:0x8051C430
 	.bss        start:0x8056ED40 end:0x8056EE08
 	.sdata      start:0x805E3440 end:0x805E3450
-	.sbss       start:0x805EDF80 end:0x805EDF94
+	.sbss       start:0x805EDF80 end:0x805EDF98
 	.sdata2     start:0x805F16E0 end:0x805F1708
 
 Game/CameraModeStop.cpp:
@@ -28,7 +28,7 @@ Game/CameraModeStop.cpp:
 	.data       start:0x8051C430 end:0x8051C478
 	.bss        start:0x8056EE08 end:0x8056EE28
 	.sdata      start:0x805E3450 end:0x805E3468
-	.sbss       start:0x805EDF94 end:0x805EDFA0
+	.sbss       start:0x805EDF98 end:0x805EDFA0
 
 Game/CameraModeUser.cpp:
 	.text       start:0x80009610 end:0x8000A2D4

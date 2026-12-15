@@ -28,7 +28,8 @@ extern "C" bool fn_801F42C8(const boost::weak_ptr<PlayerBase> &player,
                 npc->field_0x224->fn_8009EBA4(InitializeArgs(4));
                 return true;
             }
-        } else if (fn_8040D180(position, *fn_80010244(fn_80009548(), 0)) > range * range) {
+        } else if (fn_8040D180(position, *fn_80010244(UnkManager_80009548::Instance(), 0)) >
+                   range * range) {
             npc->fn_80073964();
             return true;
         }

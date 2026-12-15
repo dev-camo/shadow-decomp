@@ -4,9 +4,9 @@
  * order because the C++ compiler emits them in reverse definition order.
  *
  * NonMatching: 85/85 functions (6,136/6,136 code bytes, 100.00% exact / 100.00% fuzzy) match in
- * GUPE8P, GUPJ8P, and GUPP8P; data reports 132/940 bytes matched (raw section sizes: .text 0x1B40
+ * GUPE8P, GUPJ8P, and GUPP8P; data reports 120/940 bytes matched (raw section sizes: .text 0x1B40
  * vs 0x17F8, .rodata 0x292 vs 0x288, .data 0x8C vs 0x68, .bss 0x78 vs 0x78, .sdata 0x38 vs 0x38,
- * .sbss 0x9 vs 0xC). Kept NonMatching because:
+ * .sbss 0xD vs 0xC). Kept NonMatching because:
  * - weak template instantiations emit in a different order (begin/end follow fn_8000D170 instead
  *   of preceding fn_8000D0F0, and vector::at precedes dispose/get_deleter instead of following
  *   them), and our object contains linker-discarded weak boost/std::exception copies and metadata

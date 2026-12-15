@@ -101,7 +101,7 @@ void FallRoad::UpdateBody(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
             m_target->fn_80167448(-1);
 
-            fn_8000D664(fn_80009548(), 0, 0.35f, 2.2f, 10.0f);
+            fn_8000D664(UnkManager_80009548::Instance(), 0, 0.35f, 2.2f, 10.0f);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7155,
                         &m_charInfo->m_position, 0, 1);
             fn_8034DD24(7, 2.0f, &m_charInfo->m_position, -2);

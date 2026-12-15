@@ -21,7 +21,7 @@ class StageCameraPostProcess : public Task {
   public:
     StageCameraPostProcess(Task *parent, StageCameraManager *manager);
     virtual ~StageCameraPostProcess();
-    /* Requires m_manager and fn_8000D0F0(fn_80009548(), index) to be live when m_enabled is set
+    /* Requires m_manager and the selected camera entry to be live when m_enabled is set
      * (neither is checked for null). */
     virtual void Update(float);
 

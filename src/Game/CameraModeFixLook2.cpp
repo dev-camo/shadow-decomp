@@ -64,7 +64,8 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
  * shared pointer to it is not null, with the target point and the object's vector at 0x0, and
  * stores the fraction in the state's field_0x28. */
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    PJSCamera::PJSCameraTargetInfo *target = fn_801C0B98(fn_80009548(), field_0xA0);
+    PJSCamera::PJSCameraTargetInfo *target =
+        fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
     const Fn8040Vector3 &segmentStart = fn_8000B398(&m_params);
     const Fn8040Vector3 &endFrom = fn_8000B37C(&m_params);
     const Fn8040Vector3 &segmentEnd = field_0xB4->field_0x10;

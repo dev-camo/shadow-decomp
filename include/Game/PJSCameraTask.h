@@ -24,9 +24,9 @@ class PJSCameraPostTask : public Task {
   public:
     PJSCameraPostTask(Task *parent);
     /* Clears the task group's field_0x4 when it is not null, then clears its field_0x8 and passes
-     * fn_80009548's manager and 0 to fn_8000D534. */
+     * the camera manager and 0 to fn_8000D534. */
     virtual ~PJSCameraPostTask();
-    /* Passes fn_80009548's manager and dt to fn_8000D170. */
+    /* Passes the camera manager and dt to fn_8000D170. */
     virtual void Update(float dt);
 
     static const char *s_name;

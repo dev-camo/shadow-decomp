@@ -224,7 +224,7 @@ void TBlockManage::fn_8003A6B4() {
 bool TBlockManage::fn_8003A550(const Fn8040Vector3 *min, const Fn8040Vector3 *max,
                                const Fn8040Vector3 *position) {
     if (position == NULL) {
-        const Fn8040Vector3 *player = fn_80010244(fn_80009548(), 0);
+        const Fn8040Vector3 *player = fn_80010244(UnkManager_80009548::Instance(), 0);
         if (player->x < min->x) {
             return false;
         }

@@ -61,7 +61,7 @@ CHECK_SIZEOF(Sight, 0x18);
 
 /* WatchCamera::Monitor (class name from RTTI): a second instance of the model WATCHCAMERA.BIN that
  * the gadget shows from StartCamera to StopCamera, placed in front of the matrix of entry 0 of the
- * fn_80009548 manager (behaviour inferred). The gadget creates it with new and owns it through a
+ * camera manager (behaviour inferred). The gadget creates it with new and owns it through a
  * shared pointer. Method names are inferred. */
 class Monitor {
   public:
@@ -69,7 +69,7 @@ class Monitor {
     Monitor();
     ~Monitor();
 
-    /* When there is a model: places it at the matrix of entry 0 of the fn_80009548 manager, moved
+    /* When there is a model: places it at the matrix of entry 0 of the camera manager, moved
      * 1.1 units from the matrix's translation towards the entry's vector at 0x14 (not moved when
      * the two are too close to normalise their difference, which fn_8040CE74 then zeroes), with
      * the x and y axes scaled by twice the x and y of the view window of fn_8000DCC0's camera

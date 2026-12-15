@@ -25,7 +25,7 @@ class UnkFollowerManager_80099954 {
 
     PJSCamera::StageCameraManager *GetStageCameraManager(u32 index);
     /* Erases manager from m_managers; when empty, deletes m_setData, clears entry 1's active byte
-     * in fn_80009548()'s manager when m_count == 2 (requires a live entry 1), and sets m_count to
+     * in the camera manager when m_count == 2 (requires a live entry 1), and sets m_count to
      * -1. */
     void RemoveStageCameraManager(PJSCamera::StageCameraManager *manager);
     /* Initializes m_count (2 when bit 2 of fn_80176C3C(fn_800B74B4(), -1)->field_0x8 is set,

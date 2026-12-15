@@ -700,8 +700,8 @@ config.libs = [
                 # (0x800E2404) is emitted after the vector's clear here, while remove_copy_if
                 # (0x800E24E4) is in its original second-to-last position. Raw section sizes as
                 # emitted, with the weak copies that the link discards (the original's in brackets):
-                # .text 0x3130 (0x2000), .rodata 0x1B2 (0x168), .data 0x188 (0x128), .sdata 0x4C
-                # (0x38), .sbss 0x1C (0x18) and .sdata2 0x3C (0x38; writable here, read-only in the
+                # .text 0x319C (0x2000), .rodata 0x1B2 (0x168), .data 0x188 (0x128), .sdata 0x4C
+                # (0x38), .sbss 0x20 (0x18) and .sdata2 0x3C (0x38; writable here, read-only in the
                 # original). The unit is split in USA (GUPE8P) only. Normal builds link the original
                 # object.
                 Object(NonMatching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
@@ -1656,11 +1656,11 @@ config.libs = [
             # words before relocation. The five map and set destruction groups precede
             # the vector destructor and its __alloc, __data and __cap copies here. The
             # original puts those four first. That leaves 31 bodies at other offsets.
-            # USA (GUPE8P) also emits 136 extra functions (0x277C bytes), Japan (GUPJ8P)
-            # and PAL (GUPP8P) 135 (0x2718). Two are local std::swap instances. The rest
+            # USA (GUPE8P) also emits 137 extra functions (0x27E8 bytes), Japan (GUPJ8P)
+            # and PAL (GUPP8P) 136 (0x2784). Two are local std::swap instances. The rest
             # are weak copies, including the result node pool accessor. The .bss extent
-            # exceeds the split by 0x4AFC in USA and 0x4AA8 in Japan and PAL. The .sbss
-            # extent is 0x18C vs 0x60. Extra sections are .rodata (0x5A), .data (0x18),
+            # exceeds the split by 0x4B18 in USA and 0x4AC4 in Japan and PAL. The .sbss
+            # extent is 0x194 vs 0x60. Extra sections are .rodata (0x5A), .data (0x18),
             # .sdata (8) and .sdata2 (4). Normal builds link the original object.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
@@ -1721,22 +1721,18 @@ config.libs = [
             # 3 of the 10 .sdata2 words. The 26 are register colouring (BuildTriggers 17, SetState
             # 6, UpdateSlot 3). The 11 are loads of 2.0, 0.0001 and 0.0 whose offsets differ: the
             # compiled literal pool places 0.0 after 2.0 and 0.0001, the original before them. As
-            # emitted (the same in all three regions), the object also defines 52 functions that the
-            # original's range does not hold (.text 0x3A10 in total against 0x2FF8): 51 weak copies
-            # of header functions (27 boost shared_ptr, weak_ptr and reference-count members, among
-            # them bad_weak_ptr's and std::exception's; 15 MSL vector members, six of them the
-            # set-data vector's accessors; GetTaskGroup; Fn8040Vector3's copy constructor and
-            # assignment; CameraMode::UnkSlot4; five bit-flag members) and a local copy of
-            # shared_ptr<CharInfo>'s constructor from a weak_ptr, which only the weak lock copy
-            # calls. 28 of them are called from the 101 functions, whose original calls go to
-            # copies outside this range. Data that only these copies use comes on top (the
-            # original's sizes in brackets): .rodata 0x9E (0x50; four strings of the boost and
-            # exception classes), .data 0x60 (0x20; three vtables and a base-class list), .sdata
-            # 0x2C (0x18; three RTTI records), .bss 0x18 (none; CreateTaskGroup's static and its
-            # destructor-chain record) and .sbss 0x5 (0x8; CreateTaskGroup's one-byte guard at 0,
-            # which puts the one-byte object that list::insert copies at 4, where the original's is
-            # at 0). .sdata2 is 0x24 and writable here, 0x28 and read-only in the original. The
-            # original's .rodata, .data, .sdata and .sdata2 end in 2, 4, 4 and 4 bytes of padding.
+            # emitted (the same in all three regions), the object also defines 54 functions outside
+            # that set (.text 0x3AE8 vs 0x2FF8). These are 53 weak copies including the camera and
+            # follower manager accessors and one local shared_ptr<CharInfo> constructor from a
+            # weak_ptr. The 101 functions call 30 of those copies, which the original resolves
+            # outside the file. Data that only these copies use comes on top (the original's sizes
+            # in brackets): .rodata 0x9E (0x50; four strings of the boost and exception classes),
+            # .data 0x60 (0x20; three vtables and a base-class list), .sdata 0x2C (0x18; three RTTI
+            # records), .bss 0x54 (none) and .sbss 0xD (0x8). The task group and the two managers
+            # contribute their statics and registration records. The one-byte object copied by
+            # list::insert is at .sbss+0xC here and at 0 in the original. .sdata2 is 0x24 and
+            # writable here, 0x28 and read-only in the original. The original's .rodata, .data,
+            # .sdata and .sdata2 end in 2, 4, 4 and 4 bytes of padding.
             # The other data the 101 functions use have the original's bytes and relocations at the
             # original's offsets, apart from the three reordered literals and "Memory allocation
             # failure" (0x84 here, after the extra strings; 0x34 in the original); as emitted, the
@@ -1752,12 +1748,11 @@ config.libs = [
             # an unrecovered dead-stripped caller) and places __vector_imp<void *, allocator<void *>
             # >::at after sp_counted_base_impl::dispose and get_deleter (reversing the final two
             # .rodata strings: checked_deleter RTTI before "vector::at index out of range"). The
-            # candidate also emits 38 extra weak/local functions (84 total, including GetTaskGroup
-            # and boost/vector/exception support), .rodata 0x149 vs 0x100, .data 0x84 vs 0x28,
-            # .bss 0x18 vs none (CreateTaskGroup's static), .sdata 0x30 vs 0x18, and .sbss 0x5 vs
-            # 0x8 (1-byte checked_deleter padded to 8 in original; in candidate, 1-byte
-            # CreateTaskGroup guard at 0x0, 3 alignment bytes, and 1-byte checked_deleter local
-            # at 0x4). Normal links use the original object.
+            # candidate emits 41 extra functions (87 total) including GetTaskGroup and the camera
+            # and follower manager accessors. Raw sizes are .rodata 0x149 vs 0x100, .data 0x84 vs
+            # 0x28, .bss 0x54 vs none, .sdata 0x30 vs 0x18 and .sbss 0x10 vs 0x8. The one-byte
+            # checked_deleter is at .sbss+4 here and at 0 in the original. Normal links use the
+            # original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
             # NonMatching: after accounting for relocations, 103 of 105 original instruction bodies
@@ -1770,8 +1765,8 @@ config.libs = [
             # rotation (r28/r29/r30) and one mr r28, r30 in the final hit loop; std::remove_if
             # (0x7C original / 31 words vs 0x7C candidate / 31 words: 16 raw paired word
             # differences, 0 unpaired) differs by a r3/r5 register swap around the predicate copy.
-            # The candidate also emits 48 extra weak/local functions (153 total) and extra support
-            # data (.rodata 0x1FE vs 0x98, .data 0xAC vs 0x28, .sdata 0x44 vs 0x18, .sbss 0x41 vs
+            # The candidate also emits 49 extra weak/local functions (154 total) and extra support
+            # data (.rodata 0x1FE vs 0x98, .data 0xAC vs 0x28, .sdata 0x44 vs 0x18, .sbss 0x45 vs
             # 0x10, .sdata2 0x1C vs 0x18). Normal links use the original object.
             Object(NonMatching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
@@ -1997,8 +1992,8 @@ config.libs = [
             # adjustment loads the volume into r5 and copies it to r28, where the original loads it
             # into r28 directly) and UnkSound_801D9888::fn_801D9688 0 + 2 in the original only (it
             # tests bit 0x1 of flags again after the null test of position).
-            # The object also defines 26 function bodies that the original object does not: 25 weak
-            # copies of header inline functions (the boost shared_ptr, weak_ptr<CharInfo>,
+            # The object also defines 27 function bodies that the original object does not: 26 weak
+            # copies of header functions (the camera accessor, boost shared_ptr, weak_ptr<CharInfo>,
             # shared_count, weak_count and sp_counted_base members, boost::bad_weak_ptr and
             # std::exception, std::sin, std::cos and Fn8040Vector3::operator=) and one local copy of
             # the template constructor shared_ptr<CharInfo>(const weak_ptr<CharInfo> &). Both
@@ -2635,7 +2630,7 @@ config.libs = [
             # Helicopter. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), all 75 functions
             # have the original instruction words and relocation targets after resolving local
             # names and setting aside discarded copies. The pool registration places the first
-            # bar centre at .bss+0xC. The compiled .bss occupies 0x8C bytes, including the weak
+            # bar centre at .bss+0xC. The compiled .bss occupies 0xA8 bytes, including the weak
             # instance slots, against 0x168 in the split. The rest is unidentified. MWCC marks
             # .sdata2 writable and the split marks it read-only. Normal builds link the split.
             Object(NonMatching, "Game/Helicopter.cpp", cflags=cflags_game_cpp),
@@ -3247,15 +3242,17 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x8019B500-0x8019FD5C
             # (139 functions: EnemyBaseAI, its twelve states and the objects it keeps at 0x28, 0x38
             # and 0x60) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds link
-            # the original object. Compared with it, setting aside the 136 definitions only this
-            # build has (80 functions, 76 weak, including fn_8000AB90 and the destructors of
+            # the original object. Compared with it, setting aside the 147 definitions only this
+            # build has (87 functions, 83 weak, including the camera manager accessor,
+            # fn_80009370, four bit-flag members, fn_8000AB90 and the destructors of
             # EnemyBaseAI, TEnemyAIState and the Wait, GoHome and Caution states, TEnemyAIState's
             # slot 0x1C function, EnemyBaseAI's fn_8017C680, EnemyStatFunc's fn_8017B7D8 and
             # fn_801A7F64, EnemyDispFunc's fn_801834D4 and members of boost's smart pointers
             # and counts, boost::function1, std::exception and boost::bad_weak_ptr, 3 local smart
             # pointer converting constructors and the standalone copy of Unk8019F944's constructor,
             # which the original has expanded in EnemyBaseAI's constructor and has no copy of; the
-            # weak vtables of TEnemyAIState, std::exception, boost::bad_weak_ptr and
+            # camera manager, its registration record, guard and cached pointer, the weak
+            # vtables of TEnemyAIState, std::exception, boost::bad_weak_ptr and
             # boost::detail::sp_counted_base; in .sbss the weak guard and instance statics of the
             # twelve states and the guard and flags of EnemyStatFunc's fn_8017B83C; and 26 local
             # data definitions to which nothing kept refers: the type information and names of
@@ -4153,7 +4150,7 @@ config.libs = [
             # vector's copy constructor).
             Object(NonMatching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/CameraModeStop.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraModeStop.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeUser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStickBase.cpp", cflags=cflags_game_cpp),

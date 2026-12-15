@@ -425,9 +425,10 @@ void Monitor::Update(float dt) {
         Fn8040Matrix34 matrix;
         Fn8040Vector3 matrixPosition;
 
-        fn_8040C148(&matrix, GetEntryMatrix(fn_80009548(), 0));
+        fn_8040C148(&matrix, GetEntryMatrix(UnkManager_80009548::Instance(), 0));
         fn_8040FAA0(&matrixPosition, &matrix);
-        Fn8040Vector3 direction = *(fn_800101F8(fn_80009548(), 0)) - matrixPosition;
+        Fn8040Vector3 direction =
+            *(fn_800101F8(UnkManager_80009548::Instance(), 0)) - matrixPosition;
         fn_8040CE74(&direction);
         fn_8040CE38(&direction, distance);
         const Fn8040Vector3 &modelPosition = matrixPosition + direction;

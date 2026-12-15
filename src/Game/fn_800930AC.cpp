@@ -43,7 +43,7 @@ void fn_80094070(void) {}
 
 Fn8040Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (player->field_0x54 != -1) {
-        UnkManager_80009548 *mgr = fn_80009548();
+        UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
         Fn8040Vector3 dir = fn_80093F74(mgr, player->field_0x54);
         fn_8040CE74(&dir);
         Fn8040Vector3 right = fn_8040CFB8(player->field_0x1C8, dir);
@@ -58,7 +58,7 @@ Fn8040Vector3 fn_80093F74(UnkManager_80009548 *manager, int index) {
 
 Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
                           const Fn8040Vector3 &vector) {
-    UnkManager_80009548 *mgr = fn_80009548();
+    UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
     s32 camIdx = player->field_0x54;
     if (camIdx == -1) {
         camIdx = 0;

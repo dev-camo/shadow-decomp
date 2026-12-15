@@ -228,7 +228,7 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
                 param.field_0x54 = 3;
             } else if (param.field_0x50 > 0.9f) {
                 if (m_camera.get() != 0) {
-                    fn_8000D8EC(fn_80009548(), 0.5f, 1, 0);
+                    fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, 1, 0);
                 }
                 if (m_model.get() != 0) {
                     m_model->fn_8016268C(1.0f);

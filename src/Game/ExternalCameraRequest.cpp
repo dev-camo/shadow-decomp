@@ -85,7 +85,7 @@ void UnkFollowerManager_80099954::InitStage(int stageId) {
     Task *parent = GetTaskGroup()->field_0x0;
     if (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 4) {
         m_count = 2;
-        fn_8000D270(fn_80009548(), 1);
+        fn_8000D270(UnkManager_80009548::Instance(), 1);
     } else {
         m_count = 1;
     }
@@ -110,7 +110,7 @@ void UnkFollowerManager_80099954::RemoveStageCameraManager(PJSCamera::StageCamer
                 }
                 m_setData = 0;
                 if (m_count == 2) {
-                    DisableManagerEntry(fn_80009548(), 1);
+                    DisableManagerEntry(UnkManager_80009548::Instance(), 1);
                 }
                 m_count = -1;
             }
