@@ -2,6 +2,7 @@
 #define GAME_CHARACOLLIATTACK_H
 
 #include "Game/CharInfo.h"
+#include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -12,7 +13,6 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 
-class CharaColliAttack;
 class CharaColliBase;
 
 /* The object at 0x14 of an AttackCallbackParam (placeholder name; the original type is unknown).
@@ -114,45 +114,6 @@ class UnkAttackCallback_8005A98C {
 };
 CHECK_SIZEOF(UnkAttackCallback_8005A98C, 0xC);
 
-class UnkAttackListNode_800535A4;
-class UnkNodePool_8005A91C;
-
-/* The attack object's member at 0x44 (placeholder name): a list of weak pointers to attack objects
- * (inferred: fn_800532F8 passes an attack to it, and its nodes are destroyed through
- * weak_ptr<CharaColliAttack>'s destructor). Its constructor (0x8005A8C0) and destructor
- * (0x8005A610) are out of line. The 0x18-byte nodes come from a shared pool (fn_8005A91C) or,
- * when the pool is exhausted, from operator new. */
-class UnkAttackList_8005A8C0 {
-  public:
-    UnkAttackList_8005A8C0();
-    ~UnkAttackList_8005A8C0();
-
-    /* Frees every entry before the sentinel node and resets the count to zero (name inferred). */
-    void Clear();
-    /* Allocates a node from field_0x0 or operator new and writes it to *out (name inferred;
-     * defined inline in UnkAttackList_8005A8C0.h). */
-    inline void AllocateNode(UnkAttackListNode_800535A4 **out);
-    /* Returns the first list node (field_0x8; name inferred). */
-    UnkAttackListNode_800535A4 *Begin() {
-        return field_0x8;
-    }
-    /* Returns the sentinel end node (field_0xC; name inferred). */
-    UnkAttackListNode_800535A4 *End() {
-        return field_0xC;
-    }
-
-    /* Receives a copied weak pointer for registration in this list (behaviour inferred; defined
-     * inline in UnkAttackList_8005A8C0.h). */
-    inline void
-    fn_80053340(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
-
-    /* 0x0 */ UnkNodePool_8005A91C *field_0x0; /* the pool fn_8005A91C returns */
-    /* 0x4 */ int field_0x4;                   /* zeroed whenever the list is emptied */
-    /* 0x8 */ UnkAttackListNode_800535A4 *field_0x8;
-    /* 0xC */ UnkAttackListNode_800535A4 *field_0xC; /* the node the destructor's walk stops at */
-};
-CHECK_SIZEOF(UnkAttackList_8005A8C0, 0x10);
-
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -192,12 +153,23 @@ class CharaColliAttack {
         field_0x1C = callback;
     }
     /* Passes the attack on to the member at 0x44 (behaviour inferred). */
-    /* Defined inline in UnkAttackList_8005A8C0.h. */
-    inline void fn_800532F8(boost::weak_ptr<CharaColliAttack> attack);
-    /* Copies every entry from other's field_0x44 hit list into this attack via fn_800532F8 when
-     * other is non-expired and locks (USA (GUPE8P) 0x80054C6C; defined inline in
-     * UnkAttackList_8005A8C0.h). */
-    inline void fn_80054C6C(boost::weak_ptr<CharaColliAttack> other);
+    void fn_800532F8(boost::weak_ptr<CharaColliAttack> attack) {
+        field_0x44.fn_80053340(attack);
+    }
+
+    /* Copies the hit list of the other attack when its weak pointer still locks. */
+    void fn_80054C6C(boost::weak_ptr<CharaColliAttack> other) {
+        if (!other.expired()) {
+            boost::shared_ptr<CharaColliAttack> locked(other);
+            if (locked.get() == 0) {
+                return;
+            }
+            for (UnkAttackListIterator_80054D4C it(locked->field_0x44.Begin());
+                 it != locked->field_0x44.End(); it++) {
+                fn_800532F8(*it);
+            }
+        }
+    }
 
     /* 0x00 */ boost::weak_ptr<CharaColliBase> field_0x0;
     /* 0x08 */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */

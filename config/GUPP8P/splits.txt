@@ -1417,7 +1417,7 @@ Game/PoleHolder.cpp:
 	.ctors      start:0x804AAD6C end:0x804AAD70
 	.rodata     start:0x804B8760 end:0x804B8F18
 	.data       start:0x80524710 end:0x80524C20
-	.bss        start:0x8057E900 end:0x8057E988
+	.bss        start:0x8057E900 end:0x8057E998
 	.sdata      start:0x805E6038 end:0x805E6118
 	.sbss       start:0x805EF880 end:0x805EF8C8
 	.sdata2     start:0x805F4310 end:0x805F4358

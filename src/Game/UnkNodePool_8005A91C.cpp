@@ -1,7 +1,7 @@
 /* Pool of 0x18-byte weak_ptr list nodes (placeholder file name; USA (GUPE8P) .text
  * 0x8005097C..0x80050BA0). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/UnkAttackList_8005A8C0.h"
+#include "Game/UnkNodePool_8005A91C.h"
 
 UnkNodePool_8005A91C::UnkNodePool_8005A91C(s32 capacity) {
     if ((m_nodes = new UnkPoolNode_80050B4C[capacity]) == 0) {

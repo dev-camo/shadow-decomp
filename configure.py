@@ -1602,12 +1602,12 @@ config.libs = [
             # NonMatching: 29/30 original functions match byte-for-byte; fn_801A7D90 (140 bytes)
             # differs in register allocation (with int Enemy::field_0x24, MWCC saves parts to r0 at
             # entry and loads field_0x24 directly into r4 instead of loading field_0x24 via r0 and
-            # keeping parts in r4). Retained data matches; raw candidate vs original sizes differ
-            # only from 17 dead-stripped weak functions (10 boost::shared_ptr/detail, 5
-            # std::exception/bad_alloc, Fn8040Vector3::operator=, std::cos; .text 3804 vs 2796),
-            # their dead-stripped RTTI/vtables (.rodata 240 vs 184, .data 132 vs 64, .sdata 56 vs
-            # 40), .sbss alignment padding (1 vs 8), and two weak MSL sqrtf constants in .sdata2
-            # (68 vs 56, marked WA by MWCC).
+            # keeping parts in r4). The 17 discarded weak functions (10 boost::shared_ptr/detail,
+            # 5 std::exception/bad_alloc, Fn8040Vector3::operator= and std::cos) account for the
+            # .text size difference (3804 bytes vs 2796). Their support data and the two weak MSL
+            # sqrtf constants drop out too. The attack list pool adds 28 bytes of .bss and raises
+            # .sbss from 1 to 12 bytes. The link keeps only the original one-byte .sbss object.
+            # The split includes 7 bytes of padding. MWCC marks .sdata2 writable.
             Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
@@ -2106,7 +2106,7 @@ config.libs = [
             # by position, with one extra word here (0x4A8 bytes). All 299 relocations match
             # after accounting for local names, the .data alias and the four-byte shift.
             # Retained data matches in content and order. The source .sdata2 has the write
-            # flag. A diagnostic link drops 24 locals and 66 weak copies. In that link, 22
+            # flag. A diagnostic link drops 25 locals and 69 weak copies. In that link, 22
             # functions have identical raw words, 14 differ only in address operands and
             # fn_80156C78 differs in 276 positions plus the extra word. The .ctors entry points
             # four bytes later, to the same initializer. Normal builds link the original object.
@@ -2244,7 +2244,9 @@ config.libs = [
             #   it also has 7 weak shared_ptr, shared_count and sp_counted_base functions (0x204
             #   bytes) that the original object lacks.
             # - Raw sizes of the data sections, compiled against original: .rodata 0x7B and 0x60,
-            #   .data 0x58 and 0x48, .sdata 0x1C and 0x18, .sdata2 0x5 and 0x8.
+            #   .data 0x58 and 0x48, .sdata 0x1C and 0x18, .sdata2 0x5 and 0x8. The compiled
+            #   object also has 0x1C bytes of .bss and 8 bytes of .sbss for the attack list pool
+            #   and std::string's empty character. The split has neither section.
             # - The compiled sections end with weak copies that the original object lacks:
             #   sp_counted_base's type name (0x1F bytes at .rodata 0x5C, after 3 padding bytes),
             #   its vtable (0x18 bytes at .data 0x40) and its RTTI record (8 bytes at .sdata 0x14).
@@ -2259,9 +2261,8 @@ config.libs = [
             #   0x34, 0x3C and 0x40, where the compiled object has them at 0x24 and 0x30, with
             #   relocations at 0x24, 0x30, 0x38 and 0x3C. The cause is not established.
             # - .sdata2 has flags A in the original and WA here.
-            # No link was made with the compiled object in place of the original, so which of the
-            # weak copies a link keeps and where the compiled data would be linked are not
-            # measured. Normal builds link the original object.
+            # A diagnostic link drops 12 weak and 3 local definitions, including all of .bss
+            # and .sbss. Normal builds link the original object.
             Object(NonMatching, "Game/EggLastMechTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BAGunShip.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BAMine.cpp", cflags=cflags_game_cpp),
@@ -2283,7 +2284,7 @@ config.libs = [
             #   from X, Y and Z is at sp+0xA4 in the original and at sp+0x50 here, and the other
             #   cases' vectors sit 12 bytes higher here. Positional: 30 words differ, all stack
             #   offsets of addi and stfs instructions; aligned: the same 30 pairs.
-            # After excluding the 103 extra definitions (79 weak, 24 local, including four weak
+            # After excluding the 109 extra definitions (84 weak, 25 local, including four weak
             # vtables at zero-filled gaps in the original .data), the bytes of
             # .rodata, .data, .sdata, .sbss and .sdata2 match the original by contents. The
             # original's .sdata2 is allocatable (A, 0x2) and this object's writable and
@@ -2333,9 +2334,10 @@ config.libs = [
             # in another order, with other registers. fn_80334A70 differs in 41 of 102 paired
             # words and the original has five more: it calls shared_ptr<CharInfo>::operator-> out
             # of line for the field_0x60 test, where this source inlines it, and numbers the loop
-            # registers differently. The constants' values match, but the object also carries 39
-            # extra weak function bodies and their data, and its .sbss and .sdata2 lack the
-            # original's four bytes of end padding; its .sdata2 is also marked writable.
+            # registers differently. A diagnostic link drops 36 weak and 3 local functions and
+            # their support data, along with the attack list pool's .bss and .sbss definitions.
+            # The retained constants match. The original .sbss and .sdata2 end with four extra
+            # bytes of padding each. MWCC marks .sdata2 writable.
             Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             # 8 of the 9 functions are identical in every word and relocation target. ProcessHits
@@ -2409,9 +2411,9 @@ config.libs = [
             Object(Matching, "Game/DefenseShield.cpp", cflags=cflags_game_cpp),
             # 72 of the 73 functions have identical instructions and relocations once the weak and
             # local copies the linker discards are removed and local symbols are paired by the data
-            # they refer to: the names differ (OnAttack loads the .sdata2 float that the original
-            # calls lbl_805F6E30 and this object @547) and so can the raw offsets, since this object
-            # adds data (ChangeState's lbl_8054631C at .data 0x0C is @383 at 0x3C here).
+            # they refer to. OnAttack+0x38 loads the float at .sdata2+0x10 in the original and
+            # .sdata2+0x20 here. The relocation at ChangeState+0x1BE targets .data+0xC in the
+            # original and .data+0x3C here.
             # fn_8022440C differs in 3 words, the offsets of the two break-model records and the
             # model file name from the unit's .rodata base: the original's .rodata has two blocks of
             # zero bytes, 0x1C after the TNumEdit type names and 0xC after the CharaColliBase name,
@@ -2631,17 +2633,12 @@ config.libs = [
             Object(Matching, "Game/CityBombSmall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaosSpear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DarkHammer.cpp", cflags=cflags_game_cpp),
-            # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P): 74 of the 75 functions have identical words and relocation targets once the
-            # copies the linker discards (99 weak and 2 local functions, the _2 to _9 placeholders,
-            # 13 local RTTI records and names, sqrtf's two weak locals and three weak vtables, which
-            # stay zero-filled holes in .data) are set aside. The static initialiser
-            # differs in 9 words: it addresses the four bar objects from the start of .bss, and
-            # they start there here but 0xC bytes later in the original. Data: the original's .bss
-            # is 0x168 bytes, with 0xC bytes before the bar objects and 0x114 after them that no
-            # code in the file reads or writes (0x48 bytes here). The compiled .sdata2 is writable
-            # (WA) where the original's is allocatable only (A). The other sections match by
-            # contents, apart from section-end alignment. Normal builds link the original object.
+            # Helicopter. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), all 75 functions
+            # have the original instruction words and relocation targets after resolving local
+            # names and setting aside discarded copies. The pool registration places the first
+            # bar centre at .bss+0xC. The compiled .bss occupies 0x8C bytes, including the weak
+            # instance slots, against 0x168 in the split. The rest is unidentified. MWCC marks
+            # .sdata2 writable and the split marks it read-only. Normal builds link the split.
             Object(NonMatching, "Game/Helicopter.cpp", cflags=cflags_game_cpp),
             # Compared as relocatable objects, 13 of the 16 functions have identical words and
             # relocation targets once the linker-discarded copies are set aside (28 weak boost and
@@ -2670,8 +2667,8 @@ config.libs = [
             # bytes of end alignment.
             Object(NonMatching, "Game/HintController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyShot.cpp", cflags=cflags_game_cpp),
-            # The data match by contents once the 63 definitions the linker discards are set aside
-            # (47 weak copies, such as boost::bad_weak_ptr's vtable, and 16 local ones, such as the
+            # The data match by contents once the 83 definitions the linker discards are set aside
+            # (65 weak copies, such as boost::bad_weak_ptr's vtable, and 18 local ones, such as the
             # boost::bind placeholders _2 to _9); the original keeps zero-filled holes in .data where
             # three of those vtables were, and its .rodata and .sbss end with 1 and 3 bytes of
             # alignment padding. .sdata2 is writable (WA) here and allocatable only (A) in the
@@ -2689,17 +2686,16 @@ config.libs = [
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its
             # data, the .sbss from the enemy headers' function-local statics at 0x805EF340 on.
-            # Normal builds and the BkWingSmall and BkWorm diagnostic link the original object, so
-            # no link shows what happens to the definitions only this build has. Relocatable
-            # comparison, the same in USA, Japan (GUPJ8P) and PAL (GUPP8P), with those definitions
-            # set aside (23 weak function copies: boost's smart pointer and count members, the
-            # members of std::exception and boost::bad_weak_ptr and Fn8040Vector3's copy constructor
-            # and assignment, and the bit-flag Set; the contents of the weak vtables of
-            # std::exception, boost::bad_weak_ptr and boost::detail::sp_counted_base (the original
-            # has zero bytes of their sizes there) and the type records of the last two; the type
-            # records of CharaColliBaseCharInfo, TNumEditHex, TNumEditInt and TNumEditFloat at the
-            # start of .sdata; and 17 destructor records in .bss for the shared AI states'
-            # instances; nothing here refers to the last two groups): 164 of the 170 functions have
+            # Normal builds link the original object. In USA, Japan (GUPJ8P) and PAL (GUPP8P) a
+            # diagnostic link drops 54 definitions. The 23 discarded functions include boost's
+            # smart pointer and count members, std::exception and boost::bad_weak_ptr members,
+            # Fn8040Vector3's copy constructor and assignment, and the bit-flag Set. The weak
+            # vtables of std::exception, boost::bad_weak_ptr and boost::detail::sp_counted_base
+            # leave zero-filled holes in .data. The other discarded data consists of the last
+            # two classes' type records, the CharaColliBaseCharInfo and three TNumEdit records
+            # at the start of .sdata, 17 destructor records for the shared AI states, the attack
+            # list pool's four definitions and std::string's empty character.
+            # With those copies set aside, 164 of the 170 functions in the relocatable object have
             # identical instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
             # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
             # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
@@ -2727,9 +2723,9 @@ config.libs = [
             # tables and fn_8017BA5C's string (+0x44), the 13 to the tables
             # lbl_804C616C-lbl_804C62C4 and the CharaColliBase and TNumEdit type names (-0x28),
             # std::exception's record's 1 to its name (+0x88) and the label table's 4 to the
-            # WaitActMoveType labels (-0x4C8); fn_8017D810's 16 to its .bss buffer (+0x4C) and 13 to
-            # its .sbss static and guard (-0x8), and fn_8017B8F4's 4 to its .bss buffer (+0x14C) and
-            # 5 to its .sbss static and guard (+0x8).
+            # WaitActMoveType labels (-0x4C8), fn_8017D810's 16 to its .bss buffer (+0x58) and 13
+            # to its .sbss static and guard (-0x4), and fn_8017B8F4's 4 to its .bss buffer (+0x158)
+            # and 5 to its .sbss static and guard (+0xC).
             Object(NonMatching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (the weak Fn8040Vector3::operator= copy, the weak copy
@@ -3624,17 +3620,15 @@ config.libs = [
             #   and 1 original word is unpaired; aligned: 12 pairs differ (11 branch displacements
             #   across the missing word and the register of that argument), 1 word is only in the
             #   original and none only in this build. The other calls have the original's targets.
-            # Data, compared object by object with the 137 compiled copies that are absent from the
-            # original split set aside (101 weak and 2 local functions, 6 weak vtables, 4 .data, 9
-            # .rodata, 7 .sdata and 8 .sbss locals): every original object matches in bytes and
-            # relocation targets. Without those copies the compiled .rodata, .data, .sbss and
+            # A diagnostic link drops 154 definitions (122 weak, 32 local), including the attack
+            # list and world singletons' storage. The remaining data objects match in bytes and
+            # relocation targets. After linking, the retained .rodata, .data, .sbss and
             # .sdata2 are 0x3CF, 0x1D4, 0x4D and 0x7C bytes and end without the original's
             # section-end alignment (0x3D0, 0x1D8, 0x50 and 0x80), and the compiled .sdata2 is
             # writable and allocatable (WA, 0x3) where the original's is allocatable (A, 0x2).
-            # Normal links use the original object. A USA link with the compiled object discards
-            # those 137 copies. Measured in that link: the functions after OnCommand, from
-            # SetTransform (0x800F7698), and the code after this file start 4 bytes earlier
-            # (OnCommand's missing word); the other sections keep their addresses.
+            # Normal builds link the original object. In the USA diagnostic link, SetTransform
+            # (originally 0x800F7698) and the functions after it start 4 bytes earlier because
+            # OnCommand is one word shorter. The other sections keep their addresses.
             Object(NonMatching, "Game/Container.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison with the split original object, the same in USA (GUPE8P),
             # Japan (GUPJ8P) and PAL (GUPP8P): 15 of its 17 functions have identical instruction
@@ -3672,10 +3666,9 @@ config.libs = [
             #   this object's local copy of std::swap<boost::detail::function::any_pointer> (an
             #   inline template in this build's <utility>) where the original calls the shared
             #   copy at 0x80019164.
-            # Data, compared object by object with the 102 compiled copies that are absent from the
-            # original split set aside (74 weak and 2 local functions, 4 weak vtables, 8 .rodata, 6
-            # .sdata and 8 .sbss locals): every original object matches in bytes and relocation
-            # targets. Without those copies the compiled .rodata, .data, .sdata and .sbss are 0x543,
+            # A diagnostic link drops 119 definitions (93 weak, 26 local), including the attack
+            # list and world singletons' storage. Each retained data object matches in bytes and
+            # relocation targets. The retained .rodata, .data, .sdata and .sbss span 0x543,
             # 0x20C, 0xA4 and 0x3D bytes and end without the original's section-end alignment
             # (0x548, 0x210, 0xA8 and 0x40), and the compiled .sdata2 is writable and allocatable
             # (WA, 0x3) where the original's is allocatable (A, 0x2). Normal links use the original
@@ -3731,12 +3724,10 @@ config.libs = [
             #   unpaired; aligned: 12 pairs differ (11 branch displacements across the missing word
             #   and the register of that argument), 1 word is only in the original and none only in
             #   this build. The other calls have the original's targets.
-            # Data, compared object by object; the relocatable-object comparison excludes 139
-            # compiled copies that the original object does not have (103 weak and 2 local
-            # functions, 6 weak vtables, 4 .data, 9 .rodata, 7 .sdata and 8 .sbss locals): every
-            # retained original object matches in bytes, and the relocations name the original's
-            # symbols with the original's addends (once the copies are excluded, the functions
-            # after OnCommand start 4 bytes lower). Without those copies the compiled .rodata,
+            # A diagnostic link drops 156 definitions (124 weak, 32 local), including the attack
+            # list and world singletons' storage. Each retained data object matches in bytes.
+            # Relocations name the original symbols with the same addends. The functions after
+            # OnCommand start 4 bytes lower. Without the discarded copies the compiled .rodata,
             # .data, .sbss and .sdata2 are 0x3C1, 0x1D4, 0x49 and 0x74 bytes and end without the
             # original's section-end alignment (0x3C8, 0x1D8, 0x50 and 0x78), and the compiled
             # .sdata2 is writable and allocatable (WA, 0x3) where the original's is allocatable (A,
@@ -3853,11 +3844,11 @@ config.libs = [
             #   targets differ) and the 12-word function has no counterpart.
             # Both map destruction groups follow the other common functions just before the
             # static initializer. All 103 functions common to the two objects keep their relative
-            # order. The source's extra definitions comprise 62 weak and 3 local functions, 3 weak
-            # vtables in .data (zero-filled gaps in the original), 8 .rodata, 7 .sdata and 9 .sbss
-            # locals. The swap at USA 0x801180F4 calls the same std::swap<any_pointer> as the
-            # original. The compiled .bss and .sdata2 are 0x7C and 0x1C bytes, each four bytes
-            # short of the split's 0x80 and 0x20 with alignment padding. The compiler marks
+            # order. A diagnostic link drops 97 definitions (69 weak and 28 local), including
+            # three weak vtables that leave zero-filled gaps in .data. The swap at USA 0x801180F4
+            # calls the same std::swap<any_pointer> as the original. Dropping the attack list
+            # pool's copies reduces .bss from 0x98 to 0x7C bytes. The original .bss and .sdata2
+            # have four more bytes of end padding each (0x80 and 0x20). The compiler marks
             # .sdata2 writable. The split marks it read-only. Normal links use the original.
             Object(NonMatching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetCharacter.cpp", cflags=cflags_game_cpp),
@@ -3915,8 +3906,8 @@ config.libs = [
             Object(Matching, "Game/TargetSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UpDownReel.cpp", cflags=cflags_game_cpp),
             # 34 of the 35 functions have identical instructions and relocations. By contents,
-            # with the 101 weak and local copies this object has and the original does not set
-            # aside (82 weak, 19 local), the data, symbols and relocations match, except four
+            # with the 106 definitions that the linker discards set aside (86 weak and 20
+            # local), the data, symbols and relocations match, except four
             # relocations that point 8 or 4 bytes lower: the jump table's entries for states 5 and
             # 6 point into the tail of UpdateBody, and the vtable's destructor entry and the
             # .ctors entry point after it. UpdateBody (USA (GUPE8P) 0x80122580) is 259 words
@@ -3966,18 +3957,12 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "Game/ShootingGameScore.cpp", cflags=cflags_game_cpp),
-            # With the weak and local copies the linker discards set aside, all 56 functions have
-            # identical relocations and 54 have identical instructions. The original's .bss is 0xF8
-            # bytes with the three static size vectors at 0xC, 0x18 and 0x24. ApplyScale and the
-            # static initialiser form the pooled base address 0x8057FFA8 (USA), the first byte of
-            # the 0xC bytes before the vectors, but no instruction in the file reads or writes those
-            # 0xC bytes or the 0xC8 bytes after the vectors, and what occupies them is unknown, so
-            # the .bss here is 0x24 bytes with the vectors at 0x0, 0xC and 0x18. ApplyScale and the static initialiser address the vectors from the pooled
-            # .bss base, so ApplyScale differs in three words (USA 0x8012AF58, 0x8012AFD8,
-            # 0x8012B030) and the static initialiser in six (0x8012C8C4, 0x8012C8CC, 0x8012C8D0,
-            # 0x8012C8D8, 0x8012C8E4, 0x8012C8F0), each a displacement 0xC lower. Compared by
-            # contents with the discarded copies set aside (the dropped weak vtables as zero-filled
-            # holes), .sdata2, .sbss and .ctors match. The original also has the RTTI base lists of
+            # Weight. All 56 original functions have identical words and relocation targets
+            # after resolving local names and setting aside discarded copies. The three size
+            # vectors start at .bss+0xC after the attack list pool registration. The compiled
+            # .bss is 0x68 bytes including weak instance slots, against 0xF8 in the split.
+            # With discarded copies removed and dropped weak vtables left as zero-filled
+            # holes, .sdata2, .sbss and .ctors match. The original also has the RTTI base lists of
             # Player::PlayerCommand and of an unnamed class derived from it (0x20 bytes at
             # .data+0x26C) and a zero-filled hole 0x18 bytes longer after them, the CharCommand and
             # Player::PlayerCommand RTTI records (.sdata+0x4C, 0x10 bytes) and their names
@@ -4268,9 +4253,8 @@ config.libs = [
             # bytes that the candidate lacks, the candidate's .data is 0x6C bytes larger (the
             # discarded vtable) and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
-            # In each region the comparison with the original relocatable object excludes 46 extra
-            # definitions of this build (37 weak copies and 9 local definitions that a link of this
-            # object would discard). With them excluded the symbols, relocations and data match,
+            # In each region a diagnostic link drops 71 extra definitions (58 weak and 13 local).
+            # With them excluded the symbols, relocations and data match,
             # except that the original's .rodata, .data and .sdata2 end in 5, 4 and 3 alignment
             # padding bytes and its .sdata2 is allocatable only (A, where this build's is WA), and
             # .text differs in 4 words, all in the constructor of the task's object (USA (GUPE8P)

@@ -32,15 +32,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
  * model's part 0, s_triggerSize for the trigger probe and s_pressSize for the press probe, and the
  * constructor creates the press and trigger probes with s_pressSize and s_triggerSize.
  *
- * The original's .bss for this file is 0xF8 bytes (0x8057FFA8-0x805800A0 in USA (GUPE8P)) and holds
- * the three vectors at 0xC, 0x18 and 0x24. ApplyScale and the static initialiser form the pooled
- * base address 0x8057FFA8, the first byte of the 0xC bytes before the vectors, but no instruction
- * in the file reads or writes those 0xC bytes or the 0xC8 bytes after the vectors, and what
- * occupies them is unknown. This source's .bss is the three vectors alone (0x24 bytes, at 0x0, 0xC
- * and 0x18). The pooled base relocations are the same, but the displacements from it are 0xC lower:
- * three words of ApplyScale and six of the static initialiser differ (the constructor reaches the
- * vectors through their own symbols and matches). Revisit when the original declarations of the
- * objects around them are found. */
+ * ApplyScale and the static initialiser use the start of .bss (USA (GUPE8P) 0x8057FFA8)
+ * as their base. The attack list pool's 0xC-byte registration record precedes the three
+ * vectors at offsets 0xC, 0x18 and 0x24. */
 static Fn8040Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
 static Fn8040Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
 static Fn8040Vector3 s_pressSize(28.0f, 15.0f, 18.0f);

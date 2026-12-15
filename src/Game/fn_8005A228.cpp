@@ -17,19 +17,6 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-typedef Sonicteam::System::Singleton<UnkNodePool_8005A91C,
-                                     Sonicteam::System::CreateStatic<UnkNodePool_8005A91C> >
-    UnkAttackListPoolSingleton;
-
-UnkAttackList_8005A8C0::UnkAttackList_8005A8C0() {
-    UnkAttackListNode_800535A4 *node;
-    field_0x0 = UnkAttackListPoolSingleton::Instance();
-    AllocateNode(&node);
-    node->m_ptr = 0;
-    field_0x8 = field_0xC = node;
-    field_0x4 = 0;
-}
-
 UnkAttackList_8005A8C0::~UnkAttackList_8005A8C0() {
     Clear();
     if (!field_0x8->m_allocated) {
