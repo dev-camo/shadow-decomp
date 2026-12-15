@@ -4021,8 +4021,7 @@ config.libs = [
             Object(Matching, "Game/BulletBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 65/66 fns match; fn_800582AC has a GPR allocation permutation on r22..r31
-            Object(NonMatching, "Game/BulletHoming.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletHoming.cpp", cflags=cflags_game_cpp),
             # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
             # 87/90 USA (88/91 Japan/PAL) functions match; remaining residuals are in
             # Player::PlayerCharaColliImpl::PlayerCharaColliImpl, ResolveOverlap and SweepSphere.
@@ -4064,7 +4063,7 @@ config.libs = [
                 ],
             ),
             Object(Matching, "Game/fn_80051AB4.c", cflags=cflags_game),
-            Object(Matching, "Game/fn_80051AC8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80051AC8.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80422070.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_804220CC.cpp", cflags=cflags_effect),

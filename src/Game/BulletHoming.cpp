@@ -77,14 +77,6 @@ fn_800587A0(const boost::weak_ptr<CharaColliBase> *source) {
     return *source;
 }
 
-extern "C" boost::weak_ptr<CharInfo> fn_800586EC(CharaColliBaseCharInfo *colli) {
-    return colli->m_owner;
-}
-
-/* NonMatching residual (1/66 functions): pure GPR allocation permutation on r22..r31 (all 234
- * instructions, control flow, stack offsets and calls match; target allocates r28..r31 to the
- * incoming return-pointer/start/end/attack parameters and r22..r27 to the loop locals, whereas
- * MWCC here simplifies the four parameters at degree 28 < 29 in pass 2 and gives them r23..r26). */
 static UnkResult_80051B58 fn_800582AC(int arg0,
                                       const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
                                       const Fn8040Vector3 *start, const Fn8040Vector3 *end,
@@ -94,6 +86,9 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
         if (target.get() != 0) {
             boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
             if (targetOwner.get() != 0) {
+                /* Matching workaround: declaring hit at first use changes five instructions.
+                 * Revisit the declaration order if the probe or iterator types change. */
+                UnkProbeHit_8001E9BC *hit;
                 UnkWorld_80021B08 *world = WorldSingleton::Instance();
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
                 UnkSegment_80020A20 seg(*start, *end);
@@ -101,10 +96,10 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                     fn_80021FE4(probeWorld, &seg, 3, arg0, HomingProbeFilter, 0);
                 if (hits != 0) {
                     UnkResult_80051B58 result(false);
-                    CollisionResult *node;
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
-                         (node = it.node) != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
-                        UnkProbeHit_8001E9BC *hit = node->hit;
+                         it != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
+                        CollisionResult *node = *it;
+                        hit = node->hit;
                         result.field_0x0 = *fn_8001E9BC(hit);
                         result.field_0xC = *fn_800266D4(hit);
                         result.field_0x18 = *end - *start;
@@ -221,14 +216,6 @@ static Fn8040Vector3 SteerDirection(const Fn8040Vector3 &curDir, const Fn8040Vec
     }
     Fn8040Matrix34 rot = fn_8040FD8C(axis, maxAngle);
     return fn_8040CEE8(fn_8040B67C(rot, curDir));
-}
-
-extern "C" UnkRotation3 fn_800576CC(const Fn8040Vector2 &angles) {
-    UnkRotation3 out;
-    out.x = angles.x;
-    out.y = angles.y;
-    out.z = 0.0f;
-    return out;
 }
 
 namespace Weapon {

@@ -3370,7 +3370,7 @@ Update__Q36Weapon6Bullet6HomingFf = .text:0x800572D4; // type:function size:0x24
 __ct__18UnkResult_80051B58FbRC13Fn8040Vector3RC13Fn8040Vector3RC13Fn8040Vector3 = .text:0x80057514; // type:function size:0x74 scope:weak
 __as__18UnkResult_80051B58FRC18UnkResult_80051B58 = .text:0x80057588; // type:function size:0x80 scope:weak
 AdvanceMotion__Q36Weapon6Bullet6HomingFRC24UnkBulletMotion_80052390f = .text:0x80057608; // type:function size:0x1B0
-fn_800576CC = .text:0x800577B8; // type:function size:0x1C
+fn_800576CC = .text:0x800577B8; // type:function size:0x1C scope:weak
 __ct__Q25boost19shared_ptr<6Target>FRCQ25boost19shared_ptr<6Target> = .text:0x800577D4; // type:function size:0x40 scope:weak
 __dt__Q25boost19shared_ptr<6Target>Fv = .text:0x80057814; // type:function size:0x50
 lock__Q25boost17weak_ptr<6Target>CFv = .text:0x80057864; // type:function size:0x9C
@@ -3399,7 +3399,7 @@ fn_800582AC__FiRCQ25boost35shared_ptr<Q26Weapon12LockonTarget>PC13Fn8040Vector3P
 __ct<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>__Q25boost63weak_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>FRCQ25boost65shared_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x80058740; // type:function size:0x40 scope:local
 __eq<8CharInfo,8CharInfo>__5boostFRCQ25boost21shared_ptr<8CharInfo>RCQ25boost21shared_ptr<8CharInfo> = .text:0x80058780; // type:function size:0x18 scope:local
 __as__Q25boost21shared_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo> = .text:0x80058798; // type:function size:0x40
-fn_800586EC = .text:0x800587D8; // type:function size:0x24
+fn_800586EC = .text:0x800587D8; // type:function size:0x24 scope:weak
 __ct__Q25boost71shared_ptr<Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfo>FRCQ25boost71shared_ptr<Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfo> = .text:0x800587FC; // type:function size:0x40 scope:weak
 __dt__Q25boost71shared_ptr<Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfo>Fv = .text:0x8005883C; // type:function size:0x50 scope:weak
 fn_800587A0 = .text:0x8005888C; // type:function size:0x20

@@ -130,7 +130,12 @@ void fn_80051C34(int kind, const UnkParams_80051D10 &params) {
 
 UnkResult_80051B58::UnkResult_80051B58(bool hit)
     : field_0x0(lbl_805E07A0), field_0xC(lbl_805E07A0), field_0x18(lbl_805E07A0), field_0x24(),
-      field_0x2C(0), field_0x30(0), field_0x34(hit), field_0x35(0) {}
+      field_0x2C(0), field_0x30(0), field_0x34(hit), field_0x35(0) {
+    //! @bug The original leaves this word unset. Homing::Update copies it even on a miss.
+#ifndef SHADOW_MATCHING
+    field_0x38 = 0;
+#endif
+}
 
 extern "C" {
 
