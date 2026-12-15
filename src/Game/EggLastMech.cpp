@@ -501,9 +501,9 @@ void EggLastMech::fn_802FB644(int arg0) {
     }
 }
 
-void EggLastMech::fn_802FB618() {
+void EggLastMech::fn_802FB618(int arg0) {
     if (field_0xFC != 0) {
-        field_0xFC->fn_80336D38();
+        field_0xFC->fn_80336D38(arg0);
     }
 }
 

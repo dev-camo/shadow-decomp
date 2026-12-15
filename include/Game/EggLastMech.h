@@ -301,7 +301,7 @@ class Unk80336F48 {
      * cut to 16 bits there). It does not read this; it is a member here only because the reaction
      * code calls it with field_0xFC (inferred). */
     void fn_80336B1C(int id);
-    void fn_80336D38();
+    void fn_80336D38(int arg0);
     void fn_80336DF4(int arg0);
 
     /* 0x00 */ u8 field_0x0[0x54];
@@ -343,7 +343,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     Fn8040Vector3 fn_802FB504();
     Fn8040Matrix34 *fn_802FB5C0(unsigned int nodeId);
     Unk801A4430 *fn_802FB5F4();
-    void fn_802FB618();
+    void fn_802FB618(int arg0);
     void fn_802FB644(int arg0);
     void fn_802FB670(EnemyMotionEventArg &event);
     void fn_802FB7BC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
