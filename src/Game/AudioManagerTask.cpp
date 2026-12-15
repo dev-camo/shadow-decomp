@@ -57,11 +57,17 @@ static inline bool CanStart(UnkSoundManager_80053164 *manager, u16 id) {
 /* The pans that fn_801D5300 gives its sound, taking the first two entries in turn. */
 static s8 lbl_8053CE14[14] = {-64, 64, -64, -64, 64, 64, -64, -64, 64, 64, -64, -64, 64, 64};
 
+/* Reset each slot with its voice index (name inferred). Matching workaround: writing this
+ * loop in each caller loads zero twice. Inlining it here copies the zeroed index into the
+ * slot offset in all four callers. Revisit when the original reset routine is known. */
+static inline void ResetSlots(UnkSoundManager_80053164 *manager) {
+    for (int i = 0; i < 43; i++) {
+        manager->field_0x4[i].fn_801D9888(i);
+    }
+}
+
 extern "C" {
 
-/* NonMatching (one instruction): the original sets up the slot offset of the final loop with
- * `mr r31,r30` (a copy of the zeroed index) where this source gives `li r31,0`. fn_801D6644,
- * fn_801D6340 and fn_801D615C end their loops the same way. */
 void fn_801D6858(UnkSoundManager_80053164 *manager) {
     manager->field_0x0 = new AudioGCN();
     fn_801D83AC();
@@ -69,9 +75,7 @@ void fn_801D6858(UnkSoundManager_80053164 *manager) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
     }
-    for (int i = 0; i < 43; i++) {
-        manager->field_0x4[i].fn_801D9888(i);
-    }
+    ResetSlots(manager);
 }
 
 void fn_801D6760(UnkSoundManager_80053164 *manager) {
@@ -84,7 +88,6 @@ void fn_801D6760(UnkSoundManager_80053164 *manager) {
     manager->field_0x0 = 0;
 }
 
-/* NonMatching: the loop residual described at fn_801D6858. */
 void fn_801D6644(UnkSoundManager_80053164 *manager) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F2770(0, 0);
@@ -100,9 +103,7 @@ void fn_801D6644(UnkSoundManager_80053164 *manager) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
     }
-    for (int i = 0; i < 43; i++) {
-        manager->field_0x4[i].fn_801D9888(i);
-    }
+    ResetSlots(manager);
 }
 
 void fn_801D658C(UnkSoundManager_80053164 *manager) {
@@ -130,15 +131,12 @@ void fn_801D654C(UnkSoundManager_80053164 *) {
     fn_801D7FF0();
 }
 
-/* NonMatching: the loop residual described at fn_801D6858. */
 void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keepBgm) {
     fn_801D4C5C(manager);
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
     }
-    for (int i = 0; i < 43; i++) {
-        manager->field_0x4[i].fn_801D9888(i);
-    }
+    ResetSlots(manager);
     if (!keepBgm) {
         fn_801D7EAC();
     }
@@ -157,15 +155,12 @@ void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keep
     manager->field_0x18 = 0.0f;
 }
 
-/* NonMatching: the loop residual described at fn_801D6858. */
 void fn_801D615C(UnkSoundManager_80053164 *manager, u8 keepBgm) {
     fn_801D4C5C(manager);
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
     }
-    for (int i = 0; i < 43; i++) {
-        manager->field_0x4[i].fn_801D9888(i);
-    }
+    ResetSlots(manager);
     manager->field_0x14.Clear();
     manager->field_0x10 = 0;
     manager->field_0x18 = 0.0f;
@@ -368,10 +363,9 @@ UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const 
     return &sounds[found];
 }
 
-/* NonMatching (scheduling and registers in the slot searches): the original loads -1, -1 and 43
- * (-1, -1, 0 and 32 in the second search) in a different order, and in the first search keeps
- * priority in r4 where this source uses r3, which also changes the registers of its priority tests
- * and count comparison. */
+/* Matching workaround: declare n with the search variables and initialize it just before
+ * each loop. Initializing it at declaration moves the two loop bounds ahead of the
+ * candidate indices. Revisit when the original slot search is known. */
 s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry, u8 priority) {
     if (entry == 0) {
         return -1;
@@ -381,11 +375,12 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
     u16 id = entry->field_0x4;
     if (entry->field_0xE & 0x2) {
         s8 i = manager->field_0xD;
-        s8 n = 43;
+        s8 n;
         UnkSound_801D9888 *sound = &manager->field_0x4[i];
         s8 equal = -1;
         s8 lower = -1;
         u16 count;
+        n = 43;
         while (n > 38) {
             if (sound->m_entry == 0) {
                 slot = i;
@@ -430,10 +425,11 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
     } else {
         s8 i = manager->field_0xC;
         UnkSound_801D9888 *sound = &manager->field_0x4[i];
-        s8 n = 32;
+        s8 n;
         s8 lower = -1;
         s8 equal = -1;
         u16 count = 0;
+        n = 32;
         while (slot < 0 && n > 0) {
             if (sound->field_0x12 == 0) {
                 slot = i;
@@ -507,17 +503,19 @@ bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void
     return true;
 }
 
-/* NonMatching (two instructions): the original zero-extends id into r4 after saving it
- * (`mr r28,r4; clrlwi r4,r4,16`), tests that copy and passes it on to fn_801D5A64; this source
- * zero-extends into r0 before the register saves. fn_801D53C4 has the same residual. */
+/* Matching workaround: here and in fn_801D53C4 the original saves the incoming id for
+ * startup and zero-extends it in r4 for the sentinel test and owner lookup. Using id
+ * throughout moves the extension into r0 before the register saves. Revisit when the
+ * original lookup interface is known. */
 bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
                  const void *owner, u16 arg4) {
-    if (id == 0xFFFF) {
+    const u32 lookupId = id;
+    if (lookupId == 0xFFFF) {
         return false;
     }
 
     if (owner != 0) {
-        UnkSound_801D9888 *sound = fn_801D5A64(manager, id, owner);
+        UnkSound_801D9888 *sound = fn_801D5A64(manager, lookupId, owner);
         if (sound != 0) {
             fn_801D5288(manager, sound, &arg4);
             sound->fn_801D956C(position);
@@ -541,15 +539,16 @@ bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 
     return true;
 }
 
-/* NonMatching: the id residual described at fn_801D54F4. */
+/* See fn_801D54F4 for the separate lookup ID. */
 bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
                  const void *owner, const u16 arg4, int arg5, const s16 arg6) {
-    if (id == 0xFFFF) {
+    const u32 lookupId = id;
+    if (lookupId == 0xFFFF) {
         return false;
     }
 
     if (owner != 0) {
-        UnkSound_801D9888 *sound = fn_801D5A64(manager, id, owner);
+        UnkSound_801D9888 *sound = fn_801D5A64(manager, lookupId, owner);
         if (sound != 0) {
             sound->fn_801D956C(position);
             sound->field_0x6 = arg5;

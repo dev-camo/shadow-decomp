@@ -1878,15 +1878,12 @@ config.libs = [
             Object(Matching, "Game/PlayerCharaColliMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
-            # 51 of the 58 functions are identical. The others differ in USA, Japan and PAL alike
-            # (paired-differing words + unpaired words): fn_801D6858, fn_801D6644, fn_801D6340 and
-            # fn_801D615C 1 + 0 each (the slot offset of the final loop starts as a copy of the
-            # index register, `mr`, in the original and as `li 0` here), fn_801D54F4 and
-            # fn_801D53C4 0 + 2 on each side each (where id is zero-extended), fn_801D5678 10 + 4
-            # on each side (the order of the search setup and the register of priority). Data: the
-            # retained bytes agree, but the object lacks the original's trailing zero padding (in
-            # all three regions: 3 bytes of .rodata, 4 of .data, 4 of .sdata, 3 of .sbss, 1 of
-            # .sdata2), and its .sdata2 is writable.
+            # 57 of 58 functions match in USA, Japan and PAL. In fn_801D5678 the first search
+            # keeps priority in r3 instead of r4. Seven words differ in register choice, including
+            # the count comparison. A link with this object differs only at those seven words.
+            # Five extra weak bit flag functions add 100 bytes before discarding. The raw object
+            # lacks trailing zeros in .rodata (3 bytes), .data (4), .sdata (4), .sbss (3) and
+            # .sdata2 (1). Its .sdata2 is writable.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
             # 51 of 53 functions have identical instructions in USA, Japan and PAL. The 52
