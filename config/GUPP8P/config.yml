@@ -11,3 +11,9 @@ add_relocations:
 - source: 0x805EDE08
   type: abs
   target: lbl_805FA780
+# The vtable of boost::detail::sp_counted_base_impl<BossSonic *, checked_deleter<BossSonic> > in
+# Game/BossSonic.cpp points at its RTTI record, which lies at the small-data base address
+# (_SDA_BASE_ = 0x805EC500). Name the record as the target so the split object refers to it.
+- source: 0x805537C0
+  type: abs
+  target: "__RTTI__Q35boost6detail117sp_counted_base_impl<PQ46Player3Npc9BossSonic9BossSonic,Q25boost50checked_deleter<Q46Player3Npc9BossSonic9BossSonic>>"

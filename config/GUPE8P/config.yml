@@ -4,3 +4,10 @@ hash: 118ef49ebd45b371b6f514e0e1b6d1ba7cf12904
 symbols: config/GUPE8P/symbols.txt
 splits: config/GUPE8P/splits.txt
 mw_comment_version: 11
+add_relocations:
+# The vtable of Player::Npc::BossSonic::BossSonic in Game/BossSonic.cpp points at its RTTI record,
+# which lies at the small-data base address (_SDA_BASE_ = 0x805EB440) in USA only. Name the record
+# as the target so the split object refers to it rather than to the base symbol at the same address.
+- source: 0x80552658
+  type: abs
+  target: __RTTI__Q46Player3Npc9BossSonic9BossSonic
