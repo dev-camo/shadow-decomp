@@ -251,8 +251,8 @@ void EggLastMech::fn_802FCFBC() {
 }
 
 /* For kind 0 to 7, changes to the Brake state with the reaction state of that kind as the
- * argument (the argument is an int, so the pointer is converted); for any other kind, changes to
- * the Idle state with 0. */
+ * argument (the pointer converted to std::intptr_t); for any other kind, changes to the Idle
+ * state with 0. */
 void EggLastMech::fn_802FCEDC(int kind) {
     EggLastMechAIStateBase *state = 0;
     switch (kind) {
