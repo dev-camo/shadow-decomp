@@ -22,11 +22,11 @@ namespace Npc {
 namespace BossSonic {
 
 /* Makes the character jump and, with a target, start a homing attack (behaviour from the command
- * classes it sends). While it runs, the work's field_0x4 is set and *m_slot, which its creator
- * passes, holds the task if it was free. Member names are inferred.
- * Unchecked contract: m_work is never null, and its character (m_npc) must stay alive for the
- * whole life of the task: the constructors, Start and Update lock it and use it without a check.
- * m_slot may be null; when it is not, it must outlive the task. */
+ * classes it sends). While it runs, the work's field_0x4.field_0x0 is set and *m_slot, which its
+ * creator passes, holds the task if it was free. Member names are inferred. Unchecked contract:
+ * m_work is never null, and its character (m_npc) must stay alive for the whole life of the task:
+ * the constructors, Start and Update lock it and use it without a check. m_slot may be null; when
+ * it is not, it must outlive the task. */
 class SubControlJump : public Task {
   public:
     SubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work,
@@ -88,16 +88,16 @@ void SubControlJump::Update(float dt) {
     }
 }
 
-/* Names the task, takes the slot when it is free and sets the work's field_0x4. Unless flag 2 of
- * the character's field_0xA0 is set, it then sends a jump command when flag 1 is set, or finishes
- * at once when it is clear. */
+/* Names the task, takes the slot when it is free and sets the work's field_0x4.field_0x0. Unless
+ * flag 2 of the character's field_0xA0 is set, it then sends a jump command when flag 1 is set, or
+ * finishes at once when it is clear. */
 void SubControlJump::Start() {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     m_name = "SubControlJump";
     if (m_slot != NULL && *m_slot == NULL) {
         *m_slot = this;
     }
-    m_work->SetField0x4(true);
+    m_work->field_0x4.SetField0x0(true);
     if (!npc->field_0xA0.Test(2)) {
         if (npc->field_0xA0.Test(1)) {
             npc->fn_801DC980(new StartJumpCommand(4));
@@ -107,9 +107,9 @@ void SubControlJump::Start() {
     }
 }
 
-/* Clears the work's field_0x4 and gives up the slot if this task holds it. */
+/* Clears the work's field_0x4.field_0x0 and gives up the slot if this task holds it. */
 void SubControlJump::End() {
-    m_work->SetField0x4(false);
+    m_work->field_0x4.SetField0x0(false);
     if (m_slot != NULL && *m_slot == this) {
         *m_slot = NULL;
     }
