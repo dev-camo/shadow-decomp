@@ -54,7 +54,7 @@ class RangeSphere : public RangeBase {
     virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
     /* Sphere tests against the sphere around the vector at 0x4 (fn_80035010 and fn_80034C1C). */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     /* Empty in this class. */

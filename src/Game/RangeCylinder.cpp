@@ -83,9 +83,7 @@ bool RangeCylinder::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
         if (otherInfo != NULL) {
             float radius;
             other->UnkSlot4(&radius, NULL, NULL);
-            /* Matching workaround: the sphere is a temporary whose address is passed directly
-             * (MWCC extension), as in RangeCapsule's UnkSlot17. */
-            hit = UnkSlot12(&UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
+            hit = UnkSlot12(UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
         }
         return hit;
     }
@@ -156,12 +154,12 @@ bool RangeCylinder::fn_800342C4(const UnkSegment_80020A20 *segment,
     return fn_80033960(segment, info);
 }
 
-bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info) {
-    float reach = 0.001f + (sphere->m_radius + field_0x10);
-    if (fn_8040D180(field_0x4, sphere->m_center) > reach * reach) {
+bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+    float reach = 0.001f + (sphere.m_radius + field_0x10);
+    if (fn_8040D180(field_0x4, sphere.m_center) > reach * reach) {
         return false;
     }
-    Fn8040Vector3 offset(sphere->m_center - m_axis.start);
+    Fn8040Vector3 offset(sphere.m_center - m_axis.start);
     Fn8040Vector3 axis(m_axis.end - m_axis.start);
     float along = fn_8040CF90(axis, offset);
     float radius = m_cylinder.GetRadius();
@@ -169,29 +167,29 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_
         /* Beyond the start: test the start cap's plane, then its rim. */
         UnkBss_80570B50 cap(m_axis.start, fn_80016284(m_direction));
         Fn8040Vector3 closest;
-        float distance = fn_8040C340(&cap, &sphere->m_center, &closest);
-        if (distance < sphere->m_radius) {
+        float distance = fn_8040C340(&cap, &sphere.m_center, &closest);
+        if (distance < sphere.m_radius) {
             float fromAxis = fn_8040D1B4(&m_axis.start, &closest);
             if (fromAxis < radius) {
                 if (info != NULL) {
                     info->fn_8002B29C(closest);
                     info->field_0xC = distance;
-                    info->field_0x10 = distance - sphere->m_radius;
+                    info->field_0x10 = distance - sphere.m_radius;
                     info->field_0x2C = 0;
                     info->fn_8002B278(fn_80016284(m_direction));
                 }
                 return true;
             }
-            if (fromAxis < radius + sphere->m_radius) {
+            if (fromAxis < radius + sphere.m_radius) {
                 Fn8040Vector3 rim(m_axis.start + (closest - m_axis.start) * (radius / fromAxis));
-                float rimSquared = fn_8040D180(sphere->m_center, rim);
-                if (rimSquared < sphere->m_radius * sphere->m_radius) {
+                float rimSquared = fn_8040D180(sphere.m_center, rim);
+                if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
                         info->fn_8002B29C(rim);
                         info->field_0xC = std::sqrt(rimSquared);
-                        info->field_0x10 = info->fn_8002B270() - sphere->m_radius;
+                        info->field_0x10 = info->fn_8002B270() - sphere.m_radius;
                         info->field_0x2C = 1;
-                        info->fn_8002B278(fn_8040CEE8(sphere->m_center - rim));
+                        info->fn_8002B278(fn_8040CEE8(sphere.m_center - rim));
                         if (distance < fromAxis) {
                             info->fn_8002B24C(fn_8040CEE8(closest - m_axis.start));
                         } else {
@@ -210,29 +208,29 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_
         /* Beyond the end: the same for the end cap. */
         UnkBss_80570B50 cap(m_axis.end, m_direction);
         Fn8040Vector3 closest;
-        float distance = fn_8040C340(&cap, &sphere->m_center, &closest);
-        if (distance < sphere->m_radius) {
+        float distance = fn_8040C340(&cap, &sphere.m_center, &closest);
+        if (distance < sphere.m_radius) {
             float fromAxis = fn_8040D1B4(&m_axis.end, &closest);
             if (fromAxis < radius) {
                 if (info != NULL) {
                     info->fn_8002B29C(closest);
                     info->field_0xC = distance;
-                    info->field_0x10 = distance - sphere->m_radius;
+                    info->field_0x10 = distance - sphere.m_radius;
                     info->field_0x2C = 0;
                     info->fn_8002B278(m_direction);
                 }
                 return true;
             }
-            if (fromAxis < radius + sphere->m_radius) {
+            if (fromAxis < radius + sphere.m_radius) {
                 Fn8040Vector3 rim(m_axis.end + (closest - m_axis.end) * (radius / fromAxis));
-                float rimSquared = fn_8040D180(sphere->m_center, rim);
-                if (rimSquared < sphere->m_radius * sphere->m_radius) {
+                float rimSquared = fn_8040D180(sphere.m_center, rim);
+                if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
                         info->fn_8002B29C(rim);
                         info->field_0xC = std::sqrt(rimSquared);
-                        info->field_0x10 = info->fn_8002B270() - sphere->m_radius;
+                        info->field_0x10 = info->fn_8002B270() - sphere.m_radius;
                         info->field_0x2C = 1;
-                        info->fn_8002B278(fn_8040CEE8(sphere->m_center - rim));
+                        info->fn_8002B278(fn_8040CEE8(sphere.m_center - rim));
                         if (distance < fromAxis) {
                             info->fn_8002B24C(fn_8040CEE8(closest - m_axis.end));
                         } else {
@@ -249,31 +247,31 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_
     }
     /* Alongside the axis: test against the side. */
     Fn8040Vector3 foot(m_axis.start + axis * (along / fn_8040CF90(axis, axis)));
-    float footSquared = fn_8040D180(sphere->m_center, foot);
-    float outer = radius + sphere->m_radius;
+    float footSquared = fn_8040D180(sphere.m_center, foot);
+    float outer = radius + sphere.m_radius;
     if (footSquared < radius * radius) {
         /* The centre is inside the cylinder. */
         if (info != NULL) {
-            info->fn_8002B29C(sphere->m_center);
+            info->fn_8002B29C(sphere.m_center);
             info->field_0xC = 0.0f;
-            info->field_0x10 = -sphere->m_radius - (radius - std::sqrt(footSquared));
+            info->field_0x10 = -sphere.m_radius - (radius - std::sqrt(footSquared));
             if (0.0f == footSquared) {
                 info->field_0x2C = 4;
                 info->fn_8002B278(lbl_80570C00);
             } else {
                 info->field_0x2C = 3;
-                info->fn_8002B278(fn_8040CEE8(sphere->m_center - foot));
+                info->fn_8002B278(fn_8040CEE8(sphere.m_center - foot));
             }
         }
         return true;
     }
     if (footSquared < outer * outer) {
         if (info != NULL) {
-            Fn8040Vector3 normal(fn_8040CEE8(sphere->m_center - foot));
+            Fn8040Vector3 normal(fn_8040CEE8(sphere.m_center - foot));
             info->fn_8002B29C(foot + normal * radius);
             info->fn_8002B278(normal);
             info->field_0xC = std::sqrt(footSquared) - radius;
-            info->field_0x10 = std::sqrt(footSquared) - radius - sphere->m_radius;
+            info->field_0x10 = std::sqrt(footSquared) - radius - sphere.m_radius;
             info->field_0x2C = 0;
         }
         return true;
@@ -519,7 +517,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *m
     }
     /* The original computes this squared distance but does not use it. */
     float startSquared = fn_8040CCD4(&startAcross);
-    if (UnkSlot12(sphere, info)) {
+    if (UnkSlot12(*sphere, info)) {
         fn_8040CE60(motion);
         return true;
     }
@@ -693,7 +691,7 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
     RangeSphere *sphere = static_cast<RangeSphere *>(other);
     if (cylinder->fn_80029118(sphere)) {
         UnkSphere_80021C04 bounds(&sphere->field_0x4, sphere->UnkSlot22());
-        return cylinder->UnkSlot12(&bounds, NULL);
+        return cylinder->UnkSlot12(bounds, NULL);
     }
     return false;
 }

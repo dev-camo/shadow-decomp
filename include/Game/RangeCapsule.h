@@ -71,7 +71,7 @@ class RangeCapsule : public RangeBase {
      * sphere test and fn_8002F97C for the caps. info may be null. */
     virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
     /* Tests sphere against the capsule (through fn_8002E4F4). info may be null. */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     /* Tests the sphere moving by motion against the capsule: false when the swept sphere stays
      * beyond the capsule's bounding sphere, else the result of fn_8002DFB4. */
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
