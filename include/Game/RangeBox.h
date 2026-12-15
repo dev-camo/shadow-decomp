@@ -92,12 +92,13 @@ class RangeBox : public RangeBase {
      * (0x80034958, 0x800348E0), so it is not local to this file. Both must be non-null and of box
      * kinds, unchecked. */
     static bool TestBox(RangeBase *range, RangeBase *other);
-    /* The world matrix (0x8002A674; placeholder name). RangeCapsule and the range after it call
-     * it too. */
-    const Fn8040Matrix34 *fn_8002A674();
-    /* The box's half sizes as a vector (0x8002988C; placeholder name). RangeCapsule and the range
-     * after it call it too. */
-    Fn8040Vector3 fn_8002988C();
+    /* The world matrix (0x8002A674; placeholder name). RangeCapsule and RangeCylinder call
+     * it too. The const qualifiers of these two getters are inferred from the read-only box
+     * in RangeCylinder::TestBox. */
+    const Fn8040Matrix34 *fn_8002A674() const;
+    /* The box's half sizes as a vector (0x8002988C; placeholder name). RangeCapsule and
+     * RangeCylinder call it too. */
+    Fn8040Vector3 fn_8002988C() const;
     /* Converts halfSize into the box (0x8002B34C; placeholder name). */
     void fn_8002B34C(const Fn8040Vector3 *halfSize) {
         m_box.m_halfSize = fn_8001DFE8(halfSize);
