@@ -253,14 +253,8 @@ class Unk8032D6FC {
 };
 CHECK_SIZEOF(Unk8032D6FC, 0x60);
 
-class Unk80313648 {
-  public:
-    Unk80313648(EggLastMech *mech);
-    ~Unk80313648();
-
-    /* 0x00 */ u8 field_0x0[0x60];
-};
-CHECK_SIZEOF(Unk80313648, 0x60);
+/* The boss's camera (Game/EggLastMechCamera.h). */
+class EggLastMechCamera;
 
 /* The boss's part at 0xF8 (placeholder name; fn_80334918.cpp) that tracks which cell of a 3 by 3
  * grid the player and the boss stand in. A cell is ten times its row (1 to 3, from z) plus its
@@ -394,7 +388,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* 0xE8 */ UnkStateMachine_802FD008 *m_stateMachine;
     /* 0xEC */ Unk803142C0 *field_0xEC;
     /* 0xF0 */ Unk8032D6FC *field_0xF0;
-    /* 0xF4 */ Unk80313648 *field_0xF4;
+    /* 0xF4 */ EggLastMechCamera *m_camera;
     /* 0xF8 */ Unk80334C78 *field_0xF8;
     /* 0xFC */ Unk80336F48 *field_0xFC;
     /* The task that created the boss (the constructor's argument); fn_80336888 creates its

@@ -18,6 +18,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
+#include "Game/EggLastMechCamera.h"
 #include "Game/BossForceClear.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
@@ -68,7 +69,7 @@ boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
 }
 
 EggLastMech::EggLastMech(Task *task)
-    : EnemyCharInfo(0xAD), m_stateMachine(0), field_0xEC(0), field_0xF0(0), field_0xF4(0),
+    : EnemyCharInfo(0xAD), m_stateMachine(0), field_0xEC(0), field_0xF0(0), m_camera(0),
       field_0xF8(0), field_0xFC(0), m_task(task) {
     field_0x118 = 0.0f;
     field_0x11C = 0.0f;
@@ -100,9 +101,9 @@ EggLastMech::~EggLastMech() {
         delete field_0xEC;
         field_0xEC = 0;
     }
-    if (field_0xF4 != 0) {
-        delete field_0xF4;
-        field_0xF4 = 0;
+    if (m_camera != 0) {
+        delete m_camera;
+        m_camera = 0;
     }
     if (m_stateMachine != 0) {
         delete m_stateMachine;
@@ -129,7 +130,7 @@ void EggLastMech::Init(UnkGadgetOwner_800C9CD0 *owner) {
     m_stateMachine->m_previous = fn_803124BC();
     m_stateMachine->fn_802FD008(fn_80311C5C(), 0);
 
-    field_0xF4 = new Unk80313648(this);
+    m_camera = new EggLastMechCamera(this);
     field_0xEC = new Unk803142C0(this);
     field_0xF0 = new Unk8032D6FC(this);
     field_0xF8 = new Unk80334C78(this);

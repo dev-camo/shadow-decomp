@@ -1,0 +1,113 @@
+#ifndef GAME_EGGLASTMECHCAMERA_H
+#define GAME_EGGLASTMECHCAMERA_H
+
+#include "Game/CameraModeUser.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include "layout_check.h"
+
+namespace Boss {
+namespace Camera {
+class Lamborghini;
+}
+} // namespace Boss
+
+namespace PJSCamera {
+class ExternalCameraRequest;
+}
+
+namespace EggLastMech {
+
+class EggLastMech;
+class CameraTask;
+
+/* EggLastMech::EggLastMechCamera (class name from the RTTI names of the boost::bind objects that
+ * bind its members, at USA (GUPE8P) 0x8050C188 and 0x8050C274): the boss's camera, defined in
+ * Game/EggLastMechCamera.cpp. It owns a Boss::Camera::Lamborghini that frames the player and the
+ * boss, stops it while the player is close to the world origin in the horizontal plane, and plays
+ * camera motions from the resources through an external camera request. Method and member names
+ * are inferred, and so are the parts of the signatures the bytes do not fix: the const
+ * references of fn_8031309C, the bool returns and the non-const getters. The callers of
+ * fn_8031309C (USA 0x80311F90, 0x80311FB0, 0x80311FCC, 0x8031221C and 0x8031225C) pass a
+ * position and the rotation 0xC bytes after it, or the zero vector lbl_805E07A0 and the zero
+ * rotation lbl_805E07B8.
+ * Unchecked contracts: m_mech must stay valid for the camera's lifetime (the boss holds the camera
+ * at its 0xF4 and deletes it in its destructor), and the Lamborghini camera must exist wherever
+ * it is used. The camera mode's callbacks hold this object's address; the destructor ends the
+ * external request first, but nothing clears the callbacks if the mode outlives the camera. */
+class EggLastMechCamera {
+  public:
+    /* Creates the Lamborghini camera for the player and the boss and starts it, then creates the
+     * CameraTask that updates this camera and links the two: it points the task's owner slot at
+     * m_task and stores the task through it (the task's constructor leaves the slot null). mech
+     * must be non-null. Both objects come from the global operator new, which retries or throws
+     * instead of returning null, so the null tests after the allocations never skip anything. If
+     * they did, the setters would be skipped while Start is still called, and m_task would stay
+     * unset. */
+    explicit EggLastMechCamera(EggLastMech *mech);
+    ~EggLastMechCamera();
+
+    /* Applies the camera motion at m_time to m_cameraMode, placed by m_matrix (does nothing while
+     * m_motion is null). m_cameraMode is passed on unchecked: fn_8031309C requires a live mode
+     * whenever it stores a motion. */
+    void fn_803126EC();
+    void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
+    /* The time left in the motion, or 0 when none is playing. */
+    float fn_803127CC();
+    /* True once the motion has ended (or before one is played). */
+    bool fn_8031280C();
+    /* If the external camera request is still alive, ends it, stops the Lamborghini camera and
+     * starts it again unless fn_80312888 says it should stay stopped; otherwise does nothing. */
+    void fn_80312814();
+    /* True when the Lamborghini camera should be stopped: the player has gone, or the player's
+     * squared horizontal distance from the world origin is below m_stopDistanceSquared. Once
+     * stopped, it stays stopped until that squared distance is above m_stopDistanceSquared and
+     * fn_800B7AD0 is true for the player. */
+    bool fn_80312888();
+    /* Per-frame update: advances a playing motion, otherwise stops or restarts the Lamborghini
+     * camera as fn_80312888 says and updates it. Does nothing while the byte at 0x5A is set. */
+    void fn_803129C4(float dt);
+    /* Plays the camera motion with the given id under resource key 0x16, placed at position and
+     * turned by rotation (y, then x, then z). When the motion is not found it only stores the null
+     * motion: m_finished, the camera mode and the request keep their values. When it is found,
+     * fn_80009704 must return a camera mode: only the callbacks depend on the mode, and the
+     * request is made either way, where fn_801CED24 reads the mode's word at 0xA0 unchecked. */
+    void fn_8031309C(int id, const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+
+    /* 0x00 */ EggLastMech *m_mech;
+    /* 0x04 */ Boss::Camera::Lamborghini *m_camera;
+    /* The task's owner slot: the constructor stores the task here through the task's link, and the
+     * task clears it when it is destroyed. Only the constructor's non-null allocation path sets
+     * it. */
+    /* 0x08 */ CameraTask *m_task;
+    /* 0x0C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
+    /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
+    /* 0x1C */ UnkCameraMotion_80012510 *m_motion;
+    /* 0x20 */ float m_time;
+    /* 0x24 */ u8 field_0x24[4];
+    /* 0x28 */ Fn8040Matrix34 m_matrix;
+    /* 0x58 */ bool m_finished;
+    /* 0x59 */ bool m_stopped;
+    /* 0x5A */ bool field_0x5A;
+    /* The squared distance below which the Lamborghini camera stops (62500 or 90000, chosen by
+     * the second word of lbl_8057D6A0's record at 0xA8). */
+    /* 0x5C */ float m_stopDistanceSquared;
+
+  private:
+    /* Copying is disabled: the camera owns m_camera and is m_task's owner slot. Declared and not
+     * defined. */
+    EggLastMechCamera(const EggLastMechCamera &);
+    EggLastMechCamera &operator=(const EggLastMechCamera &);
+};
+CHECK_OFFSETOF(EggLastMechCamera, m_request, 0xC);
+CHECK_OFFSETOF(EggLastMechCamera, m_motion, 0x1C);
+CHECK_OFFSETOF(EggLastMechCamera, m_matrix, 0x28);
+CHECK_OFFSETOF(EggLastMechCamera, m_finished, 0x58);
+CHECK_OFFSETOF(EggLastMechCamera, m_stopDistanceSquared, 0x5C);
+CHECK_SIZEOF(EggLastMechCamera, 0x60);
+
+} // namespace EggLastMech
+
+#endif
