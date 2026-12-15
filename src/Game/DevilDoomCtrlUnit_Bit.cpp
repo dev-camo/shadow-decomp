@@ -334,8 +334,8 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
             }
             for (int count = m_devilDoomParam->m_params.field_0xE4; held != 0 && count != 0;
                  held--, count--) {
-                /* When fn_8040EE90 returns 1.0f, pick equals held and this pass releases nothing.
-                 * held still drops by one, so a later pass can release a bit it skipped. */
+                /* A draw of 1.0f makes pick equal held, so the first such draw misses. held still
+                 * drops, so a later draw of 1.0f can release a bit. */
                 int pick = (int)(held * fn_8040EE90());
                 for (int slot = 0; slot < 8; slot++) {
                     if (entry->m_slots[slot].m_hold) {
