@@ -1944,14 +1944,7 @@ config.libs = [
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at
             # 0x805F5E04), 60.0f at 0x805F5E48 by a zero word, and the pool from 0x805F5E50 repeats
             # 0.0f and 100.0f from the pool before it.
-            # 8 of the 9 functions of the original object are identical (the object defines no
-            # other function bodies). UnkSoundData_801D8890::fn_801D852C differs in
-            # USA, Japan and PAL alike by 5 + 0 words (paired-differing + unpaired): the record's
-            # address and the zero-extended id have r5 and r6 exchanged. Data: the retained bytes
-            # and relocations agree, but the object lacks the original's trailing zero padding (in
-            # all three regions: 7 bytes of .rodata, 4 of .data, 7 of .sdata2), and its .sdata2 is
-            # writable.
-            Object(NonMatching, "Game/fn_801D844C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801D844C.cpp", cflags=cflags_game_cpp),
             # 14 of the 16 functions of the original object are identical. The others differ in USA,
             # Japan and PAL alike (paired-differing words + unpaired words):
             # UnkSound_801D9888::fn_801D898C 2 + 1 in the candidate only (the first volume
