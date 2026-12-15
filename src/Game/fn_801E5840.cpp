@@ -186,7 +186,6 @@ CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
 extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
-void fn_800264A8(void);
 void fn_8005A91C(void);
 void fn_8016F990(void);
 void fn_80170234(void);
@@ -216,7 +215,7 @@ extern "C" void fn_801E59C4(void) {
     UnkPtrListPoolSingleton_80028B30::Instance();
     fn_8005A91C();
     UnkProbeHitPool::Instance();
-    fn_800264A8();
+    SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
     RangeTrianglePool::Instance();
     fn_80109D64();
@@ -233,7 +232,7 @@ extern "C" void fn_801E59C4(void) {
     fn_802E05A8();
     ProbeWorldSingleton::Instance();
     UnkProbeHitPool::Instance();
-    fn_800264A8();
+    SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
     Singleton<UnkObject_8001C5C8, CreateStatic<UnkObject_8001C5C8> >::Instance();
     fn_8001B494();

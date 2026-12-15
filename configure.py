@@ -1113,6 +1113,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_8040CAF8.cpp"),
             Object(Matching, "Game/fn_8040E310.c"),
             Object(Matching, "Game/fn_8040E38C.c"),
+            Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EffectManagerUSA.cpp", cflags=cflags_game_cpp),
@@ -1657,22 +1658,16 @@ config.libs = [
             Object(Matching, "Game/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_cpp),
-            # NonMatching. All 87 functions have the original instruction words before relocation
-            # in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), but 31 sit at other offsets.
-            # The five map and set destruction groups (USA 0x801E6948-0x801E7004) precede the
-            # vector destructor and its __alloc, __data and __cap copies here. The original
-            # puts those four first. After adjusting the branches and function addresses for
-            # that order, 459 of the 1,557 words differ by position in each region.
-            # The candidate defines 105 extra functions in USA (0x1D94 bytes) and 104 in Japan
-            # and PAL (0x1D30). Two are local std::swap instances. The rest are weak copies of
-            # singleton accessors, creators, constructors, destructors and container and smart
-            # pointer helpers. They include the character table accessor kept in Tornado, the
-            # switch counter accessor kept in CandleStick, the four accessors kept in
-            # ResourceOneFile and the car resources accessor kept in TVehicleCar.
-            # The extra .bss storage totals 0x4474 bytes in USA and 0x4420 in Japan and PAL.
-            # The named .sbss objects occupy 0x110 bytes here and 0x55 in the original. The
-            # helpers also add three strings in .rodata (0x57 bytes), the sp_counted_base vtable
-            # in .data (0x18) and its RTTI in .sdata (0x8). Normal builds link the original.
+            # Game/fn_801E5840.cpp. All 87 original functions have identical instruction
+            # words before relocation. The five map and set destruction groups precede
+            # the vector destructor and its __alloc, __data and __cap copies here. The
+            # original puts those four first. That leaves 31 bodies at other offsets.
+            # USA (GUPE8P) also emits 125 extra functions (0x24B8 bytes), Japan (GUPJ8P)
+            # and PAL (GUPP8P) 124 (0x2454). Two are local std::swap instances. The rest
+            # are weak copies, including the result node pool accessor. The .bss extent
+            # exceeds the split by 0x4AC8 in USA and 0x4A74 in Japan and PAL. The .sbss
+            # extent is 0x17C vs 0x60. Extra sections are .rodata (0x5A), .data (0x18),
+            # .sdata (8) and .sdata2 (4). Normal builds link the original object.
             Object(NonMatching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),
