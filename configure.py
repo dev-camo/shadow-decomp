@@ -2550,22 +2550,18 @@ config.libs = [
             # the top of each pass (lwz r0,0x14(r29)) where this build compares the value its loop
             # test has just loaded. It also keeps the record in r5 and loads the record's word at
             # 0x14 again for the second fn_802EEAF0 call (lwz r4,0x14(r5)); this build keeps the
-            # record in r4 and passes the value it has just compared (mr r4,r0). 68 of the 72
-            # functions are in the original's relative order: the vector implementation's clear with
-            # __alloc and the allocator's destroy, and __selection_sort, are emitted elsewhere. This
-            # object has 14 functions the original unit lacks, all weak copies that the link
-            # discards: 10 of them of functions the game defines elsewhere, such as
-            # boost::detail::shared_count's destructor, and the destructor of the vector's
-            # __vector_obj layer, which nothing calls. The data match by contents, relocation
-            # targets included, once the compiled copies that the original unit does not have are
-            # set aside: 4 .rodata strings (the names and what() texts of std::exception and
-            # std::bad_alloc), 5 .data objects (the Mission::MessageManage, std::exception,
-            # std::bad_alloc and boost::detail::sp_counted_base vtables and the std::bad_alloc base
-            # list), 2 .sdata RTTI records (std::exception, std::bad_alloc) and 2 .sdata2 doubles
-            # (the static locals of <cmath>'s sqrtf). The original sections end in alignment padding
-            # that this object lacks: 2 bytes of .rodata and 7 bytes of .sbss. The compiled .sdata2
-            # is writable (WA) where the original's is allocatable only (A). Normal builds link the
-            # original object.
+            # record in r4 and passes the value it has just compared (mr r4,r0).
+            # All 72 original functions appear in order. This object also has 14 extra weak
+            # functions, including boost::detail::shared_count's destructor. The data match by
+            # contents, relocation targets included, once the compiled copies that the original unit
+            # does not have are set aside: 4 .rodata strings (the names and what() texts of
+            # std::exception and std::bad_alloc), 5 .data objects (the Mission::MessageManage,
+            # std::exception, std::bad_alloc and boost::detail::sp_counted_base vtables and the
+            # std::bad_alloc base list), 2 .sdata RTTI records (std::exception, std::bad_alloc) and
+            # 2 .sdata2 doubles (the static locals of <cmath>'s sqrtf). The original sections end in
+            # alignment padding that this object lacks: 2 bytes of .rodata and 7 bytes of .sbss. The
+            # compiled .sdata2 is writable (WA) where the original's is allocatable only (A). Normal
+            # builds link the original object.
             Object(NonMatching, "Game/CountMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Message.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802EEB9C.cpp", cflags=cflags_game_cpp),
@@ -2583,22 +2579,18 @@ config.libs = [
             # paired differing. The relocation targets are the same, in the same order. The original
             # keeps the record in r5 and loads its word at 0x14 again for the second fn_802EEAF0
             # call (lwz r4,0x14(r5)); this build keeps the record in r4 and passes the value it has
-            # just compared (mr r4,r0). 66 of the 70 functions are in the original's relative order:
-            # the vector implementation's clear with __alloc and the allocator's destroy, and
-            # __selection_sort, are emitted elsewhere. This object has 17 functions the original
-            # unit lacks, all weak copies that the link discards: 13 of them of functions the game
-            # defines elsewhere, such as boost::detail::shared_count's destructor and fn_8000A950,
-            # and the destructor of the vector's __vector_obj layer, which nothing calls. The data
-            # match by contents, relocation targets included, once the compiled copies that the
-            # original unit does not have are set aside: 4 .rodata strings (the names and what()
-            # texts of std::exception and std::bad_alloc), 5 .data objects (the
-            # Mission::MessageManage, std::exception, std::bad_alloc and
-            # boost::detail::sp_counted_base vtables and the std::bad_alloc base list), 2 .sdata
-            # RTTI records (std::exception, std::bad_alloc) and 3 .sdata2 constants (<cmath>'s two
-            # sqrtf statics and the 0.0001 of the fn_8000A950 copy). The original sections end in
-            # alignment padding that this object lacks: 2 bytes of .rodata and 7 bytes of .sbss. The
-            # compiled .sdata2 is writable (WA) where the original's is allocatable only (A). Normal
-            # builds link the original object.
+            # just compared (mr r4,r0).
+            # All 70 original functions appear in order. This object also has 18 extra weak
+            # functions, including boost::detail::shared_count's destructor. The data match by
+            # contents, relocation targets included, once the compiled copies that the original unit
+            # does not have are set aside: 4 .rodata strings (the names and what() texts of
+            # std::exception and std::bad_alloc), 5 .data objects (the Mission::MessageManage,
+            # std::exception, std::bad_alloc and boost::detail::sp_counted_base vtables and the
+            # std::bad_alloc base list), 2 .sdata RTTI records (std::exception, std::bad_alloc) and
+            # 3 .sdata2 constants (<cmath>'s two sqrtf statics and the 0.0001 of the fn_8000A950
+            # copy). The original sections end in alignment padding that this object lacks: 2 bytes
+            # of .rodata and 7 bytes of .sbss. The compiled .sdata2 is writable (WA) where the
+            # original's is allocatable only (A). Normal builds link the original object.
             Object(NonMatching, "Game/TimerMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityBombBig.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityGadget.cpp", cflags=cflags_game_cpp),
