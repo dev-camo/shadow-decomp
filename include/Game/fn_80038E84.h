@@ -26,8 +26,9 @@ extern "C" RwFrame *fn_80038E84(RwFrame *frame, int id);
 /* Passes to fn_804474D8 (attach to the frames) the animation hierarchy found below the root of the
  * clump's frame: every child of the root that has a hierarchy stores it, and the children of one
  * without are searched in turn, so with several hierarchies the last one found is used and null is
- * passed when there is none. The root's own hierarchy is not looked at, and the clump must have a
- * frame (not checked; behaviour from its body). */
+ * passed when there is none. The root's own hierarchy is not looked at. The clump must have a
+ * frame, and a hierarchy below the root with a valid parent frame, because fn_804474D8 reads it at
+ * once (neither is checked; behaviour from its body). */
 extern "C" void fn_80038C84(RpClump *clump);
 /* Returns the frame of the hierarchy node with the given id: it searches the node table of the
  * hierarchy of the clump's root frame and, when that finds none, the frames below the root
@@ -46,7 +47,8 @@ extern "C" void fn_80039B94(RpClump *clump, float delta, float time);
 /* Set (fn_80038F2C) or clear (fn_80038F60) rpATOMICRENDER on atomics of clump: on a skinned
  * atomic when one of its vertices uses the bone boneIndex (the loop also reads the bone indices of
  * one vertex past the last), and on another atomic when its frame is frame or a child of frame
- * that is not the last child (behaviour from their bodies). The bone index is kept as a byte. */
+ * that is not the last child; an atomic without a frame is selected when frame is null or has any
+ * child (behaviour from their bodies). The bone index is kept as a byte. */
 extern "C" void fn_80038F2C(RpClump *clump, RwFrame *frame, RwInt32 boneIndex);
 extern "C" void fn_80038F60(RpClump *clump, RwFrame *frame, RwInt32 boneIndex);
 

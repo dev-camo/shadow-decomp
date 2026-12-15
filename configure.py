@@ -1156,7 +1156,7 @@ config.libs = [
                 cflags=cflags_guarded,
                 extra_cflags=["-inline auto,level=1,deferred"],
             ),
-            Object(Matching, "Game/fn_80038120.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80038120.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80039528.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80039B94.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
