@@ -108,7 +108,7 @@ void Fire::UpdatePositions() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        fn_80425E4C(effect.get(), &m_charInfo->m_position);
+        fn_80425E4C(effect.get(), m_charInfo->m_position);
     }
 
     if (m_target.get() != 0) {

@@ -303,7 +303,7 @@ void Body::UpdateColliders() {
         if (m_colliders[i].get() != 0) {
             Fn8040Matrix34 *matrix = fn_802DA7B8(i + 13);
             Fn8040Vector3 position = fn_8040FB08(matrix);
-            m_colliders[i]->SetPosition(&position);
+            m_colliders[i]->SetPosition(position);
         }
     }
 }
@@ -314,7 +314,7 @@ void Body::CreateColliders() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        m_colliders[i] = fn_800C7EA8(world, &lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,
+        m_colliders[i] = fn_800C7EA8(world, lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,
                                      boost::weak_ptr<CharInfo>(m_diablon), lbl_805E07A0);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);

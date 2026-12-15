@@ -265,7 +265,7 @@ void Ring::CreateRings(const RingParams &params) {
                     m_rings[i].m_target = fn_801E7128(m_charInfo, 0x188);
                 }
 
-                m_rings[i].m_probe = fn_800C7EA8(WorldSingleton::Instance(), &m_rings[i].m_position,
+                m_rings[i].m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_rings[i].m_position,
                                                  5.0f, 0x40000, 0xA, 0, lbl_805EE698, lbl_805E07A0);
             }
         }
@@ -430,7 +430,7 @@ void Ring::UpdatePositions() {
         }
 
         if (m_rings[i].m_probe.get() != 0) {
-            m_rings[i].m_probe->SetPosition(&m_rings[i].m_position);
+            m_rings[i].m_probe->SetPosition(m_rings[i].m_position);
         }
     }
 }

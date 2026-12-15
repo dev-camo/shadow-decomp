@@ -232,7 +232,7 @@ void Cream::UpdateModelMatrix() {
     fn_8040B59C(&matrix, m_position);
     fn_8040B848(&matrix, m_charInfo->m_rotation.y);
     m_model->fn_801633DC(&matrix);
-    m_probe->SetPosition(&m_charInfo->m_position);
+    m_probe->SetPosition(m_charInfo->m_position);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {

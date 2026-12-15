@@ -70,7 +70,7 @@ void MonsterControl::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void MonsterControl::UpdateProbe() {
     if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(&m_position);
+        m_handle->m_probe->SetPosition(m_position);
         m_handle->m_probe->SetRotation(m_rotation);
         m_handle->m_probe->SetSize(m_params.xLength, -2, m_params.yLength, m_params.zLength);
     }

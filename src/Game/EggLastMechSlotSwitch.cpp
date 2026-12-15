@@ -71,7 +71,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     field_0x28->SetFlags(1);
 
     field_0x20 =
-        fn_800C7EA8(WorldSingleton::Instance(), &lbl_805E07A0, 6.0f, 0, 4, 0,
+        fn_800C7EA8(WorldSingleton::Instance(), lbl_805E07A0, 6.0f, 0, 4, 0,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), Fn8040Vector3(0.0f, 0.0f, 0.0f));
     if (field_0x20) {
         boost::weak_ptr<CharaColliAttack> attackWeak =
@@ -139,7 +139,7 @@ void SlotSwitch::fn_8032EFE4() {
     Fn8040Vector3 up(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
     Fn8040Vector3 forward(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
     UnkRotation3 rotation = fn_8040F364(forward, up);
-    field_0x20->SetPosition(&position);
+    field_0x20->SetPosition(position);
     field_0x20->SetRotation(rotation);
     if (field_0x28->TestFlags(1)) {
         fn_800CCE38(field_0x28.get(), position);

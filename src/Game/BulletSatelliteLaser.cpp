@@ -40,7 +40,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
 
-        fn_80425E4C(effect.get(), &m_position);
+        fn_80425E4C(effect.get(), m_position);
     }
 
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE027, &m_position, 0, 1);

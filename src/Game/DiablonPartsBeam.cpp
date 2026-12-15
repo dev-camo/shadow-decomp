@@ -254,7 +254,7 @@ void Beam::UpdateHitEffect(const Fn8040Vector3 &position, const Fn8040Vector3 &h
     }
     if (!m_hitEffect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect(m_hitEffect.lock());
-        fn_80425E4C(effect.get(), &position);
+        fn_80425E4C(effect.get(), position);
     }
 }
 

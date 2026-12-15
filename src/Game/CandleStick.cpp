@@ -277,7 +277,7 @@ void CandleStick::UpdateModelMatrix() {
 
         if (effect.get() != 0) {
             const Fn8040Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-            fn_80425E4C(effect.get(), &effectPosition);
+            fn_80425E4C(effect.get(), effectPosition);
         }
     }
 }

@@ -123,7 +123,7 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
         CharCommandHandler(boost::bind(&ScatteringRing::OnCommand, this, _1));
     m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
-    m_probe = fn_800C7EA8(WorldSingleton::Instance(), &m_param.position, 5.0f, 0x40000, 0xA, 0,
+    m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_param.position, 5.0f, 0x40000, 0xA, 0,
                           lbl_805EE698, lbl_805E07A0);
     m_target = fn_801E7128(m_charInfo, 0x180);
     m_flags.Clear();
@@ -203,7 +203,7 @@ void ScatteringRing::Update(float dt) {
     m_param.rotation.y += DegreesToRadians(1.5f);
 
     if (m_probe.get() != 0) {
-        m_probe->SetPosition(&m_param.position);
+        m_probe->SetPosition(m_param.position);
     }
 
     if (m_target.get() != 0) {

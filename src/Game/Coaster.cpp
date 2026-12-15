@@ -196,7 +196,7 @@ Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7EA8(WorldSingleton::Instance(), &m_position, s_probeRadius.value, 0x100, 10, 0,
+            fn_800C7EA8(WorldSingleton::Instance(), m_position, s_probeRadius.value, 0x100, 10, 0,
                         boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
 
         m_handle = fn_8015B8C4(probe);
@@ -424,7 +424,7 @@ void Coaster::UpdateBody(float dt) {
     }
     if (m_handle.get() != 0) {
         fn_8015BE9C(m_handle.get(), dt);
-        m_handle->m_probe->SetPosition(&m_position);
+        m_handle->m_probe->SetPosition(m_position);
     }
 }
 
@@ -576,7 +576,7 @@ void Coaster::UpdateModelMatrix() {
     m_model->fn_801633DC(&m_matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
     if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(&m_position);
+        m_handle->m_probe->SetPosition(m_position);
     }
 }
 

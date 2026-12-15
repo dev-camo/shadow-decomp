@@ -312,7 +312,7 @@ void Weight::UpdateModelMatrix() {
             fn_800C9ED4(m_owner, &rotation);
         }
 
-        m_triggerHandle->m_probe->SetPosition(&position);
+        m_triggerHandle->m_probe->SetPosition(position);
         m_triggerHandle->m_probe->SetRotation(rotation);
     }
 }

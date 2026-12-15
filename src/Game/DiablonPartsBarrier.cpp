@@ -120,7 +120,7 @@ void Barrier::UpdateMatrix() {
 
 void Barrier::UpdateCollision() {
     if (m_probe.get() != 0) {
-        m_probe->SetPosition(&m_position);
+        m_probe->SetPosition(m_position);
         m_probe->SetSize(m_scale * s_baseRadius.value, -2, 0.0f, 0.0f);
     }
 }
@@ -133,7 +133,7 @@ void Barrier::CreateCollision() {
     }
 
     Fn8040Vector3 pos;
-    m_probe = fn_800C7EA8(world, &pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
+    m_probe = fn_800C7EA8(world, pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
     m_probe->SetField0x2C(1);
 
     m_attack = fn_800C4374(world, m_probe);

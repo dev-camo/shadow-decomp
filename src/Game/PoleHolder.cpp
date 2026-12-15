@@ -500,7 +500,7 @@ void StonePole::UpdateModelMatrix() {
         Fn8040Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
 
         AddVector(&center, m_charInfo->m_position);
-        m_collision->SetPosition(&center);
+        m_collision->SetPosition(center);
         m_collision->SetRotation(m_charInfo->m_rotation);
     }
 }

@@ -101,7 +101,7 @@ boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Fn8040Vecto
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        fn_80425E4C(effect.get(), position);
+        fn_80425E4C(effect.get(), *position);
         fn_80425D94(effect.get(), Fn8040Vector3(rotation->x, rotation->y, 0.0f));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 
@@ -125,7 +125,7 @@ boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Fn8040Vecto
     if (effect.get() != 0) {
         Fn8040Vector2 angles = fn_8040F664(fn_80016284(*direction));
 
-        fn_80425E4C(effect.get(), position);
+        fn_80425E4C(effect.get(), *position);
         fn_80425D94(effect.get(), Fn8040Vector3(angles.x, angles.y, 0.0f));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 

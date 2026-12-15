@@ -64,9 +64,10 @@ void EnemyAttack::ReleaseCollision() {
     }
 }
 
+/* position must be non-null while a collision exists (it is forwarded by reference). */
 void EnemyAttack::SetPosition(const Fn8040Vector3 *position) {
     if (m_colli) {
-        m_colli->SetPosition(position);
+        m_colli->SetPosition(*position);
     }
 }
 

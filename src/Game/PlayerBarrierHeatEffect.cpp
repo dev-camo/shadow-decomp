@@ -110,7 +110,7 @@ void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
 
 void HeatEffect::CreateCollision() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_collision = fn_800C7EA8(world, &lbl_805E07A0, s_radius, 0x40000, 3, 0,
+    m_collision = fn_800C7EA8(world, lbl_805E07A0, s_radius, 0x40000, 3, 0,
                               m_player->field_0x254->fn_800AADA4(1), lbl_805E07A0);
     m_collision->SetField0x2C(1);
     m_attack = fn_800C4374(world, m_collision).lock();
@@ -132,7 +132,7 @@ void HeatEffect::UpdateCollisionPosition() {
     Player::PlayerMotion *motion = m_player->field_0x230;
     if (motion != 0 && m_collision.get() != 0) {
         Player::UnkMotionRecord_800AAB74 *rec = motion->fn_800AA760(1);
-        m_collision->SetPosition(&rec->field_0x4);
+        m_collision->SetPosition(rec->field_0x4);
     }
 }
 

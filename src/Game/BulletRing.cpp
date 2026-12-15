@@ -83,7 +83,7 @@ void Ring::UpdateEffect() {
     if (effect.get() != 0 && !effect->HasFlags(1)) {
         m_effect.reset();
     } else if (effect.get() != 0) {
-        fn_80425E4C(effect.get(), &m_motion.position);
+        fn_80425E4C(effect.get(), m_motion.position);
         Fn8040Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
         fn_80425D94(effect.get(), rot);
     }
@@ -112,7 +112,7 @@ void Ring::UpdateCollision(const Fn8040Vector3 &from, const Fn8040Vector3 &to) {
     if (m_colli.get() != 0) {
         Fn8040Vector3 mid((from + to) * 0.5f);
         float len = fn_8040D1B4(&from, &to);
-        m_colli->SetPosition(&mid);
+        m_colli->SetPosition(mid);
         m_colli->SetSize(s_radius, static_cast<u32>(-2), 0.0f, 0.5f * len);
     }
 }

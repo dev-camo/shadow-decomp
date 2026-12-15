@@ -86,7 +86,7 @@ void ContainerBehavior::Update() {
     }
 
     if (field_0x14.get() != 0) {
-        field_0x14->m_probe->SetPosition(&m_state.m_position);
+        field_0x14->m_probe->SetPosition(m_state.m_position);
         field_0x14->m_probe->SetRotation(m_state.m_rotation);
 
         /* Half the height above the ground. */
