@@ -191,10 +191,7 @@ void Unk801A35AC::fn_801A3CE4(int resourceKey, const Unk801A35ACDescriptor &desc
 void Unk801A35AC::fn_801A3CA4(int resourceKey, short index, _stMtnPlayWork *control) {
     Unk801A35ACEntry entry = {0, -1};
     entry.m_index = index;
-    Unk801A35ACDescriptor descriptor;
-    descriptor.m_entries = &entry;
-    descriptor.m_count = 1;
-    fn_801A3CE4(resourceKey, descriptor, control);
+    fn_801A3CE4(resourceKey, Unk801A35ACDescriptor(&entry, 1), control);
 }
 
 void Unk801A35AC::fn_801A3B58() {

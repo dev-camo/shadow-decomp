@@ -54,10 +54,11 @@ class EnemyShield {
 CHECK_SIZEOF(EnemyShield, 0x4);
 
 /* Creates an EnemyShield for owner with the model parts and the id given and the task that runs
- * it, and returns a weak pointer to it (0x801A752C, USA; behaviour inferred from its body). When
- * EnemyShield allocation succeeds, requires non-null parts and m_impl (plus non-null
+ * it, and returns a weak pointer to it (0x801A752C, USA; behaviour inferred from its body). parts
+ * must refer to a live descriptor even when the allocation fails (all three direct callers pass
+ * one at sp+0x10). When EnemyShield allocation succeeds, requires non-null m_impl (plus non-null
  * owner->m_display when owner is non-null). */
 extern "C" boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner,
-                                                    const Unk801A35ACDescriptor *parts, int id);
+                                                    const Unk801A35ACDescriptor &parts, int id);
 
 #endif

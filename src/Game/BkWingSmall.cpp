@@ -51,10 +51,8 @@ void BkWingSmallBase::fn_801919C0() {
     int key = Enemy::field_0x24;
     unsigned int resourceId = resources->GetPackId(key, 4);
     u32 resourceValue = resources->GetMotionId(key, 6);
-    Unk801A35ACDescriptor parts;
-    parts.m_entries = lbl_805F5388;
-    parts.m_count = 1;
-    EnemyDispCommon::field_0x14 = fn_802CDB08(key, &parts, resourceId, resourceValue);
+    EnemyDispCommon::field_0x14 =
+        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F5388, 1), resourceId, resourceValue);
 }
 
 void BkWingSmallBase::fn_8019B3A8(float dt) {

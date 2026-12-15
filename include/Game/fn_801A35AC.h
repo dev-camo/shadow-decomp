@@ -40,7 +40,19 @@ struct Unk801A35ACEntry {
 };
 CHECK_SIZEOF(Unk801A35ACEntry, 0x4);
 
+/* The constructor is kept out of line at USA (GUPE8P) 0x80195CE8, Japan (GUPJ8P) 0x80196060 and
+ * PAL (GUPP8P) 0x8019609C: fn_80195BC0 calls it twice with a count of 3 to fill a static table of
+ * two descriptors (USA 0x80580DD8) and passes one of them to the model creator (0x80195C94).
+ * Matching workaround: the converted source sites build the descriptor inside the call. In
+ * EggPawnBase::fn_8017D22C (USA 0x8017D22C) and the constructor at 0x8032F704 it then takes the
+ * frame slot below the named locals, where the compiler puts temporaries; a named descriptor
+ * gets a slot above them. The model and shield creators take it by const reference (inferred),
+ * so portable C++ can bind the temporary. Revisit when the type's original declaration is
+ * known. */
 struct Unk801A35ACDescriptor {
+    Unk801A35ACDescriptor(const Unk801A35ACEntry *entries, int count)
+        : m_entries(entries), m_count(count) {}
+
     /* 0x00 */ const Unk801A35ACEntry *m_entries;
     /* 0x04 */ int m_count;
 };

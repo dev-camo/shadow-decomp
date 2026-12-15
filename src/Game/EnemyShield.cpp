@@ -197,10 +197,10 @@ EnemyShield::EnemyShield(Enemy *owner) : m_impl(new UnkEnemyShieldState_801A7478
 EnemyShield::~EnemyShield() {}
 #pragma auto_inline reset
 
-boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const Unk801A35ACDescriptor *parts, int id) {
+boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const Unk801A35ACDescriptor &parts, int id) {
     boost::shared_ptr<EnemyShield> shield = boost::shared_ptr<EnemyShield>(new EnemyShield(owner));
     if (shield) {
-        shield->m_impl->fn_801A7D90(*parts, id);
+        shield->m_impl->fn_801A7D90(parts, id);
     }
     new EnemyShieldTask(fn_801EB304(fn_8001C4F8(), 14), shield);
     return shield;

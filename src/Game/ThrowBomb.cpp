@@ -769,15 +769,9 @@ bool ThrowBombImpl::UpdateTimer(float dt) {
 
 void ThrowBombImpl::SetupModel(int kind) {
     switch (kind) {
-    case 0: {
-        Unk801A35ACDescriptor parts;
-
-        parts.m_entries = s_parts;
-        parts.m_count = 2;
-
-        m_model.fn_801A3CE4(8, parts, 0);
+    case 0:
+        m_model.fn_801A3CE4(8, Unk801A35ACDescriptor(s_parts, 2), 0);
         break;
-    }
 
     case 1:
         m_model.fn_801A3CA4(0x14, 3, 0);
