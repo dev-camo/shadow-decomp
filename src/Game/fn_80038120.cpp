@@ -18,6 +18,7 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstddef>
+#include <cstdint>
 
 const int lbl_805F1A88 = 0x8;
 
@@ -46,7 +47,7 @@ static RwFrame *fn_80039140(RwFrame *frame, void *data);
 
 /* Sets the components of the material colour whose value in *data is not negative, scaled from
  * 0..1 to 0..255. Values above 1 are not clamped: each byte keeps the low 8 bits of the 32-bit
- * integer. */
+ * integer, which assumes that the scaled value fits in an RwInt32. */
 static RpMaterial *fn_80039438(RpMaterial *material, void *data) {
     const RwRGBAReal *color = static_cast<const RwRGBAReal *>(data);
     if (color == NULL) {
@@ -135,8 +136,14 @@ static RpAtomic *fn_80039288(RpAtomic *atomic, void *data) {
         const RwUInt8 *boneIndices = reinterpret_cast<const RwUInt8 *>(fn_8044CDBC(skin));
         RwInt32 numVertices = geometry->numVertices;
         if (boneIndices != NULL) {
-            //! @bug The loop reads the four bone indices of one vertex more than the geometry has.
+            //! @bug The loop reads the four bone indices of one vertex more than the geometry has,
+            //! which are the first vertex weight, so that weight can select the atomic. Builds
+            //! without SHADOW_MATCHING stop at the last vertex.
+#ifdef SHADOW_MATCHING
             for (RwInt32 i = 0; i <= numVertices; i++) {
+#else
+            for (RwInt32 i = 0; i < numVertices; i++) {
+#endif
                 if (*boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex ||
                     *boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex) {
                     atomic->object.flags &= ~rpATOMICRENDER;
@@ -170,8 +177,14 @@ static RpAtomic *fn_80039178(RpAtomic *atomic, void *data) {
         const RwUInt8 *boneIndices = reinterpret_cast<const RwUInt8 *>(fn_8044CDBC(skin));
         RwInt32 numVertices = geometry->numVertices;
         if (boneIndices != NULL) {
-            //! @bug The loop reads the four bone indices of one vertex more than the geometry has.
+            //! @bug The loop reads the four bone indices of one vertex more than the geometry has,
+            //! which are the first vertex weight, so that weight can select the atomic. Builds
+            //! without SHADOW_MATCHING stop at the last vertex.
+#ifdef SHADOW_MATCHING
             for (RwInt32 i = 0; i <= numVertices; i++) {
+#else
+            for (RwInt32 i = 0; i < numVertices; i++) {
+#endif
                 if (*boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex ||
                     *boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex) {
                     atomic->object.flags |= rpATOMICRENDER;
@@ -344,6 +357,13 @@ static RwFrame *fn_80038CC8(RwFrame *frame, void *data) {
 extern "C" void fn_80038C84(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = NULL;
     fn_8048752C(fn_804872D8(static_cast<RwFrame *>(clump->object.parent)), fn_80038CC8, &hierarchy);
+    //! @bug fn_804474D8 reads the hierarchy's parent frame at once, so a clump without a
+    //! hierarchy below its root fails. Builds without SHADOW_MATCHING skip the call then.
+#ifndef SHADOW_MATCHING
+    if (hierarchy == NULL) {
+        return;
+    }
+#endif
     fn_804474D8(hierarchy);
 }
 
@@ -352,7 +372,7 @@ extern "C" void fn_80038C84(RpClump *clump) {
  * edge LOD off. A texture without mip levels gets rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and
  * rwFILTERNEAREST otherwise, and its LOD values again with edge LOD on. */
 static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
-    RwInt32 filterMode = (RwInt32)data;
+    RwInt32 filterMode = static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(data));
     RwReal lodBias;
     RwBool biasClamp;
     RwBool edgeLOD;
@@ -379,7 +399,7 @@ static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
 }
 
 extern "C" int fn_80038B58(RwTexDictionary *dictionary, int filterMode) {
-    fn_8048CBE0(dictionary, fn_80038B88, (void *)filterMode);
+    fn_8048CBE0(dictionary, fn_80038B88, reinterpret_cast<void *>(std::intptr_t(filterMode)));
     return TRUE;
 }
 
@@ -399,7 +419,8 @@ extern "C" void fn_80038B18(RpClump *clump) {
  * (fn_80037D04 returns null otherwise). */
 static RpAtomic *fn_80038AB8(RpAtomic *atomic) {
     UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
-    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry((RwInt32)link->data);
+    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(
+        static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(link->data)));
     UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
     link->renderCallBack(atomic);
     return atomic;
@@ -422,7 +443,7 @@ static RpAtomic *fn_80038A24(RpAtomic *atomic, void *data) {
 }
 
 extern "C" void fn_800389F8(RpClump *clump, int value) {
-    fn_80456C54(clump, fn_80038A24, (void *)value);
+    fn_80456C54(clump, fn_80038A24, reinterpret_cast<void *>(std::intptr_t(value)));
 }
 
 /* Saves the material colour in the next free slot of s_savedColors (the last one when all are
@@ -452,7 +473,8 @@ static RpMaterial *fn_80038950(RpMaterial *material, void *data) {
 /* Saves the material colour (fn_800389A4), then sets the components whose value in the
  * parameters' colour is not negative and scales each component by its factor: red, green and
  * blue by the last three, alpha by the one of the current screen. Neither the components nor the
- * scaled results are clamped: each byte keeps the low 8 bits of the 32-bit integer. */
+ * scaled results are clamped: each byte keeps the low 8 bits of the 32-bit integer, which assumes
+ * that each scaled value fits in an RwInt32. */
 static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
     const Unk801A35ACParameters *parameters = static_cast<const Unk801A35ACParameters *>(data);
     if (parameters == NULL) {
@@ -614,8 +636,15 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
             s_savedColorCount = 0;
             fn_804590E8(geometry, fn_80038620, parameters);
         }
-        //! @bug The geometry is passed on even when the atomic has none.
+        //! @bug The geometry is passed on even when the atomic has none, and fn_804590E8 reads
+        //! its material list at once. Builds without SHADOW_MATCHING skip the call then.
+#ifdef SHADOW_MATCHING
         fn_804590E8(geometry, fn_80038484, parameters);
+#else
+        if (geometry != NULL) {
+            fn_804590E8(geometry, fn_80038484, parameters);
+        }
+#endif
     }
     link->renderCallBack(atomic);
     if (geometry != NULL) {
