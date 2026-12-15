@@ -113,7 +113,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
 
     UnkWorld_80021B08 *probeWorld = WorldSingleton::Instance();
     m_probe = fn_800C7EA8(probeWorld, &m_position, 0.25f, 0x80, 4, 0,
-                          boost::weak_ptr<CharInfo>(m_charInfo), &lbl_805E07A0);
+                          boost::weak_ptr<CharInfo>(m_charInfo), lbl_805E07A0);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 

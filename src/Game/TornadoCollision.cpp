@@ -53,7 +53,7 @@ TornadoCollision::TornadoCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         fn_800C9DBC(m_owner, &m_radius, sizeof(m_radius));
         fn_800C9E60(m_owner, &m_tag);
         m_target = fn_800C7EA8(WorldSingleton::Instance(), &m_position, m_radius, 0x40100, 10, 0,
-                               lbl_805EE698, &lbl_805E07A0);
+                               lbl_805EE698, lbl_805E07A0);
     }
 }
 

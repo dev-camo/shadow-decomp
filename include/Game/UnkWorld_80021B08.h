@@ -68,15 +68,21 @@ bool fn_800C3ED4(UnkWorld_80021B08 *world, SonicteamUSA::System::Collision::Coll
 void fn_800C4190(UnkWorld_80021B08 *world,
                  boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
                  SonicteamUSA::System::Collision::CollisionResultList *hits, void *payload);
-/* Creates a probe sphere at position and returns it (behaviour inferred; flags, arg3, arg4 and
- * arg6 are not understood). owner is passed by value (inferred from the callers: every call in
+/* Creates a probe sphere at position and returns it (behaviour inferred; flags, arg3 and arg4 are
+ * not understood). owner is passed by value (inferred from the callers: every call in
  * USA (GUPE8P) passes the address of a temporary, and the two that pass a weak pointer they hold,
  * 0x80054A54 and 0x801DD788, copy it first). The position of radius right after position is
  * inferred from caller argument evaluation order (CannonBomb::SetupCollision at USA (GUPE8P)
- * 0x80054A54). */
+ * 0x80054A54).
+ * center goes unchanged to the UnkSphere_80035CEC constructor as the sphere's centre (the callee
+ * forwards r10 to it at 0x800C7ED8; name inferred). The reference is inferred. Of the 34 calls in
+ * each region, 33 pass the shared vector lbl_805E07A0, and the constructor at 0x8032F704 builds
+ * its vector inside the call (0x8032F870), right after the owner temporary. Portable C++ can pass
+ * that temporary only by reference: a pointer would need a named vector, constructed before the
+ * owner temporary (this compiler also accepts the address of a temporary). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 *position, float radius, int flags,
-            int arg3, int arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 *arg6);
+            int arg3, int arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
 /* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
  * arguments are not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>

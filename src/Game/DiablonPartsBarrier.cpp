@@ -133,7 +133,7 @@ void Barrier::CreateCollision() {
     }
 
     Fn8040Vector3 pos;
-    m_probe = fn_800C7EA8(world, &pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, &lbl_805E07A0);
+    m_probe = fn_800C7EA8(world, &pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
     m_probe->SetField0x2C(1);
 
     m_attack = fn_800C4374(world, m_probe);
