@@ -1,5 +1,6 @@
 /* The collision queries against the world's blocks and probes (USA (GUPE8P) 0x8001E858-0x800221A8;
  * the original filename is unknown). */
+/* Sorting these includes changes the order of five s_instance pointers in .sbss. */
 #include "Game/RangeTriangle.h"
 #include "Game/UnkLock_800379E4.h"
 #include "Game/CharaColliBaseCharInfo.h"
