@@ -26854,7 +26854,7 @@ shared_from_this__Q25boost53enable_shared_from_this<Q211EggLastMech11EggLastMech
 fn_802FB504__Q211EggLastMech11EggLastMechFv = .text:0x802FB504; // type:function size:0xBC
 fn_802FB5C0__Q211EggLastMech11EggLastMechFUi = .text:0x802FB5C0; // type:function size:0x34
 fn_802FB5F4__Q211EggLastMech11EggLastMechFv = .text:0x802FB5F4; // type:function size:0x24
-fn_802FB618__Q211EggLastMech11EggLastMechFv = .text:0x802FB618; // type:function size:0x2C
+fn_802FB618__Q211EggLastMech11EggLastMechFi = .text:0x802FB618; // type:function size:0x2C
 fn_802FB644__Q211EggLastMech11EggLastMechFi = .text:0x802FB644; // type:function size:0x2C
 fn_802FB670__Q211EggLastMech11EggLastMechFR19EnemyMotionEventArg = .text:0x802FB670; // type:function size:0x14C
 fn_802FB7BC__Q211EggLastMech11EggLastMechFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x802FB7BC; // type:function size:0x120
@@ -28644,7 +28644,7 @@ fn_80336B1C__Q211EggLastMech11Unk80336F48Fi = .text:0x80336B1C; // type:function
 fn_80336B58__Q211EggLastMech11Unk80336F48Fi = .text:0x80336B58; // type:function size:0x44
 fn_80336B9C = .text:0x80336B9C; // type:function size:0xAC
 fn_80336C48 = .text:0x80336C48; // type:function size:0xF0
-fn_80336D38__Q211EggLastMech11Unk80336F48Fv = .text:0x80336D38; // type:function size:0xBC
+fn_80336D38__Q211EggLastMech11Unk80336F48Fi = .text:0x80336D38; // type:function size:0xBC
 fn_80336DF4__Q211EggLastMech11Unk80336F48Fi = .text:0x80336DF4; // type:function size:0xDC
 __dt__Q211EggLastMech11Unk80336F48Fv = .text:0x80336ED0; // type:function size:0x78
 __ct__Q211EggLastMech11Unk80336F48FPQ211EggLastMech11EggLastMech = .text:0x80336F48; // type:function size:0x50
