@@ -7,9 +7,8 @@
  *
  * NonMatching: fn_80313CC0 differs in 21 words. In the original the candidates array of the
  * choice loop is at r1+0x8, below the sound handle temporary at r1+0x1C; here it follows the
- * temporary (r1+0x24) and the temporary moves to r1+0x8. The rest are registers: both outer loops
- * keep the counter in r28 and the element offset in r27, swapped here, and the inner loop's
- * registers and its first three instructions are ordered differently. */
+ * temporary (r1+0x24) and the temporary moves to r1+0x8. The outer loops swap r27 and r28, and
+ * the inner loop sets up its counters differently. */
 #include "Game/EggLastMech.h"
 #include "Game/fn_8040_random.h"
 
