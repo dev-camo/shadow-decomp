@@ -26,10 +26,6 @@ namespace Vehicle {
 
 class TVehicleBase;
 
-/* The 0xA4-byte object that Vehicle::CharaColliMove's constructor allocates and constructs with
- * the vehicle (0x80335588) and keeps at 0x28 (placeholder name). Its layout is not mapped. */
-class UnkCharaColliMoveObject_80335588;
-
 /* The record at 0x74 of the object at 0x28 (placeholder name): a flag byte at 0x0, a weak pointer
  * to a character info at 0x4 and one to a CharaColliBase at 0xC (constructor USA (GUPE8P)
  * 0x803334A4, destructor 0x80333448), and the hit's range at 0x14, which the constructor clears.
@@ -58,29 +54,32 @@ class UnkCharaColliMoveRecord_803334A4 {
 CHECK_SIZEOF(UnkCharaColliMoveRecord_803334A4, 0x18);
 
 /* Vehicle::CharaColliMove (class name from RTTI, with Task as its only base): a task that the
- * vehicle type table's creation function (fn_801B48D4) creates for each new vehicle. The layout
- * comes from its constructor (0x80335398) and destructor (0x803352B0). Its update (0x8033528C)
- * calls fn_80335418 with the object at 0x28, without dt. */
+ * vehicle type table's creation function (fn_801B48D4) creates for each new vehicle. It tracks the
+ * moving collision surface the vehicle rides and applies its frame-to-frame transform to the
+ * vehicle through a replaceable callback, like Player::CharaColliMove does for the player. */
 class CharaColliMove : public Task {
   public:
+    class Impl;
+
     CharaColliMove(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle);
     virtual ~CharaColliMove();
     virtual void Update(float dt);
 
-    /* Returns a copy of the vector at 0x98 of the object at 0x28 (0x80334DA8). */
-    Fn8040Vector3 fn_80334DA8();
-    /* Returns the record at 0x74 of the object at 0x28 (0x80334DD0). */
+    /* Returns a copy of the cached riding velocity (0x80334DA8). */
+    Fn8040Vector3 fn_80334DA8() const;
+    /* Returns the active collision-move record (0x80334DD0). */
     UnkCharaColliMoveRecord_803334A4 *fn_80334DD0();
     /* Passes a default-constructed record to fn_80334E24 (0x80334DDC). */
     void fn_80334DDC();
-    /* Compares the character info that the record refers to with the one that the weak pointer
-     * at 0x78 of the object at 0x28 refers to and, when they are the same, passes the record to
-     * fn_803331B0 of the record at 0x74 (0x80334E24; behaviour from the start of its body only). */
+    /* Makes record the active collision-move record, sending LeaveCommand / RideCommand when the
+     * ridden CharInfo changes (0x80334E24). */
     void fn_80334E24(const UnkCharaColliMoveRecord_803334A4 &record);
-    /* Assigns callback to the callback at 0x8 of the object at 0x28 (0x80335264). */
+    /* Restores the default move callback (0x803350C4). */
+    void fn_803350C4();
+    /* Replaces the move callback (0x80335264). */
     void fn_80335264(const CharaColliMoveCallback &callback);
 
-    /* 0x28 */ boost::scoped_ptr<UnkCharaColliMoveObject_80335588> field_0x28;
+    /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
 };
 CHECK_SIZEOF(Vehicle::CharaColliMove, 0x30);
 
