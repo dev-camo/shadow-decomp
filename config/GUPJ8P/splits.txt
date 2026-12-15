@@ -5383,6 +5383,14 @@ Game/EggLastMechSlotSwitch.cpp:
 	.sbss       start:0x805F1208 end:0x805F1228
 	.sdata2     start:0x805FA438 end:0x805FA478
 
+Game/SavePointSelect.cpp:
+	.text       start:0x80331260 end:0x80332EC8
+	.rodata     start:0x8050FA48 end:0x8050FF88
+	.data       start:0x8055D930 end:0x8055D970
+	.sdata      start:0x805EDAC0 end:0x805EDAF8
+	.sbss       start:0x805F1240 end:0x805F1258
+	.sdata2     start:0x805FA4F0 end:0x805FA510
+
 Game/fn_80332918.cpp:
 	.text       start:0x80332EC8 end:0x80333648
 	.rodata     start:0x8050FF88 end:0x805100B8
@@ -5538,7 +5546,7 @@ Game/StageSequencePlayHard.cpp:
 Game/StageSequenceMovieTest.cpp:
 	.text       start:0x803302B0 end:0x80331260
 	.rodata     start:0x8050F7D8 end:0x8050FA48
-	.data       start:0x8055D900 end:0x8055D92C
+	.data       start:0x8055D900 end:0x8055D930
 	.sdata      start:0x805EDAA8 end:0x805EDAC0
 	.sbss       start:0x805F1228 end:0x805F1240
 	.sdata2     start:0x805FA478 end:0x805FA4F0

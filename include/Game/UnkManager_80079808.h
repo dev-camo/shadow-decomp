@@ -69,21 +69,39 @@ class UnkEntry_80178B5C {
 CHECK_OFFSETOF(UnkEntry_80178B5C, field_0x20, 0x20);
 CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
 
+/* An entry of the two rows of saved checkpoints in the object that fn_80079808 returns
+ * (placeholder name; layout from fn_8016F344, fn_8016F3A0 and fn_8016F3D4, which index the rows
+ * and the entries). */
+class UnkCheckpointEntry_8016F344 {
+  public:
+    /* The position vector at 0x0 and the three rotation floats at 0xC that fn_8016F3D4 stores (not
+     * mapped here). */
+    /* 0x00 */ u8 field_0x0[0x18];
+    /* Set by fn_8016F3D4 when it stores the entry; fn_8016F3A0 counts the set flags of the first
+     * row. */
+    /* 0x18 */ u8 field_0x18;
+    /* 0x19 */ u8 field_0x19[0x1C - 0x19];
+};
+CHECK_SIZEOF(UnkCheckpointEntry_8016F344, 0x1C);
+
 /* The object that fn_80079808 returns: a static object (at 0x80575FBC in the USA release) that the
  * function constructs and caches on first use (placeholder name; the original class is unknown).
- * Only the members that FallBuildingHolder and the SECRETKEY gadget's file use are mapped; its size
- * is not known. */
+ * Only the members that FallBuildingHolder, the SECRETKEY gadget's file and the checkpoint
+ * selection screen use are mapped; its size is not known. */
 class UnkManager_80079808 {
   public:
     UnkManager_80079808();
 
-    /* 0x000 */ u8 field_0x0[0x70C];
+    /* 0x000 */ u8 field_0x0[0xC];
+    /* The two rows of 32 saved checkpoints (see fn_8016F344). */
+    /* 0x00C */ UnkCheckpointEntry_8016F344 field_0xC[2][32];
     /* 0x70C */ UnkState_8016F0CC field_0x70C;
     /* The SECRETKEY gadget's file passes its address to fn_803357F4 when it adds a key. It follows
      * the two mapped entries of field_0x70C; whether it belongs to that record is unknown. */
     /* 0x724 */ u32 field_0x724;
     /* 0x728 */ u8 field_0x728[0x7C4 - 0x728];
 };
+CHECK_OFFSETOF(UnkManager_80079808, field_0xC, 0xC);
 CHECK_OFFSETOF(UnkManager_80079808, field_0x70C, 0x70C);
 CHECK_OFFSETOF(UnkManager_80079808, field_0x724, 0x724);
 CHECK_SIZEOF(UnkManager_80079808, 0x7C4);
