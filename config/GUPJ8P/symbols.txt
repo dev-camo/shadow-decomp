@@ -62688,7 +62688,7 @@ instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_801E
 init$localstatic4$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_802BE4C0>Fv = .sbss:0x805EFFD4; // type:object size:0x1 scope:weak data:byte
 first$718 = .sbss:0x805EFFD5; // type:object size:0x1 scope:local data:byte
 init$719 = .sbss:0x805EFFD6; // type:object size:0x1 scope:local data:byte
-last_time$721 = .sbss:0x805EFFD8; // type:object size:0x8 scope:local align:8
+last_time$721 = .sbss:0x805EFFD8; // type:object size:0x8 scope:local align:8 data:8byte
 s_instance__Q39Sonicteam6System87Singleton<18UnkObject_802BE4C0,Q39Sonicteam6System34CreateStatic<18UnkObject_802BE4C0>> = .sbss:0x805EFFE0; // type:object size:0x4 scope:weak data:4byte
 s_instance__Q39Sonicteam6System93Singleton<21UnkFileIndex_801E2878,Q39Sonicteam6System37CreateStatic<21UnkFileIndex_801E2878>> = .sbss:0x805EFFE4; // type:object size:0x4 scope:weak data:4byte
 s_instance__Q39Sonicteam6System87Singleton<18UnkObject_80359424,Q39Sonicteam6System34CreateStatic<18UnkObject_80359424>> = .sbss:0x805EFFE8; // type:object size:0x4 scope:weak data:4byte
