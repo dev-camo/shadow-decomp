@@ -80,9 +80,13 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 
 std::string SetAngleCommand::fn_801D9CB0() const {
     char text[64];
-    float degreesPerRadian = 180.0f / lbl_805FAD38;
-    sprintf(text, " % 8.4f % 8.4f % 8.4f", m_angles.x * degreesPerRadian,
-            m_angles.y * degreesPerRadian, m_angles.z * degreesPerRadian);
+    /* Matching workaround: MWCC computes the factor once and converts z first. Naming the
+     * factor or converting in sprintf changes seven words. Revisit if the original angle
+     * conversion is recovered. */
+    const UnkRotation3 degrees(m_angles.x * (180.0f / lbl_805FAD38),
+                               m_angles.y * (180.0f / lbl_805FAD38),
+                               m_angles.z * (180.0f / lbl_805FAD38));
+    sprintf(text, " % 8.4f % 8.4f % 8.4f", degrees.x, degrees.y, degrees.z);
     return CharCommand::fn_801D9CB0() + text;
 }
 
@@ -155,7 +159,7 @@ const char *SwitchCommand::fn_801D9CA8() const {
 
 std::string SwitchCommand::fn_801D9CB0() const {
     char text[64];
-    sprintf(text, " UserData : %d", m_route);
+    sprintf(text, " UserData : %d", static_cast<int>(m_route));
     return CharCommand::fn_801D9CB0() + text;
 }
 
