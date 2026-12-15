@@ -2673,14 +2673,7 @@ config.libs = [
             # alignment padding. .sdata2 is writable (WA) here and allocatable only (A) in the
             # original.
             Object(Matching, "Game/BulletChaosSpear.cpp", cflags=cflags_game_cpp),
-            # Every function except UpdateBody, the retained data and all retained relocations
-            # match once the linker-discarded definitions (44 weak copies and nine local ones,
-            # among them a converting constructor, RTTI records and literals) are set aside. Normal
-            # builds link the original object; the source object was linked only as a separate
-            # diagnostic. UpdateBody differs in 3 words, all register colouring: the bounce
-            # update's subtraction, 0.8 literal load and multiply-add use f1 and f2 the other way
-            # round. Opcodes, relocations and load/store counts are identical.
-            Object(NonMatching, "Game/FallRoad.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/FallRoad.cpp", cflags=cflags_guarded),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its

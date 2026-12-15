@@ -37,6 +37,10 @@ FallRoad::FallRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_position = m_charInfo->m_position;
     m_position.y += m_height;
     m_velocity = lbl_805E07A0;
+    //! @bug The first model matrix reads m_bounce before the original constructor clears it.
+#ifndef SHADOW_MATCHING
+    m_bounce = 0.0f;
+#endif
     UpdateModelMatrix();
 
     if (m_height == 0.0f) {
@@ -107,13 +111,10 @@ void FallRoad::UpdateBody(float dt) {
 
     case 3: {
         /* A damped oscillation of the model's height offset (behaviour inferred). */
-        float delta;
-        float bounce;
-
-        bounce = m_bounce;
-        delta = bounce - m_prevBounce;
-        m_prevBounce = bounce;
-        m_bounce = 0.8f * delta + -0.2f * bounce;
+        const float delta = m_bounce - m_prevBounce;
+        const float nextBounce = 0.8f * delta + (-0.2f) * m_bounce;
+        m_prevBounce = m_bounce;
+        m_bounce = nextBounce;
         break;
     }
     }
