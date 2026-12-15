@@ -15,6 +15,7 @@
 #include "Game/BulletManagerTask.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
+#include "Game/FrameEffectPool.h"
 #include "Game/GetTaskGroup.h"
 #include "Game/LightColli.h"
 #include "Game/PathCtrl.h"
@@ -40,7 +41,9 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/UnkNodePool_8005A91C.h"
 #include "Game/UnkObject_80014534.h"
+#include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/Render.h"
 #include "Game/UnkLock_800379E4.h"
@@ -186,10 +189,7 @@ CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
 extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
-void fn_8005A91C(void);
-void fn_8016F990(void);
 void fn_80170234(void);
-void fn_801702E4(void);
 void fn_802BEB90(void);
 }
 
@@ -213,7 +213,7 @@ extern "C" void fn_801E59C4(void) {
     fn_800C9B84();
     UnkResourceManager_800122D4::Instance();
     UnkPtrListPoolSingleton_80028B30::Instance();
-    fn_8005A91C();
+    UnkAttackListPoolSingleton::Instance();
     UnkProbeHitPool::Instance();
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
@@ -252,7 +252,7 @@ extern "C" void fn_801E59C4(void) {
     UnkVertexFormatsSingleton_800144C8::Instance();
     fn_80170234();
     TCsdSystem::Instance();
-    fn_801702E4();
+    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     Singleton<UnkCharCommandManager_8009978C,
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
@@ -302,8 +302,8 @@ extern "C" void fn_801E59C4(void) {
     fn_80178678();
     fn_801723E0();
     Singleton<UnkManager_801D3140, CreateStatic<UnkManager_801D3140> >::Instance();
-    fn_801702E4();
-    fn_8016F990();
+    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
+    Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
     fn_80170D8C();
     UnkItemDisplaySingleton_8009B6A0::Instance();
     fn_8016A4C8();
