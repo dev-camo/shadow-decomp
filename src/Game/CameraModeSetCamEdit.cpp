@@ -66,7 +66,8 @@ void CameraModeSetCamEdit::fn_801C593C() {
         Fn8040Vector3 move(moveX, 0.0f, moveZ);
         Fn8040Vector3 view = fn_8000A3BC(&m_points);
 
-        move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - DegreesToRadians(180.0f));
+        const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
+        move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - halfTurn);
         end.z += move.z * field_0xB8;
         end.x += move.x * field_0xB8;
     }
@@ -124,8 +125,10 @@ void CameraModeSetCamEdit::fn_801C593C() {
  * moves the end point as fn_801C593C does (the bits at 0x4, then bit 0x8 of the first word for the
  * y) and takes field_0xBC and field_0xAC from the points.
  * The four floats are read once at the start.
- * NonMatching: the register of DegreesToRadians(180.0f)'s result in the movement (f30 instead of
- * f28 at 0x801C5848 and 0x801C5850). */
+ * Matching workaround: both updates name the half turn and use the same calculation as
+ * DegreesToRadians. Calling the helper here puts the result in f30 instead of f28 across
+ * fn_80016260 (0x801C5848), even with a named result. Revisit if the original angle conversion
+ * is recovered. */
 void CameraModeSetCamEdit::fn_801C562C() {
     Fn8040Vector3 end(m_points.m_end);
     int orbit = 0;
@@ -167,7 +170,8 @@ void CameraModeSetCamEdit::fn_801C562C() {
             Fn8040Vector3 move(moveX, 0.0f, moveZ);
             Fn8040Vector3 view = fn_8000A3BC(&m_points);
 
-            move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - DegreesToRadians(180.0f));
+            const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
+            move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - halfTurn);
             end.z += move.z * field_0xB8;
             end.x += move.x * field_0xB8;
         }
