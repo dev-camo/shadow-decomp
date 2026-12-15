@@ -1,13 +1,5 @@
 /* Player path-following implementation (Player::PathImpl, class name from RTTI in .rodata;
- * filename inferred from Player::PathImpl and adjacent Player* units).
- *
- * NonMatching residual (all three regions):
- * - Player::PathImpl::fn_800ABDF8 (USA (GUPE8P) 0x800ABDF8): 1-instruction float-load swap
- *   (loads 40.0f into f1 and player->field_0x274 into f0 vs field_0x274 into f1 and 40.0f into f0
- *   before fadds f1, f1, f0).
- * - .sdata2 literal order: the original places 0.0f, 1.0f, -1.0f, 10.0f before 40.0f (0x805F2C30..
- *   0x805F2C40 in USA), whereas this build emits 40.0f first from fn_800ABDF8.
- * All other 67 of 68 functions match byte-for-byte in exact order. */
+ * filename inferred from Player::PathImpl and adjacent Player* units). */
 #include "Game/UnkHandle_800ABCE8.h"
 
 #include "Game/CharInfo.h"
@@ -340,7 +332,12 @@ PathImpl::SearchParams PathImpl::fn_800ABEA4(const Fn8040Vector3 &pos, const Fn8
 }
 
 PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player) {
-    return SearchParams(player->m_position, fn_800796DC(player.get()), player->field_0x274 + 40.0f);
+    /* Matching workaround: keeping the height and extra radius separate loads the height
+     * first. Folding 40.0f into the sum or making extraRadius const reverses the two loads.
+     * Revisit when the original search constants are identified. */
+    const float height = player->field_0x274;
+    float extraRadius = 40.0f;
+    return SearchParams(player->m_position, fn_800796DC(player.get()), height + extraRadius);
 }
 
 } // namespace Player

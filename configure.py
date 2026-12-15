@@ -3322,8 +3322,11 @@ config.libs = [
             Object(Matching, "Game/PlayerManage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerOption.cpp", cflags=cflags_game_cpp),
-            # 67/68 functions match; residual is a 2-word float-load swap in fn_800ABDF8 (USA
-            # 0x800ABDF8) and .sdata2 literal order (40.0f emitted before 0.0f/1.0f/-1.0f/10.0f).
+            # All 68 original function bodies match before relocation. A source link retains
+            # 27 extra Boost and list functions (1,648 bytes) in each region. Eleven direct call
+            # targets still have address names in the earlier path code (e.g. fn_80016980 for
+            # weak_ptr::expired). The .sdata2 pool begins with 40.0f instead of 0.0f, and the
+            # first eight floats change position. Normal builds link the original object.
             Object(NonMatching, "Game/PlayerPath.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
