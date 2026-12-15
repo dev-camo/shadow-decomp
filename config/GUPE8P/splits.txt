@@ -5381,6 +5381,10 @@ Game/BeeFeather.cpp:
 	.sdata      start:0x805ED460 end:0x805ED470
 	.sdata2     start:0x805F9DA8 end:0x805F9DC0
 
+Game/fn_8032D518.cpp:
+	.text       start:0x8032D518 end:0x8032D744
+	.sdata2     start:0x805F9DC0 end:0x805F9DD0
+
 Game/fn_80334480.cpp:
 	.text       start:0x80334480 end:0x80334918
 	.sdata2     start:0x805F9F68 end:0x805F9F78
