@@ -23,7 +23,8 @@ class Npc;
 
 namespace BossSonic {
 struct BossSonicWork;
-}
+class SubControlJump;
+} // namespace BossSonic
 
 /* The 0x18-byte object that BossSonicTarget's constructor creates (placeholder name after its
  * constructor at USA (GUPE8P) 0x80295DA8, which sets up a shared_ptr<Npc> at 0x4 and a
@@ -59,6 +60,16 @@ CHECK_SIZEOF(BossSonicTarget, 0x1C);
 /* The parts that Boss Sonic creates (placeholder function names; the result types are inferred
  * from the functions they call). */
 extern "C" {
+/* Create a Player::Npc::BossSonic::SubControlJump task (Game/BossSonicSubControlJump.cpp) under
+ * the character's controller, with a homing target (fn_80337620) or without one (fn_80337670).
+ * The task stores itself in *slot while it runs when *slot is null, and clears it when it ends;
+ * slot may be null. work must hold the character (m_npc must not have expired). The caller
+ * ignores the result (void inferred). */
+void fn_80337620(Player::Npc::BossSonic::SubControlJump **slot,
+                 const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work,
+                 const boost::weak_ptr<Target> &target);
+void fn_80337670(Player::Npc::BossSonic::SubControlJump **slot,
+                 const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work);
 /* Creates Boss Sonic's executer task (a Player::Executer subclass, 0x60 bytes) for npc and work
  * under parent and returns it, or null when the allocation fails; BossSonic ignores it. */
 Player::Executer *fn_80338F9C(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc,
