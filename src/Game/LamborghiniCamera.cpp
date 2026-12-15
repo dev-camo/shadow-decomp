@@ -287,8 +287,12 @@ void LamborghiniImpl::UpdatePoints(float dt) {
                 /* The original builds (0, 0, -1) twice, in forward and in the argument of
                  * fn_80410098 (USA (GUPE8P) 0x8031A678-0x8031A694). */
                 Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+                /* Matching workaround: reading the rotation order here keeps its load before
+                 * the three argument stores. Reading it in the call puts it after them.
+                 * Revisit if the original rotation accessor is recovered. */
+                const s32 rotationOrder = charInfo->field_0x30;
                 forward = fn_80410098(Fn8040Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation,
-                                      charInfo->field_0x30);
+                                      rotationOrder);
                 if (fn_8040CFB8(newFlat, forward).y >= 0.0f) {
                     m_turnSign = 1.0f;
                 } else {
