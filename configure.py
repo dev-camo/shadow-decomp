@@ -2106,7 +2106,7 @@ config.libs = [
             # by position, with one extra word here (0x4A8 bytes). All 299 relocations match
             # after accounting for local names, the .data alias and the four-byte shift.
             # Retained data matches in content and order. The source .sdata2 has the write
-            # flag. A diagnostic link drops 25 locals and 69 weak copies. In that link, 22
+            # flag. A diagnostic link drops 25 locals and 72 weak copies. In that link, 22
             # functions have identical raw words, 14 differ only in address operands and
             # fn_80156C78 differs in 276 positions plus the extra word. The .ctors entry points
             # four bytes later, to the same initializer. Normal builds link the original object.
