@@ -106,7 +106,10 @@ CHECK_SIZEOF(AccelerateInputCommand, 0x20);
 class SetTransparentCommand : public CharCommand {
   public:
     /* 0x801DAB3C: passes 0x17 and 4 to CharCommand and stores enable, alpha, and cameraIndex. */
-    SetTransparentCommand(bool enable, float alpha, int cameraIndex);
+    /* Matching workaround: MWCC sees const on cameraIndex at the call site. Without it,
+     * StageCameraPostProcess::Update loses the index copy before its final hit loop.
+     * The parameter is still passed by value. Revisit if the original declaration is found. */
+    SetTransparentCommand(bool enable, float alpha, const int cameraIndex);
     virtual std::string fn_801D9CB0() const; /* 0x801DAAB8 */
     virtual const char *fn_801D9CA8() const; /* 0x801DAAAC */
 

@@ -3026,8 +3026,8 @@ Game/StageCameraPostProcess.cpp:
 	.rodata     start:0x804CF180 end:0x804CF218
 	.data       start:0x8053C300 end:0x8053C328
 	.sdata      start:0x805E87A8 end:0x805E87C0
-	.sbss       start:0x805EF928 end:0x805EF938
-	.sdata2     start:0x805F5D00 end:0x805F5D18
+	.sbss       start:0x805EF928 end:0x805EF940
+	.sdata2     start:0x805F5CF8 end:0x805F5D18
 
 Game/ExternalCameraRequest.cpp:
 	.text       start:0x801CE644 end:0x801CF36C

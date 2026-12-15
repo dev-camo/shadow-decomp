@@ -1753,17 +1753,11 @@ config.libs = [
             # original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
-            # NonMatching: after accounting for relocations, 104 of 105 original instruction bodies
-            # match across all three regions (including constructor, destructor, ResetTransparency,
-            # RemoveIfNotOccluding, __sinit_StageCameraPostProcess_cpp, and 99 STL/boost helpers),
-            # and the StageCameraPostProcess vtable matches the original (4 entries with
-            # Update(float) in the Task::Update(float) slot). StageCameraPostProcess::Update(float)
-            # (0x4A8 original / 298 words vs 0x4A4 candidate / 297 words: 84 raw paired word
-            # differences, 1 original-only word, 0 candidate-only) differs by a 3-way register
-            # rotation (r28/r29/r30) and one mr r28, r30 in the final hit loop.
-            # The candidate also emits 49 extra weak/local functions (154 total) and extra support
-            # data (.rodata 0x1FE vs 0x98, .data 0xAC vs 0x28, .sdata 0x44 vs 0x18, .sbss 0x45 vs
-            # 0x10, .sdata2 0x1C vs 0x18). Normal links use the original object.
+            # All 105 original instruction bodies match before relocation in all three regions.
+            # A source link places the weak_ptr vector's clear, destructor and __data before the
+            # shared_ptr vector's insertion helpers instead of after its reserve. These three
+            # functions move as a group (224 bytes). The data sections match. Normal links use
+            # the original object.
             Object(NonMatching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 40 surviving instruction bodies and .data/.bss/.sdata/.sbss match

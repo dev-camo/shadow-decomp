@@ -308,7 +308,7 @@ const char *AnnounceAttackCommand::fn_801D9CA8() const {
     return "AnnounceAttack";
 }
 
-SetTransparentCommand::SetTransparentCommand(bool enable, float alpha, int cameraIndex)
+SetTransparentCommand::SetTransparentCommand(bool enable, float alpha, const int cameraIndex)
     : CharCommand(0x17, 4), m_enable(enable), m_alpha(alpha), field_0x1C(cameraIndex) {}
 
 std::string SetTransparentCommand::fn_801D9CB0() const {
