@@ -4190,6 +4190,14 @@ Game/fn_8026EE9C.cpp:
 	.text       start:0x8026F290 end:0x8026F838
 	.sdata2     start:0x805F8EF8 end:0x805F8F18
 
+Game/WeaponWormShooter.cpp:
+	.text       start:0x802751F0 end:0x80275C38
+	.ctors      start:0x804AAF80 end:0x804AAF84
+	.rodata     start:0x804F7EC0 end:0x804F8238
+	.data       start:0x8054E178 end:0x8054E308
+	.sdata      start:0x805EBAE0 end:0x805EBB18
+	.sdata2     start:0x805F8FA8 end:0x805F8FD0
+
 Game/WeaponSpecialHealCannon.cpp:
 	.text       start:0x80275C38 end:0x80275EB8
 	.ctors      start:0x804AAF84 end:0x804AAF88
