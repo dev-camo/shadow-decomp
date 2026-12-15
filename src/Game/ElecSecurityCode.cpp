@@ -41,6 +41,9 @@ static const float s_spinSpeed = 6.0f * lbl_805FAD38;
 /* The height of the target above the character info for each type (name inferred). */
 static const float s_targetHeights[3] = {15.0f, 10.0f, 6.5f};
 
+/* Character info name passed to fn_8015CB88 (identifier inferred). */
+static const char s_name[] = "ElecSecurityCode";
+
 /* The part callback (placeholder name; ElecFireWall's fn_801F7778 has the same body): stores the
  * frame of the clump of the part whose word at 0x8 equals the searched id and stops the walk once
  * a frame is found (behaviour inferred). */
@@ -66,7 +69,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Fn8040Vector3 &position,
     m_scale.y = 3.0f;
     m_partAngles[0] = m_partAngles[1] = m_partAngles[2] = 0.0f;
 
-    m_charInfo = fn_8015CB88(0x57, 4, "ElecSecurityCode");
+    m_charInfo = fn_8015CB88(0x57, 4, s_name);
     m_charInfo->m_position = position;
     m_charInfo->m_rotation = UnkRotation3(0.0f, 0.0f, 0.0f);
 
@@ -179,9 +182,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
                     direction = fn_8040D118(direction, 0.125f * lbl_805FAD38);
                 }
             } else {
-                Fn8040Vector3 fallback(1.0f, 0.0f, 0.0f);
-
-                direction = fallback;
+                direction = Fn8040Vector3(1.0f, 0.0f, 0.0f);
             }
 
             m_generator->m_codes.push_back(
