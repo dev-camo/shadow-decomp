@@ -15,8 +15,8 @@ CHECK_SIZEOF(_Array<char>, 0x1);
 
 template <class T, class Policy = _Array<T> > class _RefCountedPtr {
   public:
-    explicit _RefCountedPtr(T *value);
     ~_RefCountedPtr();
+    explicit _RefCountedPtr(T *value);
 
     T *get() const {
         return pointer_;
