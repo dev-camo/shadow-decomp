@@ -73,14 +73,17 @@ struct BossSonicWork {
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
 
-    /* Test and reset a bit of field_0x0 (names inferred).
+    /* Test, set and reset a bit of field_0x0 (names inferred).
      * Matching workaround: the CounterAttack and Dodge desires (USA 0x80337DC8, 0x80337E34,
-     * 0x803381B0 and 0x8033821C) call shared_ptr<BossSonicWork>::operator-> out of line before
-     * each Test and Reset of field_0x0, but inline before their other uses of the work; going
-     * through these inline accessors reproduces that, direct m_work->field_0x0 calls inline the
-     * operator. */
+     * 0x803381B0 and 0x8033821C) and BossSonicExecuter's handler (0x803390B4, 0x80339224 and
+     * 0x80339238) call shared_ptr<BossSonicWork>::operator-> out of line before each Test, Set
+     * and Reset of field_0x0, but inline before their other uses of the work; going through these
+     * inline accessors reproduces that, direct m_work->field_0x0 calls inline the operator. */
     bool TestFlag(int bit) const {
         return field_0x0.Test(bit);
+    }
+    void SetFlag(int bit) {
+        field_0x0.Set(bit);
     }
     void ResetFlag(int bit) {
         field_0x0.Reset(bit);

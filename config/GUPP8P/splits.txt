@@ -5468,6 +5468,14 @@ Game/BossSonicDesireMove.cpp:
 	.sbss       start:0x805F1D50 end:0x805F1D58
 	.sdata2     start:0x805FB048 end:0x805FB078
 
+Game/BossSonicExecuter.cpp:
+	.text       start:0x80339D78 end:0x8033A848
+	.rodata     start:0x805113C8 end:0x80511508
+	.data       start:0x8055E610 end:0x8055E650
+	.sdata      start:0x805EE6B0 end:0x805EE6D0
+	.sbss       start:0x805F1D58 end:0x805F1D68
+	.sdata2     start:0x805FB078 end:0x805FB088
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033C854 end:0x8033D3B8
 	.ctors      start:0x804AB078 end:0x804AB07C
