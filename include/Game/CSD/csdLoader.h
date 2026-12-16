@@ -80,7 +80,9 @@ f32 PackPatternBlend(int pattern, int nextPattern, f32 blend);
 /* Splits the contents of a project file into its two parts, each in a new buffer from the
  * library's allocator (the second is null, with size 0, when the file has only one part).
  * Files starting with the signature "CPAF" or its byte-reversed form "FAPC" have a size word
- * before each part, byte-reversed in the second form; any other file is the first part as is. */
+ * before each part, byte-reversed in the second form; any other file is the first part as is.
+ * Requires a readable four-byte tag and, for tagged files, both four-byte lengths and their
+ * complete payloads. The caller supplies valid data; the lengths are not bounds-checked. */
 void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, const u32 *file,
                       u32 fileSize);
 
