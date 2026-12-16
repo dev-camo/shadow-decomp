@@ -29,7 +29,7 @@ class Npc;
 namespace BossSonic {
 
 /* The 1-byte object that BossSonicWork's constructor creates (placeholder name after its
- * constructor at USA 0x8033A8B4; layout not recovered here). */
+ * constructor at USA 0x8033A8B4; defined in Game/BossSonicWork.cpp). */
 struct UnkObject_8033A8B4;
 
 /* The 0xC bytes at 0x4 of BossSonicWork (placeholder name, after its method at USA (GUPE8P)
@@ -38,6 +38,9 @@ struct UnkObject_8033A8B4;
  * and writes the word at its offset 8. BossSonicWork's constructor clears field_0x0 and field_0x8
  * and sets field_0x4 to 1. */
 struct UnkBossSonicWorkState_8033A8DC {
+    /* Inlined into BossSonicWork's constructor (USA 0x8033A7B4 to 0x8033A7C4). */
+    UnkBossSonicWorkState_8033A8DC() : field_0x0(0), field_0x4(1), field_0x8(0) {}
+
     /* Stores value in field_0x0 (name inferred). Matching workaround: SubControlJump's Start and
      * End (USA 0x8033770C and 0x803376B8) and SubControlDodge's constructor and destructor
      * (0x80339D4C and 0x80339BE0) call shared_ptr<BossSonicWork>::operator-> out of line (USA
@@ -54,6 +57,13 @@ struct UnkBossSonicWorkState_8033A8DC {
      * passes 4 when bit 1 of the work's field_0x0 is set, after resetting that bit; the Move,
      * Attack and Dodge desires' OnSelect pass 2, 3 and 5. */
     void fn_8033A8DC(s32 value);
+    /* Returns whether field_0x8 is non-zero (USA 0x8033A8CC; behaviour from its body; the bool
+     * return follows the caller's byte test at 0x80294EBC). */
+    bool fn_8033A8CC();
+    /* Copies field_0x8 to field_0x4 and clears field_0x8 (USA 0x8033A8B8; behaviour from its
+     * body; the void return is inferred). fn_80294E40 (still assembly, after Game/BossSonic.cpp)
+     * calls it at 0x80294ECC when fn_8033A8CC returns true (0x80294EB8). */
+    void fn_8033A8B8();
 
     /* Set by SubControlJump and SubControlDodge while their tasks run. */
     /* 0x0 */ u8 field_0x0;
@@ -73,6 +83,13 @@ struct BossSonicWork {
      * 0x805587F4 for 0x265, 0x805588D8 otherwise. */
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
+
+    /* Sets m_target to the listed character nearest to Boss Sonic (USA 0x8033A5D4; behaviour from
+     * its body; the void return is inferred). Defined in Game/BossSonicWork.cpp with the
+     * constructor and destructor. fn_80294E40 (still assembly, after Game/BossSonic.cpp) calls it
+     * at 0x80294E78 unless the byte at 0xC8 of lbl_8057D6A0 is set, then tests whether m_target
+     * has expired. */
+    void fn_8033A5D4();
 
     /* Test, set and reset a bit of field_0x0 (names inferred).
      * Matching workaround: the CounterAttack and Dodge desires (USA 0x80337DC8, 0x80337E34,
