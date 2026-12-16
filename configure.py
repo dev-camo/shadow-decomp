@@ -293,7 +293,8 @@ cflags_guarded = (
 
 # Matching workaround: the C counterpart of cflags_guarded. Four RenderWare units keep the
 # original's unset values and an unchecked result in matching builds and use defined values in
-# portable builds. Revisit if a form that sets them reproduces the original bytes.
+# portable builds. The byte reversal unit uses portable byte copies outside matching builds.
+# Revisit if a common form reproduces the original bytes.
 cflags_game_guarded = (
     cflags_game if config.non_matching else [*cflags_game, "-DSHADOW_MATCHING"]
 )
@@ -870,7 +871,8 @@ config.libs = [
                 # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
                 # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
                 # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
-                # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it.
+                # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The byte
+                # reversal unit also defers inlining, as described below.
                 # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
                 # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
                 # with or without it.
@@ -930,27 +932,6 @@ config.libs = [
                     NonMatching,
                     "Game/fn_80420724.cpp",
                     cflags=[*cflags_base, *msl_includes],
-                    extra_cflags=[
-                        "-Cpp_exceptions on",
-                        "-O4,s",
-                        "-use_lmw_stmw on",
-                        "-str reuse,readonly",
-                        "-inline auto,level=1",
-                    ],
-                ),
-                # Support code of the same library after the quaternion helpers: the byte reversal
-                # (two functions that do not match yet). The start-up and shut-down wrappers with a
-                # name registry before it (Game/fn_80420C30.c) and the ARAM transfers and allocator
-                # after it (Game/fn_804211CC.c) are in the all-region list below.
-                # Not matching: fn_8042118C (4 of 16 words differ): the two byte loads of each pair
-                # get each other's registers (a register swap). fn_804210E4
-                # (32 of 42 words differ; 35 words against 42) tests the address of each of its two
-                # 16-bit halves twice before reversing the bytes, and the original hoists only the
-                # second address out of the loop; no single-level inline form tried (a null test
-                # inside the inline function, around the call, or both) produces the double test.
-                Object(
-                    NonMatching,
-                    "Game/fn_804210E4.c",
                     extra_cflags=[
                         "-Cpp_exceptions on",
                         "-O4,s",
@@ -4208,7 +4189,8 @@ config.libs = [
             # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
             # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
             # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
-            # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it.
+            # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The byte
+            # reversal unit also defers inlining, as described below.
             # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
             # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
             # with or without it.
@@ -4387,8 +4369,7 @@ config.libs = [
             Object(Matching, "Game/fn_804202B8.c"),
             Object(Matching, "Game/fn_80420438.c"),
             # Support code of the same library after the quaternion helpers: the start-up and
-            # shut-down wrappers with a name registry and the ARAM transfers and allocator. The
-            # byte reversal between them (Game/fn_804210E4.c) is in the USA-only list above.
+            # shut-down wrappers, name registry, byte reversal, ARAM transfers and allocator.
             Object(
                 Matching,
                 "Game/fn_80420C30.c",
@@ -4398,6 +4379,23 @@ config.libs = [
                     "-use_lmw_stmw on",
                     "-str reuse,readonly",
                     "-inline auto,level=1",
+                ],
+            ),
+            # Matching workaround: the 32-bit reversal calls the 16-bit one twice in place.
+            # Without deferred inlining both bodies match but are emitted in the opposite
+            # order. Defining the 32-bit routine first leaves both calls out of line. Portable
+            # builds copy bytes to avoid aliasing the caller's fields. Revisit when the
+            # library's inlining settings or a matching byte-copy form are known.
+            Object(
+                Matching,
+                "Game/fn_804210E4.c",
+                cflags=cflags_game_guarded,
+                extra_cflags=[
+                    "-Cpp_exceptions on",
+                    "-O4,s",
+                    "-use_lmw_stmw on",
+                    "-str reuse,readonly",
+                    "-inline auto,level=1,deferred",
                 ],
             ),
             Object(
