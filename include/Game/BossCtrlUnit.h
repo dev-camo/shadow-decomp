@@ -2,10 +2,14 @@
 #define GAME_BOSSCTRLUNIT_H
 
 #include "Game/fn_8040_vector_types.h"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class BossVarParam;
+namespace PJSCamera {
+class ExternalCameraRequest;
+}
 
 /* BossCtrlUnit and the classes below have their names and bases from RTTI. A boss creates its
  * control units and hands them to its BossVarParam (BossVarParam::AddCtrlUnit). Most unit classes
@@ -109,14 +113,23 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
      * true; placeholder name after it. */
     virtual bool fn_80291514();
 
+    /* Returns a copy of field_0x28 (name inferred). The Egg Mecha override of fn_80291514 calls
+     * the out-of-line copy (USA (GUPE8P) 0x802A5F48). */
+    boost::weak_ptr<PJSCamera::ExternalCameraRequest> GetCameraRequest() {
+        return field_0x28;
+    }
+
     /* The two floats and the vector are what HeavyDog0510CtrlUnit_FixLookCharCamera's override
      * of fn_80291514 sets. Update reads the floats and passes the vector's address to
-     * 0x8029148C. Their meanings are unknown. */
+     * 0x8029148C. Their meanings are unknown. The Egg Mecha override also copies the floats to
+     * the camera mode of field_0x28. */
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ u8 field_0x10[0x18 - 0x10]; /* unknown */
     /* 0x18 */ Fn8040Vector3 field_0x18;
-    /* 0x24 */ u8 field_0x24[0x30 - 0x24]; /* unknown */
+    /* 0x24 */ u8 field_0x24[0x28 - 0x24]; /* unknown */
+    /* The camera request whose mode the override changes (see GetCameraRequest). */
+    /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x28;
 };
 CHECK_SIZEOF(BossCtrlUnit_FixLookCharCamera, 0x40);
 
@@ -175,5 +188,19 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     BossCtrlUnit_PlayCameraMotion &operator=(const BossCtrlUnit_PlayCameraMotion &);
 };
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
+
+/* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets field_0x4 to 2 and passes the
+ * variables' field_0x34 and field_0x30 with four float constants to fn_80336888. The Egg Mecha
+ * attack callback creates one for each hit (0x802A63CC). The region from 0xC is not set by the
+ * constructor and not mapped. */
+class BossCtrlUnit_DamageEff : public BossCtrlUnit {
+  public:
+    BossCtrlUnit_DamageEff(BossVarParam *param);
+    virtual ~BossCtrlUnit_DamageEff();
+    virtual bool Update(float arg);
+
+    /* 0x0C */ u8 field_0xC[0x14 - 0xC]; /* unknown */
+};
+CHECK_SIZEOF(BossCtrlUnit_DamageEff, 0x14);
 
 #endif

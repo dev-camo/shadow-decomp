@@ -209,12 +209,27 @@ class EggMecaVarParam : public BossVarParam {
     /* 0x074 */ UnkEggMecaParams_802E9FF0 m_params;
     /* 0x194 */ Fn8040Vector3 field_0x194;
     /* 0x1A0 */ Fn8040Vector3 field_0x1A0;
-    /* 0x1AC */ u8 field_0x1AC[0x1B4 - 0x1AC];
+    /* 0x1AC */ u8 field_0x1AC[0x1B0 - 0x1AC];
+    /* The turn left after EggMecaCtrlUnit_Move's Update (radians, at most pi in magnitude). */
+    /* 0x1B0 */ float field_0x1B0;
     /* 0x1B4 */ u8 field_0x1B4;
-    /* 0x1B5 */ u8 field_0x1B5;
+    /* 0x1B5 */ u8 field_0x1B5; /* set: EggMecaCtrlUnit_Move does not turn the boss */
     /* 0x1B6 */ u8 field_0x1B6;
     /* 0x1B7 */ u8 field_0x1B7;
-    /* 0x1B8 */ u8 field_0x1B8[0x1F8 - 0x1B8];
+    /* 0x1B8 */ u8 field_0x1B8[0x1C4 - 0x1B8];
+    /* EggMecaCtrlUnit_Move's turn rate: field_0x1C8 in degrees and field_0x1C4 in radians with
+     * the sign of the turn (meanings inferred). */
+    /* 0x1C4 */ float field_0x1C4;
+    /* 0x1C8 */ float field_0x1C8;
+    /* EggMecaCtrlUnit_GetStatus's Update moves field_0x1CC towards the player's position
+     * (field_0x1E4) by at most m_params.field_0x28 per unit time, keeping the previous value in
+     * field_0x1D8, and stores the horizontal distance and the angle from the boss to it in
+     * field_0x1F0 and field_0x1F4 (behaviour from the body; meanings inferred). */
+    /* 0x1CC */ Fn8040Vector3 field_0x1CC;
+    /* 0x1D8 */ Fn8040Vector3 field_0x1D8;
+    /* 0x1E4 */ Fn8040Vector3 field_0x1E4;
+    /* 0x1F0 */ float field_0x1F0;
+    /* 0x1F4 */ float field_0x1F4;
     /* 0x1F8 */ u8 field_0x1F8;
     /* 0x1FC */ float field_0x1FC;
     /* 0x200 */ s32 field_0x200;
@@ -224,7 +239,8 @@ class EggMecaVarParam : public BossVarParam {
     /* 0x21C */ UnkMotionEventPayload_802A5A20 *field_0x21C;
     /* 0x220 */ s32 field_0x220;
     /* 0x224 */ s32 field_0x224;
-    /* 0x228 */ u8 field_0x228[0x234 - 0x228];
+    /* The iron ball's position (EggMecaCtrlUnit_IronBall). */
+    /* 0x228 */ Fn8040Vector3 field_0x228;
     /* One entry of each per EggMecaCtrlUnit_Laser, selected by its constructor's index argument
      * (the constructor resets both, 0x802A345C). EggMeca511's Init creates lasers 0 and 1. */
     /* 0x234 */ s32 field_0x234[2];
