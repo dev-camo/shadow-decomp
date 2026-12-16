@@ -434,7 +434,8 @@ __vector_obj_imp<T, Allocator>::at(size_type n) {
 
 /* The layer between a vector of objects and its implementation (placeholder name), as for the lists
  * of objects: the game's vector constructor (0x80224850 in the USA release) calls this layer's
- * (0x80224880), which calls the implementation's (0x802248B0).
+ * (0x80224880), which calls the implementation's (0x802248B0). The game keeps out-of-line
+ * copies of __vector_obj's reserve(), push_back(), insert() and both erase() overloads.
  *
  * Matching workaround: the division of methods between the two classes is inferred.
  * In StageCameraPostProcess and ItemIcon, both element types' insert and reserve copies
@@ -603,8 +604,8 @@ void __vector_obj<T, Allocator>::insert(iterator position, size_type n, const va
 
 template <class T, class Allocator = allocator<T> > class vector;
 
-/* A vector of objects. reserve and erase are expanded into their callers, which call the
- * implementation's directly. */
+/* A vector of objects. MWCC expands the reserve() and erase() wrappers into their callers,
+ * which call the out-of-line copies in __vector_obj directly. */
 template <class T, class Allocator> class vector : private __vector_obj<T, Allocator> {
     typedef __vector_obj<T, Allocator> base;
 
