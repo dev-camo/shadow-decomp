@@ -58,26 +58,23 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
         if (m_ai->m_enemy->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
-            m_ai->field_0x6C = 5.0f;
-            m_ai->field_0x70 = 5.0f;
+            m_ai->SetTimer(5.0f);
             m_ai->field_0x24++;
         }
         m_ai->m_enemy->m_display->fn_8017F234(false);
         break;
     case 2:
-        if (m_ai->field_0x6C < 0.0f || m_ai->m_enemy->m_status->fn_8017B700()) {
+        if (m_ai->IsTimeUp() || m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
-            m_ai->field_0x6C = 5.0f;
-            m_ai->field_0x70 = 5.0f;
+            m_ai->SetTimer(5.0f);
             m_ai->field_0x24++;
         }
         break;
     case 3:
-        if (m_ai->field_0x6C < 0.0f || m_ai->m_enemy->m_status->fn_8017B700()) {
+        if (m_ai->IsTimeUp() || m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
-            m_ai->field_0x6C = 5.0f;
-            m_ai->field_0x70 = 5.0f;
+            m_ai->SetTimer(5.0f);
             m_ai->field_0x24--;
         }
         break;
@@ -154,13 +151,12 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->field_0x24 = 1;
             m_ai->m_enemy->m_display->fn_8017F234(true);
             float time = 3.0f + fn_8040CF50(direction) / m_ai->m_enemy->m_parameter->fn_80181F04();
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
         }
         break;
     case 1:
         m_ai->field_0x60.fn_8019F53C(&direction);
-        if (m_ai->field_0x6C < 0.0f || fn_8040CF50(direction) < 10.0f) {
+        if (m_ai->IsTimeUp() || fn_8040CF50(direction) < 10.0f) {
             m_ai->field_0x24 = 2;
             m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
         } else {
@@ -182,14 +178,13 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
             float time = m_ai->field_0x78->fn_80188DF4(m_ai->field_0x78->fn_80188E04());
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
             m_ai->m_enemy->m_display->fn_8017F234(true);
         }
         break;
     }
     case 3:
-        if (m_ai->field_0x6C < 0.0f) {
+        if (m_ai->IsTimeUp()) {
             switch (m_ai->field_0x78->fn_8018D694()) {
             case 1:
                 if (m_ai->field_0x78->field_0x280 == 1) {

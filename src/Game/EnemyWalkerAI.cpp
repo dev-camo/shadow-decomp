@@ -116,29 +116,26 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
         if (m_ai->field_0x74->fn_8019ABF4()) {
             m_ai->field_0x24++;
             float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
                                                  true);
         }
         break;
     case 2:
-        if (m_ai->field_0x6C < 0.0f) {
+        if (m_ai->IsTimeUp()) {
             m_ai->field_0x24++;
             float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
             if (m_ai->field_0x74->fn_8017B6F8() != m_ai->field_0x74->fn_8017E14C()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017E14C(), true);
             }
         }
         break;
     case 3:
-        if (m_ai->field_0x6C < 0.0f) {
+        if (m_ai->IsTimeUp()) {
             m_ai->field_0x24--;
             float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
                                                  true);
         }
@@ -168,12 +165,11 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
     case 0:
         if (m_ai->field_0x74->fn_8019ABF4()) {
             m_ai->field_0x24 = 1;
-            m_ai->field_0x6C = 2.0f;
-            m_ai->field_0x70 = 2.0f;
+            m_ai->SetTimer(2.0f);
         }
         break;
     case 1:
-        if (m_ai->field_0x74->fn_8019AD0C() || m_ai->field_0x6C < 0.0f) {
+        if (m_ai->field_0x74->fn_8019AD0C() || m_ai->IsTimeUp()) {
             m_ai->field_0x24 = 2;
             Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
             forward = fn_8040D0AC(forward, m_ai->m_enemy->field_0x60.y);
@@ -186,12 +182,11 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
                                                  true);
             float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
         }
         break;
     case 3:
-        if (m_ai->field_0x6C < 0.0f) {
+        if (m_ai->IsTimeUp()) {
             switch (m_ai->field_0x74->fn_8017C3CC()) {
             case 1:
                 if (m_ai->field_0x78 == 1) {
@@ -225,8 +220,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Exit() {}
 
 void EnemyAIState_EnemyWalkerAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), true);
-    m_ai->field_0x6C = 1.0f;
-    m_ai->field_0x70 = 1.0f;
+    m_ai->SetTimer(1.0f);
 }
 
 void EnemyAIState_EnemyWalkerAI_Caution::Update() {
@@ -235,7 +229,7 @@ void EnemyAIState_EnemyWalkerAI_Caution::Update() {
     const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->fn_8019D428();
-    } else if (m_ai->field_0x6C < 0.0f) {
+    } else if (m_ai->IsTimeUp()) {
         m_ai->fn_8019D1C8();
     }
 }

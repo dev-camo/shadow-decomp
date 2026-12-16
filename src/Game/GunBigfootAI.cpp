@@ -333,8 +333,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            m_ai->field_0x6C = 2.0f;
-            m_ai->field_0x70 = 2.0f;
+            m_ai->SetTimer(2.0f);
             m_ai->field_0x24++;
         }
         break;
@@ -342,7 +341,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->fn_8019D428();
-        } else if (m_ai->field_0x6C < 0.0f) {
+        } else if (m_ai->IsTimeUp()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
             m_ai->field_0x24++;
         }
@@ -363,8 +362,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Exit() {
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Enter() {
     m_ai->field_0x74->field_0x2A2 = 1;
-    m_ai->field_0x6C = 1.0f;
-    m_ai->field_0x70 = 1.0f;
+    m_ai->SetTimer(1.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -381,9 +379,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
             fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
         Fn8040Vector3 target(*m_ai->field_0x38.fn_8019F65C());
         m_ai->field_0x60.fn_8019F53C(&target);
-        if (m_ai->field_0x6C < 0.0f) {
-            m_ai->field_0x6C = 2.0f;
-            m_ai->field_0x70 = 2.0f;
+        if (m_ai->IsTimeUp()) {
+            m_ai->SetTimer(2.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(8, true);
             m_ai->field_0x74->fn_802875C8();
             m_ai->field_0x24++;
@@ -415,8 +412,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         Fn8040Vector3 target(*m_ai->field_0x38.fn_8019F65C());
         m_ai->field_0x60.fn_8019F53C(&target);
         if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
-            m_ai->field_0x6C = 1.0f;
-            m_ai->field_0x70 = 1.0f;
+            m_ai->SetTimer(1.0f);
             m_ai->field_0x24 = 0;
         } else {
             Fn8040Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);

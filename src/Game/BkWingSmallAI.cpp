@@ -123,8 +123,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017FA78(), true);
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f) + Fn8040Vector3(0.0f, 5.0f, 0.0f));
     fn_8019AA40(m_ai->m_enemy, 0x603D, true);
-    m_ai->field_0x6C = 3.0f;
-    m_ai->field_0x70 = 3.0f;
+    m_ai->SetTimer(3.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -134,7 +133,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90);
-        if (distance < 2.0f || m_ai->field_0x6C < 0.0f) {
+        if (distance < 2.0f || m_ai->IsTimeUp()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017E14C(), true);
             if (m_ai->field_0x8C->fn_80183ACC()) {
                 Fn8040Vector3 position;
@@ -152,8 +151,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         break;
     case 1:
         if (m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90)) {
-            m_ai->field_0x6C = 3.0f;
-            m_ai->field_0x70 = 3.0f;
+            m_ai->SetTimer(3.0f);
             if (m_ai->field_0x8C->fn_80183ACC()) {
                 m_ai->field_0x24 = 2;
             } else {
@@ -167,7 +165,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
                                                   m_ai->GetField0x20());
         break;
     case 3:
-        if (distance < 2.0f || m_ai->field_0x6C < 0.0f) {
+        if (distance < 2.0f || m_ai->IsTimeUp()) {
             m_ai->fn_8019D428();
         }
         AddVector(fn_80181F0C(m_ai->m_enemy),
