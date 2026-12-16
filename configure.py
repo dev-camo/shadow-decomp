@@ -291,9 +291,10 @@ cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
 
-# Matching workaround: the C counterpart of cflags_guarded. Four RenderWare units keep the
+# Matching workaround: the cflags_game counterpart of cflags_guarded. Four RenderWare units keep the
 # original's unset values and an unchecked result in matching builds and use defined values in
-# portable builds. Byte reversal and half-float conversion use byte copies in portable builds.
+# portable builds. Portable motion control saves all ratios before overriding any of them.
+# Byte reversal and half-float conversion use byte copies in portable builds.
 # Revisit if a common form reproduces the original bytes.
 cflags_game_guarded = (
     cflags_game if config.non_matching else [*cflags_game, "-DSHADOW_MATCHING"]
@@ -4240,7 +4241,7 @@ config.libs = [
                     "-inline auto,level=1",
                 ],
             ),
-            # All 67 bodies are present; 32 agree by literal contents and 35 retain instruction
+            # All 67 bodies are present; 34 agree by literal contents and 33 retain instruction
             # differences. These include branches, address formation, register allocation,
             # scheduling and stack layout, not a register-only residual. fn_804175C8 has a
             # 0x80-byte frame versus the original's 0x90 and retains its conditionally assigned
@@ -4260,6 +4261,7 @@ config.libs = [
             Object(
                 NonMatching,
                 "Game/fn_80416198.cpp",
+                cflags=cflags_game_guarded,
                 extra_cflags=[
                     "-Cpp_exceptions on",
                     "-O4,s",

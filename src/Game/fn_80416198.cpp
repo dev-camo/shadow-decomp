@@ -1115,10 +1115,18 @@ void fn_80418044(_stMtnPlayWork *control) {
 }
 
 void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
+    // Matching workaround: declaring entry at its first use swaps r8 and r9 in seven
+    // instructions. Recheck when the motion fragments are compiled together.
+    MotionNodeEntry *entry;
     int changedRatios = 0;
     MotionNodeStep *step = node->steps;
-    /* When restoration runs, it reads every listed slot, including slots not saved above. */
     float ratios[4];
+
+    //! @bug A single changed ratio triggers restoration of every listed slot, even those
+    //! skipped by the conditional save. Preserve the incoming ratios in portable builds.
+#ifndef SHADOW_MATCHING
+    memcpy(ratios, lbl_805E14F0, sizeof(ratios));
+#endif
 
     if (node->second != 0) {
         fn_8040C204(lbl_805F13A8);
@@ -1128,7 +1136,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
         if (index == -1) {
             break;
         }
-        MotionNodeEntry *entry = &node->entries[index];
+        entry = &node->entries[index];
         if (entry->unknown00 != 0) {
             float factor = entry->unknown08;
             float offset = entry->unknown0C;
@@ -1750,17 +1758,17 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
         player->motionId = 0;
     } else {
         player->motionId = player->requestedMotionId;
-        if (!(player->stateFlags & MOTION_PLAYER_STATE_800)) {
+        if (player->stateFlags & MOTION_PLAYER_STATE_800) {
             if (fn_80411DEC(player->motionId, 2, 0, 0, 0)) {
-                player->flags |= MOTION_PLAYER_FLAG_8;
-            } else {
                 player->flags &= ~MOTION_PLAYER_FLAG_8;
+            } else {
+                player->flags |= MOTION_PLAYER_FLAG_8;
             }
         } else {
             if (fn_80411DEC(player->motionId, 2, 0, 0, 0)) {
-                player->flags &= ~MOTION_PLAYER_FLAG_8;
-            } else {
                 player->flags |= MOTION_PLAYER_FLAG_8;
+            } else {
+                player->flags &= ~MOTION_PLAYER_FLAG_8;
             }
         }
         if (!(player->stateFlags & MOTION_PLAYER_STATE_1000)) {
@@ -2031,14 +2039,22 @@ void fn_8041A440(_stMtnPlayWork *control) {
 }
 
 void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
+    // Matching workaround: declaring entry at its first use swaps r8 and r9 in seven
+    // instructions. Recheck when the motion fragments are compiled together.
+    MotionNodeEntry *entry;
     int changedRatios = 0;
     int useInverse = 0;
     MotionNodeStep *step = node->steps;
     Fn8040Matrix34 inverse;
     Fn8040Matrix34 scaleMatrix;
     Fn8040Matrix34 matrix;
-    /* When restoration runs, it reads every listed slot, including slots not saved above. */
     float ratios[4];
+
+    //! @bug A single changed ratio triggers restoration of every listed slot, even those
+    //! skipped by the conditional save. Preserve the incoming ratios in portable builds.
+#ifndef SHADOW_MATCHING
+    memcpy(ratios, lbl_805E14F0, sizeof(ratios));
+#endif
 
     if (node->definition->values[0] == 1 &&
         (node->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
@@ -2053,7 +2069,7 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
         if (index == -1) {
             break;
         }
-        MotionNodeEntry *entry = &node->entries[index];
+        entry = &node->entries[index];
         if (entry->unknown00 != 0) {
             float factor = entry->unknown08;
             float offset = entry->unknown0C;
@@ -2067,18 +2083,19 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
         if (!useInverse) {
             fn_8040B6F8(TopMatrix());
         }
-        MotionTransformState *state = step->data.state;
         if (node->flags & MOTION_NODE_TRACK_400) {
+            Fn8040Vector3 *scale = &step->data.state->unknown30.value;
             fn_8040C204(lbl_805F13A8);
             fn_8040B6F8(TopMatrix());
             if (step->apply != 0) {
                 step->apply(&step->data);
             }
             fn_8040C148(&scaleMatrix, fn_80411700(lbl_805F13A8));
-            fn_80411328(&state->unknown30.value, &scaleMatrix);
+            fn_80411328(scale, &scaleMatrix);
             fn_8040C244(lbl_805F13A8);
             step = step->next;
         } else {
+            MotionTransformState *state = step->data.state;
             state->unknown30.value.x = 1.0f;
             state->unknown30.value.y = 1.0f;
             state->unknown30.value.z = 1.0f;
