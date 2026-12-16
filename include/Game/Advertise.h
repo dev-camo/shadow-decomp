@@ -24,4 +24,8 @@ class Advertise : public GameSystem {
 };
 CHECK_SIZEOF(Advertise, 0xC);
 
+/* If the active GameSystem is an Advertise instance, invokes its slot 4 and returns true
+ * (behaviour from its body; name unknown). */
+extern "C" bool fn_801D2FD4(void);
+
 #endif

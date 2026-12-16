@@ -425,8 +425,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    int UnkSlot1();
-    int UnkSlot2();
+    bool UnkSlot1();
+    bool UnkSlot2();
 
   private:
     void fn_80341B64();
@@ -496,7 +496,7 @@ Phase::phaseImpl::phaseImpl()
 
 /* Returns 0 after a failed load (state 2), once the phase is ended and signalled; otherwise 1,
  * including after step 3 of fn_80341908 has ended the phase on its own. */
-int Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
     case 0:
         fn_80341B64();
@@ -510,10 +510,10 @@ int Phase::phaseImpl::UnkSlot1() {
         fn_803416C4();
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             0);
-        return 0;
+        return false;
     }
     m_busy = m_tours.fn_8003CDF4();
-    return 1;
+    return true;
 }
 
 /* Loads the project: on success starts the scenes, enters state 1 and selects BGM 2; on failure
@@ -583,17 +583,17 @@ void Phase::phaseImpl::fn_80341908() {
     fn_803413D0();
 }
 
-int Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::UnkSlot2() {
     if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
             m_project)) {
-        return 0;
+        return false;
     }
     if (m_project->GetTexList() == lbl_805EE110) {
-        return 0;
+        return false;
     }
     m_tours.fn_8003C92C(m_project->GetTexList());
     fn_80340D10();
-    return 1;
+    return true;
 }
 
 /* Gets the project and creates the tours of its three scenes; returns whether all of that
@@ -829,11 +829,11 @@ Phase::phaseImpl::~phaseImpl() {
 
 Phase::~Phase() {}
 
-int Phase::UnkSlot1() {
+bool Phase::UnkSlot1() {
     return m_impl->UnkSlot1();
 }
 
-int Phase::UnkSlot2() {
+bool Phase::UnkSlot2() {
     return m_impl->UnkSlot2();
 }
 

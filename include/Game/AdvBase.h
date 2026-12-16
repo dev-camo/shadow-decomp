@@ -11,9 +11,10 @@ class AdvBase {
   public:
     AdvBase();
     virtual ~AdvBase();
-    /* Both return 1 here (the Logo, MemoryCheck, Movie and Synopsis phases override both). */
-    virtual int UnkSlot1();
-    virtual int UnkSlot2();
+    /* Both return true here (the Logo, MemoryCheck, Movie and Synopsis phases override both). The
+     * bool return type is inferred: UnkObject_802B7534 masks each result to its low byte. */
+    virtual bool UnkSlot1();
+    virtual bool UnkSlot2();
 };
 CHECK_SIZEOF(AdvBase, 0x4);
 
