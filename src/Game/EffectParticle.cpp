@@ -9,14 +9,6 @@
 namespace Effect {
 namespace System {
 
-EffCmdGravityExec::~EffCmdGravityExec() {}
-
-EffCmdFrictionExec::~EffCmdFrictionExec() {}
-
-EffCmdGenQuantityExec::~EffCmdGenQuantityExec() {}
-
-EffCmd2DRotExec::~EffCmd2DRotExec() {}
-
 EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData2 *definition,
                                                UnkEffectPool *commandPool)
     : m_rotation(0.0f, 0.0f, 0.0f),
@@ -344,7 +336,11 @@ void EffectParticle::fn_80427970() {
     }
 }
 
+/* Matching workaround: as in EffectRay, declare shape before quantity. Moving it to
+ * first use adds a copy after each node constructor. Revisit when the original emitter
+ * helpers are recovered. */
 void EffectParticle::fn_804272E8(float deltaTime) {
+    const UnkEffectParticleShape *shape;
     int quantity = 0;
     float generated = field_0x11C * deltaTime;
     if (generated < 1.0f) {
@@ -357,6 +353,7 @@ void EffectParticle::fn_804272E8(float deltaTime) {
     if (quantity <= 0) {
         return;
     }
+    float angleRange;
     float translationSpeed = 0.0f;
     if ((m_definitionFlags & 0x1000) != 0) {
         translationSpeed = fn_8040CF50(m_translationVelocity);
@@ -391,8 +388,9 @@ void EffectParticle::fn_804272E8(float deltaTime) {
         }
         const UnkEffectParticleData124 *parameters = field_0x124;
         float speed = parameters->speedRange * fn_8042A5D0()->Random() + parameters->speed;
-        const UnkEffectParticleShape *shape = field_0x120->shape;
-        /* As in the original spawning path, the shape pointer is required here. */
+        shape = field_0x120->shape;
+        float extent;
+        /* The spawning path requires a shape, including for the default case. */
         switch (shape->type) {
         default: {
             particle->m_position = m_previousTranslation;
@@ -410,7 +408,7 @@ void EffectParticle::fn_804272E8(float deltaTime) {
         case 0: {
             const UnkEffectParticleShape0 *data =
                 static_cast<const UnkEffectParticleShape0 *>(shape);
-            float angleRange = data->angle;
+            angleRange = data->angle;
             float angle;
             if ((m_definitionFlags & 0x40) != 0 && quantity > 1) {
                 if (angleRange > 360.0f - 0.0001f) {
@@ -448,9 +446,11 @@ void EffectParticle::fn_804272E8(float deltaTime) {
         case 1: {
             const UnkEffectParticleShape1 *data =
                 static_cast<const UnkEffectParticleShape1 *>(shape);
-            float angleRange = data->angle;
-            float angle = angleRange * fn_8042A5D0()->Random() - data->angle;
-            float radius = 0.0f;
+            float radius;
+            float spread;
+            float range = data->angle;
+            float angle = range * fn_8042A5D0()->Random() - data->angle;
+            radius = 0.0f;
             if (data->radius > 0.0001f) {
                 if ((m_definitionFlags & 0x80) != 0) {
                     radius = data->radius;
@@ -458,7 +458,7 @@ void EffectParticle::fn_804272E8(float deltaTime) {
                     radius = data->radius * fn_8042A5D0()->Random();
                 }
             }
-            float spread = data->spread * fn_8042A5D0()->Random();
+            spread = data->spread * fn_8042A5D0()->Random();
             float spreadSine = std::sin(spread);
             float spreadCosine = std::cos(spread);
             float x = spreadSine * std::sin(angle);
@@ -475,12 +475,12 @@ void EffectParticle::fn_804272E8(float deltaTime) {
         case 2: {
             const UnkEffectParticleShape2 *data =
                 static_cast<const UnkEffectParticleShape2 *>(shape);
-            float width = data->width;
-            particle->m_position.x = width * fn_8042A5D0()->Random() - width * 0.5f;
-            float height = data->height;
-            particle->m_position.y = height * fn_8042A5D0()->Random() - height * 0.5f;
-            float depth = data->depth;
-            particle->m_position.z = depth * fn_8042A5D0()->Random() - depth * 0.5f;
+            extent = data->width;
+            particle->m_position.x = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            extent = data->height;
+            particle->m_position.y = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            extent = data->depth;
+            particle->m_position.z = extent * fn_8042A5D0()->Random() - extent * 0.5f;
             particle->m_velocity.Set(0.0f, speed, 0.0f);
             break;
         }
