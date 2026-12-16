@@ -601,7 +601,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_80466B58.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8046EE8C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
                 # fn_80474C7C expands its own recursive call one level deeper than the original (5
                 # copies of the body against 4): it is 0x294 bytes against 0x224, with 21 words
@@ -1477,6 +1476,7 @@ config.libs = [
             Object(Matching, "rw/fn_804641CC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046528C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046ACBC.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8046EE8C.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),

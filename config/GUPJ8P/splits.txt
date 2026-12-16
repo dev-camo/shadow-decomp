@@ -7879,6 +7879,11 @@ rw/fn_8046ACBC.c:
 	.text       start:0x8046B2FC end:0x8046B750
 	.data       start:0x8056E178 end:0x8056E1D0
 
+rw/fn_8046EE8C.c:
+	.text       start:0x8046F4CC end:0x8047025C
+	.data       start:0x8056E228 end:0x8056E2B8
+	.sdata2     start:0x805FB840 end:0x805FB848
+
 rw/fn_8046FC1C.c:
 	.text       start:0x8047025C end:0x80470AB4
 	.data       start:0x8056E2B8 end:0x8056E368
