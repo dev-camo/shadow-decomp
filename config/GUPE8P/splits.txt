@@ -5680,6 +5680,31 @@ Game/AdvRealSynopsis.cpp:
 	.sdata      start:0x805ED7F8 end:0x805ED818
 	.sdata2     start:0x805FA1A8 end:0x805FA1E8
 
+Game/AdvRealStaffRoll.cpp:
+	.text       start:0x80341CD4 end:0x803424B0
+	.rodata     start:0x80510E98 end:0x80510F68
+	.data       start:0x8055ED88 end:0x8055EDD8
+	.sdata      start:0x805ED818 end:0x805ED830
+	.sbss       start:0x805F0D60 end:0x805F0D68
+	.sdata2     start:0x805FA1E8 end:0x805FA218
+
+Game/fn_803424B0.cpp:
+	.text       start:0x803424B0 end:0x80342E90
+	.rodata     start:0x80510F68 end:0x80510F80
+	.sdata2     start:0x805FA218 end:0x805FA248
+	.sbss2      start:0x805FB548 end:0x805FB550
+
+Game/fn_80342E90.cpp:
+	.text       start:0x80342E90 end:0x80343908
+	.rodata     start:0x80510F80 end:0x80511038
+	.data       start:0x8055EDD8 end:0x8055EE20
+	.sdata2     start:0x805FA248 end:0x805FA290
+
+Game/fn_80343908.cpp:
+	.text       start:0x80343908 end:0x80343E14
+	.rodata     start:0x80511038 end:0x80511078
+	.sdata2     start:0x805FA290 end:0x805FA2A0
+
 Game/AdvRealLogo.cpp:
 	.text       start:0x80343E14 end:0x803443CC
 	.rodata     start:0x80511078 end:0x805110C8
