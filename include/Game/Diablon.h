@@ -142,8 +142,9 @@ struct UnkDiablonParams_80558710 {
     /* 0xB8 */ s32 field_0xB8;
     /* 0xBC */ s32 field_0xBC;
     /* Boss Sonic's work points at the same tables (BossSonicWork::field_0x2C). Its desires read
-     * 0xC0 to 0xD4 as floats (USA (GUPE8P) 0x80338BD8, 0x80338910, 0x80338A30, 0x803386D0 and
-     * 0x80337E78); the types of 0xD8 to 0xE0 are inferred from the values the three tables hold. */
+     * 0xC0 to 0xCC and 0xD4 to 0xE0 as floats (USA (GUPE8P) 0x80338BD8, 0x80338910, 0x80338A30,
+     * 0x803386D0, 0x80337E78, 0x8033A468, 0x8033A348 and 0x8033A304); the type of 0xD0, which no
+     * recovered code reads, is inferred from the values the three tables hold. */
     /* The time in which Boss Sonic's Move desire fills; 0 or less fills it in one update (role
      * inferred from that desire's Update). */
     /* 0xC0 */ float field_0xC0;
@@ -159,8 +160,13 @@ struct UnkDiablonParams_80558710 {
     /* The time in which Boss Sonic's CounterAttack desire fills while it can counter; 0 or less
      * fills it in one update (role inferred from that desire's Update). */
     /* 0xD4 */ float field_0xD4;
+    /* The time in which Boss Sonic's Attack desire fills while it can attack; 0 or less fills it
+     * in one update (role inferred from that desire's Update). */
     /* 0xD8 */ float field_0xD8;
+    /* The greatest distance at which the Attack desire can attack (role inferred). */
     /* 0xDC */ float field_0xDC;
+    /* The Attack desire's half-angle in degrees around the direction Boss Sonic faces within
+     * which the target must lie (role inferred). */
     /* 0xE0 */ float field_0xE0;
 };
 /* The three tables are 0xE4 bytes apart; the third is followed by 4 zero bytes of padding before
