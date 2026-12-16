@@ -24,7 +24,10 @@ class EnemyAIState_BkWingLargeAI_ResistVacuum : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingLargeAI_ResistVacuum *Instance();
+    static EnemyAIState_BkWingLargeAI_ResistVacuum *Instance() {
+        static EnemyAIState_BkWingLargeAI_ResistVacuum instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingLargeAI *m_ai;
 };
@@ -47,7 +50,10 @@ class EnemyAIState_BkWingLargeAI_Caution : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingLargeAI_Caution *Instance();
+    static EnemyAIState_BkWingLargeAI_Caution *Instance() {
+        static EnemyAIState_BkWingLargeAI_Caution instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingLargeAI *m_ai;
 };
@@ -70,7 +76,10 @@ class EnemyAIState_BkWingLargeAI_Attack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingLargeAI_Attack *Instance();
+    static EnemyAIState_BkWingLargeAI_Attack *Instance() {
+        static EnemyAIState_BkWingLargeAI_Attack instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingLargeAI *m_ai;
 };
@@ -93,7 +102,10 @@ class EnemyAIState_BkWingLargeAI_DeadToAirWing : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingLargeAI_DeadToAirWing *Instance();
+    static EnemyAIState_BkWingLargeAI_DeadToAirWing *Instance() {
+        static EnemyAIState_BkWingLargeAI_DeadToAirWing instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingLargeAI *m_ai;
 };
@@ -110,11 +122,6 @@ void EnemyAIState_BkWingLargeAI_DeadToAirWing::SetOwner(EnemyBaseAI *ai) {
 
 BkWingLargeAI::BkWingLargeAI() {
     field_0x8C = dynamic_cast<BkWingLargeBase *>(m_enemy->m_display);
-}
-
-EnemyAIState_BkWingLargeAI_ResistVacuum *EnemyAIState_BkWingLargeAI_ResistVacuum::Instance() {
-    static EnemyAIState_BkWingLargeAI_ResistVacuum instance;
-    return &instance;
 }
 
 void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
@@ -144,11 +151,6 @@ void BkWingLargeAI::fn_8019D278() {
     }
 }
 
-EnemyAIState_BkWingLargeAI_DeadToAirWing *EnemyAIState_BkWingLargeAI_DeadToAirWing::Instance() {
-    static EnemyAIState_BkWingLargeAI_DeadToAirWing instance;
-    return &instance;
-}
-
 void BkWingLargeAI::fn_8019CCB4() {
     if (field_0x8C->m_setData.field_0x38 & 0xF) {
         field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_DeadToAirWing::Instance());
@@ -157,6 +159,12 @@ void BkWingLargeAI::fn_8019CCB4() {
     }
 }
 
+/* Matching workaround: DeadToAirWing::Update calls this function at 0x80180BA4 (USA,
+ * GUPE8P). Level 1 alone expands the call and grows Update from 248 to 464 bytes. Disabling
+ * automatic inlining for the whole file changes nine functions. Limiting it to this function
+ * preserves all 46 bodies. Revisit if the original settings or a form that keeps the call
+ * with the file defaults are found. */
+#pragma auto_inline off
 void BkWingLargeAI::fn_801811C4() {
     int type = 8;
     if ((field_0x8C->m_setData.field_0x38 >> 4) & 0xF) {
@@ -177,6 +185,7 @@ void BkWingLargeAI::fn_801811C4() {
         m_enemy->m_display->fn_801812C8();
     }
 }
+#pragma auto_inline reset
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
     m_ai->m_enemy->m_display->fn_80181038()->fn_802CD21C(3.0f);
@@ -202,11 +211,6 @@ void EnemyAIState_BkWingLargeAI_Caution::Enter() {
     m_ai->SetTimer(1.0f);
 }
 
-EnemyAIState_BkWingLargeAI_Attack *EnemyAIState_BkWingLargeAI_Attack::Instance() {
-    static EnemyAIState_BkWingLargeAI_Attack instance;
-    return &instance;
-}
-
 void EnemyAIState_BkWingLargeAI_Caution::Update() {
     Fn8040Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
     direction.y += 10.0f;
@@ -221,11 +225,6 @@ void EnemyAIState_BkWingLargeAI_Caution::Exit() {}
 void EnemyAIState_BkWingLargeAI_Attack::Enter() {
     m_ai->field_0x8C->fn_80183AD4();
     fn_8019AA40(m_ai->m_enemy, 0x6044, true);
-}
-
-EnemyAIState_BkWingLargeAI_Caution *EnemyAIState_BkWingLargeAI_Caution::Instance() {
-    static EnemyAIState_BkWingLargeAI_Caution instance;
-    return &instance;
 }
 
 void EnemyAIState_BkWingLargeAI_Attack::Update() {
