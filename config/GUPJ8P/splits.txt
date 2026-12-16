@@ -4482,6 +4482,16 @@ Game/GiMissionTarget.cpp:
 	.sbss       start:0x805F0AF0 end:0x805F0B08
 	.sdata2     start:0x805F8FC0 end:0x805F8FD8
 
+Game/AdvBase.cpp:
+	.text       start:0x802B55E4 end:0x802B564C
+	.rodata     start:0x804FE630 end:0x804FE648
+	.data       start:0x80557CF8 end:0x80557D10
+	.sdata      start:0x805EC3F8 end:0x805EC400
+
+Game/UnkObject_802B585C.cpp:
+	.text       start:0x802B564C end:0x802B65D0
+	.rodata     start:0x804FE648 end:0x804FE6B0
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8524 end:0x802C886C
 	.ctors      start:0x804AA5C0 end:0x804AA5C4
