@@ -7912,6 +7912,13 @@ rw/fn_8048B6AC.c:
 rw/fn_8048D7C0.c:
 	.text       start:0x8048DE00 end:0x8048DE9C
 
+rw/fn_8048D85C.c:
+	.text       start:0x8048DE9C end:0x80490A7C
+	.bss        start:0x805E3378 end:0x805E3778
+	.sdata      start:0x805EE530 end:0x805EE538
+	.sdata2     start:0x805FB988 end:0x805FB9A8
+	.sbss2      start:0x805FBBA0 end:0x805FBBA4
+
 rw/fn_8049043C.c:
 	.text       start:0x80490A7C end:0x804920F4
 	.data       start:0x8056E6E0 end:0x8056E748
