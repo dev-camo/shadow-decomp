@@ -22,7 +22,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"

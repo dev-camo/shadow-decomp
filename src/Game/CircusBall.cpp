@@ -17,7 +17,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkObject_801695B8.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"

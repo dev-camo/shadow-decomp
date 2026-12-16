@@ -16,7 +16,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_8040_vector_types.h"

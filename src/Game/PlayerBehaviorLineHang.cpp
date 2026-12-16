@@ -9,7 +9,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"

@@ -8,7 +8,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VehicleCharaColliMove.h"

@@ -10,7 +10,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -153,7 +153,7 @@ class GunLift : public TVehicleBase {
     /* 0x1BC */ UnkSoundHandle_801D3DC8 m_accelerateSound;
     /* Created with fn_8034DF48(2, -2) at each shot, after the previous one is passed to
      * fn_8034DB60. */
-    /* 0x1D8 */ boost::weak_ptr<UnkObject_80169BB0> m_shotObject;
+    /* 0x1D8 */ boost::weak_ptr<Vibration::RequestHandle> m_shotObject;
 };
 CHECK_SIZEOF(Vehicle::GunLift, 0x1E0);
 

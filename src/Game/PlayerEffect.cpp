@@ -24,7 +24,7 @@
 #include "Game/UnkEffectRW3Parameters.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"

@@ -15,19 +15,10 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdint>
-
-/* The result type is CircusBall's placeholder for the result of fn_80169BB0: both results are
- * destroyed with the same weak pointer destructor (0x800767FC). */
-class UnkObject_80169BB0;
-
-extern "C" {
-/* Returns a weak pointer to an object (purpose and arguments not understood); the bomb ignores
- * the result. */
-boost::weak_ptr<UnkObject_80169BB0> fn_8034DE74(int arg0, int arg1, float arg2);
-}
 
 const char *ElecBomb::s_name = "ElecBomb";
 

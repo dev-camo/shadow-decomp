@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -55,7 +55,7 @@ class SuctionPillar : public Gadget {
     /* 0x68 */ UnkBitFlags_80014E04 m_flags; /* bit 0: the command has been received */
     /* 0x6C */ float m_rise;                 /* the distance risen so far */
     /* 0x70 */ s32 m_switchId; /* the id of the stage switch that the command sets (inferred) */
-    /* 0x74 */ boost::weak_ptr<UnkObject_80169BB0> m_commandObject; /* fn_80169B1C's object */
+    /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_commandObject; /* fn_80169B1C's object */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SuctionPillar, 0x80);

@@ -41,7 +41,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkString_8004F888.h"
 #include "layout_check.h"

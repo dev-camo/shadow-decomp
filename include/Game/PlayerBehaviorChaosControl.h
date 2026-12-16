@@ -6,7 +6,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkHandle_800ABCE8.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -88,7 +88,7 @@ class ChaosControl : public Behavior {
     /* 0x24 */ UnkHandle_800ABCE8 m_handle;
     /* 0x2C */ float m_speed;
     /* 0x30 */ float m_timer;
-    /* 0x34 */ boost::weak_ptr<UnkObject_80169BB0> m_effect;
+    /* 0x34 */ boost::weak_ptr<Vibration::RequestHandle> m_effect;
 };
 CHECK_SIZEOF(ChaosControl, 0x3C);
 

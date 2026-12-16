@@ -20,7 +20,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"

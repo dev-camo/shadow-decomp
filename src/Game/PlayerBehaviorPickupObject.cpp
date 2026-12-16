@@ -11,7 +11,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "boost/bind.hpp"
 
 namespace Player {

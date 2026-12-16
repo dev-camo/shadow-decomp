@@ -13,7 +13,7 @@
 #include "Game/SoundBase.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "boost/bind.hpp"
 #include <cmath>
