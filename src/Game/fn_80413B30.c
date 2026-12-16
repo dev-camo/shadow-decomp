@@ -23,7 +23,15 @@ static inline float HalfToFloat(const unsigned short *data) {
         unsigned int sign = (half & 0x8000) << 16;
         unsigned int magnitude = ((half & 0x7FFF) << 13) + 0x38000000;
 
+        /* Matching workaround: copying the bits with memcpy changes the inlined key readers.
+         * Avoid aliasing a float as an integer in portable builds. Revisit if a common
+         * conversion preserves the original load and store order. */
+#ifdef SHADOW_MATCHING
         *(unsigned int *)&result = sign | magnitude;
+#else
+        unsigned int bits = sign | magnitude;
+        memcpy(&result, &bits, sizeof(result));
+#endif
     } else {
         return result;
     }
@@ -483,26 +491,33 @@ float fn_8041525C(MotionKeyCursor *cursor) {
     return next->tangentOut * (lbl_805E12C0.currentFrame - next->time) + next->value;
 }
 
-/* The interpolated value and slope between two keys: fn_804156D8 and fn_8041564C in one pass. */
+/* The interpolated value and slope between two keys: fn_804156D8 and fn_8041564C in one pass.
+ * Matching workaround: group the weights first and read both endpoints before writing either
+ * output. Computing both outputs in temporaries with the old declaration order saves f29-f31
+ * instead of f28-f31. Revisit if the library compiler settings change. */
 void fn_80415530(float *value, float *slope, MotionKey *from, MotionKey *to, float frame) {
-    float elapsed;
-    float elapsedSquared;
-    float inverseSpan;
-    float inverseSpanSquared;
-    float cubicTerm;
-    float quadraticTerm;
-    float cubicWeight;
-    float squareWeight;
     float fromWeight;
     float toWeight;
     float fromSlopeWeight;
     float toSlopeWeight;
+    float toSlopeTerm;
+
+    float fromValue;
+    float fromSlope;
+    float toValue;
+    float toSlope;
+
+    float elapsed;
+    float elapsedSquared;
+    float cubicTerm;
+    float cubicWeight;
+    float quadraticTerm;
+    float squareWeight;
+    float inverseSpan;
+    float inverseSpanSquared;
     float fromTerm;
     float middleTerm;
     float stepTerm;
-    float toSlopeTerm;
-    float interpolatedValue;
-    float interpolatedSlope;
 
     elapsed = frame - from->time;
     elapsedSquared = elapsed * elapsed;
@@ -521,14 +536,15 @@ void fn_80415530(float *value, float *slope, MotionKey *from, MotionKey *to, flo
     stepTerm = 2.0f * elapsed * inverseSpan;
     toSlopeTerm = squareWeight - stepTerm;
 
-    interpolatedValue = from->value * (1.0f + fromWeight) + to->value * toWeight +
-                        from->tangentOut * fromSlopeWeight + to->tangentIn * toSlopeWeight;
-    interpolatedSlope =
-        from->value * (fromTerm - middleTerm) + to->value * (-fromTerm + middleTerm) +
-        from->tangentOut * (1.0f + (toSlopeTerm - stepTerm)) + to->tangentIn * toSlopeTerm;
+    fromValue = from->value;
+    fromSlope = from->tangentOut;
+    toValue = to->value;
+    toSlope = to->tangentIn;
 
-    *value = interpolatedValue;
-    *slope = interpolatedSlope;
+    *value = fromValue * (1.0f + fromWeight) + toValue * toWeight + fromSlope * fromSlopeWeight +
+             toSlope * toSlopeWeight;
+    *slope = fromValue * (fromTerm - middleTerm) + toValue * (-fromTerm + middleTerm) +
+             fromSlope * (1.0f + (toSlopeTerm - stepTerm)) + toSlope * toSlopeTerm;
 }
 
 /* The derivative of fn_804156D8 with respect to the frame. */

@@ -293,7 +293,7 @@ cflags_guarded = (
 
 # Matching workaround: the C counterpart of cflags_guarded. Four RenderWare units keep the
 # original's unset values and an unchecked result in matching builds and use defined values in
-# portable builds. The byte reversal unit uses portable byte copies outside matching builds.
+# portable builds. Byte reversal and half-float conversion use byte copies in portable builds.
 # Revisit if a common form reproduces the original bytes.
 cflags_game_guarded = (
     cflags_game if config.non_matching else [*cflags_game, "-DSHADOW_MATCHING"]
@@ -894,23 +894,6 @@ config.libs = [
                 Object(
                     NonMatching,
                     "Game/fn_80411714.c",
-                    extra_cflags=[
-                        "-Cpp_exceptions on",
-                        "-O4,s",
-                        "-use_lmw_stmw on",
-                        "-str reuse,readonly",
-                        "-inline auto,level=1",
-                    ],
-                ),
-                # Reading of animation curves. The flags follow the library code (fn_80410630.c,
-                # where the inline depth is shown); with level=1 the key reader must be a macro.
-                # Not complete: fn_80415530 is 0x10C bytes instead of 0x11C and 62 of its 71 words
-                # differ (original words left unmatched by difflib.SequenceMatcher(autojunk=False)
-                # over the instruction words): the original also saves f28 (4 more words) and uses
-                # other float registers and frame offsets. The other 15 functions match.
-                Object(
-                    NonMatching,
-                    "Game/fn_80413B30.c",
                     extra_cflags=[
                         "-Cpp_exceptions on",
                         "-O4,s",
@@ -4219,6 +4202,20 @@ config.libs = [
                 Matching,
                 "Game/fn_8041116C.cpp",
                 cflags=[*cflags_base, *msl_includes],
+                extra_cflags=[
+                    "-Cpp_exceptions on",
+                    "-O4,s",
+                    "-use_lmw_stmw on",
+                    "-str reuse,readonly",
+                    "-inline auto,level=1",
+                ],
+            ),
+            # Reading of animation curves. The flags follow the library code (fn_80410630.c,
+            # where the inline depth is shown); with level=1 the key reader must be a macro.
+            Object(
+                Matching,
+                "Game/fn_80413B30.c",
+                cflags=cflags_game_guarded,
                 extra_cflags=[
                     "-Cpp_exceptions on",
                     "-O4,s",
