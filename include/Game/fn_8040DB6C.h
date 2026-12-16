@@ -29,6 +29,13 @@ typedef struct Fn8040DD24Pair {
 CHECK_SIZEOF(Fn8040DD24Pair, 0x8);
 
 typedef struct Fn8040DD24State {
+#ifdef __cplusplus
+    /* USA (GUPE8P) 0x8040DD24: clears the words and halfwords and stores lbl_805FAD90 in the four
+     * floats, in member order. UnkObject_80051734's constructor passes it to __construct_array,
+     * so it is the default constructor. */
+    Fn8040DD24State();
+#endif
+
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ unsigned int field_0x4;
     /* The PAL (GUPP8P) 50/60 Hz selection screen ORs this word of every element whose word at
@@ -47,8 +54,8 @@ CHECK_OFFSETOF(Fn8040DD24State, field_0x1C, 0x1C);
 CHECK_OFFSETOF(Fn8040DD24State, field_0x24, 0x24);
 
 /* One 44-byte element of the array that fn_8040DB6C indexes (placeholder name): the state and
- * a word that the element's constructor (0x8040DCB0) sets to 1 after fn_8040DD24 has set up the
- * state (meaning unknown). */
+ * a word that the element's constructor (0x8040DCB0) sets to 1 after the state's constructor has
+ * run (meaning unknown). */
 typedef struct Fn8040DB6CEntry {
     /* 0x00 */ Fn8040DD24State state;
     /* 0x28 */ int field_0x28;
@@ -60,9 +67,9 @@ extern "C" {
 #endif
 /* Returns &base[index]. */
 Fn8040DB6CEntry *fn_8040DB6C(Fn8040DB6CEntry *base, unsigned int index);
-/* Clears the words at 0x0 to 0xC and the halfwords at 0x18, 0x1A, 0x24 and 0x26 of state and
- * stores lbl_805FAD90 in its four floats (behaviour from its body; placeholder name). */
-void fn_8040DD24(Fn8040DD24State *state);
+/* Resets state as its constructor does, storing the members in reverse order (behaviour from its
+ * body; placeholder name). fn_8034997C calls it on the merged state every frame. */
+void fn_8040DCE8(Fn8040DD24State *state);
 /* Returns &entry->state (behaviour from its body; placeholder name). Defined in
  * Game/fn_80332918.cpp; PAL (GUPP8P) keeps it for its other callers. */
 const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry);

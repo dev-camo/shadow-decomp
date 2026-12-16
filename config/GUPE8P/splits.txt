@@ -5744,6 +5744,15 @@ Game/StageActionShowAction.cpp:
 	.sbss       start:0x805F0D98 end:0x805F0DA8
 	.sdata2     start:0x805FA340 end:0x805FA358
 
+Game/GamePeripheralTask.cpp:
+	.text       start:0x8034972C end:0x8034A418
+	.rodata     start:0x80511618 end:0x805116E0
+	.data       start:0x8055F108 end:0x8055F168
+	.bss        start:0x80585850 end:0x80585898
+	.sdata      start:0x805ED8A8 end:0x805ED8D8
+	.sbss       start:0x805F0DA8 end:0x805F0DB0
+	.sdata2     start:0x805FA358 end:0x805FA370
+
 Game/StageActionResult2PAction.cpp:
 	.text       start:0x80350870 end:0x80351BDC
 	.rodata     start:0x80511E88 end:0x80511FB0

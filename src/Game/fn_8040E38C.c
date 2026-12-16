@@ -1,4 +1,5 @@
-/* Clears an element of the array constructed by fn_8040E274 (inferred purpose). */
+/* Clears an element of the array constructed by Pad2Keyboard::Implementor's constructor
+ * (USA 0x8040E274; inferred purpose). */
 
 #include "Game/fn_8040E310.h"
 

@@ -6,13 +6,13 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Borrowed view of fn_80051734's singleton (placeholder name). Its constructor (0x8034A3AC)
- * constructs the six states at 0x28 with __construct_array and fn_8040DD24, then clears the
- * 0x20 bytes at 0x0, the byte at 0x118 and the word at 0x11C and stores 1 at 0x120. fn_800A871C
- * indexes the two words at 0x11C. The other members and the native lifetime are not recovered. */
+/* fn_80051734's singleton (placeholder name): the pad input of the game. fn_80349F28 installs the
+ * peripheral managers once, and GamePeripheralTask updates the states every frame (fn_8034997C).
+ * The constructor (USA (GUPE8P) 0x8034A3AC) constructs the six states, clears the counters and
+ * the entries and selects states 0 and 1. Member names are placeholders; the meanings in the
+ * comments are inferred from the update. */
 class UnkObject_80051734 {
   public:
-    /* USA (GUPE8P) 0x8034A3AC and 0x8034A334. */
     UnkObject_80051734();
     ~UnkObject_80051734();
 
@@ -23,17 +23,27 @@ class UnkObject_80051734 {
         return field_0x28[index];
     }
 
-    /* 0x000 */ u8 field_0x0[0x28];
+    /* For each of the two pads, the number of frames each button of s_heldMasks has been held
+     * (0 when it is not held). */
+    /* 0x000 */ short field_0x0[2][8];
+    /* The input entries of fn_80009208's array that the two pads read (fn_80349F28). */
+    /* 0x020 */ Fn8040DB6CEntry *field_0x20[2];
+    /* States 0 and 1 are the two pads, 3 their merge (fn_8034997C), and 4 and 5 copies of the
+     * states that field_0x11C selects. State 2 is not written here. */
     /* 0x028 */ Fn8040DD24State field_0x28[6];
-    /* 0x118 */ u8 field_0x118[0x11C - 0x118];
-    /* 0x11C */ u32 field_0x11C[2];
+    /* Set once fn_80349F28 has installed the managers. */
+    /* 0x118 */ bool field_0x118;
+    /* The indices of the states copied to states 4 and 5 (fn_800A871C reads them). */
+    /* 0x11C */ unsigned int field_0x11C[2];
 
   private:
     /* Reconstruction safeguards: copy and assignment are not recovered. */
     UnkObject_80051734(const UnkObject_80051734 &);
     UnkObject_80051734 &operator=(const UnkObject_80051734 &);
 };
+CHECK_OFFSETOF(UnkObject_80051734, field_0x20, 0x20);
 CHECK_OFFSETOF(UnkObject_80051734, field_0x28, 0x28);
+CHECK_OFFSETOF(UnkObject_80051734, field_0x118, 0x118);
 CHECK_OFFSETOF(UnkObject_80051734, field_0x11C, 0x11C);
 /* The 0x124 bytes of its .bss object (0x80575D34 in the USA release). */
 CHECK_SIZEOF(UnkObject_80051734, 0x124);
@@ -45,7 +55,19 @@ typedef Sonicteam::System::Singleton<UnkObject_80051734,
     UnkObjectSingleton_80051734;
 
 extern "C" {
+/* Installs the pad, mouse and keyboard managers on the first call (Game/GamePeripheralTask.cpp). */
 void fn_80349F28(UnkObject_80051734 *object);
+/* Empty; the shutdown counterpart of fn_80349F28 (name inferred from its caller). */
+void fn_80349F24(UnkObject_80051734 *object);
+/* Updates the states from the pads (Game/GamePeripheralTask.cpp). */
+void fn_8034997C(UnkObject_80051734 *object);
+/* Returns whether all buttons of mask (or all of its buttons in the 0x3C0 or the 0x3C0000 group)
+ * are set in the word at 0x8 of pad's state, or whether one of its buttons in s_heldMasks has been
+ * held for delay + 1 frames plus a multiple of interval. Pads 4 and 5 read the state that
+ * field_0x11C selects (pad 4 only when that index is below 2); other pads above 1 test both
+ * pads. */
+bool fn_80349800(UnkObject_80051734 *object, unsigned int pad, unsigned int mask, int delay,
+                 int interval);
 }
 
 #endif
