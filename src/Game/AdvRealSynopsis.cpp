@@ -404,7 +404,7 @@ static const char *const s_sceneNames[3] = {"Synopsis", "Synopsis2", "Button"};
 /* The first text id of the voice table. */
 static const int kFirstLine = 6373;
 
-/* A text line on screen (name inferred). new Node leaves the members unset; AppendNode sets them. */
+/* A text line on screen (name inferred). new Node leaves the members unset. */
 struct Node {
     /* 0x00 */ float x;
     /* 0x04 */ float y;
@@ -494,7 +494,8 @@ Phase::phaseImpl::phaseImpl()
         ->fn_802C839C(2);
 }
 
-/* Returns 0 once the phase has ended (requesting the story stage sequence), otherwise 1. */
+/* Returns 0 after a failed load (state 2), once the phase is ended and signalled; otherwise 1,
+ * including after step 3 of fn_80341908 has ended the phase on its own. */
 int Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
     case 0:
@@ -533,8 +534,8 @@ void Phase::phaseImpl::fn_80341B64() {
 /* Steps: 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines once the opening
  * motions have stopped; 2 waits for button 4 of pad 0 or for the last line to have played and faded
  * out, then fades out (the button also plays sound 0xE004; the last line also closes "Synopsis");
- * 3 ends the phase when fn_80044E10 returns 1. Step 2 requires m_tail non-null: fn_80340EFC adds no
- * line when field_0x0 of the route is 0 and its final stage has no lines (record number 27). */
+ * 3 ends the phase and signals 0 when fn_80044E10 returns 1 (the step stays 3, so this repeats
+ * while fn_80044E10 returns 1). Step 2 requires m_tail non-null (see fn_80340EFC's contract). */
 void Phase::phaseImpl::fn_80341908() {
     switch (m_step) {
     case 0:
@@ -657,14 +658,18 @@ void Phase::phaseImpl::fn_803413D0() {
 
 /* Builds the lines from the route in the save data (UnkObject_801E5614 at 0x30 of fn_800BB74C's
  * object, n = its field_0x0): the lines of the final stage field_0x4[n], then one line for the
- * stage field_0x4[n - 2] and three for the stage field_0x4[n - 1]. A stage that is not fixed takes
+ * stage field_0x4[n - 2] when n >= 2 and three for the stage field_0x4[n - 1] when n >= 1 (shorter
+ * routes have fewer previous stages). A stage that is not fixed takes
  * its lines from the entry that the following stages select (field_0x68 + 2 when the stage after it
  * is the fixed final stage). Then sets the scroll speed so that the lines take the sum of their
  * durations (plus 0.5 s each) to scroll their total spacing plus 280.
  *
- * Unchecked contract: field_0x4[n] must be 6 to 43 (it indexes both tables) and the record numbers
- * before it 5 to 43. Every selected lines entry must not be -1 (that text id indexes s_lineVoices
- * far before its start); for the field_0x68 + 2 case this needs field_0x68 0 to 5. */
+ * Unchecked contract: n must be 0 to 23 (field_0x4 has 24 entries), and field_0x4[n] must be 6 to
+ * 43 (it indexes both tables) but not 27: that row has no lines, so no node is added before the
+ * i == 0 spacing store writes through the null m_tail (for every n, before the previous stages are
+ * read). The record numbers before it must be 5 to 43. Every selected lines entry must not be -1
+ * (that text id indexes s_lineVoices far before its start); for the field_0x68 + 2 case this needs
+ * field_0x68 0 to 5. */
 void Phase::phaseImpl::fn_80340EFC() {
     UnkObject_800BB74C *save = fn_800BB74C();
     int language = 0;
