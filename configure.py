@@ -1740,12 +1740,7 @@ config.libs = [
             # original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
-            # All 105 original instruction bodies match before relocation in all three regions.
-            # A source link places the weak_ptr vector's clear, destructor and __data before the
-            # shared_ptr vector's insertion helpers instead of after its reserve. These three
-            # functions move as a group (224 bytes). The data sections match. Normal links use
-            # the original object.
-            Object(NonMatching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Advertise.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustLinerWorld.cpp", cflags=cflags_game_cpp),
@@ -3225,7 +3220,7 @@ config.libs = [
             Object(Matching, "Game/fn_80343908.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvRealLogo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
-            Object(NonMatching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
             # fn_8034997C's held-frame counter loop keeps the masked count in r0 where the
