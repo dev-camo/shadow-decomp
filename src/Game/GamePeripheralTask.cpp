@@ -147,8 +147,8 @@ extern "C" void fn_8034997C(UnkObject_80051734 *object) {
 
         short *counters = object->field_0x0[pad];
         for (int i = 0; i < 8; i++) {
-            short count = counters[i] + 1;
-            counters[i] = (object->field_0x28[pad].flags & s_heldMasks[i]) ? count : 0;
+            short count = counters[i];
+            counters[i] = (object->field_0x28[pad].flags & s_heldMasks[i]) ? (short)(count + 1) : 0;
         }
     }
 
@@ -232,12 +232,11 @@ extern "C" bool fn_80349800(UnkObject_80051734 *object, unsigned int pad, unsign
                 }
             }
         }
-        return false;
-    }
-
-    for (int i = 0; i < 2; i++) {
-        if (fn_80349800(object, i, mask, delay, interval)) {
-            return true;
+    } else {
+        for (int i = 0; i < 2; i++) {
+            if (fn_80349800(object, i, mask, delay, interval)) {
+                return true;
+            }
         }
     }
     return false;
