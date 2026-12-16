@@ -16,6 +16,7 @@ int fn_80305BE8(void) {
 #include "Game/fn_8040DB6C.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "rw/rtfsyst.h"
+#include <cstdint>
 #include <cstdio>
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
@@ -101,10 +102,14 @@ BOOL UnkPalSel_803070B4::Run() {
                 RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &zTest);
                 RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
                 RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-                RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                RwRenderStateSet(rwRENDERSTATECULLMODE,
+                                 reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
                 if (m_state == 0) {
@@ -118,10 +123,14 @@ BOOL UnkPalSel_803070B4::Run() {
                     DrawFade();
                 }
 
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-                RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(zTest)));
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+                RwRenderStateSet(rwRENDERSTATECULLMODE,
+                                 reinterpret_cast<void *>(std::uintptr_t(cullMode)));
                 fn_804854B4(m_camera);
             }
             fn_80485808(m_camera, NULL, 1);
@@ -134,25 +143,30 @@ BOOL UnkPalSel_803070B4::Run() {
     return FALSE;
 }
 
-/* Reads the screen's texture dictionary for m_params.language, then its textures, and creates the
- * camera and its raster. Returns FALSE when the textures could not be read. m_params.language is
- * not checked against the six suffixes, the RwMalloc result is not checked for NULL, and the
- * read's result is ignored; when the file is missing, m_txd stays empty and the textures are not
- * read. The camera returned by fn_80485A58 is not checked for NULL. */
-BOOL UnkPalSel_803070B4::Load() {
+/* Matching workaround: inferred file read, like LoadLogo in Fade.cpp. Writing the read
+ * directly in Load adds a second copy of the saved async mode. With the locals declared at
+ * first use the file read uses different registers. Revisit if the original file API or a
+ * common declaration order is recovered. */
+inline void UnkPalSel_803070B4::ReadTextureFile() {
+    RwUInt32 size;
+    char *checkedPath;
+    RtFile *file;
+    RwBool asyncMode;
+    RtFileSystem *fileSystem;
     const char *suffixes[6] = {"En", "En", "Fr", "Sp", "Ge", "It"};
     char path[64];
-    RtFileSystem *fileSystem = fn_8047A170();
-    RwBool asyncMode = fn_804799C0(fileSystem);
+
+    fileSystem = fn_8047A170();
+    asyncMode = fn_804799C0(fileSystem);
 
     fn_804799B8(fileSystem, FALSE);
     sprintf(path, "palSel/PalSel%s.txd", suffixes[m_params.language]);
-    char *checkedPath = fn_80051810(path);
-    RtFile *file = static_cast<RtFile *>(fn_8047A178(checkedPath, "r"));
+    checkedPath = fn_80051810(path);
+    file = static_cast<RtFile *>(fn_8047A178(checkedPath, "r"));
     if (file != NULL) {
         /* The buffer is the file's length rounded up to 32 bytes; only the low word of the
          * length is used. */
-        RwUInt32 size = (static_cast<RwUInt32>(file->length) + 31) & ~31;
+        size = (static_cast<RwUInt32>(file->length) + 31) & ~31;
         m_txd.start = static_cast<RwUInt8 *>(RwMalloc(size, 0));
         m_txd.length = size;
         fn_8047A3E0(m_txd.start, size, 1, file);
@@ -160,6 +174,15 @@ BOOL UnkPalSel_803070B4::Load() {
     }
     fn_80051830(checkedPath);
     fn_804799B8(fileSystem, asyncMode);
+}
+
+/* Reads the screen's texture dictionary for m_params.language, then its textures, and creates the
+ * camera and its raster. Returns FALSE when the textures could not be read. m_params.language is
+ * not checked against the six suffixes, the RwMalloc result is not checked for NULL, and the
+ * read's result is ignored; when the file is missing, m_txd stays empty and the textures are not
+ * read. The camera returned by fn_80485A58 is not checked for NULL. */
+BOOL UnkPalSel_803070B4::Load() {
+    ReadTextureFile();
 
     if (ReadTextures()) {
         m_camera = fn_80485A58();
@@ -396,6 +419,25 @@ static const RwRect s_menuUvRects[4] = {
     {160, 88, 96, 32},
 };
 
+/* Entry 0 is the title. Entries 1 through 3 correspond to selections 0 through 2.
+ * The selected entry reloads the raster and the test entry also draws a note.
+ * Matching workaround: the shared inline draw is inferred. Writing the three cases
+ * directly in DrawMenu reverses the note rectangles' stack slots in ten instructions.
+ * Revisit if the original rectangle declarations are recovered. */
+inline void UnkPalSel_803070B4::DrawMenuEntry(int index, RwRaster *raster) {
+    if (m_selection != index - 1) {
+        DrawQuad(&s_menuScreenRects[index], &m_gray, &s_menuUvRects[index], raster);
+    } else if (index == 3) {
+        RwRect noteScreen = {64, 360, 512, 68};
+        RwRect noteUv = {0, 259, 512, 68};
+        RwRaster *selectedRaster = m_texture->raster;
+        DrawQuad(&s_menuScreenRects[index], &m_white, &s_menuUvRects[index], selectedRaster);
+        DrawQuad(&noteScreen, &m_white, &noteUv, selectedRaster);
+    } else {
+        DrawQuad(&s_menuScreenRects[index], &m_white, &s_menuUvRects[index], m_texture->raster);
+    }
+}
+
 /* Draws the menu with the selected entry white and the others gray; the test entry adds a note
  * while it is selected. m_texture must not be NULL (Load does not check that the texture was
  * found); the same holds for DrawTest and DrawResult. */
@@ -403,25 +445,9 @@ void UnkPalSel_803070B4::DrawMenu() {
     RwRaster *raster = m_texture->raster;
 
     DrawQuad(&s_menuScreenRects[0], &m_white, &s_menuUvRects[0], raster);
-    if (m_selection != 1) {
-        DrawQuad(&s_menuScreenRects[2], &m_gray, &s_menuUvRects[2], raster);
-    } else {
-        DrawQuad(&s_menuScreenRects[2], &m_white, &s_menuUvRects[2], m_texture->raster);
-    }
-    if (m_selection != 0) {
-        DrawQuad(&s_menuScreenRects[1], &m_gray, &s_menuUvRects[1], raster);
-    } else {
-        DrawQuad(&s_menuScreenRects[1], &m_white, &s_menuUvRects[1], m_texture->raster);
-    }
-    if (m_selection != 2) {
-        DrawQuad(&s_menuScreenRects[3], &m_gray, &s_menuUvRects[3], raster);
-    } else {
-        RwRect noteScreen = {64, 360, 512, 68};
-        RwRect noteUv = {0, 259, 512, 68};
-        RwRaster *selectedRaster = m_texture->raster;
-        DrawQuad(&s_menuScreenRects[3], &m_white, &s_menuUvRects[3], selectedRaster);
-        DrawQuad(&noteScreen, &m_white, &noteUv, selectedRaster);
-    }
+    DrawMenuEntry(2, raster);
+    DrawMenuEntry(1, raster);
+    DrawMenuEntry(3, raster);
 }
 
 /* Shows the test pattern over the whole screen. */
