@@ -905,17 +905,10 @@ GcaxNode *fn_8043C12C(GcaxList *voices, GcaxVoice *voice) {
 
 /* The next voice reference of a note's voice list (see fn_8043B3DC). fn_8043C89C calls it directly:
  * the E3 prototype makes that call out of line (0x8037D0F4); retail expands it there and keeps this
- * copy.
- *
- * Matching workaround: the unit inlines only explicit inline functions, so this wrapper needs
- * auto_inline to be expanded into fn_8043C89C while its own copy stays (a file-wide auto_inline
- * gives the same object). Revisit when the original's inline settings for this unit, or the real
- * form of the wrapper, are known. */
-#pragma auto_inline on
+ * copy. */
 GcaxNode *fn_8043C10C(GcaxList *voices, GcaxNode *ref) {
     return fn_8043B3DC(voices, ref);
 }
-#pragma auto_inline reset
 
 /* Destroys a voice reference: stops its AX voice and marks the voice free. */
 void fn_8043C084(GcaxNode *ref) {

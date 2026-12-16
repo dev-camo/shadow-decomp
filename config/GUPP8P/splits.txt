@@ -7684,6 +7684,12 @@ Game/fn_8043B25C.c:
 	.data       start:0x8056C150 end:0x8056E158
 	.sdata2     start:0x805FBEC0 end:0x805FBEE8
 
+Game/fn_8043BD80.c:
+	.text       start:0x8043CDD0 end:0x8043E804
+	.rodata     start:0x8051CD20 end:0x8051CD58
+	.data       start:0x8056E158 end:0x8056E7B8
+	.sdata2     start:0x805FBEE8 end:0x805FBFA0
+
 Game/fn_8043D7B4.c:
 	.text       start:0x8043E804 end:0x8043F304
 	.sdata2     start:0x805FBFA0 end:0x805FBFB8

@@ -328,7 +328,7 @@ cflags_effect_rw3 = [
 ]
 
 # Sega's GameCube AX sound library (gcax*.c): optimized for size with stmw/lmw, read-only strings,
-# and deferred inlining of only the functions marked inline.
+# and deferred inlining of explicit inline functions. The voice unit also inlines automatically.
 cflags_game_gcax = [
     *cflags_game,
     "-O4,s",
@@ -561,7 +561,6 @@ config.libs = [
         "cflags": cflags_game,
         "objects": (
             [
-                Object(NonMatching, "Game/fn_8043BD80.c", cflags=cflags_game_gcax),
                 Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
@@ -4429,6 +4428,15 @@ config.libs = [
             Object(Matching, "Game/EffectRay.cpp", cflags=[*cflags_effect_guarded, "-sym on"]),
             Object(Matching, "Game/gcaxSndMemory.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B25C.c", cflags=cflags_game_gcax),
+            # Matching workaround: retail expands fn_8043C10C in fn_8043C89C and keeps
+            # its standalone copy. With noauto the call stays. Revisit if the original
+            # wrapper declaration or library flags are recovered.
+            Object(
+                NonMatching,
+                "Game/fn_8043BD80.c",
+                cflags=cflags_game_gcax,
+                extra_cflags=["-inline auto,deferred"],
+            ),
             Object(Matching, "Game/fn_8043D7B4.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043E2B4.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043FB58.c", cflags=cflags_game_gcax),
