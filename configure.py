@@ -660,7 +660,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
                 Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
-                Object(Matching, "Game/CircusBall.cpp", cflags=cflags_game_cpp),
                 # 23 of 29 functions are identical in every word and relocation (target and section
                 # offset). The other six differ only in where data sits in the unit's sections. The
                 # original's .rodata starts with 0x1C unreferenced zero bytes, in front of the three
@@ -709,7 +708,6 @@ config.libs = [
                 # original). The unit is split in USA (GUPE8P) only. Normal builds link the original
                 # object.
                 Object(NonMatching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
-                Object(Matching, "Game/PopFooting.cpp", cflags=cflags_game_cpp),
                 # The remaining differences: five allocations pass lower __LINE__ values (one word
                 # each; the original passes 723, 965, 667, 773 and 1046); CopyFirstComponent
                 # computes the length of the component once where the original subtracts the
@@ -2095,6 +2093,7 @@ config.libs = [
             Object(Matching, "Game/ElecCristalWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecKyuu.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MagmaGuard.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PopFooting.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/JumpBoard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LongSpring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PoisonGas.cpp", cflags=cflags_game_cpp),
@@ -3973,6 +3972,7 @@ config.libs = [
             Object(Matching, "Game/FallBuildingHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CircusBall.cpp", cflags=cflags_game_cpp),
             # Two gaps in Coaster's .data cover four weak vtables kept in earlier files.
             # The linker leaves 72 zero bytes in their place.
             Object(Matching, "Game/Coaster.cpp", cflags=cflags_game_cpp),
