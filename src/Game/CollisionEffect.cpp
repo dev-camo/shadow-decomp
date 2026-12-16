@@ -112,6 +112,12 @@ CHECK_SIZEOF(UnkCollisionEffectState_80344650, 0x28);
 UnkCollisionEffectState_80344650::UnkCollisionEffectState_80344650() {
     m_active = false;
     m_requested = false;
+#ifndef SHADOW_MATCHING
+    //! @bug A one-shot can leave m_effect live before any continuous request has set m_effectId.
+    // The first continuous request then compares an unset id and, on a match, reads the unset
+    // position. Use -1 in portable builds so every valid continuous id starts a new effect.
+    m_effectId = -1;
+#endif
 }
 
 /* Matching workaround: auto_inline around this destructor, the form used for checked_delete
