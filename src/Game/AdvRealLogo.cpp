@@ -118,7 +118,8 @@ void Phase::phaseImpl::fn_80344140() {
 }
 
 /* Loads the project, then starts the "Open" motion of its scene, enables the scene, selects BGM 0
- * and starts a fade (state 2); state 4 when the load fails. */
+ * and starts a fade (state 2); state 4 when the file load fails. Requires the "GC" scene: the
+ * tour lookup returns null when the scene is missing, and its result is used without a check. */
 void Phase::phaseImpl::fn_803440B0() {
     if (fn_80343FC4()) {
         m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
@@ -134,7 +135,8 @@ void Phase::phaseImpl::fn_803440B0() {
 }
 
 /* Loads the logo project ("csdFiles/Logo", or "csdFiles/Logo_JP" when field_0x40 of
- * lbl_8057D6A0 is 0) and creates the tour of its scene; returns whether the load succeeded. */
+ * lbl_8057D6A0 is 0) and creates the tour of its scene. Returns whether LoadFile succeeded; the
+ * result of the tour creation (fn_8003CEF8) is ignored. */
 bool Phase::phaseImpl::fn_80343FC4() {
     const char *name;
     switch (lbl_8057D6A0.field_0x40) {
