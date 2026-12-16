@@ -153,7 +153,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     }
     if (fn_80342388() == 0) {
         lbl_805EE0C4 = false;
-    } else if (lbl_8057D6A0.field_0x78 == 2) {
+    } else if (lbl_8057D6A0.field_0x78.mode == 2) {
         lbl_805EE0C4 = true;
     } else {
         lbl_805EE0C4 = false;

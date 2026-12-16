@@ -200,7 +200,7 @@ s8 UnkSound_801D9888::fn_801D93FC() {
     }
 
     s16 volume;
-    int mode = lbl_8057D6A0.field_0x78;
+    int mode = lbl_8057D6A0.field_0x78.mode;
     s16 floor;
     if (mode == 2) {
         floor = 30;
@@ -238,7 +238,7 @@ s8 UnkSound_801D9888::fn_801D93FC() {
 }
 
 s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
-    if (lbl_8057D6A0.field_0x78 == 1) {
+    if (lbl_8057D6A0.field_0x78.mode == 1) {
         return 0;
     }
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
@@ -253,7 +253,7 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
     offset.y = 0.0f;
     float distance = fn_8040CF50(offset);
 
-    if (lbl_8057D6A0.field_0x78 == 2) {
+    if (lbl_8057D6A0.field_0x78.mode == 2) {
         if (rear != 0) {
             /* Original behaviour: the angle is computed and not used, and the rear value is 0. */
             float angle = fn_80016260(-offset.z, -offset.x);
@@ -279,7 +279,7 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
     }
 
     /* Original behaviour: this test is never true, because sound mode 2 returned above. */
-    if (lbl_8057D6A0.field_0x78 == 2 && rear != 0) {
+    if (lbl_8057D6A0.field_0x78.mode == 2 && rear != 0) {
         *rear = fn_8000A980(127.0f * std::cos(angle));
     }
     return pan;
@@ -322,7 +322,7 @@ void UnkSound_801D9888::fn_801D8FAC() {
     s8 low;
     fn_801D984C(&high, &low);
 
-    if (lbl_8057D6A0.field_0x78 == 2) {
+    if (lbl_8057D6A0.field_0x78.mode == 2) {
         rear = field_0x5;
         if (rear != 0) {
             fn_801D5DF0(UnkSoundManagerSingleton_80053164::Instance(), rear, high, low);

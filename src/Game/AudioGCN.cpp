@@ -348,10 +348,10 @@ void AudioGCN::fn_801F2298(s8 value, s8 player, s8 channel) {
     }
 }
 
-/* Centres a sound: pan 0 and, when lbl_8057D6A0's field_0x78 is 2, first controller 0x3E's value
+/* Centres a sound: pan 0 and, when lbl_8057D6A0's field_0x78.mode is 2, first controller 0x3E's value
  * 0 (fn_801F2298). */
 void AudioGCN::fn_801F21F8(s8 player, s8 channel) {
-    if (lbl_8057D6A0.field_0x78 == 2) {
+    if (lbl_8057D6A0.field_0x78.mode == 2) {
         fn_801F2298(0, player, channel);
         fn_801F23C4(0, player, channel);
     } else {
