@@ -55,7 +55,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         Fn8040Vector3 halfExtents = Fn8040Vector3(0.0f, 0.0f, 0.0f);
 
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7D04(WorldSingleton::Instance(), &m_charInfo->m_position, halfExtents,
+            fn_800C7D04(WorldSingleton::Instance(), m_charInfo->m_position, halfExtents,
                         m_charInfo->m_rotation, 2, 0x40100, 10, 0,
                         boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
 

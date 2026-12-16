@@ -543,8 +543,9 @@ extern "C" void fn_800794C8(Player::PlayerBase *player);
  * const qualifiers are not known (inferred); the behaviour comes from their bodies. */
 extern "C" {
 /* Returns offset transformed by the rotation of the matrix at 0x1E4 of player, turned by the
- * angles in CharInfo::m_rotation. */
-Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 *offset);
+ * angles in CharInfo::m_rotation. The const reference is inferred from the unconditional
+ * use by fn_8040B67C and the temporary offsets in SearchTargets. */
+Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 &offset);
 /* Returns fn_80079628's result for the constant vector built from the floats at 0x805F24B0 and
  * 0x805F24B4 in USA (GUPE8P). */
 Fn8040Vector3 fn_80079698(Player::PlayerBase *player);

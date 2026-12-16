@@ -535,7 +535,7 @@ void ShadowMotion::fn_800B42A8(IKEventArgs &args) {
     Fn8040Matrix34 matrix;
     fn_80016370(&matrix, args.field_0x0->matrix);
     Fn8040Vector3 target;
-    target = fn_80079628(m_owner.get(), &lbl_80576928);
+    target = fn_80079628(m_owner.get(), lbl_80576928);
     AddVector(&target, fn_8040FB08(&matrix));
     *args.field_0x4 = target;
 }

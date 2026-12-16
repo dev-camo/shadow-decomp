@@ -46,14 +46,6 @@ bool fn_8006DC80(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x1A93) != 0;
 }
 
-/* Matching workaround: inline wrapper of fn_80079628 accepting const Fn8040Vector3 & so a
- * temporary offset can be passed portably while preserving the exact temporary stack slots (same
- * pattern as PlayerBehaviorGrind.cpp; revisit if fn_80079628 is migrated to const Fn8040Vector3 &).
- */
-inline Fn8040Vector3 TransformLocalOffset(PlayerBase *player, const Fn8040Vector3 &offset) {
-    return fn_80079628(player, &offset);
-}
-
 Fn8040Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
     RwV3d offsets[4] = {};
     offsets[0].x = 15.0f;
@@ -74,7 +66,7 @@ Fn8040Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int ind
         boost::shared_ptr<PlayerBase> target = npc->fn_8007363C().lock();
         if (target) {
             Fn8040Vector3 offset;
-            offset = TransformLocalOffset(
+            offset = fn_80079628(
                 target.get(), Fn8040Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
             return target->m_position + offset;
         }

@@ -181,21 +181,21 @@ void fn_80079720(Player::PlayerBase *player) {
 
 Fn8040Vector3 fn_800796DC(Player::PlayerBase *player) {
     Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
-    return fn_80079628(player, &forward);
+    return fn_80079628(player, forward);
 }
 
 Fn8040Vector3 fn_80079698(Player::PlayerBase *player) {
     Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    return fn_80079628(player, &up);
+    return fn_80079628(player, up);
 }
 
-Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 *offset) {
+Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 &offset) {
     Fn8040Matrix34 mtx;
     fn_8040C148(&mtx, &player->field_0x1E4);
     fn_8040B848(&mtx, player->m_rotation.y);
     fn_8040B884(&mtx, player->m_rotation.x);
     fn_8040B80C(&mtx, player->m_rotation.z);
-    return fn_8040B67C(mtx, *offset);
+    return fn_8040B67C(mtx, offset);
 }
 
 Fn8040Vector3 fn_80079508(Player::PlayerBase *player, const Fn8040Vector3 &target) {

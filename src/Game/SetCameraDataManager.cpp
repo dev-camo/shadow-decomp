@@ -30,10 +30,7 @@ CHECK_SIZEOF(SetCameraFileHeader, 0x18);
 
 UnkCameraShape_801C886C::~UnkCameraShape_801C886C() {}
 
-/* Builds a CharaColliBase probe for shape->m_type (0..4). Case 0 passes shape->GetPos() straight
- * to fn_800C7EA8's reference. Cases 1 and 4 pass the same temporary to fn_800C7D04, which
- * UnkWorld_80021B08.h still declares with const Fn8040Vector3 * for its other callers, so they
- * take its address (this compiler accepts that; standard C++ does not). */
+/* Builds a CharaColliBase probe for shape->m_type (0..4). */
 boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *shape) {
     int type = shape->m_type;
     boost::shared_ptr<CharaColliBase> probe;
@@ -44,7 +41,7 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
         break;
     case 1:
         probe = fn_800C7D04(
-            WorldSingleton::Instance(), &shape->GetPos(),
+            WorldSingleton::Instance(), shape->GetPos(),
             Fn8040Vector3(shape->m_size.v[0], shape->m_size.v[1], shape->m_size.v[2]),
             shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, &lbl_805E07B8, 0);
         break;
@@ -59,7 +56,7 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
                             shape->m_size.v[0]);
         break;
     case 4:
-        probe = fn_800C7D04(WorldSingleton::Instance(), &shape->GetPos(),
+        probe = fn_800C7D04(WorldSingleton::Instance(), shape->GetPos(),
                             Fn8040Vector3(shape->m_size.v[0], shape->m_size.v[1], 0.0f),
                             shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0,
                             &lbl_805E07B8, 0);

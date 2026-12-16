@@ -125,7 +125,7 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     {
         Fn8040Vector3 triggerSize = s_triggerSize;
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7D04(WorldSingleton::Instance(), &m_charInfo->m_position, triggerSize,
+            fn_800C7D04(WorldSingleton::Instance(), m_charInfo->m_position, triggerSize,
                         m_charInfo->m_rotation, 2, 0x40000, 7, 0,
                         boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
         m_triggerHandle = fn_8015B8C4(probe);

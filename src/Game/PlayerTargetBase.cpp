@@ -94,7 +94,7 @@ boost::weak_ptr<Target> PlayerTargetBase::UnkSlot8() {
 }
 
 Fn8040Vector3 PlayerTargetBase::UnkSlot9(const Fn8040Vector3 &vector) {
-    return fn_80079628(m_owner.get(), &vector);
+    return fn_80079628(m_owner.get(), vector);
 }
 
 float PlayerTargetBase::fn_80206AD4() {

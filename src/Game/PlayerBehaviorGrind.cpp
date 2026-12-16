@@ -33,14 +33,6 @@ static inline Fn8040Vector3 ScaleVec(const Fn8040Vector3 &v, float s) {
     return fn_8040CDA8(&v, s);
 }
 
-/* Matching workaround: inline wrapper of fn_80079628 accepting const Fn8040Vector3 & so
- * Grind::fn_80081788 can pass a temporary expression without taking the address of an rvalue
- * while preserving the exact temporary stack slots. Revisit if fn_80079628's signature changes
- * to const reference across callers. */
-static inline Fn8040Vector3 RotateOffset(PlayerBase *player, const Fn8040Vector3 &offset) {
-    return fn_80079628(player, &offset);
-}
-
 /* Rotates from toward to by 0.5f * min(angle, maxAngle) (at most maxAngle / 2), or returns to
  * directly when from and to are nearly collinear. */
 static Fn8040Vector3 fn_800829E8(const Fn8040Vector3 &from, const Fn8040Vector3 &to,
@@ -319,9 +311,9 @@ UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
 
         Fn8040Vector3 probePos(
             m_player->m_position +
-            RotateOffset(m_player.get(),
-                         ScaleVec(Fn8040Vector3(0.0f, -1.0f, 0.0f), m_player->field_0x274) +
-                             ScaleVec(localDir, s_switchSearchDist)));
+            fn_80079628(m_player.get(),
+                        ScaleVec(Fn8040Vector3(0.0f, -1.0f, 0.0f), m_player->field_0x274) +
+                            ScaleVec(localDir, s_switchSearchDist)));
         UnkHandle_800ABCE8 candidate;
         int railType = fn_800ABC0C(&candidate, m_player, probePos, fn_800796DC(m_player.get()),
                                    s_switchSearchRadius, false);
