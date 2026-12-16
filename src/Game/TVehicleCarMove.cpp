@@ -656,7 +656,7 @@ void TVehicleCarMove::fn_801BDA84() {
 }
 
 /* The element of fn_80051734's singleton for a pad index (name inferred). */
-static inline const UnkElement_8040DD24 &GetPadElement(u32 pad) {
+static inline const Fn8040DD24State &GetPadElement(u32 pad) {
     UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
     return object->field_0x28[pad];
 }
@@ -671,11 +671,11 @@ static inline const UnkElement_8040DD24 &GetPadElement(u32 pad) {
  * - in seven sums of a constant and 1.0f the original adds the operands in the other order.
  * Locals for the difference, the divisor and the product moved only the products. */
 void TVehicleCarMove::fn_801BD800(float dt) {
-    float moveX = GetPadElement(field_0x260).field_0x10;
+    float moveX = GetPadElement(field_0x260).field_0x10.x;
     m_bodies[0].field_0x54.field_0x0 =
         Smooth(m_bodies[0].field_0x54.field_0x0, moveX, lbl_805E859C);
 
-    if ((GetPadElement(field_0x260).field_0x0 & 1) == 1) {
+    if ((GetPadElement(field_0x260).flags & 1) == 1) {
         m_bodies[0].field_0x54.field_0x6 = 1;
         m_bodies[0].field_0x54.field_0xC =
             Smooth(m_bodies[0].field_0x54.field_0xC, 1.0f, lbl_805E85A0);
@@ -694,7 +694,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
         m_bodies[0].field_0x54.field_0x4 = 0;
     }
 
-    if ((GetPadElement(field_0x260).field_0x0 & 8) == 8) {
+    if ((GetPadElement(field_0x260).flags & 8) == 8) {
         m_bodies[0].field_0x54.field_0x8 = 1;
         m_bodies[0].field_0x54.field_0x14 =
             Smooth(m_bodies[0].field_0x54.field_0x14, 1.0f, lbl_805E85A8);
@@ -704,7 +704,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
             Smooth(m_bodies[0].field_0x54.field_0x14, 0.0f, lbl_805E85AC);
     }
 
-    if (GetPadElement(field_0x260).field_0x14 > 0.45f) {
+    if (GetPadElement(field_0x260).field_0x10.y > 0.45f) {
         m_bodies[0].field_0x54.field_0x7 = 1;
         m_bodies[0].field_0x54.field_0x10 =
             Smooth(m_bodies[0].field_0x54.field_0x10, 1.0f, lbl_805E85B0);
@@ -793,7 +793,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
                 /* The pad index from fn_801BEE58 indexes the six elements unchecked. */
                 u32 pad = field_0x260;
                 UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-                if (fn_8000A980(object->field_0x28[pad].field_0x10) > 0.4f) {
+                if (fn_8000A980(object->field_0x28[pad].field_0x10.x) > 0.4f) {
                     body->field_0x6C.field_0x0 += dt;
                 } else {
                     body->field_0x6C.field_0x0 = 0.0f;

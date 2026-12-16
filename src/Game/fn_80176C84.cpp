@@ -176,12 +176,12 @@ void TStageKeyNoInput::Update(float dt) {
         return;
     }
     if (m_delayFrames == 0) {
-        if ((UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x0 & 1) != 1 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x0 & 2) != 2 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x0 & 8) != 8 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x0 & 0x10) != 0x10 &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x10 &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x14) {
+        if ((UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 1) != 1 &&
+            (UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 2) != 2 &&
+            (UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 8) != 8 &&
+            (UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 0x10) != 0x10 &&
+            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x10.x &&
+            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x10.y) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
                 UnkManager_80074470 *manager = fn_80074470();

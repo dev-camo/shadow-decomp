@@ -39,10 +39,10 @@ CameraModeFree::~CameraModeFree() {}
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine
  * and the angle get each other's registers (measured). */
 void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10;
-    float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x14;
-    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C;
-    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x20;
+    float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
+    float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
+    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
+    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
 
     if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8 & 0x8) == 0x8) {
         field_0xAC *= 5.0f;
@@ -67,10 +67,9 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
         move.z += field_0xAC * (sine * moveX + cosine * moveZ);
     }
 
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x1000) == 0x1000) {
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x1000) == 0x1000) {
         move.y += field_0xAC;
-    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x2000) ==
-               0x2000) {
+    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x2000) == 0x2000) {
         move.y -= field_0xAC;
     }
 
@@ -78,13 +77,13 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
 
     UnkRotation3 angles = fn_8000A610(&m_points);
 
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10000) == 0x10000 &&
-        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x20000) == 0x20000) {
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10000) == 0x10000 &&
+        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x20000) == 0x20000) {
         angles.z = DegreesToRadians(0.0f);
-    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10000) ==
+    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10000) ==
                0x10000) {
         angles.z -= DegreesToRadians(0.25f);
-    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x20000) ==
+    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x20000) ==
                0x20000) {
         angles.z += DegreesToRadians(0.25f);
     }
