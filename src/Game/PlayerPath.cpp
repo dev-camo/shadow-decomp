@@ -24,6 +24,7 @@ namespace {
 extern const float s_zero;
 extern const float s_one;
 extern const float s_minusOne;
+/* Name inferred from the two distance thresholds initialized below. */
 extern const float s_defaultDistance;
 
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
