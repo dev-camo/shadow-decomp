@@ -26,7 +26,6 @@
 extern "C" {
 void fn_802B4124(void);
 void fn_802B4194(int missionId);
-void fn_80344F70(void);
 
 /* Singleton TGameInfomation task pointer (name inferred; USA 0x805EE688). */
 TGameInfomation *g_gameInfomation;
@@ -71,8 +70,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
         new TGiCommandWindow(this);
         new TGiScoreDisplay(this);
         fn_800BECF8();
-        UnkItemDisplaySingleton_8009B6A0::Instance();
-        fn_80344F70();
+        UnkItemDisplaySingleton_8009B6A0::Instance()->fn_80344F70();
         g_giPause = new TGiPause(this);
         new TGiRingChallenge(this);
     }
