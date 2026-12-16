@@ -19,7 +19,10 @@ struct UnkEffectPool {
     static void *operator new(unsigned long size) {
         return fn_8042A5D0()->Allocate(size);
     }
-    static void operator delete(void *block);
+
+    static void operator delete(void *block) {
+        fn_8042A5D0()->Free(block);
+    }
 
     /* 0x00 */ UnkEffectPoolEntry *m_freeHead;
     /* 0x04 */ UnkEffectPoolEntry *m_freeTail;
