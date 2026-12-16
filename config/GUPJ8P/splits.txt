@@ -5622,6 +5622,15 @@ Game/CollisionEffect.cpp:
 	.sbss       start:0x805F1378 end:0x805F1380
 	.sdata2     start:0x805FA8E8 end:0x805FA8F8
 
+Game/ItemIcon.cpp:
+	.text       start:0x80345268 end:0x80347D4C
+	.rodata     start:0x80511868 end:0x80511B90
+	.data       start:0x8055F6A8 end:0x8055F768
+	.bss        start:0x80585DF0 end:0x80585E78
+	.sdata      start:0x805EDE50 end:0x805EDE98
+	.sbss       start:0x805F1380 end:0x805F13A0
+	.sdata2     start:0x805FA8F8 end:0x805FA938
+
 Game/UnkObject_80347A18.cpp:
 	.text       start:0x80347D4C end:0x80348E68
 	.ctors      start:0x804AA674 end:0x804AA678
