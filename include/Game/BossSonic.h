@@ -23,6 +23,7 @@ class Npc;
 
 namespace BossSonic {
 struct BossSonicWork;
+class SubControlDodge;
 class SubControlJump;
 } // namespace BossSonic
 
@@ -69,6 +70,11 @@ void fn_80337620(Player::Npc::BossSonic::SubControlJump **slot,
                  const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work,
                  const boost::weak_ptr<Target> &target);
 void fn_80337670(Player::Npc::BossSonic::SubControlJump **slot,
+                 const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work);
+/* Creates a Player::Npc::BossSonic::SubControlDodge task (Game/BossSonicSubControlDodge.cpp)
+ * under the character's controller; slot and work as for fn_80337670. The caller ignores the
+ * result (void inferred). */
+void fn_80339A6C(Player::Npc::BossSonic::SubControlDodge **slot,
                  const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work);
 /* Creates Boss Sonic's executer task (a Player::Executer subclass, 0x60 bytes) for npc and work
  * under parent and returns it, or null when the allocation fails; BossSonic ignores it. */
