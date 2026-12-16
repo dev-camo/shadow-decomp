@@ -8082,6 +8082,9 @@ rw/fn_8049B8BC.c:
 	.text       start:0x8049BEFC end:0x8049DA48
 	.sdata      start:0x805EE568 end:0x805EE570
 
+rw/fn_8049D408.c:
+	.text       start:0x8049DA48 end:0x8049F06C
+
 rw/fn_8049EA2C.c:
 	.text       start:0x8049F06C end:0x8049F8E4
 
