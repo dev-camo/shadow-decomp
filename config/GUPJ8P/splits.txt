@@ -4470,6 +4470,18 @@ Game/BkChaosAI.cpp:
 	.sbss       start:0x805F0AB0 end:0x805F0AF0
 	.sdata2     start:0x805F8FA8 end:0x805F8FC0
 
+Game/fn_802B3FE8.cpp:
+	.text       start:0x802B4400 end:0x802B453C
+	.rodata     start:0x804FE3D0 end:0x804FE410
+
+Game/GiMissionTarget.cpp:
+	.text       start:0x802B453C end:0x802B55E4
+	.rodata     start:0x804FE410 end:0x804FE630
+	.data       start:0x80557CC8 end:0x80557CF8
+	.sdata      start:0x805EC3C8 end:0x805EC3F8
+	.sbss       start:0x805F0AF0 end:0x805F0B08
+	.sdata2     start:0x805F8FC0 end:0x805F8FD8
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8524 end:0x802C886C
 	.ctors      start:0x804AA5C0 end:0x804AA5C4
