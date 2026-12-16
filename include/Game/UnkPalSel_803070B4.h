@@ -38,8 +38,10 @@ class UnkPalSel_803070B4 {
     void DrawFade();
     void DrawQuad(const RwRect *screen, const RwRGBA *color, const RwRect *uv, RwRaster *raster);
     void DrawMenu();
+    inline void DrawMenuEntry(int index, RwRaster *raster);
     void DrawTest();
     inline void DrawResult();
+    inline void ReadTextureFile();
     inline BOOL ReadTextures();
     inline void CreateRaster();
 
