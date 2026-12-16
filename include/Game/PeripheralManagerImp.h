@@ -47,7 +47,8 @@ CHECK_SIZEOF(IKeyboardManagerImp, 0x4);
  * (GUPE8P) 0x8040DFEC and 0x8040DF10, which are not decompiled. */
 class Pad2MouseImplementor : public IMouseManagerImp {
   public:
-    /* fn_80349F28 passes 3; the meaning of the value is not established. */
+    /* fn_80349F28 passes 3; the parameter type is inferred and the meaning of the value is not
+     * established. */
     Pad2MouseImplementor(int arg) : field_0x4(arg) {}
     virtual ~Pad2MouseImplementor();
     virtual void UnkSlot0();
@@ -59,7 +60,7 @@ CHECK_SIZEOF(Pad2MouseImplementor, 0x8);
 namespace Pad2Keyboard {
 
 /* The keyboard emulated with a pad (inferred from the name). The constructor (USA 0x8040E274)
- * stores its argument (fn_80349F28 passes 3), constructs the 18 keys and clears the rest; the other
+ * stores its argument (fn_80349F28 passes 3; parameter type inferred), constructs the 18 keys and clears the rest; the other
  * members are not recovered. */
 class Implementor : public IKeyboardManagerImp {
   public:

@@ -8,9 +8,10 @@
 
 /* fn_80051734's singleton (placeholder name): the pad input of the game. fn_80349F28 installs the
  * peripheral managers once, and GamePeripheralTask updates the states every frame (fn_8034997C).
- * The constructor (USA (GUPE8P) 0x8034A3AC) constructs the six states, clears the counters and
- * the entries and selects states 0 and 1. Member names are placeholders; the meanings in the
- * comments are inferred from the update. */
+ * The constructor (USA (GUPE8P) 0x8034A3AC) constructs the six states, clears the 0x20 bytes of
+ * counters and the flag at 0x118 and selects states 0 and 1. It leaves the two entry pointers
+ * unset; the destructor clears them and fn_80349F28 sets them. Member names are placeholders; the
+ * meanings in the comments are inferred from the update. */
 class UnkObject_80051734 {
   public:
     UnkObject_80051734();
