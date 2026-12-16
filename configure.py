@@ -1477,9 +1477,7 @@ config.libs = [
             Object(Matching, "rw/fn_80463D28.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804641CC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046528C.c", cflags=cflags_game),
-            # The size and preparation helpers match; the vertex-byte counter retains twelve
-            # register-word differences in its normal-attribute case.
-            Object(NonMatching, "rw/fn_8046ACBC.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8046ACBC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),

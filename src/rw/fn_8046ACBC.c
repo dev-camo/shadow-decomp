@@ -54,10 +54,13 @@ RwInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
         }
         case GX_VA_NRM: {
             RwUInt32 vatA = builder->vat[0];
-            RwUInt32 nbt = (vatA >> 9) & 1;
+            GXCompCnt normalCount = (vatA >> 9) & 1;
             RwUInt32 type = (builder->vcd[0] >> 11) & 3;
 
-            if (nbt == GX_NRM_NBT) {
+            /* Matching workaround: GXCompCnt alone gives a signed compare, while an
+             * RwUInt32 local changes twelve instructions. Keep the unsigned VAT test.
+             * Revisit if the original component-count accessor is recovered. */
+            if ((RwUInt32)normalCount == GX_NRM_NBT) {
                 /* binormals and tangents are indexed separately with the NBT3 index flag */
                 RwInt32 count = 3;
 
