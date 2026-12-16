@@ -1,10 +1,5 @@
 /* StageAction::GoalAction (file name inferred from the namespace/class name). Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first).
- *
- * NonMatching residual: 5 of 6 paired functions (GoalAction::GoalAction, GoalAction::~GoalAction,
- * GoalAction::fn_8017458C, fn_802051F8, GoalAction::fn_802050A0) match byte-for-byte;
- * GoalAction::fn_80204D00 matches 228/232 exact words (98.28%) with a single r0 <-> r3 register
- * swap on the four-instruction rank update at USA 0x80204EC8..0x80204ED8. */
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/ActStageController.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/Mission.h"
@@ -499,7 +494,10 @@ void GoalAction::fn_80204D00() {
         stageRec->field_0x4[slot].field_0x0 = 1;
         stageRec->field_0x0++;
 
-        if (stageRec->field_0x4[slot].field_0x4 > lbl_8057D6A0.field_0xA8.field_0x14) {
+        /* Matching workaround: reading the saved rank directly or through an s32 local
+         * swaps r0 and r3 in four instructions. Revisit when the rank type is recovered. */
+        int bestRank = stageRec->field_0x4[slot].field_0x4;
+        if (bestRank > lbl_8057D6A0.field_0xA8.field_0x14) {
             stageRec->field_0x4[slot].field_0x4 = lbl_8057D6A0.field_0xA8.field_0x14;
         }
         if (stageRec->field_0x4[slot].field_0x14 < lbl_8057D6A0.field_0xA8.field_0x10) {
