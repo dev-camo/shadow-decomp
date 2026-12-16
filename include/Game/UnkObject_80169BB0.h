@@ -33,10 +33,10 @@ boost::weak_ptr<UnkObject_80169BB0> fn_8034DF48(int kind, int arg1);
 /* Creates an object of the given kind at position: forwards to fn_8034DD9C with -2 as its last
  * argument (behaviour inferred from the 0x30-byte wrapper). SuctionPillar keeps the result. */
 boost::weak_ptr<UnkObject_80169BB0> fn_80169B1C(int kind, const Fn8040Vector3 *position);
-/* Unless the object has expired, passes a value derived from it (through fn_8034DC44 and
- * fn_8034AA14) to fn_8034A418 together with fn_80177F38's result; then empties the weak pointer
- * (fn_8034DBD8) (behaviour inferred; purpose unknown). SuctionPillar calls it when it stops rising
- * and from its destructor. */
+/* Unless the object has expired, passes a value derived from it (through fn_8034DC44 and a
+ * shared_ptr copy) to Vibration::Manager::Stop on fn_80177F38's result; then empties the weak
+ * pointer (fn_8034DBD8) (behaviour inferred; purpose unknown). SuctionPillar calls it when it
+ * stops rising and from its destructor. */
 void fn_8034DB60(boost::weak_ptr<UnkObject_80169BB0> &object);
 /* Creates an object of the given kind at position: forwards to fn_8034DD24 with -2 as its last
  * argument (behaviour inferred from the 0x30-byte wrapper). MagmaGuard passes 7 and 2.0 at its

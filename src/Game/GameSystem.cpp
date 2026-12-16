@@ -81,7 +81,6 @@ void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
-void fn_8034B4F4(void *object);
 void fn_803563C0(void);
 void fn_8035947C(UnkObject_80359424 *object);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
@@ -221,7 +220,7 @@ bool fn_801E2234(void) {
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
     new GamePeripheralTask(fn_801EB304(fn_8001C4F8(), 0));
     fn_803563C0();
-    fn_8034B4F4(fn_80177F38());
+    fn_80177F38()->fn_8034B4F4();
     fn_801D0AD8();
     fn_801D6858(UnkSoundManagerSingleton_80053164::Instance());
     new AudioManagerTask(fn_801EB304(fn_8001C4F8(), 1));
