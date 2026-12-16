@@ -9,8 +9,8 @@ namespace AdvReal {
 namespace Option {
 
 /* AdvReal::Option::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA 0x805578D8):
- * 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only what
- * AdvReal::AdvFolder needs is declared here. */
+ * 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only the
+ * constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared here. */
 class Phase : public AdvBase {
   public:
     class phaseImpl;
