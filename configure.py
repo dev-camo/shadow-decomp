@@ -629,9 +629,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_80479A50.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047B720.c", cflags=cflags_game),
-                # The orthonormalizer (fn_8047E298) retains 21 register-word differences: the
-                # floating-point registers of the axis dot products that pick the pivot pair.
-                Object(NonMatching, "rw/fn_8047E100.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8048222C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80482BC4.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804842C8.c", cflags=cflags_game),
@@ -1485,6 +1482,9 @@ config.libs = [
             Object(Matching, "rw/fn_8047CCF8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DB10.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DC90.c", cflags=cflags_game),
+            # The orthonormalizer (fn_8047E298) retains 21 register-word differences: the
+            # floating-point registers of the axis dot products that pick the pivot pair.
+            Object(NonMatching, "rw/fn_8047E100.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047FA28.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048053C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80480C6C.c", cflags=cflags_game),

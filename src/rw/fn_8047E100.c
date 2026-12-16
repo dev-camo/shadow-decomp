@@ -16,12 +16,14 @@ typedef struct rwMatrixGlobals {
 CHECK_SIZEOF(rwMatrixGlobals, 0x18);
 
 #define RWMATRIXGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(rwMatrixGlobals, lbl_805F15B4, lbl_805F1560.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwMatrixGlobals, lbl_805F15B4, g_rwMatrixModule.globalsOffset)->var)
 
-RwFreeList lbl_805E2A58;    /* the matrix free list */
-RwInt32 lbl_805EDE98 = 256; /* matrices per free list block */
-RwInt32 lbl_805EDE9C = 1;   /* free list blocks to preallocate */
-RwModuleInfo lbl_805F1560;  /* the matrix module */
+RwFreeList lbl_805E2A58; /* the matrix free list */
+/* Inferred names. fn_8047FC04 takes the entry count per block and the initial block count.
+ * The module records the globals offset and the number of open instances. */
+RwInt32 g_rwMatrixEntriesPerBlock = 256;
+RwInt32 g_rwMatrixBlocksToPreallocate = 1;
+RwModuleInfo g_rwMatrixModule;
 
 /* The default tolerance */
 const RwMatrixTolerance lbl_8051C2C0 = {0.01f, 0.01f, 0.01f};
@@ -184,14 +186,15 @@ void *fn_8047E828(void *instance, RwInt32 offset, RwInt32 size) {
         fn_8047FCDC(RWMATRIXGLOBAL(matrixFreeList));
         RWMATRIXGLOBAL(matrixFreeList) = NULL;
     }
-    lbl_805F1560.numInstances--;
+    g_rwMatrixModule.numInstances--;
     return instance;
 }
 
 void *fn_8047E88C(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1560.globalsOffset = offset;
-    RWMATRIXGLOBAL(matrixFreeList) = fn_8047FC04(sizeof(RwMatrix), lbl_805EDE98, 4, lbl_805EDE9C,
-                                                 &lbl_805E2A58, rwMEMHINTDUR_GLOBAL | rwID_MATRIX);
+    g_rwMatrixModule.globalsOffset = offset;
+    RWMATRIXGLOBAL(matrixFreeList) =
+        fn_8047FC04(sizeof(RwMatrix), g_rwMatrixEntriesPerBlock, 4, g_rwMatrixBlocksToPreallocate,
+                    &lbl_805E2A58, rwMEMHINTDUR_GLOBAL | rwID_MATRIX);
     if (RWMATRIXGLOBAL(matrixFreeList) == NULL) {
         instance = NULL;
     } else {
@@ -200,7 +203,7 @@ void *fn_8047E88C(void *instance, RwInt32 offset, RwInt32 size) {
         RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXINTERNALIDENTITY;
         RWMATRIXGLOBAL(multiply) = fn_8047E100;
         fn_8047E960(&tolerance);
-        lbl_805F1560.numInstances++;
+        g_rwMatrixModule.numInstances++;
     }
     return instance;
 }

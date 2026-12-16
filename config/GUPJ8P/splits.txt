@@ -7942,6 +7942,15 @@ rw/fn_8047DB10.c:
 rw/fn_8047DC90.c:
 	.text       start:0x8047E2D0 end:0x8047E740
 
+rw/fn_8047E100.c:
+	.text       start:0x8047E740 end:0x80480068
+	.rodata     start:0x8051C960 end:0x8051C970
+	.data       start:0x8056E5D0 end:0x8056E5F0
+	.bss        start:0x805E3078 end:0x805E30A0
+	.sdata      start:0x805EE4A8 end:0x805EE4B0
+	.sbss       start:0x805F1B70 end:0x805F1B78
+	.sdata2     start:0x805FB8C8 end:0x805FB8D8
+
 rw/fn_8047FA28.c:
 	.text       start:0x80480068 end:0x80480B7C
 	.bss        start:0x805E30A0 end:0x805E30C8
