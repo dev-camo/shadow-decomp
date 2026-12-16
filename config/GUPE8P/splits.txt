@@ -5570,6 +5570,9 @@ Game/BossSonicDesireAttack.cpp:
 	.sbss       start:0x805F0CC8 end:0x805F0CD0
 	.sdata2     start:0x805FA030 end:0x805FA048
 
+Game/BossSonicWork.cpp:
+	.text       start:0x8033A5D4 end:0x8033A8F0
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033BA78 end:0x8033C5DC
 	.ctors      start:0x804AA018 end:0x804AA01C
