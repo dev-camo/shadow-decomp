@@ -199,6 +199,34 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
         return field_0x20;
     }
 
+    /* Starts the countdown at 0x6C and keeps the same time at 0x70 (name inferred).
+     * Matching workaround: this inline member stands for an unknown original helper; the DOL has
+     * no out-of-line copy. Every state of the enemy AIs that stores one time into both floats
+     * loads the AI pointer once for the two stores (for example BkWingLargeAI's ResistVacuum
+     * Enter, USA (GUPE8P) 0x801810F8). Written as two member stores through m_ai, the first float
+     * store makes MWCC load m_ai again for the second, because the store may alias the state's
+     * own m_ai; inside the member the stores go through one register. Revisit when the original
+     * helper is identified. */
+    void SetTimer(float time) {
+        field_0x6C = time;
+        field_0x70 = time;
+    }
+
+    /* Returns whether the countdown at 0x6C has run out (name inferred).
+     * Matching workaround: this inline member stands for an unknown original helper; the DOL has
+     * no out-of-line copy. The enemy AIs compute the test into a byte before branching on it (li
+     * r0,0; fcmpo; bge; li r0,1; clrlwi., for example EnemyBaseAI's Recover Update, USA
+     * 0x8019B588-0x8019B5A8). A plain comparison in a condition branches on the comparison
+     * directly, and so does an inline member that returns the comparison; this form gives the
+     * byte at every site. Revisit when the original helper is identified. */
+    bool IsTimeUp() const {
+        bool timeUp = false;
+        if (field_0x6C < 0.0f) {
+            timeUp = true;
+        }
+        return timeUp;
+    }
+
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
     // (the constructor passes this AI to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores it at

@@ -149,17 +149,15 @@ void EnemyAIState_EggPawnAI_DashAttack::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(12, true);
     }
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-    m_ai->field_0x6C = 3.0f;
-    m_ai->field_0x70 = 3.0f;
+    m_ai->SetTimer(3.0f);
     m_ai->field_0x24 = 0;
 }
 
 void EnemyAIState_EggPawnAI_DashAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->field_0x6C < 0.0f || m_ai->field_0x7C->fn_8019AD0C()) {
-            m_ai->field_0x6C = 1.0f;
-            m_ai->field_0x70 = 1.0f;
+        if (m_ai->IsTimeUp() || m_ai->field_0x7C->fn_8019AD0C()) {
+            m_ai->SetTimer(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
             m_ai->field_0x24++;
         }
@@ -168,9 +166,8 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->fn_8019D428();
-        } else if (m_ai->field_0x6C < 0.0f) {
-            m_ai->field_0x6C = 3.0f;
-            m_ai->field_0x70 = 3.0f;
+        } else if (m_ai->IsTimeUp()) {
+            m_ai->SetTimer(3.0f);
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
             if (m_ai->field_0x7C->fn_8017C8B4()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(13, true);
@@ -193,15 +190,14 @@ void EnemyAIState_EggPawnAI_TukiAttack::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(12, true);
     }
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-    m_ai->field_0x6C = 3.0f;
-    m_ai->field_0x70 = 3.0f;
+    m_ai->SetTimer(3.0f);
     m_ai->field_0x24 = 0;
 }
 
 void EnemyAIState_EggPawnAI_TukiAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->field_0x6C < 0.0f || m_ai->field_0x38.fn_8019F710() < 15.0f ||
+        if (m_ai->IsTimeUp() || m_ai->field_0x38.fn_8019F710() < 15.0f ||
             m_ai->field_0x7C->fn_8019AD0C()) {
             m_ai->m_enemy->m_status->fn_8017B61C(14, true);
             m_ai->field_0x24++;
@@ -209,8 +205,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->field_0x6C = 1.0f;
-            m_ai->field_0x70 = 1.0f;
+            m_ai->SetTimer(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
             m_ai->field_0x24++;
         }
@@ -219,9 +214,8 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->fn_8019D428();
-        } else if (m_ai->field_0x6C < 0.0f) {
-            m_ai->field_0x6C = 3.0f;
-            m_ai->field_0x70 = 3.0f;
+        } else if (m_ai->IsTimeUp()) {
+            m_ai->SetTimer(3.0f);
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
             if (m_ai->field_0x7C->fn_8017C8B4()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(13, true);
@@ -249,8 +243,7 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x7C->fn_8017EE98(), true);
             m_ai->m_enemy->fn_8017DE10(
                 fn_8019AADC(m_ai->field_0x7C, fn_8017C690(m_ai->m_enemy), 30.0f));
-            m_ai->field_0x6C = 2.0f;
-            m_ai->field_0x70 = 2.0f;
+            m_ai->SetTimer(2.0f);
             m_ai->field_0x24++;
         }
         break;
@@ -258,7 +251,7 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->fn_8019D428();
-        } else if (m_ai->field_0x7C->fn_8019AD0C() || m_ai->field_0x6C < 0.0f) {
+        } else if (m_ai->field_0x7C->fn_8019AD0C() || m_ai->IsTimeUp()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
             m_ai->field_0x24++;
         }

@@ -196,8 +196,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Enter() {
     m_ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->field_0x7C = 1;
     float time = m_ai->field_0x74->fn_801832F8();
-    m_ai->field_0x6C = time;
-    m_ai->field_0x70 = time;
+    m_ai->SetTimer(time);
     m_ai->field_0x24 = 0;
 }
 
@@ -210,16 +209,15 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->field_0x24) {
     case 0: {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
-        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) && m_ai->field_0x6C < 0.0f) {
+        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) && m_ai->IsTimeUp()) {
             m_ai->field_0x74->fn_801927CC(fn_8017C690(m_ai->m_enemy), 1);
-            m_ai->field_0x6C = 1.0f;
-            m_ai->field_0x70 = 1.0f;
+            m_ai->SetTimer(1.0f);
             m_ai->field_0x24++;
         }
         break;
     }
     case 1:
-        if (m_ai->field_0x6C < 0.0f) {
+        if (m_ai->IsTimeUp()) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Appear::Instance());
         }
         break;
@@ -254,14 +252,13 @@ void EnemyAIState_BkWormAI_Appear::Exit() {}
 
 void EnemyAIState_BkWormAI_WaitStanding::Enter() {
     float time = fn_8040EC80(1.0f, 3.0f);
-    m_ai->field_0x6C = time;
-    m_ai->field_0x70 = time;
+    m_ai->SetTimer(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
 }
 
 void EnemyAIState_BkWormAI_WaitStanding::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    if (m_ai->field_0x6C < 0.0f) {
+    if (m_ai->IsTimeUp()) {
         m_ai->field_0x78 = m_ai->field_0x74->m_setData.attackTimes;
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Attack::Instance());
     }
@@ -289,8 +286,7 @@ void EnemyAIState_BkWormAI_Attack::Exit() {}
 
 void EnemyAIState_BkWormAI_AfterAttack::Enter() {
     float time = fn_8040EC80(0.8f, 1.2f);
-    m_ai->field_0x6C = time;
-    m_ai->field_0x70 = time;
+    m_ai->SetTimer(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
 }
 
@@ -306,7 +302,7 @@ EnemyAIState_BkWormAI_Attack *EnemyAIState_BkWormAI_Attack::Instance() {
 
 void EnemyAIState_BkWormAI_AfterAttack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    if (m_ai->field_0x6C < 0.0f) {
+    if (m_ai->IsTimeUp()) {
         if (--m_ai->field_0x78 < 1) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Move::Instance());
         } else {
@@ -320,8 +316,7 @@ void EnemyAIState_BkWormAI_AfterAttack::Exit() {}
 void EnemyAIState_BkWormAI_Move::Enter() {
     m_ai->field_0x28.fn_8019F9FC();
     float time = fn_8040EC80(0.8f, 1.2f);
-    m_ai->field_0x6C = time;
-    m_ai->field_0x70 = time;
+    m_ai->SetTimer(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     Fn8040Vector3 destination;
     m_ai->fn_80183300(&destination);

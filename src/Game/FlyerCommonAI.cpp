@@ -129,8 +129,7 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
             m_ai->field_0x24++;
             m_ai->field_0x74->fn_80183AD4();
             float value = m_ai->field_0x74->fn_80183A5C();
-            m_ai->field_0x6C = value;
-            m_ai->field_0x70 = value;
+            m_ai->SetTimer(value);
         }
         break;
     case 1: {

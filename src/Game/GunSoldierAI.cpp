@@ -367,16 +367,14 @@ void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(10, true);
     }
     float time = fn_8040EC80(30.0f, 60.0f);
-    m_ai->field_0x6C = time;
-    m_ai->field_0x70 = time;
+    m_ai->SetTimer(time);
 }
 
 void EnemyAIState_GunSoldierAI_Hinshi::Update() {
     m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
-    if (m_ai->field_0x6C < 0.0f) {
+    if (m_ai->IsTimeUp()) {
         float time = fn_8040EC80(30.0f, 60.0f);
-        m_ai->field_0x6C = time;
-        m_ai->field_0x70 = time;
+        m_ai->SetTimer(time);
         fn_8019AA40(m_ai->m_enemy, 0x600F, true);
     }
 }
@@ -410,15 +408,14 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             float time = fn_8040EC80(5.0f, 15.0f);
-            m_ai->field_0x6C = time;
-            m_ai->field_0x70 = time;
+            m_ai->SetTimer(time);
             m_ai->field_0x24 = 2;
         }
         break;
     }
     case 2: {
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
-        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) || m_ai->field_0x6C < 0.0f) {
+        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) || m_ai->IsTimeUp()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             m_ai->field_0x24 = 0;
         }
@@ -496,8 +493,7 @@ void EnemyAIState_GunSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->m_display->fn_8017F234(false);
     m_ai->field_0x7C->field_0x358 = 0;
-    m_ai->field_0x6C = 1.0f;
-    m_ai->field_0x70 = 1.0f;
+    m_ai->SetTimer(1.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -505,25 +501,22 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
-        if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
-            m_ai->field_0x6C < 0.0f) {
+        if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) || m_ai->IsTimeUp()) {
             m_ai->field_0x7C->field_0x344 = lbl_8057D6A0.field_0x88.field_0x0 & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
-            m_ai->field_0x6C = 3.0f;
-            m_ai->field_0x70 = 3.0f;
+            m_ai->SetTimer(3.0f);
             m_ai->field_0x24++;
         }
         break;
     case 1:
-        if (m_ai->field_0x6C < 0.0f ||
+        if (m_ai->IsTimeUp() ||
             (m_ai->m_enemy->m_status->fn_8017B708() &&
              fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->field_0x7C->field_0x358 = 0;
-            m_ai->field_0x6C = 1.0f;
-            m_ai->field_0x70 = 1.0f;
+            m_ai->SetTimer(1.0f);
             m_ai->field_0x24--;
             return;
         }

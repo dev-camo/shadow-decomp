@@ -183,14 +183,13 @@ void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != 3) {
         m_ai->m_enemy->m_status->fn_8017B61C(3, true);
     }
-    m_ai->field_0x6C = 1.0f;
-    m_ai->field_0x70 = 1.0f;
+    m_ai->SetTimer(1.0f);
 }
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Update() {
     Fn8040Vector3 direction(fn_80016284(*m_ai->field_0x38.fn_8019F65C()));
     m_ai->field_0x60.fn_8019F2E0(&direction);
-    if (m_ai->field_0x6C < 0.0f) {
+    if (m_ai->IsTimeUp()) {
         m_ai->fn_8019D428();
     }
 }
@@ -200,8 +199,7 @@ void EnemyAIState_BkWingLargeAI_ResistVacuum::Exit() {
 }
 
 void EnemyAIState_BkWingLargeAI_Caution::Enter() {
-    m_ai->field_0x6C = 1.0f;
-    m_ai->field_0x70 = 1.0f;
+    m_ai->SetTimer(1.0f);
 }
 
 EnemyAIState_BkWingLargeAI_Attack *EnemyAIState_BkWingLargeAI_Attack::Instance() {
@@ -213,7 +211,7 @@ void EnemyAIState_BkWingLargeAI_Caution::Update() {
     Fn8040Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
     direction.y += 10.0f;
     m_ai->field_0x60.fn_8019F2E0(&direction);
-    if (m_ai->field_0x6C < 0.0f) {
+    if (m_ai->IsTimeUp()) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_Attack::Instance());
     }
 }
