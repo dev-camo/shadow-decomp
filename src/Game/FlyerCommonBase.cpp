@@ -22,7 +22,7 @@ void FlyerCommonBase::fn_801A7FA0() {
 
 void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
     if (fn_80183ACC()) {
-        field_0x268.fn_801A6688(&m_enemy->field_0x48, m_enemy->field_0x60, setData->field_0x24,
+        field_0x268.fn_801A6688(&m_enemy->field_0x48, *fn_80183EAC(m_enemy), setData->field_0x24,
                                 setData->pathMirror != 0, 0);
         field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->fn_80181F04();
         field_0x2E4 = 0.0f;
@@ -32,8 +32,8 @@ void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
             field_0x2E8 = setData->attackStart * field_0x268.field_0x58;
             field_0x2EC = setData->attackEnd * field_0x268.field_0x58;
             if (field_0x2E0 > 0.1f) {
-                field_0x2F0 = (setData->attackEnd - setData->attackStart) * field_0x268.field_0x58 /
-                              field_0x2E0;
+                float interval = setData->attackEnd - setData->attackStart;
+                field_0x2F0 = interval * field_0x268.field_0x58 / field_0x2E0;
             } else {
                 field_0x2F0 = 1.0f;
             }
