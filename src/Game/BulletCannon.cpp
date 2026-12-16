@@ -61,12 +61,10 @@ static CannonParams s_cannonParams[9] = {
     {0.0f, UnkStartupFloat_800E2570(300.0f).value, 0x1FD},
 };
 
-/* Matching workaround: defined inline here so the weak copy lands on-demand after Cannon::OnHit
- * (USA (GUPE8P) 0x80053164), while other callers see only the class specialization declaration in
- * UnkSoundManager_80053164.h and call it out of line without emitting extra copies. Those callers
- * use the inline function without its definition (C++03 7.1.2/4), relying on BulletCannon.o's copy,
- * so a port must make the definition visible. Revisit if the original header/singleton form is
- * recovered. */
+#ifdef __MWERKS__
+/* Matching workaround: MWCC emits this weak copy after Cannon::OnHit (USA (GUPE8P) 0x80053164).
+ * Other files see only the declaration in UnkSoundManager_80053164.h and call this copy without
+ * emitting their own. Revisit if the original singleton declaration is recovered. */
 namespace Sonicteam {
 namespace System {
 inline UnkSoundManager_80053164 *
@@ -78,6 +76,7 @@ Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::In
 }
 } // namespace System
 } // namespace Sonicteam
+#endif
 
 namespace Weapon {
 namespace Bullet {

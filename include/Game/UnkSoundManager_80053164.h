@@ -53,6 +53,10 @@ class UnkSoundManager_80053164 {
 };
 CHECK_SIZEOF(UnkSoundManager_80053164, 0x1C);
 
+/* Other compilers use the generic Singleton so each caller sees the inline definition and
+ * the template supplies s_instance. The specialization gets its storage from the original
+ * .sbss object in the GameCube link. */
+#ifdef __MWERKS__
 /* Matching workaround: explicit class specialization of Singleton<UnkSoundManager_80053164,
  * CreateStatic<UnkSoundManager_80053164> > defined in the header with Instance() declared inline
  * and defined in Game/BulletCannon.cpp (USA (GUPE8P) 0x80053164; placeholder typedef). Evidence:
@@ -73,6 +77,7 @@ template <> class Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManag
 };
 } // namespace System
 } // namespace Sonicteam
+#endif
 
 typedef Sonicteam::System::Singleton<UnkSoundManager_80053164,
                                      Sonicteam::System::CreateStatic<UnkSoundManager_80053164> >
