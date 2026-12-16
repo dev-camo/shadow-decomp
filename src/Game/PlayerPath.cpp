@@ -17,12 +17,20 @@
 #include <list>
 
 namespace {
+/* Matching workaround: defining these here lets the compiler fold the values and
+ * puts the search radius (40.0f) first in .sdata2. The definitions below put the
+ * three axis values and the distance threshold first. Revisit if the original
+ * constants or their owning types are recovered. */
+extern const float s_zero;
+extern const float s_one;
+extern const float s_minusOne;
+extern const float s_defaultDistance;
 
 /* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
  * places these three floats in .sbss and initializes them in __sinit_PlayerPath_cpp (USA (GUPE8P)
  * 0x800AD280 / 0x805EE59C..0x805EE5A4). Revisit when the original initializer is identified. */
-const float s_distThreshold1 = UnkStartupFloat_800E2570(10.0f).value;
-const float s_distThreshold2 = UnkStartupFloat_800E2570(10.0f).value;
+const float s_distThreshold1 = UnkStartupFloat_800E2570(s_defaultDistance).value;
+const float s_distThreshold2 = UnkStartupFloat_800E2570(s_defaultDistance).value;
 const float s_jointSearchDist = UnkStartupFloat_800E2570(600.0f).value;
 
 } // namespace
@@ -125,8 +133,8 @@ bool FilterGrind(const UnkPathFilterRecord_8001CDA0 *record) {
 bool PathImpl::fn_800ACB90() {
     UnkCollision_8001B494 *col = fn_8001B494();
     m_kind = 0;
-    Fn8040Vector3 down(0.0f, 0.0f, -1.0f);
-    if (fn_8001CDA0(col, &m_path, 0.0f, &m_player->m_position, &down, &m_direction, FilterGrind,
+    Fn8040Vector3 down(s_zero, s_zero, s_minusOne);
+    if (fn_8001CDA0(col, &m_path, s_zero, &m_player->m_position, &down, &m_direction, FilterGrind,
                     0)) {
         if (fn_80017E2C(&m_path)) {
             return false;
@@ -140,7 +148,7 @@ bool PathImpl::fn_800ACB90() {
             }
             delete joints;
         }
-        fn_800AC8D4(0.0f);
+        fn_800AC8D4(s_zero);
         m_direction = 0;
         m_kind = 5;
         m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
@@ -166,7 +174,7 @@ bool PathImpl::fn_800ACA50() {
     if (fn_800ABDCC(&m_path)) {
         int dir;
         if (fn_80018150(&m_path, &params.pos, &params.dir, &dir, params.radius)) {
-            fn_800AC8D4(0.0f);
+            fn_800AC8D4(s_zero);
             return true;
         }
     }
@@ -177,7 +185,7 @@ void PathImpl::fn_800AC980() {
     SearchParams params = fn_800ABDF8(m_player);
     if (fn_800ABDCC(&m_path)) {
         if (fn_80018150(&m_path, &params.pos, &params.dir, &m_direction, params.radius)) {
-            fn_800AC8D4(0.0f);
+            fn_800AC8D4(s_zero);
         }
     }
 }
@@ -187,9 +195,9 @@ bool PathImpl::fn_800AC8D4(float distance) {
     bool moved = false;
     Fn8040Vector3 pos;
     UnkRotation3 rot;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
+    rot.x = s_zero;
+    rot.y = s_zero;
+    rot.z = s_zero;
     if (fn_800ABDCC(&m_path)) {
         moved = !fn_8001C91C(col, &m_path, m_direction, &pos, distance, &rot, field_0x30);
         fn_800AC724(pos, rot);
@@ -213,11 +221,19 @@ void PathImpl::fn_800AC854(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn80
 
 void PathImpl::fn_800AC724(const Fn8040Vector3 &pos, const UnkRotation3 &rot) {
     m_position = pos;
-    m_up = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    m_up = Fn8040Vector3(s_zero, s_one, s_zero);
     m_up = fn_8040D0AC(m_up, rot.y);
     m_up = fn_8040D118(m_up, rot.x);
     m_up = fn_8040D044(m_up, rot.z);
-    m_forward = Fn8040Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
+    /* Matching workaround: a conditional expression swaps f0 and f1 in six
+     * instructions. Revisit when the original direction selection is known. */
+    float forwardZ;
+    if (m_direction == 1) {
+        forwardZ = s_one;
+    } else {
+        forwardZ = s_minusOne;
+    }
+    m_forward = Fn8040Vector3(s_zero, s_zero, forwardZ);
     m_forward = fn_8040D0AC(m_forward, rot.y);
     m_forward = fn_8040D118(m_forward, rot.x);
     m_forward = fn_8040D044(m_forward, rot.z);
@@ -229,11 +245,15 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
     float bestDot = -100.0f;
     Fn8040Vector3 inputDir = m_player->field_0xB8;
     if (inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z < 0.0001f) {
-        inputDir = Fn8040Vector3(0.0f, 0.0f, 1.0f);
+        inputDir = Fn8040Vector3(s_zero, s_zero, s_one);
     } else {
         Fn8040Vector2 angles = fn_8040F664(m_forward);
+        /* Matching workaround: using angles.y directly or saving it in a mutable
+         * float uses f29 instead of f28 across the first rotation. Revisit with
+         * the original rotation helpers. */
+        const float angleY = angles.y;
         inputDir = fn_8040D118(inputDir, -angles.x);
-        inputDir = fn_8040D0AC(inputDir, -angles.y);
+        inputDir = fn_8040D0AC(inputDir, -angleY);
         fn_8040CE74(&inputDir);
     }
 
@@ -243,7 +263,7 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
         float rx = joint.rot.x;
         float ry = joint.rot.y;
         float rz = joint.rot.z;
-        Fn8040Vector3 v(0.0f, 0.0f, 1.0f);
+        Fn8040Vector3 v(s_zero, s_zero, s_one);
         v = fn_8040D0AC(v, ry);
         v = fn_8040D118(v, rx);
         v = fn_8040D044(v, rz);
@@ -293,7 +313,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
     if (fn_8001CDA0(fn_8001B494(), &m_path, params.radius, &params.pos, &params.dir, &m_direction,
                     FilterMain, 0)) {
         if (params.flag || !(fn_80018030(&m_path) | fn_80017E2C(&m_path))) {
-            fn_800AC8D4(0.0f);
+            fn_800AC8D4(s_zero);
             m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
             u32 flags = m_path.GetFlags();
             if ((flags & 0x80200) != 0) {
@@ -428,3 +448,10 @@ static void EnsureImpl(UnkHandle_800ABCE8 *handle,
         handle->m_ptr = boost::shared_ptr<Player::PathImpl>(new Player::PathImpl(player));
     }
 }
+
+namespace {
+const float s_zero = 0.0f;
+const float s_one = 1.0f;
+const float s_minusOne = -1.0f;
+const float s_defaultDistance = 10.0f;
+} // namespace

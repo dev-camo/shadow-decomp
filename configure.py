@@ -3206,8 +3206,7 @@ config.libs = [
             # All 68 original function bodies match before relocation. A source link retains
             # seven extra list functions (476 bytes) in each region. The call at fn_800ACB90+0xBC
             # targets fn_80019910 in the original, whose destructor chain has an extra layer.
-            # The .sdata2 pool begins with 40.0f instead of 0.0f and the first eight floats change
-            # position. Normal builds link the original object.
+            # All 22 .sdata2 references match. Normal builds link the original object.
             Object(NonMatching, "Game/PlayerPath.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
