@@ -60,8 +60,8 @@ CHECK_SIZEOF(Pad2MouseImplementor, 0x8);
 namespace Pad2Keyboard {
 
 /* The keyboard emulated with a pad (inferred from the name). The constructor (USA 0x8040E274)
- * stores its argument (fn_80349F28 passes 3; parameter type inferred), constructs the 18 keys and clears the rest; the other
- * members are not recovered. */
+ * stores its argument (fn_80349F28 passes 3; parameter type inferred), constructs the 18 keys
+ * and clears the rest; the other members are not recovered. */
 class Implementor : public IKeyboardManagerImp {
   public:
     Implementor(int arg);
