@@ -12,6 +12,7 @@
 #include "Game/UnkMessageData_80049E1C.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
+#include "Game/fn_8025D280.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -40,7 +41,6 @@ struct UnkEventScript_80173ED0 {
 CHECK_SIZEOF(UnkEventScript_80173ED0, 0x188);
 
 extern "C" {
-int fn_8025D280(s32 eventId);
 void fn_802BEB90(void);
 void fn_80173ED0(UnkEventScript_80173ED0 *script);
 }

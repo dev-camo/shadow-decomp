@@ -74,7 +74,7 @@ CHECK_SIZEOF(UnkFileManager_800371D8, 0x8);
 struct UnkFileRequest_80045044 {
     /* 0x00 */ const char *path;
     /* 0x04 */ void *data;
-    /* 0x08 */ u32 field_0x8;
+    /* 0x08 */ s32 field_0x8;
     /* 0x0C */ void *userData;
     /* 0x10 */ void (*callback)(UnkFileRequest_80045044 *request);
     /* 0x14 */ u32 field_0x14;

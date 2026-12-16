@@ -3229,6 +3229,17 @@ config.libs = [
             Object(Matching, "Game/StageActionResult2PAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionSaveAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealSynopsis.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/AdvRealStaffRoll.cpp", cflags=cflags_guarded),
+            # fn_80342B94 sign-extends the character it passes to fn_80342960, which the
+            # original passes as loaded. fn_80342960 places its stack temporaries 16 bytes lower
+            # and keeps the glyph pointer in another register.
+            # fn_803424B0 keeps text[1] in a register in the colour loop, where the original
+            # reloads it on each iteration.
+            Object(NonMatching, "Game/fn_803424B0.cpp", cflags=cflags_game_cpp),
+            # The movie list constructor zeroes m_head and m_current with its own register; the
+            # original reuses the register of the movie counter.
+            Object(NonMatching, "Game/fn_80342E90.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80343908.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvRealLogo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
             Object(NonMatching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
