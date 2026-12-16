@@ -5673,6 +5673,13 @@ Game/PlayerBarrierMagnetEffect.cpp:
 	.sbss       start:0x805F0D58 end:0x805F0D60
 	.sdata2     start:0x805FA190 end:0x805FA1A8
 
+Game/UnkObject_80347A18.cpp:
+	.text       start:0x80347770 end:0x8034888C
+	.ctors      start:0x804AA034 end:0x804AA038
+	.sdata      start:0x805ED888 end:0x805ED890
+	.sbss       start:0x805F0D90 end:0x805F0D98
+	.sdata2     start:0x805FA310 end:0x805FA340
+
 Game/StageActionShowAction.cpp:
 	.text       start:0x8034888C end:0x8034972C
 	.rodata     start:0x805114F0 end:0x80511618
