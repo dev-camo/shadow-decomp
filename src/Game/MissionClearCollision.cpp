@@ -2,14 +2,14 @@
  * fn_800A8C54 returns for 0 comes within the parameter "COLLI_RADIUS point" of it, calls
  * fn_8016B2A4 on the mission that fn_800740E4 returns for the parameter "0:DK 1:NM 2:HR" and
  * finishes, provided there is such a mission and its word at 0xC is neither 1 nor 2. Except for
- * type 1 it creates an UnkObject_802B4254 for the type, placed above the gadget (behaviour
+ * type 1 it creates a GiMissionTarget for the type, placed above the gadget (behaviour
  * inferred). File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/MissionClearCollision.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 

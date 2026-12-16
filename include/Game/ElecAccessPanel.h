@@ -6,7 +6,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -58,7 +58,7 @@ class ElecAccessPanel : public Gadget {
      * fn_801D53C4 every frame (inferred). */
     /* 0x44 */ s32 m_state;
     /* 0x48 */ float m_timer;
-    /* 0x4C */ boost::shared_ptr<UnkObject_802B4254> m_object;
+    /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_object;
 };
 CHECK_OFFSETOF(ElecAccessPanel, field_0x3D, 0x3D);
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

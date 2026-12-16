@@ -18,7 +18,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
@@ -86,7 +86,7 @@ class Cream : public Gadget {
     /* 0x30 */ Fn8040Vector3 m_position; /* the owner's position */
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<Target> m_object;
-    /* 0x4C */ boost::shared_ptr<UnkObject_802B4254> m_object2;
+    /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x54 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x5C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x64 */ CreamSetState *m_data;

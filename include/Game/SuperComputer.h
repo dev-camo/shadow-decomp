@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -65,7 +65,7 @@ class SetSuperComputer : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
-    /* 0x48 */ boost::shared_ptr<UnkObject_802B4254> m_object2;
+    /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
     /* 0x58 */ UnkResource_80012700 *m_resource; /* the model file's resource */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;

@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "rw/rwcore.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -77,7 +77,7 @@ class ElecCoreProgram : public Gadget {
     /* 0x2B4 */ float m_partAngles[9]; /* the y angles of the spinning parts (ids 3 to 7) */
     /* 0x2D8 */ float m_time;          /* the pulse time in state 0, the break time in state 1 */
     /* 0x2DC */ float m_hitTime;       /* how long the current hit is still shown */
-    /* 0x2E0 */ boost::shared_ptr<UnkObject_802B4254> m_object2;
+    /* 0x2E0 */ boost::shared_ptr<GiMissionTarget> m_object2;
 };
 CHECK_SIZEOF(ElecCoreProgram, 0x2E8);
 

@@ -11,7 +11,7 @@
 
 class GadgetCharInfo;
 class GadgetModelInfo;
-class UnkObject_802B4254;
+class GiMissionTarget;
 class UnkTarget_80166AF4;
 namespace SonicteamUSA {
 namespace System {
@@ -129,8 +129,8 @@ class SetEscapePlane : public PathObject {
     /* Passed 2 by Initialize (fn_80162A68). */
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
     /* 0x1C */ boost::shared_ptr<UnkTarget_80166AF4> field_0x1C;
-    /* 0x24 */ boost::shared_ptr<UnkObject_802B4254> field_0x24; /* from fn_802B4254(0, 1) */
-    /* 0x2C */ float m_health;                                   /* 800 at construction */
+    /* 0x24 */ boost::shared_ptr<GiMissionTarget> field_0x24; /* from fn_802B4254(0, 1) */
+    /* 0x2C */ float m_health;                                /* 800 at construction */
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
     /* 0x34 */ float m_hitTimer; /* 0.5 after an accepted hit; hits are ignored above 0 */
     /* 0x38 */ s32 m_state;      /* a State */

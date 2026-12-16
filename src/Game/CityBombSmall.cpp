@@ -56,7 +56,7 @@ const char *CityBombSmall::s_name = "CityBombSmall";
 static void fn_802F46E4(VacuumCommand *command, const Fn8040Vector3 *position,
                         const UnkRotation3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
-                        const boost::shared_ptr<UnkObject_802B4254> &object2,
+                        const boost::shared_ptr<GiMissionTarget> &object2,
                         const boost::shared_ptr<UnkTarget_80166AF4> &target);
 
 CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -296,7 +296,7 @@ void CityBombSmall::OnAttack(AttackCallbackParam &param) {
 
 VacuumCityBombSmall::VacuumCityBombSmall(VacuumCommand *command,
                                          const boost::shared_ptr<GadgetModelInfo> &model,
-                                         const boost::shared_ptr<UnkObject_802B4254> &object2,
+                                         const boost::shared_ptr<GiMissionTarget> &object2,
                                          const boost::shared_ptr<UnkTarget_80166AF4> &target)
     : VacuumObject(fn_80237EDC(command), command), m_model(model), m_object2(object2),
       m_target(target) {}
@@ -335,7 +335,7 @@ void VacuumCityBombSmall::fn_80238180() {}
 static void fn_802F46E4(VacuumCommand *command, const Fn8040Vector3 *position,
                         const UnkRotation3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
-                        const boost::shared_ptr<UnkObject_802B4254> &object2,
+                        const boost::shared_ptr<GiMissionTarget> &object2,
                         const boost::shared_ptr<UnkTarget_80166AF4> &target) {
     boost::shared_ptr<VacuumObject> vacuumObject =
         boost::shared_ptr<VacuumObject>(new VacuumCityBombSmall(command, model, object2, target));

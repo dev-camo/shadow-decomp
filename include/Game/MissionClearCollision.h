@@ -8,7 +8,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkObject_802B4254;
+class GiMissionTarget;
 
 /* The gadget parameters in the order of the descriptor's table. */
 struct MissionClearCollisionParams {
@@ -38,7 +38,7 @@ class MissionClearCollision : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ MissionClearCollisionParams m_params;
-    /* 0x40 */ boost::shared_ptr<UnkObject_802B4254> m_object; /* not created for type 1 */
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object; /* not created for type 1 */
 };
 CHECK_SIZEOF(MissionClearCollision, 0x48);
 

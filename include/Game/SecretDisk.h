@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -43,7 +43,7 @@ class SecretDisk : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkObject_802B4254> m_object;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x48 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
     /* 0 after construction or a reset, 1 while waiting for a hit, 2 once hit (inferred). */
     /* 0x50 */ s32 m_state;
