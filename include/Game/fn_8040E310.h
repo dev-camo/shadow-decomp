@@ -3,7 +3,8 @@
 
 #include "layout_check.h"
 
-/* An element of the array constructed by fn_8040E274. Mode (name inferred) 0 marks
+/* An element of the array constructed by Pad2Keyboard::Implementor's constructor
+ * (USA 0x8040E274). Mode (name inferred) 0 marks
  * an empty element, 1 selects the halfword, and 2 selects the word mask.
  * The original type name is unknown. */
 typedef struct Fn8040E310Object {

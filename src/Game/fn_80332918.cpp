@@ -252,7 +252,6 @@ BOOL UnkProgressiveSel_80332E7C::Update() {
         }
     } else if (m_state == 0) {
         Fn8040DD24State input;
-        fn_8040DD24(&input);
         BOOL timedOut = FALSE;
         BOOL pressed = ReadInput(&input);
 

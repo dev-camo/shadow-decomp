@@ -11,6 +11,7 @@
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystemUSA.h"
+#include "Game/GamePeripheralTask.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceManagerTask.h"
 #include "Game/Singleton.h"
@@ -54,12 +55,6 @@
 
 /* The tasks that fn_801E2234 creates (class names from RTTI). Only their Task base and the
  * constructors that fn_801E2234 calls are represented; the sizes are the ones it allocates. */
-class GamePeripheralTask : public Task {
-  public:
-    GamePeripheralTask(Task *parent);
-};
-CHECK_SIZEOF(GamePeripheralTask, 0x28);
-
 class NowLoading : public Task {
   public:
     NowLoading(Task *parent);
@@ -86,7 +81,6 @@ void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
-void fn_80349F24(UnkObject_80051734 *object);
 void fn_8034B4F4(void *object);
 void fn_803563C0(void);
 void fn_8035947C(UnkObject_80359424 *object);

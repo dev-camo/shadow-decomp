@@ -269,7 +269,6 @@ BOOL UnkPalSel_803070B4::Update() {
         }
     } else if (m_state == 0) {
         Fn8040DD24State input;
-        fn_8040DD24(&input);
         BOOL pressed = FALSE;
         input.field_0x8 = 0;
         fn_8040D9EC(fn_80009208());

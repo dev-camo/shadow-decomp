@@ -3241,6 +3241,10 @@ config.libs = [
             Object(NonMatching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
+            # fn_8034997C computes the held-frame counters without a branch, ordered differently
+            # (10 differing lines). The weak auto_ptr<IMouseManagerImp> destructor and its
+            # conversion from auto_ptr<Pad2MouseImplementor> are emitted in the opposite order.
+            Object(NonMatching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),

@@ -3,25 +3,9 @@
 
 #include <memory>
 
+#include "Game/PeripheralManagerImp.h"
 #include "Game/Singleton.h"
 #include "layout_check.h"
-
-namespace Sonicteam {
-namespace System {
-namespace Peripheral {
-
-/* Name from RTTI. This partial declaration exposes only virtual destruction.
- * The checked size is this interface's compiler footprint; the original complete
- * object size, additional members and remaining virtual slots are unrecovered. */
-class IMouseManagerImp {
-  public:
-    virtual ~IMouseManagerImp();
-};
-CHECK_SIZEOF(IMouseManagerImp, 0x4);
-
-} // namespace Peripheral
-} // namespace System
-} // namespace Sonicteam
 
 CHECK_SIZEOF(std::auto_ptr<Sonicteam::System::Peripheral::IMouseManagerImp>, 0x4);
 
