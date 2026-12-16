@@ -1072,7 +1072,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2114(AttackCallbackParam &param) {
 
 void EggMecaCtrlUnit_Laser::fn_802A2110(AttackCallbackParam &param) {}
 
-EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, const Fn8040Vector3 &center,
+EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Fn8040Vector3 center,
                                            float angle, float speed)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_center(center), m_angle(angle),
       m_speed(speed) {

@@ -239,8 +239,9 @@ CHECK_SIZEOF(EggMecaCtrlUnit_Laser, 0x94);
  * what it hits. */
 class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
   public:
-    EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, const Fn8040Vector3 &center, float angle,
-                         float speed);
+    /* center is passed by value: EggMecaModeCtrlUnit_ATK_BOMB's constructor copies the boss
+     * position into a stack temporary (Fn8040Vector3's copy constructor) and passes its address. */
+    EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Fn8040Vector3 center, float angle, float speed);
     virtual ~EggMecaCtrlUnit_Bomb();
     virtual bool Update(float arg);
     /* The two attack callbacks (names after their addresses). */
