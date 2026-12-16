@@ -5555,6 +5555,13 @@ Game/BossSonicExecuter.cpp:
 	.sbss       start:0x805F0CB8 end:0x805F0CC8
 	.sdata2     start:0x805FA008 end:0x805FA018
 
+Game/BossSonicSubControlDodge.cpp:
+	.text       start:0x80339A6C end:0x8033A000
+	.rodata     start:0x805103F0 end:0x80510428
+	.data       start:0x8055D548 end:0x8055D568
+	.sdata      start:0x805ED620 end:0x805ED630
+	.sdata2     start:0x805FA018 end:0x805FA030
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033BA78 end:0x8033C5DC
 	.ctors      start:0x804AA018 end:0x804AA01C
