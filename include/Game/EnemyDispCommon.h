@@ -104,6 +104,9 @@ boost::weak_ptr<Effect::System::EffectElement> fn_801A1E48(const Fn8040Matrix34 
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Fn8040Matrix34 *matrix, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *vector, int id);
+/* Passes position, the zero vector lbl_805E07A0 and id to fn_801A1F54 (behaviour from its body;
+ * pointer spelling inferred). */
+boost::weak_ptr<Effect::System::EffectElement> fn_801A1F1C(const Fn8040Vector3 *position, int id);
 }
 
 #endif

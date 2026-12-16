@@ -40,9 +40,7 @@ extern "C" {
 boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
 float fn_8019AEE0(Enemy *enemy);
 float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point);
-void *fn_8019A890(int key, int index);
 const char *fn_8019A8F4(int index);
-UnkSoundHandle_801D3DC8 fn_8019A908(Enemy *enemy, u16 id, bool flag);
 }
 
 struct UnkEnemyResourceEntry_8019A890 {

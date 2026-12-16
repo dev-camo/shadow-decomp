@@ -640,11 +640,7 @@ extern "C" {
 void fn_803577D4(const UnkParams_803577D4 *params);
 /* Called by the boss but defined in files that have no header yet (placeholder names; the
  * descriptions come from their bodies, the parameter and return types are inferred).
- * fn_8019A890 returns the resource that UnkResourceManager_800122D4::GetData gives for key and
- * index, or null, after storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to
- * the one whose word at 0x4 is 0; the boss passes it to fn_800C7F7C as the probe's collision data.
  * fn_80356400 is passed a position, a direction and a size. */
-void *fn_8019A890(int key, int index);
 void fn_80356400(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float size);
 }
 
