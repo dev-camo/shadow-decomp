@@ -88,7 +88,7 @@ RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     Fn8040Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
     m_probe =
-        fn_800C7D04(WorldSingleton::Instance(), &m_position, halfExtents, m_rotation, 0, 0, 0xE, 0,
+        fn_800C7D04(WorldSingleton::Instance(), m_position, halfExtents, m_rotation, 0, 0, 0xE, 0,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
 }
 

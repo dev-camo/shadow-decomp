@@ -42,7 +42,7 @@ class PlayerTargetBase {
     virtual boost::weak_ptr<Target> UnkSlot7();
     /* Returns an empty weak_ptr<Target> in the base class. */
     virtual boost::weak_ptr<Target> UnkSlot8();
-    /* Transforms vector into world space via fn_80079628(m_owner.get(), &vector) (behaviour from
+    /* Transforms vector into world space via fn_80079628(m_owner.get(), vector) (behaviour from
      * body). */
     virtual Fn8040Vector3 UnkSlot9(const Fn8040Vector3 &vector);
 

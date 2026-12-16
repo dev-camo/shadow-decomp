@@ -152,14 +152,14 @@ Fn8040Vector3 UnkPlayerShadowTargetImpl_800B7538::GetSmoothedAimPos() const {
 
 Fn8040Vector3 UnkPlayerShadowTargetImpl_800B7538::ToWorldDir(const Fn8040Vector3 &localDir) {
     if (fn_8006CD78(m_owner.get()->field_0xA8.field_0x0, 0x40)) {
-        return fn_80079628(m_owner.get(), &localDir);
+        return fn_80079628(m_owner.get(), localDir);
     }
     return m_owner->field_0x198 * fn_8040D0AC(localDir, m_owner->m_rotation.y);
 }
 
 Fn8040Vector3
 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Fn8040Vector3 &targetPos) {
-    Fn8040Vector3 curDir = fn_80079628(m_owner.get(), &m_localAimDir);
+    Fn8040Vector3 curDir = fn_80079628(m_owner.get(), m_localAimDir);
     Fn8040Vector3 desiredDir = fn_8040CD74(&targetPos, &m_owner->m_position);
     float dist = fn_8040CF50(desiredDir);
     fn_8040CE74(&desiredDir);
@@ -217,17 +217,12 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
             searchList->KeepFlags(0x800);
             searchList->KeepInCone(m_owner->m_position, forward, 0.7071f);
 
-            /* Matching workaround: taking the address of each Fn8040Vector3 temporary directly
-             * (MWCC extension) places the argument temporary below fn_80079628's return slot
-             * (sp+0x90/sp+0x9C and sp+0x78/sp+0x84). Binding each temporary to a const reference
-             * first swaps those two stack slots across 12 instructions in SearchTargets. Revisit
-             * if fn_80079628 is migrated to take const Fn8040Vector3 &. */
             Fn8040Vector3 leftPlane =
-                fn_80079628(m_owner.get(), &Fn8040Vector3(0.9397f, 0.0f, -0.34202f));
+                fn_80079628(m_owner.get(), Fn8040Vector3(0.9397f, 0.0f, -0.34202f));
             searchList->KeepInCone(m_owner->m_position, leftPlane, 0.0f);
 
             Fn8040Vector3 rightPlane =
-                fn_80079628(m_owner.get(), &Fn8040Vector3(-0.9397f, 0.0f, -0.34202f));
+                fn_80079628(m_owner.get(), Fn8040Vector3(-0.9397f, 0.0f, -0.34202f));
             searchList->KeepInCone(m_owner->m_position, rightPlane, 0.0f);
 
             searchList->KeepInRange(m_owner->m_position, m_owner->field_0x238->UnkSlot7());
@@ -290,7 +285,7 @@ Fn8040Vector3 PlayerTarget::UnkSlot9(const Fn8040Vector3 &vector) {
     rotated = fn_8040D118(vector, m_impl->m_aimRotation.x);
     rotated = fn_8040D0AC(rotated, m_impl->m_aimRotation.y);
     if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x40)) {
-        return fn_80079628(m_owner.get(), &rotated);
+        return fn_80079628(m_owner.get(), rotated);
     }
     return m_owner->field_0x198 * fn_8040D0AC(rotated, m_owner->m_rotation.y);
 }

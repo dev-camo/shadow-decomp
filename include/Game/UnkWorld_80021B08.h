@@ -122,9 +122,10 @@ fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
  * extents, the rotation and arg9 are passed by address; FallRoad builds all three as temporaries
  * in the call, after the weak pointer argument. The reference spelling is inferred: the bytes do
  * not distinguish pointers from references, and the reference form reproduces the constructor
- * (named-local pointer forms differ by 36 words). */
+ * (named-local pointer forms differ by 36 words). The position reference is also inferred.
+ * fn_801C8470 passes the result of GetPos() directly in cases 1 and 4. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 *position,
+fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
             const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
             int arg6, int arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
             const UnkRotation3 *arg10, int arg11);

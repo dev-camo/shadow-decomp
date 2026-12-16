@@ -87,10 +87,10 @@ void PickupObject::Update(float) {
         switch (m_state) {
         case 0:
             if (m_flags.Test(0)) {
-                target->fn_801DC980(new PickupCommand(
-                    m_player->field_0x260,
-                    m_player->m_position + fn_80079628(m_player.get(), &s_grabOffset), 0.4f,
-                    m_player->field_0xE8));
+                target->fn_801DC980(new PickupCommand(m_player->field_0x260,
+                                                      m_player->m_position +
+                                                          fn_80079628(m_player.get(), s_grabOffset),
+                                                      0.4f, m_player->field_0xE8));
                 m_player->field_0x240->fn_80305CA8(0x16);
                 m_state++;
             }
