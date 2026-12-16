@@ -7740,6 +7740,12 @@ rw/fn_804447B0.c:
 	.text       start:0x80444DF0 end:0x80444EF8
 	.sdata      start:0x805EE378 end:0x805EE380
 
+rw/fn_80446A04.c:
+	.text       start:0x80447044 end:0x80447BD8
+	.bss        start:0x805E1B30 end:0x805E1B58
+	.sdata      start:0x805EE380 end:0x805EE388
+	.sbss       start:0x805F1A50 end:0x805F1A58
+
 rw/fn_80447598.c:
 	.text       start:0x80447BD8 end:0x80448BFC
 	.rodata     start:0x8051C348 end:0x8051C390

@@ -14,12 +14,12 @@ typedef struct HAnimGlobals {
 } HAnimGlobals;
 CHECK_SIZEOF(HAnimGlobals, 0x8);
 
-HAnimGlobals lbl_805F1440;
+HAnimGlobals g_hAnimGlobals;
 RwFreeList lbl_805E1510;    /* the hierarchy free list */
 RwInt32 lbl_805EDD70 = 128; /* hierarchies per free list block */
 RwInt32 lbl_805EDD74 = 1;   /* free list blocks allocated up front */
 
-#define HANIMFRAME(frame) RWPLUGINOFFSET(RpHAnimFrameExtension, frame, lbl_805F1440.frameOffset)
+#define HANIMFRAME(frame) RWPLUGINOFFSET(RpHAnimFrameExtension, frame, g_hAnimGlobals.frameOffset)
 
 /* Finds the nodes of hierarchy that belong to frame and its descendants (an RwFrame callback) */
 RwFrame *fn_80446A04(RwFrame *frame, void *data) {
@@ -41,10 +41,10 @@ RwFrame *fn_80446A04(RwFrame *frame, void *data) {
 void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
     RtAnimInterpolatorInfo info;
 
-    lbl_805F1440.hierarchyFreeList =
+    g_hAnimGlobals.hierarchyFreeList =
         fn_8047FC04(sizeof(RpHAnimHierarchy), lbl_805EDD70, 4, lbl_805EDD74, &lbl_805E1510,
                     rwMEMHINTDUR_GLOBAL | rpID_HANIMPLUGIN);
-    if (lbl_805F1440.hierarchyFreeList == NULL) {
+    if (g_hAnimGlobals.hierarchyFreeList == NULL) {
         instance = NULL;
     }
 
@@ -67,9 +67,9 @@ void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* engine plugin destructor: destroys the hierarchy free list */
 void *fn_80446B90(void *instance, RwInt32 offset, RwInt32 size) {
-    if (lbl_805F1440.hierarchyFreeList != NULL) {
-        fn_8047FCDC(lbl_805F1440.hierarchyFreeList);
-        lbl_805F1440.hierarchyFreeList = NULL;
+    if (g_hAnimGlobals.hierarchyFreeList != NULL) {
+        fn_8047FCDC(g_hAnimGlobals.hierarchyFreeList);
+        g_hAnimGlobals.hierarchyFreeList = NULL;
     }
     return instance;
 }
@@ -213,7 +213,7 @@ RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwInt32 of
         if (fn_8047D868(stream, &maxInterpKeyFrameSize, sizeof(maxInterpKeyFrameSize)) == NULL) {
             return NULL;
         }
-        hierarchy = RwFreeListAlloc(lbl_805F1440.hierarchyFreeList, rwMEMHINT_HANIM);
+        hierarchy = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
         /* (sic) clears the hierarchy before the check for a failed allocation, as the original
          * does */
         memset(hierarchy, 0, sizeof(RpHAnimHierarchy));
@@ -280,16 +280,20 @@ RwBool fn_80447200(void) {
     if (fn_80485D78(0, rpID_HANIMPLUGIN, fn_80446AA8, fn_80446B90) < 0) {
         return FALSE;
     }
-    lbl_805F1440.frameOffset = fn_804878D4(sizeof(RpHAnimFrameExtension), rpID_HANIMPLUGIN,
-                                           fn_80446BE0, fn_80446BFC, fn_80446C94);
+    g_hAnimGlobals.frameOffset = fn_804878D4(sizeof(RpHAnimFrameExtension), rpID_HANIMPLUGIN,
+                                             fn_80446BE0, fn_80446BFC, fn_80446C94);
     streamOffset = fn_804836EC(rpID_HANIMPLUGIN, fn_80446F40, fn_80446D84, fn_8044719C);
-    return streamOffset >= 0 && lbl_805F1440.frameOffset >= 0;
+    return streamOffset >= 0 && g_hAnimGlobals.frameOffset >= 0;
 }
 
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
 RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                               RwInt32 flags, RwInt32 maxInterpKeyFrameSize) {
-    RpHAnimHierarchy *hierarchy = RwFreeListAlloc(lbl_805F1440.hierarchyFreeList, rwMEMHINT_HANIM);
+    /* Matching workaround: assigning the free-list result directly to hierarchy
+     * saves an extra register. The raw entry lets hierarchy reuse the keyframe
+     * size register. Revisit if the original free-list macro becomes available. */
+    void *entry = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
+    RpHAnimHierarchy *hierarchy = entry;
     RwInt32 i;
 
     hierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
@@ -334,7 +338,7 @@ RpHAnimHierarchy *fn_80447418(RpHAnimHierarchy *hierarchy) {
     hierarchy->pMatrixArray = NULL;
     hierarchy->pNodeInfo = NULL;
     fn_80477A8C(hierarchy->currentAnim);
-    RwFreeListFree(lbl_805F1440.hierarchyFreeList, hierarchy);
+    RwFreeListFree(g_hAnimGlobals.hierarchyFreeList, hierarchy);
     if (parentFrame != NULL) {
         HANIMFRAME(parentFrame)->hierarchy = NULL;
     }
