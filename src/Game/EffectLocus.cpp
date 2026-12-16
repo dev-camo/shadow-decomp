@@ -369,6 +369,34 @@ inline void EffectLocus::ExpireUnits(float deltaTime) {
     }
 }
 
+/* Matching workaround: this helper boundary is inferred. With the traversal written directly
+ * in Update, GC/2.7 saves the next unit in r30 instead of r29 in all three ExpireUnits loops.
+ * Revisit if the original command list interface is recovered. */
+inline void EffectLocus::UpdateCommands(float deltaTime) {
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
+    }
+}
+
 void EffectLocus::Update(float deltaTime) {
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
@@ -390,29 +418,7 @@ void EffectLocus::Update(float deltaTime) {
     fn_8042A5C0(fn_8042A5D0(), m_commandPool);
     fn_8042BD8C();
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
-        EffectCommandExec *next;
-        EffectCommandExec *command = m_commandHead;
-        while (command != 0) {
-            if (!command->Update(deltaTime)) {
-                if (command->m_prev != 0) {
-                    command->m_prev->m_next = command->m_next;
-                }
-                if (command->m_next != 0) {
-                    command->m_next->m_prev = command->m_prev;
-                }
-                if (command == m_commandHead) {
-                    m_commandHead = command->m_next;
-                }
-                if (command == m_commandTail) {
-                    m_commandTail = command->m_prev;
-                }
-                next = command->m_next;
-                delete command;
-                command = next;
-            } else {
-                command = command->m_next;
-            }
-        }
+        UpdateCommands(deltaTime);
     }
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) != 0) {
         m_flags &= ~ELEMENT_ACTIVE;

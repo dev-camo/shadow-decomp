@@ -3948,8 +3948,10 @@ config.libs = [
             Object(Matching, "Game/EffectGlobalParam.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectLensFlare.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectShimmer.cpp", cflags=cflags_effect),
-            # Update retains six register-word differences; the other seven bodies have
-            # identical instruction words.
+            # All eight bodies match before relocation. A source link places the 0x34-byte weak
+            # EffectLocusExecUnit::operator delete at .text+0x9E0 instead of +0x1440, shifting
+            # five functions. The linked .text, .data, extab and extabindex differ by 680, 28,
+            # 5 and 17 words respectively in each region. Normal links use the original object.
             Object(NonMatching, "Game/EffectLocus.cpp", cflags=cflags_effect),
             # Matching workaround: Render uses six independent literal-address pairs;
             # pooling introduces a shared base. Revisit when this file's original

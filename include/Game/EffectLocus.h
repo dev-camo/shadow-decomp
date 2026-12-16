@@ -47,6 +47,9 @@ class EffectLocus : public EffectElement {
     /* 0x164 */ EffectCommandExec *m_commandTail;
     /* 0x168 */ UnkEffectPool *m_commandPool;
     /* 0x16C */ UnkEffectPool *m_nodePool;
+
+  private:
+    inline void UpdateCommands(float deltaTime);
 };
 CHECK_SIZEOF(EffectLocus, 0x170);
 
