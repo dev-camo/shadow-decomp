@@ -1,23 +1,12 @@
 /* Rumble and OS sound-mode option helpers (placeholder file name; original TU name unknown).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  */
+#include "Game/fn_80305AD8.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80177F38.h"
 #include <dolphin/os.h>
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-struct UnkRumbleOption_80305AD8 {
-    /* 0x0 */ u8 enabled;
-    /* 0x1 */ u8 field_0x1;
-    /* 0x2 */ u8 field_0x2;
-};
-CHECK_SIZEOF(UnkRumbleOption_80305AD8, 0x3);
-
-struct UnkSoundModeOption_80305B34 {
-    /* 0x0 */ s32 mode; /* 0 = stereo, 1 = mono (inferred from OSGetSoundMode/OSSetSoundMode) */
-};
-CHECK_SIZEOF(UnkSoundModeOption_80305B34, 0x4);
 
 extern "C" {
 /* When mode differs from self->mode, stores mode in self->mode, passes OS_SOUND_MODE_MONO to

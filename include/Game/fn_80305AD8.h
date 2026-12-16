@@ -1,0 +1,34 @@
+#ifndef GAME_FN_80305AD8_H
+#define GAME_FN_80305AD8_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* The rumble option at 0x7C of lbl_8057D6A0 (placeholder name after its initializer; the original
+ * type is unknown). */
+struct UnkRumbleOption_80305AD8 {
+    /* 0x0 */ u8 enabled;
+    /* AdvReal::MemoryCheck::Phase sets it to 1 when fn_802E4784 returns true at the end of its
+     * check, otherwise to 0 (meaning unknown). */
+    /* 0x1 */ u8 field_0x1;
+    /* 0x2 */ u8 field_0x2;
+};
+CHECK_SIZEOF(UnkRumbleOption_80305AD8, 0x3);
+
+/* The sound mode option at 0x78 of lbl_8057D6A0 (placeholder name after its initializer; the
+ * original type is unknown). */
+struct UnkSoundModeOption_80305B34 {
+    /* 0 = stereo, 1 = mono (inferred from OSGetSoundMode and OSSetSoundMode); other units also
+     * test for 2. */
+    /* 0x0 */ s32 mode;
+};
+CHECK_SIZEOF(UnkSoundModeOption_80305B34, 0x4);
+
+extern "C" {
+void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode);
+void fn_80305B34(UnkSoundModeOption_80305B34 *self);
+void fn_80305AF0(UnkRumbleOption_80305AD8 *self, u8 enabled);
+void fn_80305AD8(UnkRumbleOption_80305AD8 *self);
+}
+
+#endif

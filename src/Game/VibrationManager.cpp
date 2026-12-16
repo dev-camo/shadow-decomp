@@ -88,7 +88,7 @@ boost::shared_ptr<ManagerUnit> &Manager::GetUnit(int index) {
 }
 
 bool Manager::IsValidPad(int pad) {
-    if (lbl_8057D6A0.field_0x7C) {
+    if (lbl_8057D6A0.field_0x7C.enabled) {
         if (pad == -2) {
             return true;
         }

@@ -626,7 +626,7 @@ void fn_801D7544(int volume) {
 
 void fn_801D7500(void) {
     int volume = -100;
-    if (lbl_8057D6A0.field_0x78 == 1) {
+    if (lbl_8057D6A0.field_0x78.mode == 1) {
         volume = -150;
     }
     if (s_bgm[0]) {
@@ -666,7 +666,7 @@ void TObjBGM::fn_801D7394() {
     field_0x2C = 0;
     field_0x30 = 0;
     field_0x40 = 0;
-    if (lbl_8057D6A0.field_0x78 == 1) {
+    if (lbl_8057D6A0.field_0x78.mode == 1) {
         field_0x34 = -150;
         field_0x38 = -150;
     } else {

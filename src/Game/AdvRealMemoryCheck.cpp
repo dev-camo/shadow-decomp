@@ -77,9 +77,9 @@ bool Phase::phaseImpl::UnkSlot1() {
             m_check->fn_802E3E7C();
             if (m_check->fn_802E3E34()) {
                 if (fn_802E4784()) {
-                    lbl_8057D6A0.field_0x7D = 1;
+                    lbl_8057D6A0.field_0x7C.field_0x1 = 1;
                 } else {
-                    lbl_8057D6A0.field_0x7D = 0;
+                    lbl_8057D6A0.field_0x7C.field_0x1 = 0;
                 }
                 m_state = 1;
                 fn_80173878(1.0f, 1, 1);

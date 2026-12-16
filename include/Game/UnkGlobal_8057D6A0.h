@@ -1,6 +1,7 @@
 #ifndef GAME_UNKGLOBAL_8057D6A0_H
 #define GAME_UNKGLOBAL_8057D6A0_H
 
+#include "Game/fn_80305AD8.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -274,14 +275,10 @@ struct UnkGlobal_8057D6A0 {
      * (OS_SOUND_MODE_MONO) and 0 otherwise. fn_80305B88 stores its argument here and calls
      * OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/TObjBGM.cpp
      * take -150 as their target volume when it is 1, otherwise -100. */
-    /* 0x78 */ s32 field_0x78;
-    /* UnkObject_800BB74C::fn_801E51E4 copies it to the byte at 0x24 of an object that it clears
-     * (meaning unknown). */
-    /* 0x7C */ u8 field_0x7C;
-    /* AdvReal::MemoryCheck::Phase sets it to 1 when fn_802E4784 returns true at the end of its
-     * check, otherwise to 0 (meaning unknown). */
-    /* 0x7D */ u8 field_0x7D;
-    /* 0x7E */ u8 field_0x7E;
+    /* 0x78 */ UnkSoundModeOption_80305B34 field_0x78;
+    /* fn_80305AD8 initializes it and fn_80305AF0 sets enabled; UnkObject_800BB74C::fn_801E51E4
+     * copies enabled to the byte at 0x24 of an object that it clears. */
+    /* 0x7C */ UnkRumbleOption_80305AD8 field_0x7C;
     /* AdvReal::Logo::Phase's UnkSlot1 lets button set 0 on pad 4 skip the logo only while it is 0;
      * the logo's phaseImpl clears it when it is destroyed (meaning unknown). */
     /* 0x7F */ u8 field_0x7F;
