@@ -96,7 +96,7 @@ void MessageTask::Update(float dt) {
             return;
         }
 
-        UnkMessageRequest_801FAF00 *request = manager->field_0x0.begin();
+        std::vector<UnkMessageRequest_801FAF00>::iterator request = manager->field_0x0.begin();
 
         if (request != manager->field_0x0.end()) {
             UnkMessageEntry_80049BC0 *entry =
@@ -280,7 +280,7 @@ bool fn_801FAAC8(UnkManager_80109D64 *manager, int id) {
         return false;
     }
 
-    for (UnkMessageRequest_801FAF00 *request = manager->field_0x0.begin();
+    for (std::vector<UnkMessageRequest_801FAF00>::iterator request = manager->field_0x0.begin();
          request != manager->field_0x0.end(); request++) {
         if (id == request->field_0x0 * 1000 + request->field_0x4 * 100) {
             return false;

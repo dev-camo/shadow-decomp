@@ -347,7 +347,8 @@ StonePole::~StonePole() {
 
 bool StonePole::IsStoneRemovalQueued(u32 index) {
     if (!m_removalQueue.empty()) {
-        for (u32 *it = m_removalQueue.begin(); it != m_removalQueue.end(); ++it) {
+        for (std::vector<u32>::iterator it = m_removalQueue.begin(); it != m_removalQueue.end();
+             ++it) {
             if (*it == index) {
                 return true;
             }
@@ -518,7 +519,8 @@ void StonePole::CreateStones() {
 
 void StonePole::RemoveQueuedStones() {
     if (!m_removalQueue.empty()) {
-        for (u32 *it = m_removalQueue.begin(); it != m_removalQueue.end(); ++it) {
+        for (std::vector<u32>::iterator it = m_removalQueue.begin(); it != m_removalQueue.end();
+             ++it) {
             RemoveStone(*it);
         }
         m_removalQueue.clear();
