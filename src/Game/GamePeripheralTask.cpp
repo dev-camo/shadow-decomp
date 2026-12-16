@@ -11,6 +11,7 @@
 
 using Sonicteam::System::Peripheral::IKeyboardManagerImp;
 using Sonicteam::System::Peripheral::IManagerImp;
+using Sonicteam::System::Peripheral::IMouseManagerImp;
 using Sonicteam::System::Peripheral::Pad2MouseImplementor;
 using Sonicteam::System::Peripheral::Pad2Keyboard::Implementor;
 
@@ -54,14 +55,14 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
 
     {
         std::auto_ptr<PJSPeripheral::ManagerImpGc> manager(new PJSPeripheral::ManagerImpGc);
-        fn_8040D8DC(fn_80009208(), manager);
+        fn_8040D8DC(fn_80009208(), std::auto_ptr<IManagerImp>(manager));
         for (unsigned int pad = 0; pad < 2; pad++) {
             object->field_0x20[pad] = fn_8040DB6C(fn_80009208()->m_entries, pad);
         }
     }
     {
         std::auto_ptr<Pad2MouseImplementor> mouse(new Pad2MouseImplementor(3));
-        fn_8034A1D4()->fn_8040D640(mouse, 0);
+        fn_8034A1D4()->fn_8040D640(std::auto_ptr<IMouseManagerImp>(mouse), 0);
         fn_8034A1D4()->fn_8040D708(0)->fn_8040D850(1.5f);
     }
     {
@@ -70,7 +71,7 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
         fn_8040E330(&keyboard->m_keys[5], 0x48);
         fn_8040E330(&keyboard->m_keys[13], 0x3B);
         std::auto_ptr<Implementor> keyboardOwner(keyboard);
-        fn_8040D3F0(fn_80177D1C(), keyboardOwner);
+        fn_8040D3F0(fn_80177D1C(), std::auto_ptr<IKeyboardManagerImp>(keyboardOwner));
     }
 }
 
