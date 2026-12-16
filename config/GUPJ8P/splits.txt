@@ -1918,6 +1918,14 @@ Game/ChaoHolder.cpp:
 	.sbss       start:0x805EF470 end:0x805EF498
 	.sdata2     start:0x805F4788 end:0x805F47E0
 
+Game/CircusBall.cpp:
+	.text       start:0x8012FA1C end:0x80130B28
+	.rodata     start:0x804BEFA8 end:0x804BF128
+	.data       start:0x80528D10 end:0x80528E48
+	.sdata      start:0x805E64E0 end:0x805E6510
+	.sbss       start:0x805EF498 end:0x805EF4A8
+	.sdata2     start:0x805F47E0 end:0x805F4828
+
 Game/Coaster.cpp:
 	.text       start:0x80131668 end:0x801345B0
 	.ctors      start:0x804AA398 end:0x804AA39C
@@ -3917,6 +3925,15 @@ Game/MagmaGuard.cpp:
 	.sdata      start:0x805EA1C0 end:0x805EA1E8
 	.sbss       start:0x805F0458 end:0x805F0470
 	.sdata2     start:0x805F7648 end:0x805F7678
+
+Game/PopFooting.cpp:
+	.text       start:0x8022BFB8 end:0x8022C7CC
+	.ctors      start:0x804AA4E4 end:0x804AA4E8
+	.rodata     start:0x804F2758 end:0x804F27B8
+	.data       start:0x80547188 end:0x80547290
+	.sdata      start:0x805EA1E8 end:0x805EA208
+	.sbss       start:0x805F0470 end:0x805F0478
+	.sdata2     start:0x805F7678 end:0x805F76A0
 
 Game/SecurityLaser.cpp:
 	.text       start:0x8022C7CC end:0x8022DD28
