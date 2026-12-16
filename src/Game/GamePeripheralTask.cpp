@@ -36,13 +36,6 @@ UnkObject_80051734::UnkObject_80051734() {
     field_0x118 = false;
     field_0x11C[0] = 0;
     field_0x11C[1] = 1;
-    //! @bug The entry pointers are left unset, but fn_8034997C reads them before fn_80349F28
-    //! installs the managers; the original relies on the object's zero-filled static storage.
-#ifndef SHADOW_MATCHING
-    for (int pad = 0; pad < 2; pad++) {
-        field_0x20[pad] = NULL;
-    }
-#endif
 }
 
 UnkObject_80051734::~UnkObject_80051734() {
