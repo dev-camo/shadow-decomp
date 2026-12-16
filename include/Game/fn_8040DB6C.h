@@ -9,7 +9,12 @@
  * the floats; of the readers, the camera mode's update at USA (GUPE8P) 0x80008E2C tests bits of
  * the first word and reads the four floats, which it uses as two pairs of signed amounts, and the
  * PAL (GUPP8P) 50/60 Hz selection screen ORs the word at 0x08 of the elements whose word at 0x28
- * is 0. The bytes at 0x18 and 0x24 are not mapped. What the state holds is not established.
+ * is 0. The singleton of fn_80051734 (Game/UnkObject_80051734.h) holds six of these states, which
+ * the camera modes and vehicles read. 0x18 and 0x24 hold two signed halfwords each: fn_8040DD24
+ * clears them with halfword stores, and the input update (USA 0x80349D40) compares their absolute
+ * values. They are arrays because the whole-state copies move each pair as one word, which an
+ * array gives and separate members or a pair struct do not. What the state holds is not
+ * established.
  * The floats are two 8-byte pairs: a whole-state copy (UnkProgressiveSel_80332E7C::ReadInput and
  * the copy at USA 0x803499C4) moves each pair as two words, which a plain pair struct gives and
  * four separate float members do not. */
@@ -33,11 +38,13 @@ typedef struct Fn8040DD24State {
     /* 0x08 */ unsigned int field_0x8;
     /* 0x0C */ unsigned int field_0xC;
     /* 0x10 */ Fn8040DD24Pair field_0x10;
-    /* 0x18 */ char field_0x18[0x4];
+    /* 0x18 */ short field_0x18[2];
     /* 0x1C */ Fn8040DD24Pair field_0x1C;
-    /* 0x24 */ char field_0x24[0x4];
+    /* 0x24 */ short field_0x24[2];
 } Fn8040DD24State;
 CHECK_SIZEOF(Fn8040DD24State, 0x28);
+CHECK_OFFSETOF(Fn8040DD24State, field_0x1C, 0x1C);
+CHECK_OFFSETOF(Fn8040DD24State, field_0x24, 0x24);
 
 /* One 44-byte element of the array that fn_8040DB6C indexes (placeholder name): the state and
  * a word that the element's constructor (0x8040DCB0) sets to 1 after fn_8040DD24 has set up the

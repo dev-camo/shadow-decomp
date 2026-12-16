@@ -45,8 +45,8 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
 
     if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8) {
-        float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10;
-        float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x14;
+        float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
+        float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
         Fn8040Vector3 move(moveX, 0.0f, moveZ);
         RwCamera *camera = fn_8000DCC0()->field_0x0;
 
@@ -61,21 +61,21 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         end.x += move.x * field_0xB8;
     }
 
-    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C;
-    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x20;
+    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
+    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
 
     field_0xAC.y += DegreesToRadians(turnY);
     field_0xAC.x += DegreesToRadians(turnX);
 
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x10) == 0x10) {
-        const UnkElement_8040DD24 &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10) == 0x10) {
+        const Fn8040DD24State &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
 
-        field_0xBC += 2.0f * element.field_0x14;
+        field_0xBC += 2.0f * element.field_0x10.y;
     }
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x0 & 0x8) == 0x8) {
-        const UnkElement_8040DD24 &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
+    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x8) == 0x8) {
+        const Fn8040DD24State &element = UnkObjectSingleton_80051734::Instance()->field_0x28[0];
 
-        end.y += -10.0f * element.field_0x14;
+        end.y += -10.0f * element.field_0x10.y;
     }
 
     Fn8040Vector3 offset(0.0f, 0.0f, field_0xBC);
