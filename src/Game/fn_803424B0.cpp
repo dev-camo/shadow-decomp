@@ -83,7 +83,8 @@ void UnkStaffRollFont_80342E00::fn_80342CDC() {
 }
 
 /* The text of a line may contain escapes: "%%" draws '%', "%C" followed by three digit pairs sets
- * the colour (see ReadHexPair) and "%S" followed by a sign and a digit sets the scale. */
+ * the colour (see ReadHexPair) and "%S" followed by a sign and a digit sets the scale. "%C" skips
+ * seven bytes after the letter, one more than the digits, so the text must hold all seven. */
 void UnkStaffRollFont_80342E00::fn_80342B94(const UnkStaffRollLine_80341CD4 *line) {
     m_scale = m_baseScale;
     int x = line->x + m_x;
@@ -110,9 +111,13 @@ void UnkStaffRollFont_80342E00::fn_80342B94(const UnkStaffRollLine_80341CD4 *lin
     }
 }
 
-void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, char c) {
-    const UnkStaffRollGlyph_80341CD4 *glyph = GetGlyph(this, c);
+void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, u8 c) {
+    /* The caller passes the byte as loaded; the lookup sign-extends it, so bytes 0x80 to 0xFF
+     * become large values that fail the range test and draw nothing. */
+    const UnkStaffRollGlyph_80341CD4 *glyph = GetGlyph(this, static_cast<s8>(c));
     if (glyph != NULL) {
+        int width = glyph->width * m_scale;
+        int right = *x + width;
         int height = glyph->height * m_scale;
         float left = glyph->x * m_texelU;
         float top = glyph->y * m_texelV;
@@ -122,8 +127,6 @@ void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, char c) {
         m_vertices[0].y = y - height;
         m_vertices[0].u = left;
         m_vertices[0].v = top;
-        int width = glyph->width * m_scale;
-        int right = *x + width;
         m_vertices[1].x = *x;
         m_vertices[1].y = y;
         m_vertices[1].u = left;

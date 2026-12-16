@@ -24,8 +24,9 @@ static s32 s_moviePositions[5][2] = {
 
 /* Route 4 plays movie 6 first, then movies 0 to 7 in order (7 repeating) each time the page
  * layout changes. The other routes share the pages between the movies the player has seen (see
- * fn_80342E90). Requires roll->data with at least one page. Starts the first movie; a failed
- * start is retried by fn_80343568. */
+ * fn_80342E90). Requires roll->data with at least one page. Starts the first movie without
+ * checking the result. A failed first start is not retried: fn_80343568 starts a movie only once
+ * the roll passes the current movie's last page, and then starts the next one. */
 UnkStaffRollMovies_803437D8::UnkStaffRollMovies_803437D8(const UnkStaffRollState_80342244 *roll) {
     u32 i;
     u32 next;
@@ -105,7 +106,8 @@ void UnkStaffRollMovies_803437D8::fn_8034369C(const UnkStaffRollState_80342244 *
 }
 
 /* Starts the next movie once the roll passes the current movie's last page (first finishing the
- * one still playing; a failed start is retried on the next update), wrapping to the head. During a
+ * one still playing; a failed start of the next movie is retried on the next update), wrapping to
+ * the head. During a
  * movie's first page fade-in and its last page fade-out, m_alpha follows 1 - the text's alpha. */
 void UnkStaffRollMovies_803437D8::fn_80343568(const UnkStaffRollState_80342244 *roll) {
     if (m_current != NULL) {
@@ -295,7 +297,8 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
     movie->next = NULL;
     total += s_movieLengths[7];
 
-    /* Each movie but the last gets at least one page; the last one keeps the remaining pages. */
+    /* Each movie but the last gets at least one page; the last one keeps the remaining pages,
+     * and its lastPage stays pageCount, one past the final page index. */
     float pageTime = total / roll->data->pageCount;
     s32 page = 0;
     movie = m_head;
