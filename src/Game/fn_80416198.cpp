@@ -2865,10 +2865,12 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
 void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
                  MotionTrackNode *firstTrack) {
     if (node->values[3] & 0x8000) {
-        char name[32];
+        char name[sizeof(node->name)];
         strcpy(name, node->name);
-        /* The original requires this marker in flagged node names. */
-        strstr(name, "_l")[1] = 'r';
+        /* Flagged names must be terminated and contain "_l". Replace only the first marker
+         * so the rest of the node name survives the lookup. */
+        char *marker = strstr(name, "_l");
+        marker[1] = 'r';
         unsigned int id = fn_80410684(name);
         MotionTrackNode *mirrorTrack = firstTrack;
         PackNode *mirror = fn_8041C5A8(root, &mirrorTrack, id);
