@@ -139,7 +139,7 @@ bool PathImpl::fn_800ACB90() {
         if (fn_80017E2C(&m_path)) {
             return false;
         }
-        std::list<SonicteamUSA::System::JointPathData> *joints =
+        SonicteamUSA::System::UnkJointPathList_80019910 *joints =
             fn_80016BB4(&m_path, s_jointSearchDist, 1, 0);
         if (joints != 0) {
             SonicteamUSA::System::JointPathData *chosen = fn_800AC47C(joints, true);
