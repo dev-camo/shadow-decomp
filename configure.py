@@ -1422,14 +1422,20 @@ config.libs = [
             # refers: the two boost::shared_ptr constructors from a weak_ptr that only those copies
             # call, ten destructor records in .bss, the type information of std::exception,
             # boost::bad_weak_ptr and sp_counted_base with their names and type record, and two
-            # .sdata2 literals of the excluded copies), 42 of the 43 functions have identical
-            # instructions and relocation targets and the function order is the original's; .rodata,
-            # .data, .bss, .sdata, .sbss and .sdata2 have the original's bytes and relocations, with
-            # relocation targets compared by symbol, up to the original's 4 bytes of trailing
-            # alignment padding in .rodata, .data, .bss and .sbss. fn_8029E488 (0x8029E488) differs
-            # in 10 words: this build keeps the turn speed in f29 and the yaw in f31, where the
-            # original has them the other way round. The same holds in Japan (GUPJ8P) and PAL
-            # (GUPP8P).
+            # .sdata2 literals of the excluded copies), the function order is the original's, every
+            # function but fn_8029E488 has the original's instructions, and .rodata, .data, .sdata
+            # and .sdata2 have the original's bytes and relocations, with relocation targets
+            # compared by symbol. Three differences remain. fn_8029E488 (0x8029E488) differs in 10
+            # words: this build keeps the turn speed in f29 and the yaw in f31, where the original
+            # has them the other way round. In the original, the guard and instance of
+            # MissileAttack's Instance come before Jump's in .sbss, and MissileAttack's destructor
+            # record comes before Jump's in .bss, in class order; this build defines Jump's Instance
+            # first and places them the other way round, which also moves the four references in
+            # MissileAttack's Instance. Defining the Instance functions with their classes gives the
+            # class order but moves them in .text, or inlines them when they are defined in the
+            # class. The last symbols of .data, .bss and .sbss are 4 bytes shorter than the
+            # original's sizes, which include trailing alignment padding. The same holds in Japan
+            # (GUPJ8P) and PAL (GUPP8P).
             Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
