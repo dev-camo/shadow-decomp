@@ -577,7 +577,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     }
 
     /* Stop the rumble, the sound and whatever movie or event is playing. */
-    fn_8034B390(fn_80177F38());
+    fn_80177F38()->StopAll();
     PADControlAllMotors(s_stopAllMotors);
     if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
         const char *name = fn_801D51CC(SoundManagerSingleton::Instance());
@@ -714,7 +714,7 @@ void fn_8032BB78(bool deferReset) {
                 VISetNextFrameBuffer(VIGetNextFrameBuffer());
                 VIFlush();
                 VIWaitForRetrace();
-                fn_8034B390(fn_80177F38());
+                fn_80177F38()->StopAll();
                 PADControlAllMotors(s_stopAllMotors);
                 if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
                     fn_801D515C(SoundManagerSingleton::Instance());

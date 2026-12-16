@@ -5674,6 +5674,20 @@ Game/GamePeripheralTask.cpp:
 	.sbss       start:0x805F1E50 end:0x805F1E58
 	.sdata2     start:0x805FB3C8 end:0x805FB3E0
 
+Game/VibrationManager.cpp:
+	.text       start:0x8034B220 end:0x8034D510
+	.rodata     start:0x805127F8 end:0x80512B48
+	.data       start:0x80560270 end:0x80560320
+	.sdata      start:0x805EE988 end:0x805EE9E0
+	.sbss       start:0x805F1E58 end:0x805F1E68
+	.sdata2     start:0x805FB3E0 end:0x805FB3F0
+
+Game/VibrationManagerUnit.cpp:
+	.text       start:0x8034D510 end:0x8034E8F8
+	.rodata     start:0x80512B48 end:0x80512B68
+	.sbss       start:0x805F1E68 end:0x805F1E78
+	.sdata2     start:0x805FB3F0 end:0x805FB400
+
 Game/StageActionResult2PAction.cpp:
 	.text       start:0x80351678 end:0x803529E4
 	.rodata     start:0x80512FA0 end:0x805130C8

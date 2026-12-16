@@ -3241,6 +3241,19 @@ config.libs = [
             # and its conversion from auto_ptr<Pad2MouseImplementor> are emitted in the opposite
             # order.
             Object(NonMatching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
+            # Vibration::Manager and ManagerTask, then ManagerUnit and its request list: two units,
+            # since each ends with its own run of template copies and every data section divides
+            # at the same point. The file names are inferred from the classes.
+            # 105 of the 106 function bodies match; Manager::Stop sets up r30 one instruction
+            # later (two words). 17 functions are emitted in a different order: the
+            # RequestHandle templates come after fn_8034AF24, their first user here, where the
+            # original places them before it, and vector::at comes before the
+            # sp_counted_base_impl dispose functions instead of after them.
+            Object(NonMatching, "Game/VibrationManager.cpp", cflags=cflags_game_cpp),
+            # 74 of the 77 functions match. Where UnkUnitData_8034D030::Update clears m_active,
+            # the original calls two small accessors out of line (fn_8034CB9C and fn_8034CBA4,
+            # 20 bytes together) that ours inlines, and assigns r28-r31 differently.
+            Object(NonMatching, "Game/VibrationManagerUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),
