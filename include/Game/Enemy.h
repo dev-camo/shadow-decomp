@@ -130,6 +130,12 @@ inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
 inline Fn8040Vector3 *fn_80181F0C(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x9C;
 }
+/* Returns the second float that the word at 0x60 of the m_charInfo object points to (USA
+ * (GUPE8P) 0x8018F860, behaviour from its body). */
+float fn_8018F860(Enemy *enemy);
+/* Returns the matrix that fn_800193B8 builds from rotation and order (USA 0x8018F870, behaviour
+ * from its body). */
+Fn8040Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order);
 float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */
 Fn8040Vector3 *fn_80198BD8(Enemy *enemy);

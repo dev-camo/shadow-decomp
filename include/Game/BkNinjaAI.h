@@ -1,0 +1,42 @@
+#ifndef GAME_BKNINJAAI_H
+#define GAME_BKNINJAAI_H
+
+#include "Game/EnemyBaseAI.h"
+#include "layout_check.h"
+
+namespace BkNinja {
+
+class BkNinja;
+
+/* BkNinja::BkNinjaAI (class name from RTTI). Replaces EnemyBaseAI slots 0x38, 0x3C and 0x48 and
+ * the destructor. */
+class BkNinjaAI : public EnemyBaseAI {
+  public:
+    virtual ~BkNinjaAI();
+    virtual void fn_8019D4D8();
+    virtual void fn_8019D428();
+    virtual void fn_8019D1C8();
+
+  protected:
+    /* Requires the enemy to be bound already, like BkWormAI's: the composite constructs its enemy
+     * part first and then this part in base mode. */
+    BkNinjaAI();
+
+  public:
+    // The constructor stores a dynamic_cast to BkNinja here.
+    /* 0x74 */ BkNinja *field_0x74;
+    // The shots fired in the current GunAttack: its Enter clears it, its Update counts each shot
+    // and moves on to MoveDisappear when it reaches the set data's shoot count.
+    /* 0x78 */ int field_0x78;
+
+  private:
+    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
+    // (see BkWormAI).
+    BkNinjaAI(const BkNinjaAI &);
+    BkNinjaAI &operator=(const BkNinjaAI &);
+};
+CHECK_SIZEOF(BkNinjaAI, 0x80);
+
+} // namespace BkNinja
+
+#endif
