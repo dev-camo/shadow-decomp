@@ -6,6 +6,12 @@
 #include <vector>
 #include "layout_check.h"
 
+namespace Chao {
+namespace CSD {
+class CProject;
+}
+} // namespace Chao
+
 /* An element of UnkObject_802B585C's vector (placeholder name after its destroy copy at
  * USA 0x801E7064): the vector's clear (USA 0x801E7004) steps by 0x10 bytes and destroys each
  * element with the string's destructor at offset 0. */
@@ -20,6 +26,13 @@ class UnkObject_802B585C {
   public:
     UnkObject_802B585C();
     void fn_802B57FC();
+    /* Returns the CSD project registered under name. When there is none, it creates a CProject,
+     * loads it and its texture list from files derived from name and registers it; returns null
+     * when that fails (behaviour inferred from its calls). */
+    Chao::CSD::CProject *fn_802B5504(const char *name);
+    /* Returns whether project is still registered: whether an element of field_0x0 holds it in
+     * its word at 0xC. */
+    bool fn_802B5434(Chao::CSD::CProject *project);
 
     /* 0x0 */ std::vector<UnkEntry_801E7064> field_0x0;
 };

@@ -15,6 +15,14 @@ class UnkObject_802BF214 {
      * language at 0x58 of lbl_8057D6A0 changes. */
     int fn_802BEF78();
     int fn_802BEFB4();
+    /* Sets the colour of the message object at 0x58 of field_0x0's object from entry colour of
+     * lbl_805579E0 with alpha (in 0 to 1); returns 0 when there is no such object, otherwise 1
+     * (behaviour inferred; colour is unchecked). */
+    int fn_802BEC5C(float alpha, int colour);
+    /* Draws text id at (x, y) through field_0x0's object (fn_80049BC0, with arg2 passed through
+     * and 2 or 1 stored at its 0x70 by arg5); returns 0 when there is no object, otherwise 1
+     * (behaviour inferred). */
+    int fn_802BEEC8(int id, int arg2, float x, float y, bool arg5);
 
     /* 0x0 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x0;
     /* 0x8 */ u8 field_0x8[0xC - 0x8];
