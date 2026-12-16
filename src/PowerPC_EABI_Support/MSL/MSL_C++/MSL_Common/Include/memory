@@ -212,6 +212,13 @@ template <class T1, class T2> class __compressed_pair : public __compressed_pair
 
 /* The vector of objects exchanges its capacity pairs through this, the pair's swap and its base's
  * (0x80224E1C, 0x80224E3C and 0x80224E5C in the USA release). */
+/* Matching workaround: declare swap before its inline definition. Marking the first
+ * declaration inline gives the retained copy local linkage. Omitting inline from the
+ * definition moves it after reserve's other helpers. Revisit if the library's original
+ * declarations are recovered. */
+template <class T1, class T2>
+void swap(__compressed_pair<T1, T2> &x, __compressed_pair<T1, T2> &y);
+
 template <class T1, class T2>
 inline void swap(__compressed_pair<T1, T2> &x, __compressed_pair<T1, T2> &y) {
     x.swap(y);
