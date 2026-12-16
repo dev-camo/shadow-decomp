@@ -10,18 +10,6 @@
 namespace Effect {
 namespace System {
 
-EffCmdTopColorExec::~EffCmdTopColorExec() {}
-
-EffCmdTopAlphaExec::~EffCmdTopAlphaExec() {}
-
-EffCmdLastColorExec::~EffCmdLastColorExec() {}
-
-EffCmdLastAlphaExec::~EffCmdLastAlphaExec() {}
-
-EffCmdLengthExec::~EffCmdLengthExec() {}
-
-EffCmdWidthExec::~EffCmdWidthExec() {}
-
 EffectRayExecUnit::EffectRayExecUnit(const UnkEffectElementData6 *definition,
                                      UnkEffectPool *commandPool)
     : m_flags(0), m_elapsed(0.0f), m_length(definition->field_0x3C),
@@ -314,11 +302,15 @@ void EffectRay::fn_804293B4() {
     }
 }
 
+/* Matching workaround: the shape pointer precedes the quantity, and angleRange and
+ * extent precede their cases. Declaring them at first use changes register allocation
+ * across the shape switch. Revisit if the original emitter helpers are recovered. */
 void EffectRay::fn_80428DFC(float deltaTime) {
-    int quantity = 0;
-    float generated = m_genQuantity * deltaTime;
+    const UnkEffectParticleShape *shape;
     const UnkEffectElementData6 *definition =
         static_cast<const UnkEffectElementData6 *>(m_definition);
+    int quantity = 0;
+    float generated = m_genQuantity * deltaTime;
     if (generated < 1.0f) {
         if (fn_8042A5D0()->Random() < generated) {
             quantity = 1;
@@ -347,9 +339,11 @@ void EffectRay::fn_80428DFC(float deltaTime) {
         } else {
             m_head = m_tail = ray;
         }
+        float angleRange;
         float speed = definition->field_0x34 * fn_8042A5D0()->Random() + definition->field_0x30;
-        const UnkEffectParticleShape *shape = definition->emitter.shape;
-        /* As in the original spawning path, the shape pointer is required here. */
+        shape = definition->emitter.shape;
+        float extent;
+        /* The spawning path requires a shape, including for the default case. */
         switch (shape->type) {
         default: {
             ray->m_position = m_previousTranslation;
@@ -367,7 +361,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
         case 0: {
             const UnkEffectParticleShape0 *data =
                 static_cast<const UnkEffectParticleShape0 *>(shape);
-            float angleRange = data->angle;
+            angleRange = data->angle;
             float angle;
             if ((m_definitionFlags & 0x40) != 0 && quantity > 1) {
                 if (angleRange > 360.0f - 0.0001f) {
@@ -405,9 +399,11 @@ void EffectRay::fn_80428DFC(float deltaTime) {
         case 1: {
             const UnkEffectParticleShape1 *data =
                 static_cast<const UnkEffectParticleShape1 *>(shape);
-            float angleRange = data->angle;
-            float angle = angleRange * fn_8042A5D0()->Random() - data->angle;
-            float radius = 0.0f;
+            float radius;
+            float spread;
+            float range = data->angle;
+            float angle = range * fn_8042A5D0()->Random() - data->angle;
+            radius = 0.0f;
             if (data->radius > 0.0001f) {
                 if ((m_definitionFlags & 0x80) != 0) {
                     radius = data->radius;
@@ -415,7 +411,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
                     radius = data->radius * fn_8042A5D0()->Random();
                 }
             }
-            float spread = data->spread * fn_8042A5D0()->Random();
+            spread = data->spread * fn_8042A5D0()->Random();
             float spreadSine = std::sin(spread);
             float spreadCosine = std::cos(spread);
             float x = spreadSine * std::sin(angle);
@@ -432,12 +428,12 @@ void EffectRay::fn_80428DFC(float deltaTime) {
         case 2: {
             const UnkEffectParticleShape2 *data =
                 static_cast<const UnkEffectParticleShape2 *>(shape);
-            float width = data->width;
-            ray->m_position.x = width * fn_8042A5D0()->Random() - width * 0.5f;
-            float height = data->height;
-            ray->m_position.y = height * fn_8042A5D0()->Random() - height * 0.5f;
-            float depth = data->depth;
-            ray->m_position.z = depth * fn_8042A5D0()->Random() - depth * 0.5f;
+            extent = data->width;
+            ray->m_position.x = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            extent = data->height;
+            ray->m_position.y = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            extent = data->depth;
+            ray->m_position.z = extent * fn_8042A5D0()->Random() - extent * 0.5f;
             ray->m_velocity.Set(0.0f, speed, 0.0f);
             break;
         }
@@ -465,6 +461,13 @@ void EffectRay::fn_80428B20(float deltaTime) {
             }
         }
     }
+
+    /* Matching workaround: declaring the command cursors and the movement cursor
+     * together keeps the original registers across the three passes. Revisit if
+     * the command traversal is recovered as a shared helper. */
+    EffectCommandExec *nextCommand;
+    EffectCommandExec *command;
+    EffectRayExecUnit *moving;
     EffectRayExecUnit *commandRay = m_head;
     fn_8042A5C0(fn_8042A5D0(), m_commandPool);
     for (; commandRay != 0; commandRay = commandRay->m_next) {
@@ -475,7 +478,7 @@ void EffectRay::fn_80428B20(float deltaTime) {
         if ((commandRay->m_flags & COMMAND_STOP_REQUESTED) != 0) {
             continue;
         }
-        EffectCommandExec *command = commandRay->m_commandHead;
+        command = commandRay->m_commandHead;
         while (command != 0) {
             if (!command->Update(deltaTime)) {
                 if (command->m_prev != 0) {
@@ -490,9 +493,9 @@ void EffectRay::fn_80428B20(float deltaTime) {
                 if (command == commandRay->m_commandTail) {
                     commandRay->m_commandTail = command->m_prev;
                 }
-                EffectCommandExec *next = command->m_next;
+                nextCommand = command->m_next;
                 delete command;
-                command = next;
+                command = nextCommand;
             } else {
                 command = command->m_next;
             }
@@ -521,16 +524,17 @@ void EffectRay::fn_80428B20(float deltaTime) {
         }
         ray = next;
     }
-    for (ray = m_head; ray != 0; ray = ray->m_next) {
-        AddVector(&ray->m_position, ray->m_velocity * deltaTime);
+
+    for (moving = m_head; moving != 0; moving = moving->m_next) {
+        AddVector(&moving->m_position, moving->m_velocity * deltaTime);
         if (m_friction != 0.0f) {
-            float speed = fn_8040CF50(ray->m_velocity);
+            float speed = fn_8040CF50(moving->m_velocity);
             if (speed > 0.0001f) {
                 float loss = speed * m_friction;
                 if (loss > speed) {
-                    fn_8040CE38(&ray->m_velocity, 0.0f);
+                    fn_8040CE38(&moving->m_velocity, 0.0f);
                 } else {
-                    fn_8040CE38(&ray->m_velocity, (speed - loss) / speed);
+                    fn_8040CE38(&moving->m_velocity, (speed - loss) / speed);
                 }
             }
         }

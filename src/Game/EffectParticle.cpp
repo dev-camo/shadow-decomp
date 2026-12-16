@@ -513,6 +513,13 @@ void EffectParticle::fn_80426FF4(float deltaTime) {
             }
         }
     }
+
+    /* Matching workaround: declaring the command cursors and the movement cursor
+     * together keeps the original registers across the three passes. Revisit if
+     * the command traversal is recovered as a shared helper. */
+    EffectCommandExec *nextCommand;
+    EffectCommandExec *command;
+    EffectParticleExecUnit *moving;
     EffectParticleExecUnit *commandParticle = m_head;
     fn_8042A5C0(fn_8042A5D0(), m_commandPool);
     for (; commandParticle != 0; commandParticle = commandParticle->m_next) {
@@ -523,7 +530,7 @@ void EffectParticle::fn_80426FF4(float deltaTime) {
         if ((commandParticle->m_flags & COMMAND_STOP_REQUESTED) != 0) {
             continue;
         }
-        EffectCommandExec *command = commandParticle->m_commandHead;
+        command = commandParticle->m_commandHead;
         while (command != 0) {
             if (!command->Update(deltaTime)) {
                 if (command->m_prev != 0) {
@@ -538,9 +545,9 @@ void EffectParticle::fn_80426FF4(float deltaTime) {
                 if (command == commandParticle->m_commandTail) {
                     commandParticle->m_commandTail = command->m_prev;
                 }
-                EffectCommandExec *next = command->m_next;
+                nextCommand = command->m_next;
                 delete command;
-                command = next;
+                command = nextCommand;
             } else {
                 command = command->m_next;
             }
@@ -569,21 +576,22 @@ void EffectParticle::fn_80426FF4(float deltaTime) {
         }
         particle = next;
     }
-    for (particle = m_head; particle != 0; particle = particle->m_next) {
-        AddVector(&particle->m_position, particle->m_velocity * deltaTime);
+
+    for (moving = m_head; moving != 0; moving = moving->m_next) {
+        AddVector(&moving->m_position, moving->m_velocity * deltaTime);
         if (field_0x118 != 0.0f) {
-            float speed = fn_8040CF50(particle->m_velocity);
+            float speed = fn_8040CF50(moving->m_velocity);
             if (speed > 0.0001f) {
                 float loss = speed * field_0x118;
                 if (loss > speed) {
-                    fn_8040CE38(&particle->m_velocity, 0.0f);
+                    fn_8040CE38(&moving->m_velocity, 0.0f);
                 } else {
-                    fn_8040CE38(&particle->m_velocity, (speed - loss) / speed);
+                    fn_8040CE38(&moving->m_velocity, (speed - loss) / speed);
                 }
             }
         }
         if (field_0x114 != 0.0f) {
-            particle->m_velocity.y -= deltaTime * field_0x114;
+            moving->m_velocity.y -= deltaTime * field_0x114;
         }
     }
 }
