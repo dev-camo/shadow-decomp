@@ -5673,6 +5673,13 @@ Game/PlayerBarrierMagnetEffect.cpp:
 	.sbss       start:0x805F0D58 end:0x805F0D60
 	.sdata2     start:0x805FA190 end:0x805FA1A8
 
+Game/AdvRealSynopsis.cpp:
+	.text       start:0x80340B58 end:0x80341CD4
+	.rodata     start:0x80510E18 end:0x80510E98
+	.data       start:0x8055DCC0 end:0x8055ED88
+	.sdata      start:0x805ED7F8 end:0x805ED818
+	.sdata2     start:0x805FA1A8 end:0x805FA1E8
+
 Game/CollisionEffect.cpp:
 	.text       start:0x803443CC end:0x80344C8C
 	.ctors      start:0x804AA030 end:0x804AA034

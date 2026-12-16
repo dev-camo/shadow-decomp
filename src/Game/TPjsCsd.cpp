@@ -321,8 +321,8 @@ bool UnkSceneTourList_8003CEF8::fn_8003D080(TPjsSceneTour *tour, const char *nam
     return true;
 }
 
-bool UnkSceneTourList_8003CEF8::fn_8003CEF8(const RCPtr<CSceneList> &scenes,
-                                            const char *const *names, int count) {
+bool UnkSceneTourList_8003CEF8::fn_8003CEF8(RCPtr<CSceneList> scenes, const char *const *names,
+                                            int count) {
     if (scenes == lbl_805EE114) {
         return false;
     }

@@ -3228,6 +3228,7 @@ config.libs = [
             Object(Matching, "Game/fn_802062FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionResult2PAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionSaveAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AdvRealSynopsis.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
             Object(NonMatching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),

@@ -114,9 +114,11 @@ class UnkSceneTourList_8003CEF8 {
     TPjsSceneTour *fn_8003CEAC(const char *name);
     /* Returns false when scenes is the null scene list. Otherwise creates a tour for each of the
      * count names with the scene of that name and adds it under the name; returns false when a
-     * scene is missing (that tour is not added and not deleted) or an addition fails. */
-    bool fn_8003CEF8(const Chao::CSD::RCPtr<Chao::CSD::CSceneList> &scenes,
-                     const char *const *names, int count);
+     * scene is missing (that tour is not added and not deleted) or an addition fails. scenes is
+     * taken by value: every caller in the game copies its scene list into a temporary for the
+     * call and destroys it after the call. */
+    bool fn_8003CEF8(Chao::CSD::RCPtr<Chao::CSD::CSceneList> scenes, const char *const *names,
+                     int count);
     /* Adds tour, which the list then owns, under name with the enabled flag clear; returns false
      * (and adds nothing) when tour is null. */
     bool fn_8003D080(TPjsSceneTour *tour, const char *name);
