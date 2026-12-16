@@ -9,12 +9,12 @@ AdvBase::AdvBase() {}
 
 AdvBase::~AdvBase() {}
 
-int AdvBase::UnkSlot1() {
-    return 1;
+bool AdvBase::UnkSlot1() {
+    return true;
 }
 
-int AdvBase::UnkSlot2() {
-    return 1;
+bool AdvBase::UnkSlot2() {
+    return true;
 }
 
 } // namespace AdvReal

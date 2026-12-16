@@ -22,13 +22,13 @@ class Phase : public AdvBase {
     /* Runs one step of the phase (requires m_impl non-null). Returns 0 only after a failed load:
      * it then ends the phase (requesting the story stage sequence) and signals 0 through
      * UnkObject_802B7534::fn_802B7528. When the fade-out that a button press or the last line
-     * starts has finished, the step itself ends the phase and signals 0, and this still returns 1
-     * (both repeat on later calls while the fade reports finished). Otherwise returns 1. */
-    virtual int UnkSlot1();
-    /* Draws the scenes and the text lines; returns 0 without drawing while the project is not
-     * registered or has no texture list, otherwise 1 (requires m_impl non-null and a loaded
+     * starts has finished, the step itself ends the phase and signals 0, and this still returns true
+     * (both repeat on later calls while the fade reports finished). Otherwise returns true. */
+    virtual bool UnkSlot1();
+    /* Draws the scenes and the text lines; returns false without drawing while the project is not
+     * registered or has no texture list, otherwise true (requires m_impl non-null and a loaded
      * project). */
-    virtual int UnkSlot2();
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

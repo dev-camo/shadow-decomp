@@ -22,8 +22,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    int UnkSlot1();
-    int UnkSlot2();
+    bool UnkSlot1();
+    bool UnkSlot2();
 
     /* 0x00 */ s32 m_state; /* name inferred; 0 = start, 1 = playing, 2 = finished */
 };
@@ -44,15 +44,15 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
         ->fn_802C839C(0);
 }
 
-int Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::UnkSlot1() {
     if (m_state == 2) {
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             1);
     }
-    return 1;
+    return true;
 }
 
-int Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::UnkSlot2() {
     switch (m_state) {
     case 0:
         if (lbl_805EE0B0 != 0) {
@@ -84,18 +84,18 @@ int Phase::phaseImpl::UnkSlot2() {
     case 2:
         break;
     }
-    return 1;
+    return true;
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-int Phase::UnkSlot1() {
+bool Phase::UnkSlot1() {
     return m_impl->UnkSlot1();
 }
 
-int Phase::UnkSlot2() {
+bool Phase::UnkSlot2() {
     return m_impl->UnkSlot2();
 }
 

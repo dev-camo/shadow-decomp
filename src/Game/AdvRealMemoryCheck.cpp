@@ -30,14 +30,14 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    int UnkSlot1();
+    bool UnkSlot1();
     /* Defined in the class: Phase::UnkSlot2 contains this body, and the scoped_ptr operator->
      * that it reaches the Pimpl through stays out of line (USA 0x80305DB8). */
-    int UnkSlot2() {
+    bool UnkSlot2() {
         if (m_check != 0) {
             m_check->fn_802E3E44();
         }
-        return 1;
+        return true;
     }
 
     /* 0x00 */ s32 m_state;                 /* name inferred; 0 while the check runs, 1 after it */
@@ -70,7 +70,7 @@ Phase::phaseImpl::~phaseImpl() {
 }
 #pragma auto_inline reset
 
-int Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::UnkSlot1() {
     if (m_check != 0) {
         switch (m_state) {
         case 0:
@@ -111,18 +111,18 @@ int Phase::phaseImpl::UnkSlot1() {
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             10);
     }
-    return 1;
+    return true;
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-int Phase::UnkSlot1() {
+bool Phase::UnkSlot1() {
     return m_impl->UnkSlot1();
 }
 
-int Phase::UnkSlot2() {
+bool Phase::UnkSlot2() {
     return m_impl->UnkSlot2();
 }
 

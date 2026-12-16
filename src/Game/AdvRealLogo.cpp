@@ -40,8 +40,8 @@ class Phase::phaseImpl {
     ~phaseImpl() {
         lbl_8057D6A0.field_0x7F = 0;
     }
-    int UnkSlot1();
-    int UnkSlot2();
+    bool UnkSlot1();
+    bool UnkSlot2();
     void fn_80344140();
     void fn_803440B0();
     bool fn_80343FC4();
@@ -64,11 +64,11 @@ Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(1) {
  * UnkObject_802B7534::fn_802B7528 on every later step). After 60 steps it starts "Op.sfd" paused
  * when no movie plays. Unless field_0x7F of lbl_8057D6A0 is set, button 4 of pad 0 signals 1 and
  * stops the movie. */
-int Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
     case 0:
         fn_80344140();
-        return 1;
+        return true;
     case 1:
         fn_803440B0();
         break;
@@ -96,17 +96,17 @@ int Phase::phaseImpl::UnkSlot1() {
     }
 
     m_busy = m_tours.fn_8003CDF4();
-    return 1;
+    return true;
 }
 
-int Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::UnkSlot2() {
     if (m_loaded) {
         if (m_project.GetTexList() == lbl_805EE110) {
-            return 0;
+            return false;
         }
         m_tours.fn_8003C92C(m_project.GetTexList());
     }
-    return 1;
+    return true;
 }
 
 /* Waits for fn_802E5810 before loading. */
@@ -160,11 +160,11 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-int Phase::UnkSlot1() {
+bool Phase::UnkSlot1() {
     return m_impl->UnkSlot1();
 }
 
-int Phase::UnkSlot2() {
+bool Phase::UnkSlot2() {
     return m_impl->UnkSlot2();
 }
 

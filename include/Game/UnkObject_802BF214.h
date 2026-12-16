@@ -23,6 +23,11 @@ class UnkObject_802BF214 {
      * and 2 or 1 stored at its 0x70 by arg5); returns 0 when there is no object, otherwise 1
      * (behaviour inferred). */
     int fn_802BEEC8(int id, int arg2, float x, float y, bool arg5);
+    /* Returns fn_802BEF78() (AdvReal::AdvFolder's destructor calls it; behaviour from its body). */
+    int fn_802BF184();
+    /* Stores a float constant at 0x8 among other work (AdvReal::AdvFolder's constructor calls it;
+     * no return value). */
+    void fn_802BF1BC();
 
     /* 0x0 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x0;
     /* 0x8 */ u8 field_0x8[0xC - 0x8];

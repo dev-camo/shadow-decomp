@@ -1,5 +1,6 @@
 /* Advertise (base GameSystem; class and base names from RTTI; file name inferred from Advertise). */
 #include "Game/Advertise.h"
+#include "Game/AdvFolder.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -8,18 +9,6 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_802062FC.h"
 #include "layout_check.h"
-
-namespace AdvReal {
-
-/* Class name from RTTI and m_name ("AdvReal::AdvFolder"); only the base and constructor called
- * from Advertise are represented here. */
-class AdvFolder : public Task {
-  public:
-    AdvFolder(Task *parent);
-};
-CHECK_SIZEOF(AdvFolder, 0x28);
-
-} // namespace AdvReal
 
 extern "C" {
 void fn_802BEB90(void);

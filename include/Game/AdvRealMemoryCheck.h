@@ -26,10 +26,10 @@ class Phase : public AdvBase {
      * (fn_80173878(1.0f, 1, 1)); while the sequence runs, it calls UnkObject_802BF214's
      * fn_802BEF78 and fn_802BEFB4 each time the language at 0x58 of lbl_8057D6A0 changes. In
      * state 1 it signals 10 once fn_802E5810 returns true and fn_80044E10 returns 1. */
-    virtual int UnkSlot1();
-    /* Calls UnkObject_802E472C::fn_802E3E44 when there is an object; always returns 1 (requires
+    virtual bool UnkSlot1();
+    /* Calls UnkObject_802E472C::fn_802E3E44 when there is an object; always returns true (requires
      * m_impl non-null). */
-    virtual int UnkSlot2();
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

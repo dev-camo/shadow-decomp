@@ -4471,6 +4471,22 @@ Game/UnkObject_802B585C.cpp:
 	.text       start:0x802B5640 end:0x802B65C4
 	.rodata     start:0x804FF080 end:0x804FF0E8
 
+Game/AdvFolder.cpp:
+	.text       start:0x802B65C4 end:0x802B687C
+	.rodata     start:0x804FF0E8 end:0x804FF100
+	.data       start:0x80558790 end:0x805587D0
+	.bss        start:0x80585510 end:0x80585528
+	.sdata      start:0x805ECEA0 end:0x805ECEB0
+	.sbss       start:0x805F15A8 end:0x805F15B0
+	.sdata2     start:0x805F9A38 end:0x805F9A48
+
+Game/UnkObject_802B7534.cpp:
+	.text       start:0x802B687C end:0x802B80CC
+	.rodata     start:0x804FF100 end:0x804FF6F8
+	.data       start:0x805587D0 end:0x80558940
+	.sdata      start:0x805ECEB0 end:0x805ECF48
+	.sbss       start:0x805F15B0 end:0x805F15D8
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8518 end:0x802C8860
 	.ctors      start:0x804AAFE0 end:0x804AAFE4

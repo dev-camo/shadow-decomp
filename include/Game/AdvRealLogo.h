@@ -19,11 +19,11 @@ class Phase : public AdvBase {
      * fn_80173834(0.0f, 1) call comes later, after the project loads. */
     Phase();
     virtual ~Phase();
-    /* Runs one step of the phase and always returns 1 (requires m_impl non-null). */
-    virtual int UnkSlot1();
-    /* Passes the project's texture list to the scenes once the project is loaded; returns 0 when
-     * the project has no texture list, otherwise 1 (requires m_impl non-null). */
-    virtual int UnkSlot2();
+    /* Runs one step of the phase and always returns true (requires m_impl non-null). */
+    virtual bool UnkSlot1();
+    /* Passes the project's texture list to the scenes once the project is loaded; returns false when
+     * the project has no texture list, otherwise true (requires m_impl non-null). */
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */
