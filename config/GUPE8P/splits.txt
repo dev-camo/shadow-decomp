@@ -4464,6 +4464,14 @@ Game/EggMecaCtrlUnit.cpp:
 	.sbss       start:0x805F03E8 end:0x805F0448
 	.sdata2     start:0x805F86E8 end:0x805F8748
 
+Game/EggMecaModeCtrlUnit.cpp:
+	.text       start:0x802A7C9C end:0x802ABA94
+	.rodata     start:0x804FCB18 end:0x804FCE00
+	.data       start:0x805542C0 end:0x805546A0
+	.sdata      start:0x805EB8D0 end:0x805EB980
+	.sbss       start:0x805F0448 end:0x805F0450
+	.sdata2     start:0x805F8748 end:0x805F8790
+
 Game/EscapePlaneRail.cpp:
 	.text       start:0x802ABA94 end:0x802ABE8C
 	.rodata     start:0x804FCE00 end:0x804FCE58

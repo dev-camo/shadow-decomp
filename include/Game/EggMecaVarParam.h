@@ -9,7 +9,11 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkMotionEventPayload_802A5A20;
+/* The payload of motion event 0x5000 (placeholder type; only its first word is known).
+ * EggMecaModeCtrlUnit_ATK_JUMP adds a shock wave when that word is 1. */
+struct UnkMotionEventPayload_802A5A20 {
+    /* 0x0 */ s32 field_0x0;
+};
 
 /* The two constructors below are inline: every Egg Mecha unit emits its own copies, and the linker
  * keeps the first (0x802E9E04 and 0x802E9FF0, in the EGG_MECA_0511 unit); the bodies here compile
@@ -203,6 +207,15 @@ class EggMecaVarParam : public BossVarParam {
         field_0x244 = 0.0f;
         field_0x24A = 1;
         field_0x24B = 0;
+#ifndef SHADOW_MATCHING
+        //! @bug The original never initializes field_0x210. In stage 511 only
+        //! EggMecaModeCtrlUnit_WAIT::fn_802A9800 requests DASH, and it does not store the start
+        //! position, so DASH::fn_802AA344 reads the vector unset (USA (GUPE8P) 0x802AA404). Builds
+        //! without SHADOW_MATCHING start it at the origin.
+        field_0x210.x = 0.0f;
+        field_0x210.y = 0.0f;
+        field_0x210.z = 0.0f;
+#endif
     }
     virtual ~EggMecaVarParam();
 
@@ -233,7 +246,11 @@ class EggMecaVarParam : public BossVarParam {
     /* 0x1F8 */ u8 field_0x1F8;
     /* 0x1FC */ float field_0x1FC;
     /* 0x200 */ s32 field_0x200;
-    /* 0x204 */ u8 field_0x204[0x21C - 0x204];
+    /* 0x204 */ u8 field_0x204[0x210 - 0x204];
+    /* The boss position kept when a mode unit requests DASH (mode 6); DASH ends once the boss
+     * is m_params.field_0x30, less its reach, away from it (EggMecaModeCtrlUnit.h). Stage 511's
+     * request does not store it (see the constructor). */
+    /* 0x210 */ Fn8040Vector3 field_0x210;
     /* The payload of motion event 0x5000, stored by EggMecaCtrlUnit_CheckMotionAttribute's
      * OnMotionEvent (0x802A5A20, the store at 0x802A5AA8; placeholder pointee type). */
     /* 0x21C */ UnkMotionEventPayload_802A5A20 *field_0x21C;
