@@ -4453,6 +4453,23 @@ Game/BkNinjaAI.cpp:
 	.sbss       start:0x805F0A58 end:0x805F0A88
 	.sdata2     start:0x805F8EC8 end:0x805F8EE8
 
+Game/BkChaos.cpp:
+	.text       start:0x802AF718 end:0x802B3428
+	.rodata     start:0x804FDBB0 end:0x804FE128
+	.data       start:0x805563A0 end:0x80557890
+	.sdata      start:0x805EC1A0 end:0x805EC2C8
+	.sbss       start:0x805F0A88 end:0x805F0AB0
+	.sdata2     start:0x805F8EE8 end:0x805F8FA8
+
+Game/BkChaosAI.cpp:
+	.text       start:0x802B3428 end:0x802B4400
+	.rodata     start:0x804FE128 end:0x804FE3D0
+	.data       start:0x80557890 end:0x80557CC8
+	.bss        start:0x80584A90 end:0x80584AD0
+	.sdata      start:0x805EC2C8 end:0x805EC3C8
+	.sbss       start:0x805F0AB0 end:0x805F0AF0
+	.sdata2     start:0x805F8FA8 end:0x805F8FC0
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8524 end:0x802C886C
 	.ctors      start:0x804AA5C0 end:0x804AA5C4

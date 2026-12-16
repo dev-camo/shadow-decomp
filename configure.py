@@ -3964,6 +3964,16 @@ config.libs = [
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: at level 1 the calls to the states' in-class Instance
+            # functions stay calls to weak copies (USA (GUPE8P) 0x802B308C onwards); with the
+            # default settings they are expanded in the Update functions, fn_8019D1C8 and
+            # fn_8019D278. Revisit when the original inlining settings are known.
+            Object(
+                Matching,
+                "Game/BkChaosAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),
