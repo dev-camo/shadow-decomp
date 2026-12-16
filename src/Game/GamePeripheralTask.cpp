@@ -23,19 +23,26 @@ void fn_8040D8DC(UnkEntryArray_8040DC5C *array, std::auto_ptr<IManagerImp> manag
 void fn_8040D3F0(Fn8040D594Object *owner, std::auto_ptr<IKeyboardManagerImp> manager);
 }
 
-const char *GamePeripheralTask::s_name = "GamePeripheralTask";
-
 /* The buttons whose hold time field_0x0 counts, in counter order: the four bits of the 0x3C0 group
  * and the four stick directions of the 0x3C0000 group (fn_80349800 tests both groups). */
 static const unsigned int s_heldMasks[8] = {
     0x40, 0x80, 0x200, 0x100, 0x40000, 0x80000, 0x200000, 0x100000,
 };
 
+const char *GamePeripheralTask::s_name = "GamePeripheralTask";
+
 UnkObject_80051734::UnkObject_80051734() {
     memset(field_0x0, 0, sizeof(field_0x0));
     field_0x118 = false;
     field_0x11C[0] = 0;
     field_0x11C[1] = 1;
+    //! @bug The entry pointers are left unset, but fn_8034997C reads them before fn_80349F28
+    //! installs the managers; the original relies on the object's zero-filled static storage.
+#ifndef SHADOW_MATCHING
+    for (int pad = 0; pad < 2; pad++) {
+        field_0x20[pad] = NULL;
+    }
+#endif
 }
 
 UnkObject_80051734::~UnkObject_80051734() {

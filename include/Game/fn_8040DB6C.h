@@ -68,7 +68,8 @@ extern "C" {
 /* Returns &base[index]. */
 Fn8040DB6CEntry *fn_8040DB6C(Fn8040DB6CEntry *base, unsigned int index);
 /* Resets state as its constructor does, storing the members in reverse order (behaviour from its
- * body; placeholder name). fn_8034997C calls it on the merged state every frame. */
+ * body; placeholder name). fn_8034997C calls it on the merged state when either selector is 2 or
+ * more. */
 void fn_8040DCE8(Fn8040DD24State *state);
 /* Returns &entry->state (behaviour from its body; placeholder name). Defined in
  * Game/fn_80332918.cpp; PAL (GUPP8P) keeps it for its other callers. */
