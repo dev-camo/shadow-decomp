@@ -285,8 +285,8 @@ cflags_game_cpp = [
 ]
 
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
-# builds. The three displays, fog loader, fog task and the Egg Mecha canopy, Eggman, iron
-# ball and shock wave units use defined alternatives in portable builds. Revisit if a common
+# builds. The three displays, fog loader, fog task, mission target and the Egg Mecha canopy,
+# Eggman, iron ball and shock wave units use defined alternatives in portable builds. Revisit if a common
 # form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
@@ -3916,6 +3916,8 @@ config.libs = [
                 "Game/BkChaosAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
+            Object(Matching, "Game/fn_802B3FE8.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/GiMissionTarget.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),

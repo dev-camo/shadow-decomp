@@ -3,6 +3,7 @@
 #include "Game/TGameInfomation.h"
 
 #include "Game/GiHPGaugeEnemy.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/Mission.h"
 #include "Game/TGiCommandWindow.h"
 #include "Game/TGiHPGaugeBoss.h"
@@ -24,9 +25,6 @@
 #include <dolphin/types.h>
 
 extern "C" {
-void fn_802B4124(void);
-void fn_802B4194(int missionId);
-
 /* Singleton TGameInfomation task pointer (name inferred; USA 0x805EE688). */
 TGameInfomation *g_gameInfomation;
 /* Shared "number.txd" texture dictionary loaded by TGameInfomation (USA 0x805EE68C). */

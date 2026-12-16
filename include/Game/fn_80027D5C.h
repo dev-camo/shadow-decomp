@@ -30,6 +30,18 @@ struct Unk801A35ACParameters {
         }
     }
 
+    /* Sets all five factors at 0x10 back to 1.0 (name inferred from the field grouping).
+     * Matching workaround: an inline member that calls ResetAlphaFactors. Its out-of-line copy at
+     * USA (GUPE8P) 0x802B4E84 follows its only caller, GiMissionTarget's implementation
+     * constructor, the way an inline function's copy does when its body calls another inline.
+     * Revisit with ResetAlphaFactors. */
+    void ResetFactors() {
+        ResetAlphaFactors();
+        field_0x10[2] = 1.0f;
+        field_0x10[3] = 1.0f;
+        field_0x10[4] = 1.0f;
+    }
+
     /* Sets the red, green and blue of field_0x0 (name inferred).
      * Matching workaround: an inline member. EffectParticle3DUSA::Update (USA (GUPE8P) 0x80027DC4),
      * EffectObjectUSA::Update (0x80027AB4) and the EffectObjectUSA constructor (0x80027B9C) all
