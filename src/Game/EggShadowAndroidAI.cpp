@@ -1,7 +1,7 @@
 /* EggShadowAndroid::EggShadowAndroidAI, the AI of the EggShadowAndroid boss, and its Falling,
  * HomingJump, RejectHoming, Jump and MissileAttack states (class names from RTTI); original
- * filename unknown. The file also defines the two turn helpers fn_8029E488 and fn_8029EB5C,
- * which other boss AIs call. */
+ * filename unknown. The file also defines the two turn helpers fn_8029E488 and fn_8029EB5C;
+ * EggLastMech also calls fn_8029EB5C, while fn_8029E488's only known caller is RejectHoming. */
 #include "Game/EggShadowAndroidAI.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -382,7 +382,20 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
+            //! @bug fn_8040EA90 can return its count itself (its float rounds up to 1), and the
+            //! original then reads the word after the three motions (USA (GUPE8P) 0x8029E004,
+            //! Japan (GUPJ8P) 0x8029E41C, PAL (GUPP8P) 0x8029E410).
+#ifdef SHADOW_MATCHING
             m_ai->m_enemy->m_status->fn_8017B61C(s_homingJumpMotions[fn_8040EA90(3)], true);
+#else
+            /* Builds without SHADOW_MATCHING take the last motion instead. Matching builds keep
+             * the original's single expression: a named index changes its registers. */
+            u32 motion = fn_8040EA90(3);
+            if (motion >= 3) {
+                motion = 2;
+            }
+            m_ai->m_enemy->m_status->fn_8017B61C(s_homingJumpMotions[motion], true);
+#endif
             m_ai->field_0x24++;
         }
         break;
