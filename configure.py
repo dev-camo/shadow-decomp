@@ -1430,7 +1430,7 @@ config.libs = [
             # in 10 words: this build keeps the turn speed in f29 and the yaw in f31, where the
             # original has them the other way round. The same holds in Japan (GUPJ8P) and PAL
             # (GUPP8P).
-            Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80049AF4.cpp", cflags=cflags_game_cpp),
