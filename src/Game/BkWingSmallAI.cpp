@@ -18,7 +18,10 @@ class EnemyAIState_BkWingSmallAI_Caution : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingSmallAI_Caution *Instance();
+    static EnemyAIState_BkWingSmallAI_Caution *Instance() {
+        static EnemyAIState_BkWingSmallAI_Caution instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingSmallAI *m_ai;
 };
@@ -41,7 +44,10 @@ class EnemyAIState_BkWingSmallAI_Attack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingSmallAI_Attack *Instance();
+    static EnemyAIState_BkWingSmallAI_Attack *Instance() {
+        static EnemyAIState_BkWingSmallAI_Attack instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingSmallAI *m_ai;
 };
@@ -64,7 +70,10 @@ class EnemyAIState_BkWingSmallAI_MoveOnPath : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWingSmallAI_MoveOnPath *Instance();
+    static EnemyAIState_BkWingSmallAI_MoveOnPath *Instance() {
+        static EnemyAIState_BkWingSmallAI_MoveOnPath instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWingSmallAI *m_ai;
 };
@@ -83,11 +92,6 @@ BkWingSmallAI::BkWingSmallAI() {
     field_0x8C = dynamic_cast<BkWingSmallBase *>(m_enemy->m_display);
 }
 
-EnemyAIState_BkWingSmallAI_MoveOnPath *EnemyAIState_BkWingSmallAI_MoveOnPath::Instance() {
-    static EnemyAIState_BkWingSmallAI_MoveOnPath instance;
-    return &instance;
-}
-
 void BkWingSmallAI::fn_8019D428() {
     if (field_0x8C->fn_80183ACC()) {
         field_0x28.fn_8019F944(EnemyAIState_BkWingSmallAI_MoveOnPath::Instance());
@@ -103,11 +107,6 @@ void BkWingSmallAI::fn_8019D278() {
 void EnemyAIState_BkWingSmallAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8018019C(), true);
     fn_8019A954(m_ai->m_enemy, 0x603F, true);
-}
-
-EnemyAIState_BkWingSmallAI_Attack *EnemyAIState_BkWingSmallAI_Attack::Instance() {
-    static EnemyAIState_BkWingSmallAI_Attack instance;
-    return &instance;
 }
 
 void EnemyAIState_BkWingSmallAI_Caution::Update() {
@@ -184,11 +183,6 @@ void EnemyAIState_BkWingSmallAI_MoveOnPath::Enter() {
     FlyerCommonBase *base = m_ai->field_0x74;
     base->field_0x2F8 = 1.0f;
     base->field_0x2FC = 1.0f;
-}
-
-EnemyAIState_BkWingSmallAI_Caution *EnemyAIState_BkWingSmallAI_Caution::Instance() {
-    static EnemyAIState_BkWingSmallAI_Caution instance;
-    return &instance;
 }
 
 void EnemyAIState_BkWingSmallAI_MoveOnPath::Update() {
