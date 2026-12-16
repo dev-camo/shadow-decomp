@@ -4414,6 +4414,14 @@ Game/EggShadowAndroidAI.cpp:
 	.sbss       start:0x805F09B0 end:0x805F09F0
 	.sdata2     start:0x805F8CD8 end:0x805F8D10
 
+Game/EggMecaCtrlUnit.cpp:
+	.text       start:0x8029F8E8 end:0x802A80B4
+	.rodata     start:0x804FC7F8 end:0x804FD1B0
+	.data       start:0x80554408 end:0x80554948
+	.sdata      start:0x805EBDB8 end:0x805EBEE0
+	.sbss       start:0x805F09F0 end:0x805F0A50
+	.sdata2     start:0x805F8D10 end:0x805F8D70
+
 Game/EscapePlaneRail.cpp:
 	.text       start:0x802ABEAC end:0x802AC2A4
 	.rodata     start:0x804FD498 end:0x804FD4F0

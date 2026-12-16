@@ -6,7 +6,8 @@
 #include "layout_check.h"
 
 class BossVarParam;
-/* The task's object, defined in the task's file (placeholder name after its constructor). */
+/* The task's object, defined in Game/UnkBossCharaColliImpl_8017956C.h (placeholder name after its
+ * constructor). */
 class UnkBossCharaColliImpl_8017956C;
 
 /* BossCharaColli (class name from RTTI, with Task as its only base; task name "CharaColli"): a task

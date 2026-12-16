@@ -24,4 +24,8 @@ class MotionCallbackContainer {
 };
 CHECK_SIZEOF(MotionCallbackContainer, 0x4);
 
+/* The motion node callback that calls the boost::function1<void, _stMtnCallbackParam &> passed as
+ * its registered argument (defined in Game/fn_803357B0.cpp; placeholder name). */
+void fn_80335844(_stMtnCallbackParam *param);
+
 #endif
