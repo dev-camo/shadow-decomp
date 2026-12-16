@@ -1847,25 +1847,10 @@ config.libs = [
             # .sdata2 (1). Its .sdata2 is writable.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
-            # 51 of 53 functions have identical instructions in USA, Japan and PAL. The 52
-            # paired functions keep their relative order. allocator::construct expands the
-            # pair copy constructor that the original calls, which changes 10 words and adds 7.
-            # Its separate 68-byte body is missing.
-            # The compiler emits 62 functions. The ten extra weak copies are std::less::operator(),
-            # the string destructor, tree advance, unlink, insertion fix-up, the parent accessor,
-            # two colour operations and two rotations. The original calls the first five at
-            # USA 0x801AC308, 0x80014EC0, 0x80012E90, 0x80013398 and 0x8000CD64 respectively.
-            # The library messages trade places in .rodata. The call at +0x40 in fn_801DE1F0
-            # still uses the USA name fn_80037A48.
-            # In Japan and PAL its target is named fn_80037A70 in the symbol tables.
-            # .rodata has 82 bytes against 88, .data 28 against 32, .sdata 22 against 24,
-            # .bss 0x34 against 0x38 and .sdata2 5 against 8, each difference being the
-            # original's trailing zero padding. The retained data agree apart from the swapped
-            # diagnostics, and the candidate's .sdata2 is writable.
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x801DE608 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
             Object(
-                NonMatching,
+                Matching,
                 "Game/DeltaMorphAnimManagerTask.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
