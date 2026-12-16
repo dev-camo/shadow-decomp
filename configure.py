@@ -4241,7 +4241,7 @@ config.libs = [
                     "-inline auto,level=1",
                 ],
             ),
-            # All 67 bodies are present; 34 agree by literal contents and 33 retain instruction
+            # All 67 bodies are present; 35 agree by literal contents and 32 retain instruction
             # differences. These include branches, address formation, register allocation,
             # scheduling and stack layout, not a register-only residual. fn_804175C8 has a
             # 0x80-byte frame versus the original's 0x90 and retains its conditionally assigned
@@ -4255,7 +4255,7 @@ config.libs = [
             # The 11-entry switch table occupies 0x2C bytes versus the original's padded 0x30;
             # the three strings occupy 0x42 versus 0x48. The source .sdata2 is 0x30 versus 0x20,
             # with shared literals now local and a different order. A 28-byte weak vector
-            # assignment is also emitted. The 14 differing extab bytes encode saved-GPR
+            # assignment is also emitted. The 13 differing extab bytes encode saved-GPR
             # counts; its size remains 0x1D8. All 59 extabindex entries keep the function names
             # and extab offsets, with size fields reflecting changed bodies (0x2C4 bytes total).
             Object(
