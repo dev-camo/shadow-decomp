@@ -6,7 +6,9 @@
 #include "layout_check.h"
 
 /* A movie of the staff roll and the pages it plays under (placeholder name; member names
- * inferred). movie indexes the movie file table (0 to 7). */
+ * inferred). movie indexes the movie file table (0 to 7). firstPage and lastPage are inclusive
+ * page indices; the last movie's lastPage is 1000 or pageCount, past the final page, so it
+ * plays until the roll ends. */
 struct UnkStaffRollMovie_80342E90 {
     /* 0x0 */ s32 movie;
     /* 0x4 */ s32 firstPage;

@@ -11,6 +11,7 @@
 #include "Game/fn_80342E90.h"
 #include "Game/fn_80343908.h"
 #include "rw/rwcore.h"
+#include <cstdint>
 #include <cstring>
 
 using namespace Sonicteam::System;
@@ -168,9 +169,10 @@ void StaffRollTask::Update(float dt) {
 }
 
 /* Advances the page timer and the text fade; returns 0 when the player skips (unless m_noSkip),
- * fn_80342370 requests a skip or the last page ends. Route 4 reads the next page's layout before
- * the page count check, so after the last page it reads the entry past the page array
- * (unchecked) and stores its layout before returning 0. */
+ * fn_80342370 requests a skip or the last page ends.
+ * @bug Route 4 reads the next page's layout before the page count check, so after the last page
+ * it reads the entry past the page array (unchecked) and stores its layout before returning 0.
+ * Portable builds return before that read; the matching build keeps the original order. */
 int StaffRollTask::fn_80341E00(float dt) {
     if ((m_noSkip == 0 &&
          (Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
@@ -189,6 +191,12 @@ int StaffRollTask::fn_80341E00(float dt) {
         if (m_roll.route != 4) {
             m_roll.layout = 4;
         } else {
+#ifndef SHADOW_MATCHING
+            /* Portable builds end the roll here instead of reading past the page array. */
+            if (m_roll.page >= m_roll.data->pageCount) {
+                return 0;
+            }
+#endif
             m_roll.layout = m_roll.data->pages[m_roll.page].layout;
         }
         if (m_roll.page >= m_roll.data->pageCount) {
@@ -222,24 +230,27 @@ int StaffRollTask::fn_80341E00(float dt) {
 /* The load callback: byte-swaps the "SSRD" file in place and turns its offsets into pointers.
  * The result of the magic comparison is ignored, and the counts and offsets are not checked: the
  * file must be a valid staff roll file. Requires the load to have succeeded (request->data
- * non-null). */
+ * non-null). The pointers are converted in place, so the file's offset fields must be as wide as a
+ * pointer (32-bit slots), and the swaps assume a big-endian target reading a little-endian file. */
 void StaffRollTask::fn_80341CD4(UnkFileRequest_80045044 *request) {
     UnkStaffRollData_80341CD4 *data = (UnkStaffRollData_80341CD4 *)request->data;
     strncmp(data->magic, "SSRD", 4);
     fn_8047D254(&data->spacing, sizeof(*data) - sizeof(data->magic));
-    data->pages = (UnkStaffRollPage_80341CD4 *)((u32)data + (u32)data->pages);
-    data->glyphs = (UnkStaffRollGlyph_80341CD4 *)((u32)data + (u32)data->glyphs);
+    data->pages = (UnkStaffRollPage_80341CD4 *)((std::uintptr_t)data + (std::uintptr_t)data->pages);
+    data->glyphs =
+        (UnkStaffRollGlyph_80341CD4 *)((std::uintptr_t)data + (std::uintptr_t)data->glyphs);
 
     UnkStaffRollPage_80341CD4 *page = data->pages;
     for (u32 i = 0; i < data->pageCount; i++, page++) {
         fn_8047D254(page, sizeof(*page));
-        page->lines = (UnkStaffRollLine_80341CD4 *)((u32)data + (u32)page->lines);
+        page->lines =
+            (UnkStaffRollLine_80341CD4 *)((std::uintptr_t)data + (std::uintptr_t)page->lines);
         UnkStaffRollLine_80341CD4 *line = page->lines;
         for (u32 j = 0; j < page->lineCount; j++, line++) {
             fn_8047D254(&line->kind, sizeof(line->kind));
             fn_8047D2C4(&line->x, sizeof(line->x) + sizeof(line->y));
             fn_8047D254(&line->text, sizeof(line->text));
-            line->text = (const char *)((u32)data + (u32)line->text);
+            line->text = (const char *)((std::uintptr_t)data + (std::uintptr_t)line->text);
         }
     }
 

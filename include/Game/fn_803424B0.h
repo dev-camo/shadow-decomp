@@ -26,7 +26,7 @@ class UnkStaffRollFont_80342E00 {
     void fn_80342B94(const UnkStaffRollLine_80341CD4 *line);
     /* Draws the character c at (*x, y) and advances *x by the glyph's scaled width; characters
      * outside the glyph table draw nothing. */
-    void fn_80342960(int *x, int y, char c);
+    void fn_80342960(int *x, int y, u8 c);
     /* Draws the SEGA logo with its top left corner at (x, y). text (the line's text) is not
      * used. */
     void fn_80342794(int x, int y, const char *text);
