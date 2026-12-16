@@ -152,9 +152,13 @@ UnkOwnerManager_800C9B84 *fn_800C9B84() {
     return UnkOwnerManager_800C9B84::s_instance;
 }
 
+} // extern "C"
+
 /* Defined after fn_800C9B84: the original's .sbss has this pointer after that function's local
  * static and its guard (a definition ahead of the function puts it before them). */
 UnkOwnerManager_800C9B84 *UnkOwnerManager_800C9B84::s_instance;
+
+extern "C" {
 
 void fn_800C9B34(UnkGadgetOwner_800C9CD0 *owner) {
     owner->m_record->flags &= ~1;

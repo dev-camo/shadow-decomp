@@ -113,7 +113,7 @@ TargetSearchList::TargetSearchList(const TargetList &list) {
 }
 
 TargetSearchList::TargetSearchList(const TargetSearchList &other) {
-    m_entries.assign(other.Begin(), other.m_end);
+    m_entries.assign(other.Begin(), Entries::const_iterator(other.m_end));
     m_end = m_entries.end();
 }
 

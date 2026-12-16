@@ -76,8 +76,9 @@ static UnkLightEntry_80047F34 s_lastEntry = {
 
 /* The RenderWare light type of each UnkLightType_80047D10, sign-extended when it is passed on:
  * fn_8045AD34 keeps only the low byte. */
-static s8 s_rwLightTypes[UNK_LIGHT_TYPE_COUNT] = {rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, rpLIGHTPOINT,
-                                                  rpLIGHTSPOT, rpLIGHTSPOTSOFT};
+static s8 s_rwLightTypes[UNK_LIGHT_TYPE_COUNT] = {
+    rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, static_cast<s8>(rpLIGHTPOINT), static_cast<s8>(rpLIGHTSPOT),
+    static_cast<s8>(rpLIGHTSPOTSOFT)};
 
 inline void UnkLight_80047D10::Destroy() {
     if (m_light != NULL) {
