@@ -1,22 +1,7 @@
 /* TextureUVAnimManagerTask (class name from RTTI) and the functions of the registry that
  * fn_8010A458 returns (UnkRegistry_8010A458), with the std::map copies they use. The file name is
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
- *
- * NonMatching in USA (GUPE8P) at 0x801EB480-0x801EC2B4, Japan (GUPJ8P) and PAL (GUPP8P).
- * Of the original's 52 functions, 50 have identical instructions and all 51 paired bodies
- * retain their relative order. The original allocator::construct (USA 0x801EC188) calls the
- * pair copy constructor (0x801EC1B8). The call expands here, leaving no separate copy
- * constructor. The build emits 61 functions. The ten extra weak copies are std::less::operator(),
- * the string destructor, tree advance, unlink, insertion fix-up, the parent accessor, two colour
- * operations and two rotations. The original calls the first five at USA 0x801AC308,
- * 0x80014EC0, 0x80012E90, 0x80013398 and 0x8000CD64 respectively. In .rodata the build
- * puts "tree::insert length error\n" before "Memory allocation failure" and the original reverses
- * them. The data sections are smaller than the original's split sections by trailing alignment
- * padding only (.rodata 0x52 against 0x58, .data 0x1C against 0x20, .sdata 0x16 against 0x18,
- * .sdata2 0xC against 0x10); apart from that padding and the .rodata order, their bytes and
- * relocation targets are identical.
- * The build's .sdata2 is marked writable and the original's split section is read-only. */
+ * functions last-defined first). */
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/fn_80038E84.h"

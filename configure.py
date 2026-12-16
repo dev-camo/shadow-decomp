@@ -1760,13 +1760,10 @@ config.libs = [
             Object(Matching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
-            # 50 of 52 functions have identical instructions in USA, Japan and PAL.
-            # allocator::construct expands the pair copy constructor, which has no separate
-            # body. The two library messages trade places in .rodata. See the file comment.
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x801EBB88 expands one
             # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
             Object(
-                NonMatching,
+                Matching,
                 "Game/TextureUVAnimManagerTask.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
