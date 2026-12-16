@@ -204,6 +204,7 @@ void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
     instance->numVertexDescriptors = numDescriptors;
 }
 
+/* FixedPointScale is a project name for the scale calculation. */
 //! @bug The original can shift a signed 1 into the sign bit or beyond the word.
 //! Portable builds reproduce PowerPC slw, which uses the low six bits of the count
 //! and returns zero for counts 32 through 63. The result is converted as signed.
