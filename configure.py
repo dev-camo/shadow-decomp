@@ -1276,7 +1276,7 @@ config.libs = [
             # allocations pass 486/473 rather than 1124/1102.
             # Definitions with established native identities follow descending addresses; callback
             # destructor placement is provisional. Of 164 functions paired by symbol name,
-            # 135 keep their relative order. Generated helpers still differ. Map traversal helpers
+            # 137 keep their relative order. Generated helpers still differ. Map traversal helpers
             # precede the font-handle copy constructor, while callback-list and map/reference
             # destruction helpers follow the scene destructor instead of their earlier native
             # positions. Tree find/insert helper order and the reversed GetSender/destructor
@@ -1808,8 +1808,8 @@ config.libs = [
             # original-only and 1 candidate-only each) and the std::less<weak_ptr<CharInfo> >
             # copy (4 original-only words to convert a byte result to bool). The set's erase
             # calls the prefix increment at USA 0x801F0F5C as in the original. The compiler
-            # emits 121 extra weak functions and three local functions. Of the 204 functions
-            # paired by name, 193 keep their relative order. Data sizes agree for
+            # emits 125 extra weak functions and four local functions. Of the 204 functions
+            # paired by name, 194 keep their relative order. Data sizes agree for
             # .data and .ctors. The source's .rodata (0x443 against 0x320), .sdata (0xA8 against
             # 0x68) and .sbss (0x64 against 0x38) include the extra copies' data and unused bind
             # placeholders. The candidate also emits 0x4E0 bytes of .bss, absent from the split,
