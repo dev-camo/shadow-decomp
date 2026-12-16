@@ -642,10 +642,6 @@ config.libs = [
                 # registers and operands identical), fn_8048A790 40 (non-volatile register
                 # assignment r20-r31 only; its inlined copies in fn_8048A96C match).
                 Object(NonMatching, "rw/fn_8048A178.c", cflags=cflags_game),
-                # fn_8049D934 differs in 10 words: in the duplicate check of the clusters of interest
-                # the index, its 12-byte offset and the hoisted count take r7/r5/r6 instead of
-                # r5/r6/r7. All other functions and the data match.
-                Object(NonMatching, "rw/fn_8049D408.c", cflags=cflags_game),
                 # Matching workaround: -inline noauto; at the default setting .text is 0x1738 bytes,
                 # with the flag 0x1710 like the original's. Revisit when the unit's real inline
                 # settings are found.
@@ -1517,6 +1513,10 @@ config.libs = [
             Object(Matching, "rw/fn_8049B14C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049B1F8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049B8BC.c", cflags=cflags_game),
+            # fn_8049D934 differs in 10 words: in the duplicate check of the clusters of interest
+            # the index, its 12-byte offset and the hoisted count take r7/r5/r6 instead of
+            # r5/r6/r7. The other ten functions match in all three regions.
+            Object(NonMatching, "rw/fn_8049D408.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049EA2C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049F2A4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049F3F8.c", cflags=cflags_game),
