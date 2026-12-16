@@ -282,8 +282,8 @@ struct UnkGlobal_8057D6A0 {
      * check, otherwise to 0 (meaning unknown). */
     /* 0x7D */ u8 field_0x7D;
     /* 0x7E */ u8 field_0x7E;
-    /* AdvReal::Logo::Phase's UnkSlot1 lets button 4 of pad 0 skip the logo only while it is 0; the
-     * logo's phaseImpl clears it when it is destroyed (meaning unknown). */
+    /* AdvReal::Logo::Phase's UnkSlot1 lets button set 0 on pad 4 skip the logo only while it is 0;
+     * the logo's phaseImpl clears it when it is destroyed (meaning unknown). */
     /* 0x7F */ u8 field_0x7F;
     /* 0x80 */ u8 field_0x80[0x82 - 0x80];
     /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning

@@ -10,7 +10,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_802B7534.h"
-#include "Game/fn_802B7D5C.h"
+#include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -62,8 +62,8 @@ Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(1) {
 
 /* State 2 shows the logo until its motion has stopped (then state 3 signals 8 through
  * UnkObject_802B7534::fn_802B7528 on every later step). After 60 steps it starts "Op.sfd" paused
- * when no movie plays. Unless field_0x7F of lbl_8057D6A0 is set, button 4 of pad 0 signals 1 and
- * stops the movie. */
+ * when no movie plays. Unless field_0x7F of lbl_8057D6A0 is set, button set 0 on pad 4 signals 1
+ * and stops the movie. */
 bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
     case 0:

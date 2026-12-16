@@ -11,6 +11,13 @@
  * counts as pressed when all its bits are set in the word, or when its bits 0x3C0 or its bits
  * 0x3C0000 are not zero and all set. */
 extern "C" {
+/* Returns false (no parameter is read; none is declared). */
+bool fn_803560B8(void);
+/* Returns the word at 0x805F0E38 (USA), the element index that fn_80356260 stores for set 1. */
+int fn_803560C0(void);
+/* True when one of the masks is pressed in the element's word at 0x4 (through fn_80356214 with
+ * 0xC and 1; behaviour inferred from its body). */
+bool fn_80356190(int set, u32 pad);
 /* True when one of the masks is pressed in the element's word at 0x0. */
 bool fn_803560C8(int set, u32 pad);
 /* True when one of the masks is pressed in the element's word at 0x8. For set 1 it then also
