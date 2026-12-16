@@ -92,11 +92,13 @@ struct BossSonicWork {
     void fn_8033A5D4();
 
     /* Test, set and reset a bit of field_0x0 (names inferred).
-     * Matching workaround: the CounterAttack and Dodge desires (USA 0x80337DC8, 0x80337E34,
-     * 0x803381B0 and 0x8033821C) and BossSonicExecuter's handler (0x803390B4, 0x80339224 and
-     * 0x80339238) call shared_ptr<BossSonicWork>::operator-> out of line before each Test, Set
-     * and Reset of field_0x0, but inline before their other uses of the work; going through these
-     * inline accessors reproduces that, direct m_work->field_0x0 calls inline the operator. */
+     * Matching workaround: CounterAttack and Dodge call shared_ptr<BossSonicWork>::operator->
+     * out of line before testing or resetting a bit. Their OnSelect and Update functions start
+     * at USA (GUPE8P) 0x80337DC8 and 0x80337E34, and 0x803381B0 and 0x8033821C respectively.
+     * Move calls the same operator at 0x80338B1C before TestFlag(0). BossSonicExecuter calls it
+     * at 0x803390B4, 0x80339224 and 0x80339238 before setting bits. These accessors preserve
+     * the calls. Direct operations on m_work->field_0x0 inline the operator. Revisit if another
+     * BossSonicWork user reveals the original flag accessors. */
     bool TestFlag(int bit) const {
         return field_0x0.Test(bit);
     }
@@ -116,8 +118,9 @@ struct BossSonicWork {
     /* 0x20 */ boost::weak_ptr<CharInfo> field_0x20;
     /* 0x28 */ UnkDesireManager_80337510 field_0x28;
     /* 0x2C */ const Boss::Diablon::UnkDiablonParams_80558710 *field_0x2C;
-    /* The point that the Move desire chooses (role as a movement goal inferred; no reader
-     * recovered). */
+    /* Movement goal chosen by Move (role inferred). In state 2, fn_802949EC subtracts the
+     * character's position from this point (USA 0x80294A18) and uses the horizontal direction
+     * for AccelerateInputCommand (0x80294A98). */
     /* 0x30 */ Fn8040Vector3 field_0x30;
     /* 0x3C */ boost::scoped_ptr<UnkObject_8033A8B4> field_0x3C;
 };
