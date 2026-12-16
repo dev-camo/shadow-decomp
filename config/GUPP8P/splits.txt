@@ -5483,6 +5483,14 @@ Game/BossSonicSubControlDodge.cpp:
 	.sdata      start:0x805EE6D0 end:0x805EE6E0
 	.sdata2     start:0x805FB088 end:0x805FB0A0
 
+Game/BossSonicDesireAttack.cpp:
+	.text       start:0x8033ADDC end:0x8033B3B0
+	.rodata     start:0x80511540 end:0x805116A8
+	.data       start:0x8055E670 end:0x8055E6C8
+	.sdata      start:0x805EE6E0 end:0x805EE710
+	.sbss       start:0x805F1D68 end:0x805F1D70
+	.sdata2     start:0x805FB0A0 end:0x805FB0B8
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033C854 end:0x8033D3B8
 	.ctors      start:0x804AB078 end:0x804AB07C

@@ -51,7 +51,8 @@ struct UnkBossSonicWorkState_8033A8DC {
     }
     /* Stores value in field_0x8 unless field_0x0 is set (USA 0x8033A8DC; behaviour from its body;
      * the void return and the s32 parameter are inferred). The CounterAttack desire's OnSelect
-     * passes 4 when bit 1 of the work's field_0x0 is set, after resetting that bit. */
+     * passes 4 when bit 1 of the work's field_0x0 is set, after resetting that bit; the Move,
+     * Attack and Dodge desires' OnSelect pass 2, 3 and 5. */
     void fn_8033A8DC(s32 value);
 
     /* Set by SubControlJump and SubControlDodge while their tasks run. */
