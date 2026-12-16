@@ -494,6 +494,8 @@ void Vine::UpdateDamage(float dt) {
     }
 }
 
+} // namespace Vine
+
 /* The constructor of MotionSequenceModule is defined here, among the Vine methods: the executable's
  * only copy of it is at 0x8014F144, in this file's code, and the EnemyMotionSequenceModule
  * constructor at 0x8018F3AC calls that copy. */
@@ -504,6 +506,8 @@ MotionSequenceModule::MotionSequenceModule()
       field_0x38(0.0f) {
     field_0x1D = 1;
 }
+
+namespace Vine {
 
 void Vine::SetupSequences() {
     m_motions[0] = m_models[0]->fn_801601A0(s_vine);
