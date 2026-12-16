@@ -7,10 +7,6 @@
 namespace Effect {
 namespace System {
 
-void UnkEffectPool::operator delete(void *block) {
-    fn_8042A5D0()->Free(block);
-}
-
 EffectObject::EffectObject(UnkEffectElementData4 *definition, EffectLaunchInfo *info,
                            EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),

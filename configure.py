@@ -3953,7 +3953,10 @@ config.libs = [
             # the EffectManager destructor and constructor come last, after the EffectElement
             # constructor.
             Object(NonMatching, "Game/fn_80425860.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/fn_8042A2D8.cpp", cflags=cflags_effect),
+            # Matching workaround: -inline off keeps the call to UnkEffectPool::operator
+            # delete in its destructor. The default expands it, growing the body from 108
+            # to 124 bytes. Revisit when the original pool compiler settings are known.
+            Object(Matching, "Game/fn_8042A2D8.cpp", cflags=[*cflags_effect, "-inline off"]),
             Object(Matching, "Game/EffectGlobalParam.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectLensFlare.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectShimmer.cpp", cflags=cflags_effect),
@@ -4468,10 +4471,10 @@ config.libs = [
                     "-inline auto,level=1",
                 ],
             ),
-            # All eleven bodies and data/exception records match by contents. The base-command
-            # destructor and command delete precede their original positions; text and
-            # exception-index ordering remain different.
-            Object(NonMatching, "Game/EffectObject.cpp", cflags=cflags_effect),
+            # Matching workaround: -sym on separates the header code. Without it the
+            # EffectCommandExec destructor precedes fn_80421834 and its operator
+            # delete precedes the EffectObject destructor. Revisit with original Effect flags.
+            Object(Matching, "Game/EffectObject.cpp", cflags=[*cflags_effect, "-sym on"]),
             Object(Matching, "Game/EffectArranger.cpp", cflags=cflags_effect),
             # The node updater retains 23 cursor-register differences. Spawning has 420 source
             # words versus 418 original words in each region: two source-only construction-result
