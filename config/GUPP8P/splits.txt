@@ -5494,6 +5494,15 @@ Game/BossSonicDesireAttack.cpp:
 Game/BossSonicWork.cpp:
 	.text       start:0x8033B3B0 end:0x8033B6CC
 
+Game/VehicleArrow.cpp:
+	.text       start:0x8033B6CC end:0x8033C854
+	.ctors      start:0x804AB074 end:0x804AB078
+	.rodata     start:0x805116A8 end:0x80511828
+	.data       start:0x8055E6C8 end:0x8055E6F8
+	.sdata      start:0x805EE710 end:0x805EE730
+	.sbss       start:0x805F1D70 end:0x805F1D98
+	.sdata2     start:0x805FB0B8 end:0x805FB0D8
+
 Game/ElecCircuitColli.cpp:
 	.text       start:0x8033C854 end:0x8033D3B8
 	.ctors      start:0x804AB078 end:0x804AB07C

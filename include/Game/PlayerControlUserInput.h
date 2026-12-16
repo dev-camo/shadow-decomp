@@ -11,10 +11,7 @@ class CharInfo;
 struct Fn8040Vector3;
 class Target;
 class UnkObject_80079F8C;
-
-/* Opaque HUD prompt indicator returned by fn_8033A9B8 and controlled by fn_8033AC24/fn_8033ABFC
- * (placeholder name; original type unknown). */
-class Unk_8033A9B8;
+class VehicleArrow;
 
 namespace Player {
 namespace Control {
@@ -34,8 +31,7 @@ class UserInput : public ControlBase {
 
     UserInput(const boost::shared_ptr<PlayerBase> &player);
     virtual ~UserInput();
-    /* Acquires the HUD prompt indicator via fn_8033A9B8 into m_indicator. Neither argument is
-     * read. */
+    /* Acquires the vehicle arrow via fn_8033A9B8 into m_indicator. Neither argument is read. */
     virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void fn_8009E17C(int nextId);
@@ -77,20 +73,15 @@ class UserInput : public ControlBase {
     bool fn_800A191C();
 
   public:
-    /* 0x14 */ boost::shared_ptr<Unk_8033A9B8> m_indicator;
+    /* The arrow shown over a vehicle or character the player can use. Empty when the arrow's
+     * shared project is not loaded (fn_8033A938, called by PlayerShadow's constructor). The
+     * vehicle path checks it before use; the path for a ridden character (case 0xC of the
+     * ride type) calls it without a check (USA (GUPE8P) 0x800A0E38). */
+    /* 0x14 */ boost::shared_ptr<VehicleArrow> m_indicator;
 };
 CHECK_SIZEOF(UserInput, 0x1C);
 
 } // namespace Control
 } // namespace Player
-
-extern "C" {
-/* Returns a shared pointer to the HUD prompt indicator (USA (GUPE8P) 0x8033A9B8). */
-boost::shared_ptr<Unk_8033A9B8> fn_8033A9B8(void);
-/* Sets the indicator's position (USA (GUPE8P) 0x8033ABFC; indicator and pos must be non-null). */
-void fn_8033ABFC(Unk_8033A9B8 *indicator, const Fn8040Vector3 *pos);
-/* Sets the indicator's visibility byte (USA (GUPE8P) 0x8033AC24; indicator must be non-null). */
-void fn_8033AC24(Unk_8033A9B8 *indicator, bool visible);
-}
 
 #endif

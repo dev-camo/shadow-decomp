@@ -22,6 +22,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/VehicleArrow.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/fn_802285A0.h"
