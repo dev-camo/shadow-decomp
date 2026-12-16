@@ -3241,9 +3241,10 @@ config.libs = [
             Object(NonMatching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
-            # fn_8034997C's held-frame counter loop swaps two registers (r7/r8) in five
-            # instructions. The weak auto_ptr<IMouseManagerImp> destructor and its conversion
-            # from auto_ptr<Pad2MouseImplementor> are emitted in the opposite order.
+            # fn_8034997C's held-frame counter loop keeps the masked count in r7 where the
+            # original uses r0 (two instructions). The weak auto_ptr<IMouseManagerImp> destructor
+            # and its conversion from auto_ptr<Pad2MouseImplementor> are emitted in the opposite
+            # order.
             Object(NonMatching, "Game/GamePeripheralTask.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
