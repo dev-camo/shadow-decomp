@@ -15,6 +15,13 @@
  * apart, an argument for the attack object, the range of the probe and the character info that
  * the probe belongs to. */
 struct EnemyAttackParams {
+    /* Defined in the struct: BkChaos's file keeps a copy of this constructor (USA (GUPE8P)
+     * 0x802B0200) after its first caller there. The shape is taken by value: the caller builds
+     * it and passes a copy. */
+    EnemyAttackParams(s32 id, int arg, UnkRangeShape_80037668 shape,
+                      const boost::weak_ptr<CharInfo> &owner)
+        : id(id), field_0x4(arg), shape(shape), owner(owner) {}
+
     /* Compared with EnemyAttack::m_id: a new id makes EnemyAttack create a new probe. */
     /* 0x00 */ s32 id;
     /* 0x04 */ int field_0x4; /* arg2 of the attack object's fn_80054DD0 */

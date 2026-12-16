@@ -9,6 +9,7 @@
 #include "layout_check.h"
 
 class CharInfo;
+class UnkSoundHandle_801D3DC8;
 class EnemyParaFunc;
 class EnemyStatFunc;
 class EnemyDispFunc;
@@ -143,6 +144,14 @@ Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
  * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
  * the word at USA 0x8057D730 less field_0x2C, and otherwise stores that value. */
 void fn_8019A954(Enemy *enemy, int id, bool flag);
+/* Plays sound `id` as fn_8019A954 does and returns the handle of the playing sound (behaviour
+ * inferred). */
+UnkSoundHandle_801D3DC8 fn_8019A908(Enemy *enemy, u16 id, bool flag);
+/* Returns the resource that UnkResourceManager_800122D4::GetData gives for key and index, or null,
+ * after storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to the one whose word
+ * at 0x4 is 0 (behaviour from its body). EggLastMech and BkChaos's chibis pass it to the probe
+ * factories as the collision data. */
+void *fn_8019A890(int key, int index);
 void fn_8019A9DC(Enemy *enemy, int id, bool flag);
 void fn_8019AA40(Enemy *enemy, int id, bool flag);
 /* Stores value in field_0xF0 and sets bit `bit` of field_0xF4 (bit must be in [0, 31]; values

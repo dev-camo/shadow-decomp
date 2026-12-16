@@ -20,6 +20,10 @@ struct Unk802CD448Data;
 extern "C" boost::shared_ptr<Unk802CD448> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
                                                       unsigned int resourceId,
                                                       unsigned int resourceValue);
+/* Creates a model wrapper from one resource key and a parts descriptor (behaviour from its body:
+ * it constructs the wrapper and, when that worked, passes key and parts on to fn_802CD848, which
+ * adds 0 and calls fn_802CDF28). */
+extern "C" boost::shared_ptr<Unk802CD448> fn_802CD8E4(int key, const Unk801A35ACDescriptor &parts);
 
 /* Argument of slot 0x44 (placeholder name); its implementations switch on the word at 0x0. */
 struct UnkEnemyDispEvent_8019B40C {

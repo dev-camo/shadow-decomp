@@ -21,6 +21,9 @@ class Unk801AA430 {
     void fn_801A95F8(unsigned char arg0, unsigned char arg1);
     void fn_801A9508(int arg0);
     void fn_801A9540(int arg0);
+    /* Passes -2, arg0 and a constant twice to slot 0x48 of the object at 0x4 when it is not null
+     * (behaviour from its body). */
+    void fn_801A95B4(float arg0);
     void fn_801A96C4(unsigned int arg0);
     void fn_801A9784(unsigned int arg0);
 

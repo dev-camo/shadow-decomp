@@ -55,6 +55,9 @@ class Unk802CD448 {
     Unk801A35AC *fn_802CD5AC();
     /* Calls fn_801A3AFC of the object's Unk801A35AC (behaviour from its body). */
     void fn_802CD5F0();
+    /* Calls fn_801A3AA0 of the object's Unk801A35AC (behaviour from its body); BkChaos's chibis
+     * call it when they join the owner and fn_802CD5F0 when they leave it. */
+    void fn_802CD5CC();
     /* Passes motionId, 0 and blendFrames to fn_801A4898 of the object's Unk801A4430 (behaviour
      * from its body). */
     void fn_802CD68C(unsigned short motionId, float blendFrames);
@@ -64,6 +67,9 @@ class Unk802CD448 {
     void fn_802CD6F0(const Fn8040Matrix34 &matrix);
     /* Places the model at position, turned by rotation. */
     void fn_802CD728(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+    /* Passes position and rotation to fn_801A367C of the model's fn_802CD448 object (behaviour
+     * from its body). */
+    void fn_802CD768(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
     void fn_802CD7E8();
     /* The model update, with the update time. */
     void fn_802CD824(float dt);
