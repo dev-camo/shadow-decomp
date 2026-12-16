@@ -20,6 +20,7 @@
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/VehicleArrow.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_800979E8.h"
@@ -84,7 +85,7 @@ void UserInput::Update(float dt) {
 
     UnkObject_80079F8C *input = fn_8006F8D0(m_player.get());
     if (m_indicator) {
-        fn_8033AC24(m_indicator.get(), false);
+        m_indicator->SetVisible(false);
     }
 
     if (lbl_8057D6A0.field_0xA8.field_0x20 != 0 ||
@@ -494,8 +495,8 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
                         rot.y = 0.0f;
                         rot.z = 0.0f;
                         vehicle->GetPosition(&pos, &rot);
-                        fn_8033AC24(m_indicator.get(), true);
-                        fn_8033ABFC(m_indicator.get(), &pos);
+                        m_indicator->SetVisible(true);
+                        m_indicator->SetPosition(pos);
                     }
                 }
             }
@@ -531,8 +532,8 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
                     }
                     cmdB->press = new UseCommand(m_player->field_0x260);
                     targetB = rideChar;
-                    fn_8033AC24(m_indicator.get(), true);
-                    fn_8033ABFC(m_indicator.get(), &rideChar->m_position);
+                    m_indicator->SetVisible(true);
+                    m_indicator->SetPosition(rideChar->m_position);
                 }
                 break;
             case 0x37:

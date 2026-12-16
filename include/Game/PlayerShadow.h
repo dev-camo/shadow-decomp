@@ -51,11 +51,6 @@ fn_8034FED4(const boost::weak_ptr<CharInfo> &arg0, const boost::weak_ptr<Player:
 /* Allocates and wraps a 0x44-byte WeaponCannonBase subclass (USA (GUPE8P) 0x8034FD14). */
 boost::shared_ptr<Weapon::WeaponCannonBase>
 fn_8034FD14(const boost::weak_ptr<CharInfo> &arg0, const boost::weak_ptr<Player::PlayerBase> &arg1);
-/* Allocates and loads the Chao::CSD::CProject at lbl_805F0CE0 if null (USA (GUPE8P) 0x8033A938). */
-void fn_8033A938(void);
-/* Deletes and clears the Chao::CSD::CProject at lbl_805F0CE0 if non-null (USA (GUPE8P)
- * 0x8033A8F0). */
-void fn_8033A8F0(void);
 }
 
 #endif
