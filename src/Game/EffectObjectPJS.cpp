@@ -9,7 +9,11 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
+#include "libc/uppercase.h"
 #include "rw/rpworld.h"
+#ifndef __MWERKS__
+#include <cinttypes>
+#endif
 #include <cstdio>
 #include <cstring>
 
@@ -48,7 +52,12 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
         fn_803B1F68(buf);
         field_0x128 = infoUSA->field_0x8->UnkSlot5(buf);
         if (field_0x128 != 0 && m_clump != 0) {
+            /* MSL lacks PRIxPTR. The registry key must include the full clump address. */
+#ifdef __MWERKS__
             std::sprintf(buf, "%x", reinterpret_cast<unsigned int>(m_clump));
+#else
+            std::sprintf(buf, "%" PRIxPTR, reinterpret_cast<std::uintptr_t>(m_clump));
+#endif
             m_key = std::string(buf);
             fn_8010A458()->fn_801EB660(std::string(m_key), m_clump);
         }
