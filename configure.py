@@ -2925,24 +2925,7 @@ config.libs = [
                 "Game/GunSoldierAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
-            # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (19 weak function copies: the destructors of
-            # SoldierCommonAI, EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's slot
-            # 0x1C function, EnemyBaseAI's fn_8017C680, two Fn8040Vector3 members, two members each
-            # of EnemyStatFunc and EnemyParaFunc, EnemyDispFunc's slot 0x3C, Enemy's fn_8017DE10,
-            # the inline helper fn_8017C3B0, fn_8000A950, fn_8000A980 and fabsf; the weak vtables of
-            # SoldierCommonAI and TEnemyAIState; sqrtf's two constants; the guard and flags of
-            # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the fourteen
-            # header-declared states and their destructor records in .bss; and the .sdata2 literals
-            # that only the excluded copies of TEnemyAIState's slot 0x1C function and fn_8000A950
-            # refer to): all 15 functions have identical instructions and relocation targets, with
-            # relocation targets compared by object; .rodata, .data, .sdata and .sdata2 have the
-            # original's bytes and relocations, .sdata2 apart from its flags (writable here,
-            # read-only in the original), and the original's .rodata ends with 3 bytes of padding.
-            # This build emits the copy of EnemyDispFunc's slot 0x30 (USA 0x80188E0C) before
-            # fn_80188DF4 and fn_80188E04, where the original has it after them. The same holds in
-            # Japan (GUPJ8P) and PAL (GUPP8P).
-            Object(NonMatching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
             # Matches once the 125 definitions the linker discards are set aside: 70 weak function
             # copies (among them the destructors of EnemyFlyerCommon, FlyerCommonAI and
             # BkWingSmallAI, UnkFlyerSetData_801907A8's constructor and boost's shared pointer and

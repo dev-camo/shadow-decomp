@@ -118,14 +118,6 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
     m_ai->m_enemy->fn_8017DE10(base->field_0x288[index].field_0x0);
 }
 
-int SoldierCommonBase::fn_80188E04() {
-    return field_0x280;
-}
-
-float SoldierCommonBase::fn_80188DF4(int index) {
-    return field_0x288[index].field_0xC;
-}
-
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
     const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
     if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
@@ -177,8 +169,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->field_0x24 = 3;
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
-            float time = m_ai->field_0x78->fn_80188DF4(m_ai->field_0x78->fn_80188E04());
-            m_ai->SetTimer(time);
+            m_ai->SetTimer(m_ai->field_0x78->fn_80188DF4(m_ai->field_0x78->fn_80188E04()));
             m_ai->m_enemy->m_display->fn_8017F234(true);
         }
         break;

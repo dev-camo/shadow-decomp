@@ -37,13 +37,16 @@ class SoldierCommonBase : public EnemyWalkerCommon {
 
     void fn_801989D4(const UnkParameters_8018ED00 &parameters, const Fn8040Vector3 &position);
     void fn_80198B5C();
-    /* Return field_0x288[index].field_0xC and field_0x280 (behaviour from their bodies). The
-     * SoldierCommonAI file defines them (0x80188DF4 and 0x80188E04, USA). fn_80188DF4 indexes the
-     * four records directly; its only caller, WaitAction_Moving's Update (0x80188BF8), passes
-     * fn_80188E04's result, field_0x280, which the constructor (fn_8018ED74, store at 0x8018EE30)
-     * and the WaitAction states set to 0 to 3. */
-    float fn_80188DF4(int index);
-    int fn_80188E04();
+    /* WaitAction_Moving::Update nests these calls in SetTimer. The compiler emits
+     * both bodies immediately after Update (USA 0x80188DF4 and 0x80188E04), before the empty
+     * EnemyDispFunc slot at 0x80188E0C. The index is unchecked. The constructor initializes
+     * field_0x280 at 0x8018EE30 and the waiting states keep it in the range 0 to 3. */
+    float fn_80188DF4(int index) {
+        return field_0x288[index].field_0xC;
+    }
+    int fn_80188E04() {
+        return field_0x280;
+    }
 
     /* 0x270 */ bool field_0x270;
     /* 0x274 */ int field_0x274;
