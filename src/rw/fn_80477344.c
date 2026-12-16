@@ -27,20 +27,20 @@
     } while (0)
 
 RtAnimInterpolatorInfo lbl_805E2740[rtANIMMAXINTERPOLATORS];
-RwInt32 lbl_805F1540;
+RwInt32 g_rtAnimInterpolatorCount;
 
 RwBool fn_80477344(RtAnimInterpolatorInfo *interpolatorInfo) {
-    if (lbl_805F1540 < rtANIMMAXINTERPOLATORS) {
+    if (g_rtAnimInterpolatorCount < rtANIMMAXINTERPOLATORS) {
         RwInt32 i;
 
-        for (i = 0; i < lbl_805F1540; i++) {
+        for (i = 0; i < g_rtAnimInterpolatorCount; i++) {
             if (interpolatorInfo->typeID == lbl_805E2740[i].typeID) {
                 RWERROR((E_RT_ANIM_INTERP_IDINUSE));
                 return FALSE;
             }
         }
-        lbl_805E2740[lbl_805F1540] = *interpolatorInfo;
-        lbl_805F1540++;
+        lbl_805E2740[g_rtAnimInterpolatorCount] = *interpolatorInfo;
+        g_rtAnimInterpolatorCount++;
         return TRUE;
     }
     RWERROR((E_RT_ANIM_INTERP_BLOCKFULL));
@@ -51,7 +51,7 @@ RwBool fn_80477344(RtAnimInterpolatorInfo *interpolatorInfo) {
 static inline RtAnimInterpolatorInfo *AnimGetInterpolatorInfo(RwInt32 typeID) {
     RwInt32 i;
 
-    for (i = 0; i < lbl_805F1540; i++) {
+    for (i = 0; i < g_rtAnimInterpolatorCount; i++) {
         if (typeID == lbl_805E2740[i].typeID) {
             return &lbl_805E2740[i];
         }
@@ -313,6 +313,9 @@ RwBool fn_80477ED4(RtAnimInterpolator *anim, RwReal deltaTime) {
         RwBool looped = FALSE;
         RwInt32 node;
         RwInt32 i;
+        /* Matching workaround: declaring nodeFrame inside the loop swaps r4 and r6 in six
+         * instructions. Revisit if the interpolation frame access macro changes. */
+        RtAnimInterpFrameHeader *nodeFrame;
         RwUInt8 *endFrame;
         RtAnimInterpFrameHeader *iFrame;
 
@@ -342,7 +345,6 @@ RwBool fn_80477ED4(RtAnimInterpolator *anim, RwReal deltaTime) {
         endFrame =
             (RwUInt8 *)animation->pFrames + animation->numFrames * anim->currentAnimKeyFrameSize;
         while ((RwUInt8 *)anim->pNextFrame < endFrame) {
-            RtAnimInterpFrameHeader *nodeFrame;
             RtAnimKeyFrameHeader *prevFrame = ((RtAnimKeyFrameHeader *)anim->pNextFrame)->prevFrame;
 
             if (prevFrame->time > anim->currentTime) {

@@ -622,7 +622,6 @@ config.libs = [
                 # original's is allocatable only (A).
                 Object(NonMatching, "rw/fn_80474BEC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80477344.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047832C.c", cflags=cflags_game),
                 # The line reader (fn_8047A518) is 79 words against the original's 78 (316 bytes
                 # instead of 312). Counting differing words at the same position (and, in
@@ -1481,6 +1480,7 @@ config.libs = [
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80477344.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80479040.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80479598.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047CCF8.c", cflags=cflags_game),
