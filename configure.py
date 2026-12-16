@@ -871,8 +871,8 @@ config.libs = [
                 # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
                 # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
                 # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
-                # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The byte
-                # reversal unit also defers inlining, as described below.
+                # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The
+                # quaternion and byte reversal units also defer inlining, as described below.
                 # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
                 # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
                 # with or without it.
@@ -894,27 +894,6 @@ config.libs = [
                 Object(
                     NonMatching,
                     "Game/fn_80411714.c",
-                    extra_cflags=[
-                        "-Cpp_exceptions on",
-                        "-O4,s",
-                        "-use_lmw_stmw on",
-                        "-str reuse,readonly",
-                        "-inline auto,level=1",
-                    ],
-                ),
-                # Quaternion helpers that follow the control of motions in the same library. All
-                # three functions are identical to the original, but the pool of float literals
-                # (.sdata2 0x805FAE30-0x805FAE48) is in another order: the original's is 0, 2, 1,
-                # 0.9999, 0.5, 4 and ours is 1, 0, 0.9999, 0.5, 4, 2 (the order of first use), so
-                # the literals are addressed at other offsets. The original pools 0 and 2 before
-                # fn_80420724's literals, although 2 is first used in fn_804208EC: a throwaway
-                # function storing 0.0f and then 2.0f placed first reproduces the original order,
-                # so the pool was most likely started by code the executable does not contain.
-                # Matching needs that code's real form. Built with the MSL headers for <cmath>.
-                Object(
-                    NonMatching,
-                    "Game/fn_80420724.cpp",
-                    cflags=[*cflags_base, *msl_includes],
                     extra_cflags=[
                         "-Cpp_exceptions on",
                         "-O4,s",
@@ -4172,8 +4151,8 @@ config.libs = [
             # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
             # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
             # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
-            # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The byte
-            # reversal unit also defers inlining, as described below.
+            # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The
+            # quaternion and byte reversal units also defer inlining, as described below.
             # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
             # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
             # with or without it.
@@ -4365,6 +4344,22 @@ config.libs = [
             Object(Matching, "Game/fn_8041FF08.c"),
             Object(Matching, "Game/fn_804202B8.c"),
             Object(Matching, "Game/fn_80420438.c"),
+            # Matching workaround: defer inlining so the two named quaternion constants
+            # land in .sdata2. Without deferred inlining, the late definitions go into
+            # .sdata and the functions appear in reverse order. Revisit with new evidence
+            # for the library's constant definitions or compiler flags.
+            Object(
+                Matching,
+                "Game/fn_80420724.cpp",
+                cflags=[*cflags_base, *msl_includes],
+                extra_cflags=[
+                    "-Cpp_exceptions on",
+                    "-O4,s",
+                    "-use_lmw_stmw on",
+                    "-str reuse,readonly",
+                    "-inline auto,level=1,deferred",
+                ],
+            ),
             # Support code of the same library after the quaternion helpers: the start-up and
             # shut-down wrappers, name registry, byte reversal, ARAM transfers and allocator.
             Object(
