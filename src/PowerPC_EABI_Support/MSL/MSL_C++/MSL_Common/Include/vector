@@ -81,7 +81,7 @@ template <class T, class Allocator> class __vector_imp {
     void assign(const value_type *first, const value_type *last);
     void insert(iterator position, size_type n, const value_type &x);
     void push_back(const value_type &x) {
-        insert(end(), 1, x);
+        insert(this->end(), 1, x);
     }
     void pop_back() {
         --size_;
@@ -287,10 +287,12 @@ typename __vector_imp<T, Allocator>::iterator __vector_imp<T, Allocator>::erase(
     return position;
 }
 
-/* The implementation of the vectors of objects (placeholder name), with the layout of
+template <class T, class Allocator> class __vector_obj;
+
+/* The storage of a vector of objects (placeholder name), with the layout of
  * __vector_imp. The game keeps out-of-line copies, for the element types whose vectors use them,
- * of its constructors and destructor, begin(), end(), back(), capacity(), max_size(), push_back(),
- * pop_back(), insert(), erase(), reserve(), clear(), swap() and the accessors __data(), __cap()
+ * of its constructors and destructor, begin(), end(), back(), capacity(), max_size(),
+ * pop_back(), clear(), swap() and the accessors __data(), __cap()
  * and __alloc() (for the DEFENSE_SYSTEM gadget's targets in the USA release, capacity() is
  * 0x8022503C and max_size() 0x80225064), and of the constructors and swaps of the capacity pair:
  * with level-1 inlining an inline function stays out of line when its body calls another inline
@@ -310,9 +312,8 @@ template <class T, class Allocator> class __vector_obj_imp {
      * object twice, having the implicit destructor of __vector_obj expanded in it, and that
      * destructor is expanded only when it calls no inline function. */
     ~__vector_obj_imp();
-    /* Declared between ~__vector_obj_imp() and reserve() and defined out of line: MWCC emits
-     * out-of-line template members in reverse declaration order, placing clear() between reserve()
-     * and ~__vector_obj_imp() as in MissionManagerTask and BasicMessage. */
+    /* MWCC emits these out-of-line members in reverse declaration order. clear() precedes
+     * the destructor in MissionManagerTask and BasicMessage. */
     void clear();
 
     /* Matching workaround: begin(), end() and back() read the data pointer through __data(), as
@@ -349,17 +350,9 @@ template <class T, class Allocator> class __vector_obj_imp {
         __alloc().destroy(data_ + --size_);
     }
 
-    void reserve(size_type n);
-    void push_back(const value_type &x) {
-        insert(end(), 1, x);
-    }
-    void insert(iterator position, size_type n, const value_type &x);
     bool empty() const {
         return size_ == 0;
     }
-    iterator erase(iterator position);
-    iterator erase(iterator first, iterator last);
-
     /* reserve and insert exchange the new storage through swap(x, y) below, which calls this
      * (0x80224DA4 and 0x80224DC4). */
     void swap(__vector_obj_imp &x) {
@@ -371,6 +364,8 @@ template <class T, class Allocator> class __vector_obj_imp {
     }
 
   private:
+    friend class __vector_obj<T, Allocator>;
+
     /* Copying is unrecovered in this partial interface: no copy of an object vector has been
      * identified in the game's code. The vector owns data_, so a memberwise copy would destroy
      * the same elements and free the same buffer twice. Declared only (as in C++03), which also
@@ -427,63 +422,6 @@ template <class T, class Allocator> void __vector_obj_imp<T, Allocator>::clear()
     size_ = 0;
 }
 
-/* The last element is destroyed through __data(): the copy for MessageTask's record queue (USA
- * (GUPE8P) 0x801FB708) calls it out of line before it decrements the size. */
-template <class T, class Allocator>
-typename __vector_obj_imp<T, Allocator>::iterator
-__vector_obj_imp<T, Allocator>::erase(iterator position) {
-    iterator old_end = end();
-    if (old_end - position - 1 != 0) {
-        __copy_objects(position + 1, old_end, position);
-    }
-    __alloc().destroy(__data() + --size_);
-    return position;
-}
-
-template <class T, class Allocator>
-typename __vector_obj_imp<T, Allocator>::iterator
-__vector_obj_imp<T, Allocator>::erase(iterator first, iterator last) {
-    if (first == last) {
-        return first;
-    }
-    iterator old_end = end();
-    size_type count = old_end - last;
-    if (count != 0) {
-        __copy_objects(last, old_end, first);
-    }
-    iterator new_end = first + count;
-    while (new_end < old_end) {
-        __alloc().destroy(new_end);
-        ++new_end;
-    }
-    size_ -= last - first;
-    return first;
-}
-
-template <class T, class Allocator> void __vector_obj_imp<T, Allocator>::reserve(size_type n) {
-    if (n > capacity()) {
-        if (n > max_size()) {
-            fprintf(stderr, "vector::reserve length error\n");
-            abort();
-        }
-
-        /* The new storage is built in a vector of its own and swapped in; its destructor then
-         * releases the old elements. */
-        __vector_obj_imp tmp(__alloc());
-        tmp.data_ = tmp.__alloc().allocate(n);
-        tmp.__cap() = n;
-
-        T *destination = tmp.data_;
-        T *source = begin();
-        T *old_end = end();
-        for (; source < old_end; ++source, ++destination) {
-            tmp.__alloc().construct(destination, *source);
-            ++tmp.size_;
-        }
-        std::swap(tmp, *this);
-    }
-}
-
 template <class T, class Allocator>
 typename __vector_obj_imp<T, Allocator>::value_type &
 __vector_obj_imp<T, Allocator>::at(size_type n) {
@@ -494,19 +432,112 @@ __vector_obj_imp<T, Allocator>::at(size_type n) {
     return data_[n];
 }
 
+/* The layer between a vector of objects and its implementation (placeholder name), as for the lists
+ * of objects: the game's vector constructor (0x80224850 in the USA release) calls this layer's
+ * (0x80224880), which calls the implementation's (0x802248B0).
+ *
+ * Matching workaround: the division of methods between the two classes is inferred.
+ * In StageCameraPostProcess and ItemIcon, both element types' insert and reserve copies
+ * precede either type's cleanup. With all methods in the storage class, MWCC emits one
+ * type's cleanup before the other type's insert. Moving erase with insert also keeps
+ * erase ahead of both inserts in StageCameraPostProcess. Revisit if other vector users
+ * contradict this order or the original declarations become available. */
+template <class T, class Allocator> class __vector_obj : public __vector_obj_imp<T, Allocator> {
+    typedef __vector_obj_imp<T, Allocator> base;
+
+  public:
+    typedef T value_type;
+    typedef T *iterator;
+    typedef size_t size_type;
+
+    void reserve(size_type n);
+    void push_back(const value_type &x) {
+        insert(this->end(), 1, x);
+    }
+    void insert(iterator position, size_type n, const value_type &x);
+    iterator erase(iterator position);
+    iterator erase(iterator first, iterator last);
+
+    /* Matching workaround: inline forwarding wrapper so vector::clear() calls an inline function
+     * and stays out of line at level-1 inlining while __vector_obj_imp::clear() remains non-inline
+     * at end of TU. Without this wrapper, vector::clear() inlines into fn_8016DA34 (losing the
+     * 0x20-byte copy at 0x8016DC7C in USA); with __vector_obj_imp::clear() inline in the class, it
+     * emits inline-adjacent at 0x8016DC9C instead of 0x8016EBE8 between reserve() and
+     * ~__vector_obj_imp(). Revisit when the original MSL <vector> clear() structure is recovered. */
+    void clear() {
+        __vector_obj_imp<T, Allocator>::clear();
+    }
+};
+
+/* MessageTask's record queue calls __data() before decrementing the size (USA 0x801FB708). */
 template <class T, class Allocator>
-void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, const value_type &x) {
+typename __vector_obj<T, Allocator>::iterator
+__vector_obj<T, Allocator>::erase(iterator position) {
+    iterator old_end = this->end();
+    if (old_end - position - 1 != 0) {
+        __copy_objects(position + 1, old_end, position);
+    }
+    this->__alloc().destroy(this->__data() + --this->size_);
+    return position;
+}
+
+template <class T, class Allocator>
+typename __vector_obj<T, Allocator>::iterator
+__vector_obj<T, Allocator>::erase(iterator first, iterator last) {
+    if (first == last) {
+        return first;
+    }
+    iterator old_end = this->end();
+    size_type count = old_end - last;
+    if (count != 0) {
+        __copy_objects(last, old_end, first);
+    }
+    iterator new_end = first + count;
+    while (new_end < old_end) {
+        this->__alloc().destroy(new_end);
+        ++new_end;
+    }
+    this->size_ -= last - first;
+    return first;
+}
+
+template <class T, class Allocator> void __vector_obj<T, Allocator>::reserve(size_type n) {
+    if (n > this->capacity()) {
+        if (n > this->max_size()) {
+            fprintf(stderr, "vector::reserve length error\n");
+            abort();
+        }
+
+        /* The new storage is built in a vector of its own and swapped in; its destructor then
+         * releases the old elements. */
+        base tmp(this->__alloc());
+        tmp.data_ = tmp.__alloc().allocate(n);
+        tmp.__cap() = n;
+
+        T *destination = tmp.data_;
+        T *source = this->begin();
+        T *old_end = this->end();
+        for (; source < old_end; ++source, ++destination) {
+            tmp.__alloc().construct(destination, *source);
+            ++tmp.size_;
+        }
+        std::swap(tmp, *this);
+    }
+}
+
+template <class T, class Allocator>
+void __vector_obj<T, Allocator>::insert(iterator position, size_type n, const value_type &x) {
     if (n == 0) {
         return;
     }
-    const size_type limit = max_size();
-    if (n > limit || size_ > limit - n) {
+    const size_type limit = this->max_size();
+    if (n > limit || this->size_ > limit - n) {
         fprintf(stderr, "vector::insert length error\n");
         abort();
     }
 
-    if (size_ + n <= capacity()) {
-        iterator old_end = end();
+    if (this->size_ + n <= this->capacity()) {
+        iterator old_end = this->end();
         size_type elems_after = old_end - position;
         const value_type *value = &x;
 
@@ -515,19 +546,19 @@ void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, cons
              * tail go into raw storage, the rest are assigned. */
             iterator destination = old_end;
             for (; n > elems_after; ++destination, --n) {
-                __alloc().construct(destination, x);
-                ++size_;
+                this->__alloc().construct(destination, x);
+                ++this->size_;
             }
             for (iterator source = position; source < old_end; ++source, ++destination) {
-                __alloc().construct(destination, *source);
-                ++size_;
+                this->__alloc().construct(destination, *source);
+                ++this->size_;
             }
         } else {
             iterator source = old_end - n;
             iterator destination = old_end;
             for (; source < old_end; ++source, ++destination) {
-                __alloc().construct(destination, *source);
-                ++size_;
+                this->__alloc().construct(destination, *source);
+                ++this->size_;
             }
             size_type moved = elems_after - n;
             /* When x lies in [old_end - moved, old_end), read it n elements further up. */
@@ -538,9 +569,9 @@ void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, cons
         }
         __fill_objects(position, n, *value);
     } else {
-        __vector_obj_imp tmp(__alloc());
-        size_type needed = size_ + n;
-        size_type new_cap = __cap() != 0 ? __cap() : 1;
+        base tmp(this->__alloc());
+        size_type needed = this->size_ + n;
+        size_type new_cap = this->__cap() != 0 ? this->__cap() : 1;
         while (needed > new_cap) {
             if (new_cap < limit / 2) {
                 new_cap *= 2;
@@ -552,8 +583,8 @@ void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, cons
         tmp.__cap() = new_cap;
 
         T *destination = tmp.data_;
-        T *source = begin();
-        T *old_end = end();
+        T *source = this->begin();
+        T *old_end = this->end();
         for (; source < position; ++source, ++destination) {
             tmp.__alloc().construct(destination, *source);
             ++tmp.size_;
@@ -569,22 +600,6 @@ void __vector_obj_imp<T, Allocator>::insert(iterator position, size_type n, cons
         std::swap(tmp, *this);
     }
 }
-
-/* The layer between a vector of objects and its implementation (placeholder name), as for the lists
- * of objects: the game's vector constructor (0x80224850 in the USA release) calls this layer's
- * (0x80224880), which calls the implementation's (0x802248B0). */
-template <class T, class Allocator> class __vector_obj : public __vector_obj_imp<T, Allocator> {
-  public:
-    /* Matching workaround: inline forwarding wrapper so vector::clear() calls an inline function
-     * and stays out of line at level-1 inlining while __vector_obj_imp::clear() remains non-inline
-     * at end of TU. Without this wrapper, vector::clear() inlines into fn_8016DA34 (losing the
-     * 0x20-byte copy at 0x8016DC7C in USA); with __vector_obj_imp::clear() inline in the class, it
-     * emits inline-adjacent at 0x8016DC9C instead of 0x8016EBE8 between reserve() and
-     * ~__vector_obj_imp(). Revisit when the original MSL <vector> clear() structure is recovered. */
-    void clear() {
-        __vector_obj_imp<T, Allocator>::clear();
-    }
-};
 
 template <class T, class Allocator = allocator<T> > class vector;
 
