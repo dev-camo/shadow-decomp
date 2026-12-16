@@ -4479,6 +4479,22 @@ Game/EscapePlaneRail.cpp:
 	.sdata      start:0x805EB980 end:0x805EB9A0
 	.sdata2     start:0x805F8790 end:0x805F87B8
 
+Game/BkNinja.cpp:
+	.text       start:0x802ABE8C end:0x802ADE8C
+	.rodata     start:0x804FCE58 end:0x804FD298
+	.data       start:0x80554780 end:0x80555910
+	.sdata      start:0x805EB9A0 end:0x805EBA98
+	.sdata2     start:0x805F87B8 end:0x805F88A0
+
+Game/BkNinjaAI.cpp:
+	.text       start:0x802ADE8C end:0x802AF300
+	.rodata     start:0x804FD298 end:0x804FD518
+	.data       start:0x80555910 end:0x80555D18
+	.bss        start:0x80584420 end:0x80584468
+	.sdata      start:0x805EBA98 end:0x805EBB90
+	.sbss       start:0x805F0450 end:0x805F0480
+	.sdata2     start:0x805F88A0 end:0x805F88C0
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C7FC0 end:0x802C8308
 	.ctors      start:0x804A9F80 end:0x804A9F84
