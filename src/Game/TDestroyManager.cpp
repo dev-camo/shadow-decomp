@@ -37,7 +37,7 @@ bool TDestroyManager::DestroyNext() {
         return false;
     }
 
-    Entry *entry = m_entries.begin();
+    std::vector<Entry>::iterator entry = m_entries.begin();
     if (entry->world != NULL) {
         fn_8045FFA0(entry->world);
     } else if (entry->clump != NULL) {
