@@ -1,12 +1,6 @@
 /* Weapon::Bullet::BulletManagerTask and bullet list manager (USA (GUPE8P) 0x80058A04..0x800590F8;
  * file name inferred from the RTTI class name). Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first).
- *
- * Residual (NonMatching): all 32 functions (1,780 B code) and all 112 B data match 100% in all
- * three regions, but std::list<Weapon::Bullet::BulletBase *>::remove is emitted at the end of the
- * translation unit instead of immediately after UnkBulletList_80058C60::Remove because MSL <list>
- * currently defines list<T *, Allocator>::remove out of class without inline (and declares
- * __list_imp<void *>::remove without remove_if). */
+ * (deferred inlining emits functions last-defined first). */
 #include <list>
 
 #include "Game/BulletBase.h"
