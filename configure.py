@@ -310,6 +310,11 @@ cflags_effect = [
     "-pool off",
 ]
 
+# Keep the original default-shape velocity copy in matching builds.
+cflags_effect_guarded = (
+    cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
+)
+
 # RW3 GlobalParam addresses RTTI and its vtable through a shared data base.
 # Keep default pooling with the effect exception and section settings.
 cflags_effect_rw3 = [
@@ -4482,11 +4487,11 @@ config.libs = [
             # make 112 aligned differences. Positionally, 359 of the first 418 words differ after
             # masking relocations. Its second protected EH PC is 0x144 versus 0x140.
             # The cleanup function and node RTTI/vtable also occupy different linked positions.
-            Object(NonMatching, "Game/EffectParticle.cpp", cflags=cflags_effect),
+            Object(NonMatching, "Game/EffectParticle.cpp", cflags=cflags_effect_guarded),
             # The node updater retains 21 register-word differences; spawning retains 66
             # register-word differences, with equal 1464-byte bodies.
             # Node RTTI/vtable and allocation-cleanup placement differ from the original.
-            Object(NonMatching, "Game/EffectRay.cpp", cflags=cflags_effect),
+            Object(NonMatching, "Game/EffectRay.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/gcaxSndMemory.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B25C.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043D7B4.c", cflags=cflags_game_gcax),
