@@ -277,7 +277,6 @@ class EffCmdWidthExec : public EffCmdSingleExec {
   public:
     EffCmdWidthExec(const UnkCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
-    virtual ~EffCmdWidthExec();
 };
 CHECK_SIZEOF(EffCmdWidthExec, 0x28);
 
@@ -285,7 +284,6 @@ class EffCmdLengthExec : public EffCmdSingleExec {
   public:
     EffCmdLengthExec(const UnkCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
-    virtual ~EffCmdLengthExec();
 };
 CHECK_SIZEOF(EffCmdLengthExec, 0x28);
 
@@ -404,7 +402,6 @@ class EffCmdTopColorExec : public EffCmdMatColorExec {
   public:
     EffCmdTopColorExec(const UnkCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatColorExec(command, flags, target) {}
-    virtual ~EffCmdTopColorExec();
 };
 CHECK_SIZEOF(EffCmdTopColorExec, 0x30);
 
@@ -412,7 +409,6 @@ class EffCmdTopAlphaExec : public EffCmdMatAlphaExec {
   public:
     EffCmdTopAlphaExec(const UnkCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatAlphaExec(command, flags, target) {}
-    virtual ~EffCmdTopAlphaExec();
 };
 CHECK_SIZEOF(EffCmdTopAlphaExec, 0x28);
 
@@ -420,7 +416,6 @@ class EffCmdLastColorExec : public EffCmdMatColorExec {
   public:
     EffCmdLastColorExec(const UnkCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatColorExec(command, flags, target) {}
-    virtual ~EffCmdLastColorExec();
 };
 CHECK_SIZEOF(EffCmdLastColorExec, 0x30);
 
@@ -428,7 +423,6 @@ class EffCmdLastAlphaExec : public EffCmdMatAlphaExec {
   public:
     EffCmdLastAlphaExec(const UnkCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatAlphaExec(command, flags, target) {}
-    virtual ~EffCmdLastAlphaExec();
 };
 CHECK_SIZEOF(EffCmdLastAlphaExec, 0x28);
 

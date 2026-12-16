@@ -4481,17 +4481,16 @@ config.libs = [
             # delete precedes the EffectObject destructor. Revisit with original Effect flags.
             Object(Matching, "Game/EffectObject.cpp", cflags=[*cflags_effect, "-sym on"]),
             Object(Matching, "Game/EffectArranger.cpp", cflags=cflags_effect),
-            # The node updater retains 23 cursor-register differences. Spawning has 420 source
-            # words versus 418 original words in each region: two source-only construction-result
-            # copies, 109 paired register-operand differences and one branch displacement difference
+            # Spawning has 420 source words versus 418 original words in each region: two
+            # extra construction-result copies, 109 register changes and one branch displacement
             # make 112 aligned differences. Positionally, 359 of the first 418 words differ after
             # masking relocations. Its second protected EH PC is 0x144 versus 0x140.
             # The cleanup function and node RTTI/vtable also occupy different linked positions.
             Object(NonMatching, "Game/EffectParticle.cpp", cflags=cflags_effect_guarded),
-            # The node updater retains 21 register-word differences; spawning retains 66
-            # register-word differences, with equal 1464-byte bodies.
-            # Node RTTI/vtable and allocation-cleanup placement differ from the original.
-            Object(NonMatching, "Game/EffectRay.cpp", cflags=cflags_effect_guarded),
+            # Matching workaround: -sym on puts the header-defined ray delete after the
+            # command destructors while keeping its exception record with the spawn routine.
+            # Revisit when the original Effect library settings are known.
+            Object(Matching, "Game/EffectRay.cpp", cflags=[*cflags_effect_guarded, "-sym on"]),
             Object(Matching, "Game/gcaxSndMemory.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B25C.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043D7B4.c", cflags=cflags_game_gcax),
