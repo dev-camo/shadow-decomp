@@ -7487,6 +7487,12 @@ Game/fn_8042043C.cpp:
 	.ctors      start:0x804AA6A4 end:0x804AA6A8
 	.bss        start:0x805E1900 end:0x805E1B20
 
+Game/fn_80420724.cpp:
+	extab       start:0x80005FF4 end:0x8000600C
+	extabindex  start:0x800081A4 end:0x800081C8
+	.text       start:0x80420D64 end:0x80421270
+	.sdata2     start:0x805FB458 end:0x805FB470
+
 Game/fn_80420C30.c:
 	extab       start:0x8000600C end:0x8000604C
 	extabindex  start:0x800081C8 end:0x80008228
