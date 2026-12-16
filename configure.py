@@ -3922,6 +3922,7 @@ config.libs = [
             Object(NonMatching, "Game/UnkObject_802B585C.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802B7534.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_802B7CC0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),

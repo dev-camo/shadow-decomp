@@ -7,7 +7,7 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
-#include "Game/fn_802B7D5C.h"
+#include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

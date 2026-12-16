@@ -4508,6 +4508,10 @@ Game/UnkObject_802B7534.cpp:
 	.sdata      start:0x805EC410 end:0x805EC4A8
 	.sbss       start:0x805F0B10 end:0x805F0B38
 
+Game/fn_802B7CC0.cpp:
+	.text       start:0x802B80D8 end:0x802B81D0
+	.rodata     start:0x804FECC0 end:0x804FECE8
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8524 end:0x802C886C
 	.ctors      start:0x804AA5C0 end:0x804AA5C4

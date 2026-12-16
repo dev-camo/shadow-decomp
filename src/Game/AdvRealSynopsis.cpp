@@ -21,7 +21,7 @@
 #include "Game/UnkObject_802BF214.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_802062FC.h"
-#include "Game/fn_802B7D5C.h"
+#include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
 #include <cstring>
 #include <dolphin/types.h>
@@ -532,10 +532,10 @@ void Phase::phaseImpl::fn_80341B64() {
 }
 
 /* Steps: 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines once the opening
- * motions have stopped; 2 waits for button 4 of pad 0 or for the last line to have played and faded
- * out, then fades out (the button also plays sound 0xE004; the last line also closes "Synopsis");
- * 3 ends the phase and signals 0 when fn_80044E10 returns 1 (the step stays 3, so this repeats
- * while fn_80044E10 returns 1). Step 2 requires m_tail non-null (see fn_80340EFC's contract). */
+ * motions have stopped; 2 waits for button set 0 on pad 4 or for the last line to have played and
+ * faded out, then fades out (the button also plays sound 0xE004; the last line also closes
+ * "Synopsis"); 3 ends the phase and signals 0 when fn_80044E10 returns 1 (the step stays 3, so this
+ * repeats while fn_80044E10 returns 1). Step 2 requires m_tail non-null (see fn_80340EFC's contract). */
 void Phase::phaseImpl::fn_80341908() {
     switch (m_step) {
     case 0:
