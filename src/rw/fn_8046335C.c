@@ -115,6 +115,7 @@ void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
                  struct RxGameCubeAllInOneData *nodeData) {
     RwUInt32 numVertices;
     RwUInt32 flags;
+    RwUInt32 size;
     RwInt32 index;
     RwUInt16 locked;
     RpGameCubeVertexFormat *format;
@@ -131,10 +132,9 @@ void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
 
     if (flags & rpGEOMETRYPOSITIONS) {
         if (locked & rpGEOMETRYLOCKVERTICES) {
-            RwUInt32 size =
-                fn_80466B58(instance->vertexDescriptors[0].data, geometry->morphTarget->verts,
-                            format->posType, geometry->numVertices,
-                            instance->vertexDescriptors[0].stride, NULL, 1 << format->posFrac);
+            size = fn_80466B58(instance->vertexDescriptors[0].data, geometry->morphTarget->verts,
+                               format->posType, geometry->numVertices,
+                               instance->vertexDescriptors[0].stride, NULL, 1 << format->posFrac);
 
             DCFlushRange(instance->vertexDescriptors[0].data, size);
         }
@@ -142,11 +142,10 @@ void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
     }
     if (flags & rpGEOMETRYNORMALS) {
         if (locked & rpGEOMETRYLOCKNORMALS) {
-            DCFlushRange(instance->vertexDescriptors[index].data,
-                         fn_80467BC8(instance->vertexDescriptors[index].data,
-                                     geometry->morphTarget->normals, format->normalType,
-                                     geometry->numVertices,
-                                     instance->vertexDescriptors[index].stride));
+            size = fn_80467BC8(instance->vertexDescriptors[index].data,
+                               geometry->morphTarget->normals, format->normalType,
+                               geometry->numVertices, instance->vertexDescriptors[index].stride);
+            DCFlushRange(instance->vertexDescriptors[index].data, size);
         }
         index++;
     }
@@ -169,10 +168,10 @@ void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
                 instance->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
             }
 
-            DCFlushRange(instance->vertexDescriptors[index].data,
-                         fn_804699F0(instance->vertexDescriptors[index].data, geometry->preLitLum,
-                                     format->colorType, geometry->numVertices,
-                                     instance->vertexDescriptors[index].stride));
+            size = fn_804699F0(instance->vertexDescriptors[index].data, geometry->preLitLum,
+                               format->colorType, geometry->numVertices,
+                               instance->vertexDescriptors[index].stride);
+            DCFlushRange(instance->vertexDescriptors[index].data, size);
         }
         index++;
     }
@@ -181,12 +180,11 @@ void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
 
         for (i = 0; i < geometry->numTexCoordSets; i++) {
             if ((rpGEOMETRYLOCKTEXCOORDS1 << i) & locked) {
-                DCFlushRange(instance->vertexDescriptors[index].data,
-                             fn_8046A270(instance->vertexDescriptors[index].data,
-                                         geometry->texCoords[i], format->texCoordType[i],
-                                         geometry->numVertices,
-                                         instance->vertexDescriptors[index].stride,
-                                         1 << format->texCoordFrac[i]));
+                size = fn_8046A270(instance->vertexDescriptors[index].data, geometry->texCoords[i],
+                                   format->texCoordType[i], geometry->numVertices,
+                                   instance->vertexDescriptors[index].stride,
+                                   1 << format->texCoordFrac[i]);
+                DCFlushRange(instance->vertexDescriptors[index].data, size);
             }
             index++;
         }

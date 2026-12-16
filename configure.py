@@ -590,7 +590,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_80453980.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8045B6F0.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8046335C.c", cflags=cflags_game),
                 # fn_804649C0 and the data match. fn_80464814 differs in 28 of 107 instruction
                 # words, all register numbers (opcodes, relocations and stack offsets are the
                 # original's): the two component sizes, start and end take r29/r31/r30 instead
@@ -1473,6 +1472,7 @@ config.libs = [
             # has a .text of 0xB58 bytes instead of the original 0xAD0 (measured). Revisit
             # when the unit's real flags are found.
             Object(Matching, "rw/fn_8046288C.c", cflags=[*cflags_game, "-inline noauto"]),
+            Object(Matching, "rw/fn_8046335C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80463D28.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804641CC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046528C.c", cflags=cflags_game),
