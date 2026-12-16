@@ -112,7 +112,7 @@ CHECK_SIZEOF(struct RtAnimInterpolator, 0x4C);
 
 /* the registered schemes and their number */
 extern RtAnimInterpolatorInfo lbl_805E2740[rtANIMMAXINTERPOLATORS];
-extern RwInt32 lbl_805F1540;
+extern RwInt32 g_rtAnimInterpolatorCount;
 
 /* the toolkit (inferred) */
 RwBool fn_80477344(RtAnimInterpolatorInfo *interpolatorInfo); /* registers a scheme */
