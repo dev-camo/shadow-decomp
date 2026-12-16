@@ -10,6 +10,7 @@
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdChunkTags.h"
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 
@@ -196,28 +197,40 @@ void ResolveProject(Project **project, void *file) {
     }
 }
 
+/* File words are four bytes even where the SDK's u32 is wider. The second length can
+ * be unaligned. MWCC emits the original word loads, while hosts copy the bytes. */
+static inline void ReadFileWord(const void *data, std::uint32_t &word) {
+#ifdef __MWERKS__
+    word = *static_cast<const std::uint32_t *>(data);
+#else
+    memcpy(&word, data, sizeof(word));
+#endif
+}
+
 void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, const u32 *file,
                       u32 fileSize) {
-    if (file[0] == 0x43504146 /* "CPAF" */) {
-        const u8 *data = (const u8 *)(file + 1);
-        u32 length = *(const u32 *)data;
-
+    std::uint32_t tag;
+    ReadFileWord(file, tag);
+    if (tag == 0x43504146 /* "CPAF" */) {
+        const u8 *data = reinterpret_cast<const u8 *>(file) + 4;
+        std::uint32_t length;
+        ReadFileWord(data, length);
         data += 4;
         *part1 = Alloc(length, __FILE__, __LINE__);
         *size1 = length;
         memcpy(*part1, data, length);
         data += length;
 
-        length = *(const u32 *)data;
+        ReadFileWord(data, length);
         data += 4;
         *part2 = Alloc(length, __FILE__, __LINE__);
         *size2 = length;
         memcpy(*part2, data, length);
-    } else if (file[0] == 0x46415043 /* "FAPC" */) {
+    } else if (tag == 0x46415043 /* "FAPC" */) {
         /* The byte-reversed tag: the lengths are byte-reversed too. */
-        const u8 *data = (const u8 *)(file + 1);
-        u32 length = *(const u32 *)data;
-
+        const u8 *data = reinterpret_cast<const u8 *>(file) + 4;
+        std::uint32_t length;
+        ReadFileWord(data, length);
         data += 4;
         SwapBytes(&length, 4);
         *part1 = Alloc(length, __FILE__, __LINE__);
@@ -225,7 +238,7 @@ void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, const 
         memcpy(*part1, data, length);
         data += length;
 
-        length = *(const u32 *)data;
+        ReadFileWord(data, length);
         data += 4;
         SwapBytes(&length, 4);
         *part2 = Alloc(length, __FILE__, __LINE__);
@@ -501,6 +514,7 @@ void DrawTextElement(const SceneData *scene, const ElementData *element,
 }
 
 static void SwapBytes(void *data, int size) {
+#ifdef __MWERKS__
     switch (size) {
     case 2:
         __sthbrx(*(u16 *)data, data, 0);
@@ -509,6 +523,16 @@ static void SwapBytes(void *data, int size) {
         __stwbrx(*(u32 *)data, data, 0);
         break;
     }
+#else
+    if (size == 2 || size == 4) {
+        u8 *bytes = static_cast<u8 *>(data);
+        for (int i = 0; i < size / 2; ++i) {
+            u8 tmp = bytes[i];
+            bytes[i] = bytes[size - 1 - i];
+            bytes[size - 1 - i] = tmp;
+        }
+    }
+#endif
 }
 
 /* The kinds of change UpdatePalette finds, as the flags it passes to UpdateEntries (names

@@ -700,51 +700,6 @@ config.libs = [
                 # lis (33 words, shorter by seven; the pooled base is the only remaining
                 # difference).
                 Object(NonMatching, "Game/CSD/csdAccess.cpp", cflags=cflags_csd),
-                # The range 0x8035C5CC-0x8035F81C is the one gap between csdAccess and csdMatrix;
-                # its .rodata holds the file name string "csdLoader.cpp", which only
-                # ExtractFileParts uses (the __FILE__ of its allocations), so the other functions
-                # are in this unit because they share its address range. All 53 of its functions are
-                # sourced (the RCPtr<CTexList> members from 0x8035EC38 are template instances). The
-                # RenderState functions, ResolveProject, LoadProject, the Normalize* functions,
-                # FindSceneNameIndex, ApplyScreenAspect, DrawScene, DrawLayer, DrawElement,
-                # UnpackPatternBlend, PackPatternBlend, SplitFloat, SetEntryColors, TintEntryColors,
-                # HoldKeyValue, InterpolateLinear, InterpolateColor, TransformPoint, UpdatePalette,
-                # UpdateEntries, UpdateEntry, EvaluateChannels, UpdateEntryTransform, RCPtr::Reset
-                # and the constructor of its holder match (rodata operands and the holder's vtable
-                # compared by target). SwapBytes differs by the register of the loaded value in four
-                # instructions. InterpolateKeys differs in that the original saves its first
-                # argument to pass it again in the default case. InterpolateHermite differs in
-                # instruction order, registers and one extra address instruction in the original.
-                # ExtractFileParts has the original's 102 words and differs in 13: the original
-                # loads the file's first word after copying the six arguments to saved registers,
-                # where this build loads it after the first copy and interleaves the rest with the
-                # comparison (eight words), and the five allocation __LINE__ values (471, 480, 494,
-                # 504 and 512 in the original). DrawQuadElement has the original's 111 words and
-                # differs in 11 (the filter value and the value passed to SetField0x24 have each
-                # other's saved registers, and one load is placed differently). DrawTextElement (152
-                # words, the original's 165) copies the corners of a glyph without texture with a
-                # different address computation (the original multiplies the vertex index by the
-                # vertex size for the x and y of corners 1 to 3), plus register and scheduling
-                # differences. EvaluateTrack (168 words, the original's 187) calls PackPatternBlend
-                # in case 6 where the original expands it in place (and first copies the
-                # interpolated value to a second stack slot); outside case 6 it differs only in
-                # branch displacements, stack frame offsets (the original's frame is 16 bytes
-                # larger) and the register of one comparison operand. Counting differing words at
-                # the same position (and, in parentheses, the original's words outside the runs that
-                # still match once the instruction streams are aligned): SetEntryPattern (317 words,
-                # the original's 319) differs in 201 (105): the original copies the vertices that
-                # change layout word by word through integer registers and addresses some stores
-                # differently. The DeleteRelease RCPtr::Assign has the original 120-word size and
-                # differs only in the holder allocation line: 277 in csdRCObject.h versus native
-                # 410. Reset and the holder's constructor come after RenderState::End, as in the
-                # original; the out-of-line CMemoryAlloc::AllocObject that the holder allocation
-                # emits after them is a weak copy of a function the game has at 0x8003DF84.
-                # Additional weak copies include the CTexList holder and CFunctorBase destructors,
-                # the functor vtable, default RCPtr constructor, no-policy Assign, holder
-                # constructor, and RCPtr<CTexList> operator= (0x30) and counted-reference Assign
-                # (0x1AC). Source .data is 28 bytes; the original has none. Normal links use the
-                # original object.
-                Object(NonMatching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
                 # Matching workaround: -inline auto for this unit only (the rest of the library uses
                 # -inline noauto). The texture array's constructor (0xA0 bytes) and destructor (0x54
                 # bytes) are emitted out of line and also expanded in CTexListRW::Load and in the
@@ -1005,6 +960,51 @@ config.libs = [
                 "Game/CSD/csdTexList.cpp",
                 cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
             ),
+            # The USA range 0x8035C5CC-0x8035F81C is the one gap between csdAccess and csdMatrix;
+            # its .rodata holds the file name string "csdLoader.cpp", which only
+            # ExtractFileParts uses (the __FILE__ of its allocations), so the other functions
+            # are in this unit because they share its address range. All 53 of its functions are
+            # sourced (the RCPtr<CTexList> members from 0x8035EC38 are template instances). The
+            # RenderState functions, ResolveProject, LoadProject, the Normalize* functions,
+            # FindSceneNameIndex, ApplyScreenAspect, DrawScene, DrawLayer, DrawElement,
+            # UnpackPatternBlend, PackPatternBlend, SplitFloat, SetEntryColors, TintEntryColors,
+            # HoldKeyValue, InterpolateLinear, InterpolateColor, TransformPoint, UpdatePalette,
+            # UpdateEntries, UpdateEntry, EvaluateChannels, UpdateEntryTransform, RCPtr::Reset
+            # and the constructor of its holder match (rodata operands and the holder's vtable
+            # compared by target). SwapBytes differs by the register of the loaded value in four
+            # instructions. InterpolateKeys differs in that the original saves its first
+            # argument to pass it again in the default case. InterpolateHermite differs in
+            # instruction order, registers and one extra address instruction in the original.
+            # ExtractFileParts has the original's 102 words and differs in 13: the original
+            # loads the file's first word after copying the six arguments to saved registers,
+            # where this build loads it after the first copy and interleaves the rest with the
+            # comparison (eight words), and the five allocation __LINE__ values (471, 480, 494,
+            # 504 and 512 in the original). DrawQuadElement has the original's 111 words and
+            # differs in 11 (the filter value and the value passed to SetField0x24 have each
+            # other's saved registers, and one load is placed differently). DrawTextElement (152
+            # words, the original's 165) copies the corners of a glyph without texture with a
+            # different address computation (the original multiplies the vertex index by the
+            # vertex size for the x and y of corners 1 to 3), plus register and scheduling
+            # differences. EvaluateTrack (168 words, the original's 187) calls PackPatternBlend
+            # in case 6 where the original expands it in place (and first copies the
+            # interpolated value to a second stack slot); outside case 6 it differs only in
+            # branch displacements, stack frame offsets (the original's frame is 16 bytes
+            # larger) and the register of one comparison operand. Counting differing words at
+            # the same position (and, in parentheses, the original's words outside the runs that
+            # still match once the instruction streams are aligned): SetEntryPattern (317 words,
+            # the original's 319) differs in 201 (105): the original copies the vertices that
+            # change layout word by word through integer registers and addresses some stores
+            # differently. The DeleteRelease RCPtr::Assign has the original 120-word size and
+            # differs only in the holder allocation line: 277 in csdRCObject.h versus native
+            # 410. Reset and the holder's constructor come after RenderState::End, as in the
+            # original; the out-of-line CMemoryAlloc::AllocObject that the holder allocation
+            # emits after them is a weak copy of a function the game has at 0x8003DF84.
+            # Additional weak copies include the CTexList holder and CFunctorBase destructors,
+            # the functor vtable, default RCPtr constructor, no-policy Assign, holder
+            # constructor, and RCPtr<CTexList> operator= (0x30) and counted-reference Assign
+            # (0x1AC). Source .data is 28 bytes; the original has none. Normal links use the
+            # original object.
+            Object(NonMatching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
             # Matching workaround: automatic inlining expands one level of the recursive
             # tree cleanup at USA (GUPE8P) 0x80012EE4 (240 bytes, 104 with noauto).
