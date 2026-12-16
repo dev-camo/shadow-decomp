@@ -3,17 +3,7 @@
  * players, which items they just picked up: the singleton UnkItemDisplay_8009B6A0 holds a manager
  * unit per player, each unit a row of icons drawn on a render layer, and a task that updates the
  * units each frame. Definitions are in reverse address order because MWCC with -inline deferred
- * emits functions last-defined first.
- *
- * NonMatching in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). All 137 function bodies and the
- * data match after accounting for relocations; four functions are out of place. The original
- * emits clear(), destroy(), the destructor and __data() of the units' vector implementation
- * (USA 0x80347560..0x80347668, 0x108 bytes) at the end, after the icons' vector reserve(); this
- * object emits them right after the units' reserve() (0x80346CBC), so the following 0x798 bytes
- * of template code start 0x108 bytes later (550 differing words in each region's .text, no data
- * difference). The order follows the order in which the compiler instantiates the vector
- * implementation's out-of-line members from <vector>; the include order of this file does not
- * change it. Normal links use the original object. */
+ * emits functions last-defined first. */
 #include <vector>
 #include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/Render.h"
