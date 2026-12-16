@@ -21,6 +21,14 @@ RwInt32 lbl_805EDD74 = 1;   /* free list blocks allocated up front */
 
 #define HANIMFRAME(frame) RWPLUGINOFFSET(RpHAnimFrameExtension, frame, g_hAnimGlobals.frameOffset)
 
+/* Matching workaround: both creation paths allocate raw storage from the plugin's
+ * free list with the same hint. This helper is inferred. A direct call in fn_804472AC
+ * saves an extra register, and returning a typed pointer removes a move. Revisit if
+ * the original allocation interface is recovered. */
+static inline void *allocHierarchy(void) {
+    return RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
+}
+
 /* Finds the nodes of hierarchy that belong to frame and its descendants (an RwFrame callback) */
 RwFrame *fn_80446A04(RwFrame *frame, void *data) {
     RwInt32 i;
@@ -32,7 +40,7 @@ RwFrame *fn_80446A04(RwFrame *frame, void *data) {
         }
     }
     fn_8048722C(frame);
-    fn_8048752C(frame, fn_80446A04, hierarchy);
+    fn_8048752C(frame, fn_80446A04, data);
     return frame;
 }
 
@@ -213,7 +221,7 @@ RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwInt32 of
         if (fn_8047D868(stream, &maxInterpKeyFrameSize, sizeof(maxInterpKeyFrameSize)) == NULL) {
             return NULL;
         }
-        hierarchy = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
+        hierarchy = allocHierarchy();
         /* (sic) clears the hierarchy before the check for a failed allocation, as the original
          * does */
         memset(hierarchy, 0, sizeof(RpHAnimHierarchy));
@@ -289,11 +297,7 @@ RwBool fn_80447200(void) {
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
 RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                               RwInt32 flags, RwInt32 maxInterpKeyFrameSize) {
-    /* Matching workaround: assigning the free-list result directly to hierarchy
-     * saves an extra register. The raw entry lets hierarchy reuse the keyframe
-     * size register. Revisit if the original free-list macro becomes available. */
-    void *entry = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
-    RpHAnimHierarchy *hierarchy = entry;
+    RpHAnimHierarchy *hierarchy = allocHierarchy();
     RwInt32 i;
 
     hierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
@@ -347,16 +351,7 @@ RpHAnimHierarchy *fn_80447418(RpHAnimHierarchy *hierarchy) {
 
 /* Attaches a hierarchy to the frames below its parent frame by their IDs */
 RpHAnimHierarchy *fn_804474D8(RpHAnimHierarchy *hierarchy) {
-    RwFrame *frame = hierarchy->parentFrame;
-    RwInt32 i;
-
-    for (i = 0; i < hierarchy->numNodes; i++) {
-        if (hierarchy->pNodeInfo[i].nodeID == fn_8044758C(frame)) {
-            hierarchy->pNodeInfo[i].pFrame = frame;
-        }
-    }
-    fn_8048722C(frame);
-    fn_8048752C(frame, fn_80446A04, hierarchy);
+    fn_80446A04(hierarchy->parentFrame, hierarchy);
     return hierarchy;
 }
 

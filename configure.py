@@ -1442,10 +1442,7 @@ config.libs = [
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
-            # fn_804474D8 differs in five of 41 words. Retail copies the node index's
-            # zero into the node offset and keeps the index in r31. We initialize them
-            # separately and keep the index in r29. The other 14 functions match.
-            Object(NonMatching, "rw/fn_80446A04.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80446A04.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80447598.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804485BC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80448CB0.c", cflags=cflags_game),
