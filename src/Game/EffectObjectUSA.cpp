@@ -7,6 +7,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/fn_80038198.h"
+#include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #include <cstring>
 
