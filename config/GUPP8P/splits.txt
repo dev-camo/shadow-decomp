@@ -5594,6 +5594,14 @@ Game/PlayerBarrierMagnetEffect.cpp:
 	.sbss       start:0x805F1DF8 end:0x805F1E00
 	.sdata2     start:0x805FB200 end:0x805FB218
 
+Game/CollisionEffect.cpp:
+	.text       start:0x803451D4 end:0x80345A94
+	.ctors      start:0x804AB090 end:0x804AB094
+	.rodata     start:0x805121E0 end:0x805122E0
+	.data       start:0x8055FF48 end:0x80560128
+	.sbss       start:0x805F1E10 end:0x805F1E18
+	.sdata2     start:0x805FB330 end:0x805FB340
+
 Game/UnkObject_80347A18.cpp:
 	.text       start:0x80348578 end:0x80349694
 	.ctors      start:0x804AB094 end:0x804AB098
