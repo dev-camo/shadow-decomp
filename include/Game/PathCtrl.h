@@ -149,7 +149,7 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtr
                  bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7);
 
 /* True when the weak counter at 0x4 of path still counts a reference (behaviour inferred: it is
- * the negation of fn_80016980, which tests the counter for none). */
+ * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */
 bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
 
 /* These callers establish the PathCtrl argument but do not use either procedure's result. */
