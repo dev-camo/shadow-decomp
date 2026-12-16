@@ -10,7 +10,7 @@
 
 class GadgetCharInfo;
 class GadgetModelInfo;
-class UnkObject_802B4254;
+class GiMissionTarget;
 class UnkTarget_80166AF4;
 class ColliDetectArgs;
 namespace SonicteamUSA {
@@ -87,7 +87,7 @@ class PowerDeviceCage : public Gadget {
     /* Created when state 1 is entered, released when it is left. */
     /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
     /* Created when state 0 is entered, released when state 1 is entered. */
-    /* 0x48 */ boost::shared_ptr<UnkObject_802B4254> m_object;
+    /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x50 */ s32 m_state; /* 0 or 1 */
     /* Bit 0: set by the hit callback, cleared by the update that switches to state 1. */
     /* 0x54 */ UnkBitFlags_80014E04 m_flags;

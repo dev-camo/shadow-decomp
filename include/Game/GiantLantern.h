@@ -7,7 +7,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -54,7 +54,7 @@ class GiantLantern : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* Present while the lantern is unlit. */
-    /* 0x40 */ boost::shared_ptr<UnkObject_802B4254> m_object;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* Bit 0 is set by OnAttack when the lantern is lit and consumed by UpdateBody. */
     /* 0x50 */ UnkBitFlags_80014E04 m_flags;

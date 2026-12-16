@@ -8,7 +8,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
@@ -89,7 +89,7 @@ class DefenseSystem : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ std::vector<boost::shared_ptr<Target> > m_objects; /* around the gadget */
     /* 0x4C */ boost::shared_ptr<Target> m_object;                /* at the gadget's position */
-    /* 0x54 */ boost::shared_ptr<UnkObject_802B4254> m_object2;   /* placed above it at first */
+    /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object2;      /* placed above it at first */
     /* 0x5C */ boost::shared_ptr<UnkTarget_80166AF4> m_target;    /* the model's part target */
     /* 0x64 */ DefenseSystemSetState *m_setState;                 /* the owner's state object */
     /* Transitions that OnAttack queues for UpdateBody (inferred): bit 0 damage (health below or

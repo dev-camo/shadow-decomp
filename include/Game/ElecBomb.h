@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/SetAdapterState.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -56,7 +56,7 @@ class ElecBomb : public Gadget {
     /* 0x40 */ s32 m_state;
     /* 0x44 */ boost::shared_ptr<CharInfo> field_0x44; /* only constructed and destroyed here */
     /* 0x4C */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
-    /* 0x54 */ boost::shared_ptr<UnkObject_802B4254> m_object;
+    /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* Unclassified storage in the original 0x60-byte allocation; no accesses are identified. */
     /* 0x5C */ u8 field_0x5C[4];
 };

@@ -22,7 +22,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -77,7 +77,7 @@ class PowerDeviceNaked : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_object;
     /* Present while the core is intact. */
-    /* 0x40 */ boost::shared_ptr<UnkObject_802B4254> m_object2;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model; /* the base */
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_coreModel;
     /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;

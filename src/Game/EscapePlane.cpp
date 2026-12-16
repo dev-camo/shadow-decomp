@@ -18,7 +18,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkTarget_80166AF4.h"

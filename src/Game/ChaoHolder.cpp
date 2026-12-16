@@ -19,7 +19,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
@@ -125,7 +125,7 @@ class Chao {
     /* 0x18 */ UnkRotation3 m_rotation; /* the owner's rotation */
     /* 0x24 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x2C */ boost::shared_ptr<Target> m_object;
-    /* 0x34 */ boost::shared_ptr<UnkObject_802B4254> m_object2;
+    /* 0x34 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x3C */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The state (names inferred from the code that sets them): 0 walking around, 1 touched, 2

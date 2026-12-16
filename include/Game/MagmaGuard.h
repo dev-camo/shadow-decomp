@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_802B4254.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -48,7 +48,7 @@ class SetMagmaGuard : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkObject_802B4254> m_object2;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0 after construction or a reset, 1 while attacks can damage the gadget, 2 once the health
      * is used up, 3 when destroyed (inferred). */
     /* 0x48 */ s32 m_state;

@@ -14,7 +14,7 @@ class GadgetModelInfo;
 class UnkGadgetOwner_800C9CD0;
 class UnkTarget_80166AF4;
 class Target;
-class UnkObject_802B4254;
+class GiMissionTarget;
 struct UnkFleetConfig_80522CC8;
 
 /* Class name from the original smart-pointer RTTI; member names are unknown. */
@@ -32,7 +32,7 @@ class EggFleet {
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
     /* 0x1C */ boost::shared_ptr<UnkTarget_80166AF4> field_0x1C;
     /* 0x24 */ boost::shared_ptr<Target> field_0x24;
-    /* 0x2C */ boost::shared_ptr<UnkObject_802B4254> field_0x2C;
+    /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
     /* 0x34 */ s32 field_0x34;
     /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
     /* 0x3C */ float field_0x3C;

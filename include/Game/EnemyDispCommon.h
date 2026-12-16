@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 class GiHPGaugeEnemy;
-class UnkObject_802B4254;
+class GiMissionTarget;
 
 namespace Effect {
 namespace System {
@@ -74,7 +74,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     // calls the gauge's SetEnabled with the member's pointee (0x801A1854). Its default
     // constructor (0x801A1D54) and destructor (0x800BEE0C) are shared_ptr's.
     /* 0x24 */ boost::shared_ptr<GiHPGaugeEnemy> field_0x24;
-    /* 0x2C */ boost::shared_ptr<UnkObject_802B4254> field_0x2C;
+    /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
     /* 0x34 */ float field_0x34;
     /* 0x38 */ float field_0x38;
     /* 0x3C */ float field_0x3C; // slots 0x34 and 0x30 read and write it (0x801A0BAC, 0x801A0BB4)
