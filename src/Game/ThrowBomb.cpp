@@ -36,7 +36,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"

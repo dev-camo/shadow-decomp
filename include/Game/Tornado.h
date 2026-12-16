@@ -12,7 +12,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Task.h"
 #include "Game/TornadoCharInfo.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -117,7 +117,7 @@ class TornadoTowing : public Task {
     /* 0x50 */ Fn8040Vector3 m_direction; /* from the first position to m_start, normalised */
     /* 0x5C */ Fn8040Vector3 m_top;       /* the top of the cylinder's axis */
     /* 0x68 */ u8 field_0x68[0x4];        /* no code here touches it */
-    /* 0x6C */ boost::weak_ptr<UnkObject_80169BB0> m_effect; /* fn_8034DEE4's object */
+    /* 0x6C */ boost::weak_ptr<Vibration::RequestHandle> m_effect; /* fn_8034DEE4's object */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(TornadoTowing, 0x78);

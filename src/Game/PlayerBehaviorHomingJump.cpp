@@ -6,7 +6,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 
 namespace Player {
 namespace Behavior {

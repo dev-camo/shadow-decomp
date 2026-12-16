@@ -9,7 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/WeaponStickBase.h"
 

@@ -17,7 +17,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResult_80051B58.h"

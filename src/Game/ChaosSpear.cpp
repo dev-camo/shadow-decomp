@@ -6,7 +6,7 @@
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8005E418.h"

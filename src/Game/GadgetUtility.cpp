@@ -20,7 +20,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_801695B8.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_80169BE4.h"
@@ -33,7 +33,8 @@
 #include "rw/rwcore.h"
 
 extern "C" {
-boost::weak_ptr<UnkObject_80169BB0> fn_8034DD9C(int kind, const Fn8040Vector3 *position, int arg2);
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
+                                                      int arg2);
 }
 
 struct UnkFrameLtmSearch_80169EF0 {
@@ -170,30 +171,30 @@ extern "C" bool fn_80169BE4(const Fn8040Vector3 *position, float squaredDistance
              squaredDistance);
 }
 
-extern "C" boost::weak_ptr<UnkObject_80169BB0> fn_80169BB0(const boost::weak_ptr<CharInfo> &target,
-                                                           int kind) {
+extern "C" boost::weak_ptr<Vibration::RequestHandle>
+fn_80169BB0(const boost::weak_ptr<CharInfo> &target, int kind) {
     (void)target;
     return fn_8034DF48(kind, 0);
 }
 
-extern "C" boost::weak_ptr<UnkObject_80169BB0> fn_80169B80(int kind,
-                                                           const Fn8040Vector3 *position) {
+extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind,
+                                                                 const Fn8040Vector3 *position) {
     return fn_8034DE08(kind, position, -2);
 }
 
-extern "C" boost::weak_ptr<UnkObject_80169BB0> fn_80169B4C(const boost::weak_ptr<CharInfo> &target,
-                                                           int kind) {
+extern "C" boost::weak_ptr<Vibration::RequestHandle>
+fn_80169B4C(const boost::weak_ptr<CharInfo> &target, int kind) {
     (void)target;
     return fn_8034DEE4(kind, 0);
 }
 
-extern "C" boost::weak_ptr<UnkObject_80169BB0> fn_80169B1C(int kind,
-                                                           const Fn8040Vector3 *position) {
+extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind,
+                                                                 const Fn8040Vector3 *position) {
     return fn_8034DD9C(kind, position, -2);
 }
 
-extern "C" boost::weak_ptr<UnkObject_80169BB0> fn_80169AEC(int kind, float arg1,
-                                                           const Fn8040Vector3 *position) {
+extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169AEC(int kind, float arg1,
+                                                                 const Fn8040Vector3 *position) {
     return fn_8034DD24(kind, arg1, position, -2);
 }
 

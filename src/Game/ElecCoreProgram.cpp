@@ -22,7 +22,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkPartFrameSearch.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"

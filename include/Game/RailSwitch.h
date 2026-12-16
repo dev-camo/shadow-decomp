@@ -32,7 +32,7 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
  * and sets m_on to 0. An attack that OnAttack accepts toggles m_on. When m_on becomes 1, it passes
  * 0 and 2 to fn_80160A84, gives the material the second colour and sets bit 1; when m_on becomes
  * 0, it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
- * attempts to create an UnkObject_80169BB0 of kind 9 with fn_80169B80 at its character info's
+ * attempts to create a vibration request of kind 9 with fn_80169B80 at its character info's
  * position (result discarded) and to play sound 0x7835 there. Last, when fn_801DCB14 finds an
  * entry for 0x80 whose character info still exists, it allocates a SwitchCommand with the route
  * and passes it to that character info's fn_801DC980; when the allocation fails, the constructor

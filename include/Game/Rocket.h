@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -151,7 +151,7 @@ class Rocket {
     /* 0x5C */ float m_timer;                /* seconds left in STATE_IGNITION and STATE_ARRIVED */
     /* 0x60 */ s32 m_state;                  /* a State */
     /* 0x64 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
-    /* 0x68 */ boost::weak_ptr<UnkObject_80169BB0> field_0x68; /* from fn_80169B4C */
+    /* 0x68 */ boost::weak_ptr<Vibration::RequestHandle> field_0x68; /* from fn_80169B4C */
 };
 CHECK_SIZEOF(Rocket, 0x70);
 

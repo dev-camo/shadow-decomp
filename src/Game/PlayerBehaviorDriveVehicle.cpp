@@ -12,7 +12,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"

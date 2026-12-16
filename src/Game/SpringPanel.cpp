@@ -20,7 +20,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkModelAtomicState.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"

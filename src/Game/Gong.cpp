@@ -18,7 +18,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80136B5C.h"

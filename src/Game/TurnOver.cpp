@@ -14,7 +14,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
-#include "Game/UnkObject_80169BB0.h"
+#include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
