@@ -70,6 +70,9 @@ template <class T, class Allocator> class __list_imp {
             node_ = node_->next_;
             return *this;
         }
+        bool operator==(const iterator &other) const {
+            return node_ == other.node_;
+        }
         bool operator!=(const iterator &other) const {
             return node_ != other.node_;
         }
@@ -123,9 +126,35 @@ template <class T, class Allocator> class __list_imp {
     size_type size() const {
         return __size();
     }
-    /* Native void-pointer providers; their bodies are not recovered here. */
+    /* The game supplies the void-pointer clear. */
     void clear();
-    void remove(const value_type &x);
+    void remove(const value_type &x) {
+        remove_if(bind2nd(equal_to<value_type>(), x));
+    }
+    /* Only the predicate used by remove is recovered for pointer lists. The copy at
+     * 0x8001B83C in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) erases each run
+     * of matching elements and skips the first nonmatching element after it. */
+    void remove_if(binder2nd<equal_to<value_type> > pred) {
+        iterator e = end();
+        iterator i = begin();
+        while (i != e) {
+            if (pred(*i)) {
+                iterator j = i;
+                ++j;
+                while (j != e) {
+                    if (!pred(*j)) {
+                        break;
+                    }
+                    ++j;
+                }
+                i = erase(i, j);
+                if (i == e) {
+                    break;
+                }
+            }
+            ++i;
+        }
+    }
     value_type &front() {
         return static_cast<node *>(__tail()->next_)->data_;
     }
@@ -622,7 +651,9 @@ class list<T *, Allocator> : private list<void *, allocator<void *> > {
     T *&front() {
         return (T *&)base::front();
     }
-    void remove(T *const &x);
+    void remove(T *const &x) {
+        base::remove(x);
+    }
     void push_front(T *const &x) {
         base::push_front((void *const &)x);
     }
@@ -633,11 +664,6 @@ class list<T *, Allocator> : private list<void *, allocator<void *> > {
         return iterator(base::erase(position));
     }
 };
-
-/* Out of class to retain the typed call and separate copy seen in the original. */
-template <class T, class Allocator> void list<T *, Allocator>::remove(T *const &x) {
-    base::remove(x);
-}
 
 } // namespace std
 

@@ -60,7 +60,11 @@ class binder2nd
  * 0x801CB6F0). */
 template <class Operation, class T>
 inline binder2nd<Operation> bind2nd(const Operation& op, const T& x) {
-    return binder2nd<Operation>(op, typename Operation::second_argument_type(x));
+    /* Matching workaround: converting x in the return expression swaps r0 and r4
+     * in four instructions of the void-pointer copy at 0x8001B480. Revisit when
+     * the original binder implementation or another instance is recovered. */
+    typename Operation::second_argument_type value(x);
+    return binder2nd<Operation>(op, value);
 }
 
 }  // namespace std
