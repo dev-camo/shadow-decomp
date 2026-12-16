@@ -13,7 +13,7 @@ template <class Base, class AI> class EnemyTemplate : public Base, public AI, pu
     EnemyTemplate(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         : Base(), AI(), TEnemySetTask(parent, owner) {
         m_enemy = this;
-        m_control = this;
+        this->m_control = this;
     }
     virtual ~EnemyTemplate() {}
     virtual UnkGadgetOwner_800C9CD0 *fn_8017D788() {
