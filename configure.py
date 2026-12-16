@@ -4346,8 +4346,8 @@ config.libs = [
             Object(Matching, "Game/fn_80420438.c"),
             # Matching workaround: defer inlining so the two named quaternion constants
             # land in .sdata2. Without deferred inlining, the late definitions go into
-            # .sdata and the functions appear in reverse order. Revisit with new evidence
-            # for the library's constant definitions or compiler flags.
+            # .sdata and MWCC emits these definitions in source order, which is reverse
+            # address order here. Revisit if the library flags or constant definitions turn up.
             Object(
                 Matching,
                 "Game/fn_80420724.cpp",
