@@ -2624,38 +2624,15 @@ config.libs = [
             # identical, addresses EnemyBaseAI's vtable as __vt__11EnemyBaseAI, which symbols.txt
             # leaves unnamed (lbl_8053A5D0). The same holds in Japan (GUPJ8P) and PAL (GUPP8P).
             Object(NonMatching, "Game/BkWingLargeAI.cpp", cflags=cflags_game_cpp),
-            # The split covers the whole original file: USA (GUPE8P) .text 0x8018192C-0x8018252C (30
-            # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
-            # link the original object. Compared with it, setting aside the definitions only this
-            # build has (weak copies of FlyerCommonAI's and its WaitFloating state's destructors,
-            # TEnemyAIState's destructor, vtable and slot 0x1C function, Fn8040Vector3's assignment
-            # and its product with a float, Enemy's fn_8017DE10, EnemyStatFunc's fn_8017B61C and
-            # fn_8017B700 and EnemyBaseAI's fn_8017C680; the guard and flags of EnemyStatFunc's
-            # fn_8017B83C; the guard and instance statics of the fourteen header-declared states;
-            # the destructor records of thirteen of them, all but WaitFloating's, to which nothing
-            # in the object refers; and the slot function's 5-byte "none" literal at the end of
-            # .sdata2): all 30 functions have identical instructions; .rodata has the original's
-            # bytes and relocations up to its 1 byte of trailing padding, .data up to its 4 bytes of
-            # trailing padding (the excluded TEnemyAIState vtable sits before the states' type
-            # records and vtables), .sdata in full and .sdata2 too, apart from its flags (writable
-            # here, read-only in the original). The original lays out the Caution state's guard,
-            # instance and destructor record first of the three, after WaitFloating's record, then
-            # the Attack state's and the MoveOnPath state's; this build has them after the excluded
-            # statics and records in the order MoveOnPath, Attack, Caution. Caution's Instance()
-            # (0x80181A08) addresses .sbss+0xC8, .sbss+0xCC and .bss+0xC0 (original .sbss+0x0,
-            # .sbss+0x4 and .bss+0xC), Attack's (0x801820B8) .sbss+0xBC, .sbss+0xC0 and .bss+0xB4
-            # (original .sbss+0xC, .sbss+0x10 and .bss+0x18) and MoveOnPath's (0x801822B0)
-            # .sbss+0xB0, .sbss+0xB4 and .bss+0xA8 (original .sbss+0x18, .sbss+0x1C and .bss+0x24);
-            # their instructions are identical. With the excluded definitions first in .bss and the
-            # excluded vtable before the states' data, other relocations name the same objects at
-            # other section offsets: BkWingSmallAI::fn_8019D428 (0x8018221C) addresses
-            # WaitFloating's record at .bss+0x90 (original .bss+0x0); the three states' constructors
-            # and destructors address their vtables at .data+0x464, .data+0x490 and .data+0x4BC
-            # (original .data+0x444, .data+0x470 and .data+0x49C, MoveOnPath, Attack, Caution); and
-            # their type information in .sdata addresses their type records at .data+0x458,
-            # .data+0x484 and .data+0x4B0 (original .data+0x438, .data+0x464 and .data+0x490). The
-            # same holds in Japan (GUPJ8P) and PAL (GUPP8P).
-            Object(NonMatching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: defining Instance in each class places the state records
+            # in Caution, Attack, MoveOnPath order. The default flags expand the calls.
+            # Level 1 retains the three weak copies at 0x80181A08, 0x801820B8 and 0x801822B0
+            # (USA, GUPE8P). Revisit when the original inlining settings are known.
+            Object(
+                Matching,
+                "Game/BkWingSmallAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8018252C-0x801838FC (54
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
             # link the original object. Compared with it, setting aside the definitions only this
