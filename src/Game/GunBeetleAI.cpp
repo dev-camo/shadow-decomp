@@ -6,20 +6,6 @@
 #include "Game/TEnemyAIState.h"
 #include "layout_check.h"
 
-class EnemyAIState_GunBeetleAI_Attack : public TEnemyAIState {
-  public:
-    EnemyAIState_GunBeetleAI_Attack();
-    virtual void SetOwner(EnemyBaseAI *ai);
-    virtual void Enter();
-    virtual void Update();
-    virtual void Exit();
-
-    static EnemyAIState_GunBeetleAI_Attack *Instance();
-
-    /* 0x4 */ GunBeetleAI *m_ai;
-};
-CHECK_SIZEOF(EnemyAIState_GunBeetleAI_Attack, 0x8);
-
 class EnemyAIState_GunBeetleAI_Caution : public TEnemyAIState {
   public:
     EnemyAIState_GunBeetleAI_Caution();
@@ -28,11 +14,31 @@ class EnemyAIState_GunBeetleAI_Caution : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunBeetleAI_Caution *Instance();
+    static EnemyAIState_GunBeetleAI_Caution *Instance() {
+        static EnemyAIState_GunBeetleAI_Caution instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunBeetleAI *m_ai;
 };
 CHECK_SIZEOF(EnemyAIState_GunBeetleAI_Caution, 0x8);
+
+class EnemyAIState_GunBeetleAI_Attack : public TEnemyAIState {
+  public:
+    EnemyAIState_GunBeetleAI_Attack();
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_GunBeetleAI_Attack *Instance() {
+        static EnemyAIState_GunBeetleAI_Attack instance;
+        return &instance;
+    }
+
+    /* 0x4 */ GunBeetleAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_GunBeetleAI_Attack, 0x8);
 
 EnemyAIState_GunBeetleAI_Caution::EnemyAIState_GunBeetleAI_Caution() : m_ai(0) {}
 
@@ -72,11 +78,6 @@ void EnemyAIState_GunBeetleAI_Caution::Enter() {
     m_ai->SetTimer(1.0f);
 }
 
-EnemyAIState_GunBeetleAI_Attack *EnemyAIState_GunBeetleAI_Attack::Instance() {
-    static EnemyAIState_GunBeetleAI_Attack instance;
-    return &instance;
-}
-
 void EnemyAIState_GunBeetleAI_Caution::Update() {
     Fn8040Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
     direction.y += 10.0f;
@@ -92,11 +93,6 @@ void EnemyAIState_GunBeetleAI_Attack::Enter() {
     m_ai->SetTimer(3.0f);
     m_ai->field_0x24 = 0;
     m_ai->field_0x8C->fn_80183AD4();
-}
-
-EnemyAIState_GunBeetleAI_Caution *EnemyAIState_GunBeetleAI_Caution::Instance() {
-    static EnemyAIState_GunBeetleAI_Caution instance;
-    return &instance;
 }
 
 void EnemyAIState_GunBeetleAI_Attack::Update() {
