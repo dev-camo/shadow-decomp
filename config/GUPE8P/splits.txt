@@ -8514,10 +8514,18 @@ rw/fn_80474BEC.c:
 	.sdata2     start:0x805FB268 end:0x805FB278
 
 rw/fn_80476ABC.c:
-	.text       start:0x80476ABC end:0x80477344
-	.bss        start:0x805E26D0 end:0x805E2740
-	.sdata      start:0x805EDE58 end:0x805EDE70
+	.text       start:0x80476ABC end:0x804771E0
 	.sdata2     start:0x805FB278 end:0x805FB280
+
+rw/fn_804771E0.c:
+	.text       start:0x804771E0 end:0x8047726C
+	.bss        start:0x805E26D0 end:0x805E26F8
+	.sdata      start:0x805EDE58 end:0x805EDE60
+
+rw/fn_8047726C.c:
+	.text       start:0x8047726C end:0x80477344
+	.bss        start:0x805E26F8 end:0x805E2740
+	.sdata      start:0x805EDE60 end:0x805EDE70
 
 rw/fn_80477344.c:
 	.text       start:0x80477344 end:0x8047832C

@@ -8409,6 +8409,20 @@ rw/fn_80473E9C.c:
 	.bss        start:0x805E1F70 end:0x805E2CC8
 	.sdata2     start:0x805FB878 end:0x805FB890
 
+rw/fn_80476ABC.c:
+	.text       start:0x804770FC end:0x80477820
+	.sdata2     start:0x805FB8A0 end:0x805FB8A8
+
+rw/fn_804771E0.c:
+	.text       start:0x80477820 end:0x804778AC
+	.bss        start:0x805E2CF0 end:0x805E2D18
+	.sdata      start:0x805EE468 end:0x805EE470
+
+rw/fn_8047726C.c:
+	.text       start:0x804778AC end:0x80477984
+	.bss        start:0x805E2D18 end:0x805E2D60
+	.sdata      start:0x805EE470 end:0x805EE480
+
 rw/fn_80477344.c:
 	.text       start:0x80477984 end:0x8047896C
 	.bss        start:0x805E2D60 end:0x805E3060
