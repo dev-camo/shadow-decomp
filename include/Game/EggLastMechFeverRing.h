@@ -95,9 +95,13 @@ class EggLastMechFeverRing : public Task {
 CHECK_SIZEOF(EggLastMechFeverRing, 0x78);
 
 /* EggLastMechFeverRing::EggLastMechFeverRingGenerator (class name from RTTI): throws out three
- * waves of rings from one position, one ring per 0.03 seconds. The first wave starts at once and
- * each later one 0.3 seconds after the previous wave's last ring; the generator finishes after
- * the third (behaviour inferred). */
+ * waves of m_params.field_0xC rings from one position (behaviour inferred). During a wave each
+ * frame subtracts its time from m_interval. Only when m_interval falls below zero does the frame
+ * throw rings: one, plus one for each further 0.03 seconds of overshoot, and m_interval restarts
+ * at 0.03 with the rest of the overshoot dropped. The first wave starts at once. After a wave's
+ * last ring the next one waits 0.3 seconds (m_delay); the frame that ends the wait plays the
+ * wave's sound and throws rings only if m_interval also falls below zero in it. The generator
+ * finishes after the third wave. */
 class EggLastMechFeverRingGenerator : public Task {
   public:
     /* Builds the Task under parent, copies params (a count that is not positive becomes 10), sets
