@@ -8,10 +8,9 @@
 #include "boost/shared_ptr.hpp"
 #include "rw/rwcore.h"
 
-/* Passes object and value on to fn_803563D0 (behaviour from its body). Nothing in the game calls
- * it; only its place at the end of this file's code ties it to the file, and the parameter types
- * are those of fn_803563D0's declaration. */
-extern "C" void fn_802DE99C(UnkPlayerRecord_800A2FC8 *object, float value) {
+/* Only its place at the end of this file's code ties it to the file; the parameter types are
+ * those of fn_803563D0's declaration. */
+void fn_802DE99C(UnkPlayerRecord_800A2FC8 *object, float value) {
     fn_803563D0(object, value);
 }
 

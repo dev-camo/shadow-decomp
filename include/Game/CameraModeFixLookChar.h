@@ -65,6 +65,15 @@ class CameraModeFixLookChar : public PJSCameraMode {
      * process when it is not null (name inferred, as in CameraModeFixLook2). */
     /* 0xC8 */ boost::shared_ptr<Collision::ProcessBase> m_process;
 
+    /* Set field_0xB4 and field_0xBC (names inferred). BossCtrlUnit_FixLookCharCamera::Update
+     * calls their out-of-line copies (USA (GUPE8P) 0x802914B0 and 0x8029148C). */
+    void SetTarget(const boost::weak_ptr<CharInfo> &target) {
+        field_0xB4 = target;
+    }
+    void SetOffset(const Fn8040Vector3 &offset) {
+        field_0xBC = offset;
+    }
+
   private:
     /* Reconstruction safeguards: the native copy and assignment are not recovered. */
     CameraModeFixLookChar(const CameraModeFixLookChar &);

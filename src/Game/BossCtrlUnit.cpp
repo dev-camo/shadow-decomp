@@ -1,0 +1,494 @@
+#include "Game/BossCtrlUnit.h"
+#include "Game/BossCharInfo.h"
+#include "Game/BossRender.h"
+#include "Game/BossVarParam.h"
+#include "Game/CameraModeFixLookChar.h"
+#include "Game/CameraModeUser.h"
+#include "Game/CharInfo.h"
+#include "Game/ExternalCameraRequest.h"
+#include "Game/fn_80027D5C.h"
+#include "Game/fn_80038198.h"
+#include "Game/fn_8003A840.h"
+#include "Game/fn_80169350.h"
+#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MaterialBlink.h"
+#include "Game/PlayerManage.h"
+#include "Game/SetClumpWorld.h"
+#include "Game/TestEffBelt.h"
+#include "Game/TGiHPGaugeBoss.h"
+#include "Game/UnkActor_800740E4.h"
+#include "Game/UnkCameraResource_80011CE8.h"
+#include "Game/UnkManager_80009548.h"
+#include "Game/UnkManager_80013BC4.h"
+#include "Game/UnkManager_80074470.h"
+#include "Game/UnkManager_80079808.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
+#include "boost/bind.hpp"
+#include "rw/rpworld.h"
+#include "rw/rwcore.h"
+
+using SonicteamUSA::System::Collision::CollisionResultList;
+
+/* The functions are defined in the reverse of their order in the file's code, because the
+ * compiler emits them in reverse. */
+
+BossModeCtrlUnit::BossModeCtrlUnit(BossVarParam *param) : BossCtrlUnit(param) {
+    field_0x8 = 0;
+    field_0x4 = 1;
+}
+
+BossModeCtrlUnit::~BossModeCtrlUnit() {
+    if (field_0x8 != 0) {
+        delete field_0x8;
+        field_0x8 = 0;
+    }
+}
+
+/* Switches units while the requested mode (field_0x14 of the variables) is set; see
+ * BossVarParam::field_0xC. */
+bool BossModeCtrlUnit::Update(float arg) {
+    bool again;
+    do {
+        again = false;
+        if (field_0x8 != 0) {
+            if (m_param->field_0x14 == 0) {
+                field_0x8->Update(arg);
+            }
+            if (m_param->field_0x14 != 0) {
+                delete field_0x8;
+                field_0x8 = 0;
+                m_param->field_0x10 = m_param->field_0xC;
+            }
+        }
+        if (field_0x8 == 0) {
+            m_param->field_0xC = m_param->field_0x14;
+            m_param->field_0x14 = 0;
+            field_0x8 = CreateUnit(m_param->field_0xC);
+            if (m_param->field_0x14 != 0) {
+                delete field_0x8;
+                field_0x8 = 0;
+                again = true;
+            }
+        }
+    } while (again);
+    return false;
+}
+
+/* Starts a one-second red blink of the boss model (fn_80336888) under its render task. */
+BossCtrlUnit_DamageEff::BossCtrlUnit_DamageEff(BossVarParam *param) : BossCtrlUnit(param) {
+    field_0x4 = 2;
+    fn_80336888(m_param->field_0x34, m_param->field_0x30, 1.0f, 0.0f, 0.0f, 1.0f);
+}
+
+BossCtrlUnit_DamageEff::~BossCtrlUnit_DamageEff() {}
+
+bool BossCtrlUnit_DamageEff::Update(float arg) {
+    return true;
+}
+
+BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
+                                                             float arg4, float arg5)
+    : BossCtrlUnit(param) {
+    m_matrix = fn_8040B034(m_param->m_charInfo->m_position);
+    fn_8040B848(&m_matrix, m_param->m_charInfo->m_rotation.y);
+    fn_8040B884(&m_matrix, m_param->m_charInfo->m_rotation.x);
+    fn_8040B80C(&m_matrix, m_param->m_charInfo->m_rotation.z);
+    Init(motionId, arg4, arg5);
+}
+
+BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
+                                                             const Fn8040Vector3 *position,
+                                                             const UnkRotation3 *rotation,
+                                                             float arg4, float arg5)
+    : BossCtrlUnit(param) {
+    m_matrix = fn_8040B034(*position);
+    fn_8040B848(&m_matrix, rotation->y);
+    fn_8040B884(&m_matrix, rotation->x);
+    fn_8040B80C(&m_matrix, rotation->z);
+    Init(motionId, arg4, arg5);
+}
+
+void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
+    field_0x4 = 3;
+    void *data = UnkResourceManager_800122D4::Instance()->GetData(0x16, motionId);
+    if (data != 0) {
+        m_motion = static_cast<UnkCameraMotion_80012510 *>(
+            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(data), 2));
+        if (m_motion != 0) {
+            m_time = m_motion->field_0x4;
+        }
+    }
+    m_cameraMode = fn_80009704(0, 0);
+    if (m_cameraMode) {
+        m_cameraMode->field_0xAC =
+            CameraSwitchCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnSwitch, this, _1));
+        m_cameraMode->m_callback =
+            CameraUpdateCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnUpdate, this, _1));
+    }
+    m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+}
+
+BossCtrlUnit_PlayCameraMotion::~BossCtrlUnit_PlayCameraMotion() {
+    fn_801CEAD4(m_request);
+}
+
+bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
+    float speed = arg * 60.0f;
+    if (fn_80011B7C(m_motion, &m_time, &speed) != 0 && m_param->field_0x1A != 0) {
+        return true;
+    }
+    return false;
+}
+
+void BossCtrlUnit_PlayCameraMotion::ApplyMotion() {
+    if (m_motion != 0) {
+        fn_8000FBFC(m_cameraMode, m_motion, &m_matrix, m_time);
+    }
+}
+
+void BossCtrlUnit_PlayCameraMotion::OnSwitch(
+    SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args) {
+    ApplyMotion();
+}
+
+void BossCtrlUnit_PlayCameraMotion::OnUpdate(
+    SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args) {
+    ApplyMotion();
+}
+
+BossCtrlUnit_FixLookCharCamera::BossCtrlUnit_FixLookCharCamera(BossVarParam *param)
+    : BossCtrlUnit(param) {
+    field_0x4 = 2;
+    field_0x8 = 50.0f;
+    field_0xC = 16.0f;
+    field_0x10 = 1.0f;
+    field_0x14 = 1.0f;
+    field_0x18 = lbl_805E07A0;
+    field_0x24 = false;
+}
+
+BossCtrlUnit_FixLookCharCamera::~BossCtrlUnit_FixLookCharCamera() {
+    if (!field_0x28.expired()) {
+        fn_801CEAD4(field_0x28);
+    }
+}
+
+bool BossCtrlUnit_FixLookCharCamera::fn_80291514() {
+    return true;
+}
+
+bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
+    if (m_param->field_0x1A == 0) {
+        field_0x24 = true;
+        if (!field_0x28.expired()) {
+            fn_801CEAD4(field_0x28);
+            field_0x28.reset();
+        }
+        return false;
+    }
+
+    if (fn_80291514()) {
+        if (field_0x28.expired()) {
+            UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
+            if (entry == 0 || fn_8016EEC8(entry) != 12) {
+                UnkCameraModeParams_8000EBB0 params;
+                params.field_0x4C[0] = field_0x8;
+                params.field_0x4C[1] = field_0xC;
+                UnkCameraParams_8000B31C start(field_0x10);
+                UnkCameraParams_8000B31C end(field_0x14);
+                boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
+                    fn_8026F6A4(14, &params, 0);
+                PJSCamera::CameraModeFixLookChar *fixLook =
+                    dynamic_cast<PJSCamera::CameraModeFixLookChar *>(mode.get());
+                if (fixLook != 0) {
+                    fixLook->SetTarget(m_param->m_charInfo);
+                    fixLook->SetOffset(field_0x18);
+                }
+                if (field_0x24) {
+                    field_0x28 = fn_801CED24(mode, 0, 0, 0, 2, &end, 0);
+                } else {
+                    field_0x28 = fn_801CED24(mode, 0, 4, &start, 4, &end, 0);
+                }
+            }
+        }
+    } else if (!field_0x28.expired()) {
+        fn_801CEAD4(field_0x28);
+        field_0x28.reset();
+    }
+    field_0x24 = false;
+    return false;
+}
+
+BossCtrlUnit_CheckFirstDamage::BossCtrlUnit_CheckFirstDamage(BossVarParam *param, s32 arg1,
+                                                             s32 arg2)
+    : BossCtrlUnit(param) {
+    field_0xC = arg1;
+    field_0x10 = arg2;
+}
+
+BossCtrlUnit_CheckFirstDamage::~BossCtrlUnit_CheckFirstDamage() {}
+
+bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
+    if (m_param->field_0x24 < m_param->field_0x8) {
+        fn_801FAF00(fn_80109D64(), field_0xC, field_0x10, 0, 0);
+        return true;
+    }
+    return false;
+}
+
+BossCtrlUnit_DispGauge::BossCtrlUnit_DispGauge(BossVarParam *param) : BossCtrlUnit(param) {
+    field_0x4 = 2;
+    fn_800BE2EC(true);
+}
+
+BossCtrlUnit_DispGauge::~BossCtrlUnit_DispGauge() {
+    fn_800BE2EC(false);
+}
+
+/* Shows the variables' field_0x24 as a fraction of field_0x8 (a float division: a zero
+ * field_0x8 gives an infinite or NaN fraction). */
+bool BossCtrlUnit_DispGauge::Update(float arg) {
+    fn_800BE2DC(m_param->field_0x24 / m_param->field_0x8);
+    return false;
+}
+
+BossCtrlUnit_CheckEvent::BossCtrlUnit_CheckEvent(BossVarParam *param) : BossCtrlUnit(param) {
+    field_0x4 = 2;
+}
+
+BossCtrlUnit_CheckEvent::~BossCtrlUnit_CheckEvent() {}
+
+bool BossCtrlUnit_CheckEvent::Update(float arg) {
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::shared_ptr<CharInfo> playerInfo = player.lock();
+    if (playerInfo && fn_800B77A0(playerInfo)) {
+        return false;
+    }
+    if (m_param->field_0x1A != 0) {
+        if (fn_80074470()->field_0x8 != 3) {
+            fn_80074470()->fn_80175EEC(3, false);
+        }
+        m_param->field_0x28 += arg;
+    } else if (fn_80074470()->field_0x8 == 3) {
+        fn_80074470()->fn_80175EEC(4, false);
+    }
+    return false;
+}
+
+BossCtrlUnit_CheckMotionAttribute::BossCtrlUnit_CheckMotionAttribute(BossVarParam *param)
+    : BossCtrlUnit(param) {
+    field_0x4 = 3;
+}
+
+BossCtrlUnit_CheckMotionAttribute::~BossCtrlUnit_CheckMotionAttribute() {}
+
+bool BossCtrlUnit_CheckMotionAttribute::Update(float arg) {
+    u16 id;
+    void *payload;
+    _stMtnPlayWork *motion = m_param->field_0x3C;
+    /* fn_80415854 continues with the same motion when it is passed null. */
+    while (fn_80415854(motion, 0, &id, &payload, 0) != 0) {
+        OnMotionEvent(id, payload);
+        motion = 0;
+    }
+    return false;
+}
+
+BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
+                                                   const Fn8040Vector3 *position,
+                                                   const Fn8040Vector3 *rotation, float radius,
+                                                   int model, int secondModel,
+                                                   const char *animation)
+    : BossCtrlUnit(param) {
+    field_0x4 = 3;
+    field_0xC = radius;
+    field_0x10 = *position;
+    for (int i = 0; i < 2; i++) {
+        m_clumps[i] = 0;
+    }
+
+    Fn8040Matrix34 matrix;
+    fn_8040C148(&matrix, &lbl_805E0720);
+    fn_8040B59C(&matrix, field_0x10);
+    fn_8040B80C(&matrix, rotation->z);
+    fn_8040B848(&matrix, rotation->y);
+    fn_8040B884(&matrix, rotation->x);
+
+    m_parameters = new Unk801A35ACParameters;
+    if (m_parameters != 0) {
+        m_parameters->field_0x24 = 4;
+        m_parameters->field_0x0.alpha = 1.0f;
+    }
+
+    RpClump *source =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, model));
+    if (source != 0) {
+        m_clumps[0] = fn_80457090(source);
+    }
+    if (m_clumps[0] != 0) {
+        int index = fn_80169350(fn_80169364(m_clumps[0]));
+        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        SetClumpWorld(world, m_clumps[0]);
+        if (m_parameters != 0) {
+            fn_80038198(m_clumps[0], m_parameters);
+        }
+        RwFrame *frame = static_cast<RwFrame *>(m_clumps[0]->object.parent);
+        RwMatrix *modelling = &frame->modelling;
+        modelling->right.x = matrix.values[0][0];
+        modelling->right.y = matrix.values[1][0];
+        modelling->right.z = matrix.values[2][0];
+        modelling->up.x = matrix.values[0][1];
+        modelling->up.y = matrix.values[1][1];
+        modelling->up.z = matrix.values[2][1];
+        modelling->at.x = matrix.values[0][2];
+        modelling->at.y = matrix.values[1][2];
+        modelling->at.z = matrix.values[2][2];
+        modelling->pos.x = matrix.values[0][3];
+        modelling->pos.y = matrix.values[1][3];
+        modelling->pos.z = matrix.values[2][3];
+        fn_8048722C(frame);
+        if (animation != 0) {
+            RwTexDictionary *textures = static_cast<RwTexDictionary *>(
+                UnkResourceManager_800122D4::Instance()->GetData(0x16, 2));
+            if (textures != 0) {
+                fn_8048D0C4(textures);
+                UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
+                    UnkResourceManager_800122D4::Instance()->GetData(0x16, animation));
+                fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), m_clumps[0], node, animation,
+                            true, 0);
+            }
+        }
+    }
+
+    if (secondModel != -1) {
+        source = static_cast<RpClump *>(
+            UnkResourceManager_800122D4::Instance()->GetData(0x16, secondModel));
+        if (source != 0) {
+            m_clumps[1] = fn_80457090(source);
+        }
+        if (m_clumps[1] != 0) {
+            int index = fn_80169350(fn_80169364(m_clumps[1]));
+            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            SetClumpWorld(world, m_clumps[1]);
+            if (m_parameters != 0) {
+                fn_80038198(m_clumps[1], m_parameters);
+            }
+            RwFrame *frame = static_cast<RwFrame *>(m_clumps[1]->object.parent);
+            RwMatrix *modelling = &frame->modelling;
+            modelling->right.x = matrix.values[0][0];
+            modelling->right.y = matrix.values[1][0];
+            modelling->right.z = matrix.values[2][0];
+            modelling->up.x = matrix.values[0][1];
+            modelling->up.y = matrix.values[1][1];
+            modelling->up.z = matrix.values[2][1];
+            modelling->at.x = matrix.values[0][2];
+            modelling->at.y = matrix.values[1][2];
+            modelling->at.z = matrix.values[2][2];
+            modelling->pos.x = matrix.values[0][3];
+            modelling->pos.y = matrix.values[1][3];
+            modelling->pos.z = matrix.values[2][3];
+            fn_8048722C(frame);
+        }
+    }
+}
+
+BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
+    for (int i = 0; i < 2; i++) {
+        if (m_clumps[i] != 0) {
+            RpWorld *world = fn_8046256C(m_clumps[i]);
+            if (world != 0) {
+                fn_804623EC(world, m_clumps[i]);
+            }
+            fn_80457468(m_clumps[i]);
+            m_clumps[i] = 0;
+        }
+    }
+    if (m_parameters != 0) {
+        delete m_parameters;
+        m_parameters = 0;
+    }
+}
+
+bool BossCtrlUnit_StageObject::Update(float arg) {
+    bool blocking = false;
+    Fn8040Vector3 camera(
+        *fn_80010244(UnkManager_80009548::Instance(), fn_8000DCC0()->fn_800623A8()));
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::shared_ptr<CharInfo> playerInfo = player.lock();
+    /* Left unset when there is no player; the original then probes to whatever the stack holds
+     * there. */
+    Fn8040Vector3 playerPosition;
+    if (playerInfo) {
+        playerPosition = playerInfo->m_position;
+    }
+
+    CollisionResultList *hits;
+    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    UnkSegment_80020A20 toPlayer(camera, playerPosition);
+    hits = fn_80021FE4(world, &toPlayer, 1, 6, 0, 0);
+    if (hits != 0) {
+        Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
+        if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
+            blocking = true;
+        }
+        delete hits;
+    } else {
+        UnkSegment_80020A20 toCamera(playerPosition, camera);
+        hits = fn_80021FE4(world, &toCamera, 1, 6, 0, 0);
+        if (hits != 0) {
+            Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
+            if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
+                blocking = true;
+            }
+            delete hits;
+        }
+    }
+
+    float alpha = blocking ? 0.5f : 1.0f;
+    if (m_parameters != 0) {
+        m_parameters->field_0x0.alpha = alpha;
+    }
+    for (int i = 0; i < 2; i++) {
+        if (m_clumps[i] != 0) {
+            int index = fn_80169350(fn_80169364(m_clumps[i]));
+            RpWorld *own = fn_800593D0(fn_8003A840(), index);
+            RpWorld *current = fn_8046256C(m_clumps[i]);
+            if (alpha < 1.0f) {
+                if (index < 8 && own == current) {
+                    fn_804623EC(current, m_clumps[i]);
+                    SetClumpWorld(fn_800593D0(fn_8003A840(), 9), m_clumps[i]);
+                }
+            } else if (own != current) {
+                fn_804623EC(current, m_clumps[i]);
+                SetClumpWorld(own, m_clumps[i]);
+            }
+        }
+    }
+    return false;
+}
+
+BossCtrlUnit_Shadow::BossCtrlUnit_Shadow(BossVarParam *param, float arg) : BossCtrlUnit(param) {
+    field_0x4 = 3;
+    field_0xC = arg;
+}
+
+BossCtrlUnit_Shadow::~BossCtrlUnit_Shadow() {}
+
+bool BossCtrlUnit_Shadow::Update(float arg) {
+    UnkProbeHit_8001E9BC *hit;
+    field_0x10.field_0x24 = !m_param->field_0x1B;
+    UnkSegment_80020A20 segment(m_param->m_charInfo->m_position,
+                                m_param->m_charInfo->m_position +
+                                    Fn8040Vector3(0.0f, -1000.0f, 0.0f));
+    CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 12, 0, 0);
+    if (hits != 0) {
+        hit = hits->fn_8002735C()->hit;
+        field_0x10.field_0x0 = *fn_8001E9BC(hit);
+        field_0x10.field_0xC = *fn_800266D4(hit);
+        delete hits;
+    }
+    fn_802DE99C(&field_0x10, field_0xC);
+    return false;
+}
