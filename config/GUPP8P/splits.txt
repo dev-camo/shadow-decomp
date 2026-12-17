@@ -5872,6 +5872,11 @@ Game/AdvCsdEffect.cpp:
 	.sdata      start:0x805EEB18 end:0x805EEB28
 	.sdata2     start:0x805FB5D8 end:0x805FB5E0
 
+Game/fn_803560C8.cpp:
+	.text       start:0x80356EC0 end:0x80357230
+	.data       start:0x80560788 end:0x80560800
+	.sbss       start:0x805F1EE0 end:0x805F1EE8
+
 Game/EffectKage.cpp:
 	.text       start:0x80357230 end:0x803585DC
 	.rodata     start:0x80513AB8 end:0x80513BC0
