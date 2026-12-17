@@ -8,6 +8,8 @@
 
 boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *direction, int id) {
+    /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
+     * reference. */
     return fn_801D2AFC(0, *position, direction, id, 0);
 }
 
