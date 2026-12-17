@@ -4498,6 +4498,13 @@ Game/EnemyVacuumObject.cpp:
 	.sbss       start:0x805F0290 end:0x805F0298
 	.sdata2     start:0x805F84B8 end:0x805F84D0
 
+Game/PlayerShadowElectric.cpp:
+	.text       start:0x8028D834 end:0x8028DE38
+	.rodata     start:0x804F9730 end:0x804F9758
+	.data       start:0x80551BB0 end:0x80551BD0
+	.sdata      start:0x805EB160 end:0x805EB178
+	.sdata2     start:0x805F84D0 end:0x805F84E8
+
 Game/BkGiantAI.cpp:
 	.text       start:0x8028DE38 end:0x8028EECC
 	.rodata     start:0x804F9758 end:0x804F99D8
