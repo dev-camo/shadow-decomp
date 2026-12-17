@@ -5897,6 +5897,13 @@ Game/SaveCycleCheck.cpp:
 	.data       start:0x80560938 end:0x805609E8
 	.sdata      start:0x805EEBA0 end:0x805EEBB0
 
+Game/SaveCycleLoad.cpp:
+	.text       start:0x8035B264 end:0x8035BCAC
+	.rodata     start:0x80513EA0 end:0x80513ED0
+	.data       start:0x805609E8 end:0x80560AB0
+	.sdata      start:0x805EEBB0 end:0x805EEBC0
+	.sdata2     start:0x805FB660 end:0x805FB668
+
 Game/EggLastMechFeverRing.cpp:
 	.text       start:0x803585DC end:0x8035970C
 	.rodata     start:0x80513BC0 end:0x80513D48
