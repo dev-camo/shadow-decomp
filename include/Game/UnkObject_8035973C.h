@@ -9,8 +9,10 @@
 class UnkObject_8035973C {
   public:
     UnkObject_8035973C();
-    /* Declared, and empty: the original keeps checked_delete<UnkObject_8035973C> out of line
-     * (USA 0x803596B8), which an implicit destructor does not give. */
+    /* Matching workaround: the empty user-declared destructor is inferred. With it,
+     * boost::checked_delete<UnkObject_8035973C> stays out of line in ~scoped_ptr (USA 0x803596B8,
+     * called from 0x8035966C), as in the original; an implicit destructor lets ~scoped_ptr expand
+     * checked_delete in place. Revisit if the object's real destructor is found. */
     ~UnkObject_8035973C() {}
 
     /* Steps the check and returns false when it has finished (name inferred). It probes slot A,
