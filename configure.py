@@ -4129,8 +4129,9 @@ config.libs = [
                 ],
             ),
             # Thirteen of fourteen bodies agree by literal contents. In the direct player loop
-            # of fn_80415EA4, ten words differ: player/counter register assignments and the
-            # offset register's zero initialization. The exception tables agree. The source
+            # of fn_80415EA4, one of 61 words differs. At +0x40 the original copies the zero
+            # counter into the byte offset (mr r30,r28). This build loads zero again (li r30,0).
+            # The exception tables agree. The source
             # emits a 28-byte weak vector assignment and a 12-byte literal pool versus 8 bytes
             # in the original; the extra zero and displaced epsilon/one loads remain distinct.
             Object(
