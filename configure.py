@@ -616,11 +616,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047832C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
-                # USA raw differing words: fn_8048A178 16 (eight first-block instructions in
-                # another order: lis, the y shift, a store, two lfd, the compare, fsubs and fmuls;
-                # registers and operands identical), fn_8048A790 40 (non-volatile register
-                # assignment r20-r31 only; its inlined copies in fn_8048A96C match).
-                Object(NonMatching, "rw/fn_8048A178.c", cflags=cflags_game),
                 # Matching workaround: -inline noauto; at the default setting .text is 0x1738 bytes,
                 # with the flag 0x1710 like the original's. Revisit when the unit's real inline
                 # settings are found.
@@ -1519,6 +1514,10 @@ config.libs = [
             # from register allocation and the order of the additions for the scratch size.
             Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80489B2C.c", cflags=cflags_game_guarded),
+            # Three of four image resampling functions match in every region. fn_8048A790
+            # differs in 40 words (r20-r31 allocation only). Both copies inlined into
+            # fn_8048A96C match. Normal links use the original object.
+            Object(NonMatching, "rw/fn_8048A178.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048ADE0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048B6AC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048D7C0.c", cflags=cflags_game),

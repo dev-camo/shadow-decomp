@@ -7,9 +7,10 @@
  * of them the span covers */
 void fn_8048A178(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y, RwRGBAReal *result) {
     RwReal width = (RwReal)(x1 - x0) * (1.0f / 65536.0f);
+    const RwRGBA *row = (const RwRGBA *)(image->cpPixels + (y >> 16) * image->stride);
+    const RwRGBA *pixel = row + (x0 >> 16);
     RwInt32 x = x0 >> 16; /* the first pixel, then each pixel covered completely */
     RwInt32 endX = x1 >> 16;
-    const RwRGBA *pixel = (const RwRGBA *)(image->cpPixels + (y >> 16) * image->stride) + x;
 
     if (x == endX) {
         RwRGBARealFromRwRGBA(result, pixel);
