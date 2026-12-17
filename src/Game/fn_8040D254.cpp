@@ -16,3 +16,15 @@ void fn_8040D254(UnkDebugColor_802E0E84 *color, const UnkDebugColor_802E0E84 &am
     const int blue = color->field_0x3 - amount.field_0x3;
     color->field_0x3 = blue <= 0 ? 0 : blue;
 }
+
+/* All ten colours have full alpha. The descriptive names are inferred from their RGB bytes. */
+UnkDebugColor_802E0E84 lbl_805F1360(0x00, 0x00, 0x00);
+UnkDebugColor_802E0E84 g_debugColorBlue(0x00, 0x00, 0xFF);
+UnkDebugColor_802E0E84 g_debugColorCyan(0x00, 0xFF, 0xFF);
+UnkDebugColor_802E0E84 g_debugColorGray(0x80, 0x80, 0x80);
+UnkDebugColor_802E0E84 lbl_805F1370(0x00, 0xFF, 0x00);
+UnkDebugColor_802E0E84 g_debugColorLightGray(0xC8, 0xC8, 0xC8);
+UnkDebugColor_802E0E84 lbl_805F1378(0xFF, 0x00, 0xFF);
+UnkDebugColor_802E0E84 lbl_805F137C(0xFF, 0x00, 0x00);
+UnkDebugColor_802E0E84 g_debugColorWhite(0xFF, 0xFF, 0xFF);
+UnkDebugColor_802E0E84 g_debugColorYellow(0xFF, 0xFF, 0x00);
