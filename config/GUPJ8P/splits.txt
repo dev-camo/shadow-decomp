@@ -6799,6 +6799,9 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mem.c:
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mem_funcs.c:
 	.text       start:0x803A9558 end:0x803A9828
 
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/misc_io.c:
+	.text       start:0x803A9828 end:0x803A9838
+
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/printf.c:
 	.text       start:0x803A9838 end:0x803ABA8C
 	.rodata     start:0x805144C8 end:0x805144F0
