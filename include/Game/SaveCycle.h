@@ -8,8 +8,8 @@
 #include <dolphin/types.h>
 
 /* The objects that each phase constructor allocates and owns at 0x8 (placeholder names after
- * their constructors; UnkObject_8035973C and UnkObject_8035A408 have headers of their own, the
- * others' files have no source yet). Each phase destructor destroys its object through a
+ * their constructors; all but UnkObject_8035B9FC have headers of their own, its file has no
+ * source yet). Each phase destructor destroys its object through a
  * scoped_ptr destructor and checked_delete (Load::Phase: USA 0x8035A4D4, 0x8035A520). */
 class UnkObject_8035AE54;
 class UnkObject_8035B9FC;
@@ -43,9 +43,9 @@ class CycleBase {
 CHECK_SIZEOF(CycleBase, 0x8);
 
 /* The phases (class names from the RTTI names of their shared pointers' counters). Each
- * constructor passes its mode to CycleBase and allocates the object at 0x8. CheckModule::Phase
- * and Check::Phase are in Game/SaveCycleCheckModule.cpp and Game/SaveCycleCheck.cpp; the other
- * two files have no source yet. Each phase
+ * constructor passes its mode to CycleBase and allocates the object at 0x8. All but Save::Phase
+ * are in Game/SaveCycleCheckModule.cpp, Game/SaveCycleCheck.cpp and Game/SaveCycleLoad.cpp;
+ * Save::Phase's file has no source yet. Each phase
  * overrides the destructor and fn_802E4798, and all but
  * CheckModule::Phase override fn_802E4794 (their vtables, USA 0x8055F8EC, 0x8055F9B4, 0x8055F83C
  * and 0x8055F7E4; CheckModule's fn_802E4794 slot holds the base's 0x802E4794). */
