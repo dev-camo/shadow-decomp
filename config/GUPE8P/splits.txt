@@ -7748,11 +7748,10 @@ Game/fn_8040D254.cpp:
 	.ctors      start:0x804AA058 end:0x804AA05C
 	.sbss       start:0x805F1360 end:0x805F1388
 
-Game/fn_8040D498.c:
-	.text       start:0x8040D498 end:0x8040D4B8
-
-Game/fn_8040D608.c:
-	.text       start:0x8040D608 end:0x8040D640
+Game/fn_8040D3F0.cpp:
+	extab       start:0x800058C0 end:0x80005928
+	extabindex  start:0x80007838 end:0x80007874
+	.text       start:0x8040D3F0 end:0x8040D640
 
 Game/fn_8040D640.cpp:
 	extab       start:0x80005928 end:0x80005958

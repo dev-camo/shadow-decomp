@@ -19,9 +19,6 @@ extern "C" {
 /* Installs manager as the pad manager of array (placeholder name; behaviour inferred from the
  * array's destructor, which deletes the object at 0xB4). */
 void fn_8040D8DC(UnkEntryArray_8040DC5C *array, std::auto_ptr<IManagerImp> manager);
-/* Installs manager as the keyboard manager of owner (placeholder name; inferred from the owner's
- * destructor, which deletes field_0x60). */
-void fn_8040D3F0(Fn8040D594Object *owner, std::auto_ptr<IKeyboardManagerImp> manager);
 }
 
 /* The buttons whose hold time field_0x0 counts, in counter order: the four bits of the 0x3C0 group
@@ -71,7 +68,7 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
         fn_8040E330(&keyboard->m_keys[5], 0x48);
         fn_8040E330(&keyboard->m_keys[13], 0x3B);
         std::auto_ptr<Implementor> keyboardOwner(keyboard);
-        fn_8040D3F0(fn_80177D1C(), std::auto_ptr<IKeyboardManagerImp>(keyboardOwner));
+        fn_80177D1C()->fn_8040D3F0(std::auto_ptr<IKeyboardManagerImp>(keyboardOwner));
     }
 }
 
