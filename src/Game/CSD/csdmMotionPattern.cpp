@@ -64,7 +64,7 @@ Vector2 CMotionPattern::GetTranslation() {
 
         fn_8036ADC0(&y, m_node, CHANNEL_TRANSLATE_Y);
         fn_8036ADC0(&x, m_node, CHANNEL_TRANSLATE_X);
-        translation = fn_8035BA0C(x.number, y.number);
+        translation = MakeVector2(x.number, y.number);
     }
     return translation;
 }
@@ -273,7 +273,7 @@ Vector2 CMotionPattern::GetScale() {
 
         fn_8036ADC0(&y, m_node, CHANNEL_SCALE_Y);
         fn_8036ADC0(&x, m_node, CHANNEL_SCALE_X);
-        scale = fn_8035BA0C(x.number, y.number);
+        scale = MakeVector2(x.number, y.number);
     }
     return scale;
 }

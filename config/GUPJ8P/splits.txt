@@ -6115,6 +6115,9 @@ Game/StageSequenceMovieTest.cpp:
 	.sbss       start:0x805F1228 end:0x805F1240
 	.sdata2     start:0x805FA478 end:0x805FA4F0
 
+Game/CSD/fn_8035BA0C.cpp:
+	.text       start:0x8035C040 end:0x8035C05C
+
 Game/CSD/csdLoader.cpp:
 	.text       start:0x8035CC00 end:0x8035FE50
 	.rodata     start:0x80513500 end:0x80513588

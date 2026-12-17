@@ -234,8 +234,8 @@ CHECK_SIZEOF(Chao::CSD::RCPtr<Chao::CSD::UnkNodePayload_80364C40>, 0x4);
  * value exists (placeholder name: the function is in csdmNode.cpp). */
 void fn_8036ADC0(ChannelWord *value, const CNode *node, int channel);
 
-/* Makes a Vector2 (placeholder name: the function is in the unit before csdAccess.cpp). */
-Vector2 fn_8035BA0C(f32 x, f32 y);
+/* Used by CMotionPattern::GetTranslation and GetScale (name inferred). */
+Vector2 MakeVector2(f32 x, f32 y);
 
 /* The entry of an element with the accessors that override its animated values (class name
  * inferred from csdmMotionPattern.cpp). An override replaces the channel's computed value until

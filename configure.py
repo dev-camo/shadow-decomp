@@ -3889,6 +3889,7 @@ config.libs = [
             Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CSD/fn_8035BA0C.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),
             # Current file system and its directory (original file name unknown).
             Object(Matching, "Game/CSD/fn_80361738.cpp", cflags=cflags_csd),
