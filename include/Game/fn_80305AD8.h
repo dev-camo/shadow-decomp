@@ -27,7 +27,9 @@ CHECK_SIZEOF(UnkSoundModeOption_80305B34, 0x4);
 extern "C" {
 void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode);
 void fn_80305B34(UnkSoundModeOption_80305B34 *self);
-void fn_80305AF0(UnkRumbleOption_80305AD8 *self, u8 enabled);
+/* enabled is a bool (inferred: the options menu passes a comparison result without narrowing it
+ * to a byte). */
+void fn_80305AF0(UnkRumbleOption_80305AD8 *self, bool enabled);
 void fn_80305AD8(UnkRumbleOption_80305AD8 *self);
 }
 

@@ -43,7 +43,7 @@ void fn_80305B34(UnkSoundModeOption_80305B34 *self) {
 
 /* Updates self->enabled; when disabling (enabled == 0), stops rumble via Vibration::Manager::StopAll
  * (self must be non-null; behaviour inferred). */
-void fn_80305AF0(UnkRumbleOption_80305AD8 *self, u8 enabled) {
+void fn_80305AF0(UnkRumbleOption_80305AD8 *self, bool enabled) {
     if (self->enabled != enabled) {
         self->enabled = enabled;
         if (self->enabled == 0) {
