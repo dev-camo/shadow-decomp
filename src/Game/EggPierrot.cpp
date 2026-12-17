@@ -124,6 +124,10 @@ BakudanManager::~BakudanManager() {
 }
 #pragma auto_inline reset
 
+/* Not matching: the original's switch also compares the state with 4 and branches to the end
+ * (cmpwi 4, beq, bge), as an empty case 4 would. Nothing in this file or in EggPierrotAI's code
+ * stores 4 to the state (the writers store 0, 1, 2 and 3), so no such case is written here; the
+ * switch is one word shorter (172 words against 173) and the code after it shifts by one word. */
 void BakudanManager::fn_8028C5D8() {
     fn_8028C010();
     switch (m_state) {
@@ -167,8 +171,6 @@ void BakudanManager::fn_8028C5D8() {
     }
     case 3:
         fn_8028C100();
-        break;
-    case 4:
         break;
     }
 }
@@ -308,6 +310,8 @@ void PierrotBall::fn_8028B364() {
                         field_0x3C = fn_8019A908(m_owner, 0x604B, true);
                     }
                 } else if (field_0x3C.field_0x0 == 0) {
+                    // s_variant is not checked here (the attack sound is): this relies on
+                    // fn_80289818 having registered the variant; fn_802897E8 resets it to -1.
                     static const unsigned short s_rollSounds[3] = {0x6048, 0x6049, 0x604A};
                     field_0x3C = fn_8019A908(m_owner, s_rollSounds[s_variant], true);
                 }
@@ -344,11 +348,8 @@ void PierrotBall::fn_8028B364() {
     m_model.fn_801A39E0(m_owner->fn_80181038()->fn_802CD614());
 }
 
-/* Not matching: the original computes level == 2 into a saved register before the call to
- * UnkManager_80009548::Instance(), as if the shake call were an inline helper whose arguments are
- * evaluated first; this build computes it after the call and needs one saved register fewer
- * (62 words against 63, 40 positions differ). No such helper is known. */
 void PierrotBall::fn_8028B268() {
+    int vibration;
     int level = 2;
     if (field_0x28 < 2.0f) {
         level = 0;
@@ -357,8 +358,8 @@ void PierrotBall::fn_8028B268() {
     }
     const Fn8040Vector3 &center = *fn_8017C690(m_owner) + Fn8040Vector3(0.0f, field_0x2C, 0.0f);
     fn_801DD0BC(&center, level, 3, 1.0f);
-    fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, level == 2, 0);
-    int vibration = 8;
+    fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, level == 2 ? 1 : 0, 0);
+    vibration = 8;
     if (level == 2) {
         vibration = 7;
     }
@@ -724,6 +725,9 @@ extern "C" const char *fn_80289928(UnkParamCursor_800CBC20 *cursor) {
 
 /* Registers the resource file of the stage's variant (stages 300 and 301: horror; 501 and 602:
  * busou; others: pierro) and records the variant for the sound tables. */
+/* Not matching: the three resource file names are at .rodata+0x438, +0x458 and +0x478 in this
+ * build against +0x4F8, +0x518 and +0x538 in the original, so three addi offsets differ; the
+ * shorter .rodata is described in configure.py. */
 extern "C" void fn_80289818() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     switch (lbl_8057D6A0.field_0xA8.field_0x0) {
