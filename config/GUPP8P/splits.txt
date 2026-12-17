@@ -4436,6 +4436,15 @@ Game/EggPierrot.cpp:
 	.sbss       start:0x805F1310 end:0x805F1330
 	.sdata2     start:0x805F9470 end:0x805F9520
 
+Game/EnemyVacuumBullet.cpp:
+	.text       start:0x8028D100 end:0x8028D3B0
+	.ctors      start:0x804AAFBC end:0x804AAFC0
+	.rodata     start:0x804FA650 end:0x804FA6A8
+	.data       start:0x80552C28 end:0x80552C60
+	.sdata      start:0x805EC1D0 end:0x805EC1E8
+	.sbss       start:0x805F1330 end:0x805F1338
+	.sdata2     start:0x805F9520 end:0x805F9540
+
 Game/BkGiantAI.cpp:
 	.text       start:0x8028E22C end:0x8028F2C0
 	.rodata     start:0x804FA828 end:0x804FAAA8
