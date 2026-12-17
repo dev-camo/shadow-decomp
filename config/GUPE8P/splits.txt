@@ -4554,6 +4554,16 @@ Game/fn_802B7CC0.cpp:
 	.text       start:0x802B7CC0 end:0x802B7DB8
 	.rodata     start:0x804FE628 end:0x804FE650
 
+Game/AdvRealOption.cpp:
+	.text       start:0x802B7DB8 end:0x802B9F30
+	.ctors      start:0x804A9F74 end:0x804A9F78
+	.rodata     start:0x804FE650 end:0x804FEB08
+	.data       start:0x80557838 end:0x80557910
+	.bss        start:0x805844C0 end:0x80584538
+	.sdata      start:0x805EBE98 end:0x805EBEC8
+	.sbss       start:0x805F0530 end:0x805F0538
+	.sdata2     start:0x805F89C0 end:0x805F8A58
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C7FC0 end:0x802C8308
 	.ctors      start:0x804A9F80 end:0x804A9F84
