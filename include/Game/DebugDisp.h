@@ -6,13 +6,12 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Four bytes that the SonicteamUSA::System::DebugDispBase constructor copies one by one into the
- * shape; most likely a colour (inferred). fn_802E0E84 picks a queue by comparing the first byte
- * with 0xFF. */
+/* Four colour bytes in alpha, red, green, blue order (inferred): Test::EffBelt reads the first
+ * byte as alpha and passes the next three to RwIm3DVertexSetRGBA as red, green and blue.
+ * fn_802E0E84 picks a queue by comparing the first byte with 0xFF. */
 struct UnkDebugColor_802E0E84 {
     UnkDebugColor_802E0E84() {}
-    /* Sets the four bytes in order (fn_8040D2D8); the body is not visible to the compiler, as in
-     * the original. */
+    /* Sets the four bytes in order (fn_8040D2D8); out of line, as in the original. */
     UnkDebugColor_802E0E84(u8 b0, u8 b1, u8 b2, u8 b3);
     /* Sets the first byte to 0xFF and the other three in order (fn_8040D2EC); out of line, as in
      * the original. Weapon::DarkHammer passes it to Test::EffLocusMultiVtx. */

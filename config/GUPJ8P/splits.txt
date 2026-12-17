@@ -7697,6 +7697,9 @@ Game/fn_8040D1B4.cpp:
 	extabindex  start:0x800077FC end:0x80007808
 	.text       start:0x8040D7F4 end:0x8040D828
 
+Game/fn_8040D254.cpp:
+	.text       start:0x8040D894 end:0x8040D944
+
 Game/fn_8040D498.c:
 	.text       start:0x8040DAD8 end:0x8040DAF8
 

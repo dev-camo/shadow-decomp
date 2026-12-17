@@ -3926,6 +3926,7 @@ config.libs = [
                 # -use_lmw_stmw; revisit when the original unit's flags are known.
                 extra_cflags=["-Cpp_exceptions on", "-O4,s", "-use_lmw_stmw on"],
             ),
+            Object(Matching, "Game/fn_8040D254.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8040D498.c"),
             Object(Matching, "Game/fn_8040D608.c"),
             Object(Matching, "Game/fn_8040D9D8.c"),
