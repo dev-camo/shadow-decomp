@@ -11,6 +11,9 @@
 namespace Chao {
 namespace CSD {
 
+/* Stores the integral part and returns the signed fractional part (name inferred). */
+float SplitFloat(float *integral, float value);
+
 /* How the value of a key changes towards the next key (names inferred from the interpolation
  * functions of csdLoader.cpp; other values hold the key's value). */
 enum KeyInterpolation { KEY_HOLD = 0, KEY_LINEAR = 1, KEY_HERMITE = 2 };

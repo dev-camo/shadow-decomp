@@ -1443,8 +1443,7 @@ f32 PackPatternBlend(int pattern, int nextPattern, f32 blend) {
 /* Splits value into integer and fractional parts like modff does (the integral part is stored in
  * *integral, the signed fractional part is returned). The parameter order (integral pointer first)
  * is a guess: the float and the pointer travel in different registers, so the bytes of the callers
- * do not show it. A game function outside the CSD library also calls this (not declared in a
- * header). */
+ * do not show it. The rotation helpers in fn_8040E970.cpp also use this function. */
 float SplitFloat(float *integral, float value) {
     switch (fpclassify(value)) {
     case FP_NAN:
