@@ -8200,6 +8200,14 @@ rw/fn_80486888.c:
 	.sbss       start:0x805F2660 end:0x805F2668
 	.sdata2     start:0x805FC380 end:0x805FC388
 
+rw/fn_80487914.c:
+	.text       start:0x80488964 end:0x8048AB7C
+	.data       start:0x8056F0C0 end:0x8056F0D8
+	.bss        start:0x805E3D60 end:0x805E3DA8
+	.sdata      start:0x805EEF98 end:0x805EEFA8
+	.sbss       start:0x805F2668 end:0x805F2670
+	.sdata2     start:0x805FC388 end:0x805FC3A0
+
 rw/fn_80489B2C.c:
 	.text       start:0x8048AB7C end:0x8048B1C8
 	.data       start:0x8056F0D8 end:0x8056F0F0
