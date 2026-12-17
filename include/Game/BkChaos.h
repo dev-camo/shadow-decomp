@@ -96,7 +96,7 @@ class BkChaos : public EnemyFlyerCommon {
     virtual float fn_8019B4E8() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
-    virtual int fn_8018019C();
+    virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0();
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);

@@ -455,7 +455,7 @@ int BkNinja::fn_8019B4C8() {
     return 6;
 }
 
-int BkNinja::fn_8018019C() {
+int BkNinja::fn_8018019C() const {
     return fn_8017E14C();
 }
 

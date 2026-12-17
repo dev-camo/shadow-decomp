@@ -52,7 +52,9 @@ class EnemyParaFunc {
         return -1;
     }
     /* 0x50 */ virtual int fn_8019B4C8();
-    /* 0x54 */ virtual int fn_8018019C() {
+    // const is inferred: BkGiant's override of slot 0x48 (0x80288CD4, USA), which is const,
+    // calls this slot through the vtable.
+    /* 0x54 */ virtual int fn_8018019C() const {
         return -1;
     }
     /* 0x58 */ virtual int fn_8017FA78() {

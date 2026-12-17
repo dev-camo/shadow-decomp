@@ -405,7 +405,7 @@ int GunBigfoot::fn_8019B4C8() {
     return 3;
 }
 
-int GunBigfoot::fn_8018019C() {
+int GunBigfoot::fn_8018019C() const {
     return fn_8017B6F8() == 4 ? 5 : 0;
 }
 
