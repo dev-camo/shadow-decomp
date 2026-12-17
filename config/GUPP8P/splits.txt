@@ -4403,6 +4403,9 @@ Game/BlackDoomModeCtrlUnit.cpp:
 	.sdata      start:0x805EBE00 end:0x805EBE80
 	.sdata2     start:0x805F92D0 end:0x805F9338
 
+Game/fn_80286D4C.cpp:
+	.text       start:0x80287140 end:0x802872C8
+
 Game/PJSCameraTargetInfo.cpp:
 	.text       start:0x802905D8 end:0x80290788
 	.rodata     start:0x804FAD70 end:0x804FADC0
