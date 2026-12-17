@@ -118,8 +118,8 @@ boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int arg0, const Fn804
     return fn_803054D0(s_launchers[arg0].get(), position, rotation, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int arg0, const Fn8040Vector3 *position,
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int arg0, const Fn8040Vector3 &position,
                                                            const Fn8040Vector3 *vector, int id,
                                                            const float *arg4) {
-    return fn_8030536C(s_launchers[arg0].get(), position, vector, id, arg4);
+    return fn_8030536C(s_launchers[arg0].get(), &position, vector, id, arg4);
 }

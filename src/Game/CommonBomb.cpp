@@ -121,7 +121,7 @@ Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vec
 
     Fn8040Vector3 vector(0.0f, 0.0f, 0.0f);
 
-    fn_801D2AFC(0, &m_position, &vector, s_types[m_type].effect, 0);
+    fn_801D2AFC(0, m_position, &vector, s_types[m_type].effect, 0);
     CreateProbe(&m_position, owner, value);
 }
 

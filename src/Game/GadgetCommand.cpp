@@ -8,7 +8,7 @@
 
 boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *direction, int id) {
-    return fn_801D2AFC(0, position, direction, id, 0);
+    return fn_801D2AFC(0, *position, direction, id, 0);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Fn8040Vector3 *position, int id) {

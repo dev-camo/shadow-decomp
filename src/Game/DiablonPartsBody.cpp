@@ -397,7 +397,7 @@ void Body::OnDamage(AttackCallbackParam &param) {
         fn_802D9E4C(m_diablon->field_0x68, ActionDamage(static_cast<s32>(param.field_0x50)));
     }
     param.field_0x54 = 1;
-    fn_801D2AFC(0, &param.field_0x18, &param.field_0x24, 0x225, m_diablon->GetField0x60() + 1);
+    fn_801D2AFC(0, param.field_0x18, &param.field_0x24, 0x225, m_diablon->GetField0x60() + 1);
     if (!param.field_0x0.expired()) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();
