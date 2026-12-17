@@ -4465,6 +4465,14 @@ Game/GunBigfoot.cpp:
 	.sbss       start:0x805F0250 end:0x805F0260
 	.sdata2     start:0x805F82B0 end:0x805F8358
 
+Game/BkGiant.cpp:
+	.text       start:0x80288530 end:0x80289790
+	.rodata     start:0x804F89E0 end:0x804F8DB0
+	.data       start:0x8054F5F8 end:0x80550580
+	.sdata      start:0x805EAED8 end:0x805EAFD8
+	.sbss       start:0x805F0260 end:0x805F0268
+	.sdata2     start:0x805F8358 end:0x805F83E8
+
 Game/PJSCameraTargetInfo.cpp:
 	.text       start:0x802901E4 end:0x80290394
 	.rodata     start:0x804F9CA0 end:0x804F9CF0
