@@ -652,28 +652,6 @@ config.libs = [
                 # at 0x50. The second branch skips the cast check. The single test here compiles
                 # to one branch fewer.
                 Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
-                # The accessors that override the animated values of an element's entry
-                # (CMotionPattern), its constructor and Copy, and UpdateTransform. 32 of 32
-                # functions are sourced. 15 have identical instructions; 13 differ only in the
-                # __LINE__ passed by their allocations (one word each, two in UpdateTransform; the
-                # original's lines run from 54 to 1067 in a file far longer than this one). The
-                # holder Assign for the free and function release policies has the original
-                # 115-word size and differs only in allocation line 277 versus native 410.
-                # GetTranslation and GetScale (49 words, the original's 45) copy their result
-                # through the float registers where the original uses the integer ones. The .rodata
-                # holds the same four strings in a different order (the original has the holder's
-                # error text first). The unit also emits weak copies of the CMotionPattern
-                # destructor (identical to the game's copy, which comes from csdmScene.cpp),
-                # RCObject<unsigned char>::SetRelease, CMemoryAlloc::AllocObject and
-                # CMemoryAlloc::FreeObject and of
-                # the RCObject vtables for unsigned char and MatrixValue. Its .bss holds the free
-                # release policy as one byte, where the game's symbol spans the 8 bytes up to the
-                # next one. The MatrixValue pointer's default constructor, no-policy Assign and
-                # holder constructor are also weak copies, as are the byte and MatrixValue
-                # holder/CFunctorBase destructors and tables. Source .data is 72 bytes versus 16
-                # native bytes. Normal links use the original object; the extra copies are not
-                # selected by those links.
-                Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=cflags_csd),
                 # The units below that use -Cpp_exceptions on are those whose original object
                 # carries extab/extabindex entries (C++ exception tables); the default is off.
                 # 3x4 matrix helpers. Two of 28 functions still differ (raw differing instruction
@@ -1106,6 +1084,16 @@ config.libs = [
             # no-policy Assign and holder constructors, plus their holder/CFunctorBase destructors
             # and tables. Source .data is 56 bytes; the original has none.
             Object(NonMatching, "Game/CSD/csdmMotionPalette.cpp", cflags=cflags_csd),
+            # CMotionPattern: 15 of 32 functions match in all regions. Thirteen differ only
+            # in allocation line numbers (one word each, two in UpdateTransform). Both holder
+            # Assign bodies pass line 277 instead of 410. GetTranslation and GetScale copy
+            # through float registers instead of integer registers (49 words instead of 45).
+            # The four strings match in order and offset. The split includes two trailing
+            # alignment bytes in .rodata and seven after the one-byte .bss release policy.
+            # Source .data is 72 bytes against 16 with the extra RCObject and CFunctorBase
+            # tables. Extra weak copies include the destructor retained in csdmScene.cpp.
+            # Normal links use the original object.
+            Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=cflags_csd),
             # All 25 functions and their owned data are represented. 23 of the 25 functions have
             # identical instruction words and relocation targets; BuildTextEntry and InitPalette
             # remain NonMatching. BuildTextEntry is 0x540 bytes versus 0x564, with 316 differing

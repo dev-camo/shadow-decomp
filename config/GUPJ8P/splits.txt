@@ -6210,6 +6210,12 @@ Game/CSD/csdmMotionPalette.cpp:
 	.text       start:0x80368D60 end:0x803692A4
 	.rodata     start:0x805137A8 end:0x805137F0
 
+Game/CSD/csdmMotionPattern.cpp:
+	.text       start:0x803692A4 end:0x8036A83C
+	.rodata     start:0x805137F0 end:0x80513858
+	.data       start:0x80560550 end:0x80560560
+	.bss        start:0x80586178 end:0x80586180
+
 Game/CSD/csdmNode.cpp:
 	.text       start:0x8036A83C end:0x8036C2E0
 	.rodata     start:0x80513858 end:0x80513890
