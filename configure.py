@@ -296,6 +296,7 @@ cflags_guarded = (
 # original's unset values and an unchecked result in matching builds and use defined values in
 # portable builds. Portable motion control saves all ratios before overriding any of them.
 # The user data plugin clears absent pointers in portable builds.
+# The NBT builder sets the texture component size for the default float format.
 # The line reader uses memmove for overlapping ranges in portable builds.
 # Byte reversal and half-float conversion use byte copies in portable builds.
 # Revisit if a common form reproduces the original bytes.
@@ -617,7 +618,6 @@ config.libs = [
                 # with the flag 0x1710 like the original's. Revisit when the unit's real inline
                 # settings are found.
                 Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
-                Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game),
                 # 50 of the original's 52 functions match and are in the original's order. The
                 # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
                 # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
@@ -1563,6 +1563,10 @@ config.libs = [
             # unit's real inline settings, or a source shape that keeps the call at the default
             # limit, are found.
             Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game_guarded, "-pragma \"inline_max_size(400)\""]),
+            # Five of six functions match. fn_804A6F8C is 0x119C bytes instead of 0x1194:
+            # two extra register copies in the GQR setup, different table load order and
+            # register allocation through the display list loops.
+            Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
             # 13 of 14 functions match. In fn_804A9914 the dictionary searches and file read use
             # different registers in 32 words in each region.
