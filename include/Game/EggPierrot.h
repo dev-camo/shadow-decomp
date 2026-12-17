@@ -31,9 +31,8 @@ namespace EggPierrot {
 
 class EggPierrot;
 
-/* Original RTTI name. Its file (constructor 0x8028FF34, USA (GUPE8P)) is not decompiled yet; the
- * vtable (0x805522CC, USA) replaces the destructor (0x8028FED8) and EnemyBaseAI slots 0x2C, 0x38,
- * 0x3C and 0x48. */
+/* Original RTTI name, defined in Game/EggPierrotAI.cpp. The vtable (0x805522CC, USA (GUPE8P))
+ * replaces the destructor and EnemyBaseAI slots 0x2C, 0x38, 0x3C and 0x48. */
 class EggPierrotAI : public EnemyBaseAI {
   public:
     virtual ~EggPierrotAI();
@@ -43,7 +42,7 @@ class EggPierrotAI : public EnemyBaseAI {
     virtual void fn_8019D1C8();
 
   protected:
-    // 0x8028FF34, USA. Fills field_0x74 from the virtual EnemyReferer's enemy, as BkGiantAI does.
+    // Fills field_0x74 from the virtual EnemyReferer's enemy, as BkGiantAI does.
     EggPierrotAI();
 
   public:

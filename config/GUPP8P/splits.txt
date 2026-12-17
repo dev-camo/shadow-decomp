@@ -4436,6 +4436,15 @@ Game/EggPierrot.cpp:
 	.sbss       start:0x805F1310 end:0x805F1330
 	.sdata2     start:0x805F9470 end:0x805F9520
 
+Game/EggPierrotAI.cpp:
+	.text       start:0x8028F2C0 end:0x802905D8
+	.rodata     start:0x804FAAA8 end:0x804FAD70
+	.data       start:0x805530E0 end:0x80553518
+	.bss        start:0x80585388 end:0x805853C8
+	.sdata      start:0x805EC320 end:0x805EC420
+	.sbss       start:0x805F1370 end:0x805F13B0
+	.sdata2     start:0x805F9590 end:0x805F95B8
+
 Game/PJSCameraTargetInfo.cpp:
 	.text       start:0x802905D8 end:0x80290788
 	.rodata     start:0x804FAD70 end:0x804FADC0
