@@ -7754,6 +7754,12 @@ Game/fn_8040DCE8.cpp:
 	.text       start:0x8040E328 end:0x8040E3A0
 	.sdata2     start:0x805FB3B8 end:0x805FB3C0
 
+Game/fn_8040DD60.cpp:
+	extab       start:0x80005A14 end:0x80005A24
+	extabindex  start:0x8000791C end:0x80007934
+	.text       start:0x8040E3A0 end:0x8040E550
+	.sdata2     start:0x805FB3C0 end:0x805FB3C8
+
 Game/fn_8040E048.c:
 	.text       start:0x8040E688 end:0x8040E68C
 
