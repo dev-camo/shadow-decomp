@@ -13,6 +13,9 @@ class TMemoryCardCtrl : public Task {
   public:
     /* Returns fn_8029BC20 of the object at 0x28. */
     int fn_80298E5C();
+    /* Stores flag in the byte at 0x27C (meaning unknown; the save phase clears it before
+     * fn_80299AEC and sets it once that operation has finished). */
+    void fn_80298E80(bool flag);
     /* Returns fn_8029BBDC of the object at 0x28 and the word at 0xD4. */
     bool fn_80298E88();
     /* Returns the word at 0xCC. */
@@ -21,13 +24,14 @@ class TMemoryCardCtrl : public Task {
     int fn_80298EBC();
     /* Returns the word at 0xC4 while the word at 0xBC is 0, otherwise 0. */
     int fn_80299950();
-    /* The next five start an operation: while the word at 0xBC is 0 and fn_8029BC18 of the object
+    /* The next six start an operation: while the word at 0xBC is 0 and fn_8029BC18 of the object
      * at 0x28 returns 0, each calls fn_80298ECC(this, operation, 0) and returns true; otherwise it
-     * returns false. Operations 8, 7, 5, 1 and 2 in address order. */
+     * returns false. Operations 8, 7, 5, 1, 4 and 2 in address order. */
     bool fn_8029996C();
     bool fn_802999CC();
     bool fn_80299A2C();
     bool fn_80299A8C();
+    bool fn_80299AEC();
     bool fn_80299B4C();
 
     /* 0x28 */ u8 field_0x28[0x280 - 0x28]; /* not used by the declared queries' callers */
