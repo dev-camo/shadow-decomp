@@ -3927,6 +3927,7 @@ config.libs = [
             Object(Matching, "Game/fn_8040D608.c"),
             Object(Matching, "Game/fn_8040D9D8.c"),
             Object(Matching, "Game/fn_8040DB6C.cpp"),
+            Object(Matching, "Game/fn_8040DCE8.cpp"),
             # CRI middleware functions (MWSFD); the original source file names are not yet
             # established.
             Object(Matching, "Game/fn_8040E048.c"),

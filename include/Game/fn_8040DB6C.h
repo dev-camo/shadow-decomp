@@ -30,7 +30,7 @@ CHECK_SIZEOF(Fn8040DD24Pair, 0x8);
 
 typedef struct Fn8040DD24State {
 #ifdef __cplusplus
-    /* USA (GUPE8P) 0x8040DD24: clears the words and halfwords and stores lbl_805FAD90 in the four
+    /* USA (GUPE8P) 0x8040DD24: clears the words and halfwords and stores 0.0f in the four
      * floats, in member order. UnkObject_80051734's constructor passes it to __construct_array,
      * so it is the default constructor. */
     Fn8040DD24State();
@@ -67,7 +67,7 @@ extern "C" {
 #endif
 /* Returns &base[index]. */
 Fn8040DB6CEntry *fn_8040DB6C(Fn8040DB6CEntry *base, unsigned int index);
-/* Resets state as its constructor does, storing the members in reverse order (behaviour from its
+/* Resets state as its constructor does, storing each group in reverse order (behaviour from its
  * body; placeholder name). fn_8034997C calls it on the merged state when either selector is 2 or
  * more. */
 void fn_8040DCE8(Fn8040DD24State *state);

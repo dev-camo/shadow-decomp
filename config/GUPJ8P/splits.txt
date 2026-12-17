@@ -7715,6 +7715,10 @@ Game/fn_8040D9D8.c:
 Game/fn_8040DB6C.cpp:
 	.text       start:0x8040E1AC end:0x8040E1C0
 
+Game/fn_8040DCE8.cpp:
+	.text       start:0x8040E328 end:0x8040E3A0
+	.sdata2     start:0x805FB3B8 end:0x805FB3C0
+
 Game/fn_8040E048.c:
 	.text       start:0x8040E688 end:0x8040E68C
 
