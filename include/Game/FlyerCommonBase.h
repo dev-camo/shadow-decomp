@@ -36,9 +36,9 @@ class FlyerCommonBase : public EnemyFlyerCommon {
      * headers (57 words) expands it. Revisit when that file is decompiled. */
     virtual ~FlyerCommonBase() {}
     virtual void fn_801A7FA0();
-    // The five slots FlyerCommonBase adds are defined in the class: the DOL keeps the copies in
-    // the FlyerCommonAI file (USA 0x80183A58, 0x80183AC4, 0x80183ACC, 0x80183AD4 and 0x80183EB4),
-    // each after its first caller there.
+    // The four in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,
+    // 0x80183ACC and 0x80183EB4). The empty fn_80183AD4 follows the copies used by
+    // fn_80183A5C, ahead of MoveOnPath::Enter.
     virtual bool fn_80183ACC() {
         return false;
     }
@@ -48,7 +48,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     virtual float fn_80183EB4() {
         return 20.0f;
     }
-    virtual void fn_80183AD4() {}
+    virtual void fn_80183AD4();
     virtual void fn_80183A58() {}
 
     /* Applies placement parameters (behaviour, class and parameter type inferred from

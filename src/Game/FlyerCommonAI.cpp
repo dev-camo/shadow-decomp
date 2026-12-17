@@ -64,22 +64,28 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
 
     if (m_ai->field_0x74->field_0x2DC > 0.1f) {
         float dt = m_ai->field_0x20;
-        float step = m_ai->field_0x74->fn_80183EB4() * dt;
-        if (m_ai->field_0x78) {
-            m_ai->field_0x7C += step;
-            if (m_ai->field_0x7C > m_ai->field_0x74->field_0x2DC) {
+        float speed = m_ai->field_0x74->fn_80183EB4();
+        float step = speed * dt;
+        /* Both bounds use the same owner as the phase update. The direction store reloads it. */
+        FlyerCommonAI *ai = m_ai;
+        if (ai->field_0x78) {
+            float phase = ai->field_0x7C + step;
+            ai->field_0x7C = phase;
+            if (phase > ai->field_0x74->field_0x2DC) {
                 m_ai->field_0x78 = 0;
             }
         } else {
-            m_ai->field_0x7C -= step;
-            if (m_ai->field_0x7C < -m_ai->field_0x74->field_0x2DC) {
+            float phase = ai->field_0x7C - step;
+            ai->field_0x7C = phase;
+            if (phase < -ai->field_0x74->field_0x2DC) {
                 m_ai->field_0x78 = 1;
             }
         }
 
         Fn8040Vector3 offset = m_ai->m_enemy->field_0x48 - *fn_8017C690(m_ai->m_enemy);
         float width = m_ai->field_0x74->field_0x2DC;
-        float swing = std::sin(0.5f * m_ai->field_0x7C * lbl_805FAD38 / width) * width;
+        float wave = std::sin(0.5f * m_ai->field_0x7C * lbl_805FAD38 / width);
+        float swing = wave * width;
         switch (m_ai->field_0x74->field_0x2D8) {
         case 0:
             SubtractVector(&offset, fn_8040D0AC(Fn8040Vector3(swing, 0.0f, 0.0f),
@@ -110,10 +116,14 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Exit() {}
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Enter() {
     m_ai->field_0x24 = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->field_0x74->field_0x2F8 = 1.0f;
-    m_ai->field_0x74->field_0x2FC = 1.0f;
+    /* Only the two float stores share this pointer. */
+    FlyerCommonBase *flyer = m_ai->field_0x74;
+    flyer->field_0x2F8 = 1.0f;
+    flyer->field_0x2FC = 1.0f;
     m_ai->field_0x74->field_0x30C = 1;
 }
+
+void FlyerCommonBase::fn_80183AD4() {}
 
 float FlyerCommonBase::fn_80183A5C() {
     if (fn_80183ACC() && fn_80183AC4()) {
