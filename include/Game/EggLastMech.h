@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include "Game/CharaColliAttack.h"
+#include "Game/EffectKage.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Task.h"
 #include "Game/EnemyMotionEventArg.h"
@@ -638,10 +639,6 @@ extern "C" {
  * object and 11 (behaviour from its body; the return type is not known, and the caller ignores
  * the result). */
 void fn_803577D4(const UnkParams_803577D4 *params);
-/* Called by the boss but defined in files that have no header yet (placeholder names; the
- * descriptions come from their bodies, the parameter and return types are inferred).
- * fn_80356400 is passed a position, a direction and a size. */
-void fn_80356400(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float size);
 }
 
 #endif

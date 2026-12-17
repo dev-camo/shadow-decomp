@@ -11,6 +11,7 @@
 #include "Game/EffectTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystem.h"
+#include "Game/EffectKage.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -19,12 +20,6 @@
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8042A444.h"
 #include "Game/fn_80430A54.h"
-
-extern "C" {
-/* Tear down / create the companion task at lbl_805F0E44 (USA (GUPE8P) 0x803566B0, 0x803566D4). */
-void fn_803566B0(void);
-void fn_803566D4(void);
-}
 
 namespace Effect {
 namespace PJS {
