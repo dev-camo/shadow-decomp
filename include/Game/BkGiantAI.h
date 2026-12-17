@@ -8,9 +8,8 @@ namespace BkGiant {
 
 class BkGiant;
 
-/* Original RTTI name. Its file (from 0x8028CD0C, USA (GUPE8P)) is not decompiled yet; the
- * vtable (0x80551EC4, USA) replaces EnemyBaseAI slots 0x2C, 0x38, 0x3C, 0x48 and 0x50 and the
- * destructor (0x8028EC30). */
+/* Original RTTI name; defined in Game/BkGiantAI.cpp with its four states. Its vtable replaces
+ * EnemyBaseAI slots 0x2C, 0x38, 0x3C, 0x48 and 0x50 and the destructor. */
 class BkGiantAI : public EnemyBaseAI {
   public:
     virtual ~BkGiantAI();
