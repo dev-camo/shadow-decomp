@@ -4377,6 +4377,16 @@ Game/BossRootTask.cpp:
 	.sbss       start:0x805F12E8 end:0x805F12F0
 	.sdata2     start:0x805F91E0 end:0x805F91E8
 
+Game/BlackDoom.cpp:
+	.text       start:0x802831B0 end:0x80283DD8
+	.ctors      start:0x804AAFB8 end:0x804AAFBC
+	.rodata     start:0x804F93C0 end:0x804F9468
+	.data       start:0x8054F358 end:0x8054F470
+	.bss        start:0x80585320 end:0x80585340
+	.sdata      start:0x805EBDD8 end:0x805EBE00
+	.sbss       start:0x805F12F0 end:0x805F12F8
+	.sdata2     start:0x805F9268 end:0x805F92D0
+
 Game/PJSCameraTargetInfo.cpp:
 	.text       start:0x802905D8 end:0x80290788
 	.rodata     start:0x804FAD70 end:0x804FADC0
