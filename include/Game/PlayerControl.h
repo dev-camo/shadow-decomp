@@ -69,7 +69,7 @@ CHECK_SIZEOF(ControlBase, 0x14);
  * inferred from that call). The destructor and the vtable are in Game/PlayerShadowControl.cpp. */
 class Factory {
   public:
-    virtual ~Factory();
+    virtual ~Factory() {}
     virtual boost::shared_ptr<ControlBase> fn_800AECC8(int id) = 0;
 };
 CHECK_SIZEOF(Factory, 0x4);
