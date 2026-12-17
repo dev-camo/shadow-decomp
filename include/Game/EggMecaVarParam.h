@@ -4,16 +4,11 @@
 #include "Game/BossCharInfo.h"
 #include "Game/BossVarParam.h"
 #include "Game/SharedConstants.h"
+#include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* The payload of motion event 0x5000 (placeholder type; only its first word is known).
- * EggMecaModeCtrlUnit_ATK_JUMP adds a shock wave when that word is 1. */
-struct UnkMotionEventPayload_802A5A20 {
-    /* 0x0 */ s32 field_0x0;
-};
 
 /* The two constructors below are inline: every Egg Mecha unit emits its own copies, and the linker
  * keeps the first (0x802E9E04 and 0x802E9FF0, in the EGG_MECA_0511 unit); the bodies here compile

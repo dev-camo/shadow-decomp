@@ -87,7 +87,7 @@ CHECK_SIZEOF(UnkBlackDoomParams_802835B8, 0x7C);
 /* A slot of BlackDoomVarParam::m_alterEgos (placeholder type name). The constructor of
  * BlackDoomCtrlUnit_AlterEgo (0x802C0B2C) claims the next free slot, sets field_0x0 and
  * field_0x4 to 0 and copies the position of the boss to field_0x8 and the second angle of its
- * m_rotation to field_0x14; the mode units test and set field_0x0 (values 4 to 6 seen). The
+ * m_rotation to field_0x14; the mode units test and set field_0x0 (values 4 to 7 seen). The
  * implicit constructor does nothing (Fn8040Vector3's is empty); the linker keeps its copy at
  * 0x802838A0. */
 struct UnkBlackDoomAlterEgoSlot {
@@ -120,9 +120,9 @@ class BlackDoomVarParam : public BossVarParam {
         field_0x110 = -1;
         field_0x10C = -1;
         field_0x118 = 0;
-        field_0x172 = 1;
-        field_0x171 = 1;
-        field_0x170 = 1;
+        field_0x170[2] = 1;
+        field_0x170[1] = 1;
+        field_0x170[0] = 1;
         field_0x160 = 0.0f;
         field_0x168 = 1.0f;
         field_0x16C = 1.0f;
@@ -160,9 +160,10 @@ class BlackDoomVarParam : public BossVarParam {
     /* 0x164 */ float field_0x164;
     /* 0x168 */ float field_0x168;
     /* 0x16C */ float field_0x16C;
-    /* 0x170 */ u8 field_0x170;
-    /* 0x171 */ u8 field_0x171;
-    /* 0x172 */ u8 field_0x172;
+    /* One flag per attack of BlackDoomModeCtrlUnit_ATK_READY (disk, meteor and boomerang, in that
+     * order), set when the attack is chosen. ATK_READY chooses among the clear ones and clears all
+     * three when every one is set; the constructor sets them, so the first choice clears them. */
+    /* 0x170 */ u8 field_0x170[3];
     /* 0x174 */ Fn8040Vector3 field_0x174;
     /* 0x180 */ float field_0x180;
     /* The number of slots of m_alterEgos in use (name inferred): each BlackDoomCtrlUnit_AlterEgo
@@ -170,7 +171,8 @@ class BlackDoomVarParam : public BossVarParam {
     /* 0x184 */ s32 m_alterEgoCount;
     /* 0x188 */ s32 field_0x188;
     /* 0x18C */ s32 field_0x18C;
-    /* 0x190 */ u8 field_0x190[0x194 - 0x190];            /* unknown */
+    /* The wait of BlackDoomModeCtrlUnit_ATK_READY before it chooses an attack. */
+    /* 0x190 */ float field_0x190;
     /* 0x194 */ UnkBlackDoomAlterEgoSlot m_alterEgos[10]; /* one per alter ego (name inferred) */
     /* 0x284 */ UnkMotionEventPayload_802A5A20 *field_0x284;
 };
