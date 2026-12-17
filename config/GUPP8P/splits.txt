@@ -8513,6 +8513,10 @@ rw/fn_80489B2C.c:
 	.sdata      start:0x805EEFA8 end:0x805EEFB0
 	.sbss       start:0x805F2670 end:0x805F2678
 
+rw/fn_8048A178.c:
+	.text       start:0x8048B1C8 end:0x8048BE30
+	.sdata2     start:0x805FC3A0 end:0x805FC3D0
+
 rw/fn_8048ADE0.c:
 	.text       start:0x8048BE30 end:0x8048C6FC
 
