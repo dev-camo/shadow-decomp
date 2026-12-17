@@ -235,19 +235,17 @@ void EnemyAIState_EggPierrotAI_GoHome::Update() {
 
 void EnemyAIState_EggPierrotAI_GoHome::Exit() {}
 
-/* Not matching: the original computes &m_enemy->field_0x48 into a saved register before the call
- * to fn_8017C690 for fn_8040F268's other argument; this build computes it after the call (two
- * instructions in another order, here and in Update). */
 void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(4, true);
     m_ai->field_0x74->fn_80289D08();
-    Fn8040Vector3 target(fn_8040F268(fn_8017C690(m_ai->m_enemy), &m_ai->m_enemy->field_0x48, 0.2f));
+    const Fn8040Vector3 *home = &m_ai->m_enemy->field_0x48;
+    const Fn8040Vector3 *position = fn_8017C690(m_ai->m_enemy);
+    Fn8040Vector3 target(fn_8040F268(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     m_ai->SetTimer(3.0f);
     fn_8040CE60(fn_8028F324(m_ai->m_enemy));
 }
 
-/* Not matching: the order of fn_8040F268's arguments differs as in Enter. */
 void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     m_ai->m_enemy->fn_8019ABF4();
@@ -263,8 +261,9 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     *fn_80181F0C(m_ai->m_enemy) += *fn_8028F324(m_ai->m_enemy) * fn_8017C3B0(m_ai->m_enemy);
     if (m_ai->IsTimeUp() || fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
         m_ai->SetTimer(3.0f);
-        Fn8040Vector3 target(
-            fn_8040F268(fn_8017C690(m_ai->m_enemy), &m_ai->m_enemy->field_0x48, 0.01f));
+        const Fn8040Vector3 *home = &m_ai->m_enemy->field_0x48;
+        const Fn8040Vector3 *position = fn_8017C690(m_ai->m_enemy);
+        Fn8040Vector3 target(fn_8040F268(position, home, 0.01f));
         m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     }
 }
