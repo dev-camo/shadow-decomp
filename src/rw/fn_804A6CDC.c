@@ -284,9 +284,13 @@ void fn_804A6F8C(RpGameCubeInstanceData *instance, RpGameCubeDisplayList *displa
         texCoordGqr = quantizeType[format->texCoordType[0]] | (format->texCoordFrac[0] << 8);
         texCoordGqr |= texCoordGqr << 16;
     } else {
-        /* the texture coordinate size is left unset, although the triangles are set up with it */
         triangle.positionSize = sizeof(RwReal);
         triangle.normalSize = sizeof(RwReal);
+        //! @bug With no format, the original leaves texCoordSize unset. MTNBTSETTRIANGLE
+        //! reads it for the texture offsets. GQR7 is zero for float texture coordinates.
+#ifndef SHADOW_MATCHING
+        triangle.texCoordSize = sizeof(RwReal);
+#endif
         positionGqr = normalGqr = texCoordGqr = 0;
     }
 
