@@ -4,11 +4,8 @@
  * within the range, counts down a timer, then shows the beam and creates a CommonBomb task at its
  * own position when the beam starts and at each new target that the beam's probe reports. File
  * name inferred from the class. Method names marked "(name inferred)" are not original.
- * Definitions are ordered so that deferred inlining emits the functions at their original
- * addresses.
- *
- * NonMatching: checked_delete<CityLaser> is a local symbol where the original's is weak, and some
- * functions are not in the original's order; see the notes in configure.py. */
+ * Deferred inlining emits these definitions in reverse order, with helper copies after
+ * their callers. */
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/CommonBomb.h"
@@ -283,6 +280,14 @@ void CityLaser::Update(float dt) {
     }
 }
 
+void CityLaser::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    fn_800C9F14(owner, &m_charInfo->m_position);
+    fn_800C9E60(owner, &m_tag);
+    UpdateModelMatrix();
+    DrawRange();
+    m_model->fn_80162EF4();
+}
+
 void CityLaser::SetState(int state) {
     switch (m_state) {
     case 2:
@@ -361,14 +366,6 @@ void CityLaser::SetState(int state) {
     m_state = state;
 }
 
-void CityLaser::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9E60(owner, &m_tag);
-    UpdateModelMatrix();
-    DrawRange();
-    m_model->fn_80162EF4();
-}
-
 void CityLaser::UpdateModelMatrix() {
     Fn8040Matrix34 matrix;
 
@@ -410,15 +407,6 @@ void CityLaser::DrawRange() {
                 s_hitRadius);
 }
 
-void CityLaserHolder::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.rangeLength = 10.0f * m_params.rangeLength;
-}
-
-void CityLaserHolder::CreateLaser(UnkGadgetOwner_800C9CD0 *owner) {
-    m_laser = boost::shared_ptr<CityLaser>(new CityLaser(this, owner));
-}
-
 CityLaserHolder::CityLaserHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
@@ -426,6 +414,18 @@ CityLaserHolder::CityLaserHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 CityLaserHolder::~CityLaserHolder() {}
+
+extern "C" void fn_800E0984(void) {
+    fn_8006B474("CITYLASER.BIN", 1);
+}
+
+extern "C" void fn_800E0980(void) {}
+
+void CityLaserHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+    CityLaserHolder *holder = new CityLaserHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+
+    holder->CreateLaser(owner);
+}
 
 void CityLaserHolder::UpdateBody(float dt) {
     if (m_laser.get() != 0) {
@@ -449,16 +449,13 @@ void CityLaserHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-extern "C" void fn_800E0984(void) {
-    fn_8006B474("CITYLASER.BIN", 1);
+void CityLaserHolder::CreateLaser(UnkGadgetOwner_800C9CD0 *owner) {
+    m_laser = boost::shared_ptr<CityLaser>(new CityLaser(this, owner));
 }
 
-extern "C" void fn_800E0980(void) {}
-
-void CityLaserHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    CityLaserHolder *holder = new CityLaserHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
-
-    holder->CreateLaser(owner);
+void CityLaserHolder::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    m_params.rangeLength = 10.0f * m_params.rangeLength;
 }
 
 static GadgetParamInfo lbl_80524000[] = {

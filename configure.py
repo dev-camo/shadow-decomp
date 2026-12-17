@@ -680,18 +680,6 @@ config.libs = [
                 # at 0x50. The second branch skips the cast check. The single test here compiles
                 # to one branch fewer.
                 Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
-                # All 78 functions have identical instructions (some refer to symbols that keep
-                # placeholder names). checked_delete<CityLaser> is a local symbol here where the
-                # original's is weak. 67 of the 78 functions are in the original's relative order
-                # (longest in-order subsequence): among others, the vector implementation's clear
-                # (0x800E2404) is emitted after the vector's clear here, while remove_copy_if
-                # (0x800E24E4) is in its original second-to-last position. Raw section sizes as
-                # emitted, with the weak copies that the link discards (the original's in brackets):
-                # .text 0x319C (0x2000), .rodata 0x1B2 (0x168), .data 0x188 (0x128), .sdata 0x4C
-                # (0x38), .sbss 0x20 (0x18) and .sdata2 0x3C (0x38; writable here, read-only in the
-                # original). The unit is split in USA (GUPE8P) only. Normal builds link the original
-                # object.
-                Object(NonMatching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
                 # The remaining differences: five allocations pass lower __LINE__ values (one word
                 # each; the original passes 723, 965, 667, 773 and 1046); CopyFirstComponent
                 # computes the length of the component once where the original subtracts the
@@ -3760,6 +3748,7 @@ config.libs = [
             Object(Matching, "Game/CameraModeUser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponStickBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CityLaserHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FallBuildingHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),
