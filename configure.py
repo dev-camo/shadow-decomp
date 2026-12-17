@@ -1286,6 +1286,22 @@ config.libs = [
             # the record first and walks a copy of the table pointer (0xD0 bytes).
             Object(NonMatching, "Game/fn_80296A90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802970D8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerPostManager.cpp", cflags=cflags_game_cpp),
+            # NonMatching: every function but fn_80297AB0 matches in all three regions, and its
+            # 0x368 bytes keep the original size. About 35 of its 218 words differ: the S-box loop
+            # schedules the row and column bit loads in another order and needs one callee-saved
+            # register fewer (r21-r31 instead of r20-r31), which renumbers registers elsewhere in
+            # the function.
+            Object(NonMatching, "Game/fn_80297AB0.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining for the MD5 unit. The original keeps fn_802981C0
+            # as an ordinary global function and also inlines it into fn_80297FF4, which only
+            # automatic inlining gives (an inline function has no global copy). Revisit if another
+            # unit is found built with the same flags.
+            Object(
+                Matching,
+                "Game/fn_80297FF4.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
             # Inferred boundary. The three save-data helpers use no task statics. In all regions
             # the key starts an eight-byte aligned .sdata2 block after the five padding bytes

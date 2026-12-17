@@ -18,10 +18,11 @@ class UnkCipher_80297FBC {
     void fn_80297E18(const char *key);
     /* Transforms the 8-byte block in into out; the memory-card task passes 1 to encrypt and 0 to
      * decrypt. */
-    void fn_80297AB0(const u8 *in, u8 *out, int encrypt);
+    void fn_80297AB0(const char *in, char *out, int encrypt);
 
-    /* The constructor and the destructor clear all 0x300 bytes. */
-    /* 0x000 */ u8 field_0x0[0x300];
+    /* The 16 round keys of 48 bits, one bit per byte. The constructor and the destructor clear
+     * them. */
+    /* 0x000 */ char m_roundKeys[16][48];
 };
 CHECK_SIZEOF(UnkCipher_80297FBC, 0x300);
 
