@@ -5133,10 +5133,15 @@ Game/EggLastMech.cpp:
 	.sbss       start:0x805F1940 end:0x805F1970
 	.sdata2     start:0x805FA680 end:0x805FA6B8
 
+Game/EggLastMechGadget.cpp:
+	.text       start:0x802FE428 end:0x802FE504
+	.rodata     start:0x8050BF00 end:0x8050BF30
+	.data       start:0x8055B900 end:0x8055B928
+
 Game/EggLastMechTask.cpp:
-	.text       start:0x802FE428 end:0x802FE790
-	.rodata     start:0x8050BF00 end:0x8050BF60
-	.data       start:0x8055B900 end:0x8055B948
+	.text       start:0x802FE504 end:0x802FE790
+	.rodata     start:0x8050BF30 end:0x8050BF60
+	.data       start:0x8055B928 end:0x8055B948
 	.sdata      start:0x805EDD40 end:0x805EDD58
 	.sdata2     start:0x805FA6B8 end:0x805FA6C0
 

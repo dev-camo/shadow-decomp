@@ -33,7 +33,7 @@ CHECK_SIZEOF(EggLastMechTask, 0x38);
 } // namespace EggLastMech
 
 extern "C" {
-/* The gadget's load and unload hooks (EggLastMechTask.cpp), named in its descriptor. */
+/* The gadget's load and unload hooks (EggLastMechGadget.cpp), named in its descriptor. */
 void fn_802FDF30(void);
 void fn_802FDF04(void);
 
