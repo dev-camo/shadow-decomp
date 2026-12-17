@@ -9,15 +9,22 @@ namespace AdvReal {
 namespace Option {
 
 /* AdvReal::Option::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA 0x805578D8):
- * 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only the
- * constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared here. */
+ * 0x8-byte phase that shows the options menu of the title screen, holding a
+ * boost::scoped_ptr<phaseImpl> Pimpl. */
 class Phase : public AdvBase {
   public:
     class phaseImpl;
 
     /* Allocates the 0x38-byte phaseImpl (constructor USA 0x802B7ED8). */
     Phase();
-    ~Phase();
+    virtual ~Phase();
+    /* Runs one step of the menu and always returns true (requires m_impl non-null; see
+     * phaseImpl::UnkSlot1 for the load-failure case). */
+    virtual bool UnkSlot1();
+    /* Draws the menu text once the project is loaded; returns false while the project is not
+     * registered or has no texture list, otherwise true (requires m_impl non-null and a first
+     * UnkSlot1 step). */
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */
