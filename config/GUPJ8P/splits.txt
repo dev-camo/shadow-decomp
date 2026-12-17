@@ -8257,6 +8257,11 @@ rw/fn_80443044.c:
 	.text       start:0x80443684 end:0x804440B4
 	.sbss       start:0x805F1A38 end:0x805F1A40
 
+rw/fn_80443A74.c:
+	.text       start:0x804440B4 end:0x80444DF0
+	.sbss       start:0x805F1A40 end:0x805F1A48
+	.sdata2     start:0x805FB5C8 end:0x805FB5D8
+
 rw/fn_804447B0.c:
 	.text       start:0x80444DF0 end:0x80444EF8
 	.sdata      start:0x805EE378 end:0x805EE380
