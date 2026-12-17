@@ -165,7 +165,7 @@ void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
 }
 
 void EggShadowAndroidAI::fn_8019D4D8() {
-    if (field_0x74->field_0x28C == 0) {
+    if (field_0x74->m_setData.appearType == 0) {
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());

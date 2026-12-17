@@ -779,6 +779,12 @@ void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position
  * (0x801B0C60). */
 void fn_800938CC(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
                  const Fn8040Vector3 *acceleration, float damping, float dt);
+/* Moves position by velocity and acceleration over dt, along up and across it separately unless
+ * flags 2, 7, 9 or 0x1D select a single step (behaviour from its body in Game/fn_800930AC.cpp).
+ * up is a reference (inferred): EggShadowAndroid's fn_8029C648 passes a temporary vector. */
+void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
+                 const Fn8040Vector3 *acceleration, const Fn8040Vector3 &up,
+                 const UnkBitFlagArray<3> *flags, float dt);
 /* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */

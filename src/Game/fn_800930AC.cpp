@@ -161,7 +161,7 @@ UnkObject_800938C8::~UnkObject_800938C8() {}
 extern "C" {
 
 void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
-                 const Fn8040Vector3 *acceleration, const Fn8040Vector3 *up,
+                 const Fn8040Vector3 *acceleration, const Fn8040Vector3 &up,
                  const UnkBitFlagArray<3> *flags, float dt) {
     if (fn_8006CD78(flags->field_0x0, 7) || fn_8006CD78(flags->field_0x0, 9)) {
         fn_800938CC(position, velocity, acceleration, lbl_805E4590, dt);
@@ -174,8 +174,8 @@ void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
         Fn8040Vector3 velPara;
         Fn8040Vector3 accPerp;
         Fn8040Vector3 accPara;
-        fn_8040F990(&velPara, &velPerp, *velocity, *up);
-        fn_8040F990(&accPara, &accPerp, *acceleration, *up);
+        fn_8040F990(&velPara, &velPerp, *velocity, up);
+        fn_8040F990(&accPara, &accPerp, *acceleration, up);
         fn_800938CC(position, &velPerp, &accPerp, lbl_805E4580, dt);
         fn_800938CC(position, &velPara, &accPara, lbl_805E4584, dt);
         *velocity = velPerp + velPara;
@@ -183,7 +183,7 @@ void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
 }
 
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt) {
-    fn_80093728(&player->m_position, &player->field_0x18, &player->field_0x24, &player->field_0xF4,
+    fn_80093728(&player->m_position, &player->field_0x18, &player->field_0x24, player->field_0xF4,
                 &player->field_0xA8, dt);
 }
 
