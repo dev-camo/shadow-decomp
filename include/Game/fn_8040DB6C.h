@@ -12,21 +12,18 @@
  * is 0. The singleton of fn_80051734 (Game/UnkObject_80051734.h) holds six of these states, which
  * the camera modes and vehicles read. 0x18 and 0x24 hold two signed halfwords each: fn_8040DD24
  * clears them with halfword stores, and the input update (USA 0x80349D40) compares their absolute
- * values. They are arrays because the whole-state copies move each pair as one word, which an
- * array gives and separate members or a pair struct do not. The poll updates
- * the four words with held, inverted, newly pressed and newly released button masks.
- * The floats are two 8-byte pairs: a whole-state copy (UnkProgressiveSel_80332E7C::ReadInput and
- * the copy at USA 0x803499C4) moves each pair as two words, which a plain pair struct gives and
- * four separate float members do not. */
+ * values. The poll updates the four words with held, inverted, newly pressed and newly
+ * released button masks. */
 
-/* One pair of floats in Fn8040DD24State (placeholder name; the camera mode uses the pairs as
- * two-axis amounts). A plain aggregate: a constructor would make the state's default
- * construction a call. */
-typedef struct Fn8040DD24Pair {
+/* One stick (type and roles inferred). fn_8040DD60 reads the two signed raw axes at
+ * +8 and +0xA and writes their normalized values at +0 and +4. */
+typedef struct Fn8040DD24Stick {
     /* 0x0 */ float x;
     /* 0x4 */ float y;
-} Fn8040DD24Pair;
-CHECK_SIZEOF(Fn8040DD24Pair, 0x8);
+    /* 0x8 */ short raw[2];
+} Fn8040DD24Stick;
+CHECK_SIZEOF(Fn8040DD24Stick, 0xC);
+CHECK_OFFSETOF(Fn8040DD24Stick, raw, 0x8);
 
 typedef struct Fn8040DD24State {
 #ifdef __cplusplus
@@ -44,14 +41,12 @@ typedef struct Fn8040DD24State {
      * inferred: confirm, next and previous). */
     /* 0x08 */ unsigned int field_0x8;
     /* 0x0C */ unsigned int field_0xC;
-    /* 0x10 */ Fn8040DD24Pair field_0x10;
-    /* 0x18 */ short field_0x18[2];
-    /* 0x1C */ Fn8040DD24Pair field_0x1C;
-    /* 0x24 */ short field_0x24[2];
+    /* 0x10 */ Fn8040DD24Stick field_0x10;
+    /* 0x1C */ Fn8040DD24Stick field_0x1C;
 } Fn8040DD24State;
 CHECK_SIZEOF(Fn8040DD24State, 0x28);
 CHECK_OFFSETOF(Fn8040DD24State, field_0x1C, 0x1C);
-CHECK_OFFSETOF(Fn8040DD24State, field_0x24, 0x24);
+CHECK_OFFSETOF(Fn8040DD24State, field_0x10, 0x10);
 
 /* One 44-byte element of the array that fn_8040DB6C indexes (placeholder name): the state and
  * a word that the element's constructor (0x8040DCB0) sets to 1 after the state's constructor has
@@ -74,6 +69,9 @@ extern "C" {
  * body; placeholder name). fn_8034997C calls it on the merged state when either selector is 2 or
  * more. */
 void fn_8040DCE8(Fn8040DD24State *state);
+/* Converts raw[0] and raw[1] into x and y using the supplied dead zone and range.
+ * The GameCube implementation supplies a nonzero divisor for each stick. */
+void fn_8040DD60(Fn8040DD24Stick *stick, short deadZone, short range);
 /* Returns &entry->state (behaviour from its body; placeholder name). Defined in
  * Game/fn_80332918.cpp; PAL (GUPP8P) keeps it for its other callers. */
 const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry);

@@ -4,8 +4,6 @@
 using Sonicteam::System::Peripheral::PadLimits;
 using Sonicteam::System::Peripheral::PadSample;
 
-extern "C" void fn_8040DD60(Fn8040DD24Pair *stick, short deadZone, short range);
-
 /* Requires an installed manager. GetLimits must supply both pairs even though
  * its result is ignored. The GameCube implementation always writes all four. */
 void UnkEntryArray_8040DC5C::fn_8040D9EC() {
@@ -29,10 +27,10 @@ void UnkEntryArray_8040DC5C::fn_8040D9EC() {
                     entry.state.field_0x8 = buttons & changed;
                     entry.state.field_0xC = old & changed;
                 }
-                entry.state.field_0x18[0] = sample.stick[0];
-                entry.state.field_0x18[1] = sample.stick[1];
-                entry.state.field_0x24[0] = sample.substick[0];
-                entry.state.field_0x24[1] = sample.substick[1];
+                entry.state.field_0x10.raw[0] = sample.stick[0];
+                entry.state.field_0x10.raw[1] = sample.stick[1];
+                entry.state.field_0x1C.raw[0] = sample.substick[0];
+                entry.state.field_0x1C.raw[1] = sample.substick[1];
                 PadLimits limits;
                 m_manager->GetLimits(i, &limits);
                 fn_8040DD60(&entry.state.field_0x10, limits.deadZone[0], limits.range[0]);

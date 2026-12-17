@@ -166,11 +166,11 @@ extern "C" void fn_8034997C(UnkObject_80051734 *object) {
             if (Abs(merged->field_0x10.y) < Abs(object->field_0x28[pad].field_0x10.y)) {
                 merged->field_0x10.y = object->field_0x28[pad].field_0x10.y;
             }
-            if (abs(merged->field_0x18[0]) < abs(object->field_0x28[pad].field_0x18[0])) {
-                merged->field_0x18[0] = object->field_0x28[pad].field_0x18[0];
+            if (abs(merged->field_0x10.raw[0]) < abs(object->field_0x28[pad].field_0x10.raw[0])) {
+                merged->field_0x10.raw[0] = object->field_0x28[pad].field_0x10.raw[0];
             }
-            if (abs(merged->field_0x18[1]) < abs(object->field_0x28[pad].field_0x18[1])) {
-                merged->field_0x18[1] = object->field_0x28[pad].field_0x18[1];
+            if (abs(merged->field_0x10.raw[1]) < abs(object->field_0x28[pad].field_0x10.raw[1])) {
+                merged->field_0x10.raw[1] = object->field_0x28[pad].field_0x10.raw[1];
             }
             if (Abs(merged->field_0x1C.x) < Abs(object->field_0x28[pad].field_0x1C.x)) {
                 merged->field_0x1C.x = object->field_0x28[pad].field_0x1C.x;
@@ -178,11 +178,11 @@ extern "C" void fn_8034997C(UnkObject_80051734 *object) {
             if (Abs(merged->field_0x1C.y) < Abs(object->field_0x28[pad].field_0x1C.y)) {
                 merged->field_0x1C.y = object->field_0x28[pad].field_0x1C.y;
             }
-            if (abs(merged->field_0x24[0]) < abs(object->field_0x28[pad].field_0x24[0])) {
-                merged->field_0x24[0] = object->field_0x28[pad].field_0x24[0];
+            if (abs(merged->field_0x1C.raw[0]) < abs(object->field_0x28[pad].field_0x1C.raw[0])) {
+                merged->field_0x1C.raw[0] = object->field_0x28[pad].field_0x1C.raw[0];
             }
-            if (abs(merged->field_0x24[1]) < abs(object->field_0x28[pad].field_0x24[1])) {
-                merged->field_0x24[1] = object->field_0x28[pad].field_0x24[1];
+            if (abs(merged->field_0x1C.raw[1]) < abs(object->field_0x28[pad].field_0x1C.raw[1])) {
+                merged->field_0x1C.raw[1] = object->field_0x28[pad].field_0x1C.raw[1];
             }
         }
     }
