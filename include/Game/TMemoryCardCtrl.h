@@ -13,8 +13,8 @@ class TMemoryCardCtrl : public Task {
   public:
     /* Returns fn_8029BC20 of the object at 0x28. */
     int fn_80298E5C();
-    /* Stores flag in the byte at 0x27C (meaning unknown; the save phase clears it before
-     * fn_80299AEC and sets it once that operation has finished). */
+    /* Stores flag in the byte at 0x27C (meaning unknown). The save phase clears it in state 13
+     * before falling through to state 14 and sets it in state 15 once the task has finished. */
     void fn_80298E80(bool flag);
     /* Returns fn_8029BBDC of the object at 0x28 and the word at 0xD4. */
     bool fn_80298E88();
