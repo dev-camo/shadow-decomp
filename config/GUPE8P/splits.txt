@@ -7830,14 +7830,13 @@ Game/Pad2MouseImplementor.cpp:
 	.sdata      start:0x805EDD40 end:0x805EDD50
 	.sdata2     start:0x805FADA0 end:0x805FADA8
 
-Game/fn_8040E048.c:
-	.text       start:0x8040E048 end:0x8040E04C
-
-Game/fn_8040E310.c:
-	.text       start:0x8040E310 end:0x8040E350
-
-Game/fn_8040E38C.c:
-	.text       start:0x8040E38C end:0x8040E3A0
+Game/Pad2KeyboardImplementor.cpp:
+	extab       start:0x80005A34 end:0x80005A9C
+	extabindex  start:0x8000794C end:0x800079A0
+	.text       start:0x8040E048 end:0x8040E4BC
+	.rodata     start:0x8051A478 end:0x8051A4E8
+	.data       start:0x80569EE8 end:0x80569F08
+	.sdata      start:0x805EDD50 end:0x805EDD60
 
 Game/fn_8040E970.cpp:
 	extab       start:0x80005ABC end:0x80005AD4

@@ -58,9 +58,9 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
     }
     {
         Implementor *keyboard = new Implementor(3);
-        fn_8040E330(&keyboard->m_keys[4], 0x47);
-        fn_8040E330(&keyboard->m_keys[5], 0x48);
-        fn_8040E330(&keyboard->m_keys[13], 0x3B);
+        keyboard->m_keys[4].SetKey(0x47);
+        keyboard->m_keys[5].SetKey(0x48);
+        keyboard->m_keys[13].SetKey(0x3B);
         std::auto_ptr<Implementor> keyboardOwner(keyboard);
         fn_80177D1C()->fn_8040D3F0(std::auto_ptr<IKeyboardManagerImp>(keyboardOwner));
     }

@@ -1,0 +1,133 @@
+#include "Game/PeripheralManagerImp.h"
+#include "Game/fn_8040D8DC.h"
+
+#include <cstring>
+
+namespace Sonicteam {
+namespace System {
+namespace Peripheral {
+namespace Pad2Keyboard {
+
+void Implementor::SetKey(int index, unsigned short value) {
+    m_keys[index].SetKey(value);
+}
+
+void Implementor::SetMask(int index, unsigned int value) {
+    m_keys[index].SetMask(value);
+}
+
+void Implementor::SetDefaults() {
+    SetKey(6, 82);
+    SetKey(7, 81);
+    SetKey(8, 80);
+    SetKey(9, 79);
+    SetKey(9, 79); // The original sets the right arrow twice.
+    SetKey(3, 40);
+    SetKey(4, 42);
+    SetMask(13, 32);
+    SetMask(12, 1);
+}
+
+} // namespace Pad2Keyboard
+} // namespace Peripheral
+} // namespace System
+} // namespace Sonicteam
+
+Fn8040E310Object::Fn8040E310Object() {
+    mask = 0;
+    key = 0;
+    mode = 0;
+}
+
+Fn8040E310Object::~Fn8040E310Object() {}
+
+void Fn8040E310Object::SetKey(unsigned short value) {
+    mask = 0;
+    key = 0;
+    mode = 0;
+    key = value;
+    mode = 1;
+}
+
+void Fn8040E310Object::SetMask(unsigned int value) {
+    mask = 0;
+    key = 0;
+    mode = 0;
+    mask = value;
+    mode = 2;
+}
+
+namespace Sonicteam {
+namespace System {
+namespace Peripheral {
+namespace Pad2Keyboard {
+
+Implementor::Implementor(int pad) : m_pad(pad) {
+    m_sample.status = 1;
+    m_sample.toggles = 0;
+    m_sample.mask = 0;
+    m_sample.count = 0;
+    std::memset(m_sample.keys, 0, sizeof(m_sample.keys));
+    SetDefaults();
+}
+
+Implementor::~Implementor() {}
+
+bool Implementor::Read(KeyboardSample *samples, unsigned int count) {
+    Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(m_pad);
+    if (entry) {
+        unsigned int flags = entry->state.flags;
+        std::memset(m_sample.keys, 0, sizeof(m_sample.keys));
+        m_sample.count = 0;
+        m_sample.mask = 0;
+        //! @bug The original uses the byte size as a record count, reading past the 18
+        //! bindings and potentially shifting by 32 or more. Portable builds count records.
+#ifdef SHADOW_MATCHING
+        const unsigned int keyCount = sizeof(m_keys);
+#else
+        const unsigned int keyCount = sizeof(m_keys) / sizeof(m_keys[0]);
+#endif
+        for (unsigned int i = 0; i < keyCount; ++i) {
+            if (m_keys[i].mode == 0) {
+                continue;
+            }
+            if (m_keys[i].mode == 1) {
+                if (m_sample.count < 8 && (flags & (1u << i))) {
+                    unsigned short key = m_keys[i].key;
+                    if (key == 0x53) {
+                        m_sample.toggles ^= 1;
+                    } else if (key == 0x39) {
+                        m_sample.toggles ^= 2;
+                    } else if (key == 0x47) {
+                        m_sample.toggles ^= 4;
+                    }
+                    m_sample.keys[m_sample.count] = key;
+                    ++m_sample.count;
+                }
+            } else if (m_keys[i].mode == 2) {
+                if (flags & (1u << i)) {
+                    m_sample.mask |= m_keys[i].mask;
+                }
+            }
+        }
+        m_sample.status = 0;
+    } else {
+        m_sample.status = 1;
+        m_sample.toggles = 0;
+        m_sample.mask = 0;
+        m_sample.count = 0;
+        std::memset(m_sample.keys, 0, sizeof(m_sample.keys));
+    }
+    std::memcpy(samples, &m_sample, sizeof(m_sample));
+    for (unsigned int i = 1; i < count; ++i) {
+        samples[i].status = 1;
+    }
+    return true;
+}
+
+void Implementor::UnkSlot1() {}
+
+} // namespace Pad2Keyboard
+} // namespace Peripheral
+} // namespace System
+} // namespace Sonicteam
