@@ -2,6 +2,7 @@
 #define GAME_UNKDIGEST_80298D84_H
 
 #include "layout_check.h"
+#include <cstdint>
 #include <dolphin/types.h>
 
 /* An MD5 digest calculation (placeholder name after its constructor at USA (GUPE8P) 0x80298D84;
@@ -16,15 +17,15 @@ class UnkDigest_80298D84 {
     /* Starts a digest. */
     void fn_802982B8();
     /* Adds size bytes of data. */
-    void fn_802981C0(const void *data, u32 size);
+    void fn_802981C0(const void *data, std::uint32_t size);
     /* Writes the 16-byte digest to digest. */
     void fn_80297FF4(u8 *digest);
     /* Runs the 64 MD5 steps on one 16-word block and adds the result to state. */
-    void fn_802982F8(u32 *state, const u32 *block);
+    void fn_802982F8(std::uint32_t *state, const std::uint32_t *block);
 
     /* The destructor clears the three parts. */
-    /* 0x00 */ u32 m_bitCount[2]; // number of bits added, low word first
-    /* 0x08 */ u32 m_state[4];
+    /* 0x00 */ std::uint32_t m_bitCount[2]; // number of bits added, low word first
+    /* 0x08 */ std::uint32_t m_state[4];
     /* 0x18 */ u8 m_buffer[64]; // bytes of the current block not yet transformed
 };
 CHECK_SIZEOF(UnkDigest_80298D84, 0x58);
