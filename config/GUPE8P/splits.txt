@@ -4447,6 +4447,15 @@ Game/BossSonic.cpp:
 	.sbss       start:0x805F0348 end:0x805F0358
 	.sdata2     start:0x805F85A0 end:0x805F85B0
 
+Game/TMemoryCardCtrl.cpp:
+	.text       start:0x80298D88 end:0x8029A228
+	.rodata     start:0x804FB8B8 end:0x804FB9C0
+	.data       start:0x805528C0 end:0x80552938
+	.bss        start:0x805843B8 end:0x805843C8
+	.sdata      start:0x805EB570 end:0x805EB588
+	.sbss       start:0x805F0388 end:0x805F0398
+	.sdata2     start:0x805F85D8 end:0x805F8628
+
 Game/EggShadowAndroidAI.cpp:
 	.text       start:0x8029DBAC end:0x8029F4D0
 	.rodata     start:0x804FBE30 end:0x804FC160
