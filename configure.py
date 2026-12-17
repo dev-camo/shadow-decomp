@@ -3779,6 +3779,16 @@ config.libs = [
             # extra word): the original copies the key to r4 before the branch on the weapon type,
             # while this build copies it after the branch and adds a copy of the manager to r3.
             Object(NonMatching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x80288530-0x80289790
+            # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
+            # object. This source emits all 73 of the split's functions, 71 of them with the
+            # original's instructions, plus 92 definitions only this build has (91 weak copies of
+            # shared inline functions and a local template constructor). BkGiantTask's
+            # destructor expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against
+            # 36), as in GunBigfoot. In fn_8019B3A0, 22 of 49 words differ: the original loads the
+            # weapon type right after operator new and the saved registers trade places, as in
+            # EggPawn's fn_8019B3A0.
+            Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
