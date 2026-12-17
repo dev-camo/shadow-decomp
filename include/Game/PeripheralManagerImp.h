@@ -13,7 +13,7 @@ namespace Sonicteam {
 namespace System {
 namespace Peripheral {
 
-/* Inferred from the 16-byte stride in fn_8040D9EC and the stores in fn_80358938.
+/* Inferred from the 16-byte stride in fn_8040D9EC and the stores in ManagerImpGc::Read.
  * Only status 0 supplies a fresh sample. */
 struct PadSample {
     int status;
@@ -23,7 +23,7 @@ struct PadSample {
 };
 CHECK_SIZEOF(PadSample, 0x10);
 
-/* fn_80358908 supplies 15, 25 and the spans 57 - 15 and 64 - 25. The names
+/* ManagerImpGc::GetLimits supplies 15, 25 and the spans 57 - 15 and 64 - 25. The names
  * are inferred. The two calls to fn_8040DD60 divide by the spans and use one
  * column each (main stick, then substick). */
 struct PadLimits {
@@ -34,11 +34,11 @@ CHECK_SIZEOF(PadLimits, 0x8);
 
 /* The pad manager interface, owned by fn_80009208's array. Names and signatures
  * inferred from the calls at 0x8040D8DC and 0x8040D9EC and the GameCube slots
- * at 0x80358AE8, 0x80358938 and 0x80358908 (USA). */
+ * at 0x80358AF0, 0x80358AE8, 0x80358938 and 0x80358908 (USA). */
 class IManagerImp {
   public:
     virtual ~IManagerImp() {}
-    virtual void UnkSlot0() = 0;
+    virtual void Recalibrate() = 0;
     virtual unsigned int GetCount() = 0;
     virtual bool Read(PadSample *samples, unsigned int count) = 0;
     virtual bool GetLimits(unsigned int index, PadLimits *limits) = 0;
@@ -104,20 +104,22 @@ CHECK_SIZEOF(Implementor, 0x100);
 
 namespace PJSPeripheral {
 
-/* The GameCube pad manager (inferred from the name). The constructor (USA 0x80358B14) clears four
- * halfwords and sets four bytes to -2; the members are not recovered. */
+/* GameCube pad manager (class name from RTTI, member names inferred). The constructor
+ * clears four halfwords at +4. Their purpose is unknown. */
 class ManagerImpGc : public Sonicteam::System::Peripheral::IManagerImp {
   public:
     ManagerImpGc();
     virtual ~ManagerImpGc();
-    virtual void UnkSlot0();
+    virtual void Recalibrate();
     virtual unsigned int GetCount();
     virtual bool Read(Sonicteam::System::Peripheral::PadSample *samples, unsigned int count);
     virtual bool GetLimits(unsigned int index, Sonicteam::System::Peripheral::PadLimits *limits);
 
-    /* 0x4 */ unsigned char field_0x4[0x10 - 0x4];
+    /* 0x4 */ unsigned short field_0x4[4];
+    /* 0xC */ signed char m_lastError[4];
 };
 CHECK_SIZEOF(ManagerImpGc, 0x10);
+CHECK_OFFSETOF(ManagerImpGc, m_lastError, 0xC);
 
 } // namespace PJSPeripheral
 
