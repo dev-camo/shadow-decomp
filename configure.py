@@ -635,7 +635,6 @@ config.libs = [
                 # settings are found.
                 Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
                 Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
                 # 50 of the original's 52 functions match and are in the original's order. The
                 # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
                 # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
@@ -1488,6 +1487,9 @@ config.libs = [
             # limit, are found.
             Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game_guarded, "-pragma \"inline_max_size(400)\""]),
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
+            # 13 of 14 functions match. In fn_804A9914 the dictionary searches and file read use
+            # different registers in 32 words in each region.
+            Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80160B18.cpp", cflags=cflags_game_cpp),
