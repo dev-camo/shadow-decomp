@@ -5885,6 +5885,12 @@ Game/EffectKage.cpp:
 	.sbss       start:0x805F1EE8 end:0x805F1F00
 	.sdata2     start:0x805FB5E0 end:0x805FB600
 
+Game/SaveCycleCheckModule.cpp:
+	.text       start:0x8035A440 end:0x8035A878
+	.rodata     start:0x80513E38 end:0x80513E70
+	.data       start:0x805608E0 end:0x80560938
+	.sdata      start:0x805EEB90 end:0x805EEBA0
+
 Game/EggLastMechFeverRing.cpp:
 	.text       start:0x803585DC end:0x8035970C
 	.rodata     start:0x80513BC0 end:0x80513D48

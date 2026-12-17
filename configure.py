@@ -3874,6 +3874,7 @@ config.libs = [
             Object(Matching, "Game/UnkVertexFormats_800144C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiGameOver.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycle.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SaveCycleCheckModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),
