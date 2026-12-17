@@ -76,11 +76,13 @@ extern "C" void fn_801E7108(boost::shared_ptr<Target> &object) {
 }
 
 extern "C" bool fn_801E7094(const boost::weak_ptr<Target> &weak) {
+    bool result;
     if (weak.expired()) {
-        return false;
+        result = false;
+    } else if (!(weak.lock()->m_flags & 1)) {
+        result = false;
+    } else {
+        result = true;
     }
-    if (!(weak.lock()->m_flags & 1)) {
-        return false;
-    }
-    return true;
+    return result;
 }
