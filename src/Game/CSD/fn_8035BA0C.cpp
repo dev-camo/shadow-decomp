@@ -1,5 +1,5 @@
-/* The file boundary is inferred from the end of SaveCycle and the start of the CSD accessors.
- * The original file name is unknown. */
+/* This function lies between SaveCycleSave.cpp and FindNameIndex in all three regions.
+ * The file boundary is inferred and the original file name is unknown. */
 #include "Game/CSD/csdm.h"
 
 namespace Chao {
