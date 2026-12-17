@@ -3926,7 +3926,15 @@ config.libs = [
                 # -use_lmw_stmw; revisit when the original unit's flags are known.
                 extra_cflags=["-Cpp_exceptions on", "-O4,s", "-use_lmw_stmw on"],
             ),
-            Object(Matching, "Game/fn_8040D254.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining expands the ten colour constructors at
+            # startup. Without it the initializer calls them and is 228 bytes instead of 236.
+            # Revisit if the original inlining settings for this file are recovered.
+            Object(
+                Matching,
+                "Game/fn_8040D254.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on", "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/fn_8040D498.c"),
             Object(Matching, "Game/fn_8040D608.c"),
             Object(Matching, "Game/fn_8040D9D8.c"),

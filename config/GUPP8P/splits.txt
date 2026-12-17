@@ -7678,7 +7678,11 @@ Game/fn_8040D1B4.cpp:
 	.text       start:0x8040E204 end:0x8040E238
 
 Game/fn_8040D254.cpp:
-	.text       start:0x8040E2A4 end:0x8040E354
+	extab       start:0x800058B8 end:0x800058C0
+	extabindex  start:0x8000782C end:0x80007838
+	.text       start:0x8040E2A4 end:0x8040E440
+	.ctors      start:0x804AB0B8 end:0x804AB0BC
+	.sbss       start:0x805F2408 end:0x805F2430
 
 Game/fn_8040D498.c:
 	.text       start:0x8040E4E8 end:0x8040E508
