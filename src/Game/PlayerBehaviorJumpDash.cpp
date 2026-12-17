@@ -22,15 +22,17 @@ JumpDash::JumpDash(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 JumpDash::~JumpDash() {}
 
-/* NonMatching residual: r3 and r4 are swapped when indexing lbl_804F1834[m_player->field_0x64]
- * (original loads m_player into r4 and lbl_804F1834 into r3; candidate puts m_player in r3 and
- * lbl_804F1834 in r4 because both vregs tie at degree 3 and m_player is allocated first). */
+/* Matching workaround: the second optimization pass removes the result temporary of
+ * shared_ptr::operator-> before register allocation. The player and table then trade r3 and r4
+ * in five instructions. Revisit if the original character-table accessor is recovered. */
+#pragma opt_dead_assignments off
 bool JumpDash::fn_802EB530(int, const InitializeArgs &) {
     if (m_player->field_0xA0.Test(2)) {
         return lbl_804F1834[m_player->field_0x64].field_0x9;
     }
     return false;
 }
+#pragma opt_dead_assignments reset
 
 void JumpDash::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(5);

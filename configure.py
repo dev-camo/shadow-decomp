@@ -1790,9 +1790,9 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorExternalControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorGrind.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/PlayerBehaviorGround.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorGround.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorGroundAttack.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/PlayerBehaviorHomingAttack.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorHomingAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorHomingJump.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorOttotto.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorPickupObject.cpp", cflags=cflags_game_cpp),
@@ -1803,10 +1803,7 @@ config.libs = [
             # out-of-line copy at USA (GUPE8P) 0x80088094 (same MSL <algorithm> residual as
             # Game/ThreatObjHolder.cpp), and fn_802EB4B8 has two tail codegen differences.
             Object(NonMatching, "Game/PlayerBehaviorJump.cpp", cflags=cflags_game_cpp),
-            # JumpDash::fn_802EB530 swaps r3 and r4 in five instructions that index the
-            # character table. The other 28 functions and the linked data match in all regions.
-            # Normal builds link the original object.
-            Object(NonMatching, "Game/PlayerBehaviorJumpDash.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorJumpDash.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLaunch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLightDash.cpp", cflags=cflags_game_cpp),

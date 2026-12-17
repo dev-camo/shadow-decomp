@@ -29,12 +29,14 @@ HomingAttack::HomingAttack(const boost::shared_ptr<PlayerBase> &player)
 
 HomingAttack::~HomingAttack() {}
 
-/* NonMatching residual: r3 and r4 are swapped when indexing lbl_804F1834[m_player->field_0x64]
- * (original loads m_player into r4 and lbl_804F1834 into r3; candidate puts m_player in r3 and
- * lbl_804F1834 in r4 because m_player is allocated first on the simplify stack). */
+/* Matching workaround: the second optimization pass removes the result temporary of
+ * shared_ptr::operator-> before register allocation. The player and table then trade r3 and r4
+ * in five instructions. Revisit if the original character-table accessor is recovered. */
+#pragma opt_dead_assignments off
 bool HomingAttack::fn_802EB530(int, const InitializeArgs &) {
     return lbl_804F1834[m_player->field_0x64].field_0x8;
 }
+#pragma opt_dead_assignments reset
 
 void HomingAttack::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsHomingAttack *homingArgs =
