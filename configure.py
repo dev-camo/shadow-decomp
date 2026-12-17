@@ -613,7 +613,6 @@ config.libs = [
                 # functions are identical. The compiled .sdata2 is writable (WA) where the
                 # original's is allocatable only (A).
                 Object(NonMatching, "rw/fn_80474BEC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047832C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
                 # Matching workaround: -inline noauto; at the default setting .text is 0x1738 bytes,
@@ -1473,6 +1472,13 @@ config.libs = [
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),
+            # Not matching: fn_80476CF8 differs in 88 of 306 words in the stroke loop and
+            # setup (register allocation and instruction order). The other three bodies match.
+            Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
+            # Boundaries inferred from separate object and plugin startup/shutdown calls
+            # and four alignment bytes after the first 0x24-byte free list in .bss.
+            Object(Matching, "rw/fn_804771E0.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8047726C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80477344.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80479040.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80479598.c", cflags=cflags_game),
