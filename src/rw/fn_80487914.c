@@ -272,7 +272,10 @@ RwImage *fn_80488088(RwImage *image, const RwImage *mask) {
     switch (image->depth) {
     case 4:
     case 8: {
-        RwImage *copy = fn_80487D08(image->width, image->height, image->depth);
+        /* Matching workaround: copy owns the same temporary image through destruction. With
+         * a mutable pointer the compiler swaps it with the width in r30/r31 (60 words).
+         * Revisit if the image allocation or pixel helpers change. */
+        RwImage *const copy = fn_80487D08(image->width, image->height, image->depth);
 
         if (copy == NULL) {
             return NULL;

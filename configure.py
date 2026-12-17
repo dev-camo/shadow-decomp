@@ -622,7 +622,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047B720.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804842C8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
                 # USA raw differing words: fn_8048A178 16 (eight first-block instructions in
                 # another order: lis, the y shift, a store, two lfd, the compare, fsubs and fmuls;
                 # registers and operands identical), fn_8048A790 40 (non-volatile register
@@ -1460,6 +1459,9 @@ config.libs = [
             Object(Matching, "rw/fn_80483AFC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80485BCC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80486888.c", cflags=cflags_game),
+            # 21 of 22 functions match. The path search in fn_804886CC differs in 26 words
+            # from register allocation and the order of the additions for the scratch size.
+            Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80489B2C.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8048ADE0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048B6AC.c", cflags=cflags_game),
