@@ -45,8 +45,9 @@ struct UnkMotionCallback_80051EB4 {
     }
     /* Returns the function's result for hit, or a default-constructed motion when the function is
      * empty (name inferred; USA (GUPE8P) 0x80220E88). Defined in BulletLaser.cpp, its only user,
-     * because UnkBulletMotion_80052390 is not complete here. */
-    UnkBulletMotion_80052390 Call(const UnkLaserHit_80220F14 &hit) const;
+     * because UnkBulletMotion_80052390 is not complete here. The non-const receiver is inferred
+     * from the result pointer copy preceding the function manager load. */
+    UnkBulletMotion_80052390 Call(const UnkLaserHit_80220F14 &hit);
 
     boost::function1<UnkBulletMotion_80052390, const UnkLaserHit_80220F14 &> function;
 };
