@@ -3770,6 +3770,9 @@ config.libs = [
             Object(Matching, "Game/SetGenerator.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
+            # Every function matches; the first two objects of .sdata2 are in the other order
+            # (see the note on lbl_805F81E8 in the source).
+            Object(NonMatching, "Game/BlackDoom.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRender.cpp", cflags=cflags_game_cpp),
