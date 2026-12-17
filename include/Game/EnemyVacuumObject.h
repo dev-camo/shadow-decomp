@@ -15,4 +15,9 @@ class VacuumCommand;
 extern "C" void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<Unk802CD448> &model,
                             const Fn8040Vector3 *position, const UnkRotation3 *rotation, bool flag);
 
+/* Returns -18, the rate per second at which EnemyVacuumBullet.cpp turns a thrown model's x angle
+ * (behaviour from its body, which loads one constant; the angle is then wrapped by fn_8040E99C,
+ * whose radian range is itself inferred). Name unknown. */
+extern "C" float fn_8028CFBC();
+
 #endif
