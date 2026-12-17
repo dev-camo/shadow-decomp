@@ -98,17 +98,15 @@ static inline const UnkMotionState_804EC138 *FindMotionState(int state) {
     return &s_motionStates[0];
 }
 
-/* NonMatching: 9 words differ from the original (same 0xA0 bytes). The original loads the
- * counter's 0 into r29 before the vtable store and copies it into the byte offset (r31) and the
- * stored null (r30), with the element address in r28. This code loads the offset's 0 into r31,
- * then the counter's 0 into r28, writes the vtable after that second load, copies the null from
- * the offset, and puts the element address in r29; the counter and address registers are
- * therefore exchanged through the loop. Counter types, loop forms and a reference to the element
- * did not reproduce the original. */
+/* NonMatching in all three regions: four words differ at +0x20, +0x28, +0x2C and +0x30.
+ * The original initializes the counter in r29, stores the vtable, then copies the counter's
+ * zero to the byte offset (r31) and the null pointer (r30). This build initializes r31 and
+ * r29 separately before the store and copies r31 to r30. The loop body matches. */
 MotionImpl::~MotionImpl() {
     for (int i = 0; i < 5; i++) {
-        NpcMotion::fn_801FCFD4(m_models[i]);
-        m_models[i] = 0;
+        Unk80015A7C *&model = m_models[i];
+        NpcMotion::fn_801FCFD4(model);
+        model = 0;
     }
     if (field_0x3E8 != 0) {
         fn_8041B884(field_0x3E8);
