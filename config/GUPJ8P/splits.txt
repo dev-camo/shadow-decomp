@@ -8210,6 +8210,14 @@ rw/fn_804836EC.c:
 rw/fn_80483AFC.c:
 	.text       start:0x8048413C end:0x80484908
 
+rw/fn_804842C8.c:
+	.text       start:0x80484908 end:0x8048620C
+	.data       start:0x8056E5F0 end:0x8056E630
+	.bss        start:0x805E3140 end:0x805E3168
+	.sdata      start:0x805EE4E8 end:0x805EE4F0
+	.sbss       start:0x805F1BB8 end:0x805F1BC0
+	.sdata2     start:0x805FB908 end:0x805FB930
+
 rw/fn_80485BCC.c:
 	.text       start:0x8048620C end:0x80486EC8
 	.data       start:0x8056E630 end:0x8056E668
