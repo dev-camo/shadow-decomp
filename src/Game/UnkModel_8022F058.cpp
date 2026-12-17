@@ -391,6 +391,11 @@ void UnkModel_8022F058::Impl::SendMotionCommand() {
 void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
     unsigned short eventId;
     void *payload;
+    // Event 0x5003 uses the vehicle (m_owner) for position. For 0xD004 the sound
+    // manager uses this model as the key to find an existing sound on later requests.
+    // Matching workaround: passing this directly changes 21 words in the loop and
+    // prologue. Revisit if the original event handler is recovered.
+    const void *const soundOwner = this;
     while (fn_80415854(control, 0, &eventId, &payload, 0)) {
         control = 0;
         switch (eventId) {
@@ -410,7 +415,7 @@ void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
             const int *index = static_cast<const int *>(payload);
             if (lbl_804F2458[*index].soundId >= 0) {
                 fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(),
-                            lbl_804F2458[*index].soundId, 0, this, 2, 0, 5);
+                            lbl_804F2458[*index].soundId, 0, soundOwner, 2, 0, 5);
             }
             break;
         }

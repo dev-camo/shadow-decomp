@@ -2351,16 +2351,7 @@ config.libs = [
             Object(Matching, "Game/TimerGoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_cpp),
-            # Impl::HandleEvents differs in 21 of 108 words in all three regions: this, the payload
-            # pointer and the motion work pointer swap r28-r30, and the 0xD004 case constant is
-            # built in r5 instead of r3. The other 58 functions match, and so do the effect table
-            # (.rodata 0x0-0x30) and the three .sdata2 literals. The object also holds what the
-            # link discards: 46 more weak copies, a local shared_ptr<CharInfo>(const weak_ptr &),
-            # the weak exception and boost::function vtables (.data 0x84) with their RTTI records
-            # (.sdata 0x28) and name and message strings (.rodata 0x30-0xED), and the relocations
-            # of all of these. Its .sdata2 is 0xC writable bytes against the original's 0x10
-            # read-only bytes, whose last word is zero.
-            Object(NonMatching, "Game/UnkModel_8022F058.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkModel_8022F058.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBoltModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBolt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceBase.cpp", cflags=cflags_game_cpp),
