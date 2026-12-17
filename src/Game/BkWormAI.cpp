@@ -22,7 +22,10 @@ class EnemyAIState_BkWormAI_WaitAppear : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWormAI_WaitAppear *Instance();
+    static EnemyAIState_BkWormAI_WaitAppear *Instance() {
+        static EnemyAIState_BkWormAI_WaitAppear instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWormAI *m_ai;
 };
@@ -45,7 +48,10 @@ class EnemyAIState_BkWormAI_Appear : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWormAI_Appear *Instance();
+    static EnemyAIState_BkWormAI_Appear *Instance() {
+        static EnemyAIState_BkWormAI_Appear instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWormAI *m_ai;
 };
@@ -68,7 +74,10 @@ class EnemyAIState_BkWormAI_WaitStanding : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWormAI_WaitStanding *Instance();
+    static EnemyAIState_BkWormAI_WaitStanding *Instance() {
+        static EnemyAIState_BkWormAI_WaitStanding instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWormAI *m_ai;
 };
@@ -91,7 +100,10 @@ class EnemyAIState_BkWormAI_Attack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWormAI_Attack *Instance();
+    static EnemyAIState_BkWormAI_Attack *Instance() {
+        static EnemyAIState_BkWormAI_Attack instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWormAI *m_ai;
 };
@@ -114,7 +126,10 @@ class EnemyAIState_BkWormAI_AfterAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWormAI_AfterAttack *Instance();
+    static EnemyAIState_BkWormAI_AfterAttack *Instance() {
+        static EnemyAIState_BkWormAI_AfterAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWormAI *m_ai;
 };
@@ -137,7 +152,10 @@ class EnemyAIState_BkWormAI_Move : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkWormAI_Move *Instance();
+    static EnemyAIState_BkWormAI_Move *Instance() {
+        static EnemyAIState_BkWormAI_Move instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkWormAI *m_ai;
 };
@@ -175,6 +193,16 @@ void BkWormAI::fn_8019CCB4() {
     m_enemy->m_set->fn_80180BE4();
 }
 
+/* Matching workaround: as in BkWingLargeAI (#2570), keep the call to this accessor.
+ * Level one alone shortens fn_80183300 from 364 to 360 bytes. Disabling automatic inlining
+ * throughout the file changes nine functions. Revisit if the original settings are found or
+ * the default compiler options retain this call. */
+#pragma auto_inline off
+float fn_8018346C(const Enemy *enemy) {
+    return enemy->m_boundary.field_0x0.field_0x18;
+}
+#pragma auto_inline reset
+
 void BkWormAI::fn_80183300(Fn8040Vector3 *out) {
     Fn8040Vector3 offset(m_enemy->field_0x48 - *fn_8017C690(m_enemy));
     offset.y = 0.0f;
@@ -190,19 +218,24 @@ void BkWormAI::fn_80183300(Fn8040Vector3 *out) {
     }
 }
 
+/* Matching workaround: level one expands this load and shortens WaitAppear::Enter from
+ * 192 to 188 bytes. As in BkWingLargeAI (#2570), limit the setting to the callee. Revisit
+ * if the original settings are found or the default compiler options retain the call. */
+#pragma auto_inline off
+float BkWormBase::fn_801832F8() {
+    return m_setData.intervalSec;
+}
+#pragma auto_inline reset
+
 void EnemyAIState_BkWormAI_WaitAppear::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B718(1);
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 0);
-    m_ai->m_enemy->m_status->fn_801A7F64(false);
+    BkWormAI *ai = m_ai;
+    ai->m_enemy->m_status->fn_8017B718(1);
+    ai->m_enemy->m_status->fn_8017B7D8(0, 0);
+    ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->field_0x7C = 1;
     float time = m_ai->field_0x74->fn_801832F8();
     m_ai->SetTimer(time);
     m_ai->field_0x24 = 0;
-}
-
-EnemyAIState_BkWormAI_Appear *EnemyAIState_BkWormAI_Appear::Instance() {
-    static EnemyAIState_BkWormAI_Appear instance;
-    return &instance;
 }
 
 void EnemyAIState_BkWormAI_WaitAppear::Update() {
@@ -227,18 +260,15 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
 void EnemyAIState_BkWormAI_WaitAppear::Exit() {}
 
 void EnemyAIState_BkWormAI_Appear::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B718(0);
-    m_ai->m_enemy->m_status->fn_8017B7D8(1, 1);
-    m_ai->m_enemy->m_status->fn_801A7F64(true);
-    m_ai->m_enemy->m_display->fn_8017CC74()->m_enabled = true;
+    BkWormAI *ai = m_ai;
+    ai->m_enemy->m_status->fn_8017B718(0);
+    ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    ai->m_enemy->m_status->fn_801A7F64(true);
+    Unk801A4430 *display = m_ai->m_enemy->m_display->fn_8017CC74();
+    display->m_enabled = true;
     m_ai->field_0x7C = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
     fn_8017C684(m_ai->m_enemy)->y = -fn_8019B1D8(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
-}
-
-EnemyAIState_BkWormAI_WaitStanding *EnemyAIState_BkWormAI_WaitStanding::Instance() {
-    static EnemyAIState_BkWormAI_WaitStanding instance;
-    return &instance;
 }
 
 void EnemyAIState_BkWormAI_Appear::Update() {
@@ -270,11 +300,6 @@ void EnemyAIState_BkWormAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(3, true);
 }
 
-EnemyAIState_BkWormAI_AfterAttack *EnemyAIState_BkWormAI_AfterAttack::Instance() {
-    static EnemyAIState_BkWormAI_AfterAttack instance;
-    return &instance;
-}
-
 void EnemyAIState_BkWormAI_Attack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
@@ -288,16 +313,6 @@ void EnemyAIState_BkWormAI_AfterAttack::Enter() {
     float time = fn_8040EC80(0.8f, 1.2f);
     m_ai->SetTimer(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
-}
-
-EnemyAIState_BkWormAI_Move *EnemyAIState_BkWormAI_Move::Instance() {
-    static EnemyAIState_BkWormAI_Move instance;
-    return &instance;
-}
-
-EnemyAIState_BkWormAI_Attack *EnemyAIState_BkWormAI_Attack::Instance() {
-    static EnemyAIState_BkWormAI_Attack instance;
-    return &instance;
 }
 
 void EnemyAIState_BkWormAI_AfterAttack::Update() {
@@ -324,11 +339,6 @@ void EnemyAIState_BkWormAI_Move::Enter() {
     m_ai->field_0x24 = 0;
 }
 
-EnemyAIState_BkWormAI_WaitAppear *EnemyAIState_BkWormAI_WaitAppear::Instance() {
-    static EnemyAIState_BkWormAI_WaitAppear instance;
-    return &instance;
-}
-
 void EnemyAIState_BkWormAI_Move::Update() {
     Fn8040Vector3 direction(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
     switch (m_ai->field_0x24) {
@@ -347,7 +357,10 @@ void EnemyAIState_BkWormAI_Move::Update() {
             Fn8040Vector3 position;
             fn_8019B000(m_ai->m_enemy, &position, -1.0f);
             m_ai->m_enemy->fn_8017DE10(position);
-            *fn_8017C690(m_ai->m_enemy) = m_ai->m_enemy->field_0x6C;
+            /* The destination address is taken before the position lookup. */
+            const Fn8040Vector3 &target = m_ai->m_enemy->field_0x6C;
+            Fn8040Vector3 &current = *fn_8017C690(m_ai->m_enemy);
+            current = target;
             m_ai->field_0x74->fn_80192744(0);
             m_ai->field_0x28.fn_8019F9F0();
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
