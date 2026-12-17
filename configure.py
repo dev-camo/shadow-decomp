@@ -3890,11 +3890,13 @@ config.libs = [
             # against the original's 0x4D8: the four cursor moves and the change test are
             # written in place, and the original computes each of those tests as a separate
             # boolean result first.
-            # Compared with the original, this build also defines 122 symbols that the link
-            # discards: 97 weak (66 template and inline function copies, 11 vtables, 20 singleton
-            # instances and guards in .bss and .sbss) and 25 local (the RTTI records and base
-            # lists of those vtables, and 5 destructor records in .bss). The retained .rodata and
-            # .sdata2 end before the original's trailing alignment padding (6 bytes and 1 byte).
+            # Compared with the original, this build also defines symbols that the link
+            # discards: in USA 97 weak (66 template and inline function copies, 11 vtables, 20
+            # singleton instances and guards in .bss and .sbss) and 25 local (the RTTI records
+            # and base lists of those vtables, and 5 destructor records in .bss); Japan and PAL
+            # add 4 weak for the UnkObject_802BE4C0 singleton their apply step uses. The
+            # retained .rodata and .sdata2 end before the original's trailing alignment padding
+            # (6 bytes and 1 byte).
             Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
