@@ -2311,6 +2311,7 @@ config.libs = [
             # which the in-place mask test written here does not give.
             Object(NonMatching, "Game/fn_803560C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectKage.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceMovieTest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
