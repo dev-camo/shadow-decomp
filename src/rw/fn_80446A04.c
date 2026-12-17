@@ -21,14 +21,6 @@ RwInt32 lbl_805EDD74 = 1;   /* free list blocks allocated up front */
 
 #define HANIMFRAME(frame) RWPLUGINOFFSET(RpHAnimFrameExtension, frame, g_hAnimGlobals.frameOffset)
 
-/* Matching workaround: both creation paths allocate raw storage from the plugin's
- * free list with the same hint. This helper is inferred. A direct call in fn_804472AC
- * saves an extra register, and returning a typed pointer removes a move. Revisit if
- * the original allocation interface is recovered. */
-static inline void *allocHierarchy(void) {
-    return RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
-}
-
 /* Finds the nodes of hierarchy that belong to frame and its descendants (an RwFrame callback) */
 RwFrame *fn_80446A04(RwFrame *frame, void *data) {
     RwInt32 i;
@@ -221,7 +213,7 @@ RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwInt32 of
         if (fn_8047D868(stream, &maxInterpKeyFrameSize, sizeof(maxInterpKeyFrameSize)) == NULL) {
             return NULL;
         }
-        hierarchy = allocHierarchy();
+        hierarchy = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
         /* (sic) clears the hierarchy before the check for a failed allocation, as the original
          * does */
         memset(hierarchy, 0, sizeof(RpHAnimHierarchy));
@@ -297,7 +289,8 @@ RwBool fn_80447200(void) {
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
 RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                               RwInt32 flags, RwInt32 maxInterpKeyFrameSize) {
-    RpHAnimHierarchy *hierarchy = allocHierarchy();
+    RpHAnimHierarchy *hierarchy =
+        RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
     RwInt32 i;
 
     hierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
