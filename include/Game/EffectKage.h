@@ -16,6 +16,10 @@ void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value);
 /* Queues a shadow at position facing direction, of the given size; does nothing while the task
  * at lbl_805F0E44 (USA) does not exist. */
 void fn_80356400(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float size);
+/* Queues a shadow at position, oriented by up and direction, size wide and size * ratio long
+ * (EnemyDispCommon passes two of its floats); does nothing while the task does not exist. */
+void fn_80356544(const Fn8040Vector3 &position, const Fn8040Vector3 &up,
+                 const Fn8040Vector3 &direction, float ratio, float size);
 /* Marks the shadow task for removal (sets bit 0 of its halfword at 0x4) and forgets it, if one
  * exists. */
 void fn_803566B0(void);
