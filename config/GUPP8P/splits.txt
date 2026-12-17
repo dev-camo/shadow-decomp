@@ -8309,6 +8309,11 @@ rw/fn_804A869C.c:
 	.text       start:0x804A96EC end:0x804AA148
 	.bss        start:0x805E4398 end:0x805E4438
 	.sdata      start:0x805EF018 end:0x805EF020
+rw/fn_804A90F8.c:
+	.text       start:0x804AA148 end:0x804AAC48
+	.bss        start:0x805E4438 end:0x805E4500
+	.sbss       start:0x805F2778 end:0x805F277C
+
 Game/fn_801E2E30.cpp:
 	.text       start:0x801E3140 end:0x801E444C
 	.rodata     start:0x804D2290 end:0x804D22B0

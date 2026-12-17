@@ -13,7 +13,7 @@
 #define PATHBUFFERSIZE (rpMTEFFECTPATHLENGTH + rpMTEFFECTPATHLENGTH + rpMTEFFECTNAMELENGTH)
 
 rpMTEffectPlatform lbl_805E3378[rpMTNUMPLATFORMS]; /* each platform's callbacks */
-RpMTEffectDict *lbl_805F16D0;                      /* the dictionary made when opening */
+RpMTEffectDict *g_mtDefaultDict;                   /* dictionary created on open (name inferred) */
 
 /* Takes an effect out of its dictionary, if it is in one, releasing the dictionary's reference
  * (name inferred) */
@@ -51,11 +51,11 @@ RwBool fn_804A9158(void) {
 
     rwLinkListInitialize(&MULTITEXTUREGLOBAL(dictList));
 
-    lbl_805F16D0 = fn_804A93B0();
-    if (lbl_805F16D0 == NULL) {
+    g_mtDefaultDict = fn_804A93B0();
+    if (g_mtDefaultDict == NULL) {
         return FALSE;
     }
-    MULTITEXTUREGLOBAL(currentDict) = lbl_805F16D0;
+    MULTITEXTUREGLOBAL(currentDict) = g_mtDefaultDict;
 
     path = RwMalloc(PATHBUFFERSIZE, rwMEMHINTDUR_GLOBAL | rpID_MULTITEXPLUGIN);
     if (path == NULL) {
@@ -84,9 +84,9 @@ RwBool fn_804A9274(void) {
 
     list = &MULTITEXTUREGLOBAL(dictList);
     for (link = list->link.next; link != &list->link; link = link->next) {
-        if (MTEFFECTDICTFROMLINK(link) == lbl_805F16D0) {
-            fn_804A9468(lbl_805F16D0);
-            lbl_805F16D0 = NULL;
+        if (MTEFFECTDICTFROMLINK(link) == g_mtDefaultDict) {
+            fn_804A9468(g_mtDefaultDict);
+            g_mtDefaultDict = NULL;
             break;
         }
     }
