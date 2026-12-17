@@ -167,7 +167,7 @@ class BlackDoomVarParam : public BossVarParam {
     /* 0x174 */ Fn8040Vector3 field_0x174;
     /* 0x180 */ float field_0x180;
     /* The number of slots of m_alterEgos in use (name inferred): each BlackDoomCtrlUnit_AlterEgo
-     * constructor takes the next one while fewer than lbl_805F81E8 are in use. */
+     * constructor takes the next one while fewer than kBlackDoomAlterEgoLimit are in use. */
     /* 0x184 */ s32 m_alterEgoCount;
     /* 0x188 */ s32 field_0x188;
     /* 0x18C */ s32 field_0x18C;
@@ -178,9 +178,9 @@ class BlackDoomVarParam : public BossVarParam {
 };
 CHECK_SIZEOF(BlackDoomVarParam, 0x288);
 
-/* The most alter egos the boss has at once (10; placeholder name). It is defined in BlackDoom.cpp
- * and read from memory by the BlackDoomCtrlUnit_AlterEgo constructor and by the boss's Init,
- * which creates that many alter egos. */
-extern const int lbl_805F81E8;
+/* Inferred name. Init creates this many alter egos. The alter-ego constructor compares the
+ * number of occupied slots against the same limit before reserving one (USA (GUPE8P)
+ * 0x80283040 and 0x802C0BE0 respectively). */
+extern const int kBlackDoomAlterEgoLimit;
 
 #endif

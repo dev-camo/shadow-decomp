@@ -88,7 +88,7 @@ void BlackDoom::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_DispGauge(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_FixLookCharCamera(&m_varParam));
-    for (int i = 0; i < lbl_805F81E8; i++) {
+    for (int i = 0; i < kBlackDoomAlterEgoLimit; i++) {
         m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_AlterEgo(&m_varParam));
     }
 
@@ -141,7 +141,7 @@ BlackDoom::~BlackDoom() {}
  * "Task" in .sdata2 (0x805F81E8, the name at 0x805F81E0), while this definition is emitted before
  * the compiler-generated name, swapping the first two objects of .sdata2 (12 bytes). Revisit when
  * the original declaration is known. */
-const int lbl_805F81E8 = 10;
+const int kBlackDoomAlterEgoLimit = 10;
 
 GadgetTypeInfo lbl_8054E2F8 = {
     "BLACK_DOOM", fn_802838D4, fn_802838A4, BlackDoom::Create, fn_80283514, 0, 0xB8, 2, 0,

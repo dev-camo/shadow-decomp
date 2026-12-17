@@ -3763,7 +3763,7 @@ config.libs = [
             # instead of preceding them.
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order
-            # (see the note on lbl_805F81E8 in the source).
+            # (see the note on kBlackDoomAlterEgoLimit in the source).
             Object(NonMatching, "Game/BlackDoom.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackDoomModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80286D4C.cpp", cflags=cflags_game_cpp),
