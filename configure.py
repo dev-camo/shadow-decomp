@@ -3977,6 +3977,13 @@ config.libs = [
                 # Both stick functions have unwind records in the original.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            Object(
+                Matching,
+                "Game/Pad2MouseImplementor.cpp",
+                cflags=cflags_game_cpp,
+                # The read and destructor each have a retained unwind record.
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
             # CRI middleware functions (MWSFD); the original source file names are not yet
             # established.
             Object(Matching, "Game/fn_8040E048.c"),

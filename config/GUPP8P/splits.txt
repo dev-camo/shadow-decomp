@@ -7754,6 +7754,15 @@ Game/fn_8040DD60.cpp:
 	.text       start:0x8040EDB0 end:0x8040EF60
 	.sdata2     start:0x805FBE10 end:0x805FBE18
 
+Game/Pad2MouseImplementor.cpp:
+	extab       start:0x80005A24 end:0x80005A34
+	extabindex  start:0x80007934 end:0x8000794C
+	.text       start:0x8040EF60 end:0x8040F098
+	.rodata     start:0x8051B528 end:0x8051B590
+	.data       start:0x8056AF88 end:0x8056AFA8
+	.sdata      start:0x805EEDF0 end:0x805EEE00
+	.sdata2     start:0x805FBE18 end:0x805FBE20
+
 Game/fn_8040E048.c:
 	.text       start:0x8040F098 end:0x8040F09C
 
