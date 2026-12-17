@@ -138,12 +138,12 @@ void fn_804842C8(RwCamera *camera) {
     temp.y += up.y;
     temp.z += up.z;
 
-    right.x *= 2.0f;
-    right.y *= 2.0f;
-    right.z *= 2.0f;
-    up.x *= 2.0f;
-    up.y *= 2.0f;
-    up.z *= 2.0f;
+    right.x = 2.0f * right.x;
+    right.y = 2.0f * right.y;
+    right.z = 2.0f * right.z;
+    up.x = 2.0f * up.x;
+    up.y = 2.0f * up.y;
+    up.z = 2.0f * up.z;
     corners[0] = temp;
     temp.x -= right.x;
     temp.y -= right.y;
