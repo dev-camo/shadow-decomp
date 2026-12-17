@@ -3,6 +3,7 @@
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliMoveArgs.h"
+#include "Game/EffectKage.h"
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -589,9 +590,6 @@ UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player,
  * motion by the result (behaviour inferred from that use). */
 int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player,
                 const Fn8040Vector3 *direction);
-/* Passes the object at 0xC of object and value to fn_80356400 when the byte at 0x24 is set
- * (behaviour from its body). */
-void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value);
 /* Starts by resetting bits 0 and 4 of the flags at 0xA4 of the player; the rest of its 0x714
  * bytes is not described here. */
 void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
