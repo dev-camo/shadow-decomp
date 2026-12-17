@@ -45,11 +45,21 @@ class IManagerImp {
 };
 CHECK_SIZEOF(IManagerImp, 0x4);
 
+/* Inferred from the four word stores in Pad2MouseImplementor::Read. The third
+ * amount comes from the second stick's Y axis. */
+struct MouseSample {
+    /* 0x0 */ int x;
+    /* 0x4 */ int y;
+    /* 0x8 */ int field_0x8;
+    /* 0xC */ unsigned int buttons;
+};
+CHECK_SIZEOF(MouseSample, 0x10);
+
 /* The mouse manager interface, owned by Fn8040D640Owner (Game/fn_8040D640.h). */
 class IMouseManagerImp {
   public:
     virtual ~IMouseManagerImp() {}
-    virtual void UnkSlot0() = 0;
+    virtual bool Read(MouseSample *sample) = 0;
 };
 CHECK_SIZEOF(IMouseManagerImp, 0x4);
 
@@ -63,17 +73,16 @@ class IKeyboardManagerImp {
 };
 CHECK_SIZEOF(IKeyboardManagerImp, 0x4);
 
-/* The mouse emulated with a pad (inferred from the name). Its destructor and slot are at USA
- * (GUPE8P) 0x8040DFEC and 0x8040DF10, which are not decompiled. */
+/* Mouse input from a pad (class name from RTTI). Read and the sample fields are
+ * inferred from the slot at USA (GUPE8P) 0x8040DF10, which always returns 1. */
 class Pad2MouseImplementor : public IMouseManagerImp {
   public:
-    /* fn_80349F28 passes 3; the parameter type is inferred and the meaning of the value is not
-     * established. */
-    Pad2MouseImplementor(int arg) : field_0x4(arg) {}
+    /* fn_80349F28 selects pad 3. The caller must supply an index from 0 to 3. */
+    Pad2MouseImplementor(int pad) : m_pad(pad) {}
     virtual ~Pad2MouseImplementor();
-    virtual void UnkSlot0();
+    virtual bool Read(MouseSample *sample);
 
-    /* 0x4 */ int field_0x4;
+    /* 0x4 */ int m_pad;
 };
 CHECK_SIZEOF(Pad2MouseImplementor, 0x8);
 
