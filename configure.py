@@ -1573,12 +1573,7 @@ config.libs = [
             ),
             Object(NonMatching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
-            # All six function bodies match. The two .sdata2 floats are pooled in the opposite
-            # order (the original's first, 0x805F5818, is the one read at unit offsets 0x150 and
-            # 0x2D4), and symbols.txt gives lbl_804CC828 a size of 0x10: the original's bytes are
-            # the nine-byte initializer of fn_801A6790's resourceIndices[9] (02 to 0A) followed by
-            # seven zero alignment bytes, where this unit emits a 9-byte array.
-            Object(NonMatching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
             # NonMatching: 29/30 original functions match byte-for-byte; fn_801A7D90 (140 bytes)
             # differs in register allocation (with int Enemy::field_0x24, MWCC saves parts to r0 at
