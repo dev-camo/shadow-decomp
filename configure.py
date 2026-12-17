@@ -881,7 +881,12 @@ config.libs = [
                 cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/CSD/csdFileSystemRW.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/CSD/csdPlatformRW.cpp", cflags=cflags_csd),
+            # Keep the original unset blend factors only in matching builds.
+            Object(
+                Matching,
+                "Game/CSD/csdPlatformRW.cpp",
+                cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
+            ),
             # Matching workaround: -inline auto,deferred,level=1 expands both TexArray
             # methods in CTexListRW::Load and ~CTexListRW while retaining their out-of-line
             # copies. With noauto the calls remain. Revisit with original inline declarations.
