@@ -2841,24 +2841,6 @@ config.libs = [
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
-            # The split covers the whole original file: USA (GUPE8P) .text 0x80199968-0x8019A890 (30
-            # functions: EnemyWalkerAI and its Caution, WaitAction_Moving, WaitAction_Standing,
-            # ReturnHomeDash and ReturnHome states) with its .rodata, .data, .bss, .sdata and
-            # .sdata2. Normal builds link the original object. Compared with it, setting aside the
-            # 68 definitions only this build has (14 weak function copies: the destructors of
-            # EnemyBaseAI, TEnemyAIState and four of the states, TEnemyAIState's slot 0x1C function,
-            # EnemyBaseAI's fn_8017C680, Fn8040Vector3::operator= and five Enemy, EnemyStatFunc,
-            # EnemyStatusCommon and EnemyParamCommon members; TEnemyAIState's weak vtable; in .sbss
-            # the weak guard and instance statics of the seventeen header-declared states and the
-            # guard and flags of EnemyStatFunc's fn_8017B83C; and 17 local definitions, the
-            # destructor records of sixteen of those states in .bss and the slot function's 5-byte
-            # "none" literal in .sdata2, to which nothing kept refers): all 30 functions have
-            # identical instructions and relocation targets; .rodata, .data and .sdata have the
-            # original's bytes and relocations, with relocation targets compared by symbol, up to
-            # the original's trailing alignment padding (6 bytes in .rodata, 4 in .data), .bss has
-            # its size up to 4 bytes of padding, and .sdata2 has its bytes, apart from its flags
-            # (writable here, read-only in the original). The same holds in Japan (GUPJ8P) and PAL
-            # (GUPP8P).
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto). The original keeps the Caution state's Instance() out of line:
             # its weak copy (USA 0x8019A4D8) follows its only caller, EnemyWalkerAI::fn_8019D278,
@@ -2868,7 +2850,7 @@ config.libs = [
             # emitted; with the constructors as automatic inlining candidates it calls one and is
             # not expanded. Revisit if the original's flags are found.
             Object(
-                NonMatching,
+                Matching,
                 "Game/EnemyWalkerAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
