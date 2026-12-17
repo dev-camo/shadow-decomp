@@ -4432,6 +4432,10 @@ Game/TMemoryCardCtrl.cpp:
 	.sbss       start:0x805F0990 end:0x805F09A0
 	.sdata2     start:0x805F8C00 end:0x805F8C50
 
+Game/fn_8029A228.cpp:
+	.text       start:0x8029A628 end:0x8029C60C
+	.data       start:0x80552FC0 end:0x80553058
+
 Game/EggShadowAndroidAI.cpp:
 	.text       start:0x8029DFC4 end:0x8029F8E8
 	.rodata     start:0x804FC4C8 end:0x804FC7F8
