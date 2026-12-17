@@ -63411,7 +63411,7 @@ s_instance__Q39Sonicteam6System105Singleton<27UnkDigitFontLoader_80353AB0,Q39Son
 @259 = .sbss:0x805F0520; // type:object size:0x1 scope:local data:byte
 @281 = .sbss:0x805F0524; // type:object size:0x1 scope:local data:byte
 @303 = .sbss:0x805F0528; // type:object size:0x1 scope:local data:byte
-@881 = .sbss:0x805F0530; // type:object size:0x8 data:byte scope:local
+@881 = .sbss:0x805F0530; // type:object size:0x1 data:byte scope:local
 lbl_805F0538 = .sbss:0x805F0538; // type:object size:0x8 data:byte
 lbl_805F0540 = .sbss:0x805F0540; // type:object size:0x8 data:byte
 lbl_805F0548 = .sbss:0x805F0548; // type:object size:0x8 data:4byte
