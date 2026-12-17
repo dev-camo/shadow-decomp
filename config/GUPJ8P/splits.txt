@@ -4466,6 +4466,14 @@ Game/EnemyVacuumBullet.cpp:
 	.sbss       start:0x805F0890 end:0x805F0898
 	.sdata2     start:0x805F8AC0 end:0x805F8AE0
 
+Game/EnemyVacuumObject.cpp:
+	.text       start:0x8028D3BC end:0x8028DC34
+	.rodata     start:0x804F9C70 end:0x804F9DC8
+	.data       start:0x805521E0 end:0x80552238
+	.sdata      start:0x805EB748 end:0x805EB770
+	.sbss       start:0x805F0898 end:0x805F08A0
+	.sdata2     start:0x805F8AE0 end:0x805F8AF8
+
 Game/BkGiantAI.cpp:
 	.text       start:0x8028E238 end:0x8028F2CC
 	.rodata     start:0x804F9DF0 end:0x804FA070
