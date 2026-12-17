@@ -200,14 +200,16 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     /* Withdraws the camera request (fn_801CEAD4). */
     virtual ~BossCtrlUnit_PlayCameraMotion();
     /* Advances the motion time by arg scaled to frames (fn_80011B7C); returns true when the motion
-     * reports its end while BossVarParam::field_0x1A is not zero. m_motion must not be null. */
+     * reports its end while BossVarParam::field_0x1A is not zero. In matching builds m_motion
+     * must not be null; other builds treat a missing motion as ended. */
     virtual bool Update(float arg);
 
     /* Sets field_0x4 to 3, finds the camera motion motionId in the boss resources (key 0x16),
      * starts at its start time, creates a CameraModeUser whose switch callback at 0xAC and update
      * callback call OnSwitch and OnUpdate, and requests a camera with that mode (name inferred).
-     * Neither constructor initializes m_motion or m_time: when the resource has no data, both
-     * keep whatever the allocation held, and Update and ApplyMotion read them. The callbacks keep
+     * Neither constructor initializes m_motion or m_time: in matching builds, when the resource
+     * has no data, both keep whatever the allocation held, and Update and ApplyMotion read them
+     * (other builds clear them; see Init). The callbacks keep
      * this, so the mode must not outlive the unit; the destructor only withdraws the request. */
     void Init(int motionId, float arg4, float arg5);
     /* Applies the motion at m_time, transformed by m_matrix, to the camera mode when there is a
