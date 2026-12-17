@@ -2,7 +2,7 @@
  * class name are unknown. */
 #include "Game/PlayerBase.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/fn_8040DB6C.h"
+#include "Game/fn_8040D8DC.h"
 
 /* The masks that the constructor copies to 0x2C. The update sets bit n of the word at 0x18 when
  * the entry's flags share a bit with mask n. */
@@ -27,7 +27,7 @@ void UnkObject_80079F8C::fn_800A871C(int index) {
     field_0x14 = mapping->field_0x11C[index];
 
     if (field_0x14 < 2) {
-        field_0x10 = fn_8040DB6C(fn_80009208()->m_entries, field_0x14);
+        field_0x10 = fn_80009208()->fn_8040DB6C(field_0x14);
     } else {
         field_0x10 = 0;
     }
