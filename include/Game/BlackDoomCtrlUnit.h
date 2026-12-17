@@ -12,6 +12,7 @@
 
 struct RpClump;
 struct RwFrame;
+struct _stMtnPlayWork;
 struct Unk801A35ACParameters;
 class Unk80015A7C;
 
@@ -127,7 +128,7 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
     /* 0x14 */ RpClump *m_clump;
     /* 0x18 */ Unk801A35ACParameters *field_0x18;
-    /* 0x1C */ void *field_0x1C; /* the motion fn_8041B908 returns */
+    /* 0x1C */ _stMtnPlayWork *field_0x1C; /* the motion fn_8041B908 returns */
     /* 0x20 */ Unk80015A7C *field_0x20;
     /* 0x24 */ u8 field_0x24[0x28 - 0x24]; /* unknown */
     /* 0x28 */ Fn8040Vector3 field_0x28[5];
