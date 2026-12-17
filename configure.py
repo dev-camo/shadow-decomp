@@ -1268,6 +1268,9 @@ config.libs = [
             Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonic.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BossSonicControlAI.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/fn_802951EC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80295834.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
             # Inferred boundary. The three save-data helpers use no task statics. In all regions
             # the key starts an eight-byte aligned .sdata2 block after the five padding bytes
