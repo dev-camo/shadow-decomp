@@ -78,7 +78,7 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
 /* Sets a stroke vertex's colour and texture coordinates from a brush edge.
  *
  * Matching workaround: the uniform colour is read into byte locals before it is stored. Storing
- * each component straight from the brush makes fn_80476CF8 differ in 104 words instead of 88.
+ * each component straight from the brush makes fn_80476CF8 differ in 28 words instead of 12.
  * Revisit when the original form of the colour copy is found. */
 #define STROKEVERTEX(vertex, edge, dedge, dist)                                                    \
     do {                                                                                           \
@@ -101,8 +101,10 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
                                                                                                    \
             uv_.x = brush->dedge.uv.x * t_;                                                        \
             uv_.y = brush->dedge.uv.y * t_;                                                        \
-            (vertex)->u = brush->edge.uv.x + uv_.x;                                                \
-            (vertex)->v = brush->edge.uv.y + uv_.y;                                                \
+            uv_.x = brush->edge.uv.x + uv_.x;                                                      \
+            uv_.y = brush->edge.uv.y + uv_.y;                                                      \
+            (vertex)->u = uv_.x;                                                                   \
+            (vertex)->v = uv_.y;                                                                   \
         }                                                                                          \
     } while (0)
 
@@ -120,20 +122,27 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
  * from the path's inset on each side, coloured and textured along the path length */
 Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
     if (path != NULL) {
-        RwMatrix *ltm = fn_804749CC();
-        RwReal halfwidth = brush->halfwidth;
-        RwReal layerDepth = lbl_805E1950.layerDepth;
-        RwReal inset = path->field_0x10;
-        Rt2dPath *flat = path;
-        rt2dPathNode *node;
         RwInt32 numPoints;
-        RwIm3DVertex *vertex;
-        RwInt32 numVertices;
+        rt2dPathNode *node;
         RwInt32 i;
+        RwInt32 numVertices;
+        RwMatrix *ltm;
+        Rt2dPath *flat;
+        RwIm3DVertex *vertex;
         RwReal outer;
         RwReal inner;
         RwReal invLength;
+        RwReal layerDepth;
+        RwReal halfwidth;
+        RwReal inset;
         RwV2d offset;
+        RwV2d position;
+
+        ltm = fn_804749CC();
+        halfwidth = brush->halfwidth;
+        layerDepth = lbl_805E1950.layerDepth;
+        inset = path->field_0x10;
+        flat = path;
 
         if (!path->flat) {
             flat = fn_8047548C();
@@ -150,12 +159,12 @@ Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
         }
 
         if (brush->texture != NULL) {
-            RwUInt32 filter = RwTextureGetFilterMode(brush->texture);
             RwUInt32 address = 0;
-            RwUInt32 addressV = RwTextureGetAddressingV(brush->texture);
+            RwUInt32 filter = RwTextureGetFilterMode(brush->texture);
+            RwUInt32 addressU = RwTextureGetAddressingU(brush->texture);
 
-            if (RwTextureGetAddressingU(brush->texture) == addressV) {
-                address = addressV;
+            if (addressU == RwTextureGetAddressingV(brush->texture)) {
+                address = RwTextureGetAddressingV(brush->texture);
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, brush->texture->raster);
             RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
@@ -181,14 +190,18 @@ Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
             }
             offset.x = node->normal.x * outer;
             offset.y = node->normal.y * outer;
-            vertex[0].objVertex.x = node->pos.x - offset.x;
-            vertex[0].objVertex.y = node->pos.y - offset.y;
+            position.x = node->pos.x - offset.x;
+            position.y = node->pos.y - offset.y;
+            vertex[0].objVertex.x = position.x;
+            vertex[0].objVertex.y = position.y;
             vertex[0].objVertex.z = layerDepth;
             STROKEVERTEX(&vertex[0], top, dtop, node->dist);
             offset.x = node->normal.x * inner;
             offset.y = node->normal.y * inner;
-            vertex[1].objVertex.x = node->pos.x + offset.x;
-            vertex[1].objVertex.y = node->pos.y + offset.y;
+            position.x = node->pos.x + offset.x;
+            position.y = node->pos.y + offset.y;
+            vertex[1].objVertex.x = position.x;
+            vertex[1].objVertex.y = position.y;
             vertex[1].objVertex.z = layerDepth;
             STROKEVERTEX(&vertex[1], bottom, dbottom, node->dist);
             vertex += 2;
