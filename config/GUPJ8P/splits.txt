@@ -8250,6 +8250,10 @@ rw/fn_80450D6C.c:
 rw/fn_80451A6C.c:
 	.text       start:0x804520AC end:0x80452588
 
+rw/fn_80451F48.c:
+	.text       start:0x80452588 end:0x80453658
+	.sbss       start:0x805F1A68 end:0x805F1AA8
+
 rw/fn_80453018.c:
 	.text       start:0x80453658 end:0x80453C08
 	.sdata2     start:0x805FB700 end:0x805FB708

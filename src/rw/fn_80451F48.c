@@ -62,6 +62,10 @@ RwStream *fn_80451F70(RpUserDataArray *array, RwStream *stream) {
     if (fn_8047D868(stream, &length, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
+#ifndef SHADOW_MATCHING
+    //! @bug For an absent name the original leaves the pointer unset, but cleanup tests it.
+    array->name = NULL;
+#endif
     if (length > 0) {
         array->name = RwMalloc(length, rwMEMHINT_USERDATA);
         if (array->name == NULL) {
@@ -231,6 +235,11 @@ void fn_80452434(RpUserDataList *dst, const RpUserDataList *src) {
     for (i = 0; i < dst->numElements; i++) {
         srcArray = &src->arrays[i];
         dstArray = &dst->arrays[i];
+#ifndef SHADOW_MATCHING
+        //! @bug The original skips absent fields, leaving cleanup to read uninitialized pointers.
+        dstArray->name = NULL;
+        dstArray->data = NULL;
+#endif
         dstArray->format = srcArray->format;
         dstArray->numElements = srcArray->numElements;
         if (srcArray->name != NULL) {
