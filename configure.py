@@ -3092,7 +3092,7 @@ config.libs = [
             # original site or out-of-line copy establishes that member.
             # Data agrees by contents/references; .sdata2 lacks three trailing zero
             # bytes and has a writable flag.
-            Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),
             # 27 of the 28 functions have identical instructions and relocations in all three
