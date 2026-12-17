@@ -195,12 +195,11 @@ CHECK_SIZEOF(EggShadowAndroidTask, 0x3E8);
 
 } // namespace EggShadowAndroid
 
-/* Original address-named accessors (C linkage like Enemy.h's). Both return the address of a
- * vector in the enemy's character info: field_0x18 (fn_8028F324; the DOL's only copy is at
- * 0x8028F324, USA) and field_0x24 (fn_8029C750, in the enemy's file). Their bodies call the
- * shared pointer's operator->, so they are not expanded at their callers. */
+/* Original address-named accessor (C linkage like Enemy.h's): returns the address of the vector
+ * at 0x24 of the enemy's character info (fn_8029C750, in the enemy's file). Its body calls the
+ * shared pointer's operator->, so it is not expanded at its callers. Its neighbour for 0x18,
+ * fn_8028F324, is defined in Enemy.h. */
 extern "C" {
-Fn8040Vector3 *fn_8028F324(Enemy *enemy);
 Fn8040Vector3 *fn_8029C750(Enemy *enemy);
 }
 

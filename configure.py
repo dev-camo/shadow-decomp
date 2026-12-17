@@ -1307,13 +1307,13 @@ config.libs = [
             Object(NonMatching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
-            # link the original object. Compared with it, setting aside the 107 definitions only
-            # this build has (53 weak function copies: boost's shared and weak pointer and count
+            # link the original object. Compared with it, setting aside the 108 definitions only
+            # this build has (54 weak function copies: boost's shared and weak pointer and count
             # members, Fn8040Vector3 members, the destructors of EnemyBaseAI, TEnemyAIState, its
             # Wait and GoHome states, std::exception and boost::bad_weak_ptr,
             # UnkBitFlagWord<unsigned long>'s Set and Reset, EnemyStatFunc, EnemyParaFunc,
-            # TEnemyAIState and EnemyBaseAI members, fn_8017D014, fn_8000A950, fn_8000A980,
-            # fn_801C455C and fabsf; the weak vtables of TEnemyAIState, std::exception,
+            # TEnemyAIState and EnemyBaseAI members, fn_8017D014, fn_8028F324, fn_8000A950,
+            # fn_8000A980, fn_801C455C and fabsf; the weak vtables of TEnemyAIState, std::exception,
             # boost::bad_weak_ptr and sp_counted_base; in .sbss the weak guard and instance statics
             # of the twelve EnemyBaseAI states and the guard and flags of EnemyStatFunc's
             # fn_8017B83C; sqrtf's two constants; and 22 local definitions to which nothing kept
