@@ -1379,7 +1379,10 @@ config.libs = [
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
-            Object(Matching, "rw/fn_80446A04.c", cflags=cflags_game),
+            # 18 of 19 functions match. fn_804472AC keeps flags and maxInterpKeyFrameSize in
+            # r26 and r27 instead of r27 and r31 around the free-list allocation: 7 words differ
+            # and the prologue calls _savegpr_26 instead of _savegpr_27, in each region.
+            Object(NonMatching, "rw/fn_80446A04.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80447598.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804485BC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80448CB0.c", cflags=cflags_game),
