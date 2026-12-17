@@ -1,12 +1,16 @@
 #ifndef GAME_BOSSCTRLUNIT_H
 #define GAME_BOSSCTRLUNIT_H
 
+#include "Game/CameraModeUser.h"
+#include "Game/PlayerBase.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class BossVarParam;
+struct RpClump;
+struct Unk801A35ACParameters;
 namespace PJSCamera {
 class ExternalCameraRequest;
 }
@@ -120,64 +124,104 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
     }
 
     /* The two floats and the vector are what HeavyDog0510CtrlUnit_FixLookCharCamera's override
-     * of fn_80291514 sets. Update reads the floats and passes the vector's address to
-     * 0x8029148C. Their meanings are unknown. The Egg Mecha override also copies the floats to
-     * the camera mode of field_0x28. */
+     * of fn_80291514 sets. When Update creates the camera request, it copies the two floats to
+     * the camera mode's parameters at 0x4C and 0x50 and the vector to the mode's offset. Their
+     * meanings are unknown. The Egg Mecha override also copies the floats to the camera mode of
+     * field_0x28. The constructor sets them to 50, 16 and the zero vector. */
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
-    /* 0x10 */ u8 field_0x10[0x18 - 0x10]; /* unknown */
+    /* Passed to the constructors of the two camera parameter blocks of the request (both 1 after
+     * construction; meanings unknown). */
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
     /* 0x18 */ Fn8040Vector3 field_0x18;
-    /* 0x24 */ u8 field_0x24[0x28 - 0x24]; /* unknown */
+    /* Set while BossVarParam::field_0x1A is zero; selects the parameters of the next request and
+     * is cleared by every other update (meaning unknown). */
+    /* 0x24 */ bool field_0x24;
     /* The camera request whose mode the override changes (see GetCameraRequest). */
     /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x28;
 };
 CHECK_SIZEOF(BossCtrlUnit_FixLookCharCamera, 0x40);
 
-/* BossCtrlUnit_StageObject: constructor at 0x80290920. It sets field_0x4 to 3, keeps arg3 at 0xC
- * and a copy of *position at 0x10, and builds a matrix from that position and the three angles at
- * rotation (behaviour inferred; the parameter names are inferred, and the meanings of arg4-arg6
- * are unknown). */
+/* BossCtrlUnit_StageObject: a stage object of a boss arena (behaviour inferred). The constructor
+ * sets field_0x4 to 3, keeps radius at 0xC and a copy of *position at 0x10, and creates up to two
+ * clumps from the resources with key 0x16 (model and secondModel; no second clump when
+ * secondModel is -1), placed at position with the three angles at rotation. When animation is
+ * not null, the first clump also gets that texture animation. The parameter names are inferred. */
 class BossCtrlUnit_StageObject : public BossCtrlUnit {
   public:
     BossCtrlUnit_StageObject(BossVarParam *param, const Fn8040Vector3 *position,
-                             const Fn8040Vector3 *rotation, float arg3, int arg4, int arg5,
-                             int arg6);
+                             const Fn8040Vector3 *rotation, float radius, int model,
+                             int secondModel, const char *animation);
     virtual ~BossCtrlUnit_StageObject();
+    /* Probes from the camera to the player and, when nothing is hit, from the player to the
+     * camera. When the first hit lies within field_0xC of field_0x10, the object is drawn at half
+     * alpha and its clumps that are in one of the first eight worlds move to world 9; otherwise
+     * at full alpha in their own worlds. Returns false. */
     virtual bool Update(float arg);
 
     /* 0x0C */ float field_0xC;
     /* 0x10 */ Fn8040Vector3 field_0x10;
-    /* 0x1C */ u8 field_0x1C[0x28 - 0x1C]; /* unknown */
+    /* 0x1C */ RpClump *m_clumps[2];
+    /* The draw parameters of both clumps (alpha). */
+    /* 0x24 */ Unk801A35ACParameters *m_parameters;
 };
 CHECK_SIZEOF(BossCtrlUnit_StageObject, 0x28);
 
-/* BossCtrlUnit_Shadow: constructor at 0x802904D8. It sets field_0x4 to 3 and keeps arg at 0xC; the
- * region from 0x10 is constructed by 0x8009368C and not mapped. */
+/* BossCtrlUnit_Shadow: drops a shadow below the boss (behaviour inferred from Update). The
+ * constructor sets field_0x4 to 3 and keeps arg at 0xC. */
 class BossCtrlUnit_Shadow : public BossCtrlUnit {
   public:
     BossCtrlUnit_Shadow(BossVarParam *param, float arg);
     virtual ~BossCtrlUnit_Shadow();
+    /* Shows the shadow while BossVarParam::field_0x1B is zero, places it at the first hit of a
+     * probe from the boss's position 1000 units straight down (keeping the last position when
+     * nothing is hit) and passes the record with field_0xC to fn_802DE99C. Returns false. */
     virtual bool Update(float arg);
 
+    /* The shadow size passed to fn_802DE99C (meaning inferred). */
     /* 0x0C */ float field_0xC;
-    /* 0x10 */ u8 field_0x10[0x38 - 0x10]; /* unknown */
+    /* 0x10 */ UnkPlayerRecord_800A2FC8 field_0x10;
 };
 CHECK_SIZEOF(BossCtrlUnit_Shadow, 0x38);
 
-/* BossCtrlUnit_PlayCameraMotion: constructors at 0x802922E0 and 0x802923C4. The first builds a
- * matrix from the vector at position and the three angles at rotation; the second takes them from
- * the character info of param. Both then pass arg1, arg4 and arg5 to 0x80291E0C (behaviour
- * inferred; the parameter names are inferred, and the meanings of arg1, arg4 and arg5 are
- * unknown). */
+/* BossCtrlUnit_PlayCameraMotion: plays a camera motion of the boss resources (behaviour
+ * inferred). The constructor at 0x802922E0 builds the motion's matrix from position and the three
+ * angles at rotation; the one at 0x802923C4 takes them from the character info of param. Both then
+ * call Init. The parameter names are inferred, and the meanings of arg4 and arg5 are unknown: Init
+ * receives them and does not read them. */
 class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
   public:
-    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int arg1, const Fn8040Vector3 *position,
+    /* position and rotation must not be null. The second constructor needs a live character
+     * info in param. */
+    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, const Fn8040Vector3 *position,
                                   const UnkRotation3 *rotation, float arg4, float arg5);
-    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int arg1, float arg4, float arg5);
+    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float arg4, float arg5);
+    /* Withdraws the camera request (fn_801CEAD4). */
     virtual ~BossCtrlUnit_PlayCameraMotion();
+    /* Advances the motion time by arg scaled to frames (fn_80011B7C); returns true when the motion
+     * reports its end while BossVarParam::field_0x1A is not zero. m_motion must not be null. */
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x54 - 0xC]; /* unknown */
+    /* Sets field_0x4 to 3, finds the camera motion motionId in the boss resources (key 0x16),
+     * starts at its start time, creates a CameraModeUser whose switch callback at 0xAC and update
+     * callback call OnSwitch and OnUpdate, and requests a camera with that mode (name inferred).
+     * Neither constructor initializes m_motion or m_time: when the resource has no data, both
+     * keep whatever the allocation held, and Update and ApplyMotion read them. The callbacks keep
+     * this, so the mode must not outlive the unit; the destructor only withdraws the request. */
+    void Init(int motionId, float arg4, float arg5);
+    /* Applies the motion at m_time, transformed by m_matrix, to the camera mode when there is a
+     * motion (fn_8000FBFC; name inferred). */
+    void ApplyMotion();
+    /* The camera mode's callbacks: both apply the motion (names inferred). */
+    void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
+
+    /* 0x0C */ float m_time;
+    /* 0x10 */ UnkCameraMotion_80012510 *m_motion;
+    /* 0x14 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
+    /* 0x1C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
+    /* 0x24 */ Fn8040Matrix34 m_matrix;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is

@@ -3802,6 +3802,7 @@ config.libs = [
             # shared_ptr<BossCharInfo>::operator->.
             Object(NonMatching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
