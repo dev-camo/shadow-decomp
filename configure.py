@@ -3787,14 +3787,11 @@ config.libs = [
             # (CharaColliBase, the TNumEdit classes, MotionSequenceModule and three
             # sp_counted_base_impl and checked_deleter names) and orders the rest differently.
             Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
-            # 40 of the 42 functions match. The Ottoto state's Enter and Update compute the home
-            # position's address after the call for fn_8040F268's other argument, where the
-            # original computes it before (see the comments there).
             # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
             # five states in class order, and automatic inlining at level one retains their weak
             # copies that the default settings expand. Revisit with the original inlining settings.
             Object(
-                NonMatching,
+                Matching,
                 "Game/EggPierrotAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
