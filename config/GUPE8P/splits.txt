@@ -4819,6 +4819,14 @@ Game/AirBoltModel.cpp:
 	.data       start:0x80557E20 end:0x80557E38
 	.sdata      start:0x805EC0B0 end:0x805EC0C0
 
+Game/BirdBase.cpp:
+	.text       start:0x802C977C end:0x802CC298
+	.rodata     start:0x80500418 end:0x80500550
+	.data       start:0x80557E38 end:0x80557F58
+	.sdata      start:0x805EC0C0 end:0x805EC0E0
+	.sbss       start:0x805F05E0 end:0x805F05F0
+	.sdata2     start:0x805F8DE0 end:0x805F8E00
+
 Game/AirBolt.cpp:
 	.text       start:0x802CC298 end:0x802CCC04
 	.ctors      start:0x804A9F88 end:0x804A9F8C

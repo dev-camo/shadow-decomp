@@ -46,7 +46,7 @@ namespace BirdBase {
 inline AirWing::AirWing(int type) : BirdBase(type, &lbl_8053B5E8) {}
 
 AirWing::~AirWing() {
-    fn_802CAD5C(this);
+    fn_802CAD5C();
     DeleteModel();
 }
 
@@ -68,7 +68,7 @@ void AirWing::fn_801B634C() {
     fn_801B6570(14.0f);
     fn_801B6504(14.0f);
     CreateModel();
-    fn_802CAD60(this);
+    fn_802CAD60();
     field_0x9C.Clear();
     field_0xEC = 0.0f;
 
