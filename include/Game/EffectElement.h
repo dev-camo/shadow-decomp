@@ -173,8 +173,10 @@ boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int arg0, const Fn804
  * second vector, an id and the address 0x24 bytes into lbl_8057D6A0; the EggLastMech boss passes
  * the same address through its character info's field_0x60. position is a reference (inferred):
  * EnemyVacuumBullet.cpp's OnHit at USA (GUPE8P) 0x8028CD6C passes the vector that
- * ThrowObject::GetPosition returns by value straight to the call, without a copy, and the callee
- * always reads it (only arg4 is tested for null). */
+ * ThrowObject::GetPosition returns by value straight to the call, without a copy. The address is
+ * forwarded to fn_8030536C, which reads position and vector only when the created effect locks
+ * and tests neither for null (only arg4 is tested), so callers must pass a valid position even
+ * when creation fails. */
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int arg0, const Fn8040Vector3 &position,
                                                            const Fn8040Vector3 *vector, int id,
                                                            const float *arg4);
