@@ -35,14 +35,17 @@ namespace {
 /* ControlAI (class name from RTTI, with Player::Control::ControlBase as its only base): the
  * control with id 2 and name "BossSonicAI", 0x30 bytes. The constructor registers the Move,
  * Attack, CounterAttack and Dodge desires (slots 0 to 3) in the work's desire manager. While
- * active (Update), unless updates are suspended through lbl_8057D6A0, it picks the work's target,
- * runs the desires and acts on the state they leave in the work's field_0x4.field_0x4: 1 turns
- * towards the target, 2 runs to the work's goal point, 3 jumps at the target player's own
- * target, 4 jumps without one and 5 dodges; the last three set the state back to 1. When the
- * character falls to y -100 or lower it requests the restart control (id 4).
+ * active (Update), unless updates are suspended through lbl_8057D6A0, it picks the work's target
+ * and, while both the target and the work's field_0x20 are live, runs the desires and acts on the
+ * state they leave in the work's field_0x4.field_0x4: 1 turns towards the target, 2 runs to the
+ * work's goal point, 3 jumps at the target player's own target, 4 jumps without one and 5 dodges.
+ * States 4 and 5 set the state back to 1; state 3 does so only when the target is a PlayerBase.
+ * In the same live case, when the character is at y -100 or lower it requests the restart control
+ * (id 4).
  *
- * Unchecked contract: m_npc and m_work are never null, and the work's field_0x2C (the parameter
- * table) is set. */
+ * Unchecked contract: m_npc and m_work are never null, the work's field_0x2C (the parameter
+ * table) is set, a target PlayerBase's object at 0x24C is live (state 3), and the character's
+ * controller at 0x224 is live (the restart request). */
 class ControlAI : public ControlBase {
   public:
     ControlAI(const boost::shared_ptr<Npc> &npc, const boost::shared_ptr<BossSonicWork> &work);
@@ -92,9 +95,9 @@ ControlAI::ControlAI(const boost::shared_ptr<Npc> &npc,
     field_0x1C = 0;
     m_jump = NULL;
 #ifndef SHADOW_MATCHING
-    /* The original leaves m_dodge uninitialised (USA (GUPE8P) 0x80295148-0x80295154 store only
-     * field_0x1C and m_jump), and fn_80339A6C only stores the dodge task when the slot is null.
-     * Portable builds clear it. */
+    //! @bug The original never initialises m_dodge.
+    /* USA (GUPE8P) 0x80295148-0x80295154 store only field_0x1C and m_jump, and fn_80339A6C only
+     * stores the dodge task when the slot is null. Portable builds clear it. */
     m_dodge = NULL;
 #endif
 }

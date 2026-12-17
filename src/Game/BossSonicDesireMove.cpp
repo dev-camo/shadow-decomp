@@ -106,7 +106,7 @@ Move::~Move() {}
  * field_0xC0, or 1 when that time is 0 or less. */
 void Move::Update(float dt) {
     fn_80338B04();
-    if (m_work->field_0x4.field_0x4 == 1) {
+    if (m_work->field_0x4.GetField0x4() == 1) {
         float fillTime = m_work->field_0x2C->field_0xC0;
         m_value += fillTime <= 0.0f ? 1.0f : dt / fillTime;
     }
