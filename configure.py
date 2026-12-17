@@ -3776,6 +3776,11 @@ config.libs = [
             Object(Matching, "Game/SetGenerator.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
+            # Move::Update (load order), Disk::Update (register rotation) and the DispAura and
+            # DispEye constructors (one r3/r4 swap each) keep small residuals; the other
+            # functions match up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0
+            # instead of preceding them.
+            Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order
             # (see the note on lbl_805F81E8 in the source).
             Object(NonMatching, "Game/BlackDoom.cpp", cflags=cflags_game_cpp),

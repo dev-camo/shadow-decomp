@@ -4398,6 +4398,15 @@ Game/BossRootTask.cpp:
 	.sbss       start:0x805F0848 end:0x805F0850
 	.sdata2     start:0x805F8780 end:0x805F8788
 
+Game/BlackDoomCtrlUnit.cpp:
+	.text       start:0x8027F5B4 end:0x802831BC
+	.ctors      start:0x804AA594 end:0x804AA598
+	.rodata     start:0x804F87D8 end:0x804F8988
+	.data       start:0x8054E598 end:0x8054E8D8
+	.bss        start:0x805848B0 end:0x805848E0
+	.sdata      start:0x805EB2C0 end:0x805EB338
+	.sdata2     start:0x805F87A8 end:0x805F8808
+
 Game/BlackDoom.cpp:
 	.text       start:0x802831BC end:0x80283DE4
 	.ctors      start:0x804AA598 end:0x804AA59C

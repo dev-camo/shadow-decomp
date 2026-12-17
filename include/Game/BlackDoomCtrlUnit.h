@@ -4,8 +4,11 @@
 #include "Game/AttackCallbackContainer.h"
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
+#include "Game/Target.h"
 #include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -18,7 +21,7 @@ class Unk80015A7C;
 
 /* The control units of the BLACK_DOOM boss (class names and bases from RTTI). Except where noted,
  * the constructors and destructors are defined in the boss's control-unit file, which starts at
- * 0x8027F248; the parameter types are inferred from the boss task, which passes its
+ * 0x8027F1B4; the parameter types are inferred from the boss task, which passes its
  * BlackDoomVarParam. */
 
 /* The base of the boss's units. The constructor (0x8027F56C) keeps param at 0x8. When it
@@ -33,12 +36,91 @@ class BlackDoomCtrlUnit : public virtual BossCtrlUnit {
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit, 0x1C);
 
+/* A boomerang thrown by an alter ego (behaviour from the bodies; member names inferred). It
+ * moves along m_velocity, turning its velocity at the ground, and creates an attacking probe at
+ * the player once the player is within m_radius; it ends after m_params.field_0x64. */
+class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallbackContainer {
+  public:
+    BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *param, const Fn8040Vector3 *position,
+                                const Fn8040Vector3 *velocity);
+    virtual ~BlackDoomCtrlUnit_Boomerang();
+    virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+
+    /* 0x10 */ float m_radius;
+    /* 0x14 */ u8 field_0x14[0x1C - 0x14]; /* unknown */
+    /* 0x1C */ float m_time;
+    /* 0x20 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* 0x28 */ Fn8040Vector3 m_velocity;
+    /* 0x34 */ Fn8040Vector3 m_position;
+    /* Update stores the position after each move here, the attack callback the hit position. */
+    /* 0x40 */ Fn8040Vector3 field_0x40;
+    /* 0x4C */ u8 field_0x4C[0x58 - 0x4C]; /* unknown */
+    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+};
+CHECK_SIZEOF(BlackDoomCtrlUnit_Boomerang, 0x70);
+
+/* A meteor sent by an alter ego (behaviour from the bodies; member names inferred). It moves
+ * along m_velocity with an attacking probe and a lock-on target at its position until it hits the
+ * ground, is hit or hits, or leaves a radius of 1500 around the origin. */
+class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallbackContainer {
+  public:
+    BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param, const Fn8040Vector3 *position,
+                             const Fn8040Vector3 *velocity);
+    virtual ~BlackDoomCtrlUnit_Meteor();
+    virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+
+    /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
+    /* Set by either attack callback; the next update ends the unit. */
+    /* 0x14 */ u8 m_hit;
+    /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* 0x20 */ Fn8040Vector3 m_velocity;
+    /* 0x2C */ Fn8040Vector3 m_position;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x40 */ boost::shared_ptr<Target> m_target;
+};
+CHECK_SIZEOF(BlackDoomCtrlUnit_Meteor, 0x58);
+
+/* A disk thrown by an alter ego (behaviour from the bodies; member names inferred). It flies
+ * along its velocity, stops falling at 40 below the variables' field_0xF0.y, and creates an
+ * attacking probe at the player once the player, in the disk's local space, is within its radius
+ * and less than 10 from the plane x = 0 (an absolute local x test). */
+class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackContainer {
+  public:
+    BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Fn8040Vector3 *position,
+                           Fn8040Vector3 *velocity);
+    virtual ~BlackDoomCtrlUnit_Disk();
+    virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Rebuilds m_matrix and m_effectMatrix from the position, the effect offset and the heading
+     * of the velocity. */
+    void fn_80280B68();
+
+    /* 0x10 */ float m_radius;
+    /* Set once the disk has hit the ground; m_travel then counts the distance since. */
+    /* 0x14 */ u8 m_landed;
+    /* 0x18 */ float m_travel;
+    /* 0x1C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* 0x24 */ Fn8040Vector3 m_velocity;
+    /* 0x30 */ Fn8040Vector3 m_position;
+    /* 0x3C */ Fn8040Matrix34 m_matrix;
+    /* 0x6C */ Fn8040Matrix34 m_effectMatrix;
+    /* 0x9C */ Fn8040Vector3 m_previousPosition;
+    /* 0xA8 */ Fn8040Vector3 m_effectOffset;
+    /* 0xB4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+};
+CHECK_SIZEOF(BlackDoomCtrlUnit_Disk, 0xCC);
+
 /* Constructor at 0x802822F8. */
 class BlackDoomCtrlUnit_AttackCallback : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
     BlackDoomCtrlUnit_AttackCallback(BlackDoomVarParam *param);
     virtual ~BlackDoomCtrlUnit_AttackCallback();
     virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_AttackCallback, 0x20);
 
@@ -65,8 +147,12 @@ class BlackDoomCtrlUnit_FixLookCharCamera : public BlackDoomCtrlUnit,
                                             public BossCtrlUnit_FixLookCharCamera {
   public:
     BlackDoomCtrlUnit_FixLookCharCamera(BlackDoomVarParam *param);
-    virtual ~BlackDoomCtrlUnit_FixLookCharCamera();
-    virtual bool Update(float arg);
+    /* Inline: the kept copies follow the file's other code (0x80282A50 and 0x80282A2C). */
+    virtual ~BlackDoomCtrlUnit_FixLookCharCamera() {}
+    virtual bool Update(float arg) {
+        return BossCtrlUnit_FixLookCharCamera::Update(arg);
+    }
+    virtual bool fn_80291514();
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_FixLookCharCamera, 0x4C);
 
@@ -76,8 +162,13 @@ class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
   public:
     BlackDoomCtrlUnit_CheckMotionAttribute(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param), BossCtrlUnit_CheckMotionAttribute(param) {}
-    virtual ~BlackDoomCtrlUnit_CheckMotionAttribute();
-    virtual bool Update(float arg);
+    /* Inline: the kept copies follow the file's other code (0x80282984 and 0x80282960). */
+    virtual ~BlackDoomCtrlUnit_CheckMotionAttribute() {}
+    virtual bool Update(float arg) {
+        return BossCtrlUnit_CheckMotionAttribute::Update(arg);
+    }
+    /* Plays sound 0x803B at the boss for event 0x5001 with payload 0x3B, and keeps the payload
+     * of event 0x5000 in BlackDoomVarParam::field_0x284. */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_CheckMotionAttribute, 0x24);
@@ -92,8 +183,8 @@ class BlackDoomCtrlUnit_DispAura : public BlackDoomCtrlUnit {
     virtual bool Update(float arg);
 
     /* 0x0C */ RpClump *m_clump;
-    /* 0x10 */ Unk80015A7C *field_0x10;
-    /* 0x14 */ Unk801A35ACParameters *field_0x14;
+    /* 0x10 */ Unk80015A7C *m_motion;
+    /* 0x14 */ Unk801A35ACParameters *m_parameters;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispAura, 0x28);
 
@@ -108,7 +199,7 @@ class BlackDoomCtrlUnit_DispEye : public BlackDoomCtrlUnit {
 
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ RwFrame *m_frame;
-    /* 0x14 */ Unk801A35ACParameters *field_0x14;
+    /* 0x14 */ Unk801A35ACParameters *m_parameters;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispEye, 0x28);
 
