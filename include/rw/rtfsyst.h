@@ -147,7 +147,7 @@ typedef struct RtFSManager {
 CHECK_SIZEOF(RtFSManager, 0x18);
 
 extern RtFSManager lbl_805E2A40;
-extern RtFileSystem *lbl_805F1548; /* the default file system */
+extern RtFileSystem *g_rtDefaultFileSystem; /* the default file system (name inferred) */
 
 /* the file system manager (inferred) */
 RwBool fn_80479A50(RwInt32 maxNbFS);           /* opens */

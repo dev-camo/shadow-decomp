@@ -15,13 +15,13 @@
 #define SEEK_END 2
 
 RtFSManager lbl_805E2A40;
-RtFileSystem *lbl_805F1548;
+RtFileSystem *g_rtDefaultFileSystem;
 
 RwBool fn_80479A50(RwInt32 maxNbFS) {
     lbl_805E2A40.nbFS = 0;
     lbl_805E2A40.maxNbFS = maxNbFS;
     lbl_805E2A40.errorCallBack = NULL;
-    lbl_805F1548 = NULL;
+    g_rtDefaultFileSystem = NULL;
     lbl_805E2A40.fileSystems = NULL;
     lbl_805E2A40.isInit = TRUE;
     return TRUE;
@@ -189,8 +189,8 @@ RtFileSystem *fn_8047A044(const RwChar *path) {
                 }
             }
         }
-        if (lbl_805F1548 != NULL) {
-            return lbl_805F1548;
+        if (g_rtDefaultFileSystem != NULL) {
+            return g_rtDefaultFileSystem;
         }
     }
     RTFSMERROR(RTFSM_ERROR_FSNOTFOUND);
@@ -198,11 +198,11 @@ RtFileSystem *fn_8047A044(const RwChar *path) {
 }
 
 void fn_8047A168(RtFileSystem *fileSystem) {
-    lbl_805F1548 = fileSystem;
+    g_rtDefaultFileSystem = fileSystem;
 }
 
 RtFileSystem *fn_8047A170(void) {
-    return lbl_805F1548;
+    return g_rtDefaultFileSystem;
 }
 
 /* Opens a file with a standard access mode string */
@@ -318,7 +318,13 @@ RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr) {
         }
         if (buffer[i] == '\r') {
             if (i < numRead - 1 && buffer[i + 1] == '\n') {
+                //! @bug Removing CR shifts the tail left by one byte. If anything follows LF,
+                //! the ranges overlap. Portable builds use memmove for the same shift.
+#ifdef SHADOW_MATCHING
                 memcpy(&buffer[i], &buffer[i + 1], numRead - i - 1);
+#else
+                memmove(&buffer[i], &buffer[i + 1], numRead - i - 1);
+#endif
                 numRead--;
             } else {
                 i++;

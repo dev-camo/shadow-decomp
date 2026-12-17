@@ -8055,6 +8055,12 @@ rw/fn_80479040.c:
 rw/fn_80479598.c:
 	.text       start:0x8047A5E8 end:0x8047AAA0
 
+rw/fn_80479A50.c:
+	.text       start:0x8047AAA0 end:0x8047B818
+	.bss        start:0x805E3B00 end:0x805E3B18
+	.sdata      start:0x805EEF28 end:0x805EEF40
+	.sbss       start:0x805F25F0 end:0x805F25F8
+
 rw/fn_8047CCF8.c:
 	.text       start:0x8047DD48 end:0x8047EB60
 	.data       start:0x8056EFA0 end:0x8056F010
