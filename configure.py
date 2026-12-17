@@ -1054,6 +1054,13 @@ config.libs = [
                 extra_cflags=["-inline auto"],
             ),
             Object(Matching, "Game/TBGReadManager.cpp", cflags=cflags_game_cpp),
+            # In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), the original's
+            # UnkObject_80359424::DeleteFinished has a second, redundant branch on the slot's
+            # used word right after the first (0x803594B0 and 0x803594B4 in USA); the compiled
+            # loop has one, so the function is one instruction shorter. No natural form of the
+            # condition found gives the second branch. The other nine functions have identical
+            # instruction words. Normal builds link the original object.
+            Object(NonMatching, "Game/Thread.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800459CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80045AD0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkHandleTable_80045E58.cpp", cflags=cflags_game_cpp),

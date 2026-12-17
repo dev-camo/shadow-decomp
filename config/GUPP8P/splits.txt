@@ -5893,6 +5893,12 @@ Game/EggLastMechFeverRing.cpp:
 	.sbss       start:0x805F1F00 end:0x805F1F10
 	.sdata2     start:0x805FB600 end:0x805FB650
 
+Game/Thread.cpp:
+	.text       start:0x8035A01C end:0x8035A440
+	.rodata     start:0x80513E18 end:0x80513E38
+	.data       start:0x805608C8 end:0x805608E0
+	.sdata      start:0x805EEB88 end:0x805EEB90
+
 Game/StageSequenceMovieTest.cpp:
 	.text       start:0x80331258 end:0x80332208
 	.rodata     start:0x80510380 end:0x805105F0
