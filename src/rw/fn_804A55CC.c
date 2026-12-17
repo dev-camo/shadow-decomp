@@ -133,10 +133,11 @@ typedef struct MTGameCubeMaterialData {
 } MTGameCubeMaterialData;
 CHECK_SIZEOF(MTGameCubeMaterialData, 0xC);
 
-RwInt32 lbl_805F16C8; /* engine plugin offset */
+RwInt32 g_mtGameCubePluginOffset; /* engine plugin offset (name inferred) */
 
 /* the engine plugin's globals (name inferred) */
-#define MTGAMECUBEGLOBALS() RWPLUGINOFFSET(MTGameCubeGlobals, lbl_805F15B4, lbl_805F16C8)
+#define MTGAMECUBEGLOBALS()                                                                        \
+    RWPLUGINOFFSET(MTGameCubeGlobals, lbl_805F15B4, g_mtGameCubePluginOffset)
 
 /* The bytes of a GameCube effect's data in a stream (name inferred) */
 static inline RwUInt32 MTEffectGameCubeStreamSize(const MTEffectGameCube *data) {
@@ -801,9 +802,9 @@ void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAto
 }
 
 RwBool fn_804A6C30(void) {
-    lbl_805F16C8 =
+    g_mtGameCubePluginOffset =
         fn_80485D78(sizeof(MTGameCubeGlobals), rpID_GCNMATPLUGIN, fn_804A6128, fn_804A616C);
-    return lbl_805F16C8 >= 0;
+    return g_mtGameCubePluginOffset >= 0;
 }
 
 RwBool fn_804A6C74(void) {

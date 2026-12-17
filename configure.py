@@ -614,10 +614,6 @@ config.libs = [
                 # functions are identical. The compiled .sdata2 is writable (WA) where the
                 # original's is allocatable only (A).
                 Object(NonMatching, "rw/fn_80474BEC.c", cflags=cflags_game),
-                # Matching workaround: -inline noauto; at the default setting .text is 0x1738 bytes,
-                # with the flag 0x1710 like the original's. Revisit when the unit's real inline
-                # settings are found.
-                Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
                 # 50 of the original's 52 functions match and are in the original's order. The
                 # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
                 # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
@@ -1563,6 +1559,13 @@ config.libs = [
             # unit's real inline settings, or a source shape that keeps the call at the default
             # limit, are found.
             Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game_guarded, "-pragma \"inline_max_size(400)\""]),
+            # 12 of 14 functions match. fn_804A62E4 differs in 112 words in register allocation
+            # and the load order for GX stage arguments. In fn_804A6A08 the texture and stage
+            # loops use different registers for the index and array cursor (21 words).
+            # Matching workaround: -inline noauto; at the default setting .text is 0x1738 bytes,
+            # with the flag 0x1710 like the original's. Revisit when the unit's real inline
+            # settings are found.
+            Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
             # Five of six functions match. fn_804A6F8C is 0x119C bytes instead of 0x1194:
             # two extra register copies in the GQR setup, different table load order and
             # register allocation through the display list loops.
