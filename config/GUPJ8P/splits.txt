@@ -7741,6 +7741,14 @@ Game/fn_8040E310.c:
 Game/fn_8040E38C.c:
 	.text       start:0x8040E9CC end:0x8040E9E0
 
+Game/fn_8040E970.cpp:
+	extab       start:0x80005ABC end:0x80005AD4
+	extabindex  start:0x800079D0 end:0x800079F4
+	.text       start:0x8040EFB0 end:0x8040F0D0
+	.ctors      start:0x804AA69C end:0x804AA6A0
+	.rodata     start:0x8051AB88 end:0x8051AB90
+	.bss        start:0x805E0DD0 end:0x805E0DE8
+
 Game/fn_8040EA90.cpp:
 	extab       start:0x80005AD4 end:0x80005B24
 	extabindex  start:0x800079F4 end:0x80007A6C

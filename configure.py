@@ -3935,6 +3935,15 @@ config.libs = [
             # CRI middleware functions (MWSFD); the original source file names are not yet
             # established.
             Object(Matching, "Game/fn_8040E048.c"),
+            # Matching workaround: -sdata 0 keeps the two-angle zero vector in .bss and
+            # -sdata2 0 keeps both literals in .rodata. The defaults use .sbss and .sdata2
+            # and shorten the code by 48 bytes. Revisit when the original file flags are known.
+            Object(
+                Matching,
+                "Game/fn_8040E970.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on", "-sdata 0", "-sdata2 0"],
+            ),
             # SonicUSA::System::Random. Matching workaround: -sdata 0 and -sdata2 0; the target
             # keeps its doubles in .rodata and its RTTI record and twist table in .data. Revisit
             # when the original unit's flags are known.
