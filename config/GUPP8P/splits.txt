@@ -7927,6 +7927,10 @@ rw/fn_804447B0.c:
 	.text       start:0x80445800 end:0x80445908
 	.sdata      start:0x805EEE18 end:0x805EEE20
 
+rw/fn_80445CF4.c:
+	.text       start:0x80446D44 end:0x80447A54
+	.sdata2     start:0x805FC060 end:0x805FC0C8
+
 rw/fn_80446A04.c:
 	.text       start:0x80447A54 end:0x804485E8
 	.bss        start:0x805E25D0 end:0x805E25F8
