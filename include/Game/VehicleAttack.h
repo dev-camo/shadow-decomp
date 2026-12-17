@@ -1,7 +1,7 @@
 #ifndef GAME_VEHICLEATTACK_H
 #define GAME_VEHICLEATTACK_H
 
-#include "Game/CharaColliAttack.h"
+#include "Game/AttackCallback.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
