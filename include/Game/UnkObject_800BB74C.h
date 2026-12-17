@@ -158,7 +158,9 @@ struct UnkRecord_801E51E4 {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ u8 field_0xC;
+    /* bool inferred: UnkObject_8035A408::fn_80359BC8 passes it to fn_80305AF0's bool parameter
+     * without normalising it (USA 0x80359C04). */
+    /* 0x0C */ bool field_0xC;
     /* 0x0D */ u8 field_0xD[0x10 - 0xD];
     /* Updated from lbl_8057D6A0.field_0x88.field_0x4 on stage goal (offset 0x28 of
      * UnkObject_800BB74C). */

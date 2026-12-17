@@ -7,7 +7,9 @@
 /* The rumble option at 0x7C of lbl_8057D6A0 (placeholder name after its initializer; the original
  * type is unknown). */
 struct UnkRumbleOption_80305AD8 {
-    /* 0x0 */ u8 enabled;
+    /* bool inferred: UnkObject_800BB74C::fn_801E51E4 and the options screen copy it to the bool
+     * UnkRecord_801E51E4::field_0xC without normalising it. */
+    /* 0x0 */ bool enabled;
     /* AdvReal::MemoryCheck::Phase sets it to 1 when fn_802E4784 returns true at the end of its
      * check, otherwise to 0 (meaning unknown). */
     /* 0x1 */ u8 field_0x1;
