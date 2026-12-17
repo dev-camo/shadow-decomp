@@ -286,7 +286,7 @@ cflags_game_cpp = [
 
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
-# Mecha canopy, Eggman, iron ball, shock wave, save-cycle check and save-cycle load units use
+# Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load and save units use
 # defined alternatives in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
@@ -3883,6 +3883,7 @@ config.libs = [
             Object(Matching, "Game/SaveCycleCheckModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),

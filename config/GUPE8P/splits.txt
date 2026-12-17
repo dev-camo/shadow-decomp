@@ -5970,6 +5970,12 @@ Game/SaveCycleLoad.cpp:
 	.sdata      start:0x805EDB00 end:0x805EDB10
 	.sdata2     start:0x805FA5F0 end:0x805FA5F8
 
+Game/SaveCycleSave.cpp:
+	.text       start:0x8035AE64 end:0x8035BA0C
+	.rodata     start:0x80512DB8 end:0x80512E38
+	.data       start:0x8055F9A8 end:0x8055FA88
+	.sdata      start:0x805EDB10 end:0x805EDB20
+
 Game/CSD/csdAccess.cpp:
 	.text       start:0x8035BA28 end:0x8035C5CC
 	.ctors      start:0x804AA040 end:0x804AA044
