@@ -51,7 +51,6 @@ struct UnkEnemyResourceEntry_8019A890 {
 };
 CHECK_SIZEOF(UnkEnemyResourceEntry_8019A890, 0x10);
 
-extern const u32 g_unk_805F56D0[2];
 const u32 g_unk_805F56D0[2] = {0x202, 0};
 
 static const char *s_enemyNames[16] = {

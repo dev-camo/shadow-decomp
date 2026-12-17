@@ -61,6 +61,9 @@ class Unk802CD448 {
     /* Passes motionId, 0 and blendFrames to fn_801A4898 of the object's Unk801A4430 (behaviour
      * from its body). */
     void fn_802CD68C(unsigned short motionId, float blendFrames);
+    /* Returns the float at 0x34 of the object that fn_802CD448 returns (behaviour from its body).
+     * EggPierrot's ball passes it to its own model's fn_801A39E0 each update. */
+    float fn_802CD614();
     void fn_802CD638(float arg0);
     /* Passes matrix to fn_801A4604 of the model's Unk801A4430 (behaviour from its body; the
      * reference is fn_801A4604's parameter type). */

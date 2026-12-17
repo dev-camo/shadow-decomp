@@ -627,23 +627,6 @@ void ThrowBombImpl::Sweep(float dt) {
     }
 }
 
-/* Matching workaround: Fn8040Vector4 has no operators in the recovered headers; these three stand
- * in for the original's. The two products have out-of-line copies in this unit (USA (GUPE8P)
- * 0x8020B9F4 and 0x8020B9C8); the sum is inlined into UpdateFlying as a call of fn_8040CAB4 with
- * the orientation as its destination. Revisit when the original's vector header is recovered. */
-inline Fn8040Vector4 operator*(const Fn8040Vector4 &left, const Fn8040Vector4 &right) {
-    return fn_8040CA10(&left, &right);
-}
-
-inline Fn8040Vector4 operator*(const Fn8040Vector4 &vector, float scale) {
-    return fn_8040C924(&vector, scale);
-}
-
-inline Fn8040Vector4 &operator+=(Fn8040Vector4 &left, const Fn8040Vector4 &right) {
-    fn_8040CAB4(&left, &right);
-    return left;
-}
-
 /* Residual (stack slots only): the four vectors after fn_8040CE38 take other stack slots than in
  * the original (USA (GUPE8P) 0x8020B868 keeps the rotation at r1+0x54 and the orientation at
  * r1+0x44). The original layout comes out when fn_804102F4 returns its vector by value instead of

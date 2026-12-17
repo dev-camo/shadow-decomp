@@ -4,9 +4,11 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/MotionSequenceModule.h"
+#include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
 class Enemy;
+class EnemyTarget;
 
 /* The object at EnemyStatusCommon 0x08 (placeholder type name after its constructor, 0x801AA430,
  * USA, which clears the word at 0x0 and constructs a shared pointer at 0x4 and a member at 0xC).
@@ -225,9 +227,9 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
 
     /* 0x08 */ Unk801AA430 field_0x8;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
-    // A shared owner whose pointee is not recovered: the constructor clears both words
-    // (0x8018F39C, USA).
-    /* 0x64 */ unsigned char field_0x64[0x8];
+    // The enemy's Target objects (name inferred): fn_801A9138 (USA (GUPE8P)) stores
+    // EnemyTarget::Create's result here.
+    /* 0x64 */ boost::shared_ptr<EnemyTarget> m_targets;
     /* 0x6C */ unsigned char field_0x6C; /* the constructor stores 0 */
     /* 0x6D */ unsigned char field_0x6D; /* the constructor stores 1 */
     /* 0x70 */ int field_0x70;           /* the constructor stores -1 */
