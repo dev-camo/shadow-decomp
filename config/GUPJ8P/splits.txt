@@ -6891,6 +6891,11 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c
 	.text       start:0x803B154C end:0x803B15EC
 	.sdata2     start:0x805FB258 end:0x805FB290
 
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan.c:
+	.text       start:0x803B15EC end:0x803B1800
+	.rodata     start:0x80514AF8 end:0x80514B60
+	.sdata2     start:0x805FB290 end:0x805FB2C8
+
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan.c:
 	.text       start:0x803B1800 end:0x803B1A18
 	.rodata     start:0x80514B60 end:0x80514BF8
