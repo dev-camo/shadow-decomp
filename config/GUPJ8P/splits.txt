@@ -4436,6 +4436,15 @@ Game/fn_8029A228.cpp:
 	.text       start:0x8029A628 end:0x8029C60C
 	.data       start:0x80552FC0 end:0x80553058
 
+Game/EggShadowAndroid.cpp:
+	.text       start:0x8029C60C end:0x8029DFC4
+	.ctors      start:0x804AA5AC end:0x804AA5B0
+	.rodata     start:0x804FC058 end:0x804FC4C8
+	.data       start:0x80553058 end:0x80553FD0
+	.sdata      start:0x805EBB98 end:0x805EBCB8
+	.sbss       start:0x805F09A0 end:0x805F09B0
+	.sdata2     start:0x805F8C50 end:0x805F8CD8
+
 Game/EggShadowAndroidAI.cpp:
 	.text       start:0x8029DFC4 end:0x8029F8E8
 	.rodata     start:0x804FC4C8 end:0x804FC7F8

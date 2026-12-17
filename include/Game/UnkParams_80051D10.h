@@ -163,6 +163,8 @@ extern UnkFactory_8051DDC8 lbl_8054DB70;
 /* The Weapon::AirBolt::AirBolt shots go through lbl_8051DD8C, the ArkCannon gadget's shots
  * through lbl_8051DDC8, and the EggLastMech boss's through lbl_8051DDDC. */
 extern const UnkFactory_8051DDC8 lbl_8051DD8C;
+/* EggShadowAndroid's shots (USA (GUPE8P) 0x8029CC48). */
+extern const UnkFactory_8051DDC8 lbl_8051DDA0;
 extern const UnkFactory_8051DDC8 lbl_8051DDC8;
 extern const UnkFactory_8051DDC8 lbl_8051DDDC;
 

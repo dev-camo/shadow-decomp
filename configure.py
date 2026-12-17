@@ -1273,6 +1273,25 @@ config.libs = [
             # bytes).
             Object(NonMatching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8029A228.cpp", cflags=cflags_guarded),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x8029C1F4-0x8029DBAC
+            # (86 functions: the gadget hooks, the gadget task, the enemy, its belt task, the static
+            # initialiser and 34 adjustment thunks) with its .ctors, .rodata, .data, .sdata, .sbss
+            # and .sdata2. Normal builds link the original object. Compared with it symbol by
+            # symbol in USA, Japan (GUPJ8P) and PAL (GUPP8P), setting aside what only this build
+            # defines (weak copies of the enemy headers' inline members and of boost's smart
+            # pointer and count members; local shared_ptr constructors from weak_ptr; the weak
+            # vtables and type records of std::exception, std::bad_alloc, boost::bad_weak_ptr and
+            # boost's counted bases; the type records of CharInfo, Player::PlayerBase and
+            # Player::PlayerObject; the singletons' and shared AI states' statics; and the strings,
+            # literals and destructor records only those copies use), 84 of the 86 functions have
+            # identical instructions and relocation targets, and every data object has the
+            # original's bytes and relocation targets (the gaps between them are zero padding).
+            # EggShadowAndroidTask's destructor (0x8029C350) has EnemyTemplate<EggShadowAndroid,
+            # EggShadowAndroidAI>'s destructor expanded (61 words against 36), as in EggPawn and
+            # BkNinja; the original calls it. fn_801919C0 (0x8029D378) differs in 8 words, all
+            # register fields: the original keeps this in r31, the resource manager in r30 and the
+            # pack id in r29, where this build uses r29, r31 and r30.
+            Object(NonMatching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
             # link the original object. Compared with it, setting aside the 107 definitions only
