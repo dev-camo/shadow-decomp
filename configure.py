@@ -619,7 +619,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047832C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8047B720.c", cflags=cflags_game),
                 # USA raw differing words: fn_8048A178 16 (eight first-block instructions in
                 # another order: lis, the y shift, a store, two lfd, the compare, fsubs and fmuls;
                 # registers and operands identical), fn_8048A790 40 (non-volatile register
@@ -1436,6 +1435,10 @@ config.libs = [
             # r7 because the buffer argument move is scheduled before maxLen - 1, and buffer and
             # file take r31 and r29 where the original has r29 and r31.
             Object(NonMatching, "rw/fn_80479A50.c", cflags=cflags_game_guarded),
+            # fn_8047BDD0 matches. In all three regions fn_8047B720 differs in 69 of 428 words
+            # (14 in the initial offset and sign test schedule, 18 integer register choices
+            # in the axis tests and 37 floating-point register choices in the edge tests).
+            Object(NonMatching, "rw/fn_8047B720.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047CCF8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DB10.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DC90.c", cflags=cflags_game),
