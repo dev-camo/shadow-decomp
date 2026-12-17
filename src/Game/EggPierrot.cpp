@@ -105,7 +105,8 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80550810 = {
-    "EGG_PIERROT", fn_80289818, fn_802897E8, EggPierrotTask::Create, 0, 0, 0x78, 2, 0, 5, s_paramInfo,
+    "EGG_PIERROT", fn_80289818, fn_802897E8, EggPierrotTask::Create, 0, 0, 0x78, 2, 0, 5,
+    s_paramInfo,
 };
 
 BakudanManager::BakudanManager(EggPierrot *owner) : m_owner(owner) {
@@ -154,11 +155,11 @@ void BakudanManager::fn_8028C5D8() {
                     }
                     Fn8040Vector3 velocity(0.0f, distance, -distance);
                     float yaw = fn_8017C684(m_owner)->y;
-                    velocity = fn_8040D0AC(velocity,
-                                           yaw + DegreesToRadians(fn_8040EC80(-10.0f, 10.0f)));
-                    velocity = fn_8040D118(velocity,
-                                           DegreesToRadians(fn_8040EC80(-5.0f, 5.0f)));
-                    UnkParams_80145B58 params(start, velocity, m_owner->m_setData.bakudanTime, false);
+                    velocity =
+                        fn_8040D0AC(velocity, yaw + DegreesToRadians(fn_8040EC80(-10.0f, 10.0f)));
+                    velocity = fn_8040D118(velocity, DegreesToRadians(fn_8040EC80(-5.0f, 5.0f)));
+                    UnkParams_80145B58 params(start, velocity, m_owner->m_setData.bakudanTime,
+                                              false);
                     bomb->fn_8020BFBC(&params);
                     m_bombs[2].reset();
                     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037, &start, 0,
@@ -261,8 +262,8 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     fn_8040E970(&field_0x4);
 
     field_0x18 = fn_800C7EA8(WorldSingleton::Instance(), *fn_8017C690(m_owner), field_0x2C,
-                             g_unk_805F56D0[0], 4, 0, boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)),
-                             lbl_805E07A0);
+                             g_unk_805F56D0[0], 4, 0,
+                             boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), lbl_805E07A0);
     if (field_0x18) {
         boost::weak_ptr<CharaColliAttack> attackRef =
             fn_800C4374(WorldSingleton::Instance(), field_0x18);
@@ -270,7 +271,8 @@ PierrotBall::PierrotBall(EggPierrot *owner)
             attack->fn_80054DD0(1, 1.0f, 1,
                                 AttackCallback(boost::bind(&PierrotBall::fn_8028AF94, this, _1)),
                                 AttackCallback(boost::bind(&PierrotBall::fn_8028C00C, this, _1)));
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&PierrotBall::fn_8028AF14, this, _1)));
+            attack->fn_80096B64(1,
+                                AttackCallback(boost::bind(&PierrotBall::fn_8028AF14, this, _1)));
         }
     }
     m_model.fn_801A3CA4(m_owner->Enemy::field_0x24, 2, 0);
@@ -602,7 +604,8 @@ void EggPierrot::fn_8019B3A8(float dt) {
 
 void EggPierrot::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    if (event.field_0x0 == 0x5000 && static_cast<const int *>(event.field_0x4)[0] == 2 && field_0x2A5) {
+    if (event.field_0x0 == 0x5000 && static_cast<const int *>(event.field_0x4)[0] == 2 &&
+        field_0x2A5) {
         m_bakudan->SetState(2);
     }
 }
