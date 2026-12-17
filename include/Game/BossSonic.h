@@ -28,13 +28,13 @@ class SubControlJump;
 } // namespace BossSonic
 
 /* The 0x18-byte object that BossSonicTarget's constructor creates (placeholder name after its
- * constructor at USA (GUPE8P) 0x80295DA8, which sets up a shared_ptr<Npc> at 0x4 and a
- * weak_ptr<Target> at 0xC; it has no vtable). Its layout is not recovered here. */
+ * constructor at USA (GUPE8P) 0x80295DA8). Defined in Game/fn_80295834.cpp with
+ * BossSonicTarget. */
 struct UnkObject_80295DA8;
 
 /* Player::Npc::BossSonicTarget (class name from RTTI): the target object of Boss Sonic, 0x1C
- * bytes. Its vtable (USA 0x8055276C) overrides UnkSlot1 and UnkSlot8 (0x8029585C and 0x80295834);
- * their bodies are in another file. */
+ * bytes. Its vtable (USA 0x8055276C) overrides UnkSlot1 and UnkSlot8 (0x8029585C and
+ * 0x80295834). Defined in Game/fn_80295834.cpp. */
 class BossSonicTarget : public PlayerTargetBase {
   public:
     /* The allocation of the object at 0x18 must succeed: the constructor passes it straight to

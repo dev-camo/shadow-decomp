@@ -45,12 +45,23 @@ struct UnkBossSonicWorkState_8033A8DC {
      * End (USA 0x8033770C and 0x803376B8) and SubControlDodge's constructor and destructor
      * (0x80339D4C and 0x80339BE0) call shared_ptr<BossSonicWork>::operator-> out of line (USA
      * 0x80294AD0) where they store 1 and 0 here. Going through this one-statement inline keeps
-     * that call; a direct store m_work->field_0x4.field_0x0 inlines the operator. fn_802949EC and
-     * fn_80294E40 (still assembly, after Game/BossSonic.cpp) store 1 to field_0x4 through the same
-     * out-of-line call (stores at USA 0x80294A7C, 0x80294FAC, 0x80294FD8 and 0x80294FF8). Revisit
+     * that call; a direct store m_work->field_0x4.field_0x0 inlines the operator. The AI control
+     * (Game/BossSonicControlAI.cpp) stores to field_0x4 through the same out-of-line call
+     * with SetField0x4 (stores at USA 0x80294A7C, 0x80294FAC, 0x80294FD8 and 0x80294FF8). Revisit
      * if another BossSonicWork user shows the real accessor. */
     void SetField0x0(bool value) {
         field_0x0 = value;
+    }
+    /* Read and write field_0x4, the state that Boss Sonic's AI control dispatches on (names
+     * inferred). Matching workaround: like SetField0x0, these keep the out-of-line
+     * shared_ptr<BossSonicWork>::operator-> call that the AI control's Update makes before each
+     * access (USA (GUPE8P) 0x80294EDC, 0x80294FA4, 0x80294FD0 and 0x80294FF0) and that its
+     * goal-point step fn_802949EC makes (0x80294A74). Revisit with SetField0x0. */
+    s32 GetField0x4() const {
+        return field_0x4;
+    }
+    void SetField0x4(s32 value) {
+        field_0x4 = value;
     }
     /* Stores value in field_0x8 unless field_0x0 is set (USA 0x8033A8DC; behaviour from its body;
      * the void return and the s32 parameter are inferred). The CounterAttack desire's OnSelect
@@ -61,7 +72,7 @@ struct UnkBossSonicWorkState_8033A8DC {
      * return follows the caller's byte test at 0x80294EBC). */
     bool fn_8033A8CC();
     /* Copies field_0x8 to field_0x4 and clears field_0x8 (USA 0x8033A8B8; behaviour from its
-     * body; the void return is inferred). fn_80294E40 (still assembly, after Game/BossSonic.cpp)
+     * body; the void return is inferred). The AI control's Update (Game/BossSonicControlAI.cpp)
      * calls it at 0x80294ECC when fn_8033A8CC returns true (0x80294EB8). */
     void fn_8033A8B8();
 
@@ -86,7 +97,7 @@ struct BossSonicWork {
 
     /* Sets m_target to the listed character nearest to Boss Sonic (USA 0x8033A5D4; behaviour from
      * its body; the void return is inferred). Defined in Game/BossSonicWork.cpp with the
-     * constructor and destructor. fn_80294E40 (still assembly, after Game/BossSonic.cpp) calls it
+     * constructor and destructor. The AI control's Update (Game/BossSonicControlAI.cpp) calls it
      * at 0x80294E78 unless the byte at 0xC8 of lbl_8057D6A0 is set, then tests whether m_target
      * has expired. */
     void fn_8033A5D4();

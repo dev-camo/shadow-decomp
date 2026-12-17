@@ -4447,6 +4447,28 @@ Game/BossSonic.cpp:
 	.sbss       start:0x805F0348 end:0x805F0358
 	.sdata2     start:0x805F85A0 end:0x805F85B0
 
+Game/BossSonicControlAI.cpp:
+	.text       start:0x8029499C end:0x802951EC
+	.rodata     start:0x804FA380 end:0x804FA3D8
+	.data       start:0x805526F8 end:0x80552720
+	.sdata      start:0x805EB470 end:0x805EB488
+	.sdata2     start:0x805F85B0 end:0x805F85C8
+
+Game/fn_802951EC.cpp:
+	.text       start:0x802951EC end:0x80295834
+	.rodata     start:0x804FA3D8 end:0x804FA518
+	.data       start:0x80552720 end:0x80552760
+	.sdata      start:0x805EB488 end:0x805EB4B0
+	.sbss       start:0x805F0358 end:0x805F0360
+
+Game/fn_80295834.cpp:
+	.text       start:0x80295834 end:0x80295DE4
+	.rodata     start:0x804FA518 end:0x804FA558
+	.data       start:0x80552760 end:0x805527A0
+	.sdata      start:0x805EB4B0 end:0x805EB4C0
+	.sbss       start:0x805F0360 end:0x805F0368
+	.sdata2     start:0x805F85C8 end:0x805F85D0
+
 Game/TMemoryCardCtrl.cpp:
 	.text       start:0x80298D88 end:0x8029A078
 	.rodata     start:0x804FB8B8 end:0x804FB9C0
