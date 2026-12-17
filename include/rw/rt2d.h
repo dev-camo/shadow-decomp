@@ -58,10 +58,10 @@ CHECK_SIZEOF(Rt2dBrush, 0x78);
                                                                                                    \
         RwRGBARealScale(&col_, &(delta), (t));                                                     \
         RwRGBARealAdd(&col_, &(base), &col_);                                                      \
-        (vertex)->color.red = col_.red;                                                            \
-        (vertex)->color.green = col_.green;                                                        \
-        (vertex)->color.blue = col_.blue;                                                          \
-        (vertex)->color.alpha = col_.alpha;                                                        \
+        (vertex)->color.red = (RwInt32)col_.red;                                                   \
+        (vertex)->color.green = (RwInt32)col_.green;                                               \
+        (vertex)->color.blue = (RwInt32)col_.blue;                                                 \
+        (vertex)->color.alpha = (RwInt32)col_.alpha;                                               \
     } while (0)
 
 typedef struct Rt2dPath Rt2dPath;

@@ -92,7 +92,7 @@ Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
 /* Sets a vertex's colour from the brush: interpolated along an edge, or uniform.
  *
  * Matching workaround: the uniform colour is read into byte locals before it is stored. Storing
- * each component straight from the brush makes fn_80470C54 differ in 220 words instead of 212.
+ * each component straight from the brush makes fn_80470C54 differ in 191 words instead of 183.
  * Revisit when the original form of the colour copy is found. */
 #define BRUSHVERTEXCOLOR(vertex, edge, dedge, t)                                                   \
     do {                                                                                           \

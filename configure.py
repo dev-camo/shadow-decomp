@@ -1472,8 +1472,8 @@ config.libs = [
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),
-            # Not matching: fn_80476CF8 differs in 88 of 306 words in the stroke loop and
-            # setup (register allocation and instruction order). The other three bodies match.
+            # Not matching: fn_80476CF8 differs in 12 of 306 words, all floating-point registers
+            # in the second edge's colour interpolation. The other three bodies match.
             Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
             # Boundaries inferred from separate object and plugin startup/shutdown calls
             # and four alignment bytes after the first 0x24-byte free list in .bss.
