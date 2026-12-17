@@ -3797,6 +3797,7 @@ config.libs = [
             # extra word): the original copies the key to r4 before the branch on the weapon type,
             # while this build copies it after the branch and adds a copy of the manager to r3.
             Object(NonMatching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRender.cpp", cflags=cflags_game_cpp),
