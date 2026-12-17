@@ -36,6 +36,10 @@ class CameraControl : public PartsBase {
     CameraControl(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon)
         : PartsBase(parent, "CameraControl", diablon), m_camera(0) {
         m_state = 0;
+        //! @bug The destructor reads m_task even if Update never found a live target.
+#ifndef SHADOW_MATCHING
+        m_task = 0;
+#endif
     }
     virtual ~CameraControl();
     virtual void Update(float dt);
