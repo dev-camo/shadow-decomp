@@ -372,7 +372,7 @@ int fn_801E5040(UnkObject_800BB74C *object) {
     return -1;
 }
 
-int fn_801E5038(void) {
+int fn_801E5038(UnkObject_800BB74C * /* object, not read */) {
     return 55;
 }
 

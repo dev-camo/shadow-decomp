@@ -222,8 +222,9 @@ void fn_801E4F70(UnkObject_800BB74C *object, const char *name);
 /* The BGM file name of number index, or null when index is 55 or more or fn_801E4F70 has not set
  * the number's bit. */
 const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index);
-/* The number of BGM file names (55). No parameter is read; none is declared. */
-int fn_801E5038(void);
+/* The number of BGM file names (55). object is not read; each caller passes fn_800BB74C()'s
+ * object, as for fn_801E4F70 and fn_801E4FE0 (parameter inferred from the callers). */
+int fn_801E5038(UnkObject_800BB74C *object);
 /* The first of the 326 rows of the row table (USA 0x804D1690) whose seven entries all select, in
  * the seven tables at USA 0x8053D9B0, a record number that is among the object's used record
  * numbers; -1 when there is none. Record number 0x27 only counts for entry value 4 when

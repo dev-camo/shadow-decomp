@@ -120,8 +120,9 @@ CHECK_SIZEOF(CycleTask, 0x30);
 
 extern "C" {
 /* Polls task->m_cycle via fn_802E3E34 and returns whether the save cycle has ended
- * (USA 0x802B8DF0; requires task and task->m_cycle to be non-null). */
-bool fn_802B8DF0(SaveCycle::CycleTask *task);
+ * (USA 0x802B8DF0; requires task and task->m_cycle to be non-null). task is const (inferred:
+ * the function only reads it). */
+bool fn_802B8DF0(const SaveCycle::CycleTask *task);
 }
 
 #endif
