@@ -652,14 +652,6 @@ config.libs = [
                 # at 0x50. The second branch skips the cast check. The single test here compiles
                 # to one branch fewer.
                 Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
-                # The remaining differences: five allocations pass lower __LINE__ values (one word
-                # each; the original passes 723, 965, 667, 773 and 1046); CopyFirstComponent
-                # computes the length of the component once where the original subtracts the
-                # pointers twice (five words); ResetEntry reaches its five float literals through
-                # one pooled .rodata base where the original addresses each literal with its own
-                # lis (33 words, shorter by seven; the pooled base is the only remaining
-                # difference).
-                Object(NonMatching, "Game/CSD/csdAccess.cpp", cflags=cflags_csd),
                 # The accessors that override the animated values of an element's entry
                 # (CMotionPattern), its constructor and Copy, and UpdateTransform. 32 of 32
                 # functions are sourced. 15 have identical instructions; 13 differ only in the
@@ -3890,6 +3882,15 @@ config.libs = [
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_8035BA0C.cpp", cflags=cflags_csd),
+            # 14/20 functions match in all regions. Five allocations pass lower __LINE__ values
+            # (one word each, originally 723, 965, 667, 773 and 1046). ResetEntry uses a pooled
+            # .rodata base for five floats instead of separate lis instructions (33 differing
+            # words, seven shorter). Keep the overlapping strcpy only in matching builds.
+            Object(
+                NonMatching,
+                "Game/CSD/csdAccess.cpp",
+                cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
+            ),
             Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),
             # Current file system and its directory (original file name unknown).
             Object(Matching, "Game/CSD/fn_80361738.cpp", cflags=cflags_csd),

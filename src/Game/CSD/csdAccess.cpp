@@ -203,18 +203,19 @@ SceneData *GetSceneByPath(const char *path, const Project *project, const char *
     return scene;
 }
 
-/* Copies the first component of the path (up to the first '/') to the buffer. */
+/* Matching workaround: the original subtracts the pointers again for the terminator.
+ * Default CSE reuses the length (seven words differ). Revisit if the original expression
+ * or compiler settings become known. */
+#pragma opt_common_subs off
 static void CopyFirstComponent(char *buffer, const char *path) {
     const char *separator = strchr(path, '/');
-    int length = separator - path;
-
-    strncpy(buffer, path, length);
-    buffer[length] = '\0';
+    strncpy(buffer, path, separator - path);
+    buffer[separator - path] = '\0';
 }
+#pragma opt_common_subs reset
 
-/* Removes the first component of the path and its '/' from the path itself. A copy of the path is
- * made and released without being read, and the remainder is copied within the path (overlapping
- * strcpy), as in the original code. If the copy cannot be allocated the path is emptied. */
+/* Remove the first component and its slash. The original allocates and frees an unused
+ * copy of the path and empties the path if that allocation fails. */
 static void RemoveFirstComponent(char *path) {
     char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
 
@@ -223,7 +224,13 @@ static void RemoveFirstComponent(char *path) {
         return;
     }
     strcpy(copy, path);
+    //! @bug The original strcpy has undefined behavior when the suffix overlaps its destination.
+#ifndef SHADOW_MATCHING
+    const char *suffix = strchr(path, '/') + 1;
+    memmove(path, suffix, strlen(suffix) + 1);
+#else
     strcpy(path, strchr(path, '/') + 1);
+#endif
     Free(copy);
 }
 
