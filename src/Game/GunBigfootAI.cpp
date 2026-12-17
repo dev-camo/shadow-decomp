@@ -20,7 +20,10 @@ class EnemyAIState_GunBigfootAI_WaitCrouching : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunBigfootAI_WaitCrouching *Instance();
+    static EnemyAIState_GunBigfootAI_WaitCrouching *Instance() {
+        static EnemyAIState_GunBigfootAI_WaitCrouching instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunBigfootAI *m_ai;
 };
@@ -43,7 +46,10 @@ class EnemyAIState_GunBigfootAI_WaitHovering : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunBigfootAI_WaitHovering *Instance();
+    static EnemyAIState_GunBigfootAI_WaitHovering *Instance() {
+        static EnemyAIState_GunBigfootAI_WaitHovering instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunBigfootAI *m_ai;
 };
@@ -66,7 +72,10 @@ class EnemyAIState_GunBigfootAI_WaitActAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunBigfootAI_WaitActAttack *Instance();
+    static EnemyAIState_GunBigfootAI_WaitActAttack *Instance() {
+        static EnemyAIState_GunBigfootAI_WaitActAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunBigfootAI *m_ai;
 };
@@ -89,7 +98,10 @@ class EnemyAIState_GunBigfootAI_GunAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunBigfootAI_GunAttack *Instance();
+    static EnemyAIState_GunBigfootAI_GunAttack *Instance() {
+        static EnemyAIState_GunBigfootAI_GunAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunBigfootAI *m_ai;
 };
@@ -112,7 +124,10 @@ class EnemyAIState_GunBigfootAI_HoverAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunBigfootAI_HoverAttack *Instance();
+    static EnemyAIState_GunBigfootAI_HoverAttack *Instance() {
+        static EnemyAIState_GunBigfootAI_HoverAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunBigfootAI *m_ai;
 };
@@ -135,16 +150,6 @@ GunBigfootAI::GunBigfootAI() {
 
 GunBigfootAI::~GunBigfootAI() {}
 
-EnemyAIState_GunBigfootAI_WaitCrouching *EnemyAIState_GunBigfootAI_WaitCrouching::Instance() {
-    static EnemyAIState_GunBigfootAI_WaitCrouching instance;
-    return &instance;
-}
-
-EnemyAIState_GunBigfootAI_WaitActAttack *EnemyAIState_GunBigfootAI_WaitActAttack::Instance() {
-    static EnemyAIState_GunBigfootAI_WaitActAttack instance;
-    return &instance;
-}
-
 void GunBigfootAI::fn_8019D4D8() {
     switch (field_0x74->field_0x28C) {
     case 0:
@@ -163,27 +168,12 @@ void GunBigfootAI::fn_8019D4D8() {
     }
 }
 
-EnemyAIState_GunBigfootAI_WaitHovering *EnemyAIState_GunBigfootAI_WaitHovering::Instance() {
-    static EnemyAIState_GunBigfootAI_WaitHovering instance;
-    return &instance;
-}
-
 void GunBigfootAI::fn_8019D428() {
     if (field_0x74->field_0x2A0) {
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_WaitHovering::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
     }
-}
-
-EnemyAIState_GunBigfootAI_HoverAttack *EnemyAIState_GunBigfootAI_HoverAttack::Instance() {
-    static EnemyAIState_GunBigfootAI_HoverAttack instance;
-    return &instance;
-}
-
-EnemyAIState_GunBigfootAI_GunAttack *EnemyAIState_GunBigfootAI_GunAttack::Instance() {
-    static EnemyAIState_GunBigfootAI_GunAttack instance;
-    return &instance;
 }
 
 void GunBigfootAI::fn_8019D1C8() {
