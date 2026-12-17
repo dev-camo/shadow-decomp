@@ -4,10 +4,13 @@
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
+#include <stddef.h>
 
 /* The size of a resource entry's native data chunk; the original subtracts 7 from the entry size,
  * whose meaning is not established */
 #define NATIVEDATASIZE(repEntry) ((repEntry)->size - 7)
+
+/* size_t holds addresses here. It has pointer width on GameCube and ILP32, LP64 and LLP64 hosts. */
 
 /* Reads an object's instanced data from its native data chunk into a new resource entry: the
  * header, then the vertex data aligned to 32 bytes, whose offsets are turned back into pointers.
@@ -49,18 +52,18 @@ void *fn_80464A94(RwStream *stream, void *object, RwResEntry **repEntryRef, RwUI
     if (fn_80480D4C(stream, instance, headerSize) != headerSize) {
         return NULL;
     }
-    if (fn_80480D4C(stream, (void *)(((RwUInt32)instance + headerSize + 31) & ~31), vertexSize) !=
+    if (fn_80480D4C(stream, (void *)(((size_t)instance + headerSize + 31) & ~31), vertexSize) !=
         vertexSize) {
         return NULL;
     }
 
     displayLists = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
-    base = (RwUInt8 *)(((RwUInt32)(displayLists + numMeshes) + 31) & ~31);
+    base = (RwUInt8 *)(((size_t)(displayLists + numMeshes) + 31) & ~31);
     for (i = 0; i < instance->numVertexDescriptors; i++) {
-        instance->vertexDescriptors[i].data = base + (RwUInt32)instance->vertexDescriptors[i].data;
+        instance->vertexDescriptors[i].data = base + (size_t)instance->vertexDescriptors[i].data;
     }
     for (i = 0; i < numMeshes; i++) {
-        displayLists[i].data = base + (RwUInt32)displayLists[i].data;
+        displayLists[i].data = base + (size_t)displayLists[i].data;
     }
 
     (*repEntryRef)->link.next = NULL;
@@ -78,7 +81,7 @@ void *fn_80464A94(RwStream *stream, void *object, RwResEntry **repEntryRef, RwUI
 /* Writes a resource entry's instanced data as a native data chunk, with its pointers turned into
  * offsets into the vertex data while it is written */
 RwStream *fn_80464DAC(RwStream *stream, RwResEntry *repEntry, RwUInt32 numMeshes) {
-    RwUInt32 base;
+    size_t base;
     RwInt32 platform = rwID_GAMECUBE;
     RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(repEntry + 1);
     RpGameCubeDisplayList *displayLists = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
@@ -104,23 +107,23 @@ RwStream *fn_80464DAC(RwStream *stream, RwResEntry *repEntry, RwUInt32 numMeshes
         return NULL;
     }
 
-    base = ((RwUInt32)(displayLists + numMeshes) + 31) & ~31;
+    base = ((size_t)(displayLists + numMeshes) + 31) & ~31;
     for (i = 0; i < instance->numVertexDescriptors; i++) {
         instance->vertexDescriptors[i].data =
-            (void *)((RwUInt32)instance->vertexDescriptors[i].data - base);
+            (void *)((size_t)instance->vertexDescriptors[i].data - base);
     }
     for (i = 0; i < numMeshes; i++) {
-        displayLists[i].data = (void *)((RwUInt32)displayLists[i].data - base);
+        displayLists[i].data = (void *)((size_t)displayLists[i].data - base);
     }
     if (fn_80480ED0(stream, instance, headerSize) == NULL) {
         return NULL;
     }
     for (i = 0; i < instance->numVertexDescriptors; i++) {
         instance->vertexDescriptors[i].data =
-            (void *)(base + (RwUInt32)instance->vertexDescriptors[i].data);
+            (void *)(base + (size_t)instance->vertexDescriptors[i].data);
     }
     for (i = 0; i < numMeshes; i++) {
-        displayLists[i].data = (void *)(base + (RwUInt32)displayLists[i].data);
+        displayLists[i].data = (void *)(base + (size_t)displayLists[i].data);
     }
     if (fn_80480ED0(stream, displayLists->data, vertexSize) == NULL) {
         return NULL;
