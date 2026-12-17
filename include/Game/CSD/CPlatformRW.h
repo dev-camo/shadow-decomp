@@ -1,0 +1,45 @@
+#ifndef GAME_CSD_CPLATFORMRW_H
+#define GAME_CSD_CPLATFORMRW_H
+
+#include "Game/CSD/CPlatform.h"
+#include "rw/rwcore.h"
+
+namespace Chao {
+namespace CSD {
+
+/* The RenderWare implementation of the library's drawing interface (the class name is in the
+ * text of its assertion). The vertex buffer holds up to VERTEX_BUFFER_SIZE vertices; the render
+ * states that OnBegin changes are saved in the members and restored by OnEnd. */
+class CPlatformRW : public CPlatform {
+  public:
+    enum { VERTEX_BUFFER_SIZE = 4 };
+
+    virtual ~CPlatformRW() {}
+    virtual void fn_803632E4(int blendMode, const s32 *values, int valueCount);
+    virtual void fn_803632A0(int mode, const s32 *values, int valueCount);
+    virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount, const s32 *values,
+                                 int valueCount);
+    virtual void fn_80362E74(const s32 *values, int valueCount) {}
+    virtual void fn_80363198(int mode, const s32 *values, int valueCount);
+    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount, const s32 *values,
+                             int valueCount);
+    virtual void fn_80362E78(const s32 *values, int valueCount) {}
+    virtual void Print(const char *message) {}
+    virtual void OnBegin();
+    virtual void OnEnd();
+
+    /* 0x08 */ RwIm2DVertex m_vertices[VERTEX_BUFFER_SIZE];
+    /* 0x68 */ s32 m_savedSrcBlend;
+    /* 0x6C */ s32 m_savedDestBlend;
+    /* 0x70 */ s32 m_savedVertexAlpha;
+    /* 0x74 */ s32 m_savedZWrite;
+    /* 0x78 */ s32 m_savedZTest;
+    /* 0x7C */ s32 m_savedCullMode;
+    /* 0x80 */ RwTexDictionary *m_savedDictionary;
+};
+CHECK_SIZEOF(Chao::CSD::CPlatformRW, 0x84);
+
+} // namespace CSD
+} // namespace Chao
+
+#endif

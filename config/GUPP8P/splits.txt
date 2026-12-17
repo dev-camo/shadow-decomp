@@ -5933,6 +5933,34 @@ Game/CSD/csdTexList.cpp:
 	.data       start:0x80560B90 end:0x80560BB8
 	.bss        start:0x80586AE8 end:0x80586AF0
 
+Game/CSD/csdFileSystemRW.cpp:
+	.text       start:0x80363A1C end:0x80363BF8
+	.rodata     start:0x805140B0 end:0x805140B8
+	.data       start:0x80560BB8 end:0x80560CE0
+
+Game/CSD/csdPlatformRW.cpp:
+	.text       start:0x80363BF8 end:0x803641B8
+	.rodata     start:0x805140B8 end:0x80514100
+	.data       start:0x80560CE0 end:0x80560D50
+
+Game/CSD/csdTexListRW.cpp:
+	.text       start:0x803641B8 end:0x803649C8
+	.rodata     start:0x80514100 end:0x80514150
+	.data       start:0x80560D50 end:0x80560D78
+	.bss        start:0x80586AF0 end:0x80586AF8
+
+Game/CSD/csdInitRW.cpp:
+	.text       start:0x803649C8 end:0x80364EA0
+	.rodata     start:0x80514150 end:0x80514158
+	.data       start:0x80560D78 end:0x80560DD8
+	.bss        start:0x80586AF8 end:0x80586C08
+
+Game/CSD/fn_80364058.cpp:
+	.text       start:0x80364EA0 end:0x80365274
+	.rodata     start:0x80514158 end:0x80514198
+	.data       start:0x80560DD8 end:0x80560E00
+	.bss        start:0x80586C08 end:0x80586C10
+
 Game/CSD/csdmScene.cpp:
 	.text       start:0x80365274 end:0x80369574
 	.rodata     start:0x80514198 end:0x80514220
