@@ -19,7 +19,7 @@
             beyondA_.nReal = (a) - (radius);                                                       \
             beyondB_.nReal = (b) - (radius);                                                       \
             beyondC_.nReal = (c) - (radius);                                                       \
-            if ((beyondC_.nInt | (beyondA_.nInt | beyondB_.nInt)) >= 0) {                          \
+            if ((beyondA_.nInt | (beyondB_.nInt | beyondC_.nInt)) >= 0) {                          \
                 return FALSE;                                                                      \
             }                                                                                      \
         } else if (negatives_ == -3) {                                                             \
@@ -30,7 +30,7 @@
             beyondA_.nReal = (a) + (radius);                                                       \
             beyondB_.nReal = (b) + (radius);                                                       \
             beyondC_.nReal = (c) + (radius);                                                       \
-            if ((beyondC_.nInt & (beyondA_.nInt & beyondB_.nInt)) < 0) {                           \
+            if ((beyondA_.nInt & (beyondB_.nInt & beyondC_.nInt)) < 0) {                           \
                 return FALSE;                                                                      \
             }                                                                                      \
         }                                                                                          \
@@ -49,15 +49,15 @@
         RwReal t_;                                                                                 \
         RwReal distanceSq_;                                                                        \
                                                                                                    \
-        edge_.y = (end).y - (start).y;                                                             \
         edge_.x = (end).x - (start).x;                                                             \
+        edge_.y = (end).y - (start).y;                                                             \
         edge_.z = (end).z - (start).z;                                                             \
         t_ = V3DDOT(edge_, start) / V3DDOT(edge_, edge_);                                          \
-        scaled_.y = edge_.y * t_;                                                                  \
         scaled_.x = edge_.x * t_;                                                                  \
+        scaled_.y = edge_.y * t_;                                                                  \
         scaled_.z = edge_.z * t_;                                                                  \
-        closest_.y = (start).y - scaled_.y;                                                        \
         closest_.x = (start).x - scaled_.x;                                                        \
+        closest_.y = (start).y - scaled_.y;                                                        \
         closest_.z = (start).z - scaled_.z;                                                        \
         distanceSq_ = V3DDOT(closest_, closest_);                                                  \
         if (distanceSq_ > (radiusSq) && distanceSq_ < V3DDOT(closest_, opposite)) {                \
