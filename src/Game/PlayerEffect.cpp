@@ -1418,7 +1418,7 @@ boost::weak_ptr<EffectElement> fn_800A2814(Player::Effect *effect, const Fn8040M
 
 boost::weak_ptr<EffectElement> fn_800A27D4(Player::Effect *effect, const Fn8040Vector3 *position,
                                            const Fn8040Vector3 *vector, int id) {
-    return fn_801D2AFC(0, position, vector, id, effect->m_impl->m_player->field_0x60 + 1);
+    return fn_801D2AFC(0, *position, vector, id, effect->m_impl->m_player->field_0x60 + 1);
 }
 
 boost::weak_ptr<EffectElement> fn_800A2794(Player::Effect *effect, const Fn8040Vector3 *position,

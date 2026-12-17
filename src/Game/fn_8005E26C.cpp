@@ -49,7 +49,7 @@ boost::weak_ptr<Effect::System::EffectElement> fn_8005E3D0(int id,
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner) {
-    return fn_801D2AFC(arg0, position, direction, id, fn_8005E4B8(owner));
+    return fn_801D2AFC(arg0, *position, direction, id, fn_8005E4B8(owner));
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 &position,

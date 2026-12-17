@@ -771,7 +771,7 @@ void AirSaucer::fn_801AFA1C(float damage, const Fn8040Vector3 *position,
     int vibration = -1;
 
     if (damage >= 1.0f) {
-        fn_801D2AFC(0, position, direction, 0x17, 0);
+        fn_801D2AFC(0, *position, direction, 0x17, 0);
         if (field_0x15C <= 0.0f) {
             fn_801B6510(-std::floor(damage));
             field_0x15C = 2.0f;
