@@ -614,7 +614,6 @@ config.libs = [
                 # original's is allocatable only (A).
                 Object(NonMatching, "rw/fn_80474BEC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047832C.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
                 # Matching workaround: -inline noauto; at the default setting .text is 0x1738 bytes,
                 # with the flag 0x1710 like the original's. Revisit when the unit's real inline
                 # settings are found.
@@ -1489,6 +1488,9 @@ config.libs = [
             # r7 because the buffer argument move is scheduled before maxLen - 1, and buffer and
             # file take r31 and r29 where the original has r29 and r31.
             Object(NonMatching, "rw/fn_80479A50.c", cflags=cflags_game_guarded),
+            # 14 of 15 functions match. In fn_8047AC10 the synchronous read differs in 29 words
+            # in the position checks, aligned read setup and cache refill arithmetic.
+            Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
             # fn_8047BDD0 matches. In all three regions fn_8047B720 differs in 69 of 428 words
             # (14 in the initial offset and sign test schedule, 18 integer register choices
             # in the axis tests and 37 floating-point register choices in the edge tests).

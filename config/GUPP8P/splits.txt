@@ -8421,6 +8421,11 @@ rw/fn_80479A50.c:
 	.sdata      start:0x805EEF28 end:0x805EEF40
 	.sbss       start:0x805F25F0 end:0x805F25F8
 
+rw/fn_8047A7C8.c:
+	.text       start:0x8047B818 end:0x8047C770
+	.data       start:0x8056EE40 end:0x8056EFA0
+	.sdata      start:0x805EEF40 end:0x805EEF48
+
 rw/fn_8047B720.c:
 	.text       start:0x8047C770 end:0x8047DD48
 	.sdata2     start:0x805FC310 end:0x805FC318
