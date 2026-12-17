@@ -154,11 +154,11 @@ class UnkObject_80079BA4;
 /* The record that the pointer at 0x278 of a Player::PlayerBase refers to (placeholder name; USA
  * (GUPE8P) addresses). Only the members that its users read are mapped: two vectors, which
  * Game/PlayerEffect.cpp passes to the effect it creates at a step as the position and the
- * direction, and an index into its effect table; fn_803563D0 passes the vector at 0xC and its
- * float argument to fn_80356400 when the byte at 0x24 is set, and Player::Shadow::ShadowMotion
- * compares the float at 0x20 with a threshold while that byte is set (0x800B35A8). The full size
- * is not known. Vehicle::AirSaucer keeps one at 0xA4 and passes it to fn_800935B4 and
- * fn_803563D0. */
+ * direction, and an index into its effect table; fn_803563D0 passes the vectors at 0x0 and 0xC
+ * and its float argument to fn_80356400 when the byte at 0x24 is set, and
+ * Player::Shadow::ShadowMotion compares the float at 0x20 with a threshold while that byte is set
+ * (0x800B35A8). The full size is not known. Vehicle::AirSaucer keeps one at 0xA4 and passes it
+ * to fn_800935B4 and fn_803563D0. */
 struct UnkPlayerRecord_800A2FC8 {
     /* Clears field_0x0, sets field_0xC to (0, 1, 0), clears field_0x18, field_0x1C and
      * field_0x24, and sets field_0x20 to the float at USA (GUPE8P) 0x805F29B8 (0x8009368C;
