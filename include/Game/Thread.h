@@ -10,9 +10,9 @@ namespace System {
 
 /* A game thread (class name from RTTI). The constructor allocates the stack (0x1000 bytes when
  * stackSize is 0), sets its first 0x10 bytes to 0xCD, creates and resumes the OS thread and
- * registers the thread. The thread calls Step until it returns false or m_running is cleared,
- * then calls OnExit. Its functions are at USA (GUPE8P) 0x8035925C..0x803593C8, in a file that is
- * not decompiled yet. */
+ * registers the thread in UnkObject_80359424. The thread calls Step until it returns false or
+ * m_running is cleared, then calls OnExit. The destructor cancels the OS thread if it is still
+ * running, frees the stack and unregisters the thread. Defined in Game/Thread.cpp. */
 class Thread {
   public:
     /* 0x000 */ int m_id;     /* the registration id, -1 before it (name inferred) */
@@ -35,6 +35,37 @@ CHECK_SIZEOF(Thread, 0x330);
 
 } // namespace System
 } // namespace SonicteamUSA
+
+/* The registry of the game's threads (placeholder name, after its constructor; reached through
+ * Sonicteam::System::Singleton). It has 128 slots; a thread registers itself on construction and
+ * unregisters on destruction. GameSystem calls DeleteFinished once per frame. */
+class UnkObject_80359424 {
+  public:
+    /* One registry slot. */
+    struct Entry {
+        /* 0x0 */ SonicteamUSA::System::Thread *thread;
+        /* 0x4 */ int used; /* nonzero while the slot holds a thread (name inferred) */
+    };
+
+    UnkObject_80359424();
+    ~UnkObject_80359424();
+
+    /* Wakes the threads waiting on m_queue, then deletes every registered thread whose
+     * m_finished is set (name inferred). */
+    void DeleteFinished();
+    /* Clears slot id (name inferred). id must be a slot that Register returned. */
+    void Unregister(int id);
+    /* Stores thread in the next free slot and returns its index. Runs with interrupts and the
+     * scheduler disabled. The slot after it becomes the next one to use; when all 128 slots are
+     * taken, the search stops at the slot it started from and that slot is overwritten by the next
+     * call (name inferred). */
+    int Register(SonicteamUSA::System::Thread *thread);
+
+    /* 0x0 */ Entry *m_entries;      /* the 128 slots (name inferred) */
+    /* 0x4 */ int m_next;            /* the slot the next Register uses (name inferred) */
+    /* 0x8 */ OSThreadQueue m_queue; /* name inferred */
+};
+CHECK_SIZEOF(UnkObject_80359424, 0x10);
 
 extern "C" {
 /* Returns the thread queue at USA 0x805F0BBC when the flag at 0x805F0BB0 is set, otherwise null

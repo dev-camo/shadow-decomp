@@ -22,6 +22,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/Task.h"
 #include "Game/TextureUVAnimManagerTask.h"
+#include "Game/Thread.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFile_8004CFB0.h"
@@ -64,25 +65,12 @@ class NowLoading : public Task {
 };
 CHECK_SIZEOF(NowLoading, 0x38);
 
-/* A 0x10-byte object (placeholder name, after its constructor): a 0x400-byte array allocated by
- * the constructor and released by the destructor, a word that the constructor clears and a
- * thread queue that fn_8035947C wakes up. */
-class UnkObject_80359424 {
-  public:
-    UnkObject_80359424();
-    ~UnkObject_80359424();
-
-    /* 0x0 */ u8 field_0x0[0x10];
-};
-CHECK_SIZEOF(UnkObject_80359424, 0x10);
-
 extern "C" {
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
-void fn_8035947C(UnkObject_80359424 *object);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
 }
 
@@ -313,9 +301,9 @@ bool fn_801E1EB8(void) {
     }
 
     UpdateVideoMode();
-    fn_8035947C(
-        Sonicteam::System::Singleton<
-            UnkObject_80359424, Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance());
+    Sonicteam::System::Singleton<UnkObject_80359424,
+                                 Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance()
+        ->DeleteFinished();
     fn_801E1BD4();
     lbl_805EE1A8 = l_measuredFrameTime;
     Chao::CSD::fn_803649F8(l_frameTime);
