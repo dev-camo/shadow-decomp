@@ -1935,6 +1935,15 @@ Game/CircusBall.cpp:
 	.sbss       start:0x805EFF38 end:0x805EFF48
 	.sdata2     start:0x805F5260 end:0x805F52A8
 
+Game/CircusPole.cpp:
+	.text       start:0x80130B64 end:0x801316A4
+	.rodata     start:0x804BFB60 end:0x804BFD90
+	.data       start:0x805298C8 end:0x80529988
+	.bss        start:0x80581198 end:0x805811B8
+	.sdata      start:0x805E6FB0 end:0x805E6FD8
+	.sbss       start:0x805EFF48 end:0x805EFF60
+	.sdata2     start:0x805F52A8 end:0x805F52D0
+
 Game/Coaster.cpp:
 	.text       start:0x801316A4 end:0x801345EC
 	.ctors      start:0x804AADB8 end:0x804AADBC

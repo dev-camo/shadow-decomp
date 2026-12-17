@@ -644,22 +644,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_804A55CC.c", cflags=[*cflags_game, "-inline noauto"]),
                 Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
-                # 23 of 29 functions are identical in every word and relocation (target and section
-                # offset). The other six differ only in where data sits in the unit's sections. The
-                # original's .rodata starts with 0x1C unreferenced zero bytes, in front of the three
-                # axes of FrameRotationAxes.h and the TNumEdit names, which this build does not
-                # reproduce, so the axes and the strings sit 0x1C lower in .rodata: 3 immediate
-                # words differ in 0x801307D8 and 6 in the constructor, and relocation offsets in the
-                # destructor and the allocator's allocate. The TNumEdit and CharaColliBase type
-                # records that the headers add put 0x30 bytes in front of .data and .sdata, which
-                # moves relocation offsets in the constructor, the destructor and the functor
-                # manager. The registry accessor's guard byte is the second byte of .sbss in the
-                # original and follows the pointer here (two relocation offsets). The original's
-                # .rodata ends with the string "string constructor: n > max_size\n", which this
-                # object does not have. This object has a 32-byte local copy of std::swap (called by
-                # the weak boost::function1 swap) and the sp_counted_base vtable and RTTI, which the
-                # original unit does not have.
-                Object(NonMatching, "Game/CircusPole.cpp", cflags=cflags_game_cpp),
                 # 50 of the original's 52 functions match and are in the original's order. The
                 # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
                 # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
@@ -3730,6 +3714,13 @@ config.libs = [
             Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CircusBall.cpp", cflags=cflags_game_cpp),
+            # In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), the 29 functions are in
+            # order. The original .rodata starts with 0x1C zero bytes before the three axes.
+            # Their origin is unknown. The compiled section starts with the axes, so three
+            # string offsets in fn_801307D8 and six in the constructor are 0x1C lower.
+            # The other 27 bodies have identical instruction words. Normal builds link the
+            # original object.
+            Object(NonMatching, "Game/CircusPole.cpp", cflags=cflags_game_cpp),
             # Two gaps in Coaster's .data cover four weak vtables kept in earlier files.
             # The linker leaves 72 zero bytes in their place.
             Object(Matching, "Game/Coaster.cpp", cflags=cflags_game_cpp),

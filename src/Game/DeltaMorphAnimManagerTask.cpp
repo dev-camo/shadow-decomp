@@ -57,7 +57,7 @@ void fn_801DDFDC(UnkRegistry_801DE414 *registry, const std::string &name) {
 DeltaMorphAnimManagerTask::~DeltaMorphAnimManagerTask() {}
 
 void DeltaMorphAnimManagerTask::Update(float dt) {
-    fn_801DE1F0(fn_80130B2C(), dt);
+    fn_801DE1F0(UnkRegistry_801DE414Singleton::Instance(), dt);
 }
 
 extern "C" void fn_801DDEF0(void) {

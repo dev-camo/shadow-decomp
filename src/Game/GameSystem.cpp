@@ -256,7 +256,7 @@ bool fn_801E2234(void) {
     fn_8004414C(fn_801EB304(fn_8001C4F8(), 0), fn_80046178()->m_levels[15]);
     fn_8010A458();
     new TextureUVAnimManagerTask(fn_801EB304(fn_8001C4F8(), 0));
-    fn_80130B2C();
+    UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
     fn_800AD3A8(14);
     fn_801D2DE8(0);
