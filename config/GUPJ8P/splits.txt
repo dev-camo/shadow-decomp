@@ -8438,6 +8438,13 @@ rw/fn_80477344.c:
 	.sbss       start:0x805F1B50 end:0x805F1B58
 	.sdata2     start:0x805FB8A8 end:0x805FB8B0
 
+rw/fn_8047832C.c:
+	.text       start:0x8047896C end:0x80479680
+	.rodata     start:0x8051C408 end:0x8051C960
+	.data       start:0x8056E3E8 end:0x8056E400
+	.sdata      start:0x805EE480 end:0x805EE488
+	.sdata2     start:0x805FB8B0 end:0x805FB8C0
+
 rw/fn_80479040.c:
 	.text       start:0x80479680 end:0x80479BD8
 
