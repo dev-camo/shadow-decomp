@@ -48,8 +48,6 @@ static inline void ScaleVector(Fn8040Vector3 *v, float s) {
 } // namespace
 
 static const char *s_name = "Ground";
-/* Name inferred: 1.0f upper bound passed to fn_800704AC. */
-static float s_maxRatio = 1.0f;
 
 Ground::Ground(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x1) {
     fn_80082CC8();
@@ -465,10 +463,10 @@ void Ground::fn_80082D4C() {
     }
 }
 
-/* NonMatching residual: r3 and r4 are swapped when indexing lbl_804F1834[m_player->field_0x64]
- * (original loads lbl_804F1834 into r3 and m_player into r4; candidate puts m_player in r3 and
- * lbl_804F1834 in r4 because m_player is allocated first on the simplify stack; same register-only
- * tie as JumpDash::fn_802EB530 and HomingAttack::fn_802EB530). */
+/* Matching workaround: the second optimization pass removes the result temporary of
+ * shared_ptr::operator-> before register allocation. The player and table then trade r3 and r4
+ * in four instructions. Revisit if the original character-table accessor is recovered. */
+#pragma opt_dead_assignments off
 void Ground::fn_80082CC8() {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
         m_accelMin = 1000.0f;
@@ -478,6 +476,10 @@ void Ground::fn_80082CC8() {
         m_accelMax = 15000.0f * lbl_804F1834[m_player->field_0x64].field_0x4;
     }
 }
+#pragma opt_dead_assignments reset
+
+/* Name inferred: 1.0f upper bound passed to fn_800704AC. */
+static float s_maxRatio = 1.0f;
 
 void Ground::fn_80082C48() {
     float speed = fn_8040CF50(m_player->field_0x18);
