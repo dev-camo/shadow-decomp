@@ -564,7 +564,6 @@ config.libs = [
             [
                 Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
                 # Matching workaround: -inline noauto; see the comment on rw/fn_80440410.c.
                 Object(NonMatching, "rw/fn_8044BAB4.c", cflags=[*cflags_game, "-inline noauto"]),
                 # NonMatching, USA raw differing words per function (branch displacements included;
@@ -1378,6 +1377,7 @@ config.libs = [
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
             # 14 of 15 functions match. fn_804472AC keeps flags and maxInterpKeyFrameSize in
             # r26 and r27 instead of r27 and r31 around the free-list allocation: 7 words differ,
             # and the prologue and epilogue call _savegpr_26 and _restgpr_26 instead of

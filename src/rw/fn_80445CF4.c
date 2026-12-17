@@ -8,8 +8,9 @@
 /* Sets result to sin(x) by the degree-13 fdlibm kernel polynomial (odd terms through x^13).
  *
  * Matching workaround: a macro instead of a function, so that its temporaries are the caller's.
- * As an equivalent static inline function it changes fn_80445E08 and fn_8044621C (22 -> 37
- * differing words each, same sizes). Revisit if the original's form of the sine is found. */
+ * An equivalent static inline function changes 37 words each in fn_80445E08 and fn_8044621C.
+ * Keeping the sine and its reciprocal in separate locals changes 22 words in each function.
+ * Revisit if the original sine implementation is found. */
 #define RwSinMacro(result, x)                                                                      \
     do {                                                                                           \
         RwReal x_ = (x);                                                                           \
@@ -49,18 +50,17 @@
         scale1 = 1.0f - (weight);                                                                  \
         if (!(cosOmega >= 0.999f)) { /* NaN takes this path too */                                 \
             RwReal omega;                                                                          \
-            RwReal sinOmega;                                                                       \
-            RwReal recipSinOmega;                                                                  \
+            RwReal sineFactor;                                                                     \
                                                                                                    \
             RwACosMacro(omega, cosOmega);                                                          \
             scale1 *= omega;                                                                       \
             (weight) *= omega;                                                                     \
-            RwSinMacro(sinOmega, omega);                                                           \
-            recipSinOmega = 1.0f / sinOmega;                                                       \
+            RwSinMacro(sineFactor, omega);                                                         \
+            sineFactor = 1.0f / sineFactor;                                                        \
             RwSinMacro(scale1, scale1);                                                            \
-            scale1 *= recipSinOmega;                                                               \
+            scale1 *= sineFactor;                                                                  \
             RwSinMacro(weight, weight);                                                            \
-            (weight) *= recipSinOmega;                                                             \
+            (weight) *= sineFactor;                                                                \
         }                                                                                          \
                                                                                                    \
         (out)->q.imag.x = scale1 * (in1)->q.imag.x + (weight) * (in2)->q.imag.x;                   \
