@@ -45,6 +45,7 @@
 #include "Game/fn_80177F38.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_80305BE8.h"
+#include "Game/fn_803560C8.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "CRI/mwsfd.h"
 #include "layout_check.h"
@@ -81,7 +82,6 @@ void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
-void fn_803563C0(void);
 void fn_8035947C(UnkObject_80359424 *object);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
 }

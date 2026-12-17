@@ -2328,6 +2328,14 @@ config.libs = [
             Object(Matching, "Game/fn_803546C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayHard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvCsdEffect.cpp", cflags=cflags_game_cpp),
+            # Six of the seven functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
+            # fn_80356260 has the original's instructions and branches but other registers:
+            # 15 words differ in USA (the outer and inner mask and the two state words swap
+            # r28, r29 and r30) and 40 in Japan and PAL, where its set-1 branch also maps pads
+            # 4 and 5 (0x58 more bytes). The register order suggests (inferred from the
+            # allocation, not proven) that the original kept the mask in a compiler temporary,
+            # which the in-place mask test written here does not give.
+            Object(NonMatching, "Game/fn_803560C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectKage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceMovieTest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
