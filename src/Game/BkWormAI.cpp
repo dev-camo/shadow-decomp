@@ -195,7 +195,7 @@ void BkWormAI::fn_8019CCB4() {
 
 /* Matching workaround: as in BkWingLargeAI (#2570), keep the call to this accessor.
  * Level one alone shortens fn_80183300 from 364 to 360 bytes. Disabling automatic inlining
- * throughout the file changes nine functions. Revisit if the original settings are found or
+ * throughout the file affects 14 functions. Revisit if the original settings are found or
  * the default compiler options retain this call. */
 #pragma auto_inline off
 float fn_8018346C(const Enemy *enemy) {

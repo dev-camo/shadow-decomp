@@ -1,7 +1,7 @@
 /* BkNinja::BkNinjaAI, the AI of the BK_NINJA enemy, and its GunAttack, MoveDisappear, AppearHome
  * and WaitWarp states (class names from RTTI); original filename unknown. The ninja warps between
  * the two placement points of its set data: WaitWarp shows it at the current point, MoveDisappear
- * hides it, and AppearHome brings it back after it has left its boundary. */
+ * hides it, and AppearHome brings it home when the target is inside the boundary. */
 #include "Game/BkNinjaAI.h"
 #include "Game/AngleConversion.h"
 #include "Game/BkNinja.h"
@@ -23,7 +23,10 @@ class EnemyAIState_BkNinjaAI_WaitWarp : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkNinjaAI_WaitWarp *Instance();
+    static EnemyAIState_BkNinjaAI_WaitWarp *Instance() {
+        static EnemyAIState_BkNinjaAI_WaitWarp instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkNinjaAI *m_ai;
 };
@@ -46,7 +49,10 @@ class EnemyAIState_BkNinjaAI_AppearHome : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkNinjaAI_AppearHome *Instance();
+    static EnemyAIState_BkNinjaAI_AppearHome *Instance() {
+        static EnemyAIState_BkNinjaAI_AppearHome instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkNinjaAI *m_ai;
 };
@@ -69,7 +75,10 @@ class EnemyAIState_BkNinjaAI_MoveDisappear : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkNinjaAI_MoveDisappear *Instance();
+    static EnemyAIState_BkNinjaAI_MoveDisappear *Instance() {
+        static EnemyAIState_BkNinjaAI_MoveDisappear instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkNinjaAI *m_ai;
 };
@@ -92,7 +101,10 @@ class EnemyAIState_BkNinjaAI_GunAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_BkNinjaAI_GunAttack *Instance();
+    static EnemyAIState_BkNinjaAI_GunAttack *Instance() {
+        static EnemyAIState_BkNinjaAI_GunAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ BkNinjaAI *m_ai;
 };
@@ -133,11 +145,6 @@ void BkNinjaAI::fn_8019D4D8() {
     }
 }
 
-EnemyAIState_BkNinjaAI_WaitWarp *EnemyAIState_BkNinjaAI_WaitWarp::Instance() {
-    static EnemyAIState_BkNinjaAI_WaitWarp instance;
-    return &instance;
-}
-
 void BkNinjaAI::fn_8019D428() {
     switch (field_0x74->m_setData.appearType) {
     case 1:
@@ -156,11 +163,6 @@ void BkNinjaAI::fn_8019D428() {
     }
 }
 
-EnemyAIState_BkNinjaAI_GunAttack *EnemyAIState_BkNinjaAI_GunAttack::Instance() {
-    static EnemyAIState_BkNinjaAI_GunAttack instance;
-    return &instance;
-}
-
 void BkNinjaAI::fn_8019D1C8() {
     field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_GunAttack::Instance());
 }
@@ -177,11 +179,6 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Enter() {
 
 float BkNinja::fn_802AEB94() {
     return m_setData.waitInterval;
-}
-
-EnemyAIState_BkNinjaAI_AppearHome *EnemyAIState_BkNinjaAI_AppearHome::Instance() {
-    static EnemyAIState_BkNinjaAI_AppearHome instance;
-    return &instance;
 }
 
 /* Steps: 0 starts, 1 waits for the timer and then waits the set data's waitInterval (2) or, when
@@ -277,11 +274,12 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Exit() {
     m_ai->field_0x74->fn_802AC368();
 }
 
-/* Not matching: the original forms the address of the enemy's field_0x48 before calling
- * fn_8017C690; ours keeps the enemy pointer and adds the offset afterwards. */
 void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
-    *fn_8017C690(m_ai->m_enemy) = m_ai->m_enemy->field_0x48;
+    /* Take the home address before looking up the current position. */
+    const Fn8040Vector3 &home = m_ai->m_enemy->field_0x48;
+    Fn8040Vector3 &current = *fn_8017C690(m_ai->m_enemy);
+    current = home;
     *fn_8017C684(m_ai->m_enemy) = *fn_80183EAC(m_ai->m_enemy);
     fn_8017C684(m_ai->m_enemy)->y = m_ai->field_0x38.fn_8019F6D4();
     m_ai->SetTimer(1.0f);
@@ -290,7 +288,8 @@ void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
 }
 
 /* Steps: 0 restarts the display; 1 waits for the timer, plays motion 1 and shows the enemy; 2 waits
- * for the motion to end and returns home or attacks. */
+ * for the motion to end and switches to Wait or WaitWarp outside the boundary, or attacks
+ * inside it. */
 void EnemyAIState_BkNinjaAI_AppearHome::Update() {
     m_ai->m_enemy->m_display->fn_8017F234(false);
     switch (m_ai->field_0x24) {
@@ -326,17 +325,10 @@ void EnemyAIState_BkNinjaAI_GunAttack::Enter() {
     m_ai->field_0x78 = 0;
 }
 
-EnemyAIState_BkNinjaAI_MoveDisappear *EnemyAIState_BkNinjaAI_MoveDisappear::Instance() {
-    static EnemyAIState_BkNinjaAI_MoveDisappear instance;
-    return &instance;
-}
-
 /* Steps: 0 turns towards the target until facing it or the timer runs out, then fires (motion of
- * parameter slot 0x58, sound 0x606A); 1 waits for each shot's motion to end, then leaves for home
- * outside the boundary, disappears after the set data's shoot count, turns again when the target is
- * more than 10 degrees off, or fires again. */
-/* Not matching: the original loads the set data's shoot count before incrementing field_0x78 and
- * stores the new count after the compare. */
+ * parameter slot 0x58, sound 0x606A); 1 waits for each shot's motion to end. Outside the boundary
+ * the AI selects Wait or WaitWarp. Inside, it disappears at the shot limit, turns again if the
+ * target is more than 10 degrees off, or fires again. */
 void EnemyAIState_BkNinjaAI_GunAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
@@ -353,7 +345,12 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
             if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
                 m_ai->fn_8019D428();
-            } else if (++m_ai->field_0x78 >= m_ai->field_0x74->m_setData.shootCount) {
+                break;
+            }
+
+            int shotLimit = m_ai->field_0x74->m_setData.shootCount;
+            int shots = ++m_ai->field_0x78;
+            if (shots >= shotLimit) {
                 m_ai->field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_MoveDisappear::Instance());
             } else if (fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(10.0f)) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(),
