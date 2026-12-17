@@ -567,7 +567,6 @@ config.libs = [
         "cflags": cflags_game,
         "objects": (
             [
-                Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game),
                 # Matching workaround: -inline noauto; see the comment on rw/fn_80440410.c.
                 Object(NonMatching, "rw/fn_8044BAB4.c", cflags=[*cflags_game, "-inline noauto"]),
@@ -1388,6 +1387,9 @@ config.libs = [
             Object(Matching, "rw/fn_80440410.c", cflags=[*cflags_game, "-inline noauto"]),
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
+            # 11 of 12 functions match. In the render callback fn_80443A74, 167 of 347
+            # words differ in integer register allocation across the four vertex streams.
+            Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
             # 14 of 15 functions match. fn_804472AC keeps flags and maxInterpKeyFrameSize in

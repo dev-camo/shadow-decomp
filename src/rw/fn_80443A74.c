@@ -19,11 +19,11 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
     RwV3d *normals;
     RwRGBA *preLitLum;
     RwTexCoords *texCoords;
+    RwV3d *targetPositions;
     RwV3d *targetNormals;
     RwRGBA *targetPreLitLum;
     RwTexCoords *targetTexCoords;
     RwUInt32 i;
-    RwV3d *targetPositions;
 
     dmorphAtomic = DMORPHATOMIC(atomic);
     dmorphGeometry = DMORPHGEOMETRY(atomic->geometry);
@@ -102,9 +102,9 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
                         if (target->rle.code[run] & 0x80) {
                             RwRGBA *dst = &preLitLum[vertex];
                             RwRGBA *src = next;
-                            RwUInt8 j;
+                            RwUInt8 j = 0;
 
-                            for (j = 0; j < (target->rle.code[run] & 0x7F); j++) {
+                            while (j < (target->rle.code[run] & 0x7F)) {
                                 RwReal oldValue = dmorphGeometry->values[i];
                                 RwReal newValue = dmorphAtomic->values[i];
 
@@ -117,9 +117,10 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
                                 dst->green += (RwUInt8)(RwInt32)(newValue * src->green);
                                 dst->red += (RwUInt8)(RwInt32)(newValue * src->red);
                                 vertex++;
-                                next++;
+                                j++;
                                 src++;
                                 dst++;
+                                next++;
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;
