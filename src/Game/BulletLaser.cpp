@@ -184,20 +184,7 @@ Laser::~Laser() {
 
 } // namespace
 
-/* Residual (NonMatching): the original (USA (GUPE8P) 0x80220E88) saves r31 and copies the result
- * pointer into it before it loads the function's manager; this compiles the load first, ahead
- * of both, since the scheduler puts the load, compare and branch chain ahead of the copy in the
- * same block. Three of the 16 words differ (0x80220E94-0x80220E9C); the instructions, registers,
- * branch targets and size (0x40) are the same. The if/else, conditional-operator, empty(),
- * operator! and safe-bool forms all compile to the same order. The rest of the object agrees:
- * the other 45 functions match. What the compiled object has beyond the original's is all
- * discarded by the linker: 60 weak functions and a local shared_ptr constructor (0xFB4 bytes of
- * .text), and unreferenced locals (0xCA bytes of .rodata, 0x20 of .sdata, eight .sbss bytes,
- * with their alignment). .data has the original's size and bytes; the linker resolves its five
- * weak vtables to earlier copies and keeps the bytes in place. Linked in place of the original,
- * the unit's sections differ from the USA DOL only in those three words. */
-inline UnkBulletMotion_80052390
-UnkMotionCallback_80051EB4::Call(const UnkLaserHit_80220F14 &hit) const {
+inline UnkBulletMotion_80052390 UnkMotionCallback_80051EB4::Call(const UnkLaserHit_80220F14 &hit) {
     if (function.empty()) {
         return UnkBulletMotion_80052390();
     }
