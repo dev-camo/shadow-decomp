@@ -2798,23 +2798,6 @@ config.libs = [
             # 0x0 and 0x4) after the shared states' weak statics, which its accessor addresses. The
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
-            # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (21 weak function copies: the destructors of
-            # SoldierCommonAI, TEnemyAIState and SoldierCommonAI's two states, TEnemyAIState's slot
-            # 0x1C function, EnemyBaseAI's fn_8017C680, two Fn8040Vector3 members, four members each
-            # of EnemyStatFunc and EnemyParaFunc, EnemyDispFunc's slot 0x3C, EnemySetFunc's slot
-            # 0x10, Enemy's fn_8017DE10, fn_8000A980 and fabsf; the weak vtables of SoldierCommonAI
-            # and TEnemyAIState; sqrtf's two constants; the guard and flags of EnemyStatFunc's
-            # fn_8017B83C; the guard and instance statics of the fourteen header-declared states and
-            # the destructor records of the twelve EnemyBaseAI states in .bss; and the .sdata2
-            # literal that only the excluded copy of TEnemyAIState's slot 0x1C function refers to):
-            # all 76 functions have identical instructions and relocation targets, with relocation
-            # targets compared by object, and the function order is the original's; the retained
-            # contents of .rodata, .data, .sdata and .sdata2 have the original's bytes and
-            # relocations and .bss and .sbss the original's layout. The original's .rodata ends with
-            # one zero byte of padding (0x3B8 bytes, 0x3B7 here) and its .bss and .sbss with 4 bytes
-            # of padding, and this build's .sdata2 is writable where the original's is read-only.
-            # The same holds in Japan (GUPJ8P) and PAL (GUPP8P).
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto). The original calls each of its nine states' Instance() out of
             # line, emits the copies of the eight this source defines in the class after the first
@@ -2825,7 +2808,7 @@ config.libs = [
             # noauto, plain constructors let every Instance() defined in the class be expanded into
             # its callers. Revisit if the original's flags are found.
             Object(
-                NonMatching,
+                Matching,
                 "Game/GunSoldierAI.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
