@@ -1268,10 +1268,11 @@ config.libs = [
             Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonic.cpp", cflags=cflags_game_cpp),
-            # All 32 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The cipher
-            # key follows "%s" in the original's .sdata2 and precedes "Task" and "%s" here (16
-            # bytes).
-            Object(NonMatching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
+            # Inferred boundary. The three save-data helpers use no task statics. In all regions
+            # the key starts an eight-byte aligned .sdata2 block after the five padding bytes
+            # following the task's "%s" string.
+            Object(Matching, "Game/fn_8029A078.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8029A228.cpp", cflags=cflags_guarded),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029C1F4-0x8029DBAC
             # (86 functions: the gadget hooks, the gadget task, the enemy, its belt task, the static

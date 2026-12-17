@@ -4403,13 +4403,17 @@ Game/BossSonic.cpp:
 	.sdata2     start:0x805F9628 end:0x805F9638
 
 Game/TMemoryCardCtrl.cpp:
-	.text       start:0x8029917C end:0x8029A61C
+	.text       start:0x8029917C end:0x8029A46C
 	.rodata     start:0x804FC988 end:0x804FCA90
 	.data       start:0x805539C8 end:0x80553A40
 	.bss        start:0x80585420 end:0x80585430
 	.sdata      start:0x805EC620 end:0x805EC638
 	.sbss       start:0x805F1430 end:0x805F1440
-	.sdata2     start:0x805F9660 end:0x805F96B0
+	.sdata2     start:0x805F9660 end:0x805F96A8
+
+Game/fn_8029A078.cpp:
+	.text       start:0x8029A46C end:0x8029A61C
+	.sdata2     start:0x805F96A8 end:0x805F96B0
 
 Game/fn_8029A228.cpp:
 	.text       start:0x8029A61C end:0x8029C600
