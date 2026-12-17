@@ -5910,6 +5910,12 @@ Game/StageSequencePlayHard.cpp:
 	.sbss       start:0x805F0E20 end:0x805F0E30
 	.sdata2     start:0x805FA560 end:0x805FA568
 
+Game/AdvCsdEffect.cpp:
+	.text       start:0x80355D0C end:0x803560B8
+	.rodata     start:0x80512990 end:0x805129A0
+	.sdata      start:0x805EDA68 end:0x805EDA78
+	.sdata2     start:0x805FA568 end:0x805FA570
+
 Game/EffectKage.cpp:
 	.text       start:0x803563D0 end:0x8035777C
 	.rodata     start:0x805129A0 end:0x80512AA8
