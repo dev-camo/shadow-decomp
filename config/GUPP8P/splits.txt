@@ -1450,6 +1450,15 @@ Game/CityChaosEmerald.cpp:
 	.sbss       start:0x805EF8F0 end:0x805EF900
 	.sdata2     start:0x805F43F0 end:0x805F4408
 
+Game/CityLaserHolder.cpp:
+	.text       start:0x800E0978 end:0x800E2978
+	.ctors      start:0x804AAD74 end:0x804AAD78
+	.rodata     start:0x804B9360 end:0x804B94C8
+	.data       start:0x80525120 end:0x80525248
+	.sdata      start:0x805E61F0 end:0x805E6228
+	.sbss       start:0x805EF900 end:0x805EF918
+	.sdata2     start:0x805F4408 end:0x805F4440
+
 Game/FallBuildingHolder.cpp:
 	.text       start:0x800E2978 end:0x800E42D0
 	.rodata     start:0x804B94C8 end:0x804B97A8
