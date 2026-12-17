@@ -6042,6 +6042,13 @@ Game/EggLastMechFeverRing.cpp:
 	.sbss       start:0x805F1F00 end:0x805F1F10
 	.sdata2     start:0x805FB600 end:0x805FB650
 
+Game/ManagerImpGc.cpp:
+	.text       start:0x8035970C end:0x80359A28
+	.rodata     start:0x80513D48 end:0x80513DD0
+	.data       start:0x80560870 end:0x80560898
+	.sdata      start:0x805EEB68 end:0x805EEB78
+	.sbss       start:0x805F1F10 end:0x805F1F18
+
 Game/Thread.cpp:
 	.text       start:0x8035A01C end:0x8035A440
 	.rodata     start:0x80513E18 end:0x80513E38
