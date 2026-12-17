@@ -234,6 +234,9 @@ MotionTransform *fn_80415E70(_stMtnPlayWork *control, unsigned int nodeId) {
  * of it happens on a matrix pushed onto the matrix stack and set to the identity by fn_8040B6F8,
  * which is popped at the end. */
 void fn_80415EA4(_stMtnPlayWork *control) {
+    // Matching workaround: declaring player in the loop changes ten words. Declaring it
+    // before i leaves only the offset initialization. Revisit when the fragments are joined.
+    MotionPlayer *player;
     int i;
 
     if (control == 0) {
@@ -250,7 +253,7 @@ void fn_80415EA4(_stMtnPlayWork *control) {
         if (index == -1) {
             break;
         }
-        MotionPlayer *player = &control->players[index];
+        player = &control->players[index];
         player->flags &= 0xFFFF;
         fn_8041AB3C(control, index);
         if (player->flags & MOTION_PLAYER_ACTIVE) {
