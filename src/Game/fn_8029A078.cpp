@@ -10,8 +10,8 @@ static const char s_key[8] = {'\xEE', '\xB0', '\x6C', '\xAE', '\xA4', '\x78', '\
 
 void fn_8029A164(UnkObject_801E55E0 *save, int encrypt) {
     if (save != 0) {
-        u8 in[8];
-        u8 out[8];
+        char in[8];
+        char out[8];
         UnkCipher_80297FBC cipher;
         /* Whole 8-byte blocks only: the last 4 bytes stay as they are. */
         u32 left = sizeof(UnkObject_801E55E0) & ~7;

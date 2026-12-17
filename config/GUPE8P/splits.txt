@@ -4497,6 +4497,20 @@ Game/fn_802970D8.cpp:
 	.sdata      start:0x805EB538 end:0x805EB560
 	.sbss       start:0x805F0380 end:0x805F0388
 
+Game/PlayerPostManager.cpp:
+	.text       start:0x8029773C end:0x80297AB0
+	.rodata     start:0x804FAB50 end:0x804FAB98
+	.data       start:0x805528A0 end:0x805528C0
+	.sdata      start:0x805EB560 end:0x805EB570
+	.sdata2     start:0x805F85D0 end:0x805F85D8
+
+Game/fn_80297AB0.cpp:
+	.text       start:0x80297AB0 end:0x80297FF4
+	.rodata     start:0x804FAB98 end:0x804FB8B8
+
+Game/fn_80297FF4.cpp:
+	.text       start:0x80297FF4 end:0x80298D88
+
 Game/TMemoryCardCtrl.cpp:
 	.text       start:0x80298D88 end:0x8029A078
 	.rodata     start:0x804FB8B8 end:0x804FB9C0
