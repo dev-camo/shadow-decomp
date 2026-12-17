@@ -7,21 +7,6 @@
 #include "Game/PlayerControlUserInput.h"
 
 namespace Player {
-namespace Control {
-
-/* Matching workaround: Factory::~Factory() is declared in include/Game/PlayerControl.h and defined
- * inline only in this translation unit. Measured alternative: defining virtual ~Factory() {} inline
- * in PlayerControl.h reproduces PlayerShadowControl.o but shifts compiler-generated @NNN labels in
- * six existing objects (NpcControlFlyType.o, PlayerControl.o, PlayerControlApproach.o,
- * PlayerControlBukuu.o, PlayerController.o, and fn_801F42C8.o); defining it out-of-line in this
- * file without inline prevents ShadowControl::~ShadowControl() from inlining it. Restriction: no
- * other translation unit may invoke Factory::~Factory() directly while the inline definition lives
- * here. Revisit when another Control::Factory subclass is decompiled or PlayerControl.h's
- * consumers are updated together. */
-inline Factory::~Factory() {}
-
-} // namespace Control
-
 namespace Shadow {
 
 ShadowControl::ShadowControl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {}
