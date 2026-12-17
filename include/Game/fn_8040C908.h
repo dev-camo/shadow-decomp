@@ -20,6 +20,18 @@ Fn8040Vector4 fn_8040CA10(const Fn8040Vector4 *left, const Fn8040Vector4 *right)
 
 #ifdef __cplusplus
 }
+
+/* Matching workaround: Fn8040Vector4 has no operators in the recovered headers; these stand in for
+ * the original's. Units that use them emit weak out-of-line copies (USA (GUPE8P) 0x8020B9F4 and
+ * 0x8020B9C8 in ThrowBomb's file); ThrowBomb and EggPierrot call those copies. Revisit when the
+ * original's vector header is recovered. */
+inline Fn8040Vector4 operator*(const Fn8040Vector4 &left, const Fn8040Vector4 &right) {
+    return fn_8040CA10(&left, &right);
+}
+
+inline Fn8040Vector4 operator*(const Fn8040Vector4 &vector, float scale) {
+    return fn_8040C924(&vector, scale);
+}
 #endif
 
 #endif

@@ -43,6 +43,11 @@ class Target {
     bool TestFlags(u32 mask) const {
         return (m_flags & mask) != 0;
     }
+    /* Returns the flag word (name inferred). EggPierrot calls it out of line (its weak copy is
+     * USA (GUPE8P) 0x8028A380) to set 0x800 on the first target. */
+    u32 GetFlags() const {
+        return m_flags;
+    }
     /* Matching workaround: the same kind of stand-in for the float at 0x20, which SuctionPillar's
      * constructor and the code at 0x80104E20 store through an out-of-line operator->; a direct
      * store to the member expands the operator in place and changes SuctionPillar's constructor.

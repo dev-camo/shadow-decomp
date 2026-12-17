@@ -4473,6 +4473,14 @@ Game/BkGiant.cpp:
 	.sbss       start:0x805F0260 end:0x805F0268
 	.sdata2     start:0x805F8358 end:0x805F83E8
 
+Game/EggPierrot.cpp:
+	.text       start:0x80289790 end:0x8028CD0C
+	.rodata     start:0x804F8DB0 end:0x804F9580
+	.data       start:0x80550580 end:0x80551B20
+	.sdata      start:0x805EAFD8 end:0x805EB120
+	.sbss       start:0x805F0268 end:0x805F0288
+	.sdata2     start:0x805F83E8 end:0x805F8498
+
 Game/PJSCameraTargetInfo.cpp:
 	.text       start:0x802901E4 end:0x80290394
 	.rodata     start:0x804F9CA0 end:0x804F9CF0

@@ -3781,6 +3781,18 @@ config.libs = [
             # weapon type right after operator new and the saved registers trade places, as in
             # EggPawn's fn_8019B3A0.
             Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
+            # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
+            # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
+            # object. This source emits all 143 of the split's functions, 138 of them with the
+            # original's instructions, plus 146 definitions only this build has (142 weak copies of
+            # shared inline functions and four local template constructors). EggPierrotTask's
+            # destructor expands EnemyTemplate<EggPierrot, EggPierrotAI>'s destructor (61 words
+            # against 36), as in BkGiant. PierrotBall's constructor, fn_8028B268 and fn_8028B364
+            # differ in evaluation order or stack layout (see the comments at each). The .rodata
+            # (1644 bytes against 2000) lacks some type-name strings that the original emits
+            # (CharaColliBase, the TNumEdit classes, MotionSequenceModule and three
+            # sp_counted_base_impl and checked_deleter names) and orders the rest differently.
+            Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
