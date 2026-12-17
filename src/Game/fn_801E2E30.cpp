@@ -533,7 +533,7 @@ extern "C" int fn_801E3120(TPauseManager *manager) {
 }
 
 extern "C" void fn_801E30C4(TPauseManager *manager) {
-    Fn8040D608Object *entry = fn_8040D4AC(fn_80177D1C(), 0);
+    Fn8040D608Object *entry = fn_80177D1C()->fn_8040D4AC(0);
     if (entry != 0) {
         switch (entry->field_0x2) {
         case 0x47:

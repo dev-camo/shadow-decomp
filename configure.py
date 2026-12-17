@@ -1412,6 +1412,12 @@ config.libs = [
             Object(Matching, "Game/fn_80176C84.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
+                "Game/fn_8040D3F0.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
+            Object(
+                Matching,
                 "Game/fn_8040D640.cpp",
                 cflags=cflags_game_cpp,
                 # The original unit retains 48 bytes of extab and 24 bytes of extabindex.
@@ -3935,8 +3941,6 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-inline auto,level=1,deferred"],
             ),
-            Object(Matching, "Game/fn_8040D498.c"),
-            Object(Matching, "Game/fn_8040D608.c"),
             Object(Matching, "Game/fn_8040D9D8.c"),
             Object(Matching, "Game/fn_8040DB6C.cpp"),
             Object(Matching, "Game/fn_8040DCE8.cpp"),
