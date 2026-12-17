@@ -292,9 +292,10 @@ cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
 
-# Matching workaround: the cflags_game counterpart of cflags_guarded. Four RenderWare units keep the
+# Matching workaround: the cflags_game counterpart of cflags_guarded. RenderWare units keep the
 # original's unset values and an unchecked result in matching builds and use defined values in
 # portable builds. Portable motion control saves all ratios before overriding any of them.
+# The user data plugin clears absent pointers in portable builds.
 # The line reader uses memmove for overlapping ranges in portable builds.
 # Byte reversal and half-float conversion use byte copies in portable builds.
 # Revisit if a common form reproduces the original bytes.
@@ -588,7 +589,6 @@ config.libs = [
                 # register.
                 Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80451F48.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8045B6F0.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
@@ -1430,6 +1430,10 @@ config.libs = [
             Object(Matching, "rw/fn_8044920C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80450D6C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80451A6C.c", cflags=cflags_game),
+            # User data plugin: 14 of 20 functions match in each region. The remaining
+            # differences are in list copying (32 words), stream read/write/size (7/12/4)
+            # and the geometry and world sector counts (6 each).
+            Object(NonMatching, "rw/fn_80451F48.c", cflags=cflags_game_guarded),
             # fn_8045345C differs in 23 words in the inverse transform. The floating-point
             # registers differ and the determinant comparison has its operands reversed.
             # The other nine functions and both constants match in all three regions.
