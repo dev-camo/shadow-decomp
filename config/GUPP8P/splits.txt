@@ -4377,6 +4377,13 @@ Game/BossRootTask.cpp:
 	.sbss       start:0x805F12E8 end:0x805F12F0
 	.sdata2     start:0x805F91E0 end:0x805F91E8
 
+Game/PJSCameraTargetInfo.cpp:
+	.text       start:0x802905D8 end:0x80290788
+	.rodata     start:0x804FAD70 end:0x804FADC0
+	.data       start:0x80553518 end:0x80553538
+	.sdata      start:0x805EC420 end:0x805EC430
+	.sdata2     start:0x805F95B8 end:0x805F95C8
+
 Game/Parachute.cpp:
 	.text       start:0x80292E58 end:0x80293D1C
 	.ctors      start:0x804AAFC0 end:0x804AAFC4

@@ -52,6 +52,8 @@ template <int N> class UnkBitFlagArray {
     UnkBitFlagArray &operator=(const UnkBitFlagArray &bits);
     void Set(int bit);
     void Reset(int bit);
+    /* Clears every bit, as the constructor does (name inferred). */
+    void Clear();
 
     /* 0x0 */ u32 field_0x0[N];
 };
@@ -81,6 +83,12 @@ template <int N> void UnkBitFlagArray<N>::Set(int bit) {
 
 template <int N> void UnkBitFlagArray<N>::Reset(int bit) {
     field_0x0[static_cast<u32>(bit) >> 5] &= ~(1u << (bit & 31));
+}
+
+template <int N> void UnkBitFlagArray<N>::Clear() {
+    for (int i = 0; i < N; ++i) {
+        field_0x0[i] = 0;
+    }
 }
 
 typedef UnkBitFlagArray<3> UnkPlayerFlags_8007A4D4;
