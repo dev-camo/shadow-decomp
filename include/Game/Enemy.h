@@ -192,10 +192,10 @@ float fn_8019B24C(Enemy *enemy, const Fn8040Vector3 *point);
  * (behaviour from its body). */
 float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target);
 
-/* Returns the address of field_0x60 (behaviour from its body). Defined here: the original calls
- * it out of line at four places, and the DOL keeps the FlyerCommonAI file's copy (0x80183EAC,
- * USA), which follows its first caller there. */
-inline UnkRotation3 *fn_80183EAC(Enemy *enemy) {
+/* Returns the address of field_0x60. The const result is inferred from read-only uses and
+ * the load of y before the vector constructor in the hover updates. Four calls in the original
+ * go to the copy in FlyerCommonAI (USA 0x80183EAC), just after its first caller there. */
+inline const UnkRotation3 *fn_80183EAC(Enemy *enemy) {
     return &enemy->field_0x60;
 }
 }
