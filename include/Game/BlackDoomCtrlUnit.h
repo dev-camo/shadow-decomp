@@ -204,11 +204,10 @@ class BlackDoomCtrlUnit_DispEye : public BlackDoomCtrlUnit {
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispEye, 0x28);
 
 /* An alter ego of the boss (constructor 0x802C0B2C, in a separate file). The constructor takes the
- * next slot of BlackDoomVarParam::m_alterEgos while fewer than lbl_805F81E8 are in use and keeps
- * its index at 0xC (-1 when none is free, then it does nothing else). Otherwise it clones the
- * resource of key 0x16 whose index is the first word of the boss's parameter table, and creates
- * the clone's render parameters, the motion named by the table's second word and an animation
- * player for them (behaviour and member names inferred). */
+ * next slot of BlackDoomVarParam::m_alterEgos and stores its index at 0xC. At the limit it
+ * stores -1 and returns. Otherwise it clones the resource of key 0x16 whose index is the first
+ * word of the boss's parameter table. It creates the clone's render parameters, the motion named
+ * by the second word and an animation player (behaviour and member names inferred). */
 class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
   public:
     BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param);
