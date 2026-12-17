@@ -548,8 +548,10 @@ config.libs = [
             Object(
                 Matching,
                 "Runtime.PPCEABI.H/fn_803A0208.cpp",
-                # Keep the throw type descriptor separate so the linker can discard
-                # both what() strings with their weak functions.
+                # Matching workaround: disable string pooling for the allocation operators.
+                # Pooling keeps both unused what() strings with the throw type descriptor,
+                # growing linked .rodata by 16 bytes in all regions. Revisit if the runtime
+                # headers or library flags let the linker drop both strings with pooling on.
                 cflags=[*cflags_eabi, "-str reuse,nopool,readonly"],
                 # The native operators retain throw/specification unwind records.
                 extra_cflags=["-Cpp_exceptions on"],
