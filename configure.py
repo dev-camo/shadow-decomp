@@ -3808,7 +3808,14 @@ config.libs = [
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: in-class Instance definitions put the four state records in
+            # class order. The default expands all four Instance definitions, while automatic
+            # inlining at level one retains the weak copies. Revisit with original settings.
+            Object(
+                Matching,
+                "Game/BkNinjaAI.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
             # Matching workaround: at level 1 the calls to the states' in-class Instance
             # functions stay calls to weak copies (USA (GUPE8P) 0x802B308C onwards); with the
