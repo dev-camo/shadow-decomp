@@ -10,15 +10,15 @@
 class Enemy;
 class EnemyTarget;
 
-/* The object at EnemyStatusCommon 0x08 (placeholder type name after its constructor, 0x801AA430,
- * USA, which clears the word at 0x0 and constructs a shared pointer at 0x4 and a member at 0xC).
- * The methods below are the ones EnemyStatusCommon's slots 0x7C, 0x84, 0x88 and 0x8C call; their
- * names are placeholders. */
-class Unk801AA430 {
+/* Original class name, from the type name of the boost::bind expression in this class's
+ * fn_801A9C70 (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
+ * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. The method names are
+ * placeholders. */
+class EnemyCharaColliModule {
   public:
-    Unk801AA430();
+    EnemyCharaColliModule();
     /* Calls 0x801AA344 (USA) and destroys the members at 0xC and 0x4 (0x801AA384, USA). */
-    ~Unk801AA430();
+    ~EnemyCharaColliModule();
 
     void fn_801A95F8(unsigned char arg0, unsigned char arg1);
     void fn_801A9508(int arg0);
@@ -38,11 +38,11 @@ class Unk801AA430 {
   private:
     // Not copyable while the shared pointer at 0x4 is stored as bytes (declared only, as in
     // C++03).
-    Unk801AA430(const Unk801AA430 &);
-    Unk801AA430 &operator=(const Unk801AA430 &);
+    EnemyCharaColliModule(const EnemyCharaColliModule &);
+    EnemyCharaColliModule &operator=(const EnemyCharaColliModule &);
 };
-CHECK_SIZEOF(Unk801AA430, 0x18);
-CHECK_OFFSETOF(Unk801AA430, field_0x4, 0x4);
+CHECK_SIZEOF(EnemyCharaColliModule, 0x18);
+CHECK_OFFSETOF(EnemyCharaColliModule, field_0x4, 0x4);
 
 /* Original RTTI name. Its RTTI base list (0x8053ACD0, USA) has EnemyReferer at 0x3C and
  * MotionSequenceModule at 0x0. EnemyStatusCommon's constructor stores the enemy in the
@@ -68,10 +68,11 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
 };
 CHECK_SIZEOF(EnemyMotionSequenceModule, 0x44);
 
-/* Argument of slot 0xD0 (placeholder name). Its implementation reads a
- * SonicteamUSA::System::Collision::CollisionResultList pointer from the first word; this
- * argument's own type and whether slot 0xD0 takes it by pointer or reference are not recovered. */
-struct Unk801A8258Argument;
+/* Original name, from the type name of the boost::bind expression in EnemyStatusCommon::fn_801A8CE8
+ * (.rodata 0x804CCA90, USA), which binds slot 0xD0 with an EnemyColliDetectArgs & argument. Its
+ * implementation reads a SonicteamUSA::System::Collision::CollisionResultList pointer from the
+ * first word; the rest of the layout is not recovered. */
+struct EnemyColliDetectArgs;
 
 /* Original RTTI name. Its vtable replaces all 44 EnemyStatFunc slots, then adds a pure slot (0xB8,
  * named after the first known implementation, BkWingSmallBase's), the virtual destructor (0xBC)
@@ -223,9 +224,9 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual float fn_8017B8D4() {
         return 0.5f * field_0x78;
     }
-    virtual void fn_801A8258(Unk801A8258Argument *);
+    virtual void fn_801A8258(EnemyColliDetectArgs &);
 
-    /* 0x08 */ Unk801AA430 field_0x8;
+    /* 0x08 */ EnemyCharaColliModule field_0x8;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
     // The enemy's Target objects (name inferred): fn_801A9138 (USA (GUPE8P)) stores
     // EnemyTarget::Create's result here.
