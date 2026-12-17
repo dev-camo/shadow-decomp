@@ -2,6 +2,7 @@
  * the DVD library, and creating the file system. The original file name is unknown. */
 #include "rw/rtgcnfs.h"
 #include <dolphin/os.h>
+#include <stddef.h>
 #include <string.h>
 
 /* The longest path the device is opened with, its prefix included */
@@ -183,15 +184,18 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
     return 0;
 }
 
+/* Inferred cast macro. RtFile is the first member. The read callback takes the generic file,
+ * while the cache and DVD operations need the enclosing object. */
+#define GCNFILE(file) ((RtGCNFile *)(file))
+
 /* Reads from the file's position. The device reads whole aligned blocks, so a synchronous read
  * that is not aligned goes through the file's cache; an asynchronous one must be aligned */
 RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
-    RtGCNFile *gcnFile = (RtGCNFile *)file;
-    RwUInt8 *out = buffer;
-    RwInt32 numFailed = 0;
+    RwInt32 remaining;
+    RwInt32 numCopied;
     RwInt32 bufferMisalign;
     RwInt32 positionMisalign;
-    RwInt32 remaining;
+    RwInt32 numFailed = 0;
 
     file->readStart = file->position;
     if (file->field_0x18) {
@@ -211,21 +215,22 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     }
 
     remaining = length;
-    bufferMisalign = (RwUInt32)out & 31;
+    /* size_t has pointer width on GameCube and the supported hosts. */
+    bufferMisalign = (size_t)buffer & 31;
     positionMisalign = (RwInt32)file->position & 31;
     if (file->field_0x18) {
         RwInt32 lengthMisalign = remaining % 32;
 
         if (bufferMisalign == 0 && positionMisalign == 0 && lengthMisalign == 0) {
             while (remaining > 0 && numFailed < 1) {
-                remaining =
-                    fn_8047A978(gcnFile, out, remaining, (RwInt32)file->position, file->field_0x18);
+                remaining = fn_8047A978(GCNFILE(file), buffer, remaining, (RwInt32)file->position,
+                                        file->field_0x18);
                 if (remaining > 0) {
                     file->position += remaining;
                     remaining = 0;
                     numFailed = 0;
-                    gcnFile->cacheValid = FALSE;
-                    gcnFile->cacheOffset = 0;
+                    GCNFILE(file)->cacheValid = FALSE;
+                    GCNFILE(file)->cacheOffset = 0;
                 } else {
                     numFailed++;
                 }
@@ -233,20 +238,23 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
             if (remaining > 0) {
                 return 0;
             }
-            return length;
+        } else {
+            OSReport("Unaligned async read failed\n");
+            if (bufferMisalign != 0) {
+                OSReport("Buffer offset not multiple of 32 %p\n", buffer);
+            }
+            if (positionMisalign != 0) {
+                OSReport("File pointer offset not multiple of 32 %d\n",
+                         *(const RtGCNFileOffset *)&file->position);
+            }
+            if (lengthMisalign != 0) {
+                OSReport("Num bytes to read not multiple of 32 %d\n", remaining);
+            }
+            return 0;
         }
-        OSReport("Unaligned async read failed\n");
-        if (bufferMisalign != 0) {
-            OSReport("Buffer offset not multiple of 32 %p\n", out);
-        }
-        if (positionMisalign != 0) {
-            OSReport("File pointer offset not multiple of 32 %d\n",
-                     *(const RtGCNFileOffset *)&file->position);
-        }
-        if (lengthMisalign != 0) {
-            OSReport("Num bytes to read not multiple of 32 %d\n", remaining);
-        }
-        return 0;
+        /* A failed async start returns zero from fn_8047A978. That leaves remaining at zero,
+         * so this still reports the requested length without advancing the file position. */
+        return length;
     }
 
     while (remaining > 0 && numFailed < 1) {
@@ -257,53 +265,55 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
             return 0;
         }
         if (bufferMisalign == 0 && positionMisalign == 0 && remaining >= 32) {
-            numRead = fn_8047A978(gcnFile, out, remaining & ~31, (RwInt32)file->position,
+            numRead = fn_8047A978(GCNFILE(file), buffer, remaining & ~31, (RwInt32)file->position,
                                   file->field_0x18);
             if (numRead > 0) {
                 remaining -= numRead;
                 file->position += numRead;
-                out += numRead;
+                buffer = (RwUInt8 *)buffer + numRead;
                 numFailed = 0;
-                gcnFile->cacheValid = FALSE;
-                gcnFile->cacheOffset = 0;
+                GCNFILE(file)->cacheValid = FALSE;
+                GCNFILE(file)->cacheOffset = 0;
             } else {
                 numFailed++;
             }
         } else if (file->field_0x18) {
             OSReport("Error: Unaligned async read failed\n");
             return 0;
-        } else if (gcnFile->cacheValid == TRUE) {
-            RwInt32 numCopied = gcnFile->cacheSize - gcnFile->cacheOffset;
+        } else if (GCNFILE(file)->cacheValid == TRUE) {
+            numCopied = GCNFILE(file)->cacheSize - GCNFILE(file)->cacheOffset;
 
             if (remaining < numCopied) {
                 numCopied = remaining;
             }
-            memcpy(out, gcnFile->cache + gcnFile->cacheOffset, numCopied);
-            bufferMisalign = (bufferMisalign + numCopied) % 32;
-            gcnFile->cacheOffset += numCopied;
-            if (gcnFile->cacheOffset >= gcnFile->cacheSize) {
-                gcnFile->cacheValid = FALSE;
-                gcnFile->cacheOffset = 0;
+            memcpy(buffer, GCNFILE(file)->cache + GCNFILE(file)->cacheOffset, numCopied);
+            bufferMisalign += numCopied;
+            bufferMisalign %= 32;
+            GCNFILE(file)->cacheOffset += numCopied;
+            if (GCNFILE(file)->cacheOffset >= GCNFILE(file)->cacheSize) {
+                GCNFILE(file)->cacheValid = FALSE;
+                GCNFILE(file)->cacheOffset = 0;
             }
             file->position += numCopied;
             remaining -= numCopied;
-            out += numCopied;
-            positionMisalign = (positionMisalign + numCopied) % 32;
+            buffer = (RwUInt8 *)buffer + numCopied;
+            positionMisalign += numCopied;
+            positionMisalign %= 32;
         } else {
             /* fill the cache from the aligned block the position is in */
-            RwInt32 blockStart = (RwInt32)file->position - positionMisalign;
+            RwInt32 blockStart = (RwInt32)(file->position - positionMisalign);
             RwInt32 alignedLength = (RwInt32)((file->length + 31) & ~31);
-            RwInt32 cacheLength = gcnFile->cacheSize;
+            RwInt32 cacheLength = GCNFILE(file)->cacheSize;
 
             if (alignedLength < cacheLength + blockStart) {
                 cacheLength = alignedLength - blockStart;
             }
-            numRead =
-                fn_8047A978(gcnFile, gcnFile->cache, cacheLength, blockStart, file->field_0x18);
+            numRead = fn_8047A978(GCNFILE(file), GCNFILE(file)->cache, cacheLength, blockStart,
+                                  file->field_0x18);
             if (numRead > 0) {
-                gcnFile->cacheOffset = positionMisalign;
+                GCNFILE(file)->cacheOffset = positionMisalign;
                 numFailed = 0;
-                gcnFile->cacheValid = TRUE;
+                GCNFILE(file)->cacheValid = TRUE;
             } else {
                 numFailed++;
             }
@@ -316,6 +326,8 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     }
     return length - remaining;
 }
+
+#undef GCNFILE
 
 /* The disc cannot be written */
 RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length) {
