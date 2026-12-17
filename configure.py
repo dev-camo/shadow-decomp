@@ -597,23 +597,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
-                # fn_80474C7C expands its own recursive call one level deeper than the original (5
-                # copies of the body against 4): it is 0x294 bytes against 0x224, with 21 words
-                # differing by position over the original's length and 28 unpaired. fn_80475260
-                # differs in 7 of its 139 words, in register numbers only: the two differences and
-                # the zero of the closing test take other float registers, with the same loads,
-                # offsets and operand order. fn_804754F4 is 0x3E0 bytes against the original 0x3D4
-                # (110 words differ by position and 3 are unpaired; aligned, 55 pairs differ, 14
-                # words are only in the original and 17 only in the build): the flatness test has
-                # the original's operations in the original's order with other float register
-                # numbers (31 words), and the halving loads bezier[0].y and bezier[1] again where
-                # the original keeps the flatness test's loads in registers (19 float loads from
-                # bezier against 16), which also changes the order of its arithmetic. fn_80476830
-                # also expands its own recursive call deeper than the original: it is 0x210 bytes
-                # against 0x1DC, with 26 words differing by position and 13 unpaired. The other 12
-                # functions are identical. The compiled .sdata2 is writable (WA) where the
-                # original's is allocatable only (A).
-                Object(NonMatching, "rw/fn_80474BEC.c", cflags=cflags_game),
                 # 50 of the original's 52 functions match and are in the original's order. The
                 # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
                 # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
@@ -1466,6 +1449,21 @@ config.libs = [
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),
+            # Not matching: 14 of 16 functions match. In fn_80475260 the closing test
+            # differs in register assignments in seven words. In fn_804754F4 the flatness
+            # test uses different float registers. Subdivision reloads bezier[0].y and
+            # both fields of bezier[1], changing the arithmetic order (0x3E0 vs 0x3D4).
+            # The compiled .sdata2 is writable where the original's is read-only.
+            # Matching workaround: level 7 limits recursion in fn_80476830. The lowest
+            # inline_max_size that also matches fn_80474C7C without regressions is 481.
+            # Values 481 through 487 work. At 480 fn_80475E2C and fn_804760C8 lose a
+            # level, and at 488 fn_80474C7C gains one. The original settings are unknown.
+            # Revisit if the recursive source forms or library flags are recovered.
+            Object(
+                NonMatching,
+                "rw/fn_80474BEC.c",
+                cflags=[*cflags_game, "-inline auto,level=7", "-pragma \"inline_max_size(481)\""],
+            ),
             # Not matching: fn_80476CF8 differs in 12 of 306 words, all floating-point registers
             # in the second edge's colour interpolation. The other three bodies match.
             Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
