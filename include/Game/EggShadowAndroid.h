@@ -96,8 +96,9 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual float fn_8019B4E8() const;
-    /* Counts field_0x2A0 down; when it passes 0 it is reset to a random 2-6 and 1 or 2 is
-     * returned at random, otherwise 0. */
+    /* Counts field_0x2A0 down; when it passes 0 it is reset to 2 plus fn_8040EA90(5) (2 to 6,
+     * or 7 in the rare case where the random float rounds up to 1.0f) and 1 or 2 is returned at
+     * random, otherwise 0. */
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();
