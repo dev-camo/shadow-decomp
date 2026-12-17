@@ -16,7 +16,7 @@
 /* One MD5 step: a = b + ((a + f(b, c, d) + x + t) <<< s). */
 #define MD5_STEP(f, a, b, c, d, x, s, t)                                                           \
     {                                                                                              \
-        (a) += f((b), (c), (d)) + (x) + (u32)(t);                                                  \
+        (a) += f((b), (c), (d)) + (x) + (std::uint32_t)(t);                                        \
         (a) = MD5_ROTATE_LEFT((a), (s));                                                           \
         (a) += (b);                                                                                \
     }
@@ -29,11 +29,11 @@ UnkDigest_80298D84::~UnkDigest_80298D84() {
     memset(m_buffer, 0, sizeof(m_buffer));
 }
 
-void UnkDigest_80298D84::fn_802982F8(u32 *state, const u32 *block) {
-    u32 a = state[0];
-    u32 b = state[1];
-    u32 c = state[2];
-    u32 d = state[3];
+void UnkDigest_80298D84::fn_802982F8(std::uint32_t *state, const std::uint32_t *block) {
+    std::uint32_t a = state[0];
+    std::uint32_t b = state[1];
+    std::uint32_t c = state[2];
+    std::uint32_t d = state[3];
 
     MD5_STEP(MD5_F, a, b, c, d, block[0], 7, 0xD76AA478);
     MD5_STEP(MD5_F, d, a, b, c, block[1], 12, 0xE8C7B756);
@@ -118,9 +118,9 @@ void UnkDigest_80298D84::fn_802982B8() {
     m_state[3] = 0x10325476;
 }
 
-void UnkDigest_80298D84::fn_802981C0(const void *data, u32 size) {
+void UnkDigest_80298D84::fn_802981C0(const void *data, std::uint32_t size) {
     const u8 *bytes = static_cast<const u8 *>(data);
-    u32 block[16];
+    std::uint32_t block[16];
     int index = (m_bitCount[0] >> 3) & 0x3F;
 
     /* Add the size in bits to the 64-bit count. */
@@ -135,8 +135,9 @@ void UnkDigest_80298D84::fn_802981C0(const void *data, u32 size) {
         if (index == 64) {
             /* The block's words are little-endian. */
             for (int i = 0, j = 0; i < 16; i++, j += 4) {
-                block[i] = ((u32)m_buffer[j + 3] << 24) | ((u32)m_buffer[j + 2] << 16) |
-                           ((u32)m_buffer[j + 1] << 8) | (u32)m_buffer[j];
+                block[i] = ((std::uint32_t)m_buffer[j + 3] << 24) |
+                           ((std::uint32_t)m_buffer[j + 2] << 16) |
+                           ((std::uint32_t)m_buffer[j + 1] << 8) | (std::uint32_t)m_buffer[j];
             }
             fn_802982F8(m_state, block);
             index = 0;
@@ -146,9 +147,9 @@ void UnkDigest_80298D84::fn_802981C0(const void *data, u32 size) {
 
 void UnkDigest_80298D84::fn_80297FF4(u8 *digest) {
     u8 padding[64];
-    u32 block[16];
+    std::uint32_t block[16];
     int index;
-    u32 paddingSize;
+    std::uint32_t paddingSize;
 
     /* Unlike standard MD5, the padding has no leading 0x80 byte: it is all zero. */
     memset(padding, 0, sizeof(padding));
@@ -163,8 +164,8 @@ void UnkDigest_80298D84::fn_80297FF4(u8 *digest) {
     fn_802981C0(padding, paddingSize);
 
     for (int i = 0, j = 0; i < 14; i++, j += 4) {
-        block[i] = ((u32)m_buffer[j + 3] << 24) | ((u32)m_buffer[j + 2] << 16) |
-                   ((u32)m_buffer[j + 1] << 8) | (u32)m_buffer[j];
+        block[i] = ((std::uint32_t)m_buffer[j + 3] << 24) | ((std::uint32_t)m_buffer[j + 2] << 16) |
+                   ((std::uint32_t)m_buffer[j + 1] << 8) | (std::uint32_t)m_buffer[j];
     }
     fn_802982F8(m_state, block);
 
