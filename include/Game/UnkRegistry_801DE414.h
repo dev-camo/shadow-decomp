@@ -2,6 +2,7 @@
 #define GAME_UNKREGISTRY_801DE414_H
 
 #include "rw/rpworld.h"
+#include "Game/Singleton.h"
 #include "Game/UnkString_8004F888.h"
 #include <dolphin/types.h>
 #include <map>
@@ -20,8 +21,8 @@ struct UnkClumpEntry_801DE0EC {
 };
 CHECK_SIZEOF(UnkClumpEntry_801DE0EC, 0x8);
 
-/* The registry of named clumps that fn_80130B2C returns (placeholder; the constructor is
- * fn_801DE414 and the destructor fn_801DE2E8, both in Game/DeltaMorphAnimManagerTask.cpp). Each
+/* The registry of named clumps (placeholder name). The constructor is
+ * fn_801DE414 and the destructor fn_801DE2E8, both in Game/DeltaMorphAnimManagerTask.cpp. Each
  * name maps to its clump and the number of users that registered it; DeltaMorphAnimManagerTask
  * passes the frame time to every clump (fn_801DE1F0). The member name is inferred. */
 class UnkRegistry_801DE414 {
@@ -43,9 +44,12 @@ bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const std::string &name, RpClum
 void fn_801DDFDC(UnkRegistry_801DE414 *registry, const std::string &name);
 /* Passes dt to fn_80037A48 with every registered clump (behaviour from its body). */
 void fn_801DE1F0(UnkRegistry_801DE414 *registry, float dt);
-
-/* Returns the registry, building it on the first call (defined in CircusPole.cpp). */
-UnkRegistry_801DE414 *fn_80130B2C(void);
 }
+
+/* Inferred from the cached pointer, local instance and destructor registration at
+ * USA (GUPE8P) 0x80130B2C. */
+typedef Sonicteam::System::Singleton<UnkRegistry_801DE414,
+                                     Sonicteam::System::CreateStatic<UnkRegistry_801DE414> >
+    UnkRegistry_801DE414Singleton;
 
 #endif

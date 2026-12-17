@@ -252,7 +252,7 @@ extern "C" void fn_801E59C4(void) {
     CharInfoTableSingleton::Instance();
     Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
     Singleton<UnkObject_801DDE9C, CreateStatic<UnkObject_801DDE9C> >::Instance();
-    fn_80130B2C();
+    UnkRegistry_801DE414Singleton::Instance();
     Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();
     fn_800CBAA4();
     UnkObjectSingleton_80051734::Instance();
