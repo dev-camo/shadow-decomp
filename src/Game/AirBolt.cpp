@@ -51,7 +51,7 @@ namespace BirdBase {
 AirBolt::AirBolt(int type) : BirdBase(type, &lbl_80557F58) {}
 
 AirBolt::~AirBolt() {
-    fn_802CAD5C(this);
+    fn_802CAD5C();
     DeleteModel();
     fn_802CC364();
 }
@@ -74,7 +74,7 @@ void AirBolt::fn_801B634C() {
     fn_801B6570(20.0f);
     fn_801B6504(20.0f);
     CreateModel();
-    fn_802CAD60(this);
+    fn_802CAD60();
     field_0x9C.Clear();
     field_0xEC = 0.0f;
 

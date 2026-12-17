@@ -2,6 +2,8 @@
 #define GAME_BIRDBASE_H
 
 #include "Game/TVehicleBase.h"
+#include "Game/UnkPathFollower_801B42E0.h"
+#include "Game/VehicleAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkModel_8022F058.h"
 #include "Game/fn_8040_vector_types.h"
@@ -14,6 +16,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 class CharaColliAttack;
+class AttackCallbackParam;
 } // namespace CharaColli
 } // namespace System
 } // namespace SonicteamUSA
@@ -48,6 +51,7 @@ struct UnkBirdBaseParams_8053B5E8 {
 CHECK_SIZEOF(UnkBirdBaseParams_8053B5E8, 0x5C);
 
 namespace Vehicle {
+class AirWingCamera;
 namespace BirdBase {
 
 class BirdBase;
@@ -122,16 +126,63 @@ class BirdBase : public TVehicleBase {
     virtual float fn_801B6224();
     virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
+    /* Empty; called at the start of the AirWing and AirBolt destructors. */
+    void fn_802CAD5C();
+    /* Post-model setup: creates the attack object with the two damage callbacks. */
+    void fn_802CAD60();
+
+  private:
+    /* Sets field_0x9C bit 9 while the attack probe touches a character of type 0x74. */
+    void fn_802C977C();
+    /* Turns the vehicle from the steering input in field_0xE0, levels it out (bit 7) and limits
+     * the pitch and yaw (bit 6), relative to the path frame while on the path (bit 10). */
+    void fn_802C98F4(float dt);
+    /* Pulls the vehicle back toward the path (bit 5). */
+    void fn_802CA11C(float dt);
+    /* Keeps the vehicle within m_params->field_0x38 of the path point. */
+    void fn_802CA2C0();
+    /* Switches to path-relative flight: converts the position, velocity and rotation into the
+     * path's frame and sets bit 10. */
+    void fn_802CA378();
+    /* Attaches to the path at the current position and returns the inverse of the path frame. */
+    Fn8040Matrix34 fn_802CA4C0();
+    /* Path-relative flight (bit 10); leaves the path through fn_801B6030 at its end. */
+    void fn_802CA594(float dt);
+    /* Free flight. */
+    void fn_802CA898(float dt);
+    void fn_802CA990(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void fn_802CA9F8(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *normal);
+    void fn_802CAAF8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void fn_802CAB54(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Takes damage: at 1 or more, once per cooldown (m_params->field_0x54), loses health and
+     * vibrates the controller harder. */
+    void fn_802CAC14(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
+    /* States of field_0xFC (substate field_0xF8): 1 joins the path, 2 flies it, 3 stops. */
+    void fn_802CB190(float dt);
+    void fn_802CB210(float dt);
+    void fn_802CB3F4(float dt);
+
+  public:
     /* 0x09C */ UnkBitFlags_80014E04 field_0x9C;
     /* 0x0A0 */ BirdModelBase *m_model; /* name inferred */
-    /* 0x0A4 */ u8 field_0xA4[0xEC - 0xA4];
-    /* 0x0EC */ float field_0xEC;
-    /* 0x0F0 */ u8 field_0xF0[0xF4 - 0xF0];
+    /* 0x0A4 */ Fn8040Vector3 field_0xA4;
+    /* 0x0B0 */ UnkRotation3 field_0xB0;
+    /* 0x0BC */ Fn8040Vector3 field_0xBC;
+    /* 0x0C8 */ Fn8040Vector3 field_0xC8;
+    /* 0x0D4 */ Fn8040Vector3 field_0xD4;
+    /* 0x0E0 */ Fn8040Vector3 field_0xE0; /* steering input of this frame */
+    /* 0x0EC */ float field_0xEC;         /* forward acceleration */
+    /* 0x0F0 */ float field_0xF0;
     /* 0x0F4 */ const UnkBirdBaseParams_8053B5E8 *m_params; /* name inferred */
-    /* 0x0F8 */ u8 field_0xF8[0x10C - 0xF8];
+    /* 0x0F8 */ int field_0xF8;
+    /* State: 0 idle, 1 joining the path, 2 flying, 3 stopped, 4 destroyed. */
+    /* 0x0FC */ int field_0xFC;
+    /* 0x100 */ AirWingCamera *field_0x100;
+    /* 0x104 */ UnkPathFollower_801B42E0 field_0x104;
+    /* 0x108 */ UnkVehicleAttack_801B4EBC field_0x108;
     /* 0x10C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> field_0x10C;
     /* 0x114 */ UnkBitFlags_80014E04 field_0x114;
-    /* 0x118 */ float field_0x118;
+    /* 0x118 */ float field_0x118; /* damage cooldown */
     /* 0x11C */ float field_0x11C;
 };
 CHECK_SIZEOF(Vehicle::BirdBase::BirdBase, 0x120);
@@ -140,10 +191,6 @@ CHECK_SIZEOF(Vehicle::BirdBase::BirdBase, 0x120);
 } // namespace Vehicle
 
 extern "C" {
-/* Empty helper called at the start of AirWing::~AirWing (0x802CAD5C). */
-void fn_802CAD5C(Vehicle::BirdBase::BirdBase *bird);
-/* Post-model setup called by AirWing::fn_801B634C (0x802CAD60). */
-void fn_802CAD60(Vehicle::BirdBase::BirdBase *bird);
 /* Stores the borrowed matrix pointer at 0x10 of the live inner object at 0x28 of arg0 (0x8034F250;
  * arg0 and its 0x28 inner object must be non-null, and the consumer must stop using matrix before
  * the model owning it is replaced or destroyed). */

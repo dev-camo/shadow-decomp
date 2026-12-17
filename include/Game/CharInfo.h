@@ -97,9 +97,10 @@ class CharInfo {
      * the smart pointer's operator-> out of line and reads the word in place (the bl at
      * 0x801C0794 in the USA release, 0x801C0AF8 in the Japanese one and 0x801C0B34 in the PAL
      * one, to the operator-> copy at 0x80096434, 0x800966E8 and 0x80096724). The not yet
-     * recovered switches on this word at 0x8009616C, 0x80096268, 0x80097178, 0x800A0D60 and
-     * 0x802C9878 (USA) call it out of line the same way. Switching on the member itself expands
-     * operator-> in place (fn_801C067C is then 3 words shorter). fn_8015BB28
+     * recovered switches on this word at 0x8009616C, 0x80096268, 0x80097178 and 0x800A0D60 (USA)
+     * call it out of line the same way, as does BirdBase's contact scan (Game/BirdBase.cpp).
+     * Switching on the member itself expands operator-> in place (fn_801C067C is then 3 words
+     * shorter). fn_8015BB28
      * (Game/GadgetCharCollision.cpp) needs the accessor as well; the other readers of the word
      * known so far compile the same with either spelling. No out-of-line copy of the accessor is
      * known. Revisit when the original accessor is identified. */
