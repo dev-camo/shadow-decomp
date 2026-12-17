@@ -63,13 +63,23 @@ class IMouseManagerImp {
 };
 CHECK_SIZEOF(IMouseManagerImp, 0x4);
 
+/* Names inferred from the pad adapter. Toggle bits persist across successful reads. */
+struct KeyboardSample {
+    int status;
+    unsigned int toggles;
+    unsigned int mask;
+    unsigned short keys[8];
+    unsigned int count;
+};
+CHECK_SIZEOF(KeyboardSample, 0x20);
+
 /* The keyboard manager interface, owned by fn_80177D1C's manager (Game/fn_8040D608.h). */
 class IKeyboardManagerImp {
   public:
     virtual ~IKeyboardManagerImp() {}
-    virtual void UnkSlot0() = 0;
+    /* Read and its bool result are inferred. The adapter always writes the first sample. */
+    virtual bool Read(KeyboardSample *samples, unsigned int count) = 0;
     virtual void UnkSlot1() = 0;
-    virtual void UnkSlot2() = 0;
 };
 CHECK_SIZEOF(IKeyboardManagerImp, 0x4);
 
@@ -88,21 +98,24 @@ CHECK_SIZEOF(Pad2MouseImplementor, 0x8);
 
 namespace Pad2Keyboard {
 
-/* The keyboard emulated with a pad (inferred from the name). The constructor (USA 0x8040E274)
- * stores its argument (fn_80349F28 passes 3; parameter type inferred), constructs the 18 keys
- * and clears the rest; the other members are not recovered. */
+/* Class name from RTTI. Binding method names and index types are inferred.
+ * fn_80349F28 selects pad 3 and replaces three of the default bindings. */
 class Implementor : public IKeyboardManagerImp {
   public:
-    Implementor(int arg);
+    Implementor(int pad);
     virtual ~Implementor();
-    virtual void UnkSlot0();
+    virtual bool Read(KeyboardSample *samples, unsigned int count);
     virtual void UnkSlot1();
-    virtual void UnkSlot2();
 
-    /* 0x04 */ int field_0x4;
+    void SetDefaults();
+    void SetKey(int index, unsigned short value);
+    void SetMask(int index, unsigned int value);
+
+    /* 0x04 */ int m_pad;
     /* 0x08 */ Fn8040E310Object m_keys[18];
-    /* 0xE0 */ unsigned char field_0xE0[0x100 - 0xE0];
+    /* 0xE0 */ KeyboardSample m_sample;
 };
+CHECK_OFFSETOF(Implementor, m_sample, 0xE0);
 CHECK_OFFSETOF(Implementor, m_keys, 0x8);
 CHECK_SIZEOF(Implementor, 0x100);
 

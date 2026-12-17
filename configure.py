@@ -971,8 +971,6 @@ config.libs = [
             # 0x805FAD68. External literal symbols would hide this artificial unit boundary;
             # revisit when the data-owning functions can be sourced and merged into this unit.
             Object(NonMatching, "Game/fn_8040CAF8.cpp"),
-            Object(Matching, "Game/fn_8040E310.c"),
-            Object(Matching, "Game/fn_8040E38C.c"),
             Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
@@ -3985,9 +3983,12 @@ config.libs = [
                 # The read and destructor each have a retained unwind record.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # CRI middleware functions (MWSFD); the original source file names are not yet
-            # established.
-            Object(Matching, "Game/fn_8040E048.c"),
+            Object(
+                Matching,
+                "Game/Pad2KeyboardImplementor.cpp",
+                cflags=cflags_guarded,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
             # Matching workaround: -sdata 0 keeps the two-angle zero vector in .bss and
             # -sdata2 0 keeps both literals in .rodata. The defaults use .sbss and .sdata2
             # and shorten the code by 48 bytes. Revisit when the original file flags are known.
