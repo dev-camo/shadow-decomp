@@ -76,9 +76,9 @@ CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, field_0x54
 } // namespace System
 } // namespace SonicteamUSA
 
-typedef boost::function1<void, SonicteamUSA::System::CharaColli::AttackCallbackParam &>
-    AttackCallback;
-CHECK_SIZEOF(AttackCallback, 0xC);
+/* Included here, after the parameter class, where the typedef used to be: the boost::function
+ * instantiation it starts must stay at this point for the includers' code to keep its order. */
+#include "Game/AttackCallback.h"
 
 extern "C" {
 /* The character info that made the attack described by param (behaviour inferred; param must be
