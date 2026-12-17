@@ -1268,6 +1268,10 @@ config.libs = [
             Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonic.cpp", cflags=cflags_game_cpp),
+            # All 32 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The cipher
+            # key follows "%s" in the original's .sdata2 and precedes "Task" and "%s" here (16
+            # bytes).
+            Object(NonMatching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
             # link the original object. Compared with it, setting aside the 107 definitions only
