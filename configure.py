@@ -1876,14 +1876,7 @@ config.libs = [
             Object(Matching, "Game/fn_801E29CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LineTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801E2E30.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 16 of the 17 original function bodies match identically across GUPE8P,
-            # GUPJ8P and GUPP8P; only fn_801E7094 differs at its trailing bit-0 return (candidate
-            # 0x6C bytes uses addic/subfe/clrlwi where the original 0x74 bytes emits
-            # cmplwi/bne/li/b/li). The candidate also emits 32 additional weak/local function
-            # bodies per region, growing raw .text (0x608 -> 0xD70), .rodata (0x78 -> 0xC3),
-            # .data (0x38 -> 0x94) and .sdata (0x20 -> 0x38), and its .sdata2 (0x10) is writable.
-            # Normal links use the original object.
-            Object(NonMatching, "Game/Target.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Target.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TargetManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommandCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkOwnerSet_80260E48.cpp", cflags=cflags_game_cpp),
