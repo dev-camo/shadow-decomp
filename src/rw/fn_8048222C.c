@@ -4,15 +4,20 @@
 #include <math.h>
 #include "layout_check.h"
 
+/* Matching workaround: both tables start at one, also the numerator of the reciprocal.
+ * A plain float folds into the literal pool after zero. The split-bits constant (name
+ * inferred) keeps the original order. Revisit if the original constants are identified. */
+static const RwSplitBits s_one = {1.0f};
+
 /* Each table has an entry for each of the 4096 values the top 11 mantissa bits and the lowest
  * exponent bit can take; an entry is the mantissa and the low exponent bits of the result */
 #define rwSQRTTABLEENTRIES 0x1000
-#define rwSQRTTABLESIZE (rwSQRTTABLEENTRIES * sizeof(RwUInt32))
+#define rwSQRTTABLESIZE (rwSQRTTABLEENTRIES * sizeof(RwSplitBits))
 
 /* The engine globals of the vector module */
 typedef struct rwVectorGlobals {
-    /* 0x0 */ RwUInt32 *SqrtTab;
-    /* 0x4 */ RwUInt32 *InvSqrtTab;
+    /* 0x0 */ RwSplitBits *SqrtTab;
+    /* 0x4 */ RwSplitBits *InvSqrtTab;
 } rwVectorGlobals;
 CHECK_SIZEOF(rwVectorGlobals, 0x8);
 
@@ -48,7 +53,7 @@ RwReal fn_80482340(RwReal x) {
     if (value.nUInt != 0) {
         value.nUInt += 0x800;
         value.nUInt = ((value.nUInt >> 1) & 0x3FC00000) +
-                      RWVECTORGLOBAL(SqrtTab)[(value.nUInt >> 12) & 0xFFF];
+                      RWVECTORGLOBAL(SqrtTab)[(value.nUInt >> 12) & 0xFFF].nUInt;
     }
     return value.nReal;
 }
@@ -61,7 +66,7 @@ RwReal fn_80482394(RwReal x) {
     if (value.nUInt != 0) {
         value.nUInt += 0x800;
         value.nUInt = ((~value.nUInt >> 1) & 0x3FC00000) +
-                      RWVECTORGLOBAL(InvSqrtTab)[(value.nUInt >> 12) & 0xFFF];
+                      RWVECTORGLOBAL(InvSqrtTab)[(value.nUInt >> 12) & 0xFFF].nUInt;
     }
     return value.nReal;
 }
@@ -70,6 +75,7 @@ RwReal fn_804823F0(const RwV2d *v) {
     return fn_80482340(v->x * v->x + v->y * v->y);
 }
 
+#ifdef __MWERKS__
 /* Transforms a point by a matrix with paired-single arithmetic; the original is hand-written
  * assembly */
 /* clang-format off */
@@ -98,8 +104,8 @@ asm RwV3d *fn_80482458(register RwV3d *out, register const RwV3d *point,
 }
 /* clang-format on */
 
-/* Transforms points by a matrix with paired-single arithmetic; the original is hand-written
- * assembly */
+/* The original paired-single loop requires a positive count and preloads one point beyond
+ * the last. The portable loop reads only the requested points. */
 /* clang-format off */
 asm RwV3d *fn_804824A4(register RwV3d *pointsOut, register const RwV3d *pointsIn,
                        register RwInt32 numPoints, register const RwMatrix *matrix) {
@@ -158,6 +164,52 @@ asm RwV3d *fn_80482504(register RwV3d *out, register const RwV3d *vector,
 }
 /* clang-format on */
 
+#else
+/* Follow the paired-single multiply-add order. Finish all three components before writing
+ * the result because the camera transforms its corners in place. */
+RwV3d *fn_80482458(RwV3d *out, const RwV3d *point, const RwMatrix *matrix) {
+    RwV3d result;
+
+    result.x = fmaf(matrix->right.x, point->x, matrix->pos.x);
+    result.y = fmaf(matrix->right.y, point->x, matrix->pos.y);
+    result.z = fmaf(matrix->right.z, point->x, matrix->pos.z);
+    result.x = fmaf(matrix->up.x, point->y, result.x);
+    result.y = fmaf(matrix->up.y, point->y, result.y);
+    result.z = fmaf(matrix->up.z, point->y, result.z);
+    result.x = fmaf(matrix->at.x, point->z, result.x);
+    result.y = fmaf(matrix->at.y, point->z, result.y);
+    result.z = fmaf(matrix->at.z, point->z, result.z);
+    *out = result;
+    return out;
+}
+
+RwV3d *fn_804824A4(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
+                   const RwMatrix *matrix) {
+    RwInt32 i;
+
+    for (i = 0; i < numPoints; i++) {
+        fn_80482458(&pointsOut[i], &pointsIn[i], matrix);
+    }
+    return pointsOut;
+}
+
+RwV3d *fn_80482504(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix) {
+    RwV3d result;
+
+    result.x = matrix->right.x * vector->x;
+    result.y = matrix->right.y * vector->x;
+    result.z = matrix->right.z * vector->x;
+    result.x = fmaf(matrix->up.x, vector->y, result.x);
+    result.y = fmaf(matrix->up.y, vector->y, result.y);
+    result.z = fmaf(matrix->up.z, vector->y, result.z);
+    result.x = fmaf(matrix->at.x, vector->z, result.x);
+    result.y = fmaf(matrix->at.y, vector->z, result.y);
+    result.z = fmaf(matrix->at.z, vector->z, result.z);
+    *out = result;
+    return out;
+}
+#endif
+
 void *fn_80482548(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWVECTORGLOBAL(InvSqrtTab) != NULL) {
         RwFree(RWVECTORGLOBAL(InvSqrtTab));
@@ -174,6 +226,7 @@ void *fn_80482548(void *instance, RwInt32 offset, RwInt32 size) {
 /* The square root as the original's inlined C library sqrtf computes it here: two Newton steps
  * from the reciprocal square root estimate, and NaN for a negative value (inferred) */
 static inline float VectorSqrtf(float x) {
+#ifdef __MWERKS__
     static const double _half = 0.5;
     static const double _three = 3.0;
 
@@ -187,14 +240,22 @@ static inline float VectorSqrtf(float x) {
         return NAN;
     }
     return x;
+#else
+    return sqrtf(x);
+#endif
 }
 
 /* Builds the square root table: for each value of the exponent's lowest bit and the top
- * mantissa bits, the bits of the root, less the exponent the lookup adds back (inferred) */
+ * mantissa bits, the bits of the root, less the exponent the lookup adds back (inferred).
+ *
+ * Matching workaround: both builders reuse one result union and read its bits into a word
+ * before subtracting the exponent bias. Subtracting directly from result.nUInt changes the
+ * stack slots. Revisit if the original table conversion code becomes available. */
 static inline RwBool VectorSqrtTableCreate(void) {
-    RwUInt32 *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
-    RwUInt32 *entry;
+    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    RwSplitBits *entry;
     RwSplitBits value;
+    RwSplitBits result;
     RwInt32 i;
 
     if (table == NULL) {
@@ -203,25 +264,27 @@ static inline RwBool VectorSqrtTableCreate(void) {
     }
 
     /* [1, 2) goes in the second half and [2, 4) in the first */
-    value.nReal = 1.0f;
+    value.nReal = s_one.nReal;
     entry = table + rwSQRTTABLEENTRIES / 2;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwSplitBits root;
-        RwSplitBits bits;
+        RwUInt32 bits;
 
-        root.nReal = VectorSqrtf(value.nReal);
-        bits.nUInt = root.nUInt - 0x1FC00000;
-        *entry++ = bits.nUInt;
+        result.nReal = VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x1FC00000;
+        entry->nUInt = result.nUInt;
+        entry++;
         value.nUInt += 0x1000;
     }
     entry = table;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwSplitBits root;
-        RwSplitBits bits;
+        RwUInt32 bits;
 
-        root.nReal = VectorSqrtf(value.nReal);
-        bits.nUInt = root.nUInt - 0x20000000;
-        *entry++ = bits.nUInt;
+        result.nReal = VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x20000000;
+        entry->nUInt = result.nUInt;
+        entry++;
         value.nUInt += 0x1000;
     }
     RWVECTORGLOBAL(SqrtTab) = table;
@@ -230,9 +293,10 @@ static inline RwBool VectorSqrtTableCreate(void) {
 
 /* Builds the reciprocal square root table likewise (inferred) */
 static inline RwBool VectorInvSqrtTableCreate(void) {
-    RwUInt32 *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
-    RwUInt32 *entry;
+    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    RwSplitBits *entry;
     RwSplitBits value;
+    RwSplitBits result;
     RwInt32 i;
 
     if (table == NULL) {
@@ -240,25 +304,27 @@ static inline RwBool VectorInvSqrtTableCreate(void) {
         return FALSE;
     }
 
-    value.nReal = 1.0f;
+    value.nReal = s_one.nReal;
     entry = table + rwSQRTTABLEENTRIES / 2;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwSplitBits recip;
-        RwSplitBits bits;
+        RwUInt32 bits;
 
-        recip.nReal = 1.0f / VectorSqrtf(value.nReal);
-        bits.nUInt = recip.nUInt - 0x20000000;
-        *entry++ = bits.nUInt;
+        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x20000000;
+        entry->nUInt = result.nUInt;
+        entry++;
         value.nUInt += 0x1000;
     }
     entry = table;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwSplitBits recip;
-        RwSplitBits bits;
+        RwUInt32 bits;
 
-        recip.nReal = 1.0f / VectorSqrtf(value.nReal);
-        bits.nUInt = recip.nUInt - 0x1FC00000;
-        *entry++ = bits.nUInt;
+        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x1FC00000;
+        entry->nUInt = result.nUInt;
+        entry++;
         value.nUInt += 0x1000;
     }
     RWVECTORGLOBAL(InvSqrtTab) = table;
