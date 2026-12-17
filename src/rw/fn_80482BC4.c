@@ -29,8 +29,8 @@ RwInt32 lbl_805EDECC = 1;  /* free list blocks to preallocate */
 
 RwModuleInfo lbl_805F15A0; /* the chunk group module */
 
-/* The string a NULL string is written as */
-static const RwChar lbl_805FB2D0[] = "";
+/* The string a NULL string is written as (name inferred) */
+static const RwChar s_emptyString[] = "";
 
 void *fn_80482BC4(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F15A0.globalsOffset = offset;
@@ -174,7 +174,7 @@ void fn_80482F60(void) {}
 /* The size of a string's chunk data: the string and its terminator, padded to 4 bytes */
 RwUInt32 fn_80482F64(const RwChar *string) {
     if (string == NULL) {
-        string = lbl_805FB2D0;
+        string = s_emptyString;
     }
     return (rwstrlen(string) + 4) & ~3;
 }
@@ -184,7 +184,7 @@ const RwChar *fn_80482FA4(const RwChar *string, RwStream *stream) {
     RwUInt32 size;
 
     if (string == NULL) {
-        string = lbl_805FB2D0;
+        string = s_emptyString;
     }
     size = fn_80482F64(string);
     if (!fn_8047CEF0(stream, rwID_STRING, size, RW_STREAM_VERSION, RW_STREAM_BUILD)) {
@@ -234,6 +234,7 @@ static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt
     RwUInt16 buffer[rwUNICODESTRINGREADCHUNK / sizeof(RwUInt16)];
     RwBool allocated = FALSE;
     RwChar *dst;
+    RwUInt32 i;
 
     if (string == NULL) {
         string = RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
@@ -245,12 +246,13 @@ static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt
     }
     dst = string;
     while (length != 0) {
-        RwUInt32 chunk = rwUNICODESTRINGREADCHUNK;
+        RwUInt32 chunk;
         RwUInt32 numChars;
-        RwUInt32 i;
 
         if (length <= rwUNICODESTRINGREADCHUNK) {
             chunk = length;
+        } else {
+            chunk = rwUNICODESTRINGREADCHUNK;
         }
         if (chunk != fn_80480D4C(stream, buffer, chunk)) {
             if (allocated) {

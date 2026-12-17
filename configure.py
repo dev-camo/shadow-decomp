@@ -621,7 +621,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8047832C.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8047B720.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80482BC4.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_804842C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
                 # USA raw differing words: fn_8048A178 16 (eight first-block instructions in
@@ -1447,6 +1446,9 @@ config.libs = [
             Object(Matching, "rw/fn_804815F0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048222C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80482984.c", cflags=cflags_game),
+            # 11 of 12 functions match. In the Unicode path of fn_80483060 the length, string
+            # and output cursor use r31/r30/r28 instead of r28/r31/r30 (17 words per region).
+            Object(NonMatching, "rw/fn_80482BC4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80483444.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048349C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80483554.c", cflags=cflags_game),
