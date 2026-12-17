@@ -151,7 +151,7 @@ GunBigfootAI::GunBigfootAI() {
 GunBigfootAI::~GunBigfootAI() {}
 
 void GunBigfootAI::fn_8019D4D8() {
-    switch (field_0x74->field_0x28C) {
+    switch (field_0x74->m_setData.appearType) {
     case 0:
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_WaitCrouching::Instance());
         break;
@@ -219,7 +219,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
     case 0: {
         fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
         m_ai->m_enemy->fn_8019ABF4();
-        float amplitude = m_ai->field_0x74->field_0x294;
+        float amplitude = m_ai->field_0x74->m_setData.offsetY;
         if (amplitude > 0.1f) {
             float step = 20.0f * m_ai->field_0x20;
             if (m_ai->field_0x78) {
@@ -247,9 +247,9 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
         }
         const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
         if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
-            if (m_ai->field_0x74->field_0x28C == 1) {
+            if (m_ai->field_0x74->m_setData.appearType == 1) {
                 m_ai->m_enemy->m_status->fn_8017B61C(5, true);
-                m_ai->field_0x74->field_0x2A0 = 0;
+                m_ai->field_0x74->field_0x2A0 = false;
                 m_ai->field_0x24++;
             } else {
                 m_ai->fn_8019D1C8();

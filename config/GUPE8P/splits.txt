@@ -4451,6 +4451,14 @@ Game/BlackDoomModeCtrlUnit.cpp:
 Game/fn_80286D4C.cpp:
 	.text       start:0x80286D4C end:0x80286ED4
 
+Game/GunBigfoot.cpp:
+	.text       start:0x80286F2C end:0x80288530
+	.rodata     start:0x804F85B0 end:0x804F89E0
+	.data       start:0x8054E690 end:0x8054F5F8
+	.sdata      start:0x805EADD8 end:0x805EAED8
+	.sbss       start:0x805F0250 end:0x805F0260
+	.sdata2     start:0x805F82B0 end:0x805F8358
+
 Game/PJSCameraTargetInfo.cpp:
 	.text       start:0x802901E4 end:0x80290394
 	.rodata     start:0x804F9CA0 end:0x804F9CF0

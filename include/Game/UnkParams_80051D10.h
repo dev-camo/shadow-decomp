@@ -165,6 +165,8 @@ extern UnkFactory_8051DDC8 lbl_8054DB70;
 extern const UnkFactory_8051DDC8 lbl_8051DD8C;
 /* EggShadowAndroid's shots (USA (GUPE8P) 0x8029CC48). */
 extern const UnkFactory_8051DDC8 lbl_8051DDA0;
+/* GunBigfoot's missiles (USA (GUPE8P) 0x802875D8). */
+extern const UnkFactory_8051DDC8 lbl_8051DDB4;
 extern const UnkFactory_8051DDC8 lbl_8051DDC8;
 extern const UnkFactory_8051DDC8 lbl_8051DDDC;
 
