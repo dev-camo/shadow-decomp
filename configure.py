@@ -835,7 +835,13 @@ config.libs = [
             Object(Matching, "Game/Player.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
-            # Both original units own C++ exception-table records.
+            # The stack push, destructor and constructor each have an exception-table record.
+            Object(
+                Matching,
+                "Game/fn_8040C204.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
             Object(
                 Matching,
                 "Game/fn_8040C25C.cpp",
