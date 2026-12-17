@@ -3787,8 +3787,10 @@ config.libs = [
             # original's instructions, plus 146 definitions only this build has (142 weak copies of
             # shared inline functions and four local template constructors). EggPierrotTask's
             # destructor expands EnemyTemplate<EggPierrot, EggPierrotAI>'s destructor (61 words
-            # against 36), as in BkGiant. PierrotBall's constructor, fn_8028B268 and fn_8028B364
-            # differ in evaluation order or stack layout (see the comments at each). The .rodata
+            # against 36), as in BkGiant. PierrotBall's constructor and fn_8028B364 differ in
+            # evaluation order or stack layout, BakudanManager::fn_8028C5D8's state switch is one
+            # word shorter (see the comments at each), and fn_80289818 addresses its three
+            # resource names at other .rodata offsets. The .rodata
             # (1644 bytes against 2000) lacks some type-name strings that the original emits
             # (CharaColliBase, the TNumEdit classes, MotionSequenceModule and three
             # sp_counted_base_impl and checked_deleter names) and orders the rest differently.
