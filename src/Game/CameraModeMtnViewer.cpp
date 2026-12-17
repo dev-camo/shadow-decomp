@@ -29,7 +29,7 @@
 #include "Game/DefaultDebugListener.h"
 #include "Game/fn_8040D608.h"
 #include "Game/fn_8040D640.h"
-#include "Game/fn_8040DB6C.h"
+#include "Game/fn_8040D8DC.h"
 #include "Game/fn_8040_vector_types.h"
 /* Matching workaround: the manager's declaration supplies the last pointer in this file's
  * .sbss (USA 0x805EDF94). Without it the first copy comes from CameraModeStop, after the guard
@@ -83,7 +83,7 @@ namespace Camera {
  * cmplwi at 0x80008E70); testing the masked flags alone gives 216 instructions instead of 222
  * (measured). */
 void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
-    Fn8040DB6CEntry *element = fn_8040DB6C(fn_80009208()->m_entries, 0);
+    Fn8040DB6CEntry *element = fn_80009208()->fn_8040DB6C(0);
 
     if (element == NULL || (element->state.flags & 0x4000) == 0x4000 ||
         (element->state.flags & 0x8000) == 0x8000) {

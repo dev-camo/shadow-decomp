@@ -3946,8 +3946,27 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-inline auto,level=1,deferred"],
             ),
-            Object(Matching, "Game/fn_8040D9D8.c"),
-            Object(Matching, "Game/fn_8040DB6C.cpp"),
+            # Pad manager, split by role while the poll still differs. Boundaries inferred.
+            Object(
+                Matching,
+                "Game/fn_8040D8DC.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
+            # Not matching: the poll reuses the status in the default arm instead of
+            # reloading it. 380 vs 384 bytes, with different register allocation.
+            Object(
+                NonMatching,
+                "Game/fn_8040D9EC.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
+            Object(
+                Matching,
+                "Game/fn_8040DB6C.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
             Object(Matching, "Game/fn_8040DCE8.cpp"),
             # CRI middleware functions (MWSFD); the original source file names are not yet
             # established.

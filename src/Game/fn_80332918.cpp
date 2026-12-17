@@ -7,7 +7,7 @@
 #include "Game/UnkProgressiveSel_80332E7C.h"
 #include "Game/fn_80051850.h"
 #include "Game/fn_8032BAE0.h"
-#include "Game/fn_8040DB6C.h"
+#include "Game/fn_8040D8DC.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <dolphin/pad.h>
@@ -25,9 +25,9 @@ const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry) {
 BOOL UnkProgressiveSel_80332E7C::ReadInput(Fn8040DD24State *input) {
     BOOL found = FALSE;
 
-    fn_8040D9EC(fn_80009208());
-    for (unsigned int i = 0; i < fn_8040DB78(fn_80009208()); i++) {
-        Fn8040DB6CEntry *entry = fn_8040DB6C(fn_80009208()->m_entries, i);
+    fn_80009208()->fn_8040D9EC();
+    for (unsigned int i = 0; i < fn_80009208()->fn_8040DB78(); i++) {
+        Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(i);
         if (entry != NULL && entry->field_0x28 == 0) {
             *input = *fn_80333094(entry);
             found = TRUE;

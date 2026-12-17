@@ -7,21 +7,41 @@
 /* The peripheral manager interfaces and the implementations that fn_80349F28 installs (class
  * names from RTTI). The interfaces have inline destructors and pure virtual functions only: the
  * original's copies of their destructors and vtables are weak copies in GamePeripheralTask's
- * range, and the empty slots of the vtables give the number of pure functions. The signatures of
- * those functions are not recovered: the slot names are placeholders and the parameter lists are
- * unknown. */
+ * range, and the empty slots of the vtables give the number of pure functions. UnkSlot names
+ * and signatures are placeholders. */
 namespace Sonicteam {
 namespace System {
 namespace Peripheral {
 
-/* The pad manager interface, owned by fn_80009208's array (see fn_8040D8DC). */
+/* Inferred from the 16-byte stride in fn_8040D9EC and the stores in fn_80358938.
+ * Only status 0 supplies a fresh sample. */
+struct PadSample {
+    int status;
+    unsigned int buttons;
+    short stick[2];
+    short substick[2];
+};
+CHECK_SIZEOF(PadSample, 0x10);
+
+/* fn_80358908 supplies 15, 25 and the spans 57 - 15 and 64 - 25. The names
+ * are inferred. The two calls to fn_8040DD60 divide by the spans and use one
+ * column each (main stick, then substick). */
+struct PadLimits {
+    short deadZone[2];
+    short range[2];
+};
+CHECK_SIZEOF(PadLimits, 0x8);
+
+/* The pad manager interface, owned by fn_80009208's array. Names and signatures
+ * inferred from the calls at 0x8040D8DC and 0x8040D9EC and the GameCube slots
+ * at 0x80358AE8, 0x80358938 and 0x80358908 (USA). */
 class IManagerImp {
   public:
     virtual ~IManagerImp() {}
     virtual void UnkSlot0() = 0;
-    virtual void UnkSlot1() = 0;
-    virtual void UnkSlot2() = 0;
-    virtual void UnkSlot3() = 0;
+    virtual unsigned int GetCount() = 0;
+    virtual bool Read(PadSample *samples, unsigned int count) = 0;
+    virtual bool GetLimits(unsigned int index, PadLimits *limits) = 0;
 };
 CHECK_SIZEOF(IManagerImp, 0x4);
 
@@ -91,9 +111,9 @@ class ManagerImpGc : public Sonicteam::System::Peripheral::IManagerImp {
     ManagerImpGc();
     virtual ~ManagerImpGc();
     virtual void UnkSlot0();
-    virtual void UnkSlot1();
-    virtual void UnkSlot2();
-    virtual void UnkSlot3();
+    virtual unsigned int GetCount();
+    virtual bool Read(Sonicteam::System::Peripheral::PadSample *samples, unsigned int count);
+    virtual bool GetLimits(unsigned int index, Sonicteam::System::Peripheral::PadLimits *limits);
 
     /* 0x4 */ unsigned char field_0x4[0x10 - 0x4];
 };

@@ -7714,11 +7714,21 @@ Game/fn_8040D7C4.cpp:
 	.text       start:0x8040E814 end:0x8040E92C
 	.sdata2     start:0x805FBE00 end:0x805FBE08
 
-Game/fn_8040D9D8.c:
-	.text       start:0x8040EA28 end:0x8040EA3C
+Game/fn_8040D8DC.cpp:
+	extab       start:0x8000599C end:0x800059CC
+	extabindex  start:0x800078C8 end:0x800078E0
+	.text       start:0x8040E92C end:0x8040EA3C
+	.sdata      start:0x805EEDE8 end:0x805EEDF0
+
+Game/fn_8040D9EC.cpp:
+	extab       start:0x800059CC end:0x800059D4
+	extabindex  start:0x800078E0 end:0x800078EC
+	.text       start:0x8040EA3C end:0x8040EBBC
 
 Game/fn_8040DB6C.cpp:
-	.text       start:0x8040EBBC end:0x8040EBD0
+	extab       start:0x800059D4 end:0x80005A14
+	extabindex  start:0x800078EC end:0x8000791C
+	.text       start:0x8040EBBC end:0x8040ED38
 
 Game/fn_8040DCE8.cpp:
 	.text       start:0x8040ED38 end:0x8040EDB0

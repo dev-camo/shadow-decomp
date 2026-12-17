@@ -13,7 +13,7 @@ int fn_80305BE8(void) {
 #include "Game/fn_800396D0.h"
 #include "Game/fn_80051850.h"
 #include "Game/fn_8032BAE0.h"
-#include "Game/fn_8040DB6C.h"
+#include "Game/fn_8040D8DC.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "rw/rtfsyst.h"
 #include <cstdint>
@@ -294,9 +294,9 @@ BOOL UnkPalSel_803070B4::Update() {
         Fn8040DD24State input;
         BOOL pressed = FALSE;
         input.field_0x8 = 0;
-        fn_8040D9EC(fn_80009208());
-        for (unsigned int i = 0; i < fn_8040DB78(fn_80009208()); i++) {
-            Fn8040DB6CEntry *entry = fn_8040DB6C(fn_80009208()->m_entries, i);
+        fn_80009208()->fn_8040D9EC();
+        for (unsigned int i = 0; i < fn_80009208()->fn_8040DB78(); i++) {
+            Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(i);
             if (entry != NULL && entry->field_0x28 == 0) {
                 pressed = TRUE;
                 input.field_0x8 |= entry->state.field_0x8;

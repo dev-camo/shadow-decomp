@@ -3,7 +3,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040D608.h"
 #include "Game/fn_8040D640.h"
-#include "Game/fn_8040DB6C.h"
+#include "Game/fn_8040D8DC.h"
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -14,12 +14,6 @@ using Sonicteam::System::Peripheral::IManagerImp;
 using Sonicteam::System::Peripheral::IMouseManagerImp;
 using Sonicteam::System::Peripheral::Pad2MouseImplementor;
 using Sonicteam::System::Peripheral::Pad2Keyboard::Implementor;
-
-extern "C" {
-/* Installs manager as the pad manager of array (placeholder name; behaviour inferred from the
- * array's destructor, which deletes the object at 0xB4). */
-void fn_8040D8DC(UnkEntryArray_8040DC5C *array, std::auto_ptr<IManagerImp> manager);
-}
 
 /* The buttons whose hold time field_0x0 counts, in counter order: the four bits of the 0x3C0 group
  * and the four stick directions of the 0x3C0000 group (fn_80349800 tests both groups). */
@@ -52,9 +46,9 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
 
     {
         std::auto_ptr<PJSPeripheral::ManagerImpGc> manager(new PJSPeripheral::ManagerImpGc);
-        fn_8040D8DC(fn_80009208(), std::auto_ptr<IManagerImp>(manager));
+        fn_80009208()->fn_8040D8DC(std::auto_ptr<IManagerImp>(manager));
         for (unsigned int pad = 0; pad < 2; pad++) {
-            object->field_0x20[pad] = fn_8040DB6C(fn_80009208()->m_entries, pad);
+            object->field_0x20[pad] = fn_80009208()->fn_8040DB6C(pad);
         }
     }
     {
@@ -253,6 +247,6 @@ GamePeripheralTask::GamePeripheralTask(Task *parent) : Task(parent) {
 GamePeripheralTask::~GamePeripheralTask() {}
 
 void GamePeripheralTask::Update(float dt) {
-    fn_8040D9EC(fn_80009208());
+    fn_80009208()->fn_8040D9EC();
     fn_8034997C(UnkObjectSingleton_80051734::Instance());
 }
