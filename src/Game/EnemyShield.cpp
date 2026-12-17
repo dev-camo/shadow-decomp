@@ -69,13 +69,17 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
 }
 
 /* Loads the shield model and attaches it to the owner's frame id (requires non-null
- * m_owner->m_display when m_owner is non-null). NonMatching residual: with Enemy::field_0x24 kept
- * as int, MWCC loads m_owner->field_0x24 directly into r4 and saves parts in r0 at entry (mr r0,
- * r4; lwz r4, 0x24(r3); mr r5, r0), whereas the original keeps parts in r4 across the null check
- * and loads field_0x24 via r0 (lwz r0, 0x24(r3); mr r5, r4; ...; mr r4, r0). */
+ * m_owner->m_display when m_owner is non-null). */
+/* Matching workaround: the named key and this setting keep the load of the owner's resource
+ * key in r0 before the model call, leaving parts in r4 across the null check. Either change
+ * alone puts the load in r4 before register allocation and changes 11 words. Applying the
+ * setting to the file changes two Boost constructors. Revisit if the original key access
+ * or compiler settings are recovered. */
+#pragma opt_dead_assignments off
 void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &parts, int id) {
     if (m_owner != 0) {
-        m_model.fn_801A3CE4(m_owner->field_0x24, parts, 0);
+        int resourceKey = m_owner->field_0x24;
+        m_model.fn_801A3CE4(resourceKey, parts, 0);
         Unk801A35AC *dispModel = m_owner->m_display->fn_8019B3B4();
         if (dispModel != 0) {
             RwFrame *frame = dispModel->fn_801A3704(id);
@@ -85,6 +89,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &part
         }
     }
 }
+#pragma opt_dead_assignments reset
 
 void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
     switch (m_state) {
