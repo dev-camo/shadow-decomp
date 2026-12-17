@@ -3799,6 +3799,7 @@ config.libs = [
             # sp_counted_base_impl and checked_deleter names) and orders the rest differently.
             Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
             # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
             # four states in class order, and automatic inlining at level one retains their weak
             # copies that the default settings expand. Revisit with the original inlining settings.
