@@ -8,9 +8,9 @@
 #include <dolphin/types.h>
 
 /* The objects that each phase constructor allocates and owns at 0x8 (placeholder names after
- * their constructors; UnkObject_8035973C and UnkObject_8035A408 are defined in headers of their
- * own, the others' files have no source yet). Each phase destructor destroys its object through a scoped_ptr
- * destructor and checked_delete (Load::Phase: USA 0x8035A4D4, 0x8035A520). */
+ * their constructors; UnkObject_8035973C and UnkObject_8035A408 have headers of their own, the
+ * others' files have no source yet). Each phase destructor destroys its object through a
+ * scoped_ptr destructor and checked_delete (Load::Phase: USA 0x8035A4D4, 0x8035A520). */
 class UnkObject_8035AE54;
 class UnkObject_8035B9FC;
 class UnkObject_8035A408;
