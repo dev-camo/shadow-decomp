@@ -3989,6 +3989,16 @@ config.libs = [
                 cflags=cflags_guarded,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            # File boundary inferred from the table operations and their unwind records.
+            # Normal builds link the original. Of 301 words, the constructor swaps r3/r5
+            # in nine while computing the name table size. In fn_8040E4BC the name argument
+            # copy and the first entry load trade places. The destructor and fn_8040E818 match.
+            Object(
+                NonMatching,
+                "Game/UnkTable_8040E61C.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
             # Matching workaround: -sdata 0 keeps the two-angle zero vector in .bss and
             # -sdata2 0 keeps both literals in .rodata. The defaults use .sbss and .sdata2
             # and shorten the code by 48 bytes. Revisit when the original file flags are known.
