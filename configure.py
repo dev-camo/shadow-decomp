@@ -545,11 +545,12 @@ config.libs = [
             Object(Matching, "Runtime.PPCEABI.H/allocator_release.c"),
             Object(Matching, "Runtime.PPCEABI.H/abort_exit.c"),
             Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
-            # All four operators match; pooled what() strings and weak destructor unwind records differ.
             Object(
-                NonMatching,
+                Matching,
                 "Runtime.PPCEABI.H/fn_803A0208.cpp",
-                cflags=cflags_eabi,
+                # Keep the throw type descriptor separate so the linker can discard
+                # both what() strings with their weak functions.
+                cflags=[*cflags_eabi, "-str reuse,nopool,readonly"],
                 # The native operators retain throw/specification unwind records.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
