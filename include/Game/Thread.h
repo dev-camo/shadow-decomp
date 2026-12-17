@@ -23,6 +23,9 @@ class Thread {
     /* 0x00C */ u8 *m_stack;       /* the stack (name inferred) */
     /* 0x010 */ OSThread m_thread; /* name inferred */
 
+    /* stackSize 0 selects 0x1000 bytes. A nonzero stackSize is not checked: it must be large
+     * enough for the 0x10 marker bytes and the OS thread's start-up frame. The two subclasses
+     * (TBGRead and TExpandBG) pass 0. */
     Thread(u32 stackSize);
     virtual ~Thread();
     /* Runs one step of the thread's work and returns true to run another (name inferred; the base
@@ -38,7 +41,8 @@ CHECK_SIZEOF(Thread, 0x330);
 
 /* The registry of the game's threads (placeholder name, after its constructor; reached through
  * Sonicteam::System::Singleton). It has 128 slots; a thread registers itself on construction and
- * unregisters on destruction. GameSystem calls DeleteFinished once per frame. */
+ * unregisters on destruction. GameSystem calls DeleteFinished once per frame after start-up
+ * (not on the frame that starts the game). */
 class UnkObject_80359424 {
   public:
     /* One registry slot. */
