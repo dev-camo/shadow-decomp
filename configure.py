@@ -596,7 +596,6 @@ config.libs = [
                 # of r31/r30/r29, and r5-r8 are permuted among short-lived values (the two GQR6
                 # settings, the morph target array, the position type and two table addresses).
                 Object(NonMatching, "rw/fn_80464814.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80464A94.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80466B58.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
@@ -1416,6 +1415,10 @@ config.libs = [
             Object(Matching, "rw/fn_8046335C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80463D28.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804641CC.c", cflags=cflags_game),
+            # Six of eight functions match in all regions. When restoring the vertex descriptor
+            # pointers from offsets, the cursor and index trade registers in seven words each
+            # in fn_80464A94 (r5/r6) and fn_80464DAC (r3/r4). The reverse conversion matches.
+            Object(NonMatching, "rw/fn_80464A94.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046528C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046ACBC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046EE8C.c", cflags=cflags_game_guarded),
