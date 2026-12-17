@@ -1619,16 +1619,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 29/30 original functions match byte-for-byte; fn_801A7D90 (140 bytes)
-            # differs in register allocation (with int Enemy::field_0x24, MWCC saves parts to r0 at
-            # entry and loads field_0x24 directly into r4 instead of loading field_0x24 via r0 and
-            # keeping parts in r4). The 17 discarded weak functions (10 boost::shared_ptr/detail,
-            # 5 std::exception/bad_alloc, Fn8040Vector3::operator= and std::cos) account for the
-            # .text size difference (3804 bytes vs 2796). Their support data and the two weak MSL
-            # sqrtf constants drop out too. The attack list pool adds 28 bytes of .bss and raises
-            # .sbss from 1 to 12 bytes. The link keeps only the original one-byte .sbss object.
-            # The split includes 7 bytes of padding. MWCC marks .sdata2 writable.
-            Object(NonMatching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_801AC1B4.cpp", cflags=cflags_guarded),
