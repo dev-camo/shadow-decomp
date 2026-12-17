@@ -29,7 +29,7 @@ int CFileSystemRW::ReadFile(void *buffer, const char *path) {
 
     strcpy(fullPath, s_rootDirectory);
     strcat(fullPath, path);
-    void *file = fn_8047A178(fullPath, "rb");
+    RtFile *file = static_cast<RtFile *>(fn_8047A178(fullPath, "rb"));
     if (file != NULL) {
         fn_8047A3E0(buffer, size, 1, file);
         fn_8047A388(file);

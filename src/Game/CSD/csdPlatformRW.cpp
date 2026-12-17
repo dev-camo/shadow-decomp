@@ -11,6 +11,12 @@ void CPlatformRW::fn_803632E4(int blendMode, const s32 *values, int valueCount) 
     int srcBlend;
     int destBlend;
 
+    //! @bug An unsupported first element can leave the mode at -1. Both state calls then
+    //! read unset blend factors. Portable builds default to normal alpha blending (mode 1).
+#ifndef SHADOW_MATCHING
+    srcBlend = rwBLENDSRCALPHA;
+    destBlend = rwBLENDINVSRCALPHA;
+#endif
     switch (blendMode) {
     case 0:
         srcBlend = rwBLENDSRCALPHA;
@@ -35,11 +41,7 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount, const
         PrintError("libcsd_rw ASSERT: CPlatformRW::DrawPrimitive2D VERTEX_BUFFER_SIZE over\n");
         return;
     }
-    /* Matching workaround: use the validated RenderWare count for the loop and draw call.
-     * With vertexCount directly or a mutable count, fn_803630C8 moves the count to r5 after
-     * the loop instead of before it (27 words differ). Revisit if the draw signature changes. */
-    const RwInt32 count = vertexCount;
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < vertexCount; i++) {
         RwIm2DVertex &out = m_vertices[i];
         const Vertex &in = vertices[i];
         out.x = in.x;
@@ -51,7 +53,7 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount, const
         out.u = in.u;
         out.v = in.v;
     }
-    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, count);
+    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, vertexCount);
 }
 
 void CPlatformRW::fn_80363198(int mode, const s32 *values, int valueCount) {
@@ -64,6 +66,9 @@ void CPlatformRW::fn_803630C8(const PlainVertex *vertices, int vertexCount, cons
     if (vertexCount > VERTEX_BUFFER_SIZE) {
         return;
     }
+    /* Matching workaround: use the validated RenderWare count for the loop and draw call.
+     * With vertexCount directly or a mutable count, fn_803630C8 moves the count to r5 after
+     * the loop instead of before it (27 words differ). Revisit if the draw signature changes. */
     const RwInt32 count = vertexCount;
     for (int i = 0; i < count; i++) {
         RwIm2DVertex &out = m_vertices[i];
