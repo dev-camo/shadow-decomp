@@ -4469,6 +4469,34 @@ Game/fn_80295834.cpp:
 	.sbss       start:0x805F0360 end:0x805F0368
 	.sdata2     start:0x805F85C8 end:0x805F85D0
 
+Game/fn_80295DE4.cpp:
+	.text       start:0x80295DE4 end:0x8029642C
+	.rodata     start:0x804FA558 end:0x804FA740
+	.data       start:0x805527A0 end:0x805527E0
+	.sdata      start:0x805EB4C0 end:0x805EB4E8
+	.sbss       start:0x805F0368 end:0x805F0370
+
+Game/fn_8029642C.cpp:
+	.text       start:0x8029642C end:0x80296A90
+	.rodata     start:0x804FA740 end:0x804FA888
+	.data       start:0x805527E0 end:0x80552820
+	.sdata      start:0x805EB4E8 end:0x805EB510
+	.sbss       start:0x805F0370 end:0x805F0378
+
+Game/fn_80296A90.cpp:
+	.text       start:0x80296A90 end:0x802970D8
+	.rodata     start:0x804FA888 end:0x804FA9F8
+	.data       start:0x80552820 end:0x80552860
+	.sdata      start:0x805EB510 end:0x805EB538
+	.sbss       start:0x805F0378 end:0x805F0380
+
+Game/fn_802970D8.cpp:
+	.text       start:0x802970D8 end:0x8029773C
+	.rodata     start:0x804FA9F8 end:0x804FAB50
+	.data       start:0x80552860 end:0x805528A0
+	.sdata      start:0x805EB538 end:0x805EB560
+	.sbss       start:0x805F0380 end:0x805F0388
+
 Game/TMemoryCardCtrl.cpp:
 	.text       start:0x80298D88 end:0x8029A078
 	.rodata     start:0x804FB8B8 end:0x804FB9C0
