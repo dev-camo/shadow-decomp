@@ -112,6 +112,15 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
 
 void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
     field_0x4 = 3;
+    //! @bug m_motion is set only when the resource has data, and m_time only when the motion
+    //! exists, but Update and ApplyMotion read them.
+    /* Matching workaround: neither constructor stores 0x10 or 0xC before this point, and Init
+     * stores them only inside its two tests (USA (GUPE8P) 0x80291E4C and 0x80291E60). Clear them
+     * outside matching builds. Revisit if an earlier writer is found. */
+#ifndef SHADOW_MATCHING
+    m_motion = 0;
+    m_time = 0.0f;
+#endif
     void *data = UnkResourceManager_800122D4::Instance()->GetData(0x16, motionId);
     if (data != 0) {
         m_motion = static_cast<UnkCameraMotion_80012510 *>(
@@ -136,6 +145,15 @@ BossCtrlUnit_PlayCameraMotion::~BossCtrlUnit_PlayCameraMotion() {
 
 bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
     float speed = arg * 60.0f;
+    //! @bug fn_80011B7C reads the motion without a null test (USA (GUPE8P) 0x80291798).
+    /* Matching workaround: outside matching builds a missing motion counts as ended, so the unit
+     * finishes under the same condition as at the end of a motion. Revisit with a caller that
+     * needs another outcome. */
+#ifndef SHADOW_MATCHING
+    if (m_motion == 0) {
+        return m_param->field_0x1A != 0;
+    }
+#endif
     if (fn_80011B7C(m_motion, &m_time, &speed) != 0 && m_param->field_0x1A != 0) {
         return true;
     }
@@ -417,8 +435,6 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         *fn_80010244(UnkManager_80009548::Instance(), fn_8000DCC0()->fn_800623A8()));
     boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
-    /* Left unset when there is no player; the original then probes to whatever the stack holds
-     * there. */
     Fn8040Vector3 playerPosition;
     if (playerInfo) {
         playerPosition = playerInfo->m_position;
@@ -426,23 +442,33 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
 
     CollisionResultList *hits;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkSegment_80020A20 toPlayer(camera, playerPosition);
-    hits = fn_80021FE4(world, &toPlayer, 1, 6, 0, 0);
-    if (hits != 0) {
-        Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
-        if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
-            blocking = true;
-        }
-        delete hits;
-    } else {
-        UnkSegment_80020A20 toCamera(playerPosition, camera);
-        hits = fn_80021FE4(world, &toCamera, 1, 6, 0, 0);
+    //! @bug playerPosition is left unset when there is no player, and both probes then use
+    //! whatever the stack holds there.
+    /* Matching workaround: the original probes unconditionally (USA (GUPE8P) 0x80290624).
+     * Outside matching builds the probes are skipped without a player, so the object stays
+     * opaque. Revisit if a caller guarantees a player. */
+#ifndef SHADOW_MATCHING
+    if (playerInfo)
+#endif
+    {
+        UnkSegment_80020A20 toPlayer(camera, playerPosition);
+        hits = fn_80021FE4(world, &toPlayer, 1, 6, 0, 0);
         if (hits != 0) {
             Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
             if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
                 blocking = true;
             }
             delete hits;
+        } else {
+            UnkSegment_80020A20 toCamera(playerPosition, camera);
+            hits = fn_80021FE4(world, &toCamera, 1, 6, 0, 0);
+            if (hits != 0) {
+                Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
+                if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
+                    blocking = true;
+                }
+                delete hits;
+            }
         }
     }
 
