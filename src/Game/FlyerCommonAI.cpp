@@ -66,18 +66,16 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
         float dt = m_ai->field_0x20;
         float speed = m_ai->field_0x74->fn_80183EB4();
         float step = speed * dt;
-        /* Both bounds use the same owner as the phase update. The direction store reloads it. */
-        FlyerCommonAI *ai = m_ai;
-        if (ai->field_0x78) {
-            float phase = ai->field_0x7C + step;
-            ai->field_0x7C = phase;
-            if (phase > ai->field_0x74->field_0x2DC) {
+        if (m_ai->field_0x78) {
+            float phase = m_ai->field_0x7C + step;
+            m_ai->field_0x7C = phase;
+            if (phase > m_ai->field_0x74->field_0x2DC) {
                 m_ai->field_0x78 = 0;
             }
         } else {
-            float phase = ai->field_0x7C - step;
-            ai->field_0x7C = phase;
-            if (phase < -ai->field_0x74->field_0x2DC) {
+            float phase = m_ai->field_0x7C - step;
+            m_ai->field_0x7C = phase;
+            if (phase < -m_ai->field_0x74->field_0x2DC) {
                 m_ai->field_0x78 = 1;
             }
         }
@@ -116,10 +114,8 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Exit() {}
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Enter() {
     m_ai->field_0x24 = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    /* Only the two float stores share this pointer. */
-    FlyerCommonBase *flyer = m_ai->field_0x74;
-    flyer->field_0x2F8 = 1.0f;
-    flyer->field_0x2FC = 1.0f;
+    m_ai->field_0x74->field_0x2F8 = 1.0f;
+    m_ai->field_0x74->field_0x2FC = 1.0f;
     m_ai->field_0x74->field_0x30C = 1;
 }
 
