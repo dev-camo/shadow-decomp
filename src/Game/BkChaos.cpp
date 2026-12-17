@@ -720,7 +720,7 @@ int BkChaos::fn_8017EE98() {
     return fn_8017E14C();
 }
 
-int BkChaos::fn_8018019C() {
+int BkChaos::fn_8018019C() const {
     return fn_8017E14C();
 }
 

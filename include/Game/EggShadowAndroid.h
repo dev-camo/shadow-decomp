@@ -102,7 +102,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();
-    virtual int fn_8018019C();
+    virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
     /* 11 when status slot 0x74 returns 0, 12 otherwise. */
     virtual int fn_8019B4D0();

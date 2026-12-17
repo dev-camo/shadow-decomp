@@ -82,7 +82,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual int fn_8017E14C() const;                                                        // 0x268
     virtual int fn_8017EE98();                                                              // 0x26C
     virtual int fn_8019B4C8();                                                              // 0x270
-    virtual int fn_8018019C();                                                              // 0x274
+    virtual int fn_8018019C() const;                                                        // 0x274
     /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns 7. The
      * GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
      * 0x20. */

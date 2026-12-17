@@ -361,7 +361,7 @@ int EggShadowAndroid::fn_8019B4C8() {
     return 4;
 }
 
-int EggShadowAndroid::fn_8018019C() {
+int EggShadowAndroid::fn_8018019C() const {
     return 0;
 }
 

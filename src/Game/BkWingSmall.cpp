@@ -115,7 +115,7 @@ int BkWingSmallBase::fn_8019B4C8() {
     return fn_8017E14C();
 }
 
-int BkWingSmallBase::fn_8018019C() {
+int BkWingSmallBase::fn_8018019C() const {
     return 1;
 }
 
