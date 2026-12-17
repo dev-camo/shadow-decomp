@@ -286,8 +286,8 @@ cflags_game_cpp = [
 
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
-# Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load and save units use
-# defined alternatives in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
+# Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
+# units use defined alternatives in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -1272,6 +1272,7 @@ config.libs = [
             # key follows "%s" in the original's .sdata2 and precedes "Task" and "%s" here (16
             # bytes).
             Object(NonMatching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8029A228.cpp", cflags=cflags_guarded),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
             # link the original object. Compared with it, setting aside the 107 definitions only
