@@ -8413,6 +8413,12 @@ rw/fn_80473E9C.c:
 	.bss        start:0x805E2A10 end:0x805E3768
 	.sdata2     start:0x805FC2C8 end:0x805FC2E0
 
+rw/fn_80474BEC.c:
+	.text       start:0x80475C3C end:0x80477B0C
+	.bss        start:0x805E3768 end:0x805E3790
+	.sdata      start:0x805EEF00 end:0x805EEF08
+	.sdata2     start:0x805FC2E0 end:0x805FC2F0
+
 rw/fn_80476ABC.c:
 	.text       start:0x80477B0C end:0x80478230
 	.sdata2     start:0x805FC2F0 end:0x805FC2F8
