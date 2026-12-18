@@ -49,6 +49,10 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Returns the result in probe's hit list whose target is other, or 0 (behaviour inferred). */
+SonicteamUSA::System::Collision::CollisionResult *
+fn_800C6AA0(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::CharaColliBase *probe,
+            SonicteamUSA::System::CharaColli::CharaColliBase *other);
 /* Drops the results whose probe no longer exists and the result for probe from hits (behaviour
  * from its body; the world argument is unused). */
 void fn_800C73F0(UnkWorld_80021B08 *world,
