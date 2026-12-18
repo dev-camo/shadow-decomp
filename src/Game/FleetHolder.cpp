@@ -217,7 +217,7 @@ void EggCannon::fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackPara
     param.field_0x54 = 1;
     if (data->m_cannonHealth[m_index] < 0.0001f) {
         if (!m_fleet->fn_800CC39C(m_index)) {
-            m_fleet->fn_800CCA64(4.0f, fn_8015D570(&param));
+            m_fleet->fn_800CCA64(12.0f, fn_8015D570(&param));
             m_fleet->fn_800CC330(m_index);
         }
         param.field_0x54 = 3;
@@ -455,8 +455,8 @@ void EggFleet::fn_800CC814() {
     }
     field_0x48.clear();
 
-    fn_8000D664(UnkManager_80009548::Instance(), 0, 5.0f, 1.0f, 2.0f);
-    fn_8034DE74(7, -2, 5.0f);
+    fn_8000D664(UnkManager_80009548::Instance(), 0, 2.0f, 1.0f, 20.0f);
+    fn_8034DE74(7, -2, 2.0f);
     fn_800C9B04(field_0x8);
 
     {
