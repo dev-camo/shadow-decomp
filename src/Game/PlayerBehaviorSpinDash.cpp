@@ -183,6 +183,9 @@ void SpinDash::fn_8008F044(float dt) {
     }
 }
 
+/* Not matching (98.9%, USA): at the end of the first branch the original makes one more call to
+ * the player pointer's operator-> whose result it does not use (0x8008F0A4, USA), likely an empty
+ * inline member called through m_player; which one is not known yet. */
 void SpinDash::fn_8008ED8C(float dt) {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         UnkRotation3 rot = m_player->m_rotation;
