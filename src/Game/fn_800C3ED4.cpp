@@ -251,6 +251,125 @@ boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *co
     }
 }
 
+CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
+                                 Fn8040Vector3 *motion, u32 group, bool withHit,
+                                 CollisionResultList *hits, UnkProbePredicate predicate,
+                                 void *context, boost::weak_ptr<CharaColliAttack> attack,
+                                 CollisionResultList *previous) {
+    /* Once the sphere does not move, the probes are tested in place and only one result list is
+     * kept. A first result that already holds a type 1 hit starts that mode. */
+    bool stationary = false;
+    if (hits != 0 && withHit) {
+        UnkProbeHit_8001E9BC *firstHit = hits->fn_8001EE04()->hit;
+        if (firstHit != 0 && fn_80099080(firstHit) == 1) {
+            stationary = true;
+        }
+    }
+
+    for (int i = 0; i < world->field_0x4; i++) {
+        if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
+            continue;
+        }
+        UnkWorldEntryIterator_800C4658 it;
+        UnkWorldEntryIterator_800C4658 next;
+        for (it = world->field_0x0[i].Begin(); it != world->field_0x0[i].End();) {
+            boost::weak_ptr<CharaColliBase> target(*it);
+            if (target.expired()) {
+                next = it;
+                next++;
+                world->field_0x0[i].Erase(it);
+                it = next;
+                continue;
+            }
+            CharaColliBase *probe = target.lock().get();
+            it++;
+            if (!probe->field_0x2A) {
+                continue;
+            }
+
+            /* Skip the probes that the previous results already hold. */
+            if (previous != 0) {
+                bool found = false;
+                UnkProbeIterator_80027374 hit;
+                hit = previous->fn_8001EE04();
+                for (; hit != previous->fn_8001EDEC(); fn_80027374(&hit, 0)) {
+                    if (fn_800587A0(&hit.node->target).expired()) {
+                        continue;
+                    }
+                    boost::shared_ptr<CharaColliBase> held(fn_800587A0(&hit.node->target));
+                    if (held.get() == probe) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) {
+                    continue;
+                }
+            }
+
+            if (withHit) {
+                UnkProbeHitPart_8001E9E8 info;
+                Range::RangeBase *range;
+                if (stationary) {
+                    range = probe->UnkSlot24(sphere, &info, predicate, context);
+                } else {
+                    range = probe->UnkSlot25(sphere, motion, &info, predicate, context);
+                }
+                if (range != 0) {
+                    if (!stationary && fn_8040CF2C(*motion) == 0.0f) {
+                        stationary = true;
+                        if (hits != 0) {
+                            delete hits;
+                            hits = 0;
+                        }
+                    }
+                    UnkProbeHit_8001E9BC *hit =
+                        new UnkProbeHit_8001E9BC(range, info, fn_8040CF2C(*motion));
+                    CollisionResult *node = new CollisionResult(target, range, hit, 0);
+                    if (hits == 0) {
+                        hits = new CollisionResultList();
+                    }
+                    if (!attack.expired()) {
+                        CharaColliAttack *attacker = attack.lock().get();
+                        if (attacker != 0) {
+                            fn_800C6220(world, attack, probe, node, 0);
+                        }
+                    }
+                    hits->fn_80026BF4(node);
+                }
+            } else {
+                Range::RangeBase *range;
+                if (stationary) {
+                    range = probe->UnkSlot24(sphere, 0, 0, 0);
+                } else {
+                    range = probe->UnkSlot25(sphere, motion, 0, 0, 0);
+                }
+                if (range != 0) {
+                    if (!stationary && fn_8040CF2C(*motion) == 0.0f) {
+                        stationary = true;
+                        if (hits != 0) {
+                            delete hits;
+                            hits = 0;
+                        }
+                    }
+                    CollisionResult *node = new CollisionResult(target, range, 0, 0);
+                    if (hits == 0) {
+                        hits = new CollisionResultList();
+                    }
+                    if (!attack.expired()) {
+                        CharaColliAttack *attacker = attack.lock().get();
+                        if (attacker != 0) {
+                            fn_800C6220(world, attack, probe, node, 0);
+                        }
+                    }
+                    hits->fn_80026BB4(node);
+                }
+            }
+        }
+    }
+    return hits;
+}
+
 CollisionResultList *fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
                                  u32 group, bool withHit, CollisionResultList *hits,
                                  UnkProbePredicate predicate, void *context,
