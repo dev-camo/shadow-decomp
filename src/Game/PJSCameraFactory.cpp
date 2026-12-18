@@ -57,7 +57,7 @@ PJSCameraFactory::PJSCameraFactory() {
     fn_8000B76C(1, "LinerWorld", PJSCamera::AdjustLinerWorld::Create);
     fn_8000B76C(2, "LinerLocal", PJSCamera::AdjustLinerLocal::Create);
     fn_8000B76C(3, "OnlyAov", PJSCamera::AdjustOnlyAov::Create);
-    fn_8000B76C(4, "CosRot", fn_80358BD0);
+    fn_8000B76C(4, "CosRot", PJSCamera::AdjustCosRot::Create);
 }
 
 PJSCameraFactory::~PJSCameraFactory() {}
