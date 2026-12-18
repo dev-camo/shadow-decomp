@@ -55,6 +55,11 @@ class EggCannonBullet : public Task {
     EggCannonBullet(Task *parent, const Fn8040Vector3 &start, const Fn8040Vector3 &direction,
                     const Fn8040Vector3 &target);
     virtual ~EggCannonBullet();
+    /* State 0 turns the shell towards the target position by up to 150 degrees a second until it
+     * is within s_bulletHomingRange of it on the ground plane (state 1: straight on); both move it by
+     * its direction times s_bulletSpeed a second and end it on a hit with anything but itself.
+     * State 2 removes the collision, makes an explosion (fn_801DD0BC) and finishes the task
+     * (behaviour inferred). */
     virtual void Update(float dt);
 
     /* Collision callback of the shell's model: marks it hit (state 2). */
@@ -73,8 +78,8 @@ class EggCannonBullet : public Task {
     /* 0x48 */ s32 m_state; /* 2 once the shell has hit something */
     /* 0x4C */ Fn8040Vector3 m_targetPosition;
     /* 0x58 */ Fn8040Vector3 m_direction;
-    /* 0x64 */ float field_0x64;
-    /* 0x68 */ float field_0x68;
+    /* 0x64 */ float m_distance; /* distance flown; the shell explodes past s_bulletMaxDistance */
+    /* 0x68 */ float m_spin;     /* roll angle, turning 720 degrees a second */
     /* 0x6C */ u32 field_0x6C;
 };
 CHECK_SIZEOF(EggCannonBullet, 0x70);

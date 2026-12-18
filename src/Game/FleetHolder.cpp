@@ -11,6 +11,11 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/RangeBase.h"
+#include "Game/fn_8004962C.h"
+#include "Game/CommonBomb.h"
+#include "Game/UnkSphere_80021C04.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/AttackCallback.h"
 #include "boost/weak_ptr.hpp"
 #include "boost/function.hpp"
@@ -54,10 +59,10 @@ static UnkStartupFloat_800E2570 s_battleFleetDistance(1000.0f +
 static UnkStartupFloat_800E2570 s_motherShipDistance(1000.0f +
                                                      fn_8000A980(s_motherShipTargetOffset.z));
 static UnkStartupFloat_800E2570 s_muzzleDistance(100.0f);
-static UnkStartupFloat_800E2570 lbl_805EE720(15.0f);
-static UnkStartupFloat_800E2570 lbl_805EE724(250.0f);
-static UnkStartupFloat_800E2570 lbl_805EE728(10.0f);
-static UnkStartupFloat_800E2570 lbl_805EE72C(10000.0f);
+static UnkStartupFloat_800E2570 s_bulletRadius(15.0f);
+static UnkStartupFloat_800E2570 s_bulletSpeed(250.0f);
+static UnkStartupFloat_800E2570 s_bulletHomingRange(10.0f);
+static UnkStartupFloat_800E2570 s_bulletMaxDistance(10000.0f);
 
 static const int s_battleFleetBaseFrames[] = {0xFDF5C, 0xFDF5D, 0xFDF5E};
 static const int s_battleFleetCannonIds[] = {1, 2, 3};
@@ -288,37 +293,14 @@ void EggCannon::fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
 const char *EggCannonBullet::s_name = "EggCannonBullet";
 
-void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.field_0x54 = 3;
-    if (m_state != 2) {
-        m_state = 2;
-    }
-}
-
-void EggCannonBullet::OnCollision(ColliDetectArgs &args) {
-    if (m_state != 2) {
-        m_state = 2;
-    }
-}
-
-void EggCannonBullet::UpdateModelMatrix() {
-    if (m_model) {
-        Fn8040Matrix34 matrix(lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
-        if (m_target) {
-            fn_800CCE38(m_target.get(), m_charInfo->m_position);
-        }
-    }
-}
-
+/* Not matching (96.3%): our build keeps the address of the file's .data section in r30 from the
+ * prologue and stores the vtable through it, where the original loads the vtable's address just
+ * before the store (USA (GUPE8P) 0x800D0604-0x800D0614); it also places the strings at other
+ * .rodata offsets. */
 EggCannonBullet::EggCannonBullet(Task *parent, const Fn8040Vector3 &start,
                                  const Fn8040Vector3 &direction, const Fn8040Vector3 &target)
-    : Task(parent), m_state(0), m_targetPosition(target), m_direction(direction), field_0x64(0.0f),
-      field_0x68(0.0f) {
+    : Task(parent), m_state(0), m_targetPosition(target), m_direction(direction), m_distance(0.0f),
+      m_spin(0.0f) {
     m_name = s_name;
     fn_8040CE74(&m_direction);
     m_charInfo = fn_8015CD90(49, 4);
@@ -355,6 +337,114 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Fn8040Vector3 &start,
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         m_modelTarget->fn_80167448(-1);
         m_modelTarget->fn_80167010(-1);
+    }
+}
+
+EggCannonBullet::~EggCannonBullet() {}
+
+/* Not matching (97.7%): the original reads the probe's group (CharaColliBase::field_0x4) before it
+ * gets the probe world (USA (GUPE8P) 0x800CFC5C), and builds the turn axis's copy later
+ * (0x800CF9C4). */
+void EggCannonBullet::Update(float dt) {
+    switch (m_state) {
+    case 0: {
+        Fn8040Vector3 direction(m_direction);
+        Fn8040Vector3 toTarget(m_targetPosition - m_charInfo->m_position);
+        fn_8040CE74(&toTarget);
+        fn_8040CE74(&direction);
+        float angle = fn_8040F8FC(&direction, &toTarget);
+        Fn8040Vector3 axis(fn_8040CFB8(direction, toTarget));
+        float turn = dt * DegreesToRadians(150.0f);
+        if (angle < turn) {
+            turn = angle;
+        }
+        Fn8040Matrix34 rotation(fn_80049778(axis, turn));
+        m_direction = rotation * m_direction;
+        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed.value * dt);
+
+        Fn8040Vector3 distance(m_targetPosition - m_charInfo->m_position);
+        distance.y = 0.0f;
+        if (fn_8040CF50(distance) < s_bulletHomingRange.value) {
+            m_state = 1;
+        }
+        m_spin += dt * DegreesToRadians(720.0f);
+        break;
+    }
+    case 1:
+        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed.value * dt);
+        m_spin += dt * DegreesToRadians(720.0f);
+        break;
+    case 2:
+        m_model->fn_8016198C("CannonBulletColli");
+        fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
+        m_modelTarget->fn_80166F88();
+        m_flags |= 1;
+        return;
+    }
+
+    m_charInfo->m_position += m_charInfo->field_0x18;
+    m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
+    m_charInfo->m_rotation.z = m_spin;
+    m_distance += fn_8040CF50(m_charInfo->field_0x18);
+    UpdateModelMatrix();
+    m_model->fn_80162FB0(dt);
+    if (m_modelTarget) {
+        m_modelTarget->fn_8016761C(dt);
+    }
+    if (m_distance > s_bulletMaxDistance.value) {
+        m_state = 2;
+        return;
+    }
+
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
+        m_model->fn_80161518("CannonBulletColli").lock();
+    if (probe) {
+        UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius.value);
+        Fn8040Vector3 motion(m_charInfo->field_0x18);
+        boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(fn_80021934(
+            ProbeWorldSingleton::Instance(), &sphere, &motion, 3, probe->field_0x4, 0, 0, 0, 0));
+        if (hits) {
+            for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
+                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                if (iterator.node->field_0xC->flags & 0x40018) {
+                    continue;
+                }
+                boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target =
+                    fn_800587A0(&iterator.node->target).lock();
+                if (target && target == probe) {
+                    continue;
+                }
+                m_state = 2;
+                return;
+            }
+        }
+    }
+}
+
+void EggCannonBullet::UpdateModelMatrix() {
+    if (m_model) {
+        Fn8040Matrix34 matrix(lbl_805E0720);
+        fn_8040B59C(&matrix, m_charInfo->m_position);
+        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
+        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        m_model->fn_801633DC(&matrix);
+        if (m_target) {
+            fn_800CCE38(m_target.get(), m_charInfo->m_position);
+        }
+    }
+}
+
+void EggCannonBullet::OnCollision(ColliDetectArgs &args) {
+    if (m_state != 2) {
+        m_state = 2;
+    }
+}
+
+void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+    param.field_0x54 = 3;
+    if (m_state != 2) {
+        m_state = 2;
     }
 }
 
