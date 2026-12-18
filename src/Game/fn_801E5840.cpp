@@ -21,6 +21,7 @@
 #include "Game/FrameEffectPool.h"
 #include "Game/GetTaskGroup.h"
 #include "Game/LightColli.h"
+#include "Game/NowLoading.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerManage.h"
@@ -192,7 +193,6 @@ extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
 void fn_80170234(void);
-void fn_802BEB90(void);
 }
 
 extern "C" void fn_801E59C4(void) {

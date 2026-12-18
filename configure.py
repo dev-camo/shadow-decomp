@@ -3919,6 +3919,13 @@ config.libs = [
             # retained .rodata and .sdata2 end before the original's trailing alignment padding
             # (6 bytes and 1 byte).
             Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
+            # The loading screen's CSD project. 3 of 4 functions match in Japan and PAL and 2 of 3
+            # in USA. fn_802BE410 sets up the sprintf arguments with the global's address and
+            # the "csdFiles/Loading" address in swapped registers (4 words) in all three regions;
+            # in Japan and PAL the original also expands fn_802BE810's body in place where this
+            # source calls it (67 of 77 words).
+            Object(NonMatching, "Game/UnkObject_802BE4C0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NowLoading.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),
