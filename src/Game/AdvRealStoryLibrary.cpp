@@ -113,7 +113,11 @@ Phase::phaseImpl::phaseImpl(int arg)
 Phase::phaseImpl::~phaseImpl() {}
 #pragma auto_inline reset
 
-/* Runs the step of the state, then updates the scenes and the effect; always returns true. */
+/* Runs the step of the state, then updates the scenes and the effect; always returns true.
+ * Unchecked contract: m_effect must exist. When the project fails to load, fn_802BC890 enters
+ * state 6 without creating m_effect (fn_802BB7F8 returns false first), and the m_effect call at
+ * the end of that same step goes through an empty pointer. No state handles 6 afterwards; this
+ * is the shipped control flow. */
 bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
     case 0:
@@ -469,7 +473,8 @@ void Phase::phaseImpl::fn_802BBB2C() {
 }
 
 /* Draws the effect and the scenes once the project is loaded and has a texture list, and the
- * entry list in state 2 at step 2; returns false until then. */
+ * entry list in state 2 at step 2; returns false until then. Requires the first UnkSlot1 step to
+ * have written m_project, which is passed to fn_802B5434 before anything checks it. */
 bool Phase::phaseImpl::UnkSlot2() {
     if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
             m_project)) {
