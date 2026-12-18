@@ -24,6 +24,10 @@ class EggFleet {
     ~EggFleet();
     void fn_800CCEB4();
     void fn_800CCF30(float dt);
+    /* Debug view of the placement (behaviour inferred): a cylinder of the holder's RANGE_R and
+     * RANGE_HEIGHT around the owner's position and a line of MOVE_LENGHT along the owner's
+     * rotation. */
+    void fn_800CC130();
 
     /* 0x00 */ UnkFleetConfig_80522CC8 *field_0x0;
     /* 0x04 */ FleetHolder *field_0x4;

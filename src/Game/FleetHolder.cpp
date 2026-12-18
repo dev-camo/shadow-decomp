@@ -3,6 +3,9 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/AngleConversion.h"
+#include "Game/DebugDisp.h"
+#include "Game/fn_8040_vector_types.h"
 
 const char *FleetHolder::s_name = "FleetHolder";
 
@@ -64,3 +67,20 @@ static GadgetParamInfo s_paramInfo[] = {
 GadgetTypeInfo lbl_80522E90 = {
     "EggFleet", fn_800CC030, fn_800CC02C, FleetHolder::Create, 0, 0, 0x1069, 1, 0, 30, s_paramInfo,
 };
+
+void EggFleet::fn_800CC130() {
+    Fn8040Vector3 position;
+    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    fn_800C9F14(field_0x8, &position);
+    fn_800C9ED4(field_0x8, &rotation);
+    fn_802E0C60(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,
+                field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
+
+    Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+    direction = fn_8040D044(direction, rotation.z);
+    direction = fn_8040D118(direction, rotation.x);
+    direction = fn_8040D0AC(direction, rotation.y);
+    direction *= field_0x4->m_params.moveLength;
+    UnkSegment_80020A20 line(position, position + direction);
+    fn_802E0AA0(line, lbl_805F06D8, 5.0f);
+}
