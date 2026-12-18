@@ -227,10 +227,10 @@ void fn_800C78B0(UnkWorld_80021B08 *world,
 boost::weak_ptr<CharInfo>
 fn_800C4568(UnkWorld_80021B08 *world,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target);
-/* Tests the attack along the segment and returns a newly allocated list of what it met, or 0
- * (behaviour inferred); arg2 and arg3 are forwarded with unresolved meanings. */
+/* The segment form of fn_800C5478: the same walk and results with the probes' segment test
+ * (behaviour from its body; names inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
-fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int arg2, int arg3,
+fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 group, bool withHit,
             SonicteamUSA::System::Collision::CollisionResultList *hits, UnkProbePredicate predicate,
             void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
