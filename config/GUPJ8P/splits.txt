@@ -4143,6 +4143,16 @@ Game/BlackBull0210CtrlUnit.cpp:
 	.sdata      start:0x805EA2F8 end:0x805EA328
 	.sdata2     start:0x805F77C8 end:0x805F77E0
 
+Game/BlackBull0210.cpp:
+	.text       start:0x802326B8 end:0x80233A68
+	.ctors      start:0x804AA4F4 end:0x804AA4F8
+	.rodata     start:0x804F2D48 end:0x804F2F68
+	.data       start:0x805478E8 end:0x80547B60
+	.bss        start:0x805841E0 end:0x805842F0
+	.sdata      start:0x805EA328 end:0x805EA3A8
+	.sbss       start:0x805F04D0 end:0x805F04D8
+	.sdata2     start:0x805F77E0 end:0x805F7858
+
 Game/GiantLantern.cpp:
 	.text       start:0x80236BD8 end:0x80237D48
 	.ctors      start:0x804AA4FC end:0x804AA500

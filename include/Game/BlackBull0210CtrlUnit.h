@@ -5,8 +5,18 @@
 #include "Game/BossCtrlUnit.h"
 #include "layout_check.h"
 
-/* Partial layout of BlackBull0210VarParam (name from RTTI; extends BlackBullVarParam). */
-class BlackBull0210VarParam : public BlackBullVarParam {};
+/* BlackBull0210VarParam (name from RTTI; extends BlackBullVarParam): the variables of the
+ * BLACK_BULL_0210 boss. Its size comes from the boss task's allocation (0x1C8 bytes, the variables
+ * at 0x38). */
+class BlackBull0210VarParam : public BlackBullVarParam {
+  public:
+    BlackBull0210VarParam();
+    virtual ~BlackBull0210VarParam() {}
+
+    /* 0x188 */ u8 field_0x188[0x18C - 0x188]; // not accessed by the decompiled code
+    /* 0x18C */ s32 field_0x18C;               // set to -1 by the constructor; the type is inferred
+};
+CHECK_SIZEOF(BlackBull0210VarParam, 0x190);
 
 /* Original RTTI names (BlackBull0210CtrlUnit, BlackBull0210CtrlUnit_MoveMotion,
  * BlackBull0210CtrlUnit_FixLookCharCamera). Parameter pointers are borrowed from the caller and
@@ -46,5 +56,17 @@ class BlackBull0210CtrlUnit_FixLookCharCamera : public BlackBull0210CtrlUnit,
     virtual bool fn_80291514();
 };
 CHECK_SIZEOF(BlackBull0210CtrlUnit_FixLookCharCamera, 0x50);
+
+/* BlackBull0210ModeCtrlUnit (class name from RTTI): the BlackBull0210 boss's mode unit. Its
+ * Update and CreateUnit are out of line elsewhere. */
+class BlackBull0210ModeCtrlUnit : public BlackBull0210CtrlUnit, public BossModeCtrlUnit {
+  public:
+    BlackBull0210ModeCtrlUnit(BlackBull0210VarParam *param)
+        : BossCtrlUnit(param), BlackBull0210CtrlUnit(param), BossModeCtrlUnit(param) {}
+    virtual ~BlackBull0210ModeCtrlUnit();
+    virtual bool Update(float arg);
+    virtual BossCtrlUnit *CreateUnit(int mode);
+};
+CHECK_SIZEOF(BlackBull0210ModeCtrlUnit, 0x2C);
 
 #endif

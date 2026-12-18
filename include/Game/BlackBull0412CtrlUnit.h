@@ -12,7 +12,7 @@
  * BlackBull0412CtrlUnit.cpp. */
 class BlackBullVarParam : public BossVarParam {
   public:
-    /* Out of line in the shared BlackBull file (0x80232D90 in USA). */
+    /* Out of line in BlackBull0210.cpp (0x80232D90 in USA). */
     BlackBullVarParam();
     virtual ~BlackBullVarParam() {}
 
@@ -22,9 +22,10 @@ class BlackBullVarParam : public BossVarParam {
     /* 0x080 */ float field_0x80;
     /* 0x084 */ float field_0x84;
     /* 0x088 */ float field_0x88;
-    /* 0x08C */ u8 field_0x8C[0x94 - 0x8C];
+    /* 0x08C */ float field_0x8C;
+    /* 0x090 */ float field_0x90;
     /* 0x094 */ int field_0x94;
-    /* 0x098 */ u8 field_0x98[0x9C - 0x98];
+    /* 0x098 */ s32 field_0x98; // set to 3 with a word store; the type is inferred
     /* 0x09C */ float field_0x9C;
     /* 0x0A0 */ float field_0xA0;
     /* 0x0A4 */ float field_0xA4;
@@ -35,9 +36,10 @@ class BlackBullVarParam : public BossVarParam {
     /* 0x0B8 */ float field_0xB8;
     /* 0x0BC */ float field_0xBC;
     /* 0x0C0 */ float field_0xC0;
-    /* 0x0C4 */ u8 field_0xC4[0xCC - 0xC4];
+    /* 0x0C4 */ s32 field_0xC4; // set to 3 with a word store; the type is inferred
+    /* 0x0C8 */ float field_0xC8;
     /* 0x0CC */ float field_0xCC;
-    /* 0x0D0 */ u8 field_0xD0[0xD4 - 0xD0];
+    /* 0x0D0 */ float field_0xD0;
     /* 0x0D4 */ float field_0xD4;
     /* 0x0D8 */ float field_0xD8;
     /* 0x0DC */ float field_0xDC;
@@ -74,10 +76,14 @@ class BlackBullVarParam : public BossVarParam {
     /* 0x16C */ float field_0x16C;
     /* 0x170 */ u8 field_0x170;
     /* 0x171 */ u8 field_0x171;
-    /* 0x172 */ u8 field_0x172[0x174 - 0x172];
+    /* 0x172 */ u8 field_0x172;
+    /* 0x173 */ u8 field_0x173; // not accessed by the decompiled code
     /* 0x174 */ float field_0x174;
     /* 0x178 */ float field_0x178;
-    /* 0x17C */ u8 field_0x17C[0x184 - 0x17C];
+    /* The constructor stores 0 at 0x17C and -1 at 0x180 with word stores; the types are
+     * inferred. */
+    /* 0x17C */ s32 field_0x17C;
+    /* 0x180 */ s32 field_0x180;
     /* The payload of motion event 0x5000 (see BlackBullCtrlUnit_CheckMotionAttribute). */
     /* 0x184 */ void *field_0x184;
 };
