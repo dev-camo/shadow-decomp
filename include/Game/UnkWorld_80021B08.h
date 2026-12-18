@@ -49,6 +49,12 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Runs the attack's callbacks against target, the object that node hit (placeholder; behaviour
+ * inferred from fn_800C40C4, its only caller). payload is forwarded unchanged. */
+void fn_800C6220(UnkWorld_80021B08 *world,
+                 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *target,
+                 SonicteamUSA::System::Collision::CollisionResult *node, void *payload);
 /* Adds probe to the world entry its group selects (CharaColliBase::field_0x4); behaviour from the
  * bytes, name and parameter form inferred. Only this file calls it. */
 void fn_800C4B8C(UnkWorld_80021B08 *world,

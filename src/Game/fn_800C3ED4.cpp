@@ -10,6 +10,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool fn_800C3ED4(UnkWorld_80021B08 *world, CollisionResult *node) {
     boost::weak_ptr<CharaColliBase> target = fn_800587A0(&node->target);
@@ -42,6 +43,29 @@ void fn_800C4B8C(UnkWorld_80021B08 *world,
                  const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe) {
     SonicteamUSA::System::CharaColli::CharaColliBase *object = probe.get();
     world->field_0x0[object->field_0x4].PushFront(probe);
+}
+
+void fn_800C40C4(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> attack,
+                 CollisionResult *node, void *payload) {
+    boost::shared_ptr<CharaColliBase> target = fn_800587A0(&node->target).lock();
+    CharaColliBase *object = target.get();
+    if (object == 0) {
+        return;
+    }
+    /* The original tests the pointer a second time (USA (GUPE8P) 0x800C413C). */
+    if (target) {
+        fn_800C6220(world, attack, object, node, payload);
+    }
+}
+
+void fn_800C4190(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> attack,
+                 CollisionResultList *hits, void *payload) {
+    UnkProbeIterator_80027374 iterator;
+
+    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
+         fn_80027374(&iterator, 0)) {
+        fn_800C40C4(world, attack, iterator.node, payload);
+    }
 }
 
 boost::weak_ptr<CharaColliAttack> fn_800C42D0(UnkWorld_80021B08 *world,
