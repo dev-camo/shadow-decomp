@@ -6,6 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
+#include "Game/UnkState_802C7FC0.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -14,26 +15,8 @@
 #include <cstring>
 #include "layout_check.h"
 
-/* fn_802C7FC0 to fn_802C8068 precede the gadget in this unit. Their owning class and real (C++)
- * link names are unknown, so they keep their placeholder names through C linkage. */
-
-/* Five fields of unknown purpose, kept as a current and a saved copy. */
-struct UnkStateFields_802C7FC0 {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u8 field_0x8;
-    /* 0x0C */ u32 field_0xC;
-    /* 0x10 */ u8 field_0x10;
-};
-CHECK_SIZEOF(UnkStateFields_802C7FC0, 0x14);
-
-struct UnkState_802C7FC0 {
-    /* 0x00 */ UnkStateFields_802C7FC0 cur;
-    /* 0x14 */ UnkStateFields_802C7FC0 saved;
-    /* 0x28 */ u8 dirty;
-    /* 0x2C */ s32 index;
-};
-CHECK_SIZEOF(UnkState_802C7FC0, 0x30);
+/* fn_802C8068 precedes the gadget in this unit; its owning class and real (C++) link name are
+ * unknown, so it keeps its placeholder name through C linkage. */
 
 class ElecCircuitExit : public Gadget {
   public:
@@ -117,22 +100,21 @@ extern "C" Fn8040Matrix34 fn_802C8068(RwFrame *frame) {
     return fn_800635A4(ltm);
 }
 
-extern "C" void fn_802C8034(UnkState_802C7FC0 *state) {
-    state->saved.field_0x0 = state->cur.field_0x0;
-    state->saved.field_0x4 = state->cur.field_0x4;
-    state->saved.field_0x8 = state->cur.field_0x8;
-    state->saved.field_0xC = state->cur.field_0xC;
-    state->saved.field_0x10 = state->cur.field_0x10;
-    state->dirty = 0;
+void UnkState_802C7FC0::fn_802C8034() {
+    saved.field_0x0 = cur.field_0x0;
+    saved.field_0x4 = cur.field_0x4;
+    saved.field_0x8 = cur.field_0x8;
+    saved.field_0xC = cur.field_0xC;
+    saved.field_0x10 = cur.field_0x10;
+    dirty = false;
 }
 
-extern "C" void fn_802C7FF0(UnkState_802C7FC0 *state) {
-    memset(&state->cur, 0, sizeof(state->cur));
-    fn_802C8034(state);
-    state->index = -1;
+void UnkState_802C7FC0::fn_802C7FF0() {
+    memset(&cur, 0, sizeof(cur));
+    fn_802C8034();
+    index = -1;
 }
 
-extern "C" UnkState_802C7FC0 *fn_802C7FC0(UnkState_802C7FC0 *state) {
-    fn_802C7FF0(state);
-    return state;
+UnkState_802C7FC0::UnkState_802C7FC0() {
+    fn_802C7FF0();
 }
