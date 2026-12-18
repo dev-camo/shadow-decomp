@@ -288,6 +288,8 @@ extern "C" const char *fn_80196EA8(UnkParamCursor_800CBC20 *cursor);
 extern "C" void fn_80196B04();
 extern "C" void fn_80196ADC();
 
+} // namespace GunSoldier
+
 GadgetParamInfo lbl_805383A0[] = {
     {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
@@ -296,30 +298,42 @@ GadgetParamInfo lbl_805383A0[] = {
     {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {1, "WeaponType", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {1, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {1, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {4, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {1, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {4, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {1, "Pos2_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {4, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {1, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, GunSoldier::fn_80196EA8, 0},
+    {1, "WeaponType", 0, 0, 6, 0.0f, 0.0f, 0.0f, GunSoldier::fn_80196EA8, 0},
+    {1, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, GunSoldier::fn_80196EA8, 0},
+    {1, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {1, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {1, "Pos2_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
+    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GunSoldier::fn_80196EA8, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
 
-const char *GunSoldier::s_name = "GunSoldier";
-
 GadgetTypeInfo lbl_80538760 = {
-    "GUN_SOLDIER", fn_80196B04, fn_80196ADC, GunSoldier::Create, 0, 0, 0x64, 2, 0, 5, lbl_805383A0,
+    "GUN_SOLDIER",
+    GunSoldier::fn_80196B04,
+    GunSoldier::fn_80196ADC,
+    GunSoldier::GunSoldier::Create,
+    0,
+    0,
+    0x64,
+    2,
+    0,
+    5,
+    lbl_805383A0,
 };
+
+namespace GunSoldier {
+
+const char *GunSoldier::s_name = "GunSoldier";
 
 static char s_label[0x80];
 
