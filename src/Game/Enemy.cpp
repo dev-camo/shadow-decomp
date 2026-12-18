@@ -90,13 +90,13 @@ extern "C" float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point) {
     return fn_8040CF2C(diff);
 }
 
-extern "C" float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 *direction) {
+extern "C" float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 &direction) {
     (void)enemy;
-    return fn_80016260(direction->x, direction->z);
+    return fn_80016260(direction.x, direction.z);
 }
 
 extern "C" float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction) {
-    float angle = fn_8019B1D8(enemy, direction);
+    float angle = fn_8019B1D8(enemy, *direction);
     return fn_8040E99C(fn_8017C684(enemy)->y - angle);
 }
 
@@ -329,7 +329,7 @@ inline void EnemyDispFunc::fn_8019B408(EnemyMotionEventArg &) {}
 inline bool EnemyDispFunc::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
     return false;
 }
-inline void EnemyDispFunc::fn_8019B414() {}
+inline void EnemyDispFunc::fn_8019B414(const Fn8040Vector3 &, const Fn8040Vector3 &) {}
 inline void EnemyDispFunc::fn_8019B418() {}
 inline void EnemyDispFunc::fn_8019B41C(bool) {}
 

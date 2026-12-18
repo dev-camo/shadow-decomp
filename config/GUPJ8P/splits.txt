@@ -2601,6 +2601,14 @@ Game/EnemyShield.cpp:
 	.sbss       start:0x805EFD30 end:0x805EFD38
 	.sdata2     start:0x805F5E68 end:0x805F5EA0
 
+Game/EnemyStatusCommon.cpp:
+	.text       start:0x801A82E4 end:0x801AAA58
+	.rodata     start:0x804CCFA8 end:0x804CD238
+	.data       start:0x8053B240 end:0x8053B380
+	.sdata      start:0x805E8868 end:0x805E88B8
+	.sbss       start:0x805EFD38 end:0x805EFD58
+	.sdata2     start:0x805F5EA0 end:0x805F5EB0
+
 Game/EnemyWalker.cpp:
 	.text       start:0x801AAA58 end:0x801AAB94
 	.rodata     start:0x804CD238 end:0x804CD3B8
