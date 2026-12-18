@@ -76,3 +76,29 @@ boost::weak_ptr<CharaColliAttack> fn_800C42D0(UnkWorld_80021B08 *world,
     }
     return lbl_805EE6A0;
 }
+
+bool fn_800C423C(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> attack, int arg2,
+                 const AttackCallback &callback) {
+    boost::shared_ptr<CharaColliAttack> locked = attack.lock();
+    CharaColliAttack *object = locked.get();
+    if (object == 0) {
+        return false;
+    }
+    object->field_0x55 = 1;
+    object->field_0x3C = arg2;
+    object->field_0x1C = callback;
+    return true;
+}
+
+boost::weak_ptr<CharaColliAttack> fn_800C4374(UnkWorld_80021B08 *world,
+                                              boost::shared_ptr<CharaColliBase> probe) {
+    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(probe.get());
+    if (colli != 0) {
+        boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack());
+        colli->field_0x38 = attack;
+        attack->field_0x0 = probe;
+        attack->m_owner = colli->m_owner;
+        return attack;
+    }
+    return lbl_805EE6A0;
+}
