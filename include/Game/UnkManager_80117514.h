@@ -31,7 +31,8 @@ extern "C" {
  * without a null check (behaviour inferred from its body; meaning unknown). */
 bool fn_802E5810(UnkManager_80117514 *manager);
 /* Resets the state fields of manager->field_0x0 (field_0x8 = -1, field_0xC = -2, field_0x2C = 1,
- * field_0x18 = 0.0f, field_0x1C = 0) without a null check (USA 0x802E582C). */
+ * field_0x18 = 0.0f, field_0x1C = 0) without a null check (USA 0x802E582C). NowLoading calls it
+ * when it shows the loading screen. */
 void fn_802E582C(UnkManager_80117514 *manager);
 /* Stores id at 0x8 and arg2 and arg3 at 0x30 and 0x34 of manager->field_0x0, for ids 0x45 to 0x48
  * always and for other ids only when field_0x8 != field_0xC (USA 0x802E585C; requires manager and

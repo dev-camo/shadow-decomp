@@ -5,6 +5,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/GiCsdHelpers.h"
+#include "Game/NowLoading.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -21,10 +22,6 @@ using Chao::CSD::CNode;
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
-
-extern "C" {
-void fn_802BEB90(void);
-}
 
 StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_project(0) {
     if (stageId >= 700) {

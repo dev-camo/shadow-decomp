@@ -1,6 +1,7 @@
 /* StageMovie (file name inferred from the class name). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/StageMovie.h"
+#include "Game/NowLoading.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/Task.h"
@@ -41,7 +42,6 @@ struct UnkEventScript_80173ED0 {
 CHECK_SIZEOF(UnkEventScript_80173ED0, 0x188);
 
 extern "C" {
-void fn_802BEB90(void);
 void fn_80173ED0(UnkEventScript_80173ED0 *script);
 }
 

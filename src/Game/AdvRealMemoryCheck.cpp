@@ -64,8 +64,8 @@ Phase::phaseImpl::~phaseImpl() {
         delete m_check;
     }
 #if !defined(VERSION_GUPE8P)
-    fn_802BE810(Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance());
-    fn_802BE410(Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance());
+    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE810();
+    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE410();
 #endif
 }
 #pragma auto_inline reset
