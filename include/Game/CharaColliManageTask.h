@@ -8,12 +8,16 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 
-/* CharaColliManageTask (class name from RTTI, with Task as its only base): fn_80178020 creates it
- * under task level 9 when a stage starts. Only the constructor is declared; it calls fn_801DDDD4
- * after setting up the task. */
+/* CharaColliManageTask (class name from RTTI, with Task as its only base): the task that updates
+ * the collision world each frame (fn_800C6C80). fn_80178020 creates it under task level 9 when a
+ * stage starts, and its constructor fills the world's group table (fn_801DDDD4). */
 class CharaColliManageTask : public Task {
   public:
     CharaColliManageTask(Task *parent);
+    virtual ~CharaColliManageTask();
+    virtual void Update(float dt);
+
+    static const char *s_name;
 };
 
 } // namespace CharaColli
