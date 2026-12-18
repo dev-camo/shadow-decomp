@@ -3,6 +3,10 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/AttackCallback.h"
+#include "boost/weak_ptr.hpp"
+#include "boost/function.hpp"
+#include "boost/bind.hpp"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80009548.h"
@@ -163,6 +167,61 @@ void EggFleet::fn_800CC130() {
     direction *= field_0x4->m_params.moveLength;
     UnkSegment_80020A20 line(position, position + direction);
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
+}
+
+EggCannon::EggCannon(u32 index, EggFleet *fleet)
+    : m_index(index), m_fleet(fleet), m_yaw(0.0f), m_pitch(0.0f) {
+    m_baseInfo = fn_8015CD90(49, 4);
+    m_baseInfo->field_0x30 = 1;
+    m_barrelInfo = fn_8015CD90(49, 4);
+    m_barrelInfo->field_0x30 = 1;
+
+    m_baseModel = fn_8015F800(1, "EGGFLEET.BIN");
+    m_baseModel->fn_801629D8("CannonBase", 0);
+    m_barrelModel = fn_8015F800(1, "EGGFLEET.BIN");
+    m_barrelModel->fn_801629D8("CannonBarrel", 0);
+
+    m_baseModel->fn_80161F08("CannonBaseColli", boost::weak_ptr<CharInfo>(m_baseInfo));
+    m_barrelModel->fn_80161F08("CannonBarrelColli", boost::weak_ptr<CharInfo>(m_barrelInfo));
+
+    {
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> baseAttack =
+            m_baseModel->fn_80161334("CannonBaseColli").lock();
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> barrelAttack =
+            m_barrelModel->fn_80161334("CannonBarrelColli").lock();
+        if (baseAttack) {
+            baseAttack->field_0x54 = 0;
+            baseAttack->field_0x55 = 1;
+            baseAttack->field_0x1C = AttackCallback(boost::bind(&EggCannon::fn_800CE5E4, this, _1));
+        }
+        if (barrelAttack) {
+            barrelAttack->field_0x54 = 0;
+            barrelAttack->field_0x55 = 1;
+            barrelAttack->field_0x1C =
+                AttackCallback(boost::bind(&EggCannon::fn_800CE5E4, this, _1));
+        }
+    }
+
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_baseInfo), 0x2800);
+    m_target->SetFlags(1);
+
+    fn_800CEBE8();
+    fn_800CEA8C();
+    fn_800CE9E8();
+    fn_800CE858();
+}
+
+void EggCannon::fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+    EggFleetData *data = dynamic_cast<EggFleetData *>(m_fleet->field_0x8->m_adapterState);
+    data->m_cannonHealth[m_index] -= param.field_0x50;
+    param.field_0x54 = 1;
+    if (data->m_cannonHealth[m_index] < 0.0001f) {
+        if (!m_fleet->fn_800CC39C(m_index)) {
+            m_fleet->fn_800CCA64(4.0f, fn_8015D570(&param));
+            m_fleet->fn_800CC330(m_index);
+        }
+        param.field_0x54 = 3;
+    }
 }
 
 void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {

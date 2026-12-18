@@ -168,6 +168,10 @@ class EggCannon {
     /* Destruction (behaviour inferred): clears the fleet's target entry for this cannon unless
      * flag 1 of the fleet is set, vibrates the controller and plays an effect at each part. */
     void fn_800CE6BC();
+    /* Attack callback of the base's and the barrel's collision (behaviour inferred): lowers the
+     * cannon's stored health; at below 0.0001 a cannon not yet in the fleet's destroyed list
+     * deals 4.0 damage to the fleet from the attacker and is added to the list. */
+    void fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Turns the base towards the player (behaviour inferred): m_yaw becomes the signed angle
      * between the base's forward axis and the player's direction on the base's ground plane. The
      * time step is not used. */
