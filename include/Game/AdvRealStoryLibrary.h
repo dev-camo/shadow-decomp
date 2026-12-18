@@ -9,16 +9,21 @@ namespace AdvReal {
 namespace StoryLibrary {
 
 /* AdvReal::StoryLibrary::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA 0x8055792C):
- * 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only the
- * constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared here. */
+ * 0x8-byte phase of the title screen's story menu and story library, holding a
+ * boost::scoped_ptr<phaseImpl> Pimpl (defined in AdvRealStoryLibrary.cpp). */
 class Phase : public AdvBase {
   public:
     class phaseImpl;
 
     /* Allocates the 0x11C-byte phaseImpl (constructor USA 0x802BA050).
-     * UnkObject_802B7534::fn_802B6470 passes 0 for phase 3 and 1 for phase 4 (meaning unknown). */
+     * UnkObject_802B7534::fn_802B6470 passes 0 for phase 3 (open on the story menu) and 1 for
+     * phase 4 (open on the library). */
     Phase(int arg);
-    ~Phase();
+    virtual ~Phase();
+    /* Forward to phaseImpl (bodies at USA 0x802BC91C and 0x802BBA0C; requires m_impl
+     * non-null). */
+    virtual bool UnkSlot1();
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */
