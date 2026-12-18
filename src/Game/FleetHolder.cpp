@@ -37,12 +37,20 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+
+/* The base gadget's per-frame hook does nothing. */
+void Gadget::fn_800CBC1C(float dt) {}
+
+const char *fn_800CBC20(UnkParamCursor_800CBC20 *cursor) {
+    return cursor->m_params[cursor->m_index].name;
+}
 
 /* The fleet configurations, one per FleetHolder kind (0: BATTLE, 1: MOTHER), and the tuning values
  * they and the cannons use (names inferred from their use).

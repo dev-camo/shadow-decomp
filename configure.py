@@ -3033,9 +3033,9 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
             # The source has bodies for FleetHolder, EggFleet, EggCannon and EggCannonBullet and
-            # the static initialiser; 233 of the 255 functions match in USA (GUPE8P). Remaining:
-            # Gadget::fn_800CBC1C and fn_800CBC20 at the start of the range (only data refers to
-            # them); the collision-callback assignment at 0x800D0B64, which in the original calls
+            # the static initialiser, and for Gadget::fn_800CBC1C and the parameter-label callback
+            # fn_800CBC20 at the start of the range; 235 of the 255 functions match in USA
+            # (GUPE8P). Remaining: the collision-callback assignment at 0x800D0B64, which in the original calls
             # an out-of-line copy of function1's operator= (0x800D0B94) as a derived
             # boost::function<> would, where ColliDetectCallback is a boost::function1 typedef;
             # the vector bounds check and its error report (0x800CD5F8, 0x800CD600, 0x800D11C4)
