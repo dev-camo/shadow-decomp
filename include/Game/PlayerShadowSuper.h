@@ -2,6 +2,7 @@
 #define GAME_PLAYERSHADOWSUPER_H
 
 #include "Game/Task.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -11,8 +12,8 @@ class PlayerBase;
 
 namespace Shadow {
 
-/* The 0x78-byte object that Super's constructor creates with fn_8027EFC4 (placeholder name; its
- * class is unknown and its members are not mapped). */
+/* The 0x78-byte object that Super's constructor creates (placeholder name; it has no RTTI).
+ * Defined in Game/PlayerShadowSuper.cpp. */
 class UnkSuperObject_8027EFC4;
 
 /* Player::Shadow::Super (class name and base from RTTI): a 0x30-byte task that Player::Effect's
@@ -22,12 +23,15 @@ class Super : public Task {
   public:
     Super(Task *parent, const boost::shared_ptr<PlayerBase> &player, Super **slot);
     virtual ~Super();
+    /* Finishes the task once the object's update returns false. */
+    virtual void Update(float dt);
 
-    /* Clears the slot, resets bits 0x24, 0x25 and 0x33 of the player's bit set at 0xA8 and calls
-     * fn_80079334 for the player with 0, among other work (behaviour inferred from its body). */
+    /* Clears the slot, resets bits 0x24, 0x25 and 0x33 of the player's bit set at 0xA8, calls
+     * fn_80079334 for the player with false and slot 11 of the player's weapon, and sets the
+     * object's state to 2 (behaviour from its body). */
     void fn_8027E0D8();
 
-    /* 0x28 */ UnkSuperObject_8027EFC4 *field_0x28;
+    /* 0x28 */ boost::scoped_ptr<UnkSuperObject_8027EFC4> field_0x28;
 
   private:
     Super(const Super &);
