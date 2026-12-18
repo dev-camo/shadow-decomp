@@ -1,12 +1,30 @@
 #ifndef GAME_UNKMANAGER_800CB69C_H
 #define GAME_UNKMANAGER_800CB69C_H
 
+#include "Game/UnkBitFlags_80014E04.h"
 #include <dolphin/types.h>
+#include "layout_check.h"
+
+/* One entry of the manager's table (placeholder name after its constructor at 0x80169310). */
+struct UnkEntry_80169310 {
+    UnkEntry_80169310() : state(0), flags(0) {}
+
+    /* 0x0 */ u32 state;
+    /* 0x4 */ UnkBitFlags_80014E04 flags;
+};
+CHECK_SIZEOF(UnkEntry_80169310, 0x8);
 
 /* The manager returned by fn_800CB69C holds a table of 256 eight-byte entries whose first word is a
  * state that gadgets read and set by id (for example the electric circuit switches). Its class and
- * the original function names are unknown. */
-class UnkManager_800CB69C;
+ * the original function names are unknown. fn_800CB6D0 keeps it as a function-local static. */
+class UnkManager_800CB69C {
+  public:
+    /* Does nothing (0x800CB71C): the table is deleted by fn_80169258. */
+    ~UnkManager_800CB69C();
+
+    /* 0x0 */ UnkEntry_80169310 *m_entries;
+};
+CHECK_SIZEOF(UnkManager_800CB69C, 0x4);
 
 extern "C" {
 /* Returns the manager, constructing it on first use (behaviour inferred). */
@@ -27,6 +45,9 @@ void fn_801690F8(UnkManager_800CB69C *manager);
  * entries, constructed by 0x80169310 (behaviour from their bodies). */
 void fn_80169258(UnkManager_800CB69C *manager);
 void fn_801692A0(UnkManager_800CB69C *manager);
+/* Called when a stage restarts (fn_800CB798) or continues (fn_800CB654) (Game/fn_8016904C.cpp). */
+void fn_80169174(UnkManager_800CB69C *manager);
+void fn_801691F4(UnkManager_800CB69C *manager);
 }
 
 #endif

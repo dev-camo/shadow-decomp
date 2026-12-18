@@ -25,6 +25,30 @@ void fn_800CB508(UnkOwnerManager_800C9B84 *manager);
 /* Passes id and owner on to the manager's field_0x0 when it is set; fn_800C9B34 calls it with
  * the byte at 0x22 of the owner's record (behaviour from its body). */
 void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, UnkGadgetOwner_800C9CD0 *owner);
+/* The manager's operations on its field_0x0 object (behaviour from their bodies). Each passes the
+ * call on to field_0x0 only when it is set.
+ * fn_800CB4A8 and fn_800CB4D8: clear or set bit 0 of the object's flags (fn_800CA048, fn_800CA070),
+ * then do the same to the flags of fn_800C96A4/fn_800C96CC. */
+void fn_800CB4A8(UnkOwnerManager_800C9B84 *manager);
+void fn_800CB4D8(UnkOwnerManager_800C9B84 *manager);
+/* Updates the object for the first player's position, or for both players' positions while the
+ * byte at 0xA of lbl_8057D6A0.field_0xA8 is set; only while field_0x4 is set, fn_80177CF8 returns
+ * non-zero and no resource is loading. dt is not used. */
+void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt);
+/* fn_800CB654 (fn_800CA0CC) and fn_800CB798 (fn_800CA1E0) restore the records' flags and set
+ * field_0x4, then pass the gadget state table (fn_800CB69C) to fn_80169174 or fn_801691F4.
+ * fn_800CB758 (fn_800CA194) and fn_800CB7E0 (fn_800CA258) set flag 0x4 of every record, finish
+ * the gadget, vehicle and enemy tasks and clear field_0x4. */
+void fn_800CB654(UnkOwnerManager_800C9B84 *manager);
+void fn_800CB758(UnkOwnerManager_800C9B84 *manager);
+void fn_800CB798(UnkOwnerManager_800C9B84 *manager);
+void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager);
+/* Unloads the stage's set data. */
+void fn_800CB820(UnkOwnerManager_800C9B84 *manager);
+/* Loads setid.bin and the set files of stage stageNumber (stg%04d/stg%04d_cmn.dat, then _hrd.dat
+ * or _nrm.dat, then _ds1.dat), enabling the gadget types that setid.bin lists for stageIndex, and
+ * sets field_0x4. */
+void fn_800CB86C(UnkOwnerManager_800C9B84 *manager, int stageNumber, int stageIndex);
 /* Returns the unsigned 16-bit kind stored in the owner's record. */
 u16 fn_800C9D24(UnkGadgetOwner_800C9CD0 *owner);
 /* Copy the owner's position, its rotation converted from degrees to radians, and its byte at

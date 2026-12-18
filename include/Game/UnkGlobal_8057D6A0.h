@@ -89,9 +89,9 @@ CHECK_SIZEOF(UnkRecord_802039C8, 0x24);
 
 /* The frame-time record that starts at 0xC of lbl_8057D6A0 (placeholder name): fn_801E1BD4
  * passes its address to fn_80203A10 once a frame, which writes the word at 0x0 and the floats
- * from 0xC to 0x20. Its size is not known: 0x24 only covers the bytes from the first word to the
- * last float fn_80203A10 writes. Offsets below are relative to the record; add 0xC for the
- * global's. */
+ * from 0xC to 0x20. fn_800CBBD0 sets it up when fn_800CBB10 sets up lbl_8057D6A0: it stores the
+ * words at 0x4 and 0x28 and the floats at 0x10, 0x18 and 0x24, the last member it writes, so the
+ * size is 0x2C. Offsets below are relative to the record; add 0xC for the global's. */
 struct UnkRecord_80203A10 {
     /* The number of frame periods the last frame took, at least 1 (fn_80203A10). EffectTask::Update
      * clamps it to at most the global's field_0x34 and multiplies it by
@@ -123,8 +123,41 @@ struct UnkRecord_80203A10 {
     /* 0x1C */ float field_0x1C;
     /* The frame time times field_0x18, like field_0x14 (fn_80203A10; no reader known). */
     /* 0x20 */ float field_0x20;
+    /* Player::Effect's slow task stores the same value here as in field_0x18 (meaning
+     * unknown). */
+    /* 0x24 */ float field_0x24;
+    /* Upper bound used by EffectTask::Update when clamping field_0x0 (meaning unknown). */
+    /* 0x28 */ s32 field_0x28;
 };
-CHECK_SIZEOF(UnkRecord_80203A10, 0x24);
+CHECK_SIZEOF(UnkRecord_80203A10, 0x2C);
+
+/* The build settings at 0x38 of lbl_8057D6A0 (placeholder name): fn_800CBA58 copies the first
+ * three words of TGameDefaultParam into them, which the ROM, REGION and AREA keys of the default
+ * parameter file set (member names from those keys). */
+struct UnkBuildSettings_800CBA58 {
+    /* ROM: 0 to 8 for DEVELOP, TEST, 1ST, E3Media, E3Title, TGS, ALPHA, BETA and FINAL. Advertise
+     * creates its AdvReal::AdvFolder task only when it is in [6, 9). */
+    /* 0x0 */ s32 rom;
+    /* REGION: 0 to 2 for NTSC, PAL60 and PAL50. */
+    /* 0x4 */ s32 region;
+    /* AREA: 0 to 2 for JP, US and EU. ActStageController's fn_801D3888 takes the "_j" jingle file
+     * names when it is 0, otherwise the "_e" ones. */
+    /* 0x8 */ s32 area;
+};
+CHECK_SIZEOF(UnkBuildSettings_800CBA58, 0xC);
+
+/* Three display flags at 0x148 of lbl_8057D6A0 (placeholder name); fn_800CBBA8 clears them. */
+struct UnkDisplayFlags_800CBBA8 {
+    /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
+     * 0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero (meaning
+     * unknown). */
+    /* 0x0 */ u8 field_0x0;
+    /* 0x1 */ u8 field_0x1;
+    /* Set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a timer
+     * mission, and cleared otherwise (meaning otherwise unknown). */
+    /* 0x2 */ u8 field_0x2;
+};
+CHECK_SIZEOF(UnkDisplayFlags_800CBBA8, 0x3);
 
 /* The record at 0x60 of lbl_8057D6A0 (placeholder name, after the function that fn_800CBB10
  * calls on it when it sets up lbl_8057D6A0). The next member that fn_800CBB10 sets up starts at
@@ -235,24 +268,15 @@ CHECK_SIZEOF(UnkRecord_80336FF8, 0x20);
 
 struct UnkGlobal_8057D6A0 {
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
-    /* 0x04 */ u8 field_0x4[0xA - 0x4];
+    /* 0x04 */ u8 field_0x4[0x8 - 0x4];
+    /* fn_800CBB10 sets field_0x8, field_0x9 and field_0xA to 1 (meaning unknown). */
+    /* 0x08 */ u8 field_0x8;
+    /* 0x09 */ u8 field_0x9;
     /* fn_80049BC0 returns null at once when this is 0 (meaning unknown). */
     /* 0x0A */ u8 field_0xA;
     /* 0x0B */ u8 field_0xB;
     /* 0x0C */ UnkRecord_80203A10 field_0xC;
-    /* Player::Effect's slow task stores the same value here as in field_0xC.field_0x18 (meaning
-     * unknown). */
-    /* 0x30 */ float field_0x30;
-    /* Upper bound used by EffectTask::Update when clamping field_0xC.field_0x0 (meaning
-     * unknown). */
-    /* 0x34 */ s32 field_0x34;
-    /* Advertise creates its AdvReal::AdvFolder task only when this is in [6, 9) (meaning
-     * unknown). */
-    /* 0x38 */ s32 field_0x38;
-    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
-    /* ActStageController's fn_801D3888 takes the "_j" jingle file names when it is 0, otherwise
-     * the "_e" ones (meaning unknown). */
-    /* 0x40 */ s32 field_0x40;
+    /* 0x38 */ UnkBuildSettings_800CBA58 field_0x38;
     /* TPjsEventActionFade takes the width and the height of the rectangle it fills from these two
      * words (meaning unknown). */
     /* 0x44 */ s32 field_0x44;
@@ -282,7 +306,9 @@ struct UnkGlobal_8057D6A0 {
     /* AdvReal::Logo::Phase's UnkSlot1 lets button set 0 on pad 4 skip the logo only while it is 0;
      * the logo's phaseImpl clears it when it is destroyed (meaning unknown). */
     /* 0x7F */ u8 field_0x7F;
-    /* 0x80 */ u8 field_0x80[0x82 - 0x80];
+    /* fn_800CBB10 sets it to 1 and field_0x81 to 0 (meaning unknown). */
+    /* 0x80 */ u8 field_0x80;
+    /* 0x81 */ u8 field_0x81;
     /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning
      * unknown). */
     /* 0x82 */ u8 field_0x82;
@@ -296,14 +322,7 @@ struct UnkGlobal_8057D6A0 {
     /* 0xCC */ UnkRecord_802062FC field_0xCC;
     /* Set to -2 by StageSequence::Play2POnce and Play2PThree when starting a 2P stage. */
     /* 0x144 */ s32 field_0x144;
-    /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
-     * 0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero (meaning
-     * unknown). */
-    /* 0x148 */ u8 field_0x148;
-    /* 0x149 */ u8 field_0x149;
-    /* Set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a timer
-     * mission, and cleared otherwise (meaning otherwise unknown). */
-    /* 0x14A */ u8 field_0x14A;
+    /* 0x148 */ UnkDisplayFlags_800CBBA8 field_0x148;
     /* 0x14B */ u8 field_0x14B[0x150 - 0x14B];
 };
 CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
@@ -353,6 +372,18 @@ void fn_80203A10(UnkRecord_80203A10 *record, int count, float time);
 /* Writes static_cast<u8>(value) to count consecutive bytes starting at dst (USA 0x800CBBFC;
  * returns immediately when count == 0). */
 void fn_800CBBFC(u8 *dst, int value, u32 count);
+/* Sets up lbl_8057D6A0 (GameSystem passes its address): sets the bytes at 0x8, 0x9, 0xA, 0x7F
+ * and 0x80 to 1 and those at 0x81 and 0x82 to 0, and sets up its records with the functions
+ * below and the records' own functions (behaviour from its body). */
+void fn_800CBB10(UnkGlobal_8057D6A0 *global);
+/* Copies the ROM, REGION and AREA values of the default parameters (fn_800CBAA4) into settings
+ * (behaviour from its body). */
+void fn_800CBA58(UnkBuildSettings_800CBA58 *settings);
+/* Clears the three flags (behaviour from its body). */
+void fn_800CBBA8(UnkDisplayFlags_800CBBA8 *flags);
+/* Sets the wait to 1 frame period with field_0x8 clear, the scales field_0x10, field_0x18 and
+ * field_0x24 to 1.0f and field_0x28 to 3 (behaviour from its body). */
+void fn_800CBBD0(UnkRecord_80203A10 *record);
 /* The clock record's operations (Game/fn_80336F98.cpp; behaviour from their bodies, names are
  * placeholders). Every caller passes &lbl_8057D6A0.field_0x88. */
 /* Sets the limit to the current time plus field_0x1C and the remaining time to field_0x1C. */

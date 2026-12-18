@@ -170,7 +170,7 @@ void fn_801D3888(int index) {
     }
 
     const char *file;
-    if (lbl_8057D6A0.field_0x40 == 0) {
+    if (lbl_8057D6A0.field_0x38.area == 0) {
         file = s_jingleFiles[index][0];
     } else {
         file = s_jingleFiles[index][1];

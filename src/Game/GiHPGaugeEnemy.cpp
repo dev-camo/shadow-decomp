@@ -220,7 +220,7 @@ void GiHPGaugeEnemyImpl::UpdateOutline(RCPtr<CScene> scene) {
 }
 
 void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148 && m_enabled && m_project != 0) {
+    if (lbl_8057D6A0.field_0x148.field_0x0 && m_enabled && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
         if (scene.Get() != 0) {

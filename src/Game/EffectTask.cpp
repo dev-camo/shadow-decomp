@@ -273,8 +273,8 @@ EffectTask::~EffectTask() {}
 /* Original precondition: assumes lbl_8057D6A0.field_0x50 is non-zero. */
 void EffectTask::Update(float dt) {
     s32 step = lbl_8057D6A0.field_0xC.field_0x0;
-    if (step > lbl_8057D6A0.field_0x34) {
-        step = lbl_8057D6A0.field_0x34;
+    if (step > lbl_8057D6A0.field_0xC.field_0x28) {
+        step = lbl_8057D6A0.field_0xC.field_0x28;
     }
     float scale = 60.0f / static_cast<float>(lbl_8057D6A0.field_0x50);
     EffectManagerPJS::Instance()->Update(scale * static_cast<float>(step));

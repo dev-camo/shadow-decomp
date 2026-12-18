@@ -78,7 +78,7 @@ void TGiHPGaugeBossImpl::Update() {
 }
 
 void TGiHPGaugeBossImpl::OnDraw(RednerDrawArgs &args) const {
-    if (lbl_8057D6A0.field_0x148 && s_enabled) {
+    if (lbl_8057D6A0.field_0x148.field_0x0 && s_enabled) {
         m_project->Draw();
     }
 }

@@ -27,8 +27,6 @@
 #include "boost/weak_ptr.hpp"
 
 extern "C" {
-void fn_800CB798(UnkOwnerManager_800C9B84 *manager);
-void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager);
 void fn_80178C54(UnkManager_80079808 *manager, int arg1);
 }
 
@@ -107,7 +105,7 @@ void RestartAction::fn_8017458C() {
             if (record != 0 && record->field_0x14 != 0) {
                 record->field_0x14();
             }
-            lbl_8057D6A0.field_0x30 = 1.0f;
+            lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
             lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
             lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
             fn_80336FE4(&lbl_8057D6A0.field_0x88);
