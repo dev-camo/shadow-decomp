@@ -3,6 +3,8 @@
  * its first function; the original name is unknown. */
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBody.h"
+#include "Game/CharaColliGeneral.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliBodyCharInfo.h"
 #include "Game/CharaColliGeneralCharInfo.h"
@@ -14,7 +16,9 @@
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliBody;
 using SonicteamUSA::System::CharaColli::CharaColliBodyCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliGeneral;
 using SonicteamUSA::System::CharaColli::CharaColliGeneralBone;
 using SonicteamUSA::System::CharaColli::CharaColliGeneralCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -208,6 +212,29 @@ boost::shared_ptr<CharaColliBase> fn_800C81F4(UnkWorld_80021B08 *world,
     } else {
         boost::shared_ptr<CharaColliBase> probe(
             new CharaColliGeneralCharInfo(owner, descs, arg3, arg4));
+        probe->UnkSlot19(probe);
+        fn_800C4B8C(world, probe);
+        return probe;
+    }
+}
+
+/* Not matching (86%): the same register order difference as fn_800C81F4 (USA (GUPE8P)
+ * 0x800C86B4). */
+boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *collision,
+                                              const Fn8040Vector3 *position,
+                                              const UnkRotation3 *rotation, int arg4, int arg5,
+                                              s16 arg6, const boost::weak_ptr<CharInfo> &owner) {
+    const UnkRangeDesc_80037668 *descs = static_cast<const UnkRangeDesc_80037668 *>(collision);
+    /* A description list whose second entry has no shape data gives a single-body probe. */
+    if (descs[1].shape.data == 0) {
+        boost::shared_ptr<CharaColliBase> probe(
+            new CharaColliBody(descs, *position, *rotation, arg4, arg5, arg6, owner));
+        probe->UnkSlot19(probe);
+        fn_800C4B8C(world, probe);
+        return probe;
+    } else {
+        boost::shared_ptr<CharaColliBase> probe(
+            new CharaColliGeneral(descs, *position, *rotation, arg4, arg5, arg6, owner));
         probe->UnkSlot19(probe);
         fn_800C4B8C(world, probe);
         return probe;
