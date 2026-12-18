@@ -6867,19 +6867,14 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.dtors      start:0x804AA6C4 end:0x804AA6C8 rename:.dtors$15
 	.sdata      start:0x805EE2B0 end:0x805EE2B8
 
-Runtime.PPCEABI.H/bad_exception_dtor.c:
-	extab       start:0x80005720 end:0x80005728
-	extabindex  start:0x800075F8 end:0x80007604
-	.text       start:0x803A239C end:0x803A23F8
-
-Runtime.PPCEABI.H/register_fragment.c:
-	extab       start:0x80005744 end:0x8000574C
-	extabindex  start:0x8000761C end:0x80007628
-	.text       start:0x803A2D0C end:0x803A2F78
+PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp:
+	extab       start:0x800056D8 end:0x8000574C
+	extabindex  start:0x800075D4 end:0x80007628
+	.text       start:0x803A1B4C end:0x803A2F84
+	.rodata     start:0x805142B8 end:0x80514350
+	.data       start:0x805683A8 end:0x80568490
 	.bss        start:0x805A5750 end:0x805A575C
-
-Runtime.PPCEABI.H/bad_exception.c:
-	.text       start:0x803A2F78 end:0x803A2F84
+	.sdata      start:0x805EE2B8 end:0x805EE2C8
 
 Runtime.PPCEABI.H/GCN_Mem_Alloc.c:
 	.text       start:0x803A2F84 end:0x803A30F4
