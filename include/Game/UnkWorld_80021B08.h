@@ -52,6 +52,12 @@ extern "C" {
 /* Destroys the world's array at 0x0 and the members after it (USA 0x800C8B80; the StageManager
  * teardown calls it; behaviour from its first calls). */
 void fn_800C8B80(UnkWorld_80021B08 *world);
+/* Runs the attack's callbacks against target, the object that node hit (placeholder; behaviour
+ * inferred from fn_800C40C4, its only caller). payload is forwarded unchanged. */
+void fn_800C6220(UnkWorld_80021B08 *world,
+                 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *target,
+                 SonicteamUSA::System::Collision::CollisionResult *node, void *payload);
 /* Adds probe to the world entry its group selects (CharaColliBase::field_0x4); behaviour from the
  * bytes, name and parameter form inferred. Only this file calls it. */
 void fn_800C4B8C(UnkWorld_80021B08 *world,
