@@ -7504,7 +7504,7 @@ __ct__Q25boost29shared_ptr<15GadgetModelInfo>FRCQ25boost29shared_ptr<15GadgetMod
 fn_800CEA8C__9EggCannonFv = .text:0x800CEE38; // type:function size:0x94
 fn_800CEECC = .text:0x800CEECC; // type:function size:0xC8
 fn_800CEBE8__9EggCannonFv = .text:0x800CEF94; // type:function size:0x80
-fn_800CF014 = .text:0x800CF014; // type:function size:0x64
+fn_800CEC68__9EggCannonFv = .text:0x800CF014; // type:function size:0x64
 fn_800CF078 = .text:0x800CF078; // type:function size:0x2A0
 fn_800CF318 = .text:0x800CF318; // type:function size:0x80
 fn_800CF398 = .text:0x800CF398; // type:function size:0x88

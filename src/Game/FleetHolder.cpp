@@ -95,6 +95,17 @@ void EggFleet::fn_800CC130() {
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
 }
 
+void EggCannon::fn_800CEC68() {
+    fn_800CEBE8();
+    fn_800CEA8C();
+    fn_800CE9E8();
+    fn_800CE858();
+    m_baseModel->fn_80162EF4();
+    m_baseModel->fn_8016108C();
+    m_barrelModel->fn_80162EF4();
+    m_barrelModel->fn_8016108C();
+}
+
 void EggCannon::fn_800CE6BC() {
     if (!m_fleet->field_0x38.Test(1)) {
         if (m_fleet->field_0x1C) {
@@ -283,6 +294,22 @@ void EggFleet::fn_800CCE5C(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &field_0xC->m_rotation);
     field_0x34 = 0;
     field_0x3C = 0.0f;
+}
+
+void EggFleet::fn_800CCEB4() {
+    fn_800CCE5C(field_0x8);
+    fn_800CCCF8();
+    field_0x14->fn_80162EF4();
+    field_0x14->fn_8016108C();
+    fn_800CC130();
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
+         it != field_0x48.end(); ++it) {
+        (*it)->fn_800CEC68();
+    }
+}
+
+EggFleet::~EggFleet() {
+    field_0x60.fn_801D455C();
 }
 
 void EggFleet::fn_800CC330(u32 index) {

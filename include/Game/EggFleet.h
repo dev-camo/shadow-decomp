@@ -58,6 +58,8 @@ class EggFleet {
   public:
     EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
     ~EggFleet();
+    /* Rereads the owner's placement, moves the model and targets there, updates the model and
+     * every cannon, and draws the debug view (behaviour inferred). */
     void fn_800CCEB4();
     void fn_800CCF30(float dt);
     /* Debug view of the placement (behaviour inferred): a cylinder of the holder's RANGE_R and
@@ -130,6 +132,8 @@ class EggCannon {
     /* Destruction (behaviour inferred): clears the fleet's target entry for this cannon unless
      * flag 1 of the fleet is set, vibrates the controller and plays an effect at each part. */
     void fn_800CE6BC();
+    /* Updates both matrices and both models (behaviour inferred). */
+    void fn_800CEC68();
 
     /* 0x00 */ u32 m_index;
     /* 0x04 */ EggFleet *m_fleet;
