@@ -35,7 +35,8 @@ struct UnkFleetConfig_80522CC8 {
     /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to UnkTarget_80166AF4 */
     /* 0x14 */ u32 field_0x14[(0x1C - 0x14) / 4];
     /* 0x1C */ int m_score; /* passed to fn_8020642C when the fleet is destroyed (name inferred) */
-    /* 0x20 */ u32 field_0x20[(0x28 - 0x20) / 4];
+    /* 0x20 */ u16 m_soundId; /* the fleet's sound, started when it activates (name inferred) */
+    /* 0x22 */ u8 field_0x22[0x28 - 0x22];
     /* 0x28 */ const Fn8040Vector3 *field_0x28; /* mission target offset in the model's space */
     /* 0x2C */ u32 field_0x2C[(0x34 - 0x2C) / 4];
 };
@@ -61,7 +62,6 @@ class EggFleet {
     /* Rereads the owner's placement, moves the model and targets there, updates the model and
      * every cannon, and draws the debug view (behaviour inferred). */
     void fn_800CCEB4();
-    void fn_800CCF30(float dt);
     /* Debug view of the placement (behaviour inferred): a cylinder of the holder's RANGE_R and
      * RANGE_HEIGHT around the owner's position and a line of MOVE_LENGHT along the owner's
      * rotation. */
@@ -87,6 +87,14 @@ class EggFleet {
     void fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Reads the owner's position and rotation into the character info and resets the state. */
     void fn_800CCE5C(UnkGadgetOwner_800C9CD0 *owner);
+    /* The fleet's update for state field_0x34 (behaviour inferred): 0 waits for the player to come
+     * in range and then starts the sound; 1 moves the fleet forward by the holder's MOVE_SPEED up
+     * to MOVE_LENGTH and makes a random cannon fire every FIRE_TIMING seconds; 2 waits for the
+     * battle fleet's motion to end and then marks the holder finished. Then it updates the model,
+     * the hit flash (flags 3 and 4) and every cannon. */
+    void fn_800CCF30(float dt);
+    /* Called once when the fleet is destroyed (flag 1) in state 1 (behaviour not yet recovered). */
+    void fn_800CC814();
     /* Records an index in field_0x54. */
     void fn_800CC330(u32 index);
     /* Whether field_0x54 holds the index. */
@@ -134,6 +142,8 @@ class EggCannon {
     void fn_800CE6BC();
     /* Updates both matrices and both models (behaviour inferred). */
     void fn_800CEC68();
+    /* The cannon's update (behaviour not yet recovered). */
+    void fn_800CECCC(float dt);
 
     /* 0x00 */ u32 m_index;
     /* 0x04 */ EggFleet *m_fleet;

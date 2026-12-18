@@ -3,6 +3,9 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/fn_804157E8_motion_control.h"
+#include "Game/fn_8040_random.h"
+#include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/PlayerManage.h"
@@ -305,6 +308,112 @@ void EggFleet::fn_800CCEB4() {
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
          it != field_0x48.end(); ++it) {
         (*it)->fn_800CEC68();
+    }
+}
+
+/* Not matching (98.9%): the original calls the vector's operator[] and the smart pointer's
+ * operator-> out of line when it picks the cannon to fire (USA (GUPE8P) 0x800CD240 and 0x800CD244),
+ * and holds the travelled distance and MOVE_LENGTH in the other two float registers at the length
+ * check (0x800CD16C). */
+void EggFleet::fn_800CCF30(float dt) {
+    if (!field_0x54.empty()) {
+        for (std::vector<u32>::iterator it = field_0x54.begin(); it != field_0x54.end(); ++it) {
+            fn_800CC260(*it);
+        }
+        field_0x54.clear();
+    }
+
+    switch (field_0x34) {
+    case 0:
+        if (field_0x38.Test(0)) {
+            field_0x60 = fn_801D3EF0(field_0x0->m_soundId, this);
+            field_0x40 = field_0x4->m_params.fireTiming;
+            field_0x34 = 1;
+            field_0x38.Reset(0);
+        }
+        break;
+    case 1:
+        if (field_0x38.Test(1)) {
+            fn_800CC814();
+            fn_800CC4C4();
+            field_0x38.Reset(1);
+        }
+        break;
+    case 2:
+        if (field_0x38.Test(2)) {
+            field_0x1C = fn_80166AF4();
+
+            UnkWeakHolder_800CC6C8 weakTarget;
+            weakTarget.ptr = field_0x1C;
+            field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
+            field_0x1C->fn_80167448(-1);
+            field_0x1C->fn_80167010(-1);
+            field_0x38.Reset(2);
+        }
+        break;
+    }
+
+    switch (field_0x34) {
+    case 0:
+        if (fn_800CCBBC()) {
+            field_0x38.Set(0);
+        }
+        break;
+    case 1:
+        if (field_0x3C < field_0x4->m_params.moveLength) {
+            Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+            float step = dt * field_0x4->m_params.moveSpeed;
+            field_0x3C += step;
+            if (field_0x3C > field_0x4->m_params.moveLength) {
+                step -= field_0x3C - field_0x4->m_params.moveLength;
+                field_0x3C = field_0x4->m_params.moveLength;
+            }
+            direction = fn_8040D044(direction, field_0xC->m_rotation.z);
+            direction = fn_8040D118(direction, field_0xC->m_rotation.x);
+            direction = fn_8040D0AC(direction, field_0xC->m_rotation.y);
+            direction *= step;
+            field_0xC->m_position += direction;
+        }
+        if (!field_0x48.empty()) {
+            field_0x40 -= dt;
+            if (field_0x40 < 0.0f) {
+                field_0x48[fn_8040EA90(field_0x48.size())]->field_0x8.Set(0);
+                field_0x40 = field_0x4->m_params.fireTiming;
+            }
+        }
+        break;
+    case 2:
+        if (field_0x4->m_params.kind == 0) {
+            boost::shared_ptr<_stMtnPlayWork> work = field_0x14->fn_801602B4(0).lock();
+            if (work && stMtnControlWorkFlag(work.get(), 0, 3, 1)) {
+                field_0x4->m_flags |= 1;
+            }
+        }
+        break;
+    }
+
+    fn_800CCCF8();
+    field_0x14->fn_80162FB0(dt);
+    if (field_0x1C) {
+        field_0x1C->fn_8016761C(dt);
+    }
+    if (field_0x38.Test(3)) {
+        field_0x44 -= dt;
+        if (field_0x44 < 0.0f) {
+            field_0x14->fn_8016271C();
+            field_0x38.Set(4);
+            field_0x38.Reset(3);
+        } else if (lbl_8057D6A0.field_0x88.field_0x8 & 2) {
+            field_0x14->fn_80162790();
+        } else {
+            field_0x14->fn_8016271C();
+        }
+    } else {
+        field_0x38.Reset(4);
+    }
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
+         it != field_0x48.end(); ++it) {
+        (*it)->fn_800CECCC(dt);
     }
 }
 
