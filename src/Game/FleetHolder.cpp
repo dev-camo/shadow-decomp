@@ -3,6 +3,11 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80009548.h"
+#include "Game/UnkActor_800740E4.h"
+#include "Game/Mission.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -245,6 +250,34 @@ void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam
     if (field_0x38.Test(1)) {
         param.field_0x54 = 3;
     }
+}
+
+void EggFleet::fn_800CC814() {
+    field_0x60.fn_801D455C();
+
+    Fn8040Vector3 position = field_0xC->m_position;
+    position.z -= field_0x0->field_0x4;
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), field_0x0->m_destroySoundId,
+                &position, 0, 1);
+
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
+         it != field_0x48.end(); ++it) {
+        (*it)->fn_800CE6BC();
+    }
+    field_0x48.clear();
+
+    fn_8000D664(UnkManager_80009548::Instance(), 0, 5.0f, 1.0f, 2.0f);
+    fn_8034DE74(7, -2, 5.0f);
+    fn_800C9B04(field_0x8);
+
+    {
+        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+        if (mission.get() != 0) {
+            mission->fn_8016B224(1, 0);
+        }
+    }
+    field_0x2C.reset();
+    field_0x34 = 2;
 }
 
 bool EggFleet::fn_800CCBBC() {

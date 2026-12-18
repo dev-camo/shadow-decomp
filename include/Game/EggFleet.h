@@ -36,7 +36,9 @@ struct UnkFleetConfig_80522CC8 {
     /* 0x14 */ u32 field_0x14[(0x1C - 0x14) / 4];
     /* 0x1C */ int m_score; /* passed to fn_8020642C when the fleet is destroyed (name inferred) */
     /* 0x20 */ u16 m_soundId; /* the fleet's sound, started when it activates (name inferred) */
-    /* 0x22 */ u8 field_0x22[0x28 - 0x22];
+    /* 0x22 */ u8 field_0x22[0x24 - 0x22];
+    /* 0x24 */ u16 m_destroySoundId; /* played when the fleet is destroyed (name inferred) */
+    /* 0x26 */ u8 field_0x26[0x28 - 0x26];
     /* 0x28 */ const Fn8040Vector3 *field_0x28; /* mission target offset in the model's space */
     /* 0x2C */ u32 field_0x2C[(0x34 - 0x2C) / 4];
 };
@@ -93,7 +95,9 @@ class EggFleet {
      * battle fleet's motion to end and then marks the holder finished. Then it updates the model,
      * the hit flash (flags 3 and 4) and every cannon. */
     void fn_800CCF30(float dt);
-    /* Called once when the fleet is destroyed (flag 1) in state 1 (behaviour not yet recovered). */
+    /* Destroys the fleet (behaviour inferred): stops its sound, plays the destruction sound at
+     * the fleet, destroys every cannon, shakes the camera and the pad, marks the owner, reports
+     * to the mission, drops the mission target and sets state 2. */
     void fn_800CC814();
     /* Records an index in field_0x54. */
     void fn_800CC330(u32 index);
