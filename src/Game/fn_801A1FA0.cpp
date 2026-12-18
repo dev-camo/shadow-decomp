@@ -39,7 +39,10 @@ void Unk801A2AF4::fn_801A2A68() {
 int Unk801A2AF4::fn_801A29B0(Enemy *enemy) {
     bool found = false;
     int count = m_registrationCount++;
-    int id;
+    // Matching workaround: id is initialized at its declaration and again by the loop. Without the
+    // first initializer (or with it alone, as `for (; id < count; ...)`) the slot search is compiled
+    // differently (97.8%); revisit if another loop form reproduces the original.
+    int id = 0;
     for (id = 0; id < count; ++id) {
         if (m_enemies[id] == 0) {
             m_enemies[id] = enemy;
