@@ -4,7 +4,7 @@
  * first); each inline function comes before its first caller. */
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkFilePath_80051810.h"
-#include "Game/fn_802BEB68.h"
+#include "Game/NowLoading.h"
 #include "rw/rtfsyst.h"
 
 /* The logo: a 109x135 quad at (456, 274), drawn as a triangle strip. */

@@ -39,6 +39,11 @@ bool fn_802E5810(UnkManager_80117514 *manager);
  * the table unchecked at 0x802E591C (USA). The manager's first word must point to the object. TPauseManager passes 0x13 and 0x14 with its pad index and 0,
  * and acts on the results 1 and 2. */
 int fn_802E58B4(UnkManager_80117514 *manager, int id, int arg2, int arg3);
+/* Stores -1 at 0x8, -2 at 0xC, 1 at 0x2C, a float constant at 0x18 and 0 at 0x1C of the object that
+ * the manager's first word points to (USA 0x802E582C; behaviour from its body, meaning unknown).
+ * The manager's first word must point to the object. NowLoading calls it when it shows the loading
+ * screen. */
+void fn_802E582C(UnkManager_80117514 *manager);
 /* Stores id at 0x8 and arg2 and arg3 at 0x30 and 0x34 of the object that the manager's first word
  * points to, under the same conditions as fn_802E58B4, without the answer (USA 0x802E585C;
  * behaviour from its body, parameter meanings inferred). The manager's first word must point to

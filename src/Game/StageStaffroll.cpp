@@ -1,12 +1,9 @@
 /* StageStaffroll (file name inferred from the class name). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/StageManager.h"
+#include "Game/NowLoading.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkManager_80044254.h"
-
-extern "C" {
-void fn_802BEB90(void);
-}
 
 StageStaffroll::StageStaffroll(int arg0, int arg1) : StageBase::Base(3) {
     fn_802BEB90();

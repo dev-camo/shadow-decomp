@@ -1,6 +1,7 @@
 /* Advertise (base GameSystem; class and base names from RTTI; file name inferred from Advertise). */
 #include "Game/Advertise.h"
 #include "Game/AdvFolder.h"
+#include "Game/NowLoading.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -9,10 +10,6 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_802062FC.h"
 #include "layout_check.h"
-
-extern "C" {
-void fn_802BEB90(void);
-}
 
 Advertise::Advertise() {
     fn_802BEB90();

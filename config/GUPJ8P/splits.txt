@@ -4746,6 +4746,19 @@ Game/AdvRealOption.cpp:
 	.sbss       start:0x805F0B38 end:0x805F0B40
 	.sdata2     start:0x805F8FE8 end:0x805F9080
 
+Game/UnkObject_802BE4C0.cpp:
+	.text       start:0x802BE774 end:0x802BE9B4
+	.rodata     start:0x804FFCB0 end:0x804FFCD0
+	.sdata2     start:0x805F9188 end:0x805F91A8
+
+Game/NowLoading.cpp:
+	.text       start:0x802BE9B4 end:0x802BF114
+	.rodata     start:0x804FFCD0 end:0x804FFD18
+	.data       start:0x80558028 end:0x80558068
+	.sdata      start:0x805EC558 end:0x805EC578
+	.sbss       start:0x805F0B50 end:0x805F0B58
+	.sdata2     start:0x805F91A8 end:0x805F91B0
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8524 end:0x802C886C
 	.ctors      start:0x804AA5C0 end:0x804AA5C4
