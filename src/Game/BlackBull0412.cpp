@@ -94,7 +94,9 @@ extern "C" void fn_80243ADC(void) {}
 BlackBull0412CtrlUnit::BlackBull0412CtrlUnit(BlackBull0412VarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param), m_blackBull0412Param(param) {}
 
-BlackBull0412CtrlUnit::~BlackBull0412CtrlUnit() {}
+/* Inline here only: the original emits this destructor as a copy that is generated with its first
+ * use, which also places its vtable before the variables' one. */
+inline BlackBull0412CtrlUnit::~BlackBull0412CtrlUnit() {}
 
 void BlackBull0412::Init() {
     ReadOwner();

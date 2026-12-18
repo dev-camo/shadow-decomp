@@ -4161,8 +4161,8 @@ Game/BlackBullCtrlUnit.cpp:
 Game/BlackBull0412.cpp:
 	.text       start:0x80243494 end:0x80243DBC
 	.ctors      start:0x804A9ED4 end:0x804A9ED8
-	.rodata     start:0x804F3830 end:0x804F393C
-	.data       start:0x805482F0 end:0x80548518
+	.rodata     start:0x804F3830 end:0x804F3968
+	.data       start:0x805482F0 end:0x805484C8
 	.bss        start:0x80583D48 end:0x80583E48
 	.sdata      start:0x805EA050 end:0x805EA098
 	.sdata2     start:0x805F73E8 end:0x805F7428
