@@ -4971,6 +4971,13 @@ Game/UnkObject_802BF214.cpp:
 	.sbss       start:0x805F0B58 end:0x805F0B60
 	.sdata2     start:0x805F91B0 end:0x805F91D8
 
+Game/BlackDoomCtrlUnit_AlterEgo.cpp:
+	.text       start:0x802BF7D0 end:0x802C1320
+	.rodata     start:0x804FFD28 end:0x804FFE80
+	.data       start:0x80558080 end:0x805580E8
+	.sdata      start:0x805EC578 end:0x805EC590
+	.sdata2     start:0x805F91D8 end:0x805F9218
+
 Game/AdvRealBattleMode.cpp:
 	.text       start:0x802C1320 end:0x802C4728
 	.rodata     start:0x804FFE80 end:0x805001C8
