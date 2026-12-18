@@ -2975,6 +2975,10 @@ config.libs = [
             Object(Matching, "Game/CharaColliGeneral.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralBone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
+            # The collision world's probe creation and attack dispatch (UnkWorld_80021B08) with
+            # the inline copies the file emits: USA (GUPE8P) .text 0x800C3ED4-0x800C9178. In
+            # progress; the normal link uses the original object.
+            Object(NonMatching, "Game/fn_800C3ED4.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800C961C, an
             # ordinary member that Vine.cpp and other files call, into the kept copy of the inline
