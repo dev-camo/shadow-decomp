@@ -8,6 +8,10 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliBodyCharInfo.h"
 #include "Game/CharaColliGeneralCharInfo.h"
+#include "Game/UnkBox_8002DBC8.h"
+#include "Game/UnkCapsule_80030A5C.h"
+#include "Game/UnkCylinder_80034854.h"
+#include "Game/UnkSphere_80035CEC.h"
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/CharaColliGeneralBone.h"
 #include "Game/CharInfo.h"
@@ -193,7 +197,7 @@ void fn_800C78B0(UnkWorld_80021B08 *world, boost::shared_ptr<CharaColliBase> *pr
 boost::shared_ptr<CharaColliBase> fn_800C7F7C(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner,
                                               const void *collision, _stMtnPlayWork *motion,
-                                              int arg4, s16 arg5) {
+                                              int arg4, int arg5) {
     boost::shared_ptr<CharaColliBase> probe(new CharaColliGeneralBone(
         owner, static_cast<const UnkRangeDesc_80037668 *>(collision), motion, arg4, arg5));
     probe->UnkSlot19(probe);
@@ -229,7 +233,7 @@ boost::shared_ptr<CharaColliBase> fn_800C81F4(UnkWorld_80021B08 *world,
 boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *collision,
                                               const Fn8040Vector3 *position,
                                               const UnkRotation3 *rotation, int arg4, int arg5,
-                                              s16 arg6, const boost::weak_ptr<CharInfo> &owner) {
+                                              u16 arg6, const boost::weak_ptr<CharInfo> &owner) {
     const UnkRangeDesc_80037668 *descs = static_cast<const UnkRangeDesc_80037668 *>(collision);
     /* A description list whose second entry has no shape data gives a single-body probe. */
     if (descs[1].shape.data == 0) {
@@ -602,6 +606,116 @@ void fn_800C76C0(UnkWorld_80021B08 *world, u32 count) {
         }
         world->field_0x0 = new UnkWorldEntry_800C7768[world->field_0x4];
     }
+}
+
+boost::shared_ptr<CharaColliBase> fn_800C78D4(UnkWorld_80021B08 *world,
+                                              const boost::weak_ptr<CharInfo> &owner, int flags,
+                                              int arg4, u16 arg5, const Fn8040Vector3 *position,
+                                              const UnkRotation3 &rotation, int arg7,
+                                              float halfLength, float radius) {
+    UnkCapsule_80030A5C capsule(position, &rotation, arg7, halfLength, radius);
+    /* One capsule shape and the end of the list. */
+    UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
+    descs[0].shape.data = &capsule;
+    descs[0].field_0x8 = flags;
+    descs[0].field_0xC = arg5;
+    return fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), descs, arg4,
+                       arg5);
+}
+
+boost::shared_ptr<CharaColliBase>
+fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+            int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
+            const Fn8040Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11,
+            float arg12) {
+    UnkCapsule_80030A5C capsule(&arg8, arg9, arg10, arg11, arg12);
+    UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
+    descs[0].shape.data = &capsule;
+    descs[0].field_0x8 = arg4;
+    descs[0].field_0xC = arg6;
+    return fn_800C86A8(WorldSingleton::Instance(), descs, &position, &rotation, arg3, arg5, arg6,
+                       boost::weak_ptr<CharInfo>(owner));
+}
+
+boost::shared_ptr<CharaColliBase> fn_800C7A84(UnkWorld_80021B08 *world,
+                                              const boost::weak_ptr<CharInfo> &owner, float arg2,
+                                              float arg3, int arg4, int arg5, u16 arg6,
+                                              const Fn8040Vector3 *arg7, const UnkRotation3 *arg8,
+                                              int arg9) {
+    UnkCylinder_80034854 cylinder(arg7, arg8, arg9, arg2, arg3);
+    UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
+    descs[0].shape.data = &cylinder;
+    descs[0].field_0x8 = arg4;
+    descs[0].field_0xC = arg6;
+    return fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), descs, arg5,
+                       arg6);
+}
+
+boost::shared_ptr<CharaColliBase>
+fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+            int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
+            const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
+            float arg12) {
+    UnkCylinder_80034854 cylinder(arg8, arg9, arg10, arg11, arg12);
+    UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
+    descs[0].shape.data = &cylinder;
+    descs[0].field_0x8 = arg4;
+    descs[0].field_0xC = arg6;
+    return fn_800C86A8(WorldSingleton::Instance(), descs, &position, &rotation, arg3, arg5, arg6,
+                       boost::weak_ptr<CharInfo>(owner));
+}
+
+boost::shared_ptr<CharaColliBase> fn_800C7C34(UnkWorld_80021B08 *world,
+                                              const boost::weak_ptr<CharInfo> &owner,
+                                              const Fn8040Vector3 &halfExtents, int flags, int arg4,
+                                              u16 arg5, const Fn8040Vector3 *arg6,
+                                              const UnkRotation3 *arg7, int arg9) {
+    UnkBox_8002DBC8 box(arg6, &halfExtents, arg7, arg9);
+    UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
+    descs[0].shape.data = &box;
+    descs[0].field_0x8 = flags;
+    descs[0].field_0xC = arg5;
+    return fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), descs, arg4,
+                       arg5);
+}
+
+boost::shared_ptr<CharaColliBase>
+fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
+            const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
+            int arg6, u16 arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
+            const UnkRotation3 *arg10, int arg11) {
+    UnkBox_8002DBC8 box(&arg9, &halfExtents, arg10, arg11);
+    UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
+    descs[0].shape.data = &box;
+    descs[0].field_0x8 = arg5;
+    descs[0].field_0xC = arg7;
+    return fn_800C86A8(WorldSingleton::Instance(), descs, &position, &rotation, arg4, arg6, arg7,
+                       boost::weak_ptr<CharInfo>(owner));
+}
+
+boost::shared_ptr<CharaColliBase> fn_800C7DEC(UnkWorld_80021B08 *world,
+                                              const boost::weak_ptr<CharInfo> &owner, int arg2,
+                                              int arg3, u16 arg4, const Fn8040Vector3 *arg5,
+                                              float radius) {
+    UnkSphere_80035CEC sphere(*arg5, radius);
+    UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
+    descs[0].shape.data = &sphere;
+    descs[0].field_0x8 = arg2;
+    descs[0].field_0xC = arg4;
+    return fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), descs, arg3,
+                       arg4);
+}
+
+boost::shared_ptr<CharaColliBase>
+fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radius, int flags,
+            int arg3, u16 arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center) {
+    UnkSphere_80035CEC sphere(center, radius);
+    UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
+    descs[0].shape.data = &sphere;
+    descs[0].field_0x8 = flags;
+    descs[0].field_0xC = arg4;
+    return fn_800C86A8(WorldSingleton::Instance(), descs, &position, &lbl_805E07B8, 0, arg3, arg4,
+                       boost::weak_ptr<CharInfo>(owner));
 }
 
 void fn_800C8B80(UnkWorld_80021B08 *world) {

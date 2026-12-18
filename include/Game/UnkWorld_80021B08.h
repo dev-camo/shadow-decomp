@@ -139,12 +139,12 @@ void fn_800C4190(UnkWorld_80021B08 *world,
  * value at USA (GUPE8P) 0x80325CCC to the call at 0x80325CF8 without a copy. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radius, int flags,
-            int arg3, int arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
+            int arg3, u16 arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
 /* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
  * arguments are not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, float arg2,
-            float arg3, int arg4, int arg5, int arg6, const Fn8040Vector3 *arg7,
+            float arg3, int arg4, int arg5, u16 arg6, const Fn8040Vector3 *arg7,
             const UnkRotation3 *arg8, int arg9);
 /* Creates a box probe for the character info that owner refers to, with the given half extents
  * (behaviour inferred from the bytes: it stores the three vectors arg6, halfExtents and arg7 at
@@ -154,7 +154,7 @@ fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, fl
  * and passes its address, which a pointer to a local would also produce. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7C34(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 &halfExtents, int flags, int arg4, int arg5,
+            const Fn8040Vector3 &halfExtents, int flags, int arg4, u16 arg5,
             const Fn8040Vector3 *arg6, const UnkRotation3 *arg7, int arg9);
 /* Creates a probe for the character info that owner refers to from a capsule (UnkCapsule_80030A5C)
  * built from position, rotation, arg7 and the two floats as its half length and radius (behaviour
@@ -170,7 +170,7 @@ fn_800C78D4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
  * returns it (behaviour inferred; arg2, arg3, arg4 and arg5 are passed on and not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, int arg2, int arg3,
-            int arg4, const Fn8040Vector3 *arg5, float radius);
+            u16 arg4, const Fn8040Vector3 *arg5, float radius);
 /* Creates an oriented box probe at position with the given half extents and rotation, and returns
  * it (behaviour inferred from the arguments only: RainEffect passes its position, half extents
  * and rotation; arg4 to arg6 and the five trailing arguments are not understood). The half
@@ -182,7 +182,7 @@ fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
             const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
-            int arg6, int arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
+            int arg6, u16 arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
             const UnkRotation3 *arg10, int arg11);
 /* Creates a probe at position and rotation with two float dimensions (placeholder names; arg3 to
  * arg6 and arg8 to arg10 are not understood; signature inferred from SetCameraDataManager's probe
@@ -190,12 +190,12 @@ fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
  * 0x802D6C18), which builds it as a temporary in the call, after the owner temporary. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-            int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
+            int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
             const Fn8040Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11,
             float arg12);
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-            int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
+            int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
             const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
             float arg12);
 /* Whether the probe touches the sphere (behaviour inferred). It is false for an expired probe and
@@ -250,7 +250,7 @@ fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 gr
  * collision and returns it (behaviour inferred; arg3 and arg4 are passed on and not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, void *collision,
-            int arg3, s16 arg4);
+            int arg3, int arg4);
 /* Builds one of two probe objects (100 or 108 bytes, chosen by the word at 0x14 of the loaded
  * collision data collision) at position and rotation for the character info that owner refers
  * to, registers it with the world and returns it (behaviour inferred; arg4, arg5 and arg6 are
@@ -259,7 +259,7 @@ fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, vo
  * (0x800C8720). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C86A8(UnkWorld_80021B08 *world, void *collision, const Fn8040Vector3 *position,
-            const UnkRotation3 *rotation, int arg4, int arg5, s16 arg6,
+            const UnkRotation3 *rotation, int arg4, int arg5, u16 arg6,
             const boost::weak_ptr<CharInfo> &owner);
 /* Tests the segment from start to end against the world; when it meets something, stores the
  * point in hit (unless hit is null) and returns true (behaviour inferred from its body). */
