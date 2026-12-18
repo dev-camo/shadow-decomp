@@ -3,9 +3,8 @@
  * them to the sound manager every frame, and the functions that store handles in the list.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first); each template function the list emits follows the first function that uses it. In the
- * original object UnkSoundHandle_801D3DC8::fn_801D455C (Game/fn_801D455C.cpp) comes after the
- * list's constructor, followed by the list's remaining template functions, which this file also
- * defines. */
+ * original object UnkSoundHandle_801D3DC8::fn_801D455C comes after the list's constructor,
+ * followed by the list's remaining template functions. */
 #include "Game/AudioLoopManagerTask.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
@@ -14,6 +13,24 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+
+/* Removes the stored handle equal to this one when this one has an owner (nothing is removed when
+ * none is equal), then clears every field but the position copy, which fn_8040CE60 resets. */
+void UnkSoundHandle_801D3DC8::fn_801D455C() {
+    if (field_0x0) {
+        Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()
+            ->fn_801D4110(*this);
+    }
+
+    field_0x0 = 0;
+    field_0x4 = 0;
+    field_0x6 = 0;
+    field_0x8 = 0;
+    field_0xA = 0;
+    field_0xB = 0;
+    field_0x18 = 0;
+    fn_8040CE60(&field_0xC);
+}
 
 /* Matching workaround: auto_inline around this constructor. The original keeps
  * CreateStatic<UnkSoundList_801D3CC8>::Create out of line (0x801D3CFC, called by the accessor
