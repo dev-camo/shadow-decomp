@@ -4146,12 +4146,19 @@ Game/GravitySignBoard.cpp:
 	.sdata2     start:0x805F7DB0 end:0x805F7DD0
 
 Game/ElecPanel.cpp:
-	.text       start:0x80259740 end:0x8025DFC0
-	.rodata     start:0x804F5508 end:0x804F5818
-	.data       start:0x8054A630 end:0x8054BD08
+	.text       start:0x80259740 end:0x8025D494
+	.rodata     start:0x804F5508 end:0x804F57F8
+	.data       start:0x8054A630 end:0x8054A8B8
 	.sdata      start:0x805EAB30 end:0x805EABB8
-	.sbss       start:0x805F0610 end:0x805F0638
-	.sdata2     start:0x805F7DD0 end:0x805F80D0
+	.sbss       start:0x805F0610 end:0x805F0630
+	.sdata2     start:0x805F7DD0 end:0x805F7E18
+
+Game/fn_8025D104.cpp:
+	.text       start:0x8025D494 end:0x8025DFC0
+	.rodata     start:0x804F57F8 end:0x804F5818
+	.data       start:0x8054A8B8 end:0x8054BD08
+	.sbss       start:0x805F0630 end:0x805F0638
+	.sdata2     start:0x805F7E18 end:0x805F80D0
 
 Game/StageTriggerEventTask.cpp:
 	.text       start:0x8025DFC0 end:0x8025E2D4
