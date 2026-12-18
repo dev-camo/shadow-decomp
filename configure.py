@@ -3920,6 +3920,14 @@ config.libs = [
             # (6 bytes and 1 byte).
             Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_cpp),
+            # AdvReal::Title, the title screen and its main, one player and hard mode menus.
+            # The split covers the whole original file: USA (GUPE8P) .text 0x802BCB14-0x802BE374
+            # (32 functions; 8 bytes shorter in Japan (GUPJ8P) and PAL (GUPP8P), which leave out
+            # one store in the hard mode menu). 29 functions match in all three regions.
+            # fn_802BDB18, fn_802BD808 and fn_802BD510 are each 4 words shorter than the
+            # original: their change test is written in place, and the original computes it as
+            # a separate boolean result first.
+            Object(NonMatching, "Game/AdvRealTitle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),

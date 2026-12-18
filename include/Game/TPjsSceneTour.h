@@ -57,6 +57,9 @@ class TPjsSceneTour {
     /* Empties the queue, sets the scene's frame to its motion's end, pauses the scene and sets
      * field_0x10. */
     void fn_8003D9B0();
+    /* Starts the first queued motion and removes it from the queue; returns false when the queue
+     * is empty. Public: AdvReal::Title's phase calls it (USA (GUPE8P) 0x802BDFB0). */
+    bool fn_8003D870();
 
   private:
     /* Reconstruction safeguards: the object owns its queue and the native copy contract is
@@ -69,10 +72,6 @@ class TPjsSceneTour {
     void fn_8003D6E8(const char *motion, int mode);
     /* Whether the current motion is over (see fn_8003D914). */
     bool fn_8003D7D8();
-    /* Starts the first queued motion and removes it from the queue; returns false when the queue
-     * is empty. */
-    bool fn_8003D870();
-
     /* 0x00 */ std::vector<UnkMotionRequest_8003DA58> m_queue;
     /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CScene> field_0xC;
     /* fn_8003D9B0 sets it and starting a queued motion with mode 1 or 2 clears it; while it is
