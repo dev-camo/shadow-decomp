@@ -5,12 +5,20 @@
 #include <vector>
 #include "layout_check.h"
 
-/* 0xC-byte POD entry stored in UnkManager_801D3140's std::vector (element size 0xC from
- * vector::max_size() = 0x15555555 and the 3-word copy in allocator::construct; fields unknown). */
+/* An event movie and the stage that follows it (name and field names inferred: the stage
+ * sequences play "E%04d.sfd" for eventId and start StageManager(stageId) when stageId > 0). The
+ * movie table of Game/fn_8025D104.cpp holds these, and entries copy them as one 8-byte block. */
+struct EventMovie {
+    /* 0x0 */ s32 eventId;
+    /* 0x4 */ s32 stageId;
+};
+CHECK_SIZEOF(EventMovie, 0x8);
+
+/* 0xC-byte entry stored in UnkManager_801D3140's std::vector: a queued event movie and the kind
+ * it was queued with (0 or 1; fn_8025D41C takes 2 to accept either). */
 struct UnkEntry_801D3140 {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u32 field_0x8;
+    /* 0x00 */ EventMovie movie;
+    /* 0x08 */ s32 kind; /* signed: compared with cmpw by fn_8025D41C */
 };
 CHECK_SIZEOF(UnkEntry_801D3140, 0xC);
 
@@ -35,7 +43,7 @@ void fn_8025D6FC(UnkManager_801D3140 *manager);
 void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage);
 /* Looks up the goal event ID for the given parameter (USA 0x8025D2C4; requires manager non-null). */
 int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1);
-/* Sets field_0x8 = value on every entry in manager->m_entries (USA 0x8025D38C; requires manager
+/* Sets the kind of every entry in manager->m_entries to value (USA 0x8025D38C; requires manager
  * to be non-null). */
 void fn_8025D38C(UnkManager_801D3140 *manager, s32 value);
 /* Searches manager->m_entries for an entry matching filter, copies it to outEntry (erasing it

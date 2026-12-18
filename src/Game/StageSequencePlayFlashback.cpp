@@ -115,8 +115,8 @@ bool Phase::Impl::BuildQueue() {
                                Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                            &ev, 2, true)) {
             FlashbackEntry item;
-            item.eventId = ev.field_0x0;
-            item.stageId = ev.field_0x4;
+            item.eventId = ev.movie.eventId;
+            item.stageId = ev.movie.stageId;
             lbl_80584720.m_flashbackQueue.Push(item);
         }
 
