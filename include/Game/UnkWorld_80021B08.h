@@ -205,7 +205,7 @@ fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int ar
  * collision and returns it (behaviour inferred; arg3 and arg4 are passed on and not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, void *collision,
-            int arg3, int arg4);
+            int arg3, s16 arg4);
 /* Builds one of two probe objects (100 or 108 bytes, chosen by the word at 0x14 of the loaded
  * collision data collision) at position and rotation for the character info that owner refers
  * to, registers it with the world and returns it (behaviour inferred; arg4, arg5 and arg6 are
