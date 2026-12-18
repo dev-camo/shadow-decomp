@@ -41,8 +41,8 @@ Fn8040Vector3 Target::fn_801E73EC(const Fn8040Vector3 *point) {
     return m_position;
 }
 
-extern "C" void fn_801E73B0(Target *object, const Fn8040Vector3 *vector) {
-    object->field_0x14 = *vector;
+extern "C" void fn_801E73B0(Target *object, const Fn8040Vector3 &vector) {
+    object->field_0x14 = vector;
     object->m_flags |= 2;
 }
 

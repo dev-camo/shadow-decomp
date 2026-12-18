@@ -114,9 +114,12 @@ void fn_801E7108(boost::shared_ptr<Target> &object);
  * ArkCannon 0xA400 and 0x8800, and BombingWall 0xA000). */
 boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1);
 /* Copies vector to the object's 0x14 (with the vector's assignment operator, 0x800091D0) and sets
- * bit 1 of m_flags (behaviour from its body; the meaning of both is unknown). Passing vector as a
- * pointer is inferred: the bytes pass its address. */
-void fn_801E73B0(Target *object, const Fn8040Vector3 *vector);
+ * bit 1 of m_flags (behaviour from its body; the meaning of both is unknown). The reference is
+ * inferred (the bytes pass an address). Observed: DevilDoomCtrlUnit_AdjustEye's motion callback
+ * (0x8030A04C-0x8030A07C) builds the vector after reading the target from its list, as for a
+ * temporary passed by reference; a named vector built before the call reads them the other
+ * way round. */
+void fn_801E73B0(Target *object, const Fn8040Vector3 &vector);
 }
 
 #endif
