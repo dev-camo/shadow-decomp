@@ -21,6 +21,11 @@
 #include "Game/FrameEffectPool.h"
 #include "Game/GetTaskGroup.h"
 #include "Game/LightColli.h"
+/* Matching workaround: ElecPanel.h follows LightColli.h because the compiler emits the container
+ * functions in the order the container types are first declared, and the original places the
+ * light-collision containers' copies before the ElecPanel manager's (0x801E6948-0x801E6EE0).
+ * Revisit if the original header layout becomes known. */
+#include "Game/ElecPanel.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerManage.h"
@@ -127,41 +132,6 @@ class UnkObject_801E5C8C {
     /* 0x0 */ u8 field_0x0[0x8];
 };
 CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
-
-class UnkGadgetOwner_800C9CD0;
-
-/* The key and value types of UnkObject_8025BEEC's second and third containers (placeholder names
- * after the containers' __destroy copies). The destructors do not depend on them; their 4-byte
- * sizes are inferred from the node sizes 0x14 and 0x10 of the allocation copies at 0x8025CECC and
- * 0x8025D07C, which are assumed to belong to these containers. The first container is
- * std::multimap<u8, UnkGadgetOwner_800C9CD0 *> (shared with UnkOwnerSet_80260E48::~UnkOwnerSet_80260E48). */
-struct UnkKey_801E6DBC {
-    /* 0x0 */ u8 field_0x0[0x4];
-};
-CHECK_SIZEOF(UnkKey_801E6DBC, 0x4);
-
-struct UnkValue_801E6DBC {
-    /* 0x0 */ u8 field_0x0[0x4];
-};
-CHECK_SIZEOF(UnkValue_801E6DBC, 0x4);
-
-struct UnkKey_801E6EE0 {
-    /* 0x0 */ u8 field_0x0[0x4];
-};
-CHECK_SIZEOF(UnkKey_801E6EE0, 0x4);
-
-/* The constructor (0x8025BEEC) constructs the three containers and clears the word at 0x2C. The
- * third container is 0xC bytes (the word at 0x2C follows it), so it is a set, not a map. */
-class UnkObject_8025BEEC {
-  public:
-    UnkObject_8025BEEC();
-
-    /* 0x00 */ std::multimap<u8, UnkGadgetOwner_800C9CD0 *> field_0x0;
-    /* 0x10 */ std::map<UnkKey_801E6DBC, UnkValue_801E6DBC> field_0x10;
-    /* 0x20 */ std::set<UnkKey_801E6EE0> field_0x20;
-    /* 0x2C */ u32 field_0x2C;
-};
-CHECK_SIZEOF(UnkObject_8025BEEC, 0x30);
 
 /* No constructor: the static object is zero-filled storage (placeholder name after its
  * accessor). */
