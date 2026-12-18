@@ -214,7 +214,7 @@ fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, vo
  * (0x800C8720). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C86A8(UnkWorld_80021B08 *world, void *collision, const Fn8040Vector3 *position,
-            const UnkRotation3 *rotation, int arg4, int arg5, int arg6,
+            const UnkRotation3 *rotation, int arg4, int arg5, s16 arg6,
             const boost::weak_ptr<CharInfo> &owner);
 /* Tests the segment from start to end against the world; when it meets something, stores the
  * point in hit (unless hit is null) and returns true (behaviour inferred from its body). */
