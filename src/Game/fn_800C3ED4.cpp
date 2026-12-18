@@ -197,7 +197,7 @@ void fn_800C78B0(UnkWorld_80021B08 *world, boost::shared_ptr<CharaColliBase> *pr
 boost::shared_ptr<CharaColliBase> fn_800C7F7C(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner,
                                               const void *collision, _stMtnPlayWork *motion,
-                                              int arg4, int arg5) {
+                                              int arg4, s16 arg5) {
     boost::shared_ptr<CharaColliBase> probe(new CharaColliGeneralBone(
         owner, static_cast<const UnkRangeDesc_80037668 *>(collision), motion, arg4, arg5));
     probe->UnkSlot19(probe);
@@ -205,12 +205,13 @@ boost::shared_ptr<CharaColliBase> fn_800C7F7C(UnkWorld_80021B08 *world,
     return probe;
 }
 
-/* Not matching (90%): the original reads the second entry's data before it saves its arguments
- * and keeps collision in a lower register than arg3 and arg4 (USA (GUPE8P) 0x800C8200); the code
- * is otherwise the same. */
+/* Not matching (86%): the original reads the second entry's data before it saves its arguments
+ * and keeps collision in a lower register than arg3 and arg4 (USA (GUPE8P) 0x800C8200), and passes
+ * arg4 to the probe constructors without the sign extension that their s16 parameter gives here.
+ * arg4 is an int: the shape probe creators zero-extend their halfword for it. */
 boost::shared_ptr<CharaColliBase> fn_800C81F4(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner,
-                                              void *collision, int arg3, s16 arg4) {
+                                              void *collision, int arg3, int arg4) {
     const UnkRangeDesc_80037668 *descs = static_cast<const UnkRangeDesc_80037668 *>(collision);
     /* A description list whose second entry has no shape data gives a single-body probe. */
     if (descs[1].shape.data == 0) {
@@ -754,6 +755,152 @@ CollisionResult *fn_800C6AA0(UnkWorld_80021B08 *world, CharaColliBase *probe,
         }
     }
     return 0;
+}
+
+/* Tests every pair of active probes whose groups collide, once per frame (behaviour inferred), and
+ * keeps both probes' result lists and the attack callbacks up to date.
+ * Not matching (99.1%): the instructions and their order match; the original gives the saved
+ * registers r21 to r29 to the probe, the result lists, the loop counters and the two flags in
+ * another order. */
+void fn_800C6C80(UnkWorld_80021B08 *world) {
+    UnkWorldEntryIterator_800C4658 it;
+    UnkWorldEntryIterator_800C4658 other;
+    UnkWorldEntryIterator_800C4658 next;
+    UnkWorldEntryIterator_800C4658 otherNext;
+    UnkProbeIterator_80027374 hit;
+    UnkProbeIterator_80027374 hitNext;
+
+    for (int i = 0; i < world->field_0x4; i++) {
+        if (world->field_0x0[i].field_0x4 == 0) {
+            continue;
+        }
+        for (it = world->field_0x0[i].Begin(); it != world->field_0x0[i].End();) {
+            boost::weak_ptr<CharaColliBase> target(*it);
+            bool updated = false;
+            if (target.expired()) {
+                next = it;
+                next++;
+                world->field_0x0[i].Erase(it);
+                it = next;
+                continue;
+            }
+            CharaColliBase *probe = target.lock().get();
+            it++;
+            if (!probe->field_0x2A && !probe->field_0x2B) {
+                continue;
+            }
+
+            CollisionResultList &hits = probe->hits;
+            hit = hits.fn_8001EE04();
+            /* Pair the probe with the probes after it in its own group, then with the probes of
+             * the later groups that its group collides with. */
+            int j = i;
+            if (it == world->field_0x0[i].End()) {
+                j = i + 1;
+            }
+            for (; j < world->field_0x4; j++) {
+                if (world->field_0x0[j].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(j, i)) {
+                    continue;
+                }
+                if (j == i) {
+                    other = it;
+                } else {
+                    other = world->field_0x0[j].Begin();
+                }
+                while (other != world->field_0x0[j].End()) {
+                    boost::weak_ptr<CharaColliBase> otherTarget(*other);
+                    if (otherTarget.expired()) {
+                        otherNext = other;
+                        otherNext++;
+                        world->field_0x0[j].Erase(other);
+                        other = otherNext;
+                        continue;
+                    }
+                    CharaColliBase *otherProbe = otherTarget.lock().get();
+                    other++;
+                    if (!otherProbe->field_0x2A && !otherProbe->field_0x2B) {
+                        continue;
+                    }
+                    if (!updated) {
+                        probe->UnkSlot29();
+                        updated = true;
+                    }
+                    otherProbe->UnkSlot29();
+
+                    /* Find the result the probe already holds for the other probe, dropping
+                     * results whose probe no longer exists. */
+                    bool held = false;
+                    for (hit = hits.fn_8001EE04(); hit != hits.fn_8001EDEC(); hit = hitNext) {
+                        hitNext = hit;
+                        fn_80027374(&hitNext, 0);
+                        CollisionResult *node = hit.node;
+                        boost::shared_ptr<CharaColliBase> holder =
+                            fn_800587A0(&node->target).lock();
+                        if (!holder) {
+                            hits.fn_80026AAC(hit);
+                            continue;
+                        }
+                        if (holder.get() == otherProbe) {
+                            held = true;
+                            if (!probe->field_0x29 && !otherProbe->field_0x29 &&
+                                probe->field_0x2A && otherProbe->field_0x2A) {
+                                fn_800C6664(world, probe, otherProbe, node, 0, 0);
+                            }
+                            break;
+                        }
+                    }
+
+                    CollisionResultList &otherHits = otherProbe->hits;
+                    if ((!probe->field_0x2A && probe->field_0x2B) ||
+                        (!otherProbe->field_0x2A && otherProbe->field_0x2B)) {
+                        if (held) {
+                            hits.fn_80026AAC(hit);
+                            fn_800C73F0(world, &otherHits, probe);
+                        }
+                        continue;
+                    }
+                    if (!probe->field_0x29 && !otherProbe->field_0x29) {
+                        continue;
+                    }
+
+                    /* Drop the pair unless the probes' bounding spheres overlap. */
+                    float reach = 0.0001f + (probe->UnkSlot12() + otherProbe->UnkSlot12());
+                    if (!(fn_8040D180(*probe->GetPosition(), *otherProbe->GetPosition()) <=
+                          reach * reach)) {
+                        if (held) {
+                            hits.fn_80026AAC(hit);
+                            fn_800C73F0(world, &otherHits, probe);
+                        }
+                        continue;
+                    }
+
+                    Range::RangeBase *range = 0;
+                    Range::RangeBase *otherRange = 0;
+                    UnkProbeHit_8001E9BC *probeHit = 0;
+                    UnkProbeHit_8001E9BC *otherHit = 0;
+                    if (probe->UnkSlot30(otherProbe, &range, &otherRange, &probeHit, &otherHit)) {
+                        CollisionResult *node =
+                            new CollisionResult(otherTarget, otherRange, probeHit, range);
+                        CollisionResult *otherNode =
+                            new CollisionResult(target, range, otherHit, otherRange);
+                        if (held) {
+                            hits.fn_80026B20(hit, node);
+                            hits.fn_80026AAC(hit);
+                        } else {
+                            fn_800C74F8(world, &hits, node);
+                        }
+                        fn_800C74F8(world, &otherHits, otherNode);
+                        fn_800C6664(world, probe, otherProbe, node, otherNode, 0);
+                    } else if (held) {
+                        hits.fn_80026AAC(hit);
+                        fn_800C73F0(world, &otherHits, probe);
+                    }
+                }
+            }
+            probe->field_0x29 = 0;
+            probe->field_0x2B = probe->field_0x2A;
+        }
+    }
 }
 
 void fn_800C73F0(UnkWorld_80021B08 *world, CollisionResultList *hits, CharaColliBase *probe) {
