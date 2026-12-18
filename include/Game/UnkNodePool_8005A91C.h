@@ -34,6 +34,7 @@ class UnkAttackListNode_800535A4 {
 CHECK_SIZEOF(UnkAttackListNode_800535A4, 0x18);
 
 class UnkPoolElement_80050B90;
+class UnkWorldEntryNode_800C4D5C;
 
 /* Generic weak_ptr pool node layout (0x18 bytes; matches UnkAttackListNode_800535A4). The pool's
  * own element type is unknown (the original DOL keeps both this node/weak_ptr ctor at USA (GUPE8P)
@@ -71,6 +72,10 @@ class UnkNodePool_8005A91C {
         node->m_value.reset();
         m_used--;
     }
+
+    /* The same for the collision world's nodes (defined in Game/UnkWorldEntry_800C7768.h;
+     * out-of-line copy at USA (GUPE8P) 0x800C4B34). */
+    inline void Free(UnkWorldEntryNode_800C4D5C *node);
 
     /* 0x0 */ UnkPoolNode_80050B4C *m_nodes;
     /* 0x4 */ UnkPoolNode_80050B4C *m_free;
