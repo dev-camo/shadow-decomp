@@ -4753,6 +4753,16 @@ Game/UnkObject_802BF214.cpp:
 	.sbss       start:0x805F0B58 end:0x805F0B60
 	.sdata2     start:0x805F91B0 end:0x805F91D8
 
+Game/AdvRealSelectMode.cpp:
+	.text       start:0x802C4728 end:0x802C8524
+	.ctors      start:0x804AA5BC end:0x804AA5C0
+	.rodata     start:0x805001C8 end:0x80500838
+	.data       start:0x80558120 end:0x80558188
+	.bss        start:0x80584B88 end:0x80584BB8
+	.sdata      start:0x805EC608 end:0x805EC640
+	.sbss       start:0x805F0B60 end:0x805F0BB8
+	.sdata2     start:0x805F9300 end:0x805F93B0
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8524 end:0x802C886C
 	.ctors      start:0x804AA5C0 end:0x804AA5C4
