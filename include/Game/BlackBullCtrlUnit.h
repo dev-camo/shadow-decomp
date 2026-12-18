@@ -125,8 +125,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_FireBall, 0x60);
 /* BlackBullCtrlUnit_AttackCallback (class name from RTTI): the base of the units that take the
  * hits on one of the boss's probes. Its constructor sets the two callbacks of the attack of probe
  * number index of the variables' field_0x54 to this unit's container functions. The destructor and
- * Update are inline: the linker keeps their copies, and the class's vtable, from the other
- * BlackBull units (USA (GUPE8P) 0x80233580 is Update). */
+ * Update are inline; the copies the linker keeps are at USA (GUPE8P) 0x80232AB0 (destructor) and
+ * 0x80233580 (Update). */
 class BlackBullCtrlUnit_AttackCallback : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_AttackCallback(BlackBullVarParam *param, int index);
@@ -138,12 +138,14 @@ class BlackBullCtrlUnit_AttackCallback : public BlackBullCtrlUnit, public Attack
 CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallback, 0x20);
 
 /* The hit units of the boss's body, eye and other probes (class names from RTTI). Their
- * constructors are out of line with the other BlackBull units; their destructors are implicit.
+ * constructors are inline (the copies the linker keeps are at USA (GUPE8P) 0x80232BD8, 0x80232B48
+ * and 0x80232A20); their destructors are implicit.
  * A hit while the variables' field_0x19 is set is ignored (result 5). The body and other probes
  * only show the damage effect; the eye takes the damage (behaviour from the bodies). */
 class BlackBullCtrlUnit_AttackCallbackBody : public BlackBullCtrlUnit_AttackCallback {
   public:
-    BlackBullCtrlUnit_AttackCallbackBody(BlackBullVarParam *param, int index);
+    BlackBullCtrlUnit_AttackCallbackBody(BlackBullVarParam *param, int index)
+        : BossCtrlUnit(param), BlackBullCtrlUnit_AttackCallback(param, index) {}
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
@@ -151,7 +153,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackBody, 0x20);
 
 class BlackBullCtrlUnit_AttackCallbackEye : public BlackBullCtrlUnit_AttackCallback {
   public:
-    BlackBullCtrlUnit_AttackCallbackEye(BlackBullVarParam *param, int index);
+    BlackBullCtrlUnit_AttackCallbackEye(BlackBullVarParam *param, int index)
+        : BossCtrlUnit(param), BlackBullCtrlUnit_AttackCallback(param, index) {}
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
@@ -159,7 +162,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackEye, 0x20);
 
 class BlackBullCtrlUnit_AttackCallbackOther : public BlackBullCtrlUnit_AttackCallback {
   public:
-    BlackBullCtrlUnit_AttackCallbackOther(BlackBullVarParam *param, int index);
+    BlackBullCtrlUnit_AttackCallbackOther(BlackBullVarParam *param, int index)
+        : BossCtrlUnit(param), BlackBullCtrlUnit_AttackCallback(param, index) {}
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
@@ -266,7 +270,9 @@ CHECK_SIZEOF(BlackBullCtrlUnit_KnockOff, 0x28);
 class BlackBullCtrlUnit_CheckMotionAttribute : public BlackBullCtrlUnit,
                                                public BossCtrlUnit_CheckMotionAttribute {
   public:
-    BlackBullCtrlUnit_CheckMotionAttribute(BlackBullVarParam *param);
+    /* Inline: the copy the linker keeps is at USA (GUPE8P) 0x802328C8. */
+    BlackBullCtrlUnit_CheckMotionAttribute(BlackBullVarParam *param)
+        : BossCtrlUnit(param), BlackBullCtrlUnit(param), BossCtrlUnit_CheckMotionAttribute(param) {}
     virtual ~BlackBullCtrlUnit_CheckMotionAttribute();
     virtual bool Update(float arg);
     virtual void OnMotionEvent(u16 id, void *payload);
