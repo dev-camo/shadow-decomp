@@ -3035,10 +3035,9 @@ config.libs = [
             # The source has bodies for FleetHolder, EggFleet, EggCannon and EggCannonBullet and
             # the static initialiser, and for Gadget::fn_800CBC1C and the parameter-label callback
             # fn_800CBC20 at the start of the range; 235 of the 255 functions match in USA
-            # (GUPE8P). Remaining: the collision-callback assignment at 0x800D0B64, a 0x30-byte wrapper
-            # assignment that calls an out-of-line function1 operator= (0x800D0B94) like
-            # UnkAttackCallback_8005A98C's operator= (0x80054E28), where GadgetModelInfo's member is
-            # a plain ColliDetectCallback, so the wrapper type is not modelled yet;
+            # (GUPE8P). Remaining: the collision-callback assignment at 0x800D0B64, a 0x30-byte function
+            # that calls an out-of-line function1 operator= (0x800D0B94) and returns this, which
+            # the plain ColliDetectCallback member in GadgetModelInfo does not produce;
             # the vector bounds check and its error report (0x800CD5F8, 0x800CD600, 0x800D11C4)
             # that EggFleet::fn_800CCF30 calls out of line; the std::vector<void *> reserve copy
             # and its helper (0x800D15A4); and the near-misses commented at their definitions.
