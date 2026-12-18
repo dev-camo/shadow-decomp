@@ -246,6 +246,29 @@ boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *co
     }
 }
 
+bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
+                 const boost::weak_ptr<CharaColliBase> &probe, UnkProbeHitPart_8001E9E8 *info) {
+    CharaColliBase *object;
+    if (probe.expired() || (object = probe.lock().get()) == 0) {
+        return false;
+    }
+    if (!object->field_0x2A) {
+        return false;
+    }
+    object->UnkSlot29();
+    return object->UnkSlot24(sphere, info, 0, 0) != 0;
+}
+
+bool fn_800C6174(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
+                 const boost::weak_ptr<CharaColliBase> &probe, UnkProbeHitPart_8001E9E8 *info) {
+    CharaColliBase *object;
+    if (probe.expired() || (object = probe.lock().get()) == 0) {
+        return false;
+    }
+    object->UnkSlot29();
+    return object->UnkSlot22(segment, info, 0, 0) != 0;
+}
+
 void fn_800C6220(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> attack,
                  CharaColliBase *target, CollisionResult *node, void *payload) {
     if (lbl_8057D6A0.field_0xA8.field_0x20) {
