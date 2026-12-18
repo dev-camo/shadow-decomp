@@ -172,6 +172,32 @@ void EggFleet::fn_800CC260(u32 index) {
     }
 }
 
+void EggFleet::fn_800CC4C4() {
+    if (field_0x4->m_params.kind == 0) {
+        field_0x1C.reset();
+        field_0x14->fn_80162804();
+        field_0x14->fn_80162A68(5, 0);
+        field_0x14->fn_80160C28(0);
+        field_0x14->fn_80160B18(0);
+        fn_800CCCF8();
+        field_0x38.Set(2);
+        field_0x14->fn_80161230(field_0x4->m_params.kind, -1);
+    } else {
+        field_0x14->fn_80162790();
+        field_0x14->fn_80161230(field_0x4->m_params.kind, -1);
+        field_0x1C.reset();
+        field_0x1C = fn_80166AF4();
+
+        {
+            UnkWeakHolder_800CC6C8 weakTarget;
+            weakTarget.ptr = field_0x1C;
+            field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
+        }
+        field_0x1C->fn_80167448(9);
+        field_0x24.reset();
+    }
+}
+
 void EggFleet::fn_800CC330(u32 index) {
     field_0x54.push_back(index);
 }

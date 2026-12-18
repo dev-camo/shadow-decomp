@@ -41,6 +41,11 @@ class EggFleet {
     void fn_800CC130();
     /* Removes the cannon with the given index, running its destruction (fn_800CE6BC) first. */
     void fn_800CC260(u32 index);
+    /* Sets the fleet up for its FleetHolder kind: the battle fleet (kind 0) drops its model
+     * target and runs fn_800CCCF8; the mother ship gets a new UnkTarget_80166AF4 bound to its
+     * model and drops field_0x24. Both play the kind's motion on the model. */
+    void fn_800CC4C4();
+    void fn_800CCCF8();
     /* Records an index in field_0x54. */
     void fn_800CC330(u32 index);
     /* Whether field_0x54 holds the index. */
