@@ -57,10 +57,10 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
                         Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                     &entry, filter, true)) {
         fn_80074470()->fn_80175EEC(4, false);
-        sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.field_0x0);
+        sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         UnkFileManager_800371D8 *files = fn_800371D8();
         if (files->m_exists(s_eventPath)) {
-            fn_8017430C(fn_801723E0(), entry.field_0x0);
+            fn_8017430C(fn_801723E0(), entry.movie.eventId);
         }
         if (filter != 1) {
             if (manager->field_0x0) {

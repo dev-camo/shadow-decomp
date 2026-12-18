@@ -267,7 +267,7 @@ void GoalAction::fn_8017458C() {
                             UnkManager_801D3140,
                             Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                         &entry, 1, false) &&
-                    static_cast<s32>(entry.field_0x4) == lbl_8057D6A0.field_0xA8.field_0x0) {
+                    entry.movie.stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
                     m_state = 7;
                     m_timer = 0;
                 } else {
@@ -288,7 +288,7 @@ void GoalAction::fn_8017458C() {
                                 UnkManager_801D3140,
                                 Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                             &entry, 1, false) &&
-                static_cast<s32>(entry.field_0x4) == lbl_8057D6A0.field_0xA8.field_0x0) {
+                entry.movie.stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
                 m_state = 7;
                 m_timer = 0;
             } else {

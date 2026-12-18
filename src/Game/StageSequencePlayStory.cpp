@@ -169,13 +169,13 @@ bool Phase::Impl::UpdatePreEvents() {
                             UnkManager_801D3140,
                             Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                         &entry, 0, false) &&
-            static_cast<s32>(entry.field_0x4) != m_nextStageId) {
-            if (static_cast<s32>(entry.field_0x4) > 0) {
-                m_stage = boost::shared_ptr<StageBase::Base>(
-                    new StageManager(static_cast<s32>(entry.field_0x4), true));
+            entry.movie.stageId != m_nextStageId) {
+            if (entry.movie.stageId > 0) {
+                m_stage =
+                    boost::shared_ptr<StageBase::Base>(new StageManager(entry.movie.stageId, true));
             } else {
                 char path[0x20];
-                std::sprintf(path, "E%04d.sfd", entry.field_0x0);
+                std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(path));
                 fn_8025D41C(Sonicteam::System::Singleton<
                                 UnkManager_801D3140,
@@ -304,18 +304,18 @@ bool Phase::Impl::UpdatePostEvents() {
                             UnkManager_801D3140,
                             Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                         0);
-            if (static_cast<s32>(entry.field_0x4) > 0) {
-                m_stage = boost::shared_ptr<StageBase::Base>(
-                    new StageManager(static_cast<s32>(entry.field_0x4), true));
+            if (entry.movie.stageId > 0) {
+                m_stage =
+                    boost::shared_ptr<StageBase::Base>(new StageManager(entry.movie.stageId, true));
             } else {
                 char path[0x20];
-                std::sprintf(path, "E%04d.sfd", entry.field_0x0);
+                std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(path));
                 fn_8025D41C(Sonicteam::System::Singleton<
                                 UnkManager_801D3140,
                                 Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                             &entry, 0, true);
-                if (static_cast<s32>(entry.field_0x0) == 0x2009) {
+                if (entry.movie.eventId == 0x2009) {
                     m_skipNextFlag = true;
                 }
             }
