@@ -49,6 +49,22 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Tests the sphere against every probe of the groups that group tests against (the world's
+ * table) and returns hits, allocating the list on the first hit when it is null. Expired probes
+ * are erased on the way and probes whose field_0x2A is clear are skipped. With withHit set each
+ * result carries a hit record, predicate and context are passed on, and the results are kept in
+ * order of distance; otherwise they are prepended without a hit. When attack still exists it is
+ * dispatched against each probe hit (fn_800C6220). Behaviour from its body; names inferred. */
+SonicteamUSA::System::Collision::CollisionResultList *
+fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, u32 group, bool withHit,
+            SonicteamUSA::System::Collision::CollisionResultList *hits, UnkProbePredicate predicate,
+            void *context,
+            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
+/* The segment form of fn_800C5478 that returns one result (behaviour inferred). */
+SonicteamUSA::System::Collision::CollisionResult *
+fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int group, int arg3,
+            UnkProbePredicate predicate, void *context,
+            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 /* The point of a hit node: its hit's point, else its range's position, else the zero vector; also
  * the zero vector for a null node (behaviour from its body; the world argument is unused). */
 Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world,
