@@ -4254,6 +4254,40 @@ Game/GravitySignBoard.cpp:
 	.sdata      start:0x805EA500 end:0x805EA520
 	.sdata2     start:0x805F7788 end:0x805F77A8
 
+Game/ElecPanel.cpp:
+	.text       start:0x802593B0 end:0x8025DBC0
+	.rodata     start:0x804F4E70 end:0x804F5180
+	.data       start:0x80549FA8 end:0x8054B680
+	.sdata      start:0x805EA520 end:0x805EA5A8
+	.sbss       start:0x805F0008 end:0x805F0030
+	.sdata2     start:0x805F77A8 end:0x805F7AA8
+
+Game/StageTriggerEventTask.cpp:
+	.text       start:0x8025DBC0 end:0x8025DED4
+	.rodata     start:0x804F5180 end:0x804F51B8
+	.data       start:0x8054B680 end:0x8054B6A0
+	.bss        start:0x80584078 end:0x80584098
+	.sdata      start:0x805EA5A8 end:0x805EA5B8
+	.sdata2     start:0x805F7AA8 end:0x805F7AB8
+
+Game/fn_8025DED4.cpp:
+	.text       start:0x8025DED4 end:0x8025E9C0
+	.rodata     start:0x804F51B8 end:0x804F5360
+	.data       start:0x8054B6A0 end:0x8054B8E0
+	.sdata      start:0x805EA5B8 end:0x805EA5F8
+	.sbss       start:0x805F0030 end:0x805F0048
+	.sdata2     start:0x805F7AB8 end:0x805F7AE8
+
+Game/EscapePlaneController.cpp:
+	.text       start:0x8025E9C0 end:0x8026003C
+	.ctors      start:0x804A9EFC end:0x804A9F00
+	.rodata     start:0x804F5360 end:0x804F5520
+	.data       start:0x8054B8E0 end:0x8054BA10
+	.bss        start:0x80584098 end:0x805840A8
+	.sdata      start:0x805EA5F8 end:0x805EA650
+	.sbss       start:0x805F0048 end:0x805F0060
+	.sdata2     start:0x805F7AE8 end:0x805F7B18
+
 Game/FootingRoll.cpp:
 	.text       start:0x80260E88 end:0x80261DE8
 	.rodata     start:0x804F5638 end:0x804F57B8

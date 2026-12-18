@@ -394,8 +394,8 @@ struct UnkManager_800522A8;
 /* The static object that fn_80178678 returns (placeholder name; original class unknown; the
  * linker gives it 4 bytes, of which only the byte at 0x0 is known). */
 struct UnkManager_80178678 {
-    /* The StageManager constructor stores its bool argument here, as it does in field_0x29
-     * (meaning unknown). */
+    /* The StageManager constructor stores its bool argument here, as it does in field_0x29, and
+     * fn_8025DBC0 passes it to the StageTriggerEventTask it creates (meaning unknown). */
     /* 0x0 */ bool field_0x0;
 };
 

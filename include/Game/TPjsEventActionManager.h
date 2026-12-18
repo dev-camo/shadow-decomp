@@ -35,7 +35,8 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* 0x2C */ s32 field_0x2C;
     /* Cleared by fn_80173908 (meaning unknown). */
     /* 0x30 */ float field_0x30;
-    /* Set by fn_801738C4 when lbl_8057D6A0.field_0xCC.field_0x5 is set (meaning unknown). */
+    /* Set by fn_801738C4 when lbl_8057D6A0.field_0xCC.field_0x5 is set; StageTriggerEventTask's
+     * Update starts its fade only while it is clear (meaning unknown). */
     /* 0x34 */ bool field_0x34;
     /* 0x35 */ u8 field_0x35[0x38 - 0x35];
     /* lbl_8057D6A0.field_0xC.field_0x4 when the manager started, put back when it ends. */
@@ -106,6 +107,14 @@ class UnkObject_801723E0 {
 };
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkObject_801723E0, 0xC);
+
+/* Returns obj's manager (inferred helper, name inferred). Matching workaround: StageAction::GoalAction
+ * and StageTriggerEventTask's Update read the manager through a null-checked copy (a branch that
+ * yields 0 when the pointer is null), which a plain member read does not produce. Revisit if the
+ * original accessor (perhaps a smart pointer's get) is identified. */
+inline TPjsEventActionManager *GetEventActionManager(UnkObject_801723E0 *obj) {
+    return obj->field_0x0 != 0 ? obj->field_0x0 : 0;
+}
 
 extern "C" {
 /* Returns the address of the object at USA 0x80580208, which it stores in a static pointer on the

@@ -39,12 +39,12 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1);
  * to be non-null). */
 void fn_8025D38C(UnkManager_801D3140 *manager, s32 value);
 /* Searches manager->m_entries for an entry matching filter, copies it to outEntry (erasing it
- * when pop is true), and returns true if found (USA 0x8025D41C; requires manager and outEntry to
- * be non-null). */
+ * when pop is true), and returns true if found (USA 0x8025D41C; requires manager to be non-null;
+ * outEntry may be null, then nothing is copied). */
+bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop);
 /* Returns whether fn_8025D41C finds an entry in the manager with no output, filter 0 and no pop
  * (USA 0x8025DD20; behaviour from its body). */
 bool fn_8025DD20(void);
-bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop);
 }
 
 #endif
