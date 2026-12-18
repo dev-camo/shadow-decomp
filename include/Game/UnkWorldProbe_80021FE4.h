@@ -199,12 +199,12 @@ struct CollisionResult {
     CollisionResult();
     /* The node for a query result (0x8001FBD8). */
     CollisionResult(SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
-                    int arg2);
+                    SonicteamUSA::System::Range::RangeBase *arg2);
     /* The node for a probe that the collision world's tests hit (out-of-line copy at USA (GUPE8P)
      * 0x800C53F0): it keeps a non-owning pointer to the probe while the probe still exists. */
     CollisionResult(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe,
                     SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
-                    int arg3)
+                    SonicteamUSA::System::Range::RangeBase *arg3)
         : target(probe) {
         field_0x8 = arg3;
         field_0xC = range;
@@ -229,8 +229,9 @@ struct CollisionResult {
     }
 
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target;
-    /* The constructor's last argument (0x8001FBD8). */
-    /* 0x08 */ int field_0x8;
+    /* The constructor's last argument (0x8001FBD8); every known caller passes 0. A range pointer:
+     * fn_800C6664 copies it into the attack callback parameter's range slots at 0x10 and 0x14. */
+    /* 0x08 */ SonicteamUSA::System::Range::RangeBase *field_0x8;
     /* The range that was hit. The destructor deletes it when bit 0x2 of the word at 0x20 is clear,
      * the word at 0x10 is 0, the pointer is not null and the range's word at 0x14 is -1. */
     /* 0x0C */ SonicteamUSA::System::Range::RangeBase *field_0xC;
@@ -498,7 +499,7 @@ namespace System {
 namespace Collision {
 
 inline CollisionResult::CollisionResult(SonicteamUSA::System::Range::RangeBase *range,
-                                        UnkProbeHit_8001E9BC *hit, int arg2)
+                                        UnkProbeHit_8001E9BC *hit, Range::RangeBase *arg2)
     : field_0x8(arg2), field_0xC(range), field_0x10(0), hit(hit) {}
 
 } // namespace Collision

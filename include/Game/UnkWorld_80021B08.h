@@ -49,6 +49,12 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Runs the attack callbacks between the attack objects of probe and target for node, a result in
+ * probe's hit list; reverse is target's result for probe, looked up when 0 (behaviour inferred). */
+void fn_800C6664(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::CharaColliBase *probe,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *target,
+                 SonicteamUSA::System::Collision::CollisionResult *node,
+                 SonicteamUSA::System::Collision::CollisionResult *reverse, void *payload);
 /* Returns the result in probe's hit list whose target is other, or 0 (behaviour inferred). */
 SonicteamUSA::System::Collision::CollisionResult *
 fn_800C6AA0(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::CharaColliBase *probe,

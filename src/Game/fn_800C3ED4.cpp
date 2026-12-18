@@ -552,6 +552,74 @@ Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node)
     return lbl_805E07A0;
 }
 
+void fn_800C6664(UnkWorld_80021B08 *world, CharaColliBase *probe, CharaColliBase *target,
+                 CollisionResult *node, CollisionResult *reverse, void *payload) {
+    if (lbl_8057D6A0.field_0xA8.field_0x20) {
+        return;
+    }
+    CharaColliBaseCharInfo *probeColli = dynamic_cast<CharaColliBaseCharInfo *>(probe);
+    CharaColliBaseCharInfo *targetColli = dynamic_cast<CharaColliBaseCharInfo *>(target);
+    if (fn_8005AFC0(probeColli).expired() || fn_8005AFC0(targetColli).expired()) {
+        return;
+    }
+
+    boost::shared_ptr<CharaColliAttack> probeAttack = fn_8005AFC0(probeColli).lock();
+    CharaColliAttack *attacker = probeAttack.get();
+    boost::shared_ptr<CharaColliAttack> targetAttack = fn_8005AFC0(targetColli).lock();
+    CharaColliAttack *defender = targetAttack.get();
+    if (probeColli != 0 && attacker != 0 && targetColli != 0 && defender != 0) {
+        AttackCallbackParam param;
+        /* The probe's attack object hits the target's. */
+        if (attacker->field_0x54 && defender->field_0x55 &&
+            !attacker->HasHit(fn_8005AFC0(targetColli)) && !attacker->field_0x10.IsEmpty() &&
+            !defender->field_0x1C.IsEmpty() && attacker->field_0x38 > defender->field_0x3C) {
+            param.field_0x50 = attacker->field_0x34;
+            param.field_0x0 = probeAttack;
+            param.field_0x8 = targetAttack;
+            param.field_0x10 = node->field_0x8;
+            if (reverse == 0) {
+                reverse = fn_800C6AA0(world, target, probe);
+            }
+            param.field_0x14 = reverse->field_0x8;
+            param.field_0x18 = fn_800C6BF8(world, node);
+            param.field_0x24 = fn_800C6B84(world, node);
+            param.field_0x30 = 0;
+            param.field_0x58 = payload;
+            attacker->field_0x10.Invoke(param);
+            if (!param.field_0x30) {
+                defender->field_0x1C.Invoke(param);
+            }
+            if (!param.field_0x30) {
+                attacker->field_0x28.Invoke(param);
+            }
+        }
+        /* The target's attack object hits the probe's, seen from the target's result. */
+        if (attacker->field_0x55 && defender->field_0x54 &&
+            !defender->HasHit(fn_8005AFC0(probeColli)) && !defender->field_0x10.IsEmpty() &&
+            !attacker->field_0x1C.IsEmpty() && attacker->field_0x3C < defender->field_0x38) {
+            param.field_0x50 = defender->field_0x34;
+            param.field_0x0 = targetAttack;
+            param.field_0x8 = probeAttack;
+            param.field_0x10 = node->field_0x8;
+            if (reverse == 0) {
+                reverse = fn_800C6AA0(world, target, probe);
+            }
+            param.field_0x14 = reverse->field_0x8;
+            param.field_0x18 = fn_800C6BF8(world, reverse);
+            param.field_0x24 = fn_800C6B84(world, reverse);
+            param.field_0x30 = 0;
+            param.field_0x58 = payload;
+            defender->field_0x10.Invoke(param);
+            if (!param.field_0x30) {
+                attacker->field_0x1C.Invoke(param);
+            }
+            if (!param.field_0x30) {
+                defender->field_0x28.Invoke(param);
+            }
+        }
+    }
+}
+
 CollisionResult *fn_800C6AA0(UnkWorld_80021B08 *world, CharaColliBase *probe,
                              CharaColliBase *other) {
     CollisionResultList &hits = probe->hits;
