@@ -4,21 +4,73 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/MotionSequenceModule.h"
+#include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
 class Enemy;
 class EnemyTarget;
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class AttackCallbackParam;
+class CharaColliBase;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
 
-/* The object at EnemyStatusCommon 0x08 (placeholder type name after its constructor, 0x801AA430,
- * USA, which clears the word at 0x0 and constructs a shared pointer at 0x4 and a member at 0xC).
- * The methods below are the ones EnemyStatusCommon's slots 0x7C, 0x84, 0x88 and 0x8C call; their
- * names are placeholders. */
-class Unk801AA430 {
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+class CollisionResultList;
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
+
+/* Original name, from the type name of the boost::bind expression in EnemyStatusCommon::fn_801A8CE8
+ * (.rodata 0x804CCA90, USA), which binds slot 0xD0 with an EnemyColliDetectArgs & argument.
+ * EnemyCharaColliModule::fn_801A9910 builds one on its stack from its collision object's hit list
+ * and the collision object itself. */
+struct EnemyColliDetectArgs {
+    /* 0x0 */ SonicteamUSA::System::Collision::CollisionResultList *m_hits;
+    /* 0x4 */ SonicteamUSA::System::CharaColli::CharaColliBase *m_collision;
+};
+
+/* The class of EnemyCharaColliModule's detect callback member (placeholder name after its call
+ * function's only copy, 0x801A9960, USA (GUPE8P)): a function1 as its one member and a call that
+ * skips an empty function, like the gadget callback slot in Game/GadgetCharCollision.h. Call is
+ * defined in the class; the copy follows its first caller, EnemyCharaColliModule::fn_801A9910. */
+class UnkCallbackSlot_801A9960 {
   public:
-    Unk801AA430();
+    /* Out of line in the original (0x801A8DA4, USA), as UnkAttackCallback_8005A98C's is. */
+    UnkCallbackSlot_801A9960 &
+    operator=(const boost::function1<void, EnemyColliDetectArgs &> &callback) {
+        m_callback = callback;
+        return *this;
+    }
+    void Call(EnemyColliDetectArgs &args) {
+        if (!m_callback.empty()) {
+            m_callback(args);
+        }
+    }
+
+    /* 0x00 */ boost::function1<void, EnemyColliDetectArgs &> m_callback;
+};
+CHECK_SIZEOF(UnkCallbackSlot_801A9960, 0xC);
+
+/* Original class name, from the type name of the boost::bind expression in this class's
+ * fn_801A9C70 (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
+ * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. The method names are
+ * placeholders. */
+class EnemyCharaColliModule {
+  public:
+    EnemyCharaColliModule();
     /* Calls 0x801AA344 (USA) and destroys the members at 0xC and 0x4 (0x801AA384, USA). */
-    ~Unk801AA430();
+    ~EnemyCharaColliModule();
+
+    /* Releases m_collision from the world when it is set (0x801AA344, USA; behaviour from its
+     * body). */
+    void fn_801AA344();
 
     void fn_801A95F8(unsigned char arg0, unsigned char arg1);
     void fn_801A9508(int arg0);
@@ -28,33 +80,51 @@ class Unk801AA430 {
     void fn_801A95B4(float arg0);
     void fn_801A96C4(unsigned int arg0);
     void fn_801A9784(unsigned int arg0);
+    /* Like fn_801A95F8 with bool arguments: stores them in the attack collider's bytes at 0x54
+     * and 0x55 when it still exists. */
+    void fn_801A9844(bool arg0, bool arg1);
+    /* Calls m_detectCallback with the hits of m_collision when there are any. */
+    void fn_801A9910();
+    /* Bound as the attack collider's callbacks by fn_801A9C70 (behaviour from their bodies).
+     * fn_801A93B0 sets the result to 5 and passes the parameter to the enemy's status slot 0x70;
+     * fn_801A93EC stores in field_0x34 the hit position relative to the attacker and, when status
+     * slot 0x44 reports true, sets field_0x30 when the other collider's owner has 1 in its word at
+     * 0x5C. */
+    void fn_801A93B0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void fn_801A93EC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Creates the collision object and binds fn_801A93EC and fn_801A93B0 as its attack callbacks
+     * (body not yet recovered). */
+    void fn_801A9C70();
+    /* Passes flags and -1 to slot 0x58 of m_collision when it is not null. */
+    void fn_801A9578(unsigned int flags);
 
     /* Cleared by the constructor; EnemyStatusCommon's constructor stores its enemy here
      * (0x8018F314, USA). */
     /* 0x00 */ Enemy *m_enemy;
-    // Unclassified storage (the shared pointer at 0x4 and the member at 0xC).
-    /* 0x04 */ unsigned char field_0x4[0x14];
+    /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
+    /* Holds the bind of EnemyStatusCommon's slot 0xD0 (fn_801A8CE8). */
+    /* 0x0C */ UnkCallbackSlot_801A9960 m_detectCallback;
 
   private:
-    // Not copyable while the shared pointer at 0x4 is stored as bytes (declared only, as in
-    // C++03).
-    Unk801AA430(const Unk801AA430 &);
-    Unk801AA430 &operator=(const Unk801AA430 &);
+    // Declared only, as in C++03: the class is not copied.
+    EnemyCharaColliModule(const EnemyCharaColliModule &);
+    EnemyCharaColliModule &operator=(const EnemyCharaColliModule &);
 };
-CHECK_SIZEOF(Unk801AA430, 0x18);
-CHECK_OFFSETOF(Unk801AA430, field_0x4, 0x4);
+CHECK_SIZEOF(EnemyCharaColliModule, 0x18);
 
 /* Original RTTI name. Its RTTI base list (0x8053ACD0, USA) has EnemyReferer at 0x3C and
  * MotionSequenceModule at 0x0. EnemyStatusCommon's constructor stores the enemy in the
  * EnemyReferer pointer. Its vtable (0x8053ACE4, USA) replaces the destructor and both of
  * MotionSequenceModule's virtual functions. The copies of its constructor and destructor
- * (0x8018F3AC, 0x8018EAA4) follow EnemyStatusCommon's (0x8018F294, 0x8018EA30); whether the
- * two are defined in the class is not determined. */
+ * (0x8018F3AC, 0x8018EAA4) follow EnemyStatusCommon's (0x8018F294, 0x8018EA30). The destructor
+ * is defined in the class: the vtable is in EnemyStatusCommon's file, where fn_800C954C is
+ * defined, and the destructor's copy is not. Whether the constructor is defined in the class is
+ * not determined. */
 class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyReferer {
   public:
     /* Clears the EnemyReferer pointer and field_0x40 (0x8018F3AC, USA). */
     EnemyMotionSequenceModule();
-    virtual ~EnemyMotionSequenceModule();
+    virtual ~EnemyMotionSequenceModule() {}
     /* Slot 0x0C (0x801A9314, USA). Reads the flags byte at 0x7 of the current entry. With flag 0x2
      * set, returns true when slot 0x54 of the enemy's status interface returns false; otherwise,
      * with flag 0x4 set, returns whether field_0x30 is greater than fn_8040EA90(4) + 2; otherwise
@@ -64,14 +134,30 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
      * of the enemy's parameter interface returns, as fn_800C9484 does. */
     virtual bool fn_800C9528();
 
+    /* Loads the motion data and the initial group index from the enemy's parameter interface
+     * (slots 0x44 and 0x48) and selects that group through slot 0x10 (behaviour from its body).
+     * Defined in Game/EnemyStatusCommon.cpp after its only caller (0x801A9214, USA). */
+    void fn_801A9214();
+
     /* 0x40 */ bool field_0x40;
 };
 CHECK_SIZEOF(EnemyMotionSequenceModule, 0x44);
 
-/* Argument of slot 0xD0 (placeholder name). Its implementation reads a
- * SonicteamUSA::System::Collision::CollisionResultList pointer from the first word; this
- * argument's own type and whether slot 0xD0 takes it by pointer or reference are not recovered. */
-struct Unk801A8258Argument;
+/* A flag and its value before the last update (placeholder name after fn_801A86A8, USA
+ * (GUPE8P), which updates EnemyStatusCommon's five pairs each frame). Set takes the new value by
+ * reference: the original loads constant arguments from .sdata bytes (0x805E8278-0x805E827B,
+ * USA) instead of forming them in registers, and evaluates the new value before copying the
+ * current one. */
+struct UnkFlagPair_801A86A8 {
+    void Set(const bool &value) {
+        m_previous = m_current;
+        m_current = value;
+    }
+
+    /* 0x0 */ bool m_current;
+    /* 0x1 */ bool m_previous;
+};
+CHECK_SIZEOF(UnkFlagPair_801A86A8, 0x2);
 
 /* Original RTTI name. Its vtable replaces all 44 EnemyStatFunc slots, then adds a pure slot (0xB8,
  * named after the first known implementation, BkWingSmallBase's), the virtual destructor (0xBC)
@@ -87,7 +173,10 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     // declaring the added slots after the overrides does not. The slot offsets are the same
     // either way. Revisit if a later file shows a different order.
     virtual int fn_80191A58() = 0;
-    virtual ~EnemyStatusCommon();
+    // Defined in the class: the original keeps this class's vtable (0x8053ABFC, USA) in this
+    // class's file, so its first virtual function defined out of line is in that file, while the
+    // destructor's copy (0x8018EA30) is in another file.
+    virtual ~EnemyStatusCommon() {}
     virtual void fn_801A9138();
     virtual void fn_801A8CE8();
     virtual void fn_801A86A8(float);
@@ -141,34 +230,34 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     }
     virtual bool fn_801A8494();
     virtual unsigned char fn_8017B730() {
-        return field_0x88;
+        return field_0x88.m_current;
     }
     virtual unsigned char fn_8017B738() {
-        return field_0x8A;
+        return field_0x8A.m_current;
     }
     virtual unsigned char fn_8017B740() {
-        return field_0x8C;
+        return field_0x8C.m_current;
     }
     virtual unsigned char fn_8017B748() {
-        return field_0x8E;
+        return field_0x8E.m_current;
     }
     virtual unsigned char fn_8017B750() {
-        return field_0x90;
+        return field_0x90.m_current;
     }
     virtual unsigned char fn_8017B758() {
-        return field_0x89;
+        return field_0x88.m_previous;
     }
     virtual unsigned char fn_8017B760() {
-        return field_0x8B;
+        return field_0x8A.m_previous;
     }
     virtual unsigned char fn_8017B768() {
-        return field_0x8D;
+        return field_0x8C.m_previous;
     }
     virtual unsigned char fn_8017B770() {
-        return field_0x8F;
+        return field_0x8E.m_previous;
     }
     virtual unsigned char fn_8017B778() {
-        return field_0x91;
+        return field_0x90.m_previous;
     }
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *);
     virtual int fn_8017B780() {
@@ -216,16 +305,19 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         }
     }
     virtual void fn_801A84D4();
-    virtual int fn_8017B8CC() {
+    virtual bool fn_8017B8CC() {
         return 0;
     }
     virtual bool fn_801A84AC();
     virtual float fn_8017B8D4() {
         return 0.5f * field_0x78;
     }
-    virtual void fn_801A8258(Unk801A8258Argument *);
+    virtual void fn_801A8258(EnemyColliDetectArgs &);
 
-    /* 0x08 */ Unk801AA430 field_0x8;
+    /* Passes both flags to field_0x8.fn_801A9844. */
+    void fn_801A89CC(bool arg0, bool arg1);
+
+    /* 0x08 */ EnemyCharaColliModule field_0x8;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
     // The enemy's Target objects (name inferred): fn_801A9138 (USA (GUPE8P)) stores
     // EnemyTarget::Create's result here.
@@ -233,7 +325,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x6C */ unsigned char field_0x6C; /* the constructor stores 0 */
     /* 0x6D */ unsigned char field_0x6D; /* the constructor stores 1 */
     /* 0x70 */ int field_0x70;           /* the constructor stores -1 */
-    /* 0x74 */ unsigned char field_0x74;
+    /* 0x74 */ bool field_0x74;
     /* 0x75 */ unsigned char field_0x75;
     /* 0x76 */ unsigned char field_0x76;
     /* 0x77 */ unsigned char field_0x77;
@@ -241,18 +333,13 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x7C */ float field_0x7C;
     /* 0x80 */ UnkBitFlags_80014E04 field_0x80;
     /* 0x84 */ int field_0x84;
-    // Five pairs of bytes; the constructor gives both bytes of each pair the same value, one byte
-    // of .sdata per pair (USA 0x805E76E8-0x805E76EC).
-    /* 0x88 */ unsigned char field_0x88;
-    /* 0x89 */ unsigned char field_0x89;
-    /* 0x8A */ unsigned char field_0x8A;
-    /* 0x8B */ unsigned char field_0x8B;
-    /* 0x8C */ unsigned char field_0x8C;
-    /* 0x8D */ unsigned char field_0x8D;
-    /* 0x8E */ unsigned char field_0x8E;
-    /* 0x8F */ unsigned char field_0x8F;
-    /* 0x90 */ unsigned char field_0x90;
-    /* 0x91 */ unsigned char field_0x91;
+    // Five current/previous flag pairs. The constructor gives both bytes of each pair the same
+    // value, one byte of .sdata per pair (USA 0x805E76E8-0x805E76EC).
+    /* 0x88 */ UnkFlagPair_801A86A8 field_0x88;
+    /* 0x8A */ UnkFlagPair_801A86A8 field_0x8A;
+    /* 0x8C */ UnkFlagPair_801A86A8 field_0x8C;
+    /* 0x8E */ UnkFlagPair_801A86A8 field_0x8E;
+    /* 0x90 */ UnkFlagPair_801A86A8 field_0x90;
     /* 0x94 */ float field_0x94;
 
   private:

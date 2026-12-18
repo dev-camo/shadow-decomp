@@ -74,8 +74,8 @@ void BkWingSmallBase::fn_801812C8() {
     fn_8019AA40(this, 0x603B, true);
 }
 
-void BkWingSmallBase::fn_8019B414() {
-    EnemyDispCommon::fn_8019B414();
+void BkWingSmallBase::fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vector3 &direction) {
+    EnemyDispCommon::fn_8019B414(position, direction);
     fn_8019AA40(this, 0x6040, true);
 }
 
