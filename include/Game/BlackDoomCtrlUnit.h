@@ -72,7 +72,9 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
+    /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
+     * appears and lowers it after its attack, and stores it as the alpha of field_0x18 (name inferred). */
+    /* 0x10 */ float m_fade;
     /* Set by either attack callback; the next update ends the unit. */
     /* 0x14 */ u8 m_hit;
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
@@ -214,16 +216,42 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     virtual ~BlackDoomCtrlUnit_AlterEgo();
     virtual bool Update(float arg);
 
+    /* Sets field_0x28 to five points around the alter ego's slot position, turned with it
+     * (behaviour from its body; name unknown). */
+    void fn_802BF494();
+    /* Sets the first two words of field_0x28 to the two hand points, like fn_802BF494 (behaviour
+     * from its body; name unknown). */
+    void fn_802BF5F0();
+    /* Places the motion at the slot's position and angle, advances it at the game speed, updates
+     * field_0x20 and keeps the payload of event 0x5000 in field_0x24 (behaviour from its body;
+     * name unknown). Update passes its frame time, which this function does not read (the parameter
+     * is kept for the call sites, which load it into f1). */
+    void fn_802BF6E4(float arg);
+    /* Turns the slot's angle toward field_0x124 of the variables by at most the boss's turn
+     * speed (m_params.field_0x10, in degrees) times arg (behaviour from its body; name unknown). */
+    void fn_802BF7E8(float arg);
+
     /* 0x0C */ s32 m_slot;
-    /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
+    /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
+     * appears and lowers it after its attack, and stores it as the alpha of field_0x18 (name inferred). */
+    /* 0x10 */ float m_fade;
     /* 0x14 */ RpClump *m_clump;
     /* 0x18 */ Unk801A35ACParameters *field_0x18;
     /* 0x1C */ _stMtnPlayWork *field_0x1C; /* the motion fn_8041B908 returns */
     /* 0x20 */ Unk80015A7C *field_0x20;
-    /* 0x24 */ u8 field_0x24[0x28 - 0x24]; /* unknown */
+    /* The payload of the last motion event 0x5000 (fn_802BF6E4). */
+    /* 0x24 */ UnkMotionEventPayload_802A5A20 *field_0x24;
     /* 0x28 */ Fn8040Vector3 field_0x28[5];
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> field_0x64[5];
-    /* 0x8C */ u8 field_0x8C[0x9C - 0x8C]; /* unknown */
+    /* The meteor attack's wait until the next meteor (names of 0x8C to 0x98 inferred from the
+     * same members of BlackDoomModeCtrlUnit_ATK_METEOR and BlackDoomModeCtrlUnit_ATK_DISK). */
+    /* 0x8C */ float m_time;
+    /* 0x90 */ bool m_dropping;
+    /* 0x91 */ bool m_charging;
+    /* The disks or meteors still to throw. */
+    /* 0x94 */ s32 m_remaining;
+    /* The hand of the next disk (0 or 1) or the point of the next meteor (0 to 4). */
+    /* 0x98 */ s32 m_point;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_AlterEgo, 0xAC);
 
