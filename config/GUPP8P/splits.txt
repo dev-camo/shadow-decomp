@@ -4733,6 +4733,16 @@ Game/AdvRealStoryLibrary.cpp:
 	.sbss       start:0x805F15E0 end:0x805F15E8
 	.sdata2     start:0x805F9AE0 end:0x805F9B90
 
+Game/AdvRealTitle.cpp:
+	.text       start:0x802BCF10 end:0x802BE768
+	.ctors      start:0x804AAFD8 end:0x804AAFDC
+	.rodata     start:0x80500608 end:0x805006E8
+	.data       start:0x80558A48 end:0x80558AA8
+	.bss        start:0x805855A0 end:0x805855C8
+	.sdata      start:0x805ECFD8 end:0x805ECFF8
+	.sbss       start:0x805F15E8 end:0x805F15F0
+	.sdata2     start:0x805F9B90 end:0x805F9BE8
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8518 end:0x802C8860
 	.ctors      start:0x804AAFE0 end:0x804AAFE4
