@@ -20,6 +20,11 @@ extern "C" {
  * launch discard the result. */
 boost::weak_ptr<Vibration::RequestHandle> fn_80169BB0(const boost::weak_ptr<CharInfo> &target,
                                                       int kind);
+/* Requests a vibration of the given kind at position on pad (-2 for every active pad) and returns a
+ * weak pointer to its handle (behaviour inferred; fn_80169B1C passes -2). HeavyDogCtrlUnit_Barrier
+ * keeps the result and stops it through fn_8034DB60. */
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
+                                                      int pad);
 /* Requests a vibration of the given kind on pad (-2 for every active pad) at position and returns a
  * weak pointer to its handle (behaviour inferred: the kind also selects the value that fn_8034DAF0
  * returns for it, and both are passed on to fn_8034AF24 with arg1, position and pad; arg1 is not
