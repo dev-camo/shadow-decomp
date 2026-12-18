@@ -2,6 +2,7 @@
 #define GAME_EGGFLEET_H
 
 #include "Game/GadgetCharInfo.h"
+#include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -9,7 +10,15 @@
 #include <vector>
 #include "layout_check.h"
 
+class CharInfo;
 class FleetHolder;
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class AttackCallbackParam;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
 class EggCannon;
 class GadgetModelInfo;
 class UnkGadgetOwner_800C9CD0;
@@ -19,16 +28,30 @@ class GiMissionTarget;
 /* One of the two fleet configurations (lbl_80522CC8, one per FleetHolder kind, 0x34 bytes each;
  * the original data holds zeros). Only the two per-cannon tables are recovered. */
 struct UnkFleetConfig_80522CC8 {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ float field_0x4; /* subtracted from z for the lock-on target and sound position */
-    /* 0x08 */ u32 field_0x8;
+    /* 0x00 */ float m_health;    /* starting health of the fleet (name inferred) */
+    /* 0x04 */ float field_0x4;   /* subtracted from z for the lock-on target and sound position */
+    /* 0x08 */ u32 m_cannonCount; /* name inferred */
     /* 0x0C */ const int *m_baseFrames; /* frame id of each cannon in the fleet's model */
     /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to UnkTarget_80166AF4 */
-    /* 0x14 */ u32 field_0x14[(0x28 - 0x14) / 4];
+    /* 0x14 */ u32 field_0x14[(0x1C - 0x14) / 4];
+    /* 0x1C */ int m_score; /* passed to fn_8020642C when the fleet is destroyed (name inferred) */
+    /* 0x20 */ u32 field_0x20[(0x28 - 0x20) / 4];
     /* 0x28 */ const Fn8040Vector3 *field_0x28; /* mission target offset in the model's space */
     /* 0x2C */ u32 field_0x2C[(0x34 - 0x2C) / 4];
 };
 CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
+
+/* Class name from RTTI (derived from SetAdapterState): what the owner keeps of the fleet between
+ * placements. EggFleet's constructor creates it when the owner has none (0x28 bytes). Member names
+ * are inferred. */
+class EggFleetData : public SetAdapterState {
+  public:
+    EggFleetData();
+
+    /* 0x04 */ float m_health;
+    /* 0x08 */ float m_cannonHealth[8];
+};
+CHECK_SIZEOF(EggFleetData, 0x28);
 
 /* Class name from the original smart-pointer RTTI; member names are unknown. */
 class EggFleet {
@@ -53,6 +76,15 @@ class EggFleet {
     /* Whether the nearest player is within the holder's RANGE_R on the ground plane and at most
      * RANGE_HEIGHT above the fleet. */
     bool fn_800CCBBC();
+    /* Takes damage from the attacker's hit (behaviour inferred): unless the fleet is already
+     * destroyed (flag 1) or in state 2, lowers the owner's stored health; below 0.0001 it sets
+     * flag 1, clears flag 3 and passes the configuration's m_score to fn_8020642C for the attacker,
+     * otherwise it sets flag 3 and field_0x44 to 0.5. */
+    void fn_800CCA64(float damage, const boost::shared_ptr<CharInfo> &attacker);
+    /* Attack callback of the fleet's collision: applies the hit's damage. */
+    void fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Reads the owner's position and rotation into the character info and resets the state. */
+    void fn_800CCE5C(UnkGadgetOwner_800C9CD0 *owner);
     /* Records an index in field_0x54. */
     void fn_800CC330(u32 index);
     /* Whether field_0x54 holds the index. */

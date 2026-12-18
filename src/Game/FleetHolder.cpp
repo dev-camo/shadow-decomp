@@ -3,6 +3,8 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/PlayerManage.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/fn_80169BB0.h"
@@ -204,6 +206,33 @@ void EggFleet::fn_800CC4C4() {
     }
 }
 
+EggFleetData::EggFleetData() {}
+
+void EggFleet::fn_800CCA64(float damage, const boost::shared_ptr<CharInfo> &attacker) {
+    if (!field_0x38.Test(1) && field_0x34 != 2) {
+        EggFleetData *data = dynamic_cast<EggFleetData *>(field_0x8->m_adapterState);
+        data->m_health -= damage;
+        if (data->m_health < 0.0001f) {
+            field_0x38.Set(1);
+            field_0x38.Reset(3);
+            if (attacker) {
+                fn_8020642C(attacker, field_0x0->m_score);
+            }
+        } else {
+            field_0x38.Set(3);
+            field_0x44 = 0.5f;
+        }
+    }
+}
+
+void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+    param.field_0x54 = 1;
+    fn_800CCA64(param.field_0x50, fn_8015D570(&param));
+    if (field_0x38.Test(1)) {
+        param.field_0x54 = 3;
+    }
+}
+
 bool EggFleet::fn_800CCBBC() {
     boost::shared_ptr<CharInfo> player = fn_800A8A7C(fn_80074194(), &field_0xC->m_position).lock();
     if (!player) {
@@ -247,6 +276,13 @@ void EggFleet::fn_800CCCF8() {
     if (field_0x60.field_0x0) {
         field_0x60.fn_800CCE14(&position);
     }
+}
+
+void EggFleet::fn_800CCE5C(UnkGadgetOwner_800C9CD0 *owner) {
+    fn_800C9F14(owner, &field_0xC->m_position);
+    fn_800C9ED4(owner, &field_0xC->m_rotation);
+    field_0x34 = 0;
+    field_0x3C = 0.0f;
 }
 
 void EggFleet::fn_800CC330(u32 index) {
