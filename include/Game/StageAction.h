@@ -390,8 +390,12 @@ CHECK_SIZEOF(StageAction::IAction, 0x4);
 /* Forward declaration of the bullet manager defined in Game/BulletManagerTask.h. */
 struct UnkManager_800522A8;
 
-/* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
-struct UnkManager_80178678;
+/* The manager returned by fn_80178678 (placeholder name; original class and size unknown). Only
+ * its first byte is mapped. */
+struct UnkManager_80178678 {
+    /* fn_8025DBC0 passes it to the StageTriggerEventTask it creates (meaning unknown). */
+    /* 0x00 */ u8 field_0x0;
+};
 
 class TOneFileAsyncManager;
 
