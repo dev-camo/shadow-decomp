@@ -7,9 +7,7 @@
 /* Commands of the GadgetCommand namespace (class names from RTTI). Only the classes that the
  * reconstructed code uses are declared. Unless a class says otherwise, its constructor, destructor
  * and overrides of CharCommand's virtual functions are defined elsewhere, together with the vtable
- * (the comment after an override gives its USA address). GadgetCommand::AttackEndCommand (id
- * 0x304, constructor 0x80273948) is not declared because nothing reconstructed reads its
- * members. */
+ * (the comment after an override gives its USA address). */
 namespace GadgetCommand {
 
 /* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). Its
@@ -69,21 +67,38 @@ class MoveEndCommand : public GadgetCommand {
 CHECK_SIZEOF(MoveEndCommand, 0x18);
 
 /* GadgetCommand::AttackStartCommand (class name from RTTI, with GadgetCommand::GadgetCommand as its
- * base). Its constructor (0x8027399C) passes 0x303 and arg1 to the base constructor and stores
- * kind at 0x14 and the two floats at 0x18 and 0x1C. The order of the integer and float parameters
- * is not visible in the bytes and is inferred, and so are the member names (from the EGG_BALLOON
- * gadget's OnCommand, which selects its firing by the kind, adds or stores the time and stores the
- * interval). */
+ * base). Its constructor (0x8027399C) passes 0x303 and arg1 to the base constructor and stores kind
+ * at 0x14 and the two floats at 0x18 and 0x1C. As for MoveStartCommand, the constructor is defined
+ * in the class and the destructor is implicit (inferred): the original's copies of both, and its
+ * vtable, are among the E_B_COLI gadget's file's, the only creator of the command, at the places
+ * where a unit emits such inline and implicit functions. The order of the integer and float
+ * parameters is not visible in the bytes and is inferred, and so are the member names (from the
+ * EGG_BALLOON gadget's OnCommand, which selects its firing by the kind, adds or stores the time and
+ * stores the interval). */
 class AttackStartCommand : public GadgetCommand {
   public:
-    AttackStartCommand(int kind, float time, float interval, int arg1);
-    virtual ~AttackStartCommand();
+    AttackStartCommand(int kind, float time, float interval, int arg1)
+        : GadgetCommand(0x303, arg1), m_kind(kind), m_time(time), m_interval(interval) {}
 
     /* 0x14 */ int m_kind;
     /* 0x18 */ float m_time;
     /* 0x1C */ float m_interval;
 };
 CHECK_SIZEOF(AttackStartCommand, 0x20);
+
+/* GadgetCommand::AttackEndCommand (class name from RTTI, with GadgetCommand::GadgetCommand as its
+ * base). Its constructor (0x80273948) passes 0x304 and arg1 to the base constructor and stores the
+ * float at 0x14, and is defined in the class like AttackStartCommand's; the E_B_COLI gadget sends
+ * it with 0.0f for its type "StopAttack". The parameter order is inferred as for
+ * AttackStartCommand; the EGG_BALLOON gadget's OnCommand does not read the float, so its name is a
+ * placeholder. */
+class AttackEndCommand : public GadgetCommand {
+  public:
+    AttackEndCommand(float value, int arg1) : GadgetCommand(0x304, arg1), field_0x14(value) {}
+
+    /* 0x14 */ float field_0x14;
+};
+CHECK_SIZEOF(AttackEndCommand, 0x18);
 
 } // namespace GadgetCommand
 
