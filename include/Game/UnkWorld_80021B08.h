@@ -49,6 +49,14 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* The point of a hit node: its hit's point, else its range's position, else the zero vector; also
+ * the zero vector for a null node (behaviour from its body; the world argument is unused). */
+Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world,
+                          const SonicteamUSA::System::Collision::CollisionResult *node);
+/* The normal of a hit node: its hit's normal, else the unit vector along y; the zero vector for
+ * a null node (behaviour from its body; the world argument is unused). */
+Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world,
+                          const SonicteamUSA::System::Collision::CollisionResult *node);
 /* Deletes the entries, destroys the group table in place and clears the entry pointer and count
  * (behaviour from its body; name not recovered). The table is not rebuilt, so the world must be
  * set up again (fn_800C8B80's caller resets the game state) before it is used. */

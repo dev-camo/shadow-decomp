@@ -11,10 +11,13 @@
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/CharaColliGeneralBone.h"
 #include "Game/CharInfo.h"
+#include "Game/RangeBase.h"
+#include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/CharaColliManageTask.h"
 #include "Game/fn_801DDDD4.h"
 #include "Game/UnkWorldEntry_800C7768.h"
 
+using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
@@ -241,6 +244,88 @@ boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *co
         fn_800C4B8C(world, probe);
         return probe;
     }
+}
+
+void fn_800C6220(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> attack,
+                 CharaColliBase *target, CollisionResult *node, void *payload) {
+    if (lbl_8057D6A0.field_0xA8.field_0x20) {
+        return;
+    }
+    if (attack.expired()) {
+        return;
+    }
+    CharaColliAttack *attacker = attack.lock().get();
+    if (attacker == 0) {
+        return;
+    }
+
+    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(target);
+    boost::shared_ptr<CharaColliAttack> defending = fn_8005AFC0(colli).lock();
+    CharaColliAttack *defender = defending.get();
+    if (colli != 0 && defender != 0) {
+        AttackCallbackParam param;
+        /* The attacker hits the target's attack object. */
+        if (attacker->field_0x54 && defender->field_0x55 && !attacker->HasHit(fn_8005AFC0(colli)) &&
+            !attacker->field_0x10.IsEmpty() && !defender->field_0x1C.IsEmpty() &&
+            attacker->field_0x38 > defender->field_0x3C) {
+            param.field_0x50 = attacker->field_0x34;
+            param.field_0x0 = attack;
+            param.field_0x8 = defending;
+            param.field_0x14 = node->field_0xC;
+            param.field_0x18 = fn_800C6BF8(world, node);
+            param.field_0x24 = fn_800C6B84(world, node);
+            param.field_0x30 = 0;
+            param.field_0x58 = payload;
+            attacker->field_0x10.Invoke(param);
+            if (!param.field_0x30) {
+                defender->field_0x1C.Invoke(param);
+            }
+            if (!param.field_0x30) {
+                attacker->field_0x28.Invoke(param);
+            }
+        }
+        /* The target's attack object hits the attacker. The point and normal are not refreshed. */
+        if (attacker->field_0x55 && defender->field_0x54 && !defender->HasHit(attack) &&
+            !defender->field_0x10.IsEmpty() && !attacker->field_0x1C.IsEmpty() &&
+            attacker->field_0x3C < defender->field_0x38) {
+            param.field_0x50 = defender->field_0x34;
+            param.field_0x0 = defending;
+            param.field_0x8 = attack;
+            param.field_0x10 = node->field_0xC;
+            param.field_0x30 = 0;
+            param.field_0x58 = payload;
+            defender->field_0x10.Invoke(param);
+            if (!param.field_0x30) {
+                attacker->field_0x1C.Invoke(param);
+            }
+            if (!param.field_0x30) {
+                defender->field_0x28.Invoke(param);
+            }
+        }
+    }
+}
+
+Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world, const CollisionResult *node) {
+    if (node == 0) {
+        return lbl_805E07A0;
+    }
+    if (node->hit != 0) {
+        return *fn_800266D4(node->hit);
+    }
+    return Fn8040Vector3(0.0f, 1.0f, 0.0f);
+}
+
+Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node) {
+    if (node == 0) {
+        return lbl_805E07A0;
+    }
+    if (node->hit != 0) {
+        return *fn_8001E9BC(node->hit);
+    }
+    if (node->field_0xC != 0) {
+        return node->field_0xC->field_0x4;
+    }
+    return lbl_805E07A0;
 }
 
 void fn_800C8B80(UnkWorld_80021B08 *world) {
