@@ -311,7 +311,7 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
     if (attack) {
         if (m_setData.guard != 0 && (attack->field_0x40 & 0x40) &&
             fn_8000A980(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
-            fn_8017C684(this)->y = fn_8019B1D8(this, &param->field_0x34);
+            fn_8017C684(this)->y = fn_8019B1D8(this, param->field_0x34);
             fn_8017B83C()->Set(5);
             fn_8019AA40(this, 0x602F, true);
             param->field_0x54 = 5;
