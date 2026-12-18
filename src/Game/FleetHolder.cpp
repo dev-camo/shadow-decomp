@@ -128,3 +128,29 @@ void EggCannon::fn_800CEBE8() {
         fn_80169EF0(&m_baseMatrix, m_fleet->field_0x14, m_fleet->field_0x4->m_params.kind, frame);
     }
 }
+
+void EggFleet::fn_800CC260(u32 index) {
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
+         it != field_0x48.end(); ++it) {
+        if (index == (*it)->m_index) {
+            (*it)->fn_800CE6BC();
+            field_0x48.erase(it);
+            break;
+        }
+    }
+}
+
+void EggFleet::fn_800CC330(u32 index) {
+    field_0x54.push_back(index);
+}
+
+bool EggFleet::fn_800CC39C(u32 index) {
+    if (!field_0x54.empty()) {
+        for (std::vector<u32>::iterator it = field_0x54.begin(); it != field_0x54.end(); ++it) {
+            if (*it == index) {
+                return true;
+            }
+        }
+    }
+    return false;
+}

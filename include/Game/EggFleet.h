@@ -39,6 +39,12 @@ class EggFleet {
      * RANGE_HEIGHT around the owner's position and a line of MOVE_LENGHT along the owner's
      * rotation. */
     void fn_800CC130();
+    /* Removes the cannon with the given index, running its destruction (fn_800CE6BC) first. */
+    void fn_800CC260(u32 index);
+    /* Records an index in field_0x54. */
+    void fn_800CC330(u32 index);
+    /* Whether field_0x54 holds the index. */
+    bool fn_800CC39C(u32 index);
 
     /* 0x00 */ UnkFleetConfig_80522CC8 *field_0x0;
     /* 0x04 */ FleetHolder *field_0x4;
@@ -77,6 +83,9 @@ class EggCannon {
     /* Pitches the barrel matrix by m_pitch, moves the barrel's character info and model with it
      * and puts the lock-on target at the barrel. */
     void fn_800CE858();
+    /* Destruction (behaviour inferred): clears the fleet's target entry for this cannon unless
+     * flag 1 of the fleet is set, vibrates the controller and plays an effect at each part. */
+    void fn_800CE6BC();
 
     /* 0x00 */ u32 m_index;
     /* 0x04 */ EggFleet *m_fleet;
