@@ -21,7 +21,7 @@ CHECK_SIZEOF(StageSequence::Play2POnce::Phase::Impl, 0x8);
 
 Phase::Impl::Impl() {
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148, 1, 3);
+    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
     lbl_8057D6A0.field_0xCC.field_0x60 = 1;
     lbl_8057D6A0.field_0xCC.field_0x64 = 0;
     lbl_8057D6A0.field_0xCC.field_0x6C = 0;

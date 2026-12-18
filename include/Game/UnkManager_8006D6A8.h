@@ -41,7 +41,7 @@ class UnkManager_8006D6A8 {
      * must pass index in [0, 2] when index != 1). */
     u8 fn_8016DDC4(int index);
     /* Stores index at field_0x20 and passes it to fn_800749FC with fn_8006F754's object; then,
-     * when field_0x28 is set and field_0x29 is clear, sets lbl_8057D6A0.field_0x14A to 1 when
+     * when field_0x28 is set and field_0x29 is clear, sets lbl_8057D6A0.field_0x148.field_0x2 to 1 when
      * field_0x8[index] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0
      * otherwise (caller must pass index in [0, 2] when field_0x28 && !field_0x29). */
     void fn_8016DE3C(int index);

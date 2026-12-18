@@ -26,7 +26,7 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
 /* The time display, drawn through a draw layer in its draw callback. The callback returns at once
- * while lbl_8057D6A0.field_0x148 is clear, and in one-player play also when entry 0 of the
+ * while lbl_8057D6A0.field_0x148.field_0x0 is clear, and in one-player play also when entry 0 of the
  * fn_80079808() manager is null. Otherwise:
  * - while lbl_8057D6A0.field_0x88.field_0x14 is positive, it processes the time in
  *   field_0x88.field_0x18: fn_8020114C colours m_numbers[4], updates the step state and pulse, and
@@ -55,7 +55,7 @@ using Chao::CSD::RCPtr;
  *   exists only if the flag was set when the object was constructed, and the two-player branch
  *   uses it without a null check. In one-player play it requires a live fn_80079808() manager and
  *   checks entry 0.
- * - The draw callback returns at once while lbl_8057D6A0.field_0x148 is clear, so a step is
+ * - The draw callback returns at once while lbl_8057D6A0.field_0x148.field_0x0 is clear, so a step is
  *   measured against the time of the last call that reached fn_8020114C, starting from the zero
  *   time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
@@ -174,7 +174,7 @@ TGiScoreDisplayImpl::~TGiScoreDisplayImpl() {
 #pragma auto_inline reset
 
 void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
-    if (!lbl_8057D6A0.field_0x148) {
+    if (!lbl_8057D6A0.field_0x148.field_0x0) {
         return;
     }
 
@@ -191,7 +191,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         if (lbl_8057D6A0.field_0x88.field_0x14 > 0.0f) {
             time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x88.field_0x18);
             fn_8020114C(m_numbers[4], time);
-            if (lbl_8057D6A0.field_0x14A) {
+            if (lbl_8057D6A0.field_0x148.field_0x2) {
                 drawn = true;
                 FormatTime(text, time);
                 m_numbers[4]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
@@ -258,7 +258,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         if (lbl_8057D6A0.field_0x88.field_0x14 > 0.0f) {
             time = UnkGameTime_801E45A4(lbl_8057D6A0.field_0x88.field_0x18);
             fn_8020114C(m_numbers[4], time);
-            if (lbl_8057D6A0.field_0x14A) {
+            if (lbl_8057D6A0.field_0x148.field_0x2) {
                 FormatTime(text, time);
                 m_numbers[4]->fn_800BC7BC(text, 1, 320.0f, 100.0f);
             }
@@ -299,7 +299,7 @@ void TGiScoreDisplayImpl::fn_8020114C(boost::shared_ptr<TGiNumberDisplay> number
     }
     if (step) {
         m_pulse = 1.5f;
-        if (lbl_8057D6A0.field_0x14A) {
+        if (lbl_8057D6A0.field_0x148.field_0x2) {
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE016, 0, 0);
         }
     }

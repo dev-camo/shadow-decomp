@@ -139,7 +139,7 @@ void Phase::phaseImpl::fn_803440B0() {
  * result of the tour creation (fn_8003CEF8) is ignored. */
 bool Phase::phaseImpl::fn_80343FC4() {
     const char *name;
-    switch (lbl_8057D6A0.field_0x40) {
+    switch (lbl_8057D6A0.field_0x38.area) {
     case 0:
         name = s_projectNameJP;
         break;
