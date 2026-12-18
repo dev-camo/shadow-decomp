@@ -9,7 +9,7 @@
  *
  * The set's iterator wraps the tree's constant iterator. The GameCube code has an out-of-line copy
  * of each member of this iterator that the gadget uses (its default constructor and the one from
- * the tree iterator, operator*, the postfix operator++ and operator!=, each calling the tree
+ * the tree iterator, operator*, the postfix operator++, operator== and operator!=, each calling the tree
  * iterator's inline member, the compiler-generated copy constructor, and the compiler-generated
  * assignment, which calls the tree iterator's out-of-line one) and of the set's begin, end and
  * insert, which convert the tree's iterators to it. */
@@ -44,6 +44,9 @@ template <class Key, class Compare = less<Key>, class Allocator = allocator<Key>
             return tree_iterator(i_.node_);
         }
 
+        friend bool operator==(const iterator &x, const iterator &y) {
+            return x.i_ == y.i_;
+        }
         friend bool operator!=(const iterator &x, const iterator &y) {
             return x.i_ != y.i_;
         }
