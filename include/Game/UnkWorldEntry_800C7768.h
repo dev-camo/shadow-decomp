@@ -47,6 +47,9 @@ class UnkWorldEntryIterator_800C4658 {
     bool operator!=(UnkWorldEntryNode_800C4D5C *other) const {
         return m_node != other;
     }
+    bool operator==(UnkWorldEntryNode_800C4D5C *other) const {
+        return m_node == other;
+    }
 
     /* 0x0 */ UnkWorldEntryNode_800C4D5C *m_node;
 };
