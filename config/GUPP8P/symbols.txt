@@ -7571,13 +7571,13 @@ __ct<Q35boost3_bi145bind_t<v,Q35boost4_mfi43mf1<v,15EggCannonBullet,R15ColliDete
 assign_to<Q35boost3_bi145bind_t<v,Q35boost4_mfi43mf1<v,15EggCannonBullet,R15ColliDetectArgs>,Q35boost3_bi62list2<Q35boost3_bi25value<P15EggCannonBullet>,Q25boost6arg<1>>>>__Q25boost74function1<v,R15ColliDetectArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi145bind_t<v,Q35boost4_mfi43mf1<v,15EggCannonBullet,R15ColliDetectArgs>,Q35boost3_bi62list2<Q35boost3_bi25value<P15EggCannonBullet>,Q25boost6arg<1>>> = .text:0x800D11F4; // type:function size:0x5C
 assign_to<Q35boost3_bi145bind_t<v,Q35boost4_mfi43mf1<v,15EggCannonBullet,R15ColliDetectArgs>,Q35boost3_bi62list2<Q35boost3_bi25value<P15EggCannonBullet>,Q25boost6arg<1>>>>__Q25boost74function1<v,R15ColliDetectArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi145bind_t<v,Q35boost4_mfi43mf1<v,15EggCannonBullet,R15ColliDetectArgs>,Q35boost3_bi62list2<Q35boost3_bi25value<P15EggCannonBullet>,Q25boost6arg<1>>>Q45boost6detail8function16function_obj_tag = .text:0x800D1250; // type:function size:0x90
 __dt__Q35boost6detail159sp_counted_base_impl<PQ412SonicteamUSA6System9Collision19CollisionResultList,Q25boost71checked_deleter<Q412SonicteamUSA6System9Collision19CollisionResultList>>Fv = .text:0x800D12E0; // type:function size:0x5C
-fn_800D133C = .text:0x800D133C; // type:function size:0x5C
-fn_800D1398 = .text:0x800D1398; // type:function size:0x5C
+__dt__12EggFleetDataFv = .text:0x800D133C; // type:function size:0x5C
+__dt__Q35boost6detail71sp_counted_base_impl<P9EggCannon,Q25boost27checked_deleter<9EggCannon>>Fv = .text:0x800D1398; // type:function size:0x5C
 __dt__Q35boost6detail69sp_counted_base_impl<P8EggFleet,Q25boost26checked_deleter<8EggFleet>>Fv = .text:0x800D13F4; // type:function size:0x5C
 dispose__Q35boost6detail69sp_counted_base_impl<P8EggFleet,Q25boost26checked_deleter<8EggFleet>>Fv = .text:0x800D1450; // type:function size:0x28
 get_deleter__Q35boost6detail69sp_counted_base_impl<P8EggFleet,Q25boost26checked_deleter<8EggFleet>>FRCQ23std9type_info = .text:0x800D1478; // type:function size:0x4C
-fn_800D14C4 = .text:0x800D14C4; // type:function size:0x28
-fn_800D14EC = .text:0x800D14EC; // type:function size:0x4C
+dispose__Q35boost6detail71sp_counted_base_impl<P9EggCannon,Q25boost27checked_deleter<9EggCannon>>Fv = .text:0x800D14C4; // type:function size:0x28
+get_deleter__Q35boost6detail71sp_counted_base_impl<P9EggCannon,Q25boost27checked_deleter<9EggCannon>>FRCQ23std9type_info = .text:0x800D14EC; // type:function size:0x4C
 dispose__Q35boost6detail159sp_counted_base_impl<PQ412SonicteamUSA6System9Collision19CollisionResultList,Q25boost71checked_deleter<Q412SonicteamUSA6System9Collision19CollisionResultList>>Fv = .text:0x800D1538; // type:function size:0x28
 get_deleter__Q35boost6detail159sp_counted_base_impl<PQ412SonicteamUSA6System9Collision19CollisionResultList,Q25boost71checked_deleter<Q412SonicteamUSA6System9Collision19CollisionResultList>>FRCQ23std9type_info = .text:0x800D1560; // type:function size:0x4C
 fn_800D15AC = .text:0x800D15AC; // type:function size:0x64
