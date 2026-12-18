@@ -3,6 +3,7 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/PlayerManage.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkTarget_80166AF4.h"
@@ -201,6 +202,26 @@ void EggFleet::fn_800CC4C4() {
         field_0x1C->fn_80167448(9);
         field_0x24.reset();
     }
+}
+
+bool EggFleet::fn_800CCBBC() {
+    boost::shared_ptr<CharInfo> player = fn_800A8A7C(fn_80074194(), &field_0xC->m_position).lock();
+    if (!player) {
+        return false;
+    }
+
+    Fn8040Vector3 center = field_0xC->m_position;
+    Fn8040Vector3 playerPosition = player->m_position;
+    center.y = 0.0f;
+    playerPosition.y = 0.0f;
+    Fn8040Vector3 distance = playerPosition - center;
+    if (fn_8040CF50(distance) > field_0x4->m_params.rangeR) {
+        return false;
+    }
+    if (player->m_position.y - field_0xC->m_position.y > field_0x4->m_params.rangeHeight) {
+        return false;
+    }
+    return true;
 }
 
 void EggFleet::fn_800CCCF8() {

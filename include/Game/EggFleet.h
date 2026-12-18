@@ -50,6 +50,9 @@ class EggFleet {
     /* Moves the model, the lock-on target, the mission target and the sound to the character
      * info's position and rotation. */
     void fn_800CCCF8();
+    /* Whether the nearest player is within the holder's RANGE_R on the ground plane and at most
+     * RANGE_HEIGHT above the fleet. */
+    bool fn_800CCBBC();
     /* Records an index in field_0x54. */
     void fn_800CC330(u32 index);
     /* Whether field_0x54 holds the index. */
