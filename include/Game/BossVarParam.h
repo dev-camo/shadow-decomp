@@ -85,7 +85,14 @@ CHECK_SIZEOF(UnkBossParamTable, 0x20);
  * apart from the character info and the control unit list (inferred from their uses). */
 class BossVarParam {
   public:
-    BossVarParam();
+    /* Inline: the copy the linker keeps (USA (GUPE8P) 0x802332D4) is in BlackBull0210.cpp, the
+     * first boss file that builds one. */
+    BossVarParam()
+        : field_0x8(100.0f), field_0xC(0), field_0x10(0), field_0x14(0), field_0x18(0),
+          field_0x19(0), field_0x1A(1), field_0x1B(0), m_charInfo(), field_0x28(0.0f),
+          field_0x2C(0), field_0x30(0), field_0x34(0), field_0x3C(0), field_0x40(1.0f),
+          field_0x48(lbl_805E07A0), field_0x54(0), field_0x58(1.0f), field_0x5C(1.0f),
+          field_0x60(1.0f), field_0x64(0), m_ctrlUnits(0), field_0x6C() {}
     /* Inline (the copy the linker keeps is 0x80232440), which is why the boss units emit
      * BossVarParam's RTTI name ahead of the derived class's. */
     virtual ~BossVarParam() {}

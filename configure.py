@@ -3276,6 +3276,7 @@ config.libs = [
             Object(Matching, "Game/AdvRealMemoryCheck.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BlackBull0210.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiantLantern.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumObject.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/VacuumRing.cpp", cflags=cflags_game_cpp),
