@@ -39,7 +39,10 @@ void Unk801A2AF4::fn_801A2A68() {
 int Unk801A2AF4::fn_801A29B0(Enemy *enemy) {
     bool found = false;
     int count = m_registrationCount++;
-    int id;
+    // Matching workaround: id is initialized at its declaration and again by the loop. Without the
+    // first initializer (or with it alone, as `for (; id < count; ...)`) the slot search is compiled
+    // differently (97.8%); revisit if another loop form reproduces the original.
+    int id = 0;
     for (id = 0; id < count; ++id) {
         if (m_enemies[id] == 0) {
             m_enemies[id] = enemy;
@@ -64,6 +67,19 @@ void Unk801A2AF4::fn_801A2940() {
     fn_801A27E4();
 }
 
+/* Inferred helper: the category of an enemy kind in 100..149. The original compares the kind as a
+ * signed int here, while the range checks around the call compare it unsigned, so the test is a
+ * separate function taking an int. Name inferred from behaviour. */
+static inline int GetKindCategory(int kind) {
+    if (kind < 120) {
+        return 0;
+    }
+    if (kind < 140) {
+        return 1;
+    }
+    return 2;
+}
+
 void Unk801A2AF4::fn_801A27E4() {
     fn_801A2A68();
     for (int id = 0; id < 256; ++id) {
@@ -85,14 +101,7 @@ void Unk801A2AF4::fn_801A27E4() {
                     m_totals[2] += parameters.field_0x1C;
                     count += parameters.field_0x1C;
                 } else {
-                    int category;
-                    if (kind < 120) {
-                        category = 0;
-                    } else if (kind < 140) {
-                        category = 1;
-                    } else {
-                        category = 2;
-                    }
+                    int category = GetKindCategory(kind);
                     ++count;
                     ++m_totals[category];
                 }
