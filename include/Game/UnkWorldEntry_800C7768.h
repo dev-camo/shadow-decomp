@@ -75,6 +75,24 @@ class UnkWorldEntry_800C7768 {
         field_0x4 = 0;
     }
 
+    /* Inserts probe at the front of the list, with a copy of its pointer while it is alive (name
+     * inferred; out-of-line copy at USA (GUPE8P) 0x800C4BE4). */
+    void PushFront(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe) {
+        UnkWorldEntryNode_800C4D5C *node;
+        AllocateNode(&node);
+        node->m_prev = 0;
+        node->m_value = probe;
+        if (probe.lock().get() != 0) {
+            node->m_ptr = probe.lock().get();
+        } else {
+            node->m_ptr = 0;
+        }
+        node->m_next = field_0x8;
+        field_0x8->m_prev = node;
+        field_0x8 = node;
+        field_0x4++;
+    }
+
     /* Stores the next free node or a heap allocation in *out (name inferred). The allocation
      * must succeed. */
     void AllocateNode(UnkWorldEntryNode_800C4D5C **out) {
