@@ -4,6 +4,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <vector>
 #include "layout_check.h"
@@ -15,7 +16,17 @@ class UnkGadgetOwner_800C9CD0;
 class UnkTarget_80166AF4;
 class Target;
 class GiMissionTarget;
-struct UnkFleetConfig_80522CC8;
+/* One of the two fleet configurations (lbl_80522CC8, one per FleetHolder kind, 0x34 bytes each;
+ * the original data holds zeros). Only the two per-cannon tables are recovered. */
+struct UnkFleetConfig_80522CC8 {
+    /* 0x00 */ u32 field_0x0;
+    /* 0x04 */ u32 field_0x4;
+    /* 0x08 */ u32 field_0x8;
+    /* 0x0C */ const int *m_baseFrames; /* frame id of each cannon in the fleet's model */
+    /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to UnkTarget_80166AF4 */
+    /* 0x14 */ u32 field_0x14[(0x34 - 0x14) / 4];
+};
+CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
 
 /* Class name from the original smart-pointer RTTI; member names are unknown. */
 class EggFleet {
@@ -49,5 +60,37 @@ class EggFleet {
     /* 0x60 */ UnkSoundHandle_801D3DC8 field_0x60;
 };
 CHECK_SIZEOF(EggFleet, 0x7C);
+
+/* Class name from the original smart-pointer RTTI; member and method names are inferred. One gun
+ * of the fleet: a base that turns about its vertical axis and a barrel that pitches, each with its
+ * own character info and model. EggFleet's constructor creates them (0x800CF2D0, USA). */
+class EggCannon {
+  public:
+    EggCannon(u32 index, EggFleet *fleet);
+    /* Places the base at its frame of the fleet's model (the frame id is the cannon's entry in the
+     * fleet configuration's table at 0xC). */
+    void fn_800CEBE8();
+    /* Turns the base matrix by m_yaw and moves the base's character info and model with it. */
+    void fn_800CEA8C();
+    /* Places the barrel at frame 0xFDF60 of part 2 of the base's model. */
+    void fn_800CE9E8();
+    /* Pitches the barrel matrix by m_pitch, moves the barrel's character info and model with it
+     * and puts the lock-on target at the barrel. */
+    void fn_800CE858();
+
+    /* 0x00 */ u32 m_index;
+    /* 0x04 */ EggFleet *m_fleet;
+    /* 0x08 */ UnkBitFlagWord<unsigned long> field_0x8;
+    /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_baseInfo;
+    /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_barrelInfo;
+    /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_baseModel;
+    /* 0x24 */ boost::shared_ptr<GadgetModelInfo> m_barrelModel;
+    /* 0x2C */ boost::shared_ptr<Target> m_target;
+    /* 0x34 */ float m_yaw;
+    /* 0x38 */ float m_pitch;
+    /* 0x3C */ Fn8040Matrix34 m_baseMatrix;
+    /* 0x6C */ Fn8040Matrix34 m_barrelMatrix;
+};
+CHECK_SIZEOF(EggCannon, 0x9C);
 
 #endif

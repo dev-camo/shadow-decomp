@@ -1,6 +1,8 @@
 /* FleetHolder (class name from RTTI); original filename unknown. */
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
+#include "Game/GadgetModelInfo.h"
+#include "Game/Target.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/AngleConversion.h"
@@ -83,4 +85,46 @@ void EggFleet::fn_800CC130() {
     direction *= field_0x4->m_params.moveLength;
     UnkSegment_80020A20 line(position, position + direction);
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
+}
+
+void fn_800CCE38(Target *object, const Fn8040Vector3 &position) {
+    object->m_position = position;
+}
+
+void EggCannon::fn_800CE858() {
+    if (m_barrelModel) {
+        Fn8040Matrix34 pitch(lbl_805E0720);
+        fn_8040B884(&pitch, m_pitch);
+        m_barrelMatrix = fn_8001E044(m_barrelMatrix, pitch);
+        fn_80049690(&m_barrelInfo->m_position, &m_barrelMatrix);
+        fn_800493C4(&m_barrelInfo->m_rotation, &m_barrelMatrix);
+        m_barrelModel->fn_801633DC(&m_barrelMatrix);
+        if (m_target) {
+            fn_800CCE38(m_target.get(), m_barrelInfo->m_position);
+        }
+    }
+}
+
+void EggCannon::fn_800CE9E8() {
+    if (m_barrelModel) {
+        fn_80169EF0(&m_barrelMatrix, m_baseModel, 2, 0xFDF60);
+    }
+}
+
+void EggCannon::fn_800CEA8C() {
+    if (m_baseModel) {
+        Fn8040Matrix34 yaw(lbl_805E0720);
+        fn_8040B848(&yaw, m_yaw);
+        m_baseMatrix = fn_8001E044(m_baseMatrix, yaw);
+        fn_80049690(&m_baseInfo->m_position, &m_baseMatrix);
+        fn_800493C4(&m_baseInfo->m_rotation, &m_baseMatrix);
+        m_baseModel->fn_801633DC(&m_baseMatrix);
+    }
+}
+
+void EggCannon::fn_800CEBE8() {
+    if (m_baseModel) {
+        int frame = m_fleet->field_0x0->m_baseFrames[m_index];
+        fn_80169EF0(&m_baseMatrix, m_fleet->field_0x14, m_fleet->field_0x4->m_params.kind, frame);
+    }
 }
