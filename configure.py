@@ -3769,6 +3769,7 @@ config.libs = [
             Object(Matching, "Game/SetGenerator.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_game_cpp),
             # Move::Update (load order), Disk::Update (register rotation) and the DispAura and
             # DispEye constructors (one r3/r4 swap each) keep small residuals; the other
             # functions match up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0

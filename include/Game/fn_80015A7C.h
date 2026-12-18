@@ -25,6 +25,11 @@ class Unk80015A7C {
     void fn_80015954(const Fn8040Matrix34 *transform);
     void fn_80015980(const Fn8040Vector3 *offset);
     void fn_800159AC();
+    /* Returns the clump (inline; an out-of-line copy is at USA (GUPE8P) 0x8027E4D8, name
+     * inferred). */
+    RpClump *fn_8027E4D8() {
+        return field_0x0;
+    }
 
     /* 0x00 */ RpClump *field_0x0;
     /* 0x04 */ _stMtnPlayWork *field_0x4;
