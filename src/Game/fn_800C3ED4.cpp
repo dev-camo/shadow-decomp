@@ -552,6 +552,23 @@ Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node)
     return lbl_805E07A0;
 }
 
+CollisionResult *fn_800C6AA0(UnkWorld_80021B08 *world, CharaColliBase *probe,
+                             CharaColliBase *other) {
+    CollisionResultList &hits = probe->hits;
+    UnkProbeIterator_80027374 it;
+    it = hits.fn_8001EE04();
+    for (; it != hits.fn_8001EDEC(); fn_80027374(&it, 0)) {
+        boost::shared_ptr<CharaColliBase> target(fn_800587A0(&it.node->target));
+        if (!target) {
+            continue;
+        }
+        if (target.get() == other) {
+            return it.node;
+        }
+    }
+    return 0;
+}
+
 void fn_800C73F0(UnkWorld_80021B08 *world, CollisionResultList *hits, CharaColliBase *probe) {
     UnkProbeIterator_80027374 it = hits->fn_8001EE04();
     UnkProbeIterator_80027374 next;
