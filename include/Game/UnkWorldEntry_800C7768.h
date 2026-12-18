@@ -13,6 +13,11 @@ class UnkWorldEntryNode_800C4D5C {
   public:
     UnkWorldEntryNode_800C4D5C() : m_ptr(0), m_prev(0), m_next(0), m_allocated(false) {}
 
+    /* Returns a copy of m_value (name inferred). */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> GetValue() const {
+        return m_value;
+    }
+
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_value;
     /* 0x08 */ SonicteamUSA::System::CharaColli::CharaColliBase *m_ptr;
     /* 0x0C */ UnkWorldEntryNode_800C4D5C *m_prev;
@@ -20,6 +25,32 @@ class UnkWorldEntryNode_800C4D5C {
     /* 0x14 */ bool m_allocated;
 };
 CHECK_SIZEOF(UnkWorldEntryNode_800C4D5C, 0x18);
+
+/* Iterator over UnkWorldEntry_800C7768 nodes (placeholder name; the same members as
+ * UnkAttackListIterator_80054D4C, out-of-line copies at USA (GUPE8P) 0x800C4658..0x800C46CC). */
+class UnkWorldEntryIterator_800C4658 {
+  public:
+    UnkWorldEntryIterator_800C4658() : m_node(0) {}
+    UnkWorldEntryIterator_800C4658(UnkWorldEntryNode_800C4D5C *node) : m_node(node) {}
+
+    /* Advances to m_node->m_next and returns the previous iterator (name inferred). */
+    UnkWorldEntryIterator_800C4658 operator++(int) {
+        UnkWorldEntryIterator_800C4658 prev = *this;
+        m_node = m_node != 0 ? m_node->m_next : 0;
+        return prev;
+    }
+    /* Returns a copy of m_node->m_value (name inferred). */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> operator*() const {
+        return m_node->GetValue();
+    }
+    /* Compares the wrapped node pointer (name inferred). */
+    bool operator!=(UnkWorldEntryNode_800C4D5C *other) const {
+        return m_node != other;
+    }
+
+    /* 0x0 */ UnkWorldEntryNode_800C4D5C *m_node;
+};
+CHECK_SIZEOF(UnkWorldEntryIterator_800C4658, 0x4);
 
 inline void UnkNodePool_8005A91C::Free(UnkWorldEntryNode_800C4D5C *node) {
     UnkPoolNode_80050B4C *poolNode = reinterpret_cast<UnkPoolNode_80050B4C *>(node);
@@ -73,6 +104,43 @@ class UnkWorldEntry_800C7768 {
         field_0xC->m_prev = 0;
         field_0x8 = field_0xC;
         field_0x4 = 0;
+    }
+
+    /* Returns the first list node (field_0x8; name inferred). */
+    UnkWorldEntryNode_800C4D5C *Begin() {
+        return field_0x8;
+    }
+    /* Returns the sentinel end node (field_0xC; name inferred). */
+    UnkWorldEntryNode_800C4D5C *End() {
+        return field_0xC;
+    }
+
+    /* Unlinks node, returns it to the pool or deletes it and decrements the count; a null node is
+     * ignored (name inferred; out-of-line copy at USA (GUPE8P) 0x800C4A48). */
+    void Erase(UnkWorldEntryNode_800C4D5C *node) {
+        if (node == 0) {
+            return;
+        }
+        if (node->m_prev != 0) {
+            node->m_prev->m_next = node->m_next;
+        } else {
+            field_0x8 = node->m_next;
+        }
+        if (node->m_next != 0) {
+            node->m_next->m_prev = node->m_prev;
+        } else {
+            field_0xC = node->m_prev;
+        }
+        if (!node->m_allocated) {
+            field_0x0->Free(node);
+        } else {
+            delete node;
+        }
+        field_0x4--;
+    }
+    /* The same for the iterator's node (name inferred; copy at USA (GUPE8P) 0x800C4A24). */
+    void Erase(const UnkWorldEntryIterator_800C4658 &it) {
+        Erase(it.m_node);
     }
 
     /* Inserts probe at the front of the list, with a copy of its pointer while it is alive (name
