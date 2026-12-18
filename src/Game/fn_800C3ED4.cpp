@@ -2,7 +2,31 @@
  * the world's constructor and destructor, with the inline copies the file emits. File name from
  * its first function; the original name is unknown. */
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/UnkWorldEntry_800C7768.h"
+
+using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionResult;
+
+bool fn_800C3ED4(UnkWorld_80021B08 *world, CollisionResult *node) {
+    boost::weak_ptr<CharaColliBase> target = fn_800587A0(&node->target);
+    if (!target.expired()) {
+        boost::shared_ptr<CharaColliBase> probe(target);
+        if (probe) {
+            boost::weak_ptr<CharaColliAttack> attack = fn_800C42D0(world, probe);
+            if (!attack.expired()) {
+                boost::shared_ptr<CharaColliAttack> locked(attack);
+                if (locked) {
+                    return !locked->field_0x1C.IsEmpty();
+                }
+            }
+        }
+    }
+    return false;
+}
 
 /* The entries are not released (behaviour from the bytes: only the bit table is destroyed). */
 UnkWorld_80021B08::~UnkWorld_80021B08() {}
@@ -18,4 +42,13 @@ void fn_800C4B8C(UnkWorld_80021B08 *world,
                  const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe) {
     SonicteamUSA::System::CharaColli::CharaColliBase *object = probe.get();
     world->field_0x0[object->field_0x4].PushFront(probe);
+}
+
+boost::weak_ptr<CharaColliAttack> fn_800C42D0(UnkWorld_80021B08 *world,
+                                              boost::shared_ptr<CharaColliBase> probe) {
+    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(probe.get());
+    if (colli != 0) {
+        return colli->field_0x38;
+    }
+    return lbl_805EE6A0;
 }
