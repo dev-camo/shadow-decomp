@@ -9,6 +9,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct UnkMotionEventPayload_802A5A20;
+
 /* The constructors and destructors below are inline; the copies the linker keeps are those of the
  * DEVIL_DOOM unit. */
 
@@ -245,8 +247,8 @@ class DevilDoomVarParam : public BossVarParam {
         field_0x195 = 1;
         field_0x199 = 0;
         field_0x19A = 0;
-        field_0x204 = 0.0f;
-        field_0x208 = lbl_805FAD38;
+        field_0x204[0] = 0.0f;
+        field_0x204[1] = lbl_805FAD38;
         field_0x19C = 0;
         field_0x1A4 = 0.0f;
         m_psychoObjects[1] = 0;
@@ -281,19 +283,21 @@ class DevilDoomVarParam : public BossVarParam {
     /* Selects the row of the psycho object counts (lbl_8055C970, 0 to 3; signedness inferred). */
     /* 0x1B0 */ s32 field_0x1B0;
     /* 0x1B4 */ float field_0x1B4;
-    /* 0x1B8 */ u8 field_0x1B8[4]; /* unknown */
+    /* 0x1B8 */ s32 field_0x1B8;
     /* 0x1BC */ Fn8040Vector3 field_0x1BC;
     /* 0x1C8 */ Fn8040Vector3 field_0x1C8;
     /* 0x1D4 */ Fn8040Vector3 field_0x1D4;
-    /* 0x1E0 */ u8 field_0x1E0[0x1EC - 0x1E0]; /* unknown */
+    /* The followed player position of the last update (inferred from DevilDoomCtrlUnit_GetStatus). */
+    /* 0x1E0 */ Fn8040Vector3 field_0x1E0;
     /* 0x1EC */ float field_0x1EC;
     /* 0x1F0 */ float field_0x1F0;
     /* 0x1F4 */ float field_0x1F4;
     /* 0x1F8 */ float field_0x1F8;
-    /* 0x1FC */ u8 field_0x1FC[4]; /* unknown */
+    /* The remaining turn towards field_0x1F0 (inferred from DevilDoomCtrlUnit_Move). */
+    /* 0x1FC */ float field_0x1FC;
     /* 0x200 */ float field_0x200;
-    /* 0x204 */ float field_0x204;
-    /* 0x208 */ float field_0x208;
+    /* The closing angle of each eye, 0 (open) to pi (closed) (inferred from AdjustEye). */
+    /* 0x204 */ float field_0x204[2];
     /* The heads of the two lists of psycho objects (name inferred). */
     /* 0x20C */ UnkPsychoObjectLink_80323BDC *m_psychoObjects[2];
     /* The three groups of bits (name inferred). */
@@ -303,7 +307,9 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x630 */ float field_0x630;
     /* A word that the mode units test against 0 with an unsigned compare and clear (type
      * inferred). */
-    /* 0x634 */ u32 field_0x634;
+    /* The payload of motion event 0x5000 (DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent);
+     * the mode units test it and clear it. */
+    /* 0x634 */ UnkMotionEventPayload_802A5A20 *field_0x634;
 };
 CHECK_SIZEOF(DevilDoomVarParam, 0x638);
 
