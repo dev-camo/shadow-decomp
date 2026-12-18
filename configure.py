@@ -3005,6 +3005,10 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/fn_800C9690.cpp", cflags=cflags_game_cpp),
+            # The set object manager (task name "SetManagerTask", files setid.bin and
+            # stg%04d/stg%04d_*.dat): USA (GUPE8P) .text 0x800C9F68-0x800CBC1C. In progress; the
+            # normal link uses the original object.
+            Object(NonMatching, "Game/fn_800C9F68.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
             # Paired by symbol, 166 functions have the original's instructions (relocated fields
