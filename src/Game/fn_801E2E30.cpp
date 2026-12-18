@@ -418,7 +418,7 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) == 0 &&
         (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4) == 0 &&
         HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
-        if (lbl_8057D6A0.field_0x38 >= 6 || lbl_8057D6A0.field_0x38 < 3) {
+        if (lbl_8057D6A0.field_0x38.rom >= 6 || lbl_8057D6A0.field_0x38.rom < 3) {
             return 2;
         }
     } else if (fn_80356260(0, pad)) {

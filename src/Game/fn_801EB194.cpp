@@ -15,7 +15,6 @@ static s32 s_sceneLayers[13] = {6, 7, 8, 9, 10, 11, 12, 14, 13, 15, 16, 17, 18};
 extern "C" {
 void fn_801EB194(UnkTaskManager_8001C4F8 *manager);
 void fn_801EB22C(UnkTaskManager_8001C4F8 *manager);
-void fn_801EB2C4(UnkTaskManager_8001C4F8 *manager);
 }
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */

@@ -230,7 +230,7 @@ void Result2PAction::fn_8017458C() {
                 break;
             }
             fn_8017430C(fn_801723E0(), eventId);
-            lbl_8057D6A0.field_0x148 = 0;
+            lbl_8057D6A0.field_0x148.field_0x0 = 0;
             fn_800A8D9C(fn_80074194());
             m_state = 6;
         }

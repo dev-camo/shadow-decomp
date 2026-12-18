@@ -165,7 +165,7 @@ void GoalAction::fn_8017458C() {
             msgMgr->field_0x2C = 0;
             fn_8017430C(fn_801723E0(), eventId);
             fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
-            lbl_8057D6A0.field_0x148 = 0;
+            lbl_8057D6A0.field_0x148.field_0x0 = 0;
             fn_800C0358();
         }
         break;
@@ -363,7 +363,7 @@ void GoalAction::fn_8017458C() {
             lbl_8057D6A0.field_0xCC.field_0x5 = 1;
             fn_801742E0(fn_801723E0());
             fn_80204D00();
-            switch (lbl_8057D6A0.field_0x38) {
+            switch (lbl_8057D6A0.field_0x38.rom) {
             case 6:
             case 7:
             case 8:
