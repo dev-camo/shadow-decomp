@@ -6,7 +6,7 @@
 #include "boost/weak_ptr.hpp"
 
 class CharInfo;
-class Unk802CD448;
+class EnemyRender;
 
 /* The function of EnemyVacuumBullet.cpp (file name from the RTTI of its local class
  * @unnamed@EnemyVacuumBullet_cpp@::TEnemyVacuumBullet) that EnemyVacuumObject.cpp calls when it
@@ -14,7 +14,7 @@ class Unk802CD448;
  * the enemy's model from position with velocity, turned by angles (behaviour from its body;
  * parameter names inferred). */
 extern "C" void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,
-                            const boost::shared_ptr<Unk802CD448> &model,
+                            const boost::shared_ptr<EnemyRender> &model,
                             const Fn8040Vector3 &position, const Fn8040Vector3 &velocity,
                             const UnkRotation3 *angles);
 
