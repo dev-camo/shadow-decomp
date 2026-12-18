@@ -3759,6 +3759,7 @@ config.libs = [
             Object(Matching, "Game/GravityChangeZone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravitySignBoard.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/ElecPanel.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_8025D104.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageTriggerEventTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8025DED4.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EscapePlaneController.cpp", cflags=cflags_game_cpp),
