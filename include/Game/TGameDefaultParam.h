@@ -173,6 +173,10 @@ class TGameDefaultParam {
     /* 0x2C54 */ UnkKey_801E19AC field_0x2C54[27];
     /* The current line of the file while fn_801E0194 reads it. */
     /* 0x2E04 */ char *field_0x2E04;
+
+    /* The object that fn_800CBAA4 returns, set on its first call (name inferred). It is defined
+     * in another file: USA (GUPE8P) .sbss 0x805EE2F0, apart from the object and its guard. */
+    static TGameDefaultParam *s_instance;
 };
 /* The static object's .bss space is 0x2E0C bytes (it is followed by a 32-byte aligned object);
  * the declared members end at 0x2E08. */
