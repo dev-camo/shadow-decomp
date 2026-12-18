@@ -4770,6 +4770,14 @@ Game/AdvRealOption.cpp:
 	.sbss       start:0x805F0530 end:0x805F0538
 	.sdata2     start:0x805F89C0 end:0x805F8A58
 
+Game/AdvRealStoryLibrary.cpp:
+	.text       start:0x802B9F30 end:0x802BCB14
+	.rodata     start:0x804FEB08 end:0x804FF538
+	.data       start:0x80557910 end:0x80557940
+	.sdata      start:0x805EBEC8 end:0x805EBF28
+	.sbss       start:0x805F0538 end:0x805F0540
+	.sdata2     start:0x805F8A58 end:0x805F8B08
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C7FC0 end:0x802C8308
 	.ctors      start:0x804A9F80 end:0x804A9F84
