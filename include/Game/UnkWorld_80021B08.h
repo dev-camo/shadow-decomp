@@ -49,6 +49,10 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Adds probe to the world entry its group selects (CharaColliBase::field_0x4); behaviour from the
+ * bytes, name and parameter form inferred. Only this file calls it. */
+void fn_800C4B8C(UnkWorld_80021B08 *world,
+                 const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
 /* Locks the node's target and, when present, passes it with the attack, node and payload
  * to fn_800C6220 for the attack callbacks. The world and payload are forwarded unchanged;
  * the payload reaches the callbacks as AttackCallbackParam::field_0x58 (see there for what
