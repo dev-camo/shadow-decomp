@@ -8,6 +8,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class CharCommand;
 class GadgetCharInfo;
 /* The 0x74-byte object that EscapePlaneController::Controller owns at 0x38 (placeholder name; the
  * original class is unknown). Its constructor (0x8025FE00) first runs the
@@ -18,32 +19,60 @@ class UnkPathCtrl_8025FE00;
 namespace EscapePlaneController {
 
 /* EscapePlaneController::Controller (class name from RTTI, with Task as its only base): the task
- * that the ESCAPE_PLANE file creates under task layer 6 for its EscapePlane::SetEscapePlane. Its
- * file (vtable 0x8054BA00) is not recovered: only what the ESCAPE_PLANE file uses is declared. The
- * constructor (0x8025F528) builds a character info, installs a command handler on it (0x8025F648),
- * keeps the object at 0x30, clears the words at 0x38 and 0x3C and sets the float at 0x40
- * (behaviour inferred). */
+ * that the ESCAPE_PLANE file creates under task layer 6 for its EscapePlane::SetEscapePlane (vtable
+ * 0x8054BA00). The constructor builds a character info (fn_8015CD90(0x80, 4)), installs OnCommand
+ * as its command handler, keeps the object at 0x30, clears the pointer at 0x38 and the state at
+ * 0x3C, sets the wait time at 0x40 to 0 and clears the flags at 0x44. Member, method and state
+ * names are inferred from the code in EscapePlaneController.cpp; Update is the name of the Task
+ * slot it overrides. */
 class Controller : public Task {
   public:
     /* Passing object by value is inferred from the caller's copy, which the caller destroys after
      * the call. */
     Controller(Task *parent, boost::shared_ptr<PathObject> object);
     virtual ~Controller();
+    /* Subtracts dt from the wait time, not below 0. Then, by state:
+     * - loading: once UnkResourceManager_800122D4::GetLoadState returns 3 for key 1 and
+     *   fn_80177CF8 returns 1, initialises the object, creates the path control, updates it once,
+     *   places the model and goes on to moving;
+     * - moving, while the object pointer is not null and the wait time is not above 0: updates
+     *   the path control unless flag 0 is set, then places the model and updates the object. When
+     *   the path control reported the end of its path and its NextRoute returns false, the state
+     *   becomes ended. When the object's IsFinished returns true, the state becomes finished;
+     * - finished and ended: update the object if the pointer is not null, call fn_8016B224(1, 0)
+     *   (finished) or fn_8016B270 (ended) on the mission that fn_800740E4 returns for 0 if it
+     *   exists, and go on to done;
+     * - done: updates the object if the pointer is not null. */
+    virtual void Update(float dt);
 
-    /* Calls the object's UnkSlot8 when the object pointer is not null, then sets the word at 0x3C
-     * to 1 (behaviour from its body). */
+    /* Calls the object's UnkSlot8 when the object pointer is not null, then sets the state to
+     * moving (behaviour from its body). */
     void fn_8025F054();
+
+    /* The command handler of m_charInfo, by command id: 0x301 (MoveStartCommand) clears the wait
+     * time and flag 0; 0x302 (MoveEndCommand) takes the command's wait time and sets flag 0 when
+     * it is <= 0; 9 (SwitchCommand) toggles the switch word of the route it names (0 to 10) while
+     * the path control exists; 6 (AccelerateCommand) makes x of its vector the path control's
+     * target speed; 2 (SetPositionCommand) passes x (converted to an integer) and y of its
+     * position to the path control's SetRoute. Each case converts the command with dynamic_cast
+     * and does nothing when that fails. */
+    void OnCommand(CharCommand &command);
+
+    enum State {
+        STATE_LOADING = 0,
+        STATE_MOVING = 1,
+        STATE_FINISHED = 2,
+        STATE_ENDED = 3,
+        STATE_DONE = 4
+    };
 
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<PathObject> m_object;
-    /* One of the controller's functions allocates it (0x74 bytes, 0x8025EC8C), constructs it
-     * when the allocation succeeds and stores the result, null on failure (0x8025ECA8); the
-     * destructor destroys and frees it when the pointer is not null and then clears the pointer
-     * (0x8025F0EC-0x8025F114). */
-    /* 0x38 */ UnkPathCtrl_8025FE00 *field_0x38;
-    /* used by the controller's own functions, which are not recovered */
-    /* 0x3C */ u8 field_0x3C[0x44 - 0x3C];
-    /* 0x44 */ UnkBitFlags_80014E04 m_flags;
+    /* Owned: Update creates it, the destructor deletes it. */
+    /* 0x38 */ UnkPathCtrl_8025FE00 *m_pathControl;
+    /* 0x3C */ State m_state;
+    /* 0x40 */ float m_waitTime;
+    /* 0x44 */ UnkBitFlags_80014E04 m_flags; /* bit 0: Update does not advance the path control */
 
   private:
     /* Copying is unrecovered: an implicit copy would duplicate the owned pointer at 0x38 and the

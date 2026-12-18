@@ -67,7 +67,10 @@ class UnkCallbackSlot_8025E1BC {
 
     /* Assigns callback to the member and returns the slot (behaviour inferred: it calls function1's
      * assignment with the slot as this). */
-    UnkCallbackSlot_8025E1BC &fn_8025E1BC(const Callback &callback);
+    UnkCallbackSlot_8025E1BC &fn_8025E1BC(const Callback &callback) {
+        m_callback = callback;
+        return *this;
+    }
 
     /* Returns true when no callback is installed (name inferred). */
     bool IsEmpty() const;
