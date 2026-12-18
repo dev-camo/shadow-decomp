@@ -4,11 +4,16 @@
 #include "Game/Task.h"
 #include "layout_check.h"
 
-/* SetManagerTask (class name from RTTI, with Task as its only base): fn_80178020 creates it under
- * task level 6 when a stage starts. Only the constructor is declared. */
+/* SetManagerTask (class name from RTTI, with Task as its only base): the task that updates the set
+ * object manager each frame (fn_800CB594 on fn_800C9B84's manager). fn_80178020 creates it under
+ * task level 6 when a stage starts. */
 class SetManagerTask : public Task {
   public:
     SetManagerTask(Task *parent);
+    virtual ~SetManagerTask();
+    virtual void Update(float dt);
+
+    static const char *s_name;
 };
 
 #endif
