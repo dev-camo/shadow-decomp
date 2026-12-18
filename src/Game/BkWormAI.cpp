@@ -268,7 +268,7 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     display->m_enabled = true;
     m_ai->field_0x7C = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
-    fn_8017C684(m_ai->m_enemy)->y = -fn_8019B1D8(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+    fn_8017C684(m_ai->m_enemy)->y = -fn_8019B1D8(m_ai->m_enemy, *m_ai->field_0x38.fn_8019F65C());
 }
 
 void EnemyAIState_BkWormAI_Appear::Update() {

@@ -137,6 +137,12 @@ inline Fn8040Vector3 *fn_80181F0C(Enemy *enemy) {
 inline Fn8040Vector3 *fn_8028F324(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x18;
 }
+/* Returns the address of the vector at 0x6C of the character info (behaviour from its body).
+ * Defined here: the DOL's only copy is in the EnemyStatusCommon file (0x801A89F0, USA), after its
+ * first caller there; like fn_80181F0C it calls the shared pointer's operator->. */
+inline Fn8040Vector3 *fn_801A89F0(Enemy *enemy) {
+    return &enemy->m_charInfo->field_0x6C;
+}
 /* Returns the second float that the word at 0x60 of the m_charInfo object points to (USA
  * (GUPE8P) 0x8018F860, behaviour from its body). */
 float fn_8018F860(Enemy *enemy);
@@ -189,8 +195,10 @@ void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
 /* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
  * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
 void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
-/* Returns fn_80016260 of direction's x and z (behaviour from its body). */
-float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 *direction);
+/* Returns fn_80016260 of direction's x and z (behaviour from its body). The reference is inferred:
+ * EnemyStatusCommon::fn_801A8020 passes the address of fn_80016284's result directly, without a
+ * copy. */
+float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 &direction);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
