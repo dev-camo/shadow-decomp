@@ -3949,6 +3949,15 @@ config.libs = [
             # original: their change test is written in place, and the original computes it as
             # a separate boolean result first.
             Object(NonMatching, "Game/AdvRealTitle.cpp", cflags=cflags_game_cpp),
+            # The loading screen's CSD project. 3 of 4 functions match in Japan and PAL and 2 of 3
+            # in USA. In USA fn_802BE410 differs in 5 of its 44 words: this build puts the
+            # global's address and the "csdFiles/Loading" address in swapped registers, and loads
+            # the "%s%s" format before the suffix table index and the "csdFiles/Loading" address.
+            # In Japan and PAL the original also expands fn_802BE810's body in place where this
+            # source calls it, so the function is 77 words against this build's 67, and 61 of the
+            # 67 paired words differ.
+            Object(NonMatching, "Game/UnkObject_802BE4C0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NowLoading.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BF214.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_cpp),

@@ -12,6 +12,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystemUSA.h"
 #include "Game/GamePeripheralTask.h"
+#include "Game/NowLoading.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceManagerTask.h"
 #include "Game/Singleton.h"
@@ -55,21 +56,10 @@
 #include "rw/rwcore.h"
 #include <dolphin/card.h>
 
-/* The tasks that fn_801E2234 creates (class names from RTTI). Only their Task base and the
- * constructors that fn_801E2234 calls are represented; the sizes are the ones it allocates. */
-class NowLoading : public Task {
-  public:
-    NowLoading(Task *parent);
-
-    /* 0x28 */ u8 field_0x28[0x38 - 0x28];
-};
-CHECK_SIZEOF(NowLoading, 0x38);
-
 extern "C" {
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 void fn_80170234(void);
-void fn_802BEBE0(int arg0);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
 }
 
@@ -226,9 +216,9 @@ bool fn_801E2234(void) {
                                  Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
         ->fn_801E590C(1);
     TCsdSystem::Instance();
-    fn_802BE410(
-        Sonicteam::System::Singleton<
-            UnkObject_802BE4C0, Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance());
+    Sonicteam::System::Singleton<UnkObject_802BE4C0,
+                                 Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance()
+        ->fn_802BE410();
     new NowLoading(fn_801EB304(fn_8001C4F8(), 0));
     fn_802BEBE0(-1);
     fn_801E3F24();

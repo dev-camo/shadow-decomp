@@ -4890,6 +4890,19 @@ Game/AdvRealTitle.cpp:
 	.sbss       start:0x805F15E8 end:0x805F15F0
 	.sdata2     start:0x805F9B90 end:0x805F9BE8
 
+Game/UnkObject_802BE4C0.cpp:
+	.text       start:0x802BE768 end:0x802BE9A8
+	.rodata     start:0x805006E8 end:0x80500708
+	.sdata2     start:0x805F9BE8 end:0x805F9C08
+
+Game/NowLoading.cpp:
+	.text       start:0x802BE9A8 end:0x802BF108
+	.rodata     start:0x80500708 end:0x80500750
+	.data       start:0x80558AA8 end:0x80558AE8
+	.sdata      start:0x805ECFF8 end:0x805ED018
+	.sbss       start:0x805F15F0 end:0x805F15F8
+	.sdata2     start:0x805F9C08 end:0x805F9C10
+
 Game/UnkObject_802BF214.cpp:
 	.text       start:0x802BF108 end:0x802BF7C4
 	.rodata     start:0x80500750 end:0x80500760

@@ -26,6 +26,7 @@
  * light-collision containers' copies before the ElecPanel manager's (0x801E6948-0x801E6EE0).
  * Revisit if the original header layout becomes known. */
 #include "Game/ElecPanel.h"
+#include "Game/NowLoading.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerManage.h"
@@ -162,7 +163,6 @@ extern "C" {
 /* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
  * not known (fn_801E59C4 uses no result). */
 void fn_80170234(void);
-void fn_802BEB90(void);
 }
 
 extern "C" void fn_801E59C4(void) {
