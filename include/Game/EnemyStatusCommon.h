@@ -28,6 +28,12 @@ class Unk801AA430 {
     void fn_801A95B4(float arg0);
     void fn_801A96C4(unsigned int arg0);
     void fn_801A9784(unsigned int arg0);
+    /* Passes arg0 and -1 to slot 0x58 of the object at 0x4 when it is not null (behaviour from
+     * its body). */
+    void fn_801A9578(unsigned int arg0);
+    /* Stores the two bytes at 0x54 and 0x55 of the attack collision the object at 0x4 holds
+     * (behaviour from its body). */
+    void fn_801A9844(unsigned char arg0, unsigned char arg1);
 
     /* Cleared by the constructor; EnemyStatusCommon's constructor stores its enemy here
      * (0x8018F314, USA). */

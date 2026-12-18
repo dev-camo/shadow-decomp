@@ -2495,6 +2495,15 @@ Game/FlyerCommonBase.cpp:
 	.sdata      start:0x805E8148 end:0x805E8200
 	.sdata2     start:0x805F5A70 end:0x805F5A88
 
+Game/GunSoldier.cpp:
+	.text       start:0x80196DFC end:0x80198D54
+	.rodata     start:0x804CADE0 end:0x804CB968
+	.data       start:0x80538990 end:0x8053A518
+	.bss        start:0x80581568 end:0x805815E8
+	.sdata      start:0x805E8430 end:0x805E8568
+	.sbss       start:0x805EFCD0 end:0x805EFCE0
+	.sdata2     start:0x805F5B88 end:0x805F5CD0
+
 Game/fn_801989D4.cpp:
 	.text       start:0x80198D54 end:0x80198F60
 	.sdata2     start:0x805F5CD0 end:0x805F5CD8
