@@ -4003,6 +4003,22 @@ Game/GiantLantern.cpp:
 	.sbss       start:0x805F0F78 end:0x805F0F90
 	.sdata2     start:0x805F8308 end:0x805F8338
 
+Game/BlackBullCtrlUnit.cpp:
+	.text       start:0x8023F4D4 end:0x80243818
+	.rodata     start:0x804F46A8 end:0x804F4900
+	.data       start:0x80548EF0 end:0x805493F8
+	.sdata      start:0x805EB060 end:0x805EB100
+	.sdata2     start:0x805F8410 end:0x805F8470
+
+Game/BlackBull0412.cpp:
+	.text       start:0x80243818 end:0x80244140
+	.ctors      start:0x804AAF34 end:0x804AAF38
+	.rodata     start:0x804F4900 end:0x804F4A0C
+	.data       start:0x805493F8 end:0x80549620
+	.bss        start:0x80584DB0 end:0x80584EB0
+	.sdata      start:0x805EB100 end:0x805EB148
+	.sdata2     start:0x805F8470 end:0x805F84B0
+
 Game/GravityChangeSwitch.cpp:
 	.text       start:0x80246D00 end:0x80247A2C
 	.ctors      start:0x804AAF38 end:0x804AAF3C
