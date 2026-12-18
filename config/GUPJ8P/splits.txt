@@ -1354,6 +1354,14 @@ Game/CharaColliGeneralCharInfo.cpp:
 	.data       start:0x805230F0 end:0x805231C0
 	.sdata      start:0x805E5318 end:0x805E5338
 
+Game/fn_800C3ED4.cpp:
+	.text       start:0x800C4280 end:0x800C9524
+	.rodata     start:0x804B6648 end:0x804B6D20
+	.data       start:0x805231C0 end:0x805232A0
+	.sdata      start:0x805E5338 end:0x805E53B8
+	.sbss       start:0x805EECB0 end:0x805EECD0
+	.sdata2     start:0x805F36A0 end:0x805F36B8
+
 Game/MotionSequenceModule.cpp:
 	.text       start:0x800C9524 end:0x800C9A3C
 	.sdata2     start:0x805F36B8 end:0x805F36C8

@@ -23,7 +23,7 @@ class UnkWorld_80021B08 {
     ~UnkWorld_80021B08();
 
     /* 0x00 */ UnkWorldEntry_800C7768 *field_0x0; /* field_0x4 entries (new[]) */
-    /* 0x04 */ u32 field_0x4;
+    /* 0x04 */ int field_0x4;                     /* compared signed (USA (GUPE8P) 0x800C4A0C) */
     /* A field_0x4 by field_0x4 table; fn_801DDDD4 fills it from the table in
      * Game/fn_801DDDD4.cpp. */
     /* 0x08 */ SonicteamUSA::System::BitTable field_0x8;
@@ -49,6 +49,80 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Runs the attack callbacks between the attack objects of probe and target for node, a result in
+ * probe's hit list; reverse is target's result for probe, looked up when 0 (behaviour inferred). */
+void fn_800C6664(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::CharaColliBase *probe,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *target,
+                 SonicteamUSA::System::Collision::CollisionResult *node,
+                 SonicteamUSA::System::Collision::CollisionResult *reverse, void *payload);
+/* Returns the result in probe's hit list whose target is other, or 0 (behaviour inferred). */
+SonicteamUSA::System::Collision::CollisionResult *
+fn_800C6AA0(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::CharaColliBase *probe,
+            SonicteamUSA::System::CharaColli::CharaColliBase *other);
+/* Drops the results whose probe no longer exists and the result for probe from hits (behaviour
+ * from its body; the world argument is unused). */
+void fn_800C73F0(UnkWorld_80021B08 *world,
+                 SonicteamUSA::System::Collision::CollisionResultList *hits,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *probe);
+/* Inserts node into hits, which is kept ordered by probe address: before the first result with a
+ * higher address, replacing a result for the same probe, or at the end. Results whose probe no
+ * longer exists are dropped on the way; a node whose own probe no longer exists is not inserted
+ * (behaviour from its body; the world argument is unused). */
+void fn_800C74F8(UnkWorld_80021B08 *world,
+                 SonicteamUSA::System::Collision::CollisionResultList *hits,
+                 SonicteamUSA::System::Collision::CollisionResult *node);
+/* Sweeps the sphere along motion through the probes of the groups in group, skipping the probes
+ * that previous already holds, and adds a result for each probe it touches (behaviour inferred).
+ * With withHit set, each result also gets hit details and the list keeps them sorted. */
+SonicteamUSA::System::Collision::CollisionResultList *
+fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+            u32 group, bool withHit, SonicteamUSA::System::Collision::CollisionResultList *hits,
+            UnkProbePredicate predicate, void *context,
+            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
+            SonicteamUSA::System::Collision::CollisionResultList *previous);
+/* Tests the sphere against every probe of the groups that group tests against (the world's
+ * table) and returns hits, allocating the list on the first hit when it is null. Expired probes
+ * are erased on the way and probes whose field_0x2A is clear are skipped. With withHit set each
+ * result carries a hit record, predicate and context are passed on, and the results are kept in
+ * order of distance; otherwise they are prepended without a hit. When attack still exists it is
+ * dispatched against each probe hit (fn_800C6220). Behaviour from its body; names inferred. */
+SonicteamUSA::System::Collision::CollisionResultList *
+fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, u32 group, bool withHit,
+            SonicteamUSA::System::Collision::CollisionResultList *hits, UnkProbePredicate predicate,
+            void *context,
+            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
+/* The segment form of fn_800C5478 that returns a new node for the nearest probe hit, or null
+ * (behaviour from its body; names inferred). Each hit shortens the segment to its point; the
+ * attack is dispatched against the nearest probe only. */
+SonicteamUSA::System::Collision::CollisionResult *
+fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 group, bool withHit,
+            UnkProbePredicate predicate, void *context,
+            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
+/* The point of a hit node: its hit's point, else its range's position, else the zero vector; also
+ * the zero vector for a null node (behaviour from its body; the world argument is unused). */
+Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world,
+                          const SonicteamUSA::System::Collision::CollisionResult *node);
+/* The normal of a hit node: its hit's normal, else the unit vector along y; the zero vector for
+ * a null node (behaviour from its body; the world argument is unused). */
+Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world,
+                          const SonicteamUSA::System::Collision::CollisionResult *node);
+/* Deletes the entries, destroys the group table in place and clears the entry pointer and count
+ * (behaviour from its body; name not recovered). The table is not rebuilt, so the world must be
+ * set up again (fn_800C8B80's caller resets the game state) before it is used. */
+void fn_800C8B80(UnkWorld_80021B08 *world);
+/* The world's per-frame update, called by CharaColliManageTask::Update (placeholder; behaviour
+ * not recovered). The task does not pass its time step: it keeps no float across the call. */
+void fn_800C6C80(UnkWorld_80021B08 *world);
+/* Runs the attack's callbacks against target, the object that node hit (placeholder; behaviour
+ * inferred from fn_800C40C4, its only caller). payload is forwarded unchanged. */
+void fn_800C6220(UnkWorld_80021B08 *world,
+                 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *target,
+                 SonicteamUSA::System::Collision::CollisionResult *node, void *payload);
+/* Adds probe to the world entry its group selects (CharaColliBase::field_0x4); behaviour from the
+ * bytes, name and parameter form inferred. Only this file calls it. */
+void fn_800C4B8C(UnkWorld_80021B08 *world,
+                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
 /* Locks the node's target and, when present, passes it with the attack, node and payload
  * to fn_800C6220 for the attack callbacks. The world and payload are forwarded unchanged;
  * the payload reaches the callbacks as AttackCallbackParam::field_0x58 (see there for what
@@ -84,12 +158,12 @@ void fn_800C4190(UnkWorld_80021B08 *world,
  * value at USA (GUPE8P) 0x80325CCC to the call at 0x80325CF8 without a copy. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radius, int flags,
-            int arg3, int arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
+            int arg3, u16 arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
 /* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
  * arguments are not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, float arg2,
-            float arg3, int arg4, int arg5, int arg6, const Fn8040Vector3 *arg7,
+            float arg3, int arg4, int arg5, u16 arg6, const Fn8040Vector3 *arg7,
             const UnkRotation3 *arg8, int arg9);
 /* Creates a box probe for the character info that owner refers to, with the given half extents
  * (behaviour inferred from the bytes: it stores the three vectors arg6, halfExtents and arg7 at
@@ -99,7 +173,7 @@ fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, fl
  * and passes its address, which a pointer to a local would also produce. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7C34(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 &halfExtents, int flags, int arg4, int arg5,
+            const Fn8040Vector3 &halfExtents, int flags, int arg4, u16 arg5,
             const Fn8040Vector3 *arg6, const UnkRotation3 *arg7, int arg9);
 /* Creates a probe for the character info that owner refers to from a capsule (UnkCapsule_80030A5C)
  * built from position, rotation, arg7 and the two floats as its half length and radius (behaviour
@@ -115,7 +189,7 @@ fn_800C78D4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
  * returns it (behaviour inferred; arg2, arg3, arg4 and arg5 are passed on and not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, int arg2, int arg3,
-            int arg4, const Fn8040Vector3 *arg5, float radius);
+            u16 arg4, const Fn8040Vector3 *arg5, float radius);
 /* Creates an oriented box probe at position with the given half extents and rotation, and returns
  * it (behaviour inferred from the arguments only: RainEffect passes its position, half extents
  * and rotation; arg4 to arg6 and the five trailing arguments are not understood). The half
@@ -127,7 +201,7 @@ fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
             const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
-            int arg6, int arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
+            int arg6, u16 arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
             const UnkRotation3 *arg10, int arg11);
 /* Creates a probe at position and rotation with two float dimensions (placeholder names; arg3 to
  * arg6 and arg8 to arg10 are not understood; signature inferred from SetCameraDataManager's probe
@@ -135,30 +209,30 @@ fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
  * 0x802D6C18), which builds it as a temporary in the call, after the owner temporary. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-            int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
+            int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
             const Fn8040Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11,
             float arg12);
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-            int arg3, int arg4, int arg5, int arg6, const boost::weak_ptr<CharInfo> &owner,
+            int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
             const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
             float arg12);
 /* Whether the probe touches the sphere (behaviour inferred). It is false for an expired probe and
  * for one whose byte at 0x2A is zero; otherwise it calls the probe's virtual function at vtable
  * offset 0x7C without arguments and returns whether the one at offset 0x68 returns nonzero, called
- * with the sphere, arg3 and two zero arguments. The world argument is unused and arg3 is not
- * understood. */
+ * with the sphere, info and two zero arguments (no predicate or context). The world argument is
+ * unused. */
 bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
                  const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe,
-                 int arg3);
+                 UnkProbeHitPart_8001E9E8 *info);
 /* Whether the probe touches the segment (behaviour inferred). It is false when the probe has
  * expired or its locked pointer is null; otherwise it calls the probe's virtual function at vtable
  * offset 0x7C without arguments and returns whether the one at offset 0x60 returns nonzero, called
- * with the segment, arg3 and two zero arguments. The locked pointer is released before those
- * calls. The world argument is unused and arg3 is not understood. */
+ * with the segment, info and two zero arguments (no predicate or context). The locked pointer is
+ * released before those calls. The world argument is unused. */
 bool fn_800C6174(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
                  const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe,
-                 int arg3);
+                 UnkProbeHitPart_8001E9E8 *info);
 /* Creates the attack object of a probe and returns it (behaviour inferred). */
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_800C4374(UnkWorld_80021B08 *world,
@@ -184,10 +258,10 @@ void fn_800C78B0(UnkWorld_80021B08 *world,
 boost::weak_ptr<CharInfo>
 fn_800C4568(UnkWorld_80021B08 *world,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target);
-/* Tests the attack along the segment and returns a newly allocated list of what it met, or 0
- * (behaviour inferred); arg2 and arg3 are forwarded with unresolved meanings. */
+/* The segment form of fn_800C5478: the same walk and results with the probes' segment test
+ * (behaviour from its body; names inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
-fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int arg2, int arg3,
+fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 group, bool withHit,
             SonicteamUSA::System::Collision::CollisionResultList *hits, UnkProbePredicate predicate,
             void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
@@ -204,7 +278,7 @@ fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, vo
  * (0x800C8720). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C86A8(UnkWorld_80021B08 *world, void *collision, const Fn8040Vector3 *position,
-            const UnkRotation3 *rotation, int arg4, int arg5, int arg6,
+            const UnkRotation3 *rotation, int arg4, int arg5, u16 arg6,
             const boost::weak_ptr<CharInfo> &owner);
 /* Tests the segment from start to end against the world; when it meets something, stores the
  * point in hit (unless hit is null) and returns true (behaviour inferred from its body). */
@@ -229,7 +303,7 @@ void fn_800C46DC(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::Cha
  * in .rodata. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, const void *collision,
-            _stMtnPlayWork *motion, int arg4, int arg5);
+            _stMtnPlayWork *motion, int arg4, s16 arg5);
 /* When count differs from field_0x4, stores it, replaces field_0x8 with a count by count table of
  * clear bits, deletes the entries and creates count new ones (behaviour from its body; the void
  * return is inferred). */

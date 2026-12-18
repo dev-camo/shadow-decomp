@@ -30,14 +30,6 @@ CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
                                  const UnkSphere_80021C04 *sphere, UnkProbePredicate predicate,
                                  void *context, CollisionResultList *hits,
                                  CollisionResultList *negativeHits);
-CollisionResultList *
-fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, int arg2, int arg3,
-            CollisionResultList *hits, UnkProbePredicate predicate, void *context,
-            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
-CollisionResult *
-fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int arg2, int arg3,
-            UnkProbePredicate predicate, void *context,
-            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 }
 
 extern "C" {
@@ -46,12 +38,6 @@ CollisionResultList *fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwS
                                  RwV3d *motion, UnkProbeList_80023AF0 *arg4,
                                  CollisionResultList *previous, UnkProbePredicate predicate,
                                  void *context, CollisionResultList *hits, bool arg9, float radius);
-CollisionResultList *
-fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-            int arg3, int arg4, CollisionResultList *hits, UnkProbePredicate predicate,
-            void *context,
-            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
-            CollisionResultList *previous);
 void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorldSector *sector,
                  RpCollisionTriangle *triangle, float distance);
 CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *rpWorld,

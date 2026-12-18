@@ -49,6 +49,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cstdio>
+#include "Game/RangeBase.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -401,7 +402,7 @@ void EggLastMech::fn_802FBA24(AttackCallbackParam &param) {}
  * value it sets param.field_0x54 to 5. field_0xFC is used without a test. */
 void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.field_0x14 before fn_8040CE38. */
-    SonicteamUSA::System::CharaColli::UnkAttackPart_80192F14 *part = param.field_0x14;
+    SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
     fn_8040CE38(&field_0x18, 0.5f);
     if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {
         param.field_0x54 = 1;

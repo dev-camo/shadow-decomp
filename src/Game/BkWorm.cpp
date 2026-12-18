@@ -21,6 +21,7 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_random.h"
+#include "Game/RangeBase.h"
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;

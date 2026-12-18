@@ -15,25 +15,32 @@ namespace CharaColli {
 
 class CharaColliBase;
 
-/* The object at 0x14 of an AttackCallbackParam (placeholder name; the original type is unknown).
- * Only the word at 0x20 is mapped; the complete extent is unknown. */
-struct UnkAttackPart_80192F14 {
-    /* 0x00 */ u8 field_0x0[0x20];
-    /* 0x20 */ u32 field_0x20;
-};
-CHECK_SIZEOF(UnkAttackPart_80192F14, 0x24);
+} // namespace CharaColli
+namespace Range {
+class RangeBase;
+} // namespace Range
+namespace CharaColli {
 
 /* SonicteamUSA::System::CharaColli::AttackCallbackParam (class name from the RTTI names of the
  * weapon stick's and ThreatObj's bound callbacks): what an attack object passes to its callbacks.
  * The mapped members form a 0x5C-byte view; the complete native extent remains unknown. */
 class AttackCallbackParam {
   public:
+    /* Clears the floats from 0x34 to 0x50 and field_0x54; the vectors at 0x18 and 0x24 and the
+     * other words are left for the caller (out-of-line copy at USA (GUPE8P) 0x800C6600). */
+    AttackCallbackParam()
+        : field_0x34(0.0f, 0.0f, 0.0f), field_0x40(0.0f, 0.0f, 0.0f), field_0x4C(0.0f),
+          field_0x50(0.0f), field_0x54(0) {}
+
     /* 0x00 */ boost::weak_ptr<CharaColliAttack> field_0x0;
     /* 0x08 */ boost::weak_ptr<CharaColliAttack> field_0x8;
-    /* 0x10 */ u8 field_0x10[0x14 - 0x10];
-    /* BkWormBase's slot 0x70 (0x80192F14) compares the word at 0x20 of this object with 0xBBF,
-     * the frame id (name inferred) it also passes to its display's fn_8019448C. */
-    /* 0x14 */ UnkAttackPart_80192F14 *field_0x14;
+    /* The ranges of field_0x0's and field_0x8's objects: fn_800C6220 stores the hit node's range,
+     * which belongs to the object that was hit, in field_0x14 when that object's attack is
+     * field_0x8 (USA (GUPE8P) 0x800C63A8) and in field_0x10 when it is field_0x0 (0x800C64C8). */
+    /* 0x10 */ Range::RangeBase *field_0x10;
+    /* For field_0x14, BkWormBase's slot 0x70 (0x80192F14) compares its field_0x20 with 0xBBF, the
+     * frame id (name inferred) it also passes to its display's fn_8019448C. */
+    /* 0x14 */ Range::RangeBase *field_0x14;
     /* 0x18 */ Fn8040Vector3 field_0x18;
     /* The CityBombSmall, CityBombBig and CityGadget gadgets' attack callbacks copy field_0x24 to
      * field_0x40 (meaning unknown). */
