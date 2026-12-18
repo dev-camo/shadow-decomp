@@ -103,6 +103,32 @@ void EggFleet::fn_800CC130() {
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
 }
 
+void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
+    Fn8040Matrix34 inverse(fn_8040BEF8(&m_baseMatrix));
+    Fn8040Vector3 direction(inverse * player->m_position);
+    Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
+    direction.y = 0.0f;
+    fn_8040CE74(&direction);
+    Fn8040Vector3 side(fn_8040CFB8(forward, direction));
+    m_yaw = fn_8040F8FC(&forward, &direction);
+    if (side.y < 0.0f) {
+        m_yaw = -m_yaw;
+    }
+}
+
+void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
+    Fn8040Matrix34 inverse(fn_8040BEF8(&m_barrelMatrix));
+    Fn8040Vector3 direction(inverse * player->m_position);
+    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    direction.x = 0.0f;
+    fn_8040CE74(&direction);
+    /* Unused: the original computes this cross product too (USA (GUPE8P) 0x800CE978) but the
+     * pitch is not signed, unlike the yaw in fn_800CEB20. */
+    Fn8040Vector3 side(fn_8040CFB8(up, direction));
+    m_pitch = fn_8040F8FC(&up, &direction);
+    m_pitch = fn_80070460(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
+}
+
 void EggCannon::fn_800CEC68() {
     fn_800CEBE8();
     fn_800CEA8C();

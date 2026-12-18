@@ -144,6 +144,14 @@ class EggCannon {
     /* Destruction (behaviour inferred): clears the fleet's target entry for this cannon unless
      * flag 1 of the fleet is set, vibrates the controller and plays an effect at each part. */
     void fn_800CE6BC();
+    /* Turns the base towards the player (behaviour inferred): m_yaw becomes the signed angle
+     * between the base's forward axis and the player's direction on the base's ground plane. The
+     * time step is not used. */
+    void fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt);
+    /* Tilts the barrel towards the player (behaviour inferred): m_pitch becomes the angle
+     * between the barrel's up axis and the player's direction in the barrel's vertical plane,
+     * limited to 0..60 degrees. The time step is not used. */
+    void fn_800CE900(boost::shared_ptr<CharInfo> player, float dt);
     /* Updates both matrices and both models (behaviour inferred). */
     void fn_800CEC68();
     /* The cannon's update (behaviour not yet recovered). */
