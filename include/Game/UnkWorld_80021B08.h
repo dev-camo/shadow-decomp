@@ -49,6 +49,18 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
+/* Drops the results whose probe no longer exists and the result for probe from hits (behaviour
+ * from its body; the world argument is unused). */
+void fn_800C73F0(UnkWorld_80021B08 *world,
+                 SonicteamUSA::System::Collision::CollisionResultList *hits,
+                 SonicteamUSA::System::CharaColli::CharaColliBase *probe);
+/* Inserts node into hits, which is kept ordered by probe address: before the first result with a
+ * higher address, replacing a result for the same probe, or at the end. Results whose probe no
+ * longer exists are dropped on the way; a node whose own probe no longer exists is not inserted
+ * (behaviour from its body; the world argument is unused). */
+void fn_800C74F8(UnkWorld_80021B08 *world,
+                 SonicteamUSA::System::Collision::CollisionResultList *hits,
+                 SonicteamUSA::System::Collision::CollisionResult *node);
 /* Tests the sphere against every probe of the groups that group tests against (the world's
  * table) and returns hits, allocating the list on the first hit when it is null. Expired probes
  * are erased on the way and probes whose field_0x2A is clear are skipped. With withHit set each
