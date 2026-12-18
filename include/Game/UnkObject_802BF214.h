@@ -18,29 +18,36 @@ class UnkObject_802BF214 {
   public:
     UnkObject_802BF214();
     /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when the
-     * language at 0x58 of lbl_8057D6A0 changes. */
+     * language at 0x58 of lbl_8057D6A0 changes. fn_802BEF78 calls fn_801FAFFC on fn_80109D64's
+     * manager and releases field_0x0; fn_802BEFB4 replaces field_0x0 with new "Advertise" message
+     * data and passes a weak pointer to it to fn_802E597C (behaviour from their bodies). */
     int fn_802BEF78();
     int fn_802BEFB4();
-    /* Sets the colour of the message object at 0x58 of field_0x0's object from entry colour of
-     * lbl_805579E0 with alpha (in 0 to 1); returns 0 when there is no such object, otherwise 1
-     * (behaviour inferred; colour is unchecked). */
+    /* Sets the brush at 0x58 of field_0x0's object to entry colour of a table of six colours
+     * (white, black, yellow, red, green, blue), its red, green and blue scaled by alpha when alpha
+     * is below 1; returns 0 when there is no object or brush, otherwise 1 (behaviour from its
+     * body). colour must be 0 to 5 (unchecked). */
     int fn_802BEC5C(float alpha, int colour);
-    /* Draws text id at (x, y) through field_0x0's object (fn_80049BC0, with arg2 passed through
-     * and 2 or 1 stored at its 0x70 by arg5); returns 0 when there is no object, otherwise 1
-     * (behaviour inferred). */
+    /* Draws text id through field_0x0's object with fn_80049BC0 at x / 512 and 1 - y / height,
+     * the height being lbl_8057D6A0.field_0x48 (in Japan and PAL, 528 with 50 Hz selected); it
+     * first stores field_0x8 at the object's 0x64 and 2 or 1 at its 0x70 by arg5, and passes arg2
+     * through. Returns 0 when there is no object, otherwise 1 (behaviour from its body). */
     int fn_802BEEC8(int id, int arg2, float x, float y, bool arg5);
-    /* Draws text id like fn_802BEEC8 at the translation of node (a scaled position); returns 0
-     * when node is null or lbl_805EE11C, or when there is no object, otherwise 1 (behaviour
-     * inferred from the body; arg2 is passed through to fn_80049BC0). */
+    /* Draws text id like fn_802BEEC8 at the translation of node; returns 0 when node equals
+     * lbl_805EE11C (RCPtr's operator==) or when there is no object, otherwise 1 (behaviour from
+     * its body). Otherwise node must hold a node (its translation is read unchecked). */
     int fn_802BED7C(int id, int arg2, Chao::CSD::RCPtr<Chao::CSD::CNode> node, bool arg5);
     /* Returns fn_802BEF78() (AdvReal::AdvFolder's destructor calls it; behaviour from its body). */
     int fn_802BF184();
-    /* Stores a float constant at 0x8 among other work (AdvReal::AdvFolder's constructor calls it;
-     * no return value). */
+    /* Calls fn_802BEFB4, passes a weak pointer to the new message data to fn_801FB0BC on
+     * fn_80109D64's manager and sets field_0x8 to 0.04 (AdvReal::AdvFolder's constructor calls
+     * it; behaviour from its body). */
     void fn_802BF1BC();
 
     /* 0x0 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x0;
-    /* 0x8 */ u8 field_0x8[0xC - 0x8];
+    /* The scale that the draw functions store at 0x64 of the message data (0.04 from
+     * fn_802BF1BC; meaning unknown). */
+    /* 0x8 */ float field_0x8;
 };
 CHECK_SIZEOF(UnkObject_802BF214, 0xC);
 
