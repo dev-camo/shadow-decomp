@@ -12,6 +12,7 @@
 #include "layout_check.h"
 
 class CharInfo;
+class ColliDetectArgs;
 class FleetHolder;
 namespace SonicteamUSA {
 namespace System {
@@ -47,21 +48,30 @@ struct UnkFleetConfig_80522CC8 {
 };
 CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
 
-/* The cannon's shell (class name from the task name "EggCannonBullet" in the file's .rodata). Its
- * code is not reconstructed yet; the constructor stores the start position, the direction and
- * the target position (behaviour inferred). */
+/* The cannon's shell (class name from the task name "EggCannonBullet" in the file's .sdata). It
+ * flies from the barrel towards the target position (behaviour inferred). */
 class EggCannonBullet : public Task {
   public:
     EggCannonBullet(Task *parent, const Fn8040Vector3 &start, const Fn8040Vector3 &direction,
                     const Fn8040Vector3 &target);
+    virtual ~EggCannonBullet();
+    virtual void Update(float dt);
 
-    /* Members as the constructor initialises them (USA (GUPE8P) 0x800D05D8). */
-    /* 0x28 */ boost::shared_ptr<GadgetCharInfo> field_0x28;
-    /* 0x30 */ boost::shared_ptr<GadgetModelInfo> field_0x30;
-    /* 0x38 */ boost::shared_ptr<Target> field_0x38;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> field_0x40;
-    /* 0x48 */ u32 field_0x48;
-    /* 0x4C */ Fn8040Vector3 m_target;
+    /* Collision callback of the shell's model: marks it hit (state 2). */
+    void OnCollision(ColliDetectArgs &args);
+    /* Attack callback of the shell's collision: reports the hit as 3 and marks it hit. */
+    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Moves the model and the lock-on target to the character info's position and rotation. */
+    void UpdateModelMatrix();
+
+    static const char *s_name;
+
+    /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
+    /* 0x38 */ boost::shared_ptr<Target> m_target;
+    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_modelTarget;
+    /* 0x48 */ s32 m_state; /* 2 once the shell has hit something */
+    /* 0x4C */ Fn8040Vector3 m_targetPosition;
     /* 0x58 */ Fn8040Vector3 m_direction;
     /* 0x64 */ float field_0x64;
     /* 0x68 */ float field_0x68;

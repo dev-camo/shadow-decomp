@@ -1,4 +1,12 @@
 /* FleetHolder (class name from RTTI); original filename unknown. */
+/* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included for the RTTI data that
+ * their never-called stand-in functions emit (see TNumEdit.h). CharaColliBaseCharInfo.h comes
+ * first, in the order the names appear at the start of the unit's .rodata (USA (GUPE8P)
+ * 0x804B6744 SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo, then CharaColliBase, then
+ * the TNumEdit names at 0x804B67B4). Revisit when the original inline functions behind that data
+ * are found. */
+#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
@@ -275,6 +283,78 @@ void EggCannon::fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackPara
             m_fleet->fn_800CC330(m_index);
         }
         param.field_0x54 = 3;
+    }
+}
+
+const char *EggCannonBullet::s_name = "EggCannonBullet";
+
+void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+    param.field_0x54 = 3;
+    if (m_state != 2) {
+        m_state = 2;
+    }
+}
+
+void EggCannonBullet::OnCollision(ColliDetectArgs &args) {
+    if (m_state != 2) {
+        m_state = 2;
+    }
+}
+
+void EggCannonBullet::UpdateModelMatrix() {
+    if (m_model) {
+        Fn8040Matrix34 matrix(lbl_805E0720);
+        fn_8040B59C(&matrix, m_charInfo->m_position);
+        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
+        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        m_model->fn_801633DC(&matrix);
+        if (m_target) {
+            fn_800CCE38(m_target.get(), m_charInfo->m_position);
+        }
+    }
+}
+
+EggCannonBullet::EggCannonBullet(Task *parent, const Fn8040Vector3 &start,
+                                 const Fn8040Vector3 &direction, const Fn8040Vector3 &target)
+    : Task(parent), m_state(0), m_targetPosition(target), m_direction(direction), field_0x64(0.0f),
+      field_0x68(0.0f) {
+    m_name = s_name;
+    fn_8040CE74(&m_direction);
+    m_charInfo = fn_8015CD90(49, 4);
+    m_charInfo->m_position = start;
+    m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
+
+    m_model = fn_8015F800(1, "EGGFLEET.BIN");
+    m_model->fn_801629D8("CannonBullet", 0);
+    m_model->fn_80161F08("CannonBulletColli", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->m_collisionCallback =
+        ColliDetectCallback(boost::bind(&EggCannonBullet::OnCollision, this, _1));
+    {
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
+            m_model->fn_80161518("CannonBulletColli").lock();
+        if (probe) {
+            probe->UnkSlot20(0x100100, -1);
+        }
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
+            m_model->fn_80161334("CannonBulletColli").lock();
+        if (attack) {
+            attack->fn_80096B64(1,
+                                AttackCallback(boost::bind(&EggCannonBullet::OnAttack, this, _1)));
+        }
+    }
+
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
+    m_target->SetFlags(1);
+    UpdateModelMatrix();
+
+    m_modelTarget = fn_80166AF4();
+    {
+        UnkWeakHolder_800CC6C8 weakTarget;
+        weakTarget.ptr = m_modelTarget;
+        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_modelTarget->fn_80167448(-1);
+        m_modelTarget->fn_80167010(-1);
     }
 }
 
