@@ -3,6 +3,10 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/fn_80169BB0.h"
+#include "Game/UnkTarget_80166AF4.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/AngleConversion.h"
@@ -85,6 +89,34 @@ void EggFleet::fn_800CC130() {
     direction *= field_0x4->m_params.moveLength;
     UnkSegment_80020A20 line(position, position + direction);
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
+}
+
+void EggCannon::fn_800CE6BC() {
+    if (!m_fleet->field_0x38.Test(1)) {
+        if (m_fleet->field_0x1C) {
+            m_fleet->field_0x1C->fn_80167010(m_fleet->field_0x0->field_0x10[m_index]);
+        }
+        fn_8034DF48(8, -2);
+    }
+
+    UnkEffectParams_8015F0B8 baseEffect(m_baseInfo, 0);
+    baseEffect.field_0x44 = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "CN0402EGGCANONBASEBRK.DFF"));
+    baseEffect.field_0x40 = m_baseInfo->m_position.y;
+    baseEffect.field_0x34 = 1.0f;
+    baseEffect.field_0x4A = 0;
+    baseEffect.field_0x54 = 1;
+    fn_8015D93C(&baseEffect);
+
+    UnkEffectParams_8015F0B8 barrelEffect(m_barrelInfo, 0);
+    barrelEffect.field_0x44 = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(1, "CN0402EGGCANONBRLBRK.DFF"));
+    /* The barrel's effect also starts at the base's height. */
+    barrelEffect.field_0x40 = m_baseInfo->m_position.y;
+    barrelEffect.field_0x34 = 1.0f;
+    barrelEffect.field_0x4A = 0;
+    barrelEffect.field_0x54 = 1;
+    fn_8015D93C(&barrelEffect);
 }
 
 void fn_800CCE38(Target *object, const Fn8040Vector3 &position) {
