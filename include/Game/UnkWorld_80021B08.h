@@ -71,6 +71,15 @@ void fn_800C73F0(UnkWorld_80021B08 *world,
 void fn_800C74F8(UnkWorld_80021B08 *world,
                  SonicteamUSA::System::Collision::CollisionResultList *hits,
                  SonicteamUSA::System::Collision::CollisionResult *node);
+/* Sweeps the sphere along motion through the probes of the groups in group, skipping the probes
+ * that previous already holds, and adds a result for each probe it touches (behaviour inferred).
+ * With withHit set, each result also gets hit details and the list keeps them sorted. */
+SonicteamUSA::System::Collision::CollisionResultList *
+fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+            u32 group, bool withHit, SonicteamUSA::System::Collision::CollisionResultList *hits,
+            UnkProbePredicate predicate, void *context,
+            boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
+            SonicteamUSA::System::Collision::CollisionResultList *previous);
 /* Tests the sphere against every probe of the groups that group tests against (the world's
  * table) and returns hits, allocating the list on the first hit when it is null. Expired probes
  * are erased on the way and probes whose field_0x2A is clear are skipped. With withHit set each
