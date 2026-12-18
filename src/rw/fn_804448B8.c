@@ -8,6 +8,7 @@
 #include "rw/rpdmorph.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
+#include <stddef.h>
 
 /* the plugin's pipelines, by the index fn_80445CE0 takes; only the second is ever created */
 RxPipeline *lbl_805F1438[2];
@@ -66,6 +67,9 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
     RwInt32 numVertices;
     RpGeometry *geometry;
     RwUInt32 sizes[4];
+#ifndef SHADOW_MATCHING
+    RwInt32 previous = 0;
+#endif
     RwUInt32 size;
     RwInt32 index;
     RwResEntry *buffer;
@@ -147,8 +151,9 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
         }
 
         index = 0;
+        /* Use size_t for the address so alignment preserves the high bits on wider hosts. */
         instance->vertexDescriptors[index].data =
-            (void *)(((RwUInt32)instance->vertexDescriptors[index].data + sizeof(RwResEntry) + 6 +
+            (void *)(((size_t)instance->vertexDescriptors[index].data + sizeof(RwResEntry) + 6 +
                       31) &
                      ~31);
         index++;
@@ -156,23 +161,38 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
             if (targetFlags & rpGEOMETRYNORMALS) {
                 instance->vertexDescriptors[index].data =
                     (RwUInt8 *)instance->vertexDescriptors[index - 1].data + sizes[index - 1];
+#ifndef SHADOW_MATCHING
+                previous = index;
+#endif
             }
             index++;
         }
-        /* each stream follows the previous descriptor's; with normals that no target morphs, the
-         * prelit colors are placed from the base normals and the unset sizes[1], as the original
-         * does */
+        //! @bug The original uses the preceding descriptor even if its stream was skipped.
+        //! With unmorphed normals before colours or unmorphed colours before texture
+        //! coordinates, that reads an unset size and advances a base pointer outside this
+        //! buffer. Portable builds follow the last stream placed in the buffer instead.
         if (geometryFlags & rpGEOMETRYPRELIT) {
             if (targetFlags & rpGEOMETRYPRELIT) {
+#ifdef SHADOW_MATCHING
                 instance->vertexDescriptors[index].data =
                     (RwUInt8 *)instance->vertexDescriptors[index - 1].data + sizes[index - 1];
+#else
+                instance->vertexDescriptors[index].data =
+                    (RwUInt8 *)instance->vertexDescriptors[previous].data + sizes[previous];
+                previous = index;
+#endif
             }
             index++;
         }
         if ((geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) &&
             (targetFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2))) {
+#ifdef SHADOW_MATCHING
             instance->vertexDescriptors[index].data =
                 (RwUInt8 *)instance->vertexDescriptors[index - 1].data + sizes[index - 1];
+#else
+            instance->vertexDescriptors[index].data =
+                (RwUInt8 *)instance->vertexDescriptors[previous].data + sizes[previous];
+#endif
         }
         DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data) = buffer;
     } else {
@@ -236,7 +256,7 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
             RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
             RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
 
-            gqr6 = quantizeType[format->posType] | (format->posFrac << 8);
+            gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
             gqr6 |= gqr6 << 16;
             size = typeSize[format->posType];
         } else {
@@ -292,7 +312,7 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
 
             size = typeSize[format->normalType];
             padding = format->normalNbt ? size * 6 : 0;
-            gqr6 = quantizeType[format->normalType] | (normalScale[format->normalType] << 8);
+            gqr6 = (normalScale[format->normalType] << 8) | quantizeType[format->normalType];
             gqr6 |= gqr6 << 16;
         } else {
             size = 4;
@@ -346,12 +366,14 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
                 RwReal value = RWPLUGINOFFSET(RpDMorphAtomic, atomic, atomicOffset)->values[i];
 
                 if (value != 0.0f) {
-                    RwRGBA *delta = target->preLitLum;
-                    RwRGBA *dst = instance->vertexDescriptors[index].data;
+                    RwRGBA *delta;
+                    RwRGBA *dst;
                     RwUInt32 run;
                     RwUInt32 j;
 
                     weight = value;
+                    delta = target->preLitLum;
+                    dst = instance->vertexDescriptors[index].data;
                     if (first) {
                         for (run = 0; run < target->rle.numCodeElements; run++) {
                             if (target->rle.code[run] & 0x80) {
@@ -419,12 +441,14 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
                 RwReal value = RWPLUGINOFFSET(RpDMorphAtomic, atomic, atomicOffset)->values[i];
 
                 if (value != 0.0f) {
-                    RwTexCoords *delta = target->texCoords;
-                    RwTexCoords *dst = instance->vertexDescriptors[index].data;
+                    RwTexCoords *delta;
+                    RwTexCoords *dst;
                     RwUInt32 run;
                     RwUInt32 j;
 
                     weight = value;
+                    delta = target->texCoords;
+                    dst = instance->vertexDescriptors[index].data;
                     if (first) {
                         for (run = 0; run < target->rle.numCodeElements; run++) {
                             if (target->rle.code[run] & 0x80) {

@@ -297,6 +297,7 @@ cflags_guarded = (
 # portable builds. Portable motion control saves all ratios before overriding any of them.
 # The user data plugin clears absent pointers in portable builds.
 # The NBT builder sets the texture component size for the default float format.
+# The delta morph pipeline packs only morphed streams into the portable vertex buffer.
 # The line reader uses memmove for overlapping ranges in portable builds.
 # Byte reversal and half-float conversion use byte copies in portable builds.
 # Revisit if a common form reproduces the original bytes.
@@ -567,7 +568,6 @@ config.libs = [
         "cflags": cflags_game,
         "objects": (
             [
-                Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game),
                 # Matching workaround: -inline noauto; see the comment on rw/fn_80440410.c.
                 Object(NonMatching, "rw/fn_8044BAB4.c", cflags=[*cflags_game, "-inline noauto"]),
                 # NonMatching, USA raw differing words per function (branch displacements included;
@@ -1391,6 +1391,10 @@ config.libs = [
             # words differ in integer register allocation across the four vertex streams.
             Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
+            # 10 of 11 functions match. In fn_80444E7C, 134 of 686 words differ in
+            # register allocation, the order of the first load and move, and stack slots
+            # for the position and normal quantization tables. The table bytes match.
+            Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
             # 14 of 15 functions match. fn_804472AC keeps flags and maxInterpKeyFrameSize in
             # r26 and r27 instead of r27 and r31 around the free-list allocation: 7 words differ,
