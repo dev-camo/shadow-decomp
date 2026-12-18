@@ -116,3 +116,61 @@ boost::weak_ptr<CharInfo> fn_800C4568(UnkWorld_80021B08 *world,
     }
     return lbl_805EE698;
 }
+
+/* Not matching (98%): the original keeps the group in one register for the first loop and copies
+ * it to another for the second (USA (GUPE8P) 0x800C47F0), and loads it before the first index;
+ * ours uses one register throughout. */
+void fn_800C46DC(UnkWorld_80021B08 *world, CharaColliBase *probe) {
+    UnkWorldEntryIterator_800C4658 it;
+    UnkWorldEntryIterator_800C4658 next;
+
+    /* Drop probe and every expired probe from its own group. */
+    u32 group = probe->field_0x4;
+    for (it = world->field_0x0[group].Begin(); it != world->field_0x0[group].End(); it = next) {
+        next = it;
+        next++;
+        if ((*it).expired()) {
+            world->field_0x0[group].Erase(it);
+        } else if ((*it).lock().get() == probe) {
+            world->field_0x0[group].Erase(it);
+        }
+    }
+
+    /* Drop probe and every expired target from the hits of the probes in the groups that test
+     * against probe's group. */
+    for (int i = 0; i < world->field_0x4; i++) {
+        if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
+            continue;
+        }
+        UnkProbeIterator_80027374 hit;
+        UnkProbeIterator_80027374 nextHit;
+        for (it = world->field_0x0[i].Begin(); it != world->field_0x0[i].End(); it = next) {
+            next = it;
+            next++;
+            if ((*it).expired()) {
+                world->field_0x0[i].Erase(it);
+                continue;
+            }
+            CharaColliBase *other = (*it).lock().get();
+            if (other == 0) {
+                continue;
+            }
+            if (other != 0) {
+                CollisionResultList *hits = &other->hits;
+                for (hit = hits->fn_8001EE04(); hit != hits->fn_8001EDEC(); hit = nextHit) {
+                    nextHit = hit;
+                    fn_80027374(&nextHit, 0);
+                    if (fn_800587A0(&hit.node->target).expired()) {
+                        hits->fn_80026AAC(hit);
+                    } else if (fn_800587A0(&hit.node->target).lock().get() == probe) {
+                        hits->fn_80026AAC(hit);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void fn_800C78B0(UnkWorld_80021B08 *world, boost::shared_ptr<CharaColliBase> *probe) {
+    probe->reset();
+}

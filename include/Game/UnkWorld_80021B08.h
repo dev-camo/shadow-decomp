@@ -23,7 +23,7 @@ class UnkWorld_80021B08 {
     ~UnkWorld_80021B08();
 
     /* 0x00 */ UnkWorldEntry_800C7768 *field_0x0; /* field_0x4 entries (new[]) */
-    /* 0x04 */ u32 field_0x4;
+    /* 0x04 */ int field_0x4;                     /* compared signed (USA (GUPE8P) 0x800C4A0C) */
     /* A field_0x4 by field_0x4 table; fn_801DDDD4 fills it from the table in
      * Game/fn_801DDDD4.cpp. */
     /* 0x08 */ SonicteamUSA::System::BitTable field_0x8;
