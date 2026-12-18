@@ -174,6 +174,13 @@ class GadgetModelInfo {
      * 0x64 whose name equals name, or an empty pointer (behaviour inferred from its body). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
     fn_80161334(const char *name);
+    /* The probe of the entry of the list at 0x64 whose name equals name, or an empty pointer
+     * (behaviour inferred: EggCannonBullet's constructor calls it with the collision node's name
+     * and calls the probe's UnkSlot20 on the result, as Meteors does with fn_80161614's). */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_80161518(const char *name);
+    /* Removes the entry of the list at 0x64 whose name equals name; returns whether there was
+     * one (behaviour inferred from its body). */
+    bool fn_8016198C(const char *name);
     /* Calls CharaColliBase::UnkSlot17(vector, selector) on the probe of each node of the list at
      * 0x64 whose id equals arg0, as fn_801617D0 passes its arguments to SetSize (behaviour
      * inferred). */
