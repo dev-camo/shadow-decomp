@@ -60,9 +60,11 @@ fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, u32 grou
             SonicteamUSA::System::Collision::CollisionResultList *hits, UnkProbePredicate predicate,
             void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
-/* The segment form of fn_800C5478 that returns one result (behaviour inferred). */
+/* The segment form of fn_800C5478 that returns a new node for the nearest probe hit, or null
+ * (behaviour from its body; names inferred). Each hit shortens the segment to its point; the
+ * attack is dispatched against the nearest probe only. */
 SonicteamUSA::System::Collision::CollisionResult *
-fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, int group, int arg3,
+fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 group, bool withHit,
             UnkProbePredicate predicate, void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 /* The point of a hit node: its hit's point, else its range's position, else the zero vector; also

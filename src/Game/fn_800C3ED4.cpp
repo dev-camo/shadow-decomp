@@ -309,6 +309,78 @@ CollisionResultList *fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021
     return hits;
 }
 
+/* Not matching (99.8%): the original gives nearestRange r26 and the group index r27; ours swaps
+ * the two (USA (GUPE8P) 0x800C596C and 0x800C5980). */
+CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
+                             u32 group, bool withHit, UnkProbePredicate predicate, void *context,
+                             boost::weak_ptr<CharaColliAttack> attack) {
+    CollisionResult *result = 0;
+    boost::shared_ptr<CharaColliBase> nearest;
+    Range::RangeBase *nearestRange = 0;
+    UnkProbeHitPart_8001E9E8 nearestInfo;
+    /* Each hit shortens the segment to its point, so that later tests find only nearer hits. */
+    UnkSegment_80020A20 ray(*segment);
+
+    for (int i = 0; i < world->field_0x4; i++) {
+        if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
+            continue;
+        }
+        UnkWorldEntryIterator_800C4658 it;
+        UnkWorldEntryIterator_800C4658 next;
+        for (it = world->field_0x0[i].Begin(); it != world->field_0x0[i].End();) {
+            boost::weak_ptr<CharaColliBase> target(*it);
+            if (target.expired()) {
+                next = it;
+                next++;
+                world->field_0x0[i].Erase(it);
+                it = next;
+                continue;
+            }
+            CharaColliBase *probe = target.lock().get();
+            it++;
+            if (!probe->field_0x2A) {
+                continue;
+            }
+            if (withHit) {
+                UnkProbeHitPart_8001E9E8 info;
+                Range::RangeBase *range = probe->UnkSlot22(&ray, &info, predicate, context);
+                if (range != 0) {
+                    nearestRange = range;
+                    nearest = target.lock();
+                    nearestInfo = info;
+                    ray.end = info.field_0x0;
+                    /* A hit at the start: nothing nearer can follow in this group. */
+                    if (ray.start == ray.end) {
+                        break;
+                    }
+                }
+            } else {
+                Range::RangeBase *range = probe->UnkSlot22(&ray, 0, 0, 0);
+                if (range != 0) {
+                    nearestRange = range;
+                    nearest = target.lock();
+                }
+            }
+        }
+    }
+
+    if (nearestRange != 0) {
+        if (withHit) {
+            UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(nearestRange, nearestInfo);
+            result = new CollisionResult(nearest, nearestRange, hit, 0);
+        } else {
+            result = new CollisionResult(nearest, nearestRange, 0, 0);
+        }
+        if (!attack.expired()) {
+            CharaColliAttack *attacker = attack.lock().get();
+            if (attacker != 0) {
+                fn_800C6220(world, attack, nearest.get(), result, 0);
+            }
+        }
+    }
+    return result;
+}
+
 bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
                  const boost::weak_ptr<CharaColliBase> &probe, UnkProbeHitPart_8001E9E8 *info) {
     CharaColliBase *object;
