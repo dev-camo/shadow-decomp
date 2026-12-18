@@ -48,7 +48,8 @@ const Unk801A35ACEntry lbl_804C9CE8[2][2] = {
     {{5, -1}, {6, 2000}},
 };
 
-UnkGunBeetleGun_80194C84 *fn_80194C84(const boost::weak_ptr<CharInfo> &owner, int weaponType) {
+static UnkGunBeetleGun_80194C84 *fn_80194C84(const boost::weak_ptr<CharInfo> &owner,
+                                             int weaponType) {
     return new UnkGunBeetleGun_80194C84(owner, weaponType);
 }
 
@@ -106,9 +107,6 @@ void UnkGunBeetleGun_80194C84::fn_80194A08(float dt) {
     }
 }
 
-UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
-    : bodyType(0), weaponType(0), sparkDischarge(2.0f), sparkWait(2.0f) {}
-
 GunBeetleBase::GunBeetleBase() : FlyerCommonBase(1), m_gun(NULL) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5470);
@@ -156,8 +154,8 @@ void GunBeetleBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_gun != NULL) {
         if (GunBeetleGunWeaponIds[m_setData.weaponType] != 0) {
-            Fn8040Vector3 offset(0.0f, 0.0f, 5.0f);
-            Fn8040Vector3 direction(fn_8040D0AC(offset, fn_8017C684(this)->y));
+            Fn8040Vector3 direction =
+                fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
             if (m_gun->m_weapon != NULL) {
                 m_gun->m_weapon->fn_801AA8A0(direction);
             }

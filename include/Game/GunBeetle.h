@@ -12,7 +12,8 @@
 /* GunBeetleBase's placement parameters (placeholder type name): the shared flyer layout and the
  * four entries after PathMirror in the gadget's parameter table. */
 struct UnkGunBeetleSetData_801949C0 : public UnkFlyerSetData_801907A8 {
-    UnkGunBeetleSetData_801949C0();
+    UnkGunBeetleSetData_801949C0()
+        : bodyType(0), weaponType(0), sparkDischarge(2.0f), sparkWait(2.0f) {}
 
     /* 0x38 */ int bodyType;
     /* 0x3C */ int weaponType;
@@ -62,9 +63,6 @@ struct UnkGunBeetleGun_80194C84 {
     /* 0x18 */ float field_0x18; // set to sparkDischarge for weapon type 2
 };
 CHECK_SIZEOF(UnkGunBeetleGun_80194C84, 0x1C);
-
-/* Creates the gun for a WeaponType. */
-UnkGunBeetleGun_80194C84 *fn_80194C84(const boost::weak_ptr<CharInfo> &owner, int weaponType);
 
 /* Original RTTI name; EnemyTemplate<GunBeetleBase, GunBeetleAI> combines it with GunBeetleAI, whose
  * constructor casts the enemy's display component to it. Only the destructor and the members that
