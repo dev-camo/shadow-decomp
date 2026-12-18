@@ -8,16 +8,20 @@
 namespace AdvReal {
 namespace SelectMode {
 
-/* AdvReal::SelectMode::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA 0x80557AC4):
- * 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only the
- * constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared here. */
+/* AdvReal::SelectMode::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA
+ * 0x80557AC4): 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only
+ * the constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared
+ * here. */
 class Phase : public AdvBase {
   public:
     class phaseImpl;
 
     /* Allocates the 0x34-byte phaseImpl (constructor USA 0x802C42DC). */
     Phase();
-    ~Phase();
+    virtual ~Phase();
+    /* Forward to the phaseImpl (USA (GUPE8P) 0x802C7B14 and 0x802C46E0). */
+    virtual bool UnkSlot1();
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */
