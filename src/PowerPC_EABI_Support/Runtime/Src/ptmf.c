@@ -44,3 +44,23 @@ call_function:
     bctr
 }
 // clang-format on
+
+// clang-format off
+asm void __ptmf_scall4(...) {
+    nofralloc
+
+    lwz r0, 0(r12)
+    lwz r11, 4(r12)
+    lwz r12, 8(r12)
+    add r4, r4, r0
+    cmpwi r11, 0
+    blt call_function
+
+    lwzx r12, r4, r12
+    lwzx r12, r12, r11
+
+call_function:
+    mtctr r12
+    bctr
+}
+// clang-format on
