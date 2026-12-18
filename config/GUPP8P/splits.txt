@@ -6810,7 +6810,7 @@ PowerPC_EABI_Support/Runtime/Src/NMWException.cp:
 	.sdata      start:0x805EED38 end:0x805EED40
 
 PowerPC_EABI_Support/Runtime/Src/ptmf.c:
-	.text       start:0x803A1A7C end:0x803A1AD4
+	.text       start:0x803A1A7C end:0x803A1AFC
 	.rodata     start:0x80514CB8 end:0x80514CC8
 
 PowerPC_EABI_Support/Runtime/Src/runtime.c:
