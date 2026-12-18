@@ -199,6 +199,21 @@ struct CollisionResult {
     /* The node for a query result (0x8001FBD8). */
     CollisionResult(SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
                     int arg2);
+    /* The node for a probe that the collision world's tests hit (out-of-line copy at USA (GUPE8P)
+     * 0x800C53F0): it keeps a non-owning pointer to the probe while the probe still exists. */
+    CollisionResult(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe,
+                    SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
+                    int arg3)
+        : target(probe) {
+        field_0x8 = arg3;
+        field_0xC = range;
+        this->hit = hit;
+        if (!probe.expired()) {
+            field_0x10 = probe.lock().get();
+        } else {
+            field_0x10 = 0;
+        }
+    }
     /* Releases the owned range and hit under the conditions below, then resets the weak
      * pointer (0x800265A4). */
     ~CollisionResult();

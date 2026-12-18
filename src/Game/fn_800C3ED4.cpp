@@ -28,6 +28,7 @@ using SonicteamUSA::System::CharaColli::CharaColliGeneralBone;
 using SonicteamUSA::System::CharaColli::CharaColliGeneralCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
+namespace Range = SonicteamUSA::System::Range;
 
 bool fn_800C3ED4(UnkWorld_80021B08 *world, CollisionResult *node) {
     boost::weak_ptr<CharaColliBase> target = fn_800587A0(&node->target);
@@ -244,6 +245,68 @@ boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *co
         fn_800C4B8C(world, probe);
         return probe;
     }
+}
+
+CollisionResultList *fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
+                                 u32 group, bool withHit, CollisionResultList *hits,
+                                 UnkProbePredicate predicate, void *context,
+                                 boost::weak_ptr<CharaColliAttack> attack) {
+    for (int i = 0; i < world->field_0x4; i++) {
+        if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
+            continue;
+        }
+        UnkWorldEntryIterator_800C4658 it;
+        UnkWorldEntryIterator_800C4658 next;
+        for (it = world->field_0x0[i].Begin(); it != world->field_0x0[i].End();) {
+            boost::weak_ptr<CharaColliBase> target(*it);
+            if (target.expired()) {
+                next = it;
+                next++;
+                world->field_0x0[i].Erase(it);
+                it = next;
+                continue;
+            }
+            CharaColliBase *probe = target.lock().get();
+            it++;
+            if (!probe->field_0x2A) {
+                continue;
+            }
+            if (withHit) {
+                UnkProbeHitPart_8001E9E8 info;
+                Range::RangeBase *range = probe->UnkSlot24(sphere, &info, predicate, context);
+                if (range != 0) {
+                    UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, info);
+                    CollisionResult *node = new CollisionResult(target, range, hit, 0);
+                    if (hits == 0) {
+                        hits = new CollisionResultList();
+                    }
+                    if (!attack.expired()) {
+                        CharaColliAttack *attacker = attack.lock().get();
+                        if (attacker != 0) {
+                            fn_800C6220(world, attack, probe, node, 0);
+                        }
+                    }
+                    hits->fn_80026D8C(node);
+                }
+            } else {
+                Range::RangeBase *range = probe->UnkSlot24(sphere, 0, 0, 0);
+                if (range != 0) {
+                    CollisionResult *node = new CollisionResult(target, range, 0, 0);
+                    if (hits == 0) {
+                        hits = new CollisionResultList();
+                    }
+                    if (!attack.expired()) {
+                        CharaColliAttack *attacker = attack.lock().get();
+                        if (attacker != 0) {
+                            fn_800C6220(world, attack, probe, node, 0);
+                        }
+                    }
+                    hits->fn_80026BB4(node);
+                }
+            }
+        }
+    }
+    return hits;
 }
 
 bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
