@@ -531,18 +531,6 @@ config.libs = [
         "mw_version": config.linker_version,
         "cflags": cflags_runtime,
         "objects": [
-            Object(
-                NonMatching,
-                "Runtime.PPCEABI.H/register_fragment.c",
-                # The target unit owns an EABI extab/extabindex record.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(Matching, "Runtime.PPCEABI.H/bad_exception.c"),
-            Object(
-                Matching,
-                "Runtime.PPCEABI.H/bad_exception_dtor.c",
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
             Object(Matching, "Runtime.PPCEABI.H/GCN_Mem_Alloc.c"),
             Object(Matching, "Runtime.PPCEABI.H/calloc.c"),
             Object(NonMatching, "Runtime.PPCEABI.H/allocator_core.c"),
@@ -4583,6 +4571,13 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "PowerPC_EABI_Support/Runtime/Src/runtime.c"),
+            Object(
+                NonMatching,
+                "PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp",
+                # The unit's strings are not pooled (each is its own aligned object).
+                cflags=[*cflags_eabi, "-str reuse,nopool,readonly"],
+                extra_cflags=["-Cpp_exceptions on", "-RTTI on"],
+            ),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c"),
             Object(
                 Matching,
