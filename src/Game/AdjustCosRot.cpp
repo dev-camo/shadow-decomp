@@ -2,7 +2,6 @@
  * 0x80358BC8-0x80359118. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/AdjustCosRot.h"
-#include "Game/AdjustLinerLocal.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
@@ -104,6 +103,9 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     }
 }
 
+/* fn_8000ADD0 passes the accumulated field_0x98 as arg0 and the first float of m_params as arg1,
+ * and calls this only while field_0xA4 is 1. fn_8000AF74 sets field_0xA4 to 2 when that float is
+ * less than or equal to 0.0f, so arg1 is positive here and the division is not by zero. */
 float AdjustCosRot::UnkSlot3(float arg0, float arg1) {
     float cosine = std::cos(lbl_805FAD38 * (arg0 / arg1));
     return 1.0f - 0.5f * (1.0f + cosine);
