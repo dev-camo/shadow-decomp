@@ -3,6 +3,7 @@
 
 #include "Game/GadgetCharInfo.h"
 #include "Game/SetAdapterState.h"
+#include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -25,24 +26,47 @@ class UnkGadgetOwner_800C9CD0;
 class UnkTarget_80166AF4;
 class Target;
 class GiMissionTarget;
-/* One of the two fleet configurations (lbl_80522CC8, one per FleetHolder kind, 0x34 bytes each;
- * the original data holds zeros). Only the two per-cannon tables are recovered. */
+/* One of the two fleet configurations (lbl_80522CC8, one per FleetHolder kind, 0x34 bytes each).
+ * The static initialiser copies them from s_battleFleetConfig and s_motherShipConfig. */
 struct UnkFleetConfig_80522CC8 {
-    /* 0x00 */ float m_health;    /* starting health of the fleet (name inferred) */
+    /* 0x00 */ const float *m_health; /* starting health of the fleet (name inferred) */
     /* 0x04 */ float field_0x4;   /* subtracted from z for the lock-on target and sound position */
     /* 0x08 */ u32 m_cannonCount; /* name inferred */
     /* 0x0C */ const int *m_baseFrames; /* frame id of each cannon in the fleet's model */
     /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to UnkTarget_80166AF4 */
-    /* 0x14 */ u32 field_0x14[(0x1C - 0x14) / 4];
+    /* 0x14 */ u8 field_0x14;           /* 1 for the battle fleet, 0 for the mother ship */
+    /* 0x18 */ int field_0x18;          /* 5 for the battle fleet, -2 for the mother ship */
     /* 0x1C */ int m_score; /* passed to fn_8020642C when the fleet is destroyed (name inferred) */
-    /* 0x20 */ u16 m_soundId; /* the fleet's sound, started when it activates (name inferred) */
-    /* 0x22 */ u8 field_0x22[0x24 - 0x22];
+    /* 0x20 */ u16 m_soundId;     /* the fleet's sound, started when it activates (name inferred) */
+    /* 0x22 */ u16 m_fireSoundId; /* played when a cannon fires (name inferred) */
     /* 0x24 */ u16 m_destroySoundId; /* played when the fleet is destroyed (name inferred) */
-    /* 0x26 */ u8 field_0x26[0x28 - 0x26];
     /* 0x28 */ const Fn8040Vector3 *field_0x28; /* mission target offset in the model's space */
-    /* 0x2C */ u32 field_0x2C[(0x34 - 0x2C) / 4];
+    /* 0x2C */ float field_0x2C;                /* 1000 plus the size of field_0x28's z */
+    /* 0x30 */ u32 field_0x30;
 };
 CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
+
+/* The cannon's shell (class name from the task name "EggCannonBullet" in the file's .rodata). Its
+ * code is not reconstructed yet; the constructor stores the start position, the direction and
+ * the target position (behaviour inferred). */
+class EggCannonBullet : public Task {
+  public:
+    EggCannonBullet(Task *parent, const Fn8040Vector3 &start, const Fn8040Vector3 &direction,
+                    const Fn8040Vector3 &target);
+
+    /* Members as the constructor initialises them (USA (GUPE8P) 0x800D05D8). */
+    /* 0x28 */ boost::shared_ptr<GadgetCharInfo> field_0x28;
+    /* 0x30 */ boost::shared_ptr<GadgetModelInfo> field_0x30;
+    /* 0x38 */ boost::shared_ptr<Target> field_0x38;
+    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> field_0x40;
+    /* 0x48 */ u32 field_0x48;
+    /* 0x4C */ Fn8040Vector3 m_target;
+    /* 0x58 */ Fn8040Vector3 m_direction;
+    /* 0x64 */ float field_0x64;
+    /* 0x68 */ float field_0x68;
+    /* 0x6C */ u32 field_0x6C;
+};
+CHECK_SIZEOF(EggCannonBullet, 0x70);
 
 /* Class name from RTTI (derived from SetAdapterState): what the owner keeps of the fleet between
  * placements. EggFleet's constructor creates it when the owner has none (0x28 bytes). Member names
@@ -154,7 +178,9 @@ class EggCannon {
     void fn_800CE900(boost::shared_ptr<CharInfo> player, float dt);
     /* Updates both matrices and both models (behaviour inferred). */
     void fn_800CEC68();
-    /* The cannon's update (behaviour not yet recovered). */
+    /* The cannon's update (behaviour inferred): aims the base and the barrel at the nearest
+     * player, updates the models, shows the fleet's hit flash, and fires a shell when flag 0 is
+     * set (the fleet sets it on the cannon it picks). */
     void fn_800CECCC(float dt);
 
     /* 0x00 */ u32 m_index;

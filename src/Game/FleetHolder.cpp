@@ -24,6 +24,68 @@
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/fn_8000A950_near_zero.h"
+#include "Game/UnkStartupFloat_800E2570.h"
+
+/* The fleet configurations, one per FleetHolder kind (0: BATTLE, 1: MOTHER), and the tuning values
+ * they and the cannons use (names inferred from their use).
+ * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of the floats
+ * that the static initialiser (USA (GUPE8P) 0x800D202C) stores into .sbss. */
+static const float s_battleFleetHealth = 80.0f;
+static const float s_motherShipHealth = 120.0f;
+static UnkStartupFloat_800E2570 s_battleFleetHeight(500.0f);
+static UnkStartupFloat_800E2570 s_motherShipHeight(1250.0f);
+static Fn8040Vector3 s_battleFleetTargetOffset(0.0f, 200.0f, -600.0f);
+static Fn8040Vector3 s_motherShipTargetOffset(0.0f, -200.0f, -1400.0f);
+static UnkStartupFloat_800E2570 s_battleFleetDistance(1000.0f +
+                                                      fn_8000A980(s_battleFleetTargetOffset.z));
+static UnkStartupFloat_800E2570 s_motherShipDistance(1000.0f +
+                                                     fn_8000A980(s_motherShipTargetOffset.z));
+static UnkStartupFloat_800E2570 s_muzzleDistance(100.0f);
+static UnkStartupFloat_800E2570 lbl_805EE720(15.0f);
+static UnkStartupFloat_800E2570 lbl_805EE724(250.0f);
+static UnkStartupFloat_800E2570 lbl_805EE728(10.0f);
+static UnkStartupFloat_800E2570 lbl_805EE72C(10000.0f);
+
+static const int s_battleFleetBaseFrames[] = {0xFDF5C, 0xFDF5D, 0xFDF5E};
+static const int s_battleFleetCannonIds[] = {1, 2, 3};
+static const int s_motherShipBaseFrames[] = {0xFDF62, 0xFDF63, 0xFDF64, 0xFDF65,
+                                             0xFDF66, 0xFDF67, 0xFDF68, 0xFDF69};
+static const int s_motherShipCannonIds[] = {1, 2, 3, 4, 5, 6, 7, 8};
+
+static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
+    &s_battleFleetHealth,
+    s_battleFleetHeight.value,
+    3,
+    s_battleFleetBaseFrames,
+    s_battleFleetCannonIds,
+    1,
+    5,
+    0x43,
+    0x7346,
+    0x7347,
+    0x7348,
+    &s_battleFleetTargetOffset,
+    s_battleFleetDistance.value,
+    0,
+};
+static UnkFleetConfig_80522CC8 s_motherShipConfig = {
+    &s_motherShipHealth,
+    s_motherShipHeight.value,
+    8,
+    s_motherShipBaseFrames,
+    s_motherShipCannonIds,
+    0,
+    -2,
+    0x44,
+    0x7346,
+    0x7347,
+    0x7348,
+    &s_motherShipTargetOffset,
+    s_motherShipDistance.value,
+    0,
+};
+UnkFleetConfig_80522CC8 lbl_80522CC8[] = {s_battleFleetConfig, s_motherShipConfig};
 
 const char *FleetHolder::s_name = "FleetHolder";
 
@@ -127,6 +189,48 @@ void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
     Fn8040Vector3 side(fn_8040CFB8(up, direction));
     m_pitch = fn_8040F8FC(&up, &direction);
     m_pitch = fn_80070460(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
+}
+
+void EggCannon::fn_800CECCC(float dt) {
+    boost::shared_ptr<CharInfo> player = fn_800A8A7C(fn_80074194(), &m_baseInfo->m_position).lock();
+
+    fn_800CEBE8();
+    if (player) {
+        fn_800CEB20(player, dt);
+    }
+    fn_800CEA8C();
+    fn_800CE9E8();
+    if (player) {
+        fn_800CE900(player, dt);
+    }
+    fn_800CE858();
+    m_baseModel->fn_80162FB0(dt);
+    m_barrelModel->fn_80162FB0(dt);
+
+    if (m_fleet->field_0x38.Test(3)) {
+        if (lbl_8057D6A0.field_0x88.field_0x8 & 2) {
+            m_baseModel->fn_80162790();
+            m_barrelModel->fn_80162790();
+        } else {
+            m_baseModel->fn_8016271C();
+            m_barrelModel->fn_8016271C();
+        }
+    } else if (m_fleet->field_0x38.Test(4)) {
+        m_baseModel->fn_8016271C();
+        m_barrelModel->fn_8016271C();
+    }
+
+    if (field_0x8.Test(0)) {
+        Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+        direction = m_barrelMatrix * direction;
+        direction = direction - m_barrelInfo->m_position;
+        fn_8040CE74(&direction);
+        Fn8040Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance.value);
+        new EggCannonBullet(fn_801EB304(fn_8001C4F8(), 11), start, direction, player->m_position);
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
+                    m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position, 0, 1);
+        field_0x8.Reset(0);
+    }
 }
 
 void EggCannon::fn_800CEC68() {
