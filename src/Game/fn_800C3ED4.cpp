@@ -4,12 +4,14 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliGeneralBone.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkWorldEntry_800C7768.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliGeneralBone;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -38,10 +40,8 @@ UnkWorld_80021B08::UnkWorld_80021B08() : field_0x4(1), field_0x8(1, 1, true) {
     field_0x0->Clear();
 }
 
-/* Not matching: the original sets up the weak pointer's address (addi r3) before it loads the
- * probe's pointer (USA (GUPE8P) 0x800C4BA0); ours does it after. */
 void fn_800C4B8C(UnkWorld_80021B08 *world,
-                 const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe) {
+                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe) {
     SonicteamUSA::System::CharaColli::CharaColliBase *object = probe.get();
     world->field_0x0[object->field_0x4].PushFront(probe);
 }
@@ -173,4 +173,15 @@ void fn_800C46DC(UnkWorld_80021B08 *world, CharaColliBase *probe) {
 
 void fn_800C78B0(UnkWorld_80021B08 *world, boost::shared_ptr<CharaColliBase> *probe) {
     probe->reset();
+}
+
+boost::shared_ptr<CharaColliBase> fn_800C7F7C(UnkWorld_80021B08 *world,
+                                              const boost::weak_ptr<CharInfo> &owner,
+                                              const void *collision, _stMtnPlayWork *motion,
+                                              int arg4, s16 arg5) {
+    boost::shared_ptr<CharaColliBase> probe(new CharaColliGeneralBone(
+        owner, static_cast<const UnkRangeDesc_80037668 *>(collision), motion, arg4, arg5));
+    probe->UnkSlot19(probe);
+    fn_800C4B8C(world, probe);
+    return probe;
 }
