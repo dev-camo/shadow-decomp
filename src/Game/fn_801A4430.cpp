@@ -104,7 +104,7 @@ void Unk801A4430::fn_801A469C(Fn8040Vector3 *vector) {
     fn_80415DBC(m_control, vector);
 }
 
-void Unk801A4430::fn_801A4640(const Fn8040Vector3 &position, const Fn8040Vector3 &rotation) {
+void Unk801A4430::fn_801A4640(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
     Fn8040Matrix34 matrix = fn_801A4430(rotation);
     fn_8040FA20(&matrix, position);
     fn_801A4604(matrix);
@@ -120,7 +120,7 @@ void Unk801A4430::fn_801A45E0(const Fn8040Vector3 *offset) {
     fn_80415BDC(m_control, offset);
 }
 
-void Unk801A4430::fn_801A4584(const Fn8040Vector3 &rotation) {
+void Unk801A4430::fn_801A4584(const UnkRotation3 &rotation) {
     Fn8040Matrix34 matrix = fn_801A4430(rotation);
     Fn8040Matrix34 converted;
     fn_800163F4(&converted, &matrix);
@@ -140,7 +140,7 @@ unsigned short Unk801A4430::fn_801A4494() {
     return static_cast<unsigned short>(fn_80415CDC(m_control, 0) - m_firstMotionId + 1);
 }
 
-Fn8040Matrix34 Unk801A4430::fn_801A4430(const Fn8040Vector3 &rotation) {
+Fn8040Matrix34 Unk801A4430::fn_801A4430(const UnkRotation3 &rotation) {
     Fn8040Matrix34 matrix;
     fn_8040B6F8(&matrix);
     fn_8040B848(&matrix, rotation.y);

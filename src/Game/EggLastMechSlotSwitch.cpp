@@ -14,7 +14,7 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80038E84.h"

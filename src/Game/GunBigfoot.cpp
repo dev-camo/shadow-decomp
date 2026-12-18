@@ -13,7 +13,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"

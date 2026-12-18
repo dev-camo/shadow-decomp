@@ -9,21 +9,18 @@
 class Unk801A35AC;
 class Unk801A4430;
 struct Unk801A35ACDescriptor;
-/* Opaque model wrapper and its field0 pointee; original names not recovered.
- * These declarations imply no layout and must be unified with later recovery. The wrapper's
- * 8-byte view and its members that the EggLastMech boss calls are in Game/Unk802CD448.h. */
-class Unk802CD448;
-struct Unk802CD448Data;
+/* The model wrapper (class name from RTTI); see Game/EnemyRender.h. */
+class EnemyRender;
 
 /* Creates a model wrapper from two resource entries and a parts descriptor (behaviour inferred from
  * BkWingSmallBase's use; the descriptor is passed on to Unk801A35AC::fn_801A3CE4). */
-extern "C" boost::shared_ptr<Unk802CD448> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
+extern "C" boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
                                                       unsigned int resourceId,
                                                       unsigned int resourceValue);
 /* Creates a model wrapper from one resource key and a parts descriptor (behaviour from its body:
  * it constructs the wrapper and, when that worked, passes key and parts on to fn_802CD848, which
  * adds 0 and calls fn_802CDF28). */
-extern "C" boost::shared_ptr<Unk802CD448> fn_802CD8E4(int key, const Unk801A35ACDescriptor &parts);
+extern "C" boost::shared_ptr<EnemyRender> fn_802CD8E4(int key, const Unk801A35ACDescriptor &parts);
 
 /* Argument of slot 0x44 (placeholder name); its implementations switch on the word at 0x0. */
 struct UnkEnemyDispEvent_8019B40C {
@@ -53,8 +50,8 @@ class EnemyDispFunc {
     }
     // 0x20 and 0x50 are defined in the class: the DOL keeps the BkWingLargeAI file's copies
     // (0x80181038 and 0x801812C8, USA), each after its first caller there.
-    virtual boost::shared_ptr<Unk802CD448> fn_80181038() {
-        return boost::shared_ptr<Unk802CD448>();
+    virtual boost::shared_ptr<EnemyRender> fn_80181038() {
+        return boost::shared_ptr<EnemyRender>();
     }
     virtual Fn8040Matrix34 *fn_8019448C(unsigned int); // 0x24
     virtual Fn8040Vector3 fn_8019B3BC();               // 0x28

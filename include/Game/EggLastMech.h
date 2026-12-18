@@ -19,7 +19,7 @@
 class CharCommand;
 class Target;
 class Unk801A4430;
-class Unk802CD448;
+class EnemyRender;
 class UnkGadgetOwner_800C9CD0;
 struct RpClump;
 struct Unk801A35ACParameters;
@@ -175,7 +175,7 @@ class SlotSwitch {
     /* 0x10 */ int field_0x10;
     /* The time left to settle in state 3 (0.2 seconds at first). */
     /* 0x14 */ float field_0x14;
-    /* 0x18 */ boost::shared_ptr<Unk802CD448> field_0x18;
+    /* 0x18 */ boost::shared_ptr<EnemyRender> field_0x18;
     /* 0x20 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x20;
     /* 0x28 */ boost::shared_ptr<Target> field_0x28;
     /* 0x30 */ boost::weak_ptr<Effect::System::EffectElement> field_0x30;
@@ -571,7 +571,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
 
     /* 0xC4 */ UnkBitFlags_80014E04 field_0xC4;
     /* The model wrapper that fn_802CDB08 builds (name inferred). */
-    /* 0xC8 */ boost::shared_ptr<Unk802CD448> m_model;
+    /* 0xC8 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* Created by fn_801E7128 with 0x800 and flag 1 (names inferred, as in the gadgets). */
     /* 0xD8 */ boost::shared_ptr<Target> m_target;

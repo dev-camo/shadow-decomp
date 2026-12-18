@@ -1,5 +1,5 @@
-#ifndef GAME_UNK802CD448_H
-#define GAME_UNK802CD448_H
+#ifndef GAME_ENEMYRENDER_H
+#define GAME_ENEMYRENDER_H
 
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/fn_8040_vector_types.h"
@@ -10,27 +10,27 @@
 class Unk801A35AC;
 class Unk801A4430;
 struct _stMtnPlayWork;
-struct Unk802CD448Data;
+struct Unk801A35ACDescriptor;
 
-/* The model wrapper that fn_802CDB08 creates (see EnemyDispFunc.h; placeholder name). The factory
- * allocates 8 bytes for it (USA (GUPE8P) 0x802CDB2C). Its constructor (0x802CDC64) allocates a
- * 0x3C-byte object, which starts with an Unk801A35AC and has an Unk801A4430 at 0x8, and makes the
- * wrapper's only member a shared pointer that owns it (0x802CDCC8); its destructor (0x802CDBC8)
- * destroys that shared pointer (0x802CDC14, which destroys the shared count at 0x4). Both belong
- * to the wrapper's own file, which is not recovered, and so does any copying: the constructors,
- * the assignment and the destructor are declared private and are not defined, so no other file
- * can construct, copy or destroy a wrapper. Owners hold it through the boost::shared_ptr that the
- * factory returns.
+/* The model of an enemy (class name EnemyRender from RTTI; Game/EnemyRender.cpp). The factories
+ * fn_802CD8E4 and fn_802CDB08 (see EnemyDispFunc.h) allocate the 8-byte wrapper and own it
+ * through a boost::shared_ptr, whose deleter needs the public destructor; copying is private and
+ * not defined. The constructor allocates the 0x3C-byte EnemyRender::Impl (the model at 0x0, the
+ * motion at 0x8) and makes the wrapper's only member a shared pointer that owns it.
  *
- * The member functions declared are the ones the EggLastMech boss and the BkWingLargeAI states
- * call (placeholder names). The descriptions are inferred from the boss's use unless they cite the
- * function's body; the reference spellings are inferred. */
-class Unk802CD448 {
+ * Member names are placeholders. Descriptions cite the function's body or, where they say so,
+ * the callers' use; the reference spellings are inferred. */
+class EnemyRender {
+  public:
+    /* The 0x3C-byte implementation (class name from RTTI). */
+    class Impl;
+
+    EnemyRender();
+    ~EnemyRender();
+
   private:
-    Unk802CD448();
-    Unk802CD448(const Unk802CD448 &);
-    Unk802CD448 &operator=(const Unk802CD448 &);
-    ~Unk802CD448();
+    EnemyRender(const EnemyRender &);
+    EnemyRender &operator=(const EnemyRender &);
 
   public:
     /* Stores value as the float at 0x38 of the object that field_0x0 points to (behaviour from its
@@ -76,11 +76,28 @@ class Unk802CD448 {
     void fn_802CD7E8();
     /* The model update, with the update time. */
     void fn_802CD824(float dt);
+    /* Sets up the model's parts (see fn_802CD8E4). */
+    void fn_802CD848(int key, const Unk801A35ACDescriptor &parts);
+    /* Sets up the motion from resourceId and firstMotionId when resourceId is not 0, then the
+     * model's parts with the motion's control (behaviour from its body). */
+    void fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int resourceId,
+                     unsigned int firstMotionId);
+    /* See Impl::fn_802CDE7C. */
+    void fn_802CD668(const Fn8040Vector3 *target);
+    void fn_802CD6B8(const UnkRotation3 &rotation);
+    /* Draws the model with field_0x34 at transform. */
+    void fn_802CD7A4(const Fn8040Matrix34 *transform);
+    /* The motion's rotation (counterpart of fn_802CD450). */
+    Fn8040Vector3 fn_802CD4AC();
 
-    /* The object the constructor allocates (the pointee's layout is not recovered; fn_802CD448
-     * returns this pointer's get()). */
-    /* 0x00 */ boost::shared_ptr<Unk802CD448Data> field_0x0;
+  private:
+    /* Returns the implementation (an out-of-line member, USA 0x802CD448). */
+    Impl *fn_802CD448();
+
+  public:
+    /* The implementation the constructor allocates (fn_802CD448 returns its get()). */
+    /* 0x00 */ boost::shared_ptr<Impl> field_0x0;
 };
-CHECK_SIZEOF(Unk802CD448, 0x8);
+CHECK_SIZEOF(EnemyRender, 0x8);
 
 #endif

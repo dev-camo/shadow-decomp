@@ -24,7 +24,7 @@ class CharCommand;
 class EnemyCharInfo;
 class Target;
 class Task;
-class Unk802CD448;
+class EnemyRender;
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -178,7 +178,7 @@ class BkChibiChaos {
     /* 0x08 */ BkChaos *m_owner;
     /* 0x0C */ boost::shared_ptr<EnemyCharInfo> field_0xC;
     /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x14;
-    /* 0x1C */ boost::shared_ptr<Unk802CD448> field_0x1C;
+    /* 0x1C */ boost::shared_ptr<EnemyRender> field_0x1C;
     /* 0x24 */ boost::shared_ptr<Target> field_0x24;
     /* Bit 0 is set by BkChaos::fn_802AF8E0 for parts in state 3. */
     /* 0x2C */ int field_0x2C;
