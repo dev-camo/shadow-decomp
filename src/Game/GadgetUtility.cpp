@@ -32,11 +32,6 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
-extern "C" {
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
-                                                      int arg2);
-}
-
 struct UnkFrameLtmSearch_80169EF0 {
     /* 0x00 */ Fn8040Matrix34 *matrix;
     /* 0x04 */ int partId;
