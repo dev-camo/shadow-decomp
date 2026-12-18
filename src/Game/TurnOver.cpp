@@ -301,7 +301,7 @@ void TurnOverTask::UpdateLineTarget() {
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
 
         axis = matrix * axis;
-        fn_801E73B0(m_lineTarget.get(), &axis);
+        fn_801E73B0(m_lineTarget.get(), axis);
     }
 }
 
