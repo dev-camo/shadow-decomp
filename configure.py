@@ -3252,6 +3252,9 @@ config.libs = [
             Object(Matching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
+            # The Heavy Dog bosses' control units (class names from RTTI): USA (GUPE8P) .text
+            # 0x802498AC-0x8024E104. In progress; the normal link uses the original object.
+            Object(NonMatching, "Game/HeavyDogCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DevilDoom.cpp", cflags=cflags_game_cpp),
