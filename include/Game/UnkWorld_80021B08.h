@@ -171,19 +171,19 @@ fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRo
 /* Whether the probe touches the sphere (behaviour inferred). It is false for an expired probe and
  * for one whose byte at 0x2A is zero; otherwise it calls the probe's virtual function at vtable
  * offset 0x7C without arguments and returns whether the one at offset 0x68 returns nonzero, called
- * with the sphere, arg3 and two zero arguments. The world argument is unused and arg3 is not
- * understood. */
+ * with the sphere, info and two zero arguments (no predicate or context). The world argument is
+ * unused. */
 bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
                  const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe,
-                 int arg3);
+                 UnkProbeHitPart_8001E9E8 *info);
 /* Whether the probe touches the segment (behaviour inferred). It is false when the probe has
  * expired or its locked pointer is null; otherwise it calls the probe's virtual function at vtable
  * offset 0x7C without arguments and returns whether the one at offset 0x60 returns nonzero, called
- * with the segment, arg3 and two zero arguments. The locked pointer is released before those
- * calls. The world argument is unused and arg3 is not understood. */
+ * with the segment, info and two zero arguments (no predicate or context). The locked pointer is
+ * released before those calls. The world argument is unused. */
 bool fn_800C6174(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
                  const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe,
-                 int arg3);
+                 UnkProbeHitPart_8001E9E8 *info);
 /* Creates the attack object of a probe and returns it (behaviour inferred). */
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_800C4374(UnkWorld_80021B08 *world,
