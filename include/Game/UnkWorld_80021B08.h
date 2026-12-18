@@ -58,7 +58,7 @@ void fn_800C6220(UnkWorld_80021B08 *world,
 /* Adds probe to the world entry its group selects (CharaColliBase::field_0x4); behaviour from the
  * bytes, name and parameter form inferred. Only this file calls it. */
 void fn_800C4B8C(UnkWorld_80021B08 *world,
-                 const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
+                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
 /* Locks the node's target and, when present, passes it with the attack, node and payload
  * to fn_800C6220 for the attack callbacks. The world and payload are forwarded unchanged;
  * the payload reaches the callbacks as AttackCallbackParam::field_0x58 (see there for what
@@ -239,7 +239,7 @@ void fn_800C46DC(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::Cha
  * in .rodata. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, const void *collision,
-            _stMtnPlayWork *motion, int arg4, int arg5);
+            _stMtnPlayWork *motion, int arg4, s16 arg5);
 /* When count differs from field_0x4, stores it, replaces field_0x8 with a count by count table of
  * clear bits, deletes the entries and creates count new ones (behaviour from its body; the void
  * return is inferred). */
