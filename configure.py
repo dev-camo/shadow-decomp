@@ -3254,6 +3254,7 @@ config.libs = [
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/DevilDoomCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DevilDoom.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DevilDoomModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumContainer.cpp", cflags=cflags_game_cpp),

@@ -15,6 +15,12 @@
 #include "layout_check.h"
 
 struct RpClump;
+struct _stMtnPlayWork;
+struct MotionTransform;
+struct _stMtnCallbackParam;
+class Unk80015A7C;
+class GiHPGaugeEnemy;
+class CharCommand;
 struct RwFrame;
 struct Unk801A35ACParameters;
 
@@ -32,6 +38,10 @@ struct Unk801A35ACParameters;
  * are inferred. Regions marked unknown are set up by the out-of-line constructors and not mapped
  * yet. */
 
+/* Turns matrix towards target, at most maxAngle away from its z axis (defined in
+ * DevilDoomCtrlUnit.cpp; placeholder name). */
+void fn_8030B2F8(Fn8040Matrix34 *matrix, const Fn8040Vector3 *target, float maxAngle);
+
 /* Constructor at 0x80306554, destructor at 0x8030631C. */
 class DevilDoomCtrlUnit : public virtual BossCtrlUnit {
   public:
@@ -46,8 +56,9 @@ CHECK_SIZEOF(DevilDoomCtrlUnit, 0x1C);
 class DevilDoomCtrlUnit_AttackCallback : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
     DevilDoomCtrlUnit_AttackCallback(DevilDoomVarParam *param, int index);
-    virtual ~DevilDoomCtrlUnit_AttackCallback();
-    virtual bool Update(float arg);
+    virtual bool Update(float arg) {
+        return false;
+    }
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallback, 0x20);
 
@@ -55,7 +66,6 @@ class DevilDoomCtrlUnit_AttackCallbackChest : public DevilDoomCtrlUnit_AttackCal
   public:
     DevilDoomCtrlUnit_AttackCallbackChest(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallback(param, index) {}
-    virtual ~DevilDoomCtrlUnit_AttackCallbackChest();
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackChest, 0x20);
@@ -64,7 +74,6 @@ class DevilDoomCtrlUnit_AttackCallbackEye : public DevilDoomCtrlUnit_AttackCallb
   public:
     DevilDoomCtrlUnit_AttackCallbackEye(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallback(param, index) {}
-    virtual ~DevilDoomCtrlUnit_AttackCallbackEye();
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackEye, 0x20);
@@ -73,7 +82,6 @@ class DevilDoomCtrlUnit_AttackCallbackEyeL : public DevilDoomCtrlUnit_AttackCall
   public:
     DevilDoomCtrlUnit_AttackCallbackEyeL(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallbackEye(param, index) {}
-    virtual ~DevilDoomCtrlUnit_AttackCallbackEyeL();
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackEyeL, 0x20);
@@ -82,7 +90,6 @@ class DevilDoomCtrlUnit_AttackCallbackEyeR : public DevilDoomCtrlUnit_AttackCall
   public:
     DevilDoomCtrlUnit_AttackCallbackEyeR(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallbackEye(param, index) {}
-    virtual ~DevilDoomCtrlUnit_AttackCallbackEyeR();
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackEyeR, 0x20);
@@ -110,8 +117,10 @@ class DevilDoomCtrlUnit_FixLookCharCamera : public DevilDoomCtrlUnit,
                                             public BossCtrlUnit_FixLookCharCamera {
   public:
     DevilDoomCtrlUnit_FixLookCharCamera(DevilDoomVarParam *param);
-    virtual ~DevilDoomCtrlUnit_FixLookCharCamera();
-    virtual bool Update(float arg);
+    virtual bool Update(float arg) {
+        return BossCtrlUnit_FixLookCharCamera::Update(arg);
+    }
+    virtual bool fn_80291514();
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_FixLookCharCamera, 0x4C);
 
@@ -121,8 +130,16 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_AdjustEye();
     virtual bool Update(float arg);
+    virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10[0x5C - 0x10]; /* unknown */
+    /* 0x10 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* How far the open eyes are turned towards the target, from 0 to 1. */
+    /* 0x1C */ float m_blend;
+    /* The last Update step, used by the motion callback. */
+    /* 0x20 */ float m_step;
+    /* 0x24 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* The open eye's matrix, the effect's matrix source. */
+    /* 0x2C */ Fn8040Matrix34 m_effectMatrix;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AdjustEye, 0x6C);
 
@@ -132,8 +149,11 @@ class DevilDoomCtrlUnit_AdjustNeck : public DevilDoomCtrlUnit, public MotionCall
     DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_AdjustNeck();
     virtual bool Update(float arg);
+    virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10[0x20 - 0x10]; /* unknown */
+    /* 0x10 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* How far the neck is turned towards the target, from 0 to 1. */
+    /* 0x1C */ float m_blend;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AdjustNeck, 0x30);
 
@@ -152,8 +172,12 @@ class DevilDoomCtrlUnit_BallControl : public DevilDoomCtrlUnit, public MotionCal
     DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_BallControl();
     virtual bool Update(float arg);
+    virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10[0x24 - 0x10]; /* unknown */
+    /* 0x10 */ _stMtnPlayWork *m_motion;
+    /* The boss motion's node 1000, which the callback composes with this motion's nodes. */
+    /* 0x14 */ MotionTransform *m_anchor;
+    /* 0x18 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BallControl, 0x34);
 
@@ -165,8 +189,28 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_WingControl();
     virtual bool Update(float arg);
+    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x14 */ u8 field_0x14[0xCC - 0x14]; /* unknown */
+    /* The boss's command handler (name inferred): command 0x16 adds the damage to one wing. */
+    void fn_80307888(CharCommand &command);
+    /* Returns the wing angle in degrees for the boss's current heading (behaviour inferred). */
+    float fn_80306FEC();
+
+    /* Each wing's blend ratio: lowered while the wing is damaged, raised back to 1 otherwise. */
+    /* 0x14 */ float field_0x14[2];
+    /* Each wing's health (inferred); a wing with none left shows an effect instead. */
+    /* 0x1C */ float field_0x1C[2];
+    /* Damage taken by each wing (indexed by side; inferred). */
+    /* 0x24 */ float field_0x24[2];
+    /* 0x2C */ _stMtnPlayWork *m_motions[2];
+    /* The boss motion's node 1001. */
+    /* 0x34 */ MotionTransform *m_anchor;
+    /* 0x38 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* 0x44 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x4C */ boost::shared_ptr<GiHPGaugeEnemy> m_gauges[2];
+    /* 0x5C */ Fn8040Matrix34 m_matrices[2];
+    /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_WingControl, 0xDC);
 
@@ -177,7 +221,9 @@ class DevilDoomCtrlUnit_Cloud : public DevilDoomCtrlUnit {
     virtual ~DevilDoomCtrlUnit_Cloud();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x30 - 0xC]; /* unknown */
+    /* 0x0C */ _stMtnPlayWork *m_motions[3];
+    /* 0x18 */ RpClump *m_clumps[3];
+    /* 0x24 */ Unk80015A7C *m_motionObjects[3];
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_Cloud, 0x40);
 
@@ -195,8 +241,9 @@ class DevilDoomCtrlUnit_CheckMotionAttribute : public DevilDoomCtrlUnit,
   public:
     DevilDoomCtrlUnit_CheckMotionAttribute(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossCtrlUnit_CheckMotionAttribute(param) {}
-    virtual ~DevilDoomCtrlUnit_CheckMotionAttribute();
-    virtual bool Update(float arg);
+    virtual bool Update(float arg) {
+        return BossCtrlUnit_CheckMotionAttribute::Update(arg);
+    }
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_CheckMotionAttribute, 0x24);
@@ -208,7 +255,11 @@ class DevilDoomCtrlUnit_DoomsEye : public DevilDoomCtrlUnit {
     virtual ~DevilDoomCtrlUnit_DoomsEye();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x1C - 0xC]; /* unknown */
+    /* 0x0C */ _stMtnPlayWork *m_motion;
+    /* 0x10 */ RpClump *m_clump;
+    /* 0x14 */ Unk80015A7C *m_motionObject;
+    /* Start frame of the motion (fn_804125F4). */
+    /* 0x18 */ float m_startFrame;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_DoomsEye, 0x2C);
 
@@ -219,8 +270,23 @@ class DevilDoomCtrlUnit_FireBreath : public DevilDoomCtrlUnit, public AttackCall
                                  const Fn8040Vector3 *direction);
     virtual ~DevilDoomCtrlUnit_FireBreath();
     virtual bool Update(float arg);
+    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10[0x440 - 0x10]; /* unknown */
+    /* 0x10 */ u8 field_0x10;
+    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x20 */ Fn8040Vector3 m_position;
+    /* 0x2C */ Fn8040Vector3 m_direction;
+    /* The point of the breath nearest to field_0x1C8 of the boss parameters (the sound source). */
+    /* 0x38 */ Fn8040Vector3 field_0x38;
+    /* The breath matrix moved 50 units along its z axis (the first effect follows it). */
+    /* 0x44 */ Fn8040Matrix34 m_effectMatrix;
+    /* 0x74 */ Fn8040Matrix34 m_matrix;
+    /* 0xA4 */ Fn8040Matrix34 field_0xA4[16];
+    /* 0x3A4 */ int field_0x3A4;
+    /* 0x3A8 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3A8;
+    /* 0x3B0 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3B0;
+    /* 0x3B8 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3B8[16];
+    /* 0x438 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_FireBreath, 0x450);
 

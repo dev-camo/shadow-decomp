@@ -143,7 +143,7 @@ void SlotSwitch::fn_8032EFE4() {
     field_0x20->SetRotation(rotation);
     if (field_0x28->TestFlags(1)) {
         fn_800CCE38(field_0x28.get(), position);
-        fn_801E73B0(field_0x28.get(), &forward);
+        fn_801E73B0(field_0x28.get(), forward);
     }
 }
 

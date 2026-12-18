@@ -23,17 +23,6 @@
  * reads its word 0x30 at 0x801E7B0C. Update assumes that every list entry holds a target and that
  * the records still run in step with the targets, each with a motion node that fn_80415E70 finds
  * and a valid offset pointer. */
-class UnkBossTargetImpl_8017B218 {
-  public:
-    UnkBossTargetImpl_8017B218(BossVarParam *param);
-    ~UnkBossTargetImpl_8017B218();
-    void Update(float arg);
-
-    /* 0x00 */ UnkPtrList_80028B30<Target> m_targets;
-    /* 0x10 */ BossVarParam *m_param;
-};
-CHECK_SIZEOF(UnkBossTargetImpl_8017B218, 0x14);
-
 UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_param(param) {
     const UnkBossParamRecord2 *record = m_param->field_0x4->field_0x18;
     /* Matching workaround: an unused shared_ptr<Target>. The original constructs a
