@@ -4,6 +4,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharInfo.h"
 #include "Game/UnkWorldEntry_800C7768.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -101,4 +102,17 @@ boost::weak_ptr<CharaColliAttack> fn_800C4374(UnkWorld_80021B08 *world,
         return attack;
     }
     return lbl_805EE6A0;
+}
+
+boost::weak_ptr<CharInfo> fn_800C4568(UnkWorld_80021B08 *world,
+                                      boost::weak_ptr<CharaColliBase> target) {
+    CharaColliBase *object;
+    if (target.expired() || (object = target.lock().get()) == 0) {
+        return lbl_805EE698;
+    }
+    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(object);
+    if (colli != 0) {
+        return fn_800586EC(colli);
+    }
+    return lbl_805EE698;
 }
