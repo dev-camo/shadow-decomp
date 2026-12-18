@@ -3,6 +3,7 @@
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
+#include "Game/GiMissionTarget.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkTarget_80166AF4.h"
 #include "Game/UnkResource_80012700.h"
@@ -119,6 +120,10 @@ void EggCannon::fn_800CE6BC() {
     fn_8015D93C(&barrelEffect);
 }
 
+void UnkSoundHandle_801D3DC8::fn_800CCE14(const Fn8040Vector3 *position) {
+    field_0xC = *position;
+}
+
 void fn_800CCE38(Target *object, const Fn8040Vector3 &position) {
     object->m_position = position;
 }
@@ -195,6 +200,31 @@ void EggFleet::fn_800CC4C4() {
         }
         field_0x1C->fn_80167448(9);
         field_0x24.reset();
+    }
+}
+
+void EggFleet::fn_800CCCF8() {
+    Fn8040Vector3 position = field_0xC->m_position;
+    position.z -= field_0x0->field_0x4;
+
+    Fn8040Matrix34 matrix(lbl_805E0720);
+    fn_8040B59C(&matrix, field_0xC->m_position);
+    fn_8040B80C(&matrix, field_0xC->m_rotation.z);
+    fn_8040B884(&matrix, field_0xC->m_rotation.x);
+    fn_8040B848(&matrix, field_0xC->m_rotation.y);
+    if (field_0x14) {
+        field_0x14->fn_801633DC(&matrix);
+    }
+    if (field_0x24) {
+        fn_800CCE38(field_0x24.get(), position);
+    }
+    if (field_0x2C) {
+        Fn8040Vector3 offset = fn_8040B618(matrix, *field_0x0->field_0x28);
+        const Fn8040Vector3 &targetPosition = offset + field_0xC->m_position;
+        fn_802B44C8(field_0x2C.get(), &targetPosition);
+    }
+    if (field_0x60.field_0x0) {
+        field_0x60.fn_800CCE14(&position);
     }
 }
 

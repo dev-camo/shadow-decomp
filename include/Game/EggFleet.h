@@ -20,11 +20,13 @@ class GiMissionTarget;
  * the original data holds zeros). Only the two per-cannon tables are recovered. */
 struct UnkFleetConfig_80522CC8 {
     /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
+    /* 0x04 */ float field_0x4; /* subtracted from z for the lock-on target and sound position */
     /* 0x08 */ u32 field_0x8;
     /* 0x0C */ const int *m_baseFrames; /* frame id of each cannon in the fleet's model */
     /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to UnkTarget_80166AF4 */
-    /* 0x14 */ u32 field_0x14[(0x34 - 0x14) / 4];
+    /* 0x14 */ u32 field_0x14[(0x28 - 0x14) / 4];
+    /* 0x28 */ const Fn8040Vector3 *field_0x28; /* mission target offset in the model's space */
+    /* 0x2C */ u32 field_0x2C[(0x34 - 0x2C) / 4];
 };
 CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
 
@@ -45,6 +47,8 @@ class EggFleet {
      * target and runs fn_800CCCF8; the mother ship gets a new UnkTarget_80166AF4 bound to its
      * model and drops field_0x24. Both play the kind's motion on the model. */
     void fn_800CC4C4();
+    /* Moves the model, the lock-on target, the mission target and the sound to the character
+     * info's position and rotation. */
     void fn_800CCCF8();
     /* Records an index in field_0x54. */
     void fn_800CC330(u32 index);
