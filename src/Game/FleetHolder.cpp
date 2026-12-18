@@ -152,6 +152,60 @@ GadgetTypeInfo lbl_80522E90 = {
     "EggFleet", fn_800CC030, fn_800CC02C, FleetHolder::Create, 0, 0, 0x1069, 1, 0, 30, s_paramInfo,
 };
 
+EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
+    : field_0x4(holder), field_0x8(owner), field_0x34(0), field_0x3C(0.0f), field_0x44(0.0f) {
+    field_0x0 = &lbl_80522CC8[field_0x4->m_params.kind];
+    field_0xC = fn_8015CD90(48, 4);
+    field_0xC->field_0x30 = 1;
+    fn_800CCE5C(owner);
+    if (owner->m_adapterState == 0) {
+        EggFleetData *data = new EggFleetData;
+        fn_800C9930(owner, data);
+        data->m_health = *field_0x0->m_health;
+        for (u32 i = 0; i < field_0x0->m_cannonCount; i++) {
+            data->m_cannonHealth[i] = 4.0f;
+        }
+    }
+
+    field_0x14 = fn_8015F800(1, "EGGFLEET.BIN");
+    field_0x14->fn_80162A68(field_0x4->m_params.kind, 0);
+    field_0x14->fn_80161FC8(field_0x4->m_params.kind, boost::weak_ptr<CharInfo>(field_0xC));
+    {
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
+            field_0x14->fn_80161428(field_0x4->m_params.kind).lock();
+        if (attack) {
+            attack->field_0x54 = 0;
+            attack->field_0x55 = 1;
+            attack->field_0x1C = AttackCallback(boost::bind(&EggFleet::fn_800CCB48, this, _1));
+        }
+    }
+
+    field_0x24 = fn_801E72DC(0x800);
+    field_0x24->SetFlags(1);
+    field_0x2C = fn_802B4254(0, field_0x0->m_targetUpsideDown);
+    fn_802B4498(field_0x2C.get(), field_0x0->m_targetFarDistance);
+    fn_802B4510(field_0x2C.get(), 1);
+    fn_800CCCF8();
+
+    field_0x1C = fn_80166AF4();
+    {
+        UnkWeakHolder_800CC6C8 weakTarget;
+        weakTarget.ptr = field_0x1C;
+        field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
+        if (field_0x0->field_0x14) {
+            field_0x1C->fn_80167010(field_0x0->field_0x18);
+        }
+    }
+
+    field_0x48.clear();
+    field_0x54.clear();
+    field_0x48.reserve(field_0x0->m_cannonCount);
+    field_0x54.reserve(field_0x0->m_cannonCount);
+    for (u32 i = 0; i < field_0x0->m_cannonCount; i++) {
+        field_0x48.push_back(boost::shared_ptr<EggCannon>(new EggCannon(i, this)));
+    }
+}
+
 void EggFleet::fn_800CC130() {
     Fn8040Vector3 position;
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
