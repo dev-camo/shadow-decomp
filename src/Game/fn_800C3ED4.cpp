@@ -4,6 +4,9 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliBodyCharInfo.h"
+#include "Game/CharaColliGeneralCharInfo.h"
+#include "Game/UnkRangeDesc_80037668.h"
 #include "Game/CharaColliGeneralBone.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkWorldEntry_800C7768.h"
@@ -11,7 +14,9 @@
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliBodyCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliGeneralBone;
+using SonicteamUSA::System::CharaColli::CharaColliGeneralCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -184,4 +189,27 @@ boost::shared_ptr<CharaColliBase> fn_800C7F7C(UnkWorld_80021B08 *world,
     probe->UnkSlot19(probe);
     fn_800C4B8C(world, probe);
     return probe;
+}
+
+/* Not matching (90%): the original reads the second entry's data before it saves its arguments
+ * and keeps collision in a lower register than arg3 and arg4 (USA (GUPE8P) 0x800C8200); the code
+ * is otherwise the same. */
+boost::shared_ptr<CharaColliBase> fn_800C81F4(UnkWorld_80021B08 *world,
+                                              const boost::weak_ptr<CharInfo> &owner,
+                                              void *collision, int arg3, s16 arg4) {
+    const UnkRangeDesc_80037668 *descs = static_cast<const UnkRangeDesc_80037668 *>(collision);
+    /* A description list whose second entry has no shape data gives a single-body probe. */
+    if (descs[1].shape.data == 0) {
+        boost::shared_ptr<CharaColliBase> probe(
+            new CharaColliBodyCharInfo(owner, descs, arg3, arg4));
+        probe->UnkSlot19(probe);
+        fn_800C4B8C(world, probe);
+        return probe;
+    } else {
+        boost::shared_ptr<CharaColliBase> probe(
+            new CharaColliGeneralCharInfo(owner, descs, arg3, arg4));
+        probe->UnkSlot19(probe);
+        fn_800C4B8C(world, probe);
+        return probe;
+    }
 }
