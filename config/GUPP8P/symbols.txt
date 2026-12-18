@@ -7170,7 +7170,7 @@ __as<Q412SonicteamUSA6System10CharaColli14CharaColliBase>__Q25boost61weak_ptr<Q4
 __ct<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>__Q25boost65shared_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>FPQ412SonicteamUSA6System10CharaColli16CharaColliAttack = .text:0x800C4858; // type:function size:0x5C scope:local
 __ct<PQ412SonicteamUSA6System10CharaColli16CharaColliAttack,Q25boost70checked_deleter<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>>__Q35boost6detail12shared_countFPQ412SonicteamUSA6System10CharaColli16CharaColliAttackQ25boost70checked_deleter<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x800C48B4; // type:function size:0x9C scope:local
 fn_800C4568 = .text:0x800C4950; // type:function size:0xA8
-fn_800C49F8 = .text:0x800C49F8; // type:function size:0x40
+__ct<8CharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo> = .text:0x800C49F8; // type:function size:0x40 scope:local
 fn_800C4A38 = .text:0x800C4A38; // type:function size:0x8
 fn_800C4A40 = .text:0x800C4A40; // type:function size:0x24
 fn_800C4A64 = .text:0x800C4A64; // type:function size:0x30
