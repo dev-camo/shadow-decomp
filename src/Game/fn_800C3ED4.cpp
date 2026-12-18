@@ -11,6 +11,8 @@
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/CharaColliGeneralBone.h"
 #include "Game/CharInfo.h"
+#include "Game/CharaColliManageTask.h"
+#include "Game/fn_801DDDD4.h"
 #include "Game/UnkWorldEntry_800C7768.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -240,3 +242,32 @@ boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, void *co
         return probe;
     }
 }
+
+void fn_800C8B80(UnkWorld_80021B08 *world) {
+    delete[] world->field_0x0;
+    /* The original destroys the table in place through its virtual destructor. */
+    world->field_0x8.~BitTable();
+    world->field_0x0 = 0;
+    world->field_0x4 = 0;
+}
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+
+const char *CharaColliManageTask::s_name = "CharaColliManageTask";
+
+CharaColliManageTask::CharaColliManageTask(Task *parent) : Task(parent) {
+    m_name = s_name;
+    fn_801DDDD4();
+}
+
+CharaColliManageTask::~CharaColliManageTask() {}
+
+void CharaColliManageTask::Update(float) {
+    fn_800C6C80(WorldSingleton::Instance());
+}
+
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA

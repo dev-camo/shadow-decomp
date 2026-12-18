@@ -49,9 +49,13 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
-/* Destroys the world's array at 0x0 and the members after it (USA 0x800C8B80; the StageManager
- * teardown calls it; behaviour from its first calls). */
+/* Deletes the entries, destroys the group table in place and clears the entry pointer and count
+ * (behaviour from its body; name not recovered). The table is not rebuilt, so the world must be
+ * set up again (fn_800C8B80's caller resets the game state) before it is used. */
 void fn_800C8B80(UnkWorld_80021B08 *world);
+/* The world's per-frame update, called by CharaColliManageTask::Update (placeholder; behaviour
+ * not recovered). The task does not pass its time step: it keeps no float across the call. */
+void fn_800C6C80(UnkWorld_80021B08 *world);
 /* Runs the attack's callbacks against target, the object that node hit (placeholder; behaviour
  * inferred from fn_800C40C4, its only caller). payload is forwarded unchanged. */
 void fn_800C6220(UnkWorld_80021B08 *world,
