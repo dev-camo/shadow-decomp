@@ -4861,6 +4861,16 @@ Game/AdvRealBattleMode.cpp:
 	.sdata      start:0x805EBF80 end:0x805EBFF8
 	.sdata2     start:0x805F8BF0 end:0x805F8CD8
 
+Game/AdvRealSelectMode.cpp:
+	.text       start:0x802C41BC end:0x802C7FC0
+	.ctors      start:0x804A9F7C end:0x804A9F80
+	.rodata     start:0x804FFB28 end:0x80500198
+	.data       start:0x80557A98 end:0x80557B00
+	.bss        start:0x80584560 end:0x80584590
+	.sdata      start:0x805EBFF8 end:0x805EC030
+	.sbss       start:0x805F0558 end:0x805F05B0
+	.sdata2     start:0x805F8CD8 end:0x805F8D88
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C7FC0 end:0x802C8308
 	.ctors      start:0x804A9F80 end:0x804A9F84
