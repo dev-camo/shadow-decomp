@@ -9,15 +9,17 @@ namespace AdvReal {
 namespace BattleMode {
 
 /* AdvReal::BattleMode::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA 0x80557A84):
- * 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only the
- * constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared here. */
+ * 0x8-byte phase of the two player battle menu, holding a boost::scoped_ptr<phaseImpl> Pimpl. */
 class Phase : public AdvBase {
   public:
     class phaseImpl;
 
     /* Allocates the 0x4C-byte phaseImpl (constructor USA 0x802C0EB4). */
     Phase();
-    ~Phase();
+    virtual ~Phase();
+    /* Forward to phaseImpl (bodies at USA 0x802C3FB0 and 0x802C3F68; requires m_impl). */
+    virtual bool UnkSlot1();
+    virtual bool UnkSlot2();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

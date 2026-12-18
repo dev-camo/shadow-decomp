@@ -4802,6 +4802,13 @@ Game/AdvRealOption.cpp:
 	.sbss       start:0x805F15D8 end:0x805F15E0
 	.sdata2     start:0x805F9A48 end:0x805F9AE0
 
+Game/AdvRealBattleMode.cpp:
+	.text       start:0x802C1314 end:0x802C471C
+	.rodata     start:0x805008B8 end:0x80500C00
+	.data       start:0x80558B68 end:0x80558BA0
+	.sdata      start:0x805ED030 end:0x805ED0A8
+	.sdata2     start:0x805F9C78 end:0x805F9D60
+
 Game/ElecCircuitExit.cpp:
 	.text       start:0x802C8518 end:0x802C8860
 	.ctors      start:0x804AAFE0 end:0x804AAFE4
