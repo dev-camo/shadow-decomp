@@ -1783,10 +1783,9 @@ config.libs = [
             # original's trailing padding (USA: 6 bytes of .rodata, 4 of .data, 4 of .sdata, 3 of
             # .sdata2), its .sdata2 is writable, and its .sbss has the Singleton's instance pointer
             # (4 bytes), which the original defines in an earlier unit. The source also defines
-            # the std::list template functions that follow fn_801D455C in the original object
-            # (USA 0x801D45C4-0x801D4B3C, still unsplit), and fn_801D455C keeps its own unit.
+            # UnkSoundHandle_801D3DC8::fn_801D455C and the std::list template functions that
+            # follow it in the original object (USA 0x801D455C-0x801D4B3C).
             Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801D455C.cpp", cflags=cflags_game_cpp),
             # Inferred file boundaries. The three groups of methods have separate names
             # and RTTI records. The first name ends four bytes before the next aligned string,
             # and both the task vtable and RTTI record end four bytes before CharCommandUnit's.
