@@ -2767,6 +2767,7 @@ config.libs = [
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp

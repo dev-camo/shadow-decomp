@@ -16,7 +16,10 @@ class EnemyMoveFunc {
         return false;
     }
     /* 0x14 */ virtual bool fn_8019B440();
-    /* 0x18 */ virtual bool fn_8019588C();
+    /* Defined in the class: the DOL keeps the GunRobot file's copy (0x8019588C, USA). */
+    /* 0x18 */ virtual bool fn_8019588C() {
+        return false;
+    }
     /* 0x1C */ virtual bool fn_8019B448();
     /* 0x20 */ virtual bool fn_8019B450();
     /* Slots 0x24, 0x2C and 0x30 are defined in the class: the DOL keeps the EggPawn file's copies
