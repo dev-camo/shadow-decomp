@@ -548,6 +548,62 @@ Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node)
     return lbl_805E07A0;
 }
 
+void fn_800C73F0(UnkWorld_80021B08 *world, CollisionResultList *hits, CharaColliBase *probe) {
+    UnkProbeIterator_80027374 it = hits->fn_8001EE04();
+    UnkProbeIterator_80027374 next;
+    for (; it != hits->fn_8001EDEC(); it = next) {
+        next = it;
+        fn_80027374(&next, 0);
+        boost::shared_ptr<CharaColliBase> target = fn_800587A0(&it.node->target).lock();
+        if (!target) {
+            hits->fn_80026AAC(it);
+            continue;
+        }
+        if (target.get() == probe) {
+            hits->fn_80026AAC(it);
+            return;
+        }
+    }
+}
+
+void fn_800C74F8(UnkWorld_80021B08 *world, CollisionResultList *hits, CollisionResult *node) {
+    UnkProbeIterator_80027374 it = hits->fn_8001EE04();
+    UnkProbeIterator_80027374 next;
+    boost::shared_ptr<CharaColliBase> object = fn_800587A0(&node->target).lock();
+    if (!object) {
+        return;
+    }
+    for (; it != hits->fn_8001EDEC(); it = next) {
+        next = it;
+        fn_80027374(&next, 0);
+        boost::shared_ptr<CharaColliBase> target = fn_800587A0(&it.node->target).lock();
+        if (!target) {
+            hits->fn_80026AAC(it);
+            continue;
+        }
+        if (target.get() > object.get()) {
+            hits->fn_80026B20(it, node);
+            return;
+        } else if (target.get() == object.get()) {
+            hits->fn_80026B20(it, node);
+            hits->fn_80026AAC(it);
+            return;
+        }
+    }
+    hits->fn_80026B64(node);
+}
+
+void fn_800C76C0(UnkWorld_80021B08 *world, u32 count) {
+    if (world->field_0x4 != count) {
+        world->field_0x4 = count;
+        world->field_0x8 = SonicteamUSA::System::BitTable(count, count, false);
+        if (world->field_0x0 != 0) {
+            delete[] world->field_0x0;
+        }
+        world->field_0x0 = new UnkWorldEntry_800C7768[world->field_0x4];
+    }
+}
+
 void fn_800C8B80(UnkWorld_80021B08 *world) {
     delete[] world->field_0x0;
     /* The original destroys the table in place through its virtual destructor. */
