@@ -74,7 +74,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
                                                     "FILEINFO");
     if (field_0x28 != 0) {
         /* The game code follows the language: 1 English (USA), 2 PAL, otherwise Japanese. */
-        switch (lbl_8057D6A0.field_0x40) {
+        switch (lbl_8057D6A0.field_0x38.area) {
         case 1:
             field_0x28->fn_8029A228(s_makerCode, s_gameCodeE);
             break;
@@ -578,7 +578,7 @@ void TMemoryCardCtrl::fn_80298D88() {
         delete field_0x2C;
     }
     /* Language 0 is Japanese. */
-    if (lbl_8057D6A0.field_0x40 == 0) {
+    if (lbl_8057D6A0.field_0x38.area == 0) {
         sprintf(title, "シャドウ・ザ・ヘッジホッグ");
         sprintf(comment, "ゲームデータ");
     } else {

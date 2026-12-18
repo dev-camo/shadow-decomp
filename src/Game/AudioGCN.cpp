@@ -186,21 +186,21 @@ bool AudioGCN::fn_801F2770(int kind, int stage) {
         loaded = fn_801F29D4("sound/B2_WEAPONS.mlt");
         break;
     case 3:
-        if (lbl_8057D6A0.field_0x40 == 0) {
+        if (lbl_8057D6A0.field_0x38.area == 0) {
             loaded = fn_801F29D4("sound/B3_SHADOW_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B3_SHADOW_E.mlt");
         }
         break;
     case 4:
-        if (lbl_8057D6A0.field_0x40 == 0) {
+        if (lbl_8057D6A0.field_0x38.area == 0) {
             loaded = fn_801F29D4("sound/B4_SUBHERO_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B4_SUBHERO_E.mlt");
         }
         break;
     case 5:
-        if (lbl_8057D6A0.field_0x40 == 0) {
+        if (lbl_8057D6A0.field_0x38.area == 0) {
             loaded = fn_801F29D4("sound/B5_SUBDARK_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B5_SUBDARK_E.mlt");

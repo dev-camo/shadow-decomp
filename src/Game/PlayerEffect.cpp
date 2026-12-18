@@ -928,7 +928,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
 Slow::~Slow() {
     m_player->field_0xA8.Reset(0x15);
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 0);
-    lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0x30 = 1.0f;
+    lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
     fn_801D3838(2);
     Effect::RW3::UnkEffectRW3Param2 parameters;
     parameters = EffectManagerPJS::Instance()->fn_804388A4();
@@ -952,7 +952,7 @@ void Slow::Update(float dt) {
             m_level = 1.0f;
         }
     }
-    lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0x30 = 0.125f * m_level;
+    lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0xC.field_0x24 = 0.125f * m_level;
     fn_800A43C8();
     fn_8016F0CC(&fn_80079808()->field_0x70C, 0, -2000.0f * *m_player->field_0x60);
     if (m_level <= 0.0f) {

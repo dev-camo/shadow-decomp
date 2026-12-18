@@ -21,23 +21,7 @@
 
 extern "C" {
 void fn_80169448(RpClump *clump);
-void fn_80169174(UnkManager_800CB69C *manager);
-void fn_801691F4(UnkManager_800CB69C *manager);
 }
-
-struct UnkEntry_80169310 {
-    UnkEntry_80169310() : state(0), flags(0) {}
-
-    /* 0x0 */ u32 state;
-    /* 0x4 */ UnkBitFlags_80014E04 flags;
-};
-CHECK_SIZEOF(UnkEntry_80169310, 0x8);
-
-class UnkManager_800CB69C {
-  public:
-    /* 0x0 */ UnkEntry_80169310 *m_entries;
-};
-CHECK_SIZEOF(UnkManager_800CB69C, 0x4);
 
 static const char s_entryFmt[] = "%i : ";
 static const char *const s_attrObjParm = "ATTR_OBJPARM.ATTR_OBJPARM";
