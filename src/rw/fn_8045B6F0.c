@@ -109,6 +109,23 @@ RwInt32 fn_8045B8EC(const RpMaterialList *matList, const RpMaterial *material) {
     return i;
 }
 
+#ifndef SHADOW_MATCHING
+//! @bug fn_8047D868 treats a short nonzero read as success and swaps the entire buffer,
+//! including unread bytes. Portable builds require complete little-endian words.
+static RwBool ReadMaterialWords(RwStream *stream, RwInt32 *words, RwUInt32 bytes) {
+    const RwUInt32 one = 1;
+
+    if (fn_80480D4C(stream, words, bytes) != bytes) {
+        RWERRORCORE((E_RW_READ));
+        return FALSE;
+    }
+    if (*(const unsigned char *)&one == 0) {
+        fn_8047D254(words, bytes);
+    }
+    return TRUE;
+}
+#endif
+
 /* Reads a list: each entry is a new material in the stream, or the index of an earlier one */
 RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
     RwInt32 numMaterials;
@@ -123,7 +140,11 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
+#ifdef SHADOW_MATCHING
         status = fn_8047D868(stream, &numMaterials, sizeof(RwInt32)) != NULL;
+#else
+        status = ReadMaterialWords(stream, &numMaterials, sizeof(numMaterials));
+#endif
         if (!status) {
             return NULL;
         }
@@ -131,6 +152,12 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
         if (numMaterials == 0) {
             return matList;
         }
+#ifndef SHADOW_MATCHING
+        //! @bug The original trusts the signed count. Both allocations take 32-bit byte counts.
+        if (numMaterials < 0 || (RwUInt32)numMaterials > 0xFFFFFFFFu / sizeof(RpMaterial *)) {
+            return NULL;
+        }
+#endif
         if (MaterialListSetSize(matList, numMaterials) == NULL) {
             fn_8045B6F0(matList);
             return NULL;
@@ -138,7 +165,16 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
 
         indices =
             RwMalloc(numMaterials * sizeof(RwInt32), rwMEMHINTDUR_FUNCTION | rwID_MATERIALMODULE);
+#ifdef SHADOW_MATCHING
         status = fn_8047D868(stream, indices, numMaterials * sizeof(RwInt32)) != NULL;
+#else
+        //! @bug The original passes a failed allocation to the stream reader.
+        if (indices == NULL) {
+            fn_8045B6F0(matList);
+            return NULL;
+        }
+        status = ReadMaterialWords(stream, indices, numMaterials * sizeof(RwInt32));
+#endif
         if (!status) {
             RwFree(indices);
             fn_8045B6F0(matList);
@@ -167,6 +203,14 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
                     return NULL;
                 }
             } else {
+#ifndef SHADOW_MATCHING
+                //! @bug The original can read an unfilled slot or go past the allocated list.
+                if (indices[i] >= i) {
+                    RwFree(indices);
+                    fn_8045B6F0(matList);
+                    return NULL;
+                }
+#endif
                 /* an earlier material */
                 material = fn_8045B79C(matList, indices[i]);
                 material->refCount++;

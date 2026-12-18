@@ -296,6 +296,7 @@ cflags_guarded = (
 # original's unset values and an unchecked result in matching builds and use defined values in
 # portable builds. Portable motion control saves all ratios before overriding any of them.
 # The user data plugin clears absent pointers in portable builds.
+# The material list reader checks stream lengths, allocations and earlier material indices.
 # The NBT builder sets the texture component size for the default float format.
 # The delta morph pipeline packs only morphed streams into the portable vertex buffer.
 # The line reader uses memmove for overlapping ranges in portable builds.
@@ -589,7 +590,6 @@ config.libs = [
                 # register.
                 Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8045B6F0.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80466B58.c", cflags=cflags_game),
@@ -1424,6 +1424,10 @@ config.libs = [
             Object(Matching, "rw/fn_80458CF8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8045A760.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8045AF28.c", cflags=cflags_game),
+            # Five of six functions match. fn_8045B924 differs in general-purpose register
+            # assignments in 137 of 387 words. The inferred MaterialListSetSize accounts for
+            # the list-or-null result and test. Reserving space directly loses four words.
+            Object(NonMatching, "rw/fn_8045B6F0.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8045BF30.c", cflags=cflags_game),
             # Matching workaround: -inline noauto. At the default (-inline auto) fn_8045F2A0.o
             # has a .text of 0x758 bytes instead of the original 0x748 (measured). Revisit

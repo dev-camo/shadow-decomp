@@ -8366,6 +8366,9 @@ rw/fn_8045AF28.c:
 	.sdata      start:0x805EE3C8 end:0x805EE3D0
 	.sbss       start:0x805F1AF0 end:0x805F1B00
 
+rw/fn_8045B6F0.c:
+	.text       start:0x8045BD30 end:0x8045C570
+
 rw/fn_8045BF30.c:
 	.text       start:0x8045C570 end:0x8045D078
 	.sdata      start:0x805EE3D0 end:0x805EE3D8
