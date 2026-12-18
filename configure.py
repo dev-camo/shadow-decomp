@@ -3780,6 +3780,10 @@ config.libs = [
             # functions match up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0
             # instead of preceding them.
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
+            # Residual in all three regions: Update keeps its motion id in r27 where the original
+            # uses r29 (6 words), and fn_802BF7E8 keeps the turn speed and the signed step in one
+            # register where the original copies the speed first (one instruction more, 3 words).
+            Object(NonMatching, "Game/BlackDoomCtrlUnit_AlterEgo.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order
             # (see the note on kBlackDoomAlterEgoLimit in the source).
             Object(NonMatching, "Game/BlackDoom.cpp", cflags=cflags_game_cpp),
