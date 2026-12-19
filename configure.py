@@ -2735,6 +2735,14 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
+            # Four functions differ: the larva constructor (USA (GUPE8P) 0x8018BB68) places two
+            # temporaries at other stack offsets, the generator update (0x801897BC) and the push-out
+            # (0x8018A92C) swap registers, and the movement (0x8018B12C) addresses the rotation axes
+            # 0x1C bytes lower. The original's .rodata starts with a 0x1C-byte zero block of unknown
+            # source and orders the RTTI names before the parameter names, and its .data and .sdata2
+            # put the larva's constants (member function pointers, "BkLarva") ahead of the
+            # generator's.
+            Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             # Two functions differ. FlyerCommonBase's destructor (USA (GUPE8P) 0x8019055C) calls
             # EnemyFlyerCommon's destructor out of line in the original, where this build expands

@@ -8,6 +8,8 @@
 /* Original type names unknown. Actual empty constructors at 0x8018A3D0 and 0x8018A3CC
  * precede independent clears of these 0x20/0x24-byte subobjects. */
 struct Unk8018A3D0 {
+    Unk8018A3D0();
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;
     /* 0x18 */ float field_0x18;
@@ -16,6 +18,8 @@ struct Unk8018A3D0 {
 CHECK_SIZEOF(Unk8018A3D0, 0x20);
 
 struct Unk8018A3CC {
+    Unk8018A3CC();
+
     /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ Fn8040Vector3 field_0xC;
     /* 0x18 */ float field_0x18;
