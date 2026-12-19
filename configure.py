@@ -2900,6 +2900,7 @@ config.libs = [
             Object(Matching, "Game/VibrationRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationServer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationServerGC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/VehicleEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),

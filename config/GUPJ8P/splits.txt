@@ -6097,6 +6097,13 @@ Game/VibrationServerGC.cpp:
 	.sdata      start:0x805EDF58 end:0x805EDF68
 	.sdata2     start:0x805FA9E0 end:0x805FA9F0
 
+Game/VehicleEffect.cpp:
+	.text       start:0x8034F7AC end:0x8034FC48
+	.rodata     start:0x805121C0 end:0x805122C0
+	.data       start:0x8055FA10 end:0x8055FA30
+	.sdata      start:0x805EDF68 end:0x805EDF78
+	.sdata2     start:0x805FA9F0 end:0x805FAA00
+
 Game/StageActionResult2PAction.cpp:
 	.text       start:0x80350E4C end:0x803521B8
 	.rodata     start:0x80512528 end:0x80512650
