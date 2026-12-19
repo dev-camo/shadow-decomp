@@ -10,6 +10,8 @@ struct RpClump;
 struct RwMatrix;
 struct RpDMorphAnimation;
 class Unk80015A7C;
+class UnkFile_8004CFB0;
+struct PackEntry;
 
 /* One model part of an event actor (placeholder name): 20 of them follow the actor's header.
  * Only the members the scene code uses are mapped. */
@@ -66,8 +68,9 @@ struct UnkActorMotion_80170A9C {
     /* 0x08 */ s32 field_0x8;
     /* The clump fn_8016F7F4 takes out of its world (meaning unknown). */
     /* 0x0C */ RpClump *field_0xC;
-    /* 0x10 */ u32 field_0x10;
-    /* The motion id fn_8041B908 creates the control from. */
+    /* The loaded motion file, which fn_80170298 registers with the pack list. */
+    /* 0x10 */ PackEntry *field_0x10;
+    /* The motion id fn_8041B908 creates the control from (the pack list id). */
     /* 0x14 */ u32 field_0x14;
     /* The motion's load state: 2 once loaded (meaning inferred). */
     /* 0x18 */ s32 field_0x18;
@@ -128,6 +131,9 @@ class UnkActor_80170A9C {
     void fn_8017000C();
     /* Creates the motion controls whose motions have loaded, then runs fn_8017000C. */
     void fn_8017014C();
+    /* Starts loading archive entry index as the actor's motion; fn_80170298 receives it.
+     * Returns 1. */
+    int fn_801703EC(UnkFile_8004CFB0 *archive, int index);
 
     /* The index of the world the actor's clumps go in (fn_800593D0); 4 from the constructor. */
     /* 0x000 */ s32 field_0x0;
@@ -159,6 +165,10 @@ CHECK_SIZEOF(UnkActor_80170A9C, 0xFBC);
 bool fn_80172EB8(const char *name);
 /* Finds the world a model named name belongs in (see the scene code). */
 void fn_8016F9E0(s32 *world, const char *name);
+
+/* The fn_8004C358 callback of fn_801703EC: stores the loaded motion in actor (user), registers it
+ * and creates the controls. */
+void fn_80170298(void *data, void *user);
 
 /* fn_80456C54 callbacks over a clump's atomics (see the scene code). */
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data);

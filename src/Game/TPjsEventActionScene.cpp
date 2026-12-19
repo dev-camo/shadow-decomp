@@ -9,6 +9,9 @@
 #include "Game/Singleton.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkMotionSystem_800151EC.h"
+#include "Game/UnkPackList_801702E4.h"
+#include "Game/UnkArchive_8004CA28.h"
+#include "Game/UnkFile_8004CFB0.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
@@ -68,6 +71,25 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+int UnkActor_80170A9C::fn_801703EC(UnkFile_8004CFB0 *archive, int index) {
+    fn_8004C358(archive, index, fn_80170298, this);
+    field_0x20.field_0x8 = 1;
+    field_0x20.field_0x18 = 1;
+    return 1;
+}
+
+UnkPackList_801702E4::~UnkPackList_801702E4() {}
+
+void fn_80170298(void *data, void *user) {
+    UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
+    actor->field_0x20.field_0x10 = static_cast<PackEntry *>(data);
+    actor->field_0x20.field_0x18 = 2;
+    actor->field_0x20.field_0x14 =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->Add(
+            actor->field_0x20.field_0x10);
+    actor->fn_8017014C();
 }
 
 UnkMotionSystem_800151EC *fn_80170234(void) {
