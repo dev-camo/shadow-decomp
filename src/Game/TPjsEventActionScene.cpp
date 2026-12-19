@@ -46,8 +46,20 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
+/* The event globals declared in TPjsEventActionManager.h and UnkManager_80170D8C.h, in their
+ * USA (GUPE8P) address order. */
+RwV3d lbl_80580218;
+RwV3d lbl_80580224;
+Fn8040Vector3 lbl_80580230;
+int lbl_805EF2A0;
+int lbl_805EF2A4;
+float lbl_805EF2A8;
+TPjsEventActionScene *lbl_805EF2AC[2];
 /* Set while the event's frame value is being reset (meaning unknown; placeholder name). */
 static u8 lbl_805EF2B4;
+bool lbl_805EF2B5;
+int lbl_805EF2B8;
+bool lbl_805EF2BC;
 
 /* The object fn_801723E0 returns and the pointer it caches. */
 static UnkObject_801723E0 lbl_80580208;

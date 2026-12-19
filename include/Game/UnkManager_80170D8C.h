@@ -88,8 +88,8 @@ typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
                                      Sonicteam::System::CreateStatic<UnkManager_80170D8C> >
     UnkManagerSingleton_80170D8C;
 
-/* Objects of the unrecovered event code that defines its accessor (placeholder names; that code
- * also reads and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
+/* Event objects defined in TPjsEventActionScene.cpp (placeholder names; the scene code also reads
+ * and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
  * copies and adds them member by member, and the event code passes lbl_80580218 to fn_804875B0
  * as its translation (0x8016FDE4). */
 /* The position that UnkCenFile_80329514::Update adds the key position to. */
@@ -99,7 +99,8 @@ extern RwV3d lbl_80580224;
 /* The sum of the two. Its type is Fn8040Vector3 because the event scene code passes it to
  * fn_804173A8 as a motion position (0x8016FBB8 in the USA release, GUPE8P). The next object starts 0x10 bytes after it in all three releases (at
  * 0x80580240 in the USA release, GUPE8P); Update writes its first 0xC bytes, and the use of the
- * last four is not known. */
+ * last four is not known. Its empty default constructor also gives TPjsEventActionScene.cpp the
+ * empty static initializer the original registers in .ctors. */
 extern Fn8040Vector3 lbl_80580230;
 /* Update compares it with 950, 970, 972, 974, 976 and 978 (meaning unknown). */
 extern int lbl_805EF2A0;
