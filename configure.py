@@ -3287,6 +3287,7 @@ config.libs = [
             Object(Matching, "Game/BlackBull0412ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GravityChangeSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/HeavyDogCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_game_cpp),
