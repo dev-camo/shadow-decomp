@@ -3,16 +3,15 @@
  * name unknown). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * Not matching: (1) fn_80271B58 squares the two components into other float registers than the
- * original (same instructions); (2) the original emits __vector_obj_imp::at after the
- * sp_counted_base_impl virtual functions (dispose, get_deleter), this source emits it before
- * them, which moves those three functions. Everything else in the unit links identically in all
- * three regions. */
+ * Not matching: the original emits __vector_obj_imp::at after the sp_counted_base_impl virtual
+ * functions (dispose, get_deleter), this source emits it before them, which moves those three
+ * functions. Everything else in the unit links identically in all three regions. */
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/CameraModeUser.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040CBF8.h"
 #include "rw/rwcore.h"
 
@@ -138,10 +137,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
 /* Returns whether a and b are less than 0.01 apart (squared distance below 0.0001; behaviour from
  * its body). */
 static bool fn_80271B58(const Fn8040Vector2 &a, const Fn8040Vector2 &b) {
-    Fn8040Vector2 d = a - b;
-    float ySquared = d.y * d.y;
-    float xSquared = d.x * d.x;
-    return xSquared + ySquared < 0.0001f;
+    return IsNearZero(a - b);
 }
 
 void UnkSingleton_8000DCC0::fn_80271A68() {

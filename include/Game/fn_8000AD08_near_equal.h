@@ -14,6 +14,13 @@ inline bool IsNearZero(const Fn8040Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
 }
 
+/* The same test for a 2D vector (name inferred). The camera screen code (USA 0x80271B58) squares
+ * both components before it adds them, as a call with a reference parameter does; the sum
+ * written in place is compiled into a fused multiply-add. */
+inline bool IsNearZero(const Fn8040Vector2 &v) {
+    return v.x * v.x + v.y * v.y < 0.0001f;
+}
+
 /* Whether a - b is close to zero (behaviour from its body; name unknown). A header inline
  * (inferred), kept in its own header so that only its users compile the 0.0001 literal: it calls
  * other inlines, so the game C++ flags do not expand it, and callers branch to the copy the link
