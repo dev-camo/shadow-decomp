@@ -758,6 +758,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorElectricCircuit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Player.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             # The stack push, destructor and constructor each have an exception-table record.
             Object(
