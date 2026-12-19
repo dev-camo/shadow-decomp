@@ -65,7 +65,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "boost/weak_ptr.hpp"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -311,10 +311,10 @@ bool StageManager::fn_80178020() {
     char stageName[32];
     sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
     field_0x20 =
-        boost::shared_ptr<UnkMessageData_80049E1C>(new UnkMessageData_80049E1C(stageName, true));
-    fn_801FB0BC(fn_80109D64(), boost::weak_ptr<UnkMessageData_80049E1C>(field_0x20));
+        boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
+    fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(field_0x20));
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                boost::weak_ptr<UnkMessageData_80049E1C>(field_0x20));
+                boost::weak_ptr<TMessageDisp>(field_0x20));
 
     fn_800CB86C(fn_800C9B84(), lbl_8057D6A0.field_0xA8.field_0x0,
                 lbl_8057D6A0.field_0xA8.field_0x4);
@@ -465,36 +465,36 @@ extern "C" bool fn_80177CB8(void) {
     return false;
 }
 
-extern "C" boost::shared_ptr<UnkMessageData_80049E1C> fn_80177C80(void) {
+extern "C" boost::shared_ptr<TMessageDisp> fn_80177C80(void) {
     if (lbl_805EF320 != 0) {
         return lbl_805EF320->field_0x20;
     }
-    return boost::shared_ptr<UnkMessageData_80049E1C>();
+    return boost::shared_ptr<TMessageDisp>();
 }
 
 /* Loads the message data called name, or the current stage's "stgNNNN" data when name is null,
  * into the current StageManager, starts showing it and returns it (behaviour from its body).
  * Without a current StageManager it only notifies UnkManager_80117514. */
-extern "C" boost::shared_ptr<UnkMessageData_80049E1C> fn_8017792C(const char *name) {
+extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
     if (lbl_805EF320 != 0) {
         fn_801FAFFC(fn_80109D64());
         lbl_805EF320->field_0x20.reset();
         if (name != 0) {
             lbl_805EF320->field_0x20 =
-                boost::shared_ptr<UnkMessageData_80049E1C>(new UnkMessageData_80049E1C(name, true));
+                boost::shared_ptr<TMessageDisp>(new TMessageDisp(name, true));
         } else {
             char stageName[32];
 
             sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
-            lbl_805EF320->field_0x20 = boost::shared_ptr<UnkMessageData_80049E1C>(
-                new UnkMessageData_80049E1C(stageName, true));
+            lbl_805EF320->field_0x20 = boost::shared_ptr<TMessageDisp>(
+                new TMessageDisp(stageName, true));
         }
         fn_801FB0BC(fn_80109D64(),
-                    boost::weak_ptr<UnkMessageData_80049E1C>(lbl_805EF320->field_0x20));
+                    boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
-                    boost::weak_ptr<UnkMessageData_80049E1C>(lbl_805EF320->field_0x20));
+                    boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
         return lbl_805EF320->field_0x20;
     }
     //! @bug Without a current StageManager this still resets and returns the shared pointer at

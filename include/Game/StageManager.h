@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 class TFogSet;
-class UnkMessageData_80049E1C;
+class TMessageDisp;
 
 namespace StageBase {
 
@@ -63,7 +63,7 @@ class StageManager : public StageBase::Base {
     /* The stage's fog task, created by fn_80178020. */
     /* 0x18 */ boost::shared_ptr<TFogSet> field_0x18;
     /* The stage's message data (fn_8017792C loads it). */
-    /* 0x20 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x20;
+    /* 0x20 */ boost::shared_ptr<TMessageDisp> field_0x20;
     /* fn_801775B0 loads the stage's path data only while it is set (meaning inferred). */
     /* 0x28 */ u8 field_0x28;
     /* 0x29 */ u8 field_0x29;

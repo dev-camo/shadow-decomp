@@ -8,7 +8,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "boost/shared_ptr.hpp"
 

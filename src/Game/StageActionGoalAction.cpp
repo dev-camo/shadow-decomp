@@ -22,7 +22,7 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_801D3140.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -150,7 +150,7 @@ void GoalAction::fn_8017458C() {
                 m_voiceId = 0x24E;
             } else {
                 UnkMessageEntry_80049BC0 *entry = 0;
-                boost::shared_ptr<UnkMessageData_80049E1C> msgData = fn_80177C80();
+                boost::shared_ptr<TMessageDisp> msgData = fn_80177C80();
                 if (msgData.get() != 0) {
                     entry = fn_80049E1C(msgData.get(), record->field_0x1C[m_missionType][2], 1, 0);
                 }

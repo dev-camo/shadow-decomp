@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkMessageData_80049E1C;
+class TMessageDisp;
 namespace Chao {
 namespace CSD {
 class CNode;
@@ -45,7 +45,7 @@ class UnkObject_802BF214 {
      * it; behaviour from its body). */
     void fn_802BF1BC();
 
-    /* 0x0 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x0;
+    /* 0x0 */ boost::shared_ptr<TMessageDisp> field_0x0;
     /* The scale that the draw functions store at 0x64 of the message data (0.04 from
      * fn_802BF1BC; meaning unknown). */
     /* 0x8 */ float field_0x8;
