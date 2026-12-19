@@ -170,8 +170,8 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
  * three characters of name after its first; null at the end chunk (behaviour from its body). */
 extern "C" UnkCameraFileChunk_80010290 *fn_800105C8(UnkCameraFileChunk_80010290 *chunk,
                                                     const char *name) {
-    const char *target = name + 1;
     const char *chunkName = &chunk->id[1];
+    const char *target = name + 1;
     while (strncmp(chunkName, "END", 3) != 0) {
         if (strncmp(chunkName, target, 3) == 0) {
             return chunk;
