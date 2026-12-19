@@ -11,6 +11,7 @@
 #include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
+#include "Game/UnkObject_80014534.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/PjsEventCen.h"
@@ -78,6 +79,35 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+void fn_80171580(void *data, void *user) {
+    RwTexDictionary *dictionary = static_cast<RwTexDictionary *>(data);
+    TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);
+    scene->field_0x74 = dictionary;
+    scene->field_0x60 = 5;
+    if (dictionary != 0) {
+        fn_80039618(Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance(),
+                    dictionary, 6);
+    }
+}
+
+void fn_80171544(void *data, void *user) {
+    static_cast<TPjsEventActionScene *>(user)->field_0x1C58 =
+        fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
+}
+
+void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
+    if (visible != scene->field_0x69) {
+        scene->field_0x1040.fn_80172064(visible);
+        scene->field_0x234.fn_8017262C(visible);
+        if (scene->field_0x3C >= 0.0f) {
+            scene->field_0x164C.fn_80172064(visible);
+        } else {
+            scene->field_0x164C.fn_80172064(false);
+        }
+        scene->field_0x69 = visible;
+    }
 }
 
 void TPjsEventActionScene::fn_80171160(float dt) {

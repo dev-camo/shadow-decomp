@@ -68,6 +68,7 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
  * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
  * apart from the flag at 0x68 that fn_80172F48 sets. */
 struct UnkManagerNode_80013BC4;
+struct RwTexDictionary;
 class UnkFile_8004CFB0;
 class UnkActor_80170A9C;
 
@@ -117,6 +118,7 @@ struct UnkSceneTableA_80170C58 {
     /* Whether the table is still loading (behaviour not yet recovered). */
     bool fn_80172C30();
     void fn_80172560(float time);
+    void fn_8017262C(bool visible);
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
 
@@ -128,6 +130,7 @@ struct UnkSceneTableB_80170C58 {
     /* Whether the table is still loading (behaviour not yet recovered). */
     bool fn_80172400();
     void fn_80171FE0(float time);
+    void fn_80172064(bool visible);
 };
 CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
@@ -168,7 +171,11 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x64 */ UnkFile_8004CFB0 *field_0x64;
     /* Set and cleared by fn_80172F48 (meaning unknown). */
     /* 0x68 */ bool field_0x68;
-    /* 0x69 */ u8 field_0x69[0x78 - 0x69];
+    /* The visibility fn_801712F4 last applied. */
+    /* 0x69 */ bool field_0x69;
+    /* 0x6A */ u8 field_0x6A[0x74 - 0x6A];
+    /* The scene's texture dictionary (fn_80171580). */
+    /* 0x74 */ RwTexDictionary *field_0x74;
     /* 0x78 */ UnkCenFile_80329514 field_0x78;
     /* 0x180 */ UnkSceneTrack_80171B38 field_0x180;
     /* 0x1E0 */ UnkSnnLoader_8022873C field_0x1E0;
@@ -227,7 +234,9 @@ bool fn_80174234(int eventId);
 }
 /* Scene functions in the scene code (behaviour from the calls in Update; names unknown). */
 bool fn_80171124(TPjsEventActionScene *scene);
-void fn_801712F4(TPjsEventActionScene *scene, int arg1);
+/* Shows or hides the scene's actor tables when visible changes; the third table only follows
+ * while field_0x3C is not negative (behaviour from its body). */
+void fn_801712F4(TPjsEventActionScene *scene, bool visible);
 /* Event state defined with the scene code (placeholder name; USA .sbss): a frame value that
  * Update clears when the first scene is ready. */
 extern float lbl_805EF2A8;

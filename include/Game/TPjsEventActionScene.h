@@ -223,6 +223,12 @@ void fn_80170298(void *data, void *user);
  * fn_80170F2C and passes it to HasExtension in fn_80171DEC). */
 extern const char lbl_805F4C60[];
 
+/* Archive callbacks of the scene's loading (user is the scene): fn_80171580 stores the texture
+ * dictionary (data) and sets its filter mode, fn_80171544 registers the effect data (data) and
+ * stores the node. */
+void fn_80171580(void *data, void *user);
+void fn_80171544(void *data, void *user);
+
 /* fn_80456C54 callbacks over a clump's atomics (see the scene code). */
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data);
 RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data);
