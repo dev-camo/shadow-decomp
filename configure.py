@@ -3938,6 +3938,10 @@ config.libs = [
             Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded),
+            # NonMatching: 0x1C zero bytes after FrameRotationAxes.h in .rodata are not reproduced
+            # (moving fn_802E4C58/fn_802E4F60 displacements by -0x1C), fn_802E5220 differs in 6
+            # words in its two pad-bit tests, and weak boost/Singleton/<cmath> copies are emitted.
+            Object(NonMatching, "Game/UnkManager_80117514.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_8035BA0C.cpp", cflags=cflags_csd),

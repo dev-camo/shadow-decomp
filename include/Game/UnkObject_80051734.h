@@ -24,6 +24,27 @@ class UnkObject_80051734 {
         return field_0x28[index];
     }
 
+    /* Matching workaround: an inferred inline function (name inferred). The original materialises
+     * a bool result (li r0, 1 / li r0, 0 then clrlwi.) at USA 0x802E5384 and 0x802E5438 in
+     * fn_802E5220, and the same expansion appears in fn_80356260 (0x80356298, 0x80356318),
+     * fn_80349800 (0x8034985C..0x803498B8), and fn_803560C8 (0x803560FC..0x80356158). Revisit if
+     * the original member name or signature is recovered. */
+    bool TestPadMask(u32 pad, u32 mask) const {
+        u32 padState = field_0x28[pad].field_0x8;
+        if ((mask & padState) == mask) {
+            return true;
+        }
+        u32 low = mask & 0x3C0;
+        if (low != 0 && (low & padState) == low) {
+            return true;
+        }
+        u32 high = mask & 0x3C0000;
+        if (high != 0 && (high & padState) == high) {
+            return true;
+        }
+        return false;
+    }
+
     /* For each of the two pads, the number of frames each button of s_heldMasks has been held
      * (0 when it is not held). */
     /* 0x000 */ short field_0x0[2][8];

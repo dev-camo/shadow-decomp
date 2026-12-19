@@ -5160,6 +5160,13 @@ Game/SaveCycle.cpp:
 	.sbss       start:0x805F0708 end:0x805F0720
 	.sdata2     start:0x805F9160 end:0x805F9168
 
+Game/UnkManager_80117514.cpp:
+	.text       start:0x802E4C58 end:0x802E5C60
+	.rodata     start:0x80506388 end:0x80506FB0
+	.data       start:0x80559428 end:0x80559480
+	.sdata      start:0x805EC6D0 end:0x805EC710
+	.sdata2     start:0x805F9168 end:0x805F91A0
+
 Game/DiablonBehaviorBeam.cpp:
 	.text       start:0x802E6254 end:0x802E685C
 	.rodata     start:0x80507018 end:0x80507140
