@@ -138,6 +138,9 @@ Game/fn_80015B60.cpp:
 	.text       start:0x80015B60 end:0x80016478
 	.sdata2     start:0x805F2948 end:0x805F2968
 
+Game/fn_80016478.cpp:
+	.text       start:0x80016478 end:0x8001C4B8
+
 Game/fn_8001C4B8.cpp:
 	.text       start:0x8001C4B8 end:0x8001C4F8
 
