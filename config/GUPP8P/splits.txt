@@ -6100,6 +6100,11 @@ Game/StageSequencePlayHard.cpp:
 	.sbss       start:0x805F1EC8 end:0x805F1ED8
 	.sdata2     start:0x805FB5D0 end:0x805FB5D8
 
+Game/UnkHitList_803555CC.cpp:
+	.text       start:0x80355F24 end:0x80356B14
+	.rodata     start:0x80513A88 end:0x80513AA8
+	.sbss       start:0x805F1ED8 end:0x805F1EE0
+
 Game/AdvCsdEffect.cpp:
 	.text       start:0x80356B14 end:0x80356EC0
 	.rodata     start:0x80513AA8 end:0x80513AB8
