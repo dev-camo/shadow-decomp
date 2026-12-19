@@ -9,7 +9,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkObject_8027C3C4.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
@@ -107,7 +107,7 @@ class BAGunShip : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
     /* The state (names inferred from the code that sets them): 0 after construction or a reset,

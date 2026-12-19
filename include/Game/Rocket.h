@@ -6,7 +6,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -142,7 +142,7 @@ class Rocket {
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::weak_ptr<CharInfo> m_owner; /* the base's character info */
     /* 0x18 */ boost::weak_ptr<CharInfo> m_rider; /* set by OnCollision */
-    /* 0x20 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x20 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x28 */ Fn8040Vector3 m_start; /* set by SetTransform */
     /* 0x34 */ Fn8040Vector3 m_hangPosition;
     /* 0x40 */ UnkRotation3 m_hangAngles;

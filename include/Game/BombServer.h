@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -51,7 +51,7 @@ class BombServer : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x50 */ BombServerParams m_params;
     /* 0 idle, 1 waits for the probe sphere to be clear, 2 waits to spawn the item, 3 waits before

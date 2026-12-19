@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -47,7 +47,7 @@ class SuctionPillar : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_objects[2];
-    /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0 until the first update after construction or a reset, then 1 while waiting for the
      * command and rising, and 2 once the pillar has stopped (inferred). */
     /* 0x58 */ s32 m_state;

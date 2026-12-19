@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -69,7 +69,7 @@ class SetMagma : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ SetMagmaParams m_params;
     /* 0x54 */ s32 m_comId;                   /* the owner's com id (fn_800C9E50) */
     /* 0x58 */ s32 m_modelEntry;              /* the value of "model" last passed to fn_80162A68 */

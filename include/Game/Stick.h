@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -109,7 +109,7 @@ class Stick : public Gadget {
     /* 0x40 */ s32 m_loadedModel;
     /* 0x44 */ StickParams m_params;
     /* 0x4C */ s32 m_state; /* a State value */
-    /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x58 */ UnkResource_80012700 *m_resource; /* the model file's resource */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x64 */ float m_timer; /* time until fn_8011E938 is called (in seconds, inferred) */

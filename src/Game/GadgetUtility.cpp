@@ -21,7 +21,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -138,9 +138,9 @@ extern "C" UnkModelPart_8015FA78 *fn_80169E8C(UnkModelPart_8015FA78 *part, void 
 
 extern "C" UnkModelPart_8015FA78 *fn_80169D00(UnkModelPart_8015FA78 *part, void *userData) {
     if (userData != 0) {
-        boost::weak_ptr<UnkTarget_80166AF4> *weakTarget =
-            static_cast<boost::weak_ptr<UnkTarget_80166AF4> *>(userData);
-        if (boost::shared_ptr<UnkTarget_80166AF4> target = weakTarget->lock()) {
+        boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> *weakTarget =
+            static_cast<boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> *>(userData);
+        if (boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target = weakTarget->lock()) {
             target->fn_80166FDC(part->clump);
         }
     }

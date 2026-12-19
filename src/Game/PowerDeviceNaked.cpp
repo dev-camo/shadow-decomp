@@ -27,7 +27,7 @@
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -80,7 +80,7 @@ class PowerDeviceNaked : public Gadget {
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model; /* the base */
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_coreModel;
-    /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x60 */ float m_flashTimer; /* seconds of blinking left after a hit */
     /* 0x64 */ s32 m_state;        /* 0 intact, 1 broken */
     /* Bit 0: the core has just been broken; bit 1: the core blinks after a hit; bit 2: the damage

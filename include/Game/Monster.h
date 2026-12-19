@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/MonsterCharInfo.h"
 #include "Game/PathCtrl.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -72,7 +72,7 @@ class Monster : public Gadget {
      * gives the step along the path; 150 units at first. */
     /* 0x64 */ float m_leadDistance;
     /* 0x68 */ u8 m_started; /* cleared by START; set by the first update in state 1 */
-    /* 0x6C */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x6C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Monster, 0x78);

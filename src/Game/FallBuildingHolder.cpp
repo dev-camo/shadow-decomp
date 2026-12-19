@@ -28,7 +28,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -59,7 +59,7 @@ struct FallBuildingConfig {
     /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
     /* 0x14 */ s32 field_0x14; /* a third such part, or -1 */
     /* 0x18 */ u8 field_0x18; /* when set, an accepted hit also calls fn_8016F0CC and fn_8016F5B8 */
-    /* 0x19 */ u8 hasTarget;  /* the fall creates an UnkTarget_80166AF4 when set */
+    /* 0x19 */ u8 hasTarget;  /* the fall creates an GadgetParticle::GadgetParticleCtrl when set */
     /* 0x1C */ s32 fallSound; /* played when the fall starts, or -1 */
     /* Played when the fall motion ends while flag 1 is set (only state 1 sets it, for a building
      * that had fallen already), or -1. */
@@ -112,7 +112,7 @@ class FallBuilding {
     /* 0x10 */ UnkBitFlags_80014E04 m_flags;
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x24 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x2C */ u8 m_tag; /* copied from the owner (name inferred) */
 };
 CHECK_SIZEOF(FallBuilding, 0x30);

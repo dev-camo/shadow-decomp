@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -199,7 +199,7 @@ class StonePole {
     /* 0x1C */ boost::weak_ptr<_stMtnPlayWork> m_motion;
     /* Set when UpdateSound has played its sound (name inferred). */
     /* 0x24 */ bool m_soundPlayed;
-    /* 0x28 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x28 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x30 */ std::list<boost::shared_ptr<FallingStone> > m_stones;
     /* 0x3C */ PoleHolder *m_holder;
     /* 0x40 */ UnkGadgetOwner_800C9CD0 *m_owner;

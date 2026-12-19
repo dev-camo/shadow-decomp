@@ -37,7 +37,7 @@
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8012773C.h"
@@ -129,7 +129,7 @@ class Coaster : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_handle;
-    /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* States 0 and 3 wait at the path's current position, which is an end of the path after a
      * ride: from state 0 the next ride goes forward and from state 3 it goes in reverse. When a
      * ride in state 1 or 2 arrives, UpdateBody picks 3 when the reverse flag is 0 and 0 otherwise,
