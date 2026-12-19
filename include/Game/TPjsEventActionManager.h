@@ -4,6 +4,8 @@
 #include "Game/Task.h"
 #include "Game/UnkSnnLoader_8022873C.h"
 #include "Game/PjsEventCen.h"
+#include "Game/CameraModeUser.h"
+#include "Game/ExternalCameraRequest.h"
 #include "layout_check.h"
 
 /* TPjsEventActionData (class name from RTTI): a base class of TPjsEventActionManager. The manager's
@@ -103,13 +105,21 @@ struct UnkSceneTrack_80171B38 {
     /* 0x08 */ float field_0x8;
     /* fn_80171124 reports the scene ready while it is set (meaning inferred). */
     /* 0x0C */ bool field_0xC;
-    /* 0x0D */ u8 field_0xD[0x60 - 0xD];
+    /* Set once the camera mode and its request exist (fn_80171BA0). */
+    /* 0x0D */ bool field_0xD;
+    /* 0x0E */ u8 field_0xE[0x50 - 0xE];
+    /* 0x50 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x50;
+    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> field_0x58;
 
     /* The camera motion's end time, or -1 without a motion. */
     float fn_80171B38();
-    /* Whether the track is still loading (behaviour not yet recovered). */
+    /* Whether no camera motion has loaded yet. */
     bool fn_80171DDC();
+    /* Sets the time and updates the camera (fn_80171BA0). */
     void fn_80171DB8(float time);
+    void fn_80171BA0();
+    /* Releases the camera request, the camera mode and the loaded file, if any. */
+    void fn_80171ECC();
     void fn_80171DEC(UnkFile_8004CFB0 *archive, int index);
 };
 CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);

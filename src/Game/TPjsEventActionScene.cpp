@@ -86,6 +86,24 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+void UnkSceneTrack_80171B38::fn_80171ECC() {
+    if (field_0x4 != 0) {
+        fn_801CEAD4(field_0x50);
+        fn_80009618(field_0x58);
+        fn_80049B34(field_0x4);
+        field_0x4 = 0;
+    }
+}
+
+bool UnkSceneTrack_80171B38::fn_80171DDC() {
+    return field_0x0 == 0;
+}
+
+void UnkSceneTrack_80171B38::fn_80171DB8(float time) {
+    field_0x8 = time;
+    fn_80171BA0();
+}
+
 void fn_80171B54(void *data, void *user) {
     UnkSceneTrack_80171B38 *track = static_cast<UnkSceneTrack_80171B38 *>(user);
     track->field_0x4 = data;
