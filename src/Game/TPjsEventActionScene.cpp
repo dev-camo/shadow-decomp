@@ -4,13 +4,20 @@
  * unless stated. */
 #include "Game/TPjsEventActionScene.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/FrameEffectPool.h"
+#include "Game/SetClumpWorld.h"
+#include "Game/Singleton.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/fn_8003A840.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
 #include <cstring>
+
+using Sonicteam::System::CreateStatic;
+using Sonicteam::System::Singleton;
 
 /* Set while the event's frame value is being reset (meaning unknown; placeholder name). */
 static u8 lbl_805EF2B4;
@@ -44,7 +51,7 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     field_0xE30 = 0.0f;
     field_0xE34 = arg2;
     field_0xE38 = false;
-    memset(field_0x4, 0, sizeof(field_0x4));
+    memset(&field_0x4, 0, 8);
     memset(field_0xC, 0, sizeof(field_0xC));
     memset(&field_0x20, 0, sizeof(field_0x20));
     memset(field_0xA4, 0, sizeof(field_0xA4));
@@ -54,6 +61,52 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+bool UnkActor_80170A9C::fn_8016F88C() {
+    bool attached = false;
+    field_0xE38 = true;
+    RpClump *clump = field_0x4;
+    if (clump != 0) {
+        SetClumpWorld(fn_800593D0(fn_8003A840(), field_0x0), clump);
+        attached = true;
+        Singleton<UnkFrameEffectPool_803284B4,
+                  CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
+            ->AttachEffects(field_0x4);
+    }
+    for (int i = 1; i < 20; i++) {
+        RpClump *part = field_0xB4[i].field_0x8;
+        if (part != 0) {
+            SetClumpWorld(fn_800593D0(fn_8003A840(), field_0x0), part);
+            attached = true;
+            Singleton<UnkFrameEffectPool_803284B4,
+                      CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
+                ->AttachEffects(field_0xB4[i].field_0x8);
+        }
+    }
+    return attached;
+}
+
+bool UnkActor_80170A9C::fn_8016F7F4() {
+    field_0xE38 = false;
+    if (field_0x20.field_0xC != 0) {
+        RpWorld *world = fn_8046256C(field_0x20.field_0xC);
+        if (world != 0) {
+            fn_804623EC(world, field_0x20.field_0xC);
+        }
+    }
+    /* Set again after each part is removed, so the result is always true. */
+    bool removed = true;
+    for (int i = 1; i < 20; i++) {
+        if (field_0xB4[i].field_0x8 != 0) {
+            RpWorld *world = fn_8046256C(field_0xB4[i].field_0x8);
+            if (world != 0) {
+                fn_804623EC(world, field_0xB4[i].field_0x8);
+                removed = true;
+            }
+        }
+    }
+    return removed;
 }
 
 /* fn_80456C54 callbacks over a clump's atomics: start the morph animation passed as data
