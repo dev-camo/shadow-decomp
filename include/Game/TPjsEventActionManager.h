@@ -168,7 +168,13 @@ struct UnkSceneTableB_80170C58 {
     void fn_80172468();
     void fn_80171FE0(float time);
     void fn_80172064(bool visible);
-    void fn_80172248(UnkFile_8004CFB0 *archive, int index);
+    /* Gives archive entry index to the actor its name belongs to: .DFF as its model (fn_80170730),
+     * .MTN as a motion for the slot after "_CT" (fn_80170540), .BON (fn_801703EC). Returns false
+     * for other kinds. */
+    bool fn_80172248(UnkFile_8004CFB0 *archive, int index);
+    /* Returns the record of the actor that fileName belongs to, creating the actor in the first
+     * free record when none has its name; null when the table is full. */
+    UnkSceneActorB_80170C58 *fn_801720D8(const char *fileName);
 };
 CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
@@ -270,6 +276,8 @@ extern "C" {
 /* Returns the address of the object at USA 0x80580208, which it stores in a static pointer on the
  * first call (behaviour inferred from its body). */
 UnkObject_801723E0 *fn_801723E0(void);
+/* Formats a debug message and discards it (Game/TPjsEventActionManager.cpp). */
+void fn_80174250(UnkObject_801723E0 *obj, const char *format, ...);
 /* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
  * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
 void fn_8017430C(UnkObject_801723E0 *obj, int eventId);

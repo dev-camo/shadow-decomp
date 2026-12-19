@@ -18,6 +18,7 @@
 #include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/fn_8004E85C.h"
+#include "Game/PjsEventCt.h"
 #include "Game/CameraModeUser.h"
 #include "Game/AngleConversion.h"
 #include "Game/UnkCameraResource_80011CE8.h"
@@ -1312,4 +1313,66 @@ void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
             }
         }
     }
+}
+
+UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileName) {
+    int freeIndex = -1;
+    const char *name =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            fileName);
+    /* The actor name: the file name after its prefix, cut at the first '.' after the first
+     * character and before "_CT". */
+    char *actorName;
+    if (name != NULL) {
+        size_t length = strlen(name);
+        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(actorName, name);
+        for (int i = length - 1; i != 0; i--) {
+            if (actorName[i] == '.') {
+                actorName[i] = '\0';
+            }
+        }
+    } else {
+        actorName = NULL;
+    }
+    char *tag = strstr(actorName, lbl_805ED3D0);
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0[0] == 0) {
+            if (freeIndex < 0) {
+                freeIndex = i;
+            }
+        } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
+            fn_80049B34(actorName);
+            return &field_0x0[i];
+        }
+    }
+    if (freeIndex < 0) {
+        fn_80049B34(actorName);
+        return NULL;
+    }
+    strcpy(field_0x0[freeIndex].field_0x0, actorName);
+    fn_80049B34(actorName);
+    field_0x0[freeIndex].field_0x2C =
+        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0x608);
+    return &field_0x0[freeIndex];
+}
+
+bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) {
+    const char *name = fn_8004CA28(archive, index)->name;
+    if (HasExtension(name, ".DFF")) {
+        fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
+        UnkSceneActorB_80170C58 *record = fn_801720D8(name);
+        record->field_0x2C->fn_80170540(archive, index, 0, fn_80329524(name));
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
+        fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
+    } else {
+        fn_80174250(fn_801723E0(), "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり",
+                    name);
+        return false;
+    }
+    return true;
 }
