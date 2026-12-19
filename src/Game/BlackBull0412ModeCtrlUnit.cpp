@@ -1,0 +1,481 @@
+/* BlackBull0412ModeCtrlUnit (class name from RTTI): the mode control unit of the BLACK_BULL_0412
+ * boss, and the units it creates for each mode, BlackBull0412ModeCtrlUnit_WAIT to _START (see
+ * BlackBull0412ModeCtrlUnit.h). File name inferred from the classes. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
+#include "Game/BlackBull0412ModeCtrlUnit.h"
+#include "Game/BlackBull0412CtrlUnit.h"
+#include "Game/BlackBullCtrlUnit.h"
+#include "Game/BossCtrlUnit.h"
+#include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBase.h"
+#include "Game/CharInfo.h"
+#include "Game/EffectElement.h"
+#include "Game/EffectManagerPJS.h"
+#include "Game/SharedConstants.h"
+#include "Game/UnkActor_800740E4.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074470.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkWorld_80021B08.h"
+#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/fn_8040_vector_types.h"
+#include "Game/fn_804157E8_motion_control.h"
+#include "Game/fn_804157E8_motion_range.h"
+#include "boost/shared_ptr.hpp"
+
+using Effect::System::EffectElement;
+using Effect::System::EffectLaunchInfo;
+using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliBase;
+
+BlackBull0412ModeCtrlUnit_START::~BlackBull0412ModeCtrlUnit_START() {
+    m_blackBull0412Param->field_0x18 = 0;
+    m_blackBull0412Param->field_0x171 = 1;
+    m_blackBull0412Param->field_0x120 = 0;
+    m_blackBull0412Param->field_0x121 = 0;
+    m_blackBull0412Param->field_0x1A = 1;
+}
+
+/* Vibrates the pad once when the variables' field_0x184 is set, and requests WAIT when the
+ * motion ends, returning true then. */
+bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
+    if (m_blackBull0412Param->field_0x184) {
+        fn_8034DF48(12, -2);
+        m_blackBull0412Param->field_0x184 = 0;
+    }
+    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+        m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+        return true;
+    }
+    return false;
+}
+
+/* Moves the probe of m_probeIndex to the boss-model point of that probe (the variables'
+ * field_0x188.field_0x10 for probe 0, field_0x1C for probe 1) in the frame of the callback's
+ * matrix, then switches to the other probe. */
+void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_803365D4(_stMtnCallbackParam &param) {
+    Fn8040Matrix34 matrix;
+    fn_80016370(&matrix, param.matrix);
+    if (m_probeIndex == 0) {
+        fn_8040B59C(&matrix, m_blackBull0412Param->field_0x188.field_0x10);
+    } else {
+        fn_8040B59C(&matrix, m_blackBull0412Param->field_0x188.field_0x1C);
+    }
+    Fn8040Vector3 position(fn_8040FB08(&matrix));
+    if (m_probes[m_probeIndex]) {
+        m_probes[m_probeIndex]->SetPosition(position);
+    }
+    m_probeIndex = 1 - m_probeIndex;
+}
+
+/* Hit callback of the probes: stores the offset of the hit from the boss and the attack's
+ * field_0x34 (set to 1.0f by Update) in the parameter, and plays sound 0x7B41 at the player's
+ * position (field_0x150). */
+void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_80233574(AttackCallbackParam &param) {
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
+    param.field_0x34 = param.field_0x18 - m_blackBull0412Param->m_charInfo->m_position;
+    /* Locked without a test, as in the original: the attack calls this while it exists. */
+    param.field_0x50 = attackWeak.lock()->field_0x34;
+    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B41,
+                &m_blackBull0412Param->field_0x150, 0, 1);
+}
+
+BlackBull0412ModeCtrlUnit_ATK_CHARGE::~BlackBull0412ModeCtrlUnit_ATK_CHARGE() {
+    m_blackBull0412Param->field_0x122 = 0;
+    for (int i = 0; i < 2; i++) {
+        if (m_probes[i]) {
+            m_probes[i].reset();
+        }
+    }
+    fn_80415808(m_blackBull0412Param->field_0x3C, 0x139D, 0, 0);
+    fn_80415808(m_blackBull0412Param->field_0x3C, 0x139F, 0, 0);
+}
+
+bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
+    switch (m_state) {
+    case 0: {
+        MotionRange range;
+        fn_80415D40(m_blackBull0412Param->field_0x3C, 0, &range);
+        float progress =
+            (range.currentFrame - range.startFrame) / (range.endFrame - range.startFrame);
+        if (m_blackBull0412Param->field_0x168) {
+            m_blackBull0412Param->field_0x138 = m_blackBull0412Param->field_0x150;
+        }
+        Fn8040Vector3 offset;
+        offset = m_blackBull0412Param->field_0x138 - m_start;
+        float length = fn_8040CF50(offset);
+        float travel = length - 95.0f;
+        if (travel < 0.0f) {
+            travel = 0.0f;
+        }
+        if (length < 0.0001) {
+            offset = lbl_805E07A0;
+        } else {
+            fn_8040CE38(&offset, travel / length);
+        }
+        m_blackBull0412Param->m_charInfo->m_position = offset * progress + m_start;
+        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+            fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 13);
+            m_state = 1;
+            UnkWorld_80021B08 *world = WorldSingleton::Instance();
+            for (int i = 0; i < 2; i++) {
+                m_probes[i] = fn_800C7EA8(world, m_blackBull0412Param->m_charInfo->m_position,
+                                          m_blackBull0412Param->field_0x188.field_0x28, 0, 4, 0,
+                                          boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+                if (m_probes[i]) {
+                    m_probes[i]->SetField0x2C(1);
+                    boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probes[i]));
+                    boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
+                    if (attack) {
+                        attack->field_0x34 = 1.0f;
+                        attack->field_0x38 = 4;
+                        attack->field_0x40 = 0x40;
+                        attack->field_0x54 = 1;
+                        attack->field_0x10 = fn_80335FFC();
+                        attack->field_0x55 = 0;
+                    }
+                }
+            }
+            m_callback = fn_8033637C();
+            fn_80415808(m_blackBull0412Param->field_0x3C, 0x139D, fn_80335844, &m_callback);
+            fn_80415808(m_blackBull0412Param->field_0x3C, 0x139F, fn_80335844, &m_callback);
+        }
+        break;
+    }
+    case 1:
+        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+            fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 14);
+            m_state = 2;
+        }
+        break;
+    case 2:
+        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+            m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+        }
+        break;
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE() {
+    m_blackBull0412Param->field_0x170 = 1;
+    m_blackBull0412Param->field_0x171 = 1;
+}
+
+/* When the variables' field_0x184 is set, fires a fireball (kind 0) straight down from the
+ * translation of model frame 5030 at the speed in field_0xD0. Requests WAIT when the motion
+ * ends. */
+bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
+    if (m_blackBull0412Param->field_0x184) {
+        Fn8040Vector3 translation;
+        fn_804114D0(&translation, &fn_80415E70(m_blackBull0412Param->field_0x3C, 5030)->matrix);
+        Fn8040Vector3 position;
+        fn_80016350(&position, &translation);
+        Fn8040Vector3 velocity(0.0f, -1.0f, 0.0f);
+        fn_8040CE38(&velocity, m_blackBull0412Param->field_0xD0);
+        m_blackBull0412Param->AddCtrlUnit(
+            new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
+        m_blackBull0412Param->field_0x184 = 0;
+    }
+    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+        m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_ATK_WAVERING::~BlackBull0412ModeCtrlUnit_ATK_WAVERING() {
+    m_blackBull0412Param->field_0x170 = 1;
+    m_blackBull0412Param->field_0x171 = 1;
+}
+
+/* Moves the boss vertically at m_speed. When the variables' field_0x184 is set, sends a ring of
+ * fire (BlackBullCtrlUnit_WaveRingFire) out from the translation of model frame 5030, sets the
+ * speed that brings the boss down by field_0x188.field_0x0 over the restart blend (field_0xC8
+ * frames at 60 per second), and restarts the motion until field_0xC4 rings are out. Requests WAIT
+ * when the motion ends. */
+bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
+    m_blackBull0412Param->m_charInfo->m_position.y += m_speed * arg;
+    if (m_blackBull0412Param->field_0x184) {
+        Fn8040Vector3 translation;
+        fn_804114D0(&translation, &fn_80415E70(m_blackBull0412Param->field_0x3C, 5030)->matrix);
+        Fn8040Vector3 position;
+        fn_80016350(&position, &translation);
+        m_blackBull0412Param->AddCtrlUnit(
+            new BlackBullCtrlUnit_WaveRingFire(m_blackBull0412Param, &position, 0));
+        field_0x10++;
+        m_blackBull0412Param->field_0x184 = 0;
+        m_speed = -m_blackBull0412Param->field_0x188.field_0x0 /
+                  (m_blackBull0412Param->field_0xC8 / 60.0f);
+        if (field_0x10 < m_blackBull0412Param->field_0xC4) {
+            MotionRange range;
+            fn_80415D40(m_blackBull0412Param->field_0x3C, 0, &range);
+            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, 0, -1, -1);
+            stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0,
+                                   m_blackBull0412Param->field_0xC8);
+            fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 4);
+            stMtnRequestCurrentFrame(m_blackBull0412Param->field_0x3C, 0,
+                                     range.currentFrame - m_blackBull0412Param->field_0xC8);
+            return false;
+        }
+    }
+    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+        m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_ATK_BREATH::~BlackBull0412ModeCtrlUnit_ATK_BREATH() {
+    m_blackBull0412Param->field_0x120 = 0;
+    m_blackBull0412Param->field_0x121 = 0;
+}
+
+/* When the variables' field_0x184 is set, fires a fireball (kind 0) from the translation of model
+ * frame 5030 along its z axis (the third column of its matrix, through fn_80016284), at the speed
+ * in field_0xD0. Requests WAIT when the motion ends. */
+bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
+    if (m_blackBull0412Param->field_0x184) {
+        MotionTransform *transform = fn_80415E70(m_blackBull0412Param->field_0x3C, 5030);
+        Fn8040Vector3 translation;
+        fn_804114D0(&translation, &transform->matrix);
+        Fn8040Vector3 position;
+        fn_80016350(&position, &translation);
+        Fn8040Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
+                               transform->matrix.values[2][2]);
+        velocity = fn_80016284(velocity);
+        fn_8040CE74(&velocity);
+        fn_8040CE38(&velocity, m_blackBull0412Param->field_0xD0);
+        m_blackBull0412Param->AddCtrlUnit(
+            new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
+        m_blackBull0412Param->field_0x184 = 0;
+    }
+    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+        m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_DEATH::~BlackBull0412ModeCtrlUnit_DEATH() {
+    boost::shared_ptr<EffectElement> effect = field_0x10.lock();
+    if (effect) {
+        effect->RequestStop();
+        effect.reset();
+    }
+}
+
+/* When the variables' field_0x184 is set, creates the effect of the variables' launch info at the
+ * boss's position on the ground. Once the motion is within 60 frames of its end, calls
+ * fn_80175EEC once. */
+bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
+    if (m_blackBull0412Param->field_0x184) {
+        field_0x10 = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0412Param->field_0x6C), 0);
+        boost::shared_ptr<EffectElement> effect = field_0x10.lock();
+        if (effect) {
+            Fn8040Vector3 position(m_blackBull0412Param->m_charInfo->m_position);
+            position.y = 0.0f;
+            fn_80425E4C(effect.get(), position);
+            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        }
+        m_blackBull0412Param->field_0x184 = 0;
+    }
+    if (field_0x18 == 0) {
+        MotionRange range;
+        fn_80415D40(m_blackBull0412Param->field_0x3C, 0, &range);
+        if (range.currentFrame > range.endFrame - 60.0f) {
+            fn_80074470()->fn_80175EEC(6, false);
+            field_0x18 = 1;
+        }
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
+    m_blackBull0412Param->field_0x18 = 0;
+    m_blackBull0412Param->field_0x171 = 1;
+    m_blackBull0412Param->field_0x1A = 1;
+    fn_801FAAA4(fn_80109D64());
+    fn_801FAF00(fn_80109D64(), 178, 2, 0, 0);
+    fn_801FAAB4(fn_80109D64());
+}
+
+/* Blends from motion 1 into motion 5 when motion 1 ends, and requests WAIT when motion 5 ends. */
+bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
+    u16 motionId = m_blackBull0412Param->field_0x44 + 1;
+    u16 current = fn_80415CDC(m_blackBull0412Param->field_0x3C, 0);
+    if (motionId == current) {
+        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, 0, -1, -1);
+            stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 20.0f);
+            fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 5);
+        }
+    } else {
+        motionId = m_blackBull0412Param->field_0x44 + 5;
+        current = fn_80415CDC(m_blackBull0412Param->field_0x3C, 0);
+        if (motionId == current &&
+            stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 6, 1) != 0) {
+            m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+        }
+    }
+    return false;
+}
+
+/* Clears the variables' field_0x18 and plays voice 181 (below half health) or 180 when the hit
+ * count reached the limit in field_0x98 and no dizzy unit runs. */
+BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
+    m_blackBull0412Param->field_0x18 = 0;
+    if (!m_blackBull0412Param->field_0x124 &&
+        m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->field_0x98) {
+        if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
+            fn_801FAF00(fn_80109D64(), 181, 2, 0, 0);
+        } else {
+            fn_801FAF00(fn_80109D64(), 180, 2, 0, 0);
+        }
+    }
+}
+
+/* While the variables' field_0x18 is set, counts the time and, once it passes field_0x90 with the
+ * hit count below field_0x98, clears field_0x18 (the voice condition of the destructor cannot
+ * hold then). When the motion ends, requests GET_COMBO; near its end it slows the motion down. */
+bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
+    if (m_blackBull0412Param->field_0x18) {
+        m_time += lbl_8057D6A0.field_0xC.field_0x1C;
+        if (m_time > m_blackBull0412Param->field_0x90 &&
+            m_blackBull0412Param->field_0x17C < m_blackBull0412Param->field_0x98) {
+            m_blackBull0412Param->field_0x18 = 0;
+            if (!m_blackBull0412Param->field_0x124 &&
+                m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->field_0x98) {
+                if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
+                    fn_801FAF00(fn_80109D64(), 181, 2, 0, 0);
+                } else {
+                    fn_801FAF00(fn_80109D64(), 180, 2, 0, 0);
+                }
+            }
+        }
+    }
+    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
+        stMtnAbortBlend(m_blackBull0412Param->field_0x3C, 0);
+        m_blackBull0412Param->field_0x14 = 6; /* mode 6: GET_COMBO */
+    } else {
+        MotionRange range;
+        fn_80415D40(m_blackBull0412Param->field_0x3C, 0, &range);
+        if (range.currentFrame > range.endFrame - 4.0f) {
+            fn_80415F98(m_blackBull0412Param->field_0x3C, 0, 5010, 0.0f,
+                        (range.endFrame - range.currentFrame) / 4.0f);
+        }
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_GET_COMBO::~BlackBull0412ModeCtrlUnit_GET_COMBO() {}
+
+/* Requests ESCAPE (clearing the hit count) once the hit count reaches field_0x98, and WAIT
+ * (clearing it too) when field_0x169 or field_0x168 is set. */
+bool BlackBull0412ModeCtrlUnit_GET_COMBO::Update(float arg) {
+    if (m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->field_0x98) {
+        m_blackBull0412Param->field_0x17C = 0;
+        m_blackBull0412Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        return false;
+    }
+    if (m_blackBull0412Param->field_0x169 || m_blackBull0412Param->field_0x168) {
+        m_blackBull0412Param->field_0x17C = 0;
+        m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_ESCAPE::~BlackBull0412ModeCtrlUnit_ESCAPE() {
+    m_blackBull0412Param->field_0x171 = 1;
+}
+
+/* While the variables' field_0x120 is set, accelerates the boss upwards by field_0x190; once its
+ * height reaches field_0x194, clears field_0x120, keeps the speed in field_0x12C and sends the
+ * boss home (field_0x108). After that, requests WAIT (with field_0x172 set) once the distance to
+ * the point (field_0x114) is below field_0x7C. */
+bool BlackBull0412ModeCtrlUnit_ESCAPE::Update(float arg) {
+    if (m_blackBull0412Param->field_0x120) {
+        m_speed += m_blackBull0412Param->field_0x188.field_0x8 * arg;
+        m_blackBull0412Param->m_charInfo->m_position.y += m_speed * arg;
+        if (m_blackBull0412Param->m_charInfo->m_position.y >=
+            m_blackBull0412Param->field_0x188.field_0xC) {
+            m_blackBull0412Param->field_0x120 = 0;
+            m_blackBull0412Param->field_0x128.y = m_speed;
+            m_blackBull0412Param->field_0xFC = m_blackBull0412Param->field_0x108;
+        }
+    } else if (m_blackBull0412Param->field_0x114 < m_blackBull0412Param->field_0x7C) {
+        m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0412Param->field_0x172 = 1;
+    }
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_EDIT::~BlackBull0412ModeCtrlUnit_EDIT() {}
+
+bool BlackBull0412ModeCtrlUnit_EDIT::Update(float arg) {
+    return false;
+}
+
+BlackBull0412ModeCtrlUnit_WAIT::~BlackBull0412ModeCtrlUnit_WAIT() {}
+
+/* Counts field_0x10 down to 0, then chooses the next attack: once field_0x168 is set, ATK_CHARGE
+ * below half health and ATK_WAVERING otherwise; else, once field_0x169 is set, ATK_CLOSERANGE when
+ * field_0x15C is below field_0xB0 and ATK_BREATH otherwise. */
+bool BlackBull0412ModeCtrlUnit_WAIT::Update(float arg) {
+    field_0x10 -= arg;
+    if (field_0x10 < 0.0f) {
+        field_0x10 = 0.0f;
+    }
+    if (field_0x10 > 0.0f) {
+        return false;
+    }
+    if (m_blackBull0412Param->field_0x168) {
+        if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
+            m_blackBull0412Param->field_0x14 = 12; /* mode 12: ATK_CHARGE */
+        } else {
+            m_blackBull0412Param->field_0x14 = 11; /* mode 11: ATK_WAVERING */
+        }
+    } else if (m_blackBull0412Param->field_0x169) {
+        if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->field_0xB0) {
+            m_blackBull0412Param->field_0x14 = 13; /* mode 13: ATK_CLOSERANGE */
+        } else {
+            m_blackBull0412Param->field_0x14 = 10; /* mode 10: ATK_BREATH */
+        }
+    }
+    return false;
+}
+
+/* Modes 1, 4 and 6 to 14 select a unit; any other value, including 0, 2, 3 and 5, gives WAIT. */
+BossCtrlUnit *BlackBull0412ModeCtrlUnit::CreateUnit(int mode) {
+    switch (mode) {
+    default:
+        return new BlackBull0412ModeCtrlUnit_WAIT(m_blackBull0412Param);
+    case 1:
+        return new BlackBull0412ModeCtrlUnit_EDIT(m_blackBull0412Param);
+    case 4:
+        return new BlackBull0412ModeCtrlUnit_ESCAPE(m_blackBull0412Param);
+    case 6:
+        return new BlackBull0412ModeCtrlUnit_GET_COMBO(m_blackBull0412Param);
+    case 7:
+        return new BlackBull0412ModeCtrlUnit_GET_ATK(m_blackBull0412Param);
+    case 8:
+        return new BlackBull0412ModeCtrlUnit_BELOW_HALF(m_blackBull0412Param);
+    case 9:
+        return new BlackBull0412ModeCtrlUnit_DEATH(m_blackBull0412Param);
+    case 10:
+        return new BlackBull0412ModeCtrlUnit_ATK_BREATH(m_blackBull0412Param);
+    case 11:
+        return new BlackBull0412ModeCtrlUnit_ATK_WAVERING(m_blackBull0412Param);
+    case 13:
+        return new BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE(m_blackBull0412Param);
+    case 12:
+        return new BlackBull0412ModeCtrlUnit_ATK_CHARGE(m_blackBull0412Param);
+    case 14:
+        return new BlackBull0412ModeCtrlUnit_START(m_blackBull0412Param);
+    }
+}
+
+BlackBull0412ModeCtrlUnit::~BlackBull0412ModeCtrlUnit() {}
+
+bool BlackBull0412ModeCtrlUnit::Update(float arg) {
+    return BossModeCtrlUnit::Update(arg);
+}
