@@ -91,6 +91,14 @@ struct UnkCameraFileChunk_80010290 {
     /* 0x0C */ u32 field_0xC;
 };
 
+/* Reverses the byte order of the halfword at half. */
+static inline void SwapHalf(void *half) {
+    u8 *bytes = static_cast<u8 *>(half);
+    u8 first = bytes[0];
+    bytes[0] = bytes[1];
+    bytes[1] = first;
+}
+
 /* Reverses the byte order of the word at word. */
 static inline void SwapWord(void *word) {
     u8 *bytes = static_cast<u8 *>(word);
@@ -351,8 +359,10 @@ extern "C" void fn_800110F4(u32 *key) {
     SwapWord(&key[3]);
 }
 
+/* The keys of fn_80011178 and fn_80011220 start with two halfwords. */
 extern "C" void fn_80011178(u32 *key) {
-    SwapWord(&key[0]);
+    SwapHalf(&key[0]);
+    SwapHalf(reinterpret_cast<u8 *>(&key[0]) + 2);
     SwapWord(&key[1]);
     SwapWord(&key[2]);
 }
@@ -363,7 +373,8 @@ extern "C" void fn_800111DC(u32 *key) {
 }
 
 extern "C" void fn_80011220(u32 *key) {
-    SwapWord(&key[0]);
+    SwapHalf(&key[0]);
+    SwapHalf(reinterpret_cast<u8 *>(&key[0]) + 2);
 }
 
 extern "C" void fn_80011244(UnkCameraMotion_80011244 *motion) {
