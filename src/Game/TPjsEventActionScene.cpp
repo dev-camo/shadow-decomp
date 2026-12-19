@@ -8,6 +8,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/Singleton.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
@@ -67,6 +68,31 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+UnkMotionSystem_800151EC *fn_80170234(void) {
+    if (lbl_805EDFF8 == 0) {
+        lbl_805EDFF8 = CreateStatic<UnkMotionSystem_800151EC>::Create();
+    }
+    return lbl_805EDFF8;
+}
+
+void UnkActor_80170A9C::fn_8017014C() {
+    if (field_0x20.field_0x18 == 2) {
+        fn_80170234()->fn_800150FC(1);
+        if (field_0x20.field_0x0 == 0 && field_0x20.field_0x18 == 2) {
+            field_0x20.field_0x0 = fn_8041B908(field_0x20.field_0x14, 1);
+            stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, 0);
+        }
+        for (int i = 1; i < 20; i++) {
+            if (field_0xB4[i].field_0x3C == 0 && field_0xB4[i].field_0x74[0] == 2) {
+                field_0xB4[i].field_0x3C = fn_8041B908(field_0x20.field_0x14, 1);
+                stMtnControlWorkFlag(field_0xB4[i].field_0x3C, 0, 15, 0);
+            }
+        }
+        fn_80170234()->fn_800150FC(2);
+    }
+    fn_8017000C();
 }
 
 /* Starts animation on each atomic of clump when both are non-null.

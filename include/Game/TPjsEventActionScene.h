@@ -66,7 +66,11 @@ struct UnkActorMotion_80170A9C {
     /* 0x08 */ s32 field_0x8;
     /* The clump fn_8016F7F4 takes out of its world (meaning unknown). */
     /* 0x0C */ RpClump *field_0xC;
-    /* 0x10 */ u8 field_0x10[0xC];
+    /* 0x10 */ u32 field_0x10;
+    /* The motion id fn_8041B908 creates the control from. */
+    /* 0x14 */ u32 field_0x14;
+    /* The motion's load state: 2 once loaded (meaning inferred). */
+    /* 0x18 */ s32 field_0x18;
     /* Motion data and load state per event slot, as in UnkActorPart_80170A9C. */
     /* 0x1C */ void *field_0x1C[12];
     /* 0x4C */ s32 field_0x4C[12];
@@ -122,6 +126,8 @@ class UnkActor_80170A9C {
     /* Once the motions and the main clump are loaded, creates the motion helpers, starts the
      * morph and clones the main clump for each part with a motion (behaviour from its body). */
     void fn_8017000C();
+    /* Creates the motion controls whose motions have loaded, then runs fn_8017000C. */
+    void fn_8017014C();
 
     /* The index of the world the actor's clumps go in (fn_800593D0); 4 from the constructor. */
     /* 0x000 */ s32 field_0x0;
