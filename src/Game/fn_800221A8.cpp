@@ -1,4 +1,5 @@
 #include "Game/RangeCapsule.h"
+#include "Game/RangeTriangle.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "rw/rwmath.h"
 #include <algorithm>
@@ -443,6 +444,982 @@ extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *neares
         nearest->x = nearest->y = nearest->z = 0.0f;
     }
     return point->x * point->x + point->y * point->y + point->z * point->z;
+}
+
+/* Returns whether corner lies within 0.0001 in front of the plane through point with normal.
+ * An inferred helper: fn_80024AC8 makes this test for each corner against each plane, and the
+ * inline form gives its code more closely than the test written out. */
+static inline bool IsBehind(const Fn8040Vector3 &normal, const RwV3d *corner,
+                            const Fn8040Vector3 &point) {
+    return normal.x * (corner->x - point.x) + normal.y * (corner->y - point.y) +
+               normal.z * (corner->z - point.z) <
+           0.0001f;
+}
+
+/* Solves for the triangle coordinates of point (an inline forwarder whose out-of-line copy follows
+ * fn_80024968; it takes RenderWare vectors and passes them to fn_80020F48). */
+extern "C" inline void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
+                                   const RwV3d *normal, float *u, float *v) {
+    fn_80020F48(reinterpret_cast<const Fn8040Vector3 *>(edge1),
+                reinterpret_cast<const Fn8040Vector3 *>(edge2),
+                reinterpret_cast<const Fn8040Vector3 *>(point),
+                reinterpret_cast<const Fn8040Vector3 *>(normal), u, v);
+}
+
+/* Returns whether the three coordinates all lie below low or all lie above high (an inferred
+ * helper: fn_800221A8 makes this test on each axis with a flag for the first coordinate). */
+static inline bool IsOutsideRange(float a, float b, float c, float low, float high) {
+    bool below = false;
+    if (a < low) {
+        below = true;
+    } else if (a <= high) {
+        return false;
+    }
+    if (b < low) {
+        if (!below) {
+            return false;
+        }
+    } else if (b <= high || below) {
+        return false;
+    }
+    if (c < low) {
+        if (!below) {
+            return false;
+        }
+    } else if (c <= high || below) {
+        return false;
+    }
+    return true;
+}
+
+/* Adds corner to contact when contact is not null. */
+static inline void AddCorner(RwV3d *contact, RwV3d **corners, int corner) {
+    if (contact != 0) {
+        contact->x += corners[corner]->x;
+        contact->y += corners[corner]->y;
+        contact->z += corners[corner]->z;
+    }
+}
+
+/* Moves the sphere along motion against the triangle with corners corners[0..2] (behaviour from
+ * its body; see the declaration). It returns false early when the triangle lies outside the box
+ * the moving sphere sweeps, behind a plane of list (or, without a list, a hit of previous), or
+ * when motion does not point towards its front. A sphere that meets the face stops there
+ * (kind 0); otherwise the edges and corners nearest the point where it meets the plane are swept
+ * with fn_80023B28, and the hit with the shorter remaining motion is kept. */
+bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact, float *distance,
+                 int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
+                 SonicteamUSA::System::Collision::CollisionResultList *previous, bool arg10) {
+    float reach = 0.001f + radius;
+    float low = sphere->center.y - reach;
+    float high = sphere->center.y + reach;
+    bool backwards = motion->y < 0.0f;
+    if (backwards) {
+        low += motion->y;
+    }
+    if (!backwards) {
+        high += motion->y;
+    }
+    if (IsOutsideRange(corners[0]->y, corners[1]->y, corners[2]->y, low, high)) {
+        return false;
+    }
+    low = sphere->center.x - reach;
+    high = sphere->center.x + reach;
+    backwards = motion->x < 0.0f;
+    if (backwards) {
+        low += motion->x;
+    }
+    if (!backwards) {
+        high += motion->x;
+    }
+    if (IsOutsideRange(corners[0]->x, corners[1]->x, corners[2]->x, low, high)) {
+        return false;
+    }
+    low = sphere->center.z - reach;
+    high = sphere->center.z + reach;
+    backwards = motion->z < 0.0f;
+    if (backwards) {
+        low += motion->z;
+    }
+    if (!backwards) {
+        high += motion->z;
+    }
+    if (IsOutsideRange(corners[0]->z, corners[1]->z, corners[2]->z, low, high)) {
+        return false;
+    }
+
+    RwV3d edge1;
+    edge1.x = corners[1]->x - corners[0]->x;
+    edge1.y = corners[1]->y - corners[0]->y;
+    edge1.z = corners[1]->z - corners[0]->z;
+    RwV3d edge2;
+    edge2.x = corners[2]->x - corners[0]->x;
+    edge2.y = corners[2]->y - corners[0]->y;
+    edge2.z = corners[2]->z - corners[0]->z;
+    RwV3d normal;
+    normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
+    normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
+    normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
+
+    if (list != 0) {
+        for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
+            const UnkProbePlane_80023AF0 &plane = *it;
+            if (IsBehind(plane.normal, corners[0], plane.point) &&
+                IsBehind(plane.normal, corners[1], plane.point) &&
+                IsBehind(plane.normal, corners[2], plane.point)) {
+                return false;
+            }
+        }
+    } else if (previous != 0) {
+        UnkProbeIterator_80027374 it;
+        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); fn_80027374(&it, 0)) {
+            SonicteamUSA::System::Collision::CollisionResult *node = it.node;
+            SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
+            if (range->field_0x14 == -1) {
+                UnkProbeHit_8001E9BC *hit = node->hit;
+                if (hit != 0) {
+                    const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                    SonicteamUSA::System::Range::RangeTriangle *triangle =
+                        static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
+                    if (IsBehind(*triangle->fn_80035E2C(), corners[0], *point) &&
+                        IsBehind(*triangle->fn_80035E2C(), corners[1], *point) &&
+                        IsBehind(*triangle->fn_80035E2C(), corners[2], *point)) {
+                        return false;
+                    }
+                }
+            } else if (arg10) {
+                UnkProbeHit_8001E9BC *hit = node->hit;
+                if (hit != 0) {
+                    const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                    const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
+                    if (IsBehind(*hitNormal, corners[0], *point) &&
+                        IsBehind(*hitNormal, corners[1], *point) &&
+                        IsBehind(*hitNormal, corners[2], *point)) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    if (motion->x * normal.x + motion->y * normal.y + motion->z * normal.z >= -0.0001f) {
+        return false;
+    }
+
+    RwV3d rel;
+    rel.x = sphere->center.x - corners[0]->x;
+    rel.y = sphere->center.y - corners[0]->y;
+    rel.z = sphere->center.z - corners[0]->z;
+    float along = rel.x * normal.x + rel.y * normal.y + rel.z * normal.z;
+    float inverseLength =
+        fn_80482394(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+    float planeDistance = along * inverseLength;
+    if (planeDistance <= -radius) {
+        return false;
+    }
+    /* From the centre to the plane. */
+    RwV3d toPlane;
+    float scale = -(inverseLength * planeDistance);
+    toPlane.x = normal.x * scale;
+    toPlane.y = normal.y * scale;
+    toPlane.z = normal.z * scale;
+
+    float u;
+    float v;
+    float absDistance = RwRealAbs(planeDistance);
+    if (absDistance <= reach) {
+        /* The sphere already touches the plane. */
+        RwV3d onPlane;
+        onPlane.x = rel.x + toPlane.x;
+        onPlane.y = rel.y + toPlane.y;
+        onPlane.z = rel.z + toPlane.z;
+        fn_80024AA8(&edge1, &edge2, &onPlane, &normal, &u, &v);
+        if (u >= 0.0f && v >= 0.0f && u + v <= 1.0f) {
+            if (contact != 0) {
+                contact->x = corners[0]->x + onPlane.x;
+                contact->y = corners[0]->y + onPlane.y;
+                contact->z = corners[0]->z + onPlane.z;
+            }
+            if (distance != 0) {
+                *distance = fn_80482300(&toPlane);
+            }
+            if (kind != 0) {
+                *kind = 0;
+            }
+            if (index != 0) {
+                *index = 0;
+            }
+            motion->x = motion->y = motion->z = 0.0f;
+            return true;
+        }
+    } else {
+        if (absDistance < 0.001f) {
+            return false;
+        }
+        /* Where along motion the sphere first touches the plane. */
+        float k = (absDistance - radius) / absDistance;
+        float stepX = toPlane.x * k;
+        float stepY = toPlane.y * k;
+        float stepZ = toPlane.z * k;
+        float stepSq = stepX * stepX + stepY * stepY + stepZ * stepZ;
+        float stepAlong = stepX * motion->x + stepY * motion->y + stepZ * motion->z;
+        if (stepSq >= 1.0001f * stepAlong) {
+            return false;
+        }
+        float t = stepSq / stepAlong;
+        float movedX = motion->x * t;
+        float movedY = motion->y * t;
+        float movedZ = motion->z * t;
+        RwV3d touch;
+        touch.x = rel.x + movedX + (toPlane.x - stepX);
+        touch.y = rel.y + movedY + (toPlane.y - stepY);
+        touch.z = rel.z + movedZ + (toPlane.z - stepZ);
+        fn_80024AA8(&edge1, &edge2, &touch, &normal, &u, &v);
+        if (u >= 0.0f && v >= 0.0f && u + v <= 1.0f) {
+            if (contact != 0) {
+                contact->x = corners[0]->x + touch.x;
+                contact->y = corners[0]->y + touch.y;
+                contact->z = corners[0]->z + touch.z;
+            }
+            if (distance != 0) {
+                *distance = radius;
+            }
+            if (t < 1.0f) {
+                motion->x = movedX;
+                motion->y = movedY;
+                motion->z = movedZ;
+            }
+            if (kind != 0) {
+                *kind = 0;
+            }
+            if (index != 0) {
+                *index = 0;
+            }
+            return true;
+        }
+    }
+
+    /* The sphere meets the plane outside the triangle: sweep it against the nearest edges. */
+    float savedX;
+    float savedY;
+    float savedZ;
+    int savedKind;
+    int end;
+    if (u < 0.0f) {
+        if (v < 0.0f) {
+            /* Corner 0: its two edges. */
+            RwV3d firstMotion = *motion;
+            float firstDistance;
+            float secondDistance;
+            bool hitFirst =
+                fn_80023B28(&rel, &firstMotion, &edge1, contact, &firstDistance, kind, 0, radius);
+            if (hitFirst == true) {
+                if (index != 0) {
+                    *index = 0;
+                }
+                if (firstDistance < radius - 0.001f) {
+                    AddCorner(contact, corners, 0);
+                    if (distance != 0) {
+                        *distance = firstDistance;
+                    }
+                    *motion = firstMotion;
+                    return true;
+                }
+                if (contact != 0) {
+                    savedX = contact->x;
+                    savedY = contact->y;
+                    savedZ = contact->z;
+                }
+                if (kind != 0) {
+                    savedKind = *kind;
+                }
+            }
+            bool hitSecond =
+                fn_80023B28(&rel, motion, &edge2, contact, &secondDistance, kind, 0, radius);
+            if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
+                AddCorner(contact, corners, 0);
+                if (distance != 0) {
+                    *distance = secondDistance;
+                }
+                if (index != 0) {
+                    *index = 1;
+                }
+                return true;
+            }
+            if (!hitFirst && !hitSecond) {
+                return false;
+            }
+            if (hitFirst && !hitSecond) {
+                AddCorner(contact, corners, 0);
+                if (distance != 0) {
+                    *distance = firstDistance;
+                }
+                *motion = firstMotion;
+                return true;
+            }
+            if (firstMotion.x * firstMotion.x + firstMotion.y * firstMotion.y +
+                    firstMotion.z * firstMotion.z <=
+                motion->x * motion->x + motion->y * motion->y + motion->z * motion->z) {
+                *motion = firstMotion;
+                if (contact != 0) {
+                    contact->x = savedX + corners[0]->x;
+                    contact->y = savedY + corners[0]->y;
+                    contact->z = savedZ + corners[0]->z;
+                }
+                if (distance != 0) {
+                    *distance = firstDistance;
+                }
+                if (kind != 0) {
+                    *kind = savedKind;
+                }
+            } else {
+                if (distance != 0) {
+                    *distance = secondDistance;
+                }
+                AddCorner(contact, corners, 0);
+                if (index != 0) {
+                    *index = 1;
+                }
+            }
+            return true;
+        }
+        if (u + v > 1.0f) {
+            /* Corner 2: the edges to corners 1 and 0. */
+            edge1.x -= edge2.x;
+            edge1.y -= edge2.y;
+            edge1.z -= edge2.z;
+            rel.x -= edge2.x;
+            rel.y -= edge2.y;
+            rel.z -= edge2.z;
+            RwV3d firstMotion = *motion;
+            float firstDistance;
+            float secondDistance;
+            bool hitFirst =
+                fn_80023B28(&rel, &firstMotion, &edge1, contact, &firstDistance, kind, 0, radius);
+            if (hitFirst == true) {
+                if (index != 0) {
+                    *index = 2;
+                }
+                if (firstDistance < radius - 0.001f) {
+                    AddCorner(contact, corners, 2);
+                    if (distance != 0) {
+                        *distance = firstDistance;
+                    }
+                    *motion = firstMotion;
+                    return true;
+                }
+                if (contact != 0) {
+                    savedX = contact->x;
+                    savedY = contact->y;
+                    savedZ = contact->z;
+                }
+                if (kind != 0) {
+                    savedKind = *kind;
+                }
+            }
+            edge2.x = -edge2.x;
+            edge2.y = -edge2.y;
+            edge2.z = -edge2.z;
+            bool hitSecond =
+                fn_80023B28(&rel, motion, &edge2, contact, &secondDistance, kind, 0, radius);
+            if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
+                AddCorner(contact, corners, 2);
+                if (distance != 0) {
+                    *distance = secondDistance;
+                }
+                if (index != 0) {
+                    *index = 1;
+                }
+                return true;
+            }
+            if (!hitFirst && !hitSecond) {
+                return false;
+            }
+            if (hitFirst && !hitSecond) {
+                AddCorner(contact, corners, 2);
+                if (distance != 0) {
+                    *distance = firstDistance;
+                }
+                *motion = firstMotion;
+                return true;
+            }
+            if (firstMotion.x * firstMotion.x + firstMotion.y * firstMotion.y +
+                    firstMotion.z * firstMotion.z <=
+                motion->x * motion->x + motion->y * motion->y + motion->z * motion->z) {
+                *motion = firstMotion;
+                if (contact != 0) {
+                    contact->x = savedX + corners[2]->x;
+                    contact->y = savedY + corners[2]->y;
+                    contact->z = savedZ + corners[2]->z;
+                }
+                if (distance != 0) {
+                    *distance = firstDistance;
+                }
+                if (kind != 0) {
+                    *kind = savedKind;
+                }
+            } else {
+                if (distance != 0) {
+                    *distance = secondDistance;
+                }
+                AddCorner(contact, corners, 2);
+                if (index != 0) {
+                    *index = 1;
+                }
+            }
+            return true;
+        }
+        /* The edge from corner 0 to corner 2. */
+        if (!fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
+            return false;
+        }
+        AddCorner(contact, corners, 0);
+        if (kind != 0 && index != 0) {
+            if (*kind == 2) {
+                *index = end != 0 ? 0 : 2;
+            } else {
+                *index = 1;
+            }
+        }
+        return true;
+    }
+    if (v < 0.0f) {
+        if (u + v > 1.0f) {
+            /* Corner 1: the edges to corners 2 and 0. */
+            edge2.x -= edge1.x;
+            edge2.y -= edge1.y;
+            edge2.z -= edge1.z;
+            rel.x -= edge1.x;
+            rel.y -= edge1.y;
+            rel.z -= edge1.z;
+            RwV3d firstMotion = *motion;
+            float firstDistance;
+            float secondDistance;
+            bool hitFirst =
+                fn_80023B28(&rel, &firstMotion, &edge2, contact, &firstDistance, kind, 0, radius);
+            if (hitFirst == true) {
+                if (index != 0) {
+                    *index = 1;
+                }
+                if (firstDistance < radius - 0.001f) {
+                    AddCorner(contact, corners, 1);
+                    if (distance != 0) {
+                        *distance = firstDistance;
+                    }
+                    *motion = firstMotion;
+                    return true;
+                }
+                if (contact != 0) {
+                    savedX = contact->x;
+                    savedY = contact->y;
+                    savedZ = contact->z;
+                }
+                if (kind != 0) {
+                    savedKind = *kind;
+                }
+            }
+            edge1.x = -edge1.x;
+            edge1.y = -edge1.y;
+            edge1.z = -edge1.z;
+            bool hitSecond =
+                fn_80023B28(&rel, motion, &edge1, contact, &secondDistance, kind, 0, radius);
+            if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
+                AddCorner(contact, corners, 1);
+                if (distance != 0) {
+                    *distance = secondDistance;
+                }
+                if (index != 0) {
+                    *index = 0;
+                }
+                return true;
+            }
+            if (!hitFirst && !hitSecond) {
+                return false;
+            }
+            if (hitFirst && !hitSecond) {
+                AddCorner(contact, corners, 1);
+                if (distance != 0) {
+                    *distance = firstDistance;
+                }
+                *motion = firstMotion;
+                return true;
+            }
+            if (firstMotion.x * firstMotion.x + firstMotion.y * firstMotion.y +
+                    firstMotion.z * firstMotion.z <=
+                motion->x * motion->x + motion->y * motion->y + motion->z * motion->z) {
+                *motion = firstMotion;
+                if (contact != 0) {
+                    contact->x = savedX + corners[1]->x;
+                    contact->y = savedY + corners[1]->y;
+                    contact->z = savedZ + corners[1]->z;
+                }
+                if (distance != 0) {
+                    *distance = firstDistance;
+                }
+                if (kind != 0) {
+                    *kind = savedKind;
+                }
+            } else {
+                if (distance != 0) {
+                    *distance = secondDistance;
+                }
+                AddCorner(contact, corners, 1);
+                if (index != 0) {
+                    *index = 0;
+                }
+            }
+            return true;
+        }
+        /* The edge from corner 0 to corner 1. */
+        if (!fn_80023B28(&rel, motion, &edge1, contact, distance, kind, &end, radius)) {
+            return false;
+        }
+        AddCorner(contact, corners, 0);
+        if (kind != 0 && index != 0) {
+            if (*kind == 2) {
+                *index = end == 0;
+            } else {
+                *index = 0;
+            }
+        }
+        return true;
+    }
+    if (u + v > 1.0f) {
+        /* The edge from corner 1 to corner 2. */
+        edge2.x -= edge1.x;
+        edge2.y -= edge1.y;
+        edge2.z -= edge1.z;
+        rel.x -= edge1.x;
+        rel.y -= edge1.y;
+        rel.z -= edge1.z;
+        if (!fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
+            return false;
+        }
+        AddCorner(contact, corners, 1);
+        if (kind != 0 && index != 0) {
+            if (*kind == 2) {
+                *index = end != 0 ? 1 : 2;
+            } else {
+                *index = 2;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+/* Tests the sphere, resting with the motion it started with, against the triangle with corners
+ * corners[0..2] (behaviour from its body; see the declaration). It returns false when the
+ * triangle lies behind a plane of list or a hit of previous, when motion points away from the
+ * triangle's front, or when the sphere does not reach the triangle. Otherwise it stores the
+ * nearest point of the triangle in contact and its distance from the centre in distance (each
+ * when not null), and in kind and index how the sphere touches it: 0 on the face, 1 on the edge
+ * from corner index, 2 at corner index. */
+bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance, int *kind,
+                 int *index, UnkProbeList_80023AF0 *list,
+                 SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
+                 RwV3d *motion, bool arg9, bool arg10) {
+    Fn8040Vector3 edge1(corners[1]->x - corners[0]->x, corners[1]->y - corners[0]->y,
+                        corners[1]->z - corners[0]->z);
+    float relX = sphere->center.x - corners[0]->x;
+    float relY = sphere->center.y - corners[0]->y;
+    float relZ = sphere->center.z - corners[0]->z;
+    Fn8040Vector3 edge2(corners[2]->x - corners[0]->x, corners[2]->y - corners[0]->y,
+                        corners[2]->z - corners[0]->z);
+    Fn8040Vector3 normal(edge1.y * edge2.z - edge1.z * edge2.y,
+                         edge1.z * edge2.x - edge1.x * edge2.z,
+                         edge1.x * edge2.y - edge1.y * edge2.x);
+
+    if (list != 0) {
+        for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
+            const UnkProbePlane_80023AF0 &plane = *it;
+            if (!arg10) {
+                if (IsBehind(plane.normal, corners[0], plane.point) &&
+                    IsBehind(plane.normal, corners[1], plane.point) &&
+                    IsBehind(plane.normal, corners[2], plane.point)) {
+                    return false;
+                }
+            } else if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]), &normal,
+                                   &plane.point, &plane.normal)) {
+                return false;
+            }
+        }
+    }
+
+    if (previous != 0) {
+        UnkProbeIterator_80027374 it;
+        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); fn_80027374(&it, 0)) {
+            SonicteamUSA::System::Collision::CollisionResult *node = it.node;
+            SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
+            if (range->field_0x14 == -1) {
+                if (!arg10) {
+                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    if (hit != 0) {
+                        const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                        SonicteamUSA::System::Range::RangeTriangle *triangle =
+                            static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
+                        if (IsBehind(*triangle->fn_80035E2C(), corners[0], *point) &&
+                            IsBehind(*triangle->fn_80035E2C(), corners[1], *point) &&
+                            IsBehind(*triangle->fn_80035E2C(), corners[2], *point)) {
+                            return false;
+                        }
+                    }
+                } else {
+                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    if (hit != 0) {
+                        const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                        if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]),
+                                        &normal, point, fn_800266D4(hit))) {
+                            return false;
+                        }
+                    }
+                }
+            } else if (!arg10) {
+                if (arg9) {
+                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    if (hit != 0) {
+                        const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                        const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
+                        if (IsBehind(*hitNormal, corners[0], *point) &&
+                            IsBehind(*hitNormal, corners[1], *point) &&
+                            IsBehind(*hitNormal, corners[2], *point)) {
+                            return false;
+                        }
+                    }
+                }
+            } else {
+                UnkProbeHit_8001E9BC *hit = node->hit;
+                if (hit != 0) {
+                    const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                    if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]), &normal,
+                                    point, fn_800266D4(hit))) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    if (motion != 0 &&
+        motion->x * normal.x + motion->y * normal.y + motion->z * normal.z >= -0.0001f) {
+        return false;
+    }
+    float centerAlong = relX * normal.x + relY * normal.y + relZ * normal.z;
+    if (!arg10 && centerAlong < 0.0f) {
+        return false;
+    }
+
+    /* The centre's offset from the plane and its projection onto it. */
+    float projX;
+    float projY;
+    float projZ;
+    Fn8040Vector3 inPlane;
+    float projSq;
+    float normalSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+    if (normalSq > 0.001f) {
+        float s = centerAlong / normalSq;
+        projY = normal.y * s;
+        projX = normal.x * s;
+        projZ = normal.z * s;
+        inPlane.x = relX - projX;
+        inPlane.y = relY - projY;
+        inPlane.z = relZ - projZ;
+        projSq = projX * projX + projY * projY + projZ * projZ;
+    } else {
+        projZ = 0.0f;
+        projY = projZ;
+        projX = projZ;
+        inPlane.x = relX;
+        inPlane.y = relY;
+        inPlane.z = relZ;
+        projSq = projZ;
+    }
+    float radiusSq = radius * radius;
+    if (0.001f + radiusSq < projSq) {
+        return false;
+    }
+
+    /* Which part of the triangle is nearest: 1 the face, 2, 4 and 8 the edges from corner 0 to
+     * 1, from 0 to 2 and from 1 to 2, 0x10, 0x20 and 0x40 the corners. */
+    float u;
+    float v;
+    fn_80020F48(&edge1, &edge2, &inPlane, &normal, &u, &v);
+    int region;
+    if (u < 0.0f) {
+        if (v < 0.0f) {
+            if (edge2.x * edge1.x + edge2.y * edge1.y + edge2.z * edge1.z < 0.0f) {
+                if (edge2.x * relX + edge2.y * relY + edge2.z * relZ > 0.0f) {
+                    region = 2;
+                } else if (edge1.x * relX + edge1.y * relY + edge1.z * relZ > 0.0f) {
+                    region = 4;
+                } else {
+                    region = 0x10;
+                }
+            } else {
+                region = 0x10;
+            }
+        } else if (u + v > 1.0f) {
+            float sideX = edge2.x - edge1.x;
+            float sideY = edge2.y - edge1.y;
+            float sideZ = edge2.z - edge1.z;
+            if (edge1.x * sideX + edge1.y * sideY + edge1.z * sideZ > 0.0f) {
+                float toX = relX - edge1.x;
+                float toY = relY - edge1.y;
+                float toZ = relZ - edge1.z;
+                if (edge1.x * toX + edge1.y * toY + edge1.z * toZ < 0.0f) {
+                    region = 4;
+                } else if (sideX * toX + sideY * toY + sideZ * toZ > 0.0f) {
+                    region = 8;
+                } else {
+                    region = 0x40;
+                }
+            } else {
+                region = 0x40;
+            }
+        } else {
+            region = 4;
+        }
+    } else if (v < 0.0f) {
+        if (u + v > 1.0f) {
+            float sideX = edge1.x - edge2.x;
+            float sideY = edge1.y - edge2.y;
+            float sideZ = edge1.z - edge2.z;
+            if (edge2.x * sideX + edge2.y * sideY + edge2.z * sideZ > 0.0f) {
+                float toX = relX - edge2.x;
+                float toY = relY - edge2.y;
+                float toZ = relZ - edge2.z;
+                if (edge2.x * toX + edge2.y * toY + edge2.z * toZ < 0.0f) {
+                    region = 2;
+                } else if (sideX * toX + sideY * toY + sideZ * toZ > 0.0f) {
+                    region = 8;
+                } else {
+                    region = 0x20;
+                }
+            } else {
+                region = 0x20;
+            }
+        } else {
+            region = 2;
+        }
+    } else if (u + v > 1.0f) {
+        region = 8;
+    } else {
+        region = 1;
+    }
+
+    Fn8040Vector3 nearest;
+    switch (region) {
+    case 1:
+        nearest.x = sphere->center.x - projX;
+        nearest.y = sphere->center.y - projY;
+        nearest.z = sphere->center.z - projZ;
+        if (kind != 0) {
+            *kind = 0;
+            if (index != 0) {
+                *index = 0;
+            }
+        }
+        break;
+    case 0x10:
+        if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
+            return false;
+        }
+        nearest.x = sphere->center.x - relX;
+        nearest.y = sphere->center.y - relY;
+        nearest.z = sphere->center.z - relZ;
+        if (kind != 0) {
+            *kind = 2;
+            if (index != 0) {
+                *index = 0;
+            }
+        }
+        break;
+    case 0x20:
+        relY -= edge1.y;
+        relX -= edge1.x;
+        relZ -= edge1.z;
+        if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
+            return false;
+        }
+        nearest.x = sphere->center.x - relX;
+        nearest.y = sphere->center.y - relY;
+        nearest.z = sphere->center.z - relZ;
+        if (kind != 0) {
+            *kind = 2;
+            if (index != 0) {
+                *index = 1;
+            }
+        }
+        break;
+    case 0x40:
+        relY -= edge2.y;
+        relX -= edge2.x;
+        relZ -= edge2.z;
+        if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
+            return false;
+        }
+        nearest.x = sphere->center.x - relX;
+        nearest.y = sphere->center.y - relY;
+        nearest.z = sphere->center.z - relZ;
+        if (kind != 0) {
+            *kind = 2;
+            if (index != 0) {
+                *index = 2;
+            }
+        }
+        break;
+    case 2: {
+        float along = relX * edge1.x + relY * edge1.y + relZ * edge1.z;
+        float distanceSq;
+        if (along > 0.0f) {
+            float edgeSq = edge1.x * edge1.x + edge1.y * edge1.y + edge1.z * edge1.z;
+            if (edgeSq < 0.001f) {
+                distanceSq = relX * relX + relY * relY + relZ * relZ;
+            } else if (along >= edgeSq) {
+                float dx = relX - edge1.x;
+                float dy = relY - edge1.y;
+                float dz = relZ - edge1.z;
+                distanceSq = dx * dx + dy * dy + dz * dz;
+            } else {
+                float t = along / edgeSq;
+                float dx = relX - t * edge1.x;
+                float dy = relY - t * edge1.y;
+                float dz = relZ - t * edge1.z;
+                distanceSq = dx * dx + dy * dy + dz * dz;
+            }
+        } else {
+            distanceSq = relX * relX + relY * relY + relZ * relZ;
+        }
+        if (0.001f + radiusSq < distanceSq) {
+            return false;
+        }
+        RwV3d onPlane;
+        onPlane.x = relX - projX;
+        onPlane.y = relY - projY;
+        onPlane.z = relZ - projZ;
+        RwV3d onEdge;
+        fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge1), &onEdge);
+        nearest.x = onEdge.x - relX;
+        nearest.y = onEdge.y - relY;
+        nearest.z = onEdge.z - relZ;
+        nearest.x += sphere->center.x;
+        nearest.y += sphere->center.y;
+        nearest.z += sphere->center.z;
+        if (kind != 0) {
+            *kind = 1;
+            if (index != 0) {
+                *index = 0;
+            }
+        }
+        break;
+    }
+    case 4: {
+        float along = relX * edge2.x + relY * edge2.y + relZ * edge2.z;
+        float distanceSq;
+        if (along > 0.0f) {
+            float edgeSq = edge2.x * edge2.x + edge2.y * edge2.y + edge2.z * edge2.z;
+            if (edgeSq < 0.001f) {
+                distanceSq = relX * relX + relY * relY + relZ * relZ;
+            } else if (along >= edgeSq) {
+                float dx = relX - edge2.x;
+                float dy = relY - edge2.y;
+                float dz = relZ - edge2.z;
+                distanceSq = dx * dx + dy * dy + dz * dz;
+            } else {
+                float t = along / edgeSq;
+                float dx = relX - t * edge2.x;
+                float dy = relY - t * edge2.y;
+                float dz = relZ - t * edge2.z;
+                distanceSq = dx * dx + dy * dy + dz * dz;
+            }
+        } else {
+            distanceSq = relX * relX + relY * relY + relZ * relZ;
+        }
+        if (0.001f + radiusSq < distanceSq) {
+            return false;
+        }
+        RwV3d onPlane;
+        onPlane.x = relX - projX;
+        onPlane.y = relY - projY;
+        onPlane.z = relZ - projZ;
+        RwV3d onEdge;
+        fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge2), &onEdge);
+        nearest.x = onEdge.x - relX;
+        nearest.y = onEdge.y - relY;
+        nearest.z = onEdge.z - relZ;
+        nearest.x += sphere->center.x;
+        nearest.y += sphere->center.y;
+        nearest.z += sphere->center.z;
+        if (kind != 0) {
+            *kind = 1;
+            if (index != 0) {
+                *index = 1;
+            }
+        }
+        break;
+    }
+    case 8: {
+        relY -= edge1.y;
+        edge2.y -= edge1.y;
+        relX -= edge1.x;
+        edge2.x -= edge1.x;
+        edge2.z -= edge1.z;
+        relZ -= edge1.z;
+        float along = relX * edge2.x + relY * edge2.y + relZ * edge2.z;
+        float distanceSq;
+        if (along > 0.0f) {
+            float edgeSq = edge2.x * edge2.x + edge2.y * edge2.y + edge2.z * edge2.z;
+            if (edgeSq < 0.001f) {
+                distanceSq = relX * relX + relY * relY + relZ * relZ;
+            } else if (along >= edgeSq) {
+                float dx = relX - edge2.x;
+                float dy = relY - edge2.y;
+                float dz = relZ - edge2.z;
+                distanceSq = dx * dx + dy * dy + dz * dz;
+            } else {
+                float t = along / edgeSq;
+                float dx = relX - t * edge2.x;
+                float dy = relY - t * edge2.y;
+                float dz = relZ - t * edge2.z;
+                distanceSq = dx * dx + dy * dy + dz * dz;
+            }
+        } else {
+            distanceSq = relX * relX + relY * relY + relZ * relZ;
+        }
+        if (0.001f + radiusSq < distanceSq) {
+            return false;
+        }
+        RwV3d onPlane;
+        onPlane.x = relX - projX;
+        onPlane.y = relY - projY;
+        onPlane.z = relZ - projZ;
+        RwV3d onEdge;
+        fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge2), &onEdge);
+        nearest.x = onEdge.x - relX;
+        nearest.y = onEdge.y - relY;
+        nearest.z = onEdge.z - relZ;
+        nearest.x += sphere->center.x;
+        nearest.y += sphere->center.y;
+        nearest.z += sphere->center.z;
+        if (kind != 0) {
+            *kind = 1;
+            if (index != 0) {
+                *index = 2;
+            }
+        }
+        break;
+    }
+    }
+
+    if (contact != 0) {
+        contact->x = nearest.x;
+        contact->y = nearest.y;
+        contact->z = nearest.z;
+    }
+    if (distance != 0) {
+        *distance = fn_80024570(&sphere->center, reinterpret_cast<const RwV3d *>(&nearest));
+    }
+    return true;
 }
 
 bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const Fn8040Vector3 *axis,
