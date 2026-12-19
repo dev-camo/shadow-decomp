@@ -6967,17 +6967,12 @@ Runtime.PPCEABI.H/GCN_Mem_Alloc.c:
 	.text       start:0x803A2944 end:0x803A2AB4
 	.rodata     start:0x80513CB0 end:0x80513D24
 
+Runtime.PPCEABI.H/alloc.c:
+	.text       start:0x803A2C40 end:0x803A442C
+	.rodata     start:0x80513D24 end:0x80513D40
+
 Runtime.PPCEABI.H/abort_exit.c:
 	.text       start:0x803A2AB4 end:0x803A2C40
-
-Runtime.PPCEABI.H/calloc.c:
-	.text       start:0x803A2C40 end:0x803A2E8C
-
-Runtime.PPCEABI.H/allocator_core.c:
-	.text       start:0x803A2E8C end:0x803A3640
-
-Runtime.PPCEABI.H/allocator_release.c:
-	.text       start:0x803A3640 end:0x803A3698
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ansi_files.c:
 	.text       start:0x803A442C end:0x803A4544
