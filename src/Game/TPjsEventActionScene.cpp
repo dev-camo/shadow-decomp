@@ -73,6 +73,49 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+int UnkActor_80170A9C::fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot) {
+    UnkPartLoad_80170540 *request =
+        static_cast<UnkPartLoad_80170540 *>(fn_80049B90(sizeof(UnkPartLoad_80170540), 2));
+    request->field_0x0 = &field_0xB4[part];
+    request->field_0x4 = slot;
+    field_0xB4[part].field_0x0 = this;
+    field_0xB4[part].field_0x4 = part;
+    fn_8004C358(archive, index, fn_80170440, request);
+    field_0xB4[part].field_0xC = 1;
+    field_0xB4[part].field_0x74[slot] = 1;
+    strcpy(field_0xB4[part].field_0x10, fn_8004CA28(archive, index)->name);
+    return 1;
+}
+
+void fn_80170440(void *data, void *user) {
+    UnkPartLoad_80170540 *request = static_cast<UnkPartLoad_80170540 *>(user);
+    UnkActorPart_80170A9C *part = request->field_0x0;
+    UnkActor_80170A9C *actor = part->field_0x0;
+    /* While the actor's motion is still loading, the call is also queued to run again from
+     * fn_8016FAAC; the data is stored now as well (the original does not return here). */
+    if (actor->field_0x20.field_0x18 != 2) {
+        for (int i = 0; i < 32; i++) {
+            if (actor->field_0xE3C[i].field_0x0 == 0) {
+                actor->field_0xE3C[i].field_0x0 = data;
+                actor->field_0xE3C[i].field_0x4 = user;
+                actor->field_0xE3C[i].field_0x8 = fn_80170440;
+                break;
+            }
+        }
+    }
+    if (part->field_0x4 == 0) {
+        actor->field_0x20.field_0x1C[request->field_0x4] = data;
+        actor->field_0x20.field_0x4C[request->field_0x4] = 2;
+        actor->field_0xB4[0].field_0xC = 0;
+        actor->field_0xB4[0].field_0x74[0] = 2;
+    } else {
+        actor->field_0xB4[part->field_0x4].field_0x44[request->field_0x4] = data;
+        actor->field_0xB4[part->field_0x4].field_0x74[request->field_0x4] = 2;
+    }
+    fn_80049B34(request);
+    actor->fn_8017014C();
+}
+
 int UnkActor_80170A9C::fn_801703EC(UnkFile_8004CFB0 *archive, int index) {
     fn_8004C358(archive, index, fn_80170298, this);
     field_0x20.field_0x8 = 1;

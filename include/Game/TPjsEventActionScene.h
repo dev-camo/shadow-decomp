@@ -16,7 +16,9 @@ struct PackEntry;
 /* One model part of an event actor (placeholder name): 20 of them follow the actor's header.
  * Only the members the scene code uses are mapped. */
 struct UnkActorPart_80170A9C {
-    /* 0x00 */ u8 field_0x0[0x8];
+    /* The actor that owns the part, and the part's index in it (fn_80170540). */
+    /* 0x00 */ class UnkActor_80170A9C *field_0x0;
+    /* 0x04 */ s32 field_0x4;
     /* The part's clump. */
     /* 0x08 */ RpClump *field_0x8;
     /* The part's load state: 2 once no slot is loading (meaning inferred). */
@@ -134,6 +136,9 @@ class UnkActor_80170A9C {
     /* Starts loading archive entry index as the actor's motion; fn_80170298 receives it.
      * Returns 1. */
     int fn_801703EC(UnkFile_8004CFB0 *archive, int index);
+    /* Starts loading archive entry index as the motion of event slot slot of part part;
+     * fn_80170440 receives it. Returns 1. */
+    int fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot);
 
     /* The index of the world the actor's clumps go in (fn_800593D0); 4 from the constructor. */
     /* 0x000 */ s32 field_0x0;
@@ -165,6 +170,18 @@ CHECK_SIZEOF(UnkActor_80170A9C, 0xFBC);
 bool fn_80172EB8(const char *name);
 /* Finds the world a model named name belongs in (see the scene code). */
 void fn_8016F9E0(s32 *world, const char *name);
+
+/* The request fn_80170540 passes to its load callback (placeholder name; 8 bytes from
+ * fn_80049B90, freed by the callback). */
+struct UnkPartLoad_80170540 {
+    /* 0x0 */ UnkActorPart_80170A9C *field_0x0;
+    /* 0x4 */ s32 field_0x4;
+};
+CHECK_SIZEOF(UnkPartLoad_80170540, 0x8);
+
+/* The fn_8004C358 callback of fn_80170540: stores a part's loaded motion (data) for the slot that
+ * user (an UnkPartLoad_80170540) names. */
+void fn_80170440(void *data, void *user);
 
 /* The fn_8004C358 callback of fn_801703EC: stores the loaded motion in actor (user), registers it
  * and creates the controls. */
