@@ -9,6 +9,8 @@
 #include "Game/Singleton.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_8003A840.h"
+#include "Game/fn_80015B60.h"
+#include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -54,7 +56,7 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     memset(&field_0x4, 0, 8);
     memset(field_0xC, 0, sizeof(field_0xC));
     memset(&field_0x20, 0, sizeof(field_0x20));
-    memset(field_0xA4, 0, sizeof(field_0xA4));
+    memset(&field_0xA4, 0, 0x10);
     memset(field_0xB4, 0, sizeof(field_0xB4));
     field_0x20.field_0x80 = -1;
     for (int i = 0; i < 20; i++) {
@@ -107,6 +109,24 @@ bool UnkActor_80170A9C::fn_8016F7F4() {
         }
     }
     return removed;
+}
+
+void UnkActor_80170A9C::fn_8016F7D0(UnkActor_80170A9C *target, u32 nodeId) {
+    if (target != 0) {
+        field_0xA4 = target;
+        field_0xA8 = nodeId;
+        field_0xAC = 0;
+        field_0xB0 = true;
+    }
+}
+
+bool UnkActor_80170A9C::fn_8016F73C(RwMatrix *matrix) {
+    MotionTransform *transform = GetAttachTransform();
+    if (transform != 0) {
+        fn_80016390(matrix, &transform->matrix);
+        return true;
+    }
+    return false;
 }
 
 /* fn_80456C54 callbacks over a clump's atomics: start the morph animation passed as data
