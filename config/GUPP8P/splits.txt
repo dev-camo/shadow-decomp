@@ -2165,6 +2165,15 @@ Game/PlayerShadowWeaponVacuum.cpp:
 	.sdata      start:0x805EB018 end:0x805EB028
 	.sdata2     start:0x805F83E8 end:0x805F83F0
 
+Game/WeaponTorch.cpp:
+	.text       start:0x8023E068 end:0x8023F4D4
+	.ctors      start:0x804AAF30 end:0x804AAF34
+	.rodata     start:0x804F4490 end:0x804F46A8
+	.data       start:0x80548E08 end:0x80548EF0
+	.sdata      start:0x805EB028 end:0x805EB060
+	.sbss       start:0x805F0FF0 end:0x805F1008
+	.sdata2     start:0x805F83F0 end:0x805F8410
+
 Game/CommandCollision.cpp:
 	.text       start:0x80260430 end:0x8026100C
 	.ctors      start:0x804AAF60 end:0x804AAF64
