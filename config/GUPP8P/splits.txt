@@ -2119,6 +2119,16 @@ Game/ElecSearchLight.cpp:
 	.sbss       start:0x805F01E8 end:0x805F0228
 	.sdata2     start:0x805F5958 end:0x805F5A08
 
+Game/PlayerShadowWeapon.cpp:
+	.text       start:0x8023A334 end:0x8023BAB8
+	.ctors      start:0x804AAF28 end:0x804AAF2C
+	.rodata     start:0x804F3FC8 end:0x804F4108
+	.data       start:0x80548C18 end:0x80548CA8
+	.bss        start:0x80584DA0 end:0x80584DB0
+	.sdata      start:0x805EAF88 end:0x805EAFB0
+	.sbss       start:0x805F0FC0 end:0x805F0FD0
+	.sdata2     start:0x805F8390 end:0x805F83C8
+
 Game/CommandCollision.cpp:
 	.text       start:0x80260430 end:0x8026100C
 	.ctors      start:0x804AAF60 end:0x804AAF64

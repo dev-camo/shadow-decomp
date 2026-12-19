@@ -154,6 +154,16 @@ void fn_8016EEF0(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEF8(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF00(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF08(UnkEntry_80178B5C *entry, int value);
+/* Set the entry's words at 0x14 (fn_8016EEE0) and 0x10 (fn_8016EEE8) (behaviour from their
+ * bodies). Player::Shadow::ShadowWeapon stores the held weapon's two type words there. */
+void fn_8016EEE0(UnkEntry_80178B5C *entry, int value);
+void fn_8016EEE8(UnkEntry_80178B5C *entry, int value);
+/* Return (fn_8016EF30), add to (fn_8016EF38) and set (fn_8016EF74) the count at
+ * &entry->field_0x1C (behaviour from their bodies). fn_8016EF38 keeps the count between 0 and 999
+ * and returns it. */
+s32 fn_8016EF30(const s32 *count);
+s32 fn_8016EF38(s32 *count, int amount);
+void fn_8016EF74(s32 *count, int value);
 /* Set the floats at 0x48 (fn_8016F66C) and 0x44 (fn_8016F674) of an entry when passed
  * &entry->field_0x44 (behaviour from their bodies). */
 void fn_8016F66C(float *meter, float value);

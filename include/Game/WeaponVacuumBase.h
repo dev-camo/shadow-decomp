@@ -36,7 +36,6 @@ class WeaponVacuumBase : public WeaponBase {
     /* Non-virtual helpers defined in the WeaponVacuumBase translation unit. */
     bool fn_80239E5C();
     boost::weak_ptr<Target> fn_80239604(float radius);
-    int GetType() const; /* 0x8023B548 */
     /* Adds delta to field_0x3C (behaviour from its body). VacuumObjectTask passes 1 when it
      * starts keeping an object of kind 1 and -1 when it is destroyed, so the word counts those
      * objects (inferred). */

@@ -43,10 +43,11 @@ class WeaponBase {
      * type's description). */
     virtual float fn_8005CED4();
     virtual float fn_8005CEB0();
-    /* Returns 0 (inline; first kept copy is in Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P)
-     * 0x8005C0DC). */
-    virtual int fn_8005C0DC() {
-        return 0;
+    /* Returns false (inline; first kept copy is in Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P)
+     * 0x8005C0DC). bool: Player::Shadow::ShadowWeapon tests the low byte of the result
+     * (0x8023AC64). */
+    virtual bool fn_8005C0DC() {
+        return false;
     }
 
     /* Copies m_position into position and the rotation at 0x2C to 0x34 into rotation, each unless
@@ -61,6 +62,12 @@ class WeaponBase {
     boost::weak_ptr<CharInfo> GetOwner() const {
         return m_owner;
     }
+
+    /* Returns field_0x14, the weapon type (name inferred). Defined out of line in
+     * Game/PlayerShadowWeapon.cpp (USA (GUPE8P) 0x8023B548): as an inline member it would be
+     * expanded in the VacuumEgg weapon's switch (fn_80239C8C), which calls this copy. Revisit with
+     * GetField0x14, which reads the same word inline. */
+    int GetType() const;
 
     /* Returns field_0x14, the weapon type (name inferred).
      * Matching workaround: as GetField0x18, this inline member stands for an unknown original

@@ -57,8 +57,8 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
      * fn_8005F9EC()) must be within the lock-on count the worms were built for; none is
      * checked, and the first two are used even when they exceed fn_8005F9EC(). */
     virtual void Update(float dt);
-    /* Overrides WeaponBase::fn_8005C0DC (which returns 0) to return 1. */
-    virtual int fn_8005C0DC();
+    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
+    virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x2020 (requiring a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance()). */
     virtual void fn_80276BB4();
@@ -360,8 +360,8 @@ void WormShooterBase::PlayShotSoundAtBig(const Fn8040Matrix34 *matrix) {
     PlayShotSound(kBigWormShooterType, matrix, lbl_805EF980);
 }
 
-int WormShooterBase::fn_8005C0DC() {
-    return 1;
+bool WormShooterBase::fn_8005C0DC() {
+    return true;
 }
 
 } // namespace

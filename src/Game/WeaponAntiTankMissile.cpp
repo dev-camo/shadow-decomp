@@ -34,8 +34,8 @@ class AntiTankMissile : public WeaponLockonBase {
      * fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C model
      * with usable frame-0 storage. */
     virtual void Update(float dt);
-    /* Overrides WeaponBase::fn_8005C0DC (which returns 0) to return 1. */
-    virtual int fn_8005C0DC();
+    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
+    virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance()). */
     virtual void fn_80276BB4();
@@ -151,8 +151,8 @@ Item *AntiTankMissile::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-int AntiTankMissile::fn_8005C0DC() {
-    return 1;
+bool AntiTankMissile::fn_8005C0DC() {
+    return true;
 }
 
 } // namespace Weapon
