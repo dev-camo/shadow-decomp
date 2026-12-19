@@ -702,6 +702,7 @@ config.libs = [
             Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F860.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F8B4.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_800101F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
             Object(
