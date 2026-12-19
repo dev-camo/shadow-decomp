@@ -16,6 +16,8 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
+#include "Game/fn_80037A80.h"
+#include "Game/fn_8003815C.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -53,13 +55,13 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     lbl_805EF2B4 = 0;
 }
 
-UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
+UnkActor_80170A9C::UnkActor_80170A9C(const char *name, UnkEventOwner_80170A9C *owner) {
     field_0x0 = 4;
     field_0xE24 = name;
     field_0xE28 = true;
     field_0xE2C = 0;
     field_0xE30 = 0.0f;
-    field_0xE34 = arg2;
+    field_0xE34 = owner;
     field_0xE38 = false;
     memset(&field_0x4, 0, 8);
     memset(&field_0xC, 0, sizeof(field_0xC));
@@ -71,6 +73,31 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+void fn_8017066C(void *data, void *user) {
+    RpClump *clump = static_cast<RpClump *>(data);
+    UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
+    actor->field_0x4 = clump;
+    actor->field_0x8 = 2;
+    actor->fn_8017000C();
+    UnkEventOwner_80170A9C *owner = actor->field_0xE34;
+    UnkManagerNode_80013BC4 *node = owner->field_0x1C58;
+    if (node != 0) {
+        fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), clump, node, "Event", false, owner);
+    }
+    /* World 10 draws the clump with the actor's opacity (0 to 1) as its alpha. */
+    switch (actor->field_0x0) {
+    case 10:
+        RwRGBA color;
+        color.red = 255;
+        color.green = 255;
+        color.blue = 255;
+        color.alpha = 255.0f * actor->field_0xE30;
+        fn_80037B84(clump, &color);
+        break;
+    }
+    fn_8003815C(clump);
 }
 
 int UnkActor_80170A9C::fn_80170730(UnkFile_8004CFB0 *archive, int index) {
