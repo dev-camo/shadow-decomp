@@ -10,6 +10,9 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
+#include "Game/fn_80015A7C.h"
+#include "Game/UnkFileManager_800371D8.h"
+#include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80170D8C.h"
@@ -54,7 +57,7 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     field_0xE34 = arg2;
     field_0xE38 = false;
     memset(&field_0x4, 0, 8);
-    memset(field_0xC, 0, sizeof(field_0xC));
+    memset(&field_0xC, 0, sizeof(field_0xC));
     memset(&field_0x20, 0, sizeof(field_0x20));
     memset(&field_0xA4, 0, 0x10);
     memset(field_0xB4, 0, sizeof(field_0xB4));
@@ -63,6 +66,99 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
+    if (fn_8016FEC4()) {
+        for (int i = 0; i < 32; i++) {
+            if (field_0xE3C[i].field_0x0 != 0) {
+                field_0xE3C[i].field_0x8(field_0xE3C[i].field_0x0, field_0xE3C[i].field_0x4);
+                field_0xE3C[i].field_0x0 = 0;
+                return;
+            }
+        }
+        return;
+    }
+
+    /* Switch the main motion to the current event slot's, registering its data first. */
+    if (field_0x20.field_0x0 != 0 && field_0x20.field_0x80 != lbl_805EF2B8) {
+        if (field_0x20.field_0x1C[lbl_805EF2B8] != 0) {
+            s32 motionId =
+                fn_80412BFC(field_0x20.field_0x1C[lbl_805EF2B8], field_0xE24, fn_80049B34, 0);
+            if (field_0x20.field_0x80 >= 0) {
+                fn_804129D4(field_0x20.field_0x7C);
+                field_0x20.field_0x80 = -1;
+            }
+            field_0x20.field_0x7C = motionId;
+        }
+        field_0x20.field_0x1C[lbl_805EF2B8] = 0;
+        field_0x20.field_0x80 = lbl_805EF2B8;
+        fn_804173A8(field_0x20.field_0x0, &lbl_80580230, 0, 0);
+        fn_80417568(field_0x20.field_0x0, field_0x20.field_0x7C);
+    }
+    for (int i = 1; i < 20; i++) {
+        if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0 &&
+            field_0xB4[i].field_0xA8 != lbl_805EF2B8) {
+            if (field_0xB4[i].field_0xA4 >= 0) {
+                fn_804129D4(field_0xB4[i].field_0xA4);
+                field_0xB4[i].field_0xA4 = -1;
+            }
+            field_0xB4[i].field_0xA4 = fn_80412BFC(field_0xB4[i].field_0x44[lbl_805EF2B8],
+                                                   field_0xB4[i].field_0x10, fn_80049B34, 0);
+            field_0xB4[i].field_0x44[lbl_805EF2B8] = 0;
+            field_0xB4[i].field_0xA8 = lbl_805EF2B8;
+            fn_804173A8(field_0xB4[i].field_0x3C, &lbl_80580230, 0, 0);
+            fn_80417568(field_0xB4[i].field_0x3C, field_0xB4[i].field_0xA4);
+        }
+    }
+
+    if (field_0xC.field_0x0 != 0) {
+        /* The first update starts the morph; later ones advance it by the elapsed frames. */
+        if (!field_0xE28) {
+            float frames = (to - from) / 30.0f;
+            if (field_0x4 != 0) {
+                fn_80456C54(field_0x4, fn_8016F6D8, &frames);
+            }
+        } else if (field_0x4 != 0 && field_0xC.field_0x0 != 0) {
+            fn_80456C54(field_0x4, fn_8016F70C, field_0xC.field_0x0);
+        }
+        if (fn_80172EB8(field_0xE24)) {
+            if (field_0x20.field_0x0 != 0) {
+                MotionTransform *transform = GetAttachTransform();
+                if (transform != 0) {
+                    fn_804172D8(field_0x20.field_0x0, &transform->matrix);
+                }
+            } else {
+                RwMatrix matrix;
+                if (fn_8016F73C(&matrix)) {
+                    RwFrame *frame = static_cast<RwFrame *>(field_0x4->object.parent);
+                    fn_8047F72C(&frame->modelling, &matrix, 0);
+                    fn_8048722C(static_cast<RwFrame *>(field_0x4->object.parent));
+                }
+            }
+        } else {
+            fn_804875B0(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218, 0);
+        }
+    }
+
+    if (field_0x20.field_0x0 != 0) {
+        stMtnRequestCurrentFrame(field_0x20.field_0x0, 0, to);
+        fn_80415EA4(field_0x20.field_0x0);
+        if (field_0x20.field_0x4 != 0) {
+            field_0x20.field_0x4->fn_800159AC();
+        }
+    }
+    if (field_0x20.field_0x0 == 0 && field_0xC.field_0x0 == 0) {
+        fn_804875B0(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218, 0);
+    }
+    for (int i = 1; i < 20; i++) {
+        if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0) {
+            stMtnRequestCurrentFrame(field_0xB4[i].field_0x3C, 0, to);
+            fn_80415EA4(field_0xB4[i].field_0x3C);
+            field_0xB4[i].field_0x40->fn_800159AC();
+        }
+    }
+    field_0xE28 = false;
 }
 
 /* Stores in *world the index of the world whose tag (with '!' for '_') name contains: 6 when
