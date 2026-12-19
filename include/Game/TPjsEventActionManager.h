@@ -114,6 +114,12 @@ UnkObject_801723E0 *fn_801723E0(void);
 /* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
  * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
 void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
+/* Does nothing (USA 0x801743B8; empty body; the parameter follows the StageManager teardown,
+ * which passes fn_801723E0's result). */
+void fn_801743B8(UnkObject_801723E0 *obj);
+/* Creates a TPjsEventFolder under task layer 3 and keeps it at 0x4 of obj (USA 0x801743BC;
+ * see Game/TPjsEventFolder.h). */
+void fn_801743BC(UnkObject_801723E0 *obj);
 /* Stops/clears the active TPjsEventActionManager on obj (USA 0x801742E0; requires obj non-null). */
 void fn_801742E0(UnkObject_801723E0 *obj);
 /* Sets pause/hold state on a TPjsEventActionManager (USA 0x80172F48; requires manager non-null). */

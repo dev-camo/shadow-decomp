@@ -2,6 +2,7 @@
 #define GAME_STAGEACTION_H
 
 #include <dolphin/types.h>
+#include "Game/StageManager.h"
 #include "layout_check.h"
 
 struct FlashbackEntry;
@@ -390,21 +391,15 @@ CHECK_SIZEOF(StageAction::IAction, 0x4);
 /* Forward declaration of the bullet manager defined in Game/BulletManagerTask.h. */
 struct UnkManager_800522A8;
 
-/* Opaque manager returned by fn_80178678 (placeholder name; original class and size unknown). */
-struct UnkManager_80178678;
+/* The static object that fn_80178678 returns (placeholder name; original class unknown; the
+ * linker gives it 4 bytes, of which only the byte at 0x0 is known). */
+struct UnkManager_80178678 {
+    /* The StageManager constructor stores its bool argument here, as it does in field_0x29
+     * (meaning unknown). */
+    /* 0x0 */ bool field_0x0;
+};
 
 class TOneFileAsyncManager;
-
-/* Placeholder view of the manager returned by fn_80177D14 (USA 0x80177D14). Only the bytes at
- * 0x14 and 0x29 are mapped; full size and class name are not established. */
-struct UnkStageManager_80177D14 {
-    /* 0x00 */ u8 field_0x0[0x14];
-    /* 0x14 */ u8 field_0x14;
-    /* 0x15 */ u8 field_0x15[0x29 - 0x15];
-    /* 0x29 */ u8 field_0x29;
-};
-CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x14, 0x14);
-CHECK_OFFSETOF(UnkStageManager_80177D14, field_0x29, 0x29);
 
 extern "C" {
 /* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
@@ -423,11 +418,18 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, int arg1);
 /* Queries whether manager's list is empty (std::vector::empty at offset 0; USA 0x8004D4D4;
  * requires manager to be non-null). */
 bool fn_8004D4D4(TOneFileAsyncManager *manager);
-/* Returns the stage manager singleton (USA 0x80177D14). */
-UnkStageManager_80177D14 *fn_80177D14(void);
+/* Returns the current StageManager, or null when there is none (USA 0x80177D14). */
+StageManager *fn_80177D14(void);
 /* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
  * manager to be non-null). */
-void fn_80178778(UnkStageManager_80177D14 *manager);
+void fn_80178778(StageManager *manager);
+/* Ends the stage early: sets the action manager's result to 2, clears the pause manager's state
+ * (fn_801E2F28, fn_801E2EDC, field_0x30 = 0) and sets the manager's field_0x0C (USA 0x80178784;
+ * behaviour from its body). */
+void fn_80178784(StageManager *manager);
+/* Releases the stage's collision data, table and file; manager is not used (USA 0x8017743C). */
+void fn_8017743C(StageManager *manager);
+void fn_8017786C(void);
 }
 
 #endif

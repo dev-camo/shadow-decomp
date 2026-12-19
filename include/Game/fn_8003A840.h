@@ -237,6 +237,12 @@ UnkManager_8003A840 *fn_8003A840(void);
 inline RpWorld *fn_800593D0(UnkManager_8003A840 *, int index) {
     return lbl_8051D208[index].world;
 }
+/* Returns the LandDispManager of entry index. Inferred inline helper (name inferred): the
+ * StageManager start step calls fn_8003A840, drops the result and reads the disp of entry 0, the
+ * same shape as fn_800593D0; no out-of-line copy is known. */
+inline LandDispManager *GetLandDisp(UnkManager_8003A840 *, int index) {
+    return lbl_8051D208[index].disp;
+}
 }
 
 #endif

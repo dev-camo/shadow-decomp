@@ -2,7 +2,11 @@
 #define GAME_STAGEMANAGER_H
 
 #include <dolphin/types.h>
+#include "boost/shared_ptr.hpp"
 #include "layout_check.h"
+
+class TFogSet;
+class UnkMessageData_80049E1C;
 
 namespace StageBase {
 
@@ -27,7 +31,8 @@ CHECK_SIZEOF(StageBase::Base, 0x8);
 
 /* StageManager (class name from RTTI, base StageBase::Base, vtable at USA 0x8052BE04): 0x2C-byte
  * controller managing an active stage session. Created by the StageSequence::*::Phase
- * implementations and polled each frame via UnkSlot1() / UnkSlot2(). */
+ * implementations and polled each frame via UnkSlot1() / UnkSlot2(). The current instance is
+ * kept in a static that fn_80177D14 returns. */
 class StageManager : public StageBase::Base {
   public:
     StageManager(s32 stageId, bool arg1);
@@ -35,8 +40,38 @@ class StageManager : public StageBase::Base {
     virtual int UnkSlot1();
     virtual void UnkSlot2();
 
-    /* 0x08 */ u8 field_0x08[0x2C - 0x08];
+    /* The steps and helpers of UnkSlot1 (placeholder names; members because the original passes
+     * the manager in r3 to each, including those whose bodies do not use it). */
+    void fn_801773AC();
+    void fn_801773E4();
+    void fn_80177494();
+    bool fn_801774B4(bool background);
+    bool fn_80177D88();
+    bool fn_80177E04();
+    bool fn_80177FC8();
+    bool fn_80178020();
+
+    /* The step UnkSlot1 is at: 0 and 1 start the stage, 2 runs it, 3 ends it (inferred). */
+    /* 0x08 */ s32 field_0x08;
+    /* While it is set, fn_80177D88 requests action 16 in some action states (meaning
+     * inferred). */
+    /* 0x0C */ u8 field_0x0C;
+    /* 0x0D */ u8 field_0x0D[0x14 - 0x0D];
+    /* StageAction's wait step sets it once the players are frozen (meaning inferred). */
+    /* 0x14 */ u8 field_0x14;
+    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
+    /* The stage's fog task, created by fn_80178020. */
+    /* 0x18 */ boost::shared_ptr<TFogSet> field_0x18;
+    /* The stage's message data (fn_8017792C loads it). */
+    /* 0x20 */ boost::shared_ptr<UnkMessageData_80049E1C> field_0x20;
+    /* fn_801775B0 loads the stage's path data only while it is set (meaning inferred). */
+    /* 0x28 */ u8 field_0x28;
+    /* 0x29 */ u8 field_0x29;
+    /* 0x2A */ u8 field_0x2A[0x2C - 0x2A];
 };
+CHECK_OFFSETOF(StageManager, field_0x18, 0x18);
+CHECK_OFFSETOF(StageManager, field_0x20, 0x20);
+CHECK_OFFSETOF(StageManager, field_0x28, 0x28);
 CHECK_SIZEOF(StageManager, 0x2C);
 
 /* StageStaffroll (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F5AC): 0x8-byte

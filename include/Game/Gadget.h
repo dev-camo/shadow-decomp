@@ -25,6 +25,12 @@ void fn_800CB508(UnkOwnerManager_800C9B84 *manager);
 /* Passes id and owner on to the manager's field_0x0 when it is set; fn_800C9B34 calls it with
  * the byte at 0x22 of the owner's record (behaviour from its body). */
 void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, UnkGadgetOwner_800C9CD0 *owner);
+/* Passes the manager's word at 0x0 to fn_800CA338 and fn_800CAB50 (USA 0x800CB820; the
+ * StageManager teardown calls it; behaviour from its first calls). */
+void fn_800CB820(UnkOwnerManager_800C9B84 *manager);
+/* Sets up the manager's word at 0x0 for stage and act (USA 0x800CB86C; the StageManager start
+ * step calls it; behaviour from its first calls). */
+void fn_800CB86C(UnkOwnerManager_800C9B84 *manager, int stage, int act);
 /* Returns the unsigned 16-bit kind stored in the owner's record. */
 u16 fn_800C9D24(UnkGadgetOwner_800C9CD0 *owner);
 /* Copy the owner's position, its rotation converted from degrees to radians, and its byte at

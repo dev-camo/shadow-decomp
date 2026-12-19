@@ -233,6 +233,6 @@ void TargetManageTask::Update(float dt) {
     }
 }
 
-TargetManageTask *fn_801E769C(Task *parent) {
+extern "C" TargetManageTask *fn_801E769C(Task *parent) {
     return new TargetManageTask(parent);
 }
