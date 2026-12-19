@@ -4238,6 +4238,13 @@ Game/BlackBull0412.cpp:
 	.sdata      start:0x805EA050 end:0x805EA098
 	.sdata2     start:0x805F73E8 end:0x805F7428
 
+Game/BlackBull0412ModeCtrlUnit.cpp:
+	.text       start:0x80243DBC end:0x8024697C
+	.rodata     start:0x804F3968 end:0x804F3BD8
+	.data       start:0x805484C8 end:0x805488A8
+	.sdata      start:0x805EA098 end:0x805EA130
+	.sdata2     start:0x805F7428 end:0x805F7478
+
 Game/GravityChangeSwitch.cpp:
 	.text       start:0x8024697C end:0x802476A8
 	.ctors      start:0x804A9ED8 end:0x804A9EDC
