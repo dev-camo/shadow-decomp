@@ -3884,6 +3884,7 @@ config.libs = [
             # before the result's, where this build uses r5 and the other order. The normal link
             # uses the original object, which supplies the retained
             # shared_ptr<BossCharInfo>::operator->.
+            Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
