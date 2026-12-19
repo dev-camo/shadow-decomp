@@ -4,64 +4,97 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
+#include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
+#include <vector>
 
 struct RpClump;
+struct RwFrame;
 struct UnkModelPart_8015FA78;
 
 /* The 0x10-byte object that fn_80166AF4 creates for gadgets such as BDTrue and CityLaser, with a
  * placeholder name: the gadget keeps it alive through a shared pointer, passes a weak pointer to
  * it to the model's part callback and gives it the update's time step. Its members are not mapped
  * yet. */
+namespace Effect {
+namespace System {
+class EffectElement;
+}
+} // namespace Effect
+
 namespace GadgetParticle {
+
+/* One particle emitter of a gadget model: an atomic whose geometry carries the ATTR_PTCL user data
+ * (the record's name is a placeholder; the field names follow the user data names). */
+struct UnkParticleEntry {
+    UnkParticleEntry() : category(-1), id(-1), flag(-1), attrId(0), frame(0) {}
+    ~UnkParticleEntry() {}
+
+    /* Deactivates the effect element, when it is still alive, and drops it (behaviour from its
+     * body; the name is a placeholder). */
+    void fn_80166D90();
+    /* Asks the effect element, when it is still alive, to stop, and drops it (behaviour from its
+     * body; the name is a placeholder). */
+    void fn_80166EE8();
+
+    /* 0x00 */ int category; /* ATTR_PTCL.PTCLCATEGORY: 0 or 1 selects the effect factory */
+    /* 0x04 */ int id;       /* ATTR_PTCL.PTCLID */
+    /* 0x08 */ int flag;     /* ATTR_PTCL.PTCLFLAG; bit 1 set: keep the atomic visible */
+    /* 0x0C */ int attrId;   /* ATTR_ID.ATTR_ID: the group the selectors compare */
+    /* 0x10 */ RwFrame *frame;
+    /* 0x14 */ Fn8040Matrix34 matrix; /* the frame's matrix, transposed to rows */
+    /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> element;
+};
+CHECK_SIZEOF(UnkParticleEntry, 0x4C);
 
 class GadgetParticleCtrl {
   public:
-    /* Called with -1 once the model is set up. Applies to every entry when arg0 is -1, otherwise
-     * only to entries whose word at 0xC equals arg0 (behaviour inferred). */
-    void fn_80167010(int arg0);
-    void fn_8016761C(float dt);
-    /* Acts on the entries whose word at 0x8 has bit 0 clear and, unless arg0 is -1, whose word at
-     * 0xC equals arg0; fn_80167010 uses the same selector on the entries with that bit set
-     * (behaviour inferred). FallBuildingHolder calls it with -1. */
-    void fn_80167448(int arg0);
-    /* Called before fn_80167010 and before the object is released (behaviour inferred; purpose
-     * unknown). */
-    void fn_80166F88();
-    /* Does what fn_80167010 does to the same entries, except that it does not set bit 2 of an
-     * entry's word at 0x8 after fn_80425E68 (purpose unknown). GravityChangeZone calls it with -1
-     * once the model is set up. */
-    void fn_80167180(int arg0);
-    /* Calls fn_80166D90 on the entries whose word at 0xC equals arg0 (behaviour inferred from
-     * its body; purpose unknown). */
-    void fn_80166E20(int arg0);
-    /* Calls fn_80166EE8 on the entries whose word at 0xC equals arg0 (behaviour inferred from
-     * its body; purpose unknown). The CityBombBig gadget calls it with 1 when it starts its
-     * countdown and ignores any result. The member form, the int parameter and the void return
-     * are inferred. */
-    void fn_80166E84(int arg0);
-    /* Calls fn_80166D90 on every entry, then destroys the entries and clears the collection
-     * (fn_8016847C; behaviour inferred from the bodies; purpose unknown). The DOOR gadget calls it
-     * when a key door unlocks. */
-    void fn_80166D14();
-    /* For each 0x4C-byte entry whose weak pointer at 0x44 to an Effect::System::EffectElement
-     * can be locked, clear (fn_80166B70) or set (fn_80166C70) bit 3 of the element's word at 0x18
-     * (behaviour inferred from their bodies). The BASwitch gadget calls fn_80166B70 for the part
-     * it shows and fn_80166C70 for the part it hides. */
+    /* Collects an entry for each atomic of clump that has particle user data; clump may be
+     * null. */
+    GadgetParticleCtrl(RpClump *clump);
+    /* Deactivates every entry's effect (fn_80166D90) and clears the entries. */
+    virtual ~GadgetParticleCtrl();
+
+    /* The selectors below act on every entry when attrId is -1, otherwise on the entries whose
+     * ATTR_ID equals attrId. The method names are placeholders; the behaviour is from the bodies,
+     * the purposes from the gadgets that call them where stated. */
+
+    /* Clears (fn_80166B70) or sets (fn_80166C70) ELEMENT_FLAG_8 on every entry's live effect. The
+     * BASwitch gadget calls fn_80166B70 for the part it shows and fn_80166C70 for the part it
+     * hides. */
     void fn_80166B70();
     void fn_80166C70();
-    /* For every entry when arg0 is -1, otherwise for the entries whose word at 0xC equals arg0, and
-     * only when the entry's effect element at 0x44 has expired: creates a new element when the
-     * entry's word at 0x0 is 0 (fn_80168C48) or 1 (fn_8015D7DC), then passes the element and the
-     * entry's data at 0x14 to fn_80425E68 and sets bit 2 of the entry's word at 0x8, or calls
-     * EffectManagerPJS::Instance when there is no element (behaviour inferred from its body). */
-    void fn_801672E4(int arg0);
-
-    /* Registers clump with this target during model-part traversal (fn_80169D00; member form,
-     * parameter type and void return inferred from the call site). */
+    /* Deactivates every entry's effect and clears the entries. The DOOR gadget calls it when a key
+     * door unlocks. */
+    void fn_80166D14();
+    /* Deactivates the effects of the entries in group attrId (no -1 wildcard). */
+    void fn_80166E20(int attrId);
+    /* Stops the effects of the entries in group attrId (no -1 wildcard). The CityBombBig gadget
+     * calls it with 1 when it starts its countdown. */
+    void fn_80166E84(int attrId);
+    /* Stops every entry's effect. */
+    void fn_80166F88();
+    /* Collects entries from the atomics of clump, as the constructor does; clump must not be
+     * null. */
     void fn_80166FDC(RpClump *clump);
+    /* For the selected entries with PTCLFLAG bit 0 set and no live effect: creates the effect by
+     * category (0: fn_80168C48, 1: fn_8015D7DC; other categories create none) at the origin facing
+     * -z, gives it the entry's stored matrix and sets PTCLFLAG bit 2, which fn_8016761C follows. */
+    void fn_80167010(int attrId);
+    /* As fn_80167010, without setting bit 2. GravityChangeZone calls it with -1 once the model is
+     * set up. */
+    void fn_80167180(int attrId);
+    /* As fn_80167010, for the selected entries whatever their bit 0. */
+    void fn_801672E4(int attrId);
+    /* For the selected entries with PTCLFLAG bit 0 clear: creates an effect as fn_80167010 does but
+     * keeps no reference to it, and gives it the frame's current matrix (the entry's frame is used
+     * unchecked). FallBuildingHolder calls it with -1. */
+    void fn_80167448(int attrId);
+    /* Gives each live effect of an entry with PTCLFLAG bit 2 set its frame's current matrix. dt is
+     * unused. */
+    void fn_8016761C(float dt);
 
-    /* 0x00 */ u8 field_0x0[0x10];
+    /* 0x04 */ std::vector<UnkParticleEntry> m_entries;
 };
 
 } // namespace GadgetParticle
