@@ -18,6 +18,7 @@
 #include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/fn_8004E85C.h"
+#include "Game/TGameDefaultParam.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/PjsEventCt.h"
 #include "Game/CameraModeUser.h"
@@ -1590,4 +1591,19 @@ void fn_8016EFE8(UnkCount_8016EF8C *count) {
         count->field_0x0 = 5;
     }
     count->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
+}
+
+void UnkTrails_8016F4E8::fn_8016F4E8() {
+    field_0x0 = 0;
+    field_0x4 = 0;
+    field_0x8 = 0.0f;
+    int stageNumber = lbl_8057D6A0.field_0xA8.field_0x0;
+    UnkRecord_801E1A24 *stage = &fn_800CBAA4()->field_0x10[fn_80176C04(fn_800B74B4(), stageNumber)];
+    for (int i = 0; i < 2; i++) {
+        field_0xC[i][0].field_0x0 = stage->field_0x0[i].field_0x0;
+        field_0xC[i][0].field_0xC = stage->field_0x0[i].field_0xC;
+        for (int j = 0; j < 32; j++) {
+            field_0xC[i][j].field_0x18 = false;
+        }
+    }
 }
