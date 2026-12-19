@@ -10,6 +10,8 @@
  * (0x110) components; it adds no virtual slots or members. */
 class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public EnemyStatusCommon {
   public:
+    /* The original's copy is 0x8018F1D8 (USA); kind is passed on to the bases. */
+    TEnemyCommonBase(int kind);
     virtual ~TEnemyCommonBase();
 };
 CHECK_SIZEOF(TEnemyCommonBase, 0x1AC);

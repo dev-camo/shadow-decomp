@@ -216,7 +216,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         }
     }
     virtual void fn_801A84D4();
-    virtual int fn_8017B8CC() {
+    /* bool: BkWingLarge's destructor tests its override's result as a byte. */
+    virtual bool fn_8017B8CC() {
         return 0;
     }
     virtual bool fn_801A84AC();

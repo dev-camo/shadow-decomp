@@ -28,12 +28,24 @@ CHECK_SIZEOF(UnkFlyerSetData_801907A8, 0x38);
  * functions; the int/bool/float returns follow the base bodies. */
 class FlyerCommonBase : public EnemyFlyerCommon {
   public:
-    FlyerCommonBase(int kind);
+    /* Defined in the class: the original's copy (0x80190800, USA) is among the inline copies in
+     * BkWingLarge's file. */
+    FlyerCommonBase(int kind) : EnemyFlyerCommon(kind), field_0x30C(0) {
+        field_0x2D8 = 0;
+        field_0x2DC = 0.0f;
+        field_0x2E0 = 0.0f;
+        field_0x2E4 = 0.0f;
+        field_0x2E8 = -1.0f;
+        field_0x2EC = -1.0f;
+        field_0x2F0 = 0.0f;
+        field_0x2F8 = 0.0f;
+        field_0x2FC = 0.0f;
+    }
     /* Defined in the class: the original emits FlyerCommonBase's vtable and type records with
      * fn_801A7FA0 in the file at 0x80193434, while the destructor's copy (0x8019055C) is among
-     * the inline copies in the file that precedes Game/BkWingSmall.cpp. That copy (36 words)
-     * calls EnemyFlyerCommon's destructor (0x801905C0), where the weak copy compiled from these
-     * headers (57 words) expands it. Revisit when that file is decompiled. */
+     * the inline copies in Game/BkWingLarge.cpp. That copy (36 words) calls EnemyFlyerCommon's
+     * destructor (0x801905C0), where the weak copy compiled from these headers (57 words)
+     * expands it. */
     virtual ~FlyerCommonBase() {}
     virtual void fn_801A7FA0();
     // The four in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,
