@@ -68,13 +68,13 @@ struct Phase::Impl {
     bool UpdateSave();
     int SelectStaffroll(int *outFirstTime);
 
-    /* 0x00 */ s32 m_state;                                          /* name inferred; 0..6 */
-    /* 0x04 */ boost::shared_ptr<StageBase::Base> m_stage;           /* name inferred */
-    /* 0x0C */ s32 m_nextStageId;                                    /* name inferred */
-    /* 0x10 */ s32 m_prevStageId;                                    /* name inferred */
-    /* 0x14 */ SaveCycle::CycleTask *m_saveTask;                     /* name inferred */
-    /* 0x18 */ boost::shared_ptr<TMessageDisp> m_saveMsg; /* name inferred */
-    /* 0x20 */ bool m_skipNextFlag;                                  /* name inferred */
+    /* 0x00 */ s32 m_state;                                /* name inferred; 0..6 */
+    /* 0x04 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
+    /* 0x0C */ s32 m_nextStageId;                          /* name inferred */
+    /* 0x10 */ s32 m_prevStageId;                          /* name inferred */
+    /* 0x14 */ SaveCycle::CycleTask *m_saveTask;           /* name inferred */
+    /* 0x18 */ boost::shared_ptr<TMessageDisp> m_saveMsg;  /* name inferred */
+    /* 0x20 */ bool m_skipNextFlag;                        /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::PlayStory::Phase::Impl, 0x24);
 
@@ -365,8 +365,7 @@ bool Phase::Impl::StartSave() {
             save->field_0x0.field_0x30.field_0x1698 = 1;
         }
         started = true;
-        m_saveMsg =
-            boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
+        m_saveMsg = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),

@@ -175,8 +175,7 @@ UnkManager_80109D64::UnkManager_80109D64() {
 
 extern "C" {
 
-void fn_801FB0BC(UnkManager_80109D64 *manager,
-                 const boost::weak_ptr<TMessageDisp> &data) {
+void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<TMessageDisp> &data) {
     fn_801FAFFC(manager);
     manager->field_0xC = data;
     manager->field_0x30 = new MessageTask(fn_80046178()->m_levels[21]);

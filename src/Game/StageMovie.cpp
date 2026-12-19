@@ -54,13 +54,12 @@ class StageMovie::SubtitlePlayer {
     void Update(s32 prevFrame, s32 curFrame);
 
     /* 0x00 */ boost::shared_ptr<TMessageDisp> m_msgData; /* name inferred */
-    /* 0x08 */ UnkEventScript_80173ED0 *m_script;                    /* name inferred */
+    /* 0x08 */ UnkEventScript_80173ED0 *m_script;         /* name inferred */
 };
 CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
-    m_msgData =
-        boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
+    m_msgData = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
     if (m_msgData.get() != 0) {
         fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;

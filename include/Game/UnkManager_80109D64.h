@@ -83,8 +83,7 @@ void fn_801FAFFC(UnkManager_80109D64 *manager);
  * task at m_levels[21] of fn_80046178's manager and resets the manager's state words (requires
  * manager non-null; behaviour from its body; the parameter type follows the weak_ptr copy
  * assignment it calls). */
-void fn_801FB0BC(UnkManager_80109D64 *manager,
-                 const boost::weak_ptr<TMessageDisp> &data);
+void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<TMessageDisp> &data);
 }
 
 #endif

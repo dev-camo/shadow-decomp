@@ -100,8 +100,8 @@ UnkMessageEntry_80049BC0 *fn_80049E1C(TMessageDisp *data, int arg1, int arg2, in
  * when arg4 is not null; folderPause passes null and MessageTask the address of a local. arg7
  * follows the floats: MessageTask's call loads its byte argument after both floats (USA (GUPE8P)
  * 0x801FB514), the order that declaration order gives. */
-UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2, int arg3,
-                                      s32 *arg4, float arg5, float arg6, int arg7);
+UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2, int arg3, s32 *arg4,
+                                      float arg5, float arg6, int arg7);
 }
 
 #endif

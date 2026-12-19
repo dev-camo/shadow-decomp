@@ -36,8 +36,8 @@ struct Phase::Impl {
 
     /* 0x00 */ s32 m_state; /* name inferred; 0=playing, 1=staffroll, 2=save, 3=done */
     /* 0x04 */ boost::shared_ptr<TMessageDisp> m_saveMessage; /* name inferred */
-    /* 0x0C */ SaveCycle::CycleTask *m_saveTask;                         /* name inferred */
-    /* 0x10 */ boost::shared_ptr<StageBase::Base> m_stage;               /* name inferred */
+    /* 0x0C */ SaveCycle::CycleTask *m_saveTask;              /* name inferred */
+    /* 0x10 */ boost::shared_ptr<StageBase::Base> m_stage;    /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::PlayHard::Phase::Impl, 0x18);
 
@@ -122,8 +122,7 @@ void Phase::Impl::UpdatePlaying() {
 
 void Phase::Impl::UpdateStaffroll() {
     if (m_stage->UnkSlot1() == 8) {
-        m_saveMessage =
-            boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
+        m_saveMessage = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
