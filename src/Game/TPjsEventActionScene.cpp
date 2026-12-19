@@ -2,6 +2,7 @@
  * the event's shared state. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). Function names are placeholders
  * unless stated. */
+#include "Game/TPjsEventActionScene.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80079808.h"
@@ -33,6 +34,26 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     memset(lbl_805EF2AC, 0, sizeof(lbl_805EF2AC));
     memset(&lbl_80580218, 0, sizeof(lbl_80580218));
     lbl_805EF2B4 = 0;
+}
+
+UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
+    field_0x0 = 4;
+    field_0xE24 = name;
+    field_0xE28 = true;
+    field_0xE2C = 0;
+    field_0xE30 = 0.0f;
+    field_0xE34 = arg2;
+    field_0xE38 = false;
+    memset(field_0x4, 0, sizeof(field_0x4));
+    memset(field_0xC, 0, sizeof(field_0xC));
+    memset(&field_0x20, 0, sizeof(field_0x20));
+    memset(field_0xA4, 0, sizeof(field_0xA4));
+    memset(field_0xB4, 0, sizeof(field_0xB4));
+    field_0x20.field_0x80 = -1;
+    for (int i = 0; i < 20; i++) {
+        field_0xB4[i].field_0xA8 = -1;
+    }
+    memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
 /* fn_80456C54 callbacks over a clump's atomics: start the morph animation passed as data
