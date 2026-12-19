@@ -14,24 +14,18 @@ extern "C" {
 /* Global .sdata2 string literal also referenced by fn_80170EC4 (placeholder name). */
 const char UnkSnnExtension_805F6F80[] = ".SNN";
 
-void fn_802289B0(UnkSnnLoader_8022873C *self) {
-    self->field_0x0 = 0;
-    self->field_0x4 = 0;
-    self->field_0x8 = 0;
-    self->field_0xC = 0.0f;
-    self->field_0x10 = 0;
-    self->field_0x11 = 0;
-    self->field_0x12[0] = 0;
+UnkSnnLoader_8022873C::UnkSnnLoader_8022873C() {
+    field_0x0 = 0;
+    field_0x4 = 0;
+    field_0x8 = 0;
+    field_0xC = 0.0f;
+    field_0x10 = 0;
+    field_0x11 = 0;
+    field_0x12[0] = 0;
 }
 
-UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag) {
-    if (self != 0) {
-        fn_8022890C(self);
-        if (flag > 0) {
-            ::operator delete(self);
-        }
-    }
-    return self;
+UnkSnnLoader_8022873C::~UnkSnnLoader_8022873C() {
+    fn_8022890C(this);
 }
 
 void fn_8022890C(UnkSnnLoader_8022873C *self) {

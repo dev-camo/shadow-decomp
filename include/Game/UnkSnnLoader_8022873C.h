@@ -12,6 +12,10 @@ class UnkFile_8004CFB0;
  * bounded by enclosing constructor fn_80171A68 placing this member at 0x1E0 and the next member at
  * 0x234, with a 0x40-byte filename buffer at 0x12 plus 2 bytes of tail alignment padding). */
 struct UnkSnnLoader_8022873C {
+    /* Clears the members and the file name. */
+    UnkSnnLoader_8022873C();
+    /* Releases the loaded file (fn_8022890C). */
+    ~UnkSnnLoader_8022873C();
     void fn_802287C4();
 
     /* 0x00 */ const UnkCameraMotion_80012510 *field_0x0;
@@ -30,7 +34,7 @@ extern "C" {
  * code). */
 extern const char UnkSnnExtension_805F6F80[];
 
-/* All functions below except fn_80228968 dereference self/user unchecked. fn_8022887C requires a
+/* All functions below dereference self/user unchecked. fn_8022887C requires a
  * valid archive/index (fn_8004CA28 non-null) and a name fitting in field_0x12[0x40]; fn_8004C358
  * retains the self pointer until the asynchronous read completes, so self must remain live until
  * fn_8022873C runs. On failure paths, the original preserves unchecked behavior: if fn_8004C358
@@ -41,8 +45,6 @@ extern const char UnkSnnExtension_805F6F80[];
  * animation is created without its values, which Update and its destructor then use (see
  * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero lbl_8057D6A0.field_0x50 when
  * field_0xC >= 0. */
-void fn_802289B0(UnkSnnLoader_8022873C *self);
-UnkSnnLoader_8022873C *fn_80228968(UnkSnnLoader_8022873C *self, short flag);
 void fn_8022890C(UnkSnnLoader_8022873C *self);
 bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkFile_8004CFB0 *archive, int index);
 u8 fn_80228874(UnkSnnLoader_8022873C *self);
