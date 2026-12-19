@@ -226,6 +226,10 @@ extern const char lbl_805F4C60[];
 /* The archive read callback of fn_801717BC: sets the scene's (user's) state to 3. */
 void fn_801716E0(void *user);
 
+/* The archive callback of the scene track (user): stores the .SNB file (data) and its camera
+ * motion when the file is valid. */
+void fn_80171B54(void *data, void *user);
+
 /* Archive callbacks of the scene's loading (user is the scene): fn_80171580 stores the texture
  * dictionary (data) and sets its filter mode, fn_80171544 registers the effect data (data) and
  * stores the node. */

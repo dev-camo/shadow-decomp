@@ -68,6 +68,7 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
  * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
  * apart from the flag at 0x68 that fn_80172F48 sets. */
 struct UnkManagerNode_80013BC4;
+struct UnkCameraMotion_80012510;
 struct RwTexDictionary;
 class UnkFile_8004CFB0;
 class UnkActor_80170A9C;
@@ -95,12 +96,16 @@ CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
 /* The scene object at 0x180 (placeholder name; its methods fn_80171B38, fn_80171DB8 and
  * fn_80171DDC are in the scene code). Only the member fn_80171124 reads is mapped. */
 struct UnkSceneTrack_80171B38 {
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* The camera motion of the loaded .SNB file (kind 2 of fn_80011CE8). */
+    /* 0x00 */ const UnkCameraMotion_80012510 *field_0x0;
+    /* The loaded .SNB file. */
+    /* 0x04 */ void *field_0x4;
+    /* 0x08 */ float field_0x8;
     /* fn_80171124 reports the scene ready while it is set (meaning inferred). */
     /* 0x0C */ bool field_0xC;
     /* 0x0D */ u8 field_0xD[0x60 - 0xD];
 
-    /* The track's end time (behaviour not yet recovered). */
+    /* The camera motion's end time, or -1 without a motion. */
     float fn_80171B38();
     /* Whether the track is still loading (behaviour not yet recovered). */
     bool fn_80171DDC();

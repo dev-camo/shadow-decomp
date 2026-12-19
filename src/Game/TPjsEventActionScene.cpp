@@ -18,6 +18,8 @@
 #include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/fn_8004E85C.h"
+#include "Game/CameraModeUser.h"
+#include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
@@ -82,6 +84,22 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+void fn_80171B54(void *data, void *user) {
+    UnkSceneTrack_80171B38 *track = static_cast<UnkSceneTrack_80171B38 *>(user);
+    track->field_0x4 = data;
+    if (fn_80010648(track->field_0x4) != 0) {
+        track->field_0x0 = static_cast<const UnkCameraMotion_80012510 *>(
+            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(track->field_0x4), 2));
+    }
+}
+
+float UnkSceneTrack_80171B38::fn_80171B38() {
+    if (field_0x0 != 0) {
+        return field_0x0->field_0x8;
+    }
+    return -1.0f;
 }
 
 bool TPjsEventActionScene::fn_801717BC() {
