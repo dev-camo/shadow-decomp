@@ -47,7 +47,8 @@ class Homing : public BulletBase {
 
     /* Steers velocity toward m_target (when valid), advances position by velocity * dt, and
      * updates rotation from velocity (name inferred). */
-    UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt);
+    Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                 float dt);
     /* Plays the hit effect (0xED) and, when the kind's sound id is non-negative, the hit sound
      * (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);

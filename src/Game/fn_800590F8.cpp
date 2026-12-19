@@ -50,7 +50,7 @@ extern "C" RwMatrix fn_800591F0(const Fn8040Matrix34 &matrix) {
     return result;
 }
 
-void UnkBulletModel_8005930C::UpdateTransform(const UnkBulletMotion_80052390 &motion) {
+void UnkBulletModel_8005930C::UpdateTransform(const Weapon::Bullet::BulletPosition &motion) {
     RwFrame *frame = m_frame;
     if (frame == 0) {
         return;

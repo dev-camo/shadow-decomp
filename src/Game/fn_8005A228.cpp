@@ -264,13 +264,14 @@ extern "C" boost::shared_ptr<CharaColliAttack> fn_8005A300(int arg0,
     return attack;
 }
 
-extern "C" UnkBulletMotion_80052390 fn_8005A228(const UnkParams_80051D10 &params, float speed) {
+extern "C" Weapon::Bullet::BulletPosition fn_8005A228(const UnkParams_80051D10 &params,
+                                                      float speed) {
     float proj = fn_8040CF90(params.field_0x28, fn_8040CEE8(params.field_0x1C));
     float bonus = 0.0f;
     if (proj > bonus) {
         bonus = proj;
     }
-    return UnkBulletMotion_80052390(
+    return Weapon::Bullet::BulletPosition(
         params.field_0x10, fn_8040CEE8(params.field_0x1C) * (speed + bonus),
         UnkRotation3(fn_8040F760(fn_80016284(params.field_0x1C)), 0.0f));
 }

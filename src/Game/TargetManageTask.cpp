@@ -179,7 +179,7 @@ void TargetSearchList::ExcludeTarget(const boost::weak_ptr<Target> &target) {
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsSameTarget, _1, target));
 }
 
-void TargetSearchList::ExcludeCharacter(boost::weak_ptr<CharInfo> info) {
+void TargetSearchList::ExcludeCharacter(const boost::weak_ptr<CharInfo> &info) {
     if (!info.expired()) {
         boost::shared_ptr<CharInfo> owner = info.lock();
         m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsCharacter, _1, owner));

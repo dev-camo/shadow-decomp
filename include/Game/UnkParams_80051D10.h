@@ -9,13 +9,12 @@
 #include "layout_check.h"
 
 class CharInfo;
-class UnkBulletMotion_80052390;
-/* The 0x84-byte record that USA (GUPE8P) 0x80220F14 builds for UnkMotionCallback_80051EB4's
- * function (placeholder name; the original type is unknown): copies of a hit result at 0x0 and of
- * two bullet motions at 0x3C and 0x60. It is defined in BulletLaser.cpp, the only code that builds
- * it. */
-struct UnkLaserHit_80220F14;
 namespace Weapon {
+namespace Bullet {
+class BulletPosition;
+/* Defined in Game/LaserReflectEventArgs.h. */
+struct LaserReflectEventArgs;
+} // namespace Bullet
 class LockonTarget;
 class WeaponBase;
 } // namespace Weapon
@@ -23,10 +22,11 @@ class WeaponBase;
 /* A 12-byte holder of one boost::function1 (placeholder names; the original type is unknown). The
  * function maps a laser hit to the bullet's next motion: the laser bullet's code at USA (GUPE8P)
  * 0x80220E88 calls it with the record that 0x80220F14 builds when it is set, and takes the
- * default UnkBulletMotion_80052390 when it is empty. That the function is a member and not a base
- * follows from the holder's destructor (0x80051DBC), which destroys it with the member flag -1,
- * and from its assignment (0x80221160), which only forwards to boost::function1's. The const
- * reference argument is inferred: the call at 0x802213CC passes the record's address through.
+ * default Weapon::Bullet::BulletPosition when it is empty. That the function is a member and not
+ * a base follows from the holder's destructor (0x80051DBC), which destroys it with the member flag
+ * -1, and from its assignment (0x80221160), which only forwards to boost::function1's. The
+ * function type, a non-const reference argument included, is the one in the RTTI string of the
+ * bound function that Game/PlayerShadowWeaponGun.cpp stores in it.
  * The record lives only for the call: the caller builds it in its stack frame (0x80220D24),
  * passes its address to 0x80220E88 (0x80220D34) and destroys it once the returned motion is
  * assigned (0x80220D4C), so the function may read it during the call, and anything it keeps must
@@ -45,11 +45,20 @@ struct UnkMotionCallback_80051EB4 {
     }
     /* Returns the function's result for hit, or a default-constructed motion when the function is
      * empty (name inferred; USA (GUPE8P) 0x80220E88). Defined in BulletLaser.cpp, its only user,
-     * because UnkBulletMotion_80052390 is not complete here. The non-const receiver is inferred
-     * from the result pointer copy preceding the function manager load. */
-    UnkBulletMotion_80052390 Call(const UnkLaserHit_80220F14 &hit);
+     * because Weapon::Bullet::BulletPosition is not complete here. The non-const receiver is
+     * inferred from the result pointer copy preceding the function manager load. */
+    Weapon::Bullet::BulletPosition Call(Weapon::Bullet::LaserReflectEventArgs &hit);
+    /* Sets the function (inferred; the out-of-line copy at USA (GUPE8P) 0x8023CE0C only calls
+     * boost::function1's assignment and returns the holder). */
+    UnkMotionCallback_80051EB4 &
+    operator=(const boost::function1<Weapon::Bullet::BulletPosition,
+                                     Weapon::Bullet::LaserReflectEventArgs &> &f) {
+        function = f;
+        return *this;
+    }
 
-    boost::function1<UnkBulletMotion_80052390, const UnkLaserHit_80220F14 &> function;
+    boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
+        function;
 };
 CHECK_SIZEOF(UnkMotionCallback_80051EB4, 0xC);
 

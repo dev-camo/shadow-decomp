@@ -63,7 +63,7 @@ class TargetSearchList {
     virtual ~TargetSearchList();
 
     /* Removes the targets whose character info is info (nothing when info has expired). */
-    void ExcludeCharacter(boost::weak_ptr<CharInfo> info);
+    void ExcludeCharacter(const boost::weak_ptr<CharInfo> &info);
     /* Removes the entries that lock to the same Target as target. */
     void ExcludeTarget(const boost::weak_ptr<Target> &target);
     /* Removes the targets for which the dot product of the normalised direction from position
