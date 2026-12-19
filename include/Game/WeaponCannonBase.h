@@ -47,6 +47,16 @@ class WeaponCannonBase : public WeaponBase {
      * 0x801F3D8C) also create effects with fn_8005E418 (name inferred from them). */
     virtual void PlayShotEffects() = 0;
 
+    /* Returns field_0x38.
+     * Matching workaround: as WeaponBase::GetField0x14, this inline member stands for an unknown
+     * original accessor. The Cannon control object's Update (USA (GUPE8P) 0x8023BC24) calls the
+     * smart pointer's operator-> out of line (0x8023BAB8) and reads the word in place, while its
+     * second read of the word (0x8023BCC8) expands operator-> in place, which a plain member read
+     * gives. Revisit with GetField0x14. */
+    int GetField0x38() const {
+        return field_0x38;
+    }
+
     /* Cleared by Update and incremented by fn_8005E07C. */
     /* 0x38 */ int field_0x38;
 };
