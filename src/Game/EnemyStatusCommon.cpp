@@ -178,8 +178,8 @@ void EnemyStatusCommon::fn_801A8504(const boost::shared_ptr<CharInfo> &charInfo)
 }
 
 /* Not matching: the original saves r31 before it reads the pointer, and moves slot 0xB8's result
- * into r4 through r0 where this build moves it directly (12 of 21 words differ; this build is one
- * word shorter). */
+ * into r4 through r0 where this build moves it directly (11 of the 20 paired words differ, and the
+ * original has one extra word). */
 void EnemyStatusCommon::fn_801A85B4(const boost::shared_ptr<CharInfo> &charInfo) {
     if (charInfo) {
         fn_8020642C(charInfo, fn_80191A58());
@@ -299,7 +299,8 @@ bool EnemyMotionSequenceModule::fn_800C9528() {
 /* Not matching: the original keeps this in r3 and reads field_0x30 into r31 before the random
  * call, where this build copies this into r30 and reads the field after the call. The original
  * also loads the flags byte with an indexed load (index * 8 + 7) where this build adds the
- * offset to the entry's address (34 words differ; the original is 39 words, this build 40). */
+ * offset to the entry's address (33 of the 39 paired words differ, and this build has one extra
+ * word). */
 bool EnemyMotionSequenceModule::fn_800C954C() {
     bool result = false;
     signed char flags = m_group->entries[m_entryIndex].field_0x7;
