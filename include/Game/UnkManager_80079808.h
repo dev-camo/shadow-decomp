@@ -233,8 +233,10 @@ void fn_8016F2DC(s32 *value);
  * byte in entry index of both rows, raises the word at 0x0 to index when it is lower, and returns 1
  * (behaviour inferred from its body; the second row's copy also changes the vector's x by an
  * amount computed from the row number). */
-int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position,
-                const UnkRotation3 *rotation, int index);
+/* rotation is not const: the body reloads its floats after storing through the manager, which
+ * the compiler does not do for a pointer to const. */
+int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
+                int index);
 }
 
 /* Returns the rotation of the latest checkpoint of row row (behaviour from its body; C++ linkage,

@@ -33,6 +33,28 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     lbl_805EF2B4 = 0;
 }
 
+int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
+                int index) {
+    if (index >= 32) {
+        return 0;
+    }
+    manager->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
+    manager->field_0x8 = lbl_8057D6A0.field_0x88.field_0xC;
+    for (int row = 0; row < 2; row++) {
+        manager->field_0xC[row][index].field_0x0 = *position;
+        manager->field_0xC[row][index].field_0xC.x = rotation->x;
+        manager->field_0xC[row][index].field_0xC.y = rotation->y;
+        manager->field_0xC[row][index].field_0xC.z = rotation->z;
+        /* Each row's copy is moved 0.1 further along x. */
+        manager->field_0xC[row][index].field_0x0.x += 0.1f * row;
+        manager->field_0xC[row][index].field_0x18 = true;
+    }
+    if (manager->field_0x0 < index) {
+        manager->field_0x0 = index;
+    }
+    return 1;
+}
+
 int fn_8016F3A0(UnkManager_80079808 *manager) {
     int count = 0;
     for (int i = 0; i < 32; i++) {
