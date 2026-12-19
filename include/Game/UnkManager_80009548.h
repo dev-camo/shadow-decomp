@@ -5,7 +5,9 @@
 #include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+#include <list>
 #include <vector>
 
 struct UnkPoint_80272EDC;
@@ -15,6 +17,7 @@ namespace System {
 namespace Camera {
 class CameraFactory;
 class CameraManagerUnit;
+class CameraTargetInfo;
 class CameraShake;
 } // namespace Camera
 } // namespace System
@@ -49,14 +52,24 @@ class PJSCameraTargetInfo;
 
 /* The member at 0xF8 of the manager's entry, whose address fn_801CFA4C returns (placeholder name
  * after that function; the original class is unknown). PJSCamera::AdjustLinerLocal's UnkSlot1
- * subtracts its vector at 0x40 from the adjuster's start point. Only that vector is mapped; the
- * size is not known. */
+ * subtracts its vector at 0x40 from the adjuster's start point. The size follows from the unit,
+ * whose 0x144 bytes end with this member. */
 struct UnkEntryPart_801CFA4C {
-    /* 0x00 */ u8 field_0x0[0x40];
+    /* Defined out of line in a later file that is not split yet (USA (GUPE8P) 0x80359164 and
+     * 0x80359118); the destructor destroys the points record at 0x0. */
+    UnkEntryPart_801CFA4C();
+    ~UnkEntryPart_801CFA4C();
+
+    /* The unit's points as of its last update (CameraManagerUnit::fn_80270618). */
+    /* 0x00 */ UnkCameraModePoints_8000AA70 field_0x0;
+    /* The start point's velocity at the last update (its change divided by dt; zero when dt is
+     * near 0). */
+    /* 0x34 */ Fn8040Vector3 field_0x34;
+    /* The first vector of the unit's target information at the last update. */
     /* 0x40 */ Fn8040Vector3 field_0x40;
 };
+CHECK_OFFSETOF(UnkEntryPart_801CFA4C, field_0x34, 0x34);
 CHECK_OFFSETOF(UnkEntryPart_801CFA4C, field_0x40, 0x40);
-/* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkEntryPart_801CFA4C, 0x4C);
 
 /* The entry of the manager that fn_8000D0F0 looks up by index (placeholder name; the original class
@@ -76,7 +89,22 @@ class CameraManagerUnit {
     CameraManagerUnit(int index);
     ~CameraManagerUnit();
     void fn_80270618(float dt);
+    /* Returns the mode of the first (current) request; empty when there is no request
+     * (behaviour from its body). The current request must be live. */
     boost::shared_ptr<CameraMode> fn_802709D8();
+    /* Returns whether the unit has any request (behaviour from its body). */
+    bool fn_80270920();
+    /* Returns the first (current) request; empty when there is none (behaviour from its body). */
+    boost::shared_ptr<CameraRequest> fn_80270950();
+    /* Removes request from the unit's requests (behaviour inferred; called when the last shared
+     * pointer to the request is released). */
+    void fn_8026FEC8(CameraRequest *request);
+    /* Adds request to the unit's requests (behaviour inferred from fn_8026F464). */
+    void fn_802701A4(boost::shared_ptr<CameraRequest> request);
+    /* Registers mode with the unit (behaviour from its body). */
+    void fn_802704F4(boost::shared_ptr<CameraMode> mode);
+    /* Called before a mode of the unit is deleted (behaviour inferred from the modes' deleter). */
+    void fn_8027041C();
 
     /* Cleared to 0 by the constructor, set to 1 by fn_8000D270, and tested by fn_8000D170. */
     /* 0x00 */ u8 field_0x0;
@@ -91,13 +119,21 @@ class CameraManagerUnit {
     /* 0x6C */ Fn8040Matrix34 field_0x6C;
     /* Passed to fn_8000A3BC by fn_80093F74. */
     /* 0x9C */ UnkCameraModePoints_8000AA70 field_0x9C;
-    /* 0xD0 */ u8 field_0xD0[0xEC - 0xD0];
+    /* Cleared by the constructor; while it is 0, fn_80270618 also copies the new points to
+     * field_0x9C (compared unsigned). */
+    /* 0xD0 */ u32 field_0xD0;
+    /* The modes registered with the unit (fn_802704F4 appends a weak pointer to each). */
+    /* 0xD4 */ std::list<boost::weak_ptr<CameraMode> > m_modes;
+    /* The unit's requests, kept in order of fn_8000EC28 (fn_802701A4 inserts, the requests' deleter
+     * removes through fn_8026FEC8). */
+    /* 0xE0 */ std::list<boost::weak_ptr<CameraRequest> > m_requests;
     /* 0xEC */ boost::shared_ptr<CameraShake> m_shake;
-    /* Read by fn_801C0B98. The class is inferred from PJSCamera::CameraModeGeneral, which copies
-     * the object into a PJSCameraTargetInfo member with that class's assignment (USA (GUPE8P)
-     * 0x801C4198, called at 0x801C4364); PJSCameraTargetInfo::UnkSlot1 uses the same
-     * assignment. */
-    /* 0xF4 */ PJSCamera::PJSCameraTargetInfo *field_0xF4;
+    /* The target information that the manager's factory creates for the unit (constructor;
+     * deleted by the destructor). Read by fn_801C0B98. With the PJS factory it is a
+     * PJSCamera::PJSCameraTargetInfo: PJSCamera::CameraModeGeneral copies it into a
+     * PJSCameraTargetInfo member with that class's assignment (USA (GUPE8P) 0x801C4198, called at
+     * 0x801C4364). */
+    /* 0xF4 */ CameraTargetInfo *field_0xF4;
     /* fn_801CFA4C returns its address. */
     /* 0xF8 */ UnkEntryPart_801CFA4C field_0xF8;
 };
@@ -105,6 +141,8 @@ CHECK_OFFSETOF(CameraManagerUnit, field_0x8, 0x8);
 CHECK_OFFSETOF(CameraManagerUnit, field_0x3C, 0x3C);
 CHECK_OFFSETOF(CameraManagerUnit, field_0x6C, 0x6C);
 CHECK_OFFSETOF(CameraManagerUnit, field_0x9C, 0x9C);
+CHECK_OFFSETOF(CameraManagerUnit, m_modes, 0xD4);
+CHECK_OFFSETOF(CameraManagerUnit, m_requests, 0xE0);
 CHECK_OFFSETOF(CameraManagerUnit, m_shake, 0xEC);
 CHECK_OFFSETOF(CameraManagerUnit, field_0xF4, 0xF4);
 CHECK_OFFSETOF(CameraManagerUnit, field_0xF8, 0xF8);
@@ -188,6 +226,8 @@ UnkEntryPart_801CFA4C *fn_801CFA4C(UnkManager_80009548 *manager, int index);
  * (behaviour inferred from its body; purpose unknown). The Tornado gadget's towing task calls it
  * with 0 when it is destroyed, after fn_8000D664 with 0 when it was created. */
 void fn_8000D534(UnkManager_80009548 *manager, int index);
+/* Resets shake (behaviour from its body). */
+void fn_8000D578(boost::shared_ptr<SonicteamUSA::System::Camera::CameraShake> *shake);
 /* For each entry of the vector at 0x4 whose object has a non-zero first byte, passes the object and
  * dt to fn_80270618 (behaviour from its body; purpose unknown). Every visited entry must hold a live
  * object: the object pointer is read and its first byte tested without a null check, so an entry
