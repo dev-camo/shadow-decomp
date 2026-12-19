@@ -222,7 +222,13 @@ CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
-    TPjsEventActionScene(Task *parent, int eventId);
+    /* Scene number scene of the running event (0 is scene A) under parent; loading starts at
+     * state 1. */
+    TPjsEventActionScene(Task *parent, int scene);
+    /* Releases the parts, the scene's loading and the effect nodes. */
+    virtual ~TPjsEventActionScene();
+
+    static const char *s_name;
     /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (HasExtension); they read
      * nothing of the scene. */
     bool fn_80170DF8(const char *name);

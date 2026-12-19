@@ -1553,3 +1553,25 @@ UnkSceneTableA_80170C58::UnkSceneTableA_80170C58() {
 UnkSceneTableA_80170C58::~UnkSceneTableA_80170C58() {
     fn_80172C98();
 }
+
+const char *TPjsEventActionScene::s_name = "TPjsEventActionScene";
+
+TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
+    : Task(parent), field_0x28(scene), field_0x2C(0.0f), field_0x30(0.0f), field_0x34(0.0f),
+      field_0x38(0.0f), field_0x3C(1.0f), field_0x60(1), field_0x64(0), field_0x69(false),
+      field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
+    m_name = s_name;
+    field_0x68 = true;
+    field_0x234.field_0xE08 = this;
+    field_0x1040.field_0x608 = this;
+}
+
+TPjsEventActionScene::~TPjsEventActionScene() {
+    field_0x180.fn_80171ECC();
+    fn_8022890C(&field_0x1E0);
+    field_0x234.fn_80172C98();
+    field_0x1040.fn_80172468();
+    field_0x164C.fn_80172468();
+    fn_801716EC();
+    fn_8005001C();
+}
