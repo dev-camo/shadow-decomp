@@ -39,8 +39,7 @@ struct UnkPathLink_80017E2C {
     /* 0x10 */ Fn8040Vector3 boxLow;
     /* 0x1C */ boost::weak_ptr<PathData> field_0x1C;
     /* 0x24 */ boost::weak_ptr<PathData> field_0x24;
-    /* 0x2C */ std::list<boost::shared_ptr<PathData> >
-        paths;                  /* searched by fn_8001A0EC */
+    /* 0x2C */ std::list<boost::shared_ptr<PathData> > paths; /* searched by fn_8001A0EC */
     /* 0x38 */ u8 field_0x38;   /* set by fn_8001A830 when a path that already had joints at
                                  the joined end gets another */
     /* 0x39 */ char name[0x14]; /* the first path's name, cut to 19 characters (the
@@ -71,8 +70,7 @@ struct UnkPathLink_80017E2C {
      * the joined path's direction at the end the joint meets (behaviour from its body;
      * placeholder name). fn_80019E2C calls it for every start (PathData::field_0x34)
      * and end (field_0x40) joint. */
-    void fn_80019AFC(boost::shared_ptr<PathData> data, JointPathData &joint,
-                     bool atStart);
+    void fn_80019AFC(boost::shared_ptr<PathData> data, JointPathData &joint, bool atStart);
     /* Sets each path's startDistance to the summed lengths of the paths before it in paths
      * (behaviour from its body; placeholder name). */
     void fn_8001A058();
@@ -84,8 +82,8 @@ struct UnkPathLink_80017E2C {
      * already belonged to another link record, that record's paths are merged into this one
      * and it is deleted; otherwise to is appended and its length and box are added (behaviour
      * from its body; placeholder name). fn_8001AF0C calls it for each pair of ends that meet. */
-    void fn_8001A830(boost::shared_ptr<PathData> from,
-                     boost::shared_ptr<PathData> to, bool fromStart, bool toStart);
+    void fn_8001A830(boost::shared_ptr<PathData> from, boost::shared_ptr<PathData> to,
+                     bool fromStart, bool toStart);
     /* Calls fn_8001A830 for every end of another path in paths that lies within 1 unit of one of
      * path's ends, and returns whether path then has joints at either end (behaviour from its
      * body; placeholder name). */
@@ -116,8 +114,8 @@ struct JointPathData {
 
 /* Appends a joint record for path with the two flags to joints (behaviour from its body;
  * placeholder name). */
-void fn_8001AE40(std::list<JointPathData> &joints,
-                 const boost::weak_ptr<PathData> &path, u8 field_0x14, u8 field_0x15);
+void fn_8001AE40(std::list<JointPathData> &joints, const boost::weak_ptr<PathData> &path,
+                 u8 field_0x14, u8 field_0x15);
 CHECK_SIZEOF(JointPathData, 0x18);
 CHECK_OFFSETOF(JointPathData, m_data, 0xC);
 CHECK_OFFSETOF(JointPathData, field_0x14, 0x14);
