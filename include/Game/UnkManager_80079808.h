@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct Fn8040Vector3;
-struct UnkRotation3;
+#include "Game/fn_8040_vector_types.h"
 
 /* The state at 0x70C of the object that fn_80079808 returns (placeholder name; the original class
  * is unknown). fn_8016F0CC reads it as 0xC-byte entries of three words; only the two entries that
@@ -79,9 +78,9 @@ CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
  * and the entries). */
 class UnkCheckpointEntry_8016F344 {
   public:
-    /* The position vector at 0x0 and the three rotation floats at 0xC that fn_8016F3D4 stores (not
-     * mapped here). */
-    /* 0x00 */ u8 field_0x0[0x18];
+    /* The position and the three rotation floats that fn_8016F3D4 stores. */
+    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x0C */ UnkRotation3 field_0xC;
     /* Set by fn_8016F3D4 when it stores the entry; fn_8016F3A0 counts the set flags of the first
      * row. */
     /* 0x18 */ u8 field_0x18;
@@ -97,7 +96,11 @@ class UnkManager_80079808 {
   public:
     UnkManager_80079808();
 
-    /* 0x000 */ u8 field_0x0[0xC];
+    /* The index of the latest stored checkpoint (fn_8016F3D4 raises it). */
+    /* 0x000 */ s32 field_0x0;
+    /* lbl_8057D6A0.field_0x88.field_0x8 and field_0xC when the latest checkpoint was stored. */
+    /* 0x004 */ u32 field_0x4;
+    /* 0x008 */ float field_0x8;
     /* The two rows of 32 saved checkpoints (see fn_8016F344). */
     /* 0x00C */ UnkCheckpointEntry_8016F344 field_0xC[2][32];
     /* 0x70C */ UnkState_8016F0CC field_0x70C;
@@ -220,6 +223,11 @@ Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row);
 /* Returns how many of the 32 entries of the first row have their flag byte set (behaviour from its
  * body). */
 int fn_8016F3A0(UnkManager_80079808 *manager);
+/* Returns the position of the latest checkpoint of row row (behaviour from its body). */
+Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row);
+/* Sets *value to 50 when the current stage's record (lbl_804C4A18) has bit 0x8 set, else to 0
+ * (behaviour from its body). */
+void fn_8016F2DC(s32 *value);
 /* Returns 0 when index is 32 or more. Otherwise stores the word at 0x90 and the float at 0x94 of
  * lbl_8057D6A0 at 0x4 and 0x8, stores the vector, the three floats of rotation and a set flag
  * byte in entry index of both rows, raises the word at 0x0 to index when it is lower, and returns 1
@@ -228,5 +236,9 @@ int fn_8016F3A0(UnkManager_80079808 *manager);
 int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position,
                 const UnkRotation3 *rotation, int index);
 }
+
+/* Returns the rotation of the latest checkpoint of row row (behaviour from its body; C++ linkage,
+ * as its symbol shows). */
+const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 row);
 
 #endif

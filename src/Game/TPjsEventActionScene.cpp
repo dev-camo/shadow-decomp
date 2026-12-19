@@ -6,6 +6,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80170D8C.h"
+#include "Game/UnkObject_800B74B4.h"
 #include <cstring>
 
 /* Set while the event's frame value is being reset (meaning unknown; placeholder name). */
@@ -30,6 +31,38 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     memset(lbl_805EF2AC, 0, sizeof(lbl_805EF2AC));
     memset(&lbl_80580218, 0, sizeof(lbl_80580218));
     lbl_805EF2B4 = 0;
+}
+
+int fn_8016F3A0(UnkManager_80079808 *manager) {
+    int count = 0;
+    for (int i = 0; i < 32; i++) {
+        if (manager->field_0xC[0][i].field_0x18) {
+            count++;
+        }
+    }
+    return count;
+}
+
+Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row) {
+    return &manager->field_0xC[row][manager->field_0x0].field_0x0;
+}
+
+const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 row) {
+    return &manager->field_0xC[row][manager->field_0x0].field_0xC;
+}
+
+Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row) {
+    return &manager->field_0xC[row][index].field_0x0;
+}
+
+void fn_8016F2DC(s32 *value) {
+    int stage = lbl_8057D6A0.field_0xA8.field_0x4;
+    fn_800B74B4();
+    if (lbl_804C4A18[stage].field_0x8 & 8) {
+        *value = 50;
+    } else {
+        *value = 0;
+    }
 }
 
 s32 fn_8016F288(s32 *value, int amount) {
