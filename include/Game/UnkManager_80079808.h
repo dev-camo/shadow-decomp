@@ -194,6 +194,8 @@ u32 fn_8016EF7C(const UnkCount_8016EF8C *count);
  * field_0xC[index] (behaviour inferred from its body). The attack callback of FallBuildingHolder
  * passes 2 and 200. */
 void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount);
+/* Clears the three counters and their times (behaviour from its body). */
+void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 /* Stores the word at 0x90 of the global at 0x8057D6A0 in *value (behaviour inferred from its
  * body). */
 void fn_803357F4(u32 *value);

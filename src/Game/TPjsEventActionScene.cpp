@@ -33,6 +33,41 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     lbl_805EF2B4 = 0;
 }
 
+void fn_8016F674(float *meter, float value) {
+    meter[0] = value;
+}
+
+void fn_8016F66C(float *meter, float value) {
+    meter[1] = value;
+}
+
+void fn_8016F62C(UnkCounters_8016F5B8 *counters) {
+    counters->field_0x0[0] = 0;
+    counters->field_0x0[1] = 0;
+    counters->field_0x0[2] = 0;
+    memset(counters->field_0xC, 0, sizeof(counters->field_0xC));
+}
+
+/* Adds amount to counter index (0 to 2) and stores lbl_8057D6A0.field_0x88.field_0x8 (a frame
+ * count, meaning inferred) as its time; does nothing when amount is 0. */
+void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount) {
+    if (amount == 0) {
+        return;
+    }
+    switch (index) {
+    case 0:
+        counters->field_0x0[0] += amount;
+        break;
+    case 1:
+        counters->field_0x0[1] += amount;
+        break;
+    case 2:
+        counters->field_0x0[2] += amount;
+        break;
+    }
+    counters->field_0xC[index] = lbl_8057D6A0.field_0x88.field_0x8;
+}
+
 int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
                 int index) {
     if (index >= 32) {
