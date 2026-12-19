@@ -68,6 +68,47 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+bool UnkActor_80170A9C::fn_8016FEC4() {
+    bool loading = false;
+    for (int i = 0; i < 12; i++) {
+        /* The second test is redundant; the original makes both comparisons. */
+        if (field_0x20.field_0x4C[i] == 1 && field_0x20.field_0x4C[i] != 0) {
+            loading = true;
+        }
+    }
+    if (!loading) {
+        field_0x20.field_0x8 = 2;
+    }
+    for (int i = 1; i < 20; i++) {
+        int empty = 0;
+        bool busy = false;
+        for (int j = 0; j < 12; j++) {
+            if (field_0xB4[i].field_0x74[j] == 0) {
+                empty++;
+            } else if (field_0xB4[i].field_0x74[j] == 1) {
+                field_0x20.field_0x8 = 1;
+                busy = true;
+            }
+        }
+        if (field_0xB4[i].field_0x3C != 0 &&
+            (field_0xB4[i].field_0x40 == 0 || field_0xB4[i].field_0x8 == 0)) {
+            busy = true;
+        }
+        if (empty != 12 && !busy) {
+            field_0xB4[i].field_0xC = 2;
+        }
+    }
+    if (field_0x8 == 1 || field_0xC.field_0x4 == 1 || field_0x20.field_0x8 == 1) {
+        return true;
+    }
+    for (int i = 0; i < 20; i++) {
+        if (field_0xB4[i].field_0xC == 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     if (fn_8016FEC4()) {
         for (int i = 0; i < 32; i++) {

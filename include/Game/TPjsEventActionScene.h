@@ -17,13 +17,16 @@ struct UnkActorPart_80170A9C {
     /* 0x00 */ u8 field_0x0[0x8];
     /* The part's clump. */
     /* 0x08 */ RpClump *field_0x8;
-    /* 0x0C */ u8 field_0xC[0x4];
+    /* The part's load state: 2 once no slot is loading (meaning inferred). */
+    /* 0x0C */ s32 field_0xC;
     /* The motion path fn_8016FAAC registers the slot's motion data under. */
     /* 0x10 */ char field_0x10[0x2C];
     /* 0x3C */ _stMtnPlayWork *field_0x3C;
     /* 0x40 */ Unk80015A7C *field_0x40;
     /* Motion data per event slot, released to fn_80412BFC once registered. */
-    /* 0x44 */ void *field_0x44[24];
+    /* 0x44 */ void *field_0x44[12];
+    /* The load state of each slot's motion data (0 none, 1 loading; meanings inferred). */
+    /* 0x74 */ s32 field_0x74[12];
     /* The registered motion id, or -1. */
     /* 0xA4 */ s32 field_0xA4;
     /* The event slot whose motion is playing; -1 from the actor's constructor. */
@@ -35,7 +38,9 @@ CHECK_SIZEOF(UnkActorPart_80170A9C, 0xAC);
 struct UnkActorMorph_80170A9C {
     /* The animation started on the main clump's atomics. */
     /* 0x00 */ RpDMorphAnimation *field_0x0;
-    /* 0x04 */ u8 field_0x4[0x10];
+    /* The morph's load state (1 while loading; meaning inferred). */
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ u8 field_0x8[0xC];
 };
 CHECK_SIZEOF(UnkActorMorph_80170A9C, 0x14);
 
@@ -53,12 +58,14 @@ struct UnkActorMotion_80170A9C {
     /* The actor's motion control. */
     /* 0x00 */ _stMtnPlayWork *field_0x0;
     /* 0x04 */ Unk80015A7C *field_0x4;
-    /* 0x08 */ u32 field_0x8;
+    /* The motion's load state: 1 while loading, 2 when done (meanings inferred). */
+    /* 0x08 */ s32 field_0x8;
     /* The clump fn_8016F7F4 takes out of its world (meaning unknown). */
     /* 0x0C */ RpClump *field_0xC;
     /* 0x10 */ u8 field_0x10[0xC];
-    /* Motion data per event slot, as in UnkActorPart_80170A9C. */
-    /* 0x1C */ void *field_0x1C[24];
+    /* Motion data and load state per event slot, as in UnkActorPart_80170A9C. */
+    /* 0x1C */ void *field_0x1C[12];
+    /* 0x4C */ s32 field_0x4C[12];
     /* The registered motion id, or -1. */
     /* 0x7C */ s32 field_0x7C;
     /* The event slot whose motion is playing; -1 after the actor's constructor. */
@@ -113,7 +120,8 @@ class UnkActor_80170A9C {
     /* 0x000 */ s32 field_0x0;
     /* The actor's main clump, which fn_8016F88C puts in the world. */
     /* 0x004 */ RpClump *field_0x4;
-    /* 0x008 */ u32 field_0x8;
+    /* The main clump's load state (1 while loading; meaning inferred). */
+    /* 0x008 */ s32 field_0x8;
     /* 0x00C */ UnkActorMorph_80170A9C field_0xC;
     /* 0x020 */ UnkActorMotion_80170A9C field_0x20;
     /* The actor and node this actor is attached to (fn_8016F7D0); fn_8016F73C reads the node's
