@@ -78,13 +78,11 @@ struct UnkMessageTable_80049E1C {
 };
 
 extern "C" {
-/* Loads message data by name (or clears when name is null) and returns a shared pointer to it
- * (USA 0x8017792C). */
+/* Loads the message data called name, or the current stage's "stgNNNN" data when name is null,
+ * into the current StageManager, starts showing it and returns it (USA 0x8017792C). */
 boost::shared_ptr<UnkMessageData_80049E1C> fn_8017792C(const char *name);
-/* Returns a copy of the shared pointer at 0x20 of the object that the pointer at 0x805EF320 (USA)
- * holds, or an empty pointer when that pointer is null (behaviour from its body; the pointee type
- * is inferred: the copy is made by the copy constructor that fn_801FAC44 uses on the locked weak
- * pointer of UnkManager_80109D64). */
+/* Returns a copy of the current StageManager's message data, or an empty pointer when there is
+ * no current StageManager (USA 0x80177C80). */
 boost::shared_ptr<UnkMessageData_80049E1C> fn_80177C80(void);
 /* Returns the entry of the table at 0x5C of data whose field_0x4 is 1000 times arg1 plus 100
  * times arg2 plus arg3 (a binary search over the count in the table's first word), or null when

@@ -74,9 +74,15 @@ CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
  * and the entries). */
 class UnkCheckpointEntry_8016F344 {
   public:
-    /* The position vector at 0x0 and the three rotation floats at 0xC that fn_8016F3D4 stores (not
-     * mapped here). */
-    /* 0x00 */ u8 field_0x0[0x18];
+    /* Clears the three rotation floats (USA 0x80178DE4). */
+    UnkCheckpointEntry_8016F344();
+
+    /* The position vector that fn_8016F3D4 stores (not mapped here). */
+    /* 0x00 */ u8 field_0x0[0xC];
+    /* The three rotation floats that fn_8016F3D4 stores. */
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
     /* Set by fn_8016F3D4 when it stores the entry; fn_8016F3A0 counts the set flags of the first
      * row. */
     /* 0x18 */ u8 field_0x18;
@@ -84,22 +90,49 @@ class UnkCheckpointEntry_8016F344 {
 };
 CHECK_SIZEOF(UnkCheckpointEntry_8016F344, 0x1C);
 
+/* The first 0x70C bytes of UnkManager_80079808: its starting values and the two rows of saved
+ * checkpoints (placeholder name; a separate class because its constructor, USA 0x80178D9C, is a
+ * function of its own that UnkManager_80079808's constructor calls first). */
+class UnkCheckpoints_80178D9C {
+  public:
+    UnkCheckpoints_80178D9C();
+
+    /* fn_8016F4E8 clears it (meaning unknown). */
+    /* 0x000 */ u32 field_0x0;
+    /* fn_80178B80 copies these two to field_0x88.field_0x8 and field_0x88.field_0xC of
+     * lbl_8057D6A0 (meanings unknown). */
+    /* 0x004 */ u32 field_0x4;
+    /* 0x008 */ float field_0x8;
+    /* The two rows of 32 saved checkpoints (see fn_8016F344). */
+    /* 0x00C */ UnkCheckpointEntry_8016F344 field_0xC[2][32];
+};
+CHECK_SIZEOF(UnkCheckpoints_80178D9C, 0x70C);
+
 /* The object that fn_80079808 returns: a static object (at 0x80575FBC in the USA release) that the
  * function constructs and caches on first use (placeholder name; the original class is unknown).
  * Only the members that FallBuildingHolder, the SECRETKEY gadget's file and the checkpoint
  * selection screen use are mapped; its size is not known. */
-class UnkManager_80079808 {
+class UnkManager_80079808 : public UnkCheckpoints_80178D9C {
   public:
     UnkManager_80079808();
 
-    /* 0x000 */ u8 field_0x0[0xC];
-    /* The two rows of 32 saved checkpoints (see fn_8016F344). */
-    /* 0x00C */ UnkCheckpointEntry_8016F344 field_0xC[2][32];
+    /* Returns entry index of field_0x728, or null for a negative index. Inferred inline helper
+     * (name inferred): fn_80178B80 and fn_80178C54 expand this test in their loops, while other
+     * files call the out-of-line fn_80178B5C, whose body is the same. */
+    UnkEntry_80178B5C *GetEntry(int index) {
+        if (index >= 0) {
+            return &field_0x728[index];
+        }
+        return 0;
+    }
+
     /* 0x70C */ UnkState_8016F0CC field_0x70C;
     /* The SECRETKEY gadget's file passes its address to fn_803357F4 when it adds a key. It follows
      * the two mapped entries of field_0x70C; whether it belongs to that record is unknown. */
     /* 0x724 */ u32 field_0x724;
-    /* 0x728 */ u8 field_0x728[0x7C4 - 0x728];
+    /* The two entries that fn_80178B5C returns. */
+    /* 0x728 */ UnkEntry_80178B5C field_0x728[2];
+    /* 0x7C0 */ u8 field_0x7C0[0x7C4 - 0x7C0];
 };
 CHECK_OFFSETOF(UnkManager_80079808, field_0xC, 0xC);
 CHECK_OFFSETOF(UnkManager_80079808, field_0x70C, 0x70C);
@@ -109,6 +142,9 @@ CHECK_SIZEOF(UnkManager_80079808, 0x7C4);
 extern "C" {
 extern UnkManager_80079808 *lbl_805EE020;
 UnkManager_80079808 *fn_80079808(void);
+/* Resets the manager's state at 0x70C and its checkpoint entries (USA 0x80178C54; the bool
+ * parameter follows the byte test in its body; its meaning is unknown). */
+void fn_80178C54(UnkManager_80079808 *manager, bool arg1);
 /* For a positive amount, returns at once if the first word of either entry has reached its second
  * word. It also returns if the third word of entry index is positive, or if the amount is not
  * positive and the byte at 0xC8 of the global at 0x8057D6A0 is set. Otherwise it adds amount to
@@ -136,7 +172,24 @@ void fn_8016F0B4(UnkState_8016F0CC *state, int index);
 /* Returns the entry of the table at 0x728 with the given index, or null for a negative index
  * (behaviour inferred). */
 UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
+/* Adds delta to the entry's word at 0x28 through fn_8016F288 and adds what that returns to the
+ * entry's count (behaviour from its body). */
 void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
+/* Clear the entry's words at 0x0, 0x4, 0x8, 0x10, 0x14 and 0x18 (fn_8016EF10), store value
+ * (fn_8016EF74), set the word to 50 when bit 3 of the current act's flags in the table at USA
+ * 0x804C4A18 is set and to 0 otherwise (fn_8016F2DC), clear the counters (fn_8016F62C) and the
+ * state's two rows, storing bound as each row's second word (fn_8016F1C8) (behaviour from their
+ * bodies). */
+void fn_8016EF10(UnkEntry_80178B5C *entry);
+void fn_8016EF74(s32 *word, s32 value);
+void fn_8016F2DC(s32 *word);
+void fn_8016F62C(UnkCounters_8016F5B8 *counters);
+void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
+/* Clears the manager's words at 0x0 and 0x4 and sets the stage's starting values from the
+ * current act's parameters (behaviour from the start of its body). */
+void fn_8016F4E8(UnkManager_80079808 *manager);
+/* Sets the count's value for the current stage mode (behaviour from the start of its body). */
+void fn_8016EFE8(UnkCount_8016EF8C *count);
 void fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */

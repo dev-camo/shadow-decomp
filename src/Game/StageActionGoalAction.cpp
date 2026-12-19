@@ -32,11 +32,6 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-extern "C" {
-void fn_8017743C(UnkStageManager_80177D14 *manager);
-void fn_8017786C(void);
-}
-
 static inline TPjsEventActionManager *GetEventActionManager(UnkObject_801723E0 *obj) {
     return obj->field_0x0 != 0 ? obj->field_0x0 : 0;
 }

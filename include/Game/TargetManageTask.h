@@ -133,7 +133,9 @@ typedef Sonicteam::System::Singleton<UnkTargetManager_80060058,
                                      Sonicteam::System::CreateStatic<UnkTargetManager_80060058> >
     UnkTargetManagerSingleton_80060058;
 
+extern "C" {
 /* Creates the task under parent (behaviour from its body). */
 TargetManageTask *fn_801E769C(Task *parent);
+}
 
 #endif

@@ -129,6 +129,17 @@ CHECK_SIZEOF(UnkPathFilterRecord_8001CDA0, 0x8);
 
 extern "C" {
 UnkCollision_8001B494 *fn_8001B494(void);
+/* Called on the collision manager when StageManager releases a stage (behaviour not decoded). */
+void fn_8001E358(UnkCollision_8001B494 *collision);
+/* Passes each path of paths, a null-terminated array from the stage's PATH.PTP data, to the
+ * collision manager (fn_8001D514), then walks its path list (behaviour partly decoded). */
+void fn_8001E20C(UnkCollision_8001B494 *collision, void **paths);
+/* Places the paths of paths for the collision manager at position and rotation within bounds,
+ * skipping the candidates that filter rejects (behaviour partly decoded; the names and the types
+ * of arg4, arg5 and arg8 are inferred from StageManager's call). */
+void fn_8001D9C0(UnkCollision_8001B494 *collision, void **paths, const Fn8040Vector3 &position,
+                 UnkRotation3 rotation, int arg4, int arg5, const UnkBss_80570B50 &bounds,
+                 bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
 
 /* Collision manager functions that set up or use a PathCtrl (behaviour inferred). */
 /* Sets up path for the path number pathNo and returns whether that path exists. pathNo is

@@ -2,6 +2,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/PlayerShadow.h"
 #include "Game/TStageInitalizeTask.h"
+#include "Game/TStageKeyNoInput.h"
 #include "Game/Task.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_802BEB68.h"
@@ -71,7 +72,7 @@ void TStageInitalizeTask::Update(float dt) {
     if (m_pendingMask == 0) {
         m_waitFrames++;
         if (m_waitFrames >= 3) {
-            UnkStageManager_80177D14 *stageMgr = fn_80177D14();
+            StageManager *stageMgr = fn_80177D14();
             if (stageMgr != 0) {
                 stageMgr->field_0x14 = 1;
                 fn_802BEB90();
@@ -148,20 +149,6 @@ extern "C" void fn_80176E84(bool useOffset) {
                     *fn_8016F360(manager, lbl_805E4968));
     }
 }
-
-/* TStageKeyNoInput (class name from RTTI): idle-timeout task that resets its timer on input
- * and requests stage action 0x10 when the timeout elapses. Member names are inferred. */
-class TStageKeyNoInput : public Task {
-  public:
-    TStageKeyNoInput(Task *parent, float timeout);
-    virtual ~TStageKeyNoInput();
-    virtual void Update(float dt);
-
-    /* 0x28 */ float m_elapsed;
-    /* 0x2C */ float m_timeout;
-    /* 0x30 */ s32 m_delayFrames;
-};
-CHECK_SIZEOF(TStageKeyNoInput, 0x38);
 
 TStageKeyNoInput::TStageKeyNoInput(Task *parent, float timeout) : Task(parent) {
     m_name = "TStageKeyNoInput";
