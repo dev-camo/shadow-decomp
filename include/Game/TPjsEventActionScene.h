@@ -136,6 +136,12 @@ class UnkActor_80170A9C {
     /* Starts loading archive entry index as the actor's motion; fn_80170298 receives it.
      * Returns 1. */
     int fn_801703EC(UnkFile_8004CFB0 *archive, int index);
+    /* Starts loading archive entry index as the morph animation; fn_801705EC receives it.
+     * Returns 1. */
+    int fn_8017061C(UnkFile_8004CFB0 *archive, int index);
+    /* Starts loading archive entry index as the main clump (fn_8017066C receives it) and picks
+     * the world from the entry's name. Returns 1. */
+    int fn_80170730(UnkFile_8004CFB0 *archive, int index);
     /* Starts loading archive entry index as the motion of event slot slot of part part;
      * fn_80170440 receives it. Returns 1. */
     int fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot);
@@ -182,6 +188,12 @@ CHECK_SIZEOF(UnkPartLoad_80170540, 0x8);
 /* The fn_8004C358 callback of fn_80170540: stores a part's loaded motion (data) for the slot that
  * user (an UnkPartLoad_80170540) names. */
 void fn_80170440(void *data, void *user);
+
+/* The fn_8004ADB0 callback of fn_8017061C: stores the morph animation (data) in actor (user). */
+void fn_801705EC(void *data, void *user);
+/* The fn_8004BB24 callback of fn_80170730: stores the main clump (data) in actor (user) and
+ * sets it up. */
+void fn_8017066C(void *data, void *user);
 
 /* The fn_8004C358 callback of fn_801703EC: stores the loaded motion in actor (user), registers it
  * and creates the controls. */

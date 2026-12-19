@@ -73,6 +73,26 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+int UnkActor_80170A9C::fn_80170730(UnkFile_8004CFB0 *archive, int index) {
+    fn_8004BB24(archive, index, fn_8017066C, this);
+    field_0x8 = 1;
+    fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
+    return 1;
+}
+
+int UnkActor_80170A9C::fn_8017061C(UnkFile_8004CFB0 *archive, int index) {
+    fn_8004ADB0(archive, index, fn_801705EC, this);
+    field_0xC.field_0x4 = 1;
+    return 1;
+}
+
+void fn_801705EC(void *data, void *user) {
+    UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
+    actor->field_0xC.field_0x0 = static_cast<RpDMorphAnimation *>(data);
+    actor->field_0xC.field_0x4 = 2;
+    actor->fn_8017000C();
+}
+
 int UnkActor_80170A9C::fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot) {
     UnkPartLoad_80170540 *request =
         static_cast<UnkPartLoad_80170540 *>(fn_80049B90(sizeof(UnkPartLoad_80170540), 2));
