@@ -6099,6 +6099,18 @@ Game/VibrationManagerUnit.cpp:
 	.sbss       start:0x805F13D0 end:0x805F13E0
 	.sdata2     start:0x805FA9A8 end:0x805FA9B8
 
+Game/VibrationParams.cpp:
+	.text       start:0x8034E0CC end:0x8034E13C
+	.data       start:0x8055F8A0 end:0x8055F9A8
+	.sdata2     start:0x805FA9B8 end:0x805FA9D8
+
+Game/VibrationRequest.cpp:
+	.text       start:0x8034E13C end:0x8034F3F4
+	.rodata     start:0x805120F0 end:0x80512180
+	.data       start:0x8055F9A8 end:0x8055F9D0
+	.sdata      start:0x805EDF40 end:0x805EDF50
+	.sdata2     start:0x805FA9D8 end:0x805FA9E0
+
 Game/StageActionResult2PAction.cpp:
 	.text       start:0x80350E4C end:0x803521B8
 	.rodata     start:0x80512528 end:0x80512650
