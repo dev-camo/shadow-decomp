@@ -2368,6 +2368,9 @@ config.libs = [
             Object(Matching, "Game/StageSequencePlayFlashback.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_803546C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayHard.cpp", cflags=cflags_game_cpp),
+            # UnkHitList_803555CC: the original emits Entry's destructor later in the file than
+            # this source does (function order only). Normal builds link the original object.
+            Object(NonMatching, "Game/UnkHitList_803555CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvCsdEffect.cpp", cflags=cflags_game_cpp),
             # Six of the seven functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
             # fn_80356260 has the original's instructions and branches but other registers:
