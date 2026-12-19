@@ -103,6 +103,9 @@ class UnkActor_80170A9C {
   public:
     /* Clears the actor and stores its name and arg2 (behaviour from its body). */
     UnkActor_80170A9C(const char *name, UnkEventOwner_80170A9C *owner);
+    /* Takes the clumps out of their worlds and releases the parts, the main motion, its data,
+     * the morph animation and the main clump. */
+    ~UnkActor_80170A9C();
     /* Clears field_0xE38 and takes field_0x20's clump and parts 1 to 19 out of their worlds;
      * returns true (behaviour from its body). */
     bool fn_8016F7F4();

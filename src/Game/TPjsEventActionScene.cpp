@@ -75,6 +75,49 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, UnkEventOwner_80170A9C *o
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+UnkActor_80170A9C::~UnkActor_80170A9C() {
+    fn_8016F7F4();
+    fn_8017079C();
+    if (field_0x20.field_0x4 != 0) {
+        delete field_0x20.field_0x4;
+    }
+    if (field_0x20.field_0x8 == 2) {
+        /* As in fn_8017079C, a 12-step loop where only the first step finds the control. */
+        for (int i = 0; i < 12; i++) {
+            if (field_0x20.field_0x0 != 0) {
+                fn_8041B884(field_0x20.field_0x0);
+                field_0x20.field_0x0 = 0;
+            }
+        }
+    }
+    if (field_0x20.field_0x80 >= 0) {
+        fn_804129D4(field_0x20.field_0x7C);
+        field_0x20.field_0x80 = -1;
+    }
+    for (int i = 0; i < 12; i++) {
+        if (field_0x20.field_0x4C[i] == 2 && field_0x20.field_0x1C[i] != 0) {
+            fn_80049B34(field_0x20.field_0x1C[i]);
+            field_0x20.field_0x1C[i] = 0;
+        }
+    }
+    memset(&field_0x20, 0, sizeof(field_0x20));
+    if (field_0xC.field_0x0 != 0) {
+        fn_80442B98(field_0xC.field_0x0);
+        field_0xC.field_0x4 = 0;
+    }
+    memset(&field_0xC, 0, sizeof(field_0xC));
+    if (field_0x4 != 0) {
+        RpWorld *world = fn_8046256C(field_0x4);
+        if (world != 0) {
+            fn_804623EC(world, field_0x4);
+        }
+        fn_80457468(field_0x4);
+        field_0x8 = 0;
+    }
+    memset(&field_0x4, 0, 8);
+    memset(&field_0xA4, 0, 0x10);
+}
+
 void UnkActor_80170A9C::fn_8017079C() {
     for (int i = 1; i < 20; i++) {
         if (field_0xB4[i].field_0x40 != 0) {
@@ -454,6 +497,9 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     return attached;
 }
 
+/* Matching workaround: the destructor expands this function inline while it also has its
+ * out-of-line copy; auto_inline lets the compiler inline it (see the project's other uses). */
+#pragma auto_inline on
 bool UnkActor_80170A9C::fn_8016F7F4() {
     field_0xE38 = false;
     if (field_0x20.field_0xC != 0) {
@@ -475,6 +521,7 @@ bool UnkActor_80170A9C::fn_8016F7F4() {
     }
     return removed;
 }
+#pragma auto_inline reset
 
 void UnkActor_80170A9C::fn_8016F7D0(UnkActor_80170A9C *target, u32 nodeId) {
     if (target != 0) {
