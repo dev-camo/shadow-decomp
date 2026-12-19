@@ -9288,6 +9288,22 @@ Game/StageActionGoalAction.cpp:
 	.sdata      start:0x805E9868 end:0x805E9878
 	.sdata2     start:0x805F6F30 end:0x805F6F50
 
+Game/CameraManagerUnit.cpp:
+	.text       start:0x8026F844 end:0x80271BC0
+	.rodata     start:0x804F6E18 end:0x804F6FD8
+	.data       start:0x8054D2D8 end:0x8054D320
+	.sdata      start:0x805EAF68 end:0x805EAF90
+	.sbss       start:0x805F0750 end:0x805F0758
+	.sdata2     start:0x805F84B8 end:0x805F84C0
+
+Game/fn_802717C0.cpp:
+	.text       start:0x80271BC0 end:0x80272FFC
+	.rodata     start:0x804F6FD8 end:0x804F7130
+	.data       start:0x8054D320 end:0x8054D348
+	.sdata      start:0x805EAF90 end:0x805EAFB0
+	.sbss       start:0x805F0758 end:0x805F0788
+	.sdata2     start:0x805F84C0 end:0x805F84D0
+
 Game/fn_80272BFC.cpp:
 	.text       start:0x80272FFC end:0x802737C4
 	.ctors      start:0x804AA558 end:0x804AA55C
