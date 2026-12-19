@@ -54,7 +54,7 @@ UnkWeaponTableEntry_8051DF38 lbl_8051DF38[0x48] = {
     {&g_Stick0200Description, false, -1, false},
     {&g_Stick0201Description, false, -1, false},
     {&g_Stick0202Description, false, -1, false},
-    {&lbl_80547D3C, false, -1, false},
+    {&g_Torch0300Description, false, -1, false},
     {&g_Stick0301Description, false, -1, false},
     {&g_Stick0302Description, false, -1, false},
     {&g_Stick0400Description, false, -1, false},
