@@ -45,9 +45,10 @@ class Cannon : public BulletBase {
     virtual void Update(float dt);
 
     /* Builds the initial motion from params and launch speed (name inferred). */
-    static UnkBulletMotion_80052390 InitMotion(const UnkParams_80051D10 &params, float speed);
+    static Weapon::Bullet::BulletPosition InitMotion(const UnkParams_80051D10 &params, float speed);
     /* Advances motion under gravity over dt seconds (name inferred). */
-    static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt);
+    static Weapon::Bullet::BulletPosition
+    AdvanceMotion(const Weapon::Bullet::BulletPosition &motion, float dt);
     /* Simulates the projectile trajectory up to maxTime seconds and returns the first hit result
      * (name inferred). */
     static UnkResult_80051B58 TestTrajectory(const UnkParams_80051D10 &params, float maxDistance,

@@ -2156,6 +2156,15 @@ Game/PlayerShadowWeaponCannon.cpp:
 	.sdata      start:0x805EAFB0 end:0x805EAFC0
 	.sdata2     start:0x805F83C8 end:0x805F83D0
 
+Game/PlayerShadowWeaponGun.cpp:
+	.text       start:0x8023C260 end:0x8023D4D4
+	.ctors      start:0x804AAF2C end:0x804AAF30
+	.rodata     start:0x804F4168 end:0x804F4378
+	.data       start:0x80548CC8 end:0x80548DA8
+	.sdata      start:0x805EAFC0 end:0x805EAFF8
+	.sbss       start:0x805F0FD0 end:0x805F0FF0
+	.sdata2     start:0x805F83D0 end:0x805F83E0
+
 Game/PlayerShadowWeaponLockon.cpp:
 	.text       start:0x8023D4D4 end:0x8023D8E4
 	.rodata     start:0x804F4378 end:0x804F43D8

@@ -53,10 +53,10 @@ BulletGun::~BulletGun() {
     Cleanup();
 }
 
-UnkBulletMotion_80052390 BulletGun::AdvanceMotion(const UnkBulletMotion_80052390 &motion,
-                                                  float dt) {
-    return UnkBulletMotion_80052390(motion.position + motion.velocity * dt, motion.velocity,
-                                    motion.rotation);
+Weapon::Bullet::BulletPosition
+BulletGun::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion, float dt) {
+    return Weapon::Bullet::BulletPosition(motion.position + motion.velocity * dt, motion.velocity,
+                                          motion.rotation);
 }
 
 void BulletGun::Update(float dt) {
@@ -75,7 +75,7 @@ void BulletGun::Update(float dt) {
 }
 
 void BulletGun::UpdateFly(float dt) {
-    UnkBulletMotion_80052390 next(AdvanceMotion(m_motion, dt));
+    Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += fn_8040D1B4(&next.position, &m_motion.position);
     m_hitResult = 2;
 
@@ -313,8 +313,8 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
 
     /* params.m_owner was checked with expired() above. */
     int ownerId = params.m_owner.lock()->field_0x54;
-    UnkBulletMotion_80052390 cur(fn_8005A228(params, speed));
-    UnkBulletMotion_80052390 next;
+    Weapon::Bullet::BulletPosition cur(fn_8005A228(params, speed));
+    Weapon::Bullet::BulletPosition next;
     int colliGroup;
     if (params.field_0x34 == 0) {
         colliGroup = 3;

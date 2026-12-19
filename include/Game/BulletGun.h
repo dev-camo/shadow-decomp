@@ -40,7 +40,8 @@ class BulletGun : public BulletBase {
     virtual void Update(float dt);
 
     /* Returns motion with its position moved by velocity * dt (name inferred). */
-    static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt);
+    static Weapon::Bullet::BulletPosition
+    AdvanceMotion(const Weapon::Bullet::BulletPosition &motion, float dt);
     /* Advances flight by dt, tests segment collision via fn_8005AFE4, updates effect, and deletes
      * the bullet once m_distance >= m_range (name inferred). */
     void UpdateFly(float dt);

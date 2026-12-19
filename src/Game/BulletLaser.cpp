@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
+#include "Game/LaserReflectEventArgs.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/UnkStartupFloat_800E2570.h"
@@ -28,22 +29,8 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt);
-
-/* The 0x84-byte record that a hit passes to the parameters' motion callback (placeholder name;
- * the original type is unknown; built at USA (GUPE8P) 0x80220D24): the hit result, the shot's
- * motion before the step, and that motion moved to the hit's position. Its constructor
- * (0x80220F14) copies the three, and its destructor (0x80220EC8) destroys the hit result. */
-struct UnkLaserHit_80220F14 {
-    UnkLaserHit_80220F14(const UnkResult_80051B58 &hit, const UnkBulletMotion_80052390 &motion,
-                         const UnkBulletMotion_80052390 &next)
-        : hit(hit), motion(motion), next(next) {}
-
-    /* 0x00 */ UnkResult_80051B58 hit;
-    /* 0x3C */ UnkBulletMotion_80052390 motion;
-    /* 0x60 */ UnkBulletMotion_80052390 next;
-};
-CHECK_SIZEOF(UnkLaserHit_80220F14, 0x84);
+static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                    float dt);
 
 namespace {
 
@@ -184,9 +171,10 @@ Laser::~Laser() {
 
 } // namespace
 
-inline UnkBulletMotion_80052390 UnkMotionCallback_80051EB4::Call(const UnkLaserHit_80220F14 &hit) {
+inline Weapon::Bullet::BulletPosition
+UnkMotionCallback_80051EB4::Call(Weapon::Bullet::LaserReflectEventArgs &hit) {
     if (function.empty()) {
-        return UnkBulletMotion_80052390();
+        return Weapon::Bullet::BulletPosition();
     }
     return function(hit);
 }
@@ -194,7 +182,7 @@ inline UnkBulletMotion_80052390 UnkMotionCallback_80051EB4::Call(const UnkLaserH
 namespace {
 
 void Laser::Update(float dt) {
-    UnkBulletMotion_80052390 next = AdvanceMotion(m_motion, dt);
+    Weapon::Bullet::BulletPosition next = AdvanceMotion(m_motion, dt);
 
     m_distance += fn_8040D1B4(&next.position, &m_motion.position);
 
@@ -216,7 +204,8 @@ void Laser::Update(float dt) {
             }
 
             if (m_callback.IsSet()) {
-                next = m_callback.Call(UnkLaserHit_80220F14(hit, m_motion, next));
+                Weapon::Bullet::LaserReflectEventArgs args(hit, m_motion, next);
+                next = m_callback.Call(args);
             } else {
                 /* The reflection is exact only for a unit normal; nothing normalises the hit's
                  * normal here. */
@@ -251,9 +240,10 @@ void Laser::Update(float dt) {
  * 0x802F1F48, the last in BulletChaosSpear.cpp). As there, it is defined between Update and
  * PlayHitEffect, which places it between them in the object, and its symbol is at global scope,
  * so the namespace is closed around it. */
-static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt) {
-    return UnkBulletMotion_80052390(motion.position + motion.velocity * dt, motion.velocity,
-                                    motion.rotation);
+static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                    float dt) {
+    return Weapon::Bullet::BulletPosition(motion.position + motion.velocity * dt, motion.velocity,
+                                          motion.rotation);
 }
 
 namespace {
