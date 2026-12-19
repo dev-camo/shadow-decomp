@@ -194,8 +194,8 @@ void fn_800193B8(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order
     }
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(
-    boost::shared_ptr<PathData> data, JointPathData &joint, bool atStart) {
+void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(boost::shared_ptr<PathData> data,
+                                                             JointPathData &joint, bool atStart) {
     PathCtrl path;
     path.m_data = data;
     if (atStart) {
@@ -239,16 +239,16 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(
 
 void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A058() {
     float distance = 0.0f;
-    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
-         it != paths.end(); it++) {
+    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
+         it++) {
         (*it)->startDistance = distance;
         distance += (*it)->field_0x24->length;
     }
 }
 
 void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019E2C() {
-    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
-         it != paths.end(); it++) {
+    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
+         it++) {
         boost::shared_ptr<PathData> data = *it;
         for (std::list<JointPathData>::iterator joint = data->field_0x34.begin();
              joint != data->field_0x34.end(); joint++) {
@@ -266,8 +266,8 @@ SonicteamUSA::System::UnkPathLink_80017E2C::~UnkPathLink_80017E2C() {
 }
 
 void SonicteamUSA::System::fn_8001AE40(std::list<JointPathData> &joints,
-                                       const boost::weak_ptr<PathData> &path,
-                                       u8 field_0x14, u8 field_0x15) {
+                                       const boost::weak_ptr<PathData> &path, u8 field_0x14,
+                                       u8 field_0x15) {
     JointPathData joint;
     joint.m_data = path;
     joint.field_0x14 = field_0x14;
@@ -275,9 +275,9 @@ void SonicteamUSA::System::fn_8001AE40(std::list<JointPathData> &joints,
     joints.push_back(joint);
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(
-    boost::shared_ptr<PathData> from, boost::shared_ptr<PathData> to,
-    bool fromStart, bool toStart) {
+void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<PathData> from,
+                                                             boost::shared_ptr<PathData> to,
+                                                             bool fromStart, bool toStart) {
     if (fromStart) {
         if (from->field_0x34.size() != 0) {
             field_0x38 = 1;
@@ -302,8 +302,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(
                 }
                 field_0x0 += other->field_0x0;
                 paths.merge(other->paths);
-                for (std::list<boost::shared_ptr<PathData> >::iterator it =
-                         paths.begin();
+                for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
                      it != paths.end(); it++) {
                     (*it)->field_0x4C = this;
                 }
@@ -329,10 +328,8 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(
             toLinked = false;
         }
         if (toStart) {
-            fn_8001AE40(to->field_0x34, boost::weak_ptr<PathData>(from), false,
-                        toStart);
-            fn_8001AE40(from->field_0x40, boost::weak_ptr<PathData>(to), false,
-                        toStart);
+            fn_8001AE40(to->field_0x34, boost::weak_ptr<PathData>(from), false, toStart);
+            fn_8001AE40(from->field_0x40, boost::weak_ptr<PathData>(to), false, toStart);
         } else {
             fn_8001AE40(to->field_0x40, boost::weak_ptr<PathData>(from), false, false);
             fn_8001AE40(from->field_0x40, boost::weak_ptr<PathData>(to), true, false);
@@ -346,8 +343,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(
                 }
                 field_0x0 += other->field_0x0;
                 paths.merge(other->paths);
-                for (std::list<boost::shared_ptr<PathData> >::iterator it =
-                         paths.begin();
+                for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
                      it != paths.end(); it++) {
                     (*it)->field_0x4C = this;
                 }
@@ -395,13 +391,12 @@ fn_8001AF0C_distanceSquared(const SonicteamUSA::System::UnkPathPoint_8001974C *a
     return dx * dx + dy * dy + dz * dz;
 }
 
-bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(
-    boost::shared_ptr<PathData> path) {
+bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(boost::shared_ptr<PathData> path) {
     UnkPathPoints_80016AAC *points = path->field_0x24;
     UnkPathPoint_8001974C *first = path->fn_8001974C(0);
     UnkPathPoint_8001974C *last = path->fn_8001974C(points->count - 1);
-    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
-         it != paths.end(); it++) {
+    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
+         it++) {
         if (path.get() != it->get()) {
             boost::shared_ptr<PathData> other = *it;
             UnkPathPoints_80016AAC *otherPoints = other->field_0x24;
@@ -1047,8 +1042,7 @@ PathCtrl::PathCtrl() : field_0x8(0), field_0xC(0.0f), field_0x10(0), field_0x50(
 } // namespace System
 } // namespace SonicteamUSA
 
-SonicteamUSA::System::PathData::PathData(UnkPathPoints_80016AAC *points,
-                                                                 u8 ownsPoints)
+SonicteamUSA::System::PathData::PathData(UnkPathPoints_80016AAC *points, u8 ownsPoints)
     : field_0x0(points->field_0xC), field_0x4(points->field_0x1C),
       boxHigh(fn_800169F8(&points->field_0x10)), boxLow(fn_800169F8(&points->field_0x20)),
       field_0x24(points), field_0x4C(0), field_0x50(ownsPoints), field_0x51(0), field_0x52(0) {}
@@ -1067,8 +1061,7 @@ void *SonicteamUSA::System::UnkPathLink_80017E2C::operator new(size_t size) {
     return fn_80049B90(size, 2);
 }
 
-SonicteamUSA::System::UnkPathLink_80017E2C::UnkPathLink_80017E2C(
-    boost::shared_ptr<PathData> path)
+SonicteamUSA::System::UnkPathLink_80017E2C::UnkPathLink_80017E2C(boost::shared_ptr<PathData> path)
     : field_0x0(path->field_0x24->length), boxHigh(path->boxHigh), boxLow(path->boxLow),
       field_0x1C(path), field_0x24(path) {
     field_0x38 = 0;

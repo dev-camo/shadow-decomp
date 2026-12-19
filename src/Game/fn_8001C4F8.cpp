@@ -26,8 +26,7 @@ JointPathData *fn_8001C5D8(std::list<JointPathData> *joints, u32 mask, bool flag
 bool fn_8001C7B4(UnkCollision_8001B494 *collision, PathCtrl *path, u32 pathNo) {
     UnkCollision_8001B494::iterator it;
     for (it = collision->begin(); it != collision->end(); it++) {
-        for (std::list<boost::shared_ptr<PathData> >::iterator data =
-                 (*it)->paths.begin();
+        for (std::list<boost::shared_ptr<PathData> >::iterator data = (*it)->paths.begin();
              data != (*it)->paths.end(); data++) {
             boost::shared_ptr<PathData> candidate = *data;
             if (pathNo == candidate->field_0x4) {
@@ -154,8 +153,7 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
         if (noLimit || (link->boxLow.x - radius <= pos->x && link->boxLow.y - radius <= pos->y &&
                         link->boxLow.z - radius <= pos->z && pos->x <= link->boxHigh.x + radius &&
                         pos->y <= link->boxHigh.y + radius && pos->z <= link->boxHigh.z + radius)) {
-            for (std::list<boost::shared_ptr<PathData> >::iterator data =
-                     link->paths.begin();
+            for (std::list<boost::shared_ptr<PathData> >::iterator data = link->paths.begin();
                  data != link->paths.end(); data++) {
                 boost::shared_ptr<PathData> candidate = *data;
                 UnkPathFilterRecord_8001CDA0 record = {candidate->field_0x0, arg7};
@@ -278,8 +276,7 @@ UnkPathLink_80017E2C *fn_8001D514(UnkCollision_8001B494 *collision, UnkPathPoint
                                   PathCtrl *path, u8 ownsPoints) {
     boost::shared_ptr<PathData> data;
     UnkPathLink_80017E2C *link = 0;
-    if ((data = boost::shared_ptr<PathData>(
-             new PathData(points, ownsPoints)))) {
+    if ((data = boost::shared_ptr<PathData>(new PathData(points, ownsPoints)))) {
         if (data->field_0x0 & 1) {
             UnkCollision_8001B494::iterator it;
             for (it = collision->begin(); it != collision->end(); it++) {
@@ -299,10 +296,8 @@ UnkPathLink_80017E2C *fn_8001D514(UnkCollision_8001B494 *collision, UnkPathPoint
             }
             if (data->field_0x0 & 2) {
                 /* A closed loop: each end joins the other end of the same path. */
-                fn_8001AE40(data->field_0x34, boost::weak_ptr<PathData>(data), false,
-                            false);
-                fn_8001AE40(data->field_0x40, boost::weak_ptr<PathData>(data), true,
-                            false);
+                fn_8001AE40(data->field_0x34, boost::weak_ptr<PathData>(data), false, false);
+                fn_8001AE40(data->field_0x40, boost::weak_ptr<PathData>(data), true, false);
             }
         }
         data->fn_80019684();
