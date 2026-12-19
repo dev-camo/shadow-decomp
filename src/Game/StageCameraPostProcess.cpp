@@ -17,11 +17,6 @@
 #include <algorithm>
 #include <vector>
 
-extern "C" {
-boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
-fn_80270950(SonicteamUSA::System::Camera::CameraManagerUnit *entry);
-}
-
 namespace {
 
 const char *s_taskName = "StageCameraPostProcess";
@@ -36,7 +31,7 @@ UnkStartupFloat_800E2570 s_fadeEndDist(6.0f);
 
 inline boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
 GetActiveModeEntry(UnkManager_80009548 *manager, int index) {
-    return fn_80270950(fn_8000D0F0(manager, index).get());
+    return fn_8000D0F0(manager, index)->fn_80270950();
 }
 
 } // namespace
