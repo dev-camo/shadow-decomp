@@ -12,6 +12,7 @@
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_80014534.h"
+#include "Game/UnkRasterCache_802E0514.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/PjsEventCen.h"
@@ -81,6 +82,49 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+void TPjsEventActionScene::fn_801716EC() {
+    fn_801712F4(this, false);
+    UnkManagerNode_80013BC4 *node = field_0x1C58;
+    if (node != 0) {
+        fn_8004FE00(UnkManagerSingleton_80013BC4::Instance(), node);
+        field_0x1C58 = 0;
+    }
+    if (field_0x74 != 0) {
+        fn_802E0600(field_0x74);
+    }
+    if (field_0x64 != 0) {
+        delete field_0x64;
+        field_0x64 = 0;
+    }
+}
+
+void TPjsEventActionScene::fn_801716E0() {
+    field_0x60 = 3;
+}
+
+bool TPjsEventActionScene::fn_801715C8() {
+    if (field_0x60 != 3 || !fn_8004CAF8(field_0x64)) {
+        field_0x60 = 8;
+        return false;
+    }
+    bool hasTextures = false;
+    int end = field_0x64->m_header->m_entryCount + 2;
+    for (int i = 2; i < end; i++) {
+        if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
+            fn_8004BF40(field_0x64, i, fn_80171580, this);
+            hasTextures = true;
+        } else if (fn_80170DF8(fn_8004CA28(field_0x64, i)->name)) {
+            fn_8004C358(field_0x64, i, fn_80171544, this);
+        }
+    }
+    if (!hasTextures) {
+        field_0x60 = 5;
+        return true;
+    }
+    field_0x60 = 4;
+    return true;
+}
+
 bool TPjsEventActionScene::fn_80171378() {
     if (field_0x60 != 5 || !fn_8004CAF8(field_0x64)) {
         field_0x60 = 8;
@@ -132,6 +176,9 @@ void fn_80171544(void *data, void *user) {
         fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
 }
 
+/* Matching workaround: fn_801716EC expands this function inline while it also has its
+ * out-of-line copy; auto_inline lets the compiler inline it (as for fn_8016F7F4). */
+#pragma auto_inline on
 void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
     if (visible != scene->field_0x69) {
         scene->field_0x1040.fn_80172064(visible);
@@ -144,6 +191,7 @@ void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
         scene->field_0x69 = visible;
     }
 }
+#pragma auto_inline reset
 
 void TPjsEventActionScene::fn_80171160(float dt) {
     if (field_0x60 == 7) {

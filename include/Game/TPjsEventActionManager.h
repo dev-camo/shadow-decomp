@@ -156,7 +156,14 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * field_0x68 is set) advances the event time and updates every part of the scene. */
     void fn_80171160(float dt);
     bool fn_801717BC();
-    void fn_801715C8();
+    /* At state 3, requests the archive's .TXD entries (fn_80171580) and .ADB entries
+     * (fn_80171544) and sets state 4, or 5 without a .TXD entry; otherwise sets state 8 and
+     * returns false. */
+    bool fn_801715C8();
+    /* Sets state 3. */
+    void fn_801716E0();
+    /* Hides the scene and releases its effect node, texture dictionary and archive. */
+    void fn_801716EC();
     /* Once the archive is open (state 5), requests every entry from index 2 on from the part
      * that loads its kind and sets state 6; otherwise sets state 8 and returns false. */
     bool fn_80171378();
