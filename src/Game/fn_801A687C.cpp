@@ -47,8 +47,10 @@ bool Unk8018A374::fn_801A6944(const Fn8040Vector3 &position) const {
 
 /* Tests a position against the cylinder: its height difference, then its horizontal squared
  * distance (inferred). Declared non-const because that form matches: the cylinder's y is loaded
- * after the register saves (0x801A68DC), while a const method loads it before them. */
-bool Unk8018A374::fn_801A68C0(const Fn8040Vector3 &position) {
+ * after the register saves (0x801A68DC), while a const method loads it before them. The result
+ * is a byte rather than a bool: BkSoldierBase's fn_8018D120 (0x8018D120, USA) converts it to bool
+ * with a compare against zero. */
+unsigned char Unk8018A374::fn_801A68C0(const Fn8040Vector3 &position) {
     if (fn_8000A980(position.y - field_0x20.field_0xC.y) < field_0x20.field_0x20) {
         Fn8040Vector3 horizontal(position.x, 0.0f, position.z);
         if (fn_8040D180(horizontal, field_0x20.field_0x0) < field_0x20.field_0x1C) {
