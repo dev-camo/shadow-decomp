@@ -107,7 +107,8 @@ struct UnkSceneTrack_80171B38 {
     /* 0x0C */ bool field_0xC;
     /* Set once the camera mode and its request exist (fn_80171BA0). */
     /* 0x0D */ bool field_0xD;
-    /* 0x0E */ u8 field_0xE[0x50 - 0xE];
+    /* The name of the .SNB entry (fn_80171DEC). */
+    /* 0x0E */ char field_0xE[0x50 - 0xE];
     /* 0x50 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x50;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> field_0x58;
 
@@ -126,7 +127,9 @@ struct UnkSceneTrack_80171B38 {
     }
     /* Releases the camera request, the camera mode and the loaded file, if any. */
     void fn_80171ECC();
-    void fn_80171DEC(UnkFile_8004CFB0 *archive, int index);
+    /* When archive entry index is a .SNB file, keeps its name, requests it (fn_80171B54) and
+     * returns true. */
+    bool fn_80171DEC(UnkFile_8004CFB0 *archive, int index);
 };
 CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 

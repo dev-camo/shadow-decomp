@@ -113,6 +113,17 @@ void UnkSceneTrack_80171B38::fn_80171BA0() {
     }
 }
 
+/* Not matching: the original calls an out-of-line copy of HasExtension here, placed right after
+ * this function (see Game/UnkArchive_8004CA28.h); this form expands it. */
+bool UnkSceneTrack_80171B38::fn_80171DEC(UnkFile_8004CFB0 *archive, int index) {
+    if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F4C60)) {
+        strcpy(field_0xE, fn_8004CA28(archive, index)->name);
+        fn_8004C358(archive, index, fn_80171B54, this);
+        return true;
+    }
+    return false;
+}
+
 void UnkSceneTrack_80171B38::fn_80171ECC() {
     if (field_0x4 != 0) {
         fn_801CEAD4(field_0x50);
