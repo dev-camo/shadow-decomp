@@ -95,7 +95,7 @@ bool UnkPathControl_80322450::SetupPath() {
 
     if (fn_8001C7B4(fn_8001B494(), &m_path, pathNo)) {
         m_distance = 0.0f;
-        fn_80018304(&m_path);
+        m_path.fn_80018304();
         return true;
     }
     return false;
@@ -123,7 +123,7 @@ bool UnkPathControl_80322450::Update(float dt, boost::weak_ptr<CharInfo> charInf
             }
         }
         m_distance += step;
-        fn_80018304(&m_path);
+        m_path.fn_80018304();
         return fn_8001C91C(fn_8001B494(), &m_path, 0, &info->m_position, m_distance,
                            &info->m_rotation, 1);
     }
@@ -148,7 +148,7 @@ void UnkPathControl_80322450::SetRoute(int route, float fraction) {
     m_route = route;
     SetupPath();
     if (0.0f <= fraction && fraction <= 1.0f) {
-        m_distance = fraction * fn_800183D8(&m_path);
+        m_distance = fraction * m_path.fn_800183D8();
     }
 }
 

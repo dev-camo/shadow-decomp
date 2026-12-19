@@ -275,8 +275,8 @@ void Coaster::UpdateBody(float dt) {
     case 0:
     case 3: {
         /* Waiting: stays at the path's current position. */
-        m_charInfo->m_position = fn_80018634(m_path.get());
-        m_rotation = fn_80018434(m_path.get(), 1, 0);
+        m_charInfo->m_position = m_path->fn_80018634();
+        m_rotation = m_path.get()->fn_80018434(1, 0);
         BuildMatrices();
         break;
     }
@@ -520,10 +520,10 @@ void Coaster::SetupPath() {
     m_reversed = 0;
     m_roll = 0.0f;
     if (m_path.get() != 0) {
-        fn_80018304(m_path.get());
+        m_path->fn_80018304();
 
-        m_charInfo->m_position = fn_80018634(m_path.get());
-        m_rotation = fn_80018434(m_path.get(), 1, 0);
+        m_charInfo->m_position = m_path->fn_80018634();
+        m_rotation = m_path.get()->fn_80018434(1, 0);
     }
     if (s_stage->field_0x12) {
         m_model->fn_801604FC();

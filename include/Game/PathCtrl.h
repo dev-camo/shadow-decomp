@@ -2,10 +2,12 @@
 #define GAME_PATHCTRL_H
 
 #include "Game/fn_8040_vector_types.h"
+#include "rw/rwcore.h"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include <list>
+#include <vector>
 #include "layout_check.h"
 
 /* Two vectors copied by the original constructor at 0x8001C4B8; type name unknown. */
@@ -23,10 +25,16 @@ struct UnkPathData_8001DB08;
 namespace SonicteamUSA {
 namespace System {
 
-/* Path data record pointed to by PathCtrl::m_data (placeholder name; only field_0x0 flags word is
- * read in PlayerPath.cpp). */
-struct UnkPathData_80016718 {
-    /* 0x0 */ u32 field_0x0;
+struct UnkPathData_80016718;
+
+/* The record UnkPathData_80016718::field_0x4C points to (placeholder; only the two path links
+ * are known: PathCtrl::fn_80018030 compares the one at 0x1C with the current path at its start,
+ * PathCtrl::fn_80017E2C the one at 0x24 at its end). */
+struct UnkPathLink_80017E2C {
+    /* 0x00 */ float field_0x0; /* a length, returned by PathCtrl::fn_800183D8 */
+    /* 0x04 */ u8 field_0x4[0x18];
+    /* 0x1C */ boost::weak_ptr<UnkPathData_80016718> field_0x1C;
+    /* 0x24 */ boost::weak_ptr<UnkPathData_80016718> field_0x24;
 };
 
 /* SonicteamUSA::System::JointPathData (class name from RTTI in PlayerPath.cpp): element of the
@@ -45,10 +53,57 @@ struct JointPathData {
     /* 0x0C */ boost::weak_ptr<UnkPathData_80016718> m_data;
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15;
+
+    /* The flags word of the joint's path, 0 when it has expired (placeholder name). */
+    u32 fn_80019320() const;
 };
 CHECK_SIZEOF(JointPathData, 0x18);
 CHECK_OFFSETOF(JointPathData, m_data, 0xC);
 CHECK_OFFSETOF(JointPathData, field_0x14, 0x14);
+
+/* Path data record pointed to by PathCtrl::m_data (placeholder name; only field_0x0 flags word is
+ * read in PlayerPath.cpp). */
+/* One 0x20-byte path point (placeholder name). */
+struct UnkPathPoint_8001974C {
+    /* 0x00 */ RwV3d position;        /* converted with fn_800169F8 (inferred) */
+    /* 0x0C */ UnkRotation3 rotation; /* angles, copied member by member in PathCtrl::fn_80018434 */
+    /* 0x18 */ float segmentLength;   /* from this point to the next (inferred from fn_80016FB8) */
+    /* 0x1C */ u8 field_0x1C[0x20 - 0x1C];
+};
+CHECK_SIZEOF(UnkPathPoint_8001974C, 0x20);
+
+/* What the path data's pointer at 0x24 points to (placeholder name): PathCtrl::fn_80016AAC reads
+ * its first word as a count of the points that PathCtrl::field_0x8 indexes. */
+struct UnkPathPoints_80016AAC {
+    /* 0x0 */ u32 count;
+    /* 0x4 */ float length; /* added once per joint the joint search passes (inferred: the path's
+                               length) */
+    /* 0x8 */ UnkPathPoint_8001974C *points;
+};
+
+struct UnkPathData_80016718 {
+    /* 0x00 */ u32 field_0x0;
+    /* 0x04 */ u8 field_0x4[0x24 - 0x4];
+    /* 0x24 */ UnkPathPoints_80016AAC *field_0x24;  /* the points PathCtrl::field_0x8 indexes */
+    /* 0x28 */ std::vector<float> field_0x28;       /* one value per point (fn_80016478) */
+    /* 0x34 */ std::list<JointPathData> field_0x34; /* the joints at the start (inferred) */
+    /* 0x40 */ std::list<JointPathData> field_0x40; /* the joints at the end (inferred) */
+    /* 0x4C */ UnkPathLink_80017E2C *field_0x4C;    /* returned by PathCtrl::fn_80017DBC */
+
+    /* The point with this index, or null when it is out of range (behaviour from its body; the
+     * name is a placeholder). */
+    UnkPathPoint_8001974C *fn_8001974C(int index);
+    /* The segment index counted from the start of the travel direction: index, or the index from
+     * the last segment when reversed (behaviour from its body; the name is a placeholder). */
+    int fn_80017094(int index, bool reversed);
+    /* Fills field_0x28 with each point's distance from the path start, summing the segment
+     * lengths (behaviour from its body; placeholder name). */
+    void fn_80019684();
+    /* Point index in travel order and back: count - 1 - index when reversed. The two bodies are
+     * identical; which one converts which way is inferred from their use in fn_800174C4. */
+    int fn_800176B4(int index, bool reversed);
+    int fn_800176D8(int index, bool reversed);
+};
 
 /* Inferred list type, name unknown. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P),
  * fn_80016BB4 allocates 0xC bytes and calls 0x80016E50. The two lists at +0x34 and
@@ -66,8 +121,9 @@ CHECK_SIZEOF(UnkJointPathList_80019910, 0xC);
 /* SonicteamUSA::System::BranchCallBackParam (class name from RTTI in PlayerPath.cpp). */
 struct BranchCallBackParam {
     /* 0x0 */ std::list<JointPathData> *joints;
+    /* 0x4 */ int field_0x4; /* PathCtrl::field_0x50 (PathCtrl::fn_800176FC) */
 };
-CHECK_SIZEOF(BranchCallBackParam, 0x4);
+CHECK_SIZEOF(BranchCallBackParam, 0x8);
 
 /* A 12-byte holder of one boost::function1 (placeholder name; original type unknown). The wrapper
  * is evidenced by its separate implicit destructor (USA (GUPE8P) 0x80018838) and copy-assignment
@@ -80,6 +136,11 @@ struct UnkBranchCallback_80018838 {
         function = f;
         return *this;
     }
+    /* Calls the function, or returns null when none is set (inferred names; USA (GUPE8P)
+     * 0x80017954, 0x80017988, 0x800179A8). */
+    JointPathData *fn_80017954(BranchCallBackParam &param);
+    bool fn_80017988() const;
+    bool fn_800179A8() const;
 
     /* 0x0 */ FunctionType function;
 };
@@ -101,14 +162,92 @@ class PathCtrl {
         m_branchCallback = cb;
     }
 
+    /* The path data's word at 0x4C, or 0 when the data has expired (behaviour from its body; the
+     * name is a placeholder). */
+    UnkPathLink_80017E2C *fn_80017DBC() const;
+    /* True when the position is exactly at the first or last point of this path in travel order
+     * (field_0xC 0 or 1) and, when the path has a link record, its path is this one (behaviour
+     * from its body; placeholder name). */
+    bool fn_80017E2C();
+    /* True when the position is exactly at the first point of this path in travel order and,
+     * when the path has a link record, its start link is this path (behaviour from its body;
+     * placeholder name). */
+    bool fn_80018030();
+    /* Locks the path data (placeholder name). */
+    boost::shared_ptr<UnkPathData_80016718> fn_800182D8() const;
+    /* When the path has a link record whose end link is alive, sets the segment index to the
+     * last point index of that linked path and the position within it to 0 (behaviour from its
+     * body; placeholder name). */
+    void fn_800181BC();
+    /* The same for the start link: sets the segment index and the position within it to 0
+     * (behaviour from its body; placeholder name). */
+    void fn_80018304();
+    /* The length of the path: the link record's length when there is one, else the path data's
+     * (0 without path data; behaviour from its body; placeholder name). */
+    float fn_800183D8();
+    /* The position at the current state: the current point, the next one, or a blend of the two
+     * by the position within the segment; the zero vector without path data (behaviour from its
+     * body; placeholder name). */
+    Fn8040Vector3 fn_80018634();
+    /* The rotation angles at the current state, from the current point and the position within
+     * the segment; between points they are blended only when blend is set. Travelling backwards
+     * turns the y angle by pi, wrapped back into range (behaviour from its body; placeholder
+     * name). unused is passed by fn_8001C91C (its reversed argument) and not read. */
+    UnkRotation3 fn_80018434(u8 blend, int unused);
+    /* Searches for a path near pos along dir within radius, writing the direction to outDir
+     * when not null; false when the path has no link record (behaviour from fn_8001A0EC and the
+     * callers; placeholder name). */
+    bool fn_80018150(const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir, float radius);
+    /* The path data, or null when it has expired. The pointer stays valid only while another
+     * owner keeps the data (behaviour from its body; the name is a placeholder). */
+    UnkPathData_80016718 *fn_80016B48() const;
+    /* The current point index counted from the start of the travel direction: field_0x8 when
+     * field_0x54 is clear, otherwise the index from the last point. Moving backwards from the
+     * last point first steps field_0x8 back one point and resets field_0xC (behaviour from its
+     * body; the name is a placeholder). */
+    int fn_80016AAC();
+    /* The length of the current segment in the travel direction; at the last point, that of the
+     * first segment of the joined path when there is one, else 0 (behaviour from its body; the
+     * name is a placeholder). */
+    float fn_80016FB8();
+    /* The path data joined at the end of travel (behaviour inferred from its callees). */
+    UnkPathData_80016718 *fn_80017A9C();
+    /* Returns the path that follows the end of this one and stores in flag whether it is joined
+     * reversed (field_0x15 of the chosen joint). The joints are refreshed when the path data has
+     * changed: a single joint at either end is kept. With several joints at the end, the branch
+     * callback chooses when it is set, else the first joint whose path has flag bit 2 set, else
+     * the first joint (behaviour from its body; the name is a placeholder). */
+    boost::weak_ptr<UnkPathData_80016718> fn_800176FC(u8 *flag);
+    /* The same for the path before the start of this one, with the two joint lists swapped
+     * (behaviour from its body; the name is a placeholder). */
+    boost::weak_ptr<UnkPathData_80016718> fn_80017B88(u8 *flag);
+    /* The path behind and ahead of the travel direction (fn_800176FC or fn_80017B88 by
+     * field_0x54; behaviour from their bodies, the names are placeholders). */
+    boost::weak_ptr<UnkPathData_80016718> fn_80017D7C(u8 *flag);
+    boost::weak_ptr<UnkPathData_80016718> fn_80017B48(u8 *flag);
+    /* Steps back one segment, crossing onto the previous path at the first one; returns true
+     * when it stopped at the path start instead (behaviour from its body; placeholder name). */
+    bool fn_800170B8();
+    /* Steps forward one segment, crossing onto the next path at the last one; returns true when
+     * it stopped at the path end instead (behaviour from its body; placeholder name). */
+    bool fn_800174C4();
+    /* Moves to segment index in travel order, crossing onto the next path past the last
+     * segment unless stayOnPath is set (behaviour from its body; placeholder name). */
+    void fn_8001725C(int index, bool stayOnPath);
+
     u32 GetFlags() const {
         return m_data.expired() ? 0 : m_data.lock()->field_0x0;
     }
 
     /* 0x00 */ boost::weak_ptr<UnkPathData_80016718> m_data;
-    /* 0x08 */ u8 field_0x8[0x44 - 0x8];
+    /* 0x08 */ int field_0x8;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ UnkPathData_80016718 *field_0x10; /* the data the two joints were taken from */
+    /* 0x14 */ JointPathData field_0x14;
+    /* 0x2C */ JointPathData field_0x2C;
     /* 0x44 */ UnkBranchCallback_80018838 m_branchCallback;
-    /* 0x50 */ u8 field_0x50[0x58 - 0x50];
+    /* 0x50 */ int field_0x50;
+    /* 0x54 */ bool field_0x54; /* travelling from the last point towards the first (inferred) */
 };
 CHECK_SIZEOF(PathCtrl, 0x58);
 
@@ -176,34 +315,35 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtr
  * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */
 bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
 
-/* These callers establish the PathCtrl argument but do not use either procedure's result. */
-void fn_800181BC(SonicteamUSA::System::PathCtrl *path);
-void fn_80018304(SonicteamUSA::System::PathCtrl *path);
-float fn_800183D8(SonicteamUSA::System::PathCtrl *path);
-/* The position at the path's current state: blends the positions of the current point and the
- * next one by the current fraction (behaviour inferred). */
-Fn8040Vector3 fn_80018634(SonicteamUSA::System::PathCtrl *path);
-/* The rotation angles of the path at its current state, from the current point and fraction
- * (behaviour inferred). arg1 is the byte flag that fn_8001C91C passes on; the body tests only its
- * low byte (clrlwi.), and its meaning is not known. fn_8001C91C passes its reversed argument
- * (inverted for a negative distance) as arg2, which the body does not read. */
-UnkRotation3 fn_80018434(SonicteamUSA::System::PathCtrl *path, u8 arg1, int arg2);
+/* The search behind PathCtrl::fn_80018150 (not yet decompiled; arguments as passed there). */
+bool fn_8001A0EC(SonicteamUSA::System::PathCtrl *path, const Fn8040Vector3 *pos,
+                 const Fn8040Vector3 *dir, int *outDir, float radius);
 
 /* External two-vector record read by fn_8001DB08. */
 extern UnkBss_80570B50 lbl_80570B50;
 
 /* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
-bool fn_80017E2C(SonicteamUSA::System::PathCtrl *path);
-bool fn_80018030(SonicteamUSA::System::PathCtrl *path);
-/* Searches for a path near pos along dir within radius, writing direction to outDir when non-null
- * (behaviour inferred from fn_8001A0EC and callers). */
-bool fn_80018150(SonicteamUSA::System::PathCtrl *path, const Fn8040Vector3 *pos,
-                 const Fn8040Vector3 *dir, int *outDir, float radius);
-void fn_80018FFC(SonicteamUSA::System::PathCtrl *dst, const SonicteamUSA::System::PathCtrl *src);
+/* Walks distance along the path from the current position (backwards when distance is negative,
+ * and with direction 1 the other way) and returns the joint list at the path end it reaches, or
+ * null when the end is not reached or a joint has no further path. A list with several joints
+ * stops the walk; out, when not null, then receives that end point's position. A single joint
+ * continues the walk on its path (behaviour from its body; the name is a placeholder). */
+std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System::PathCtrl *path,
+                                                            int direction, Fn8040Vector3 *out,
+                                                            float distance);
+/* Runs the joint search (fn_80016478) and returns a new list, owned by the caller, of the joints it
+ * found followed by the joints at the far end of the first one's path that lead back to this
+ * path; null when there is no path data or no joint list. When the first joint's path has
+ * expired, the new list is leaked and null is returned, as in the original (behaviour from its
+ * body; the name is a placeholder). */
 SonicteamUSA::System::UnkJointPathList_80019910 *fn_80016BB4(SonicteamUSA::System::PathCtrl *path,
-                                                             float dist, int arg2, int arg3);
+                                                             float distance, int direction,
+                                                             Fn8040Vector3 *out);
 SonicteamUSA::System::JointPathData *
 fn_8001C5D8(std::list<SonicteamUSA::System::JointPathData> *joints, u32 mask, bool flag);
+/* Puts path on the joint's path, at its first point when the joint's field_0x14 is set (outDir 0)
+ * and at its last point otherwise (outDir 1); path is left unchanged when the joint's path has
+ * expired (behaviour from its body; placeholder name). */
 void fn_80018F1C(SonicteamUSA::System::JointPathData *joint, SonicteamUSA::System::PathCtrl *path,
                  int *outDir);
 }

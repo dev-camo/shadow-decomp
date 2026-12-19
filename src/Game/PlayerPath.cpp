@@ -107,7 +107,7 @@ PathImpl::~PathImpl() {}
 #pragma auto_inline reset
 
 void PathImpl::fn_800ACFF8(const SonicteamUSA::System::PathCtrl *path, int dir) {
-    fn_80018FFC(&m_path, path);
+    m_path = *path;
     m_direction = dir;
 }
 
@@ -137,7 +137,7 @@ bool PathImpl::fn_800ACB90() {
     Fn8040Vector3 down(s_zero, s_zero, s_minusOne);
     if (fn_8001CDA0(col, &m_path, s_zero, &m_player->m_position, &down, &m_direction, FilterGrind,
                     0)) {
-        if (fn_80017E2C(&m_path)) {
+        if (m_path.fn_80017E2C()) {
             return false;
         }
         SonicteamUSA::System::UnkJointPathList_80019910 *joints =
@@ -174,7 +174,7 @@ bool PathImpl::fn_800ACA50() {
     SearchParams params = fn_800ABDF8(m_player);
     if (fn_800ABDCC(&m_path)) {
         int dir;
-        if (fn_80018150(&m_path, &params.pos, &params.dir, &dir, params.radius)) {
+        if (m_path.fn_80018150(&params.pos, &params.dir, &dir, params.radius)) {
             fn_800AC8D4(s_zero);
             return true;
         }
@@ -185,7 +185,7 @@ bool PathImpl::fn_800ACA50() {
 void PathImpl::fn_800AC980() {
     SearchParams params = fn_800ABDF8(m_player);
     if (fn_800ABDCC(&m_path)) {
-        if (fn_80018150(&m_path, &params.pos, &params.dir, &m_direction, params.radius)) {
+        if (m_path.fn_80018150(&params.pos, &params.dir, &m_direction, params.radius)) {
             fn_800AC8D4(s_zero);
         }
     }
@@ -313,7 +313,7 @@ PathImpl::fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param) {
 int PathImpl::fn_800ABECC(const SearchParams &params) {
     if (fn_8001CDA0(fn_8001B494(), &m_path, params.radius, &params.pos, &params.dir, &m_direction,
                     FilterMain, 0)) {
-        if (params.flag || !(fn_80018030(&m_path) | fn_80017E2C(&m_path))) {
+        if (params.flag || !(m_path.fn_80018030() | m_path.fn_80017E2C())) {
             fn_800AC8D4(s_zero);
             m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
             u32 flags = m_path.GetFlags();
