@@ -91,8 +91,9 @@ void GrindGadget::UpdateBody(float dt) {
             fn_8001E2DC(UnkCollisionSingleton_8001B494::Instance(), &m_path);
         }
 
-        UnkPathData_8001DB08 *resource = static_cast<UnkPathData_8001DB08 *>(
-            UnkResourceManager_800122D4::Instance()->GetData(1, *s_file));
+        SonicteamUSA::System::UnkPathPoints_80016AAC *resource =
+            static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
+                UnkResourceManager_800122D4::Instance()->GetData(1, *s_file));
         fn_8001DB08(UnkCollisionSingleton_8001B494::Instance(), resource, &m_charInfo->m_position,
                     m_charInfo->m_rotation, m_charInfo->field_0x30, &m_path, lbl_80570B50);
         m_pathFlags.Reset(0);

@@ -1,6 +1,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
 #include <cmath>
+#include <cstring>
 #include "Game/UnkWorld_80021B08.h"
 
 std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System::PathCtrl *path,
@@ -395,7 +396,7 @@ fn_8001AF0C_distanceSquared(const SonicteamUSA::System::UnkPathPoint_8001974C *a
 }
 
 bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(
-    const boost::shared_ptr<UnkPathData_80016718> &path) {
+    boost::shared_ptr<UnkPathData_80016718> path) {
     UnkPathPoints_80016AAC *points = path->field_0x24;
     UnkPathPoint_8001974C *first = path->fn_8001974C(0);
     UnkPathPoint_8001974C *last = path->fn_8001974C(points->count - 1);
@@ -614,7 +615,7 @@ int SonicteamUSA::System::UnkPathData_80016718::fn_80017094(int index, bool reve
 namespace SonicteamUSA {
 namespace System {
 
-int PathCtrl::fn_80016AAC() {
+u32 PathCtrl::fn_80016AAC() {
     UnkPathData_80016718 *data = fn_80016B48();
     if (data == 0) {
         return 0;
@@ -805,7 +806,7 @@ bool PathCtrl::fn_800174C4() {
     if (data == 0) {
         return true;
     }
-    int index = fn_80016AAC();
+    u32 index = fn_80016AAC();
     if (index == fn_80016B48()->field_0x24->count - 2 ||
         index == fn_80016B48()->field_0x24->count - 1) {
         if ((field_0x54 && fn_80016B48()->field_0x34.size() != 0) ||
@@ -1055,5 +1056,26 @@ SonicteamUSA::System::UnkPathData_80016718::UnkPathData_80016718(UnkPathPoints_8
 SonicteamUSA::System::UnkPathData_80016718::~UnkPathData_80016718() {
     if (field_0x50) {
         fn_80049B34(field_0x24);
+    }
+}
+
+void *SonicteamUSA::System::UnkPathData_80016718::operator new(size_t size) {
+    return fn_80049B90(size, 2);
+}
+
+void *SonicteamUSA::System::UnkPathLink_80017E2C::operator new(size_t size) {
+    return fn_80049B90(size, 2);
+}
+
+SonicteamUSA::System::UnkPathLink_80017E2C::UnkPathLink_80017E2C(
+    boost::shared_ptr<UnkPathData_80016718> path)
+    : field_0x0(path->field_0x24->length), boxHigh(path->boxHigh), boxLow(path->boxLow),
+      field_0x1C(path), field_0x24(path) {
+    field_0x38 = 0;
+    path->field_0x4C = this;
+    paths.push_back(path);
+    if (path->field_0x24->name != 0) {
+        strncpy(name, path->field_0x24->name, sizeof(name) - 1);
+        name[sizeof(name) - 1] = 0;
     }
 }
