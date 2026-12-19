@@ -1405,6 +1405,32 @@ int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
     return number;
 }
 
+/* Longer names come before their prefixes (SOLDIERS before SOLDIER) because the lookup takes
+ * the first name a file name contains. */
+const UnkEventModel_804C39E0 lbl_804C39E0[0x38] = {
+    {"BKBOSS!2C", 6, 1.0f},     {"BKBOSS!4C", 6, 1.0f},     {"BKGIANT", 6, 1.0f},
+    {"BKSOLDIER", 6, 1.0f},     {"BKWINGL", 6, 1.0f},       {"BKWINGS", 6, 1.0f},
+    {"SHADOW!ROBOT", 6, 1.0f},  {"SOLDIERS!GRIP", 6, 1.0f}, {"SOLDIERS", 6, 1.0f},
+    {"SOLDIER!ARMED", 6, 1.0f}, {"SOLDIER!GRIP", 6, 1.0f},  {"SOLDIERO", 6, 1.0f},
+    {"SOLDIER", 6, 1.0f},       {"AMYL", 6, 1.0f},          {"AMY", 6, 1.0f},
+    {"BEE", 6, 1.0f},           {"BKLARVA", 6, 1.0f},       {"BLACKDOOMG", 13, 1.0f},
+    {"BLACKDOOMN", 6, 1.0f},    {"DOOMSEYE", 6, 1.0f},      {"EFFSUPERSHADOW", 13, 1.0f},
+    {"EGGMANGC", 6, 1.0f},      {"EGGMANL", 6, 1.0f},       {"EGGMAN", 6, 1.0f},
+    {"ESPIOGC", 6, 1.0f},       {"ESPIO", 6, 1.0f},         {"EV!DAITORYO", 6, 1.0f},
+    {"EV!GERALD", 6, 1.0f},     {"EV!MARIA", 6, 1.0f},      {"EV!OPERATOR!A", 6, 1.0f},
+    {"EV!OPERATOR!B", 6, 1.0f}, {"EV!OPERATOR!C", 6, 1.0f}, {"EV!OPERATOR!D", 6, 1.0f},
+    {"EV!OPERATOR!E", 6, 1.0f}, {"EV!OPERATOR!F", 6, 1.0f}, {"EV!OPERATOR!G", 6, 1.0f},
+    {"EV!OPERATOR!H", 6, 1.0f}, {"EV!OPERATOR!O", 6, 1.0f}, {"EV!SIREIKAN1", 6, 1.0f},
+    {"EV!SIREIKAN2", 6, 1.0f},  {"KNUCKLESL", 6, 1.0f},     {"KNUCKLES", 6, 1.0f},
+    {"OMEGA", 6, 1.0f},         {"ROUGEL2", 6, 1.0f},       {"ROUGEL", 6, 1.0f},
+    {"ROUGE", 6, 1.0f},         {"SUPERSHADOW", 6, 1.0f},   {"SUPERSHABE", 6, 1.0f},
+    {"SHADOWL", 6, 1.0f},       {"SHADOW", 6, 1.0f},        {"SONICL", 6, 1.0f},
+    {"SONIC", 6, 1.0f},         {"TAILSGC", 6, 1.0f},       {"TAILSL", 6, 1.0f},
+    {"TAILS", 6, 1.0f},         {"VECTOR", 6, 1.0f},
+};
+
+const char *lbl_8052BA58[4] = {"", "CHEEK", "EYEL", "HEAD"};
+
 int fn_80172E24(const char *name) {
     const char *shortName =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(

@@ -200,7 +200,6 @@ struct UnkEventModel_804C39E0 {
     /* 0x8 */ float opacity;
 };
 CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
-/* 0x38 records; the definition belongs at its .rodata position. */
 extern const UnkEventModel_804C39E0 lbl_804C39E0[0x38];
 
 /* A point of the two 32-point trails of fn_8016F4E8's object (placeholder names; meanings not
@@ -225,8 +224,7 @@ struct UnkTrails_8016F4E8 {
 };
 CHECK_SIZEOF(UnkTrails_8016F4E8, 0x70C);
 
-/* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD"; the definition belongs at
- * its .data position. */
+/* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD". */
 extern const char *lbl_8052BA58[4];
 
 /* The index of the first model of lbl_804C39E0 whose name name contains (also without its pack
