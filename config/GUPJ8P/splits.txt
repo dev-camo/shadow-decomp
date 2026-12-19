@@ -2247,11 +2247,8 @@ Game/GadgetCrash3D.cpp:
 Game/fn_8015F5D8.cpp:
 	.text       start:0x8015F980 end:0x8015FB64
 
-Game/fn_80160B18.cpp:
-	.text       start:0x80160EC0 end:0x80160F48
-
-Game/fn_80162804.cpp:
-	.text       start:0x80162BAC end:0x80162C98
+Game/GadgetModelInfo.cpp:
+	.text       start:0x8015FB64 end:0x80165B18
 
 Game/fn_80165770.cpp:
 	.text       start:0x80165B18 end:0x80166CB4

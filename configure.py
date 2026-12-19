@@ -287,7 +287,7 @@ cflags_game_cpp = [
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
-# units and the boss control units use defined alternatives in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
+# units, the boss control units and the gadget model info use defined alternatives in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -1579,13 +1579,12 @@ config.libs = [
             Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80160B18.cpp", cflags=cflags_game_cpp),
             # The loader and the task each have a 1.0f literal. The loader's pointer and
             # the task's creation guard also start at separate eight-byte boundaries.
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
             # Part cleanup retains one extra element-address addi and register differences.
-            Object(NonMatching, "Game/fn_80162804.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             # Only the constructor differs (239 words against 240): the model pointer is loaded
             # inline where the original calls the 8-byte accessor fn_800E590C. That accessor is not
             # emitted, so the source object cannot be linked; normal builds link the original.

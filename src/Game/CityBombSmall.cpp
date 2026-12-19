@@ -169,9 +169,9 @@ void CityBombSmall::UpdateBody(float dt) {
             m_target->fn_80166F88();
 
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-            UnkModelEntry_8015F7BC *entry = m_model->fn_8015F7BC(1000);
+            UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1000);
             parameters.field_0x44 = static_cast<RpClump *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, entry->name));
+                UnkResourceManager_800122D4::Instance()->GetData(1, entry->fileName));
             parameters.field_0x40 = m_charInfo->m_position.y;
             parameters.field_0x34 = 1.0f;
             parameters.field_0x4A = 0;
