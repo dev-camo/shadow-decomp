@@ -63,6 +63,12 @@ class WeaponBase {
         return m_owner;
     }
 
+    /* Returns field_0x14, the weapon type (name inferred). Defined out of line in
+     * Game/PlayerShadowWeapon.cpp (USA (GUPE8P) 0x8023B548): as an inline member it would be
+     * expanded in the VacuumEgg weapon's switch (fn_80239C8C), which calls this copy. Revisit with
+     * GetField0x14, which reads the same word inline. */
+    int GetType() const;
+
     /* Returns field_0x14, the weapon type (name inferred).
      * Matching workaround: as GetField0x18, this inline member stands for an unknown original
      * accessor. Player::Shadow::Sound's fn_80305CE4 switches on the word through a
