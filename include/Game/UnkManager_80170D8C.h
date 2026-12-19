@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/Singleton.h"
 #include "layout_check.h"
 
 /* An entry of the event script (placeholder name): 0x80 bytes, of which fn_80173ED0 swaps the
@@ -42,9 +43,10 @@ struct UnkPoints_80170D8C {
 /* Checks the header and one entry, not the file's size. */
 CHECK_SIZEOF(UnkPoints_80170D8C, 0x208);
 
-/* The object that fn_80170D8C returns: a static object (at 0x805801D4 in the USA release,
- * GUPE8P) that the function constructs with fn_80174228 on the first call and caches in a static
- * pointer (placeholder name; the original class is unknown). Only the pointer at 0x8 is mapped. */
+/* The object that UnkManagerSingleton_80170D8C::Instance returns: a function-local static object
+ * (at 0x805801D4 in the USA release, GUPE8P) that the accessor constructs with fn_80174228 on the
+ * first call and caches in a static pointer (placeholder name; the original class is unknown).
+ * Only the pointer at 0x8 is mapped. */
 class UnkManager_80170D8C {
   public:
     UnkManager_80170D8C();
@@ -80,12 +82,13 @@ class UnkManager_80170D8C {
 /* The next object starts 0x34 bytes later in the USA release (0x805801D4 to 0x80580208). */
 CHECK_SIZEOF(UnkManager_80170D8C, 0x34);
 
-extern "C" {
-/* Returns the object, constructing it on first use (behaviour from its body). */
-UnkManager_80170D8C *fn_80170D8C(void);
-}
+/* The object's accessor (USA 0x80170D8C, a weak copy in the event scene code): constructs the
+ * object on first use. */
+typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
+                                     Sonicteam::System::CreateStatic<UnkManager_80170D8C> >
+    UnkManagerSingleton_80170D8C;
 
-/* Objects of the unrecovered event code that defines fn_80170D8C (placeholder names; that code
+/* Objects of the unrecovered event code that defines its accessor (placeholder names; that code
  * also reads and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
  * copies and adds them member by member, and the event code passes lbl_80580218 to fn_804875B0
  * as its translation (0x8016FDE4). */

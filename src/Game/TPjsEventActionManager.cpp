@@ -211,7 +211,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     fn_80172EE8(this);
     lbl_805EF2A0 = eventId;
     fn_80173908(this);
-    fn_80170D8C()->fn_8017411C();
+    UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
     fn_80328640();
@@ -447,7 +447,7 @@ void TPjsEventActionManager::Update() {
 }
 
 TPjsEventActionManager::~TPjsEventActionManager() {
-    fn_80170D8C()->fn_8017409C();
+    UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328474();
     fn_801723E0()->field_0x0 = 0;

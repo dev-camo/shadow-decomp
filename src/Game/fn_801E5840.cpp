@@ -212,7 +212,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
     Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
-    fn_80170D8C();
+    UnkManagerSingleton_80170D8C::Instance();
     fn_8016A4C8();
     UnkCarResources::Instance();
     UnkRenderManagerSingleton_800289B0::Instance();
@@ -294,7 +294,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkManager_801D3140, CreateStatic<UnkManager_801D3140> >::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
-    fn_80170D8C();
+    UnkManagerSingleton_80170D8C::Instance();
     UnkItemDisplaySingleton_8009B6A0::Instance();
     fn_8016A4C8();
     SwitchCounterSingleton::Instance();

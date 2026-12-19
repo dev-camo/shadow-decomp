@@ -348,7 +348,8 @@ void TPjsEventActionScene::fn_80171160(float dt) {
             field_0x234.fn_80172560(lbl_805EF2A8);
             field_0x1040.fn_80171FE0(lbl_805EF2A8);
             field_0x164C.fn_80171FE0(field_0x34 - field_0x3C);
-            fn_80170D8C()->fn_80173CD4(field_0x28, lbl_805EF2A8, previous);
+            UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(field_0x28, lbl_805EF2A8,
+                                                                  previous);
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
                 ->UpdateMatrices();
@@ -389,7 +390,8 @@ void TPjsEventActionScene::fn_80170FF8() {
          * and the script have loaded. */
         if (field_0x78.m_state == 1 || field_0x1040.fn_80172400() || field_0x180.fn_80171DDC() ||
             fn_80228874(&field_0x1E0) || field_0x234.fn_80172C30() ||
-            fn_80170D8C()->field_0x4 == 1 || field_0x164C.fn_80172400()) {
+            UnkManagerSingleton_80170D8C::Instance()->field_0x4 == 1 ||
+            field_0x164C.fn_80172400()) {
             break;
         }
         if (field_0x64 != 0) {
