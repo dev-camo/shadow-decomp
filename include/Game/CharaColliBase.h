@@ -218,6 +218,15 @@ class CharaColliBase {
         field_0x2C = value;
     }
 
+    /* Returns the byte at 0x2A, set while the collision is active (see UnkSlot1 and UnkSlot2).
+     * Matching workaround: this inline member stands for an unknown original accessor. The
+     * Torch's collision update (USA (GUPE8P) 0x8023E8B4) calls the smart pointer's operator-> out
+     * of line before reading the byte, which a direct member read does not do. Revisit when the
+     * original accessor is found. */
+    u8 GetField0x2A() const {
+        return field_0x2A;
+    }
+
     /* The constructor's first argument. Unsigned: the predicate of the Parachute task's probe
      * reads it with a zero-extending load (USA (GUPE8P) 0x802937F0) and rejects 1, 2 and 13. */
     /* 0x04 */ u16 field_0x4;
