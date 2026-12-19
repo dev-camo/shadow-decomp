@@ -2325,6 +2325,7 @@ Game/TPjsEventActionManager.cpp:
 	.data       start:0x8052C108 end:0x8052C1C8
 	.sdata      start:0x805E6E60 end:0x805E6E80
 	.sdata2     start:0x805F53C8 end:0x805F53E8
+	.bss        start:0x805808C0 end:0x805808E0
 
 Game/TPjsEventFolder.cpp:
 	.text       start:0x80174810 end:0x801748AC
