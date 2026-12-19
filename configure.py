@@ -3873,6 +3873,10 @@ config.libs = [
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
             # 46 of 47 functions match; fn_800ADDD8 swaps r0 and r4 (see its definition).
             Object(NonMatching, "Game/PlayerShadowWeapon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowWeaponCannon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowWeaponLockon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowWeaponStick.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowWeaponVacuum.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowElectric.cpp", cflags=cflags_game_cpp),
             # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
             # four states in class order, and automatic inlining at level one retains their weak

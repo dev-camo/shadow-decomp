@@ -2149,6 +2149,33 @@ Game/PlayerShadowWeapon.cpp:
 	.sbss       start:0x805F0520 end:0x805F0530
 	.sdata2     start:0x805F7930 end:0x805F7968
 
+Game/PlayerShadowWeaponCannon.cpp:
+	.text       start:0x8023BAC4 end:0x8023C26C
+	.rodata     start:0x804F36D0 end:0x804F3730
+	.data       start:0x80548228 end:0x80548248
+	.sdata      start:0x805EA510 end:0x805EA520
+	.sdata2     start:0x805F7968 end:0x805F7970
+
+Game/PlayerShadowWeaponLockon.cpp:
+	.text       start:0x8023D4E0 end:0x8023D8F0
+	.rodata     start:0x804F3940 end:0x804F39A0
+	.data       start:0x80548328 end:0x80548348
+	.sdata      start:0x805EA558 end:0x805EA568
+	.sdata2     start:0x805F7980 end:0x805F7988
+
+Game/PlayerShadowWeaponStick.cpp:
+	.text       start:0x8023D8F0 end:0x8023DB60
+	.rodata     start:0x804F39A0 end:0x804F39F8
+	.data       start:0x80548348 end:0x80548368
+	.sdata      start:0x805EA568 end:0x805EA578
+
+Game/PlayerShadowWeaponVacuum.cpp:
+	.text       start:0x8023DB60 end:0x8023E074
+	.rodata     start:0x804F39F8 end:0x804F3A58
+	.data       start:0x80548368 end:0x80548388
+	.sdata      start:0x805EA578 end:0x805EA588
+	.sdata2     start:0x805F7988 end:0x805F7990
+
 Game/CommandCollision.cpp:
 	.text       start:0x8026043C end:0x80261018
 	.ctors      start:0x804AA540 end:0x804AA544

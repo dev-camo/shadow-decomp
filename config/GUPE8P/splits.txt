@@ -4158,6 +4158,33 @@ Game/PlayerShadowWeapon.cpp:
 	.sbss       start:0x805EFF18 end:0x805EFF28
 	.sdata2     start:0x805F7308 end:0x805F7340
 
+Game/PlayerShadowWeaponCannon.cpp:
+	.text       start:0x8023B734 end:0x8023BEDC
+	.rodata     start:0x804F3038 end:0x804F3098
+	.data       start:0x80547BA0 end:0x80547BC0
+	.sdata      start:0x805E9F00 end:0x805E9F10
+	.sdata2     start:0x805F7340 end:0x805F7348
+
+Game/PlayerShadowWeaponLockon.cpp:
+	.text       start:0x8023D150 end:0x8023D560
+	.rodata     start:0x804F32A8 end:0x804F3308
+	.data       start:0x80547CA0 end:0x80547CC0
+	.sdata      start:0x805E9F48 end:0x805E9F58
+	.sdata2     start:0x805F7358 end:0x805F7360
+
+Game/PlayerShadowWeaponStick.cpp:
+	.text       start:0x8023D560 end:0x8023D7D0
+	.rodata     start:0x804F3308 end:0x804F3360
+	.data       start:0x80547CC0 end:0x80547CE0
+	.sdata      start:0x805E9F58 end:0x805E9F68
+
+Game/PlayerShadowWeaponVacuum.cpp:
+	.text       start:0x8023D7D0 end:0x8023DCE4
+	.rodata     start:0x804F3360 end:0x804F33C0
+	.data       start:0x80547CE0 end:0x80547D00
+	.sdata      start:0x805E9F68 end:0x805E9F78
+	.sdata2     start:0x805F7360 end:0x805F7368
+
 Game/BlackBullCtrlUnit.cpp:
 	.text       start:0x8023F150 end:0x80243494
 	.rodata     start:0x804F35D8 end:0x804F3830

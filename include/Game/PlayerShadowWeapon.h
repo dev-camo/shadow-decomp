@@ -17,11 +17,17 @@ namespace Shadow {
 /* Player::Shadow::ControlWeaponBase (class name from RTTI): the control object ShadowWeapon makes
  * for the kind of the held weapon (vtable USA (GUPE8P) 0x80547B90; its deleting destructor is
  * emitted in PlayerShadowWeapon.cpp). Update's name is inferred from ShadowWeapon::Update, which
- * calls it with its time step. */
+ * calls it with its time step. The derived constructors (Lockon at 0x8023D488, Stick at 0x8023D708)
+ * store the owner between the base and the derived vtable pointer, so the owner is a base member. */
+class ShadowWeapon;
 class ControlWeaponBase {
   public:
+    explicit ControlWeaponBase(ShadowWeapon *owner) : m_owner(owner) {}
     virtual ~ControlWeaponBase() {}
     virtual void Update(float dt) = 0;
+
+  protected:
+    /* 0x4 */ ShadowWeapon *m_owner;
 };
 } // namespace Shadow
 struct IKEventArgs;
