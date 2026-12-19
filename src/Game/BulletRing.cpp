@@ -40,9 +40,10 @@ Ring::~Ring() {
     StopEffect();
 }
 
-UnkBulletMotion_80052390 Ring::AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt) {
-    return UnkBulletMotion_80052390(motion.position + motion.velocity * dt, motion.velocity,
-                                    motion.rotation);
+Weapon::Bullet::BulletPosition Ring::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                   float dt) {
+    return Weapon::Bullet::BulletPosition(motion.position + motion.velocity * dt, motion.velocity,
+                                          motion.rotation);
 }
 
 void Ring::Update(float dt) {
@@ -52,7 +53,7 @@ void Ring::Update(float dt) {
         return;
     }
 
-    UnkBulletMotion_80052390 motion = AdvanceMotion(m_motion, dt);
+    Weapon::Bullet::BulletPosition motion = AdvanceMotion(m_motion, dt);
     m_distance += fn_8040D1B4(&motion.position, &m_motion.position);
     UpdateCollision(m_motion.position, motion.position);
     m_motion = motion;

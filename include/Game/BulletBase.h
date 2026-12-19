@@ -8,26 +8,31 @@
 
 class CharInfo;
 
-/* The 0x24-byte record at 0x4 of every Weapon::Bullet::BulletBase (placeholder name; the original
- * type is unknown). Its default constructor (0x80052390) sets only rotation (to 0), the
- * constructor at 0x80053878 copies its three arguments, the copy constructor is at 0x80052914 and
- * the assignment at 0x8005246C. Member names are inferred: fn_8005A228 sets velocity to a
+namespace Weapon {
+namespace Bullet {
+
+/* The 0x24-byte record at 0x4 of every Weapon::Bullet::BulletBase (class name from the RTTI string
+ * of a bound function in Game/PlayerShadowWeaponGun.cpp). Its default constructor (0x80052390)
+ * sets only rotation (to 0), the constructor at 0x80053878 copies its three arguments, the copy
+ * constructor is at 0x80052914 and the assignment at 0x8005246C. Member names are inferred: fn_8005A228 sets velocity to a
  * direction scaled by a speed and rotation to a pitch and yaw with a zero roll, and
  * Weapon::Bullet::ChaosSpear::ChaosSpear moves position by velocity * dt. The type of rotation is
  * inferred: the copy constructor copies position and velocity through Fn8040Vector3's out-of-line
  * copy constructor and rotation member by member, as UnkRotation3 is copied. */
-class UnkBulletMotion_80052390 {
+class BulletPosition {
   public:
-    UnkBulletMotion_80052390();
-    UnkBulletMotion_80052390(const Fn8040Vector3 &pos, const Fn8040Vector3 &vel,
-                             const UnkRotation3 &rot);
+    BulletPosition();
+    BulletPosition(const Fn8040Vector3 &pos, const Fn8040Vector3 &vel, const UnkRotation3 &rot);
     /* Copy constructor (USA (GUPE8P) 0x80052914) and operator= (0x8005246C) are implicit. */
 
     /* 0x00 */ Fn8040Vector3 position;
     /* 0x0C */ Fn8040Vector3 velocity;
     /* 0x18 */ UnkRotation3 rotation;
 };
-CHECK_SIZEOF(UnkBulletMotion_80052390, 0x24);
+CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);
+
+} // namespace Bullet
+} // namespace Weapon
 
 extern "C" {
 /* Builds a motion from the bullet parameters: position is field_0x10 of params; velocity is
@@ -35,7 +40,7 @@ extern "C" {
  * vector when the product is above 0; rotation is the pitch and yaw that fn_8040F760 gives for
  * the negated field_0x1C, with a zero roll (behaviour from its body; the name of the function is
  * unknown, the reference and the by-value result are inferred). */
-UnkBulletMotion_80052390 fn_8005A228(const UnkParams_80051D10 &params, float speed);
+Weapon::Bullet::BulletPosition fn_8005A228(const UnkParams_80051D10 &params, float speed);
 }
 
 namespace Weapon {
@@ -59,7 +64,7 @@ class BulletBase {
     /* Weapon::Bullet::ChaosSpear::ChaosSpear moves its motion by dt (name inferred). */
     virtual void Update(float dt) = 0;
 
-    /* 0x04 */ UnkBulletMotion_80052390 m_motion;
+    /* 0x04 */ Weapon::Bullet::BulletPosition m_motion;
     /* 0x28 */ int field_0x28;
     /* 0x2C */ boost::weak_ptr<CharInfo> m_owner;
     /* Passed as the first argument of fn_8005AFE4 by Weapon::Bullet::ChaosSpear::ChaosSpear. */
