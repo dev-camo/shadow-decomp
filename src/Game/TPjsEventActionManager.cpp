@@ -197,6 +197,9 @@ bool UnkManager_80170D8C::fn_8017409C() {
     return false;
 }
 
+/* The file name of the event's song, built by Update (placeholder name). */
+static char lbl_80580240[0x20];
+
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
 
 TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task(parent) {
