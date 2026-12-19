@@ -6064,6 +6064,19 @@ Game/VibrationRequest.cpp:
 	.sdata      start:0x805EE9E0 end:0x805EE9F0
 	.sdata2     start:0x805FB420 end:0x805FB428
 
+Game/VibrationServer.cpp:
+	.text       start:0x8034FC20 end:0x8034FC7C
+	.rodata     start:0x80512BF8 end:0x80512C10
+	.data       start:0x80560450 end:0x80560468
+	.sdata      start:0x805EE9F0 end:0x805EE9F8
+
+Game/VibrationServerGC.cpp:
+	.text       start:0x8034FC7C end:0x8034FFD8
+	.rodata     start:0x80512C10 end:0x80512C38
+	.data       start:0x80560468 end:0x80560490
+	.sdata      start:0x805EE9F8 end:0x805EEA08
+	.sdata2     start:0x805FB428 end:0x805FB438
+
 Game/StageActionResult2PAction.cpp:
 	.text       start:0x80351678 end:0x803529E4
 	.rodata     start:0x80512FA0 end:0x805130C8
