@@ -17,6 +17,7 @@
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
+#include "Game/fn_8004E85C.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
@@ -33,6 +34,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
+#include <cstdio>
 #include <cstring>
 
 using Sonicteam::System::CreateStatic;
@@ -82,6 +84,51 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+bool TPjsEventActionScene::fn_801717BC() {
+    if (field_0x60 != 1) {
+        return false;
+    }
+    char sceneLetter = field_0x28 + 'A';
+    void *buffer = 0;
+    char nextPath[0x40];
+    sprintf(nextPath, "event\\event%04d_scene%c.one", lbl_805EF2A0, sceneLetter + 1);
+    sprintf(field_0x40, "event\\event%04d_scene%c.one", lbl_805EF2A0, sceneLetter);
+    UnkFileManager_800371D8 *files = fn_800371D8();
+    if (files->m_exists(nextPath)) {
+        /* Size the buffer for the larger of this archive and the next scene's. */
+        if (field_0x6C == 0) {
+            s32 size = fn_800371D8()->GetFileSize(field_0x40);
+            s32 nextSize = fn_800371D8()->GetFileSize(nextPath);
+            if (size > nextSize) {
+                field_0x6C = size;
+            } else {
+                printf("[%s]次シーンのサイズで確保\n", field_0x40);
+                field_0x6C = nextSize;
+            }
+            field_0x6C = fn_8004E85C(field_0x6C, 0x20);
+        }
+        fn_80049B14(0x40);
+        buffer = fn_80049B90(field_0x6C, 2);
+        fn_80049AF4();
+        if (buffer == 0) {
+            field_0x70++;
+            if (field_0x70 < 30) {
+                printf("[%s]わお、マロックできない\n", field_0x40);
+                return false;
+            }
+            buffer = fn_80049B90(field_0x6C, 1);
+            if (buffer == 0) {
+                return false;
+            }
+            printf("[%s]でも、がんばった\n", field_0x40);
+        }
+    }
+    field_0x64 = new UnkFile_8004CFB0(0, 0);
+    fn_8004CC6C(field_0x64, field_0x40, fn_801716E0, this, buffer, field_0x6C);
+    field_0x60 = 2;
+    return true;
+}
+
 void TPjsEventActionScene::fn_801716EC() {
     fn_801712F4(this, false);
     UnkManagerNode_80013BC4 *node = field_0x1C58;
@@ -98,8 +145,8 @@ void TPjsEventActionScene::fn_801716EC() {
     }
 }
 
-void TPjsEventActionScene::fn_801716E0() {
-    field_0x60 = 3;
+void fn_801716E0(void *user) {
+    static_cast<TPjsEventActionScene *>(user)->field_0x60 = 3;
 }
 
 bool TPjsEventActionScene::fn_801715C8() {

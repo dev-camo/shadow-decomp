@@ -155,13 +155,14 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* Per-frame update by dt frames: while loading, runs fn_80170FF8; once ready (and unless
      * field_0x68 is set) advances the event time and updates every part of the scene. */
     void fn_80171160(float dt);
+    /* At state 1, allocates a buffer for the scene's archive and starts reading it (fn_801716E0
+     * is called when the read ends); returns false while the allocation fails (up to 30 tries,
+     * then it allocates from the other heap). */
     bool fn_801717BC();
     /* At state 3, requests the archive's .TXD entries (fn_80171580) and .ADB entries
      * (fn_80171544) and sets state 4, or 5 without a .TXD entry; otherwise sets state 8 and
      * returns false. */
     bool fn_801715C8();
-    /* Sets state 3. */
-    void fn_801716E0();
     /* Hides the scene and releases its effect node, texture dictionary and archive. */
     void fn_801716EC();
     /* Once the archive is open (state 5), requests every entry from index 2 on from the part
@@ -177,7 +178,8 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x34 */ float field_0x34;
     /* 0x38 */ float field_0x38;
     /* 0x3C */ float field_0x3C;
-    /* 0x40 */ u8 field_0x40[0x60 - 0x40];
+    /* The archive path, event\eventNNNN_sceneX.one (fn_801717BC). */
+    /* 0x40 */ char field_0x40[0x20];
     /* Load state; Update waits for 7 (ready) and drops the scene at 8 (meanings inferred). */
     /* 0x60 */ s32 field_0x60;
     /* The event archive while it is open; released once it has no pending reads. */
@@ -186,7 +188,12 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x68 */ bool field_0x68;
     /* The visibility fn_801712F4 last applied. */
     /* 0x69 */ bool field_0x69;
-    /* 0x6A */ u8 field_0x6A[0x74 - 0x6A];
+    /* 0x6A */ u8 field_0x6A[0x6C - 0x6A];
+    /* The archive buffer size: the larger of this scene's and the next scene's archive, rounded
+     * up to 32 bytes, kept across retries. */
+    /* 0x6C */ s32 field_0x6C;
+    /* The number of failed buffer allocations. */
+    /* 0x70 */ s32 field_0x70;
     /* The scene's texture dictionary (fn_80171580). */
     /* 0x74 */ RwTexDictionary *field_0x74;
     /* 0x78 */ UnkCenFile_80329514 field_0x78;

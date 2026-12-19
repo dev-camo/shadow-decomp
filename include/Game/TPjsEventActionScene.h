@@ -223,6 +223,9 @@ void fn_80170298(void *data, void *user);
  * fn_80170F2C and passes it to HasExtension in fn_80171DEC). */
 extern const char lbl_805F4C60[];
 
+/* The archive read callback of fn_801717BC: sets the scene's (user's) state to 3. */
+void fn_801716E0(void *user);
+
 /* Archive callbacks of the scene's loading (user is the scene): fn_80171580 stores the texture
  * dictionary (data) and sets its filter mode, fn_80171544 registers the effect data (data) and
  * stores the node. */
