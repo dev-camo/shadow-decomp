@@ -150,7 +150,7 @@ void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int uni
     handle->Add(request);
 }
 
-void Manager::Stop(boost::shared_ptr<RequestHandle> handle) {
+void Manager::Stop(const boost::shared_ptr<RequestHandle> &handle) {
     for (std::vector<boost::weak_ptr<Request> >::iterator it = handle->m_requests.begin();
          it != handle->m_requests.end(); ++it) {
         if (!it->expired()) {

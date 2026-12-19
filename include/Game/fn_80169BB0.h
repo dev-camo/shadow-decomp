@@ -38,9 +38,9 @@ boost::weak_ptr<Vibration::RequestHandle> fn_8034DF48(int kind, int pad);
 /* Requests a vibration of the given kind at position: forwards to fn_8034DD9C with -2 as its last
  * argument (behaviour inferred from the 0x30-byte wrapper). SuctionPillar keeps the result. */
 boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind, const Fn8040Vector3 *position);
-/* Stops the vibration: unless the handle has expired, passes it (through fn_8034DC44 and a
- * shared_ptr copy) to Vibration::Manager::Stop on fn_80177F38's result; then empties the weak
- * pointer (fn_8034DBD8) (behaviour inferred). SuctionPillar calls it when it stops rising and from
+/* Stops the vibration: unless the handle has expired, passes a locked copy of it to
+ * Vibration::Manager::Stop on fn_80177F38's result; then empties the weak pointer (behaviour
+ * inferred). SuctionPillar calls it when it stops rising and from
  * its destructor. */
 void fn_8034DB60(boost::weak_ptr<Vibration::RequestHandle> &handle);
 /* Requests a vibration of the given kind at position: forwards to fn_8034DD24 with -2 as its last
@@ -68,6 +68,11 @@ boost::weak_ptr<Vibration::RequestHandle> fn_8034DE08(int kind, const Fn8040Vect
  * character info's position when an attack toggles it, and the BA GUNSHIP gadget passes 3 at its
  * character info's position when it breaks; both discard the result. */
 boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind, const Fn8040Vector3 *position);
+/* Requests a vibration of the given kind at position on pad (-2 for every active pad), passing 1
+ * to fn_8034AF24 where fn_8034DE08 passes 0 (behaviour inferred from the body). fn_80169B1C
+ * forwards to it. */
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
+                                                      int pad);
 /* Forwards kind and 0 to fn_8034DEE4 and returns its result; the body ignores target (behaviour
  * inferred from the 0x34-byte wrapper). The ROCKET gadget's rocket passes its rider and 11 when it
  * launches and keeps the result. */
