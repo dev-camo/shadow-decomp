@@ -40,7 +40,6 @@ extern "C" {
 boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
 float fn_8019AEE0(Enemy *enemy);
 float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point);
-const char *fn_8019A8F4(int index);
 }
 
 struct UnkEnemyResourceEntry_8019A890 {
@@ -59,17 +58,7 @@ static const char *s_enemyNames[16] = {
     "EGG_PAWN",     "EGG_PIERROT",  "EGG_SHADOWANDROID", 0,
 };
 
-/* Matching workaround: Enemy::~Enemy is defined inline here (matching USA (GUPE8P) 0x8018E9B0)
- * rather than in include/Game/Enemy.h so Enemy::fn_8019AD0C acts as the key function emitting
- * __vt__5Enemy and its RTTI in Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into the
- * 24 existing Enemy.h consumers. Distinct from ordinary header-defined inlines: other units that
- * call ~Enemy() rely on MWCC emitting and the linker resolving the linked weak copy. Revisit when
- * Enemy.h consumers are updated together. */
-inline Enemy::~Enemy() {
-    Sonicteam::System::Singleton<Unk801A2AF4,
-                                 Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-        ->fn_801A2968(field_0x28);
-}
+#include "Game/EnemyDestructor.h"
 
 extern "C" float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target) {
     Fn8040Vector3 diff(*fn_8017C690(enemy));

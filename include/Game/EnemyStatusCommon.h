@@ -54,7 +54,7 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
   public:
     /* Clears the EnemyReferer pointer and field_0x40 (0x8018F3AC, USA). */
     EnemyMotionSequenceModule();
-    virtual ~EnemyMotionSequenceModule();
+    inline virtual ~EnemyMotionSequenceModule();
     /* Slot 0x0C (0x801A9314, USA). Reads the flags byte at 0x7 of the current entry. With flag 0x2
      * set, returns true when slot 0x54 of the enemy's status interface returns false; otherwise,
      * with flag 0x4 set, returns whether field_0x30 is greater than fn_8040EA90(4) + 2; otherwise
@@ -87,7 +87,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     // declaring the added slots after the overrides does not. The slot offsets are the same
     // either way. Revisit if a later file shows a different order.
     virtual int fn_80191A58() = 0;
-    virtual ~EnemyStatusCommon();
+    inline virtual ~EnemyStatusCommon();
     virtual void fn_801A9138();
     virtual void fn_801A8CE8();
     virtual void fn_801A86A8(float);

@@ -38,13 +38,27 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual int fn_8017E14C() const {
         return 0;
     }
-    virtual int fn_8017EE98();
-    virtual int fn_8019B4C8();
-    virtual int fn_8018019C() const;
-    virtual int fn_8017FA78();
-    virtual int fn_8019B4D0();
-    virtual int fn_80180C58();
-    virtual int fn_8019B4D8();
+    virtual int fn_8017EE98() {
+        return 0;
+    }
+    virtual int fn_8019B4C8() {
+        return 0;
+    }
+    virtual int fn_8018019C() const {
+        return 0;
+    }
+    virtual int fn_8017FA78() {
+        return 0;
+    }
+    virtual int fn_8019B4D0() {
+        return 0;
+    }
+    virtual int fn_80180C58() {
+        return 0;
+    }
+    virtual int fn_8019B4D8() {
+        return 0;
+    }
     virtual float fn_8019B4E0() const;
     virtual float fn_8019B4E8() const;
     virtual const float *fn_8019B4F0() const;
