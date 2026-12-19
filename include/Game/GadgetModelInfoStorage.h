@@ -2,6 +2,8 @@
 #define GAME_GADGETMODELINFO_STORAGE_H
 
 #include "boost/shared_ptr.hpp"
+#include "Game/HandleUser.h"
+#include <list>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -9,14 +11,29 @@ struct RpClump;
 struct RwFrame;
 struct RwMatrix;
 struct _stMtnPlayWork;
-struct UnkModelEntry_8015F7BC;
+struct UnkCrashEntry_802086C0;
 class Unk80015A7C;
 struct UnkModelAtomicState;
-struct UnkModelOwnedAllocation;
+/* What a part's word at 0x20 points to: the part release deletes it without running a destructor,
+ * and nothing in GadgetModelInfo allocates it, so no member is known. */
+struct UnkModelOwnedAllocation {};
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliBase;
+} // namespace CharaColli
+} // namespace System
+} // namespace SonicteamUSA
 
-/* Partial motion-resource layout: only the identifier at +0x18 is recovered. */
+/* Partial motion-resource layout: the name that GadgetModelInfo::fn_80160BA0 compares and the
+ * identifier at +0x18. */
 struct UnkModelMotionResource {
-    /* 0x00 */ u8 field_0x0[0x18]; /* Unrecovered storage, not known padding. */
+    /* 0x00 */ const char *name;
+    /* 0x04 */ const char *partName;   /* compared with the names of the part entries */
+    /* 0x08 */ u8 field_0x8[4];        /* Unrecovered storage. */
+    /* 0x0C */ const char *field_0xC;  /* passed to fn_804106C0 for the motion's id */
+    /* 0x10 */ const char *fileName;   /* GetMotionId's name when it ends in .MTP */
+    /* 0x14 */ const char *field_0x14; /* passed to fn_80412738 otherwise */
     /* 0x18 */ int field_0x18;
 };
 CHECK_SIZEOF(UnkModelMotionResource, 0x1C);
@@ -24,7 +41,6 @@ CHECK_SIZEOF(UnkModelMotionResource, 0x1C);
 /* The list's motion payload; its native destructor releases the shared control only. */
 struct UnkModelMotionData {
     UnkModelMotionData();
-    UnkModelMotionData(const UnkModelMotionData &other);
     ~UnkModelMotionData();
 
     /* 0x00 */ const char *field_0x0;
@@ -41,16 +57,15 @@ CHECK_SIZEOF(UnkModelMotionData, 0x20);
  * Its native destructor is empty; fn_80162944 performs the explicit allocation cleanup. */
 struct UnkModelPartData {
     UnkModelPartData();
-    UnkModelPartData(const UnkModelPartData &other);
     ~UnkModelPartData();
     void fn_80162944();
 
     /* 0x00 */ RpClump *field_0x0;
     /* 0x04 */ RwFrame *field_0x4;
     /* 0x08 */ const char *field_0x8;
-    /* 0x0C */ u16 field_0xC;
-    /* 0x0E */ s16 field_0xE;
-    /* 0x10 */ const UnkModelEntry_8015F7BC *field_0x10;
+    /* The handle of the part's texture animation task (invalid when it has none). */
+    /* 0x0C */ UnkHandle_80039ED4 field_0xC;
+    /* 0x10 */ const UnkCrashEntry_802086C0 *field_0x10;
     /* 0x14 */ RwMatrix *field_0x14;
     /* 0x18 */ u32 field_0x18;
     /* 0x1C */ UnkModelAtomicState *field_0x1C;
@@ -58,97 +73,35 @@ struct UnkModelPartData {
 };
 CHECK_SIZEOF(UnkModelPartData, 0x24);
 
-/* The embedded sentinel and the links of each allocated node have this representation. */
-struct UnkModelListLink {
-    /* 0x00 */ UnkModelListLink *previous;
-    /* 0x04 */ UnkModelListLink *next;
+/* An entry of the resource's probe table (the array at 0x18 of the model resource, 0x18 bytes
+ * apart). fn_80162084 attaches a probe from it: the name the probe is attached under, the
+ * collision file passed to GetData, two small indices into its lookup tables and the id that the
+ * probe lookups compare. */
+struct UnkModelProbeResource {
+    /* 0x00 */ const char *name;
+    /* 0x04 */ const char *fileName;
+    /* 0x08 */ int field_0x8;    /* index into the owner word table (0 to 2, unchecked) */
+    /* 0x0C */ int field_0xC;    /* index into the probe argument table (0 to 10, unchecked) */
+    /* 0x10 */ u8 field_0x10[4]; /* Unrecovered storage. */
+    /* 0x14 */ int id;
 };
-CHECK_SIZEOF(UnkModelListLink, 0x8);
+CHECK_SIZEOF(UnkModelProbeResource, 0x18);
 
-/* The native value accessors return the payload immediately after the two links. */
-struct UnkModelMotionNode : UnkModelListLink {
-    /* 0x08 */ UnkModelMotionData data;
+/* An element of the model's probe list: the name the probe was attached under, the collision
+ * probe, its resource entry and one word whose use is not known (layout from the list's 0x1C-byte
+ * nodes and the name, probe and id lookups). */
+struct UnkModelProbeData {
+    UnkModelProbeData() : name(0), resource(0), field_0x10(0) {}
+
+    /* Hands the probe back to the world when there is one (fn_800C78B0) and clears the name, the
+     * resource entry and the last word (behaviour from its body). */
+    void fn_8016193C();
+
+    /* 0x00 */ const char *name;
+    /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe;
+    /* 0x0C */ const UnkModelProbeResource *resource;
+    /* 0x10 */ u32 field_0x10;
 };
-CHECK_SIZEOF(UnkModelMotionNode, 0x28);
-
-struct UnkModelPartNode : UnkModelListLink {
-    /* 0x08 */ UnkModelPartData data;
-};
-CHECK_SIZEOF(UnkModelPartNode, 0x2C);
-
-/* Iterator names and operation spellings are inferred. The node-value constructor represents
- * the pointer initialization performed by the native begin/end result creators. */
-struct UnkModelMotionIterator {
-    explicit UnkModelMotionIterator(UnkModelListLink *node) : node(node) {}
-    UnkModelMotionData &operator*() const {
-        return static_cast<UnkModelMotionNode *>(node)->data;
-    }
-    bool operator!=(const UnkModelMotionIterator &other) const {
-        return node != other.node;
-    }
-    UnkModelMotionIterator &operator++() {
-        node = node->next;
-        return *this;
-    }
-
-    /* 0x00 */ UnkModelListLink *node;
-};
-CHECK_SIZEOF(UnkModelMotionIterator, 0x4);
-
-struct UnkModelPartIterator {
-    explicit UnkModelPartIterator(UnkModelListLink *node) : node(node) {}
-    UnkModelPartData &operator*() const {
-        return static_cast<UnkModelPartNode *>(node)->data;
-    }
-    bool operator!=(const UnkModelPartIterator &other) const {
-        return node != other.node;
-    }
-    UnkModelPartIterator &operator++() {
-        node = node->next;
-        return *this;
-    }
-
-    /* 0x00 */ UnkModelListLink *node;
-};
-CHECK_SIZEOF(UnkModelPartIterator, 0x4);
-
-/* Native container interfaces; their original library and type names are unknown.
- * The first word counts allocated entries, followed by the embedded sentinel. */
-class UnkModelMotionList {
-  public:
-    UnkModelMotionList();
-    ~UnkModelMotionList();
-    UnkModelMotionIterator begin();
-    UnkModelMotionIterator end();
-    UnkModelListLink *fn_80160000();
-
-    /* 0x00 */ u32 count;
-    /* 0x04 */ UnkModelListLink sentinel;
-
-  private:
-    /* Container copying has not been recovered. */
-    UnkModelMotionList(const UnkModelMotionList &);
-    UnkModelMotionList &operator=(const UnkModelMotionList &);
-};
-CHECK_SIZEOF(UnkModelMotionList, 0xC);
-
-class UnkModelPartList {
-  public:
-    UnkModelPartList();
-    ~UnkModelPartList();
-    UnkModelPartIterator begin();
-    UnkModelPartIterator end();
-    void clear();
-    UnkModelListLink *fn_8015FB44();
-
-    /* 0x00 */ u32 count;
-    /* 0x04 */ UnkModelListLink sentinel;
-
-  private:
-    /* Container copying has not been recovered. */
-    UnkModelPartList(const UnkModelPartList &);
-    UnkModelPartList &operator=(const UnkModelPartList &);
-};
-CHECK_SIZEOF(UnkModelPartList, 0xC);
+CHECK_SIZEOF(UnkModelProbeData, 0x14);
 
 #endif

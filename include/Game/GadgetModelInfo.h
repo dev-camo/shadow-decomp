@@ -4,6 +4,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/GadgetModelInfoStorage.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkResource_80012700.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "boost/shared_ptr.hpp"
@@ -25,28 +26,27 @@ struct RpClump;
 class UnkResource_80012700;
 struct RpAtomic;
 
-/* An entry of the array at 0x0 of the object at 0x30 of a GadgetModelInfo, found by the word at
- * 0x3C (placeholder name; only the name at 0x4 is mapped). */
-struct UnkModelEntry_8015F7BC {
-    /* 0x00 */ u8 field_0x0[4];
-    /* 0x04 */ const char *name; /* FallBuildingHolder passes it to the manager's GetData */
-    /* 0x08 */ u8 field_0x8[0x3C - 0x8];
-    /* 0x3C */ s32 id;
-};
-CHECK_SIZEOF(UnkModelEntry_8015F7BC, 0x40);
-
-/* The three words that fn_8015FA78 passes to its callback for each part (clump name inferred;
- * the other words' meanings are unknown). */
+/* The three words that fn_8015FA78 passes to its callback for each part: its clump and the name
+ * and id of its resource entry. */
 struct UnkModelPart_8015FA78 {
     /* 0x0 */ RpClump *clump;
-    /* 0x4 */ u32 field_0x4;
-    /* 0x8 */ s32 field_0x8;
+    /* 0x4 */ const char *name; /* the name of the part's resource entry */
+    /* 0x8 */ s32 field_0x8;    /* the id of the part's resource entry */
 };
 CHECK_SIZEOF(UnkModelPart_8015FA78, 0xC);
 
 /* GadgetModelInfo (class name from RTTI): the 0x74-byte model of a gadget, loaded from a named
  * model file. Only the flag and the two accessed list members are mapped here. The other intervals remain
  * unrecovered storage with subobject lifetimes managed by the native constructor and destructor. */
+/* Unchecked contracts, as in the original code:
+ * - Methods taking an index into the model resource's tables (motions, atomic entries, model
+ *   entries, probes, worlds) do not range-check it; callers pass an index they found by name or
+ *   one known to be in range.
+ * - The resource at 0x30 must be loaded before any method other than the constructors runs
+ *   (inferred: nothing in this file loads it or checks for it).
+ * - The part, probe and motion records hold raw pointers into that resource; they stay valid only
+ *   while the resource is loaded.
+ * - Probe and callback members may be empty; the per-frame update checks them before use. */
 class GadgetModelInfo {
   public:
     GadgetModelInfo(int arg0, const char *fileName);
@@ -57,13 +57,13 @@ class GadgetModelInfo {
 
     /* Finds a model entry by name and forwards its index and arg1 to fn_80162AD0
      * (behaviour inferred; the original integral spelling of arg1 is unknown). */
-    bool fn_801629D8(const char *name, int arg1);
+    bool fn_801629D8(const char *name, bool arg1);
     /* Finds a motion resource by name and forwards its index to fn_80160C90 (inferred). */
     bool fn_80160BA0(const char *name);
     /* Requests the motion identified by arg1 plus the matching payload's word at +0x14 minus
      * one, truncated to 16 bits (behaviour inferred). */
     bool fn_80160960(const char *name, int arg1);
-    /* Attaches info through the named resource and named motion control (behaviour inferred). */
+    /* As fn_80161BD8, with the probe table entry and the motion chosen by name. */
     bool fn_80161AB8(const char *name, const boost::weak_ptr<CharInfo> &info,
                      const char *motionName);
     /* Returns a weak reference to the first motion control whose payload name matches (inferred). */
@@ -87,20 +87,38 @@ class GadgetModelInfo {
     /* Passes the three floats to a virtual method of each part whose id equals arg0 (behaviour
      * inferred; meanings of the arguments unknown). */
     void fn_801617D0(int arg0, int arg1, float arg2, float arg3, float arg4);
-    /* Attaches a character info to the model node named nodeName (behaviour inferred). */
+    /* Attaches a probe from the probe table entry named nodeName for the character info that info
+     * refers to (fn_80162084); false when the name is null, the info has expired or no entry has
+     * that name. */
     bool fn_80161F08(const char *nodeName, const boost::weak_ptr<CharInfo> &info);
     void fn_80162804();
     void fn_80163534();
+    /* Resets the model's state and empties its three lists; both constructors call it after
+     * taking the resource (behaviour from its body). */
+    void fn_80163D8C();
+    /* Starts the motion resource with this index on the part it names, unless that part already
+     * has a motion (behaviour from its body). */
+    bool fn_80160C90(int index);
+    /* Applies the atomic entry with this index to its part (see UnkModelAtomicEntry). */
+    bool fn_8016248C(int index);
+    void fn_80163830();
+    void fn_80163660();
+    /* Takes the index of an entry of the resource's table at 0x8 and arg1; the lookups above
+     * return its result (behaviour not recovered yet). */
+    bool fn_80162AD0(int index, bool arg1);
     void fn_801635D8();
+    /* Moves every part's clump into the world with index worldIndex (behaviour from its body). */
+    void fn_80163770(int worldIndex);
     void fn_80160670(int arg0);
     /* Finds the first entry whose id word equals arg0 in another table of the object at 0x30 and
      * returns fn_80162AD0's result for its index and arg1, or false when there is none (behaviour
      * inferred). */
-    bool fn_80162A68(int arg0, int arg1);
+    bool fn_80162A68(int arg0, bool arg1);
     void fn_80162EF4();
     /* Advances the model by dt (decrements its timers; behaviour inferred). */
     void fn_80162FB0(float dt);
-    /* Sets the model's world matrix (behaviour inferred). */
+    /* Places the model at matrix: each free part gets its base matrix followed by matrix, and each
+     * motion control is given matrix (behaviour from its body). */
     void fn_801633DC(const Fn8040Matrix34 *matrix);
 
     /* Finds the motion entry by its resource record's word at +0x18 and requests the motion
@@ -117,6 +135,7 @@ class GadgetModelInfo {
     /* Methods that ThreatObj calls (purposes unknown). */
     void fn_8016271C();
     void fn_80162790();
+    void fn_80162644();
     void fn_80160480(int arg0);
     /* Clears bit 0 of the flag word of the first motion entry whose id is arg0, which fn_80160480
      * sets (behaviour from its body). */
@@ -125,19 +144,29 @@ class GadgetModelInfo {
      * false when the info has expired or no entry has that id, otherwise the result of
      * fn_80162084 (behaviour and result type inferred). */
     bool fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &info);
+    /* Attaches a probe built from entry index of the resource's probe table for the character info
+     * that info refers to, and sets that info's word at 0x30 from the entry; returns false when
+     * the index is out of range or the collision file is not loaded (behaviour from its body). */
+    bool fn_80162084(int index, boost::weak_ptr<CharInfo> info);
+    /* As fn_80162084 without the range check, for a probe that follows motion (fn_800C7F7C;
+     * behaviour from its body). */
+    bool fn_80161CDC(int index, boost::weak_ptr<CharInfo> info, _stMtnPlayWork *motion);
     /* Returns the attack object of the part with id arg0 (behaviour inferred). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> fn_80161428(int arg0);
     /* Returns the entry of the array at 0x0 of the object at 0x30 whose id equals arg0, or null
      * (behaviour inferred). */
-    UnkModelEntry_8015F7BC *fn_8015F7BC(int arg0);
+    UnkCrashEntry_802086C0 *fn_8015F7BC(int arg0);
     /* Finds the entry of the list at 0x64 with the id arg0, passes the member at 0x8 of that entry
      * to fn_8016193C and erases the entry from the list, returning whether there was one
      * (behaviour inferred from its body). */
     bool fn_80161A24(int arg0);
-    /* Looks up an entry of the list at 0x58 by arg2 and an entry of the array at 0x18 of the
-     * object at 0x30 by arg0, and passes both on with info (behaviour inferred from its body; the
-     * result is not used by FallBuildingHolder). */
-    int fn_80161BD8(int arg0, const boost::weak_ptr<CharInfo> &info, int arg2);
+    /* As fn_80161A24, for the probe attached under name (behaviour from its body; FleetHolder
+     * calls it). */
+    bool fn_8016198C(const char *name);
+    /* Attaches a probe from the probe table entry with id arg0 that follows the motion control of
+     * the last motion with id arg2 (fn_80161CDC); false when there is no such motion or entry
+     * (behaviour from its body). */
+    bool fn_80161BD8(int arg0, const boost::weak_ptr<CharInfo> &info, int arg2);
     /* Returns the motion control of the part with id arg0 (behaviour
      * inferred). */
     boost::weak_ptr<_stMtnPlayWork> fn_801602B4(int arg0);
@@ -159,6 +188,8 @@ class GadgetModelInfo {
      * object that the node's word at 0x14 points to equals arg0, or an empty pointer (behaviour
      * inferred from its body). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_80161614(int arg0);
+    /* As fn_80161614, for the first probe attached under name (behaviour from its body). */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_80161518(const char *name);
     /* Sets a motion control work flag (stMtnControlWorkFlag with 0, 1, 0) of each entry of the
      * list at 0x58 whose resource record has the word arg0 at 0x18 (behaviour inferred from its
      * body). */
@@ -192,7 +223,7 @@ class GadgetModelInfo {
     /* Clamps arg0 to the model indices (a negative index to the last, an index above the last
      * to 0), calls fn_80162804 and passes the index and arg1 to fn_80162AD0, then returns the
      * index (behaviour inferred from its body). */
-    int fn_801625D8(int arg0, int arg1);
+    int fn_801625D8(int arg0, bool arg1);
     /* Returns the atomic state of the first part of the list at 0x4C whose state's entry has a
      * string equal to name as its word at 0x0, or null (also when name is null; behaviour
      * inferred from its body). */
@@ -246,16 +277,30 @@ class GadgetModelInfo {
     /* 0x04 */ ColliDetectCallback m_collisionCallback;
     /* 0x10 */ ColliDetectCallback field_0x10;
     /* 0x1C */ ColliDetectCallback field_0x1C;
-    /* 0x28 */ u8 field_0x28[0x30 - 0x28]; /* Unrecovered members. */
+    /* fn_80163D8C clears both words; it then stores the resource's crash entry count at 0x2C. */
+    /* 0x28 */ u32 field_0x28;
+    /* 0x2C */ s32 field_0x2C;
     /* The object at 0x30 that the functions above search: FootingMovable passes it to
      * fn_80208848 when it is not null (type inferred from that call). */
     /* 0x30 */ UnkResource_80012700 *field_0x30;
-    /* 0x34 */ u8 field_0x34[0x3C - 0x34]; /* Unrecovered members. */
+    /* The model entry fn_80162AD0 selected (null after fn_80163D8C); fn_801626D8 returns its
+     * name. */
+    /* 0x34 */ const UnkResourceEntry_80208900 *field_0x34;
+    /* The value fn_80161308 stores (0 after fn_80163D8C). */
+    /* 0x38 */ float field_0x38;
     /* 0x3C */ UnkBitFlags_80014E04 field_0x3C;
-    /* 0x40 */ u8 field_0x40[0xC];
-    /* 0x4C */ UnkModelPartList field_0x4C;
-    /* 0x58 */ UnkModelMotionList field_0x58;
-    /* 0x64 */ u8 field_0x64[0x10]; /* Includes a third native container. */
+    /* fn_80163D8C sets them to 0, 1 and 0.15; fn_8016268C stores its argument at 0x40. */
+    /* 0x40 */ float field_0x40;
+    /* 0x44 */ float field_0x44;
+    /* 0x48 */ float field_0x48;
+    /* The three lists are MSL std::list objects: their end, begin, clear and iterator copies in
+     * this file have the library's code. */
+    /* 0x4C */ std::list<UnkModelPartData> field_0x4C;
+    /* 0x58 */ std::list<UnkModelMotionData> field_0x58;
+    /* 0x64 */ std::list<UnkModelProbeData> field_0x64;
+    /* The number of the resource group the model's data is taken from (both constructors pass it
+     * to UnkResourceManager_800122D4::GetData). */
+    /* 0x70 */ int field_0x70;
 };
 CHECK_SIZEOF(GadgetModelInfo, 0x74);
 
@@ -274,15 +319,16 @@ extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(int arg0, int id);
  * (behaviour inferred from the ball, which looks it up with fn_80208888). */
 extern "C" const char *fn_801626D8(GadgetModelInfo *model);
 
+/* Called on each new part's clump by GadgetModelInfo::fn_80162AD0 (behaviour not recovered; defined
+ * outside this file). */
+extern "C" void fn_80169448(RpClump *clump);
+
 /* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18
  * bytes apart) whose word at 0x14 equals id, and returns what UnkResourceManager_800122D4::GetData
  * gives for the model's word at 0x70 and the entry's name at 0x4; null when there is no such entry
  * (behaviour from its body). The TurnOver gadget passes the result to fn_800C7F7C as the probe's
  * collision data. */
 extern "C" void *fn_801616CC(GadgetModelInfo *model, int id);
-
-/* Native atomic callback; its original free/static-member spelling is unknown. */
-extern "C" RpAtomic *fn_80164064(RpAtomic *atomic, void *data);
 
 /* Looks for the frame with the id arg3 in the model's part arg2, stores the frame's world matrix in
  * matrix and returns whether it was found (behaviour inferred from its fn_8015FA78 callback). */

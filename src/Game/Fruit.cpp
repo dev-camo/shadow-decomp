@@ -161,14 +161,14 @@ void FruitTask::OnHit(AttackCallbackParam &param) {
 
 void FruitTask::StartBreakEffect() {
     if (m_model.get() != 0) {
-        UnkModelEntry_8015F7BC *entry = m_model->fn_8015F7BC(1000);
+        UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1000);
 
         if (entry != 0) {
             UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
-            parameters.field_0x44 = static_cast<RpClump *>(resources->GetData(0, entry->name));
+            parameters.field_0x44 = static_cast<RpClump *>(resources->GetData(0, entry->fileName));
             parameters.field_0x54 = 1;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);

@@ -1,6 +1,7 @@
 #ifndef GAME_CRASHINFOCTRL_H
 #define GAME_CRASHINFOCTRL_H
 
+#include "Game/UnkResource_80012700.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -25,18 +26,6 @@ struct UnkCrashRecord_802087F4 {
     /* 0x24 */ u8 field_0x24[0x48 - 0x24];
 };
 CHECK_SIZEOF(UnkCrashRecord_802087F4, 0x48);
-
-/* One 0x40-byte entry of the table that CrashInfoCtrl::fn_802086C0 searches (placeholder name;
- * the table is the pair of words at 0x0 and 0x4 of the resource). Only the members that
- * SuperComputer reads are mapped. */
-struct UnkCrashEntry_802086C0 {
-    /* 0x00 */ const char *name;     /* compared with the record's 0x18 string (name inferred) */
-    /* 0x04 */ const char *fileName; /* SuperComputer passes it to GetData (inferred) */
-    /* 0x08 */ u8 field_0x8[0x18 - 0x8];
-    /* 0x18 */ Fn8040Vector3 field_0x18; /* SuperComputer adds it to a position */
-    /* 0x24 */ u8 field_0x24[0x40 - 0x24];
-};
-CHECK_SIZEOF(UnkCrashEntry_802086C0, 0x40);
 
 /* The qualified class name comes from its shared-owner RTTI. Namespace placement is inferred. */
 namespace GadgetBuilder {
