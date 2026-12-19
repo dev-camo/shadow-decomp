@@ -294,10 +294,10 @@ void CityBombSmall::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-VacuumCityBombSmall::VacuumCityBombSmall(VacuumCommand *command,
-                                         const boost::shared_ptr<GadgetModelInfo> &model,
-                                         const boost::shared_ptr<GiMissionTarget> &object2,
-                                         const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target)
+VacuumCityBombSmall::VacuumCityBombSmall(
+    VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
+    const boost::shared_ptr<GiMissionTarget> &object2,
+    const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target)
     : VacuumObject(fn_80237EDC(command), command), m_model(model), m_object2(object2),
       m_target(target) {}
 

@@ -90,9 +90,10 @@ class BASwitch : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_models[3];     /* the base, "blue" and "red" */
-    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_targets[3]; /* one for each model */
-    /* 0x68 */ boost::shared_ptr<GiMissionTarget> m_object2;       /* name inferred */
+    /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_models[3]; /* the base, "blue" and "red" */
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
+        m_targets[3];                                        /* one for each model */
+    /* 0x68 */ boost::shared_ptr<GiMissionTarget> m_object2; /* name inferred */
     /* 0x70 */ s32 m_state;          /* 0 until the first update after construction or a reset */
     /* 0x74 */ float m_recoveryTime; /* seconds left in which attacks are rejected */
     /* 0x78 */ s32 m_comId;
