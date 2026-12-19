@@ -107,7 +107,7 @@ Cannon::~Cannon() {
 }
 
 void Cannon::Update(float dt) {
-    UnkBulletMotion_80052390 next(AdvanceMotion(m_motion, dt));
+    Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += fn_8040D1B4(&next.position, &m_motion.position);
     UnkResult_80051B58 hit(fn_8005AFE4(field_0x34, &m_motion.position, &next.position, m_attack));
     if (hit.field_0x34 != 0) {
@@ -123,30 +123,30 @@ void Cannon::Update(float dt) {
     }
 }
 
-UnkBulletMotion_80052390 Cannon::InitMotion(const UnkParams_80051D10 &params, float speed) {
+Weapon::Bullet::BulletPosition Cannon::InitMotion(const UnkParams_80051D10 &params, float speed) {
     Fn8040Vector3 vel;
     vel = fn_8040CEE8(params.field_0x1C) * speed;
-    return UnkBulletMotion_80052390(
+    return Weapon::Bullet::BulletPosition(
         params.field_0x10, vel, UnkRotation3(fn_8040F760(fn_80016284(params.field_0x1C)), 0.0f));
 }
 
 } // namespace Bullet
 } // namespace Weapon
 
-UnkBulletMotion_80052390::UnkBulletMotion_80052390(const Fn8040Vector3 &pos,
-                                                   const Fn8040Vector3 &vel,
-                                                   const UnkRotation3 &rot)
+Weapon::Bullet::BulletPosition::BulletPosition(const Fn8040Vector3 &pos, const Fn8040Vector3 &vel,
+                                               const UnkRotation3 &rot)
     : position(pos), velocity(vel), rotation(rot) {}
 
 namespace Weapon {
 namespace Bullet {
 
-UnkBulletMotion_80052390 Cannon::AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt) {
+Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                     float dt) {
     Fn8040Vector3 gravity(0.0f, s_gravity, 0.0f);
     Fn8040Vector3 nextPos(motion.position + motion.velocity * dt + gravity * 0.5f * dt * dt);
     Fn8040Vector3 nextVel(motion.velocity + gravity * dt);
-    return UnkBulletMotion_80052390(nextPos, nextVel,
-                                    UnkRotation3(fn_8040F760(fn_80016284(nextVel)), 0.0f));
+    return Weapon::Bullet::BulletPosition(nextPos, nextVel,
+                                          UnkRotation3(fn_8040F760(fn_80016284(nextVel)), 0.0f));
 }
 
 void Cannon::OnAttackCallback0(AttackCallbackParam &param) {
@@ -326,8 +326,8 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
         return UnkResult_80051B58(false);
     }
     int ownerId = params.m_owner.lock()->field_0x54;
-    UnkBulletMotion_80052390 motion(InitMotion(params, speed));
-    UnkBulletMotion_80052390 next;
+    Weapon::Bullet::BulletPosition motion(InitMotion(params, speed));
+    Weapon::Bullet::BulletPosition next;
     float step = s_trajectoryStep;
     int colliGroup;
     if (params.field_0x34 == 0) {

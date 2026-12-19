@@ -1,4 +1,5 @@
-/* Weapon::Bullet::BulletBase and UnkBulletMotion_80052390 (USA (GUPE8P) 0x80052240..0x800524C4).
+/* Weapon::Bullet::BulletBase and Weapon::Bullet::BulletPosition
+ * (USA (GUPE8P) 0x80052240..0x800524C4).
  * File name inferred from Weapon::Bullet::BulletBase (RTTI). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/BulletBase.h"
@@ -19,7 +20,7 @@ BulletBase::BulletBase(const BulletBase &other) {
 } // namespace Bullet
 } // namespace Weapon
 
-UnkBulletMotion_80052390::UnkBulletMotion_80052390() {
+Weapon::Bullet::BulletPosition::BulletPosition() {
     rotation.x = 0.0f;
     rotation.y = 0.0f;
     rotation.z = 0.0f;

@@ -41,6 +41,15 @@ class WeaponGunBase : public WeaponBase {
     /* Adds count to field_0x38 (Weapon::HeavyShot passes 1 for each shot). */
     void fn_8005EB94(int count);
 
+    /* Returns field_0x38.
+     * Matching workaround: as WeaponCannonBase::GetField0x38, this inline member stands for an
+     * unknown original accessor. The Gun control object's Update (USA (GUPE8P) 0x8023C6E8) calls
+     * the smart pointer's operator-> out of line (0x8023C7F8) and reads the word in place, while
+     * its second read (0x8023C7B4) expands operator-> in place. Revisit with GetField0x14. */
+    int GetField0x38() const {
+        return field_0x38;
+    }
+
     /* 0x38 */ int field_0x38;
 };
 CHECK_SIZEOF(Weapon::WeaponGunBase, 0x3C);

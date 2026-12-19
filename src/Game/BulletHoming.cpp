@@ -221,8 +221,9 @@ static Fn8040Vector3 SteerDirection(const Fn8040Vector3 &curDir, const Fn8040Vec
 namespace Weapon {
 namespace Bullet {
 
-UnkBulletMotion_80052390 Homing::AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt) {
-    UnkBulletMotion_80052390 next;
+Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                     float dt) {
+    Weapon::Bullet::BulletPosition next;
     if (m_target.get() != 0 && m_target->fn_80061110()) {
         boost::shared_ptr<Target> target(m_target->fn_80061050().lock());
         if (target.get() != 0) {
@@ -245,7 +246,7 @@ UnkBulletMotion_80052390 Homing::AdvanceMotion(const UnkBulletMotion_80052390 &m
 
 void Homing::Update(float dt) {
     m_turnRate += m_turnAccel * dt;
-    UnkBulletMotion_80052390 next(AdvanceMotion(m_motion, dt));
+    Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += fn_8040D1B4(&next.position, &m_motion.position);
 
     UnkResult_80051B58 hit(false);

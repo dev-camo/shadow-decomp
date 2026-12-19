@@ -5,7 +5,11 @@
 
 struct RpClump;
 struct RwFrame;
-class UnkBulletMotion_80052390;
+namespace Weapon {
+namespace Bullet {
+class BulletPosition;
+} // namespace Bullet
+} // namespace Weapon
 
 /* RenderWare clump/frame wrapper used by bullets (placeholder name; original class name unknown).
  * Clones the clump returned by UnkResourceManager_800122D4::GetData(resourceKey, resourceIndex),
@@ -22,7 +26,7 @@ class UnkBulletModel_8005930C {
 
     /* Updates m_frame->modelling from motion's position, Y rotation, and X rotation (name
      * inferred). Does nothing when m_frame is null. */
-    void UpdateTransform(const UnkBulletMotion_80052390 &motion);
+    void UpdateTransform(const Weapon::Bullet::BulletPosition &motion);
 
   private:
     /* 0x00 */ RpClump *m_clump;

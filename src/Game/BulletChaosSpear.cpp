@@ -29,7 +29,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 static const float s_speed = UnkStartupFloat_800E2570(500.0f).value;
 static const float s_range = UnkStartupFloat_800E2570(400.0f).value;
 
-static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt);
+static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                    float dt);
 
 namespace Weapon {
 namespace Bullet {
@@ -66,7 +67,7 @@ ChaosSpear::~ChaosSpear() {
 }
 
 void ChaosSpear::Update(float dt) {
-    UnkBulletMotion_80052390 motion = AdvanceMotion(m_motion, dt);
+    Weapon::Bullet::BulletPosition motion = AdvanceMotion(m_motion, dt);
 
     m_distance += fn_8040D1B4(&motion.position, &m_motion.position);
 
@@ -97,9 +98,10 @@ void ChaosSpear::Update(float dt) {
  * workaround. Measured: defined at the top of the file, or as a static inline function in a
  * header, it is emitted after Update instead. The namespaces are closed around it because its
  * symbol is at global scope. */
-static UnkBulletMotion_80052390 AdvanceMotion(const UnkBulletMotion_80052390 &motion, float dt) {
-    return UnkBulletMotion_80052390(motion.position + motion.velocity * dt, motion.velocity,
-                                    motion.rotation);
+static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
+                                                    float dt) {
+    return Weapon::Bullet::BulletPosition(motion.position + motion.velocity * dt, motion.velocity,
+                                          motion.rotation);
 }
 
 namespace Weapon {
