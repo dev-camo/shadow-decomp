@@ -4055,6 +4055,14 @@ Game/ElecAccessPanel.cpp:
 	.sbss       start:0x805F1028 end:0x805F1040
 	.sdata2     start:0x805F8578 end:0x805F85A0
 
+Game/HeavyDogCtrlUnit.cpp:
+	.text       start:0x80249C30 end:0x8024E488
+	.rodata     start:0x804F4FE8 end:0x804F5360
+	.data       start:0x80549CE8 end:0x8054A1A0
+	.sdata      start:0x805EB288 end:0x805EB340
+	.sbss       start:0x805F1040 end:0x805F1050
+	.sdata2     start:0x805F85A0 end:0x805F85E0
+
 Game/HeavyDog0410.cpp:
 	.text       start:0x8024E488 end:0x8024F700
 	.ctors      start:0x804AAF44 end:0x804AAF48

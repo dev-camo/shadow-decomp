@@ -1,0 +1,1014 @@
+/* The control units of the Heavy Dog bosses (class names from RTTI). File name inferred from the
+ * classes. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+#include "Game/AngleConversion.h"
+#include "Game/BossCtrlUnit.h"
+#include "Game/CharaColliAttack.h"
+#include "Game/CharaColliBase.h"
+#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharInfo.h"
+#include "Game/EffectElement.h"
+#include "Game/EffectManagerPJS.h"
+#include "Game/HeavyDogCtrlUnit.h"
+#include "Game/HeavyDogVarParam.h"
+#include "Game/EnemyDispCommon.h"
+#include "Game/fn_80015B60.h"
+#include "Game/fn_80015A7C.h"
+#include "Game/fn_80027D5C.h"
+#include "Game/fn_80037A80.h"
+#include "Game/fn_80038E84.h"
+#include "Game/fn_80038198.h"
+#include "Game/fn_8003A840.h"
+#include "Game/fn_80169350.h"
+#include "Game/fn_80169BB0.h"
+#include "Game/fn_80221BA8.h"
+#include "Game/fn_801F8040.h"
+#include "Game/fn_8040_vector_types.h"
+#include "Game/fn_8040CBF8.h"
+#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionCallbackContainer.h"
+#include "Game/Player.h"
+#include "Game/PlayerManage.h"
+#include "Game/SetClumpWorld.h"
+#include "Game/SharedConstants.h"
+#include "Game/UnkBossCharaColliImpl_8017956C.h"
+#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80009548.h"
+#include "Game/UnkManager_80079808.h"
+#include "Game/Target.h"
+#include "Game/UnkParams_80051D10.h"
+#include "Game/UnkPtrList_80028B30.h"
+#include "Game/UnkResult_80051B58.h"
+#include "Game/WeaponItem.h"
+#include "Game/UnkRegistry_8010A458.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkWorld_80021B08.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/WrapAngle.h"
+#include "boost/bind.hpp"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+#include "rw/rpworld.h"
+#include "rw/rwcore.h"
+#include <string>
+
+using Effect::System::EffectElement;
+using Effect::System::EffectLaunchInfo;
+using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+
+#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/UnkSphere_80035CEC.h"
+
+/* Copies the player's position to field_0x194 and field_0x17C, then moves field_0x188 towards
+ * field_0x17C by at most field_0xB4 per unit of time and keeps the result in both. From the boss
+ * to that point it stores the height (field_0x1B4), the horizontal distance (field_0x1B0) and the
+ * direction (field_0x1BC); field_0x1B8 gets the direction of field_0x17C from the origin, or the
+ * player's facing when that point is within 10 units of the origin, and field_0x110 the boss's own
+ * direction from the origin. The lock-on target (field_0x1A0) follows field_0x17C; without one,
+ * the player's lock-on is given the player's current target. */
+HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 0;
+
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::shared_ptr<CharInfo> playerInfo = player.lock();
+    if (playerInfo) {
+        m_heavyDogParam->field_0x188 = playerInfo->m_position;
+    }
+}
+
+HeavyDogCtrlUnit_GetStatus::~HeavyDogCtrlUnit_GetStatus() {}
+
+bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::shared_ptr<CharInfo> playerInfo = player.lock();
+    if (playerInfo) {
+        m_heavyDogParam->field_0x194 = playerInfo->m_position;
+        m_heavyDogParam->field_0x17C = playerInfo->m_position;
+    }
+
+    Fn8040Vector3 offset(m_heavyDogParam->field_0x17C - m_heavyDogParam->field_0x188);
+    if (fn_8040CF50(offset) > m_heavyDogParam->m_params.field_0x40 * arg) {
+        offset = fn_8040CEE8(offset) * m_heavyDogParam->m_params.field_0x40 * arg;
+        m_heavyDogParam->field_0x17C = m_heavyDogParam->field_0x188 + offset;
+    }
+    m_heavyDogParam->field_0x188 = m_heavyDogParam->field_0x17C;
+
+    offset = m_heavyDogParam->field_0x17C - m_heavyDogParam->m_charInfo->m_position;
+    m_heavyDogParam->field_0x1B4 = fn_8000A980(offset.y);
+    offset.y = 0.0f;
+    m_heavyDogParam->field_0x1B0 = fn_8040CF50(offset);
+    m_heavyDogParam->field_0x1BC = fn_80016260(-offset.x, -offset.z);
+    if (fn_8040CF50(m_heavyDogParam->field_0x17C) < 10.0f) {
+        m_heavyDogParam->field_0x1B8 = playerInfo->m_rotation.y;
+    } else {
+        m_heavyDogParam->field_0x1B8 =
+            fn_80016260(-m_heavyDogParam->field_0x17C.x, -m_heavyDogParam->field_0x17C.z);
+    }
+    m_heavyDogParam->field_0x110 = fn_80016260(-m_heavyDogParam->m_charInfo->m_position.x,
+                                               -m_heavyDogParam->m_charInfo->m_position.z);
+
+    if (m_heavyDogParam->field_0x1A0) {
+        fn_800CCE38(m_heavyDogParam->field_0x1A0.get(), m_heavyDogParam->field_0x17C);
+    } else if (playerInfo) {
+        boost::shared_ptr<Player::PlayerBase> playerBase =
+            boost::dynamic_pointer_cast<Player::PlayerBase>(playerInfo);
+        if (playerBase && playerBase->field_0x24C != 0) {
+            m_heavyDogParam->field_0x1A8->fn_80061054(playerBase->field_0x24C->fn_80206574());
+        }
+    }
+    return false;
+}
+
+/* Installs this unit's first and third attack callbacks (fn_80335FFC and fn_80335A80) on the
+ * attack object of the variables' probe of index `probe`. The attack object is not checked for
+ * null. */
+HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 0;
+
+    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    int index;
+    for (it = m_heavyDogParam->field_0x54->m_probes.Begin(), index = 0;
+         it != m_heavyDogParam->field_0x54->m_probes.End(); it++, index++) {
+        if (index == probe) {
+            boost::weak_ptr<CharaColliAttack> attackWeak =
+                fn_800C42D0(WorldSingleton::Instance(), *it);
+            boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
+            attack->field_0x10 = fn_80335FFC();
+            attack->field_0x1C = fn_80335A80();
+        }
+    }
+}
+
+void HeavyDogCtrlUnit_AttackCallbackBody::fn_80233574(AttackCallbackParam &param) {
+    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
+    param.field_0x34 = param.field_0x18 - owner->m_position;
+    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+}
+
+void HeavyDogCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &param) {
+    if (m_heavyDogParam->field_0x19) {
+        param.field_0x54 = 5;
+        return;
+    }
+    param.field_0x54 = 1;
+}
+
+void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_80233574(AttackCallbackParam &param) {
+    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
+    param.field_0x34 = param.field_0x18 - owner->m_position;
+    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+}
+
+/* Hit callback of the canopy. The boss's health (field_0x24) loses the hit's strength. While
+ * more than one launcher is left, the selected launcher's health (field_0xE8) loses it too; when
+ * that runs out, a launcher is destroyed (the next intact one when the last launcher is
+ * selected, otherwise the selected one, whose selection then moves on) and field_0xE8 gets
+ * field_0xBC back. The state then becomes 7 when the boss's health fell from above half to half
+ * or less of field_0x8 with this hit, or else 8 when the health is used up. */
+void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_8023357C(AttackCallbackParam &param) {
+    if (m_heavyDogParam->field_0x19) {
+        param.field_0x54 = 5;
+        return;
+    }
+    param.field_0x54 = 1;
+    m_heavyDogParam->field_0x117 = 1;
+    m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
+    fn_8016F0CC(&fn_80079808()->field_0x70C, 1,
+                (float)m_heavyDogParam->m_params.field_0x28 * param.field_0x50);
+
+    float before = m_heavyDogParam->field_0x24;
+    m_heavyDogParam->field_0x24 -= param.field_0x50;
+    if (m_heavyDogParam->field_0x24 < 0.0f) {
+        m_heavyDogParam->field_0x24 = 0.0f;
+    }
+    float after = m_heavyDogParam->field_0x24;
+
+    if (m_heavyDogParam->field_0x140 > 1) {
+        m_heavyDogParam->field_0xE8 -= param.field_0x50;
+        if (m_heavyDogParam->field_0xE8 < 0.0f) {
+            if (m_heavyDogParam->field_0x138 == m_heavyDogParam->field_0x13C - 1) {
+                int next = m_heavyDogParam->field_0x138;
+                do {
+                    next++;
+                    if (next == m_heavyDogParam->field_0x13C) {
+                        next = 0;
+                    }
+                } while (!m_heavyDogParam->field_0x144[next].field_0x0 ||
+                         m_heavyDogParam->field_0x144[next].field_0x1);
+                m_heavyDogParam->field_0x144[next].field_0x1 = 1;
+            } else {
+                m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x1 = 1;
+                do {
+                    if (++m_heavyDogParam->field_0x138 == m_heavyDogParam->field_0x13C) {
+                        m_heavyDogParam->field_0x138 = 0;
+                    }
+                } while (!m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x0 ||
+                         m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x1);
+            }
+            m_heavyDogParam->field_0xE8 += m_heavyDogParam->m_params.field_0x48;
+            m_heavyDogParam->field_0x140--;
+        }
+    }
+    if (before / m_heavyDogParam->field_0x8 > 0.5f && after / m_heavyDogParam->field_0x8 <= 0.5f) {
+        m_heavyDogParam->field_0x14 = 7;
+    } else if (m_heavyDogParam->field_0x24 <= 0.0f) {
+        m_heavyDogParam->field_0x14 = 8;
+    }
+}
+
+HeavyDogCtrlUnit_Rotate::HeavyDogCtrlUnit_Rotate(HeavyDogVarParam *param)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 2;
+}
+
+/* Turns the boss towards the selected launcher's heading subtracted from field_0x1BC, or,
+ * while the player is moving (field_0x11C faster than 0.0001, with field_0x116 set, field_0x114
+ * clear and field_0x108 above field_0x84), towards the player's direction of movement. The turn
+ * speed is field_0x90 degrees per unit of time, kept in field_0x134 with the turn's sign; no
+ * turn happens while field_0x115 is set. field_0x10C keeps the remaining turn. */
+HeavyDogCtrlUnit_Rotate::~HeavyDogCtrlUnit_Rotate() {}
+
+bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
+    float heading = m_heavyDogParam->field_0x1BC -
+                    m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x4;
+    if (!m_heavyDogParam->field_0x114 && m_heavyDogParam->field_0x116 &&
+        fn_8040CF50(m_heavyDogParam->field_0x11C) > 0.0001 &&
+        m_heavyDogParam->field_0x108 > m_heavyDogParam->m_params.field_0x10) {
+        heading = fn_80016260(-m_heavyDogParam->field_0x11C.x, -m_heavyDogParam->field_0x11C.z);
+    } else {
+        while (fn_8000A980(heading) > lbl_805FAD38) {
+            heading += heading > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        }
+    }
+
+    if (!m_heavyDogParam->field_0x115) {
+        float turn = heading - m_heavyDogParam->m_charInfo->m_rotation.y;
+        while (fn_8000A980(turn) > lbl_805FAD38) {
+            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        }
+        m_heavyDogParam->field_0x134 = DegreesToRadians(m_heavyDogParam->m_params.field_0x1C);
+        if (fn_8000A980(turn) < m_heavyDogParam->field_0x134 * arg) {
+            m_heavyDogParam->m_charInfo->m_rotation.y += turn;
+            m_heavyDogParam->field_0x134 = 0.0f;
+        } else {
+            if (turn < 0.0f) {
+                m_heavyDogParam->field_0x134 = -m_heavyDogParam->field_0x134;
+            }
+            m_heavyDogParam->m_charInfo->m_rotation.y += m_heavyDogParam->field_0x134 * arg;
+        }
+    } else {
+        m_heavyDogParam->field_0x134 = 0.0f;
+    }
+
+    m_heavyDogParam->field_0x10C = heading - m_heavyDogParam->m_charInfo->m_rotation.y;
+    while (fn_8000A980(m_heavyDogParam->field_0x10C) > lbl_805FAD38) {
+        m_heavyDogParam->field_0x10C +=
+            m_heavyDogParam->field_0x10C > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+    }
+    return false;
+}
+
+/* Takes the next launcher entry of the variables (m_index is -1 when all lbl_805F7558 (7) are taken
+ * or a part could not be created). Every launcher except the last registers its node's motion
+ * callback after creating a 10-unit sphere probe on node `node` and a lock-on target; the last
+ * one only registers the callback. */
+HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 2;
+    if (m_heavyDogParam->field_0x13C >= lbl_805F7558) {
+        m_index = -1;
+        return;
+    }
+    m_index = m_heavyDogParam->field_0x13C++;
+    m_heavyDogParam->field_0x140++;
+    m_node = node;
+    m_aimAngle = 0.0f;
+    m_loaded = 0;
+    m_aimed = 0;
+    m_aiming = 0;
+    m_heavyDogParam->field_0x144[m_index].field_0x0 = 1;
+    m_heavyDogParam->field_0x144[m_index].field_0x1 = 0;
+    m_heavyDogParam->field_0x144[m_index].field_0x2 = 0;
+    m_heavyDogParam->field_0x144[m_index].field_0x4 = 0.0f;
+
+    if (m_heavyDogParam->m_charInfo && m_heavyDogParam->field_0x3C != 0) {
+        if (m_heavyDogParam->field_0x13C != lbl_805F7558) {
+            UnkWorld_80021B08 *world = WorldSingleton::Instance();
+            UnkSphere_80035CEC sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+            /* One range and the terminating entry. */
+            UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
+            m_probe = fn_800C7F7C(world, boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
+                                  ranges, m_heavyDogParam->field_0x3C, 4, 0);
+            if (m_probe) {
+                m_probe->SetField0x2C(1);
+                boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+                boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
+                if (attack) {
+                    attack->field_0x54 = 0;
+                    attack->field_0x3C = 1;
+                    attack->field_0x55 = 1;
+                    attack->field_0x1C = fn_80335A80();
+                }
+            } else {
+                m_index = -1;
+            }
+            m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo), 0x2C00);
+            if (!m_target) {
+                m_index = -1;
+            }
+        }
+        m_callback = fn_8033637C();
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_callback);
+    }
+    m_reloadTime = 0.0f;
+}
+
+HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
+    m_probe.reset();
+    m_target.reset();
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (effect) {
+        effect->RequestStop();
+        effect.reset();
+    }
+}
+
+/* Returns true for a launcher without an entry. A launcher that has left its entry drops its
+ * probe and target. A destroyed launcher clears its entry's presence, throws debris from its
+ * node away from node 4010 (fn_80221BA8) and starts explosion effect 0xB there. Otherwise it
+ * reloads for the variables' field_0xC0 and, once loaded and asked to fire (m_aimed),
+ * fires a rocket (shot kind 0x13) backwards from node m_node + 1 and hands the selection to the
+ * next intact launcher. A launcher that is not firing starts aiming (m_aiming) when its entry's
+ * field_0x2 is set and the turn speed (field_0x134) is below 0.0001; field_0x2 is cleared on
+ * every update that gets this far. Its target is lockable only while the variables' field_0x18
+ * is clear. */
+bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
+    if (m_index < 0) {
+        return true;
+    }
+    if (!m_heavyDogParam->field_0x144[m_index].field_0x0) {
+        if (m_probe) {
+            m_probe.reset();
+        }
+        if (m_target) {
+            m_target.reset();
+        }
+        return false;
+    }
+    m_frameTime = arg;
+
+    if (m_heavyDogParam->field_0x144[m_index].field_0x1) {
+        m_heavyDogParam->field_0x144[m_index].field_0x0 = 0;
+        Fn8040Matrix34 matrix;
+        fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, m_node)->matrix);
+        Fn8040Vector3 position(fn_8040FB08(&matrix));
+        UnkRotation3 rotation = fn_80410204(fn_8040C55C(&matrix), 0);
+        fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, 4010)->matrix);
+        Fn8040Vector3 away(position - fn_8040FB08(&matrix));
+        away = fn_8040CEE8(away) * 20.0f;
+        fn_80221BA8(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
+        Fn8040Vector3 effectVector(lbl_805E07A0);
+        fn_801A1F54(&position, &effectVector, 0x72);
+        m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xB);
+        boost::shared_ptr<EffectElement> effect = m_effect.lock();
+        if (effect) {
+            fn_80425E4C(effect.get(), position);
+            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        }
+        return false;
+    }
+
+    m_reloadTime += arg;
+    if (m_reloadTime > m_heavyDogParam->m_params.field_0x4C) {
+        m_reloadTime = m_heavyDogParam->m_params.field_0x4C;
+        m_loaded = 1;
+    }
+    if (m_aimed && m_loaded) {
+        MotionTransform *barrel = fn_80415E70(m_heavyDogParam->field_0x3C, m_node + 1);
+        Fn8040Matrix34 matrix;
+        fn_80016370(&matrix, &barrel->matrix);
+        fn_8040B884(&matrix, lbl_805FAD38);
+        Fn8040Vector3 offset(0.0f, 0.0f, 0.0f);
+        offset = fn_8040B67C(matrix, offset);
+        UnkParams_80051D10 shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
+                                m_heavyDogParam->field_0x1A8, 1, &matrix, &offset);
+        fn_80051C34(0x13, shot);
+        fn_8040B884(&matrix, lbl_805FAD38);
+        fn_8005B84C(0x13, matrix);
+        m_loaded = 0;
+        m_aimed = 0;
+        m_aiming = 0;
+        m_reloadTime = 0.0f;
+        do {
+            if (++m_heavyDogParam->field_0x138 == m_heavyDogParam->field_0x13C) {
+                m_heavyDogParam->field_0x138 = 0;
+            }
+        } while (!m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x0 ||
+                 m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x1);
+    } else if (m_heavyDogParam->field_0x144[m_index].field_0x2 && !m_aiming &&
+               fn_8000A980(m_heavyDogParam->field_0x134) < 0.0001) {
+        m_aiming = 1;
+    }
+    m_heavyDogParam->field_0x144[m_index].field_0x2 = 0;
+
+    if (m_target) {
+        if (m_heavyDogParam->field_0x18 != 0 && m_target->TestFlags(1)) {
+            m_target->ClearFlags(1);
+        } else if (m_heavyDogParam->field_0x18 == 0 && !m_target->TestFlags(1)) {
+            m_target->SetFlags(1);
+        }
+    }
+    return false;
+}
+
+/* Hit callback of the launcher's probe. The variables' field_0x24 (the boss's health) and the
+ * launcher's own health (field_0xE8) both lose the hit's strength. A launcher whose health runs
+ * out is destroyed (field_0x1 of its entry) and field_0xE8 gets m_params.field_0x48 back; when it
+ * was the selected launcher, the selection moves on to the next launcher that is still present
+ * and not destroyed. Once the boss's health has fallen from above half to half or less of
+ * field_0x8, its state becomes 7. */
+void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
+    if (m_heavyDogParam->field_0x19) {
+        param.field_0x54 = 5;
+        return;
+    }
+    param.field_0x54 = 1;
+    m_heavyDogParam->field_0x117 = 1;
+    fn_8016F0CC(&fn_80079808()->field_0x70C, 1,
+                (float)m_heavyDogParam->m_params.field_0x2C * param.field_0x50);
+    m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
+
+    float before = m_heavyDogParam->field_0x24;
+    m_heavyDogParam->field_0x24 -= param.field_0x50;
+    if (m_heavyDogParam->field_0x24 < 0.0f) {
+        m_heavyDogParam->field_0x24 = 0.0f;
+    }
+    float after = m_heavyDogParam->field_0x24;
+
+    m_heavyDogParam->field_0xE8 -= param.field_0x50;
+    if (m_heavyDogParam->field_0xE8 < 0.0f) {
+        m_heavyDogParam->field_0x144[m_index].field_0x1 = 1;
+        if (m_heavyDogParam->field_0x138 == m_index) {
+            do {
+                if (++m_heavyDogParam->field_0x138 == m_heavyDogParam->field_0x13C) {
+                    m_heavyDogParam->field_0x138 = 0;
+                }
+            } while (!m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x0 ||
+                     m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x1);
+        }
+        m_heavyDogParam->field_0xE8 += m_heavyDogParam->m_params.field_0x48;
+        m_heavyDogParam->field_0x140--;
+    }
+
+    if (before / m_heavyDogParam->field_0x8 > 0.5f && after / m_heavyDogParam->field_0x8 <= 0.5f) {
+        m_heavyDogParam->field_0x14 = 7;
+    }
+}
+
+/* Motion callback of node m_node. A launcher without an entry keeps its explosion effect, if
+ * any, on the node and scales the node to nothing. Every launcher but the last raises its barrel while it
+ * is the selected launcher and aiming (m_aiming), at field_0xC8 degrees per unit of time up to
+ * the player's elevation plus field_0xC4 degrees, at most 45 degrees, and is aimed (m_aimed)
+ * once it gets there; otherwise it lowers the barrel back to 0. The last launcher is aimed as
+ * soon as it aims. The target follows the node, and the entry's field_0x4 gets the node's
+ * heading in the frame of node 4010, wrapped into [-pi, pi]. */
+void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
+    Fn8040Matrix34 matrix;
+    fn_80016370(&matrix, param.matrix);
+    Fn8040Vector3 position(fn_8040FB08(&matrix));
+
+    if (!m_heavyDogParam->field_0x144[m_index].field_0x0) {
+        boost::shared_ptr<EffectElement> effect = m_effect.lock();
+        if (effect) {
+            fn_80425E4C(effect.get(), position);
+        }
+        fn_8040B720(&matrix, 0.0f, 0.0f, 0.0f);
+        fn_800163F4(param.matrix, &matrix);
+        return;
+    }
+
+    if (m_index != m_heavyDogParam->field_0x13C - 1) {
+        if (m_index == m_heavyDogParam->field_0x138 && m_aiming) {
+            Fn8040Vector3 offset(m_heavyDogParam->field_0x17C - position);
+            float height = offset.y;
+            offset.y = 0.0f;
+            float limit = fn_80016260(fn_8040CF50(offset), height);
+            limit += DegreesToRadians(m_heavyDogParam->m_params.field_0x50);
+            if (limit > 45.0f * (lbl_805FAD38 / 180.0f)) {
+                limit = 45.0f * (lbl_805FAD38 / 180.0f);
+            }
+            m_aimAngle +=
+                m_frameTime * (m_heavyDogParam->m_params.field_0x54 * (lbl_805FAD38 / 180.0f));
+            if (m_aimAngle > limit) {
+                m_aimAngle = limit;
+                m_aimed = 1;
+            }
+        } else {
+            m_aimAngle -=
+                m_frameTime * (m_heavyDogParam->m_params.field_0x54 * (lbl_805FAD38 / 180.0f));
+            if (m_aimAngle < 0.0f) {
+                m_aimAngle = 0.0f;
+            }
+        }
+        fn_8040B884(&matrix, m_aimAngle);
+        fn_800163F4(param.matrix, &matrix);
+    } else if (m_aiming) {
+        m_aimed = 1;
+    }
+
+    if (m_target) {
+        fn_800CCE38(m_target.get(), position);
+    }
+
+    MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    if (body != 0) {
+        fn_80016370(&matrix, &body->matrix);
+        position = fn_8040B67C(fn_8040BEF8(&matrix), position);
+        m_heavyDogParam->field_0x144[m_index].field_0x4 = fn_80016260(-position.x, -position.z);
+        while (fn_8000A980(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
+            m_heavyDogParam->field_0x144[m_index].field_0x4 +=
+                m_heavyDogParam->field_0x144[m_index].field_0x4 > 0.0f ? -2.0f * lbl_805FAD38
+                                                                       : 2.0f * lbl_805FAD38;
+        }
+    }
+}
+
+HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int node)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 2;
+    m_node = node;
+    m_flag = 0;
+    m_angle = 0.0f;
+    m_angularSpeed = 0.0f;
+    if (m_heavyDogParam->field_0x3C != 0) {
+        m_positionCallback = boost::function1<void, _stMtnCallbackParam &>(
+            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B33C, this, _1));
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_positionCallback);
+        m_tiltCallback = boost::function1<void, _stMtnCallbackParam &>(
+            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B128, this, _1));
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 1, fn_80335844, &m_tiltCallback);
+        m_exhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
+            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AFD4, this, _1));
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 10, fn_80335844, &m_exhaustCallback);
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 11, fn_80335844, &m_exhaustCallback);
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 12, fn_80335844, &m_exhaustCallback);
+        m_backExhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
+            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AE34, this, _1));
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 20, fn_80335844, &m_backExhaustCallback);
+        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 21, fn_80335844, &m_backExhaustCallback);
+    }
+}
+
+HeavyDogCtrlUnit_Engine::~HeavyDogCtrlUnit_Engine() {
+    boost::shared_ptr<EffectElement> effect;
+    for (int i = 0; i < 5; i++) {
+        effect = m_effects[i].lock();
+        if (effect) {
+            effect->RequestStop();
+            effect.reset();
+        }
+    }
+}
+
+bool HeavyDogCtrlUnit_Engine::Update(float arg) {
+    m_frameTime = arg;
+    return false;
+}
+
+/* Motion callback of node m_node: while the variables' field_0x1A is set, keeps the node's
+ * translation in m_position and resets the node's matrix to a pure translation there. */
+void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
+    if (m_heavyDogParam->field_0x1A) {
+        Fn8040Matrix34 matrix;
+        fn_80016370(&matrix, param.matrix);
+        m_position = fn_8040FB08(&matrix);
+        fn_8040C148(&matrix, &lbl_805E0720);
+        fn_8040B59C(&matrix, m_position);
+        fn_800163F4(param.matrix, &matrix);
+    }
+}
+
+/* Motion callback of node m_node + 1: tilts the node about its x axis by m_angle, within 20
+ * degrees either way. The tilt accelerates by 20 degrees per unit of time squared towards the
+ * player's vertical speed (the variables' field_0x128) beyond field_0x8C, and by 40 forwards
+ * while the player moves slower than field_0x8C or away from the node, backwards (with m_flag
+ * set, which lets the exhaust callbacks show their effects) while it moves towards it. */
+void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
+    Fn8040Matrix34 matrix;
+    fn_80016370(&matrix, param.matrix);
+    Fn8040Vector3 nodePosition(fn_8040FB08(&matrix));
+    Fn8040Vector3 offset(nodePosition - m_position);
+    Fn8040Vector3 velocity(m_heavyDogParam->field_0x128);
+
+    float acceleration = 0.0f;
+    if (velocity.y > m_heavyDogParam->m_params.field_0x18) {
+        acceleration += DegreesToRadians(20.0f);
+    }
+    if (velocity.y < -m_heavyDogParam->m_params.field_0x18) {
+        acceleration -= DegreesToRadians(20.0f);
+    }
+    velocity.y = 0.0f;
+    if (fn_8040CF50(velocity) < m_heavyDogParam->m_params.field_0x18) {
+        m_flag = 0;
+        acceleration += DegreesToRadians(40.0f);
+    } else if (fn_8040CF90(velocity, offset) < 0.0f) {
+        m_flag = 1;
+        acceleration -= DegreesToRadians(40.0f);
+    } else {
+        m_flag = 0;
+        acceleration += DegreesToRadians(40.0f);
+    }
+
+    m_angularSpeed += acceleration * m_frameTime;
+    m_angle += m_angularSpeed * m_frameTime;
+    if (m_angle < DegreesToRadians(-20.0f)) {
+        m_angle = DegreesToRadians(-20.0f);
+        m_angularSpeed = 0.0f;
+    }
+    if (m_angle > DegreesToRadians(20.0f)) {
+        m_angle = DegreesToRadians(20.0f);
+        m_angularSpeed = 0.0f;
+    }
+    fn_8040B884(&matrix, m_angle);
+    fn_800163F4(param.matrix, &matrix);
+}
+
+/* Motion callback of nodes m_node + 10 to + 12: keeps effect 0xE of the variables' launch info
+ * (m_effects[0] to [2]) on the node, creating it when needed. */
+void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
+    Fn8040Matrix34 matrix;
+    fn_80016370(&matrix, param.matrix);
+    boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10];
+    boost::shared_ptr<EffectElement> effect = slot.lock();
+    if (effect) {
+        fn_80425E68(effect.get(), matrix);
+    } else {
+        slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xE);
+        boost::shared_ptr<EffectElement> created = slot.lock();
+        if (created) {
+            fn_80425E68(created.get(), matrix);
+            created->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        }
+    }
+}
+
+/* Motion callback of nodes m_node + 20 and + 21: keeps effect 0xE of the variables' launch info
+ * (m_effects[3] and [4]) on the node while m_flag is set, creating it when needed, and stops it
+ * once m_flag is clear. */
+void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
+    Fn8040Matrix34 matrix;
+    fn_80016370(&matrix, param.matrix);
+    boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10 + 3];
+    boost::shared_ptr<EffectElement> effect = slot.lock();
+    if (effect) {
+        if (m_flag) {
+            fn_80425E68(effect.get(), matrix);
+        } else {
+            effect->RequestStop();
+            effect.reset();
+        }
+    } else if (m_flag) {
+        slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xE);
+        boost::shared_ptr<EffectElement> created = slot.lock();
+        if (created) {
+            fn_80425E68(created.get(), matrix);
+            created->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        }
+    }
+}
+
+/* Both branches create effect 0x12 of the variables' launch info, as in the original. */
+HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param,
+                                                   const Fn8040Vector3 *position, bool arg)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    m_flag = arg;
+    m_time = 0.0f;
+    m_state = 0;
+    m_radius = 0.0f;
+    m_position = *position;
+    if (arg) {
+        m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0x12);
+    } else {
+        m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0x12);
+    }
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (effect) {
+        fn_80425E4C(effect.get(), *position);
+        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+    }
+    m_vibration = fn_8034DD9C(8, &m_position, -2);
+}
+
+HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (effect) {
+        effect->RequestStop();
+        effect.reset();
+    }
+    if (m_probe) {
+        m_probe.reset();
+    }
+    fn_8034DB60(m_vibration);
+}
+
+/* Grows the barrier to the radius in the variables' m_params.field_0x5C over its first half
+ * second, then ends it (returning true) after m_params.field_0x64. Every update it plays its
+ * sound and replaces the probe: a 10-unit attack probe at the player (field_0x194) while the
+ * player is within the radius and less than half of m_params.field_0x60 above or below the
+ * barrier. */
+bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
+    m_time += arg;
+    m_radius = m_heavyDogParam->m_params.field_0x5C;
+    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D36, &m_position, this, 3, 0, 3);
+    switch (m_state) {
+    case 0:
+        if (m_time < 0.5f) {
+            m_radius *= m_time / 0.5f;
+        } else {
+            m_state = 1;
+        }
+        break;
+    case 1:
+        if (m_time > m_heavyDogParam->m_params.field_0x64) {
+            return true;
+        }
+        break;
+    }
+
+    if (m_probe) {
+        m_probe.reset();
+    }
+    Fn8040Vector3 offset(m_heavyDogParam->field_0x194 - m_position);
+    float height = fn_8000A980(offset.y);
+    offset.y = 0.0f;
+    if (fn_8040CF50(offset) < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
+        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        m_probe = fn_800C7EA8(world, m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0,
+                              boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+        if (m_probe) {
+            m_probe->SetField0x2C(1);
+            boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+            boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
+            if (attack) {
+                attack->field_0x34 = 1.0f;
+                attack->field_0x38 = 4;
+                attack->field_0x40 = 0x40;
+                attack->field_0x54 = 1;
+                attack->field_0x10 = fn_80335FFC();
+            }
+        }
+    }
+    return false;
+}
+
+void HeavyDogCtrlUnit_Barrier::fn_80233574(AttackCallbackParam &param) {
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
+    param.field_0x34 = param.field_0x18 - m_position;
+    /* Locked without a test, as in the original: the attack calls this while it exists. */
+    param.field_0x50 = attackWeak.lock()->field_0x34;
+}
+
+HeavyDogCtrlUnit_CheckLauncherNum::HeavyDogCtrlUnit_CheckLauncherNum(HeavyDogVarParam *param,
+                                                                     int soundId)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 2;
+    m_soundId = soundId;
+    m_count = m_heavyDogParam->field_0x140;
+}
+
+HeavyDogCtrlUnit_CheckLauncherNum::~HeavyDogCtrlUnit_CheckLauncherNum() {}
+
+/* Plays sound m_soundId when the variables' launcher count (field_0x140) dropped since the last
+ * update, and keeps the count. */
+bool HeavyDogCtrlUnit_CheckLauncherNum::Update(float arg) {
+    if (m_count > m_heavyDogParam->field_0x140) {
+        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), m_soundId, 0, -1);
+    }
+    m_count = m_heavyDogParam->field_0x140;
+    return false;
+}
+
+void HeavyDogCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
+    switch (id) {
+    case 0x5001:
+        break;
+    case 0x5000:
+        m_heavyDogParam->field_0x1D4 = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+        break;
+    }
+}
+
+HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param, int resourceIndex)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 3;
+    //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
+    //! the unset m_clump here and Update tests both.
+#ifndef SHADOW_MATCHING
+    m_clump = 0;
+    m_frame = 0;
+#endif
+
+    RpClump *source = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(0x16, resourceIndex));
+    if (source != 0) {
+        m_clump = fn_80457090(source);
+    }
+    if (m_clump != 0) {
+        int index = fn_80169350(fn_80169364(m_clump));
+        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        SetClumpWorld(world, m_clump);
+        m_frame = static_cast<RwFrame *>(m_clump->object.parent);
+        fn_800389F8(m_clump, 8);
+    }
+}
+
+HeavyDogCtrlUnit_DispCanopy::~HeavyDogCtrlUnit_DispCanopy() {
+    if (m_clump != 0) {
+        RpWorld *world = fn_8046256C(m_clump);
+        if (world != 0) {
+            fn_804623EC(world, m_clump);
+        }
+        fn_80457468(m_clump);
+        m_clump = 0;
+        m_frame = 0;
+    }
+}
+
+/* Places the canopy at model node 4010, offset by the variables' field_0x48. */
+bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
+    if (m_heavyDogParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+        return false;
+    }
+    MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    RwMatrix *modelling = &m_frame->modelling;
+    fn_80016390(modelling, &body->matrix);
+    modelling->pos.x += m_heavyDogParam->field_0x48.x;
+    modelling->pos.y += m_heavyDogParam->field_0x48.y;
+    modelling->pos.z += m_heavyDogParam->field_0x48.z;
+    fn_8048722C(m_frame);
+    return false;
+}
+
+HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param, int resourceIndex)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 3;
+    //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
+    //! the unset m_clump here and Update tests both.
+#ifndef SHADOW_MATCHING
+    m_clump = 0;
+    m_frame = 0;
+#endif
+
+    RpClump *source = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(0x16, resourceIndex));
+    if (source != 0) {
+        m_clump = fn_80457090(source);
+    }
+    if (m_clump != 0) {
+        int index = fn_80169350(fn_80169364(m_clump));
+        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        SetClumpWorld(world, m_clump);
+        m_frame = static_cast<RwFrame *>(m_clump->object.parent);
+        fn_800389F8(m_clump, 8);
+    }
+    m_level = 0;
+}
+
+HeavyDogCtrlUnit_DispEnergy::~HeavyDogCtrlUnit_DispEnergy() {
+    if (m_clump != 0) {
+        RpWorld *world = fn_8046256C(m_clump);
+        if (world != 0) {
+            fn_804623EC(world, m_clump);
+        }
+        fn_80457468(m_clump);
+        m_clump = 0;
+        m_frame = 0;
+    }
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (effect) {
+        effect->RequestStop();
+        effect.reset();
+    }
+}
+
+/* Charges the energy (the variables' field_0x1C0) up to field_0x1C4 and tints the clump from
+ * green through yellow to red as it fills: level 1 below half, 2 above half, 3 when full, with 0
+ * for negative energy and 4 for energy above the maximum (both left unchanged). The frame follows
+ * node 4010, offset by field_0x48, and each level change replaces the energy effect (0 to 3:
+ * effects 1, 0, 2 and 0x18) at the node's own position. */
+bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
+    if (m_heavyDogParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+        return false;
+    }
+
+    int level = 0;
+    if (m_heavyDogParam->field_0x1C0 < 0.0f) {
+        level = 0;
+    } else if (m_heavyDogParam->field_0x1C0 > m_heavyDogParam->field_0x1C4) {
+        level = 4;
+    } else {
+        m_heavyDogParam->field_0x1C0 += arg;
+        if (m_heavyDogParam->field_0x1C0 > m_heavyDogParam->field_0x1C4) {
+            m_heavyDogParam->field_0x1C0 = m_heavyDogParam->field_0x1C4;
+            level = 3;
+        }
+        RwRGBAReal color = {1.0f, 1.0f, 0.0f, 1.0f};
+        if (m_heavyDogParam->field_0x1C0 > 0.5f * m_heavyDogParam->field_0x1C4) {
+            color.red = 2.0f * (m_heavyDogParam->field_0x1C4 - m_heavyDogParam->field_0x1C0) /
+                        m_heavyDogParam->field_0x1C4;
+            if (level == 0) {
+                level = 2;
+            }
+        }
+        if (m_heavyDogParam->field_0x1C0 < 0.5f * m_heavyDogParam->field_0x1C4) {
+            color.green = 2.0f * m_heavyDogParam->field_0x1C0 / m_heavyDogParam->field_0x1C4;
+            if (level == 0) {
+                level = 1;
+            }
+        }
+        fn_80039114(m_clump, &color);
+    }
+
+    MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    RwMatrix *modelling = &m_frame->modelling;
+    fn_80016390(modelling, &body->matrix);
+    Fn8040Vector3 position(modelling->pos.x, modelling->pos.y, modelling->pos.z);
+    modelling->pos.x += m_heavyDogParam->field_0x48.x;
+    modelling->pos.y += m_heavyDogParam->field_0x48.y;
+    modelling->pos.z += m_heavyDogParam->field_0x48.z;
+    fn_8048722C(m_frame);
+
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (m_level != level) {
+        if (effect) {
+            effect->RequestStop();
+        }
+        switch (level) {
+        case 1:
+            m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 1);
+            break;
+        case 2:
+            m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0);
+            break;
+        case 3:
+            m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 2);
+            break;
+        case 4:
+            m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0x18);
+            break;
+        }
+        effect = m_effect.lock();
+        if (effect) {
+            fn_80425E4C(effect.get(), position);
+            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        }
+        m_level = level;
+    } else if (effect) {
+        fn_80425E4C(effect.get(), position);
+    }
+    return false;
+}
+
+/* The native constructor copy reads m_heavyDogParam (offset 0x8) on its virtual-base construction
+ * branch before storing param there, as BlackBullCtrlUnit's does: the concrete units construct the
+ * virtual base BossCtrlUnit(param) themselves and call this constructor only as a base
+ * subobject. */
+HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam *param)
+    : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
+    field_0x4 = 3;
+    m_position = lbl_805E07A0;
+    m_rotation = lbl_805E07A0;
+    m_effect = fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &lbl_8057D6A0.field_0xC.field_0x18);
+}
+
+HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (effect) {
+        effect->RequestStop();
+        effect.reset();
+    }
+}
+
+/* Keeps the effect at the translation of model node 4010. */
+bool HeavyDogCtrlUnit_DestroyEffect::Update(float arg) {
+    MotionTransform *transform = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    m_position.x = transform->matrix.values[0][3];
+    m_position.y = transform->matrix.values[1][3];
+    m_position.z = transform->matrix.values[2][3];
+    return false;
+}

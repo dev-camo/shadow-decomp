@@ -5,25 +5,46 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/MotionCallbackContainer.h"
+#include "Game/UnkMotionCallback_802414D4.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The control units of the Heavy Dog bosses (class names and bases from RTTI; see BossCtrlUnit.h).
- * They are defined at 0x802498AC-0x8024E104 apart from the constructors marked inline, whose
- * copies the linker keeps from the HEAVY_DOG_0410 unit. Only the classes that the HEAVY_DOG_0410
- * and HEAVY_DOG_0510 boss tasks and mode units create, and their bases, are declared. Each
- * declares its destructor and, where its vtable shows an override, Update;
- * HeavyDogCtrlUnit_AttackCallbackCanopy and HeavyDogCtrlUnit_AttackCallbackBody also declare their
- * overrides of container slots 0 and 2, and HeavyDogCtrlUnit_Barrier its override of slot 0.
- * Other overrides and further virtual functions are not declared yet. The parameter types are
- * inferred from the callers, which pass their HeavyDog0410VarParam or HeavyDog0510VarParam, and
- * the parameter names (index, arg, resourceIndex, position) are inferred. Regions marked unknown
- * are set up by the out-of-line constructors and not mapped yet. */
+class Target;
+struct RpClump;
+struct RwFrame;
+
+namespace SonicteamUSA {
+namespace System {
+namespace CharaColli {
+class CharaColliBase;
+}
+} // namespace System
+} // namespace SonicteamUSA
+
+namespace Vibration {
+class RequestHandle;
+}
+
+namespace Effect {
+namespace System {
+class EffectElement;
+}
+} // namespace Effect
+
+/* The control units of the Heavy Dog bosses (class names and bases from RTTI; see BossCtrlUnit.h),
+ * defined in HeavyDogCtrlUnit.cpp (0x802498AC-0x8024E104, USA (GUPE8P)). The constructors and
+ * destructors marked inline have their kept copies there too, among the file's inline copies.
+ * The method names are the vtable slots' (fn_ placeholders) or inferred from behaviour, and the
+ * parameter names are inferred. The HEAVY_DOG_0410 and HEAVY_DOG_0510 units create these units
+ * with their own HeavyDog0410VarParam or HeavyDog0510VarParam. */
 
 class HeavyDogCtrlUnit : public virtual BossCtrlUnit {
   public:
-    HeavyDogCtrlUnit(HeavyDogVarParam *param);
-    virtual ~HeavyDogCtrlUnit();
+    HeavyDogCtrlUnit(HeavyDogVarParam *param)
+        : BossCtrlUnit(m_heavyDogParam), m_heavyDogParam(param) {}
+    virtual ~HeavyDogCtrlUnit() {}
 
     /* 0x08 */ HeavyDogVarParam *m_heavyDogParam;
 };
@@ -31,9 +52,11 @@ CHECK_SIZEOF(HeavyDogCtrlUnit, 0x1C);
 
 class HeavyDogCtrlUnit_AttackCallback : public HeavyDogCtrlUnit, public AttackCallbackContainer {
   public:
-    HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int index);
-    virtual ~HeavyDogCtrlUnit_AttackCallback();
-    virtual bool Update(float arg);
+    HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe);
+    virtual ~HeavyDogCtrlUnit_AttackCallback() {}
+    virtual bool Update(float arg) {
+        return false;
+    }
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_AttackCallback, 0x20);
 
@@ -41,31 +64,23 @@ class HeavyDogCtrlUnit_AttackCallbackCanopy : public HeavyDogCtrlUnit_AttackCall
   public:
     HeavyDogCtrlUnit_AttackCallbackCanopy(HeavyDogVarParam *param, int index)
         : BossCtrlUnit(param), HeavyDogCtrlUnit_AttackCallback(param, index) {}
-    virtual ~HeavyDogCtrlUnit_AttackCallbackCanopy();
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_AttackCallbackCanopy, 0x20);
 
-/* The destructors of the two attack callback units are defined inline after their classes: these
- * empty bodies compile to the kept destructors (0x8024DCAC Canopy, 0x8024DD44 Body), whose place
- * among the inline copies at the end of 0x802498AC-0x8024E104 is consistent with that. Neither
- * class then has a key function, so each unit that constructs one emits its vtable as a weak copy;
- * the HEAVY_DOG_0410 unit builds BossCtrlUnit's and HeavyDogCtrlUnit's type infos for these
- * vtables before HeavyDog0410CtrlUnit's, which places their class names first in its .rodata. */
-inline HeavyDogCtrlUnit_AttackCallbackCanopy::~HeavyDogCtrlUnit_AttackCallbackCanopy() {}
+/* The attack callback units' destructors and AttackCallback's Update are inline: their kept
+ * copies (0x8024DB40-0x8024DD44, USA (GUPE8P)) sit with the other inline copies at the end of
+ * the file's functions, and the vtables come out in the original order only this way. */
 
 class HeavyDogCtrlUnit_AttackCallbackBody : public HeavyDogCtrlUnit_AttackCallback {
   public:
     HeavyDogCtrlUnit_AttackCallbackBody(HeavyDogVarParam *param, int index)
         : BossCtrlUnit(param), HeavyDogCtrlUnit_AttackCallback(param, index) {}
-    virtual ~HeavyDogCtrlUnit_AttackCallbackBody();
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_AttackCallbackBody, 0x20);
-
-inline HeavyDogCtrlUnit_AttackCallbackBody::~HeavyDogCtrlUnit_AttackCallbackBody() {}
 
 class HeavyDogCtrlUnit_GetStatus : public HeavyDogCtrlUnit {
   public:
@@ -87,32 +102,82 @@ class HeavyDogCtrlUnit_RocketLauncher : public HeavyDogCtrlUnit,
                                         public AttackCallbackContainer,
                                         public MotionCallbackContainer {
   public:
-    HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int arg);
+    HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node);
     virtual ~HeavyDogCtrlUnit_RocketLauncher();
     virtual bool Update(float arg);
+    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x14 */ u8 field_0x14[0x50 - 0x14]; /* unknown */
+    /* The time argument of the last Update. */
+    /* 0x14 */ float m_frameTime;
+    /* The index of this launcher's entry in the variables' field_0x144, or -1 without one. */
+    /* 0x18 */ s32 m_index;
+    /* The model node of the launcher; its barrel is node m_node + 1. */
+    /* 0x1C */ s32 m_node;
+    /* The time since the last shot, up to the variables' m_params.field_0x4C. */
+    /* 0x20 */ float m_reloadTime;
+    /* The barrel's elevation. */
+    /* 0x24 */ float m_aimAngle;
+    /* Set once m_reloadTime has reached its limit. */
+    /* 0x28 */ u8 m_loaded;
+    /* Set once the barrel has reached its elevation. */
+    /* 0x29 */ u8 m_aimed;
+    /* Set while the launcher raises its barrel. */
+    /* 0x2A */ u8 m_aiming;
+    /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x34 */ boost::shared_ptr<Target> m_target;
+    /* 0x3C */ UnkMotionCallback_802414D4 m_callback;
+    /* The explosion effect of a destroyed launcher. */
+    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_RocketLauncher, 0x60);
 
 class HeavyDogCtrlUnit_Engine : public HeavyDogCtrlUnit {
   public:
-    HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int arg);
+    HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int node);
     virtual ~HeavyDogCtrlUnit_Engine();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x84 - 0xC]; /* unknown */
+    /* The motion callbacks that the constructor registers (see their definitions). */
+    void fn_8024AE34(_stMtnCallbackParam &param);
+    void fn_8024AFD4(_stMtnCallbackParam &param);
+    void fn_8024B128(_stMtnCallbackParam &param);
+    void fn_8024B33C(_stMtnCallbackParam &param);
+
+    /* The first of the engine's model nodes (the constructor's argument). */
+    /* 0x0C */ s32 m_node;
+    /* Set while the engine tilts backwards; the callback of nodes + 20 and + 21 shows its
+     * effects only then. */
+    /* 0x10 */ u8 m_flag;
+    /* The translation of node m_node. */
+    /* 0x14 */ Fn8040Vector3 m_position;
+    /* The time argument of the last Update. */
+    /* 0x20 */ float m_frameTime;
+    /* The tilt of node m_node + 1 and its speed. */
+    /* 0x24 */ float m_angle;
+    /* 0x28 */ float m_angularSpeed;
+    /* 0x2C */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];
+    /* The motion callbacks of node m_node (fn_8024B33C), m_node + 1 (fn_8024B128), m_node + 10
+     * to + 12 (fn_8024AFD4) and m_node + 20 and + 21 (fn_8024AE34); the names are inferred from
+     * what those callbacks do. Separate members: the destructor destroys them one by one, not as
+     * an array. */
+    /* 0x54 */ UnkMotionCallback_802414D4 m_positionCallback;
+    /* 0x60 */ UnkMotionCallback_802414D4 m_tiltCallback;
+    /* 0x6C */ UnkMotionCallback_802414D4 m_exhaustCallback;
+    /* 0x78 */ UnkMotionCallback_802414D4 m_backExhaustCallback;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_Engine, 0x94);
 
 class HeavyDogCtrlUnit_CheckLauncherNum : public HeavyDogCtrlUnit {
   public:
-    HeavyDogCtrlUnit_CheckLauncherNum(HeavyDogVarParam *param, int arg);
+    HeavyDogCtrlUnit_CheckLauncherNum(HeavyDogVarParam *param, int soundId);
     virtual ~HeavyDogCtrlUnit_CheckLauncherNum();
     virtual bool Update(float arg);
 
-    /* 0x0C */ s32 field_0xC;  /* the constructor's arg */
-    /* 0x10 */ s32 field_0x10; /* copied from HeavyDogVarParam::field_0x140 by the constructor */
+    /* The sound that Update plays when the launcher count drops (name inferred from its use). */
+    /* 0x0C */ s32 m_soundId;
+    /* The variables' field_0x140 at the last update. */
+    /* 0x10 */ s32 m_count;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_CheckLauncherNum, 0x24);
 
@@ -121,8 +186,10 @@ class HeavyDogCtrlUnit_CheckMotionAttribute : public HeavyDogCtrlUnit,
   public:
     HeavyDogCtrlUnit_CheckMotionAttribute(HeavyDogVarParam *param)
         : BossCtrlUnit(param), HeavyDogCtrlUnit(param), BossCtrlUnit_CheckMotionAttribute(param) {}
-    virtual ~HeavyDogCtrlUnit_CheckMotionAttribute();
-    virtual bool Update(float arg);
+    virtual ~HeavyDogCtrlUnit_CheckMotionAttribute() {}
+    virtual bool Update(float arg) {
+        return BossCtrlUnit_CheckMotionAttribute::Update(arg);
+    }
     /* Stores the payload of event 0x5000 at HeavyDogVarParam::field_0x1D4 (0x8024A590). */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
@@ -136,7 +203,8 @@ class HeavyDogCtrlUnit_DispCanopy : public HeavyDogCtrlUnit {
     virtual ~HeavyDogCtrlUnit_DispCanopy();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x14 - 0xC]; /* unknown */
+    /* 0x0C */ RpClump *m_clump;
+    /* 0x10 */ RwFrame *m_frame;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_DispCanopy, 0x24);
 
@@ -147,7 +215,11 @@ class HeavyDogCtrlUnit_DispEnergy : public HeavyDogCtrlUnit {
     virtual ~HeavyDogCtrlUnit_DispEnergy();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x20 - 0xC]; /* unknown */
+    /* 0x0C */ RpClump *m_clump;
+    /* 0x10 */ RwFrame *m_frame;
+    /* The energy level of the last Update (0 to 4, see Update). */
+    /* 0x14 */ s32 m_level;
+    /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_DispEnergy, 0x30);
 
@@ -158,14 +230,11 @@ class HeavyDogCtrlUnit_DestroyEffect : public HeavyDogCtrlUnit {
     virtual ~HeavyDogCtrlUnit_DestroyEffect();
     virtual bool Update(float arg);
 
-    /* 0x0C */ u8 field_0xC[0x2C - 0xC]; /* unknown */
-
-  private:
-    /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: the destructor releases a weak count at 0xC (0x802499B4), which the bytes here
-     * would copy without taking a reference. Declared and not defined. */
-    HeavyDogCtrlUnit_DestroyEffect(const HeavyDogCtrlUnit_DestroyEffect &);
-    HeavyDogCtrlUnit_DestroyEffect &operator=(const HeavyDogCtrlUnit_DestroyEffect &);
+    /* The effect 0x228 created by the constructor at m_position, which Update keeps at the
+     * translation of model node 4010; the destructor requests its stop. */
+    /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* 0x14 */ Fn8040Vector3 m_position;
+    /* 0x20 */ Fn8040Vector3 m_rotation;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_DestroyEffect, 0x3C);
 
@@ -180,15 +249,17 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
      * adjustment thunk 0x8024DFE0). */
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10[0x44 - 0x10]; /* unknown */
-
-  private:
-    /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: the destructor releases weak counts at 0x3C and 0x2C and a shared count at 0x34
-     * (0x8024ABA4-0x8024ABBC), which the bytes here would copy without taking a reference.
-     * Declared and not defined. */
-    HeavyDogCtrlUnit_Barrier(const HeavyDogCtrlUnit_Barrier &);
-    HeavyDogCtrlUnit_Barrier &operator=(const HeavyDogCtrlUnit_Barrier &);
+    /* The constructor's arg; only selects between two identical effect requests there. */
+    /* 0x10 */ u8 m_flag;
+    /* 0 while the barrier grows, 1 once it has its full radius. */
+    /* 0x14 */ s32 m_state;
+    /* 0x18 */ float m_time;
+    /* 0x1C */ float m_radius;
+    /* 0x20 */ Fn8040Vector3 m_position;
+    /* 0x2C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* The attack probe of the current update, replaced every update. */
+    /* 0x34 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x3C */ boost::weak_ptr<Vibration::RequestHandle> m_vibration;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_Barrier, 0x54);
 
