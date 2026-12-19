@@ -4177,6 +4177,16 @@ Game/WeaponVacuumBase.cpp:
 	.sbss       start:0x805EFF10 end:0x805EFF18
 	.sdata2     start:0x805F72F0 end:0x805F7308
 
+Game/PlayerShadowWeapon.cpp:
+	.text       start:0x80239FB0 end:0x8023B734
+	.ctors      start:0x804A9EC8 end:0x804A9ECC
+	.rodata     start:0x804F2EF8 end:0x804F3038
+	.data       start:0x80547B10 end:0x80547BA0
+	.bss        start:0x80583D38 end:0x80583D48
+	.sdata      start:0x805E9ED8 end:0x805E9F00
+	.sbss       start:0x805EFF18 end:0x805EFF28
+	.sdata2     start:0x805F7308 end:0x805F7340
+
 Game/GravityChangeSwitch.cpp:
 	.text       start:0x8024697C end:0x802476A8
 	.ctors      start:0x804A9ED8 end:0x804A9EDC
