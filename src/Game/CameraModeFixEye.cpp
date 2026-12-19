@@ -20,7 +20,8 @@ CameraModeFixEye::CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, i
 CameraModeFixEye::~CameraModeFixEye() {}
 
 PJSCamera::PJSCameraTargetInfo *fn_801C0B98(UnkManager_80009548 *manager, int index) {
-    return fn_8000D0F0(manager, index)->field_0xF4;
+    /* The PJS camera factory creates the units' target information as PJSCameraTargetInfo. */
+    return static_cast<PJSCamera::PJSCameraTargetInfo *>(fn_8000D0F0(manager, index)->field_0xF4);
 }
 
 /* Passes the start point and the vector at 0x0 of the object that fn_801C0B98 returns for the
