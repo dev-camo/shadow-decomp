@@ -51,14 +51,39 @@ static u8 lbl_805EF2B4;
 
 /* The object fn_801723E0 returns and the pointer it caches. */
 static UnkObject_801723E0 lbl_80580208;
+
 static UnkObject_801723E0 *lbl_805EF294;
 
-UnkObject_801723E0 *fn_801723E0(void) {
-    if (lbl_805EF294 == 0) {
-        lbl_805EF294 = &lbl_80580208;
-    }
-    return lbl_805EF294;
-}
+/* The lower bound the state values are clamped to (placeholder name). */
+static s32 lbl_805E6808 = 0;
+
+/* Longer names come before their prefixes (SOLDIERS before SOLDIER) because the lookup takes
+ * the first name a file name contains. */
+const UnkEventModel_804C39E0 lbl_804C39E0[0x38] = {
+    {"BKBOSS!2C", 6, 1.0f},     {"BKBOSS!4C", 6, 1.0f},     {"BKGIANT", 6, 1.0f},
+    {"BKSOLDIER", 6, 1.0f},     {"BKWINGL", 6, 1.0f},       {"BKWINGS", 6, 1.0f},
+    {"SHADOW!ROBOT", 6, 1.0f},  {"SOLDIERS!GRIP", 6, 1.0f}, {"SOLDIERS", 6, 1.0f},
+    {"SOLDIER!ARMED", 6, 1.0f}, {"SOLDIER!GRIP", 6, 1.0f},  {"SOLDIERO", 6, 1.0f},
+    {"SOLDIER", 6, 1.0f},       {"AMYL", 6, 1.0f},          {"AMY", 6, 1.0f},
+    {"BEE", 6, 1.0f},           {"BKLARVA", 6, 1.0f},       {"BLACKDOOMG", 13, 1.0f},
+    {"BLACKDOOMN", 6, 1.0f},    {"DOOMSEYE", 6, 1.0f},      {"EFFSUPERSHADOW", 13, 1.0f},
+    {"EGGMANGC", 6, 1.0f},      {"EGGMANL", 6, 1.0f},       {"EGGMAN", 6, 1.0f},
+    {"ESPIOGC", 6, 1.0f},       {"ESPIO", 6, 1.0f},         {"EV!DAITORYO", 6, 1.0f},
+    {"EV!GERALD", 6, 1.0f},     {"EV!MARIA", 6, 1.0f},      {"EV!OPERATOR!A", 6, 1.0f},
+    {"EV!OPERATOR!B", 6, 1.0f}, {"EV!OPERATOR!C", 6, 1.0f}, {"EV!OPERATOR!D", 6, 1.0f},
+    {"EV!OPERATOR!E", 6, 1.0f}, {"EV!OPERATOR!F", 6, 1.0f}, {"EV!OPERATOR!G", 6, 1.0f},
+    {"EV!OPERATOR!H", 6, 1.0f}, {"EV!OPERATOR!O", 6, 1.0f}, {"EV!SIREIKAN1", 6, 1.0f},
+    {"EV!SIREIKAN2", 6, 1.0f},  {"KNUCKLESL", 6, 1.0f},     {"KNUCKLES", 6, 1.0f},
+    {"OMEGA", 6, 1.0f},         {"ROUGEL2", 6, 1.0f},       {"ROUGEL", 6, 1.0f},
+    {"ROUGE", 6, 1.0f},         {"SUPERSHADOW", 6, 1.0f},   {"SUPERSHABE", 6, 1.0f},
+    {"SHADOWL", 6, 1.0f},       {"SHADOW", 6, 1.0f},        {"SONICL", 6, 1.0f},
+    {"SONIC", 6, 1.0f},         {"TAILSGC", 6, 1.0f},       {"TAILSL", 6, 1.0f},
+    {"TAILS", 6, 1.0f},         {"VECTOR", 6, 1.0f},
+};
+
+const char *lbl_8052BA58[4] = {"", "CHEEK", "EYEL", "HEAD"};
+
+const char *TPjsEventActionScene::s_name = "TPjsEventActionScene";
 
 /* The manager passed in is not read. */
 void fn_80172EE8(TPjsEventActionManager *manager) {
@@ -70,24 +95,374 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     lbl_805EF2B4 = 0;
 }
 
-UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *owner) {
-    field_0x0 = 4;
-    field_0xE24 = name;
-    field_0xE28 = true;
-    field_0xE2C = 0;
-    field_0xE30 = 0.0f;
-    field_0xE34 = owner;
-    field_0xE38 = false;
-    memset(&field_0x4, 0, 8);
-    memset(&field_0xC, 0, sizeof(field_0xC));
-    memset(&field_0x20, 0, sizeof(field_0x20));
-    memset(&field_0xA4, 0, 0x10);
-    memset(field_0xB4, 0, sizeof(field_0xB4));
-    field_0x20.field_0x80 = -1;
-    for (int i = 0; i < 20; i++) {
-        field_0xB4[i].field_0xA8 = -1;
+/* Not matching: the original also zero-extends the result (clrlwi) after the comparison. */
+bool fn_80172EB8(const char *name) {
+    return fn_80172E24(name) != -1;
+}
+
+int fn_80172E24(const char *name) {
+    const char *shortName =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            name);
+    for (int i = 0; i < 0x38; i++) {
+        if (strstr(name, lbl_804C39E0[i].name) != NULL) {
+            return i;
+        }
+        if (strstr(shortName, lbl_804C39E0[i].name) != NULL) {
+            return i;
+        }
     }
-    memset(field_0xE3C, 0, sizeof(field_0xE3C));
+    return -1;
+}
+
+int UnkSceneTableA_80170C58::fn_80172D90(const char *name) {
+    const char *shortName =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            name);
+    for (int i = 1; i < 4; i++) {
+        if (strstr(name, lbl_8052BA58[i]) != NULL) {
+            return i;
+        }
+        if (strstr(shortName, lbl_8052BA58[i]) != NULL) {
+            return i;
+        }
+    }
+    return 0;
+}
+
+UnkSceneTableA_80170C58::UnkSceneTableA_80170C58() {
+    memset(field_0x0, 0, sizeof(field_0x0));
+    field_0xE00 = 0.0f;
+    field_0xE04 = 0.0f;
+}
+
+UnkSceneTableA_80170C58::~UnkSceneTableA_80170C58() {
+    fn_80172C98();
+}
+
+void UnkSceneTableA_80170C58::fn_80172C98() {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] != 0) {
+            delete field_0x0[i].field_0x34;
+            field_0x0[i].field_0x34 = 0;
+            field_0x0[i].field_0x0[0] = 0;
+        }
+    }
+}
+
+bool UnkSceneTableA_80170C58::fn_80172C30() {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x34 != 0 && field_0x0[i].field_0x34->fn_8016FEC4()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Not matching: in the .MTN branch the original keeps the record and the slot in r30 and r31
+ * and needs one instruction less (145 instructions against 144). */
+bool UnkSceneTableA_80170C58::fn_801729F0(UnkFile_8004CFB0 *archive, int index) {
+    const char *name = fn_8004CA28(archive, index)->name;
+    if (HasExtension(name, ".DFF")) {
+        UnkSceneActorA_80170C58 *record = fn_801726A0(name);
+        record->field_0x34->fn_80170730(archive, index);
+        record->field_0x34->field_0x0 = lbl_804C39E0[fn_80172E24(name)].worldIndex;
+        record->field_0x34->field_0xE30 = lbl_804C39E0[fn_80172E24(name)].opacity;
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
+        UnkSceneActorA_80170C58 *record = fn_801726A0(name);
+        int slot = fn_80329524(name);
+        record->field_0x34->fn_80170540(archive, index, fn_80172868(name), slot);
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
+        fn_801726A0(name)->field_0x34->fn_801703EC(archive, index);
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".DMA")) {
+        fn_801726A0(name)->field_0x34->fn_8017061C(archive, index);
+    } else {
+        return false;
+    }
+    return true;
+}
+
+void UnkSceneTableA_80170C58::fn_80172930() {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] != 0) {
+            UnkActor_80170A9C *modelActor = FindModelActor(&field_0x0[i]);
+            if (modelActor != 0) {
+                field_0x0[i].field_0x34->fn_8016F7D0(modelActor, 0x1E);
+            }
+        }
+    }
+}
+
+int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
+    char *copy;
+    int number = 0;
+    if (name != NULL) {
+        size_t length = strlen(name);
+        copy = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(copy, name);
+        for (int i = length - 1; i != 0; i--) {
+            if (copy[i] == '.') {
+                copy[i] = '\0';
+            }
+        }
+    } else {
+        copy = NULL;
+    }
+    char *found = strstr(copy, lbl_805E6830[0]);
+    if (found != NULL) {
+        /* The digits follow the five characters of "CLONE". */
+        number = (found[5] - '0') * 10 + found[6] - '0';
+    }
+    fn_80049B34(copy);
+    return number;
+}
+
+UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileName) {
+    int freeIndex = -1;
+    const char *name =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            fileName);
+    /* The actor name: the file name after its prefix, cut at the first '.' after the first
+     * character and before "!LOCATOR", "CLONE" and "_CT". */
+    char *actorName;
+    if (name != NULL) {
+        size_t length = strlen(name);
+        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(actorName, name);
+        for (int i = length - 1; i != 0; i--) {
+            if (actorName[i] == '.') {
+                actorName[i] = '\0';
+            }
+        }
+    } else {
+        actorName = NULL;
+    }
+    char *tag = strstr(actorName, "!LOCATOR");
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    tag = strstr(actorName, lbl_805E6830[0]);
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    tag = strstr(actorName, lbl_805ED3D0);
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] == 0) {
+            if (freeIndex < 0) {
+                freeIndex = i;
+            }
+        } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
+            fn_80049B34(actorName);
+            return &field_0x0[i];
+        }
+    }
+    if (freeIndex < 0) {
+        fn_80049B34(actorName);
+        return NULL;
+    }
+    strcpy(field_0x0[freeIndex].field_0x0, actorName);
+    field_0x0[freeIndex].field_0x2C = fn_80172E24(actorName);
+    field_0x0[freeIndex].field_0x30 = fn_80172D90(actorName);
+    fn_80049B34(actorName);
+    field_0x0[freeIndex].field_0x34 =
+        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0xE08);
+    return &field_0x0[freeIndex];
+}
+
+void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0) {
+            if (visible) {
+                field_0x0[i].field_0x34->fn_8016F88C();
+            } else {
+                field_0x0[i].field_0x34->fn_8016F7F4();
+            }
+        }
+    }
+}
+
+void UnkSceneTableA_80170C58::fn_80172560(float time) {
+    field_0xE00 = field_0xE04;
+    field_0xE04 = time;
+    /* Records with a zero field_0x30 update first. */
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
+            field_0x0[i].field_0x30 == 0) {
+            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
+        }
+    }
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
+            field_0x0[i].field_0x30 != 0) {
+            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
+        }
+    }
+}
+
+UnkSceneTableB_80170C58::UnkSceneTableB_80170C58() {
+    memset(field_0x0, 0, sizeof(field_0x0));
+    field_0x600 = 0.0f;
+    field_0x604 = 0.0f;
+}
+
+UnkSceneTableB_80170C58::~UnkSceneTableB_80170C58() {
+    fn_80172468();
+}
+
+void UnkSceneTableB_80170C58::fn_80172468() {
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0[0] != 0) {
+            delete field_0x0[i].field_0x2C;
+            field_0x0[i].field_0x2C = 0;
+            field_0x0[i].field_0x0[0] = 0;
+        }
+    }
+}
+
+bool UnkSceneTableB_80170C58::fn_80172400() {
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x2C != 0 && field_0x0[i].field_0x2C->fn_8016FEC4()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+UnkObject_801723E0 *fn_801723E0(void) {
+    if (lbl_805EF294 == 0) {
+        lbl_805EF294 = &lbl_80580208;
+    }
+    return lbl_805EF294;
+}
+
+bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) {
+    const char *name = fn_8004CA28(archive, index)->name;
+    if (HasExtension(name, ".DFF")) {
+        fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
+        UnkSceneActorB_80170C58 *record = fn_801720D8(name);
+        record->field_0x2C->fn_80170540(archive, index, 0, fn_80329524(name));
+    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
+        fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
+    } else {
+        fn_80174250(fn_801723E0(), "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり",
+                    name);
+        return false;
+    }
+    return true;
+}
+
+UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileName) {
+    int freeIndex = -1;
+    const char *name =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            fileName);
+    /* The actor name: the file name after its prefix, cut at the first '.' after the first
+     * character and before "_CT". */
+    char *actorName;
+    if (name != NULL) {
+        size_t length = strlen(name);
+        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(actorName, name);
+        for (int i = length - 1; i != 0; i--) {
+            if (actorName[i] == '.') {
+                actorName[i] = '\0';
+            }
+        }
+    } else {
+        actorName = NULL;
+    }
+    char *tag = strstr(actorName, lbl_805ED3D0);
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0[0] == 0) {
+            if (freeIndex < 0) {
+                freeIndex = i;
+            }
+        } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
+            fn_80049B34(actorName);
+            return &field_0x0[i];
+        }
+    }
+    if (freeIndex < 0) {
+        fn_80049B34(actorName);
+        return NULL;
+    }
+    strcpy(field_0x0[freeIndex].field_0x0, actorName);
+    fn_80049B34(actorName);
+    field_0x0[freeIndex].field_0x2C =
+        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0x608);
+    return &field_0x0[freeIndex];
+}
+
+/* Not matching (this function and fn_8017262C): the original calls fn_8016F7F4 here, but the
+ * auto_inline that the destructor's expansion of it needs also expands it in these callers. */
+void UnkSceneTableB_80170C58::fn_80172064(bool visible) {
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
+            if (visible) {
+                field_0x0[i].field_0x2C->fn_8016F88C();
+            } else {
+                field_0x0[i].field_0x2C->fn_8016F7F4();
+            }
+        }
+    }
+}
+
+void UnkSceneTableB_80170C58::fn_80171FE0(float time) {
+    if (time < 0.0f) {
+        time = 0.0f;
+    }
+    field_0x600 = field_0x604;
+    field_0x604 = time;
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
+            field_0x0[i].field_0x2C->fn_8016FAAC(field_0x600, field_0x604);
+        }
+    }
+}
+
+UnkSceneTrack_80171B38::UnkSceneTrack_80171B38()
+    : field_0x0(0), field_0x4(0), field_0x8(-1.0f), field_0xC(false), field_0xD(false) {
+    field_0xE[0] = '\0';
+}
+
+UnkSceneTrack_80171B38::~UnkSceneTrack_80171B38() {
+    fn_80171ECC();
+}
+
+void UnkSceneTrack_80171B38::fn_80171ECC() {
+    if (field_0x4 != 0) {
+        fn_801CEAD4(field_0x50);
+        fn_80009618(field_0x58);
+        fn_80049B34(field_0x4);
+        field_0x4 = 0;
+    }
+}
+
+/* Not matching: the original calls an out-of-line copy of HasExtension here, placed right after
+ * this function (see Game/UnkArchive_8004CA28.h); this form expands it. */
+bool UnkSceneTrack_80171B38::fn_80171DEC(UnkFile_8004CFB0 *archive, int index) {
+    if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F4C60)) {
+        strcpy(field_0xE, fn_8004CA28(archive, index)->name);
+        fn_8004C358(archive, index, fn_80171B54, this);
+        return true;
+    }
+    return false;
+}
+
+bool UnkSceneTrack_80171B38::fn_80171DDC() {
+    return field_0x0 == 0;
+}
+
+void UnkSceneTrack_80171B38::fn_80171DB8(float time) {
+    field_0x8 = time;
+    fn_80171BA0();
 }
 
 void UnkSceneTrack_80171B38::fn_80171BA0() {
@@ -116,35 +491,6 @@ void UnkSceneTrack_80171B38::fn_80171BA0() {
     }
 }
 
-/* Not matching: the original calls an out-of-line copy of HasExtension here, placed right after
- * this function (see Game/UnkArchive_8004CA28.h); this form expands it. */
-bool UnkSceneTrack_80171B38::fn_80171DEC(UnkFile_8004CFB0 *archive, int index) {
-    if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F4C60)) {
-        strcpy(field_0xE, fn_8004CA28(archive, index)->name);
-        fn_8004C358(archive, index, fn_80171B54, this);
-        return true;
-    }
-    return false;
-}
-
-void UnkSceneTrack_80171B38::fn_80171ECC() {
-    if (field_0x4 != 0) {
-        fn_801CEAD4(field_0x50);
-        fn_80009618(field_0x58);
-        fn_80049B34(field_0x4);
-        field_0x4 = 0;
-    }
-}
-
-bool UnkSceneTrack_80171B38::fn_80171DDC() {
-    return field_0x0 == 0;
-}
-
-void UnkSceneTrack_80171B38::fn_80171DB8(float time) {
-    field_0x8 = time;
-    fn_80171BA0();
-}
-
 void fn_80171B54(void *data, void *user) {
     UnkSceneTrack_80171B38 *track = static_cast<UnkSceneTrack_80171B38 *>(user);
     track->field_0x4 = data;
@@ -159,6 +505,26 @@ float UnkSceneTrack_80171B38::fn_80171B38() {
         return field_0x0->field_0x8;
     }
     return -1.0f;
+}
+
+TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
+    : Task(parent), field_0x28(scene), field_0x2C(0.0f), field_0x30(0.0f), field_0x34(0.0f),
+      field_0x38(0.0f), field_0x3C(1.0f), field_0x60(1), field_0x64(0), field_0x69(false),
+      field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
+    m_name = s_name;
+    field_0x68 = true;
+    field_0x234.field_0xE08 = this;
+    field_0x1040.field_0x608 = this;
+}
+
+TPjsEventActionScene::~TPjsEventActionScene() {
+    field_0x180.fn_80171ECC();
+    fn_8022890C(&field_0x1E0);
+    field_0x234.fn_80172C98();
+    field_0x1040.fn_80172468();
+    field_0x164C.fn_80172468();
+    fn_801716EC();
+    fn_8005001C();
 }
 
 bool TPjsEventActionScene::fn_801717BC() {
@@ -249,6 +615,22 @@ bool TPjsEventActionScene::fn_801715C8() {
     return true;
 }
 
+void fn_80171580(void *data, void *user) {
+    RwTexDictionary *dictionary = static_cast<RwTexDictionary *>(data);
+    TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);
+    scene->field_0x74 = dictionary;
+    scene->field_0x60 = 5;
+    if (dictionary != 0) {
+        fn_80039618(Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance(),
+                    dictionary, 6);
+    }
+}
+
+void fn_80171544(void *data, void *user) {
+    static_cast<TPjsEventActionScene *>(user)->field_0x1C58 =
+        fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
+}
+
 bool TPjsEventActionScene::fn_80171378() {
     if (field_0x60 != 5 || !fn_8004CAF8(field_0x64)) {
         field_0x60 = 8;
@@ -284,22 +666,6 @@ bool TPjsEventActionScene::fn_80171378() {
     return true;
 }
 
-void fn_80171580(void *data, void *user) {
-    RwTexDictionary *dictionary = static_cast<RwTexDictionary *>(data);
-    TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);
-    scene->field_0x74 = dictionary;
-    scene->field_0x60 = 5;
-    if (dictionary != 0) {
-        fn_80039618(Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance(),
-                    dictionary, 6);
-    }
-}
-
-void fn_80171544(void *data, void *user) {
-    static_cast<TPjsEventActionScene *>(user)->field_0x1C58 =
-        fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
-}
-
 /* Matching workaround: fn_801716EC expands this function inline while it also has its
  * out-of-line copy; auto_inline lets the compiler inline it (as for fn_8016F7F4). */
 #pragma auto_inline on
@@ -317,7 +683,7 @@ void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
 }
 #pragma auto_inline reset
 
-void TPjsEventActionScene::fn_80171160(float dt) {
+void TPjsEventActionScene::Update(float dt) {
     if (field_0x60 == 7) {
         if (field_0x68) {
             return;
@@ -475,6 +841,26 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
     }
 }
 
+UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *owner) {
+    field_0x0 = 4;
+    field_0xE24 = name;
+    field_0xE28 = true;
+    field_0xE2C = 0;
+    field_0xE30 = 0.0f;
+    field_0xE34 = owner;
+    field_0xE38 = false;
+    memset(&field_0x4, 0, 8);
+    memset(&field_0xC, 0, sizeof(field_0xC));
+    memset(&field_0x20, 0, sizeof(field_0x20));
+    memset(&field_0xA4, 0, 0x10);
+    memset(field_0xB4, 0, sizeof(field_0xB4));
+    field_0x20.field_0x80 = -1;
+    for (int i = 0; i < 20; i++) {
+        field_0xB4[i].field_0xA8 = -1;
+    }
+    memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
 UnkActor_80170A9C::~UnkActor_80170A9C() {
     fn_8016F7F4();
     fn_8017079C();
@@ -552,6 +938,13 @@ void UnkActor_80170A9C::fn_8017079C() {
     memset(field_0xB4, 0, sizeof(field_0xB4));
 }
 
+int UnkActor_80170A9C::fn_80170730(UnkFile_8004CFB0 *archive, int index) {
+    fn_8004BB24(archive, index, fn_8017066C, this);
+    field_0x8 = 1;
+    fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
+    return 1;
+}
+
 void fn_8017066C(void *data, void *user) {
     RpClump *clump = static_cast<RpClump *>(data);
     UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
@@ -575,13 +968,6 @@ void fn_8017066C(void *data, void *user) {
         break;
     }
     fn_8003815C(clump);
-}
-
-int UnkActor_80170A9C::fn_80170730(UnkFile_8004CFB0 *archive, int index) {
-    fn_8004BB24(archive, index, fn_8017066C, this);
-    field_0x8 = 1;
-    fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
-    return 1;
 }
 
 int UnkActor_80170A9C::fn_8017061C(UnkFile_8004CFB0 *archive, int index) {
@@ -997,6 +1383,21 @@ void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount) {
     counters->field_0xC[index] = lbl_8057D6A0.field_0x88.field_0x8;
 }
 
+void UnkTrails_8016F4E8::fn_8016F4E8() {
+    field_0x0 = 0;
+    field_0x4 = 0;
+    field_0x8 = 0.0f;
+    int stageNumber = lbl_8057D6A0.field_0xA8.field_0x0;
+    UnkRecord_801E1A24 *stage = &fn_800CBAA4()->field_0x10[fn_80176C04(fn_800B74B4(), stageNumber)];
+    for (int i = 0; i < 2; i++) {
+        field_0xC[i][0].field_0x0 = stage->field_0x0[i].field_0x0;
+        field_0xC[i][0].field_0xC = stage->field_0x0[i].field_0xC;
+        for (int j = 0; j < 32; j++) {
+            field_0xC[i][j].field_0x18 = false;
+        }
+    }
+}
+
 int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
                 int index) {
     if (index >= 32) {
@@ -1098,9 +1499,6 @@ int fn_8016F1C0(const UnkState_8016F0CC *state) {
     return state->field_0x0[0][1];
 }
 
-/* The lower bound the state values are clamped to (placeholder name). */
-static s32 lbl_805E6808 = 0;
-
 void fn_8016F178(UnkState_8016F0CC *state, int index, int value) {
     s32 *entry = state->field_0x0[index];
     entry[0] = value;
@@ -1130,6 +1528,21 @@ void fn_8016F094(UnkState_8016F0CC *state, int index) {
     if (state->field_0x0[index][2] > 0) {
         state->field_0x0[index][2]--;
     }
+}
+
+void fn_8016EFE8(UnkCount_8016EF8C *count) {
+    if (lbl_8057D6A0.field_0xCC.field_0x59) {
+        count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x70;
+    } else if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
+        if (fn_80176C3C(fn_800B74B4(), -1)->field_0x0 == 0x2C6) {
+            count->field_0x0 = lbl_8057D6A0.field_0xCC.field_0x5C;
+        } else {
+            count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x64;
+        }
+    } else {
+        count->field_0x0 = 5;
+    }
+    count->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
 }
 
 /* Adds amount to the count, clamped to 0..99, and when amount is nonzero stores
@@ -1222,416 +1635,4 @@ s32 fn_8016EEC8(const UnkEntry_80178B5C *entry) {
 
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry) {
     return entry->field_0xC;
-}
-
-void UnkSceneTableB_80170C58::fn_80171FE0(float time) {
-    if (time < 0.0f) {
-        time = 0.0f;
-    }
-    field_0x600 = field_0x604;
-    field_0x604 = time;
-    for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
-            field_0x0[i].field_0x2C->fn_8016FAAC(field_0x600, field_0x604);
-        }
-    }
-}
-
-bool UnkSceneTableB_80170C58::fn_80172400() {
-    for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x2C != 0 && field_0x0[i].field_0x2C->fn_8016FEC4()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-void UnkSceneTableB_80170C58::fn_80172468() {
-    for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0[0] != 0) {
-            delete field_0x0[i].field_0x2C;
-            field_0x0[i].field_0x2C = 0;
-            field_0x0[i].field_0x0[0] = 0;
-        }
-    }
-}
-
-void UnkSceneTableA_80170C58::fn_80172560(float time) {
-    field_0xE00 = field_0xE04;
-    field_0xE04 = time;
-    /* Records with a zero field_0x30 update first. */
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
-            field_0x0[i].field_0x30 == 0) {
-            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
-        }
-    }
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
-            field_0x0[i].field_0x30 != 0) {
-            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
-        }
-    }
-}
-
-bool UnkSceneTableA_80170C58::fn_80172C30() {
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x34 != 0 && field_0x0[i].field_0x34->fn_8016FEC4()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-void UnkSceneTableA_80170C58::fn_80172C98() {
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] != 0) {
-            delete field_0x0[i].field_0x34;
-            field_0x0[i].field_0x34 = 0;
-            field_0x0[i].field_0x0[0] = 0;
-        }
-    }
-}
-
-/* Not matching (this function and fn_8017262C): the original calls fn_8016F7F4 here, but the
- * auto_inline that the destructor's expansion of it needs also expands it in these callers. */
-void UnkSceneTableB_80170C58::fn_80172064(bool visible) {
-    for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
-            if (visible) {
-                field_0x0[i].field_0x2C->fn_8016F88C();
-            } else {
-                field_0x0[i].field_0x2C->fn_8016F7F4();
-            }
-        }
-    }
-}
-
-void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0) {
-            if (visible) {
-                field_0x0[i].field_0x34->fn_8016F88C();
-            } else {
-                field_0x0[i].field_0x34->fn_8016F7F4();
-            }
-        }
-    }
-}
-
-UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileName) {
-    int freeIndex = -1;
-    const char *name =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            fileName);
-    /* The actor name: the file name after its prefix, cut at the first '.' after the first
-     * character and before "_CT". */
-    char *actorName;
-    if (name != NULL) {
-        size_t length = strlen(name);
-        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(actorName, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (actorName[i] == '.') {
-                actorName[i] = '\0';
-            }
-        }
-    } else {
-        actorName = NULL;
-    }
-    char *tag = strstr(actorName, lbl_805ED3D0);
-    if (tag != NULL) {
-        *tag = '\0';
-    }
-    for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0[0] == 0) {
-            if (freeIndex < 0) {
-                freeIndex = i;
-            }
-        } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
-            fn_80049B34(actorName);
-            return &field_0x0[i];
-        }
-    }
-    if (freeIndex < 0) {
-        fn_80049B34(actorName);
-        return NULL;
-    }
-    strcpy(field_0x0[freeIndex].field_0x0, actorName);
-    fn_80049B34(actorName);
-    field_0x0[freeIndex].field_0x2C =
-        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0x608);
-    return &field_0x0[freeIndex];
-}
-
-bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) {
-    const char *name = fn_8004CA28(archive, index)->name;
-    if (HasExtension(name, ".DFF")) {
-        fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
-        UnkSceneActorB_80170C58 *record = fn_801720D8(name);
-        record->field_0x2C->fn_80170540(archive, index, 0, fn_80329524(name));
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
-        fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
-    } else {
-        fn_80174250(fn_801723E0(), "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり",
-                    name);
-        return false;
-    }
-    return true;
-}
-
-int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
-    char *copy;
-    int number = 0;
-    if (name != NULL) {
-        size_t length = strlen(name);
-        copy = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(copy, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (copy[i] == '.') {
-                copy[i] = '\0';
-            }
-        }
-    } else {
-        copy = NULL;
-    }
-    char *found = strstr(copy, lbl_805E6830[0]);
-    if (found != NULL) {
-        /* The digits follow the five characters of "CLONE". */
-        number = (found[5] - '0') * 10 + found[6] - '0';
-    }
-    fn_80049B34(copy);
-    return number;
-}
-
-/* Longer names come before their prefixes (SOLDIERS before SOLDIER) because the lookup takes
- * the first name a file name contains. */
-const UnkEventModel_804C39E0 lbl_804C39E0[0x38] = {
-    {"BKBOSS!2C", 6, 1.0f},     {"BKBOSS!4C", 6, 1.0f},     {"BKGIANT", 6, 1.0f},
-    {"BKSOLDIER", 6, 1.0f},     {"BKWINGL", 6, 1.0f},       {"BKWINGS", 6, 1.0f},
-    {"SHADOW!ROBOT", 6, 1.0f},  {"SOLDIERS!GRIP", 6, 1.0f}, {"SOLDIERS", 6, 1.0f},
-    {"SOLDIER!ARMED", 6, 1.0f}, {"SOLDIER!GRIP", 6, 1.0f},  {"SOLDIERO", 6, 1.0f},
-    {"SOLDIER", 6, 1.0f},       {"AMYL", 6, 1.0f},          {"AMY", 6, 1.0f},
-    {"BEE", 6, 1.0f},           {"BKLARVA", 6, 1.0f},       {"BLACKDOOMG", 13, 1.0f},
-    {"BLACKDOOMN", 6, 1.0f},    {"DOOMSEYE", 6, 1.0f},      {"EFFSUPERSHADOW", 13, 1.0f},
-    {"EGGMANGC", 6, 1.0f},      {"EGGMANL", 6, 1.0f},       {"EGGMAN", 6, 1.0f},
-    {"ESPIOGC", 6, 1.0f},       {"ESPIO", 6, 1.0f},         {"EV!DAITORYO", 6, 1.0f},
-    {"EV!GERALD", 6, 1.0f},     {"EV!MARIA", 6, 1.0f},      {"EV!OPERATOR!A", 6, 1.0f},
-    {"EV!OPERATOR!B", 6, 1.0f}, {"EV!OPERATOR!C", 6, 1.0f}, {"EV!OPERATOR!D", 6, 1.0f},
-    {"EV!OPERATOR!E", 6, 1.0f}, {"EV!OPERATOR!F", 6, 1.0f}, {"EV!OPERATOR!G", 6, 1.0f},
-    {"EV!OPERATOR!H", 6, 1.0f}, {"EV!OPERATOR!O", 6, 1.0f}, {"EV!SIREIKAN1", 6, 1.0f},
-    {"EV!SIREIKAN2", 6, 1.0f},  {"KNUCKLESL", 6, 1.0f},     {"KNUCKLES", 6, 1.0f},
-    {"OMEGA", 6, 1.0f},         {"ROUGEL2", 6, 1.0f},       {"ROUGEL", 6, 1.0f},
-    {"ROUGE", 6, 1.0f},         {"SUPERSHADOW", 6, 1.0f},   {"SUPERSHABE", 6, 1.0f},
-    {"SHADOWL", 6, 1.0f},       {"SHADOW", 6, 1.0f},        {"SONICL", 6, 1.0f},
-    {"SONIC", 6, 1.0f},         {"TAILSGC", 6, 1.0f},       {"TAILSL", 6, 1.0f},
-    {"TAILS", 6, 1.0f},         {"VECTOR", 6, 1.0f},
-};
-
-const char *lbl_8052BA58[4] = {"", "CHEEK", "EYEL", "HEAD"};
-
-int fn_80172E24(const char *name) {
-    const char *shortName =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            name);
-    for (int i = 0; i < 0x38; i++) {
-        if (strstr(name, lbl_804C39E0[i].name) != NULL) {
-            return i;
-        }
-        if (strstr(shortName, lbl_804C39E0[i].name) != NULL) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-/* Not matching: the original also zero-extends the result (clrlwi) after the comparison. */
-bool fn_80172EB8(const char *name) {
-    return fn_80172E24(name) != -1;
-}
-
-UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileName) {
-    int freeIndex = -1;
-    const char *name =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            fileName);
-    /* The actor name: the file name after its prefix, cut at the first '.' after the first
-     * character and before "!LOCATOR", "CLONE" and "_CT". */
-    char *actorName;
-    if (name != NULL) {
-        size_t length = strlen(name);
-        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(actorName, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (actorName[i] == '.') {
-                actorName[i] = '\0';
-            }
-        }
-    } else {
-        actorName = NULL;
-    }
-    char *tag = strstr(actorName, "!LOCATOR");
-    if (tag != NULL) {
-        *tag = '\0';
-    }
-    tag = strstr(actorName, lbl_805E6830[0]);
-    if (tag != NULL) {
-        *tag = '\0';
-    }
-    tag = strstr(actorName, lbl_805ED3D0);
-    if (tag != NULL) {
-        *tag = '\0';
-    }
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] == 0) {
-            if (freeIndex < 0) {
-                freeIndex = i;
-            }
-        } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
-            fn_80049B34(actorName);
-            return &field_0x0[i];
-        }
-    }
-    if (freeIndex < 0) {
-        fn_80049B34(actorName);
-        return NULL;
-    }
-    strcpy(field_0x0[freeIndex].field_0x0, actorName);
-    field_0x0[freeIndex].field_0x2C = fn_80172E24(actorName);
-    field_0x0[freeIndex].field_0x30 = fn_80172D90(actorName);
-    fn_80049B34(actorName);
-    field_0x0[freeIndex].field_0x34 =
-        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0xE08);
-    return &field_0x0[freeIndex];
-}
-
-int UnkSceneTableA_80170C58::fn_80172D90(const char *name) {
-    const char *shortName =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            name);
-    for (int i = 1; i < 4; i++) {
-        if (strstr(name, lbl_8052BA58[i]) != NULL) {
-            return i;
-        }
-        if (strstr(shortName, lbl_8052BA58[i]) != NULL) {
-            return i;
-        }
-    }
-    return 0;
-}
-
-/* Not matching: in the .MTN branch the original keeps the record and the slot in r30 and r31
- * and needs one instruction less (145 instructions against 144). */
-bool UnkSceneTableA_80170C58::fn_801729F0(UnkFile_8004CFB0 *archive, int index) {
-    const char *name = fn_8004CA28(archive, index)->name;
-    if (HasExtension(name, ".DFF")) {
-        UnkSceneActorA_80170C58 *record = fn_801726A0(name);
-        record->field_0x34->fn_80170730(archive, index);
-        record->field_0x34->field_0x0 = lbl_804C39E0[fn_80172E24(name)].worldIndex;
-        record->field_0x34->field_0xE30 = lbl_804C39E0[fn_80172E24(name)].opacity;
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
-        UnkSceneActorA_80170C58 *record = fn_801726A0(name);
-        int slot = fn_80329524(name);
-        record->field_0x34->fn_80170540(archive, index, fn_80172868(name), slot);
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
-        fn_801726A0(name)->field_0x34->fn_801703EC(archive, index);
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".DMA")) {
-        fn_801726A0(name)->field_0x34->fn_8017061C(archive, index);
-    } else {
-        return false;
-    }
-    return true;
-}
-
-void UnkSceneTableA_80170C58::fn_80172930() {
-    for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] != 0) {
-            UnkActor_80170A9C *modelActor = FindModelActor(&field_0x0[i]);
-            if (modelActor != 0) {
-                field_0x0[i].field_0x34->fn_8016F7D0(modelActor, 0x1E);
-            }
-        }
-    }
-}
-
-UnkSceneTrack_80171B38::UnkSceneTrack_80171B38()
-    : field_0x0(0), field_0x4(0), field_0x8(-1.0f), field_0xC(false), field_0xD(false) {
-    field_0xE[0] = '\0';
-}
-
-UnkSceneTrack_80171B38::~UnkSceneTrack_80171B38() {
-    fn_80171ECC();
-}
-
-UnkSceneTableB_80170C58::UnkSceneTableB_80170C58() {
-    memset(field_0x0, 0, sizeof(field_0x0));
-    field_0x600 = 0.0f;
-    field_0x604 = 0.0f;
-}
-
-UnkSceneTableB_80170C58::~UnkSceneTableB_80170C58() {
-    fn_80172468();
-}
-
-UnkSceneTableA_80170C58::UnkSceneTableA_80170C58() {
-    memset(field_0x0, 0, sizeof(field_0x0));
-    field_0xE00 = 0.0f;
-    field_0xE04 = 0.0f;
-}
-
-UnkSceneTableA_80170C58::~UnkSceneTableA_80170C58() {
-    fn_80172C98();
-}
-
-const char *TPjsEventActionScene::s_name = "TPjsEventActionScene";
-
-TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
-    : Task(parent), field_0x28(scene), field_0x2C(0.0f), field_0x30(0.0f), field_0x34(0.0f),
-      field_0x38(0.0f), field_0x3C(1.0f), field_0x60(1), field_0x64(0), field_0x69(false),
-      field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
-    m_name = s_name;
-    field_0x68 = true;
-    field_0x234.field_0xE08 = this;
-    field_0x1040.field_0x608 = this;
-}
-
-TPjsEventActionScene::~TPjsEventActionScene() {
-    field_0x180.fn_80171ECC();
-    fn_8022890C(&field_0x1E0);
-    field_0x234.fn_80172C98();
-    field_0x1040.fn_80172468();
-    field_0x164C.fn_80172468();
-    fn_801716EC();
-    fn_8005001C();
-}
-
-void fn_8016EFE8(UnkCount_8016EF8C *count) {
-    if (lbl_8057D6A0.field_0xCC.field_0x59) {
-        count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x70;
-    } else if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
-        if (fn_80176C3C(fn_800B74B4(), -1)->field_0x0 == 0x2C6) {
-            count->field_0x0 = lbl_8057D6A0.field_0xCC.field_0x5C;
-        } else {
-            count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x64;
-        }
-    } else {
-        count->field_0x0 = 5;
-    }
-    count->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
-}
-
-void UnkTrails_8016F4E8::fn_8016F4E8() {
-    field_0x0 = 0;
-    field_0x4 = 0;
-    field_0x8 = 0.0f;
-    int stageNumber = lbl_8057D6A0.field_0xA8.field_0x0;
-    UnkRecord_801E1A24 *stage = &fn_800CBAA4()->field_0x10[fn_80176C04(fn_800B74B4(), stageNumber)];
-    for (int i = 0; i < 2; i++) {
-        field_0xC[i][0].field_0x0 = stage->field_0x0[i].field_0x0;
-        field_0xC[i][0].field_0xC = stage->field_0x0[i].field_0xC;
-        for (int j = 0; j < 32; j++) {
-            field_0xC[i][j].field_0x18 = false;
-        }
-    }
 }

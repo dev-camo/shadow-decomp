@@ -240,9 +240,10 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * request its entries, 6 waits for every part and then sets 7 (ready) and the end time
      * (behaviour from its body). */
     void fn_80170FF8();
-    /* Per-frame update by dt frames: while loading, runs fn_80170FF8; once ready (and unless
-     * field_0x68 is set) advances the event time and updates every part of the scene. */
-    void fn_80171160(float dt);
+    /* Task::Update override (slot 3 of the vtable): per-frame update by dt frames. While loading
+     * it runs fn_80170FF8; once ready (and unless field_0x68 is set) it advances the event time and
+     * updates every part of the scene. */
+    virtual void Update(float dt);
     /* At state 1, allocates a buffer for the scene's archive and starts reading it (fn_801716E0
      * is called when the read ends); returns false while the allocation fails (up to 30 tries,
      * then it allocates from the other heap). */
