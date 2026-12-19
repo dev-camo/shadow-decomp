@@ -2322,6 +2322,14 @@ Game/RingMission.cpp:
 	.data       start:0x8052B970 end:0x8052BA10
 	.sdata      start:0x805E67F0 end:0x805E6808
 
+Game/TPjsEventActionManager.cpp:
+	.text       start:0x80172F48 end:0x80174468
+	.rodata     start:0x804C3C90 end:0x804C3DC8
+	.data       start:0x8052BA68 end:0x8052BB28
+	.sdata      start:0x805E6840 end:0x805E6860
+	.sdata2     start:0x805F4DA0 end:0x805F4DC0
+	.bss        start:0x80580240 end:0x80580260
+
 Game/TPjsEventFolder.cpp:
 	.text       start:0x80174468 end:0x80174504
 	.rodata     start:0x804C3DC8 end:0x804C3DD8

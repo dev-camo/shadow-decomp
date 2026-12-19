@@ -20,17 +20,79 @@ CHECK_SIZEOF(TPjsEventActionData, 0x1);
  * its own members are not mapped. */
 class TPjsEventActionManager : public TPjsEventActionData, public Task {
   public:
+    /* Starts event eventId under parent: lists its scenes, queues its script, starts the frame
+     * effects and registers the task as "EventManager". */
+    TPjsEventActionManager(Task *parent, int eventId);
+    static const char *s_name;
+    /* Steps the event: the skip check, scene loading and switching, the song and the end. */
+    void Update();
     virtual ~TPjsEventActionManager();
     virtual void Update(float dt);
 
     /* Event state polled by StageAction::GoalAction (5 = ready/playing; meaning inferred). */
     /* 0x28 */ s32 field_0x28;
-    /* 0x2C */ u8 field_0x2C[0x4C - 0x2C];
+    /* The scene slot (0 or 1) in use; fn_80172F80 returns the other one. */
+    /* 0x2C */ s32 field_0x2C;
+    /* Cleared by fn_80173908 (meaning unknown). */
+    /* 0x30 */ float field_0x30;
+    /* Set by fn_801738C4 when lbl_8057D6A0.field_0xCC.field_0x5 is set (meaning unknown). */
+    /* 0x34 */ bool field_0x34;
+    /* 0x35 */ u8 field_0x35[0x38 - 0x35];
+    /* lbl_8057D6A0.field_0xC.field_0x4 when the manager started, put back when it ends. */
+    /* 0x38 */ s32 field_0x38;
+    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
+    /* Frame countdown used by states 1 and 2 of Update. */
+    /* 0x40 */ s32 field_0x40;
+    /* Cleared by the constructor (meaning unknown). */
+    /* 0x44 */ s32 field_0x44;
+    /* Frames state 3 has waited for the song to start. */
+    /* 0x48 */ s32 field_0x48;
     /* Player index (0 or 1) stored by StageAction::ShowAction (meaning inferred). */
     /* 0x4C */ s32 field_0x4C;
-    /* 0x50 */ u8 field_0x50[0x90 - 0x50];
+    /* Cleared by the constructor; when set, the destructor leaves the sound alone while
+     * lbl_8057D6A0.field_0xCC.field_0x58 is set (meaning unknown). */
+    /* 0x50 */ bool field_0x50;
+    /* 0x51 */ u8 field_0x51[0x54 - 0x51];
+    /* The letters (0 = A) of the event's scene files that exist, in order; field_0x84 counts them. */
+    /* 0x54 */ s32 field_0x54[12];
+    /* 0x84 */ s32 field_0x84;
+    /* Cleared by fn_80173908 (meaning unknown). */
+    /* 0x88 */ s32 field_0x88;
+    /* 0x8C */ u8 field_0x8C[0x90 - 0x8C];
 };
 CHECK_SIZEOF(TPjsEventActionManager, 0x90);
+
+/* TPjsEventActionScene (class name from RTTI; vtable at USA 0x8052BA24): a 0x1C60-byte task that
+ * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
+ * apart from the flag at 0x68 that fn_80172F48 sets. */
+class TPjsEventActionScene : public TPjsEventActionData, public Task {
+  public:
+    TPjsEventActionScene(Task *parent, int eventId);
+    /* The scene number (a letter code) the manager compares with its list. */
+    /* 0x28 */ s32 field_0x28;
+    /* Frame values: 0x2C is set from the manager's running frame when the scene starts, 0x30 is
+     * added to it when the scene ends, and Update ends the scene when 0x30 - 0x34 - 0x2C drops
+     * below 50 (meanings inferred). */
+    /* 0x2C */ float field_0x2C;
+    /* 0x30 */ float field_0x30;
+    /* 0x34 */ float field_0x34;
+    /* 0x38 */ u8 field_0x38[0x60 - 0x38];
+    /* Load state; Update waits for 7 (ready) and drops the scene at 8 (meanings inferred). */
+    /* 0x60 */ s32 field_0x60;
+    /* 0x64 */ u8 field_0x64[0x68 - 0x64];
+    /* Set and cleared by fn_80172F48 (meaning unknown). */
+    /* 0x68 */ bool field_0x68;
+    /* 0x69 */ u8 field_0x69[0x1C60 - 0x69];
+};
+CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
+
+/* The two scene slots (USA 0x805EF2AC in .sbss; defined with the scene code). */
+extern TPjsEventActionScene *lbl_805EF2AC[2];
+
+/* Event state defined with the scene code (placeholder names; USA .sbss): set while a manager is
+ * running, and whether the event number is below 950 (meanings inferred). */
+extern bool lbl_805EF2B5;
+extern bool lbl_805EF2BC;
 
 /* The object that fn_801723E0 returns (placeholder name; USA 0x80580208 in .bss). Only its first
  * word is mapped; the size is unknown. */
@@ -38,9 +100,13 @@ class UnkObject_801723E0 {
   public:
     /* fn_8017430C stores the manager it creates here. */
     /* 0x00 */ TPjsEventActionManager *field_0x0;
+    /* The parent task fn_8017430C creates the manager under; no manager is created while null. */
+    /* 0x04 */ Task *field_0x4;
+    /* fn_8017430C sets it when the event's movie had not been watched before (meaning inferred). */
+    /* 0x08 */ bool field_0x8;
 };
 /* Checks only the mapped prefix, not the object's size. */
-CHECK_SIZEOF(UnkObject_801723E0, 0x4);
+CHECK_SIZEOF(UnkObject_801723E0, 0xC);
 
 extern "C" {
 /* Returns the address of the object at USA 0x80580208, which it stores in a static pointer on the
@@ -53,6 +119,34 @@ void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
 void fn_801742E0(UnkObject_801723E0 *obj);
 /* Sets pause/hold state on a TPjsEventActionManager (USA 0x80172F48; requires manager non-null). */
 void fn_80172F48(TPjsEventActionManager *manager, bool arg1);
+/* Clears the event's shared state (in the scene code; behaviour from its body). */
+void fn_80172EE8(TPjsEventActionManager *manager);
+/* Resets the manager's slots and state, then lists which of the scene files A to L of the current
+ * event (lbl_805EF2A0) exist; with none, sets field_0x28 to 8 (behaviour from the body). */
+void fn_80173908(TPjsEventActionManager *manager);
+extern "C" {
+/* Whether eventId is below 1000 (meaning unknown). */
+bool fn_80174234(int eventId);
+}
+/* Scene functions in the scene code (behaviour from the calls in Update; names unknown). */
+bool fn_80171124(TPjsEventActionScene *scene);
+void fn_801712F4(TPjsEventActionScene *scene, int arg1);
+/* Event state defined with the scene code (placeholder name; USA .sbss): a frame value that
+ * Update clears when the first scene is ready. */
+extern float lbl_805EF2A8;
+
+/* Starts the effect of a script entry on scene (in the scene code; parameters from the call in
+ * fn_80173CD4, names unknown). */
+void fn_80170C58(TPjsEventActionScene *scene, int arg1, bool arg2, int arg3);
+/* Releases every pack that UnkPackList_801702E4 registered; manager is not read. */
+void fn_801738E4(TPjsEventActionManager *manager);
+/* Sets manager->field_0x34 when lbl_8057D6A0.field_0xCC.field_0x5 is set. */
+void fn_801738C4(TPjsEventActionManager *manager);
+/* Returns the scene slot other than manager->field_0x2C. */
+int fn_80172F80(TPjsEventActionManager *manager);
+/* Creates a scene for eventId in slot (the other slot when slot is negative) unless the slot is
+ * taken, and returns whether it did. */
+bool fn_80172F9C(TPjsEventActionManager *manager, int eventId, int slot);
 /* Calls UnkManager_80044254::FadeIn on the fade with value and arg2. The float and the integer
  * arrive in different registers, so the code does not show which parameter comes first. */
 void fn_80173834(float value, int arg2);
