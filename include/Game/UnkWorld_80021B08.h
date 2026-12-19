@@ -245,6 +245,9 @@ void fn_800C76C0(UnkWorld_80021B08 *world, u32 count);
  * (fn_8003B7AC); when a solution lies in [0, 1] it stores the radius in distance (when not null),
  * scales motion down to it and returns true, else it returns false. */
 bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius);
+/* Moves point along motion and stores in result where it meets the segment from the origin to
+ * axis, returning whether it does (the RwV3d counterpart of fn_800259C0; behaviour from its body). */
+bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result);
 /* Returns the vector as an Fn8040Vector3 (behaviour from its body). */
 Fn8040Vector3 fn_800169F8(const RwV3d *vector);
 /* Returns the vector as an RwV3d (behaviour from its body: it copies a zero template and stores
