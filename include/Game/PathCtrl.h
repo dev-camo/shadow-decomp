@@ -22,8 +22,6 @@ class UnkBss_80570B50 {
     /* 0x0C */ Fn8040Vector3 field_0xC;
 };
 CHECK_SIZEOF(UnkBss_80570B50, 0x18);
-/* Path-file payload consumed by fn_8001DB08; original type name and layout are unknown. */
-struct UnkPathData_8001DB08;
 
 namespace SonicteamUSA {
 namespace System {
@@ -36,20 +34,28 @@ struct JointPathData;
  * are known: PathCtrl::fn_80018030 compares the one at 0x1C with the current path at its start,
  * PathCtrl::fn_80017E2C the one at 0x24 at its end). */
 struct UnkPathLink_80017E2C {
-    /* 0x00 */ float field_0x0; /* a length, returned by PathCtrl::fn_800183D8 */
-    /* 0x04 */ RwV3d boxHigh;   /* corners of the box around the linked paths (fn_8001A0EC) */
-    /* 0x10 */ RwV3d boxLow;
+    /* 0x00 */ float field_0x0;       /* a length, returned by PathCtrl::fn_800183D8 */
+    /* 0x04 */ Fn8040Vector3 boxHigh; /* corners of the box around the linked paths */
+    /* 0x10 */ Fn8040Vector3 boxLow;
     /* 0x1C */ boost::weak_ptr<UnkPathData_80016718> field_0x1C;
     /* 0x24 */ boost::weak_ptr<UnkPathData_80016718> field_0x24;
     /* 0x2C */ std::list<boost::shared_ptr<UnkPathData_80016718> >
-        paths;                /* searched by fn_8001A0EC */
-    /* 0x38 */ u8 field_0x38; /* set by fn_8001A830 when a path that already had joints at
+        paths;                  /* searched by fn_8001A0EC */
+    /* 0x38 */ u8 field_0x38;   /* set by fn_8001A830 when a path that already had joints at
                                  the joined end gets another */
+    /* 0x39 */ char name[0x14]; /* the first path's name, cut to 19 characters (the
+                                   constructor) */
+    /* 0x4D */ u8 field_0x4D[0x54 - 0x4D]; /* unknown: fn_8001D514 allocates 0x54 bytes */
+
+    /* Starts a record with path as its only path, its first and last (behaviour from its body,
+     * USA 0x8001B748). */
+    UnkPathLink_80017E2C(boost::shared_ptr<UnkPathData_80016718> path);
 
     /* Takes the record out of the list of all link records (behaviour from its body). */
     ~UnkPathLink_80017E2C();
-    /* Link records live in the game's allocator: fn_8001A830's delete frees them with
-     * fn_80049B34. The matching operator new is not yet identified. */
+    /* Link records live in the game's allocator (kind 2, USA 0x80019AD8); fn_8001A830's
+     * delete frees them with fn_80049B34. */
+    static void *operator new(size_t size);
     static void operator delete(void *memory) {
         fn_80049B34(memory);
     }
@@ -83,8 +89,9 @@ struct UnkPathLink_80017E2C {
     /* Calls fn_8001A830 for every end of another path in paths that lies within 1 unit of one of
      * path's ends, and returns whether path then has joints at either end (behaviour from its
      * body; placeholder name). */
-    bool fn_8001AF0C(const boost::shared_ptr<UnkPathData_80016718> &path);
+    bool fn_8001AF0C(boost::shared_ptr<UnkPathData_80016718> path);
 };
+CHECK_SIZEOF(UnkPathLink_80017E2C, 0x54);
 
 /* SonicteamUSA::System::JointPathData (class name from RTTI in PlayerPath.cpp): element of the
  * branch list passed to the branch callback. Layout from the code in USA (GUPE8P), Japan (GUPJ8P)
@@ -137,6 +144,7 @@ struct UnkPathPoints_80016AAC {
     /* 0x10 */ RwV3d field_0x10; /* converted into UnkPathData_80016718::boxHigh */
     /* 0x1C */ u32 field_0x1C;   /* copied to UnkPathData_80016718::field_0x4 */
     /* 0x20 */ RwV3d field_0x20; /* converted into UnkPathData_80016718::boxLow */
+    /* 0x2C */ const char *name; /* copied into UnkPathLink_80017E2C::name when not null */
 };
 
 /* Inferred list type, name unknown. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P),
@@ -154,7 +162,7 @@ CHECK_SIZEOF(UnkJointPathList_80019910, 0xC);
 
 struct UnkPathData_80016718 {
     /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
+    /* 0x04 */ u32 field_0x4;       /* the path number fn_8001C7B4 looks up */
     /* 0x08 */ float startDistance; /* the summed lengths of the paths before it in its link
                                        record's list (fn_8001A058) */
     /* 0x0C */ Fn8040Vector3
@@ -174,8 +182,9 @@ struct UnkPathData_80016718 {
      * for UnkPathLink_80017E2C::fn_8001A058 to set. */
     UnkPathData_80016718(UnkPathPoints_80016AAC *points, u8 ownsPoints);
     ~UnkPathData_80016718();
-    /* Path data live in the game's allocator: the deleting destructor (USA 0x8001977C) frees
-     * them with fn_80049B34. */
+    /* Path data live in the game's allocator (kind 2, USA 0x80019394); the deleting
+     * destructor (USA 0x8001977C) frees them with fn_80049B34. */
+    static void *operator new(size_t size);
     static void operator delete(void *memory) {
         fn_80049B34(memory);
     }
@@ -194,6 +203,7 @@ struct UnkPathData_80016718 {
     int fn_800176B4(int index, bool reversed);
     int fn_800176D8(int index, bool reversed);
 };
+CHECK_SIZEOF(UnkPathData_80016718, 0x54);
 
 /* SonicteamUSA::System::BranchCallBackParam (class name from RTTI in PlayerPath.cpp). */
 struct BranchCallBackParam {
@@ -282,7 +292,7 @@ class PathCtrl {
      * field_0x54 is clear, otherwise the index from the last point. Moving backwards from the
      * last point first steps field_0x8 back one point and resets field_0xC (behaviour from its
      * body; the name is a placeholder). */
-    int fn_80016AAC();
+    u32 fn_80016AAC();
     /* The length of the current segment in the travel direction; at the last point, that of the
      * first segment of the joined path when there is one, else 0 (behaviour from its body; the
      * name is a placeholder). */
@@ -317,7 +327,7 @@ class PathCtrl {
     }
 
     /* 0x00 */ boost::weak_ptr<UnkPathData_80016718> m_data;
-    /* 0x08 */ int field_0x8;
+    /* 0x08 */ u32 field_0x8;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ UnkPathData_80016718 *field_0x10; /* the data the two joints were taken from */
     /* 0x14 */ JointPathData field_0x14;
@@ -356,13 +366,17 @@ extern "C" {
 void fn_8001E358(UnkCollision_8001B494 *collision);
 /* Passes each path of paths, a null-terminated array from the stage's PATH.PTP data, to the
  * collision manager (fn_8001D514), then walks its path list (behaviour partly decoded). */
-void fn_8001E20C(UnkCollision_8001B494 *collision, void **paths);
-/* Places the paths of paths for the collision manager at position and rotation within bounds,
- * skipping the candidates that filter rejects (behaviour partly decoded; the names and the types
- * of arg4, arg5 and arg8 are inferred from StageManager's call). */
-void fn_8001D9C0(UnkCollision_8001B494 *collision, void **paths, const Fn8040Vector3 &position,
-                 UnkRotation3 rotation, int arg4, int arg5, const UnkBss_80570B50 &bounds,
-                 bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
+void fn_8001E20C(UnkCollision_8001B494 *collision,
+                 SonicteamUSA::System::UnkPathPoints_80016AAC **paths);
+
+/* Makes path data for points (freed with them when ownsPoints is set) and adds it to every link
+ * record it joins; when it joins none, starts a new link record for it, joined to itself at both
+ * ends when bit 1 of its first word is set. Joining is tried only when bit 0 is set. When path is
+ * not null, it is put on the start of the record's first path. Returns the record it joined last
+ * or the new one (behaviour from its body; placeholder name). */
+SonicteamUSA::System::UnkPathLink_80017E2C *
+fn_8001D514(UnkCollision_8001B494 *collision, SonicteamUSA::System::UnkPathPoints_80016AAC *points,
+            SonicteamUSA::System::PathCtrl *path, u8 ownsPoints);
 
 /* Collision manager functions that set up or use a PathCtrl (behaviour inferred). */
 /* Sets up path for the path number pathNo and returns whether that path exists. pathNo is
@@ -376,23 +390,38 @@ bool fn_8001C7B4(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtr
 bool fn_8001C91C(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path,
                  int reversed, Fn8040Vector3 *position, float distance, UnkRotation3 *rotation,
                  u8 flag);
-/* Sets up path from resource at position and rotation (behaviour inferred). Argument 4 is passed
- * to fn_8001E070 as its third argument, like CharInfo::field_0x30 (rotation order, inferred),
- * which is what the GrindGadget passes; argument 6 is read as two groups of three floats (at
- * 0x0-0x8 and 0xC-0x14) and also passed on (the GrindGadget passes lbl_80570B50). */
-void fn_8001DB08(UnkCollision_8001B494 *collision, UnkPathData_8001DB08 *resource,
-                 const Fn8040Vector3 *position, UnkRotation3 rotation, int arg4,
-                 SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &arg6);
+/* Sets up a path with fn_8001DB08 from each record of the null-terminated list resources that
+ * filter accepts (all of them when filter is null; it gets the record's field_0xC and arg8), then
+ * prepares every link record whose field_0x38 is clear with fn_8001A058 and fn_80019E2C (behaviour
+ * from its body). */
+void fn_8001D9C0(UnkCollision_8001B494 *collision,
+                 const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
+                 const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
+                 SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
+                 bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
+/* Returns vector as an Fn8040Vector3 (behaviour from its body). */
+Fn8040Vector3 fn_8001DFCC(const RwV3d *vector);
+/* Copies the point record resource (a path file's payload: the record followed by its points)
+ * into a new record owned by its path data, moves the points to position and rotation (in the
+ * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane through
+ * mirror.field_0x0 with normal mirror.field_0xC when that normal is not zero, recomputes the
+ * segment flags and the box, and creates the path with fn_8001D514, putting path on its start
+ * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
+void fn_8001DB08(UnkCollision_8001B494 *collision,
+                 const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
+                 const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
+                 SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror);
 /* Releases path (behaviour inferred from its body: it passes objects derived from the path to
  * release functions). The collision argument is unused. */
 void fn_8001E2DC(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path);
-/* Reads the three floats of position as a point. When arg2 * arg2 is not zero, a group of
- * candidates is searched only when position lies within the group's bounds widened by arg2; when it
- * is zero, the bounds tests are skipped. When filter is not null, it is called for each candidate
- * of a searched group with a record of the candidate's first word and arg7, and a candidate for
- * which it returns false is skipped. */
-bool fn_8001CDA0(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path, float arg2,
-                 const Fn8040Vector3 *position, const Fn8040Vector3 *direction, int *result,
+/* Puts path on the point nearest to pos of any path of any link record, within radius (any
+ * distance when radius is 0, which also skips the box tests), and returns whether one was found.
+ * When filter is not null, it is called for each path with a record of the path's first word and
+ * arg7, and a path for which it returns false is skipped. With a non-zero dir and outDir not
+ * null, outDir receives 0 when dir points along the chosen segment and 1 otherwise. It is
+ * UnkPathLink_80017E2C::fn_8001A0EC over every link record, with the filter. */
+bool fn_8001CDA0(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path,
+                 float radius, const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir,
                  bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7);
 
 /* True when the weak counter at 0x4 of path still counts a reference (behaviour inferred: it is
@@ -419,6 +448,9 @@ std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System
 SonicteamUSA::System::UnkJointPathList_80019910 *fn_80016BB4(SonicteamUSA::System::PathCtrl *path,
                                                              float distance, int direction,
                                                              Fn8040Vector3 *out);
+/* Returns the first joint on the side flag (field_0x15) whose path has a flag of mask; without
+ * one, the last such joint whose path has flag 4, else the side's first joint; null when the side
+ * has none (behaviour from its body). */
 SonicteamUSA::System::JointPathData *
 fn_8001C5D8(std::list<SonicteamUSA::System::JointPathData> *joints, u32 mask, bool flag);
 /* Puts path on the joint's path, at its first point when the joint's field_0x14 is set (outDir 0)

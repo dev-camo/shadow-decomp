@@ -15,10 +15,10 @@ Unk801A6844::~Unk801A6844() {
     fn_801A6648();
 }
 
-UnkPathData_8001DB08 *Unk801A6844::fn_801A6790(int index) const {
+SonicteamUSA::System::UnkPathPoints_80016AAC *Unk801A6844::fn_801A6790(int index) const {
     /* Requires an index from 0 to 8. The original does not check it. */
     signed char resourceIndices[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
-    return static_cast<UnkPathData_8001DB08 *>(
+    return static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
         UnkResourceManager_800122D4::Instance()->GetData(6, resourceIndices[index]));
 }
 
@@ -30,7 +30,7 @@ void Unk801A6844::fn_801A6688(const Fn8040Vector3 *position, const UnkRotation3 
                               int resourceIndex, bool selectLocalRecord, int reversed) {
     fn_801A6648();
     UnkCollision_8001B494 *collision = UnkCollisionSingleton_8001B494::Instance();
-    UnkPathData_8001DB08 *resource = fn_801A6790(resourceIndex);
+    SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
     fn_8001DB08(collision, resource, position, rotation, 2, &m_path,
                 selectLocalRecord ? UnkBss_80570B50(lbl_805E07A0, Fn8040Vector3(1.0f, zero, zero))
                                   : lbl_80570B50);
