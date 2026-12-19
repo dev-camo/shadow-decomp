@@ -76,9 +76,8 @@ extern "C" void fn_80243C18(void) {
 }
 
 UnkBlackBull0412Params_80243BC4::UnkBlackBull0412Params_80243BC4()
-    : field_0x0(40.0f), field_0x4(95.0f), field_0x8(1000.0f), field_0xC(20.0f), field_0x10(-6.0f),
-      field_0x14(2.0f), field_0x18(0.0f), field_0x1C(6.0f), field_0x20(2.0f), field_0x24(0.0f),
-      field_0x28(15.0f) {}
+    : field_0x0(40.0f), field_0x4(95.0f), field_0x8(1000.0f), field_0xC(20.0f),
+      field_0x10(-6.0f, 2.0f, 0.0f), field_0x1C(6.0f, 2.0f, 0.0f), field_0x28(15.0f) {}
 
 BlackBull0412VarParam::BlackBull0412VarParam() {}
 

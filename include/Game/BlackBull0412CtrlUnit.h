@@ -108,12 +108,10 @@ struct UnkBlackBull0412Params_80243BC4 {
     /* 0x04 */ float field_0x4;
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
-    /* 0x18 */ float field_0x18;
-    /* 0x1C */ float field_0x1C;
-    /* 0x20 */ float field_0x20;
-    /* 0x24 */ float field_0x24;
+    /* The points that BlackBull0412ModeCtrlUnit_ATK_CHARGE's two attack probes follow, in the
+     * frames of its motion callback's model nodes. */
+    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x1C */ Fn8040Vector3 field_0x1C;
     /* 0x28 */ float field_0x28;
 };
 CHECK_SIZEOF(UnkBlackBull0412Params_80243BC4, 0x2C);
