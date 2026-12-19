@@ -65,7 +65,7 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     virtual void fn_80239CEC();
     virtual void fn_80239CAC();
     virtual void fn_80239C8C(int count);
-    virtual void fn_80239A34();
+    virtual void fn_80239A34(const Fn8040Vector3 *position);
     virtual const Fn8040Matrix34 *fn_80277620();
     virtual void fn_80225CA0(int count);
 
@@ -267,8 +267,8 @@ void VacuumEgg::fn_80239C8C(int count) {
     UpdateScale();
 }
 
-void VacuumEgg::fn_80239A34() {
-    Weapon::WeaponVacuumBase::fn_80239A34();
+void VacuumEgg::fn_80239A34(const Fn8040Vector3 *position) {
+    Weapon::WeaponVacuumBase::fn_80239A34(position);
 }
 
 const Fn8040Matrix34 *VacuumEgg::fn_80277620() {

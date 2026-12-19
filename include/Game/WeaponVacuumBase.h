@@ -26,7 +26,10 @@ class WeaponVacuumBase : public WeaponBase {
     virtual void fn_80239CAC();
     virtual void fn_80239C9C(int arg);
     virtual void fn_80239C8C(int arg);
-    virtual void fn_80239A34();
+    /* When the object at field_0x40 is live, passes it (fn_80238184) the point s_pullDistance
+     * ahead of the model's matrix plus position (behaviour from its body). The overrides pass
+     * position on unchanged, so the parameter is inferred from this body alone. */
+    virtual void fn_80239A34(const Fn8040Vector3 *position);
     virtual const Fn8040Matrix34 *fn_80277620() = 0;
     virtual void fn_80225CA0(int arg) {}
 
@@ -41,6 +44,14 @@ class WeaponVacuumBase : public WeaponBase {
     /* Stores object in field_0x40 (behaviour from its body). VacuumObjectTask passes its object
      * for kind 2 and an empty pointer when it is destroyed. */
     void fn_80239C28(const boost::weak_ptr<VacuumObject> &object);
+    /* Sets bit 2 of field_0x38 when set is true and clears it otherwise. */
+    void fn_80239D8C(bool set);
+    /* Return field_0x48 and field_0x3C. */
+    int fn_80239DCC();
+    int fn_80239E8C();
+    /* Returns false when the object at field_0x40 has expired, otherwise whether bit 0 of its
+     * flags (fn_802380B8) is set. */
+    bool fn_80239DD4();
 
     /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
     /* 0x3C */ int field_0x3C;
