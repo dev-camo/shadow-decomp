@@ -142,7 +142,7 @@ extern "C" {
 UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->field_0xC != 0) {
-        return entry->field_0xC(&params, arg);
+        return entry->field_0xC(params, arg);
     }
     return UnkResult_80051B58(false);
 }
