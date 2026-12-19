@@ -44,6 +44,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkNodePool_8005A91C.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkPackList_801702E4.h"
@@ -189,9 +190,8 @@ class UnkObject_801E68A4 {};
 CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
 
 extern "C" {
-/* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
+/* A function of a file without source yet that fn_801E59C4 calls; whether it returns anything is
  * not known (fn_801E59C4 uses no result). */
-void fn_80170234(void);
 void fn_802BEB90(void);
 }
 

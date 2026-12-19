@@ -659,7 +659,7 @@ void fn_80170298(void *data, void *user) {
     actor->fn_8017014C();
 }
 
-UnkMotionSystem_800151EC *fn_80170234(void) {
+extern "C" UnkMotionSystem_800151EC *fn_80170234(void) {
     if (lbl_805EDFF8 == 0) {
         lbl_805EDFF8 = CreateStatic<UnkMotionSystem_800151EC>::Create();
     }

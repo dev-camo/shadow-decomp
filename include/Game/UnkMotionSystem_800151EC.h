@@ -20,6 +20,6 @@ extern UnkMotionSystem_800151EC *lbl_805EDFF8;
 
 /* Returns the motion system, which CreateStatic<UnkMotionSystem_800151EC>::Create (Game/Singleton.h)
  * constructs on the first call. */
-UnkMotionSystem_800151EC *fn_80170234(void);
+extern "C" UnkMotionSystem_800151EC *fn_80170234(void);
 
 #endif
