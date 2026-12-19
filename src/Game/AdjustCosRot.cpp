@@ -3,9 +3,8 @@
  * emits functions last-defined first).
  *
  * Not matching: UnkSlot2 keeps the target and the up direction in r31 and r30 where the original
- * has r30 and r31 (the up reference is created after the target but needs the higher register);
- * RotateLerp multiplies t by the angle with the operands of fmuls the other way round. Everything
- * else links identically. */
+ * has r30 and r31 (the up reference is created after the target but needs the higher register).
+ * Everything else links identically. */
 #include "Game/AdjustCosRot.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
@@ -32,8 +31,8 @@ UnkEntryPart_801CFA4C::~UnkEntryPart_801CFA4C() {}
  * rotating from's towards to's and interpolating the length. When either perpendicular part is
  * shorter than 0.01, the result's perpendicular part is to's. When the two perpendicular parts
  * are parallel, the rotation axis is axis. axis must be of unit length (name inferred). */
-static Fn8040Vector3 RotateLerp(const Fn8040Vector3 &from, const Fn8040Vector3 &to,
-                                const Fn8040Vector3 &axis, float t) {
+static Fn8040Vector3 RotateLerp(const Fn8040Vector3 &from, const Fn8040Vector3 &to, float t,
+                                const Fn8040Vector3 &axis) {
     Fn8040Vector3 fromParallel;
     Fn8040Vector3 fromPerpendicular;
     Fn8040Vector3 toParallel;
@@ -55,8 +54,8 @@ static Fn8040Vector3 RotateLerp(const Fn8040Vector3 &from, const Fn8040Vector3 &
             rotationAxis = axis;
         }
         fn_8040CE74(&rotationAxis);
-        float angle = fn_8040F8FC(&fromPerpendicular, &toPerpendicular) * t;
-        perpendicular = fn_8040B67C(fn_8040FD8C(rotationAxis, angle), fromPerpendicular);
+        float angle = fn_8040F8FC(&fromPerpendicular, &toPerpendicular);
+        perpendicular = fn_8040B67C(fn_8040FD8C(rotationAxis, angle * t), fromPerpendicular);
         fn_8040CE38(&perpendicular, length);
     } else {
         perpendicular = toPerpendicular;
@@ -100,12 +99,12 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
         Fn8040Vector3 offset(modeStart - target->field_0x0);
         const Fn8040Vector3 &up = field_0x64.field_0x24;
 
-        start = RotateLerp(field_0xB0, offset, up, field_0x9C) + target->field_0x0;
+        start = RotateLerp(field_0xB0, offset, field_0x9C, up) + target->field_0x0;
         Fn8040Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = fn_8040CF50(span);
         float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
         fn_8040CE74(&span);
-        direction = RotateLerp(field_0xBC, span, up, field_0x9C);
+        direction = RotateLerp(field_0xBC, span, field_0x9C, up);
         fn_8040CE74(&direction);
         fn_8040CE38(&direction, length);
         fn_8000A588(&field_0x64, start, start + direction, value);

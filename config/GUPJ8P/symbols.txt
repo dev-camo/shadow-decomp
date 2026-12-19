@@ -29888,7 +29888,7 @@ UnkSlot2__Q29PJSCamera12AdjustCosRotFPQ412SonicteamUSA6System6Camera10CameraMode
 UnkSlot1__Q29PJSCamera12AdjustCosRotFPC28UnkCameraModePoints_8000AA70PQ412SonicteamUSA6System6Camera10CameraMode = .text:0x80359458; // type:function size:0x88
 __dt__Q29PJSCamera12AdjustCosRotFv = .text:0x803594E0; // type:function size:0x58
 __ct__Q29PJSCamera12AdjustCosRotFRC24UnkCameraParams_8000B31C = .text:0x80359538; // type:function size:0x3C
-RotateLerp__FRC13Fn8040Vector3RC13Fn8040Vector3RC13Fn8040Vector3f = .text:0x80359574; // type:function size:0x1D8 scope:local
+RotateLerp__FRC13Fn8040Vector3RC13Fn8040Vector3fRC13Fn8040Vector3 = .text:0x80359574; // type:function size:0x1D8 scope:local
 __dt__21UnkEntryPart_801CFA4CFv = .text:0x8035974C; // type:function size:0x4C
 __ct__21UnkEntryPart_801CFA4CFv = .text:0x80359798; // type:function size:0x50
 fn_803591B4 = .text:0x803597E8; // type:function size:0x4
