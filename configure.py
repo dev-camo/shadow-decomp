@@ -1765,9 +1765,8 @@ config.libs = [
             Object(Matching, "Game/AdjustLinerWorld.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustLinerLocal.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
-            # PJSCamera::AdjustCosRot: two register-only differences (UnkSlot2's target and up
-            # direction trade r30 and r31; RotateLerp's angle product has the fmuls operands the
-            # other way round). Normal builds link the original object.
+            # PJSCamera::AdjustCosRot: one register-only difference (UnkSlot2's target and up
+            # direction trade r30 and r31). Normal builds link the original object.
             Object(NonMatching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
