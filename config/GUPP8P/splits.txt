@@ -4003,6 +4003,15 @@ Game/GiantLantern.cpp:
 	.sbss       start:0x805F0F78 end:0x805F0F90
 	.sdata2     start:0x805F8308 end:0x805F8338
 
+Game/VacuumObject.cpp:
+	.text       start:0x80237D3C end:0x80238DFC
+	.ctors      start:0x804AAF20 end:0x804AAF24
+	.rodata     start:0x804F3D80 end:0x804F3DA8
+	.data       start:0x80548B10 end:0x80548B58
+	.sdata      start:0x805EAF30 end:0x805EAF48
+	.sbss       start:0x805F0F90 end:0x805F0FA0
+	.sdata2     start:0x805F8338 end:0x805F8370
+
 Game/GravityChangeSwitch.cpp:
 	.text       start:0x80246D00 end:0x80247A2C
 	.ctors      start:0x804AAF38 end:0x804AAF3C
