@@ -52,7 +52,7 @@ class VacuumPod : public WeaponVacuumBase {
     virtual void fn_80239CEC();
     virtual void fn_80239CAC();
     virtual void fn_80239C8C(int count);
-    virtual void fn_80239A34();
+    virtual void fn_80239A34(const Fn8040Vector3 *position);
     virtual const Fn8040Matrix34 *fn_80277620();
 
     void StartEffect();
@@ -223,8 +223,8 @@ void VacuumPod::fn_80239C8C(int count) {
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2025, &m_muzzlePos, 0, 1);
 }
 
-void VacuumPod::fn_80239A34() {
-    WeaponVacuumBase::fn_80239A34();
+void VacuumPod::fn_80239A34(const Fn8040Vector3 *position) {
+    WeaponVacuumBase::fn_80239A34(position);
     PlayShootEffects();
 }
 
