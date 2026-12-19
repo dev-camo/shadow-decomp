@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/fn_804157E8_motion_control.h"
-#include "Game/Task.h"
+#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkManager_80013BC4.h"
 #include "layout_check.h"
 
@@ -88,21 +88,12 @@ struct UnkActorMotion_80170A9C {
 };
 CHECK_SIZEOF(UnkActorMotion_80170A9C, 0x84);
 
-/* The task an event actor belongs to (placeholder name; the scene code passes it to the actor's
- * constructor). Only the member the actor code reads is mapped; the size is not known. */
-class UnkEventOwner_80170A9C : public Task {
-  public:
-    /* 0x0028 */ u8 field_0x28[0x1C58 - 0x28];
-    /* The node fn_8017066C passes to fn_8004F9E8 with the main clump; may be null. */
-    /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
-};
-
 /* An actor of an event scene (placeholder name; the scene code allocates 0xFBC bytes and
  * constructs it with fn_80170A9C). Members are mapped from the constructor and the scene code. */
 class UnkActor_80170A9C {
   public:
     /* Clears the actor and stores its name and arg2 (behaviour from its body). */
-    UnkActor_80170A9C(const char *name, UnkEventOwner_80170A9C *owner);
+    UnkActor_80170A9C(const char *name, TPjsEventActionScene *owner);
     /* Takes the clumps out of their worlds and releases the parts, the main motion, its data,
      * the morph animation and the main clump. */
     ~UnkActor_80170A9C();
@@ -182,7 +173,7 @@ class UnkActor_80170A9C {
     /* 0xE28 */ bool field_0xE28;
     /* 0xE2C */ s32 field_0xE2C;
     /* 0xE30 */ float field_0xE30;
-    /* 0xE34 */ UnkEventOwner_80170A9C *field_0xE34;
+    /* 0xE34 */ TPjsEventActionScene *field_0xE34;
     /* 0xE38 */ bool field_0xE38;
     /* Calls deferred while fn_8016FEC4 holds; fn_8016FAAC runs one per frame. */
     /* 0xE3C */ UnkActorCall_80170A9C field_0xE3C[32];

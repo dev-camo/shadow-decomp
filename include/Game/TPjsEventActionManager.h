@@ -65,6 +65,8 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 /* TPjsEventActionScene (class name from RTTI; vtable at USA 0x8052BA24): a 0x1C60-byte task that
  * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
  * apart from the flag at 0x68 that fn_80172F48 sets. */
+struct UnkManagerNode_80013BC4;
+
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
     TPjsEventActionScene(Task *parent, int eventId);
@@ -82,7 +84,11 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x64 */ u8 field_0x64[0x68 - 0x64];
     /* Set and cleared by fn_80172F48 (meaning unknown). */
     /* 0x68 */ bool field_0x68;
-    /* 0x69 */ u8 field_0x69[0x1C60 - 0x69];
+    /* 0x69 */ u8 field_0x69[0x1C58 - 0x69];
+    /* The node the scene's actors attach their main clumps' effects to (fn_8017066C); may be
+     * null. */
+    /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
+    /* 0x1C5C */ u8 field_0x1C5C[0x1C60 - 0x1C5C];
 };
 CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
 

@@ -55,7 +55,7 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     lbl_805EF2B4 = 0;
 }
 
-UnkActor_80170A9C::UnkActor_80170A9C(const char *name, UnkEventOwner_80170A9C *owner) {
+UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *owner) {
     field_0x0 = 4;
     field_0xE24 = name;
     field_0xE28 = true;
@@ -158,7 +158,7 @@ void fn_8017066C(void *data, void *user) {
     actor->field_0x4 = clump;
     actor->field_0x8 = 2;
     actor->fn_8017000C();
-    UnkEventOwner_80170A9C *owner = actor->field_0xE34;
+    TPjsEventActionScene *owner = actor->field_0xE34;
     UnkManagerNode_80013BC4 *node = owner->field_0x1C58;
     if (node != 0) {
         fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), clump, node, "Event", false, owner);
