@@ -157,6 +157,10 @@ Game/fn_8001E858.cpp:
 	.sbss       start:0x805EE040 end:0x805EE088
 	.sdata2     start:0x805F1908 end:0x805F1928
 
+Game/fn_800221A8.cpp:
+	.text       start:0x800221A8 end:0x80026430
+	.sdata2     start:0x805F1928 end:0x805F1960
+
 Game/CollisionResultList.cpp:
 	.text       start:0x80026430 end:0x800273E4
 	.bss        start:0x80570CD0 end:0x80570CF0
