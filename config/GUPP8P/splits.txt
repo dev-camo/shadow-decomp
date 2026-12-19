@@ -2471,6 +2471,15 @@ Game/SoldierCommonAI.cpp:
 	.sdata      start:0x805E8628 end:0x805E8710
 	.sdata2     start:0x805F6210 end:0x805F6238
 
+Game/BkLarva.cpp:
+	.text       start:0x80189864 end:0x8018CAD0
+	.rodata     start:0x804C9430 end:0x804C98A8
+	.data       start:0x805316D8 end:0x80531A10
+	.bss        start:0x80581A78 end:0x80581B90
+	.sdata      start:0x805E8710 end:0x805E8788
+	.sbss       start:0x805F06F8 end:0x805F073C
+	.sdata2     start:0x805F6238 end:0x805F62B8
+
 Game/BkSoldier.cpp:
 	.text       start:0x8018CAD0 end:0x8018FF84
 	.rodata     start:0x804C98A8 end:0x804CA1B0
