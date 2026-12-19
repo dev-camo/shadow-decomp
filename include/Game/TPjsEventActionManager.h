@@ -2,6 +2,8 @@
 #define GAME_TPJSEVENTACTIONMANAGER_H
 
 #include "Game/Task.h"
+#include "Game/UnkSnnLoader_8022873C.h"
+#include "Game/PjsEventCen.h"
 #include "layout_check.h"
 
 /* TPjsEventActionData (class name from RTTI): a base class of TPjsEventActionManager. The manager's
@@ -66,6 +68,7 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
  * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
  * apart from the flag at 0x68 that fn_80172F48 sets. */
 struct UnkManagerNode_80013BC4;
+class UnkFile_8004CFB0;
 class UnkActor_80170A9C;
 
 class TPjsEventActionScene;
@@ -95,6 +98,11 @@ struct UnkSceneTrack_80171B38 {
     /* fn_80171124 reports the scene ready while it is set (meaning inferred). */
     /* 0x0C */ bool field_0xC;
     /* 0x0D */ u8 field_0xD[0x60 - 0xD];
+
+    /* The track's end time (behaviour not yet recovered). */
+    float fn_80171B38();
+    /* Whether the track is still loading (behaviour not yet recovered). */
+    bool fn_80171DDC();
 };
 CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 
@@ -104,6 +112,9 @@ struct UnkSceneTableA_80170C58 {
     /* 0x000 */ u8 field_0x0[0x8];
     /* 0x008 */ UnkSceneActorA_80170C58 field_0x8[64];
     /* 0xE08 */ TPjsEventActionScene *field_0xE08;
+
+    /* Whether the table is still loading (behaviour not yet recovered). */
+    bool fn_80172C30();
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
 
@@ -111,6 +122,9 @@ struct UnkSceneTableB_80170C58 {
     /* 0x000 */ u8 field_0x0[0x8];
     /* 0x008 */ UnkSceneActorB_80170C58 field_0x8[32];
     /* 0x608 */ TPjsEventActionScene *field_0x608;
+
+    /* Whether the table is still loading (behaviour not yet recovered). */
+    bool fn_80172400();
 };
 CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
@@ -124,6 +138,13 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     bool fn_80170EC4(const char *name);
     bool fn_80170F2C(const char *name);
     bool fn_80170F94(const char *name);
+    /* Advances the scene's loading by its load state: 1 opens the archive (fn_801717BC), 3 and 5
+     * request its entries, 6 waits for every part and then sets 7 (ready) and the end time
+     * (behaviour from its body). */
+    void fn_80170FF8();
+    bool fn_801717BC();
+    void fn_801715C8();
+    void fn_80171378();
     /* The scene number (a letter code) the manager compares with its list. */
     /* 0x28 */ s32 field_0x28;
     /* Frame values: 0x2C is set from the manager's running frame when the scene starts, 0x30 is
@@ -135,12 +156,14 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x38 */ u8 field_0x38[0x60 - 0x38];
     /* Load state; Update waits for 7 (ready) and drops the scene at 8 (meanings inferred). */
     /* 0x60 */ s32 field_0x60;
-    /* 0x64 */ u8 field_0x64[0x68 - 0x64];
+    /* The event archive while it is open; released once it has no pending reads. */
+    /* 0x64 */ UnkFile_8004CFB0 *field_0x64;
     /* Set and cleared by fn_80172F48 (meaning unknown). */
     /* 0x68 */ bool field_0x68;
-    /* 0x69 */ u8 field_0x69[0x180 - 0x69];
+    /* 0x69 */ u8 field_0x69[0x78 - 0x69];
+    /* 0x78 */ UnkCenFile_80329514 field_0x78;
     /* 0x180 */ UnkSceneTrack_80171B38 field_0x180;
-    /* 0x1E0 */ u8 field_0x1E0[0x234 - 0x1E0];
+    /* 0x1E0 */ UnkSnnLoader_8022873C field_0x1E0;
     /* The actor tables (fn_80170C58 reads the actors of the first two). */
     /* 0x234 */ UnkSceneTableA_80170C58 field_0x234;
     /* 0x1040 */ UnkSceneTableB_80170C58 field_0x1040;

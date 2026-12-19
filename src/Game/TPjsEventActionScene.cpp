@@ -90,6 +90,46 @@ bool fn_80171124(TPjsEventActionScene *scene) {
     return false;
 }
 
+void TPjsEventActionScene::fn_80170FF8() {
+    switch (field_0x60) {
+    case 1:
+        if (!lbl_805EF2B4 && fn_801717BC()) {
+            lbl_805EF2B4 = 1;
+        }
+        break;
+    case 3:
+        fn_801715C8();
+        break;
+    case 5:
+        fn_80171378();
+        break;
+    case 6:
+        /* Wait until the .CEN file, both part tables, the track, the .SNN file, the actor table
+         * and the script have loaded. */
+        if (field_0x78.m_state == 1 || field_0x1040.fn_80172400() || field_0x180.fn_80171DDC() ||
+            fn_80228874(&field_0x1E0) || field_0x234.fn_80172C30() ||
+            fn_80170D8C()->field_0x4 == 1 || field_0x164C.fn_80172400()) {
+            break;
+        }
+        if (field_0x64 != 0) {
+            if (field_0x64->field_0x54 != 0) {
+                break;
+            }
+            delete field_0x64;
+            field_0x64 = 0;
+            lbl_805EF2B4 = 0;
+        }
+        field_0x60 = 7;
+        field_0x30 = field_0x180.fn_80171B38();
+        break;
+    case 0:
+    case 2:
+    case 4:
+    case 7:
+        break;
+    }
+}
+
 bool TPjsEventActionScene::fn_80170F94(const char *name) {
     if (HasExtension(name, ".TXD")) {
         return true;
@@ -706,7 +746,7 @@ int fn_8016F3A0(UnkManager_80079808 *manager) {
     return count;
 }
 
-Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row) {
+const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row) {
     return &manager->field_0xC[row][manager->field_0x0].field_0x0;
 }
 

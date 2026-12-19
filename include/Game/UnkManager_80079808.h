@@ -226,7 +226,7 @@ Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row);
  * body). */
 int fn_8016F3A0(UnkManager_80079808 *manager);
 /* Returns the position of the latest checkpoint of row row (behaviour from its body). */
-Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row);
+const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row);
 /* Sets *value to 50 when the current stage's record (lbl_804C4A18) has bit 0x8 set, else to 0
  * (behaviour from its body). */
 void fn_8016F2DC(s32 *value);

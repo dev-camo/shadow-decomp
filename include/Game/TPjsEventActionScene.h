@@ -223,9 +223,6 @@ void fn_80170298(void *data, void *user);
  * fn_80170F2C and passes it to HasExtension in fn_80171DEC). */
 extern const char lbl_805F4C60[];
 
-/* ".SNN" (defined with fn_8022873C, whose loader tests the same extension). */
-extern const char UnkSnnExtension_805F6F80[];
-
 /* fn_80456C54 callbacks over a clump's atomics (see the scene code). */
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data);
 RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data);
