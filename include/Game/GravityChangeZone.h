@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -59,7 +59,7 @@ class GravityChangeZone : public Gadget {
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<GadgetModelInfo> m_switchModel; /* GRAVITYCHANGESWITCH.BIN */
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_zoneModel;   /* GRAVITYCHANGEZONE.BIN */
-    /* 0x4C */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x5C */ s32 m_state; /* 0 after CopyFromOwner, then 1 or 2 (see SetState) */
     /* 0x60 */ UnkBitFlags_80014E04 m_hitFlags; /* bit 0 holds a pending hit */

@@ -1,5 +1,5 @@
-#ifndef GAME_UNKTARGET_80166AF4_H
-#define GAME_UNKTARGET_80166AF4_H
+#ifndef GAME_GADGETPARTICLECTRL_H
+#define GAME_GADGETPARTICLECTRL_H
 
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -13,7 +13,9 @@ struct UnkModelPart_8015FA78;
  * placeholder name: the gadget keeps it alive through a shared pointer, passes a weak pointer to
  * it to the model's part callback and gives it the update's time step. Its members are not mapped
  * yet. */
-class UnkTarget_80166AF4 {
+namespace GadgetParticle {
+
+class GadgetParticleCtrl {
   public:
     /* Called with -1 once the model is set up. Applies to every entry when arg0 is -1, otherwise
      * only to entries whose word at 0xC equals arg0 (behaviour inferred). */
@@ -61,21 +63,24 @@ class UnkTarget_80166AF4 {
 
     /* 0x00 */ u8 field_0x0[0x10];
 };
-CHECK_SIZEOF(UnkTarget_80166AF4, 0x10);
 
-/* A weak pointer to UnkTarget_80166AF4 wrapped in a class of its own, with a placeholder name. The
+} // namespace GadgetParticle
+
+CHECK_SIZEOF(GadgetParticle::GadgetParticleCtrl, 0x10);
+
+/* A weak pointer to GadgetParticle::GadgetParticleCtrl wrapped in a class of its own, with a placeholder name. The
  * constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the weak_ptr constructor
  * (fn_800CC6F8) and destructor (fn_800CC678) on the same address, which a bare weak_ptr local does
  * not do: it compiles to inline stores and a weak_count destructor at offset 4. */
 struct UnkWeakHolder_800CC6C8 {
-    /* 0x0 */ boost::weak_ptr<UnkTarget_80166AF4> ptr;
+    /* 0x0 */ boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> ptr;
 };
 CHECK_SIZEOF(UnkWeakHolder_800CC6C8, 0x8);
 
-extern "C" boost::shared_ptr<UnkTarget_80166AF4> fn_80166AF4(void);
-/* Allocates an UnkTarget_80166AF4, constructs it with clump (fn_8016780C) and returns it in a
+extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_80166AF4(void);
+/* Allocates an GadgetParticle::GadgetParticleCtrl, constructs it with clump (fn_8016780C) and returns it in a
  * shared pointer (behaviour inferred from its body). */
-extern "C" boost::shared_ptr<UnkTarget_80166AF4> fn_8016690C(RpClump *clump);
+extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_8016690C(RpClump *clump);
 /* The part callback that gadgets pass to GadgetModelInfo::fn_8015FA78 together with an
  * UnkWeakHolder_800CC6C8 as the user data (behaviour inferred). */
 extern "C" UnkModelPart_8015FA78 *fn_80169D00(UnkModelPart_8015FA78 *part, void *userData);

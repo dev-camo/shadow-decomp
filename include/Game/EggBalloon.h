@@ -12,7 +12,9 @@
 class GadgetCharInfo;
 class GadgetModelInfo;
 class GiMissionTarget;
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -78,7 +80,7 @@ class SetEggBalloon : public PathObject {
      * destroyed. */
     virtual ~SetEggBalloon();
 
-    /* Advances the model and each UnkTarget_80166AF4 object that exists (each pointer is tested
+    /* Advances the model and each GadgetParticle::GadgetParticleCtrl object that exists (each pointer is tested
      * for null) by dt and counts m_hitTimer down to no less than 0; unless fn_80169CD0 returns
      * true, it counts m_fireTime and m_shotTimer down the same way. Then it runs the state:
      * - STATE_START creates field_0x1C when there is a model and enters STATE_STAGE0.
@@ -164,7 +166,7 @@ class SetEggBalloon : public PathObject {
      * parts of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces
      * each target with a new one (fn_801E72DC(0x2800)). The model pointer is not tested. */
     void FindFrames(int set);
-    /* Stage 0 releases the frames, the targets and both UnkTarget_80166AF4 objects, switches the
+    /* Stage 0 releases the frames, the targets and both GadgetParticle::GadgetParticleCtrl objects, switches the
      * model (not tested for null) to its second set, finds the frames of set 1 and, when there is
      * a model, creates field_0x14 and field_0x1C again. Each stage then passes its values to
      * field_0x14 (fn_80167448, fn_80167010) when it is not null, and stages 0-3 play the sound
@@ -189,8 +191,8 @@ class SetEggBalloon : public PathObject {
 
     /* 0x004 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x00C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x014 */ boost::shared_ptr<UnkTarget_80166AF4> field_0x14;
-    /* 0x01C */ boost::shared_ptr<UnkTarget_80166AF4> field_0x1C;
+    /* 0x014 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x14;
+    /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
     /* 0x024 */ boost::shared_ptr<GiMissionTarget> field_0x24; /* from fn_802B4254(2, 0) */
     /* 0x02C */ float m_health;                                /* 400 at construction */
     /* 0x030 */ float m_hitTimer;     /* 0.5 after an accepted hit; hits are ignored above 0 */

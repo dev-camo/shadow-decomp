@@ -19,7 +19,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

@@ -25,7 +25,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8012773C.h"
