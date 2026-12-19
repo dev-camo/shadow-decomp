@@ -166,6 +166,22 @@ struct UnkSceneTableA_80170C58 {
     int fn_80172D90(const char *name);
     /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
     int fn_80172868(const char *name);
+    /* The actor of a record other than record with record's event model that is not a face part,
+     * or null (inferred inline helper, name inferred; fn_80172930 tests record for null). */
+    UnkActor_80170A9C *FindModelActor(const UnkSceneActorA_80170C58 *record) {
+        if (record != 0) {
+            for (int i = 0; i < 64; i++) {
+                const UnkSceneActorA_80170C58 *other = &field_0x0[i];
+                if (other->field_0x0[0] != 0 && other != record &&
+                    record->field_0x2C == other->field_0x2C && other->field_0x30 == 0) {
+                    return other->field_0x34;
+                }
+            }
+        }
+        return 0;
+    }
+    /* Attaches each named actor to node 0x1E of the actor of another record with the same event
+     * model that is not a face part (fn_8016F7D0). */
     void fn_80172930();
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);

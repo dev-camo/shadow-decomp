@@ -1513,3 +1513,14 @@ bool UnkSceneTableA_80170C58::fn_801729F0(UnkFile_8004CFB0 *archive, int index) 
     }
     return true;
 }
+
+void UnkSceneTableA_80170C58::fn_80172930() {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] != 0) {
+            UnkActor_80170A9C *modelActor = FindModelActor(&field_0x0[i]);
+            if (modelActor != 0) {
+                field_0x0[i].field_0x34->fn_8016F7D0(modelActor, 0x1E);
+            }
+        }
+    }
+}
