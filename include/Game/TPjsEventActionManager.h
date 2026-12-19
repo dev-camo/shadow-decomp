@@ -80,9 +80,8 @@ class TPjsEventActionScene;
 /* Records of a scene's two kinds of actor tables (placeholder names; only the actor pointer is
  * mapped). */
 struct UnkSceneActorA_80170C58 {
-    /* Non-zero while the record is in use (tested as a signed byte). */
-    /* 0x00 */ s8 field_0x0;
-    /* 0x01 */ u8 field_0x1[0x30 - 0x1];
+    /* The actor's name; empty for a free record. */
+    /* 0x00 */ char field_0x0[0x30];
     /* Non-zero records update after the others (fn_80172560). */
     /* 0x30 */ s32 field_0x30;
     /* The record's actor, or null. */
@@ -91,9 +90,8 @@ struct UnkSceneActorA_80170C58 {
 CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
 
 struct UnkSceneActorB_80170C58 {
-    /* Non-zero while the record is in use (tested as a signed byte). */
-    /* 0x00 */ s8 field_0x0;
-    /* 0x01 */ u8 field_0x1[0x2C - 0x1];
+    /* The actor's name; empty for a free record (fn_801720D8). */
+    /* 0x00 */ char field_0x0[0x2C];
     /* The record's actor, or null. */
     /* 0x2C */ UnkActor_80170A9C *field_0x2C;
 };
@@ -148,7 +146,7 @@ struct UnkSceneTableA_80170C58 {
 
     /* Whether any actor is still loading (fn_8016FEC4). */
     bool fn_80172C30();
-    /* Destroys the actors of the records in use and frees the records. */
+    /* Destroys the actors of the named records and empties the names. */
     void fn_80172C98();
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
@@ -166,7 +164,7 @@ struct UnkSceneTableB_80170C58 {
 
     /* Whether any actor is still loading (fn_8016FEC4). */
     bool fn_80172400();
-    /* Destroys the actors of the records in use and frees the records. */
+    /* Destroys the actors of the named records and empties the names. */
     void fn_80172468();
     void fn_80171FE0(float time);
     void fn_80172064(bool visible);

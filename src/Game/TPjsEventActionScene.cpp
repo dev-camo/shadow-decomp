@@ -1226,7 +1226,7 @@ void UnkSceneTableB_80170C58::fn_80171FE0(float time) {
     field_0x600 = field_0x604;
     field_0x604 = time;
     for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x2C != 0) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
             field_0x0[i].field_0x2C->fn_8016FAAC(field_0x600, field_0x604);
         }
     }
@@ -1243,10 +1243,10 @@ bool UnkSceneTableB_80170C58::fn_80172400() {
 
 void UnkSceneTableB_80170C58::fn_80172468() {
     for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0 != 0) {
+        if (field_0x0[i].field_0x0[0] != 0) {
             delete field_0x0[i].field_0x2C;
             field_0x0[i].field_0x2C = 0;
-            field_0x0[i].field_0x0 = 0;
+            field_0x0[i].field_0x0[0] = 0;
         }
     }
 }
@@ -1256,13 +1256,13 @@ void UnkSceneTableA_80170C58::fn_80172560(float time) {
     field_0xE04 = time;
     /* Records with a zero field_0x30 update first. */
     for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x34 != 0 &&
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
             field_0x0[i].field_0x30 == 0) {
             field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
         }
     }
     for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x34 != 0 &&
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
             field_0x0[i].field_0x30 != 0) {
             field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
         }
@@ -1280,10 +1280,10 @@ bool UnkSceneTableA_80170C58::fn_80172C30() {
 
 void UnkSceneTableA_80170C58::fn_80172C98() {
     for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0 != 0) {
+        if (field_0x0[i].field_0x0[0] != 0) {
             delete field_0x0[i].field_0x34;
             field_0x0[i].field_0x34 = 0;
-            field_0x0[i].field_0x0 = 0;
+            field_0x0[i].field_0x0[0] = 0;
         }
     }
 }
@@ -1292,7 +1292,7 @@ void UnkSceneTableA_80170C58::fn_80172C98() {
  * auto_inline that the destructor's expansion of it needs also expands it in these callers. */
 void UnkSceneTableB_80170C58::fn_80172064(bool visible) {
     for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x2C != 0) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
             if (visible) {
                 field_0x0[i].field_0x2C->fn_8016F88C();
             } else {
@@ -1304,7 +1304,7 @@ void UnkSceneTableB_80170C58::fn_80172064(bool visible) {
 
 void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
     for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x34 != 0) {
+        if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0) {
             if (visible) {
                 field_0x0[i].field_0x34->fn_8016F88C();
             } else {
