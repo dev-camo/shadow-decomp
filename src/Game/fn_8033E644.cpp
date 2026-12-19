@@ -34,15 +34,18 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
     if (model.get() != 0) {
         UnkCrashEntry_802086C0 *entry = model->fn_8015F7BC(modelIndex + 1000);
         if (entry != 0) {
-            clumps[0] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->fileName);
+            clumps[0] =
+                (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->fileName);
         }
         entry = model->fn_8015F7BC(modelIndex + 2000);
         if (entry != 0) {
-            clumps[1] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->fileName);
+            clumps[1] =
+                (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->fileName);
         }
         entry = model->fn_8015F7BC(modelIndex + 3000);
         if (entry != 0) {
-            clumps[2] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->fileName);
+            clumps[2] =
+                (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(0, entry->fileName);
         }
     }
 
