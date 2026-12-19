@@ -2,9 +2,83 @@
 #define GAME_GUNROBOT_H
 
 #include "Game/EnemyWalker.h"
+#include "Game/GunRobotAI.h"
+#include "Game/EnemyTemplate.h"
+#include "Game/EffectElement.h"
+#include "Game/EnemyWeapon.h"
+#include "Game/UnkEnemySetData.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+class Task;
 class UnkGadgetOwner_800C9CD0;
+
+/* One patrol point of GunRobot's placement (placeholder type name): Pos1 and Pos2 of the table. */
+struct UnkGunRobotPatrolPoint_8019625C {
+    /* 0x00 */ float x;
+    /* 0x04 */ float z;
+    /* 0x08 */ float actionTime;
+    /* 0x0C */ int actionType;
+    /* 0x10 */ float moveSpeedRatio;
+};
+
+/* GunRobot's placement parameters (placeholder type name), in the order of the GUN_ROBOT table.
+ * Pos0 is the placement point itself, so it has no coordinates. GunRobot's constructor
+ * (0x8019625C) stores every default itself, as BkWorm's does (see the workaround there). */
+struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
+    /* Patrol point accessors: index 1 and 2 select Pos1 and Pos2, any other the placement point
+     * (names inferred). */
+    float GetActionTime(int index);
+    int GetActionType(int index);
+    float GetMoveSpeedRatio(int index);
+
+    UnkGunRobotSetData_8019625C() {
+        moveRange = 200.0f;
+        searchRange = 0.0f;
+        searchAngle = 0.0f;
+        searchWidth = 100.0f;
+        searchHeight = 100.0f;
+        searchHeightOffset = 0.0f;
+        moveSpeedRatio = 1.0f;
+        appearType = 0;
+        weaponType = 0;
+        bodyType = 0;
+        offsetX = 0.0f;
+        offsetY = 0.0f;
+        offsetZ = 0.0f;
+        waitActMoveType = 0;
+        pos0ActionTime = 3.0f;
+        pos0ActionType = 0;
+        pos0MoveSpeedRatio = 1.0f;
+        pos1.x = 0.0f;
+        pos1.z = 0.0f;
+        pos1.actionTime = 3.0f;
+        pos1.actionType = 0;
+        pos1.moveSpeedRatio = 1.0f;
+        pos2.x = 0.0f;
+        pos2.z = 0.0f;
+        pos2.actionTime = 3.0f;
+        pos2.actionType = 0;
+        pos2.moveSpeedRatio = 1.0f;
+    }
+
+    /* 0x18 */ float moveSpeedRatio;
+    /* 0x1C */ int appearType;
+    /* 0x20 */ int weaponType;
+    /* 0x24 */ int bodyType;
+    // OffsetPos_X/Y/Z: added to the position when AppearType is not 0.
+    /* 0x28 */ float offsetX;
+    /* 0x2C */ float offsetY;
+    /* 0x30 */ float offsetZ;
+    /* 0x34 */ int waitActMoveType;
+    /* 0x38 */ float pos0ActionTime;
+    /* 0x3C */ int pos0ActionType;
+    /* 0x40 */ float pos0MoveSpeedRatio;
+    /* 0x44 */ UnkGunRobotPatrolPoint_8019625C pos1;
+    /* 0x58 */ UnkGunRobotPatrolPoint_8019625C pos2;
+};
+CHECK_SIZEOF(UnkGunRobotSetData_8019625C, 0x6C);
 
 /* Original RTTI name; GunRobotAI's constructor casts the enemy's display component to it. Only
  * the destructor, the overrides and the member function GunRobotAI calls are declared, and its
@@ -15,11 +89,9 @@ class UnkGadgetOwner_800C9CD0;
  * introduce them. */
 class GunRobot : public EnemyWalker {
   public:
-    /* The original (0x80196154, USA) deletes the object held at 0x2DC through its virtual
-     * destructor and clears the pointer. If the weak pointer to an effect element at 0x2F0 has
-     * not expired, it sets bit 0x10 of the element's word at 0x18 and zeroes its words at
-     * 0x48-0x50. It then destroys that weak pointer and runs EnemyWalker's destructor. */
+    GunRobot();
     virtual ~GunRobot();
+    virtual void fn_8019B3A8(float dt);
     virtual float fn_8017C5CC(int);
     virtual int fn_8017C5A8(int);
     virtual float fn_8017C584(int);
@@ -49,11 +121,30 @@ class GunRobot : public EnemyWalker {
     virtual void fn_801A7FA0();
 
     int fn_801954DC(); // returns the word at 0x28C
+    // True while the status reports the attack kind of fn_8017FA78 and the enemy is inside its
+    // boundary (name a placeholder).
+    bool fn_8019531C();
 
-    // Unclassified storage up to the shared EnemyReferer base, which its type record (base list
-    // 0x8052FB68, USA) places at 0x2F8.
-    /* 0x270 */ unsigned char field_0x270[0x2F8 - 0x270];
+    /* 0x270 */ UnkGunRobotSetData_8019625C m_setData;
+    /* 0x2DC */ EnemyWeapon *m_weapon;
+    /* 0x2E0 */ float field_0x2E0;
+    /* 0x2E4 */ bool field_0x2E4;
+    /* 0x2E5 */ bool field_0x2E5;
+    /* 0x2E8 */ Fn8040Vector2 field_0x2E8;
+    /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    // The shared EnemyReferer base follows at 0x2F8 (type record base list 0x8052FB68, USA).
 };
 CHECK_SIZEOF(GunRobot, 0x2FC);
+
+/* Original RTTI name: the GUN_ROBOT gadget. */
+class GunRobotTask : public EnemyTemplate<GunRobot, GunRobotAI> {
+  public:
+    GunRobotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~GunRobotTask();
+    /* Allocates the enemy under task layer 14 (name inferred). */
+    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static const char *s_name;
+};
+CHECK_SIZEOF(GunRobotTask, 0x3B0);
 
 #endif

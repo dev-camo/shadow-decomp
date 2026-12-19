@@ -102,8 +102,9 @@ CHECK_SIZEOF(EnemyDispCommon, 0x44);
 extern "C" {
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1E48(const Fn8040Matrix34 *matrix, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Fn8040Matrix34 *matrix, int id);
-/* As fn_801A1F54, through a different effect creator (0x801A1E8C; behaviour inferred from
- * BkWingLargeAirCutter's call, which passes its position, angles and an effect id). */
+/* As fn_801A1F54, through a different effect creator: passes position, vector and id to
+ * fn_801D2BEC (behaviour from its body and BkWingLargeAirCutter's call, which passes its
+ * position, angles and an effect id; pointer spelling inferred). */
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1E8C(const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *vector, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Fn8040Vector3 *position,
