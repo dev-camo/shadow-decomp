@@ -34,6 +34,13 @@ class WeaponVacuumBase : public WeaponBase {
     bool fn_80239E5C();
     boost::weak_ptr<Target> fn_80239604(float radius);
     int GetType() const; /* 0x8023B548 */
+    /* Adds delta to field_0x3C (behaviour from its body). VacuumObjectTask passes 1 when it
+     * starts keeping an object of kind 1 and -1 when it is destroyed, so the word counts those
+     * objects (inferred). */
+    void fn_80239E94(int delta);
+    /* Stores object in field_0x40 (behaviour from its body). VacuumObjectTask passes its object
+     * for kind 2 and an empty pointer when it is destroyed. */
+    void fn_80239C28(const boost::weak_ptr<VacuumObject> &object);
 
     /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
     /* 0x3C */ int field_0x3C;

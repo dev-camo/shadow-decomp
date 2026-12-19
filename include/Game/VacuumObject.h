@@ -12,26 +12,29 @@
 class CharInfo;
 class VacuumCommand;
 class UnkVacuumState_802389BC;
+namespace Weapon {
+class WeaponVacuumBase;
+}
 
 /* VacuumObject (class name from RTTI, with no bases): by the RTTI strings, the base class of
  * SetItem::VacuumItemBox, VacuumBomb::Bomb, VacuumContainer::Container, Balloon::VacuumBalloon,
  * VacuumThrowBomb, VacuumCityBombSmall and the file-local classes Ring (VacuumRing.cpp) and
  * CEnemyVacuumObject (EnemyVacuumObject.cpp); SetItem::VacuumItemBox's vtable reuses its
  * implementations of the slots it does not override. Its constructor takes a VacuumCommand (objects
- * that a character pulls in, inferred from the names). Its file (from 0x802379B8) is not recovered:
- * only what the recovered derived classes call is declared. The constructor (0x80238424) creates
- * the 0x84-byte object at 0x4 with arg0 (constructor 0x802389BC), copies the command's members at
- * 0x1C, 0x24 and 0x2C into it and copies the matrix that the virtual fn_80237EE4 returns (possibly
- * left unwritten; see fn_80237EE4) into it at 0x18. The destructor (0x80238304), when the effect
- * that object keeps at 0x7C has not expired, sets bit 4 of the effect's word at 0x18 and clears its
- * words at 0x48-0x50, then destroys the member at 0x4. The functions that are not virtual pass the
- * object at 0x4 on to functions of their own. Names and signatures are inferred: the virtual
- * functions are named after their implementations in VacuumObject's vtable (0x80547A24), in slot
- * order. */
+ * that a character pulls in, inferred from the names). Defined in Game/VacuumObject.cpp, which also
+ * defines the state object at 0x4 (UnkVacuumState_802389BC) and VacuumObjectTask. The constructor
+ * creates the state object with kind, copies the command's members at 0x1C, 0x24 and 0x2C into it
+ * and copies the matrix that the virtual fn_80237EE4 returns (possibly left unwritten; see
+ * fn_80237EE4) into it at 0x18. The destructor asks the state object's effect to stop when it has
+ * not expired, then destroys the state object. The functions that are not virtual read the state
+ * object or pass it on to its functions. Names and signatures are inferred: the virtual functions
+ * are named after their implementations in VacuumObject's vtable (0x80547A24), in slot order. */
 class VacuumObject {
   public:
-    /* arg0 comes from a function of the command (fn_80237EDC for SetItem::VacuumItemBox). */
-    VacuumObject(int arg0, VacuumCommand *command);
+    /* kind (name inferred) comes from a function of the command (fn_80237EDC for
+     * SetItem::VacuumItemBox, fn_80237E34 for VacuumContainer::Container); VacuumObjectTask
+     * reacts to the flags of kinds 0 to 2 and tells the weapon about kinds 1 and 2. */
+    VacuumObject(int kind, VacuumCommand *command);
     virtual ~VacuumObject();
     /* Passes position on to fn_802388B8 with the object at 0x4 (behaviour inferred). */
     virtual void fn_802382E0(const Fn8040Vector3 *position);
@@ -88,6 +91,10 @@ class VacuumObject {
     void fn_802380C4(int effect);
     /* The matrix that the virtual fn_80237EE4 returns in VacuumObject (see there). */
     Fn8040Matrix34 fn_80237F10();
+    /* Return the weapon that pulls the object (the state object's weak pointer at 0x4) and the
+     * kind the constructor received (behaviour from their bodies). */
+    const boost::weak_ptr<Weapon::WeaponVacuumBase> &fn_8023804C();
+    int fn_802380AC();
 
     /* The constructor's 0x84-byte object. A scoped_ptr: VacuumObject's destructor destroys it with
      * 0x802383B4, which passes the pointer to boost's checked_delete (0x80238400), and some of
@@ -97,13 +104,16 @@ class VacuumObject {
 CHECK_SIZEOF(VacuumObject, 0x8);
 
 /* VacuumObjectTask (class name from RTTI, with Task as its only base): the task that keeps a
- * VacuumObject. Its constructor (0x80237C90) creates it under task layer 13 and keeps a copy of
- * object at 0x28; its destructor is at 0x80237B24. Nothing else is declared because the derived
- * classes' files only create it. */
+ * VacuumObject. Its constructor creates it under task layer 13, keeps a copy of object and tells
+ * the object's weapon about it; its destructor tells the weapon again (both by the object's kind:
+ * kind 1 changes the weapon's count, kind 2 hands the weapon the object or an empty pointer). Its
+ * Update finishes the task when the object has expired or its flags say so (by kind), plays sound
+ * 0x2026 once for kind 2, and otherwise passes dt on to the object's Update. */
 class VacuumObjectTask : public Task {
   public:
     VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object);
     virtual ~VacuumObjectTask();
+    virtual void Update(float dt);
 
     /* 0x28 */ boost::shared_ptr<VacuumObject> m_object;
 };
