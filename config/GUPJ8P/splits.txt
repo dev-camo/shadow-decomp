@@ -2643,6 +2643,15 @@ Game/FlyerCommonBase.cpp:
 	.sdata      start:0x805E8148 end:0x805E8200
 	.sdata2     start:0x805F5A70 end:0x805F5A88
 
+Game/GunBeetle.cpp:
+	.text       start:0x80193D84 end:0x801951B4
+	.rodata     start:0x804CA2E8 end:0x804CA688
+	.data       start:0x805363E0 end:0x80537568
+	.bss        start:0x80581428 end:0x80581458
+	.sdata      start:0x805E8200 end:0x805E8308
+	.sbss       start:0x805EFCB0 end:0x805EFCB8
+	.sdata2     start:0x805F5A88 end:0x805F5AC8
+
 Game/fn_801989D4.cpp:
 	.text       start:0x80198D54 end:0x80198F60
 	.sdata2     start:0x805F5CD0 end:0x805F5CD8
