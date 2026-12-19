@@ -2772,6 +2772,12 @@ config.libs = [
             # constants of weak inline copies (FlyerCommonBase::fn_80183EB4 and the
             # UnkFlyerSetData_801907A8 constructor) that the linker drops with those copies.
             Object(NonMatching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
+            # GunRobot: 77 of 84 functions match. GunRobotTask's destructor inlines the EnemyTemplate
+            # destructor (as BkNinja's and EggPawn's); the weapon setup, aiming callback and patrol
+            # point position differ in registers; the weak EnemyCtrlFunc and EnemyMoveFunc copies
+            # are not emitted; the shared label helper is not paired by name. Data order follows the
+            # compiler-generated type records, as in GunBeetle.
+            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
