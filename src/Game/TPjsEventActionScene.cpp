@@ -7,6 +7,8 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkObject_800B74B4.h"
+#include "rw/rpdmorph.h"
+#include "rw/rpworld.h"
 #include <cstring>
 
 /* Set while the event's frame value is being reset (meaning unknown; placeholder name). */
@@ -31,6 +33,18 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     memset(lbl_805EF2AC, 0, sizeof(lbl_805EF2AC));
     memset(&lbl_80580218, 0, sizeof(lbl_80580218));
     lbl_805EF2B4 = 0;
+}
+
+/* fn_80456C54 callbacks over a clump's atomics: start the morph animation passed as data
+ * (fn_8016F70C) or advance it by the frame time that data points to (fn_8016F6D8). */
+RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data) {
+    fn_804443A0(atomic, static_cast<RpDMorphAnimation *>(data));
+    return atomic;
+}
+
+RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data) {
+    fn_80444630(atomic, *static_cast<float *>(data));
+    return atomic;
 }
 
 void fn_8016F674(float *meter, float value) {
