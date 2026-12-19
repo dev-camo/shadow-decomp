@@ -1,7 +1,11 @@
-/* The original's .rodata starts with the RTTI names of CharaColliBase, CharaColliBaseCharInfo and
- * the TNumEdit classes, which these two headers emit, so the file included them first. Not
- * reproduced: 0x1C unreferenced zero bytes in front of those names and 12 after them, as in
- * CircusPole and ElecCoreWall; every later .rodata offset sits that much lower here. */
+/* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h come first because the original's
+ * .rodata starts with the RTTI names of CharaColliBase, CharaColliBaseCharInfo and the TNumEdit
+ * classes, which these headers emit (as in BulletCannon and CircusPole). Their RTTI records are
+ * unreferenced and the linker drops them, as in the original. Not reproduced: 0x1C zero bytes in
+ * front of those names and 12 after the TNumEdit names (also seen in CircusPole and ElecCoreWall),
+ * and the original's order of the two sp_counted_base_impl names (TFogSet's first), so the later
+ * .rodata offsets differ from the original's by varying amounts. Revisit when the source of the
+ * zero bytes is known. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/StageManager.h"
