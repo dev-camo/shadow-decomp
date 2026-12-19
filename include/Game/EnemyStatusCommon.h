@@ -27,6 +27,10 @@ class Unk801AA430 {
      * (behaviour from its body). */
     void fn_801A95B4(float arg0);
     void fn_801A96C4(unsigned int arg0);
+    /* Passes arg0 and -1 to slot 0x58 of the object at 0x4 when it is not null (behaviour from its
+     * body). */
+    void fn_801A9578(unsigned int arg0);
+    void fn_801A9844(int arg0, bool arg1);
     void fn_801A9784(unsigned int arg0);
 
     /* Cleared by the constructor; EnemyStatusCommon's constructor stores its enemy here
