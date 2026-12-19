@@ -1287,3 +1287,29 @@ void UnkSceneTableA_80170C58::fn_80172C98() {
         }
     }
 }
+
+/* Not matching (this function and fn_8017262C): the original calls fn_8016F7F4 here, but the
+ * auto_inline that the destructor's expansion of it needs also expands it in these callers. */
+void UnkSceneTableB_80170C58::fn_80172064(bool visible) {
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x2C != 0) {
+            if (visible) {
+                field_0x0[i].field_0x2C->fn_8016F88C();
+            } else {
+                field_0x0[i].field_0x2C->fn_8016F7F4();
+            }
+        }
+    }
+}
+
+void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x34 != 0) {
+            if (visible) {
+                field_0x0[i].field_0x34->fn_8016F88C();
+            } else {
+                field_0x0[i].field_0x34->fn_8016F7F4();
+            }
+        }
+    }
+}
