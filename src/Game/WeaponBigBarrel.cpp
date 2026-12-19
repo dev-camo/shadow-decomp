@@ -26,8 +26,8 @@ class BigBarrel : public WeaponCannonBase {
   public:
     BigBarrel(const boost::weak_ptr<CharInfo> &owner);
     virtual ~BigBarrel();
-    /* Overrides WeaponBase::fn_8005C0DC (which returns 0) to return 1. */
-    virtual int fn_8005C0DC();
+    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
+    virtual bool fn_8005C0DC();
     /* Plays sound 0x201B at frame 0 (requiring a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance()) and spawns effect 0x129 at frame 0 through
      * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
@@ -114,8 +114,8 @@ Item *BigBarrel::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-int BigBarrel::fn_8005C0DC() {
-    return 1;
+bool BigBarrel::fn_8005C0DC() {
+    return true;
 }
 
 BigBarrel::~BigBarrel() {}
