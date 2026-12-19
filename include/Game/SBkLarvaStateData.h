@@ -17,10 +17,12 @@ CHECK_SIZEOF(SBkLarvaStateData, 0xC);
  * that follow. */
 struct UnkParameters_8018A3D4 : public UnkEnemySetData {
     UnkParameters_8018A3D4();
-    /* 0x1C */ int field_0x1C;
-    /* 0x20 */ float field_0x20;
-    /* 0x24 */ unsigned int field_0x24; // Meaning unknown; the constructor stores zero.
-    /* 0x28 */ float field_0x28;
+    /* Member names from the BK_LARVA parameter table's entry names ("Num", "AppearRange",
+     * "AppearType", "Offset_Y"). */
+    /* 0x1C */ int num;
+    /* 0x20 */ float appearRange;
+    /* 0x24 */ int appearType; /* 0 NORMAL, 1 DROP (the label callback's names) */
+    /* 0x28 */ float offsetY;
 };
 CHECK_SIZEOF(UnkParameters_8018A3D4, 0x2C);
 
