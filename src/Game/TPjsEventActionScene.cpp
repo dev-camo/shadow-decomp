@@ -1524,3 +1524,32 @@ void UnkSceneTableA_80170C58::fn_80172930() {
         }
     }
 }
+
+UnkSceneTrack_80171B38::UnkSceneTrack_80171B38()
+    : field_0x0(0), field_0x4(0), field_0x8(-1.0f), field_0xC(false), field_0xD(false) {
+    field_0xE[0] = '\0';
+}
+
+UnkSceneTrack_80171B38::~UnkSceneTrack_80171B38() {
+    fn_80171ECC();
+}
+
+UnkSceneTableB_80170C58::UnkSceneTableB_80170C58() {
+    memset(field_0x0, 0, sizeof(field_0x0));
+    field_0x600 = 0.0f;
+    field_0x604 = 0.0f;
+}
+
+UnkSceneTableB_80170C58::~UnkSceneTableB_80170C58() {
+    fn_80172468();
+}
+
+UnkSceneTableA_80170C58::UnkSceneTableA_80170C58() {
+    memset(field_0x0, 0, sizeof(field_0x0));
+    field_0xE00 = 0.0f;
+    field_0xE04 = 0.0f;
+}
+
+UnkSceneTableA_80170C58::~UnkSceneTableA_80170C58() {
+    fn_80172C98();
+}

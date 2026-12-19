@@ -103,6 +103,9 @@ CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
 /* The scene object at 0x180 (placeholder name; its methods fn_80171B38, fn_80171DB8 and
  * fn_80171DDC are in the scene code). Only the member fn_80171124 reads is mapped. */
 struct UnkSceneTrack_80171B38 {
+    UnkSceneTrack_80171B38();
+    ~UnkSceneTrack_80171B38();
+
     /* The camera motion of the loaded .SNB file (kind 2 of fn_80011CE8). */
     /* 0x00 */ const UnkCameraMotion_80012510 *field_0x0;
     /* The loaded .SNB file. */
@@ -141,6 +144,10 @@ CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 /* The scene's actor tables (placeholder names): 64 or 32 records and the scene that owns them,
  * which the actors receive as their owner. */
 struct UnkSceneTableA_80170C58 {
+    /* Empties the records and zeroes the times; the scene sets the owner. */
+    UnkSceneTableA_80170C58();
+    ~UnkSceneTableA_80170C58();
+
     /* 0x000 */ UnkSceneActorA_80170C58 field_0x0[64];
     /* The previous and the current time of the actors' update. */
     /* 0xE00 */ float field_0xE00;
@@ -187,6 +194,10 @@ struct UnkSceneTableA_80170C58 {
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
 
 struct UnkSceneTableB_80170C58 {
+    /* Empties the records and zeroes the times; the scene sets the owner. */
+    UnkSceneTableB_80170C58();
+    ~UnkSceneTableB_80170C58();
+
     /* 0x000 */ UnkSceneActorB_80170C58 field_0x0[32];
     /* The previous and the current time of the actors' update. */
     /* 0x600 */ float field_0x600;
