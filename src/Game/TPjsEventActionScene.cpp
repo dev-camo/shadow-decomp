@@ -65,6 +65,31 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+/* Stores in *world the index of the world whose tag (with '!' for '_') name contains: 6 when
+ * fn_80172EB8 accepts the name, 4 when no tag matches (behaviour from its body). */
+void fn_8016F9E0(s32 *world, const char *name) {
+    if (fn_80172EB8(name)) {
+        *world = 6;
+        return;
+    }
+    for (int i = 0; i < 15; i++) {
+        char tag[0x10];
+        /* The land manager's accessor is called and its result discarded, as in LandManager. */
+        fn_8003A840();
+        strcpy(tag, lbl_8051D208[i].tag);
+        for (int j = 0; j < 8; j++) {
+            if (tag[j] == '_') {
+                tag[j] = '!';
+            }
+        }
+        if (strstr(name, tag) != 0) {
+            *world = i;
+            return;
+        }
+    }
+    *world = 4;
+}
+
 bool UnkActor_80170A9C::fn_8016F88C() {
     bool attached = false;
     field_0xE38 = true;

@@ -96,6 +96,11 @@ class UnkActor_80170A9C {
 };
 CHECK_SIZEOF(UnkActor_80170A9C, 0xFBC);
 
+/* Whether name is one of the scene's special model names (behaviour not yet recovered). */
+bool fn_80172EB8(const char *name);
+/* Finds the world a model named name belongs in (see the scene code). */
+void fn_8016F9E0(s32 *world, const char *name);
+
 /* fn_80456C54 callbacks over a clump's atomics (see the scene code). */
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data);
 RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data);
