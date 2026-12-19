@@ -1,4 +1,5 @@
 #include "NMWException.h"
+#include <cstdint>
 #include <exception>
 
 namespace std {
@@ -20,10 +21,15 @@ extern char __throw_catch_compare(const char *throwtype, const char *catchtype,
                                   long *offset_result);
 /* What a catch block holds while it runs: the thrown object, its type name and the destructor to
  * run when the block ends. Offsets from __end__catch (0x0 object, 0x8 destructor). */
+/* A destructor as the exception tables and __throw pass it: called with the object and a flag
+ * (-1 to destroy it completely, 0 in the partial cases). The flag's type is inferred: every call
+ * loads a constant into r4, which does not show its width. */
+typedef void (*DestructorFunc)(void *object, int flags);
+
 struct CatchInfo {
     /* 0x00 */ void *location;
     /* 0x04 */ void *typeinfo;
-    /* 0x08 */ void (*dtor)(void *object, int flags);
+    /* 0x08 */ DestructorFunc dtor;
     /* 0x0C */ void *sublocation;
     /* 0x10 */ long pointercopy;
     /* 0x14 */ void *stacktop;
@@ -66,7 +72,7 @@ struct ThrowContext {
     /* 0x290 */ char *returnaddr;
     /* 0x294 */ char *throwtype;
     /* 0x298 */ void *location;
-    /* 0x29C */ void *dtor;
+    /* 0x29C */ DestructorFunc dtor;
     /* 0x2A0 */ CatchInfo *catchinfo;
 };
 
@@ -134,7 +140,7 @@ CHECK_SIZEOF(ProcessInfo, 0xC);
 typedef struct FragmentSearchInfo {
     /* 0x00 */ ExceptionIndex *index_begin;
     /* 0x04 */ ExceptionIndex *index_end;
-    /* 0x08 */ unsigned int address_base;
+    /* 0x08 */ std::uintptr_t address_base;
     /* 0x0C */ unsigned int field_0xC;
     /* 0x10 */ unsigned char *relative_base;
     /* 0x14 */ unsigned int field_0x14;
@@ -240,7 +246,7 @@ static asm void ExPPC_LongJump(register ThrowContext *context, register void *ne
  * the unwinder, which does not return here. throwtype is the mangled type name of the object at
  * location; dtor destroys it. */
 // clang-format off
-extern "C" asm void __throw(char *throwtype, void *location, void *dtor) {
+extern "C" asm void __throw(char *throwtype, void *location, DestructorFunc dtor) {
     nofralloc
     stwu r1, -0x2c0(r1)
     mflr r0
@@ -417,7 +423,7 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
     info->code_section = (char *)search_info->address_base;
     info->data_section = (char *)search_info->relative_base;
     info->TOC = search_info->toc;
-    pc_offset = (unsigned int)pc - search_info->address_base;
+    pc_offset = (std::uintptr_t)pc - search_info->address_base;
     /* Matching workaround: the explicit break retains the original top-of-loop exit test.
      * A while (low <= high) loop emits 130 instructions for this lookup, versus 128 here and
      * 129 in the original. Revisit when the original loop form is known. */
@@ -436,7 +442,8 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
             if ((index->size_and_flags >> 31) != 0) {
                 exception_table = (unsigned char *)&index->exception_table;
             } else {
-                exception_table = search_info->relative_base + index->exception_table;
+                exception_table = (unsigned char *)((std::uintptr_t)search_info->relative_base +
+                                                    index->exception_table);
             }
             info->exception_record = (unsigned short *)exception_table;
             exception_offset = pc_offset - index->start;
@@ -562,7 +569,8 @@ struct SavedFPR {
 
 /* Pops one frame for the unwinder: reloads the callee-saved registers that the frame's function
  * saved (the counts are in its exception record header) into context, moves context to the
- * caller's stack frame and returns the frame's return address. Functions that use paired singles save each FPR as 16 bytes, others as 8. */
+ * caller's stack frame and returns the frame's return address. Functions that use paired singles
+ * save each FPR as 16 bytes, others as 8. */
 static char *ExPPC_PopStackFrame(ThrowContext *context, ExceptionInfo *info) {
     char *SP = *(char **)context->SP;
     unsigned short flags = *info->exception_record;
@@ -601,7 +609,6 @@ static char *ExPPC_PopStackFrame(ThrowContext *context, ExceptionInfo *info) {
     return *(char **)(SP + 4);
 }
 
-typedef void (*DestructorFunc)(void *object, short flags);
 typedef void (*DeleteFunc)(void *object);
 
 /* The clean-up action records, by kind. In the flags byte, bit 7 says the condition (or, without
@@ -815,7 +822,7 @@ static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *
             if (catchinfo->dtor != 0) {
                 if (context->location == catchinfo->location) {
                     /* Rethrowing the caught object: keep it alive. */
-                    context->dtor = (void *)catchinfo->dtor;
+                    context->dtor = catchinfo->dtor;
                 } else {
                     catchinfo->dtor(catchinfo->location, -1);
                 }
@@ -959,7 +966,7 @@ static void ExPPC_ThrowHandler(ThrowContext *context) {
                 catchinfo = (CatchInfo *)(context->FP + spec->cinfo_ref);
                 catchinfo->location = context->location;
                 catchinfo->typeinfo = context->throwtype;
-                catchinfo->dtor = (void (*)(void *, int))context->dtor;
+                catchinfo->dtor = context->dtor;
                 catchinfo->stacktop = spec;
                 ExPPC_LongJump(context, info.TOC, info.current_function + spec->pcoffset);
             }
@@ -991,7 +998,7 @@ static void ExPPC_ThrowHandler(ThrowContext *context) {
         catchinfo = (CatchInfo *)(context->FP + catchblock->cinfo_ref);
         catchinfo->location = context->location;
         catchinfo->typeinfo = context->throwtype;
-        catchinfo->dtor = (void (*)(void *, int))context->dtor;
+        catchinfo->dtor = context->dtor;
         if (*context->throwtype == '*') {
             catchinfo->sublocation = &catchinfo->pointercopy;
             catchinfo->pointercopy = *(long *)context->location + offset;
@@ -1005,7 +1012,7 @@ static void ExPPC_ThrowHandler(ThrowContext *context) {
         catchinfo = (CatchInfo *)(context->FP + catchblock->cinfo_ref);
         catchinfo->location = context->location;
         catchinfo->typeinfo = context->throwtype;
-        catchinfo->dtor = (void (*)(void *, int))context->dtor;
+        catchinfo->dtor = context->dtor;
         if (*context->throwtype == '*') {
             catchinfo->sublocation = &catchinfo->pointercopy;
             catchinfo->pointercopy = *(long *)context->location + offset;
