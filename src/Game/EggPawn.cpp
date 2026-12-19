@@ -131,97 +131,9 @@ const int lbl_804C62C4[4] = {0, 7, 17, 33};
 
 const char *EggPawn::s_name = "EggPawn";
 
-/* The labels of the WaitActMoveType entry's values. */
-static const char *s_waitActMoveTypeLabels[4] = {
-    "WaitActMoveType : STAND",
-    "WaitActMoveType : LINEAR",
-    "WaitActMoveType : TRIANGLE",
-    "WaitActMoveType : RANDOM",
-};
-/* The label fn_8017D810 builds from an action type label. */
-static char s_waitActLabel[0x80];
-
-/* Label callback helper for the wait action entries, WaitActMoveType (13) to Pos2_MoveSpeedRatio
- * (26). WaitActMoveType's own label records its value; the other entries get labels for that
- * move type: RANDOM renames the position 0 entries and position 1's action time (Rand_...,
- * RandomMoveRange), LINEAR and TRIANGLE keep the names of the entries they use (position 2's only
- * for TRIANGLE), STAND names position 0's action time and type Stnd_..., and the entries a move
- * type does not use get an empty label. The action type entries' labels are built from
- * actionTypeLabels and the entry's value. */
-extern "C" const char *fn_8017D810(UnkParamCursor_800CBC20 *cursor,
-                                   const char *const *actionTypeLabels) {
-    static int s_waitActMoveType = 0;
-    switch (cursor->m_index) {
-    case 13:
-        s_waitActMoveType = cursor->m_value;
-        return s_waitActMoveTypeLabels[cursor->m_value];
-    case 14:
-        if (s_waitActMoveType == 3) {
-            return "Rand_ActionTime";
-        }
-        if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            return cursor->m_params[cursor->m_index].name;
-        }
-        return "Stnd_ActionTime";
-    case 15:
-        if (s_waitActMoveType == 3) {
-            sprintf(s_waitActLabel, "Rand_%s", actionTypeLabels[cursor->m_value]);
-        } else if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            sprintf(s_waitActLabel, "Pos0_%s", actionTypeLabels[cursor->m_value]);
-        } else {
-            sprintf(s_waitActLabel, "Stnd_%s", actionTypeLabels[cursor->m_value]);
-        }
-        return s_waitActLabel;
-    case 16:
-        if (s_waitActMoveType == 3) {
-            return "Rand_MoveSpeedRatio";
-        }
-        if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            return "Pos0_MoveSpeedRatio";
-        }
-        break;
-    case 17:
-    case 18:
-        if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            return cursor->m_params[cursor->m_index].name;
-        }
-        break;
-    case 19:
-        if (s_waitActMoveType == 3) {
-            return "RandomMoveRange";
-        }
-        if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            return cursor->m_params[cursor->m_index].name;
-        }
-        break;
-    case 20:
-        if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            sprintf(s_waitActLabel, "Pos1_%s", actionTypeLabels[cursor->m_value]);
-            return s_waitActLabel;
-        }
-        break;
-    case 21:
-        if (s_waitActMoveType == 1 || s_waitActMoveType == 2) {
-            return cursor->m_params[cursor->m_index].name;
-        }
-        break;
-    case 22:
-    case 23:
-    case 24:
-    case 26:
-        if (s_waitActMoveType == 2) {
-            return cursor->m_params[cursor->m_index].name;
-        }
-        break;
-    case 25:
-        if (s_waitActMoveType == 2) {
-            sprintf(s_waitActLabel, "Pos2_%s", actionTypeLabels[cursor->m_value]);
-            return s_waitActLabel;
-        }
-        break;
-    }
-    return "";
-}
+/* Included here rather than at the top: its labels follow the tables above in the original's
+ * .rodata. */
+#include "Game/WaitActParamLabel.h"
 
 float UnkEggPawnSetData_8017D620::GetMoveSpeedRatio(int index) const {
     if (index == 1) {
@@ -664,10 +576,10 @@ static char s_label[0x80];
 
 /* Label callback of the WeaponType to Pos2_MoveSpeedRatio entries: labels for the WeaponType and
  * AppearType values (recording the appear type), the entry names of the OffsetPos entries unless
- * the appear type is WAIT_ACT, and otherwise fn_8017D810's label for the entry. */
+ * the appear type is WAIT_ACT, and otherwise GetWaitActParamLabel's label for the entry. */
 extern "C" const char *fn_8017B8F4(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
-    strcpy(s_label, fn_8017D810(cursor, s_actionTypeLabels));
+    strcpy(s_label, GetWaitActParamLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
     case 9:
         s_appearType = cursor->m_value;
