@@ -208,6 +208,8 @@ float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 &direction);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
+/* Returns the length of the enemy's position (fn_8017C690) minus point (behaviour from its body). */
+float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point);
 /* Returns the distance from the enemy's position (fn_8017C690) to point (behaviour from its
  * body). */
 float fn_8019B24C(Enemy *enemy, const Fn8040Vector3 *point);
