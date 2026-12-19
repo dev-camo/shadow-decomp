@@ -1420,3 +1420,73 @@ int fn_80172E24(const char *name) {
 bool fn_80172EB8(const char *name) {
     return fn_80172E24(name) != -1;
 }
+
+UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileName) {
+    int freeIndex = -1;
+    const char *name =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            fileName);
+    /* The actor name: the file name after its prefix, cut at the first '.' after the first
+     * character and before "!LOCATOR", "CLONE" and "_CT". */
+    char *actorName;
+    if (name != NULL) {
+        size_t length = strlen(name);
+        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(actorName, name);
+        for (int i = length - 1; i != 0; i--) {
+            if (actorName[i] == '.') {
+                actorName[i] = '\0';
+            }
+        }
+    } else {
+        actorName = NULL;
+    }
+    char *tag = strstr(actorName, "!LOCATOR");
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    tag = strstr(actorName, lbl_805E6830[0]);
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    tag = strstr(actorName, lbl_805ED3D0);
+    if (tag != NULL) {
+        *tag = '\0';
+    }
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0[0] == 0) {
+            if (freeIndex < 0) {
+                freeIndex = i;
+            }
+        } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
+            fn_80049B34(actorName);
+            return &field_0x0[i];
+        }
+    }
+    if (freeIndex < 0) {
+        fn_80049B34(actorName);
+        return NULL;
+    }
+    strcpy(field_0x0[freeIndex].field_0x0, actorName);
+    field_0x0[freeIndex].field_0x2C = fn_80172E24(actorName);
+    field_0x0[freeIndex].field_0x30 = fn_80172D90(actorName);
+    fn_80049B34(actorName);
+    field_0x0[freeIndex].field_0x34 =
+        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0xE08);
+    return &field_0x0[freeIndex];
+}
+
+int UnkSceneTableA_80170C58::fn_80172D90(const char *name) {
+    const char *shortName =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            name);
+    for (int i = 1; i < 4; i++) {
+        if (strstr(name, lbl_8052BA58[i]) != NULL) {
+            return i;
+        }
+        if (strstr(shortName, lbl_8052BA58[i]) != NULL) {
+            return i;
+        }
+    }
+    return 0;
+}

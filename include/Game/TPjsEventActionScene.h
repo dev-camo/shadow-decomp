@@ -203,6 +203,10 @@ CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
 /* 0x38 records; the definition belongs at its .rodata position. */
 extern const UnkEventModel_804C39E0 lbl_804C39E0[0x38];
 
+/* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD"; the definition belongs at
+ * its .data position. */
+extern const char *lbl_8052BA58[4];
+
 /* The index of the first model of lbl_804C39E0 whose name name contains (also without its pack
  * prefix), or -1. */
 int fn_80172E24(const char *name);

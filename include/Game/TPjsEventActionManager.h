@@ -80,9 +80,12 @@ class TPjsEventActionScene;
 /* Records of a scene's two kinds of actor tables (placeholder names; only the actor pointer is
  * mapped). */
 struct UnkSceneActorA_80170C58 {
-    /* The actor's name; empty for a free record. */
-    /* 0x00 */ char field_0x0[0x30];
-    /* Non-zero records update after the others (fn_80172560). */
+    /* The actor's name; empty for a free record (fn_801726A0). */
+    /* 0x00 */ char field_0x0[0x2C];
+    /* The index of the actor's model in lbl_804C39E0, or -1. */
+    /* 0x2C */ s32 field_0x2C;
+    /* The face part tag of lbl_8052BA58 the name contains (1 to 3), or 0; parts update after
+     * the other actors (fn_80172560). */
     /* 0x30 */ s32 field_0x30;
     /* The record's actor, or null. */
     /* 0x34 */ UnkActor_80170A9C *field_0x34;
@@ -151,6 +154,12 @@ struct UnkSceneTableA_80170C58 {
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
     void fn_801729F0(UnkFile_8004CFB0 *archive, int index);
+    /* Returns the record of the actor that fileName belongs to, creating the actor in the first
+     * free record when none has its name; null when the table is full. */
+    UnkSceneActorA_80170C58 *fn_801726A0(const char *fileName);
+    /* The index (1 to 3) of the face part tag of lbl_8052BA58 that name contains (also without
+     * its pack prefix), or 0. */
+    int fn_80172D90(const char *name);
     /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
     int fn_80172868(const char *name);
     void fn_80172930();
