@@ -47,7 +47,7 @@ class UnkCenFile_80329514 {
      *   at 0xA8 when the byte at 0x125 of lbl_8057D6A0 is set; else element 1 of the record's
      *   array at 0x60 when the byte at 0xB2 or the byte at 0xB1 is set; else the element that
      *   the word at 0xC4 indexes.
-     * - Otherwise: position lbl_805EF2A4 of the points that fn_80170D8C's object refers to, or
+     * - Otherwise: position lbl_805EF2A4 of the points that UnkManagerSingleton_80170D8C::Instance()'s object refers to, or
      *   their first position when lbl_805EF2A4 is negative. When that object's pointer is null,
      *   lbl_80580218 keeps its value. */
     bool Update(float time);

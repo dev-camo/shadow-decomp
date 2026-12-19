@@ -18,11 +18,8 @@
 extern "C" {
 /* External helpers (signatures inferred from call sites and callee bodies). */
 void fn_802BEB90(void);
-const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 void fn_800B7E44(s32 playerId);
 }
-
-const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
 
 extern s32 lbl_805EFC20;
 

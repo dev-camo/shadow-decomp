@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
+#include "Game/fn_8040_vector_types.h"
+#include "Game/Singleton.h"
 #include "layout_check.h"
 
 /* An entry of the event script (placeholder name): 0x80 bytes, of which fn_80173ED0 swaps the
@@ -41,9 +43,10 @@ struct UnkPoints_80170D8C {
 /* Checks the header and one entry, not the file's size. */
 CHECK_SIZEOF(UnkPoints_80170D8C, 0x208);
 
-/* The object that fn_80170D8C returns: a static object (at 0x805801D4 in the USA release,
- * GUPE8P) that the function constructs with fn_80174228 on the first call and caches in a static
- * pointer (placeholder name; the original class is unknown). Only the pointer at 0x8 is mapped. */
+/* The object that UnkManagerSingleton_80170D8C::Instance returns: a function-local static object
+ * (at 0x805801D4 in the USA release, GUPE8P) that the accessor constructs with fn_80174228 on the
+ * first call and caches in a static pointer (placeholder name; the original class is unknown).
+ * Only the pointer at 0x8 is mapped. */
 class UnkManager_80170D8C {
   public:
     UnkManager_80170D8C();
@@ -59,8 +62,10 @@ class UnkManager_80170D8C {
     bool fn_8017411C();
     /* Runs the first script entry whose frame lies in (previous, current]: shows its hint,
      * plays its sound effect, voice and song, starts its scene effect and fade, and sets its far
-     * plane. Returns false only while the script is not loaded (behaviour from the body). */
-    bool fn_80173CD4(float current, float previous);
+     * plane. Returns false only while the script is not loaded (behaviour from the body).
+     * sceneNumber is not read: the scene update passes its scene number (0x80171290 in the USA
+     * release, GUPE8P), which is how the parameter is known. */
+    bool fn_80173CD4(int sceneNumber, float current, float previous);
     /* Shows hint message id when the hint manager accepts messages; returns 0. */
     int fn_80173C70(int id);
 
@@ -77,23 +82,26 @@ class UnkManager_80170D8C {
 /* The next object starts 0x34 bytes later in the USA release (0x805801D4 to 0x80580208). */
 CHECK_SIZEOF(UnkManager_80170D8C, 0x34);
 
-extern "C" {
-/* Returns the object, constructing it on first use (behaviour from its body). */
-UnkManager_80170D8C *fn_80170D8C(void);
-}
+/* The object's accessor (USA 0x80170D8C, a weak copy in the event scene code): constructs the
+ * object on first use. */
+typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
+                                     Sonicteam::System::CreateStatic<UnkManager_80170D8C> >
+    UnkManagerSingleton_80170D8C;
 
-/* Objects of the unrecovered event code that defines fn_80170D8C (placeholder names; that code
- * also reads and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
+/* Event objects defined in TPjsEventActionScene.cpp (placeholder names; the scene code also reads
+ * and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
  * copies and adds them member by member, and the event code passes lbl_80580218 to fn_804875B0
  * as its translation (0x8016FDE4). */
 /* The position that UnkCenFile_80329514::Update adds the key position to. */
 extern RwV3d lbl_80580218;
 /* The position of the key that Update found, or zero when the file has no keys. */
 extern RwV3d lbl_80580224;
-/* The sum of the two. The next object starts 0x10 bytes after it in all three releases (at
+/* The sum of the two. Its type is Fn8040Vector3 because the event scene code passes it to
+ * fn_804173A8 as a motion position (0x8016FBB8 in the USA release, GUPE8P). The next object starts 0x10 bytes after it in all three releases (at
  * 0x80580240 in the USA release, GUPE8P); Update writes its first 0xC bytes, and the use of the
- * last four is not known. */
-extern RwV3d lbl_80580230;
+ * last four is not known. Its empty default constructor also gives TPjsEventActionScene.cpp the
+ * empty static initializer the original registers in .ctors. */
+extern Fn8040Vector3 lbl_80580230;
 /* Update compares it with 950, 970, 972, 974, 976 and 978 (meaning unknown). */
 extern int lbl_805EF2A0;
 /* The index of the position that Update takes from the manager's record; Update uses the first

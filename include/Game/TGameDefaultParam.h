@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
 
@@ -20,7 +21,8 @@ struct UnkStart_801E1A68 {
         field_0xC.z = 0.0f;
     }
 
-    /* 0x00 */ RwV3d field_0x0;
+    /* A vector: fn_8016F4E8 copies it with the vector assignment. */
+    /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ RwV3d field_0xC;
     /* 0x18 */ RwV3d field_0x18;
     /* 0x24 */ bool field_0x24;

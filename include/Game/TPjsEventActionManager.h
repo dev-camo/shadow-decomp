@@ -2,6 +2,10 @@
 #define GAME_TPJSEVENTACTIONMANAGER_H
 
 #include "Game/Task.h"
+#include "Game/UnkSnnLoader_8022873C.h"
+#include "Game/PjsEventCen.h"
+#include "Game/CameraModeUser.h"
+#include "Game/ExternalCameraRequest.h"
 #include "layout_check.h"
 
 /* TPjsEventActionData (class name from RTTI): a base class of TPjsEventActionManager. The manager's
@@ -65,9 +69,194 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 /* TPjsEventActionScene (class name from RTTI; vtable at USA 0x8052BA24): a 0x1C60-byte task that
  * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
  * apart from the flag at 0x68 that fn_80172F48 sets. */
+struct UnkManagerNode_80013BC4;
+struct UnkCameraMotion_80012510;
+struct RwTexDictionary;
+class UnkFile_8004CFB0;
+class UnkActor_80170A9C;
+
+class TPjsEventActionScene;
+
+/* Records of a scene's two kinds of actor tables (placeholder names; only the actor pointer is
+ * mapped). */
+struct UnkSceneActorA_80170C58 {
+    /* The actor's name; empty for a free record (fn_801726A0). */
+    /* 0x00 */ char field_0x0[0x2C];
+    /* The index of the actor's model in lbl_804C39E0, or -1. */
+    /* 0x2C */ s32 field_0x2C;
+    /* The face part tag of lbl_8052BA58 the name contains (1 to 3), or 0; parts update after
+     * the other actors (fn_80172560). */
+    /* 0x30 */ s32 field_0x30;
+    /* The record's actor, or null. */
+    /* 0x34 */ UnkActor_80170A9C *field_0x34;
+};
+CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
+
+struct UnkSceneActorB_80170C58 {
+    /* The actor's name; empty for a free record (fn_801720D8). */
+    /* 0x00 */ char field_0x0[0x2C];
+    /* The record's actor, or null. */
+    /* 0x2C */ UnkActor_80170A9C *field_0x2C;
+};
+CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
+
+/* The scene object at 0x180 (placeholder name; its methods fn_80171B38, fn_80171DB8 and
+ * fn_80171DDC are in the scene code). Only the member fn_80171124 reads is mapped. */
+struct UnkSceneTrack_80171B38 {
+    UnkSceneTrack_80171B38();
+    ~UnkSceneTrack_80171B38();
+
+    /* The camera motion of the loaded .SNB file (kind 2 of fn_80011CE8). */
+    /* 0x00 */ const UnkCameraMotion_80012510 *field_0x0;
+    /* The loaded .SNB file. */
+    /* 0x04 */ void *field_0x4;
+    /* 0x08 */ float field_0x8;
+    /* fn_80171124 reports the scene ready while it is set (meaning inferred). */
+    /* 0x0C */ bool field_0xC;
+    /* Set once the camera mode and its request exist (fn_80171BA0). */
+    /* 0x0D */ bool field_0xD;
+    /* The name of the .SNB entry (fn_80171DEC). */
+    /* 0x0E */ char field_0xE[0x50 - 0xE];
+    /* 0x50 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x50;
+    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> field_0x58;
+
+    /* The camera motion's end time, or -1 without a motion. */
+    float fn_80171B38();
+    /* Whether no camera motion has loaded yet. */
+    bool fn_80171DDC();
+    /* Sets the time and updates the camera (fn_80171BA0). */
+    void fn_80171DB8(float time);
+    void fn_80171BA0();
+    /* Truncates the time to a whole frame and applies the camera motion at it with offset (inferred
+     * inline helper, name inferred; see fn_80171BA0). */
+    void ApplyMotion(const Fn8040Vector3 &offset) {
+        field_0x8 = static_cast<int>(field_0x8);
+        fn_80010010(field_0x0, field_0x8, &offset);
+    }
+    /* Releases the camera request, the camera mode and the loaded file, if any. */
+    void fn_80171ECC();
+    /* When archive entry index is a .SNB file, keeps its name, requests it (fn_80171B54) and
+     * returns true. */
+    bool fn_80171DEC(UnkFile_8004CFB0 *archive, int index);
+};
+CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
+
+/* The scene's actor tables (placeholder names): 64 or 32 records and the scene that owns them,
+ * which the actors receive as their owner. */
+struct UnkSceneTableA_80170C58 {
+    /* Empties the records and zeroes the times; the scene sets the owner. */
+    UnkSceneTableA_80170C58();
+    ~UnkSceneTableA_80170C58();
+
+    /* 0x000 */ UnkSceneActorA_80170C58 field_0x0[64];
+    /* The previous and the current time of the actors' update. */
+    /* 0xE00 */ float field_0xE00;
+    /* 0xE04 */ float field_0xE04;
+    /* 0xE08 */ TPjsEventActionScene *field_0xE08;
+
+    /* Whether any actor is still loading (fn_8016FEC4). */
+    bool fn_80172C30();
+    /* Destroys the actors of the named records and empties the names. */
+    void fn_80172C98();
+    void fn_80172560(float time);
+    void fn_8017262C(bool visible);
+    /* Gives archive entry index to the actor its name belongs to: .DFF as its model, with the
+     * world index and opacity of its event model (fn_80170730), .MTN as a motion of the CLONE part
+     * for the slot after "_CT" (fn_80170540), .BON (fn_801703EC), .DMA (fn_8017061C). Returns
+     * false for other kinds. */
+    bool fn_801729F0(UnkFile_8004CFB0 *archive, int index);
+    /* Returns the record of the actor that fileName belongs to, creating the actor in the first
+     * free record when none has its name; null when the table is full. */
+    UnkSceneActorA_80170C58 *fn_801726A0(const char *fileName);
+    /* The index (1 to 3) of the face part tag of lbl_8052BA58 that name contains (also without
+     * its pack prefix), or 0. */
+    int fn_80172D90(const char *name);
+    /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
+    int fn_80172868(const char *name);
+    /* The actor of a record other than record with record's event model that is not a face part,
+     * or null (inferred inline helper, name inferred; fn_80172930 tests record for null). */
+    UnkActor_80170A9C *FindModelActor(const UnkSceneActorA_80170C58 *record) {
+        if (record != 0) {
+            for (int i = 0; i < 64; i++) {
+                const UnkSceneActorA_80170C58 *other = &field_0x0[i];
+                if (other->field_0x0[0] != 0 && other != record &&
+                    record->field_0x2C == other->field_0x2C && other->field_0x30 == 0) {
+                    return other->field_0x34;
+                }
+            }
+        }
+        return 0;
+    }
+    /* Attaches each named actor to node 0x1E of the actor of another record with the same event
+     * model that is not a face part (fn_8016F7D0). */
+    void fn_80172930();
+};
+CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
+
+struct UnkSceneTableB_80170C58 {
+    /* Empties the records and zeroes the times; the scene sets the owner. */
+    UnkSceneTableB_80170C58();
+    ~UnkSceneTableB_80170C58();
+
+    /* 0x000 */ UnkSceneActorB_80170C58 field_0x0[32];
+    /* The previous and the current time of the actors' update. */
+    /* 0x600 */ float field_0x600;
+    /* 0x604 */ float field_0x604;
+    /* 0x608 */ TPjsEventActionScene *field_0x608;
+
+    /* Whether any actor is still loading (fn_8016FEC4). */
+    bool fn_80172400();
+    /* Destroys the actors of the named records and empties the names. */
+    void fn_80172468();
+    void fn_80171FE0(float time);
+    void fn_80172064(bool visible);
+    /* Gives archive entry index to the actor its name belongs to: .DFF as its model (fn_80170730),
+     * .MTN as a motion for the slot after "_CT" (fn_80170540), .BON (fn_801703EC). Returns false
+     * for other kinds. */
+    bool fn_80172248(UnkFile_8004CFB0 *archive, int index);
+    /* Returns the record of the actor that fileName belongs to, creating the actor in the first
+     * free record when none has its name; null when the table is full. */
+    UnkSceneActorB_80170C58 *fn_801720D8(const char *fileName);
+};
+CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
+
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
-    TPjsEventActionScene(Task *parent, int eventId);
+    /* Scene number scene of the running event (0 is scene A) under parent; loading starts at
+     * state 1. */
+    TPjsEventActionScene(Task *parent, int scene);
+    /* Releases the parts, the scene's loading and the effect nodes. */
+    virtual ~TPjsEventActionScene();
+
+    static const char *s_name;
+    /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (HasExtension); they read
+     * nothing of the scene. */
+    bool fn_80170DF8(const char *name);
+    bool fn_80170E5C(const char *name);
+    bool fn_80170EC4(const char *name);
+    bool fn_80170F2C(const char *name);
+    bool fn_80170F94(const char *name);
+    /* Advances the scene's loading by its load state: 1 opens the archive (fn_801717BC), 3 and 5
+     * request its entries, 6 waits for every part and then sets 7 (ready) and the end time
+     * (behaviour from its body). */
+    void fn_80170FF8();
+    /* Task::Update override (slot 3 of the vtable): per-frame update by dt frames. While loading
+     * it runs fn_80170FF8; once ready (and unless field_0x68 is set) it advances the event time and
+     * updates every part of the scene. */
+    virtual void Update(float dt);
+    /* At state 1, allocates a buffer for the scene's archive and starts reading it (fn_801716E0
+     * is called when the read ends); returns false while the allocation fails (up to 30 tries,
+     * then it allocates from the other heap). */
+    bool fn_801717BC();
+    /* At state 3, requests the archive's .TXD entries (fn_80171580) and .ADB entries
+     * (fn_80171544) and sets state 4, or 5 without a .TXD entry; otherwise sets state 8 and
+     * returns false. */
+    bool fn_801715C8();
+    /* Hides the scene and releases its effect node, texture dictionary and archive. */
+    void fn_801716EC();
+    /* Once the archive is open (state 5), requests every entry from index 2 on from the part
+     * that loads its kind and sets state 6; otherwise sets state 8 and returns false. */
+    bool fn_80171378();
     /* The scene number (a letter code) the manager compares with its list. */
     /* 0x28 */ s32 field_0x28;
     /* Frame values: 0x2C is set from the manager's running frame when the scene starts, 0x30 is
@@ -76,13 +265,37 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ float field_0x30;
     /* 0x34 */ float field_0x34;
-    /* 0x38 */ u8 field_0x38[0x60 - 0x38];
+    /* 0x38 */ float field_0x38;
+    /* 0x3C */ float field_0x3C;
+    /* The archive path, event\eventNNNN_sceneX.one (fn_801717BC). */
+    /* 0x40 */ char field_0x40[0x20];
     /* Load state; Update waits for 7 (ready) and drops the scene at 8 (meanings inferred). */
     /* 0x60 */ s32 field_0x60;
-    /* 0x64 */ u8 field_0x64[0x68 - 0x64];
+    /* The event archive while it is open; released once it has no pending reads. */
+    /* 0x64 */ UnkFile_8004CFB0 *field_0x64;
     /* Set and cleared by fn_80172F48 (meaning unknown). */
     /* 0x68 */ bool field_0x68;
-    /* 0x69 */ u8 field_0x69[0x1C60 - 0x69];
+    /* The visibility fn_801712F4 last applied. */
+    /* 0x69 */ bool field_0x69;
+    /* 0x6A */ u8 field_0x6A[0x6C - 0x6A];
+    /* The archive buffer size: the larger of this scene's and the next scene's archive, rounded
+     * up to 32 bytes, kept across retries. */
+    /* 0x6C */ s32 field_0x6C;
+    /* The number of failed buffer allocations. */
+    /* 0x70 */ s32 field_0x70;
+    /* The scene's texture dictionary (fn_80171580). */
+    /* 0x74 */ RwTexDictionary *field_0x74;
+    /* 0x78 */ UnkCenFile_80329514 field_0x78;
+    /* 0x180 */ UnkSceneTrack_80171B38 field_0x180;
+    /* 0x1E0 */ UnkSnnLoader_8022873C field_0x1E0;
+    /* The actor tables (fn_80170C58 reads the actors of the first two). */
+    /* 0x234 */ UnkSceneTableA_80170C58 field_0x234;
+    /* 0x1040 */ UnkSceneTableB_80170C58 field_0x1040;
+    /* 0x164C */ UnkSceneTableB_80170C58 field_0x164C;
+    /* The node the scene's actors attach their main clumps' effects to (fn_8017066C); may be
+     * null. */
+    /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
+    /* 0x1C5C */ u8 field_0x1C5C[0x1C60 - 0x1C5C];
 };
 CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
 
@@ -112,6 +325,8 @@ extern "C" {
 /* Returns the address of the object at USA 0x80580208, which it stores in a static pointer on the
  * first call (behaviour inferred from its body). */
 UnkObject_801723E0 *fn_801723E0(void);
+/* Formats a debug message and discards it (Game/TPjsEventActionManager.cpp). */
+void fn_80174250(UnkObject_801723E0 *obj, const char *format, ...);
 /* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
  * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
 void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
@@ -130,14 +345,16 @@ bool fn_80174234(int eventId);
 }
 /* Scene functions in the scene code (behaviour from the calls in Update; names unknown). */
 bool fn_80171124(TPjsEventActionScene *scene);
-void fn_801712F4(TPjsEventActionScene *scene, int arg1);
+/* Shows or hides the scene's actor tables when visible changes; the third table only follows
+ * while field_0x3C is not negative (behaviour from its body). */
+void fn_801712F4(TPjsEventActionScene *scene, bool visible);
 /* Event state defined with the scene code (placeholder name; USA .sbss): a frame value that
  * Update clears when the first scene is ready. */
 extern float lbl_805EF2A8;
 
-/* Starts the effect of a script entry on scene (in the scene code; parameters from the call in
- * fn_80173CD4, names unknown). */
-void fn_80170C58(TPjsEventActionScene *scene, int arg1, bool arg2, int arg3);
+/* For every actor of the scene that has a frame with id frameId, starts effect effectId at the
+ * frame's matrix when start is set (behaviour from its body; the effect handle is dropped). */
+void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId);
 /* Releases every pack that UnkPackList_801702E4 registered; manager is not read. */
 void fn_801738E4(TPjsEventActionManager *manager);
 /* Sets manager->field_0x34 when lbl_8057D6A0.field_0xCC.field_0x5 is set. */

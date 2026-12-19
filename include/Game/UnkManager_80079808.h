@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct Fn8040Vector3;
-struct UnkRotation3;
+#include "Game/fn_8040_vector_types.h"
 
 /* The state at 0x70C of the object that fn_80079808 returns (placeholder name; the original class
  * is unknown). fn_8016F0CC reads it as 0xC-byte entries of three words; only the two entries that
@@ -42,7 +41,11 @@ CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
  * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
 class UnkEntry_80178B5C {
   public:
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* Words that fn_8016EF08 (0x0), fn_8016EF00 (0x4) and fn_8016EEF8 (0x8) set and fn_8016EED0
+     * and fn_8016EEC8 return (meanings unknown). */
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ s32 field_0x8;
     /* fn_8016EEC0 returns it. TGiHissatu opens its hero display while it is 2 for entry 0 and
      * its dark display while it is 1 (meaning unknown; signed because TGiHissatu compares it as
      * a signed word). */
@@ -50,7 +53,8 @@ class UnkEntry_80178B5C {
     /* TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1 (meaning
      * unknown). */
     /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ u8 field_0x14[0x18 - 0x14];
+    /* Set by fn_8016EEE0 (meaning unknown). */
+    /* 0x14 */ s32 field_0x14;
     /* TGiCommandWindowImpl picks the vehicle icon from it while fn_8016EEC8 returns 11 or 12
      * (meaning unknown). */
     /* 0x18 */ s32 field_0x18;
@@ -74,9 +78,9 @@ CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
  * and the entries). */
 class UnkCheckpointEntry_8016F344 {
   public:
-    /* The position vector at 0x0 and the three rotation floats at 0xC that fn_8016F3D4 stores (not
-     * mapped here). */
-    /* 0x00 */ u8 field_0x0[0x18];
+    /* The position and the three rotation floats that fn_8016F3D4 stores. */
+    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x0C */ UnkRotation3 field_0xC;
     /* Set by fn_8016F3D4 when it stores the entry; fn_8016F3A0 counts the set flags of the first
      * row. */
     /* 0x18 */ u8 field_0x18;
@@ -92,7 +96,11 @@ class UnkManager_80079808 {
   public:
     UnkManager_80079808();
 
-    /* 0x000 */ u8 field_0x0[0xC];
+    /* The index of the latest stored checkpoint (fn_8016F3D4 raises it). */
+    /* 0x000 */ s32 field_0x0;
+    /* lbl_8057D6A0.field_0x88.field_0x8 and field_0xC when the latest checkpoint was stored. */
+    /* 0x004 */ u32 field_0x4;
+    /* 0x008 */ float field_0x8;
     /* The two rows of 32 saved checkpoints (see fn_8016F344). */
     /* 0x00C */ UnkCheckpointEntry_8016F344 field_0xC[2][32];
     /* 0x70C */ UnkState_8016F0CC field_0x70C;
@@ -129,6 +137,11 @@ int fn_8016F1C0(const UnkState_8016F0CC *state);
  * result equal to high is returned as the reference to high. The parameters are references:
  * Diablon's callers keep each literal bound in its own .sdata slot. */
 const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
+const s32 &fn_8016F250(const s32 &a, const s32 &b);
+const s32 &fn_8016F268(const s32 &a, const s32 &b);
+/* Clears both entries and sets each one's bound (the second word) to bound (behaviour from its
+ * body). */
+void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 /* Subtract 1 from the third word of entry index when it is positive (fn_8016F094), or add 1 to it
  * (fn_8016F0B4) (behaviour from their bodies). */
 void fn_8016F094(UnkState_8016F0CC *state, int index);
@@ -137,7 +150,7 @@ void fn_8016F0B4(UnkState_8016F0CC *state, int index);
  * (behaviour inferred). */
 UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
 void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
-void fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
+s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
@@ -154,6 +167,21 @@ void fn_8016EEF0(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEF8(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF00(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF08(UnkEntry_80178B5C *entry, int value);
+/* Set the entry's words at 0x14 (fn_8016EEE0) and 0x10 (fn_8016EEE8), and clear its words at
+ * 0x0-0x8 and 0x10-0x18 (fn_8016EF10) (behaviour from their bodies). */
+void fn_8016EEE0(UnkEntry_80178B5C *entry, int value);
+void fn_8016EEE8(UnkEntry_80178B5C *entry, int value);
+void fn_8016EF10(UnkEntry_80178B5C *entry);
+/* Return, add to (clamped to 0..999) and set a word (behaviour from their bodies; which member
+ * the callers pass is not known). */
+s32 fn_8016EF30(const s32 *value);
+s32 fn_8016EF38(s32 *value, int amount);
+void fn_8016EF74(s32 *value, int amount);
+/* Resets count: its value from the save data (the member at 0x70 of the save's game record when
+ * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in mode 1, the global's member at 0x5C of
+ * field_0xCC for stage 0x2C6 and the record's member at 0x64 for other stages, and 5 in other
+ * modes) and its frame from the global frame count (behaviour from its body). */
+void fn_8016EFE8(UnkCount_8016EF8C *count);
 /* Set the floats at 0x48 (fn_8016F66C) and 0x44 (fn_8016F674) of an entry when passed
  * &entry->field_0x44 (behaviour from their bodies). */
 void fn_8016F66C(float *meter, float value);
@@ -169,6 +197,8 @@ u32 fn_8016EF7C(const UnkCount_8016EF8C *count);
  * field_0xC[index] (behaviour inferred from its body). The attack callback of FallBuildingHolder
  * passes 2 and 200. */
 void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount);
+/* Clears the three counters and their times (behaviour from its body). */
+void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 /* Stores the word at 0x90 of the global at 0x8057D6A0 in *value (behaviour inferred from its
  * body). */
 void fn_803357F4(u32 *value);
@@ -198,13 +228,24 @@ Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row);
 /* Returns how many of the 32 entries of the first row have their flag byte set (behaviour from its
  * body). */
 int fn_8016F3A0(UnkManager_80079808 *manager);
+/* Returns the position of the latest checkpoint of row row (behaviour from its body). */
+const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, int row);
+/* Sets *value to 50 when the current stage's record (lbl_804C4A18) has bit 0x8 set, else to 0
+ * (behaviour from its body). */
+void fn_8016F2DC(s32 *value);
 /* Returns 0 when index is 32 or more. Otherwise stores the word at 0x90 and the float at 0x94 of
  * lbl_8057D6A0 at 0x4 and 0x8, stores the vector, the three floats of rotation and a set flag
  * byte in entry index of both rows, raises the word at 0x0 to index when it is lower, and returns 1
  * (behaviour inferred from its body; the second row's copy also changes the vector's x by an
  * amount computed from the row number). */
-int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position,
-                const UnkRotation3 *rotation, int index);
+/* rotation is not const: the body reloads its floats after storing through the manager, which
+ * the compiler does not do for a pointer to const. */
+int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
+                int index);
 }
+
+/* Returns the rotation of the latest checkpoint of row row (behaviour from its body; C++ linkage,
+ * as its symbol shows). */
+const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 row);
 
 #endif

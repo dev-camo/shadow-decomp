@@ -31,6 +31,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
+#include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -68,7 +69,6 @@ CHECK_SIZEOF(NowLoading, 0x38);
 extern "C" {
 void fn_800AD3A8(int arg0);
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
-void fn_80170234(void);
 void fn_802BEBE0(int arg0);
 void fn_802E59A0(UnkManager_80117514 *manager);
 void fn_8042A5E0(Effect::System::EffectSystem *system);

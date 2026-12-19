@@ -114,7 +114,7 @@ int UnkManager_80170D8C::fn_80173C70(int id) {
 /* Not matching: the original tests the manager pointer, the manager pointer again and the scene
  * pointer each through a "pointer or null" conversion (a branch that reloads zero), which ours
  * does not have; the rest of the function is the same. */
-bool UnkManager_80170D8C::fn_80173CD4(float current, float previous) {
+bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) {
     if (field_0x4 != 2) {
         return false;
     }
@@ -211,7 +211,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     fn_80172EE8(this);
     lbl_805EF2A0 = eventId;
     fn_80173908(this);
-    fn_80170D8C()->fn_8017411C();
+    UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
     fn_80328640();
@@ -447,7 +447,7 @@ void TPjsEventActionManager::Update() {
 }
 
 TPjsEventActionManager::~TPjsEventActionManager() {
-    fn_80170D8C()->fn_8017409C();
+    UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328474();
     fn_801723E0()->field_0x0 = 0;
