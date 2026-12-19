@@ -53,6 +53,14 @@ bool DevilDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
 DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 0;
+    /* field_0x1D4 and field_0x1E0 are written only here and in Update, and only while the player
+     * can be locked, but Update subtracts them on every call (USA (GUPE8P) 0x8030ADFC). The
+     * original relies on the player existing when the boss starts; DevilDoomVarParam leaves both
+     * vectors unset. Portable builds start them at zero. */
+#ifndef SHADOW_MATCHING
+    m_devilDoomParam->field_0x1D4 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    m_devilDoomParam->field_0x1E0 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+#endif
     boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
@@ -268,9 +276,8 @@ DevilDoomCtrlUnit_AdjustEye::~DevilDoomCtrlUnit_AdjustEye() {
     }
 }
 
-/* Blends the eyes towards the target while field_0x194 is set and back otherwise, and shows the
- * eye effect while an eye is open or field_0x192 is set, unless field_0x1B hides it (behaviour
- * inferred). */
+/* Moves m_blend towards 1 while field_0x194 is set and towards 0 otherwise. Shows the eye effect
+ * while field_0x191[0] or field_0x191[1] is set, unless field_0x1B hides it (behaviour inferred). */
 bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     m_step = arg;
     if (m_devilDoomParam->field_0x194) {
@@ -297,10 +304,13 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     return false;
 }
 
-/* Opens (field_0x191 set) or closes eye node 0x403 or 0x3F9 at field_0x14 degrees a second of
- * the parameters, between 0 and pi radians; a fully open eye turns towards field_0x1D4 of the
- * boss parameters, at most 60 degrees, by m_blend. The open eye's matrix places the eye effect,
- * and its z axis is passed to the matching target (behaviour inferred). */
+/* Opens (field_0x191[index] set) or closes eye node 0x403 or 0x3F9 at field_0x14 degrees a second
+ * of the parameters, keeping the angle at 0x204 between 0 and pi radians. Only when the
+ * subtraction takes the angle strictly below zero is it clamped to 0 and the eye turned towards
+ * field_0x1D4 of the boss parameters (at most 60 degrees, by m_blend); landing exactly on zero
+ * skips the turn for that frame. The eye effect matrix is copied whenever field_0x191[index] is
+ * set, and the matching target gets the matrix's z axis in every case, also while the eye is
+ * closing (behaviour inferred). */
 void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
     Fn8040Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
@@ -744,9 +754,10 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
 }
 
 /* Turns the boss's heading into the angle of the wings: intersects the circle of radius
- * field_0x104 with the line through the boss's offset point, takes the intersection nearer to
- * the boss and returns its angle in degrees plus field_0x100, mirrored when field_0x190 is set
- * (behaviour inferred from the arithmetic). */
+ * field_0x104 with the line through the boss's offset point and takes the intersection nearer to
+ * the boss (the second one when both are equally far). The magnitude of that point's angle
+ * (fn_8000A980) is converted to degrees and field_0x100 is added; the result is mirrored when
+ * field_0x190 is set (behaviour inferred from the arithmetic). */
 float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
     float heading = m_devilDoomParam->field_0x1F8;
     if ((m_devilDoomParam->field_0x18F && !m_devilDoomParam->field_0x190) ||

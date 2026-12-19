@@ -287,7 +287,7 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x1BC */ Fn8040Vector3 field_0x1BC;
     /* 0x1C8 */ Fn8040Vector3 field_0x1C8;
     /* 0x1D4 */ Fn8040Vector3 field_0x1D4;
-    /* The followed player position of the last update (inferred from DevilDoomCtrlUnit_GetStatus). */
+    /* Previous followed position (inferred from GetStatus). */
     /* 0x1E0 */ Fn8040Vector3 field_0x1E0;
     /* 0x1EC */ float field_0x1EC;
     /* 0x1F0 */ float field_0x1F0;
