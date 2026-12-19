@@ -177,7 +177,10 @@ void fn_8016EF10(UnkEntry_80178B5C *entry);
 s32 fn_8016EF30(const s32 *value);
 s32 fn_8016EF38(s32 *value, int amount);
 void fn_8016EF74(s32 *value, int amount);
-/* Resets count from the game state (behaviour from its body). */
+/* Resets count: its value from the save data (the member at 0x70 of the save's game record when
+ * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in mode 1, the global's member at 0x5C of
+ * field_0xCC for stage 0x2C6 and the record's member at 0x64 for other stages, and 5 in other
+ * modes) and its frame from the global frame count (behaviour from its body). */
 void fn_8016EFE8(UnkCount_8016EF8C *count);
 /* Set the floats at 0x48 (fn_8016F66C) and 0x44 (fn_8016F674) of an entry when passed
  * &entry->field_0x44 (behaviour from their bodies). */

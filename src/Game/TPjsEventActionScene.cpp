@@ -18,6 +18,7 @@
 #include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/fn_8004E85C.h"
+#include "Game/UnkObject_800BB74C.h"
 #include "Game/PjsEventCt.h"
 #include "Game/CameraModeUser.h"
 #include "Game/AngleConversion.h"
@@ -1574,4 +1575,19 @@ TPjsEventActionScene::~TPjsEventActionScene() {
     field_0x164C.fn_80172468();
     fn_801716EC();
     fn_8005001C();
+}
+
+void fn_8016EFE8(UnkCount_8016EF8C *count) {
+    if (lbl_8057D6A0.field_0xCC.field_0x59) {
+        count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x70;
+    } else if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
+        if (fn_80176C3C(fn_800B74B4(), -1)->field_0x0 == 0x2C6) {
+            count->field_0x0 = lbl_8057D6A0.field_0xCC.field_0x5C;
+        } else {
+            count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x64;
+        }
+    } else {
+        count->field_0x0 = 5;
+    }
+    count->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
 }
