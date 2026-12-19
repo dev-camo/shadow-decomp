@@ -20,26 +20,32 @@ class EnemySetFunc;
 /* Original RTTI names. These nonpolymorphic bases each hold the corresponding
  * borrowed interface pointer; Enemy's own vptr follows the six bases. */
 struct EnemyParamObjBase {
+    EnemyParamObjBase(EnemyParaFunc *component) : m_parameter(component) {}
     /* 0x00 */ EnemyParaFunc *m_parameter;
 };
 CHECK_SIZEOF(EnemyParamObjBase, 0x4);
 struct EnemyStatusObjBase {
+    EnemyStatusObjBase(EnemyStatFunc *component) : m_status(component) {}
     /* 0x00 */ EnemyStatFunc *m_status;
 };
 CHECK_SIZEOF(EnemyStatusObjBase, 0x4);
 struct EnemyDispObjBase {
+    EnemyDispObjBase(EnemyDispFunc *component) : m_display(component) {}
     /* 0x00 */ EnemyDispFunc *m_display;
 };
 CHECK_SIZEOF(EnemyDispObjBase, 0x4);
 struct EnemyMoveObjBase {
+    EnemyMoveObjBase(EnemyMoveFunc *component) : m_movement(component) {}
     /* 0x00 */ EnemyMoveFunc *m_movement;
 };
 CHECK_SIZEOF(EnemyMoveObjBase, 0x4);
 struct EnemyCtrlObjBase {
+    EnemyCtrlObjBase(EnemyCtrlFunc *component) : m_control(component) {}
     /* 0x00 */ EnemyCtrlFunc *m_control;
 };
 CHECK_SIZEOF(EnemyCtrlObjBase, 0x4);
 struct EnemySetObjBase {
+    EnemySetObjBase(EnemySetFunc *component) : m_set(component) {}
     /* 0x00 */ EnemySetFunc *m_set;
 };
 CHECK_SIZEOF(EnemySetObjBase, 0x4);
@@ -84,7 +90,7 @@ class Enemy : public EnemyParamObjBase,
     /* 0x60 */ UnkRotation3 field_0x60;
     /* 0x6C */ Fn8040Vector3 field_0x6C;
     /* 0x78 */ Fn8040Vector3 field_0x78;
-    /* 0x84 */ Fn8040Vector3 field_0x84;
+    /* 0x84 */ UnkRotation3 field_0x84;
     // Actual uninitialized region; field types remain unmapped, not alignment padding.
     /* 0x90 */ unsigned char field_0x90[0xC];
     /* 0x9C */ Fn8040Vector3 field_0x9C;
@@ -208,5 +214,16 @@ inline const UnkRotation3 *fn_80183EAC(Enemy *enemy) {
     return &enemy->field_0x60;
 }
 }
+
+/* The default components Enemy's constructor points each interface at until the derived class
+ * installs its own (defined in Game/Enemy.cpp). */
+extern EnemyParaFunc lbl_805EF6E8;
+extern EnemyStatFunc lbl_805EF6EC;
+extern EnemyDispFunc lbl_80580F78;
+extern EnemyMoveFunc lbl_805EF6F0;
+extern EnemyCtrlFunc lbl_80580F88;
+extern EnemySetFunc lbl_805EF6F4;
+
+extern "C" const char *fn_8019A8F4(int index);
 
 #endif

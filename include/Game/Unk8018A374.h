@@ -30,7 +30,7 @@ struct Unk8018A374 {
      * qualifiers of fn_801A6944 and fn_801A69A0 are inferred: the callers (such as fn_801A69A0's
      * at 0x8018B1E8) only pass addresses. */
     void fn_801A687C(const Fn8040Vector3 &position);
-    bool fn_801A68C0(const Fn8040Vector3 &position);
+    unsigned char fn_801A68C0(const Fn8040Vector3 &position);
     bool fn_801A6944(const Fn8040Vector3 &position) const;
     bool fn_801A69A0(const Fn8040Vector3 &position) const;
     /* setData is either the caller's own UnkParameters_8018A3D4 member (0x2C bytes, passed at
