@@ -7,14 +7,14 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8040_random.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
 /* The rows MessageTask::Update chooses from: arg5 and arg6 of fn_80049BC0, then the value for
- * UnkMessageData_80049E1C::field_0x64 when lbl_8057D6A0.field_0x58.field_0x0 is not 0 and when it
+ * TMessageDisp::field_0x64 when lbl_8057D6A0.field_0x58.field_0x0 is not 0 and when it
  * is 0 (meanings unknown). They are three objects: Update reaches them from one pooled base
  * register at offsets 0x0, 0x10 and 0x20, which a single 3x4 array does not give. */
 static float lbl_80542690[4] = {0.56f, 0.18f, 0.038f, 0.04f};
@@ -85,7 +85,7 @@ void MessageTask::Update(float dt) {
     }
 
     UnkManager_80109D64 *manager = fn_80109D64();
-    boost::shared_ptr<UnkMessageData_80049E1C> data = manager->field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
 
     if (data.get() != 0) {
         bool started = false;
@@ -176,7 +176,7 @@ UnkManager_80109D64::UnkManager_80109D64() {
 extern "C" {
 
 void fn_801FB0BC(UnkManager_80109D64 *manager,
-                 const boost::weak_ptr<UnkMessageData_80049E1C> &data) {
+                 const boost::weak_ptr<TMessageDisp> &data) {
     fn_801FAFFC(manager);
     manager->field_0xC = data;
     manager->field_0x30 = new MessageTask(fn_80046178()->m_levels[21]);
@@ -201,7 +201,7 @@ int fn_801FAF00(UnkManager_80109D64 *manager, int id, int arg2, int arg3, int ar
         return -1;
     }
 
-    boost::shared_ptr<UnkMessageData_80049E1C> data = manager->field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
 
     if (data.get() != 0) {
         UnkMessageEntry_80049BC0 *entry = fn_80049E1C(data.get(), id, arg2, 0);
@@ -230,7 +230,7 @@ int fn_801FAC44(UnkManager_80109D64 *manager, int id, int arg2) {
         return -1;
     }
 
-    boost::shared_ptr<UnkMessageData_80049E1C> data = manager->field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
     int index;
 
     if (data.get() != 0) {

@@ -4,7 +4,7 @@
  * last-defined first). */
 #include "Game/folderPause.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/TPauseManager.h"
@@ -15,7 +15,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 
-/* The two float arguments of fn_80049BC0 and the value for UnkMessageData_80049E1C::field_0x64
+/* The two float arguments of fn_80049BC0 and the value for TMessageDisp::field_0x64
  * (meanings unknown). */
 static float lbl_805224C8[3] = {0.63f, 0.25f, 0.036f};
 
@@ -299,7 +299,7 @@ void folderPause::fn_800B9B2C() {
                 int number = fn_80176C3C(fn_800B74B4(), -1)->field_0x44;
 
                 if (number > 0) {
-                    boost::shared_ptr<UnkMessageData_80049E1C> data = fn_80177C80();
+                    boost::shared_ptr<TMessageDisp> data = fn_80177C80();
 
                     if (data.get() != 0) {
                         data->field_0x64 = lbl_805224C8[2];

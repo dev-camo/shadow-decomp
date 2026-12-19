@@ -28,7 +28,7 @@ class MessageTask : public Task {
     /* The two floats Update passes to fn_80049BC0 (meaning unknown). */
     /* 0x34 */ float field_0x34;
     /* 0x38 */ float field_0x38;
-    /* The value Update stores in UnkMessageData_80049E1C::field_0x64 (meaning unknown). */
+    /* The value Update stores in TMessageDisp::field_0x64 (meaning unknown). */
     /* 0x3C */ float field_0x3C;
 };
 CHECK_SIZEOF(MessageTask, 0x40);

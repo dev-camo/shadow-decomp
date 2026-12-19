@@ -1,5 +1,5 @@
-#ifndef GAME_UNKMESSAGEDATA_80049E1C_H
-#define GAME_UNKMESSAGEDATA_80049E1C_H
+#ifndef GAME_TMESSAGEDISP_H
+#define GAME_TMESSAGEDISP_H
 
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -10,21 +10,22 @@ struct Rt2dBrush;
 struct Rt2dFont;
 struct UnkMessageTable_80049E1C;
 
-/* Font slot inside UnkMessageData_80049E1C (placeholder name; layout from fn_8004A584/A604/A7B4). */
+/* Font slot inside TMessageDisp (placeholder name; layout from fn_8004A584/A604/A7B4). */
 struct UnkMessageFontSlot_80049E1C {
     /* 0x0 */ Rt2dFont *font;
     /* 0x4 */ int *charTable;
 };
 CHECK_SIZEOF(UnkMessageFontSlot_80049E1C, 0x8);
 
-/* The 0x74-byte object that fn_80049E1C and fn_80049BC0 search (placeholder name; the original
- * class is unknown; member names m_txd, m_fonts, m_activeFont, m_brush and m_table are inferred
+/* TMessageDisp: the 0x74-byte object that fn_80049E1C and fn_80049BC0 search. The class name is
+ * the one in the RTTI name "boost::checked_deleter<TMessageDisp>" that the StageManager file's
+ * shared_ptr deleter (USA 0x80178AD4) compares against; member names m_txd, m_fonts, m_activeFont, m_brush and m_table are inferred
  * from use). UnkManager_80109D64 holds a weak pointer to it. StageSequence::PlayHard allocates
  * 0x74 bytes via the constructor at USA 0x8004ABD0 and destroys it via USA 0x8004AB88. */
-class UnkMessageData_80049E1C {
+class TMessageDisp {
   public:
-    UnkMessageData_80049E1C(const char *name, bool arg1);
-    ~UnkMessageData_80049E1C();
+    TMessageDisp(const char *name, bool arg1);
+    ~TMessageDisp();
 
     /* 0x00 */ RwTexDictionary *m_txd;
     /* 0x04 */ UnkMessageFontSlot_80049E1C m_fonts[10];
@@ -44,12 +45,12 @@ class UnkMessageData_80049E1C {
   private:
     /* Copy contract is not recovered, so copying and assignment are declared private and left
      * undefined. */
-    UnkMessageData_80049E1C(const UnkMessageData_80049E1C &);
-    UnkMessageData_80049E1C &operator=(const UnkMessageData_80049E1C &);
+    TMessageDisp(const TMessageDisp &);
+    TMessageDisp &operator=(const TMessageDisp &);
 };
-CHECK_SIZEOF(UnkMessageData_80049E1C, 0x74);
+CHECK_SIZEOF(TMessageDisp, 0x74);
 
-/* An entry of the sorted table at 0x5C of UnkMessageData_80049E1C (placeholder name): fn_80049E1C
+/* An entry of the sorted table at 0x5C of TMessageDisp (placeholder name): fn_80049E1C
  * and fn_80049BC0 return one, and fn_80049E1C steps through the table in 0x14-byte strides. */
 struct UnkMessageEntry_80049BC0 {
     /* On-disk byte offset from the start of UnkMessageTable_80049E1C, fixed up in place by
@@ -71,7 +72,7 @@ struct UnkMessageEntry_80049BC0 {
 };
 CHECK_SIZEOF(UnkMessageEntry_80049BC0, 0x14);
 
-/* Header of the .fnt message table at UnkMessageData_80049E1C::m_table (placeholder name). */
+/* Header of the .fnt message table at TMessageDisp::m_table (placeholder name). */
 struct UnkMessageTable_80049E1C {
     /* 0x0 */ s32 count;
     /* 0x4 */ UnkMessageEntry_80049BC0 entries[1];
@@ -80,15 +81,15 @@ struct UnkMessageTable_80049E1C {
 extern "C" {
 /* Loads the message data called name, or the current stage's "stgNNNN" data when name is null,
  * into the current StageManager, starts showing it and returns it (USA 0x8017792C). */
-boost::shared_ptr<UnkMessageData_80049E1C> fn_8017792C(const char *name);
+boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name);
 /* Returns a copy of the current StageManager's message data, or an empty pointer when there is
  * no current StageManager (USA 0x80177C80). */
-boost::shared_ptr<UnkMessageData_80049E1C> fn_80177C80(void);
+boost::shared_ptr<TMessageDisp> fn_80177C80(void);
 /* Returns the entry of the table at 0x5C of data whose field_0x4 is 1000 times arg1 plus 100
  * times arg2 plus arg3 (a binary search over the count in the table's first word), or null when
  * the table pointer is null or has no such entry (behaviour from its body; the names are not
  * known). */
-UnkMessageEntry_80049BC0 *fn_80049E1C(UnkMessageData_80049E1C *data, int arg1, int arg2, int arg3);
+UnkMessageEntry_80049BC0 *fn_80049E1C(TMessageDisp *data, int arg1, int arg2, int arg3);
 /* Returns null at once when byte 0xA of lbl_8057D6A0 is clear. Otherwise it passes data, arg1,
  * arg2, arg3, 0 and arg4 to fn_80049D38, and when that returns null and arg2 is not 0, calls it
  * again with 0 for arg2 and goes on with arg2 as 0. It returns null when the lookup found nothing;
@@ -99,7 +100,7 @@ UnkMessageEntry_80049BC0 *fn_80049E1C(UnkMessageData_80049E1C *data, int arg1, i
  * when arg4 is not null; folderPause passes null and MessageTask the address of a local. arg7
  * follows the floats: MessageTask's call loads its byte argument after both floats (USA (GUPE8P)
  * 0x801FB514), the order that declaration order gives. */
-UnkMessageEntry_80049BC0 *fn_80049BC0(UnkMessageData_80049E1C *data, int arg1, int arg2, int arg3,
+UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2, int arg3,
                                       s32 *arg4, float arg5, float arg6, int arg7);
 }
 

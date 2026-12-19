@@ -9,7 +9,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkManager_801D3140.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "boost/shared_ptr.hpp"
@@ -73,7 +73,7 @@ struct Phase::Impl {
     /* 0x0C */ s32 m_nextStageId;                                    /* name inferred */
     /* 0x10 */ s32 m_prevStageId;                                    /* name inferred */
     /* 0x14 */ SaveCycle::CycleTask *m_saveTask;                     /* name inferred */
-    /* 0x18 */ boost::shared_ptr<UnkMessageData_80049E1C> m_saveMsg; /* name inferred */
+    /* 0x18 */ boost::shared_ptr<TMessageDisp> m_saveMsg; /* name inferred */
     /* 0x20 */ bool m_skipNextFlag;                                  /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::PlayStory::Phase::Impl, 0x24);
@@ -366,11 +366,11 @@ bool Phase::Impl::StartSave() {
         }
         started = true;
         m_saveMsg =
-            boost::shared_ptr<UnkMessageData_80049E1C>(new UnkMessageData_80049E1C("Save", true));
+            boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
-                    boost::weak_ptr<UnkMessageData_80049E1C>(m_saveMsg));
+                    boost::weak_ptr<TMessageDisp>(m_saveMsg));
         m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[16], 2);
     }
     return started;

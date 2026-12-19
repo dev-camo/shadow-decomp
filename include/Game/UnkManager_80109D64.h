@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 class MessageTask;
-class UnkMessageData_80049E1C;
+class TMessageDisp;
 
 /* A 12-byte record of the manager's vector (placeholder name). fn_801FAF00 passes records holding
  * its id argument, its second argument and a running index to fn_801FAD90; fn_801FAAC8 compares
@@ -32,7 +32,7 @@ class UnkManager_80109D64 {
 
     /* 0x00 */ std::vector<UnkMessageRequest_801FAF00> field_0x0;
     /* fn_801FAF00 locks it and passes the object to fn_80049E1C (type inferred). */
-    /* 0x0C */ boost::weak_ptr<UnkMessageData_80049E1C> field_0xC;
+    /* 0x0C */ boost::weak_ptr<TMessageDisp> field_0xC;
     /* The three words of the record MessageTask shows; -1 in field_0x14 when none is shown.
      * fn_801FAAC8 compares ids with 1000 times field_0x14 plus 100 times field_0x18. */
     /* 0x14 */ s32 field_0x14;
@@ -84,7 +84,7 @@ void fn_801FAFFC(UnkManager_80109D64 *manager);
  * manager non-null; behaviour from its body; the parameter type follows the weak_ptr copy
  * assignment it calls). */
 void fn_801FB0BC(UnkManager_80109D64 *manager,
-                 const boost::weak_ptr<UnkMessageData_80049E1C> &data);
+                 const boost::weak_ptr<TMessageDisp> &data);
 }
 
 #endif

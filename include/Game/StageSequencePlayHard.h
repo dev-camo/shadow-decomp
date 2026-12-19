@@ -30,7 +30,7 @@ class Phase : public StageSequenceBase {
      *   advances to the next StageManager while save stage index < 23 as u32, or switches to
      *   StageStaffroll(4, true), resets the stage index to 0, and enters state 1; 1 and any other
      *   code keep running).
-     * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates UnkMessageData_80049E1C
+     * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates TMessageDisp
      *   ("Save", true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it with
      *   UnkManager_80117514 via fn_802E597C, spawns SaveCycle::CycleTask under
      *   fn_80046178()->m_levels[16] (unchecked), and enters state 2.

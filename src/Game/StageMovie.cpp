@@ -9,7 +9,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/fn_8025D280.h"
@@ -53,16 +53,16 @@ class StageMovie::SubtitlePlayer {
     ~SubtitlePlayer();
     void Update(s32 prevFrame, s32 curFrame);
 
-    /* 0x00 */ boost::shared_ptr<UnkMessageData_80049E1C> m_msgData; /* name inferred */
+    /* 0x00 */ boost::shared_ptr<TMessageDisp> m_msgData; /* name inferred */
     /* 0x08 */ UnkEventScript_80173ED0 *m_script;                    /* name inferred */
 };
 CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     m_msgData =
-        boost::shared_ptr<UnkMessageData_80049E1C>(new UnkMessageData_80049E1C("Movie", true));
+        boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
     if (m_msgData.get() != 0) {
-        fn_801FB0BC(fn_80109D64(), boost::weak_ptr<UnkMessageData_80049E1C>(m_msgData));
+        fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];

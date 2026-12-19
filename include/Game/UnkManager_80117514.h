@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkMessageData_80049E1C;
+class TMessageDisp;
 
 /* The 0x38-byte object that UnkManager_80117514 owns (placeholder name after its constructor at
  * USA (GUPE8P) 0x802E5B74); defined in Game/UnkManager_80117514.cpp. */
@@ -52,7 +52,7 @@ void fn_802E5958(UnkManager_80117514 *manager);
 /* Assigns message to manager->field_0x0->m_message via boost::weak_ptr::operator=() (USA
  * 0x802E597C; requires manager and manager->field_0x0 to be non-null). */
 void fn_802E597C(UnkManager_80117514 *manager,
-                 const boost::weak_ptr<UnkMessageData_80049E1C> &message);
+                 const boost::weak_ptr<TMessageDisp> &message);
 /* Creates SaveCycle::MessageDrawTask under level 16 of fn_80046178() and stores it in
  * manager->field_0x0->field_0x28 when that pointer is null (USA 0x802E59A0; requires manager and
  * manager->field_0x0 to be non-null). */

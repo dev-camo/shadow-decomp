@@ -1,4 +1,4 @@
-/* UnkMessageData_80049E1C (placeholder name; USA .text 0x80049BC0..0x8004AC50). Loads localized
+/* TMessageDisp (placeholder name; USA .text 0x80049BC0..0x8004AC50). Loads localized
  * .fnt message tables and RenderWare 2D fonts, looks up entries by ID, and renders UTF-16
  * message strings. Definitions are in reverse address order because the C++ compiler emits them
  * in reverse definition order.
@@ -10,7 +10,7 @@
  * sections match in bytes (.rodata, .sdata2, .sbss, .sbss2), with 8-byte section-tail padding
  * differences on .rodata (0x5D vs 0x60), .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8), plus 8
  * bytes of weak Singleton<UnkObject_80014534> statics in .sbss discarded at link time. */
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -45,22 +45,22 @@ static u32 lbl_805EE188;
 static u32 lbl_805EE18C;
 
 extern "C" {
-void fn_8004AB28(UnkMessageData_80049E1C *self);
-void fn_8004AAE4(UnkMessageData_80049E1C *self);
-bool fn_8004A86C(UnkMessageData_80049E1C *self, const char *name);
-void fn_8004A7B4(UnkMessageData_80049E1C *self);
-bool fn_8004A684(UnkMessageData_80049E1C *self, const char *path);
-Rt2dFont *fn_8004A604(UnkMessageData_80049E1C *self, const char *path);
-Rt2dFont *fn_8004A584(UnkMessageData_80049E1C *self, RwStream *stream);
-void fn_8004A560(UnkMessageData_80049E1C *self, RwV2d origin, float width, float height);
-void fn_8004A534(UnkMessageData_80049E1C *self, RwV2d *origin, float *width, float *height);
-void fn_8004A47C(UnkMessageData_80049E1C *self, const u16 *text);
-bool fn_8004A074(UnkMessageData_80049E1C *self, const u16 *text, float x, float y);
-bool fn_80049FB8(UnkMessageData_80049E1C *self, u16 ch, RwV2d *pos, bool draw);
-bool fn_80049F68(UnkMessageData_80049E1C *self, Rt2dFont *font);
-int fn_80049F2C(UnkMessageData_80049E1C *self);
-void fn_80049EC4(UnkMessageData_80049E1C *self);
-const u16 *fn_80049D38(UnkMessageData_80049E1C *self, int arg1, int arg2, int arg3,
+void fn_8004AB28(TMessageDisp *self);
+void fn_8004AAE4(TMessageDisp *self);
+bool fn_8004A86C(TMessageDisp *self, const char *name);
+void fn_8004A7B4(TMessageDisp *self);
+bool fn_8004A684(TMessageDisp *self, const char *path);
+Rt2dFont *fn_8004A604(TMessageDisp *self, const char *path);
+Rt2dFont *fn_8004A584(TMessageDisp *self, RwStream *stream);
+void fn_8004A560(TMessageDisp *self, RwV2d origin, float width, float height);
+void fn_8004A534(TMessageDisp *self, RwV2d *origin, float *width, float *height);
+void fn_8004A47C(TMessageDisp *self, const u16 *text);
+bool fn_8004A074(TMessageDisp *self, const u16 *text, float x, float y);
+bool fn_80049FB8(TMessageDisp *self, u16 ch, RwV2d *pos, bool draw);
+bool fn_80049F68(TMessageDisp *self, Rt2dFont *font);
+int fn_80049F2C(TMessageDisp *self);
+void fn_80049EC4(TMessageDisp *self);
+const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int arg3,
                        s32 *outDuration, s32 *outVoiceId);
 }
 
@@ -70,7 +70,7 @@ extern "C" RwTexture *fn_8004AC3C(RwTexture *texture, void *data) {
     return texture;
 }
 
-UnkMessageData_80049E1C::UnkMessageData_80049E1C(const char *name, bool arg1) {
+TMessageDisp::TMessageDisp(const char *name, bool arg1) {
     (void)arg1;
     m_txd = NULL;
     m_brush = NULL;
@@ -83,11 +83,11 @@ UnkMessageData_80049E1C::UnkMessageData_80049E1C(const char *name, bool arg1) {
     field_0x70 = 2;
 }
 
-UnkMessageData_80049E1C::~UnkMessageData_80049E1C() {
+TMessageDisp::~TMessageDisp() {
     fn_8004AAE4(this);
 }
 
-extern "C" void fn_8004AB28(UnkMessageData_80049E1C *self) {
+extern "C" void fn_8004AB28(TMessageDisp *self) {
     RwCamera *cam = fn_8000DCC0()->field_0x0;
     fn_80474228(1.01f * cam->nearPlane);
     self->m_activeFont = NULL;
@@ -95,7 +95,7 @@ extern "C" void fn_8004AB28(UnkMessageData_80049E1C *self) {
     fn_80049EC4(self);
 }
 
-extern "C" void fn_8004AAE4(UnkMessageData_80049E1C *self) {
+extern "C" void fn_8004AAE4(TMessageDisp *self) {
     fn_8004A7B4(self);
     if (self->m_brush != NULL) {
         fn_80470620(self->m_brush);
@@ -103,7 +103,7 @@ extern "C" void fn_8004AAE4(UnkMessageData_80049E1C *self) {
     }
 }
 
-extern "C" bool fn_8004A86C(UnkMessageData_80049E1C *self, const char *name) {
+extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
     if (name == NULL) {
         return false;
     }
@@ -159,7 +159,7 @@ extern "C" bool fn_8004A86C(UnkMessageData_80049E1C *self, const char *name) {
     return true;
 }
 
-extern "C" void fn_8004A7B4(UnkMessageData_80049E1C *self) {
+extern "C" void fn_8004A7B4(TMessageDisp *self) {
     for (int i = 0; i < 10; i++) {
         if (self->m_fonts[i].font != NULL) {
             fn_804736CC(self->m_fonts[i].font);
@@ -184,7 +184,7 @@ extern "C" void fn_8004A7B4(UnkMessageData_80049E1C *self) {
     }
 }
 
-extern "C" bool fn_8004A684(UnkMessageData_80049E1C *self, const char *path) {
+extern "C" bool fn_8004A684(TMessageDisp *self, const char *path) {
     char *fontPath = fn_80051810("./fonts/");
     fn_80473460(fontPath);
     fn_80051830(fontPath);
@@ -221,7 +221,7 @@ extern "C" bool fn_8004A684(UnkMessageData_80049E1C *self, const char *path) {
     return true;
 }
 
-extern "C" Rt2dFont *fn_8004A604(UnkMessageData_80049E1C *self, const char *path) {
+extern "C" Rt2dFont *fn_8004A604(TMessageDisp *self, const char *path) {
     int slot = fn_80049F2C(self);
     if (slot < 0) {
         return NULL;
@@ -235,7 +235,7 @@ extern "C" Rt2dFont *fn_8004A604(UnkMessageData_80049E1C *self, const char *path
     return font;
 }
 
-extern "C" Rt2dFont *fn_8004A584(UnkMessageData_80049E1C *self, RwStream *stream) {
+extern "C" Rt2dFont *fn_8004A584(TMessageDisp *self, RwStream *stream) {
     int slot = fn_80049F2C(self);
     if (slot < 0) {
         return NULL;
@@ -249,7 +249,7 @@ extern "C" Rt2dFont *fn_8004A584(UnkMessageData_80049E1C *self, RwStream *stream
     return font;
 }
 
-extern "C" void fn_8004A560(UnkMessageData_80049E1C *self, RwV2d origin, float width,
+extern "C" void fn_8004A560(TMessageDisp *self, RwV2d origin, float width,
                             float height) {
     (void)self;
     lbl_80573340.origin = origin;
@@ -257,7 +257,7 @@ extern "C" void fn_8004A560(UnkMessageData_80049E1C *self, RwV2d origin, float w
     lbl_80573340.height = height;
 }
 
-extern "C" void fn_8004A534(UnkMessageData_80049E1C *self, RwV2d *origin, float *width,
+extern "C" void fn_8004A534(TMessageDisp *self, RwV2d *origin, float *width,
                             float *height) {
     (void)self;
     *origin = lbl_80573340.origin;
@@ -268,7 +268,7 @@ extern "C" void fn_8004A534(UnkMessageData_80049E1C *self, RwV2d *origin, float 
 /* Matching workaround: inferred inline helper (name inferred). Its early return from both loops
  * is needed to match fn_8004A47C (writing the loops directly gives 75.6% with goto or 65.2% with
  * a flag). */
-static inline Rt2dFont *FindFontForChar(UnkMessageData_80049E1C *self, u16 ch) {
+static inline Rt2dFont *FindFontForChar(TMessageDisp *self, u16 ch) {
     for (int i = 0; i < 10; i++) {
         int *table = self->m_fonts[i].charTable;
         if (table != NULL) {
@@ -282,7 +282,7 @@ static inline Rt2dFont *FindFontForChar(UnkMessageData_80049E1C *self, u16 ch) {
     return NULL;
 }
 
-extern "C" void fn_8004A47C(UnkMessageData_80049E1C *self, const u16 *text) {
+extern "C" void fn_8004A47C(TMessageDisp *self, const u16 *text) {
     lbl_80573340.length = 0;
     lbl_80573340.text = text;
     Rt2dFont **outFont = lbl_80573340.fonts;
@@ -296,7 +296,7 @@ extern "C" void fn_8004A47C(UnkMessageData_80049E1C *self, const u16 *text) {
     lbl_80573340.cursor = 0;
 }
 
-extern "C" bool fn_8004A074(UnkMessageData_80049E1C *self, const u16 *text, float x, float y) {
+extern "C" bool fn_8004A074(TMessageDisp *self, const u16 *text, float x, float y) {
     static const RwV2d kWideScale = {1.0f, 1.0f};
     static const RwV2d kScale = {1.0666667f, 1.0f};
     x *= kScale.x;
@@ -407,7 +407,7 @@ extern "C" bool fn_8004A074(UnkMessageData_80049E1C *self, const u16 *text, floa
     return true;
 }
 
-extern "C" bool fn_80049FB8(UnkMessageData_80049E1C *self, u16 ch, RwV2d *pos, bool draw) {
+extern "C" bool fn_80049FB8(TMessageDisp *self, u16 ch, RwV2d *pos, bool draw) {
     Rt2dFont *font = lbl_80573340.fonts[lbl_80573340.cursor];
     lbl_80573340.cursor++;
     if (font == NULL) {
@@ -429,7 +429,7 @@ extern "C" bool fn_80049FB8(UnkMessageData_80049E1C *self, u16 ch, RwV2d *pos, b
 /* Matching workaround: inferred inline helper (name inferred). Expanded in fn_80049F68 and
  * fn_80049F2C; without it, direct loops give 80.9% in fn_80049F68 and 74.5%..87.9% in
  * fn_80049F2C. */
-static inline int FindFontSlot(UnkMessageData_80049E1C *self, Rt2dFont *font) {
+static inline int FindFontSlot(TMessageDisp *self, Rt2dFont *font) {
     for (int i = 0; i < 10; i++) {
         if (self->m_fonts[i].font == font) {
             return i;
@@ -438,7 +438,7 @@ static inline int FindFontSlot(UnkMessageData_80049E1C *self, Rt2dFont *font) {
     return -1;
 }
 
-extern "C" bool fn_80049F68(UnkMessageData_80049E1C *self, Rt2dFont *font) {
+extern "C" bool fn_80049F68(TMessageDisp *self, Rt2dFont *font) {
     if (FindFontSlot(self, font) < 0) {
         return false;
     }
@@ -446,11 +446,11 @@ extern "C" bool fn_80049F68(UnkMessageData_80049E1C *self, Rt2dFont *font) {
     return true;
 }
 
-extern "C" int fn_80049F2C(UnkMessageData_80049E1C *self) {
+extern "C" int fn_80049F2C(TMessageDisp *self) {
     return FindFontSlot(self, NULL);
 }
 
-extern "C" void fn_80049EC4(UnkMessageData_80049E1C *self) {
+extern "C" void fn_80049EC4(TMessageDisp *self) {
     RwRGBA color = {0xFE, 0xFE, 0xFE, 0xFE};
     if (self->m_brush != NULL) {
         fn_80470620(self->m_brush);
@@ -462,7 +462,7 @@ extern "C" void fn_80049EC4(UnkMessageData_80049E1C *self) {
 
 /* Matching workaround: inferred inline helper (name inferred). Its body is the whole of
  * fn_80049E1C and is expanded again in fn_80049D38 and fn_80049BC0. */
-static inline UnkMessageEntry_80049BC0 *FindMessageEntry(UnkMessageData_80049E1C *self, int arg1,
+static inline UnkMessageEntry_80049BC0 *FindMessageEntry(TMessageDisp *self, int arg1,
                                                          int arg2, int arg3) {
     if (self->m_table == NULL) {
         return NULL;
@@ -493,12 +493,12 @@ static inline UnkMessageEntry_80049BC0 *FindMessageEntry(UnkMessageData_80049E1C
     return NULL;
 }
 
-extern "C" UnkMessageEntry_80049BC0 *fn_80049E1C(UnkMessageData_80049E1C *data, int arg1, int arg2,
+extern "C" UnkMessageEntry_80049BC0 *fn_80049E1C(TMessageDisp *data, int arg1, int arg2,
                                                  int arg3) {
     return FindMessageEntry(data, arg1, arg2, arg3);
 }
 
-extern "C" const u16 *fn_80049D38(UnkMessageData_80049E1C *self, int arg1, int arg2, int arg3,
+extern "C" const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int arg3,
                                   s32 *outDuration, s32 *outVoiceId) {
     UnkMessageEntry_80049BC0 *entry = FindMessageEntry(self, arg1, arg2, arg3);
     if (entry != NULL) {
@@ -513,7 +513,7 @@ extern "C" const u16 *fn_80049D38(UnkMessageData_80049E1C *self, int arg1, int a
     return NULL;
 }
 
-extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(UnkMessageData_80049E1C *data, int arg1, int arg2,
+extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2,
                                                  int arg3, s32 *arg4, float arg5, float arg6,
                                                  int arg7) {
     (void)arg7;

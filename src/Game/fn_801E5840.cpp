@@ -66,7 +66,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkManager_801D3140.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/UnkObject_80051734.h"
