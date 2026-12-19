@@ -79,7 +79,8 @@ class CityBombBig : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target; /* the model's part target */
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
+        m_target; /* the model's part target */
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x58 */ s32 m_state; /* a State */
