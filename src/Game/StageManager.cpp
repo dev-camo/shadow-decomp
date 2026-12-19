@@ -3,9 +3,10 @@
  * classes, which these headers emit (as in BulletCannon and CircusPole). Their RTTI records are
  * unreferenced and the linker drops them, as in the original. Not reproduced: 0x1C zero bytes in
  * front of those names and 12 after the TNumEdit names (also seen in CircusPole and ElecCoreWall),
- * and the original's order of the two sp_counted_base_impl names (TFogSet's first), so the later
- * .rodata offsets differ from the original's by varying amounts. Revisit when the source of the
- * zero bytes is known. */
+ * so the later .rodata offsets sit lower than the original's. Revisit when the source of the zero
+ * bytes is known.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/StageManager.h"
