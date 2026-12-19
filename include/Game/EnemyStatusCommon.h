@@ -35,6 +35,7 @@ struct EnemyColliDetectArgs {
     /* 0x0 */ SonicteamUSA::System::Collision::CollisionResultList *m_hits;
     /* 0x4 */ SonicteamUSA::System::CharaColli::CharaColliBase *m_collision;
 };
+CHECK_SIZEOF(EnemyColliDetectArgs, 0x8);
 
 /* The class of EnemyCharaColliModule's detect callback member (placeholder name after its call
  * function's only copy, 0x801A9960, USA (GUPE8P)): a function1 as its one member and a call that
@@ -92,8 +93,9 @@ class EnemyCharaColliModule {
      * 0x5C. */
     void fn_801A93B0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_801A93EC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Creates the collision object and binds fn_801A93EC and fn_801A93B0 as its attack callbacks
-     * (body not yet recovered). */
+    /* Creates the collision object (from the enemy's collision data when it has an entry, else a
+     * sphere) and, when that succeeds, stores it in m_collision. Only when the object's attack
+     * collider also locks are fn_801A93EC and fn_801A93B0 bound as its callbacks. */
     void fn_801A9C70();
     /* Passes flags and -1 to slot 0x58 of m_collision when it is not null. */
     void fn_801A9578(unsigned int flags);
