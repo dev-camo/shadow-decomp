@@ -38,4 +38,12 @@ class UnkOwnerManager_800C9B84 {
 };
 CHECK_SIZEOF(UnkOwnerManager_800C9B84, 0x8);
 
+extern "C" {
+/* Pass the call on to fn_800CA048 or fn_800CA070 on manager->field_0x0 when it is set, then call
+ * fn_800C96A4 or fn_800C96CC (behaviour from their bodies; names unknown). The event manager calls
+ * fn_800CB4D8 when it starts and fn_800CB4A8 when it ends. */
+void fn_800CB4A8(UnkOwnerManager_800C9B84 *manager);
+void fn_800CB4D8(UnkOwnerManager_800C9B84 *manager);
+}
+
 #endif
