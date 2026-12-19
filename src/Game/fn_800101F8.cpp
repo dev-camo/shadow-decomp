@@ -205,49 +205,59 @@ extern "C" void fn_800106B4(UnkCameraLightChunk_800106B4 *chunk) {
     SwapWord(&chunk->light->words[4]);
     SwapWord(&chunk->light->words[5]);
     switch (chunk->type) {
-    case 1:
-        SwapWord(&chunk->light->words[6]);
-        SwapWord(&chunk->light->words[7]);
-        SwapWord(&chunk->light->words[8]);
+    case 1: {
+        UnkCameraLight_800106B4 *light = chunk->light;
+        SwapWord(&light->words[6]);
+        SwapWord(&light->words[7]);
+        SwapWord(&light->words[8]);
         break;
-    case 2:
-        SwapWord(&chunk->light->words[6]);
-        SwapWord(&chunk->light->words[7]);
-        SwapWord(&chunk->light->words[8]);
-        SwapWord(&chunk->light->words[9]);
-        SwapWord(&chunk->light->words[10]);
+    }
+    case 2: {
+        UnkCameraLight_800106B4 *light = chunk->light;
+        SwapWord(&light->words[6]);
+        SwapWord(&light->words[7]);
+        SwapWord(&light->words[8]);
+        SwapWord(&light->words[9]);
+        SwapWord(&light->words[10]);
         break;
-    case 4:
-        SwapWord(&chunk->light->words[6]);
-        SwapWord(&chunk->light->words[7]);
-        SwapWord(&chunk->light->words[8]);
-        SwapWord(&chunk->light->words[9]);
-        SwapWord(&chunk->light->words[10]);
-        SwapWord(&chunk->light->words[11]);
-        SwapWord(&chunk->light->words[12]);
-        SwapWord(&chunk->light->words[13]);
-        SwapWord(&chunk->light->words[14]);
-        SwapWord(&chunk->light->words[15]);
+    }
+    case 4: {
+        UnkCameraLight_800106B4 *light = chunk->light;
+        SwapWord(&light->words[6]);
+        SwapWord(&light->words[7]);
+        SwapWord(&light->words[8]);
+        SwapWord(&light->words[9]);
+        SwapWord(&light->words[10]);
+        SwapWord(&light->words[11]);
+        SwapWord(&light->words[12]);
+        SwapWord(&light->words[13]);
+        SwapWord(&light->words[14]);
+        SwapWord(&light->words[15]);
         break;
-    case 8:
-        SwapWord(&chunk->light->words[6]);
-        SwapWord(&chunk->light->words[7]);
-        SwapWord(&chunk->light->words[8]);
-        SwapWord(&chunk->light->words[9]);
-        SwapWord(&chunk->light->words[10]);
-        SwapWord(&chunk->light->words[11]);
-        SwapWord(&chunk->light->words[12]);
-        SwapWord(&chunk->light->words[13]);
-        SwapWord(&chunk->light->words[14]);
-        SwapWord(&chunk->light->words[15]);
-        SwapWord(&chunk->light->words[16]);
+    }
+    case 8: {
+        UnkCameraLight_800106B4 *light = chunk->light;
+        SwapWord(&light->words[6]);
+        SwapWord(&light->words[7]);
+        SwapWord(&light->words[8]);
+        SwapWord(&light->words[9]);
+        SwapWord(&light->words[10]);
+        SwapWord(&light->words[11]);
+        SwapWord(&light->words[12]);
+        SwapWord(&light->words[13]);
+        SwapWord(&light->words[14]);
+        SwapWord(&light->words[15]);
+        SwapWord(&light->words[16]);
         break;
-    case 16:
+    }
+    case 16: {
+        UnkCameraLight_800106B4 *light = chunk->light;
         /* The word at 0x14 is converted a second time. */
-        SwapWord(&chunk->light->words[5]);
-        SwapWord(&chunk->light->words[6]);
-        SwapWord(&chunk->light->words[7]);
+        SwapWord(&light->words[5]);
+        SwapWord(&light->words[6]);
+        SwapWord(&light->words[7]);
         break;
+    }
     }
 }
 
