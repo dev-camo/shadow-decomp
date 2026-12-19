@@ -2896,6 +2896,8 @@ config.libs = [
             # the original calls two small accessors out of line (fn_8034CB9C and fn_8034CBA4,
             # 20 bytes together) that ours inlines, and assigns r28-r31 differently.
             Object(NonMatching, "Game/VibrationManagerUnit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/VibrationParams.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/VibrationRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),

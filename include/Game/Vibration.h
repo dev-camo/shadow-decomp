@@ -31,6 +31,10 @@ struct Params {
 };
 CHECK_SIZEOF(Params, 0x14);
 
+/* Returns the pattern of the given kind from the table at USA 0x8055F218 (kind 0 to 12; the
+ * kind is not checked). */
+extern "C" const Params &fn_8034DAF0(int kind);
+
 /* The handle returned for a request: it keeps weak pointers to the requests made for it (one
  * per pad when the request goes to every pad). Its constructor is USA 0x8034E464; the rest of
  * the class is defined with the requests. */
@@ -193,7 +197,7 @@ class Manager {
     boost::weak_ptr<RequestHandle> fn_8034B0A8(int arg0, const Params &params, int arg2, int arg3,
                                                int pad, float arg5);
     /* Removes the live requests of handle from their units (name inferred). */
-    void Stop(boost::shared_ptr<RequestHandle> handle);
+    void Stop(const boost::shared_ptr<RequestHandle> &handle);
 
     void Update(float dt);
     void StopAll();
