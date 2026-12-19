@@ -1376,3 +1376,47 @@ bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) 
     }
     return true;
 }
+
+int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
+    char *copy;
+    int number = 0;
+    if (name != NULL) {
+        size_t length = strlen(name);
+        copy = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(copy, name);
+        for (int i = length - 1; i != 0; i--) {
+            if (copy[i] == '.') {
+                copy[i] = '\0';
+            }
+        }
+    } else {
+        copy = NULL;
+    }
+    char *found = strstr(copy, lbl_805E6830[0]);
+    if (found != NULL) {
+        /* The digits follow the five characters of "CLONE". */
+        number = (found[5] - '0') * 10 + found[6] - '0';
+    }
+    fn_80049B34(copy);
+    return number;
+}
+
+int fn_80172E24(const char *name) {
+    const char *shortName =
+        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
+            name);
+    for (int i = 0; i < 0x38; i++) {
+        if (strstr(name, lbl_804C39E0[i].name) != NULL) {
+            return i;
+        }
+        if (strstr(shortName, lbl_804C39E0[i].name) != NULL) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Not matching: the original also zero-extends the result (clrlwi) after the comparison. */
+bool fn_80172EB8(const char *name) {
+    return fn_80172E24(name) != -1;
+}

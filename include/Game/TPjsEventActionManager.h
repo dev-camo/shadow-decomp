@@ -151,6 +151,8 @@ struct UnkSceneTableA_80170C58 {
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
     void fn_801729F0(UnkFile_8004CFB0 *archive, int index);
+    /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
+    int fn_80172868(const char *name);
     void fn_80172930();
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);

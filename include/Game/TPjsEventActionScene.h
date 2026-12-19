@@ -192,7 +192,21 @@ class UnkActor_80170A9C {
 };
 CHECK_SIZEOF(UnkActor_80170A9C, 0xFBC);
 
-/* Whether name is one of the scene's special model names (behaviour not yet recovered). */
+/* The event models that belong to the main actor table (placeholder name): a name that a file
+ * name contains, the actor's world index and its opacity (fn_801729F0). */
+struct UnkEventModel_804C39E0 {
+    /* 0x0 */ const char *name;
+    /* 0x4 */ s32 worldIndex;
+    /* 0x8 */ float opacity;
+};
+CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
+/* 0x38 records; the definition belongs at its .rodata position. */
+extern const UnkEventModel_804C39E0 lbl_804C39E0[0x38];
+
+/* The index of the first model of lbl_804C39E0 whose name name contains (also without its pack
+ * prefix), or -1. */
+int fn_80172E24(const char *name);
+/* Whether name belongs to a model of lbl_804C39E0. */
 bool fn_80172EB8(const char *name);
 /* Finds the world a model named name belongs in (see the scene code). */
 void fn_8016F9E0(s32 *world, const char *name);
@@ -225,6 +239,9 @@ extern const char lbl_805F4C60[];
 /* Two angles in degrees (58 and 44) that the camera track converts and passes to its camera mode
  * (fn_80171BA0); the definition belongs at its .sdata position. */
 extern float lbl_805E6838[2];
+/* The "CLONE" tag of actor file names, whose two digits number the part (fn_80172868), and a
+ * null pointer; the definition belongs at its .sdata position. */
+extern const char *lbl_805E6830[2];
 
 /* The archive read callback of fn_801717BC: sets the scene's (user's) state to 3. */
 void fn_801716E0(void *user);
