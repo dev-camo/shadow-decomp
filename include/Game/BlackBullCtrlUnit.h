@@ -4,6 +4,7 @@
 #include "Game/BlackBull0412CtrlUnit.h"
 #include "Game/AttackCallbackContainer.h"
 #include "Game/MotionCallbackContainer.h"
+#include "Game/UnkMotionCallback_802414D4.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "Game/fn_8040_vector_types.h"
@@ -198,23 +199,6 @@ class BlackBullCtrlUnit_Move : public BlackBullCtrlUnit {
     virtual bool Update(float arg);
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_Move, 0x1C);
-
-/* A 12-byte holder of the motion callback that BlackBullCtrlUnit_AdjustNeck and
- * BlackBullCtrlUnit_AdjustEye register with their motion nodes (placeholder name; the original
- * type is unknown). The holder, not a bare boost::function1, follows from the local copies in the
- * shared BlackBull file: its destructor at USA (GUPE8P) 0x802414D4 destroys the function as a
- * member (flag -1), its default constructor at 0x80241858 and its assignment at 0x802416D0 only
- * forward to boost::function1's. The motion callback (fn_80335844) reads the function from the
- * start of the holder. */
-struct UnkMotionCallback_802414D4 {
-    UnkMotionCallback_802414D4 &operator=(const boost::function1<void, _stMtnCallbackParam &> &f) {
-        function = f;
-        return *this;
-    }
-
-    boost::function1<void, _stMtnCallbackParam &> function;
-};
-CHECK_SIZEOF(UnkMotionCallback_802414D4, 0xC);
 
 /* Turns matrix so that it faces target, by at most maxAngle (defined with the BlackBull control
  * units; behaviour from its body). */
