@@ -112,8 +112,10 @@ struct UnkFactory_8051DDC8 {
     /* fn_80051C80 calls it without setting arguments; the known callees take none. */
     /* 0x04 */ void (*field_0x4)();
     /* 0x08 */ void (*create)(const UnkParams_80051D10 *params);
-    /* Called by fn_80051AF0 with the parameters and a float; its result is returned by value. */
-    /* 0x0C */ UnkResult_80051B58 (*field_0xC)(const UnkParams_80051D10 *params, float arg);
+    /* Called by fn_80051AF0 with the parameters and a float; its result is returned by value. The
+     * reference spelling is inferred: EmbeddedBazooka::Bazooka passes a temporary built at the
+     * call (USA (GUPE8P) 0x80350110). */
+    /* 0x0C */ UnkResult_80051B58 (*field_0xC)(const UnkParams_80051D10 &params, float arg);
     /* 0x10 */ float field_0x10;
 };
 CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);

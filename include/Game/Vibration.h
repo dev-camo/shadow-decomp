@@ -31,6 +31,10 @@ struct Params {
 };
 CHECK_SIZEOF(Params, 0x14);
 
+/* Returns the pattern of the given kind from the table at USA 0x8055F218 (kind 0 to 12; the
+ * kind is not checked). */
+extern "C" const Params &fn_8034DAF0(int kind);
+
 /* The handle returned for a request: it keeps weak pointers to the requests made for it (one
  * per pad when the request goes to every pad). Its constructor is USA 0x8034E464; the rest of
  * the class is defined with the requests. */
@@ -99,9 +103,10 @@ class Server {
     /* Stores the vtable and the pad (USA (GUPE8P) 0x8034EE60). */
     explicit Server(int pad);
     virtual ~Server();
-    virtual void Update(float dt);
-    virtual void Start(float left, float right);
-    virtual void Stop();
+    /* The vtable at USA 0x8055F348 leaves these three slots empty. */
+    virtual void Update(float dt) = 0;
+    virtual void Start(float left, float right) = 0;
+    virtual void Stop() = 0;
 
     /* 0x4 */ int m_pad;
 };
@@ -111,6 +116,16 @@ class ServerGC : public Server {
   public:
     /* Clears the flags and sets both floats to 0.0f (USA (GUPE8P) 0x8034F178). */
     explicit ServerGC(int pad);
+    virtual ~ServerGC();
+    /* Applies the last Start or Stop to the motor once the pad is connected (bits 1 and 0 of
+     * field_0x8: a stop or a start is pending; bit 2: the motor was driven; dt is unused). */
+    virtual void Update(float dt);
+    /* Records the sum of the two strengths: above 0.8 the motor runs (bit 3), from 0.2 it is
+     * pulsed whenever the accumulated strength in field_0x10 passes 0.8 (bit 4), below 0.2 it
+     * stays off. Ignored while a stop is pending. */
+    virtual void Start(float left, float right);
+    /* Requests a hard stop of the motor and clears the strengths. */
+    virtual void Stop();
 
     /* 0x08 */ UnkBitFlagWord<unsigned long> field_0x8;
     /* 0x0C */ float field_0xC;
@@ -193,7 +208,7 @@ class Manager {
     boost::weak_ptr<RequestHandle> fn_8034B0A8(int arg0, const Params &params, int arg2, int arg3,
                                                int pad, float arg5);
     /* Removes the live requests of handle from their units (name inferred). */
-    void Stop(boost::shared_ptr<RequestHandle> handle);
+    void Stop(const boost::shared_ptr<RequestHandle> &handle);
 
     void Update(float dt);
     void StopAll();
