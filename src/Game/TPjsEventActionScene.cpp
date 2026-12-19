@@ -75,6 +75,40 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, UnkEventOwner_80170A9C *o
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+void UnkActor_80170A9C::fn_8017079C() {
+    for (int i = 1; i < 20; i++) {
+        if (field_0xB4[i].field_0x40 != 0) {
+            delete field_0xB4[i].field_0x40;
+        }
+        /* The control is released inside a 12-step loop; only the first step finds it set. */
+        for (int j = 0; j < 12; j++) {
+            if (field_0xB4[i].field_0x3C != 0) {
+                fn_8041B884(field_0xB4[i].field_0x3C);
+                field_0xB4[i].field_0x3C = 0;
+            }
+        }
+        if (field_0xB4[i].field_0xA8 >= 0) {
+            fn_804129D4(field_0xB4[i].field_0xA4);
+            field_0xB4[i].field_0xA8 = -1;
+        }
+        for (int j = 0; j < 12; j++) {
+            if (field_0xB4[i].field_0x74[j] == 2 && field_0xB4[i].field_0x44[j] != 0) {
+                fn_80049B34(field_0xB4[i].field_0x44[j]);
+                field_0xB4[i].field_0x44[j] = 0;
+            }
+        }
+        if (field_0xB4[i].field_0x8 != 0) {
+            RpWorld *world = fn_8046256C(field_0xB4[i].field_0x8);
+            if (world != 0) {
+                fn_804623EC(world, field_0xB4[i].field_0x8);
+            }
+            fn_80457468(field_0xB4[i].field_0x8);
+            field_0xB4[i].field_0xC = 0;
+        }
+    }
+    memset(field_0xB4, 0, sizeof(field_0xB4));
+}
+
 void fn_8017066C(void *data, void *user) {
     RpClump *clump = static_cast<RpClump *>(data);
     UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);

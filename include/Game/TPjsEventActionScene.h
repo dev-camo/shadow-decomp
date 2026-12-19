@@ -150,6 +150,9 @@ class UnkActor_80170A9C {
     /* Starts loading archive entry index as the morph animation; fn_801705EC receives it.
      * Returns 1. */
     int fn_8017061C(UnkFile_8004CFB0 *archive, int index);
+    /* Releases parts 1 to 19 (motion helper, control, motion id, loaded motion data and the
+     * cloned clump) and clears them all (behaviour from its body). */
+    void fn_8017079C();
     /* Starts loading archive entry index as the main clump (fn_8017066C receives it) and picks
      * the world from the entry's name. Returns 1. */
     int fn_80170730(UnkFile_8004CFB0 *archive, int index);
