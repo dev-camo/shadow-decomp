@@ -81,6 +81,41 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+bool TPjsEventActionScene::fn_80171378() {
+    if (field_0x60 != 5 || !fn_8004CAF8(field_0x64)) {
+        field_0x60 = 8;
+        return false;
+    }
+    int entryCount = field_0x64->m_header->m_entryCount;
+    if (field_0x74 != 0) {
+        fn_8048D0C4(field_0x74);
+    }
+    for (int i = 2; i < entryCount + 2; i++) {
+        if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
+            continue;
+        }
+        if (fn_80170F2C(fn_8004CA28(field_0x64, i)->name)) {
+            field_0x180.fn_80171DEC(field_0x64, i);
+        } else if (fn_80170E5C(fn_8004CA28(field_0x64, i)->name)) {
+            field_0x78.Load(field_0x64, i);
+        } else if (fn_80170EC4(fn_8004CA28(field_0x64, i)->name)) {
+            fn_8022887C(&field_0x1E0, field_0x64, i);
+        } else if (fn_80172EB8(fn_8004CA28(field_0x64, i)->name)) {
+            field_0x234.fn_801729F0(field_0x64, i);
+        } else {
+            bool asobi = strstr(fn_8004CA28(field_0x64, i)->name, "ASOBI") != 0;
+            if (asobi) {
+                field_0x164C.fn_80172248(field_0x64, i);
+            } else {
+                field_0x1040.fn_80172248(field_0x64, i);
+            }
+        }
+    }
+    field_0x234.fn_80172930();
+    field_0x60 = 6;
+    return true;
+}
+
 void fn_80171580(void *data, void *user) {
     RwTexDictionary *dictionary = static_cast<RwTexDictionary *>(data);
     TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);

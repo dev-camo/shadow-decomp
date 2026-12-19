@@ -105,6 +105,7 @@ struct UnkSceneTrack_80171B38 {
     /* Whether the track is still loading (behaviour not yet recovered). */
     bool fn_80171DDC();
     void fn_80171DB8(float time);
+    void fn_80171DEC(UnkFile_8004CFB0 *archive, int index);
 };
 CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 
@@ -119,6 +120,8 @@ struct UnkSceneTableA_80170C58 {
     bool fn_80172C30();
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
+    void fn_801729F0(UnkFile_8004CFB0 *archive, int index);
+    void fn_80172930();
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
 
@@ -131,6 +134,7 @@ struct UnkSceneTableB_80170C58 {
     bool fn_80172400();
     void fn_80171FE0(float time);
     void fn_80172064(bool visible);
+    void fn_80172248(UnkFile_8004CFB0 *archive, int index);
 };
 CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
@@ -153,7 +157,9 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     void fn_80171160(float dt);
     bool fn_801717BC();
     void fn_801715C8();
-    void fn_80171378();
+    /* Once the archive is open (state 5), requests every entry from index 2 on from the part
+     * that loads its kind and sets state 6; otherwise sets state 8 and returns false. */
+    bool fn_80171378();
     /* The scene number (a letter code) the manager compares with its list. */
     /* 0x28 */ s32 field_0x28;
     /* Frame values: 0x2C is set from the manager's running frame when the scene starts, 0x30 is
