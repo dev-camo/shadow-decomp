@@ -7,7 +7,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8003A840.h"
@@ -409,7 +409,7 @@ void TObjEffCrash3DChildObj::Update(float) {
  * hierarchy of its frame or one found below it (fn_8015D9BC). For each node index from 1 up to
  * the node count, it creates a piece for the frame with that index and the clone's atomic on that
  * frame (no piece when no atomic has that frame); it stops at the first index without a frame. When
- * field_0x54 of params is set, it also creates an UnkTarget_80166AF4 for the clone and calls its
+ * field_0x54 of params is set, it also creates an GadgetParticle::GadgetParticleCtrl for the clone and calls its
  * fn_80167448 with -1. Without a clone the task finishes at once. */
 TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params->field_0x0) {
     m_name = s_name;

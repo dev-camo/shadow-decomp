@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Render.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -98,7 +98,7 @@ class SetDoor : public Gadget {
      * (the key door has opened and stays open; inferred). */
     /* 0x6C */ s32 m_state;
     /* 0x70 */ UnkResource_80012700 *m_resource; /* the model file's resource */
-    /* 0x74 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x74 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x7C */ u8 m_comId; /* the owner's byte that fn_800C9E60 copies */
 };
 CHECK_SIZEOF(SetDoor, 0x80);

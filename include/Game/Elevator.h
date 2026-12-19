@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -131,7 +131,7 @@ class Elevator : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
-    /* 0x48 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x50 */ UnkResource_80012700 *m_resource; /* the model file's resource */
     /* The "model" parameter at construction or at the last accepted reload (never read here). */
     /* 0x54 */ s32 m_loadedModelIndex;

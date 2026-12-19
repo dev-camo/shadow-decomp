@@ -11,7 +11,9 @@
 class GadgetCharInfo;
 class GadgetModelInfo;
 class UnkResource_80012700;
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 namespace GadgetBuilder {
 class CrashInfoCtrl;
 }
@@ -90,7 +92,7 @@ class BreakableOrnament : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ UnkResource_80012700 *m_resource; /* the model file's resource */
     /* 0x4C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x54 */ s32 m_modelIndex; /* the "model" parameter */

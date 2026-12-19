@@ -11,7 +11,9 @@
 class GadgetCharInfo;
 class GadgetModelInfo;
 class GiMissionTarget;
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 class ColliDetectArgs;
 namespace SonicteamUSA {
 namespace System {
@@ -85,7 +87,7 @@ class PowerDeviceCage : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Created when state 1 is entered, released when it is left. */
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* Created when state 0 is entered, released when state 1 is entered. */
     /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x50 */ s32 m_state; /* 0 or 1 */

@@ -7,7 +7,9 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 struct RpAtomic;
 struct RpClump;
 struct RpHAnimHierarchy;
@@ -114,7 +116,7 @@ class TObjEffCrash3DR : public Task {
     /* 0x40 */ RpHAnimHierarchy *m_hierarchy;
     /* 0x44 */ RpClump *m_clump;
     /* 0x48 */ u32 field_0x48;
-    /* 0x4C */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
 };
 CHECK_SIZEOF(TObjEffCrash3DR, 0x58);
 

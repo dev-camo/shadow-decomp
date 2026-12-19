@@ -20,7 +20,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -62,7 +62,7 @@ struct CityLaserParams {
 CHECK_SIZEOF(CityLaserParams, 0xC);
 
 /* Two words per mode (names inferred): the mask that the laser passes to fn_801DD0BC for each
- * bomb, and whether state 3 creates an UnkTarget_80166AF4 object. */
+ * bomb, and whether state 3 creates an GadgetParticle::GadgetParticleCtrl object. */
 struct CityLaserConfig {
     /* (name inferred): a bit mask that the CommonBomb task tests against the hit character's word
      * at 0x5C */
@@ -105,7 +105,7 @@ class CityLaser {
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x1C */ boost::shared_ptr<CharaColliBase> m_probe;
-    /* 0x24 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x2C */ std::vector<boost::weak_ptr<CharaColliBase> > m_hits;
     /* 0x38 */ float m_timer;
     /* 0x3C */ u8 m_tag; /* copied from the owner; passed to fn_801690D0 (name inferred) */

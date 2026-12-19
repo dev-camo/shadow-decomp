@@ -12,7 +12,9 @@
 class GadgetCharInfo;
 class GadgetModelInfo;
 class GiMissionTarget;
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -128,7 +130,7 @@ class SetEscapePlane : public PathObject {
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Passed 2 by Initialize (fn_80162A68). */
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
-    /* 0x1C */ boost::shared_ptr<UnkTarget_80166AF4> field_0x1C;
+    /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
     /* 0x24 */ boost::shared_ptr<GiMissionTarget> field_0x24; /* from fn_802B4254(0, 1) */
     /* 0x2C */ float m_health;                                /* 800 at construction */
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */

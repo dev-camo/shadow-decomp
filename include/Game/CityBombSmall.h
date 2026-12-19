@@ -9,7 +9,7 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/VacuumObject.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -93,8 +93,9 @@ class CityBombSmall : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target; /* the model's part target */
-    /* 0x48 */ float m_range;                                  /* the "Range (point)" parameter */
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
+        m_target;             /* the model's part target */
+    /* 0x48 */ float m_range; /* the "Range (point)" parameter */
     /* 0x4C */ boost::shared_ptr<Target> m_object;
     /* Created by the constructor only when lbl_8057D6A0's word at 0xAC is 12. */
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object2;
@@ -113,7 +114,7 @@ class VacuumCityBombSmall : public VacuumObject {
   public:
     VacuumCityBombSmall(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &object2,
-                        const boost::shared_ptr<UnkTarget_80166AF4> &target);
+                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target);
     virtual ~VacuumCityBombSmall();
     /* Advances the base object by dt. When the model is not null, places it at the object's
      * position (fn_802382B0) turned by its rotation (fn_80238248: y, then x, then z) and advances
@@ -126,7 +127,7 @@ class VacuumCityBombSmall : public VacuumObject {
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::shared_ptr<GiMissionTarget> m_object2;
-    /* 0x18 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x18 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
 };
 CHECK_SIZEOF(VacuumCityBombSmall, 0x20);
 

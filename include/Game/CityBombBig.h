@@ -10,7 +10,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -79,7 +79,8 @@ class CityBombBig : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target; /* the model's part target */
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
+        m_target; /* the model's part target */
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x58 */ s32 m_state; /* a State */

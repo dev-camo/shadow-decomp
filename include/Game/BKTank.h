@@ -13,7 +13,9 @@
 class GadgetCharInfo;
 class GadgetModelInfo;
 class GadgetCharCollision;
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 namespace Effect {
 namespace System {
 class EffectElement;
@@ -154,7 +156,7 @@ class SetBKTank : public PathObject {
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Nothing in this file sets it; Update passes it dt (fn_8016761C) when it is not null. */
-    /* 0x14 */ boost::shared_ptr<UnkTarget_80166AF4> field_0x14;
+    /* 0x14 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x14;
     /* 0x1C */ float m_health; /* 350 at construction; OnAttack subtracts param's field_0x50 */
     /* 0.05 after an accepted hit; OnAttack ignores hits while it is above 0. */
     /* 0x20 */ float m_hitTimer;

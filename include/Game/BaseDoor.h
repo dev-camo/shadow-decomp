@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -106,8 +106,10 @@ class SetBaseDoor : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_motionModel;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handle;
-    /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;       /* m_model's part clumps */
-    /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_motionTarget; /* m_motionModel's, likewise */
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
+        m_target; /* m_model's part clumps */
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
+        m_motionTarget; /* m_motionModel's, likewise */
     /* 0x60 */ SetDoorParams m_params;
     /* 0 after reading the owner, 1 locked, 2 closed, 3 opening, 4 open, 6 closing, 5 unlocked
      * (the key door has opened and stays open; inferred). */
