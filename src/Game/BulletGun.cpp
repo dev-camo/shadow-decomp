@@ -205,8 +205,8 @@ void fn_800557F0(const UnkParams_80051D10 *params);
 void fn_80055794(const UnkParams_80051D10 *params);
 void fn_80055738(const UnkParams_80051D10 *params);
 void fn_800556DC(const UnkParams_80051D10 *params);
-UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 *params, float time);
-UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 *params, float time);
+UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 &params, float time);
+UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 &params, float time);
 }
 
 /* Bullet table entries for Weapon::Bullet::BulletGun variants (names inferred; three of the
@@ -349,13 +349,13 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
 
 extern "C" {
 
-UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::BulletGun::TestTrajectory(*params, g_bulletGunFactory9.field_0x10,
+UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::BulletGun::TestTrajectory(params, g_bulletGunFactory9.field_0x10,
                                                      s_speed, time);
 }
 
-UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::BulletGun::TestTrajectory(*params, g_bulletGunFactory10.field_0x10,
+UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::BulletGun::TestTrajectory(params, g_bulletGunFactory10.field_0x10,
                                                      s_testSpeed, time);
 }
 }

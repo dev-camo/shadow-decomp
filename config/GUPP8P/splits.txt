@@ -6118,6 +6118,14 @@ Game/PlayerShadowMotionSub.cpp:
 	.sdata      start:0x805EEA18 end:0x805EEA28
 	.sdata2     start:0x805FB448 end:0x805FB450
 
+Game/EmbeddedWeapons.cpp:
+	.text       start:0x80350B0C end:0x80351678
+	.rodata     start:0x80512DB8 end:0x80512FA0
+	.data       start:0x805604D0 end:0x805605D8
+	.sdata      start:0x805EEA28 end:0x805EEA78
+	.sbss       start:0x805F1E78 end:0x805F1E80
+	.sdata2     start:0x805FB450 end:0x805FB468
+
 Game/StageActionResult2PAction.cpp:
 	.text       start:0x80351678 end:0x803529E4
 	.rodata     start:0x80512FA0 end:0x805130C8
