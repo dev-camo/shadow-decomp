@@ -16,6 +16,8 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
+#include "Game/EffectElement.h"
+#include "boost/weak_ptr.hpp"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8003815C.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -73,6 +75,31 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId) {
+    for (u32 i = 0; i < 64; i++) {
+        if (scene->field_0x268[i].field_0x0 != 0) {
+            UnkFrameRef_8016F67C found = scene->field_0x268[i].field_0x0->fn_8016F67C(frameId);
+            if (found.frame != 0 && start) {
+                const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
+                Fn8040Matrix34 matrix;
+                fn_8040C148(&matrix, &frameMatrix);
+                fn_801D2B74(0, &matrix, effectId, 0);
+            }
+        }
+    }
+    for (u32 i = 0; i < 32; i++) {
+        if (scene->field_0x106C[i].field_0x0 != 0) {
+            UnkFrameRef_8016F67C found = scene->field_0x106C[i].field_0x0->fn_8016F67C(frameId);
+            if (found.frame != 0 && start) {
+                const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
+                Fn8040Matrix34 matrix;
+                fn_8040C148(&matrix, &frameMatrix);
+                fn_801D2B74(0, &matrix, effectId, 0);
+            }
+        }
+    }
 }
 
 UnkActor_80170A9C::~UnkActor_80170A9C() {
@@ -551,6 +578,15 @@ RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data) {
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data) {
     fn_80444630(atomic, *static_cast<float *>(data));
     return atomic;
+}
+
+UnkFrameRef_8016F67C UnkActor_80170A9C::fn_8016F67C(int id) {
+    UnkFrameRef_8016F67C result;
+    memset(&result, 0, sizeof(result));
+    if (field_0x4 != 0) {
+        result.frame = fn_80038E84(static_cast<RwFrame *>(field_0x4->object.parent), id);
+    }
+    return result;
 }
 
 void fn_8016F674(float *meter, float value) {

@@ -10,10 +10,19 @@
 struct RpAtomic;
 struct RpClump;
 struct RwMatrix;
+struct RwFrame;
 struct RpDMorphAnimation;
 class Unk80015A7C;
 class UnkFile_8004CFB0;
 struct PackEntry;
+
+/* A frame result of UnkActor_80170A9C::fn_8016F67C (placeholder name). Matching workaround:
+ * a one-word struct; the function clears it with memset and returns it in r3, and its callers
+ * store it to the stack, which a plain RwFrame pointer does not reproduce. Revisit when the
+ * original type is found. */
+struct UnkFrameRef_8016F67C {
+    /* 0x0 */ RwFrame *frame;
+};
 
 /* One model part of an event actor (placeholder name): 20 of them follow the actor's header.
  * Only the members the scene code uses are mapped. */
@@ -147,6 +156,9 @@ class UnkActor_80170A9C {
     /* Releases parts 1 to 19 (motion helper, control, motion id, loaded motion data and the
      * cloned clump) and clears them all (behaviour from its body). */
     void fn_8017079C();
+    /* The frame with id id under the main clump's frame (fn_80038E84), or null without a main
+     * clump. */
+    UnkFrameRef_8016F67C fn_8016F67C(int id);
     /* Starts loading archive entry index as the main clump (fn_8017066C receives it) and picks
      * the world from the entry's name. Returns 1. */
     int fn_80170730(UnkFile_8004CFB0 *archive, int index);

@@ -66,6 +66,22 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
  * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
  * apart from the flag at 0x68 that fn_80172F48 sets. */
 struct UnkManagerNode_80013BC4;
+class UnkActor_80170A9C;
+
+/* Records of a scene's two actor tables (placeholder names; only the actor pointer is mapped). */
+struct UnkSceneActorA_80170C58 {
+    /* The record's actor, or null. */
+    /* 0x00 */ UnkActor_80170A9C *field_0x0;
+    /* 0x04 */ u8 field_0x4[0x34];
+};
+CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
+
+struct UnkSceneActorB_80170C58 {
+    /* The record's actor, or null. */
+    /* 0x00 */ UnkActor_80170A9C *field_0x0;
+    /* 0x04 */ u8 field_0x4[0x2C];
+};
+CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
 
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
@@ -84,7 +100,12 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x64 */ u8 field_0x64[0x68 - 0x64];
     /* Set and cleared by fn_80172F48 (meaning unknown). */
     /* 0x68 */ bool field_0x68;
-    /* 0x69 */ u8 field_0x69[0x1C58 - 0x69];
+    /* 0x69 */ u8 field_0x69[0x268 - 0x69];
+    /* Actor records (placeholder types; fn_80170C58 reads the actor of each). */
+    /* 0x268 */ UnkSceneActorA_80170C58 field_0x268[64];
+    /* 0x1068 */ u8 field_0x1068[0x4];
+    /* 0x106C */ UnkSceneActorB_80170C58 field_0x106C[32];
+    /* 0x166C */ u8 field_0x166C[0x1C58 - 0x166C];
     /* The node the scene's actors attach their main clumps' effects to (fn_8017066C); may be
      * null. */
     /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
@@ -141,9 +162,9 @@ void fn_801712F4(TPjsEventActionScene *scene, int arg1);
  * Update clears when the first scene is ready. */
 extern float lbl_805EF2A8;
 
-/* Starts the effect of a script entry on scene (in the scene code; parameters from the call in
- * fn_80173CD4, names unknown). */
-void fn_80170C58(TPjsEventActionScene *scene, int arg1, bool arg2, int arg3);
+/* For every actor of the scene that has a frame with id frameId, starts effect effectId at the
+ * frame's matrix when start is set (behaviour from its body; the effect handle is dropped). */
+void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId);
 /* Releases every pack that UnkPackList_801702E4 registered; manager is not read. */
 void fn_801738E4(TPjsEventActionManager *manager);
 /* Sets manager->field_0x34 when lbl_8057D6A0.field_0xCC.field_0x5 is set. */
