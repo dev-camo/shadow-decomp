@@ -131,10 +131,9 @@ bool fn_80174234(int eventId);
 /* Scene functions in the scene code (behaviour from the calls in Update; names unknown). */
 bool fn_80171124(TPjsEventActionScene *scene);
 void fn_801712F4(TPjsEventActionScene *scene, int arg1);
-/* Event state defined outside this file (placeholder names; USA .sbss and .bss): a frame value
- * that Update clears when the first scene is ready, and the song file name buffer. */
+/* Event state defined with the scene code (placeholder name; USA .sbss): a frame value that
+ * Update clears when the first scene is ready. */
 extern float lbl_805EF2A8;
-extern char lbl_80580240[0x20];
 
 /* Starts the effect of a script entry on scene (in the scene code; parameters from the call in
  * fn_80173CD4, names unknown). */
