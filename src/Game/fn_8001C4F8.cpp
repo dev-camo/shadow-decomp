@@ -26,10 +26,10 @@ JointPathData *fn_8001C5D8(std::list<JointPathData> *joints, u32 mask, bool flag
 bool fn_8001C7B4(UnkCollision_8001B494 *collision, PathCtrl *path, u32 pathNo) {
     UnkCollision_8001B494::iterator it;
     for (it = collision->begin(); it != collision->end(); it++) {
-        for (std::list<boost::shared_ptr<UnkPathData_80016718> >::iterator data =
+        for (std::list<boost::shared_ptr<PathData> >::iterator data =
                  (*it)->paths.begin();
              data != (*it)->paths.end(); data++) {
-            boost::shared_ptr<UnkPathData_80016718> candidate = *data;
+            boost::shared_ptr<PathData> candidate = *data;
             if (pathNo == candidate->field_0x4) {
                 path->m_data = candidate;
                 return true;
@@ -59,7 +59,7 @@ bool fn_8001C91C(UnkCollision_8001B494 *collision, PathCtrl *path, int reversed,
     }
     if (reversed == 0) {
         do {
-            UnkPathData_80016718 *data = moving.fn_80016B48();
+            PathData *data = moving.fn_80016B48();
             u32 index = moving.fn_80016AAC();
             float fraction = moving.field_0x54 ? 1.0f - moving.field_0xC : moving.field_0xC;
             float length = moving.fn_80016FB8();
@@ -98,7 +98,7 @@ bool fn_8001C91C(UnkCollision_8001B494 *collision, PathCtrl *path, int reversed,
         return true;
     } else {
         do {
-            UnkPathData_80016718 *data = moving.fn_80016B48();
+            PathData *data = moving.fn_80016B48();
             u32 index = moving.fn_80016AAC();
             float fraction = moving.field_0x54 ? 1.0f - moving.field_0xC : moving.field_0xC;
             float length = moving.fn_80016FB8();
@@ -137,7 +137,7 @@ bool fn_8001C91C(UnkCollision_8001B494 *collision, PathCtrl *path, int reversed,
 bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
                  const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir,
                  bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7) {
-    boost::shared_ptr<UnkPathData_80016718> best;
+    boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
     int bestSegment = 0;
     /* A radius of 0 searches without a limit: the boxes are not tested and the limit (-1 until
@@ -154,10 +154,10 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
         if (noLimit || (link->boxLow.x - radius <= pos->x && link->boxLow.y - radius <= pos->y &&
                         link->boxLow.z - radius <= pos->z && pos->x <= link->boxHigh.x + radius &&
                         pos->y <= link->boxHigh.y + radius && pos->z <= link->boxHigh.z + radius)) {
-            for (std::list<boost::shared_ptr<UnkPathData_80016718> >::iterator data =
+            for (std::list<boost::shared_ptr<PathData> >::iterator data =
                      link->paths.begin();
                  data != link->paths.end(); data++) {
-                boost::shared_ptr<UnkPathData_80016718> candidate = *data;
+                boost::shared_ptr<PathData> candidate = *data;
                 UnkPathFilterRecord_8001CDA0 record = {candidate->field_0x0, arg7};
                 if (filter == 0 || filter(&record)) {
                     if (noLimit || (candidate->boxLow.x - radius <= pos->x &&
@@ -276,10 +276,10 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
 
 UnkPathLink_80017E2C *fn_8001D514(UnkCollision_8001B494 *collision, UnkPathPoints_80016AAC *points,
                                   PathCtrl *path, u8 ownsPoints) {
-    boost::shared_ptr<UnkPathData_80016718> data;
+    boost::shared_ptr<PathData> data;
     UnkPathLink_80017E2C *link = 0;
-    if ((data = boost::shared_ptr<UnkPathData_80016718>(
-             new UnkPathData_80016718(points, ownsPoints)))) {
+    if ((data = boost::shared_ptr<PathData>(
+             new PathData(points, ownsPoints)))) {
         if (data->field_0x0 & 1) {
             UnkCollision_8001B494::iterator it;
             for (it = collision->begin(); it != collision->end(); it++) {
@@ -299,9 +299,9 @@ UnkPathLink_80017E2C *fn_8001D514(UnkCollision_8001B494 *collision, UnkPathPoint
             }
             if (data->field_0x0 & 2) {
                 /* A closed loop: each end joins the other end of the same path. */
-                fn_8001AE40(data->field_0x34, boost::weak_ptr<UnkPathData_80016718>(data), false,
+                fn_8001AE40(data->field_0x34, boost::weak_ptr<PathData>(data), false,
                             false);
-                fn_8001AE40(data->field_0x40, boost::weak_ptr<UnkPathData_80016718>(data), true,
+                fn_8001AE40(data->field_0x40, boost::weak_ptr<PathData>(data), true,
                             false);
             }
         }
@@ -452,4 +452,69 @@ RwV3d fn_8001DFE8(const Fn8040Vector3 *vector) {
     result.y = vector->y;
     result.z = vector->z;
     return result;
+}
+
+/* Rotation-order helper (behaviour inferred). */
+extern "C" void fn_8001E070(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+    switch (order) {
+    case 0:
+        if (rotation->z != 0.0f) {
+            *matrix *= fn_8040B0C0(rotation->z);
+        }
+        if (rotation->y != 0.0f) {
+            *matrix *= fn_8040B138(rotation->y);
+        }
+        if (rotation->x != 0.0f) {
+            *matrix *= fn_8040B1B0(rotation->x);
+        }
+        break;
+    case 1:
+        if (rotation->z != 0.0f) {
+            *matrix *= fn_8040B0C0(rotation->z);
+        }
+        if (rotation->x != 0.0f) {
+            *matrix *= fn_8040B1B0(rotation->x);
+        }
+        if (rotation->y != 0.0f) {
+            *matrix *= fn_8040B138(rotation->y);
+        }
+        break;
+    case 2:
+        if (rotation->y != 0.0f) {
+            *matrix *= fn_8040B138(rotation->y);
+        }
+        if (rotation->x != 0.0f) {
+            *matrix *= fn_8040B1B0(rotation->x);
+        }
+        if (rotation->z != 0.0f) {
+            *matrix *= fn_8040B0C0(rotation->z);
+        }
+        break;
+    }
+}
+
+void fn_8001E20C(UnkCollision_8001B494 *collision, UnkPathPoints_80016AAC **pointsList) {
+    UnkPathPoints_80016AAC *points;
+    while ((points = *pointsList++) != 0) {
+        fn_8001D514(collision, points, 0, 0);
+    }
+    UnkCollision_8001B494::iterator it;
+    for (it = collision->begin(); it != collision->end(); it++) {
+        UnkPathLink_80017E2C *link = *it;
+        if (link->field_0x38 == 0) {
+            link->fn_8001A058();
+            link->fn_80019E2C();
+        }
+    }
+}
+
+void fn_8001E358(UnkCollision_8001B494 *collision) {
+    /* Deleting a link record takes it out of the list, so step past it first. */
+    UnkCollision_8001B494::iterator it;
+    UnkCollision_8001B494::iterator current;
+    for (it = collision->begin(); it != collision->end();) {
+        current = it++;
+        delete *current;
+    }
+    collision->clear();
 }
