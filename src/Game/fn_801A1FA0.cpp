@@ -39,9 +39,11 @@ void Unk801A2AF4::fn_801A2A68() {
 int Unk801A2AF4::fn_801A29B0(Enemy *enemy) {
     bool found = false;
     int count = m_registrationCount++;
-    // Matching workaround: id is initialized at its declaration and again by the loop. Without the
-    // first initializer (or with it alone, as `for (; id < count; ...)`) the slot search is compiled
-    // differently (97.8%); revisit if another loop form reproduces the original.
+    // Matching workaround: id is initialized at its declaration and again by the loop. id lives on
+    // the stack because the map's operator[] takes it by reference, and the original stores the
+    // zero twice in a row (USA 0x801A29DC and 0x801A29E0), which is what the two initializers
+    // give; a single initializer in either place stores it once (97.8%). Revisit if another loop
+    // form reproduces the two stores.
     int id = 0;
     for (id = 0; id < count; ++id) {
         if (m_enemies[id] == 0) {
@@ -67,9 +69,12 @@ void Unk801A2AF4::fn_801A2940() {
     fn_801A27E4();
 }
 
-/* Inferred helper: the category of an enemy kind in 100..149. The original compares the kind as a
- * signed int here, while the range checks around the call compare it unsigned, so the test is a
- * separate function taking an int. Name inferred from behaviour. */
+/* Matching workaround: an inferred inline function. The category of an enemy kind in 100..149
+ * (name inferred from behaviour). The original compares the kind as a signed int here (USA
+ * 0x801A28B0 and 0x801A28C0) while the range checks around it compare the same value unsigned; an
+ * int parameter gives those signed compares, and the same test written in the caller with a
+ * signed local and nested conditional expressions compiles one word longer. Revisit if a form
+ * written in the caller reproduces the original or another copy of this test turns up. */
 static inline int GetKindCategory(int kind) {
     if (kind < 120) {
         return 0;
