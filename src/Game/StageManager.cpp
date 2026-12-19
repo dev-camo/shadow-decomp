@@ -1,3 +1,9 @@
+/* The original's .rodata starts with the RTTI names of CharaColliBase, CharaColliBaseCharInfo and
+ * the TNumEdit classes, which these two headers emit, so the file included them first. Not
+ * reproduced: 0x1C unreferenced zero bytes in front of those names and 12 after them, as in
+ * CircusPole and ElecCoreWall; every later .rodata offset sits that much lower here. */
+#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/TNumEdit.h"
 #include "Game/StageManager.h"
 #include "Game/PathCtrl.h"
 #include "Game/StageAction.h"
