@@ -468,6 +468,8 @@ void *allocate_from_fixed_pools(__mem_pool_obj *pool_obj, unsigned long size) {
                 n = 0;
             }
         }
+        /* cppcheck-suppress uninitvar ; n starts at 10 or more (4012 divided by at most 72), so the
+         * loop above always sets newblock */
         if (newblock == 0 && n < n_wanted) {
             newblock = allocate_from_var_pools(
                 pool_obj, n_wanted * (fix_pool_sizes[i] + sizeof(FixBlock *)) + sizeof(FixBlock));
