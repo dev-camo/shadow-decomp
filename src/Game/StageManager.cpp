@@ -310,8 +310,7 @@ bool StageManager::fn_80178020() {
 
     char stageName[32];
     sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
-    field_0x20 =
-        boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
+    field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
     fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(field_0x20));
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                 boost::weak_ptr<TMessageDisp>(field_0x20));
@@ -486,11 +485,10 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
             char stageName[32];
 
             sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
-            lbl_805EF320->field_0x20 = boost::shared_ptr<TMessageDisp>(
-                new TMessageDisp(stageName, true));
+            lbl_805EF320->field_0x20 =
+                boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
-        fn_801FB0BC(fn_80109D64(),
-                    boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
+        fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),

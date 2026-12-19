@@ -60,8 +60,8 @@ bool fn_80049FB8(TMessageDisp *self, u16 ch, RwV2d *pos, bool draw);
 bool fn_80049F68(TMessageDisp *self, Rt2dFont *font);
 int fn_80049F2C(TMessageDisp *self);
 void fn_80049EC4(TMessageDisp *self);
-const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int arg3,
-                       s32 *outDuration, s32 *outVoiceId);
+const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int arg3, s32 *outDuration,
+                       s32 *outVoiceId);
 }
 
 extern "C" RwTexture *fn_8004AC3C(RwTexture *texture, void *data) {
@@ -249,16 +249,14 @@ extern "C" Rt2dFont *fn_8004A584(TMessageDisp *self, RwStream *stream) {
     return font;
 }
 
-extern "C" void fn_8004A560(TMessageDisp *self, RwV2d origin, float width,
-                            float height) {
+extern "C" void fn_8004A560(TMessageDisp *self, RwV2d origin, float width, float height) {
     (void)self;
     lbl_80573340.origin = origin;
     lbl_80573340.width = width;
     lbl_80573340.height = height;
 }
 
-extern "C" void fn_8004A534(TMessageDisp *self, RwV2d *origin, float *width,
-                            float *height) {
+extern "C" void fn_8004A534(TMessageDisp *self, RwV2d *origin, float *width, float *height) {
     (void)self;
     *origin = lbl_80573340.origin;
     *width = lbl_80573340.width;
@@ -462,8 +460,8 @@ extern "C" void fn_80049EC4(TMessageDisp *self) {
 
 /* Matching workaround: inferred inline helper (name inferred). Its body is the whole of
  * fn_80049E1C and is expanded again in fn_80049D38 and fn_80049BC0. */
-static inline UnkMessageEntry_80049BC0 *FindMessageEntry(TMessageDisp *self, int arg1,
-                                                         int arg2, int arg3) {
+static inline UnkMessageEntry_80049BC0 *FindMessageEntry(TMessageDisp *self, int arg1, int arg2,
+                                                         int arg3) {
     if (self->m_table == NULL) {
         return NULL;
     }
@@ -493,8 +491,7 @@ static inline UnkMessageEntry_80049BC0 *FindMessageEntry(TMessageDisp *self, int
     return NULL;
 }
 
-extern "C" UnkMessageEntry_80049BC0 *fn_80049E1C(TMessageDisp *data, int arg1, int arg2,
-                                                 int arg3) {
+extern "C" UnkMessageEntry_80049BC0 *fn_80049E1C(TMessageDisp *data, int arg1, int arg2, int arg3) {
     return FindMessageEntry(data, arg1, arg2, arg3);
 }
 
@@ -513,9 +510,8 @@ extern "C" const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int ar
     return NULL;
 }
 
-extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2,
-                                                 int arg3, s32 *arg4, float arg5, float arg6,
-                                                 int arg7) {
+extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2, int arg3,
+                                                 s32 *arg4, float arg5, float arg6, int arg7) {
     (void)arg7;
     if (lbl_8057D6A0.field_0xA == 0) {
         return NULL;
