@@ -11,6 +11,7 @@
 #include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkArchive_8004CA28.h"
+#include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
@@ -75,6 +76,41 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+bool TPjsEventActionScene::fn_80170F94(const char *name) {
+    if (HasExtension(name, ".TXD")) {
+        return true;
+    }
+    return false;
+}
+
+bool TPjsEventActionScene::fn_80170F2C(const char *name) {
+    if (HasExtension(name, lbl_805F4C60)) {
+        return true;
+    }
+    return false;
+}
+
+bool TPjsEventActionScene::fn_80170EC4(const char *name) {
+    if (HasExtension(name, UnkSnnExtension_805F6F80)) {
+        return true;
+    }
+    return false;
+}
+
+bool TPjsEventActionScene::fn_80170E5C(const char *name) {
+    if (HasExtension(name, lbl_805F9CA8)) {
+        return true;
+    }
+    return false;
+}
+
+bool TPjsEventActionScene::fn_80170DF8(const char *name) {
+    if (HasExtension(name, ".ADB")) {
+        return true;
+    }
+    return false;
 }
 
 void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId) {

@@ -86,6 +86,13 @@ CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
     TPjsEventActionScene(Task *parent, int eventId);
+    /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (HasExtension); they read
+     * nothing of the scene. */
+    bool fn_80170DF8(const char *name);
+    bool fn_80170E5C(const char *name);
+    bool fn_80170EC4(const char *name);
+    bool fn_80170F2C(const char *name);
+    bool fn_80170F94(const char *name);
     /* The scene number (a letter code) the manager compares with its list. */
     /* 0x28 */ s32 field_0x28;
     /* Frame values: 0x2C is set from the manager's running frame when the scene starts, 0x30 is
