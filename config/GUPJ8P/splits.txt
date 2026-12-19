@@ -145,10 +145,7 @@ Game/fn_8001C4B8.cpp:
 	.text       start:0x8001C4B8 end:0x8001C4F8
 
 Game/fn_8001C4F8.cpp:
-	.text       start:0x8001C4F8 end:0x8001E070
-
-Game/fn_8001E070.cpp:
-	.text       start:0x8001E070 end:0x8001E20C
+	.text       start:0x8001C4F8 end:0x8001E858
 
 Game/fn_8001E858.cpp:
 	.text       start:0x8001E858 end:0x800221A8

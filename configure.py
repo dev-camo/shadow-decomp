@@ -727,7 +727,6 @@ config.libs = [
             ),
             # fn_8001E070 reads a float outside its split that other functions also read
             # (0x805F18E8), where this one-function unit keeps a local copy.
-            Object(NonMatching, "Game/fn_8001E070.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8040CBF8.cpp"),
             Object(Matching, "Game/fn_8040CA84.c", cflags=cflags_game),
             Object(
