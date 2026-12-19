@@ -1771,7 +1771,7 @@ config.libs = [
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
-            # The 25 functions of the split have identical bodies; 14 of them are placed
+            # The 53 functions of the split have identical bodies; 14 of them are placed
             # differently. The original has the list's clear, end, __tail and begin copies between
             # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
             # UnkSoundList_801D3CC8's constructor and end, __tail, operator* and begin follow
