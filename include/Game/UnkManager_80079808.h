@@ -42,7 +42,11 @@ CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
  * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
 class UnkEntry_80178B5C {
   public:
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* Words that fn_8016EF08 (0x0), fn_8016EF00 (0x4) and fn_8016EEF8 (0x8) set and fn_8016EED0
+     * and fn_8016EEC8 return (meanings unknown). */
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ s32 field_0x8;
     /* fn_8016EEC0 returns it. TGiHissatu opens its hero display while it is 2 for entry 0 and
      * its dark display while it is 1 (meaning unknown; signed because TGiHissatu compares it as
      * a signed word). */
@@ -50,7 +54,8 @@ class UnkEntry_80178B5C {
     /* TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1 (meaning
      * unknown). */
     /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ u8 field_0x14[0x18 - 0x14];
+    /* Set by fn_8016EEE0 (meaning unknown). */
+    /* 0x14 */ s32 field_0x14;
     /* TGiCommandWindowImpl picks the vehicle icon from it while fn_8016EEC8 returns 11 or 12
      * (meaning unknown). */
     /* 0x18 */ s32 field_0x18;
@@ -137,7 +142,7 @@ void fn_8016F0B4(UnkState_8016F0CC *state, int index);
  * (behaviour inferred). */
 UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
 void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
-void fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
+s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
@@ -154,6 +159,18 @@ void fn_8016EEF0(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEF8(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF00(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF08(UnkEntry_80178B5C *entry, int value);
+/* Set the entry's words at 0x14 (fn_8016EEE0) and 0x10 (fn_8016EEE8), and clear its words at
+ * 0x0-0x8 and 0x10-0x18 (fn_8016EF10) (behaviour from their bodies). */
+void fn_8016EEE0(UnkEntry_80178B5C *entry, int value);
+void fn_8016EEE8(UnkEntry_80178B5C *entry, int value);
+void fn_8016EF10(UnkEntry_80178B5C *entry);
+/* Return, add to (clamped to 0..999) and set a word (behaviour from their bodies; which member
+ * the callers pass is not known). */
+s32 fn_8016EF30(const s32 *value);
+s32 fn_8016EF38(s32 *value, int amount);
+void fn_8016EF74(s32 *value, int amount);
+/* Resets count from the game state (behaviour from its body). */
+void fn_8016EFE8(UnkCount_8016EF8C *count);
 /* Set the floats at 0x48 (fn_8016F66C) and 0x44 (fn_8016F674) of an entry when passed
  * &entry->field_0x44 (behaviour from their bodies). */
 void fn_8016F66C(float *meter, float value);
