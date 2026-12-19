@@ -136,7 +136,7 @@ class HeavyDogVarParam : public BossVarParam {
     /* HeavyDog0510CtrlUnit_Move's Update stores the magnitude of field_0xF8.y minus the
      * height of the boss here. */
     /* 0x108 */ float field_0x108;
-    /* 0x10C */ u8 field_0x10C[0x110 - 0x10C]; /* unknown */
+    /* 0x10C */ float field_0x10C;
     /* HEAVY_DOG_0510's Init stores fn_80016260(-x, -z) of field_0xEC here. */
     /* 0x110 */ float field_0x110;
     /* 0x114 */ u8 field_0x114;
@@ -162,7 +162,7 @@ class HeavyDogVarParam : public BossVarParam {
      * (0x8024D6AC) assigns it only when the character pointer it acquires is not null, and
      * assigns the floats at 0x1B0-0x1BC without that check. */
     /* 0x17C */ Fn8040Vector3 field_0x17C;
-    /* 0x188 */ u8 field_0x188[0x194 - 0x188]; /* unknown */
+    /* 0x188 */ Fn8040Vector3 field_0x188;
     /* HEAVY_DOG_0410's ESCAPE unit measures the points (+-300, 0, +-300) from it. */
     /* 0x194 */ Fn8040Vector3 field_0x194;
     /* 0x1A0 */ boost::shared_ptr<Target> field_0x1A0;

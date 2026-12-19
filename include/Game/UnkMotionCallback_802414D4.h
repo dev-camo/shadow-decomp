@@ -6,7 +6,8 @@
 
 /* A 12-byte holder of a motion callback (placeholder name; the original type is unknown), used by
  * boss control units such as BlackBullCtrlUnit_AdjustNeck, BlackBullCtrlUnit_AdjustEye,
- * EggMecaCtrlUnit_DispEye and EggMecaCtrlUnit_RollUpper to register callbacks with motion nodes.
+ * EggMecaCtrlUnit_DispEye, EggMecaCtrlUnit_RollUpper, HeavyDogCtrlUnit_Engine and
+ * HeavyDogCtrlUnit_RocketLauncher to register callbacks with motion nodes.
  * The holder, not a bare boost::function1, follows from the merged weak copies in the shared
  * BlackBull file: its destructor at USA (GUPE8P) 0x802414D4 destroys the function as a member
  * (flag -1), its default constructor at 0x80241858 and its assignment at 0x802416D0 only forward
