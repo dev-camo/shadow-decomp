@@ -23,14 +23,14 @@ Unk8032D6FC::Unk8032D6FC(EggLastMech *mech) : m_mech(mech) {
 Unk8032D6FC::~Unk8032D6FC() {}
 
 void Unk8032D6FC::fn_8032D674(const Fn8040Vector3 &direction) {
-    fn_80018150(&m_path, &m_mech->m_position, &direction, &field_0x5C, 0.0f);
+    m_path.fn_80018150(&m_mech->m_position, &direction, &field_0x5C, 0.0f);
 }
 
 void Unk8032D6FC::fn_8032D518(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1) {
-    if (!fn_80018150(&m_path, &m_mech->m_position, &lbl_805E07A0, 0, 0.0f)) {
+    if (!m_path.fn_80018150(&m_mech->m_position, &lbl_805E07A0, 0, 0.0f)) {
         return;
     }
-    Fn8040Vector3 pathPosition = fn_80018634(&m_path);
+    Fn8040Vector3 pathPosition = m_path.fn_80018634();
     float toPath = fn_8040CF50(pathPosition - m_mech->m_position);
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
     fn_8001C91C(fn_8001B494(), &m_path, field_0x5C, arg0,

@@ -411,7 +411,7 @@ void GunLift::SetUpPath(const Fn8040Vector3 *position) {
     fn_8001CDA0(fn_8001B494(), &m_path, 0.0f, position, &lbl_805E07A0, 0, fn_8031675C, 0);
 
     if (fn_800ABDCC(&m_path)) {
-        fn_80018304(&m_path);
+        m_path.fn_80018304();
     }
 }
 
@@ -419,8 +419,8 @@ void GunLift::UpdateMatrices(float dt) {
     if (fn_800ABDCC(&m_path)) {
         Fn8040Vector3 previous(m_liftInfo->m_position);
 
-        m_liftInfo->m_position = fn_80018634(&m_path);
-        m_liftInfo->m_rotation = fn_80018434(&m_path, 1, 0);
+        m_liftInfo->m_position = m_path.fn_80018634();
+        m_liftInfo->m_rotation = m_path.fn_80018434(1, 0);
 
         if (fn_8000A950(dt)) {
             fn_8040CE60(&m_liftInfo->field_0x18);

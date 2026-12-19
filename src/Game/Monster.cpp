@@ -55,7 +55,7 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_path = boost::shared_ptr<PathCtrl>(new PathCtrl);
     fn_8001C7B4(fn_8001B494(), m_path.get(), 0x22);
-    fn_80018304(m_path.get());
+    m_path->fn_80018304();
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
     m_charInfo->SetField0x5C(4);
@@ -66,8 +66,8 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
      * pointer and the returned vector reference reverses the assignment argument moves.
      * Recheck when the original path accessor is known. */
     PathCtrl *path = m_path.get();
-    m_charInfo->m_position = fn_80018634(path);
-    m_charInfo->m_rotation = fn_80018434(m_path.get(), 1, 0);
+    m_charInfo->m_position = path->fn_80018634();
+    m_charInfo->m_rotation = m_path.get()->fn_80018434(1, 0);
     fn_8040CE60(&m_charInfo->field_0x18);
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 

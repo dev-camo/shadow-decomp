@@ -33,7 +33,7 @@ bool UnkPathFollower_801B42E0::Impl::AttachNearest(const Fn8040Vector3 &position
 }
 
 bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Fn8040Vector3 *position) {
-    if (fn_80018150(&m_path, position, &lbl_805E07A0, 0, 0.0f)) {
+    if (m_path.fn_80018150(position, &lbl_805E07A0, 0, 0.0f)) {
         return Advance(0.0f);
     }
     return false;
@@ -48,7 +48,7 @@ bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
     bool finished = false;
     if (fn_800ABDCC(&m_path)) {
         finished = !fn_8001C91C(collision, &m_path, 0, &m_position, distance, &rot, 1);
-        if (!finished && fn_80018030(&m_path)) {
+        if (!finished && m_path.fn_80018030()) {
             finished = true;
         }
         fn_801B4724(&m_forward, &m_up, rot);

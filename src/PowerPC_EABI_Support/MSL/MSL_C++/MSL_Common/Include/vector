@@ -452,6 +452,9 @@ template <class T, class Allocator> class __vector_obj : public __vector_obj_imp
     typedef size_t size_type;
 
     void reserve(size_type n);
+    /* The path data's distance table (vector<float>, USA (GUPE8P) 0x8001BB68) is the only known
+     * user. */
+    void assign(size_type n, const value_type &x);
     void push_back(const value_type &x) {
         insert(this->end(), 1, x);
     }
@@ -524,6 +527,26 @@ template <class T, class Allocator> void __vector_obj<T, Allocator>::reserve(siz
         }
         std::swap(tmp, *this);
     }
+}
+
+template <class T, class Allocator>
+void __vector_obj<T, Allocator>::assign(size_type n, const value_type &x) {
+    if (n > this->capacity()) {
+        if (n > this->max_size()) {
+            fprintf(stderr, "vector::assign length error\n");
+            abort();
+        }
+        this->size_ = 0;
+        if (this->data_ != 0) {
+            this->__alloc().deallocate(this->__data(), this->__cap());
+            this->data_ = 0;
+            this->__cap() = 0;
+        }
+        this->data_ = this->__alloc().allocate(n);
+        this->__cap() = n;
+    }
+    __fill_objects(this->__data(), n, x);
+    this->size_ = n;
 }
 
 template <class T, class Allocator>
@@ -648,6 +671,9 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
     }
     void clear() {
         base::clear();
+    }
+    void assign(size_type n, const T &x) {
+        base::assign(n, x);
     }
     void reserve(size_type n) {
         base::reserve(n);
