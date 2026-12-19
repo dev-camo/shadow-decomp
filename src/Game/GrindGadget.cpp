@@ -67,7 +67,7 @@ GrindGadget::GrindGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
 GrindGadget::~GrindGadget() {
     if (fn_800ABDCC(&m_path)) {
-        fn_8001E2DC(fn_8001B494(), &m_path);
+        fn_8001E2DC(UnkCollisionSingleton_8001B494::Instance(), &m_path);
     }
 }
 
@@ -88,13 +88,13 @@ void GrindGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
 void GrindGadget::UpdateBody(float dt) {
     if (m_pathFlags.Test(0)) {
         if (fn_800ABDCC(&m_path)) {
-            fn_8001E2DC(fn_8001B494(), &m_path);
+            fn_8001E2DC(UnkCollisionSingleton_8001B494::Instance(), &m_path);
         }
 
         UnkPathData_8001DB08 *resource = static_cast<UnkPathData_8001DB08 *>(
             UnkResourceManager_800122D4::Instance()->GetData(1, *s_file));
-        fn_8001DB08(fn_8001B494(), resource, &m_charInfo->m_position, m_charInfo->m_rotation,
-                    m_charInfo->field_0x30, &m_path, lbl_80570B50);
+        fn_8001DB08(UnkCollisionSingleton_8001B494::Instance(), resource, &m_charInfo->m_position,
+                    m_charInfo->m_rotation, m_charInfo->field_0x30, &m_path, lbl_80570B50);
         m_pathFlags.Reset(0);
     }
     m_model->fn_80162FB0(dt);

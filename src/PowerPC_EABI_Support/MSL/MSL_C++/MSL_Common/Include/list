@@ -379,6 +379,8 @@ template <class T, class Allocator> class __list_obj_imp {
     template <class InputIterator>
     void do_insert(InputIterator first, InputIterator last);
     void splice(iterator position, __list_obj_imp &x);
+    void merge(__list_obj_imp &x);
+    template <class Compare> void merge(__list_obj_imp &x, Compare comp);
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last);
 
@@ -571,6 +573,50 @@ void __list_obj_imp<T, Allocator>::splice(iterator position, __list_obj_imp &x) 
             l->next_ = p;
             __size() += x.__size();
             x.__size() = 0;
+        }
+    }
+}
+
+template <class T, class Allocator>
+void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x) {
+    merge(x, less<value_type>());
+}
+
+template <class T, class Allocator>
+template <class Compare>
+void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x, Compare comp) {
+    if (this != &x) {
+        if (__alloc() == x.__alloc()) {
+            iterator first1 = begin();
+            iterator last1 = end();
+            iterator first2 = x.begin();
+            iterator last2 = x.end();
+            for (; first1 != last1 && first2 != last2; ++first1) {
+                if (comp(*first2, *first1)) {
+                    /* Move the run of x's elements that sort before *first1 in one splice. */
+                    iterator j = first2;
+                    ++j;
+                    size_type n = 1;
+                    for (; j != last2 && comp(*j, *first1); ++j) {
+                        ++n;
+                    }
+                    __list_node_base *f = first2.node_;
+                    __list_node_base *l = j.node_->prev_;
+                    __list_node_base *p = first1.node_;
+                    f->prev_->next_ = l->next_;
+                    l->next_->prev_ = f->prev_;
+                    p->prev_->next_ = f;
+                    f->prev_ = p->prev_;
+                    p->prev_ = l;
+                    l->next_ = p;
+                    x.__size() -= n;
+                    __size() += n;
+                    first2 = j;
+                }
+            }
+            if (first2 != last2) {
+                splice(first1, x);
+            }
         }
     }
 }

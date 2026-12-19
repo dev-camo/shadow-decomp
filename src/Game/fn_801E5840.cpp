@@ -225,7 +225,7 @@ extern "C" void fn_801E59C4(void) {
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
     Singleton<UnkObject_8001C5C8, CreateStatic<UnkObject_8001C5C8> >::Instance();
-    fn_8001B494();
+    UnkCollisionSingleton_8001B494::Instance();
     RangeTrianglePool::Instance();
     UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();

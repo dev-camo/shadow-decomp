@@ -282,8 +282,9 @@ void Coaster::UpdateBody(float dt) {
     }
 
     case 1: {
-        bool arrived = fn_8001C91C(fn_8001B494(), m_path.get(), m_reversed, &m_charInfo->m_position,
-                                   m_params.moveSpeed * dt, &m_rotation, 1);
+        bool arrived =
+            fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), m_path.get(), m_reversed,
+                        &m_charInfo->m_position, m_params.moveSpeed * dt, &m_rotation, 1);
 
         BuildMatrices();
         if (arrived) {
@@ -364,8 +365,9 @@ void Coaster::UpdateBody(float dt) {
     }
 
     case 2: {
-        bool arrived = fn_8001C91C(fn_8001B494(), m_path.get(), m_reversed, &m_charInfo->m_position,
-                                   m_params.moveSpeed * dt, &m_rotation, s_stage->field_0x11);
+        bool arrived = fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), m_path.get(),
+                                   m_reversed, &m_charInfo->m_position, m_params.moveSpeed * dt,
+                                   &m_rotation, s_stage->field_0x11);
 
         BuildMatrices();
         if (arrived) {
@@ -513,7 +515,8 @@ void Coaster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void Coaster::SetupPath() {
     m_path.reset();
     m_path = boost::shared_ptr<SonicteamUSA::System::PathCtrl>(new SonicteamUSA::System::PathCtrl);
-    if (!fn_8001C7B4(fn_8001B494(), m_path.get(), s_stage->paths[m_params.pathNo])) {
+    if (!fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), m_path.get(),
+                     s_stage->paths[m_params.pathNo])) {
         m_path.reset();
     }
 

@@ -299,7 +299,8 @@ void GunLift::Update(float dt) {
             m_speed = fn_80070460(m_speed, 0.0f, *m_speeds->cruiseSpeed);
         }
 
-        if (fn_8001C91C(fn_8001B494(), &m_path, 0, &m_liftInfo->m_position, m_speed * dt, 0, 0)) {
+        if (fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0,
+                        &m_liftInfo->m_position, m_speed * dt, 0, 0)) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(3)) {
@@ -408,7 +409,8 @@ static bool fn_8031675C(const UnkPathFilterRecord_8001CDA0 *record) {
 }
 
 void GunLift::SetUpPath(const Fn8040Vector3 *position) {
-    fn_8001CDA0(fn_8001B494(), &m_path, 0.0f, position, &lbl_805E07A0, 0, fn_8031675C, 0);
+    fn_8001CDA0(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0.0f, position, &lbl_805E07A0,
+                0, fn_8031675C, 0);
 
     if (fn_800ABDCC(&m_path)) {
         m_path.fn_80018304();
