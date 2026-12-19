@@ -1,8 +1,7 @@
 /* MSL runtime default-heap allocator (GCN_Mem_Alloc.c). */
 #include <dolphin/os.h>
 
-void __sys_free(void *ptr);
-void *__sys_alloc(unsigned int size);
+#include "alloc_internal.h"
 
 /* The diagnostic strings are named after their per-region data addresses (placeholder labels). */
 #if defined(VERSION_GUPJ8P)
