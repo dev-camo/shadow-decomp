@@ -153,7 +153,11 @@ struct UnkSceneTableA_80170C58 {
     void fn_80172C98();
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
-    void fn_801729F0(UnkFile_8004CFB0 *archive, int index);
+    /* Gives archive entry index to the actor its name belongs to: .DFF as its model, with the
+     * world index and opacity of its event model (fn_80170730), .MTN as a motion of the CLONE part
+     * for the slot after "_CT" (fn_80170540), .BON (fn_801703EC), .DMA (fn_8017061C). Returns
+     * false for other kinds. */
+    bool fn_801729F0(UnkFile_8004CFB0 *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */
     UnkSceneActorA_80170C58 *fn_801726A0(const char *fileName);
