@@ -60,8 +60,10 @@ class UnkManager_80170D8C {
     bool fn_8017411C();
     /* Runs the first script entry whose frame lies in (previous, current]: shows its hint,
      * plays its sound effect, voice and song, starts its scene effect and fade, and sets its far
-     * plane. Returns false only while the script is not loaded (behaviour from the body). */
-    bool fn_80173CD4(float current, float previous);
+     * plane. Returns false only while the script is not loaded (behaviour from the body).
+     * sceneNumber is not read: the scene update passes its scene number (0x80171290 in the USA
+     * release, GUPE8P), which is how the parameter is known. */
+    bool fn_80173CD4(int sceneNumber, float current, float previous);
     /* Shows hint message id when the hint manager accepts messages; returns 0. */
     int fn_80173C70(int id);
 

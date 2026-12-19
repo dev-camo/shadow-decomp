@@ -114,7 +114,7 @@ int UnkManager_80170D8C::fn_80173C70(int id) {
 /* Not matching: the original tests the manager pointer, the manager pointer again and the scene
  * pointer each through a "pointer or null" conversion (a branch that reloads zero), which ours
  * does not have; the rest of the function is the same. */
-bool UnkManager_80170D8C::fn_80173CD4(float current, float previous) {
+bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) {
     if (field_0x4 != 2) {
         return false;
     }

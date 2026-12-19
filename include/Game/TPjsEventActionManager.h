@@ -103,6 +103,7 @@ struct UnkSceneTrack_80171B38 {
     float fn_80171B38();
     /* Whether the track is still loading (behaviour not yet recovered). */
     bool fn_80171DDC();
+    void fn_80171DB8(float time);
 };
 CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 
@@ -115,6 +116,7 @@ struct UnkSceneTableA_80170C58 {
 
     /* Whether the table is still loading (behaviour not yet recovered). */
     bool fn_80172C30();
+    void fn_80172560(float time);
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
 
@@ -125,6 +127,7 @@ struct UnkSceneTableB_80170C58 {
 
     /* Whether the table is still loading (behaviour not yet recovered). */
     bool fn_80172400();
+    void fn_80171FE0(float time);
 };
 CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
@@ -142,6 +145,9 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * request its entries, 6 waits for every part and then sets 7 (ready) and the end time
      * (behaviour from its body). */
     void fn_80170FF8();
+    /* Per-frame update by dt frames: while loading, runs fn_80170FF8; once ready (and unless
+     * field_0x68 is set) advances the event time and updates every part of the scene. */
+    void fn_80171160(float dt);
     bool fn_801717BC();
     void fn_801715C8();
     void fn_80171378();
@@ -153,7 +159,9 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ float field_0x30;
     /* 0x34 */ float field_0x34;
-    /* 0x38 */ u8 field_0x38[0x60 - 0x38];
+    /* 0x38 */ float field_0x38;
+    /* 0x3C */ float field_0x3C;
+    /* 0x40 */ u8 field_0x40[0x60 - 0x40];
     /* Load state; Update waits for 7 (ready) and drops the scene at 8 (meanings inferred). */
     /* 0x60 */ s32 field_0x60;
     /* The event archive while it is open; released once it has no pending reads. */

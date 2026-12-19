@@ -10,6 +10,8 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkPackList_801702E4.h"
+#include "Game/UnkObject_80051734.h"
+#include "Game/TTextureChange.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/PjsEventCen.h"
 #include "Game/UnkFile_8004CFB0.h"
@@ -76,6 +78,48 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+void TPjsEventActionScene::fn_80171160(float dt) {
+    if (field_0x60 == 7) {
+        if (field_0x68) {
+            return;
+        }
+        float previous = lbl_805EF2A8;
+        if (lbl_805EF2B5) {
+            lbl_805EF2A8 = 30.0f * dt + previous;
+        } else {
+            lbl_805EF2A8 = 60.0f * dt + previous;
+        }
+        /* Looping scenes go back one frame before the track's end. */
+        if (lbl_805EF2BC && lbl_805EF2A8 >= field_0x180.fn_80171B38()) {
+            lbl_805EF2A8 = field_0x180.fn_80171B38() - 1.0f;
+        }
+        field_0x34 = lbl_805EF2A8 - field_0x2C;
+        if (field_0x34 < 0.0f) {
+            field_0x34 = 0.0f;
+        } else if ((Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
+                        ->GetElement(0)
+                        .field_0x8 &
+                    1) == 1) {
+            field_0x3C = field_0x34;
+        }
+        lbl_805E39A0 = lbl_805EF2A8;
+        field_0x180.fn_80171DB8(lbl_805EF2A8 + dt);
+        if (field_0x78.Update(lbl_805EF2A8)) {
+            fn_80228844(&field_0x1E0, lbl_805EF2A8);
+            field_0x234.fn_80172560(lbl_805EF2A8);
+            field_0x1040.fn_80171FE0(lbl_805EF2A8);
+            field_0x164C.fn_80171FE0(field_0x34 - field_0x3C);
+            fn_80170D8C()->fn_80173CD4(field_0x28, lbl_805EF2A8, previous);
+            Singleton<UnkFrameEffectPool_803284B4,
+                      CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
+                ->UpdateMatrices();
+            field_0x38 = field_0x34;
+        }
+    } else {
+        fn_80170FF8();
+    }
 }
 
 bool fn_80171124(TPjsEventActionScene *scene) {
