@@ -2504,6 +2504,15 @@ Game/GunBeetle.cpp:
 	.sbss       start:0x805EFCB0 end:0x805EFCB8
 	.sdata2     start:0x805F5A88 end:0x805F5AC8
 
+Game/GunRobot.cpp:
+	.text       start:0x801951B4 end:0x80196DFC
+	.rodata     start:0x804CA688 end:0x804CADE0
+	.data       start:0x80537568 end:0x80538958
+	.bss        start:0x80581458 end:0x80581568
+	.sdata      start:0x805E8308 end:0x805E8440
+	.sbss       start:0x805EFCB8 end:0x805EFCD0
+	.sdata2     start:0x805F5AC8 end:0x805F5C28
+
 Game/fn_801989D4.cpp:
 	.text       start:0x80198D54 end:0x80198F60
 	.sdata2     start:0x805F5CD0 end:0x805F5CD8
