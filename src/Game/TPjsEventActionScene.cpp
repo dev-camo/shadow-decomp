@@ -32,6 +32,87 @@ void fn_80172EE8(TPjsEventActionManager *manager) {
     lbl_805EF2B4 = 0;
 }
 
+s32 fn_8016F288(s32 *value, int amount) {
+    *value += amount;
+    int total = *value;
+    if (total >= 1000) {
+        *value %= 1000;
+        return total / 1000;
+    }
+    if (total < 0) {
+        *value = 0;
+        return 0;
+    }
+    return 0;
+}
+
+s32 fn_8016F280(const s32 *value) {
+    return *value;
+}
+
+const s32 &fn_8016F268(const s32 &a, const s32 &b) {
+    if (a >= b) {
+        return b;
+    }
+    return a;
+}
+
+const s32 &fn_8016F250(const s32 &a, const s32 &b) {
+    if (a < b) {
+        return b;
+    }
+    return a;
+}
+
+const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high) {
+    return fn_8016F268(fn_8016F250(value, low), high);
+}
+
+void fn_8016F1C8(UnkState_8016F0CC *state, int bound) {
+    memset(state, 0, sizeof(state->field_0x0));
+    for (int i = 0; i < 2; i++) {
+        state->field_0x0[i][1] = bound;
+    }
+}
+
+int fn_8016F1C0(const UnkState_8016F0CC *state) {
+    return state->field_0x0[0][1];
+}
+
+/* The lower bound the state values are clamped to (placeholder name). */
+static s32 lbl_805E6808 = 0;
+
+void fn_8016F178(UnkState_8016F0CC *state, int index, int value) {
+    s32 *entry = state->field_0x0[index];
+    entry[0] = value;
+    entry[0] = fn_8016F21C(entry[0], lbl_805E6808, entry[1]);
+}
+
+void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount) {
+    if (amount > 0) {
+        for (int i = 0; i < 2; i++) {
+            if (state->field_0x0[i][0] >= state->field_0x0[i][1]) {
+                return;
+            }
+        }
+    }
+    if (state->field_0x0[index][2] <= 0 && (amount > 0 || !lbl_8057D6A0.field_0xA8.field_0x20)) {
+        s32 *entry = state->field_0x0[index];
+        entry[0] += amount;
+        entry[0] = fn_8016F21C(entry[0], lbl_805E6808, entry[1]);
+    }
+}
+
+void fn_8016F0B4(UnkState_8016F0CC *state, int index) {
+    state->field_0x0[index][2]++;
+}
+
+void fn_8016F094(UnkState_8016F0CC *state, int index) {
+    if (state->field_0x0[index][2] > 0) {
+        state->field_0x0[index][2]--;
+    }
+}
+
 /* Adds amount to the count, clamped to 0..99, and when amount is nonzero stores
  * lbl_8057D6A0.field_0x88.field_0x8 with it (a frame count, meaning inferred); returns the
  * count. */

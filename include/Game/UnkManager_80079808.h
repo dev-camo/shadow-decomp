@@ -134,6 +134,11 @@ int fn_8016F1C0(const UnkState_8016F0CC *state);
  * result equal to high is returned as the reference to high. The parameters are references:
  * Diablon's callers keep each literal bound in its own .sdata slot. */
 const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
+const s32 &fn_8016F250(const s32 &a, const s32 &b);
+const s32 &fn_8016F268(const s32 &a, const s32 &b);
+/* Clears both entries and sets each one's bound (the second word) to bound (behaviour from its
+ * body). */
+void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 /* Subtract 1 from the third word of entry index when it is positive (fn_8016F094), or add 1 to it
  * (fn_8016F0B4) (behaviour from their bodies). */
 void fn_8016F094(UnkState_8016F0CC *state, int index);
