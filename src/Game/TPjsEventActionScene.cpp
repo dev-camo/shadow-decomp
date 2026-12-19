@@ -78,6 +78,18 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
 }
 
+bool fn_80171124(TPjsEventActionScene *scene) {
+    if (scene->field_0x60 == 7) {
+        if (scene->field_0x68) {
+            return false;
+        }
+        if (scene->field_0x180.field_0xC) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool TPjsEventActionScene::fn_80170F94(const char *name) {
     if (HasExtension(name, ".TXD")) {
         return true;
@@ -115,8 +127,9 @@ bool TPjsEventActionScene::fn_80170DF8(const char *name) {
 
 void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId) {
     for (u32 i = 0; i < 64; i++) {
-        if (scene->field_0x268[i].field_0x0 != 0) {
-            UnkFrameRef_8016F67C found = scene->field_0x268[i].field_0x0->fn_8016F67C(frameId);
+        if (scene->field_0x234.field_0x8[i].field_0x2C != 0) {
+            UnkFrameRef_8016F67C found =
+                scene->field_0x234.field_0x8[i].field_0x2C->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
                 Fn8040Matrix34 matrix;
@@ -126,8 +139,9 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
         }
     }
     for (u32 i = 0; i < 32; i++) {
-        if (scene->field_0x106C[i].field_0x0 != 0) {
-            UnkFrameRef_8016F67C found = scene->field_0x106C[i].field_0x0->fn_8016F67C(frameId);
+        if (scene->field_0x1040.field_0x8[i].field_0x24 != 0) {
+            UnkFrameRef_8016F67C found =
+                scene->field_0x1040.field_0x8[i].field_0x24->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
                 Fn8040Matrix34 matrix;

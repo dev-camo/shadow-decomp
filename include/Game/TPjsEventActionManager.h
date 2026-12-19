@@ -68,20 +68,51 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 struct UnkManagerNode_80013BC4;
 class UnkActor_80170A9C;
 
-/* Records of a scene's two actor tables (placeholder names; only the actor pointer is mapped). */
+class TPjsEventActionScene;
+
+/* Records of a scene's two kinds of actor tables (placeholder names; only the actor pointer is
+ * mapped). */
 struct UnkSceneActorA_80170C58 {
+    /* 0x00 */ u8 field_0x0[0x2C];
     /* The record's actor, or null. */
-    /* 0x00 */ UnkActor_80170A9C *field_0x0;
-    /* 0x04 */ u8 field_0x4[0x34];
+    /* 0x2C */ UnkActor_80170A9C *field_0x2C;
+    /* 0x30 */ u8 field_0x30[0x8];
 };
 CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
 
 struct UnkSceneActorB_80170C58 {
+    /* 0x00 */ u8 field_0x0[0x24];
     /* The record's actor, or null. */
-    /* 0x00 */ UnkActor_80170A9C *field_0x0;
-    /* 0x04 */ u8 field_0x4[0x2C];
+    /* 0x24 */ UnkActor_80170A9C *field_0x24;
+    /* 0x28 */ u8 field_0x28[0x8];
 };
 CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
+
+/* The scene object at 0x180 (placeholder name; its methods fn_80171B38, fn_80171DB8 and
+ * fn_80171DDC are in the scene code). Only the member fn_80171124 reads is mapped. */
+struct UnkSceneTrack_80171B38 {
+    /* 0x00 */ u8 field_0x0[0xC];
+    /* fn_80171124 reports the scene ready while it is set (meaning inferred). */
+    /* 0x0C */ bool field_0xC;
+    /* 0x0D */ u8 field_0xD[0x60 - 0xD];
+};
+CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
+
+/* The scene's actor tables (placeholder names): 64 or 32 records and the scene that owns them,
+ * which the actors receive as their owner. */
+struct UnkSceneTableA_80170C58 {
+    /* 0x000 */ u8 field_0x0[0x8];
+    /* 0x008 */ UnkSceneActorA_80170C58 field_0x8[64];
+    /* 0xE08 */ TPjsEventActionScene *field_0xE08;
+};
+CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
+
+struct UnkSceneTableB_80170C58 {
+    /* 0x000 */ u8 field_0x0[0x8];
+    /* 0x008 */ UnkSceneActorB_80170C58 field_0x8[32];
+    /* 0x608 */ TPjsEventActionScene *field_0x608;
+};
+CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
 
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
@@ -107,12 +138,13 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x64 */ u8 field_0x64[0x68 - 0x64];
     /* Set and cleared by fn_80172F48 (meaning unknown). */
     /* 0x68 */ bool field_0x68;
-    /* 0x69 */ u8 field_0x69[0x268 - 0x69];
-    /* Actor records (placeholder types; fn_80170C58 reads the actor of each). */
-    /* 0x268 */ UnkSceneActorA_80170C58 field_0x268[64];
-    /* 0x1068 */ u8 field_0x1068[0x4];
-    /* 0x106C */ UnkSceneActorB_80170C58 field_0x106C[32];
-    /* 0x166C */ u8 field_0x166C[0x1C58 - 0x166C];
+    /* 0x69 */ u8 field_0x69[0x180 - 0x69];
+    /* 0x180 */ UnkSceneTrack_80171B38 field_0x180;
+    /* 0x1E0 */ u8 field_0x1E0[0x234 - 0x1E0];
+    /* The actor tables (fn_80170C58 reads the actors of the first two). */
+    /* 0x234 */ UnkSceneTableA_80170C58 field_0x234;
+    /* 0x1040 */ UnkSceneTableB_80170C58 field_0x1040;
+    /* 0x164C */ UnkSceneTableB_80170C58 field_0x164C;
     /* The node the scene's actors attach their main clumps' effects to (fn_8017066C); may be
      * null. */
     /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
