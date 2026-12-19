@@ -2770,6 +2770,12 @@ config.libs = [
             # 13 in .data and 26 in .sdata (pointers to those strings).
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
+            # GunBeetle: every function the file defines matches. The original also holds the only
+            # kept copy of the weak EnemyDispFunc::fn_8019448C (0x8019448C, `li r3, 0; blr`), which this
+            # file does not emit because nothing here references it. The .sdata2 differences are
+            # constants of weak inline copies (FlyerCommonBase::fn_80183EB4 and the
+            # UnkFlyerSetData_801907A8 constructor) that the linker drops with those copies.
+            Object(NonMatching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
