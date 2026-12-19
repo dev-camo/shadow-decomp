@@ -2784,6 +2784,9 @@ config.libs = [
             # pairs by name and differs in five of its 171 words, all pooled data offsets. Data
             # order follows the compiler-generated type records, as in GunBeetle.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
+            # GunSoldier: the weapon setup loads the weapon type before calling fn_8017D014
+            # (same residual as GunRobot).
+            Object(NonMatching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp

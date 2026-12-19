@@ -39,7 +39,6 @@
 extern "C" {
 boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
 float fn_8019AEE0(Enemy *enemy);
-float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point);
 }
 
 struct UnkEnemyResourceEntry_8019A890 {
