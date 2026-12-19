@@ -157,8 +157,9 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
                 break;
             }
         }
-        chunk = reinterpret_cast<UnkCameraFileChunk_80010290 *>(reinterpret_cast<u8 *>(chunk) +
-                                                                chunk->size + 8);
+        /* size counts the bytes that follow the id and the size word. */
+        chunk = reinterpret_cast<UnkCameraFileChunk_80010290 *>(
+            reinterpret_cast<u8 *>(&chunk->dataOffset) + chunk->size);
         name = &chunk->id[1];
     }
     strcpy(file->magic, "RSIF");
@@ -169,13 +170,15 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
  * three characters of name after its first; null at the end chunk (behaviour from its body). */
 extern "C" UnkCameraFileChunk_80010290 *fn_800105C8(UnkCameraFileChunk_80010290 *chunk,
                                                     const char *name) {
+    const char *target = name + 1;
     const char *chunkName = &chunk->id[1];
     while (strncmp(chunkName, "END", 3) != 0) {
-        if (strncmp(chunkName, name + 1, 3) == 0) {
+        if (strncmp(chunkName, target, 3) == 0) {
             return chunk;
         }
-        chunk = reinterpret_cast<UnkCameraFileChunk_80010290 *>(reinterpret_cast<u8 *>(chunk) +
-                                                                chunk->size + 8);
+        /* size counts the bytes that follow the id and the size word. */
+        chunk = reinterpret_cast<UnkCameraFileChunk_80010290 *>(
+            reinterpret_cast<u8 *>(&chunk->dataOffset) + chunk->size);
         chunkName = &chunk->id[1];
     }
     return 0;
