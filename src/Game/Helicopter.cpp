@@ -146,7 +146,7 @@ void Helicopter::UpdateBody(float dt) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
         effect.field_0x44 = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(1, m_model->fn_8015F7BC(1000)->name));
+            UnkResourceManager_800122D4::Instance()->GetData(1, m_model->fn_8015F7BC(1000)->fileName));
         effect.field_0x40 = m_charInfo->m_position.y;
         effect.field_0x34 = 1.0f;
         effect.field_0x4A = 0;

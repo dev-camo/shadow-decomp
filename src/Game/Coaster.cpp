@@ -147,7 +147,7 @@ class Coaster : public Gadget {
     /* 0x100 */ float m_roll;         /* an angle about the z axis that returns to 0 (inferred) */
     /* 0x104 */ float m_timer; /* set to 0.4 when a ride starts and counted down (inferred) */
     /* 0x108 */ UnkSoundHandle_801D3DC8 m_sound;
-    /* 0x124 */ u8 m_fading; /* set by an owner flag; fades the model in over 0.6 s (inferred) */
+    /* 0x124 */ bool m_fading; /* set by an owner flag; fades the model in over 0.6 s (inferred) */
     /* 0x128 */ float m_fadeTime;
     /* 0x12C */ boost::shared_ptr<CameraModeUser> m_follower;
     /* 0x134 */ u32 field_0x134; /* not accessed here; the object is 0x138 bytes */
@@ -258,7 +258,7 @@ void Coaster::UpdateBody(float dt) {
         m_fadeTime += dt;
         if (m_fadeTime > 0.6f) {
             fn_8015FD10(m_model.get());
-            m_fading = 0;
+            m_fading = false;
         } else {
             fn_8015FDD8(m_model.get(), m_fadeTime / 0.6f);
         }
@@ -495,10 +495,10 @@ void Coaster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     fn_800C9E70(owner, &ownerFlags);
     if (ownerFlags & 0x400000) {
-        m_fading = 1;
+        m_fading = true;
         m_fadeTime = 0.0f;
     } else {
-        m_fading = 0;
+        m_fading = false;
         m_fadeTime = 0.0f;
     }
 

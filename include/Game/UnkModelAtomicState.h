@@ -26,6 +26,20 @@ CHECK_SIZEOF(UnkModelAtomicEntry, 0x14);
  * zeroes the other members; fn_801640A4 stores the entry and copies its colour. The gadgets find
  * it with GadgetModelInfo::fn_80162298 and replace the colour. */
 struct UnkModelAtomicState {
+    /* Clears the entry, the colour, the flags and the last four bytes (the model setup's
+     * allocation; inline, inferred from that expansion). */
+    UnkModelAtomicState() : entry(0) {
+        color.field_0x0 = 0;
+        color.field_0x1 = 0;
+        color.field_0x2 = 0;
+        color.field_0x3 = 0;
+        flags.Clear();
+        field_0xC[0] = 0;
+        field_0xC[1] = 0;
+        field_0xC[2] = 0;
+        field_0xC[3] = 0;
+    }
+
     /* 0x0 */ const UnkModelAtomicEntry *entry;
     /* 0x4 */ UnkBitFlags_80014E04 flags; /* fn_801640A4 sets bit 0 */
     /* 0x8 */ UnkDebugColor_802E0E84 color;
