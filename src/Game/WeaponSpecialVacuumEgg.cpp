@@ -59,8 +59,8 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     virtual void Update(float dt);
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
-    virtual int fn_8005C0DC() {
-        return 1;
+    virtual bool fn_8005C0DC() {
+        return true;
     }
     virtual void fn_80239CEC();
     virtual void fn_80239CAC();
