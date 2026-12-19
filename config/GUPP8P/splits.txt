@@ -6815,6 +6815,9 @@ PowerPC_EABI_Support/MetroTRK/targimpl.c:
 	.data       start:0x80568D30 end:0x80568D60
 	.bss        start:0x805A4F10 end:0x805A5490
 
+PowerPC_EABI_Support/MetroTRK/targsupp.c:
+	.text       start:0x8039F550 end:0x8039F570 align:16
+
 PowerPC_EABI_Support/MetroTRK/mpc_7xx_603e.c:
 	.text       start:0x8039F570 end:0x8039F8E0
 

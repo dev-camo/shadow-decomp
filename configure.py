@@ -495,6 +495,7 @@ config.libs = [
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/flush_cache.c"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/mem_TRK.c"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/targimpl.c"),
+            Object(Matching, "PowerPC_EABI_Support/MetroTRK/targsupp.s"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/mpc_7xx_603e.c"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/dolphin_trk.c"),
             Object(Matching, "PowerPC_EABI_Support/MetroTRK/main_TRK.c"),
