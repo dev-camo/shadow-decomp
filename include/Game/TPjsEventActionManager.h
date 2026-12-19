@@ -80,18 +80,22 @@ class TPjsEventActionScene;
 /* Records of a scene's two kinds of actor tables (placeholder names; only the actor pointer is
  * mapped). */
 struct UnkSceneActorA_80170C58 {
-    /* 0x00 */ u8 field_0x0[0x2C];
+    /* Non-zero while the record is in use (tested as a signed byte). */
+    /* 0x00 */ s8 field_0x0;
+    /* 0x01 */ u8 field_0x1[0x30 - 0x1];
+    /* Non-zero records update after the others (fn_80172560). */
+    /* 0x30 */ s32 field_0x30;
     /* The record's actor, or null. */
-    /* 0x2C */ UnkActor_80170A9C *field_0x2C;
-    /* 0x30 */ u8 field_0x30[0x8];
+    /* 0x34 */ UnkActor_80170A9C *field_0x34;
 };
 CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
 
 struct UnkSceneActorB_80170C58 {
-    /* 0x00 */ u8 field_0x0[0x24];
+    /* Non-zero while the record is in use (tested as a signed byte). */
+    /* 0x00 */ s8 field_0x0;
+    /* 0x01 */ u8 field_0x1[0x2C - 0x1];
     /* The record's actor, or null. */
-    /* 0x24 */ UnkActor_80170A9C *field_0x24;
-    /* 0x28 */ u8 field_0x28[0x8];
+    /* 0x2C */ UnkActor_80170A9C *field_0x2C;
 };
 CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
 
@@ -136,12 +140,16 @@ CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 /* The scene's actor tables (placeholder names): 64 or 32 records and the scene that owns them,
  * which the actors receive as their owner. */
 struct UnkSceneTableA_80170C58 {
-    /* 0x000 */ u8 field_0x0[0x8];
-    /* 0x008 */ UnkSceneActorA_80170C58 field_0x8[64];
+    /* 0x000 */ UnkSceneActorA_80170C58 field_0x0[64];
+    /* The previous and the current time of the actors' update. */
+    /* 0xE00 */ float field_0xE00;
+    /* 0xE04 */ float field_0xE04;
     /* 0xE08 */ TPjsEventActionScene *field_0xE08;
 
-    /* Whether the table is still loading (behaviour not yet recovered). */
+    /* Whether any actor is still loading (fn_8016FEC4). */
     bool fn_80172C30();
+    /* Destroys the actors of the records in use and frees the records. */
+    void fn_80172C98();
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
     void fn_801729F0(UnkFile_8004CFB0 *archive, int index);
@@ -150,12 +158,16 @@ struct UnkSceneTableA_80170C58 {
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
 
 struct UnkSceneTableB_80170C58 {
-    /* 0x000 */ u8 field_0x0[0x8];
-    /* 0x008 */ UnkSceneActorB_80170C58 field_0x8[32];
+    /* 0x000 */ UnkSceneActorB_80170C58 field_0x0[32];
+    /* The previous and the current time of the actors' update. */
+    /* 0x600 */ float field_0x600;
+    /* 0x604 */ float field_0x604;
     /* 0x608 */ TPjsEventActionScene *field_0x608;
 
-    /* Whether the table is still loading (behaviour not yet recovered). */
+    /* Whether any actor is still loading (fn_8016FEC4). */
     bool fn_80172400();
+    /* Destroys the actors of the records in use and frees the records. */
+    void fn_80172468();
     void fn_80171FE0(float time);
     void fn_80172064(bool visible);
     void fn_80172248(UnkFile_8004CFB0 *archive, int index);

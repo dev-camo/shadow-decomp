@@ -445,9 +445,9 @@ bool TPjsEventActionScene::fn_80170DF8(const char *name) {
 
 void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId) {
     for (u32 i = 0; i < 64; i++) {
-        if (scene->field_0x234.field_0x8[i].field_0x2C != 0) {
+        if (scene->field_0x234.field_0x0[i].field_0x34 != 0) {
             UnkFrameRef_8016F67C found =
-                scene->field_0x234.field_0x8[i].field_0x2C->fn_8016F67C(frameId);
+                scene->field_0x234.field_0x0[i].field_0x34->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
                 Fn8040Matrix34 matrix;
@@ -457,9 +457,9 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
         }
     }
     for (u32 i = 0; i < 32; i++) {
-        if (scene->field_0x1040.field_0x8[i].field_0x24 != 0) {
+        if (scene->field_0x1040.field_0x0[i].field_0x2C != 0) {
             UnkFrameRef_8016F67C found =
-                scene->field_0x1040.field_0x8[i].field_0x24->fn_8016F67C(frameId);
+                scene->field_0x1040.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
                 Fn8040Matrix34 matrix;
@@ -1217,4 +1217,73 @@ s32 fn_8016EEC8(const UnkEntry_80178B5C *entry) {
 
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry) {
     return entry->field_0xC;
+}
+
+void UnkSceneTableB_80170C58::fn_80171FE0(float time) {
+    if (time < 0.0f) {
+        time = 0.0f;
+    }
+    field_0x600 = field_0x604;
+    field_0x604 = time;
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x2C != 0) {
+            field_0x0[i].field_0x2C->fn_8016FAAC(field_0x600, field_0x604);
+        }
+    }
+}
+
+bool UnkSceneTableB_80170C58::fn_80172400() {
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x2C != 0 && field_0x0[i].field_0x2C->fn_8016FEC4()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void UnkSceneTableB_80170C58::fn_80172468() {
+    for (int i = 0; i < 32; i++) {
+        if (field_0x0[i].field_0x0 != 0) {
+            delete field_0x0[i].field_0x2C;
+            field_0x0[i].field_0x2C = 0;
+            field_0x0[i].field_0x0 = 0;
+        }
+    }
+}
+
+void UnkSceneTableA_80170C58::fn_80172560(float time) {
+    field_0xE00 = field_0xE04;
+    field_0xE04 = time;
+    /* Records with a zero field_0x30 update first. */
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x34 != 0 &&
+            field_0x0[i].field_0x30 == 0) {
+            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
+        }
+    }
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0 != 0 && field_0x0[i].field_0x34 != 0 &&
+            field_0x0[i].field_0x30 != 0) {
+            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
+        }
+    }
+}
+
+bool UnkSceneTableA_80170C58::fn_80172C30() {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x34 != 0 && field_0x0[i].field_0x34->fn_8016FEC4()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void UnkSceneTableA_80170C58::fn_80172C98() {
+    for (int i = 0; i < 64; i++) {
+        if (field_0x0[i].field_0x0 != 0) {
+            delete field_0x0[i].field_0x34;
+            field_0x0[i].field_0x34 = 0;
+            field_0x0[i].field_0x0 = 0;
+        }
+    }
 }
