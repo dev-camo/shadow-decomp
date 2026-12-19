@@ -70,6 +70,10 @@ CHECK_SIZEOF(__mem_pool, 0x38);
     (!classify(ptr) ? FixSubBlock_size(FixSubBlock_from_pointer(ptr))                              \
                     : SubBlock_size(SubBlock_from_pointer(ptr)) - 8)
 
+/* The system heap the pools take their blocks from (GCN_Mem_Alloc.c). */
+void __sys_free(void *ptr);
+void *__sys_alloc(unsigned int size);
+
 void *__pool_alloc(__mem_pool *pool, unsigned long size);
 void *__pool_alloc_clear(__mem_pool *pool, unsigned long size);
 void *__pool_realloc(__mem_pool *pool, void *ptr, unsigned long size);
