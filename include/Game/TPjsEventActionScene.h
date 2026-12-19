@@ -222,6 +222,9 @@ void fn_80170298(void *data, void *user);
 /* ".SNB" (placeholder name; defined with the scene code, which tests names against it in
  * fn_80170F2C and passes it to HasExtension in fn_80171DEC). */
 extern const char lbl_805F4C60[];
+/* Two angles in degrees (58 and 44) that the camera track converts and passes to its camera mode
+ * (fn_80171BA0); the definition belongs at its .sdata position. */
+extern float lbl_805E6838[2];
 
 /* The archive read callback of fn_801717BC: sets the scene's (user's) state to 3. */
 void fn_801716E0(void *user);
