@@ -2,6 +2,7 @@
 #define GAME_UNKHITLIST_803555CC_H
 
 #include "boost/weak_ptr.hpp"
+#include <list>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -14,18 +15,24 @@ class CharaColliAttack;
 } // namespace SonicteamUSA
 
 /* A list of the attack objects that hit recently, each with a count (placeholder name; the
- * original class name is unknown). Its code is in the file after Game/StageSequencePlayHard.cpp
- * in USA (GUPE8P), from 0x8035511C, which is not reconstructed: the member functions below
- * are its out-of-line functions, named after their addresses, with behaviour inferred from their
- * bodies. HeatEffect (Game/PlayerBarrierHeatEffect.cpp) and Vehicle::TVehicleCarMove each keep
+ * original class name is unknown). Its code is in Game/UnkHitList_803555CC.cpp (USA (GUPE8P)
+ * 0x8035511C..0x80355D0C); the member functions are named after their addresses, with behaviour
+ * inferred from their bodies. HeatEffect (Game/PlayerBarrierHeatEffect.cpp) and Vehicle::TVehicleCarMove each keep
  * one.
  *
- * Its only member is a std::list (0xC bytes, as std::list<boost::weak_ptr<Target> > in
- * Game/TargetManageTask.h) whose nodes hold a weak pointer to the attack object at 0x8 and an int
- * count at 0x10 (fn_803552DC). The element type is not reconstructed, so the member is an
- * opaque array of words here. */
+ * Its only member is a std::list of Entry records. */
 class UnkHitList_803555CC {
   public:
+    /* One attack object and its count (placeholder name). */
+    struct Entry {
+        /* 0x803556FC. */
+        Entry(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack_,
+              int count_);
+
+        /* 0x0 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack;
+        /* 0x8 */ int count;
+    };
+
     /* 0x803555CC: constructs the empty list. */
     UnkHitList_803555CC();
     /* 0x80355478: destroys the list and its nodes. */
@@ -51,9 +58,7 @@ class UnkHitList_803555CC {
     UnkHitList_803555CC(const UnkHitList_803555CC &);
     UnkHitList_803555CC &operator=(const UnkHitList_803555CC &);
 
-    /* Words, as the list's pointers and count: the constructor passes the storage at 0x4 to the
-     * list's initialisation (0x80355C6C-0x80355C74). */
-    /* 0x0 */ u32 field_0x0[3];
+    /* 0x0 */ std::list<Entry> m_entries;
 };
 CHECK_SIZEOF(UnkHitList_803555CC, 0xC);
 
