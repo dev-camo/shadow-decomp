@@ -2521,6 +2521,15 @@ Game/SoldierCommonAI.cpp:
 	.sdata      start:0x805E8628 end:0x805E8710
 	.sdata2     start:0x805F6210 end:0x805F6238
 
+Game/BkWingLarge.cpp:
+	.text       start:0x8018FF84 end:0x8019162C
+	.ctors      start:0x804AADF8 end:0x804AADFC
+	.rodata     start:0x804CA1B0 end:0x804CA530
+	.data       start:0x80533530 end:0x80534948
+	.bss        start:0x80581C10 end:0x80581E58
+	.sdata      start:0x805E88C8 end:0x805E89E8
+	.sdata2     start:0x805F63A0 end:0x805F6410
+
 Game/BkWingSmall.cpp:
 	.text       start:0x8019162C end:0x801920A4
 	.rodata     start:0x804CA530 end:0x804CA858

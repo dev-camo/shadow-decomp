@@ -14,7 +14,15 @@ class EnemyFlyerCommon : public TEnemyCommonBase,
                          public EnemyMoveFlyer,
                          public TEnemySetBase {
   public:
-    EnemyFlyerCommon(int kind);
+    /* Defined in the class: the original's copy (0x801908D8, USA) is among the inline copies in
+     * BkWingLarge's file. The four stores point the enemy's interface pointers at this
+     * object's components. */
+    EnemyFlyerCommon(int kind) : TEnemyCommonBase(kind) {
+        m_enemy = this;
+        m_display = this;
+        m_movement = this;
+        m_set = this;
+    }
     /* Defined in the class, like FlyerCommonBase's destructor: its copy (0x801905EC) directly
      * follows FlyerCommonBase's (0x8019055C), which calls it (0x801905C0). Because
      * FlyerCommonBase's destructor then calls an inline function, BkWingSmallBase's destructor
