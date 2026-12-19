@@ -2230,6 +2230,9 @@ Game/fn_80165770.cpp:
 	.sdata      start:0x805E6CA0 end:0x805E6CC0
 	.sbss       start:0x805EF830 end:0x805EF838
 
+Game/GadgetParticleCtrl.cpp:
+	.text       start:0x80166CB4 end:0x8016892C
+
 Game/GadgetPickup.cpp:
 	.text       start:0x8016892C end:0x80168DF8
 	.ctors      start:0x804AA3C8 end:0x804AA3CC

@@ -1344,6 +1344,7 @@ config.libs = [
                 "Game/fn_80165770.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
+            Object(NonMatching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetStageData.cpp", cflags=cflags_game_cpp),
