@@ -9,6 +9,7 @@
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
 #include <dolphin/types.h>
+#include <list>
 #include "layout_check.h"
 
 /* Include Game/CollisionResultPool.h to allocate probe hits or result lists, or to
@@ -417,12 +418,25 @@ void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
 /* Clears all nodes from a CollisionResultList (USA (GUPE8P) 0x80026A40). */
 void fn_80026A40(SonicteamUSA::System::Collision::CollisionResultList *hits);
 u32 fn_80026588(SonicteamUSA::System::Collision::CollisionResult *node);
-/* A list that the two triangle tests walk (placeholder name; layout unknown). Its sentinel node
- * is at offset 0x4 (fn_80023AD4, USA (GUPE8P) 0x80023AD4): iteration begins at the sentinel's
- * next link (fn_80023AF0 reads it at 0x80023B08-0x80023B10) and ends at the sentinel itself. Each
- * node's next link is at 0x4 (fn_80023ADC) and the tests read floats from 0x8 to 0x1C of each node
- * (0x80022510, 0x80024C04). It is not a CollisionResultList, whose nodes link at 0x1C. */
-struct UnkProbeList_80023AF0;
+/* A plane that the two triangle tests check a triangle against (placeholder names; layout from
+ * fn_80024AC8, which reads the point at 0x8 and the normal at 0x14 of each list node, after the
+ * node's two links). */
+struct UnkProbePlane_80023AF0 {
+    /* 0x0 */ Fn8040Vector3 point;
+    /* 0xC */ Fn8040Vector3 normal;
+};
+
+/* The list that the two triangle tests walk. The out-of-line copies of its end, begin and
+ * postfix increment follow fn_800221A8, which first uses them (USA (GUPE8P) 0x80023AA0-0x80023B24:
+ * end calls the sentinel accessor at 0x80023AD4, which returns the list's address plus 4). It is
+ * not a CollisionResultList, whose nodes link at 0x1C. */
+typedef std::list<UnkProbePlane_80023AF0> UnkProbeList_80023AF0;
+
+/* Solves inPlane = e1 * t1 + e2 * t2 for a point in the plane with normal n (defined in
+ * fn_8001E858.cpp; behaviour from its body). */
+extern "C" void fn_80020F48(const Fn8040Vector3 *e1, const Fn8040Vector3 *e2,
+                            const Fn8040Vector3 *inPlane, const Fn8040Vector3 *normal, float *t1,
+                            float *t2);
 
 /* The two triangle tests of fn_8001EE0C (signatures inferred from its calls and from how the
  * callees read their arguments; the meanings of list and of the trailing arguments, which come
