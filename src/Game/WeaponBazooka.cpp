@@ -26,8 +26,8 @@ class Bazooka : public WeaponCannonBase {
   public:
     Bazooka(const boost::weak_ptr<CharInfo> &owner);
     virtual ~Bazooka();
-    /* Overrides WeaponBase::fn_8005C0DC (which returns 0) to return 1. */
-    virtual int fn_8005C0DC();
+    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
+    virtual bool fn_8005C0DC();
     /* Triggers model action 1 via fn_80063258, plays sound 0x2015 at frame 0 (requiring a live
      * sound manager from UnkSoundManagerSingleton_80053164::Instance()), and spawns effects 0xF7
      * (at frame 0) and 0xFD (at frame 1, falling back to frame 0 when index 1 is out of range)
@@ -107,8 +107,8 @@ Item *Bazooka::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-int Bazooka::fn_8005C0DC() {
-    return 1;
+bool Bazooka::fn_8005C0DC() {
+    return true;
 }
 
 Bazooka::~Bazooka() {}

@@ -29,9 +29,9 @@ class HealCannon : public Weapon::WeaponCannonBase {
      * before the start-up function, and an implicit or in-class one is emitted before
      * fn_8005C0DC instead. */
     virtual ~HealCannon();
-    /* Returns 1 where Weapon::WeaponBase's returns 0. */
-    virtual int fn_8005C0DC() {
-        return 1;
+    /* Returns true where Weapon::WeaponBase's returns false. */
+    virtual bool fn_8005C0DC() {
+        return true;
     }
     /* Passes sound 0xE02D at the position of the model's frame 0 to fn_801D54F4. */
     virtual void PlayShotEffects();
