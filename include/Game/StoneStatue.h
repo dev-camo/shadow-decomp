@@ -8,7 +8,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -84,7 +84,7 @@ class StoneStatue : public Gadget {
     /* 0x34 */ StoneStatueParams m_params;
     /* 0x44 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x4C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x54 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x54 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* The sound that plays while the statue turns. */
     /* 0x5C */ UnkSoundHandle_801D3DC8 m_sound;
     /* 0x78 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;

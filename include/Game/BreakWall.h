@@ -7,7 +7,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -70,7 +70,7 @@ class BreakWall : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* The owner of the attack that used up the health, or the character info of the
      * WallJumpCommand that broke the wall. */
     /* 0x48 */ boost::weak_ptr<CharInfo> m_breaker;

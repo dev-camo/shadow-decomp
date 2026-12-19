@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -57,7 +57,7 @@ class SetMagmaGuard : public Gadget {
     /* 0.5 after a hit that leaves health, counted down by dt; attacks are ignored while it is
      * positive. */
     /* 0x54 */ float m_recoveryTime;
-    /* 0x58 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* Bits 0 to 2: set when the health falls to 10.8, 6 and 0 or below; bit 3: set when the
      * health is used up or the gadget starts destroyed, after which each update plays sound
      * 0x784C (inferred). Hides Task::m_flags. */

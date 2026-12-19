@@ -9,7 +9,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -209,7 +209,7 @@ class FootingMovable : public Gadget {
     /* 0x7C */ float m_angle;
     /* 0x80 */ float m_timer; /* the remaining pause, in seconds */
     /* 0x84 */ SonicteamUSA::System::PathCtrl m_path;
-    /* 0xDC */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0xDC */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0xE4 */ Fn8040Vector3 m_start; /* the position ReadOwner read */
     /* 0xF0 */ s32 m_comId;           /* the owner's com id (fn_800C9E50) */
     /* 0xF4 */ int m_probeFlags[16];  /* the probe words that OnCommand keeps */

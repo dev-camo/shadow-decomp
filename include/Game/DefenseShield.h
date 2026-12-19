@@ -8,7 +8,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -67,7 +67,7 @@ class DefenseShield : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* Present in states 1 and 2. */
-    /* 0x48 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* The owner's state object, read back with dynamic_cast by the constructor. */
     /* 0x50 */ DefenseShieldSetState *m_setState;
     /* 1 intact, 2 damaged, 3 broken (meanings inferred); 0 until the constructor sets one. */

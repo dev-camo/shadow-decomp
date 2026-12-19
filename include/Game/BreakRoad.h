@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -48,7 +48,7 @@ class BreakRoad : public Gadget {
     /* 0x4C */ int m_modelType; /* the road type the model was set up for */
     /* Created in state 1, after the tag starts the motion; an accepted attack skips state 1 and
      * leaves it unset. Used without a null test (fn_80166AF4 is assumed to succeed). */
-    /* 0x50 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
 };
 CHECK_SIZEOF(BreakRoad, 0x58);
 

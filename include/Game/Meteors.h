@@ -9,7 +9,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -78,7 +78,7 @@ class Meteors {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_object;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x48 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x50 */ float m_timer;  /* counts the lifetime down while moving (inferred) */
     /* 0x54 */ float m_health; /* 1 at start; attacks subtract strength (inferred) */
 };

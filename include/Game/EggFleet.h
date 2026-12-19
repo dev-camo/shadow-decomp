@@ -12,7 +12,9 @@ class FleetHolder;
 class EggCannon;
 class GadgetModelInfo;
 class UnkGadgetOwner_800C9CD0;
-class UnkTarget_80166AF4;
+namespace GadgetParticle {
+class GadgetParticleCtrl;
+}
 class Target;
 class GiMissionTarget;
 struct UnkFleetConfig_80522CC8;
@@ -30,7 +32,7 @@ class EggFleet {
     /* 0x08 */ UnkGadgetOwner_800C9CD0 *field_0x8;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> field_0xC;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
-    /* 0x1C */ boost::shared_ptr<UnkTarget_80166AF4> field_0x1C;
+    /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
     /* 0x24 */ boost::shared_ptr<Target> field_0x24;
     /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
     /* 0x34 */ s32 field_0x34;

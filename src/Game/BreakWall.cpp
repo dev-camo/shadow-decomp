@@ -40,7 +40,7 @@ const char *BreakWall::s_name = "BreakWall";
  * fn_80167448 with -1 (name inferred). */
 static UnkModelPart_8015FA78 *CrackedPartCallback(UnkModelPart_8015FA78 *part, void *userData) {
     if (part->clump != 0) {
-        boost::shared_ptr<UnkTarget_80166AF4> target = fn_8016690C(part->clump);
+        boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target = fn_8016690C(part->clump);
 
         target->fn_80167448(-1);
     }

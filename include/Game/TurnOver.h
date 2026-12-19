@@ -10,7 +10,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "rw/rwcore.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -149,7 +149,7 @@ class TurnOverTask : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<LineTarget> m_lineTarget;
-    /* 0x48 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* The motion control of the model entry, kept by the UseCommand. */
     /* 0x58 */ boost::weak_ptr<_stMtnPlayWork> m_motion;

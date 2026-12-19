@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -55,7 +55,7 @@ class Meteor : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x58 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x60 */ boost::shared_ptr<Target> m_object;
-    /* 0x68 */ boost::shared_ptr<UnkTarget_80166AF4> m_target;
+    /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x70 */ s32 m_state;               /* 0 waiting, 1 moving, 2 breaking up (inferred) */
     /* 0x74 */ Fn8040Vector3 m_direction; /* the unit direction of the movement (inferred) */
     /* 0x80 */ float m_timer;             /* counts the lifetime down while moving (inferred) */

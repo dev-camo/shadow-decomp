@@ -9,7 +9,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -82,11 +82,11 @@ class Helicopter : public Gadget {
      * object that the model's fn_80161428(0) returns still exists, installs OnAttack as that
      * object's callback (fn_80096B64 with 1). Then it creates the two bar probes, each with a
      * handle target whose callback is OnCollisionBarA or OnCollisionBarB, places everything,
-     * hands an UnkTarget_80166AF4 to the model's parts and starts sound 0x713B at the position. */
+     * hands an GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound 0x713B at the position. */
     Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
-    /* When STATE_DESTROYED is set: releases the UnkTarget_80166AF4 (when there is one), calls the
+    /* When STATE_DESTROYED is set: releases the GadgetParticle::GadgetParticleCtrl (when there is one), calls the
      * model's fn_80162790 and fn_80161880, passes an effect parameter block for the character
      * info (with the resource that UnkResourceManager_800122D4::GetData looks up for key 1 under
      * the name of the model's entry 1000, which fn_8015F7BC finds and the code reads without a
@@ -98,7 +98,7 @@ class Helicopter : public Gadget {
      * divided by dt in the character info's field_0x18 (the zero vector when fn_8000A950 reports dt
      * as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand
      * while it still exists and ends the ride otherwise; places everything and updates the model,
-     * both handle targets and the UnkTarget_80166AF4 (when there is one). */
+     * both handle targets and the GadgetParticle::GadgetParticleCtrl (when there is one). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner and places everything, calls the model's fn_80162EF4 and fn_8016108C and
      * queues a debug shape: for "Straight" a line from the position along the "MoveLength"
@@ -182,7 +182,7 @@ class Helicopter : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_barHandleA;
     /* 0x60 */ boost::shared_ptr<GadgetCharCollision> m_barHandleB;
-    /* 0x68 */ boost::shared_ptr<UnkTarget_80166AF4> m_effectTarget;
+    /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_effectTarget;
     /* 0x70 */ UnkSoundHandle_801D3DC8 m_sound;        /* sound 0x713B */
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */
     /* 0x94 */ boost::shared_ptr<Target> m_barTargetA; /* at the centre of bar A */

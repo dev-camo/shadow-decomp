@@ -12,7 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkTarget_80166AF4.h"
+#include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -121,10 +121,10 @@ class GunLift : public TVehicleBase {
     /* 0x114 */ boost::shared_ptr<GadgetModelInfo> m_liftModel;
     /* 0x11C */ boost::shared_ptr<GadgetModelInfo> m_turretModel;
     /* 0x124 */ boost::shared_ptr<GadgetModelInfo> m_gunModel;
-    /* 0x12C */ boost::shared_ptr<UnkTarget_80166AF4> m_liftTarget;
-    /* 0x134 */ boost::shared_ptr<UnkTarget_80166AF4> m_turretTarget;
+    /* 0x12C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_liftTarget;
+    /* 0x134 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_turretTarget;
     /* Created by fn_801B62C4 for the gun and reset by fn_801B6254. */
-    /* 0x13C */ boost::shared_ptr<UnkTarget_80166AF4> m_gunTarget;
+    /* 0x13C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_gunTarget;
     /* The effect 0xCC that fn_801B62C4 creates at m_position. While bit 0 of field_0x70 is set and
      * the effect locks, Update moves it to the point that fn_80051AF0 reports and clears its
      * ELEMENT_FLAG_8, or sets that flag when nothing is reported. */
