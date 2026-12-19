@@ -93,7 +93,7 @@ bool UnkPathControl_80322450::SetupPath() {
     const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
     s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
 
-    if (fn_8001C7B4(fn_8001B494(), &m_path, pathNo)) {
+    if (fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), &m_path, pathNo)) {
         m_distance = 0.0f;
         m_path.fn_80018304();
         return true;
@@ -124,8 +124,8 @@ bool UnkPathControl_80322450::Update(float dt, boost::weak_ptr<CharInfo> charInf
         }
         m_distance += step;
         m_path.fn_80018304();
-        return fn_8001C91C(fn_8001B494(), &m_path, 0, &info->m_position, m_distance,
-                           &info->m_rotation, 1);
+        return fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0,
+                           &info->m_position, m_distance, &info->m_rotation, 1);
     }
     return false;
 }

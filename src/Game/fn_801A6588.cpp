@@ -29,7 +29,7 @@ UnkPathData_8001DB08 *Unk801A6844::fn_801A6790(int index) const {
 void Unk801A6844::fn_801A6688(const Fn8040Vector3 *position, const UnkRotation3 &rotation,
                               int resourceIndex, bool selectLocalRecord, int reversed) {
     fn_801A6648();
-    UnkCollision_8001B494 *collision = fn_8001B494();
+    UnkCollision_8001B494 *collision = UnkCollisionSingleton_8001B494::Instance();
     UnkPathData_8001DB08 *resource = fn_801A6790(resourceIndex);
     fn_8001DB08(collision, resource, position, rotation, 2, &m_path,
                 selectLocalRecord ? UnkBss_80570B50(lbl_805E07A0, Fn8040Vector3(1.0f, zero, zero))
@@ -47,7 +47,7 @@ void Unk801A6844::fn_801A6688(const Fn8040Vector3 *position, const UnkRotation3 
 
 void Unk801A6844::fn_801A6648() {
     if (fn_800ABDCC(&m_path)) {
-        fn_8001E2DC(fn_8001B494(), &m_path);
+        fn_8001E2DC(UnkCollisionSingleton_8001B494::Instance(), &m_path);
     }
 }
 
@@ -59,7 +59,8 @@ bool Unk801A6844::fn_801A6588(float distance, Fn8040Vector3 *position, UnkRotati
         } else {
             m_path.fn_800181BC();
         }
-        result = fn_8001C91C(fn_8001B494(), &m_path, field_0x5C, position, distance, rotation, 1);
+        result = fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, field_0x5C,
+                             position, distance, rotation, 1);
         if (rotation != 0) {
             Fn8040Matrix34 matrix;
             fn_8040B6F8(&matrix);

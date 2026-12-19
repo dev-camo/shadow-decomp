@@ -54,7 +54,7 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
 
     m_path = boost::shared_ptr<PathCtrl>(new PathCtrl);
-    fn_8001C7B4(fn_8001B494(), m_path.get(), 0x22);
+    fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), m_path.get(), 0x22);
     m_path->fn_80018304();
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
@@ -197,8 +197,8 @@ void Monster::UpdateBody(float dt) {
                 }
             }
 
-            fn_8001C91C(fn_8001B494(), m_path.get(), 0, &position, step, &m_charInfo->m_rotation,
-                        1);
+            fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), m_path.get(), 0, &position,
+                        step, &m_charInfo->m_rotation, 1);
             m_charInfo->field_0x18 = position - m_charInfo->m_position;
             m_charInfo->m_position = position;
 
