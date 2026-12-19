@@ -103,8 +103,8 @@ void Unk801A2AF4::fn_801A27E4() {
                 } else if (kind == 145) {
                     UnkParameters_8018A3D4 parameters;
                     fn_800C9DBC(owner, &parameters, sizeof parameters);
-                    m_totals[2] += parameters.field_0x1C;
-                    count += parameters.field_0x1C;
+                    m_totals[2] += parameters.num;
+                    count += parameters.num;
                 } else {
                     int category = GetKindCategory(kind);
                     ++count;
@@ -152,7 +152,7 @@ void Unk801A2AF4::fn_801A2674() {
                     } else {
                         UnkParameters_8018A3D4 parameters;
                         fn_800C9DBC(owner, &parameters, sizeof parameters);
-                        count += parameters.field_0x1C;
+                        count += parameters.num;
                     }
                 } else {
                     ++count;

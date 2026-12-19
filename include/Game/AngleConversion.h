@@ -10,10 +10,11 @@ inline float DegreesToRadians(float degrees) {
     return degrees * (lbl_805FAD38 / 180.0f);
 }
 
-/* Converts radians to degrees (name inferred).
+/* Converts radians to degrees (name inferred, the counterpart of DegreesToRadians).
  * Matching workaround: the helper is inferred. In DevilDoomCtrlUnit_WingControl's command
- * handler the original multiplies the argument by the quotient (fmuls with the argument
- * first), which this call gives and the expression written out in place does not. Revisit if
+ * handler the original multiplies the argument by the quotient (fmuls with the argument first),
+ * and BkLarva's model placement (0x8018B12C, USA (GUPE8P)) computes 180 / pi before loading each
+ * angle; this call gives both orders and the expression written out in place does not. Revisit if
  * the original angle helpers are found. */
 inline float RadiansToDegrees(float radians) {
     return radians * (180.0f / lbl_805FAD38);
