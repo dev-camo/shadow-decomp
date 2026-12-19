@@ -40,7 +40,11 @@ struct UnkActorMorph_80170A9C {
     /* 0x00 */ RpDMorphAnimation *field_0x0;
     /* The morph's load state (1 while loading; meaning inferred). */
     /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ u8 field_0x8[0xC];
+    /* The atomic fn_80038FEC finds in the main clump. */
+    /* 0x08 */ RpAtomic *field_0x8;
+    /* Set once the morph has been started (fn_8017000C). */
+    /* 0x0C */ bool field_0xC;
+    /* 0x10 */ u8 field_0x10[0x4];
 };
 CHECK_SIZEOF(UnkActorMorph_80170A9C, 0x14);
 
@@ -115,6 +119,9 @@ class UnkActor_80170A9C {
      * fn_8016FEC4 holds; otherwise switches motions to the current event slot, steps the morph,
      * places the clump and advances every motion to time to (behaviour from its body). */
     void fn_8016FAAC(float from, float to);
+    /* Once the motions and the main clump are loaded, creates the motion helpers, starts the
+     * morph and clones the main clump for each part with a motion (behaviour from its body). */
+    void fn_8017000C();
 
     /* The index of the world the actor's clumps go in (fn_800593D0); 4 from the constructor. */
     /* 0x000 */ s32 field_0x0;

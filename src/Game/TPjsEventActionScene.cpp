@@ -11,6 +11,7 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
+#include "Game/fn_80038E84.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -66,6 +67,36 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, s32 arg2) {
         field_0xB4[i].field_0xA8 = -1;
     }
     memset(field_0xE3C, 0, sizeof(field_0xE3C));
+}
+
+/* Starts animation on each atomic of clump when both are non-null.
+ * Matching workaround: inferred inline helper (name and form inferred). At both uses the original
+ * loads the animation before it tests the clump, as an inline call evaluates its arguments first;
+ * revisit when the original name or another caller is found. */
+inline void StartMorph(RpClump *clump, RpDMorphAnimation *animation) {
+    if (clump != 0 && animation != 0) {
+        fn_80456C54(clump, fn_8016F70C, animation);
+    }
+}
+
+void UnkActor_80170A9C::fn_8017000C() {
+    if (field_0x20.field_0x4 == 0 && field_0x8 == 2 && field_0x20.field_0x0 != 0) {
+        field_0x20.field_0x4 = new Unk80015A7C(field_0x4, field_0x20.field_0x0);
+    }
+    if (!field_0xC.field_0xC && field_0x8 == 2 && field_0xC.field_0x4 == 2) {
+        field_0xC.field_0x8 = fn_80038FEC(field_0x4, 0);
+        StartMorph(field_0x4, field_0xC.field_0x0);
+        field_0xC.field_0xC = true;
+    }
+    if (field_0x8 == 2) {
+        for (int i = 1; i < 20; i++) {
+            if (field_0xB4[i].field_0x3C != 0 && field_0xB4[i].field_0x40 == 0) {
+                field_0xB4[i].field_0x8 = fn_80457090(field_0x4);
+                field_0xB4[i].field_0x40 =
+                    new Unk80015A7C(field_0xB4[i].field_0x8, field_0xB4[i].field_0x3C);
+            }
+        }
+    }
 }
 
 bool UnkActor_80170A9C::fn_8016FEC4() {
@@ -160,8 +191,8 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
             if (field_0x4 != 0) {
                 fn_80456C54(field_0x4, fn_8016F6D8, &frames);
             }
-        } else if (field_0x4 != 0 && field_0xC.field_0x0 != 0) {
-            fn_80456C54(field_0x4, fn_8016F70C, field_0xC.field_0x0);
+        } else {
+            StartMorph(field_0x4, field_0xC.field_0x0);
         }
         if (fn_80172EB8(field_0xE24)) {
             if (field_0x20.field_0x0 != 0) {
