@@ -1,0 +1,326 @@
+/* BkWingLarge, the BK_WINGLARGE enemy (class names from RTTI); original filename unknown.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/BkWingLarge.h"
+#include "Game/AttackObject.h"
+#include "Game/EffectElement.h"
+#include "Game/EnemyDispCommon.h"
+#include "Game/Task.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_8040_vector_types.h"
+#include "Game/Gadget.h"
+#include "Game/GadgetTypeInfo.h"
+#include "Game/ResourceOneFile.h"
+#include "Game/UnkResource_80012700.h"
+#include "Game/fn_801A35AC.h"
+
+/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
+const UnkEnemyParaEntry_800C9178 lbl_804C9100[2] = {
+    {1, -1, -1, 15, 0},
+    {1, -1, -1, 0, 1},
+};
+const UnkEnemyParaEntry_800C9178 lbl_804C9110[3] = {
+    {2, -1, -1, 10, 0},
+    {4, -1, -1, 10, 2},
+    {5, -1, -1, 10, 0},
+};
+const UnkEnemyParaEntry_800C9178 lbl_805F52F8[1] = {
+    {1, -1, -1, 20, 1},
+};
+const UnkEnemyParaEntry_800C9178 lbl_805F5300[1] = {
+    {3, -1, -1, 15, 0},
+};
+const UnkEnemyParaEntry_800C9178 lbl_805F5308[1] = {
+    {2, -1, -1, 10, 0},
+};
+const UnkEnemyParaGroup_800C961C lbl_804C9128[5] = {
+    {lbl_804C9100, 2, -3}, {lbl_805F5300, 1, -3}, {lbl_805F5308, 1, -3},
+    {lbl_805F52F8, 1, -3}, {lbl_804C9110, 3, -3},
+};
+const UnkEnemyParaData_8017B8E4 lbl_805F5310 = {lbl_804C9128, 5};
+
+/* The model entries: the second is used when the upper four bits of the placement word's low
+ * byte are set. */
+const Unk801A35ACEntry lbl_805F5318[2] = {
+    {4, -1},
+    {3, -1},
+};
+
+class BkWingLargeAirCutter;
+/* Throws an air cutter from position with rotation (the enemy's attack event, case 8) and
+ * returns it (defined with the air cutter below). */
+BkWingLargeAirCutter *fn_80190EC8(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+
+/* BkWingLargeAirCutter (class name from RTTI): the blade the large wing enemy throws (behaviour
+ * inferred). It flies as a FlyingObject and runs as a task. */
+class BkWingLargeAirCutter : public FlyingObject, public Task {
+  public:
+    BkWingLargeAirCutter(const FlyingObjectParams &params, const AttackObjectParams &attack);
+    virtual ~BkWingLargeAirCutter();
+    /* Tests a sphere of radius 5 in front of the blade; on a hit, calls fn_80198D58 and
+     * returns 1. */
+    virtual int fn_80198DD8();
+    /* Moves the blade, marks the task finished when fn_80190C04 is set and replays the flight
+     * sound every second. */
+    virtual void Update(float dt);
+
+    /* The blade's trail effect. */
+    /* 0xD0 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* The angles passed to the effect: a copy of m_rotation, refreshed every frame. */
+    /* 0xD8 */ Fn8040Vector3 m_effectAngles;
+    /* Seconds until the flight sound plays again. */
+    /* 0xE4 */ float m_soundTimer;
+};
+CHECK_OFFSETOF(BkWingLargeAirCutter, m_effect, 0xD0);
+CHECK_OFFSETOF(BkWingLargeAirCutter, m_effectAngles, 0xD8);
+CHECK_OFFSETOF(BkWingLargeAirCutter, m_soundTimer, 0xE4);
+CHECK_SIZEOF(BkWingLargeAirCutter, 0xE8);
+
+/* A record of the air cutter's collision data (resource 7 of BkWingLargeData.one; layout
+ * inferred from fn_80190EC8, which walks the 0x10-byte records up to the first one whose
+ * field_0x4 is null). */
+struct UnkCollisionRecord_80190EC8 {
+    /* 0x00 */ u32 field_0x0;
+    /* 0x04 */ void *field_0x4;
+    /* 0x08 */ u32 field_0x8;
+    /* 0x0C */ u32 field_0xC;
+};
+CHECK_SIZEOF(UnkCollisionRecord_80190EC8, 0x10);
+
+/* The constant flight parameters and the launch parameters that fn_80190EC8 fills in. */
+const FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
+static Fn8040Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
+static UnkRotation3 lbl_80580C34(0.0f, 0.0f, 0.0f);
+static AttackObjectParams lbl_80580C40(5.0f, 0, 2, 6, 1.0f, 4, 0x40, 6, lbl_80580C28, lbl_80580C34);
+
+BkWingLargeAirCutter *fn_80190EC8(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+    lbl_80580C40.field_0x20 = position;
+    lbl_80580C40.field_0x2C = rotation;
+    lbl_80580C40.field_0x4 = UnkResourceManager_800122D4::Instance()->GetData(13, 7);
+
+    /* Sets 0x100000 in every record's flags (meaning unknown). */
+    UnkCollisionRecord_80190EC8 *record =
+        static_cast<UnkCollisionRecord_80190EC8 *>(lbl_80580C40.field_0x4);
+    for (; record->field_0x4 != 0; record++) {
+        record->field_0x8 = 0x100000;
+    }
+
+    return new BkWingLargeAirCutter(lbl_80532428, lbl_80580C40);
+}
+
+FlyingObject::FlyingObject(const FlyingObjectParams &params, const AttackObjectParams &attack)
+    : AttackObject(attack), field_0x80(0.0f), field_0x84(0.0f), field_0x88(0.0f),
+      field_0x8C(params) {}
+
+BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
+                                           const AttackObjectParams &attack)
+    : FlyingObject(params, attack), Task(fn_801EB304(fn_8001C4F8(), 14)), m_soundTimer(0.0f) {
+    boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
+    if (!effect) {
+        m_effectAngles.x = m_rotation.x;
+        m_effectAngles.y = m_rotation.y;
+        m_effectAngles.z = m_rotation.z;
+        m_effect = fn_801A1E8C(&m_position, &m_effectAngles, 0x7B);
+    }
+}
+
+BkWingLargeAirCutter::~BkWingLargeAirCutter() {
+    boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
+    if (effect) {
+        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        fn_801A1F54(&m_position, &m_effectAngles, 0x7F);
+    }
+}
+
+void BkWingLargeAirCutter::Update(float dt) {
+    FlyingObject::fn_80198BE0(dt);
+    m_effectAngles.x = m_rotation.x;
+    m_effectAngles.y = m_rotation.y;
+    m_effectAngles.z = m_rotation.z;
+
+    if (fn_80190C04()) {
+        Finish();
+    } else if ((m_soundTimer -= dt) < 0.0f) {
+        m_soundTimer = 1.0f;
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6044, &m_position, 0, 1);
+    }
+}
+
+int BkWingLargeAirCutter::fn_80198DD8() {
+    int hit = 0;
+
+    /* The sphere sits 35 units ahead of the blade along its rotation. */
+    Fn8040Vector3 offset(0.0f, 0.0f, -35.0f);
+    offset = fn_8040D044(offset, m_rotation.z);
+    offset = fn_8040D118(offset, m_rotation.x);
+    offset = fn_8040D0AC(offset, m_rotation.y);
+    const Fn8040Vector3 &center = m_position + offset;
+
+    UnkSphere_80021C04 sphere(&center, 5.0f);
+    SonicteamUSA::System::Collision::CollisionResultList *hits =
+        fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 1, 6, 0, 0, 0);
+    if (hits != 0) {
+        hit = 1;
+        fn_80198D58();
+        delete hits;
+    }
+    return hit;
+}
+
+BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(6) {
+    m_enemy = this;
+    fn_8019B4BC(&lbl_805F5310);
+    m_status->fn_8017B788(0);
+}
+
+BkWingLargeBase::~BkWingLargeBase() {
+    if (m_wingSound.field_0x0 != 0) {
+        m_wingSound.fn_801D455C();
+    }
+}
+
+bool BkWingLargeBase::fn_8017B8CC() {
+    return m_setData.field_0x38 & 0xF;
+}
+
+int BkWingLargeBase::fn_80191A58() {
+    return 0x5B;
+}
+
+void BkWingLargeBase::fn_801919C0() {
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    int key = Enemy::field_0x24;
+    unsigned int resourceId = resources->GetPackId(key, 5);
+    u32 resourceValue = resources->GetMotionId(key, 8);
+    int alternate = ((m_setData.field_0x38 >> 4) & 0xF) ? 1 : 0;
+    EnemyDispCommon::field_0x14 = fn_802CDB08(
+        key, Unk801A35ACDescriptor(&lbl_805F5318[alternate], 1), resourceId, resourceValue);
+}
+
+void BkWingLargeBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+    fn_8019B360(owner);
+    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    m_control->fn_8017C680();
+}
+
+void BkWingLargeBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+    TEnemySetBase::fn_8019B360(owner);
+    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    fn_80193790(&m_setData);
+}
+
+bool BkWingLargeBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
+    if (EnemyDispCommon::fn_8019B40C(event)) {
+        return true;
+    }
+    switch (event->field_0x0) {
+    case 8:
+        fn_80190EC8(*fn_8017C690(this), *fn_8017C684(this));
+        break;
+    case 0xF:
+        fn_8019AA40(this, 0x2056, true);
+        break;
+    }
+    return true;
+}
+
+int BkWingLargeBase::fn_8017E14C() const {
+    return 0;
+}
+
+int BkWingLargeBase::fn_8017EE98() {
+    return fn_8017E14C();
+}
+
+int BkWingLargeBase::fn_8019B4C8() {
+    return fn_8017E14C();
+}
+
+int BkWingLargeBase::fn_8017FA78() {
+    return fn_8017E14C();
+}
+
+int BkWingLargeBase::fn_8018019C() const {
+    return 1;
+}
+
+int BkWingLargeBase::fn_8019B4D0() {
+    return 2;
+}
+
+int BkWingLargeBase::fn_80180C58() {
+    if (m_setData.field_0x38 & 0xF) {
+        return 4;
+    }
+    return 2;
+}
+
+void BkWingLargeBase::fn_80183AD4() {
+    m_status->fn_8017B61C(fn_8018019C(), true);
+}
+
+void BkWingLargeBase::fn_80183A58() {
+    m_status->fn_8017B61C(fn_8017E14C(), true);
+}
+
+void BkWingLargeBase::fn_8019B3A8(float dt) {
+    EnemyDispCommon::fn_8019B3A8(dt);
+    if (field_0x30C != 0) {
+        if (m_wingSound.field_0x0 == 0) {
+            m_wingSound = fn_8019A908(this, 0x6043, true);
+        }
+    } else {
+        m_wingSound.fn_801D455C();
+    }
+}
+
+void BkWingLargeBase::fn_801812C8() {
+    EnemyDispCommon::fn_801812C8();
+    fn_8019AA40(this, 0x6042, true);
+}
+
+/* Label callback of the table's later entries: returns an empty label. */
+extern "C" const char *fn_80190068(UnkParamCursor_800CBC20 *cursor) {
+    return "";
+}
+
+BkWingLarge::BkWingLarge(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+    : EnemyTemplate<BkWingLargeBase, BkWingLargeAI>(parent, owner) {
+    m_enemy = this;
+    m_name = s_name;
+}
+
+BkWingLarge::~BkWingLarge() {
+    if (fn_8017B750() && fn_8017B8CC()) {
+        fn_801A8608(1);
+    }
+}
+
+extern "C" void fn_8018FCBC() {
+    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    resources->Register(13, new ResourceOneFile("enemy/BkWingLargeData.one", false));
+}
+
+extern "C" void fn_8018FC94() {
+    UnkResourceManager_800122D4::Instance()->Remove(13);
+}
+
+void BkWingLarge::Create(UnkGadgetOwner_800C9CD0 *owner) {
+    new BkWingLarge(fn_801EB304(fn_8001C4F8(), 14), owner);
+}
+
+float BkWingLargeBase::fn_8019B4E0() const {
+    if (m_enemy->m_status->fn_8017B750() && (m_setData.field_0x38 & 0xF)) {
+        return 10.0f;
+    }
+    return 0.0f;
+}
+
+/* EnemyMoveFlyer's override is defined at the end of this file: the original emits it first, ahead
+ * of BkWingLargeBase::fn_8019B4E0 (USA (GUPE8P) 0x8018FBD0), and BkWingSmall's vtable refers to
+ * the same copy. */
+bool EnemyMoveFlyer::fn_8019B450() {
+    return true;
+}

@@ -10,7 +10,9 @@
 class EnemyMoveFlyer : public EnemyMoveCommon, public virtual EnemyReferer {
   public:
     /* The original (0x801909DC) clears field_0x5C after EnemyMoveCommon's constructor sets it. */
-    EnemyMoveFlyer();
+    EnemyMoveFlyer() {
+        field_0x5C = 0;
+    }
     virtual bool fn_8019B450();
 };
 CHECK_SIZEOF(EnemyMoveFlyer, 0x6C);

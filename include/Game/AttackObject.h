@@ -14,6 +14,24 @@ struct UnkProbeHit_8001E9BC;
  * type is unknown). Its implicit copy constructor is the out-of-line copy at USA (GUPE8P)
  * 0x801997F0. */
 struct AttackObjectParams {
+    /* Defined in the struct: the original's copy (0x801910D4, USA) follows BkWingLarge's static
+     * initializer. The parameters follow the fields in order; the position and rotation are taken
+     * by value (the caller copies both). */
+    AttackObjectParams(float time, void *collision, int arg8, int argC, float arg10, int arg14,
+                       int arg18, int arg1C, Fn8040Vector3 position, UnkRotation3 rotation)
+        : field_0x2C(0.0f, 0.0f, 0.0f) {
+        field_0x0 = time;
+        field_0x4 = collision;
+        field_0x8 = arg8;
+        field_0xC = argC;
+        field_0x10 = arg10;
+        field_0x14 = arg14;
+        field_0x18 = arg18;
+        field_0x1C = arg1C;
+        field_0x20 = position;
+        field_0x2C = rotation;
+    }
+
     /* The time after which the object's timer calls fn_80198D58 (see fn_80198D84); the
      * constructor replaces a negative value with 1/60. */
     /* 0x00 */ float field_0x0;
@@ -142,8 +160,7 @@ CHECK_OFFSETOF(FlyingObjectParams, field_0x10, 0x10);
 CHECK_OFFSETOF(FlyingObjectParams, field_0x14, 0x14);
 CHECK_SIZEOF(FlyingObjectParams, 0x18);
 
-/* FlyingObject (class name from RTTI, with AttackObject as its only base). Its constructor is not
- * recovered (the original's is at 0x80190E50 in BkWingLarge's file). The constructor's
+/* FlyingObject (class name from RTTI, with AttackObject as its only base). The constructor's
  * copy of the block ends at 0xA4; whether members follow is unknown. */
 class FlyingObject : public AttackObject {
   public:
@@ -165,9 +182,12 @@ class FlyingObject : public AttackObject {
     /* 0x88 */ float field_0x88;
     /* 0x8C */ FlyingObjectParams field_0x8C;
 
+    /* Defined in Game/BkWingLarge.cpp (0x80190E50, USA), next to BkWingLargeAirCutter's
+     * constructor, which calls it out of line. */
+    FlyingObject(const FlyingObjectParams &params, const AttackObjectParams &attack);
+
   private:
-    /* Not recovered: the constructor and copying are declared private and left undefined. */
-    FlyingObject();
+    /* Copying is not recovered: declared private and left undefined. */
     FlyingObject(const FlyingObject &);
     FlyingObject &operator=(const FlyingObject &);
 };
