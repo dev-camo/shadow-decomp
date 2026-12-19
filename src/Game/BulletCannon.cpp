@@ -247,12 +247,12 @@ void fn_80052A44(const UnkParams_80051D10 *params);
 void fn_800529FC(const UnkParams_80051D10 *params);
 void fn_800529B4(const UnkParams_80051D10 *params);
 void fn_8005296C(const UnkParams_80051D10 *params);
-UnkResult_80051B58 fn_800525DC(const UnkParams_80051D10 *params, float time);
-UnkResult_80051B58 fn_800525A4(const UnkParams_80051D10 *params, float time);
-UnkResult_80051B58 fn_8005256C(const UnkParams_80051D10 *params, float time);
-UnkResult_80051B58 fn_80052534(const UnkParams_80051D10 *params, float time);
-UnkResult_80051B58 fn_800524FC(const UnkParams_80051D10 *params, float time);
-UnkResult_80051B58 fn_800524C4(const UnkParams_80051D10 *params, float time);
+UnkResult_80051B58 fn_800525DC(const UnkParams_80051D10 &params, float time);
+UnkResult_80051B58 fn_800525A4(const UnkParams_80051D10 &params, float time);
+UnkResult_80051B58 fn_8005256C(const UnkParams_80051D10 &params, float time);
+UnkResult_80051B58 fn_80052534(const UnkParams_80051D10 &params, float time);
+UnkResult_80051B58 fn_800524FC(const UnkParams_80051D10 &params, float time);
+UnkResult_80051B58 fn_800524C4(const UnkParams_80051D10 &params, float time);
 }
 
 /* Bullet table entries for Weapon::Bullet::Cannon variants (names inferred; three of the address
@@ -368,27 +368,27 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
 
 extern "C" {
 
-UnkResult_80051B58 fn_800525DC(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(*params, s_maxDistance, s_speedSlow, time);
+UnkResult_80051B58 fn_800525DC(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedSlow, time);
 }
 
-UnkResult_80051B58 fn_800525A4(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(*params, s_maxDistance, s_speedFast, time);
+UnkResult_80051B58 fn_800525A4(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
 }
 
-UnkResult_80051B58 fn_8005256C(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(*params, s_maxDistance, s_speedFast, time);
+UnkResult_80051B58 fn_8005256C(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
 }
 
-UnkResult_80051B58 fn_80052534(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(*params, s_maxDistance, s_speedSlow, time);
+UnkResult_80051B58 fn_80052534(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedSlow, time);
 }
 
-UnkResult_80051B58 fn_800524FC(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(*params, s_maxDistance, s_speedFast, time);
+UnkResult_80051B58 fn_800524FC(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
 }
 
-UnkResult_80051B58 fn_800524C4(const UnkParams_80051D10 *params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(*params, s_maxDistance, s_speedFast, time);
+UnkResult_80051B58 fn_800524C4(const UnkParams_80051D10 &params, float time) {
+    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
 }
 }
