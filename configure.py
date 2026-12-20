@@ -2324,14 +2324,15 @@ config.libs = [
             # this source does (function order only). Normal builds link the original object.
             Object(NonMatching, "Game/UnkHitList_803555CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvCsdEffect.cpp", cflags=cflags_game_cpp),
-            # Six of the seven functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
-            # fn_80356260 has the original's instructions and branches but other registers:
-            # 15 words differ in USA (the outer and inner mask and the two state words swap
-            # r28, r29 and r30) and 40 in Japan and PAL, where its set-1 branch also maps pads
-            # 4 and 5 (0x58 more bytes). The register order suggests (inferred from the
-            # allocation, not proven) that the original kept the mask in a compiler temporary,
-            # which the in-place mask test written here does not give.
-            Object(NonMatching, "Game/fn_803560C8.cpp", cflags=cflags_game_cpp),
+            # All seven functions match in USA (GUPE8P). Six of the seven match in Japan
+            # (GUPJ8P) and PAL (GUPP8P): fn_80356260 has the original's instructions and
+            # branches there (where its set-1 branch also maps pads 4 and 5, 0x58 more bytes)
+            # but differs in 40 register words.
+            Object(
+                Matching if config.version == "GUPE8P" else NonMatching,
+                "Game/fn_803560C8.cpp",
+                cflags=cflags_game_cpp,
+            ),
             Object(Matching, "Game/EffectKage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ManagerImpGc.cpp", cflags=cflags_game_cpp),
