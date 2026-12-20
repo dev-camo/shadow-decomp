@@ -351,8 +351,16 @@ void Phase::phaseImpl::fn_802BDB18() {
                 }
             }
         }
-        if (s_settings.m_redraw || memcmp(&s_settings.m_current, &s_settings.m_committed,
-                                          sizeof(s_settings.m_current)) != 0) {
+        /* The original computes the change test into a boolean first and then tests it (same in
+         * fn_802BD808 and fn_802BD510); the `||` form in place is 4 words shorter. */
+        bool changed;
+        if (s_settings.m_redraw) {
+            changed = true;
+        } else {
+            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
+                             sizeof(s_settings.m_current)) != 0;
+        }
+        if (changed) {
             m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58(s_menuItems[current.menu], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
@@ -433,8 +441,14 @@ void Phase::phaseImpl::fn_802BD808() {
                             0xE002, 0, NULL);
             }
         }
-        if (s_settings.m_redraw || memcmp(&s_settings.m_current, &s_settings.m_committed,
-                                          sizeof(s_settings.m_current)) != 0) {
+        bool changed;
+        if (s_settings.m_redraw) {
+            changed = true;
+        } else {
+            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
+                             sizeof(s_settings.m_current)) != 0;
+        }
+        if (changed) {
             m_tours.fn_8003CEAC(s_sceneNames[1])
                 ->fn_8003DA58(s_onePlayerItems[current.subMenu[kOnePlayer]], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
@@ -521,8 +535,14 @@ void Phase::phaseImpl::fn_802BD510() {
                             0xE002, 0, NULL);
             }
         }
-        if (s_settings.m_redraw || memcmp(&s_settings.m_current, &s_settings.m_committed,
-                                          sizeof(s_settings.m_current)) != 0) {
+        bool changed;
+        if (s_settings.m_redraw) {
+            changed = true;
+        } else {
+            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
+                             sizeof(s_settings.m_current)) != 0;
+        }
+        if (changed) {
             m_tours.fn_8003CEAC(s_sceneNames[1])
                 ->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
