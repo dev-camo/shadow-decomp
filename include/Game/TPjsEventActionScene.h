@@ -202,28 +202,6 @@ struct UnkEventModel_804C39E0 {
 CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
 extern const UnkEventModel_804C39E0 lbl_804C39E0[0x38];
 
-/* A point of the two 32-point trails of fn_8016F4E8's object (placeholder names; meanings not
- * recovered). */
-struct UnkTrailPoint_8016F4E8 {
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ RwV3d field_0xC;
-    /* 0x18 */ bool field_0x18;
-};
-CHECK_SIZEOF(UnkTrailPoint_8016F4E8, 0x1C);
-
-/* The object fn_80178C54 initialises with fn_8016F4E8 (placeholder name). */
-struct UnkTrails_8016F4E8 {
-    /* Starts both trails at the stage's two start points (records of fn_800CBAA4's object for the
-     * current stage) and clears every point's flag. */
-    void fn_8016F4E8();
-
-    /* 0x000 */ s32 field_0x0;
-    /* 0x004 */ s32 field_0x4;
-    /* 0x008 */ float field_0x8;
-    /* 0x00C */ UnkTrailPoint_8016F4E8 field_0xC[2][32];
-};
-CHECK_SIZEOF(UnkTrails_8016F4E8, 0x70C);
-
 /* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD". */
 extern const char *lbl_8052BA58[4];
 
