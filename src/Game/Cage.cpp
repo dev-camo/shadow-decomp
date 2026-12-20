@@ -150,8 +150,8 @@ void Cage::UpdateBody(float dt) {
         break;
     case 1:
     case 2:
-        /* Nothing in this file stores 1, and case 2 is the post-switch state; the original
-         * switch tests for both. */
+        /* State 2, set above once the switch fires, has nothing more to do; nothing in this file
+         * stores 1, but the original's dispatch tests for it. */
         break;
     }
 
