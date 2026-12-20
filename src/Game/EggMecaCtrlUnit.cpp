@@ -122,8 +122,8 @@ EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *
     boost::weak_ptr<CharaColliAttack> attackWeak;
     boost::shared_ptr<CharaColliAttack> attack;
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    int index = 0;
-    for (it = m_eggMecaParam->field_0x54->m_probes.Begin();
+    int index;
+    for (it = m_eggMecaParam->field_0x54->m_probes.Begin(), index = 0;
          it != m_eggMecaParam->field_0x54->m_probes.End(); it++, index++) {
         attackWeak = fn_800C42D0(world, *it);
         attack = attackWeak.lock();
@@ -893,8 +893,7 @@ UnkRotation3 EggMecaCtrlUnit_Laser::fn_802A3070() {
     float roll = m_roll;
     if (m_index == 0) {
         yaw += m_sweepAngle;
-    }
-    if (m_index != 0) {
+    } else {
         pitch -= m_sweepAngle;
     }
     return UnkRotation3(pitch, yaw, roll);
