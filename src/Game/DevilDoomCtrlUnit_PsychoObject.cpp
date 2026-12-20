@@ -147,7 +147,10 @@ DevilDoomCtrlUnit_PsychoObjectControl::~DevilDoomCtrlUnit_PsychoObjectControl() 
  * finds a large object (field_0x196) and field_0x197 is set, it sends the first object of
  * category 2 or 3 that it meets taking the lists in turns (state 2) and clears field_0x197; when
  * field_0x198 is set, it moves the sent objects on (state 3) and clears field_0x198. The result is
- * true without objects or without a large object, otherwise false. */
+ * true without objects or without a large object, otherwise false.
+ * Residual (99.30%, register-only): MWCC colours this in r31 and total in r29 instead of r30 and
+ * r31, and keeps firstKind in one live range across all three category loops while the original
+ * swaps firstKind and the s_kindCounts base between r29/r28 and r28/r29 after the first category. */
 bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
     if (m_devilDoomParam->field_0x19C != 1) {
         return true;
@@ -389,6 +392,8 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_parameters = new Unk801A35ACParameters;
     if (m_parameters != 0) {
         m_parameters->field_0x24 = 4;
+        /* Residual (99.32%): MWCC loads m_alpha before reloading m_parameters after the byte write
+         * to field_0x24; the original reloads m_parameters first. */
         m_parameters->field_0x0.alpha = m_alpha;
     }
     m_alpha = 0.0f;
@@ -470,6 +475,8 @@ DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
 }
 
 bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
+    int i;
+
     m_time += arg;
     m_alpha += arg * m_alphaSpeed;
     if (m_alpha > 1.0f) {
@@ -486,13 +493,10 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                 fn_8040EE90() +
             m_devilDoomParam->m_params.field_0x40;
 
-        /* Matching workaround: declaring world at its assignment changes three more
-         * instructions (register choice). Revisit with the remaining two-word residual. */
-        UnkWorld_80021B08 *world;
         void *collision = UnkResourceManager_800122D4::Instance()->GetData(
             0x16, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
-            world = WorldSingleton::Instance();
+            UnkWorld_80021B08 *world = WorldSingleton::Instance();
             m_probe = fn_800C86A8(world, collision, &m_position, &m_rotation, 0, 4, 0,
                                   boost::weak_ptr<CharInfo>(lbl_805EE698));
             if (m_probe) {
@@ -643,7 +647,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             }
         }
 
-        for (int i = 0; i < 2; i++) {
+        for (i = 0; i < 2; i++) {
             if (m_clumps[i] != 0) {
                 RpWorld *world = fn_8046256C(m_clumps[i]);
                 if (world != 0) {
@@ -667,7 +671,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     fn_8040B848(&matrix, m_rotation.y);
     fn_8040B884(&matrix, m_rotation.x);
 
-    for (int i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         if (m_frames[i] != 0) {
             RwMatrix *transform = &m_frames[i]->modelling;
             transform->right.x = matrix.values[0][0];
