@@ -506,8 +506,8 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                                 bestSegment = i;
                                 if (limit == -1.0f) {
                                     radius = std::sqrt(distance);
-                                    limit = distance;
                                 }
+                                limit = distance;
                             }
                         } else if (fraction < 0.0f) {
                             Fn8040Vector3 toStart(start->position.x - pos->x,
@@ -520,8 +520,8 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                                 bestFraction = 0.0f;
                                 if (limit == -1.0f) {
                                     radius = std::sqrt(distance);
-                                    limit = distance;
                                 }
+                                limit = distance;
                             }
                         } else if (i == points->count - 2) {
                             Fn8040Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
@@ -533,34 +533,34 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                                 bestFraction = 1.0f;
                                 if (limit == -1.0f) {
                                     radius = std::sqrt(distance);
-                                    limit = distance;
                                 }
+                                limit = distance;
                             }
                         }
                     }
                 }
             }
-            if (!best) {
-                return false;
-            }
-            path->m_data = best;
-            path->field_0x8 = bestSegment;
-            path->field_0xC = bestFraction;
-            bool hasDirection =
-                dir->x != lbl_805E07A0.x || dir->y != lbl_805E07A0.y || dir->z != lbl_805E07A0.z;
-            if (hasDirection && outDir != 0) {
-                UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
-                UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
-                Fn8040Vector3 segment(end->position.x - start->position.x,
-                                      end->position.y - start->position.y,
-                                      end->position.z - start->position.z);
-                if (fn_8040CF90(*dir, segment) >= 0.0f) {
-                    *outDir = 0;
-                } else {
-                    *outDir = 1;
+            if (best) {
+                path->m_data = best;
+                path->field_0x8 = bestSegment;
+                path->field_0xC = bestFraction;
+                bool hasDirection = dir->x != lbl_805E07A0.x || dir->y != lbl_805E07A0.y ||
+                                    dir->z != lbl_805E07A0.z;
+                if (hasDirection && outDir != 0) {
+                    UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
+                    UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
+                    Fn8040Vector3 segment(end->position.x - start->position.x,
+                                          end->position.y - start->position.y,
+                                          end->position.z - start->position.z);
+                    if (fn_8040CF90(segment, *dir) >= 0.0f) {
+                        *outDir = 0;
+                    } else {
+                        *outDir = 1;
+                    }
                 }
+                return true;
             }
-            return true;
+            return false;
         }
     }
     return false;
@@ -661,7 +661,7 @@ boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
         } else {
             for (std::list<JointPathData>::iterator it = field_0x10->field_0x40.begin();
                  it != field_0x10->field_0x40.end(); it++) {
-                if (it->m_data.lock()->field_0x0 & 4) {
+                if ((it->m_data.lock()->field_0x0 & 4) != 0) {
                     field_0x2C.m_data = it->m_data;
                     break;
                 }
@@ -703,7 +703,7 @@ boost::weak_ptr<PathData> PathCtrl::fn_80017B88(u8 *flag) {
         } else {
             for (std::list<JointPathData>::iterator it = field_0x10->field_0x34.begin();
                  it != field_0x10->field_0x34.end(); it++) {
-                if (it->m_data.lock()->field_0x0 & 4) {
+                if ((it->m_data.lock()->field_0x0 & 4) != 0) {
                     field_0x14.m_data = it->m_data;
                     break;
                 }
@@ -860,14 +860,13 @@ bool PathCtrl::fn_80017E2C() {
                 }
                 return field_0x8 == data->field_0x24->count - 1;
             }
-            return false;
+        } else {
+            if (field_0x54) {
+                return field_0x8 == 0;
+            }
+            return field_0x8 == data->field_0x24->count - 1;
         }
-        if (field_0x54) {
-            return field_0x8 == 0;
-        }
-        return field_0x8 == data->field_0x24->count - 1;
-    }
-    if (field_0xC == 1.0f) {
+    } else if (field_0xC == 1.0f) {
         UnkPathLink_80017E2C *link = fn_80017DBC();
         if (link != 0) {
             if (link->field_0x24.expired()) {
@@ -879,12 +878,12 @@ bool PathCtrl::fn_80017E2C() {
                 }
                 return field_0x8 == data->field_0x24->count - 2;
             }
-            return false;
+        } else {
+            if (field_0x54) {
+                return field_0x8 == 1;
+            }
+            return field_0x8 == data->field_0x24->count - 2;
         }
-        if (field_0x54) {
-            return field_0x8 == 1;
-        }
-        return field_0x8 == data->field_0x24->count - 2;
     }
     return false;
 }
@@ -906,12 +905,12 @@ bool PathCtrl::fn_80018030() {
                 }
                 return field_0x8 == 0;
             }
-            return false;
+        } else {
+            if (field_0x54) {
+                return field_0x8 == data->field_0x24->count - 1;
+            }
+            return field_0x8 == 0;
         }
-        if (field_0x54) {
-            return field_0x8 == data->field_0x24->count - 1;
-        }
-        return field_0x8 == 0;
     }
     return false;
 }
