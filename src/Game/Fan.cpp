@@ -153,9 +153,6 @@ void Fan::UpdateBody(float dt) {
 
     UpdateRunning(dt);
 
-    /* The original's dispatch compares m_step with 1 and 0 and is followed by a branch that
-     * nothing reaches (0x80103760). That branch is unexplained: a further case label would
-     * produce it, but the gadget only stores 0 and 1 (see configure.py). */
     switch (m_step) {
     case 0:
         m_step = 1;
@@ -197,6 +194,9 @@ void Fan::UpdateBody(float dt) {
         }
         break;
     }
+    case 2:
+        /* Nothing in this file stores 2, but the original switch emits a case for it. */
+        break;
     }
 
     UpdateModelMatrix();
