@@ -527,6 +527,14 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
     field_0x68 = true;
     field_0x234.field_0xE08 = this;
     field_0x1040.field_0x608 = this;
+    //! @bug The owner of the third actor table (field_0x164C.field_0x608) is never set, and the
+    //! table's constructor leaves it unset. fn_80171378 loads "ASOBI" entries into that table,
+    //! whose fn_801720D8 passes the owner to each new actor, and fn_8017066C reads
+    //! owner->field_0x1C58 once the actor's model has loaded. Builds without SHADOW_MATCHING set
+    //! it like the other two tables.
+#ifndef SHADOW_MATCHING
+    field_0x164C.field_0x608 = this;
+#endif
 }
 
 TPjsEventActionScene::~TPjsEventActionScene() {
@@ -1034,6 +1042,8 @@ void fn_80170440(void *data, void *user) {
         actor->field_0xB4[part->field_0x4].field_0x44[request->field_0x4] = data;
         actor->field_0xB4[part->field_0x4].field_0x74[request->field_0x4] = 2;
     }
+    //! @bug When the call was queued above, the queued entry still points to request, which is
+    //! freed here, so the later replay from fn_8016FAAC reads freed memory.
     fn_80049B34(request);
     actor->fn_8017014C();
 }
