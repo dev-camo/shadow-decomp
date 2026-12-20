@@ -118,7 +118,7 @@ void Super::fn_802EB0C4(float dt) {
     } else if (fn_8040CF2C(m_player->field_0xB8) < 0.9f * 0.9f) {
         field_0x24 = 250.0f;
     } else {
-        float dot = fn_8040CF90(fn_800796DC(m_player.get()), fn_8040CEE8(vectorB8));
+        float dot = Dot(fn_800796DC(m_player.get()), fn_8040CEE8(vectorB8));
         float factor;
         if (dot < 0.766f) {
             factor = 0.0f;
