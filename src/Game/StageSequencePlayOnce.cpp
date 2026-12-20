@@ -22,7 +22,7 @@ CHECK_SIZEOF(StageSequence::PlayOnce::Phase::Impl, 0x8);
 Phase::Impl::Impl()
     : m_stage(
           boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x00, false))) {
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 /* Matching workaround: #pragma auto_inline on/reset around Impl::~Impl() keeps

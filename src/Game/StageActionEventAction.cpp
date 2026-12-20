@@ -47,8 +47,8 @@ EventAction::EventAction() {
     msg = fn_80109D64();
     msg->field_0x2D = 1;
 
-    m_savedFlag = lbl_8057D6A0.field_0x148.field_0x0;
-    lbl_8057D6A0.field_0x148.field_0x0 = 0;
+    m_savedFlag = lbl_8057D6A0.field_0x148.field_0x0[0];
+    lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
 }
 
 EventAction::~EventAction() {
@@ -62,7 +62,7 @@ EventAction::~EventAction() {
     fn_801FAAA4(fn_80109D64());
     UnkManager_80109D64 *msg = fn_80109D64();
     msg->field_0x2D = 0;
-    lbl_8057D6A0.field_0x148.field_0x0 = m_savedFlag;
+    lbl_8057D6A0.field_0x148.field_0x0[0] = m_savedFlag;
 }
 
 void EventAction::fn_8017458C() {}

@@ -146,16 +146,16 @@ struct UnkBuildSettings_800CBA58 {
 };
 CHECK_SIZEOF(UnkBuildSettings_800CBA58, 0xC);
 
-/* Three display flags at 0x148 of lbl_8057D6A0 (placeholder name); fn_800CBBA8 clears them. */
+/* Three display flags at 0x148 of lbl_8057D6A0 (placeholder name). fn_800CBBA8 clears them and
+ * the stage sequences set all three through fn_800CBBFC, which writes count bytes from a u8
+ * pointer, so they are one byte array (meanings unknown):
+ * - [0]: the draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
+ *   0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero.
+ * - [1]: ResultTask::Update draws its project only while it is set.
+ * - [2]: set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a
+ *   timer mission, and cleared otherwise. */
 struct UnkDisplayFlags_800CBBA8 {
-    /* The draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
-     * 0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero (meaning
-     * unknown). */
-    /* 0x0 */ u8 field_0x0;
-    /* 0x1 */ u8 field_0x1;
-    /* Set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a timer
-     * mission, and cleared otherwise (meaning otherwise unknown). */
-    /* 0x2 */ u8 field_0x2;
+    /* 0x0 */ u8 field_0x0[3];
 };
 CHECK_SIZEOF(UnkDisplayFlags_800CBBA8, 0x3);
 

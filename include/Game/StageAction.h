@@ -75,7 +75,7 @@ class EventAction : public IAction {
      * UnkSoundManagerSingleton_80053164::Instance()), caches sound mode (fn_801723E0()->field_0x0
      * == 0) in file-local state (requires non-overlapping EventAction lifetimes), calls fn_8016F0B4
      * for indices 0 and 1 on fn_80079808()->field_0x70C, and saves/clears
-     * lbl_8057D6A0.field_0x148.field_0x0.
+     * lbl_8057D6A0.field_0x148.field_0x0[0].
      */
     EventAction();
     /* Calls fn_8016F094 for indices 0 and 1 on fn_80079808()->field_0x70C, restores sound via
@@ -86,7 +86,7 @@ class EventAction : public IAction {
 
     virtual void fn_8017458C(); /* 0x80204B20 */
 
-    /* 0x4 */ u8 m_savedFlag; /* name inferred; saved lbl_8057D6A0.field_0x148.field_0x0 */
+    /* 0x4 */ u8 m_savedFlag; /* name inferred; saved lbl_8057D6A0.field_0x148.field_0x0[0] */
     /* 0x5 */ u8 field_0x5[0x8 - 0x5];
 
   private:

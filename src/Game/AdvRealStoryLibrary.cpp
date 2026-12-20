@@ -546,7 +546,7 @@ void Phase::phaseImpl::fn_802BB584() {
     StageSequence::Manager::SetNextMode(1);
     lbl_80584720.field_0x04 = 0;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 /* Starts the library stage sequence (mode 7) for the selected entry: field_0x228 of lbl_80584720
@@ -583,7 +583,7 @@ void Phase::phaseImpl::fn_802BB45C() {
     StageSequence::Manager::SetNextMode(1);
     lbl_80584720.field_0x04 = 2;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 /* Returns whether the save data has a story in progress (its first word is non-zero). */

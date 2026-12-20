@@ -755,7 +755,7 @@ void Phase::phaseImpl::fn_802C0F94() {
     StageSequence::Manager::SetNextMode(3);
     lbl_80584720.field_0x0C = s_values[m_settings.fn_802C1024().field_0x8 - 1];
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 /* Starts the battle sequence (mode 4) with all three values. */
@@ -766,7 +766,7 @@ void Phase::phaseImpl::fn_802C0F0C() {
         lbl_80584720.field_0x10[i] = s_values[i];
     }
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}

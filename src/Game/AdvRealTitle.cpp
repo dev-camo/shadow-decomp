@@ -613,7 +613,7 @@ void Phase::phaseImpl::fn_802BD2C4(bool resume) {
         lbl_80584720.field_0x20 = 0;
     }
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(&lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
     m_stageStarted = true;
 }
 
