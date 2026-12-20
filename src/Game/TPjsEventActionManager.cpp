@@ -279,10 +279,10 @@ void TPjsEventActionManager::Update() {
     }
 
     for (int i = 0; i < field_0x84; i++) {
-        TPjsEventActionScene *scene = lbl_805EF2AC[field_0x2C];
-        if (scene == 0 || field_0x54[i] != scene->field_0x28) {
-            TPjsEventActionScene *next = lbl_805EF2AC[(field_0x2C + 1) % 2];
-            if (next != 0 && field_0x54[i] == next->field_0x28) {
+        if (lbl_805EF2AC[field_0x2C] == 0 ||
+            field_0x54[i] != lbl_805EF2AC[field_0x2C]->field_0x28) {
+            if (lbl_805EF2AC[(field_0x2C + 1) % 2] != 0 &&
+                field_0x54[i] == lbl_805EF2AC[(field_0x2C + 1) % 2]->field_0x28) {
                 fn_80172F80(this);
             }
         }
