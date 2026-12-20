@@ -8,10 +8,12 @@
 #include "Game/fn_804157E8_motion_control.h"
 
 int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
-    int kind = 3;
     int index;
-    int position = -1;
     MotionPlayer *player;
+    int listedIndex;
+    int i, j;
+    int position;
+    int kind = 3;
 
     if (control == 0) {
         return 0;
@@ -26,11 +28,12 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
     } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
         kind = player->blend->kindSecond;
     }
-    for (int i = 0; i < control->playerList.count * 2; i++) {
-        if (control->playerList.listedIndices[i] == -1) {
+    for (i = 0, position = -1; i < control->playerList.count * 2; i++) {
+        listedIndex = control->playerList.listedIndices[i];
+        if (listedIndex == -1) {
             break;
         }
-        if (control->playerList.listedIndices[i] == index) {
+        if (listedIndex == index) {
             position = i;
         }
     }
@@ -62,8 +65,8 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
             }
             control->playerList.unknown0C[index] = -1;
         }
-        for (int i = 0; i < control->playerList.count * 2; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
+        for (i = 0; i < control->playerList.count * 2; i++) {
+            listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
                 break;
             }
@@ -74,7 +77,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
                 }
             }
         }
-        for (int i = 0; i < control->playerList.count; i++) {
+        for (i = 0; i < control->playerList.count; i++) {
             if (control->playerList.playerIndexOfId[i] == -1) {
                 break;
             }
@@ -90,34 +93,34 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
         }
         break;
     case 0:
-        for (int i = 0; i < control->playerList.count * 2; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
+        for (i = 0; i < control->playerList.count * 2; i++) {
+            listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
                 break;
             }
-            MotionPlayer *listedPlayer = &control->players[listedIndex];
+            player = &control->players[listedIndex];
             control->playerList.listedIndices[i] = -1;
             if (i >= position) {
                 if (i == position) {
-                    listedPlayer->stateFlags &= ~MOTION_PLAYER_BLEND_FIRST;
-                    listedPlayer->blend->flags &= ~MOTION_BLEND_FLAG_2;
+                    player->stateFlags &= ~MOTION_PLAYER_BLEND_FIRST;
+                    player->blend->flags &= ~MOTION_BLEND_FLAG_2;
                 }
                 control->playerList.listedIndices[i - position] = listedIndex;
             } else {
-                if (!(listedPlayer->blend->flags & MOTION_BLEND_FLAG_2)) {
-                    listedPlayer->flags &= ~MOTION_PLAYER_ACTIVE;
-                    listedPlayer->flags &= ~0x1;
-                    listedPlayer->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-                    listedPlayer->stateFlags &= ~MOTION_PLAYER_STATE_4000;
-                    listedPlayer->stateFlags &= ~MOTION_PLAYER_STATE_1000;
-                    if (listedPlayer->flags & MOTION_PLAYER_FLAG_10) {
+                if (!(player->blend->flags & MOTION_BLEND_FLAG_2)) {
+                    player->flags &= ~MOTION_PLAYER_ACTIVE;
+                    player->flags &= ~0x1;
+                    player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                    player->stateFlags &= ~MOTION_PLAYER_STATE_4000;
+                    player->stateFlags &= ~MOTION_PLAYER_STATE_1000;
+                    if (player->flags & MOTION_PLAYER_FLAG_10) {
                         fn_8041CC18(control->rootNode, listedIndex);
-                        listedPlayer->flags &= ~MOTION_PLAYER_FLAG_10;
+                        player->flags &= ~MOTION_PLAYER_FLAG_10;
                     }
-                    if (listedPlayer->motionId != 0) {
-                        fn_80413240(listedPlayer->motionId);
+                    if (player->motionId != 0) {
+                        fn_80413240(player->motionId);
                     }
-                    for (int j = 0; j < control->playerList.count; j++) {
+                    for (j = 0; j < control->playerList.count; j++) {
                         if (control->playerList.playerIndexOfId[j] == -1) {
                             break;
                         }
@@ -132,7 +135,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
                         }
                     }
                 }
-                listedPlayer->blend->flags &= ~MOTION_BLEND_FLAG_2;
+                player->blend->flags &= ~MOTION_BLEND_FLAG_2;
             }
         }
         break;
@@ -1004,7 +1007,11 @@ void fn_80418044(_stMtnPlayWork *control) {
                     fn_8040C204(lbl_805F13A8);
                     if (player->flags & MOTION_PLAYER_FLAG_80000) {
                         offset.x = -player->unknownE0.value.x;
-                        offset.y = (control->flags & 0x1) ? -player->unknownE0.value.y : 0.0f;
+                        if (control->flags & 0x1) {
+                            offset.y = -player->unknownE0.value.y;
+                        } else {
+                            offset.y = 0.0f;
+                        }
                         offset.z = -player->unknownE0.value.z;
                         fn_8040B6F8(TopMatrix());
                         fn_8040B59C(TopMatrix(), player->unknownB0.value);
@@ -1013,9 +1020,11 @@ void fn_80418044(_stMtnPlayWork *control) {
                         fn_804114D0(&player->unknownB0.value, 0);
                     } else {
                         offset.x = player->unknownD0.value.x - player->unknownE0.value.x;
-                        offset.y = (control->flags & 0x1)
-                                       ? player->unknownD0.value.y - player->unknownE0.value.y
-                                       : 0.0f;
+                        if (control->flags & 0x1) {
+                            offset.y = player->unknownD0.value.y - player->unknownE0.value.y;
+                        } else {
+                            offset.y = 0.0f;
+                        }
                         offset.z = player->unknownD0.value.z - player->unknownE0.value.z;
                         fn_8040C148(fn_80411700(lbl_805F13A8), &player->unknown00);
                         fn_8040B59C(TopMatrix(), offset);
@@ -2361,6 +2370,9 @@ void fn_8041AFCC(MotionNode *node, int playerIndex) {
 }
 
 int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionId) {
+    PackEntryInfo *info;
+    PackNode *root;
+    unsigned int id;
     MotionRange *range = &control->players[playerIndex].range;
     float scale = -1.0f;
 
@@ -2373,16 +2385,17 @@ int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionI
     control->players[playerIndex].firstFrame = range->startFrame;
     control->players[playerIndex].lastFrame = range->endFrame;
     fn_8041575C(range);
-    unsigned int id = fn_804123DC(motionId);
-    PackEntryInfo *info = fn_804106FC(id);
+    id = fn_804123DC(motionId);
+    info = fn_804106FC(id);
     if (info == 0) {
         return 0;
     }
+    root = (PackNode *)(info + 1);
     if (id != control->info->id && fn_8000A980(info->value08) > MOTION_LIMIT_EPSILON &&
         fn_8000A980(control->info->value08) > MOTION_LIMIT_EPSILON) {
         scale = control->info->value08 / info->value08;
     }
-    fn_8041B2BC(control, (PackNode *)(info + 1), playerIndex, motionId, scale);
+    fn_8041B2BC(control, root, playerIndex, motionId, scale);
     return 1;
 }
 
