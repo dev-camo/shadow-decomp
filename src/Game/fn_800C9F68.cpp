@@ -363,8 +363,7 @@ bool fn_800CADBC(UnkObject_800CB08C *object, const char *path) {
         int first = object->m_recordCount;
         int parameterWord = object->m_parameterSize;
         if (file->recordCount != 0) {
-            memcpy(&object->m_records[first],
-                   reinterpret_cast<UnkOwnerRecord_800C9D24 *>(file + 1),
+            memcpy(&object->m_records[first], reinterpret_cast<UnkOwnerRecord_800C9D24 *>(file + 1),
                    file->recordCount * sizeof(UnkOwnerRecord_800C9D24));
             object->m_recordCount += file->recordCount;
             static const char *s_recordFormat = "ffffffiisccii";
