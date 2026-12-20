@@ -726,8 +726,11 @@ void ShadowMotion::fn_800B36F8() {
         }
         field_0x448 = 2.0f * (1.0f + dot);
     }
-    int motion0 = first + (field_0x3E0 - 1);
-    int motion1 = second + (field_0x3E0 - 1);
+    int motion0;
+    int motion1;
+    int base = field_0x3E0 - 1;
+    motion0 = first + base;
+    motion1 = second + base;
     field_0x43C = field_0x438;
     if (field_0x420[0] != motion0 || field_0x420[1] != motion1) {
         field_0x420[0] = motion0;
@@ -1225,9 +1228,7 @@ extern "C" void fn_800B2784(UnkIKCallback_800B12C0 *callback, IKEventArgs &args)
 
 /* The node callback of the hand-side IK chains (behaviour inferred): blends the node towards the
  * solution of IK target index when the target is set, otherwise turns the node towards the owner's
- * target. Not matching: the original calls the owner pointer's operator-> out of line for the two
- * fn_8040BAC4 calls on the owner's field_0x198 (8 bytes longer), and its matrices take other stack
- * slots. */
+ * target. */
 static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[index];
@@ -1246,7 +1247,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         }
         if (index == 1) {
             Fn8040Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
-            fn_8040BAC4(&frame, motion->m_owner->field_0x198);
+            frame *= motion->m_owner->field_0x198;
             fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
             fn_8040B884(&frame, motion->m_owner->m_rotation.x);
             fn_8040B848(&frame, motion->m_owner->m_rotation.y);
@@ -1255,7 +1256,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
                         &frame, 1.4f, 0.5f, 1.35103f);
         } else {
             Fn8040Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
-            fn_8040BAC4(&frame, motion->m_owner->field_0x198);
+            frame *= motion->m_owner->field_0x198;
             fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
             fn_8040B884(&frame, motion->m_owner->m_rotation.x);
             fn_8040B848(&frame, motion->m_owner->m_rotation.y);
@@ -1284,8 +1285,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-            const Fn8040Matrix34 &turn = fn_80049778(fn_8040CEE8(axis), angle);
-            matrix = fn_8001E044(turn, matrix);
+            matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);
@@ -1319,8 +1319,7 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
             if (dot < 0.99995f) {
                 float angle = record.field_0xD0 * fn_80015D68(dot);
                 Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-                const Fn8040Matrix34 &turn = fn_80049778(fn_8040CEE8(axis), angle);
-                matrix = fn_8001E044(turn, matrix);
+                matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
             }
         }
         fn_8040FA20(&matrix, position);
@@ -1354,8 +1353,7 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-            const Fn8040Matrix34 &turn = fn_80049778(fn_8040CEE8(axis), angle);
-            matrix = fn_8001E044(turn, matrix);
+            matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);
@@ -1395,18 +1393,18 @@ static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, floa
     if (weight >= 1.0f) {
         return *to;
     }
+    Fn8040Vector4 rotationFrom;
     Fn8040Vector4 rotationTo;
-    rotationTo = fn_8040C55C(to);
-    Fn8040Vector3 up;
-    up = *from * Fn8040Vector3(0.0f, 1.0f, 0.0f);
     Fn8040Vector3 back;
+    Fn8040Vector3 up;
+    rotationTo = fn_8040C55C(to);
+    up = *from * Fn8040Vector3(0.0f, 1.0f, 0.0f);
     back = *from * Fn8040Vector3(0.0f, 0.0f, -1.0f);
     UnkRotation3 rotation = fn_8040F364(fn_8040CEE8(back), fn_8040CEE8(up));
     Fn8040Matrix34 matrix(lbl_805E0720);
     fn_8040B848(&matrix, rotation.y);
     fn_8040B884(&matrix, rotation.x);
     fn_8040B80C(&matrix, rotation.z);
-    Fn8040Vector4 rotationFrom;
     rotationFrom = fn_8040C55C(&matrix);
     return fn_8040B228(fn_8040C3EC(&rotationFrom, &rotationTo, weight));
 }
@@ -1552,8 +1550,7 @@ UnkRotation_800B1618::UnkRotation_800B1618() {
 
 /* Turns the node's rotation towards the owner's target, within limits, while bit 1 of the motion's
  * flags is set and the target object reports one (slot 2), and back towards the rest pose
- * otherwise, at most by a rate per second (behaviour inferred). Not matching: the original places
- * its locals in other stack slots. */
+ * otherwise, at most by a rate per second (behaviour inferred). */
 void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Fn8040Vector2 angles(0.0f, 0.0f);
@@ -1562,11 +1559,11 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     Fn8040Vector4 target;
     float rate;
     if (motion->field_0x60.Test(1) && motion->m_owner->field_0x24C->UnkSlot2()) {
+        Fn8040Vector3 local;
+        Fn8040Vector3 direction;
         Fn8040Vector3 position;
         position = motion->m_owner->field_0x24C->UnkSlot5();
-        Fn8040Vector3 local;
         local = fn_8040BEF8(&matrix) * position;
-        Fn8040Vector3 direction;
         direction = fn_8040CEE8(local);
         angles = fn_8040F760(direction);
         angles.x = fn_80070460(angles.x, -40.0f * (lbl_805FAD38 / 180.0f),
