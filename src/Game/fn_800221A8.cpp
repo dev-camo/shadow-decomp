@@ -418,12 +418,12 @@ extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *neares
             return point->x * point->x + point->y * point->y + point->z * point->z;
         }
         if (along >= lengthSq) {
-            if (nearest != 0) {
-                *nearest = *end;
-            }
             float dx = point->x - end->x;
             float dy = point->y - end->y;
             float dz = point->z - end->z;
+            if (nearest != 0) {
+                *nearest = *end;
+            }
             return dx * dx + dy * dy + dz * dz;
         }
         float t = along / lengthSq;
