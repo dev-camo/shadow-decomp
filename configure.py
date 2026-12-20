@@ -3933,6 +3933,7 @@ config.libs = [
             # retained .rodata and .sdata2 end before the original's trailing alignment padding
             # (6 bytes and 1 byte).
             Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BF214.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_cpp),

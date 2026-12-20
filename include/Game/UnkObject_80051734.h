@@ -45,6 +45,16 @@ class UnkObject_80051734 {
         return false;
     }
 
+    /* Selects the state copied to state 4 (field_0x11C[0]; name inferred). Only the USA release
+     * (GUPE8P) stores it: Japan (GUPJ8P) and PAL (GUPP8P) still evaluate the object and the
+     * argument at each call (AdvRealStoryLibrary.cpp, USA 0x802BC048) but store nothing, so the
+     * body is empty there. */
+    void SetCopiedState(unsigned int index) {
+#if defined(VERSION_GUPE8P)
+        field_0x11C[0] = index;
+#endif
+    }
+
     /* For each of the two pads, the number of frames each button of s_heldMasks has been held
      * (0 when it is not held). */
     /* 0x000 */ short field_0x0[2][8];
