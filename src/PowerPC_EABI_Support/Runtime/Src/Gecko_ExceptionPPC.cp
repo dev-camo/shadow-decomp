@@ -139,7 +139,8 @@ CHECK_SIZEOF(ProcessInfo, 0xC);
 typedef struct FragmentSearchInfo {
     /* 0x00 */ ExceptionIndex *index_begin;
     /* 0x04 */ ExceptionIndex *index_end;
-    /* 0x08 */ char *address_base;
+    /* 0x08 */ char *address_base; /* Set to 0 for single-segment DOLs; MWCC treats null-base
+                                    * pointer arithmetic as plain address arithmetic from 0. */
     /* 0x0C */ unsigned int field_0xC;
     /* 0x10 */ unsigned char *relative_base;
     /* 0x14 */ unsigned int field_0x14;
@@ -367,10 +368,9 @@ void __unregister_fragment(int fragment_id) {
  * checks include their start and end values. Keep the numeric bits unnamed until their format is
  * established.
  */
-/* Inferred helper (name from MSL's Gecko_ExceptionPPC.cp): searches the registered fragment table
- * for the module covering pc. Factoring it out as a static inline reproduces
- * ExPPC_FindExceptionRecord at 100% (129 instructions); writing the loop inline with a found flag
- * emits 128 instructions and shifts register allocation across the lookup. */
+/* Searches the registered fragment table for the module covering pc (separate static function in
+ * the Metrowerks runtime source, inlined into ExPPC_FindExceptionRecord; kept inline because plain
+ * static emits an out-of-line copy under this unit's flags). */
 static inline int ExPPC_FindExceptionFragment(char *pc, FragmentSearchInfo *search_info) {
     ProcessInfo *registration = fragmentinfo;
     struct __eti_init_info *module;
@@ -419,6 +419,7 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
     }
 
     info->code_section = search_info->address_base;
+    /* address_base is 0 here; MWCC compiles this as plain address arithmetic from base 0. */
     pc_offset = pc - search_info->address_base;
     info->data_section = (char *)search_info->relative_base;
     info->TOC = search_info->toc;
@@ -437,6 +438,7 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
         } else if (pc_offset > index->start + (index->size_and_flags & 0x7FFFFFFF)) {
             low = middle + 1;
         } else {
+            /* address_base is 0 here; MWCC compiles this as plain address arithmetic from base 0. */
             info->current_function = search_info->address_base + index->start;
             info->exception_record =
                 ((index->size_and_flags >> 31) != 0)
@@ -566,10 +568,9 @@ struct SavedFPR {
  * saved (the counts are in its exception record header) into context, moves context to the
  * caller's stack frame and returns the frame's return address. Functions that use paired singles
  * save each FPR as 16 bytes, others as 8.
- * Residual (92.74%, 145 vs 146 instructions): MWCC colours the synthetic context->FPR/GPR
- * destination pointers ahead of the source pointers in all three loops, swapping source and
- * destination registers across all three loops and omitting one register copy in the
- * paired-singles setup. */
+ * Residual (92.74%, 145 vs 146 instructions): MWCC colours the destination pointers (into
+ * context's FPR and GPR save areas) before the source pointers, which swaps their registers in all
+ * three loops and drops one register copy in the paired-singles setup. */
 static char *ExPPC_PopStackFrame(ThrowContext *context, ExceptionInfo *info) {
     char *SP = *(char **)context->SP;
     unsigned short flags = *info->exception_record;
@@ -888,10 +889,10 @@ static inline exaction_type ExPPC_CurrentAction(const ActionIterator *iter) {
     return *iter->info.action_pointer & 0x7F;
 }
 
-/* Inferred helper (name from MSL's Gecko_ExceptionPPC.cp): unwinds to the frame whose exception
- * specification was violated and jumps to its __unexpected handler. Factoring it out as a static
- * inline matches ExPPC_ThrowHandler at 100%; inlining the body directly in case
- * EXACTION_SPECIFICATION shifts register allocation (97.69%). */
+/* Unwinds to the frame whose exception specification was violated and jumps to its __unexpected
+ * handler (separate static function in the Metrowerks runtime source, inlined into
+ * ExPPC_ThrowHandler; kept inline because plain static emits an out-of-line copy under this unit's
+ * flags). */
 static inline void ExPPC_HandleUnexpected(ThrowContext *context, ExceptionInfo *info,
                                           ex_specification *unexp) {
     CatchInfo *catchinfo;
