@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"
+#include "Game/UnkMotionCallback_802414D4.h"
 #include <dolphin/types.h>
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -151,7 +152,10 @@ class EggMecaCtrlUnit_DispEye : public EggMecaCtrlUnit {
     void fn_802A4D44(_stMtnCallbackParam &param);
 
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x14 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* In USA (GUPE8P), the constructor (0x802A52F8, 0x802A5394) and destructor (0x802A4F38) call
+     * UnkMotionCallback_802414D4's constructor (0x80241858), assignment (0x802416D0) and
+     * destructor (0x802414D4) directly on this member. */
+    /* 0x14 */ UnkMotionCallback_802414D4 m_callback;
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_DispEye, 0x30);
 
@@ -306,7 +310,10 @@ class EggMecaCtrlUnit_RollUpper : public EggMecaCtrlUnit {
     /* 0x10 */ float m_angle;
     /* 0x14 */ float m_angularVelocity;
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x20 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* In USA (GUPE8P), the constructor (0x802A103C, 0x802A10E4) and destructor (0x802A0C7C) call
+     * UnkMotionCallback_802414D4's constructor (0x80241858), assignment (0x802416D0) and
+     * destructor (0x802414D4) directly on this member. */
+    /* 0x20 */ UnkMotionCallback_802414D4 m_callback;
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_RollUpper, 0x3C);
 
