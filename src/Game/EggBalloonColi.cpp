@@ -70,11 +70,12 @@ extern "C" void fn_80273A08(void) {}
 extern "C" void fn_80273A04(void) {}
 
 /* The callback of the gadget's CommandCollision (name of the function unknown), as in
- * BKTankColi.cpp: when the collision has a hit that fn_8015AC84 accepts, or one of a character
- * info whose word at 0x5C is 4 and whose word at 0x50 is 0x3D (fn_8015B544), it sends the first
- * character info in the shared table whose word at 0x50 is 0x3F (the
- * EggBalloonController::Controller's) a command chosen by the parameter "type", and then sets
- * bit 0 of the CommandCollision's flags. */
+ * BKTankColi.cpp. It acts on a hit that fn_8015AC84 accepts, or one of a character info whose
+ * word at 0x5C is 4 and whose word at 0x50 is 0x3D (fn_8015B544). Every such hit sets bit 0 of
+ * the CommandCollision's flags. When the shared table also has a character info whose word at
+ * 0x50 is 0x3F (the EggBalloonController::Controller's) and its weak pointer is still live, that
+ * character info is sent a command chosen by the parameter "type" (0 to 8; other types send
+ * nothing). */
 static void fn_80273628(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
