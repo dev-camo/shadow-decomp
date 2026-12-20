@@ -2081,29 +2081,7 @@ config.libs = [
             Object(Matching, "Game/BAGunShip.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BAMine.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BAShield.cpp", cflags=cflags_game_cpp),
-            # 81 of the 83 functions of the original split object are identical in every word and
-            # relocation (local names resolved; USA, Japan and PAL alike; addresses below are
-            # USA's), and every function starts at the original's offset. Counts: positional =
-            # word i against word i; aligned = instructions matched up, as paired-differing,
-            # original-only and source-only words.
-            # - Balloon::OnCommand (0x800E6AF0), 35 words each: the original copies the command
-            #   pointer to r31 inside case 0x14, after the m_type test (0x800E6B18); the compiled
-            #   code copies it in the prologue. Positional: 7 words differ. Aligned: 1
-            #   original-only and 1 source-only word (the moved copy) and 1 paired-differing word:
-            #   the beq into the case keeps its word, but it and the lwz it reaches sit one word
-            #   later here, and the b past the case keeps its target, but its displacement is one
-            #   word shorter here; which of the two pairs as differing depends on whether branch
-            #   targets or raw words are compared.
-            # - Balloon::UpdateBody (0x800E6FC8), 226 words each: in STATE_START the vector built
-            #   from X, Y and Z is at sp+0xA4 in the original and at sp+0x50 here, and the other
-            #   cases' vectors sit 12 bytes higher here. Positional: 30 words differ, all stack
-            #   offsets of addi and stfs instructions; aligned: the same 30 pairs.
-            # After excluding the 109 extra definitions (84 weak, 25 local, including four weak
-            # vtables at zero-filled gaps in the original .data), the bytes of
-            # .rodata, .data, .sdata, .sbss and .sdata2 match the original by contents. The
-            # original's .sdata2 is allocatable (A, 0x2) and this object's writable and
-            # allocatable (WA, 0x3).
-            Object(NonMatching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Walker.cpp", cflags=cflags_game_cpp),
