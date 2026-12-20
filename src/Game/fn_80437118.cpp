@@ -46,9 +46,9 @@ void UnkEffectManagerRW3Data4C::fn_804376EC() {
                 unsigned int parentWidth = parent->width;
                 unsigned int parentHeight = parent->height;
                 float u[2] = {0.0f, 0.0f};
-                float v[2] = {0.0f, 0.0f};
                 u[0] = (0.5f + static_cast<float>(xOffset)) / parentWidth;
                 u[1] = (0.5f + static_cast<float>(xOffset + rect.w)) / parentWidth;
+                float v[2] = {0.0f, 0.0f};
                 v[0] = (0.5f + static_cast<float>(yOffset)) / parentHeight;
                 v[1] = (0.5f + static_cast<float>(yOffset + rect.h)) / parentHeight;
 

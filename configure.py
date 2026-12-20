@@ -3558,13 +3558,8 @@ config.libs = [
             Object(NonMatching, "Game/fn_804342CC.cpp", cflags=cflags_effect_rw3),
             # Matching workaround: these two units address literals independently in the
             # original. Keep unpooled addressing until their original build options are known.
-            # fn_804372A8 retains six register-word differences; fn_80437118 (400 bytes)
-            # and the manager wrapper (44 bytes) have identical instruction words.
-            # fn_804376EC is 1312 versus 1320 bytes, with 205 common-position word
-            # differences and two unpaired original words. Scheduling and address selection
-            # differ: the original uses two additional addi instructions for the 0.5f and
-            # unsigned-conversion-bias addresses, which this build folds into loads.
-            # The cause of the address-selection difference remains unresolved.
+            # Three of four functions match (fn_80437118, fn_804376EC, and the manager wrapper);
+            # fn_804372A8 retains six register-word differences (r7/r8 swap in the colour loop).
             Object(NonMatching, "Game/fn_80437118.cpp", cflags=cflags_effect),
             # Nine function bodies match. fn_80437C40 is 2584 bytes on both sides,
             # with 57 differing instruction words within +0x19C..+0x304 from literal
