@@ -283,7 +283,7 @@ bool StageManager::fn_80178020() {
     Task *effectParent = fn_801EB304(fn_8001C4F8(), 16);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
-    if (lbl_8057D6A0.field_0x38 == 4 || lbl_8057D6A0.field_0x38 == 5) {
+    if (lbl_8057D6A0.field_0x38.rom == 4 || lbl_8057D6A0.field_0x38.rom == 5) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
     fn_802064E4();
@@ -341,7 +341,7 @@ bool StageManager::fn_80178020() {
     field_0x18 = boost::shared_ptr<TFogSet>(new TFogSet(fn_80046178()->m_levels[2], 0));
     // The same load start as fn_80177FC8, written out here: the original repeats the body.
     if (fn_801774B4(true)) {
-        lbl_8057D6A0.field_0x30 = 1.0f;
+        lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
         lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
         lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
         fn_80336FE4(&lbl_8057D6A0.field_0x88);
@@ -355,7 +355,7 @@ bool StageManager::fn_80178020() {
  * whether loading started. */
 bool StageManager::fn_80177FC8() {
     if (fn_801774B4(true)) {
-        lbl_8057D6A0.field_0x30 = 1.0f;
+        lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
         lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
         lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
         fn_80336FE4(&lbl_8057D6A0.field_0x88);
