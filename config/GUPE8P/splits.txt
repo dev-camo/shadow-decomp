@@ -4995,6 +4995,10 @@ Game/UnkObject_802BF214.cpp:
 	.sbss       start:0x805F0550 end:0x805F0558
 	.sdata2     start:0x805F8B88 end:0x805F8BB0
 
+Game/fn_802BF244.cpp:
+	.text       start:0x802BF244 end:0x802BF494
+	.rodata     start:0x804FF688 end:0x804FF7A0
+
 Game/AdvRealBattleMode.cpp:
 	.text       start:0x802C0D94 end:0x802C41BC
 	.rodata     start:0x804FF7E0 end:0x804FFB28
