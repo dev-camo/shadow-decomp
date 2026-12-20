@@ -1597,7 +1597,8 @@ config.libs = [
             # inline where the original calls the 8-byte accessor fn_800E590C. That accessor is not
             # emitted, so the source object cannot be linked; normal builds link the original.
             Object(NonMatching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
-            # The constructor retains inlining differences; UpdateBody lacks one switch branch.
+            # The constructor retains inlining differences (calls fn_800E590C inline instead of
+            # out of line).
             Object(NonMatching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakObj.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Cage.cpp", cflags=cflags_game_cpp),

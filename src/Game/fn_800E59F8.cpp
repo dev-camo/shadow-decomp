@@ -103,6 +103,9 @@ void ArtWork::Ornament::UpdateBody(float dt) {
             }
         }
         break;
+    case 2:
+        /* Nothing in this file stores 2, but the original switch emits a case for it. */
+        break;
     }
     fn_800E5B18();
 }
