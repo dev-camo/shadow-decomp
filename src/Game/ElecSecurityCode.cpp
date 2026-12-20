@@ -199,6 +199,9 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
             return false;
         }
         break;
+    case 3:
+        /* Nothing in this file stores 3, but the original tests for it. */
+        break;
     }
 
     UpdateModelMatrix();
