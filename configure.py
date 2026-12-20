@@ -2770,10 +2770,12 @@ config.libs = [
             # 13 in .data and 26 in .sdata (pointers to those strings).
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
-            # GunBeetle: all 69 functions match, including the weak EnemyDispFunc::fn_8019448C
-            # (0x8019448C, `li r3, 0; blr`), whose only kept copy is this file's. The .sdata2
-            # differences are constants of weak inline copies (FlyerCommonBase::fn_80183EB4 and the
-            # UnkFlyerSetData_801907A8 constructor) that the linker drops with those copies.
+            # GunBeetle: all 69 function bodies match one by one, including the weak
+            # EnemyDispFunc::fn_8019448C (`li r3, 0; blr`), whose only kept copy is this file's.
+            # Linked from source, the functions come in another order: in USA (GUPE8P) GunBeetle's
+            # destructor lands at 0x80193A0C, where the original has GunBeetleBase::fn_80183AC4,
+            # and the fn_8019448C copy at 0x80194284 instead of 0x8019448C, so .text differs;
+            # some .data and .sdata2 bytes differ as well.
             Object(NonMatching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
