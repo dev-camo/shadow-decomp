@@ -165,7 +165,7 @@ void GoalAction::fn_8017458C() {
             msgMgr->field_0x2C = 0;
             fn_8017430C(fn_801723E0(), eventId);
             fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
-            lbl_8057D6A0.field_0x148.field_0x0 = 0;
+            lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
             fn_800C0358();
         }
         break;

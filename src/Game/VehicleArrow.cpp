@@ -156,7 +156,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
 }
 
 void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0 && m_visible && m_project != 0) {
+    if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
         if (scene.Get() != 0) {

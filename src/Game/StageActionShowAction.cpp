@@ -39,7 +39,7 @@ ShowAction::ShowAction() : m_state(0) {
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Start", 0));
         m_project->fn_8036D598(0);
     }
-    lbl_8057D6A0.field_0x148.field_0x0 = 0;
+    lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
     fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
 }
 
@@ -49,7 +49,7 @@ ShowAction::~ShowAction() {
     if (m_project != 0) {
         delete m_project;
     }
-    lbl_8057D6A0.field_0x148.field_0x0 = 1;
+    lbl_8057D6A0.field_0x148.field_0x0[0] = 1;
     fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), "sng_stg0800.adx");
 }
 

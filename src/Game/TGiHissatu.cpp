@@ -100,7 +100,7 @@ void TGiHissatu::LoadProjects() {
 }
 
 void TGiHissatu::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0) {
+    if (lbl_8057D6A0.field_0x148.field_0x0[0]) {
         for (int i = 0; i < 2; i++) {
             m_displays[i].csd.fn_8003FDF4();
         }

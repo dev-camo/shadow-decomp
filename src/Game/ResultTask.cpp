@@ -510,7 +510,7 @@ static UnkFileRequest_80045044 s_request;
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
  *   and ShowRank then use both scenes.
  * - Update does nothing in state 0. It draws the project only while
- *   lbl_8057D6A0.field_0x148.field_0x1 is set, and uses the number display created by Init
+ *   lbl_8057D6A0.field_0x148.field_0x0[1] is set, and uses the number display created by Init
  *   without a check.
  * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a
  *   line of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690
@@ -543,7 +543,7 @@ void ResultTask::Update(float dt) {
     int mainPlaying = m_main.fn_8003D914(false);
     int rankPlaying = m_rank.fn_8003D914(false);
     bool playing = (mainPlaying + rankPlaying) != 0;
-    if (lbl_8057D6A0.field_0x148.field_0x1) {
+    if (lbl_8057D6A0.field_0x148.field_0x0[1]) {
         m_project.Draw();
     }
 

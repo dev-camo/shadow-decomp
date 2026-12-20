@@ -57,7 +57,7 @@ void fn_800CBBD0(UnkRecord_80203A10 *record) {
 }
 
 void fn_800CBBA8(UnkDisplayFlags_800CBBA8 *flags) {
-    fn_800CBBFC(reinterpret_cast<u8 *>(flags), 0, sizeof(*flags));
+    fn_800CBBFC(flags->field_0x0, 0, sizeof(flags->field_0x0));
 }
 
 void fn_800CBB10(UnkGlobal_8057D6A0 *global) {

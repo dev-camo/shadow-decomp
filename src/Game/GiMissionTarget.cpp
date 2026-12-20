@@ -137,8 +137,8 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
 #pragma auto_inline reset
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0 && m_visible && m_mission == fn_8006D6A8()->field_0x20 &&
-        m_model != 0 && m_frame != 0) {
+    if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible &&
+        m_mission == fn_8006D6A8()->field_0x20 && m_model != 0 && m_frame != 0) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->pos.x = m_position.x;
         matrix->pos.y = m_position.y;

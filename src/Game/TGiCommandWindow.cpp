@@ -192,7 +192,7 @@ void TGiCommandWindowImpl::Update(float dt) {
 }
 
 void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0) {
+    if (lbl_8057D6A0.field_0x148.field_0x0[0]) {
         for (int i = 0; i < 2; i++) {
             if (m_projects[i] != 0) {
                 m_projects[i]->Draw();
