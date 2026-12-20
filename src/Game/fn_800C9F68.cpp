@@ -262,7 +262,7 @@ void SetManagerTask::Update(float dt) {
 
 extern "C" {
 
-void fn_800CB368(UnkSetFile_800CB368 *header) {
+void fn_800CB368(UnkSetFileHeader_800CB368 *header) {
     static const char *s_format = "ccccii";
     fn_80043C58(header, s_format, 1);
 }
@@ -351,7 +351,8 @@ UnkObject_800CB08C::~UnkObject_800CB08C() {
 extern "C" {
 
 bool fn_800CADBC(UnkObject_800CB08C *object, const char *path) {
-    UnkSetFile_800CB368 *file = static_cast<UnkSetFile_800CB368 *>(fn_800371D8()->Load(path, 0));
+    UnkSetFileHeader_800CB368 *file =
+        static_cast<UnkSetFileHeader_800CB368 *>(fn_800371D8()->Load(path, 0));
     if (file != 0) {
         fn_800CB368(file);
         if (strncmp(file->magic, s_setFileMagic, 4) != 0) {
@@ -362,7 +363,8 @@ bool fn_800CADBC(UnkObject_800CB08C *object, const char *path) {
         int first = object->m_recordCount;
         int parameterWord = object->m_parameterSize;
         if (file->recordCount != 0) {
-            memcpy(&object->m_records[first], file->records,
+            memcpy(&object->m_records[first],
+                   reinterpret_cast<UnkOwnerRecord_800C9D24 *>(file + 1),
                    file->recordCount * sizeof(UnkOwnerRecord_800C9D24));
             object->m_recordCount += file->recordCount;
             static const char *s_recordFormat = "ffffffiisccii";
@@ -375,7 +377,8 @@ bool fn_800CADBC(UnkObject_800CB08C *object, const char *path) {
         if (file->parameterSize != 0) {
             parameterWord /= 4;
             /* The parameter words follow the last record. */
-            UnkOwnerRecord_800C9D24 *records = file->records;
+            UnkOwnerRecord_800C9D24 *records =
+                reinterpret_cast<UnkOwnerRecord_800C9D24 *>(file + 1);
             memcpy(&object->m_parameters[parameterWord], records + file->recordCount,
                    file->parameterSize);
             fn_80043D0C(&object->m_parameters[parameterWord], file->parameterSize);

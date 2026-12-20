@@ -17,8 +17,9 @@ extern "C" {
  * constructor and destructor, for example); stopping the jingle is inferred from that pairing. */
 void fn_801D3838(int index);
 /* Valid indices are 0 through 5; other values do nothing. Plays the jingle of that index: its "_j"
- * file name when lbl_8057D6A0.field_0x38.area is 0, otherwise its "_e" one, through fn_801D524C (as the
- * controller starts the stage's song) for 3 and 4 and through fn_801D5138 for the others. */
+ * file name when lbl_8057D6A0.field_0x38.area is 0, otherwise its "_e" one, through fn_801D524C
+ * (as the controller starts the stage's song) for 3 and 4 and through fn_801D5138 for the
+ * others. */
 void fn_801D3888(int index);
 /* Sets flag 1 of the controller's flags, which keeps its Update from starting the stage's song
  * until the next construction or destruction of the controller clears the flags. */

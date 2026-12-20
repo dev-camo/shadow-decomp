@@ -26,8 +26,8 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
 /* The time display, drawn through a draw layer in its draw callback. The callback returns at once
- * while lbl_8057D6A0.field_0x148.field_0x0 is clear, and in one-player play also when entry 0 of the
- * fn_80079808() manager is null. Otherwise:
+ * while lbl_8057D6A0.field_0x148.field_0x0 is clear, and in one-player play also when entry 0 of
+ * the fn_80079808() manager is null. Otherwise:
  * - while lbl_8057D6A0.field_0x88.field_0x14 is positive, it processes the time in
  *   field_0x88.field_0x18: fn_8020114C colours m_numbers[4], updates the step state and pulse, and
  *   at a step asks for sound 0xE016 when field_0x14A is set. The time itself is drawn only while
@@ -55,8 +55,8 @@ using Chao::CSD::RCPtr;
  *   exists only if the flag was set when the object was constructed, and the two-player branch
  *   uses it without a null check. In one-player play it requires a live fn_80079808() manager and
  *   checks entry 0.
- * - The draw callback returns at once while lbl_8057D6A0.field_0x148.field_0x0 is clear, so a step is
- *   measured against the time of the last call that reached fn_8020114C, starting from the zero
+ * - The draw callback returns at once while lbl_8057D6A0.field_0x148.field_0x0 is clear, so a step
+ *   is measured against the time of the last call that reached fn_8020114C, starting from the zero
  *   time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
  * - The sound request uses UnkSoundManagerSingleton_80053164::Instance(), which constructs its
