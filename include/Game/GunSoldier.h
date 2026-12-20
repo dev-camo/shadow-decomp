@@ -14,16 +14,15 @@
 namespace GunSoldier {
 
 /* Original RTTI name. Its RTTI base list (0x8052FFD0, USA) follows SoldierCommonBase and puts the
- * EnemyReferer virtual base at 0x360. Only the members that the GunSoldierAI file uses are
- * declared. */
+ * EnemyReferer virtual base at 0x360. */
 class GunSoldierBase : public SoldierCommonBase {
   public:
+    GunSoldierBase();
     /* Out of line (0x80198638, USA; this class's vtable lists it at 0x08). Before
      * SoldierCommonBase's destructor it passes the EnemyShield that the weak pointer at 0x348
      * observes to fn_801A7478 when the pointer has not expired and resets it, deletes the object at
      * 0x350 through the vtable pointer at its offset 0x64 when there is one and clears the pointer,
      * and destroys the member at 0x35C and the weak pointer at 0x348. */
-    GunSoldierBase();
     virtual ~GunSoldierBase();
     // Overrides, in the order of the class's vtable (USA 0x80539BEC + 0x250 + 0x34..0x98); the
     // component each one replaces follows from its adjustor thunk (0x801988E4-0x801989BC).
@@ -57,10 +56,10 @@ class GunSoldierBase : public SoldierCommonBase {
      * implements them with its owner (0x80197228 and 0x801971FC, USA). */
     virtual void fn_80197228() = 0;
     virtual void fn_801971FC() = 0;
-    /* Both pass a constant to fn_801A9578 with the object at 0x118: fn_80197280 the word at USA
-     * 0x805F56D0, fn_801972A8 0x200201 (behaviour from their bodies). */
     /* Creates the shield and returns a weak pointer to it (name from the address). */
     boost::weak_ptr<EnemyShield> fn_801972D4();
+    /* Both pass a constant to fn_801A9578 with the object at 0x118: fn_80197280 the word at USA
+     * 0x805F56D0, fn_801972A8 0x200201 (behaviour from their bodies). */
     void fn_80197280();
     void fn_801972A8();
 

@@ -1,9 +1,9 @@
-/* GunSoldier::GunSoldierBase, the GUN_SOLDIER enemy, and its task GunSoldier::GunSoldier (class names
- * from RTTI); original filename unknown. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). TNumEdit.h comes first: the unit's .rodata starts with its type names, followed by
- * CharaColliBaseCharInfo.h's (USA 0x804CA768). Matching workaround: as in GunRobot.cpp and
- * EggPawn.cpp, nothing else here uses the two headers; their stand-in inline functions emit that
- * data. Revisit with EggPawn's. */
+/* GunSoldier::GunSoldierBase, the GUN_SOLDIER enemy, and its task GunSoldier::GunSoldier (class
+ * names from RTTI); original filename unknown. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). TNumEdit.h comes first: the unit's .rodata starts
+ * with its type names, followed by CharaColliBaseCharInfo.h's (USA 0x804CA768). Matching
+ * workaround: as in GunRobot.cpp and EggPawn.cpp, nothing else here uses the two headers; their
+ * stand-in inline functions emit that data. Revisit with EggPawn's. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GunSoldier.h"
@@ -36,13 +36,18 @@ namespace GunSoldier {
  * at 0x90; nothing in the DOL writes it. */
 static bool lbl_805E7E30 = true;
 
-/* The square of a value (helper name inferred). The original computes the range below in the
- * unit's static initializer, which a constant expression would not need. */
+/* The square of a value (helper name inferred). Matching workaround: the original computes the
+ * range below in the unit's static initializer (USA 0x80198898 stores 90000.0f into the .sbss
+ * word), which shows the value is not a constant expression but not which helper or call the
+ * source used. Written as 300.0f * 300.0f, the value becomes initialized .sdata with no static
+ * initializer; through this inline function it stays in .sbss and is set at start-up, as in the
+ * original. Revisit if the original helper is found. */
 inline float Square(float value) {
     return value * value;
 }
 
-/* The squared distance within which a waiting soldier reacts to its position record. */
+/* The squared distance within which a waiting soldier reacts: it is compared with fn_8019B200,
+ * the squared distance from the enemy to its control component's position. */
 static float s_reactRangeSquared = Square(300.0f);
 
 static const char *s_weaponLabels[7] = {
@@ -281,7 +286,8 @@ static const int s_weaponKinds[7] = {0, 30, 1, 2, 3, 12, 18};
 /* The model part of the shield. */
 static const Unk801A35ACEntry s_shieldParts[1] = {{2, -1}};
 
-/* Reads the placement parameters, limits each to its table range, sets up the records, then
+/* Reads the placement parameters, limits those from HaveShield on to their table ranges (the
+ * first seven table entries are not limited), sets up the records, then
  * restores the state saved with the owner: 0 leaves a defeated soldier waiting, 1 keeps it
  * defeated and 2 marks it thanked; without saved state it creates one (defeated soldiers save 1).
  * A defeated soldier loses its shield and weapon; appear type 4 adds the offset to the position. */
@@ -546,8 +552,8 @@ bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 
 /* The remaining EnemyParaFunc overrides (behaviour from their bodies; names are the slots'
  * placeholders). field_0x278 is the weapon type (0 none, 1-6 index s_weaponKinds; see
- * SoldierCommonBase::fn_801989D4),
- * field_0x270 the appear-with-offset flag and field_0x344 the attack choice the AI records. */
+ * SoldierCommonBase::fn_801989D4), field_0x270 the HaveShield flag (placement with an offset is
+ * AppearType 4, field_0x274 == 4) and field_0x344 the attack choice the AI records. */
 float GunSoldierBase::fn_8019B4E8() const {
     return EnemyParamCommon::fn_8019B4E8();
 }
@@ -706,8 +712,11 @@ int GunSoldierBase::fn_8018D694() {
     return result;
 }
 
-/* Hit handling, as in EggPawn's (shield blocks, a hit from behind within a quarter turn knocks
- * it off), skipped while defeated; then records whether the enemy faces away (field_0x357). */
+/* Hit handling while the shield is held, skipped while defeated: an attack with flag 0x40 from
+ * within a quarter turn of the enemy's facing is blocked (result 5) before the shield takes any
+ * damage; other attacks without flag 0x4 damage the shield, which detaches when its hit points
+ * reach zero (fn_801A74E8 then reports it detached). Then records whether the enemy faces away
+ * (field_0x357). */
 void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x274 == 5) {
         return;
