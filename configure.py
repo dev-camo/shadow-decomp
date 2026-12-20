@@ -1526,9 +1526,7 @@ config.libs = [
             Object(Matching, "rw/fn_804842C8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80485BCC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80486888.c", cflags=cflags_game),
-            # 21 of 22 functions match. The path search in fn_804886CC differs in 26 words
-            # from register allocation and the order of the additions for the scratch size.
-            Object(NonMatching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
+            Object(Matching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80489B2C.c", cflags=cflags_game_guarded),
             # Three of four image resampling functions match in every region. fn_8048A790
             # differs in 40 words (r20-r31 allocation only). Both copies inlined into
