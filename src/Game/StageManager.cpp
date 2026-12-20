@@ -252,9 +252,9 @@ extern "C" UnkManager_80178678 *fn_80178678(void) {
 bool StageManager::fn_80178020() {
     fn_80178C54(fn_80079808(), true);
 
-    Task *collisionParent = fn_801EB304(fn_8001C4F8(), 6);
-    new SonicteamUSA::System::CharaColli::CharaColliManageTask(collisionParent);
-    new TStageInitalizeTask(collisionParent, 1);
+    Task *setParent = fn_801EB304(fn_8001C4F8(), 6);
+    new SetManagerTask(setParent);
+    new TStageInitalizeTask(setParent, 1);
     fn_801D2DE8(0);
     fn_801D2DE8(3);
     fn_80178678();
@@ -263,7 +263,7 @@ bool StageManager::fn_80178020() {
     }
     if (!field_0x29 && !lbl_8057D6A0.field_0xCC.field_0x5A &&
         !(fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 4)) {
-        fn_801D3980(collisionParent, lbl_8057D6A0.field_0xA8.field_0x0);
+        fn_801D3980(setParent, lbl_8057D6A0.field_0xA8.field_0x0);
     }
 
     Task *commandParent = fn_801EB304(fn_8001C4F8(), 8);
@@ -272,14 +272,14 @@ bool StageManager::fn_80178020() {
         ->fn_801D9E4C();
     new CharCommandManagerTask(commandParent);
 
-    Task *setParent = fn_801EB304(fn_8001C4F8(), 9);
-    new SetManagerTask(setParent);
+    Task *collisionParent = fn_801EB304(fn_8001C4F8(), 9);
+    new SonicteamUSA::System::CharaColli::CharaColliManageTask(collisionParent);
 
     Task *effectParent = fn_801EB304(fn_8001C4F8(), 16);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
     if (lbl_8057D6A0.field_0x38 == 4 || lbl_8057D6A0.field_0x38 == 5) {
-        new TStageKeyNoInput(collisionParent, 120.0f);
+        new TStageKeyNoInput(setParent, 120.0f);
     }
     fn_802064E4();
     fn_801EB304(fn_8001C4F8(), 10);
