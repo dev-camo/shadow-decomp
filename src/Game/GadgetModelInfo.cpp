@@ -24,12 +24,6 @@
 #include "rw/rpworld.h"
 #include <cstring>
 
-/* The three words a model part keeps in the game data of each of its atomics (placeholder name):
- * the render manager entry that the part's render callback selects (-1 for none), the part's
- * resource entry and its colour state. The plugin keeps three 32-bit words (fn_80037D80 copies
- * them, the stream callbacks save them); this view names them. Two of them are pointers, so the
- * view only fits targets with 32-bit pointers: a 64-bit port needs the plugin to keep these
- * members itself. */
 /* Flags that only fn_8015FA48 touches (clears, then sets bit 3); nothing in this file reads them
  * (purpose unknown, placeholder name). Not matching: the original's static initializer stores 0
  * itself (USA (GUPE8P) 0x80165764) where this calls UnkBitFlagWord's out-of-line default
@@ -51,6 +45,12 @@ static const int s_partRenderEntries[] = {4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 
 /* The world of each part group (the word at 0x30 of a part's entry). */
 static const int s_groupWorlds[] = {6, 4, 2, 5, 1, 9, 8, 4, 11, 11, 13, 14, 12, 0};
 
+/* The three words a model part keeps in the game data of each of its atomics (placeholder name):
+ * the render manager entry that the part's render callback selects (-1 for none), the part's
+ * resource entry and its colour state. The plugin keeps three 32-bit words (fn_80037D80 copies
+ * them, the stream callbacks save them); this view names them. Two of them are pointers, so the
+ * view only fits targets with 32-bit pointers: a 64-bit port needs the plugin to keep these
+ * members itself. */
 struct UnkModelAtomicParams {
     UnkModelAtomicParams() : renderEntry(-1), entry(0), state(0) {}
 

@@ -1583,7 +1583,8 @@ config.libs = [
             # the task's creation guard also start at separate eight-byte boundaries.
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
-            # Part cleanup retains one extra element-address addi and register differences.
+            # 211 of 237 functions match; part cleanup keeps one extra element-address addi, and
+            # the rest differ in registers or as marked at their definitions.
             Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             # Only the constructor differs (239 words against 240): the model pointer is loaded
             # inline where the original calls the 8-byte accessor fn_800E590C. That accessor is not
