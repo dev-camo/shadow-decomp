@@ -3824,7 +3824,9 @@ config.libs = [
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             # Residual in all three regions: Update keeps its motion id in r27 where the original
             # uses r29 (6 words), and fn_802BF7E8 keeps the turn speed and the signed step in one
-            # register where the original copies the speed first (one instruction more, 3 words).
+            # register where the original copies the speed first with an extra fmr f28,f29. After
+            # aligning that instruction 3 words differ; position by position, 41 of 101 paired
+            # words differ, plus the one extra original word.
             Object(NonMatching, "Game/BlackDoomCtrlUnit_AlterEgo.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order
             # (see the note on kBlackDoomAlterEgoLimit in the source).

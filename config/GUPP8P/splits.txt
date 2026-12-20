@@ -125,6 +125,7 @@ Game/ResourceOneFile.cpp:
 	.sbss       start:0x805EF080 end:0x805EF098
 	.sdata2     start:0x805F28D0 end:0x805F2940
 
+
 Game/fn_800150FC.cpp:
 	.text       start:0x800150FC end:0x80015344
 
@@ -214,10 +215,10 @@ Game/EffectManagerUSA.cpp:
 	.text       start:0x800288D8 end:0x80028C94
 	.rodata     start:0x804ABE70 end:0x804ABEE0
 	.data       start:0x8051DB58 end:0x8051DB98
-	.bss        start:0x80571DB0 end:0x80572238
 	.sdata      start:0x805E4740 end:0x805E4758
 	.sbss       start:0x805EF130 end:0x805EF140
 	.sdata2     start:0x805F2A50 end:0x805F2A60
+	.bss        start:0x80571DB0 end:0x80572238
 
 Game/RangeBase.cpp:
 	.text       start:0x80028C94 end:0x80029378
@@ -526,7 +527,6 @@ Game/fn_80050BA0.cpp:
 	.text       start:0x80050C98 end:0x80050FA8
 	.rodata     start:0x804ACF80 end:0x804ACFD8
 	.sbss       start:0x805EF290 end:0x805EF298
-
 Game/gcn.c:
 	.text       start:0x80050FA8 end:0x80051614
 	.rodata     start:0x804ACFD8 end:0x804ACFE8
@@ -624,172 +624,6 @@ Game/fn_8005A228.cpp:
 	.sbss       start:0x805EF348 end:0x805EF350
 	.sdata2     start:0x805F2EC8 end:0x805F2ED8
 
-Game/fn_8005B760.cpp:
-	.text       start:0x8005B888 end:0x8005C1F4
-	.rodata     start:0x804AD9B8 end:0x804ADAF0
-	.data       start:0x8051F058 end:0x8051F530
-	.sdata      start:0x805E4BA8 end:0x805E4BD0
-	.sbss       start:0x805EF350 end:0x805EF358
-	.sdata2     start:0x805F2ED8 end:0x805F2EE0
-
-Game/WeaponAntiAircraftRifle.cpp:
-	.text       start:0x8005C1F4 end:0x8005C784
-	.ctors      start:0x804AACA0 end:0x804AACA4
-	.rodata     start:0x804ADAF0 end:0x804ADBC0
-	.data       start:0x8051F530 end:0x8051F5E8
-	.sdata      start:0x805E4BD0 end:0x805E4BF0
-	.sdata2     start:0x805F2EE0 end:0x805F2F00
-
-Game/WeaponAntiTankMissile.cpp:
-	.text       start:0x8005C784 end:0x8005CBAC
-	.ctors      start:0x804AACA4 end:0x804AACA8
-	.rodata     start:0x804ADBC0 end:0x804ADCC8
-	.data       start:0x8051F5E8 end:0x8051F698
-	.sdata      start:0x805E4BF0 end:0x805E4C10
-	.sdata2     start:0x805F2F00 end:0x805F2F18
-
-Game/WeaponAutoRifle.cpp:
-	.text       start:0x8005CBAC end:0x8005CFD4
-	.ctors      start:0x804AACA8 end:0x804AACAC
-	.rodata     start:0x804ADCC8 end:0x804ADD88
-	.data       start:0x8051F698 end:0x8051F750
-	.sdata      start:0x805E4C10 end:0x805E4C30
-	.sdata2     start:0x805F2F18 end:0x805F2F38
-
-Game/WeaponBase.cpp:
-	.text       start:0x8005CFD4 end:0x8005D2A4
-	.rodata     start:0x804ADD88 end:0x804ADDA0
-	.data       start:0x8051F750 end:0x8051F780
-	.sdata      start:0x805E4C30 end:0x805E4C38
-	.sdata2     start:0x805F2F38 end:0x805F2F48
-
-Game/WeaponBazooka.cpp:
-	.text       start:0x8005D2A4 end:0x8005D52C
-	.ctors      start:0x804AACAC end:0x804AACB0
-	.rodata     start:0x804ADDA0 end:0x804ADE80
-	.data       start:0x8051F780 end:0x8051F830
-	.sdata      start:0x805E4C38 end:0x805E4C58
-	.sdata2     start:0x805F2F48 end:0x805F2F68
-
-Game/WeaponBigBarrel.cpp:
-	.text       start:0x8005D52C end:0x8005D7AC
-	.ctors      start:0x804AACB0 end:0x804AACB4
-	.rodata     start:0x804ADE80 end:0x804ADFE0
-	.data       start:0x8051F830 end:0x8051F8E0
-	.sdata      start:0x805E4C58 end:0x805E4C78
-	.sdata2     start:0x805F2F68 end:0x805F2F80
-
-Game/WeaponBlackBarrel.cpp:
-	.text       start:0x8005D7AC end:0x8005DA24
-	.ctors      start:0x804AACB4 end:0x804AACB8
-	.rodata     start:0x804ADFE0 end:0x804AE140
-	.data       start:0x8051F8E0 end:0x8051F990
-	.sdata      start:0x805E4C78 end:0x805E4C98
-	.sdata2     start:0x805F2F80 end:0x805F2F98
-
-Game/WeaponBlackSword.cpp:
-	.text       start:0x8005DA24 end:0x8005E13C
-	.ctors      start:0x804AACB8 end:0x804AACBC
-	.rodata     start:0x804AE140 end:0x804AE230
-	.data       start:0x8051F990 end:0x8051FA40
-	.sdata      start:0x805E4C98 end:0x805E4CB8
-	.sdata2     start:0x805F2F98 end:0x805F3008
-
-Game/WeaponCannonBase.cpp:
-	.text       start:0x8005E13C end:0x8005E394
-	.rodata     start:0x804AE230 end:0x804AE260
-	.data       start:0x8051FA40 end:0x8051FA88
-	.sdata      start:0x805E4CB8 end:0x805E4CC8
-	.sdata2     start:0x805F3008 end:0x805F3010
-
-Game/fn_8005E26C.cpp:
-	.text       start:0x8005E394 end:0x8005E654
-	.rodata     start:0x804AE260 end:0x804AE2A0
-	.data       start:0x8051FA88 end:0x8051FAD0
-
-Game/WeaponFlashShot.cpp:
-	.text       start:0x8005E654 end:0x8005EA80
-	.ctors      start:0x804AACBC end:0x804AACC0
-	.rodata     start:0x804AE2A0 end:0x804AE3C8
-	.data       start:0x8051FAD0 end:0x8051FB88
-	.sdata      start:0x805E4CC8 end:0x805E4CE8
-	.sdata2     start:0x805F3010 end:0x805F3028
-
-Game/WeaponGrenade.cpp:
-	.text       start:0x8005EA80 end:0x8005ECBC
-	.ctors      start:0x804AACC0 end:0x804AACC4
-	.rodata     start:0x804AE3C8 end:0x804AE478
-	.data       start:0x8051FB88 end:0x8051FC38
-	.sdata      start:0x805E4CE8 end:0x805E4D08
-	.sdata2     start:0x805F3028 end:0x805F3048
-
-Game/WeaponGunBase.cpp:
-	.text       start:0x8005ECBC end:0x8005ED78
-	.rodata     start:0x804AE478 end:0x804AE4A8
-	.data       start:0x8051FC38 end:0x8051FC88
-	.sdata      start:0x805E4D08 end:0x805E4D18
-
-Game/WeaponHandGun.cpp:
-	.text       start:0x8005ED78 end:0x8005F1C4
-	.ctors      start:0x804AACC4 end:0x804AACC8
-	.rodata     start:0x804AE4A8 end:0x804AE570
-	.data       start:0x8051FC88 end:0x8051FD40
-	.sdata      start:0x805E4D18 end:0x805E4D38
-	.sdata2     start:0x805F3048 end:0x805F3070
-
-Game/WeaponItem.cpp:
-	.text       start:0x8005F1C4 end:0x8005F538
-	.rodata     start:0x804AE570 end:0x804AE580
-	.data       start:0x8051FD40 end:0x8051FD58
-	.sdata      start:0x805E4D38 end:0x805E4D40
-	.sdata2     start:0x805F3070 end:0x805F3080
-
-Game/WeaponLightShot.cpp:
-	.text       start:0x8005F538 end:0x8005F958
-	.ctors      start:0x804AACC8 end:0x804AACCC
-	.rodata     start:0x804AE580 end:0x804AE678
-	.data       start:0x8051FD58 end:0x8051FE10
-	.sdata      start:0x805E4D40 end:0x805E4D60
-	.sdata2     start:0x805F3080 end:0x805F3098
-
-Game/WeaponLockonBase.cpp:
-	.text       start:0x8005F958 end:0x80061E2C
-	.rodata     start:0x804AE678 end:0x804AE850
-	.data       start:0x8051FE10 end:0x8051FEA0
-	.bss        start:0x80576F48 end:0x80576F68
-	.sdata      start:0x805E4D60 end:0x805E4D98
-	.sbss       start:0x805EF358 end:0x805EF360
-	.sdata2     start:0x805F3098 end:0x805F30A8
-
-Game/WeaponLockonMark.cpp:
-	.text       start:0x80061E2C end:0x80063234
-	.rodata     start:0x804AE850 end:0x804AE938
-	.data       start:0x8051FEA0 end:0x8051FEC8
-	.sdata      start:0x805E4D98 end:0x805E4DB0
-	.sbss       start:0x805EF360 end:0x805EF370
-	.sdata2     start:0x805F30A8 end:0x805F30E8
-
-Game/UnkWeaponModel_800631FC.cpp:
-	.text       start:0x80063234 end:0x80064838
-	.ctors      start:0x804AACCC end:0x804AACD0
-	.bss        start:0x80576F68 end:0x80576F98
-	.sdata2     start:0x805F30E8 end:0x805F30F8
-
-Game/WeaponRingShot.cpp:
-	.text       start:0x80064838 end:0x80064C64
-	.ctors      start:0x804AACD0 end:0x804AACD4
-	.rodata     start:0x804AE938 end:0x804AEA60
-	.data       start:0x8051FEC8 end:0x8051FF80
-	.sdata      start:0x805E4DB0 end:0x805E4DD0
-	.sdata2     start:0x805F30F8 end:0x805F3110
-
-Game/WeaponRocketLauncher.cpp:
-	.text       start:0x80064C64 end:0x80065300
-	.ctors      start:0x804AACD4 end:0x804AACD8
-	.rodata     start:0x804AEA60 end:0x804AEC38
-	.data       start:0x8051FF80 end:0x805200C0
-	.sdata      start:0x805E4DD0 end:0x805E4E08
-	.sdata2     start:0x805F3110 end:0x805F3128
 
 Game/WeaponStick.cpp:
 	.text       start:0x80065300 end:0x80067998
@@ -808,33 +642,43 @@ Game/WeaponStickBase.cpp:
 	.sbss       start:0x805EF370 end:0x805EF388
 	.sdata2     start:0x805F32A8 end:0x805F32D0
 
-Game/WeaponSubMachineGun.cpp:
-	.text       start:0x80068B70 end:0x80068F98
-	.ctors      start:0x804AACE0 end:0x804AACE4
-	.rodata     start:0x804AF790 end:0x804AF858
-	.data       start:0x80520930 end:0x805209E8
-	.sdata      start:0x805E4EA0 end:0x805E4EC0
-	.sdata2     start:0x805F32D0 end:0x805F32F0
+Game/Player.cpp:
+	.text       start:0x80076E30 end:0x80077494
+	.rodata     start:0x804B0588 end:0x804B05D0
+	.data       start:0x80521190 end:0x80521220
+	.sdata      start:0x805E5108 end:0x805E5128
 
-Game/WeaponTankCannon.cpp:
-	.text       start:0x80068F98 end:0x80069200
-	.ctors      start:0x804AACE4 end:0x804AACE8
-	.rodata     start:0x804AF858 end:0x804AF930
-	.data       start:0x805209E8 end:0x80520A98
-	.sdata      start:0x805E4EC0 end:0x805E4EE0
-	.sdata2     start:0x805F32F0 end:0x805F3308
+Game/PlayerActingInput.cpp:
+	.text       start:0x80077494 end:0x800779EC
+	.rodata     start:0x804B05D0 end:0x804B0618
+	.data       start:0x80521220 end:0x80521240
+	.sdata      start:0x805E5128 end:0x805E5138
+	.sdata2     start:0x805F3518 end:0x805F3528
 
-Game/fn_800690D8.cpp:
-	.text       start:0x80069200 end:0x8006977C
-	.sdata2     start:0x805F3308 end:0x805F3310
+Game/PlayerAttack.cpp:
+	.text       start:0x800779EC end:0x80078C60
+	.ctors      start:0x804AACF8 end:0x804AACFC
+	.rodata     start:0x804B0618 end:0x804B0768
+	.data       start:0x80521240 end:0x80521410
+	.sdata      start:0x805E5138 end:0x805E5168
+	.sbss       start:0x805EF400 end:0x805EF418
+	.sdata2     start:0x805F3528 end:0x805F3550
 
-Game/WeaponVulcan.cpp:
-	.text       start:0x8006977C end:0x80069BC8
-	.ctors      start:0x804AACE8 end:0x804AACEC
-	.rodata     start:0x804AF930 end:0x804AF9F4
-	.data       start:0x80520A98 end:0x80520B50
-	.sdata      start:0x805E4EE0 end:0x805E4F00
-	.sdata2     start:0x805F3310 end:0x805F3338
+Game/PlayerBase.cpp:
+	.text       start:0x80078C60 end:0x8007A69C
+	.rodata     start:0x804B0768 end:0x804B0848
+	.data       start:0x80521410 end:0x805214D8
+	.bss        start:0x80577070 end:0x80577840
+	.sdata      start:0x805E5168 end:0x805E5198
+	.sbss       start:0x805EF418 end:0x805EF428
+	.sdata2     start:0x805F3550 end:0x805F3568
+
+Game/PlayerBehaviorAirAttack.cpp:
+	.text       start:0x8007A69C end:0x8007AD90
+	.rodata     start:0x804B0848 end:0x804B0898
+	.data       start:0x805214D8 end:0x80521528
+	.sdata      start:0x805E5198 end:0x805E51B0
+	.sdata2     start:0x805F3568 end:0x805F3580
 
 Game/ResourceOneFileReq.cpp:
 	.text       start:0x80069BC8 end:0x8006C1B8
@@ -892,7 +736,6 @@ Game/SonicTypeExecuter.cpp:
 	.sdata      start:0x805E5010 end:0x805E5050
 	.sbss       start:0x805EF3C0 end:0x805EF3D0
 	.sdata2     start:0x805F34B0 end:0x805F34B8
-
 Game/NpcCommand.cpp:
 	.text       start:0x80072F90 end:0x800736F8
 	.rodata     start:0x804B0250 end:0x804B0348
@@ -900,16 +743,6 @@ Game/NpcCommand.cpp:
 	.sdata      start:0x805E5050 end:0x805E5098
 	.sbss       start:0x805EF3D0 end:0x805EF3D8
 	.sdata2     start:0x805F34B8 end:0x805F34C8
-
-Game/Npc.cpp:
-	.text       start:0x800736F8 end:0x80074808
-	.rodata     start:0x804B0348 end:0x804B0398
-	.data       start:0x80521010 end:0x805210A0
-	.bss        start:0x80577020 end:0x80577070
-	.sdata      start:0x805E5098 end:0x805E50B8
-	.sbss       start:0x805EF3D8 end:0x805EF3E8
-	.sdata2     start:0x805F34C8 end:0x805F34F0
-
 Game/NpcManage.cpp:
 	.text       start:0x80074808 end:0x80075F64
 	.rodata     start:0x804B0398 end:0x804B04C0
@@ -929,6 +762,15 @@ Game/fn_80076218.cpp:
 	.text       start:0x8007634C end:0x800763FC
 	.data       start:0x805210E8 end:0x80521120
 
+Game/Npc.cpp:
+	.text       start:0x800736F8 end:0x80074808
+	.rodata     start:0x804B0348 end:0x804B0398
+	.data       start:0x80521010 end:0x805210A0
+	.bss        start:0x80577020 end:0x80577070
+	.sdata      start:0x805E5098 end:0x805E50B8
+	.sbss       start:0x805EF3D8 end:0x805EF3E8
+	.sdata2     start:0x805F34C8 end:0x805F34F0
+
 Game/PlayerBehaviorElectricCircuit.cpp:
 	.text       start:0x800763FC end:0x80076E30
 	.ctors      start:0x804AACF4 end:0x804AACF8
@@ -937,53 +779,6 @@ Game/PlayerBehaviorElectricCircuit.cpp:
 	.sdata      start:0x805E50E0 end:0x805E5108
 	.sbss       start:0x805EF3F8 end:0x805EF400
 	.sdata2     start:0x805F34F8 end:0x805F3518
-
-Game/Player.cpp:
-	.text       start:0x80076E30 end:0x80077494
-	.rodata     start:0x804B0588 end:0x804B05D0
-	.data       start:0x80521190 end:0x80521220
-	.sdata      start:0x805E5108 end:0x805E5128
-
-Game/PlayerActingInput.cpp:
-	.text       start:0x80077494 end:0x800779EC
-	.rodata     start:0x804B05D0 end:0x804B0618
-	.data       start:0x80521220 end:0x80521240
-	.sdata      start:0x805E5128 end:0x805E5138
-	.sdata2     start:0x805F3518 end:0x805F3528
-
-Game/PlayerAttack.cpp:
-	.text       start:0x800779EC end:0x80078C60
-	.ctors      start:0x804AACF8 end:0x804AACFC
-	.rodata     start:0x804B0618 end:0x804B0768
-	.data       start:0x80521240 end:0x80521410
-	.sdata      start:0x805E5138 end:0x805E5168
-	.sbss       start:0x805EF400 end:0x805EF418
-	.sdata2     start:0x805F3528 end:0x805F3550
-
-Game/PlayerBase.cpp:
-	.text       start:0x80078C60 end:0x8007A69C
-	.rodata     start:0x804B0768 end:0x804B0848
-	.data       start:0x80521410 end:0x805214D8
-	.bss        start:0x80577070 end:0x80577840
-	.sdata      start:0x805E5168 end:0x805E5198
-	.sbss       start:0x805EF418 end:0x805EF428
-	.sdata2     start:0x805F3550 end:0x805F3568
-
-Game/PlayerBehaviorAirAttack.cpp:
-	.text       start:0x8007A69C end:0x8007AD90
-	.rodata     start:0x804B0848 end:0x804B0898
-	.data       start:0x805214D8 end:0x80521528
-	.sdata      start:0x805E5198 end:0x805E51B0
-	.sdata2     start:0x805F3568 end:0x805F3580
-
-Game/PlayerBehaviorChaosBlast.cpp:
-	.text       start:0x8007AD90 end:0x8007BA90
-	.ctors      start:0x804AACFC end:0x804AAD00
-	.rodata     start:0x804B0898 end:0x804B09C8
-	.data       start:0x80521528 end:0x80521568
-	.sdata      start:0x805E51B0 end:0x805E51D0
-	.sbss       start:0x805EF428 end:0x805EF440
-	.sdata2     start:0x805F3580 end:0x805F35A8
 
 Game/PlayerBehaviorChaosControl.cpp:
 	.text       start:0x8007BA90 end:0x8007CADC
@@ -1002,6 +797,15 @@ Game/PlayerBehaviorDamage.cpp:
 	.sdata      start:0x805E51F0 end:0x805E5218
 	.sbss       start:0x805EF458 end:0x805EF460
 	.sdata2     start:0x805F35D0 end:0x805F3600
+
+Game/PlayerBehaviorChaosBlast.cpp:
+	.text       start:0x8007AD90 end:0x8007BA90
+	.ctors      start:0x804AACFC end:0x804AAD00
+	.rodata     start:0x804B0898 end:0x804B09C8
+	.data       start:0x80521528 end:0x80521568
+	.sdata      start:0x805E51B0 end:0x805E51D0
+	.sbss       start:0x805EF428 end:0x805EF440
+	.sdata2     start:0x805F3580 end:0x805F35A8
 
 Game/PlayerBehaviorDarkSpin.cpp:
 	.text       start:0x8007D164 end:0x8007D8E4
@@ -1060,7 +864,6 @@ Game/PlayerBehaviorGrind.cpp:
 	.sdata      start:0x805E52D8 end:0x805E5308
 	.sbss       start:0x805EF490 end:0x805EF4B0
 	.sdata2     start:0x805F36B0 end:0x805F3700
-
 Game/PlayerBehaviorGround.cpp:
 	.text       start:0x80082D40 end:0x800841FC
 	.ctors      start:0x804AAD1C end:0x804AAD20
@@ -1092,7 +895,6 @@ Game/PlayerBehaviorHomingJump.cpp:
 	.data       start:0x805218A8 end:0x805218E8
 	.sdata      start:0x805E53A8 end:0x805E53D0
 	.sdata2     start:0x805F37D0 end:0x805F37F0
-
 Game/PlayerBehaviorIdle.cpp:
 	.text       start:0x80086D38 end:0x8008721C
 	.rodata     start:0x804B15E8 end:0x804B1628
@@ -1223,8 +1025,8 @@ Game/PlayerBehaviorTurnOver.cpp:
 	.sdata2     start:0x805F39D0 end:0x805F39D8
 
 Game/PlayerBehaviorWallHang.cpp:
-	.text       start:0x800914CC end:0x800927A4
 	.ctors      start:0x804AAD38 end:0x804AAD3C
+	.text       start:0x800914CC end:0x800927A4
 	.rodata     start:0x804B21E8 end:0x804B2390
 	.data       start:0x80521C90 end:0x80521CF0
 	.sdata      start:0x805E55D0 end:0x805E5610
@@ -1256,12 +1058,12 @@ Game/PlayerCharaColliMove.cpp:
 
 Game/PlayerCharaColli.cpp:
 	.text       start:0x80095CA0 end:0x80099A24
-	.ctors      start:0x804AAD40 end:0x804AAD44
 	.rodata     start:0x804B25B0 end:0x804B2720
 	.data       start:0x80521D58 end:0x80521D70
 	.sdata      start:0x805E5678 end:0x805E5690
 	.sbss       start:0x805EF5C8 end:0x805EF5E8
 	.sdata2     start:0x805F3A90 end:0x805F3AE8
+	.ctors      start:0x804AAD40 end:0x804AAD44
 
 Game/PlayerCommand.cpp:
 	.text       start:0x80099A24 end:0x8009E08C
@@ -1298,8 +1100,8 @@ Game/PlayerController.cpp:
 	.sdata2     start:0x805F3B78 end:0x805F3B88
 
 Game/PlayerControlUserInput.cpp:
-	.text       start:0x8009FDC8 end:0x800A29C8
 	.ctors      start:0x804AAD44 end:0x804AAD48
+	.text       start:0x8009FDC8 end:0x800A29C8
 	.rodata     start:0x804B3598 end:0x804B3680
 	.data       start:0x80522838 end:0x80522900
 	.sdata      start:0x805E5948 end:0x805E5998
@@ -1717,6 +1519,38 @@ Game/BatteryArmy.cpp:
 	.sdata      start:0x805E6358 end:0x805E6390
 	.sbss       start:0x805EF978 end:0x805EF998
 	.sdata2     start:0x805F4538 end:0x805F4578
+
+Game/AirSaucer.cpp:
+	.text       start:0x801AF9E4 end:0x801B3040
+	.ctors      start:0x804AAE10 end:0x804AAE14
+	.rodata     start:0x804CE130 end:0x804CE370
+	.data       start:0x8053C588 end:0x8053C6F0
+	.sdata      start:0x805E94C0 end:0x805E9510
+	.sbss       start:0x805F0848 end:0x805F0870
+	.sdata2     start:0x805F69C8 end:0x805F6A88
+
+Game/AirWing.cpp:
+	.text       start:0x801B3040 end:0x801B342C
+	.ctors      start:0x804AAE14 end:0x804AAE18
+	.rodata     start:0x804CE370 end:0x804CE3F0
+	.data       start:0x8053C6F0 end:0x8053C830
+	.sdata      start:0x805E9510 end:0x805E9540
+	.sdata2     start:0x805F6A88 end:0x805F6AA8
+
+Game/AirWingCamera.cpp:
+	.text       start:0x801B342C end:0x801B45A4
+	.rodata     start:0x804CE3F0 end:0x804CE608
+	.data       start:0x8053C830 end:0x8053C878
+	.sdata      start:0x805E9540 end:0x805E9558
+	.sbss       start:0x805F0870 end:0x805F0890
+	.sdata2     start:0x805F6AA8 end:0x805F6AC0
+
+Game/AirWingModel.cpp:
+	.text       start:0x801B45A4 end:0x801B4680
+	.rodata     start:0x804CE608 end:0x804CE6F0
+	.data       start:0x8053C878 end:0x8053C890
+	.sdata      start:0x805E9558 end:0x805E9568
+	.sdata2     start:0x805F6AC0 end:0x805F6AC8
 
 Game/BatteryBlackKiller.cpp:
 	.text       start:0x800EAD24 end:0x800ECD2C
@@ -2315,6 +2149,19 @@ Game/PlayerShadowWeapon.cpp:
 	.sbss       start:0x805F0FC0 end:0x805F0FD0
 	.sdata2     start:0x805F8390 end:0x805F83C8
 
+Game/CommandCollision.cpp:
+	.text       start:0x80260430 end:0x8026100C
+	.ctors      start:0x804AAF60 end:0x804AAF64
+	.rodata     start:0x804F65F0 end:0x804F6708
+	.data       start:0x8054CB18 end:0x8054CB68
+	.bss        start:0x80585110 end:0x80585120
+	.sdata      start:0x805EB700 end:0x805EB728
+	.sbss       start:0x805F1108 end:0x805F1118
+	.sdata2     start:0x805F8BA0 end:0x805F8BC8
+
+Game/UnkOwnerSet_80260E48.cpp:
+	.text       start:0x8026100C end:0x8026127C
+
 Game/ElecSecurityCode.cpp:
 	.text       start:0x801566F8 end:0x80157F94
 	.ctors      start:0x804AADD8 end:0x804AADDC
@@ -2874,37 +2721,193 @@ Game/Walker.cpp:
 	.sbss       start:0x805F0820 end:0x805F0848
 	.sdata2     start:0x805F6950 end:0x805F69C8
 
-Game/AirSaucer.cpp:
-	.text       start:0x801AF9E4 end:0x801B3040
-	.ctors      start:0x804AAE10 end:0x804AAE14
-	.rodata     start:0x804CE130 end:0x804CE370
-	.data       start:0x8053C588 end:0x8053C6F0
-	.sdata      start:0x805E94C0 end:0x805E9510
-	.sbss       start:0x805F0848 end:0x805F0870
-	.sdata2     start:0x805F69C8 end:0x805F6A88
+Game/KnucklesMotion.cpp:
+	.text       start:0x8020D718 end:0x8020E2CC
+	.ctors      start:0x804AAE7C end:0x804AAE80
+	.rodata     start:0x804EF110 end:0x804EF308
+	.data       start:0x80545400 end:0x80545548
+	.sdata      start:0x805EA480 end:0x805EA4A8
+	.sdata2     start:0x805F7B18 end:0x805F7B40
 
-Game/AirWing.cpp:
-	.text       start:0x801B3040 end:0x801B342C
-	.ctors      start:0x804AAE14 end:0x804AAE18
-	.rodata     start:0x804CE370 end:0x804CE3F0
-	.data       start:0x8053C6F0 end:0x8053C830
-	.sdata      start:0x805E9510 end:0x805E9540
-	.sdata2     start:0x805F6A88 end:0x805F6AA8
+Game/WalkerModel.cpp:
+	.text       start:0x8020E2CC end:0x8020F680
+	.rodata     start:0x804EF308 end:0x804EF668
+	.data       start:0x80545548 end:0x80545570
+	.sdata      start:0x805EA4A8 end:0x805EA4B0
+	.sbss       start:0x805F0D68 end:0x805F0D78
+	.sdata2     start:0x805F7B40 end:0x805F7B60
 
-Game/AirWingCamera.cpp:
-	.text       start:0x801B342C end:0x801B45A4
-	.rodata     start:0x804CE3F0 end:0x804CE608
-	.data       start:0x8053C830 end:0x8053C878
-	.sdata      start:0x805E9540 end:0x805E9558
-	.sbss       start:0x805F0870 end:0x805F0890
-	.sdata2     start:0x805F6AA8 end:0x805F6AC0
+Game/NpcKnuckles.cpp:
+	.text       start:0x8020F680 end:0x8020FE68
+	.ctors      start:0x804AAE80 end:0x804AAE84
+	.rodata     start:0x804EF668 end:0x804EF7C8
+	.data       start:0x80545570 end:0x80545648
+	.sdata      start:0x805EA4B0 end:0x805EA4F0
+	.sbss       start:0x805F0D78 end:0x805F0D80
+	.sdata2     start:0x805F7B60 end:0x805F7B68
 
-Game/AirWingModel.cpp:
-	.text       start:0x801B45A4 end:0x801B4680
-	.rodata     start:0x804CE608 end:0x804CE6F0
-	.data       start:0x8053C878 end:0x8053C890
-	.sdata      start:0x805E9558 end:0x805E9568
-	.sdata2     start:0x805F6AC0 end:0x805F6AC8
+Game/NpcSonic.cpp:
+	.text       start:0x8020FE68 end:0x80210648
+	.ctors      start:0x804AAE84 end:0x804AAE88
+	.rodata     start:0x804EF7C8 end:0x804EF908
+	.data       start:0x80545648 end:0x80545720
+	.sdata      start:0x805EA4F0 end:0x805EA530
+	.sbss       start:0x805F0D80 end:0x805F0D88
+	.sdata2     start:0x805F7B68 end:0x805F7B78
+
+Game/NpcEggMonitor.cpp:
+	.text       start:0x80210648 end:0x80210E5C
+	.ctors      start:0x804AAE88 end:0x804AAE8C
+	.rodata     start:0x804EF908 end:0x804EFA78
+	.data       start:0x80545720 end:0x805457F8
+	.sdata      start:0x805EA530 end:0x805EA570
+	.sbss       start:0x805F0D88 end:0x805F0D98
+	.sdata2     start:0x805F7B78 end:0x805F7B80
+
+Game/NpcDoomsEye.cpp:
+	.text       start:0x80210E5C end:0x80211648
+	.ctors      start:0x804AAE8C end:0x804AAE90
+	.rodata     start:0x804EFA78 end:0x804EFBD8
+	.data       start:0x805457F8 end:0x805458D0
+	.sdata      start:0x805EA570 end:0x805EA5B0
+	.sbss       start:0x805F0D98 end:0x805F0DA0
+	.sdata2     start:0x805F7B80 end:0x805F7B88
+
+Game/NpcMaria.cpp:
+	.text       start:0x80211648 end:0x80211E28
+	.ctors      start:0x804AAE90 end:0x804AAE94
+	.rodata     start:0x804EFBD8 end:0x804EFD18
+	.data       start:0x805458D0 end:0x805459A8
+	.sdata      start:0x805EA5B0 end:0x805EA5F0
+	.sbss       start:0x805F0DA0 end:0x805F0DA8
+	.sdata2     start:0x805F7B88 end:0x805F7B98
+
+Game/MariaMotion.cpp:
+	.text       start:0x80211E28 end:0x802129B0
+	.ctors      start:0x804AAE94 end:0x804AAE98
+	.rodata     start:0x804EFD18 end:0x804EFF18
+	.data       start:0x805459A8 end:0x80545AF0
+	.sdata      start:0x805EA5F0 end:0x805EA618
+	.sdata2     start:0x805F7B98 end:0x805F7BB0
+
+Game/NpcTails.cpp:
+	.text       start:0x802129B0 end:0x80213190
+	.ctors      start:0x804AAE98 end:0x804AAE9C
+	.rodata     start:0x804EFF18 end:0x804F0058
+	.data       start:0x80545AF0 end:0x80545BC8
+	.sdata      start:0x805EA618 end:0x805EA658
+	.sbss       start:0x805F0DA8 end:0x805F0DB0
+	.sdata2     start:0x805F7BB0 end:0x805F7BC0
+
+Game/TailsMotion.cpp:
+	.text       start:0x80213190 end:0x80213E48
+	.ctors      start:0x804AAE9C end:0x804AAEA0
+	.rodata     start:0x804F0058 end:0x804F02A8
+	.data       start:0x80545BC8 end:0x80545D10
+	.sdata      start:0x805EA658 end:0x805EA680
+	.sdata2     start:0x805F7BC0 end:0x805F7BE0
+
+Game/NpcOmega.cpp:
+	.text       start:0x80213E48 end:0x80214628
+	.ctors      start:0x804AAEA0 end:0x804AAEA4
+	.rodata     start:0x804F02A8 end:0x804F03E8
+	.data       start:0x80545D10 end:0x80545DE8
+	.sdata      start:0x805EA680 end:0x805EA6C0
+	.sbss       start:0x805F0DB0 end:0x805F0DB8
+	.sdata2     start:0x805F7BE0 end:0x805F7BF0
+
+Game/OmegaMotion.cpp:
+	.text       start:0x80214628 end:0x80215140
+	.ctors      start:0x804AAEA4 end:0x804AAEA8
+	.rodata     start:0x804F03E8 end:0x804F05A8
+	.data       start:0x80545DE8 end:0x80545F30
+	.sdata      start:0x805EA6C0 end:0x805EA6E8
+	.sdata2     start:0x805F7BF0 end:0x805F7C10
+
+Game/NpcEspio.cpp:
+	.text       start:0x80215140 end:0x80215920
+	.ctors      start:0x804AAEA8 end:0x804AAEAC
+	.rodata     start:0x804F05A8 end:0x804F06E8
+	.data       start:0x80545F30 end:0x80546008
+	.sdata      start:0x805EA6E8 end:0x805EA728
+	.sbss       start:0x805F0DB8 end:0x805F0DC0
+	.sdata2     start:0x805F7C10 end:0x805F7C20
+
+Game/EspioMotion.cpp:
+	.text       start:0x80215920 end:0x802164D8
+	.ctors      start:0x804AAEAC end:0x804AAEB0
+	.rodata     start:0x804F06E8 end:0x804F0900
+	.data       start:0x80546008 end:0x80546150
+	.sdata      start:0x805EA728 end:0x805EA750
+	.sdata2     start:0x805F7C20 end:0x805F7C40
+
+Game/NpcVector.cpp:
+	.text       start:0x802164D8 end:0x80216CB8
+	.ctors      start:0x804AAEB0 end:0x804AAEB4
+	.rodata     start:0x804F0900 end:0x804F0A48
+	.data       start:0x80546150 end:0x80546228
+	.sdata      start:0x805EA750 end:0x805EA790
+	.sbss       start:0x805F0DC0 end:0x805F0DC8
+	.sdata2     start:0x805F7C40 end:0x805F7C50
+
+Game/VectorMotion.cpp:
+	.text       start:0x80216CB8 end:0x80217870
+	.ctors      start:0x804AAEB4 end:0x804AAEB8
+	.rodata     start:0x804F0A48 end:0x804F0C50
+	.data       start:0x80546228 end:0x80546370
+	.sdata      start:0x805EA790 end:0x805EA7B8
+	.sdata2     start:0x805F7C50 end:0x805F7C70
+
+Game/NpcRouge.cpp:
+	.text       start:0x80217870 end:0x80218050
+	.ctors      start:0x804AAEB8 end:0x804AAEBC
+	.rodata     start:0x804F0C50 end:0x804F0D90
+	.data       start:0x80546370 end:0x80546448
+	.sdata      start:0x805EA7B8 end:0x805EA7F8
+	.sbss       start:0x805F0DC8 end:0x805F0DD0
+	.sdata2     start:0x805F7C70 end:0x805F7C80
+
+Game/RougeMotion.cpp:
+	.text       start:0x80218050 end:0x80218B68
+	.ctors      start:0x804AAEBC end:0x804AAEC0
+	.rodata     start:0x804F0D90 end:0x804F0F88
+	.data       start:0x80546448 end:0x80546590
+	.sdata      start:0x805EA7F8 end:0x805EA820
+	.sdata2     start:0x805F7C80 end:0x805F7CA0
+
+Game/NpcBee.cpp:
+	.text       start:0x80218B68 end:0x80219354
+	.ctors      start:0x804AAEC0 end:0x804AAEC4
+	.rodata     start:0x804F0F88 end:0x804F10B8
+	.data       start:0x80546590 end:0x80546668
+	.sdata      start:0x805EA820 end:0x805EA860
+	.sbss       start:0x805F0DD0 end:0x805F0DE0
+	.sdata2     start:0x805F7CA0 end:0x805F7CB0
+
+Game/BeeMotion.cpp:
+	.text       start:0x80219354 end:0x80219D28
+	.ctors      start:0x804AAEC4 end:0x804AAEC8
+	.rodata     start:0x804F10B8 end:0x804F11E0
+	.data       start:0x80546668 end:0x80546768
+	.sdata      start:0x805EA860 end:0x805EA888
+	.sdata2     start:0x805F7CB0 end:0x805F7CC8
+
+Game/NpcAmy.cpp:
+	.text       start:0x80219D28 end:0x8021A508
+	.ctors      start:0x804AAEC8 end:0x804AAECC
+	.rodata     start:0x804F11E0 end:0x804F1310
+	.data       start:0x80546768 end:0x80546840
+	.sdata      start:0x805EA888 end:0x805EA8C8
+	.sbss       start:0x805F0DE0 end:0x805F0DE8
+	.sdata2     start:0x805F7CC8 end:0x805F7CD0
+
+Game/AmyMotion.cpp:
+	.text       start:0x8021A508 end:0x8021B0C0
+	.ctors      start:0x804AAECC end:0x804AAED0
+	.rodata     start:0x804F1310 end:0x804F1518
+	.data       start:0x80546840 end:0x80546988
+	.sdata      start:0x805EA8C8 end:0x805EA8F0
+	.sdata2     start:0x805F7CD0 end:0x805F7CF0
 
 Game/fn_801B42E0.cpp:
 	.text       start:0x801B4680 end:0x801B4BF0
@@ -3306,6 +3309,14 @@ Game/CommonBomb.cpp:
 	.sbss       start:0x805F0A30 end:0x805F0A40
 	.sdata2     start:0x805F6FC0 end:0x805F6FE0
 
+Game/fn_801DED34.cpp:
+	.text       start:0x801DF0D4 end:0x801E1F2C
+	.rodata     start:0x804D1EE8 end:0x804D2148
+	.data       start:0x8053E700 end:0x8053E898
+	.sdata      start:0x805E9D60 end:0x805E9D78
+	.sbss       start:0x805F0A40 end:0x805F0A50
+	.sdata2     start:0x805F6FE8 end:0x805F70B0
+
 Game/fn_801DDDD4.cpp:
 	.text       start:0x801DE174 end:0x801DE23C
 	.rodata     start:0x804D1D48 end:0x804D1E90
@@ -3317,14 +3328,6 @@ Game/DeltaMorphAnimManagerTask.cpp:
 	.bss        start:0x80584920 end:0x80584958
 	.sdata      start:0x805E9D48 end:0x805E9D60
 	.sdata2     start:0x805F6FE0 end:0x805F6FE8
-
-Game/fn_801DED34.cpp:
-	.text       start:0x801DF0D4 end:0x801E1F2C
-	.rodata     start:0x804D1EE8 end:0x804D2148
-	.data       start:0x8053E700 end:0x8053E898
-	.sdata      start:0x805E9D60 end:0x805E9D78
-	.sbss       start:0x805F0A40 end:0x805F0A50
-	.sdata2     start:0x805F6FE8 end:0x805F70B0
 
 Game/GameSystem.cpp:
 	.text       start:0x801E1F2C end:0x801E2CDC
@@ -3345,14 +3348,6 @@ Game/LineTarget.cpp:
 	.data       start:0x8053E968 end:0x8053E9A8
 	.sdata      start:0x805E9DA0 end:0x805E9DC8
 	.sdata2     start:0x805F70D0 end:0x805F70D8
-
-Game/fn_801E2E30.cpp:
-	.text       start:0x801E3140 end:0x801E444C
-	.rodata     start:0x804D2290 end:0x804D22B0
-	.data       start:0x8053E9A8 end:0x8053EA08
-	.sdata      start:0x805E9DC8 end:0x805E9DF0
-	.sbss       start:0x805F0A98 end:0x805F0AA0
-	.sdata2     start:0x805F70D8 end:0x805F70E8
 
 Game/PickupCharInfo.cpp:
 	.text       start:0x801E444C end:0x801E48B4
@@ -3400,6 +3395,52 @@ Game/TargetManageTask.cpp:
 	.sbss       start:0x805F0B08 end:0x805F0B40
 	.sdata2     start:0x805F7120 end:0x805F7130
 
+Game/StageActionDeadAction.cpp:
+	.text       start:0x80204AA4 end:0x80204C60
+	.rodata     start:0x804EE768 end:0x804EE798
+	.data       start:0x80544DF8 end:0x80544E18
+	.sdata      start:0x805EA2D8 end:0x805EA2E8
+	.sdata2     start:0x805F7978 end:0x805F7980
+
+Game/StageActionEndAction.cpp:
+	.text       start:0x80204C60 end:0x80204E30
+	.rodata     start:0x804EE798 end:0x804EE7C8
+	.data       start:0x80544E18 end:0x80544E38
+	.sdata      start:0x805EA2E8 end:0x805EA2F8
+	.sdata2     start:0x805F7980 end:0x805F7988
+
+Game/StageActionInitAction.cpp:
+	.text       start:0x80205F80 end:0x802060EC
+	.rodata     start:0x804EE848 end:0x804EE878
+	.data       start:0x80544EA0 end:0x80544EC0
+	.sdata      start:0x805EA318 end:0x805EA328
+	.sbss       start:0x805F0CC8 end:0x805F0CD0
+	.sdata2     start:0x805F79B0 end:0x805F79B8
+
+Game/StageActionPlayAction.cpp:
+	.text       start:0x802060EC end:0x80206298
+	.rodata     start:0x804EE878 end:0x804EE8A8
+	.data       start:0x80544EC0 end:0x80544EE0
+	.sdata      start:0x805EA328 end:0x805EA338
+	.sdata2     start:0x805F79B8 end:0x805F79C0
+
+Game/PlayerTargetBase.cpp:
+	.text       start:0x802068F8 end:0x802072A4
+	.ctors      start:0x804AAE74 end:0x804AAE78
+	.rodata     start:0x804EE8F8 end:0x804EE918
+	.data       start:0x80544F00 end:0x80544F30
+	.sdata      start:0x805EA348 end:0x805EA358
+	.sbss       start:0x805F0CE0 end:0x805F0CF0
+	.sdata2     start:0x805F79C8 end:0x805F79E8
+
+Game/NpcTarget.cpp:
+	.text       start:0x802072A4 end:0x802078A0
+	.rodata     start:0x804EE918 end:0x804EE950
+	.data       start:0x80544F30 end:0x80544F70
+	.sdata      start:0x805EA358 end:0x805EA368
+	.sbss       start:0x805F0CF0 end:0x805F0CF8
+	.sdata2     start:0x805F79E8 end:0x805F79F0
+
 Game/fn_801EB194.cpp:
 	.text       start:0x801EB4A4 end:0x801EB790
 	.rodata     start:0x804D3888 end:0x804D38D0
@@ -3412,14 +3453,6 @@ Game/TextureUVAnimManagerTask.cpp:
 	.data       start:0x8053EDB8 end:0x8053EDD8
 	.sdata      start:0x805E9E68 end:0x805E9E80
 	.sdata2     start:0x805F71A0 end:0x805F71B0
-
-Game/FlyTypeExecuter.cpp:
-	.text       start:0x801EC5C4 end:0x801ECFA8
-	.rodata     start:0x804D3928 end:0x804D3A80
-	.data       start:0x8053EDD8 end:0x8053EE20
-	.sdata      start:0x805E9E80 end:0x805E9EB0
-	.sbss       start:0x805F0B40 end:0x805F0B50
-	.sdata2     start:0x805F71B0 end:0x805F71B8
 
 Game/DoomsEyeMotion.cpp:
 	.text       start:0x801ECFA8 end:0x801ED720
@@ -3459,20 +3492,6 @@ Game/AudioGCN.cpp:
 	.sdata      start:0x805E9F60 end:0x805E9F70
 	.sdata2     start:0x805F7260 end:0x805F7288
 
-Game/PlayerBehaviorFly.cpp:
-	.text       start:0x801F2F7C end:0x801F33F0
-	.rodata     start:0x804D4158 end:0x804D4198
-	.data       start:0x8053F4B8 end:0x8053F4E8
-	.sdata      start:0x805E9F70 end:0x805E9F88
-	.sdata2     start:0x805F7288 end:0x805F72C0
-
-Game/PlayerBehaviorHide.cpp:
-	.text       start:0x801F33F0 end:0x801F357C
-	.rodata     start:0x804D4198 end:0x804D41D8
-	.data       start:0x8053F4E8 end:0x8053F518
-	.sdata      start:0x805E9F88 end:0x805E9FA0
-	.sdata2     start:0x805F72C0 end:0x805F72C8
-
 Game/NpcControlFlyType.cpp:
 	.text       start:0x801F357C end:0x801F3C00
 	.rodata     start:0x804D41D8 end:0x804D4230
@@ -3492,6 +3511,125 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053F598 end:0x8053F638
 	.sdata      start:0x805E9FD0 end:0x805E9FE8
 
+Game/WeaponBlackSword.cpp:
+	.text       start:0x8005DA24 end:0x8005E13C
+	.ctors      start:0x804AACB8 end:0x804AACBC
+	.rodata     start:0x804AE140 end:0x804AE230
+	.data       start:0x8051F990 end:0x8051FA40
+	.sdata      start:0x805E4C98 end:0x805E4CB8
+	.sdata2     start:0x805F2F98 end:0x805F3008
+
+Game/WeaponCannonBase.cpp:
+	.text       start:0x8005E13C end:0x8005E394
+	.rodata     start:0x804AE230 end:0x804AE260
+	.data       start:0x8051FA40 end:0x8051FA88
+	.sdata      start:0x805E4CB8 end:0x805E4CC8
+	.sdata2     start:0x805F3008 end:0x805F3010
+
+Game/fn_8005E26C.cpp:
+	.text       start:0x8005E394 end:0x8005E654
+	.rodata     start:0x804AE260 end:0x804AE2A0
+	.data       start:0x8051FA88 end:0x8051FAD0
+
+Game/WeaponBlackBarrel.cpp:
+	.text       start:0x8005D7AC end:0x8005DA24
+	.ctors      start:0x804AACB4 end:0x804AACB8
+	.rodata     start:0x804ADFE0 end:0x804AE140
+	.data       start:0x8051F8E0 end:0x8051F990
+	.sdata      start:0x805E4C78 end:0x805E4C98
+	.sdata2     start:0x805F2F80 end:0x805F2F98
+
+Game/WeaponFlashShot.cpp:
+	.text       start:0x8005E654 end:0x8005EA80
+	.ctors      start:0x804AACBC end:0x804AACC0
+	.rodata     start:0x804AE2A0 end:0x804AE3C8
+	.data       start:0x8051FAD0 end:0x8051FB88
+	.sdata      start:0x805E4CC8 end:0x805E4CE8
+	.sdata2     start:0x805F3010 end:0x805F3028
+
+Game/WeaponGunBase.cpp:
+	.text       start:0x8005ECBC end:0x8005ED78
+	.rodata     start:0x804AE478 end:0x804AE4A8
+	.data       start:0x8051FC38 end:0x8051FC88
+	.sdata      start:0x805E4D08 end:0x805E4D18
+
+Game/WeaponHandGun.cpp:
+	.text       start:0x8005ED78 end:0x8005F1C4
+	.ctors      start:0x804AACC4 end:0x804AACC8
+	.rodata     start:0x804AE4A8 end:0x804AE570
+	.data       start:0x8051FC88 end:0x8051FD40
+	.sdata      start:0x805E4D18 end:0x805E4D38
+	.sdata2     start:0x805F3048 end:0x805F3070
+
+Game/fn_8005B760.cpp:
+	.text       start:0x8005B888 end:0x8005C1F4
+	.rodata     start:0x804AD9B8 end:0x804ADAF0
+	.data       start:0x8051F058 end:0x8051F530
+	.sdata      start:0x805E4BA8 end:0x805E4BD0
+	.sbss       start:0x805EF350 end:0x805EF358
+	.sdata2     start:0x805F2ED8 end:0x805F2EE0
+
+Game/WeaponItem.cpp:
+	.text       start:0x8005F1C4 end:0x8005F538
+	.rodata     start:0x804AE570 end:0x804AE580
+	.data       start:0x8051FD40 end:0x8051FD58
+	.sdata      start:0x805E4D38 end:0x805E4D40
+	.sdata2     start:0x805F3070 end:0x805F3080
+
+Game/WeaponGrenade.cpp:
+	.text       start:0x8005EA80 end:0x8005ECBC
+	.ctors      start:0x804AACC0 end:0x804AACC4
+	.rodata     start:0x804AE3C8 end:0x804AE478
+	.data       start:0x8051FB88 end:0x8051FC38
+	.sdata      start:0x805E4CE8 end:0x805E4D08
+	.sdata2     start:0x805F3028 end:0x805F3048
+Game/WeaponAntiTankMissile.cpp:
+	.text       start:0x8005C784 end:0x8005CBAC
+	.ctors      start:0x804AACA4 end:0x804AACA8
+	.rodata     start:0x804ADBC0 end:0x804ADCC8
+	.data       start:0x8051F5E8 end:0x8051F698
+	.sdata      start:0x805E4BF0 end:0x805E4C10
+	.sdata2     start:0x805F2F00 end:0x805F2F18
+
+Game/WeaponAntiAircraftRifle.cpp:
+	.text       start:0x8005C1F4 end:0x8005C784
+	.ctors      start:0x804AACA0 end:0x804AACA4
+	.rodata     start:0x804ADAF0 end:0x804ADBC0
+	.data       start:0x8051F530 end:0x8051F5E8
+	.sdata      start:0x805E4BD0 end:0x805E4BF0
+	.sdata2     start:0x805F2EE0 end:0x805F2F00
+
+Game/WeaponAutoRifle.cpp:
+	.text       start:0x8005CBAC end:0x8005CFD4
+	.ctors      start:0x804AACA8 end:0x804AACAC
+	.rodata     start:0x804ADCC8 end:0x804ADD88
+	.data       start:0x8051F698 end:0x8051F750
+	.sdata      start:0x805E4C10 end:0x805E4C30
+	.sdata2     start:0x805F2F18 end:0x805F2F38
+
+Game/WeaponBase.cpp:
+	.text       start:0x8005CFD4 end:0x8005D2A4
+	.rodata     start:0x804ADD88 end:0x804ADDA0
+	.data       start:0x8051F750 end:0x8051F780
+	.sdata      start:0x805E4C30 end:0x805E4C38
+	.sdata2     start:0x805F2F38 end:0x805F2F48
+
+Game/WeaponBazooka.cpp:
+	.text       start:0x8005D2A4 end:0x8005D52C
+	.ctors      start:0x804AACAC end:0x804AACB0
+	.rodata     start:0x804ADDA0 end:0x804ADE80
+	.data       start:0x8051F780 end:0x8051F830
+	.sdata      start:0x805E4C38 end:0x805E4C58
+	.sdata2     start:0x805F2F48 end:0x805F2F68
+
+Game/WeaponBigBarrel.cpp:
+	.text       start:0x8005D52C end:0x8005D7AC
+	.ctors      start:0x804AACB0 end:0x804AACB4
+	.rodata     start:0x804ADE80 end:0x804ADFE0
+	.data       start:0x8051F830 end:0x8051F8E0
+	.sdata      start:0x805E4C58 end:0x805E4C78
+	.sdata2     start:0x805F2F68 end:0x805F2F80
+
 Game/EggBazooka.cpp:
 	.text       start:0x801F3F18 end:0x801F4198
 	.ctors      start:0x804AAE50 end:0x804AAE54
@@ -3499,6 +3637,81 @@ Game/EggBazooka.cpp:
 	.data       start:0x80542EB0 end:0x80542F60
 	.sdata      start:0x805E9FE8 end:0x805EA008
 	.sdata2     start:0x805F7528 end:0x805F7540
+
+Game/WeaponLightShot.cpp:
+	.text       start:0x8005F538 end:0x8005F958
+	.ctors      start:0x804AACC8 end:0x804AACCC
+	.rodata     start:0x804AE580 end:0x804AE678
+	.data       start:0x8051FD58 end:0x8051FE10
+	.sdata      start:0x805E4D40 end:0x805E4D60
+	.sdata2     start:0x805F3080 end:0x805F3098
+
+Game/WeaponLockonBase.cpp:
+	.text       start:0x8005F958 end:0x80061E2C
+	.rodata     start:0x804AE678 end:0x804AE850
+	.data       start:0x8051FE10 end:0x8051FEA0
+	.bss        start:0x80576F48 end:0x80576F68
+	.sdata      start:0x805E4D60 end:0x805E4D98
+	.sbss       start:0x805EF358 end:0x805EF360
+	.sdata2     start:0x805F3098 end:0x805F30A8
+
+Game/WeaponLockonMark.cpp:
+	.text       start:0x80061E2C end:0x80063234
+	.rodata     start:0x804AE850 end:0x804AE938
+	.data       start:0x8051FEA0 end:0x8051FEC8
+	.sdata      start:0x805E4D98 end:0x805E4DB0
+	.sbss       start:0x805EF360 end:0x805EF370
+	.sdata2     start:0x805F30A8 end:0x805F30E8
+
+Game/UnkWeaponModel_800631FC.cpp:
+	.text       start:0x80063234 end:0x80064838
+	.ctors      start:0x804AACCC end:0x804AACD0
+	.bss        start:0x80576F68 end:0x80576F98
+	.sdata2     start:0x805F30E8 end:0x805F30F8
+
+Game/WeaponRingShot.cpp:
+	.text       start:0x80064838 end:0x80064C64
+	.ctors      start:0x804AACD0 end:0x804AACD4
+	.rodata     start:0x804AE938 end:0x804AEA60
+	.data       start:0x8051FEC8 end:0x8051FF80
+	.sdata      start:0x805E4DB0 end:0x805E4DD0
+	.sdata2     start:0x805F30F8 end:0x805F3110
+
+Game/WeaponRocketLauncher.cpp:
+	.text       start:0x80064C64 end:0x80065300
+	.ctors      start:0x804AACD4 end:0x804AACD8
+	.rodata     start:0x804AEA60 end:0x804AEC38
+	.data       start:0x8051FF80 end:0x805200C0
+	.sdata      start:0x805E4DD0 end:0x805E4E08
+	.sdata2     start:0x805F3110 end:0x805F3128
+
+Game/WeaponTankCannon.cpp:
+	.text       start:0x80068F98 end:0x80069200
+	.ctors      start:0x804AACE4 end:0x804AACE8
+	.rodata     start:0x804AF858 end:0x804AF930
+	.data       start:0x805209E8 end:0x80520A98
+	.sdata      start:0x805E4EC0 end:0x805E4EE0
+	.sdata2     start:0x805F32F0 end:0x805F3308
+
+Game/fn_800690D8.cpp:
+	.text       start:0x80069200 end:0x8006977C
+	.sdata2     start:0x805F3308 end:0x805F3310
+
+Game/WeaponSubMachineGun.cpp:
+	.text       start:0x80068B70 end:0x80068F98
+	.ctors      start:0x804AACE0 end:0x804AACE4
+	.rodata     start:0x804AF790 end:0x804AF858
+	.data       start:0x80520930 end:0x805209E8
+	.sdata      start:0x805E4EA0 end:0x805E4EC0
+	.sdata2     start:0x805F32D0 end:0x805F32F0
+
+Game/WeaponVulcan.cpp:
+	.text       start:0x8006977C end:0x80069BC8
+	.ctors      start:0x804AACE8 end:0x804AACEC
+	.rodata     start:0x804AF930 end:0x804AF9F4
+	.data       start:0x80520A98 end:0x80520B50
+	.sdata      start:0x805E4EE0 end:0x805E4F00
+	.sdata2     start:0x805F3310 end:0x805F3338
 
 Game/EggGun.cpp:
 	.text       start:0x801F4198 end:0x801F45D8
@@ -3629,351 +3842,6 @@ Game/TGiRingChallenge.cpp:
 	.sdata      start:0x805EA268 end:0x805EA280
 	.sbss       start:0x805F0C70 end:0x805F0C88
 	.sdata2     start:0x805F7840 end:0x805F78A8
-
-Game/TGiScoreDisplay.cpp:
-	.text       start:0x802012C0 end:0x8020292C
-	.rodata     start:0x804EDE58 end:0x804EE468
-	.data       start:0x80543A58 end:0x80543A80
-	.sdata      start:0x805EA280 end:0x805EA298
-	.sbss       start:0x805F0C88 end:0x805F0CA0
-	.sdata2     start:0x805F78A8 end:0x805F78F0
-
-Game/ResultTask.cpp:
-	.text       start:0x8020292C end:0x80203BA0
-	.rodata     start:0x804EE468 end:0x804EE530
-	.data       start:0x80543A80 end:0x80544D38
-	.bss        start:0x80584BF0 end:0x80584C08
-	.sdata      start:0x805EA298 end:0x805EA2A8
-	.sbss       start:0x805F0CA0 end:0x805F0CA8
-	.sdata2     start:0x805F78F0 end:0x805F7958
-
-Game/fn_80203890.cpp:
-	.text       start:0x80203BA0 end:0x80203D6C
-
-Game/NpcNameDisplay.cpp:
-	.text       start:0x80203D6C end:0x802046A8
-	.rodata     start:0x804EE530 end:0x804EE730
-	.data       start:0x80544D38 end:0x80544DC8
-	.bss        start:0x80584C08 end:0x80584C20
-	.sdata      start:0x805EA2A8 end:0x805EA2C8
-	.sbss       start:0x805F0CA8 end:0x805F0CC0
-	.sdata2     start:0x805F7958 end:0x805F7970
-
-Game/StageActionContinueAction.cpp:
-	.text       start:0x802046A8 end:0x80204AA4
-	.rodata     start:0x804EE730 end:0x804EE768
-	.data       start:0x80544DC8 end:0x80544DF8
-	.sdata      start:0x805EA2C8 end:0x805EA2D8
-	.sdata2     start:0x805F7970 end:0x805F7978
-
-Game/StageActionDeadAction.cpp:
-	.text       start:0x80204AA4 end:0x80204C60
-	.rodata     start:0x804EE768 end:0x804EE798
-	.data       start:0x80544DF8 end:0x80544E18
-	.sdata      start:0x805EA2D8 end:0x805EA2E8
-	.sdata2     start:0x805F7978 end:0x805F7980
-
-Game/StageActionEndAction.cpp:
-	.text       start:0x80204C60 end:0x80204E30
-	.rodata     start:0x804EE798 end:0x804EE7C8
-	.data       start:0x80544E18 end:0x80544E38
-	.sdata      start:0x805EA2E8 end:0x805EA2F8
-	.sdata2     start:0x805F7980 end:0x805F7988
-
-Game/StageActionEventAction.cpp:
-	.text       start:0x80204E30 end:0x80205010
-	.rodata     start:0x804EE7C8 end:0x804EE800
-	.data       start:0x80544E38 end:0x80544E58
-	.sdata      start:0x805EA2F8 end:0x805EA308
-	.sbss       start:0x805F0CC0 end:0x805F0CC8
-	.sdata2     start:0x805F7988 end:0x805F7990
-
-Game/StageActionGoalAction.cpp:
-	.text       start:0x80205010 end:0x80205F80
-	.rodata     start:0x804EE800 end:0x804EE848
-	.data       start:0x80544E58 end:0x80544EA0
-	.sdata      start:0x805EA308 end:0x805EA318
-	.sdata2     start:0x805F7990 end:0x805F79B0
-
-Game/StageActionInitAction.cpp:
-	.text       start:0x80205F80 end:0x802060EC
-	.rodata     start:0x804EE848 end:0x804EE878
-	.data       start:0x80544EA0 end:0x80544EC0
-	.sdata      start:0x805EA318 end:0x805EA328
-	.sbss       start:0x805F0CC8 end:0x805F0CD0
-	.sdata2     start:0x805F79B0 end:0x805F79B8
-
-Game/StageActionPlayAction.cpp:
-	.text       start:0x802060EC end:0x80206298
-	.rodata     start:0x804EE878 end:0x804EE8A8
-	.data       start:0x80544EC0 end:0x80544EE0
-	.sdata      start:0x805EA328 end:0x805EA338
-	.sdata2     start:0x805F79B8 end:0x805F79C0
-
-Game/StageActionRestartAction.cpp:
-	.text       start:0x80206298 end:0x80206680
-	.rodata     start:0x804EE8A8 end:0x804EE8E0
-	.data       start:0x80544EE0 end:0x80544F00
-	.sdata      start:0x805EA338 end:0x805EA348
-	.sdata2     start:0x805F79C0 end:0x805F79C8
-
-Game/fn_802062FC.cpp:
-	.text       start:0x80206680 end:0x802068F8
-	.ctors      start:0x804AAE70 end:0x804AAE74
-	.rodata     start:0x804EE8E0 end:0x804EE8F8
-	.sbss       start:0x805F0CD0 end:0x805F0CE0
-
-Game/PlayerTargetBase.cpp:
-	.text       start:0x802068F8 end:0x802072A4
-	.ctors      start:0x804AAE74 end:0x804AAE78
-	.rodata     start:0x804EE8F8 end:0x804EE918
-	.data       start:0x80544F00 end:0x80544F30
-	.sdata      start:0x805EA348 end:0x805EA358
-	.sbss       start:0x805F0CE0 end:0x805F0CF0
-	.sdata2     start:0x805F79C8 end:0x805F79E8
-
-Game/NpcTarget.cpp:
-	.text       start:0x802072A4 end:0x802078A0
-	.rodata     start:0x804EE918 end:0x804EE950
-	.data       start:0x80544F30 end:0x80544F70
-	.sdata      start:0x805EA358 end:0x805EA368
-	.sbss       start:0x805F0CF0 end:0x805F0CF8
-	.sdata2     start:0x805F79E8 end:0x805F79F0
-
-Game/HintCollision.cpp:
-	.text       start:0x802078A0 end:0x80208980
-	.rodata     start:0x804EE950 end:0x804EEB10
-	.data       start:0x80544F70 end:0x80545250
-	.sdata      start:0x805EA368 end:0x805EA3B0
-	.sbss       start:0x805F0CF8 end:0x805F0D10
-	.sdata2     start:0x805F79F0 end:0x805F7AA0
-
-Game/CrashInfoCtrl.cpp:
-	.text       start:0x80208980 end:0x80209054
-	.rodata     start:0x804EEB10 end:0x804EEBE8
-	.data       start:0x80545250 end:0x80545278
-	.sdata      start:0x805EA3B0 end:0x805EA3C8
-	.sbss       start:0x805F0D10 end:0x805F0D18
-	.sdata2     start:0x805F7AA0 end:0x805F7AA8
-
-Game/StageTitleTask.cpp:
-	.text       start:0x80209054 end:0x802093A8
-	.rodata     start:0x804EEBE8 end:0x804EEC50
-	.data       start:0x80545278 end:0x80545298
-	.sdata      start:0x805EA3C8 end:0x805EA3D8
-	.sdata2     start:0x805F7AA8 end:0x805F7AB0
-
-Game/StageActionPauseAction.cpp:
-	.text       start:0x802093A8 end:0x80209468
-	.rodata     start:0x804EEC50 end:0x804EEC88
-	.data       start:0x80545298 end:0x805452B8
-	.sdata      start:0x805EA3D8 end:0x805EA3E8
-
-Game/ThrowBomb.cpp:
-	.text       start:0x80209468 end:0x8020D458
-	.ctors      start:0x804AAE78 end:0x804AAE7C
-	.rodata     start:0x804EEC88 end:0x804EF0F0
-	.data       start:0x805452B8 end:0x805453D8
-	.sdata      start:0x805EA3E8 end:0x805EA470
-	.sbss       start:0x805F0D18 end:0x805F0D68
-	.sdata2     start:0x805F7AB0 end:0x805F7B18
-
-Game/WaitInitialize.cpp:
-	.text       start:0x8020D458 end:0x8020D56C
-	.rodata     start:0x804EF0F0 end:0x804EF110
-	.data       start:0x805453D8 end:0x80545400
-	.sdata      start:0x805EA470 end:0x805EA480
-
-Game/fn_8020D1E8.cpp:
-	.text       start:0x8020D56C end:0x8020D718
-
-Game/KnucklesMotion.cpp:
-	.text       start:0x8020D718 end:0x8020E2CC
-	.ctors      start:0x804AAE7C end:0x804AAE80
-	.rodata     start:0x804EF110 end:0x804EF308
-	.data       start:0x80545400 end:0x80545548
-	.sdata      start:0x805EA480 end:0x805EA4A8
-	.sdata2     start:0x805F7B18 end:0x805F7B40
-
-Game/WalkerModel.cpp:
-	.text       start:0x8020E2CC end:0x8020F680
-	.rodata     start:0x804EF308 end:0x804EF668
-	.data       start:0x80545548 end:0x80545570
-	.sdata      start:0x805EA4A8 end:0x805EA4B0
-	.sbss       start:0x805F0D68 end:0x805F0D78
-	.sdata2     start:0x805F7B40 end:0x805F7B60
-
-Game/NpcKnuckles.cpp:
-	.text       start:0x8020F680 end:0x8020FE68
-	.ctors      start:0x804AAE80 end:0x804AAE84
-	.rodata     start:0x804EF668 end:0x804EF7C8
-	.data       start:0x80545570 end:0x80545648
-	.sdata      start:0x805EA4B0 end:0x805EA4F0
-	.sbss       start:0x805F0D78 end:0x805F0D80
-	.sdata2     start:0x805F7B60 end:0x805F7B68
-
-Game/NpcSonic.cpp:
-	.text       start:0x8020FE68 end:0x80210648
-	.ctors      start:0x804AAE84 end:0x804AAE88
-	.rodata     start:0x804EF7C8 end:0x804EF908
-	.data       start:0x80545648 end:0x80545720
-	.sdata      start:0x805EA4F0 end:0x805EA530
-	.sbss       start:0x805F0D80 end:0x805F0D88
-	.sdata2     start:0x805F7B68 end:0x805F7B78
-
-Game/NpcEggMonitor.cpp:
-	.text       start:0x80210648 end:0x80210E5C
-	.ctors      start:0x804AAE88 end:0x804AAE8C
-	.rodata     start:0x804EF908 end:0x804EFA78
-	.data       start:0x80545720 end:0x805457F8
-	.sdata      start:0x805EA530 end:0x805EA570
-	.sbss       start:0x805F0D88 end:0x805F0D98
-	.sdata2     start:0x805F7B78 end:0x805F7B80
-
-Game/NpcDoomsEye.cpp:
-	.text       start:0x80210E5C end:0x80211648
-	.ctors      start:0x804AAE8C end:0x804AAE90
-	.rodata     start:0x804EFA78 end:0x804EFBD8
-	.data       start:0x805457F8 end:0x805458D0
-	.sdata      start:0x805EA570 end:0x805EA5B0
-	.sbss       start:0x805F0D98 end:0x805F0DA0
-	.sdata2     start:0x805F7B80 end:0x805F7B88
-
-Game/NpcMaria.cpp:
-	.text       start:0x80211648 end:0x80211E28
-	.ctors      start:0x804AAE90 end:0x804AAE94
-	.rodata     start:0x804EFBD8 end:0x804EFD18
-	.data       start:0x805458D0 end:0x805459A8
-	.sdata      start:0x805EA5B0 end:0x805EA5F0
-	.sbss       start:0x805F0DA0 end:0x805F0DA8
-	.sdata2     start:0x805F7B88 end:0x805F7B98
-
-Game/MariaMotion.cpp:
-	.text       start:0x80211E28 end:0x802129B0
-	.ctors      start:0x804AAE94 end:0x804AAE98
-	.rodata     start:0x804EFD18 end:0x804EFF18
-	.data       start:0x805459A8 end:0x80545AF0
-	.sdata      start:0x805EA5F0 end:0x805EA618
-	.sdata2     start:0x805F7B98 end:0x805F7BB0
-
-Game/NpcTails.cpp:
-	.text       start:0x802129B0 end:0x80213190
-	.ctors      start:0x804AAE98 end:0x804AAE9C
-	.rodata     start:0x804EFF18 end:0x804F0058
-	.data       start:0x80545AF0 end:0x80545BC8
-	.sdata      start:0x805EA618 end:0x805EA658
-	.sbss       start:0x805F0DA8 end:0x805F0DB0
-	.sdata2     start:0x805F7BB0 end:0x805F7BC0
-
-Game/TailsMotion.cpp:
-	.text       start:0x80213190 end:0x80213E48
-	.ctors      start:0x804AAE9C end:0x804AAEA0
-	.rodata     start:0x804F0058 end:0x804F02A8
-	.data       start:0x80545BC8 end:0x80545D10
-	.sdata      start:0x805EA658 end:0x805EA680
-	.sdata2     start:0x805F7BC0 end:0x805F7BE0
-
-Game/NpcOmega.cpp:
-	.text       start:0x80213E48 end:0x80214628
-	.ctors      start:0x804AAEA0 end:0x804AAEA4
-	.rodata     start:0x804F02A8 end:0x804F03E8
-	.data       start:0x80545D10 end:0x80545DE8
-	.sdata      start:0x805EA680 end:0x805EA6C0
-	.sbss       start:0x805F0DB0 end:0x805F0DB8
-	.sdata2     start:0x805F7BE0 end:0x805F7BF0
-
-Game/OmegaMotion.cpp:
-	.text       start:0x80214628 end:0x80215140
-	.ctors      start:0x804AAEA4 end:0x804AAEA8
-	.rodata     start:0x804F03E8 end:0x804F05A8
-	.data       start:0x80545DE8 end:0x80545F30
-	.sdata      start:0x805EA6C0 end:0x805EA6E8
-	.sdata2     start:0x805F7BF0 end:0x805F7C10
-
-Game/NpcEspio.cpp:
-	.text       start:0x80215140 end:0x80215920
-	.ctors      start:0x804AAEA8 end:0x804AAEAC
-	.rodata     start:0x804F05A8 end:0x804F06E8
-	.data       start:0x80545F30 end:0x80546008
-	.sdata      start:0x805EA6E8 end:0x805EA728
-	.sbss       start:0x805F0DB8 end:0x805F0DC0
-	.sdata2     start:0x805F7C10 end:0x805F7C20
-
-Game/EspioMotion.cpp:
-	.text       start:0x80215920 end:0x802164D8
-	.ctors      start:0x804AAEAC end:0x804AAEB0
-	.rodata     start:0x804F06E8 end:0x804F0900
-	.data       start:0x80546008 end:0x80546150
-	.sdata      start:0x805EA728 end:0x805EA750
-	.sdata2     start:0x805F7C20 end:0x805F7C40
-
-Game/NpcVector.cpp:
-	.text       start:0x802164D8 end:0x80216CB8
-	.ctors      start:0x804AAEB0 end:0x804AAEB4
-	.rodata     start:0x804F0900 end:0x804F0A48
-	.data       start:0x80546150 end:0x80546228
-	.sdata      start:0x805EA750 end:0x805EA790
-	.sbss       start:0x805F0DC0 end:0x805F0DC8
-	.sdata2     start:0x805F7C40 end:0x805F7C50
-
-Game/VectorMotion.cpp:
-	.text       start:0x80216CB8 end:0x80217870
-	.ctors      start:0x804AAEB4 end:0x804AAEB8
-	.rodata     start:0x804F0A48 end:0x804F0C50
-	.data       start:0x80546228 end:0x80546370
-	.sdata      start:0x805EA790 end:0x805EA7B8
-	.sdata2     start:0x805F7C50 end:0x805F7C70
-
-Game/NpcRouge.cpp:
-	.text       start:0x80217870 end:0x80218050
-	.ctors      start:0x804AAEB8 end:0x804AAEBC
-	.rodata     start:0x804F0C50 end:0x804F0D90
-	.data       start:0x80546370 end:0x80546448
-	.sdata      start:0x805EA7B8 end:0x805EA7F8
-	.sbss       start:0x805F0DC8 end:0x805F0DD0
-	.sdata2     start:0x805F7C70 end:0x805F7C80
-
-Game/RougeMotion.cpp:
-	.text       start:0x80218050 end:0x80218B68
-	.ctors      start:0x804AAEBC end:0x804AAEC0
-	.rodata     start:0x804F0D90 end:0x804F0F88
-	.data       start:0x80546448 end:0x80546590
-	.sdata      start:0x805EA7F8 end:0x805EA820
-	.sdata2     start:0x805F7C80 end:0x805F7CA0
-
-Game/NpcBee.cpp:
-	.text       start:0x80218B68 end:0x80219354
-	.ctors      start:0x804AAEC0 end:0x804AAEC4
-	.rodata     start:0x804F0F88 end:0x804F10B8
-	.data       start:0x80546590 end:0x80546668
-	.sdata      start:0x805EA820 end:0x805EA860
-	.sbss       start:0x805F0DD0 end:0x805F0DE0
-	.sdata2     start:0x805F7CA0 end:0x805F7CB0
-
-Game/BeeMotion.cpp:
-	.text       start:0x80219354 end:0x80219D28
-	.ctors      start:0x804AAEC4 end:0x804AAEC8
-	.rodata     start:0x804F10B8 end:0x804F11E0
-	.data       start:0x80546668 end:0x80546768
-	.sdata      start:0x805EA860 end:0x805EA888
-	.sdata2     start:0x805F7CB0 end:0x805F7CC8
-
-Game/NpcAmy.cpp:
-	.text       start:0x80219D28 end:0x8021A508
-	.ctors      start:0x804AAEC8 end:0x804AAECC
-	.rodata     start:0x804F11E0 end:0x804F1310
-	.data       start:0x80546768 end:0x80546840
-	.sdata      start:0x805EA888 end:0x805EA8C8
-	.sbss       start:0x805F0DE0 end:0x805F0DE8
-	.sdata2     start:0x805F7CC8 end:0x805F7CD0
-
-Game/AmyMotion.cpp:
-	.text       start:0x8021A508 end:0x8021B0C0
-	.ctors      start:0x804AAECC end:0x804AAED0
-	.rodata     start:0x804F1310 end:0x804F1518
-	.data       start:0x80546840 end:0x80546988
-	.sdata      start:0x805EA8C8 end:0x805EA8F0
-	.sdata2     start:0x805F7CD0 end:0x805F7CF0
 
 Game/ElecSmallCube.cpp:
 	.text       start:0x8021B0C0 end:0x8021C074
@@ -4426,19 +4294,6 @@ Game/EscapePlaneController.cpp:
 	.sbss       start:0x805F10F0 end:0x805F1108
 	.sdata2     start:0x805F8B70 end:0x805F8BA0
 
-Game/CommandCollision.cpp:
-	.text       start:0x80260430 end:0x8026100C
-	.ctors      start:0x804AAF60 end:0x804AAF64
-	.rodata     start:0x804F65F0 end:0x804F6708
-	.data       start:0x8054CB18 end:0x8054CB68
-	.bss        start:0x80585110 end:0x80585120
-	.sdata      start:0x805EB700 end:0x805EB728
-	.sbss       start:0x805F1108 end:0x805F1118
-	.sdata2     start:0x805F8BA0 end:0x805F8BC8
-
-Game/UnkOwnerSet_80260E48.cpp:
-	.text       start:0x8026100C end:0x8026127C
-
 Game/FootingRoll.cpp:
 	.text       start:0x8026127C end:0x802621DC
 	.rodata     start:0x804F6708 end:0x804F6888
@@ -4556,14 +4411,6 @@ Game/ArkLaser.cpp:
 Game/fn_8026EE9C.cpp:
 	.text       start:0x8026F290 end:0x8026F838
 	.sdata2     start:0x805F8EF8 end:0x805F8F18
-
-Game/fn_80272BFC.cpp:
-	.text       start:0x80272FF0 end:0x802737B8
-	.ctors      start:0x804AAF78 end:0x804AAF7C
-	.data       start:0x8054DDC8 end:0x8054DDD8
-	.bss        start:0x80585130 end:0x80585260
-	.sbss       start:0x805F1228 end:0x805F1240
-	.sdata2     start:0x805F8F30 end:0x805F8F58
 
 Game/EggBalloonColi.cpp:
 	.text       start:0x802737B8 end:0x80273F8C
@@ -4998,7 +4845,6 @@ Game/BkNinjaAI.cpp:
 
 Game/BkChaos.cpp:
 	.text       start:0x802AF70C end:0x802B341C
-	.ctors      start:0x804AAFD0 end:0x804AAFD4
 	.rodata     start:0x804FE5E8 end:0x804FEB60
 	.data       start:0x80556E20 end:0x80558310
 	.sdata      start:0x805ECC40 end:0x805ECD68
@@ -5260,27 +5106,6 @@ Game/StageSequencePlayStory.cpp:
 	.sbss       start:0x805F16E8 end:0x805F1700
 	.sdata2     start:0x805F9ED0 end:0x805F9ED8
 
-Game/StageBase.cpp:
-	.text       start:0x802D2A64 end:0x802D2ACC
-	.rodata     start:0x80502328 end:0x80502338
-	.data       start:0x80559550 end:0x80559568
-	.sdata      start:0x805ED370 end:0x805ED378
-
-Game/StageMovie.cpp:
-	.text       start:0x802D2ACC end:0x802D387C
-	.rodata     start:0x80502338 end:0x80502428
-	.data       start:0x80559568 end:0x80559598
-	.sdata      start:0x805ED378 end:0x805ED390
-	.sbss       start:0x805F1700 end:0x805F1718
-	.sdata2     start:0x805F9ED8 end:0x805F9EF0
-
-Game/AdvRealMovie.cpp:
-	.text       start:0x802D387C end:0x802D3B90
-	.rodata     start:0x80502428 end:0x80502458
-	.data       start:0x80559598 end:0x805595B8
-	.sdata      start:0x805ED390 end:0x805ED3A0
-	.sdata2     start:0x805F9EF0 end:0x805F9F00
-
 Game/DiablonBehaviorBase.cpp:
 	.text       start:0x802D3B90 end:0x802D3CCC
 	.rodata     start:0x80502458 end:0x80502480
@@ -5483,10 +5308,10 @@ Game/DebugDisp.cpp:
 	.ctors      start:0x804AAFFC end:0x804AB000
 	.rodata     start:0x805069B8 end:0x80506AD8
 	.data       start:0x8055A378 end:0x8055A3A8
-	.bss        start:0x805859D0 end:0x80585AA8
 	.sdata      start:0x805ED678 end:0x805ED698
-	.sbss       start:0x805F1780 end:0x805F1798
 	.sdata2     start:0x805FA178 end:0x805FA188
+	.bss        start:0x805859D0 end:0x80585AA8
+	.sbss       start:0x805F1780 end:0x805F1798
 
 Game/DebugDispCapsule.cpp:
 	.text       start:0x802E21C8 end:0x802E257C
@@ -5553,20 +5378,6 @@ Game/UnkManager_80117514.cpp:
 	.data       start:0x8055A530 end:0x8055A588
 	.sdata      start:0x805ED780 end:0x805ED7C0
 	.sdata2     start:0x805FA1F0 end:0x805FA228
-
-Game/StageActionSaveAction.cpp:
-	.text       start:0x802E61D8 end:0x802E6384
-	.rodata     start:0x805080A0 end:0x805080D0
-	.data       start:0x8055A588 end:0x8055A5A8
-	.sdata      start:0x805ED7C0 end:0x805ED7D0
-	.sdata2     start:0x805FA228 end:0x805FA238
-
-Game/StageActionTryAgainAction.cpp:
-	.text       start:0x802E6384 end:0x802E67CC
-	.rodata     start:0x805080D0 end:0x80508108
-	.data       start:0x8055A5A8 end:0x8055A5C8
-	.sdata      start:0x805ED7D0 end:0x805ED7E0
-	.sdata2     start:0x805FA238 end:0x805FA240
 
 Game/DiablonBehaviorBeam.cpp:
 	.text       start:0x802E67CC end:0x802E6DD4
@@ -6191,14 +6002,6 @@ Game/EggLastMechSlotSwitch.cpp:
 	.sbss       start:0x805F1CA8 end:0x805F1CC8
 	.sdata2     start:0x805FAED8 end:0x805FAF18
 
-Game/StageSequenceMovieTest.cpp:
-	.text       start:0x80331258 end:0x80332208
-	.rodata     start:0x80510380 end:0x805105F0
-	.data       start:0x8055E380 end:0x8055E3B0
-	.sdata      start:0x805EE548 end:0x805EE560
-	.sbss       start:0x805F1CC8 end:0x805F1CE0
-	.sdata2     start:0x805FAF18 end:0x805FAF90
-
 Game/SavePointSelect.cpp:
 	.text       start:0x80332208 end:0x80333E70
 	.rodata     start:0x805105F0 end:0x80510B30
@@ -6516,7 +6319,6 @@ Game/VibrationManager.cpp:
 
 Game/VibrationManagerUnit.cpp:
 	.text       start:0x8034D510 end:0x8034E8F8
-	.ctors      start:0x804AB098 end:0x804AB09C
 	.rodata     start:0x80512B48 end:0x80512B68
 	.sbss       start:0x805F1E68 end:0x805F1E78
 	.sdata2     start:0x805FB3F0 end:0x805FB400
@@ -6577,49 +6379,6 @@ Game/StageActionResult2PAction.cpp:
 	.sbss       start:0x805F1E80 end:0x805F1E90
 	.sdata2     start:0x805FB468 end:0x805FB4B8
 
-Game/StageActionTimeupAction.cpp:
-	.text       start:0x803529E4 end:0x80352BA8
-	.rodata     start:0x805130C8 end:0x80513100
-	.data       start:0x80560630 end:0x80560650
-	.sdata      start:0x805EEA90 end:0x805EEAA0
-	.sdata2     start:0x805FB4B8 end:0x805FB4C0
-
-Game/StageRouteDisplay.cpp:
-	.text       start:0x80352BA8 end:0x80353CA4
-	.rodata     start:0x80513100 end:0x805138B8
-	.data       start:0x80560650 end:0x80560680
-	.sdata      start:0x805EEAA0 end:0x805EEAB8
-	.sbss       start:0x805F1E90 end:0x805F1EA0
-	.sdata2     start:0x805FB4C0 end:0x805FB5B8
-
-Game/CsdOneShot.cpp:
-	.text       start:0x80353CA4 end:0x80354610
-	.rodata     start:0x805138B8 end:0x80513978
-	.data       start:0x80560680 end:0x805606A8
-	.bss        start:0x80586960 end:0x80586978
-	.sdata      start:0x805EEAB8 end:0x805EEAD0
-	.sbss       start:0x805F1EA0 end:0x805F1EB0
-	.sdata2     start:0x805FB5B8 end:0x805FB5C0
-
-Game/fn_80353808.cpp:
-	.text       start:0x80354610 end:0x803548F0
-	.rodata     start:0x80513978 end:0x80513990
-	.sbss       start:0x805F1EB0 end:0x805F1EB8
-
-Game/StageStaffroll.cpp:
-	.text       start:0x803548F0 end:0x803549FC
-	.rodata     start:0x80513990 end:0x805139B0
-	.data       start:0x805606A8 end:0x805606C8
-	.sdata      start:0x805EEAD0 end:0x805EEAE0
-	.sdata2     start:0x805FB5C0 end:0x805FB5C8
-
-Game/StageActionFlashbackAction.cpp:
-	.text       start:0x803549FC end:0x80354C58
-	.rodata     start:0x805139B0 end:0x805139E8
-	.data       start:0x805606C8 end:0x805606E8
-	.sdata      start:0x805EEAE0 end:0x805EEAF0
-	.sdata2     start:0x805FB5C8 end:0x805FB5D0
-
 Game/StageSequencePlayFlashback.cpp:
 	.text       start:0x80354C58 end:0x803554C8
 	.rodata     start:0x805139E8 end:0x80513A40
@@ -6664,27 +6423,6 @@ Game/EffectKage.cpp:
 	.sbss       start:0x805F1EE8 end:0x805F1F00
 	.sdata2     start:0x805FB5E0 end:0x805FB600
 
-Game/EggLastMechFeverRing.cpp:
-	.text       start:0x803585DC end:0x8035970C
-	.rodata     start:0x80513BC0 end:0x80513D48
-	.data       start:0x80560828 end:0x80560870
-	.sdata      start:0x805EEB40 end:0x805EEB68
-	.sbss       start:0x805F1F00 end:0x805F1F10
-	.sdata2     start:0x805FB600 end:0x805FB650
-
-Game/ManagerImpGc.cpp:
-	.text       start:0x8035970C end:0x80359A28
-	.rodata     start:0x80513D48 end:0x80513DD0
-	.data       start:0x80560870 end:0x80560898
-	.sdata      start:0x805EEB68 end:0x805EEB78
-	.sbss       start:0x805F1F10 end:0x805F1F18
-
-Game/Thread.cpp:
-	.text       start:0x8035A01C end:0x8035A440
-	.rodata     start:0x80513E18 end:0x80513E38
-	.data       start:0x805608C8 end:0x805608E0
-	.sdata      start:0x805EEB88 end:0x805EEB90
-
 Game/SaveCycleCheckModule.cpp:
 	.text       start:0x8035A440 end:0x8035A878
 	.rodata     start:0x80513E38 end:0x80513E70
@@ -6709,6 +6447,35 @@ Game/SaveCycleSave.cpp:
 	.rodata     start:0x80513ED0 end:0x80513F50
 	.data       start:0x80560AB0 end:0x80560B90
 	.sdata      start:0x805EEBC0 end:0x805EEBD0
+
+Game/EggLastMechFeverRing.cpp:
+	.text       start:0x803585DC end:0x8035970C
+	.rodata     start:0x80513BC0 end:0x80513D48
+	.data       start:0x80560828 end:0x80560870
+	.sdata      start:0x805EEB40 end:0x805EEB68
+	.sbss       start:0x805F1F00 end:0x805F1F10
+	.sdata2     start:0x805FB600 end:0x805FB650
+
+Game/ManagerImpGc.cpp:
+	.text       start:0x8035970C end:0x80359A28
+	.rodata     start:0x80513D48 end:0x80513DD0
+	.data       start:0x80560870 end:0x80560898
+	.sdata      start:0x805EEB68 end:0x805EEB78
+	.sbss       start:0x805F1F10 end:0x805F1F18
+
+Game/Thread.cpp:
+	.text       start:0x8035A01C end:0x8035A440
+	.rodata     start:0x80513E18 end:0x80513E38
+	.data       start:0x805608C8 end:0x805608E0
+	.sdata      start:0x805EEB88 end:0x805EEB90
+
+Game/StageSequenceMovieTest.cpp:
+	.text       start:0x80331258 end:0x80332208
+	.rodata     start:0x80510380 end:0x805105F0
+	.data       start:0x8055E380 end:0x8055E3B0
+	.sdata      start:0x805EE548 end:0x805EE560
+	.sbss       start:0x805F1CC8 end:0x805F1CE0
+	.sdata2     start:0x805FAF18 end:0x805FAF90
 
 Game/CSD/fn_8035BA0C.cpp:
 	.text       start:0x8035C854 end:0x8035C870
@@ -7331,14 +7098,14 @@ PowerPC_EABI_Support/MetroTRK/ddh/main.c:
 	.bss        start:0x805A54B0 end:0x805A5CD0
 	.sbss       start:0x805F2360 end:0x805F2368
 
-PowerPC_EABI_Support/MetroTRK/CircleBuffer.c:
-	.text       start:0x803A0AA4 end:0x803A0D0C
-
 PowerPC_EABI_Support/MetroTRK/gdev/main.c:
 	.text       start:0x803A0D0C end:0x803A1058
 	.rodata     start:0x80514BB0 end:0x80514C90
 	.bss        start:0x805A5CD0 end:0x805A61F0
 	.sbss       start:0x805F2368 end:0x805F2370
+
+PowerPC_EABI_Support/MetroTRK/CircleBuffer.c:
+	.text       start:0x803A0AA4 end:0x803A0D0C
 
 PowerPC_EABI_Support/MetroTRK/MWTrace.c:
 	.text       start:0x803A1058 end:0x803A10A8
@@ -9310,11 +9077,226 @@ rw/fn_804A869C.c:
 	.text       start:0x804A96EC end:0x804AA148
 	.bss        start:0x805E4398 end:0x805E4438
 	.sdata      start:0x805EF018 end:0x805EF020
-
 rw/fn_804A90F8.c:
 	.text       start:0x804AA148 end:0x804AAC48
 	.bss        start:0x805E4438 end:0x805E4500
 	.sbss       start:0x805F2778 end:0x805F277C
+
+Game/fn_801E2E30.cpp:
+	.text       start:0x801E3140 end:0x801E444C
+	.rodata     start:0x804D2290 end:0x804D22B0
+	.data       start:0x8053E9A8 end:0x8053EA08
+	.sdata      start:0x805E9DC8 end:0x805E9DF0
+	.sbss       start:0x805F0A98 end:0x805F0AA0
+	.sdata2     start:0x805F70D8 end:0x805F70E8
+
+Game/FlyTypeExecuter.cpp:
+	.text       start:0x801EC5C4 end:0x801ECFA8
+	.rodata     start:0x804D3928 end:0x804D3A80
+	.data       start:0x8053EDD8 end:0x8053EE20
+	.sdata      start:0x805E9E80 end:0x805E9EB0
+	.sbss       start:0x805F0B40 end:0x805F0B50
+	.sdata2     start:0x805F71B0 end:0x805F71B8
+
+Game/PlayerBehaviorFly.cpp:
+	.text       start:0x801F2F7C end:0x801F33F0
+	.rodata     start:0x804D4158 end:0x804D4198
+	.data       start:0x8053F4B8 end:0x8053F4E8
+	.sdata      start:0x805E9F70 end:0x805E9F88
+	.sdata2     start:0x805F7288 end:0x805F72C0
+
+Game/PlayerBehaviorHide.cpp:
+	.text       start:0x801F33F0 end:0x801F357C
+	.rodata     start:0x804D4198 end:0x804D41D8
+	.data       start:0x8053F4E8 end:0x8053F518
+	.sdata      start:0x805E9F88 end:0x805E9FA0
+	.sdata2     start:0x805F72C0 end:0x805F72C8
+Game/StageBase.cpp:
+	.text       start:0x802D2A64 end:0x802D2ACC
+	.rodata     start:0x80502328 end:0x80502338
+	.data       start:0x80559550 end:0x80559568
+	.sdata      start:0x805ED370 end:0x805ED378
+
+Game/StageMovie.cpp:
+	.text       start:0x802D2ACC end:0x802D387C
+	.rodata     start:0x80502338 end:0x80502428
+	.data       start:0x80559568 end:0x80559598
+	.sdata      start:0x805ED378 end:0x805ED390
+	.sbss       start:0x805F1700 end:0x805F1718
+	.sdata2     start:0x805F9ED8 end:0x805F9EF0
+
+Game/AdvRealMovie.cpp:
+	.text       start:0x802D387C end:0x802D3B90
+	.rodata     start:0x80502428 end:0x80502458
+	.data       start:0x80559598 end:0x805595B8
+	.sdata      start:0x805ED390 end:0x805ED3A0
+	.sdata2     start:0x805F9EF0 end:0x805F9F00
+
+Game/StageStaffroll.cpp:
+	.text       start:0x803548F0 end:0x803549FC
+	.rodata     start:0x80513990 end:0x805139B0
+	.data       start:0x805606A8 end:0x805606C8
+	.sdata      start:0x805EEAD0 end:0x805EEAE0
+	.sdata2     start:0x805FB5C0 end:0x805FB5C8
+
+Game/fn_80353808.cpp:
+	.text       start:0x80354610 end:0x803548F0
+	.rodata     start:0x80513978 end:0x80513990
+	.sbss       start:0x805F1EB0 end:0x805F1EB8
+Game/HintCollision.cpp:
+	.text       start:0x802078A0 end:0x80208980
+	.rodata     start:0x804EE950 end:0x804EEB10
+	.data       start:0x80544F70 end:0x80545250
+	.sdata      start:0x805EA368 end:0x805EA3B0
+	.sbss       start:0x805F0CF8 end:0x805F0D10
+	.sdata2     start:0x805F79F0 end:0x805F7AA0
+
+Game/CrashInfoCtrl.cpp:
+	.text       start:0x80208980 end:0x80209054
+	.rodata     start:0x804EEB10 end:0x804EEBE8
+	.data       start:0x80545250 end:0x80545278
+	.sdata      start:0x805EA3B0 end:0x805EA3C8
+	.sbss       start:0x805F0D10 end:0x805F0D18
+	.sdata2     start:0x805F7AA0 end:0x805F7AA8
+
+Game/StageTitleTask.cpp:
+	.text       start:0x80209054 end:0x802093A8
+	.rodata     start:0x804EEBE8 end:0x804EEC50
+	.data       start:0x80545278 end:0x80545298
+	.sdata      start:0x805EA3C8 end:0x805EA3D8
+	.sdata2     start:0x805F7AA8 end:0x805F7AB0
+
+Game/StageActionPauseAction.cpp:
+	.text       start:0x802093A8 end:0x80209468
+	.rodata     start:0x804EEC50 end:0x804EEC88
+	.data       start:0x80545298 end:0x805452B8
+	.sdata      start:0x805EA3D8 end:0x805EA3E8
+
+Game/ThrowBomb.cpp:
+	.text       start:0x80209468 end:0x8020D458
+	.ctors      start:0x804AAE78 end:0x804AAE7C
+	.rodata     start:0x804EEC88 end:0x804EF0F0
+	.data       start:0x805452B8 end:0x805453D8
+	.sdata      start:0x805EA3E8 end:0x805EA470
+	.sbss       start:0x805F0D18 end:0x805F0D68
+	.sdata2     start:0x805F7AB0 end:0x805F7B18
+
+Game/WaitInitialize.cpp:
+	.text       start:0x8020D458 end:0x8020D56C
+	.rodata     start:0x804EF0F0 end:0x804EF110
+	.data       start:0x805453D8 end:0x80545400
+	.sdata      start:0x805EA470 end:0x805EA480
+
+Game/fn_8020D1E8.cpp:
+	.text       start:0x8020D56C end:0x8020D718
+
+Game/StageActionFlashbackAction.cpp:
+	.text       start:0x803549FC end:0x80354C58
+	.rodata     start:0x805139B0 end:0x805139E8
+	.data       start:0x805606C8 end:0x805606E8
+	.sdata      start:0x805EEAE0 end:0x805EEAF0
+	.sdata2     start:0x805FB5C8 end:0x805FB5D0
+Game/StageActionTimeupAction.cpp:
+	.text       start:0x803529E4 end:0x80352BA8
+	.rodata     start:0x805130C8 end:0x80513100
+	.data       start:0x80560630 end:0x80560650
+	.sdata      start:0x805EEA90 end:0x805EEAA0
+	.sdata2     start:0x805FB4B8 end:0x805FB4C0
+
+Game/StageRouteDisplay.cpp:
+	.text       start:0x80352BA8 end:0x80353CA4
+	.rodata     start:0x80513100 end:0x805138B8
+	.data       start:0x80560650 end:0x80560680
+	.sdata      start:0x805EEAA0 end:0x805EEAB8
+	.sbss       start:0x805F1E90 end:0x805F1EA0
+	.sdata2     start:0x805FB4C0 end:0x805FB5B8
+
+Game/CsdOneShot.cpp:
+	.text       start:0x80353CA4 end:0x80354610
+	.rodata     start:0x805138B8 end:0x80513978
+	.data       start:0x80560680 end:0x805606A8
+	.bss        start:0x80586960 end:0x80586978
+	.sdata      start:0x805EEAB8 end:0x805EEAD0
+	.sbss       start:0x805F1EA0 end:0x805F1EB0
+	.sdata2     start:0x805FB5B8 end:0x805FB5C0
+
+Game/StageActionTryAgainAction.cpp:
+	.text       start:0x802E6384 end:0x802E67CC
+	.rodata     start:0x805080D0 end:0x80508108
+	.data       start:0x8055A5A8 end:0x8055A5C8
+	.sdata      start:0x805ED7D0 end:0x805ED7E0
+	.sdata2     start:0x805FA238 end:0x805FA240
+Game/StageActionSaveAction.cpp:
+	.text       start:0x802E61D8 end:0x802E6384
+	.rodata     start:0x805080A0 end:0x805080D0
+	.data       start:0x8055A588 end:0x8055A5A8
+	.sdata      start:0x805ED7C0 end:0x805ED7D0
+	.sdata2     start:0x805FA228 end:0x805FA238
+
+Game/TGiScoreDisplay.cpp:
+	.text       start:0x802012C0 end:0x8020292C
+	.rodata     start:0x804EDE58 end:0x804EE468
+	.data       start:0x80543A58 end:0x80543A80
+	.sdata      start:0x805EA280 end:0x805EA298
+	.sbss       start:0x805F0C88 end:0x805F0CA0
+	.sdata2     start:0x805F78A8 end:0x805F78F0
+
+Game/ResultTask.cpp:
+	.text       start:0x8020292C end:0x80203BA0
+	.rodata     start:0x804EE468 end:0x804EE530
+	.data       start:0x80543A80 end:0x80544D38
+	.bss        start:0x80584BF0 end:0x80584C08
+	.sdata      start:0x805EA298 end:0x805EA2A8
+	.sbss       start:0x805F0CA0 end:0x805F0CA8
+	.sdata2     start:0x805F78F0 end:0x805F7958
+
+Game/fn_80203890.cpp:
+	.text       start:0x80203BA0 end:0x80203D6C
+
+Game/NpcNameDisplay.cpp:
+	.text       start:0x80203D6C end:0x802046A8
+	.rodata     start:0x804EE530 end:0x804EE730
+	.data       start:0x80544D38 end:0x80544DC8
+	.bss        start:0x80584C08 end:0x80584C20
+	.sdata      start:0x805EA2A8 end:0x805EA2C8
+	.sbss       start:0x805F0CA8 end:0x805F0CC0
+	.sdata2     start:0x805F7958 end:0x805F7970
+
+Game/StageActionContinueAction.cpp:
+	.text       start:0x802046A8 end:0x80204AA4
+	.rodata     start:0x804EE730 end:0x804EE768
+	.data       start:0x80544DC8 end:0x80544DF8
+	.sdata      start:0x805EA2C8 end:0x805EA2D8
+	.sdata2     start:0x805F7970 end:0x805F7978
+
+Game/StageActionEventAction.cpp:
+	.text       start:0x80204E30 end:0x80205010
+	.rodata     start:0x804EE7C8 end:0x804EE800
+	.data       start:0x80544E38 end:0x80544E58
+	.sdata      start:0x805EA2F8 end:0x805EA308
+	.sbss       start:0x805F0CC0 end:0x805F0CC8
+	.sdata2     start:0x805F7988 end:0x805F7990
+
+Game/StageActionRestartAction.cpp:
+	.text       start:0x80206298 end:0x80206680
+	.rodata     start:0x804EE8A8 end:0x804EE8E0
+	.data       start:0x80544EE0 end:0x80544F00
+	.sdata      start:0x805EA338 end:0x805EA348
+	.sdata2     start:0x805F79C0 end:0x805F79C8
+
+Game/fn_802062FC.cpp:
+	.text       start:0x80206680 end:0x802068F8
+	.ctors      start:0x804AAE70 end:0x804AAE74
+	.rodata     start:0x804EE8E0 end:0x804EE8F8
+	.sbss       start:0x805F0CD0 end:0x805F0CE0
+
+Game/StageActionGoalAction.cpp:
+	.text       start:0x80205010 end:0x80205F80
+	.rodata     start:0x804EE800 end:0x804EE848
+	.data       start:0x80544E58 end:0x80544EA0
+	.sdata      start:0x805EA308 end:0x805EA318
+	.sdata2     start:0x805F7990 end:0x805F79B0
+
 Game/CameraManagerUnit.cpp:
 	.text       start:0x8026F838 end:0x80271BB4
 	.rodata     start:0x804F7850 end:0x804F7A10
@@ -9330,3 +9312,11 @@ Game/fn_802717C0.cpp:
 	.sdata      start:0x805EBA30 end:0x805EBA50
 	.sbss       start:0x805F11F8 end:0x805F1228
 	.sdata2     start:0x805F8F20 end:0x805F8F30
+
+Game/fn_80272BFC.cpp:
+	.text       start:0x80272FF0 end:0x802737B8
+	.ctors      start:0x804AAF78 end:0x804AAF7C
+	.data       start:0x8054DDC8 end:0x8054DDD8
+	.bss        start:0x80585130 end:0x80585260
+	.sbss       start:0x805F1228 end:0x805F1240
+	.sdata2     start:0x805F8F30 end:0x805F8F58
