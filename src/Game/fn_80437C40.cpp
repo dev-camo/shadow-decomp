@@ -127,14 +127,13 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                 rect.w = cameraRaster->width;
                 rect.h = cameraRaster->height;
                 fn_80489DC4(m_raster, m_raster->parent, &rect);
+                RwRaster *parent = cameraRaster->parent;
                 float u[2] = {0.0f, 0.0f};
+                u[0] = (0.5f + xOffset) / static_cast<unsigned int>(parent->width);
+                u[1] = (0.5f + (xOffset + rect.w)) / static_cast<unsigned int>(parent->width);
                 float v[2] = {0.0f, 0.0f};
-                u[0] = (0.5f + xOffset) / static_cast<unsigned int>(cameraRaster->parent->width);
-                u[1] = (0.5f + (xOffset + rect.w)) /
-                       static_cast<unsigned int>(cameraRaster->parent->width);
-                v[0] = (0.5f + yOffset) / static_cast<unsigned int>(cameraRaster->parent->height);
-                v[1] = (0.5f + (yOffset + rect.h)) /
-                       static_cast<unsigned int>(cameraRaster->parent->height);
+                v[0] = (0.5f + yOffset) / static_cast<unsigned int>(parent->height);
+                v[1] = (0.5f + (yOffset + rect.h)) / static_cast<unsigned int>(parent->height);
                 m_vertices[0].x = 0.0f;
                 m_vertices[0].y = 0.0f;
                 m_vertices[0].u = u[0];
