@@ -26,9 +26,7 @@
 #include "Game/TPjsEventFolder.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/TBlockManage.h"
 #include "Game/TObjBGM.h"
-#include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_80051734.h"
 #include <cstdarg>
 #include <cstdio>
@@ -255,6 +253,9 @@ inline bool IsBattleEvent(int eventId) {
     }
 }
 
+/* Not matching: the original places the song names 0x80 bytes further into the unit's .rodata,
+ * so four addresses built from the .rodata base differ (0x2C, 0x3C, 0x4C and 0x60 here against
+ * 0xAC, 0xBC, 0xCC and 0xE0), and r4 and r5 are swapped in three places. */
 void TPjsEventActionManager::Update() {
     if (fn_80044E10() == 0 &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x8 & 0x400) == 0x400 &&
@@ -487,11 +488,11 @@ extern "C" void fn_80173834(float value, int arg2) {
 }
 
 extern "C" void fn_80174448(UnkBits_801E57B8 *bits, u32 bit) {
-    bits->field_0x0[bit / 32] |= 1 << (bit % 32);
+    bits->field_0x0[bit / 32] |= 1U << (bit % 32);
 }
 
 extern "C" bool fn_80174424(const UnkBits_801E57B8 *bits, u32 bit) {
-    return (bits->field_0x0[bit / 32] & (1 << (bit % 32))) != 0;
+    return (bits->field_0x0[bit / 32] & (1U << (bit % 32))) != 0;
 }
 
 /* Creates the manager for eventId when obj has a parent task, then records the event's movie as

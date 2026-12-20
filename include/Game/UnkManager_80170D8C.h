@@ -42,8 +42,8 @@ struct UnkPoints_80170D8C {
 CHECK_SIZEOF(UnkPoints_80170D8C, 0x208);
 
 /* The object that fn_80170D8C returns: a static object (at 0x805801D4 in the USA release,
- * GUPE8P) that the function constructs with fn_80174228 on the first call and caches in a static
- * pointer (placeholder name; the original class is unknown). Only the pointer at 0x8 is mapped. */
+ * GUPE8P) that the function constructs on the first call (constructor at USA 0x80174228) and
+ * caches in a static pointer (placeholder name; the original class is unknown). */
 class UnkManager_80170D8C {
   public:
     UnkManager_80170D8C();
@@ -65,7 +65,7 @@ class UnkManager_80170D8C {
     int fn_80173C70(int id);
 
     /* 0x00 */ u8 field_0x0[0x4];
-    /* 1 while the script request is queued (see fn_8017411C). */
+    /* Whether the script request was queued: fn_8017411C stores 1 or 0, fn_8017409C clears it. */
     /* 0x04 */ s32 field_0x4;
     /* The loaded script, freed with fn_80049B34. */
     /* 0x08 */ UnkPoints_80170D8C *field_0x8;
