@@ -4092,6 +4092,22 @@ Game/PlayerShadowWeapon.cpp:
 	.sbss       start:0x805EFF18 end:0x805EFF28
 	.sdata2     start:0x805F7308 end:0x805F7340
 
+Game/BlackBullCtrlUnit.cpp:
+	.text       start:0x8023F150 end:0x80243494
+	.rodata     start:0x804F35D8 end:0x804F3830
+	.data       start:0x80547DE8 end:0x805482F0
+	.sdata      start:0x805E9FB0 end:0x805EA050
+	.sdata2     start:0x805F7388 end:0x805F73E8
+
+Game/BlackBull0412.cpp:
+	.text       start:0x80243494 end:0x80243DBC
+	.ctors      start:0x804A9ED4 end:0x804A9ED8
+	.rodata     start:0x804F3830 end:0x804F3968
+	.data       start:0x805482F0 end:0x805484C8
+	.bss        start:0x80583D48 end:0x80583E48
+	.sdata      start:0x805EA050 end:0x805EA098
+	.sdata2     start:0x805F73E8 end:0x805F7428
+
 Game/GravityChangeSwitch.cpp:
 	.text       start:0x8024697C end:0x802476A8
 	.ctors      start:0x804A9ED8 end:0x804A9EDC

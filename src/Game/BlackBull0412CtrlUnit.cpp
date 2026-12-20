@@ -84,14 +84,14 @@ BlackBull0412CtrlUnit_FixLookCharCamera::BlackBull0412CtrlUnit_FixLookCharCamera
 
 bool BlackBull0412CtrlUnit_FixLookCharCamera::fn_80291514() {
     if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->field_0xB0 &&
-        m_blackBull0412Param->field_0x154 < -30.0f) {
+        m_blackBull0412Param->field_0x150.y < -30.0f) {
         field_0x40 = 0;
         return false;
     }
 
     switch (field_0x40) {
     case 0:
-        if (m_blackBull0412Param->field_0x154 < -30.0f) {
+        if (m_blackBull0412Param->field_0x150.y < -30.0f) {
             field_0x8 = 80.0f;
             field_0xC = 20.0f;
             field_0x18 = lbl_805E07A0;
@@ -105,13 +105,13 @@ bool BlackBull0412CtrlUnit_FixLookCharCamera::fn_80291514() {
         }
         break;
     case 1:
-        if (m_blackBull0412Param->field_0x154 < -30.0f) {
+        if (m_blackBull0412Param->field_0x150.y < -30.0f) {
             field_0x40 = 0;
             return false;
         }
         break;
     case 2:
-        if (m_blackBull0412Param->field_0x154 >= -30.0f) {
+        if (m_blackBull0412Param->field_0x150.y >= -30.0f) {
             field_0x40 = 0;
             return false;
         }
