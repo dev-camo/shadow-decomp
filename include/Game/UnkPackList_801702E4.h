@@ -26,6 +26,8 @@ class UnkPackList_801702E4 {
   public:
     /* Reserves room for 64 entries (USA) or 128 (Japan and PAL). */
     UnkPackList_801702E4();
+    /* Destroys the list (defined out of line with the event scene code, USA 0x80170350). */
+    ~UnkPackList_801702E4();
 
     /* Does nothing; fn_80173908 calls it on the instance and passes nothing else (name unknown,
      * kept as a placeholder; the empty parameter list and the void return are inferred). */

@@ -1,6 +1,7 @@
 /* Motion/pack allocator-hook and MatrixStack lifecycle unit (behaviour inferred; original class
  * name unknown). Definitions are in reverse address order (deferred inlining emits last-defined
  * first). */
+#include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
@@ -28,19 +29,6 @@ static void fn_80015294(void *block) {
     fn_80049B34(block);
 }
 }
-
-/* Original name unknown; initializes and tears down the motion/pack allocator hooks, MatrixStack
- * singleton, and name/motion playback subsystems (the sole recovered caller fn_80170234 constructs
- * it lazily as a function-local static registered with __register_global_object).
- * Note: during construction, MatrixStack(100) allocates its backing matrix array without a null
- * check and immediately initializes the first entry, so allocation failure is unchecked there.
- * On teardown, delete lbl_805F13A8 calls MatrixStack::~MatrixStack(), which checks for null. */
-class UnkMotionSystem_800151EC {
-  public:
-    UnkMotionSystem_800151EC();
-    ~UnkMotionSystem_800151EC();
-    void fn_800150FC(int kind);
-};
 
 UnkMotionSystem_800151EC::UnkMotionSystem_800151EC() {
     fn_804110EC(fn_80015320, fn_800152FC, fn_80015294);

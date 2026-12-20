@@ -50,6 +50,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkNodePool_8005A91C.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkPackList_801702E4.h"
@@ -159,12 +160,6 @@ CHECK_SIZEOF(UnkObject_8001C5C8, 0xC);
 class UnkObject_801E68A4 {};
 CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
 
-extern "C" {
-/* Functions of files without source yet that fn_801E59C4 calls; whether they return anything is
- * not known (fn_801E59C4 uses no result). */
-void fn_80170234(void);
-}
-
 extern "C" void fn_801E59C4(void) {
     fn_80074194();
     fn_8006F754();
@@ -182,7 +177,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
     Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
-    fn_80170D8C();
+    UnkManagerSingleton_80170D8C::Instance();
     fn_8016A4C8();
     UnkCarResources::Instance();
     UnkRenderManagerSingleton_800289B0::Instance();
@@ -264,7 +259,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkManager_801D3140, CreateStatic<UnkManager_801D3140> >::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
-    fn_80170D8C();
+    UnkManagerSingleton_80170D8C::Instance();
     UnkItemDisplaySingleton_8009B6A0::Instance();
     fn_8016A4C8();
     SwitchCounterSingleton::Instance();

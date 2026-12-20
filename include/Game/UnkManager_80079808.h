@@ -40,6 +40,8 @@ CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
  * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
 class UnkEntry_80178B5C {
   public:
+    /* Words that fn_8016EF08 (0x0), fn_8016EF00 (0x4) and fn_8016EEF8 (0x8) set and fn_8016EED0
+     * and fn_8016EEC8 return (meanings unknown). */
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8;
@@ -50,6 +52,7 @@ class UnkEntry_80178B5C {
     /* TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1 (meaning
      * unknown). */
     /* 0x10 */ s32 field_0x10;
+    /* Set by fn_8016EEE0 (meaning unknown). */
     /* 0x14 */ s32 field_0x14;
     /* TGiCommandWindowImpl picks the vehicle icon from it while fn_8016EEC8 returns 11 or 12
      * (meaning unknown). */
@@ -163,6 +166,8 @@ int fn_8016F1C0(const UnkState_8016F0CC *state);
  * result equal to high is returned as the reference to high. The parameters are references:
  * Diablon's callers keep each literal bound in its own .sdata slot. */
 const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
+const s32 &fn_8016F250(const s32 &a, const s32 &b);
+const s32 &fn_8016F268(const s32 &a, const s32 &b);
 /* Subtract 1 from the third word of entry index when it is positive (fn_8016F094), or add 1 to it
  * (fn_8016F0B4) (behaviour from their bodies). */
 void fn_8016F094(UnkState_8016F0CC *state, int index);
@@ -185,7 +190,10 @@ void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 /* Clears the manager's words at 0x0 and 0x4 and sets the stage's starting values from the
  * current act's parameters (behaviour from the start of its body). */
 void fn_8016F4E8(UnkManager_80079808 *manager);
-/* Sets the count's value for the current stage mode (behaviour from the start of its body). */
+/* Resets count: its value from the save data (the member at 0x70 of the save's game record when
+ * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in mode 1, the global's member at 0x5C of
+ * field_0xCC for stage 0x2C6 and the record's member at 0x64 for other stages, and 5 in other
+ * modes) and its frame from the global frame count (behaviour from its body). */
 void fn_8016EFE8(UnkCount_8016EF8C *count);
 s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from

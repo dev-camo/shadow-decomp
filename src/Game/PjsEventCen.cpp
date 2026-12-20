@@ -54,7 +54,7 @@ bool UnkCenFile_80329514::Update(float time) {
         lbl_80580224 = m_keys[lbl_805EF2B8].position;
     }
 
-    UnkPoints_80170D8C *points = fn_80170D8C()->field_0x8;
+    UnkPoints_80170D8C *points = UnkManagerSingleton_80170D8C::Instance()->field_0x8;
     switch (lbl_805EF2A0) {
     case 950:
     case 970:
