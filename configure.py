@@ -2784,8 +2784,13 @@ config.libs = [
             # pairs by name and differs in five of its 171 words, all pooled data offsets. Data
             # order follows the compiler-generated type records, as in GunBeetle.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
-            # GunSoldier: the weapon setup loads the weapon type before calling fn_8017D014
-            # (same residual as GunRobot).
+            # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
+            # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
+            # residual as GunRobot); the label callback differs only in pooled data offsets. Data:
+            # the stand-in TNumEdit and CharaColliBase headers emit four more type records at the
+            # start of .sdata than the original's two and omit the 0x1C zero bytes after the type
+            # names in .rodata (as in GunRobot), and .sdata2 has the twelve parameter rows before
+            # the eight stage name strings, where the original has the strings first.
             Object(NonMatching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
