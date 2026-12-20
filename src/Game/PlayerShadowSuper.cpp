@@ -23,14 +23,20 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
+#ifdef SHADOW_MATCHING
 /* Matching workaround: a declaration of Game/ChaosSpear.cpp's factory that returns the base
  * class. The object's constructor (USA (GUPE8P) 0x8027EFC4) lets fn_802F0740 build its result in
  * a boost::shared_ptr<Weapon::WeaponGunBase> and destroys it as one, with no conversion, while the
  * factory itself (0x802F0740) builds a boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear> and
- * returns it without one. Both shared pointers have the same layout. Revisit if the factory's
- * original declaration is found. */
+ * returns it without one. The two specializations are different types with the same layout, so
+ * only matching builds use this declaration; portable builds use the factory's own declaration
+ * in Game/ChaosSpear.h and convert its result. Revisit if the factory's original declaration is
+ * found. */
 extern "C" boost::shared_ptr<Weapon::WeaponGunBase>
 fn_802F0740(const boost::weak_ptr<CharInfo> &owner);
+#else
+#include "Game/ChaosSpear.h"
+#endif
 
 namespace Player {
 namespace Shadow {
@@ -133,8 +139,13 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
     fn_80079334(m_player.get(), true);
     {
         boost::weak_ptr<CharInfo> owner = m_player->field_0x254->fn_800AADA4(1);
+#ifdef SHADOW_MATCHING
         m_player->field_0x238->fn_800ADDD8(
             boost::shared_ptr<Weapon::WeaponBase>(fn_802F0740(owner)), 999);
+#else
+        boost::shared_ptr<Weapon::WeaponGunBase> weapon(fn_802F0740(owner));
+        m_player->field_0x238->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
+#endif
         m_player->field_0xA8.Set(0x33);
     }
     m_state = 0;
