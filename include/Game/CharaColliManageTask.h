@@ -24,4 +24,7 @@ class CharaColliManageTask : public Task {
 } // namespace System
 } // namespace SonicteamUSA
 
+/* fn_80178020 allocates 40 bytes: the class adds no members to Task. */
+CHECK_SIZEOF(SonicteamUSA::System::CharaColli::CharaColliManageTask, 0x28);
+
 #endif

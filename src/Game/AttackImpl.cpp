@@ -9,6 +9,7 @@
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CharaColliAttackInline.h"
 #include "Game/CharaColliBase.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
@@ -22,24 +23,6 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
-
-/* Matching workaround: defined inline here rather than in include/Game/CharaColliAttack.h, so that
- * the other translation units including that header keep their anonymous @NNN numbering (in the
- * header, the bodies' boost::function instantiations renumber their literals). Only this file
- * calls these three members; revisit if another unit calls them directly. */
-inline bool UnkAttackCallback_8005A98C::IsEmpty() const {
-    return field_0x0.empty();
-}
-
-inline void UnkAttackCallback_8005A98C::Invoke(AttackCallbackParam &param) {
-    if (!field_0x0.empty()) {
-        field_0x0(param);
-    }
-}
-
-inline void UnkAttackCallback_8005A98C::Clear() {
-    field_0x0.clear();
-}
 
 namespace Vehicle {
 
