@@ -77,13 +77,18 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
 
 /* Sets a stroke vertex's colour and texture coordinates from a brush edge.
  *
- * Matching workaround: the uniform colour is read into byte locals before it is stored. Storing
- * each component straight from the brush makes fn_80476CF8 differ in 28 words instead of 12.
- * Revisit when the original form of the colour copy is found. */
-#define STROKEVERTEX(vertex, edge, dedge, dist)                                                    \
+ * Matching workaround: the uniform colour is read into byte locals before it is stored; storing
+ * each component straight from the brush changes register allocation. Revisit when the original
+ * form of the colour copy is found. */
+#define STROKEVERTEX(vertex, edge, dedge, dist, col)                                               \
     do {                                                                                           \
         if (brush->flag & FIELDRGBA) {                                                             \
-            RT2DEDGECOLOR(vertex, brush->edge.col, brush->dedge.col, (dist) * invLength);          \
+            RwRGBARealScale(&(col), &brush->dedge.col, (dist) * invLength);                        \
+            RwRGBARealAdd(&(col), &brush->edge.col, &(col));                                       \
+            (vertex)->r = (RwInt32)(col).red;                                                      \
+            (vertex)->g = (RwInt32)(col).green;                                                    \
+            (vertex)->b = (RwInt32)(col).blue;                                                     \
+            (vertex)->a = (RwInt32)(col).alpha;                                                    \
         } else {                                                                                   \
             RwUInt8 red_ = brush->colorCache.red;                                                  \
             RwUInt8 green_ = brush->colorCache.green;                                              \
@@ -137,6 +142,7 @@ Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
         RwReal inset;
         RwV2d offset;
         RwV2d position;
+        RwRGBAReal col;
 
         ltm = fn_804749CC();
         halfwidth = brush->halfwidth;
@@ -195,7 +201,7 @@ Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
             vertex[0].x = position.x;
             vertex[0].y = position.y;
             vertex[0].z = layerDepth;
-            STROKEVERTEX(&vertex[0], top, dtop, node->dist);
+            STROKEVERTEX(&vertex[0], top, dtop, node->dist, col);
             offset.x = node->normal.x * inner;
             offset.y = node->normal.y * inner;
             position.x = node->pos.x + offset.x;
@@ -203,7 +209,7 @@ Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
             vertex[1].x = position.x;
             vertex[1].y = position.y;
             vertex[1].z = layerDepth;
-            STROKEVERTEX(&vertex[1], bottom, dbottom, node->dist);
+            STROKEVERTEX(&vertex[1], bottom, dbottom, node->dist, col);
             vertex += 2;
             numVertices += 2;
         }
