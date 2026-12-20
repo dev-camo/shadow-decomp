@@ -4,6 +4,7 @@
  * emits functions last-defined first). */
 #include "Game/UnkManager_80009548.h"
 #include "Game/CameraModeUser.h"
+#include "Game/CameraByteSwap.h"
 #include <cstring>
 
 /* The record of an 'L' chunk of the camera data file (placeholder names; layout from
@@ -31,8 +32,6 @@ struct UnkCameraLightChunk_800106B4 {
     /* 0x0 */ u32 type;
     /* 0x4 */ UnkCameraLight_800106B4 *light;
 };
-
-struct UnkCameraMotion_80011244;
 
 /* The camera data file (placeholder names; layout from fn_80010290). Its words are stored
  * little-endian until fn_80010290 converts them. */
@@ -83,18 +82,6 @@ bool fn_80010290(struct UnkCameraFileHeader_80010290 *file);
 void fn_800106B4(struct UnkCameraLightChunk_800106B4 *chunk);
 void fn_80010BF8(struct UnkCameraLightSample_80010BF8 *sample,
                  const struct UnkCameraMotion_80012510 *motion, float time);
-void fn_80011244(struct UnkCameraMotion_80011244 *motion);
-}
-
-/* Reverses the byte order of the word at word. */
-static inline void SwapWord(void *word) {
-    u8 *bytes = static_cast<u8 *>(word);
-    u8 first = bytes[0];
-    u8 third = bytes[2];
-    bytes[0] = bytes[3];
-    bytes[3] = first;
-    bytes[2] = bytes[1];
-    bytes[1] = third;
 }
 
 /* Stores the values of the light motion at time in chunk's record when the motion's key kind
