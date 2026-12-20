@@ -98,9 +98,8 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01C, 0, 0);
 
         if (hit->fn_80078B44() && !fn_800B7AD0(hit)) {
-            /* The original stores the zero vector before the allocation (0x8010DF70-0x8010DF80);
-             * this source stores it after the allocation (see configure.py). */
-            hit->fn_801DC980(new Player::HomingJumpCommand(Fn8040Vector3(0.0f, 0.0f, 0.0f), 4));
+            Fn8040Vector3 zero(0.0f, 0.0f, 0.0f);
+            hit->fn_801DC980(new Player::HomingJumpCommand(zero, 4));
         }
 
         give->done = true;
@@ -329,15 +328,13 @@ void ItemBox::OnCommand(CharCommand &command) {
         break;
     case 0x14:
         if (!IsTaken()) {
+            VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
             int item = m_type;
 
             if (item == kItemRoulette) {
                 item = m_icon.m_item;
             }
-            /* The original copies the command pointer to r3 before the m_type test (0x8010C1D8);
-             * this source copies it after the test (see configure.py). */
-            fn_8010B348(static_cast<VacuumCommand *>(&command), item, &m_charInfo->m_position,
-                        &m_charInfo->m_rotation);
+            fn_8010B348(&vacuum, item, &m_charInfo->m_position, &m_charInfo->m_rotation);
             m_state = 4;
         }
         break;
