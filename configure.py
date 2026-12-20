@@ -3874,6 +3874,7 @@ config.libs = [
             # bytes that the candidate lacks, the candidate's .data is 0x6C bytes larger (the
             # discarded vtable) and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
             # In each region a diagnostic link drops 72 extra definitions (59 weak and 13 local).
             # With them excluded the symbols, relocations and data match,
             # except that the original's .rodata, .data and .sdata2 end in 5, 4 and 3 alignment
@@ -3884,7 +3885,6 @@ config.libs = [
             # before the result's, where this build uses r5 and the other order. The normal link
             # uses the original object, which supplies the retained
             # shared_ptr<BossCharInfo>::operator->.
-            Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
