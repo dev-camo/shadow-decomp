@@ -232,9 +232,11 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
     case 0x14: /* VacuumCommand */
         if (m_state == STATE_WAITING) {
+            VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
+
             m_model->fn_80161880();
-            fn_80254384(static_cast<VacuumCommand *>(&command), m_model, m_params.model,
-                        m_params.select, m_params.value, &m_position, &m_rotation, GetEventId());
+            fn_80254384(&vacuum, m_model, m_params.model, m_params.select, m_params.value,
+                        &m_position, &m_rotation, GetEventId());
             m_model.reset();
             m_state = STATE_VACUUMED;
         }

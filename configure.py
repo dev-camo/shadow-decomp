@@ -3181,26 +3181,7 @@ config.libs = [
             Object(Matching, "Game/StoneStatue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Tornado.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityChaosEmerald.cpp", cflags=cflags_game_cpp),
-            # Relocatable comparison with the split original object (local names paired by
-            # position), the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 82 of its 83
-            # functions have identical instruction words and relocation targets.
-            # - ContainerNormal::OnCommand (USA 0x800F7290) is 257 words against 258: in the
-            #   VacuumCommand case the original copies the command pointer (mr r29,r31 at
-            #   OnCommand+0x338, before the fn_80161880 call) and passes that copy to fn_80254384,
-            #   where this build passes r31 itself. Positional: 62 of the 257 common words differ
-            #   and 1 original word is unpaired; aligned: 12 pairs differ (11 branch displacements
-            #   across the missing word and the register of that argument), 1 word is only in the
-            #   original and none only in this build. The other calls have the original's targets.
-            # A diagnostic link drops 154 definitions (122 weak, 32 local), including the attack
-            # list and world singletons' storage. The remaining data objects match in bytes and
-            # relocation targets. After linking, the retained .rodata, .data, .sbss and
-            # .sdata2 are 0x3CF, 0x1D4, 0x4D and 0x7C bytes and end without the original's
-            # section-end alignment (0x3D0, 0x1D8, 0x50 and 0x80), and the compiled .sdata2 is
-            # writable and allocatable (WA, 0x3) where the original's is allocatable (A, 0x2).
-            # Normal builds link the original object. In the USA diagnostic link, SetTransform
-            # (originally 0x800F7698) and the functions after it start 4 bytes earlier because
-            # OnCommand is one word shorter. The other sections keep their addresses.
-            Object(NonMatching, "Game/Container.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Container.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison with the split original object, the same in USA (GUPE8P),
             # Japan (GUPJ8P) and PAL (GUPP8P): 15 of its 17 functions have identical instruction
             # words and relocation targets. The original's ProbeGround (USA 0x800F8D2C) calls the
@@ -3296,29 +3277,7 @@ config.libs = [
             Object(Matching, "Game/DevilDoomModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumContainer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BaseDoor.cpp", cflags=cflags_game_cpp),
-            # Relocatable comparison with the split original object (local names paired by
-            # position), the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 81 of its 82
-            # functions have identical instruction words and relocation targets.
-            # - ContainerHard::OnCommand (USA 0x800FA378) is 232 words against 233, the residual of
-            #   ContainerNormal::OnCommand in Game/Container.cpp: in the VacuumCommand case the
-            #   original copies the command pointer (mr r29,r31 at OnCommand+0x2D4, before the
-            #   fn_80161880 call) and passes that copy to fn_80254384, where this build passes r31
-            #   itself. Positional: 62 of the 232 common words differ and 1 original word is
-            #   unpaired; aligned: 12 pairs differ (11 branch displacements across the missing word
-            #   and the register of that argument), 1 word is only in the original and none only in
-            #   this build. The other calls have the original's targets.
-            # A diagnostic link drops 156 definitions (124 weak, 32 local), including the attack
-            # list and world singletons' storage. Each retained data object matches in bytes.
-            # Relocations name the original symbols with the same addends. The functions after
-            # OnCommand start 4 bytes lower. Without the discarded copies the compiled .rodata,
-            # .data, .sbss and .sdata2 are 0x3C1, 0x1D4, 0x49 and 0x74 bytes and end without the
-            # original's section-end alignment (0x3C8, 0x1D8, 0x50 and 0x78), and the compiled
-            # .sdata2 is writable and allocatable (WA, 0x3) where the original's is allocatable (A,
-            # 0x2). Normal links use the original object. A USA link with the compiled object keeps
-            # the original's section addresses, and their sizes except that .text is 4 bytes
-            # smaller; in it the functions from SetTransform (0x800FA71C) on, and the code after
-            # this file, start 4 bytes earlier.
-            Object(NonMatching, "Game/ContainerHard.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ContainerHard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerUnbreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ContainerWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DashPanel.cpp", cflags=cflags_game_cpp),
