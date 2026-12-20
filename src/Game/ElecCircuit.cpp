@@ -82,6 +82,9 @@ void ElecCircuit::UpdateBody(float dt) {
             m_model->fn_80160B18(0);
         }
         break;
+    case 2:
+        /* Nothing in this file stores 2, but the original switch emits a case for it. */
+        break;
     }
 
     UpdateModelMatrix();
