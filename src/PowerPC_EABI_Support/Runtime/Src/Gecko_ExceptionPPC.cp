@@ -1,5 +1,4 @@
 #include "NMWException.h"
-#include <cstdint>
 #include <exception>
 
 namespace std {
@@ -140,7 +139,7 @@ CHECK_SIZEOF(ProcessInfo, 0xC);
 typedef struct FragmentSearchInfo {
     /* 0x00 */ ExceptionIndex *index_begin;
     /* 0x04 */ ExceptionIndex *index_end;
-    /* 0x08 */ std::uintptr_t address_base;
+    /* 0x08 */ char *address_base;
     /* 0x0C */ unsigned int field_0xC;
     /* 0x10 */ unsigned char *relative_base;
     /* 0x14 */ unsigned int field_0x14;
@@ -368,28 +367,14 @@ void __unregister_fragment(int fragment_id) {
  * checks include their start and end values. Keep the numeric bits unnamed until their format is
  * established.
  */
-static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
-    ProcessInfo *registration;
+/* Inferred helper (name from MSL's Gecko_ExceptionPPC.cp): searches the registered fragment table
+ * for the module covering pc. Factoring it out as a static inline reproduces
+ * ExPPC_FindExceptionRecord at 100% (129 instructions); writing the loop inline with a found flag
+ * emits 128 instructions and shifts register allocation across the lookup. */
+static inline int ExPPC_FindExceptionFragment(char *pc, FragmentSearchInfo *search_info) {
+    ProcessInfo *registration = fragmentinfo;
     struct __eti_init_info *module;
-    ExceptionIndex *index;
-    FragmentSearchInfo search;
-    FragmentSearchInfo *search_info = &search;
-    unsigned int pc_offset;
-    unsigned int exception_offset;
-    unsigned int long_entry_end;
-    unsigned char *exception_table;
-    LongExceptionEntry *long_entry;
-    ShortExceptionEntry *short_entry;
-    int found_module;
-    int low;
-    int high;
-    int middle;
 
-    registration = fragmentinfo;
-    info->exception_record = 0;
-    info->action_pointer = 0;
-
-    found_module = 0;
     if (registration->active != 0) {
         module = registration->exception_info;
         /* the module table ends with an entry whose text_size is 0 */
@@ -397,7 +382,6 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
             if (module->text_size == 0) {
                 break;
             }
-
             if (pc >= module->text_start && pc < module->text_start + module->text_size) {
                 search_info->index_begin = module->index_begin;
                 search_info->index_end = module->index_end;
@@ -407,26 +391,41 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
                 search_info->field_0x14 = 0;
                 search_info->toc = registration->TOC;
                 search_info->active = registration->active;
-                found_module = 1;
-                break;
+                return 1;
             }
             module++;
         }
     }
+    return 0;
+}
 
-    if (found_module == 0) {
+static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
+    ExceptionIndex *index;
+    FragmentSearchInfo search;
+    FragmentSearchInfo *search_info = &search;
+    unsigned int pc_offset;
+    unsigned int long_entry_end;
+    LongExceptionEntry *long_entry;
+    ShortExceptionEntry *short_entry;
+    int middle;
+    int low;
+    int high;
+
+    info->exception_record = 0;
+    info->action_pointer = 0;
+
+    if (!ExPPC_FindExceptionFragment(pc, search_info)) {
         return;
     }
 
-    low = 0;
-    high = search_info->index_end - search_info->index_begin;
-    info->code_section = (char *)search_info->address_base;
+    info->code_section = search_info->address_base;
+    pc_offset = pc - search_info->address_base;
     info->data_section = (char *)search_info->relative_base;
     info->TOC = search_info->toc;
-    pc_offset = (std::uintptr_t)pc - search_info->address_base;
-    /* Matching workaround: the explicit break retains the original top-of-loop exit test.
-     * A while (low <= high) loop emits 130 instructions for this lookup, versus 128 here and
-     * 129 in the original. Revisit when the original loop form is known. */
+    low = 0;
+    high = search_info->index_end - search_info->index_begin;
+    /* Matching workaround: the explicit break retains the original top-of-loop exit test (129
+     * instructions, matching 100%); a while (low <= high) loop emits 132 instructions. */
     for (;;) {
         if (low > high) {
             break;
@@ -438,36 +437,32 @@ static void ExPPC_FindExceptionRecord(char *pc, ExceptionInfo *info) {
         } else if (pc_offset > index->start + (index->size_and_flags & 0x7FFFFFFF)) {
             low = middle + 1;
         } else {
-            info->current_function = (char *)(search_info->address_base + index->start);
-            if ((index->size_and_flags >> 31) != 0) {
-                exception_table = (unsigned char *)&index->exception_table;
-            } else {
-                exception_table = (unsigned char *)((std::uintptr_t)search_info->relative_base +
-                                                    index->exception_table);
-            }
-            info->exception_record = (unsigned short *)exception_table;
-            exception_offset = pc_offset - index->start;
+            info->current_function = search_info->address_base + index->start;
+            info->exception_record =
+                ((index->size_and_flags >> 31) != 0)
+                    ? (unsigned short *)&index->exception_table
+                    : (unsigned short *)(search_info->relative_base + index->exception_table);
+            pc_offset -= index->start;
 
-            /* The original reloads the stored record pointer before reading its header. */
             if (((*info->exception_record >> 3) & 1) != 0) {
-                long_entry = (LongExceptionEntry *)(exception_table + 4);
+                long_entry = (LongExceptionEntry *)((unsigned char *)info->exception_record + 4);
 
                 while (long_entry->start != 0) {
                     long_entry_end = long_entry->start + long_entry->length * 4;
-                    if (long_entry->start <= exception_offset &&
-                        long_entry_end >= exception_offset) {
-                        info->action_pointer = exception_table + long_entry->exception_offset;
+                    if (long_entry->start <= pc_offset && long_entry_end >= pc_offset) {
+                        info->action_pointer =
+                            (unsigned char *)info->exception_record + long_entry->exception_offset;
                         return;
                     }
                     long_entry++;
                 }
             } else {
-                short_entry = (ShortExceptionEntry *)(exception_table + 2);
+                short_entry = (ShortExceptionEntry *)((unsigned char *)info->exception_record + 2);
 
                 while (short_entry->start != 0) {
-                    if (short_entry->start <= exception_offset &&
-                        short_entry->end >= exception_offset) {
-                        info->action_pointer = exception_table + short_entry->exception_offset;
+                    if (short_entry->start <= pc_offset && short_entry->end >= pc_offset) {
+                        info->action_pointer =
+                            (unsigned char *)info->exception_record + short_entry->exception_offset;
                         return;
                     }
                     short_entry++;
@@ -555,7 +550,7 @@ static exaction_type ExPPC_NextAction(ActionIterator *iter) {
         if (action == EXACTION_BRANCH) {
             iter->info.action_pointer = (unsigned char *)iter->info.exception_record +
                                         *(unsigned short *)(iter->info.action_pointer + 2);
-            action = *iter->info.action_pointer & 0x7F;
+            return *iter->info.action_pointer & 0x7F;
         }
         return action;
     }
@@ -570,7 +565,11 @@ struct SavedFPR {
 /* Pops one frame for the unwinder: reloads the callee-saved registers that the frame's function
  * saved (the counts are in its exception record header) into context, moves context to the
  * caller's stack frame and returns the frame's return address. Functions that use paired singles
- * save each FPR as 16 bytes, others as 8. */
+ * save each FPR as 16 bytes, others as 8.
+ * Residual (92.74%, 145 vs 146 instructions): MWCC colours the synthetic context->FPR/GPR
+ * destination pointers ahead of the source pointers in all three loops, swapping source and
+ * destination registers across all three loops and omitting one register copy in the
+ * paired-singles setup. */
 static char *ExPPC_PopStackFrame(ThrowContext *context, ExceptionInfo *info) {
     char *SP = *(char **)context->SP;
     unsigned short flags = *info->exception_record;
@@ -702,9 +701,10 @@ struct ex_deletepointercond { /* kind 11 */
 /* Runs the clean-up actions (destructors, deletes, ended catch blocks) of every frame between the
  * throw and catcher, popping frames as their action lists end. */
 static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *catcher) {
+    exaction_type kind;
+
     for (;;) {
-        unsigned char *action = info->action_pointer;
-        if (action == 0) {
+        if (info->action_pointer == 0) {
             ExPPC_FindExceptionRecord(ExPPC_PopStackFrame(context, info), info);
             if (info->exception_record == 0) {
                 std::terminate();
@@ -714,7 +714,8 @@ static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *
             continue;
         }
 
-        exaction_type kind = *action;
+        unsigned char *action = info->action_pointer;
+        kind = *action;
         switch (kind & 0x7F) {
         case EXACTION_BRANCH:
             info->action_pointer =
@@ -742,9 +743,13 @@ static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *
         }
         case 5: {
             ex_destroylocalarray *ex = (ex_destroylocalarray *)action;
-            int elements = ex->elements;
-            int size = ex->element_size;
-            char *element = context->FP + ex->localarray;
+            int size;
+            int elements;
+            char *element;
+
+            elements = ex->elements;
+            size = ex->element_size;
+            element = context->FP + ex->localarray;
             element += size * elements;
             while (elements > 0) {
                 element -= size;
@@ -777,10 +782,15 @@ static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *
         }
         case 9: {
             ex_destroymemberarray *ex = (ex_destroymemberarray *)action;
-            char *object = EXPPC_POINTER(context, ex->flags >> 7, ex->objectptr);
-            long elements = ex->elements;
-            long size = ex->element_size;
-            char *element = object + ex->offset + size * elements;
+            long size;
+            long elements;
+            char *element;
+
+            element = EXPPC_POINTER(context, ex->flags >> 7, ex->objectptr);
+            elements = ex->elements;
+            size = ex->element_size;
+            element += ex->offset;
+            element += size * elements;
             while (elements > 0) {
                 element -= size;
                 ex->dtor(element, -1);
@@ -805,13 +815,13 @@ static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *
             break;
         }
         case EXACTION_CATCHBLOCK:
-            if (action == catcher) {
+            if (catcher == action) {
                 return;
             }
             info->action_pointer += sizeof(ex_catchblock);
             break;
         case EXACTION_CATCHBLOCK_32:
-            if (action == catcher) {
+            if (catcher == action) {
                 return;
             }
             info->action_pointer += sizeof(ex_catchblock_32);
@@ -831,7 +841,7 @@ static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *
             break;
         }
         case EXACTION_SPECIFICATION:
-            if (action == catcher) {
+            if (catcher == action) {
                 return;
             }
             info->action_pointer += 0xC + ((ex_specification *)action)->specs * 4;
@@ -876,6 +886,23 @@ static inline exaction_type ExPPC_CurrentAction(const ActionIterator *iter) {
         return EXACTION_ENDOFLIST;
     }
     return *iter->info.action_pointer & 0x7F;
+}
+
+/* Inferred helper (name from MSL's Gecko_ExceptionPPC.cp): unwinds to the frame whose exception
+ * specification was violated and jumps to its __unexpected handler. Factoring it out as a static
+ * inline matches ExPPC_ThrowHandler at 100%; inlining the body directly in case
+ * EXACTION_SPECIFICATION shifts register allocation (97.69%). */
+static inline void ExPPC_HandleUnexpected(ThrowContext *context, ExceptionInfo *info,
+                                          ex_specification *unexp) {
+    CatchInfo *catchinfo;
+
+    ExPPC_UnwindStack(context, info, unexp);
+    catchinfo = (CatchInfo *)(context->FP + unexp->cinfo_ref);
+    catchinfo->location = context->location;
+    catchinfo->typeinfo = context->throwtype;
+    catchinfo->dtor = context->dtor;
+    catchinfo->stacktop = unexp;
+    ExPPC_LongJump(context, info->TOC, info->current_function + unexp->pcoffset);
 }
 
 /* Finds the handler for the exception in context, unwinds to it and jumps there; terminates when
@@ -959,16 +986,8 @@ static void ExPPC_ThrowHandler(ThrowContext *context) {
         case EXACTION_SPECIFICATION:
             if (!IsInSpecification(context->throwtype,
                                    (ex_specification *)iter.info.action_pointer)) {
-                ex_specification *spec = (ex_specification *)iter.info.action_pointer;
-                /* The type breaks this frame's specification: unwind to it and call
-                 * __unexpected through the specification's handler. */
-                ExPPC_UnwindStack(context, &info, spec);
-                catchinfo = (CatchInfo *)(context->FP + spec->cinfo_ref);
-                catchinfo->location = context->location;
-                catchinfo->typeinfo = context->throwtype;
-                catchinfo->dtor = context->dtor;
-                catchinfo->stacktop = spec;
-                ExPPC_LongJump(context, info.TOC, info.current_function + spec->pcoffset);
+                ExPPC_HandleUnexpected(context, &info,
+                                       (ex_specification *)iter.info.action_pointer);
             }
             continue;
         case EXACTION_ENDOFLIST:
