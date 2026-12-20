@@ -343,6 +343,10 @@ Unk801A35ACParameters *Unk801A35AC::fn_801A3634(int index) {
 }
 
 void Unk801A35AC::fn_801A35AC(const Unk801A35ACParameters &parameters, int index) {
+    /* Matching workaround: `index < m_count` below is signed (`cmpw`/`bge`), so `index` is `int`,
+     * but the original sentinel test emits unsigned `addis r0, r5, 1; cmplwi r0, 0xFFFF` (34 words
+     * total) whereas plain `index == -1` emits signed `cmpwi r5, -1` (33 words). Revisit if the
+     * original sentinel constant (e.g. an unsigned macro or enum) is identified. */
     if (static_cast<u32>(index) == 0xFFFFFFFFU) {
         for (int i = 0; i < m_count; ++i) {
             m_items[i].fn_801A3EAC(parameters);
