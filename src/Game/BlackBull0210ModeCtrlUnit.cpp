@@ -218,8 +218,9 @@ bool BlackBull0210ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     return false;
 }
 
-/* Plays voice 169 (below half health) or 168 when the hit count reached the limit in field_0x98
- * and no dizzy unit runs, then clears the variables' field_0x18; does nothing when it is clear. */
+/* Plays voice 169 (at or below half health) or 168 when the hit count reached the limit in
+ * field_0x98 and no dizzy unit runs, then clears the variables' field_0x18; does nothing when it
+ * is clear. */
 BlackBull0210ModeCtrlUnit_GET_ATK::~BlackBull0210ModeCtrlUnit_GET_ATK() {
     if (m_blackBull0210Param->field_0x18) {
         if (!m_blackBull0210Param->field_0x124 &&
@@ -351,11 +352,11 @@ BlackBull0210ModeCtrlUnit_WAIT::~BlackBull0210ModeCtrlUnit_WAIT() {}
 
 /* Chooses the next mode: ESCAPE when a timer passed its limit (field_0x174 above field_0xE8, or
  * field_0x178 above 0); nothing more until field_0x169 is set; ATK_CLOSERANGE when field_0x15C is
- * below field_0xB0; CHASE when the turn to field_0x160 exceeds 90 degrees below half health or 45
- * degrees otherwise. Once the boss faces its target within field_0x88 degrees (field_0x118), it
- * starts event 2 * (point + 1), one less when turning left, ending another one first (field_0x180
- * keeps the running event, -1 when none), and when field_0x10 has run out it attacks: ATK_WAVERING
- * below half health, ATK_BREATH otherwise. */
+ * below field_0xB0; CHASE when the turn to field_0x160 exceeds 90 degrees at or below half
+ * health or 45 degrees otherwise. Once the boss faces its target within field_0x88 degrees
+ * (field_0x118), it starts event 2 * (point + 1), one less when turning left, ending another one
+ * first (field_0x180 keeps the running event, -1 when none), and when field_0x10 has run out it
+ * attacks: ATK_WAVERING at or below half health, ATK_BREATH otherwise. */
 bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
     field_0x10 -= arg;
     if (field_0x10 < 0.0f) {

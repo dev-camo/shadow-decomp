@@ -31,7 +31,7 @@
  * field_0x18C and copy the point to field_0xFC, with the height of field_0x108. */
 extern Fn8040Vector3 lbl_80583CC8[8];
 
-/* Picks the point opposite the boss's current angle (field_0x11C), or, below half health, the
+/* Picks the point opposite the boss's current angle (field_0x11C), or, at or below half health, the
  * corner of the quarter it is in, and resets the counter that GET_COMBO and GET_ATK compare
  * (field_0x17C). Update counts field_0x10 down. */
 class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
@@ -71,8 +71,8 @@ class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
     virtual bool Update(float arg);
 
     /* Set from the variables' field_0x8C unless field_0x172 is set (CHASE, ESCAPE and START set
-     * it when they request WAIT); Update subtracts the frame time and attacks only once it
-     * reaches 0. */
+     * it when they request WAIT); Update subtracts the frame time, and only once it reaches 0
+     * does it request ATK_WAVERING or ATK_BREATH (ATK_CLOSERANGE does not wait for it). */
     /* 0x10 */ float field_0x10;
 };
 CHECK_SIZEOF(BlackBull0210ModeCtrlUnit_WAIT, 0x24);
@@ -90,7 +90,7 @@ class BlackBull0210ModeCtrlUnit_EDIT : public BlackBull0210CtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0210ModeCtrlUnit_EDIT, 0x20);
 
-/* CHASE and ESCAPE move the point index one step (two at a corner below half health) in the
+/* CHASE and ESCAPE move the point index one step (two at a corner at or below half health) in the
  * direction of the turn from the boss's angle to field_0x160, CHASE with the turn and ESCAPE
  * against it, starting from the stored index or, when there is none (-1), from the point
  * opposite the boss. They also end the event that WAIT started (field_0x180). */
