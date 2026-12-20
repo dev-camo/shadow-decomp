@@ -16,8 +16,8 @@ CHECK_SIZEOF(TPjsEventActionData, 0x1);
 /* TPjsEventActionManager (class name from RTTI): the 0x90-byte task that fn_8017430C creates
  * (USA 0x80174330-0x80174350). Its RTTI base list names Task and then TPjsEventActionData, both at
  * offset 0, which is what the compiler writes when the empty class is the first base and Task the
- * second. Its vtable (USA 0x8052BA7C) has Task's two slots. Its constructor (USA 0x80173B10) and
- * its own members are not mapped. */
+ * second. Its vtable (USA 0x8052BA7C) has Task's two slots; its constructor is at USA
+ * 0x80173B10. */
 class TPjsEventActionManager : public TPjsEventActionData, public Task {
   public:
     /* Starts event eventId under parent: lists its scenes, queues its script, starts the frame
@@ -63,8 +63,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
 CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 
 /* TPjsEventActionScene (class name from RTTI; vtable at USA 0x8052BA24): a 0x1C60-byte task that
- * plays one scene of an event. Its constructor is at USA 0x80171A68; its members are not mapped
- * apart from the flag at 0x68 that fn_80172F48 sets. */
+ * plays one scene of an event. Its constructor is at USA 0x80171A68. */
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
     TPjsEventActionScene(Task *parent, int eventId);
@@ -94,8 +93,8 @@ extern TPjsEventActionScene *lbl_805EF2AC[2];
 extern bool lbl_805EF2B5;
 extern bool lbl_805EF2BC;
 
-/* The object that fn_801723E0 returns (placeholder name; USA 0x80580208 in .bss). Only its first
- * word is mapped; the size is unknown. */
+/* The object that fn_801723E0 returns (placeholder name; USA 0x80580208 in .bss). Its size is
+ * unknown. */
 class UnkObject_801723E0 {
   public:
     /* fn_8017430C stores the manager it creates here. */
@@ -124,10 +123,8 @@ void fn_80172EE8(TPjsEventActionManager *manager);
 /* Resets the manager's slots and state, then lists which of the scene files A to L of the current
  * event (lbl_805EF2A0) exist; with none, sets field_0x28 to 8 (behaviour from the body). */
 void fn_80173908(TPjsEventActionManager *manager);
-extern "C" {
 /* Whether eventId is below 1000 (meaning unknown). */
 bool fn_80174234(int eventId);
-}
 /* Scene functions in the scene code (behaviour from the calls in Update; names unknown). */
 bool fn_80171124(TPjsEventActionScene *scene);
 void fn_801712F4(TPjsEventActionScene *scene, int arg1);
