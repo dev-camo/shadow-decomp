@@ -17,8 +17,8 @@ class CharaColliAttack;
 /* A list of the attack objects that hit recently, each with a count (placeholder name; the
  * original class name is unknown). Its code is in Game/UnkHitList_803555CC.cpp (USA (GUPE8P)
  * 0x8035511C..0x80355D0C); the member functions are named after their addresses, with behaviour
- * inferred from their bodies. HeatEffect (Game/PlayerBarrierHeatEffect.cpp) and Vehicle::TVehicleCarMove each keep
- * one.
+ * inferred from their bodies. HeatEffect (Game/PlayerBarrierHeatEffect.cpp) and
+ * Vehicle::TVehicleCarMove each keep one.
  *
  * Its only member is a std::list of Entry records. */
 class UnkHitList_803555CC {
