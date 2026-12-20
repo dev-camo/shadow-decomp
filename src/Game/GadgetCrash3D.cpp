@@ -462,8 +462,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
             }
             lbl_805EF200 = 0;
             fn_80456C54(m_clump, fn_8015E17C, frame);
-            RpAtomic *atomic = lbl_805EF200;
-            if (atomic != 0) {
+            if (RpAtomic *atomic = lbl_805EF200) {
                 new TObjEffCrash3DRChildObj(this, &m_position, &m_rotation, &params->field_0x1C,
                                             &params->field_0x28, frame, atomic, params->field_0x34,
                                             params->field_0x40, params->field_0x4A,
@@ -565,8 +564,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vecto
         break;
     }
     fn_8040B790(&matrix, m_scale);
-    const Fn8040Matrix34 &frameMatrix = fn_800635A4(&frame->modelling);
-    fn_8040BAC4(&matrix, frameMatrix);
+    fn_8040BAC4(&matrix, fn_800635A4(&frame->modelling));
     Fn8040Vector3 point(0.0f, 0.0f, 0.0f);
     m_position = matrix * point;
     m_rotation = *rotation;
