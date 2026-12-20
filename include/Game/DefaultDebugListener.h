@@ -27,7 +27,7 @@ class DebugListener {
  * Singleton<DefaultDebugListener, CreateStatic<DefaultDebugListener>> at offset 4 and then
  * DebugListener at 0, which is what this compiler gives for the empty base declared second (see
  * Effect::PJS::EffectManagerPJS); the empty base takes no space, so the class is 4 bytes. The
- * vtable and the three functions are in another file, which is not decompiled. */
+ * vtable and the three functions are defined in Game/DefaultDebugListener.cpp. */
 class DefaultDebugListener
     : public DebugListener,
       public Singleton<DefaultDebugListener, CreateStatic<DefaultDebugListener> > {
