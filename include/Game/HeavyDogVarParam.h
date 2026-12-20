@@ -159,8 +159,11 @@ class HeavyDogVarParam : public BossVarParam {
      * (0x8024CA30-0x8024CA6C); otherwise its index is -1. Both bosses create seven launchers. */
     /* 0x144 */ UnkHeavyDogEntry_8025056C field_0x144[7];
     /* HEAVY_DOG_0410's MOVETEST unit copies it to field_0xF8. HeavyDogCtrlUnit_GetStatus's Update
-     * (0x8024D6AC) assigns it only when the character pointer it acquires is not null, and
-     * assigns the floats at 0x1B0-0x1BC without that check. */
+     * (0x8024D6AC) copies the player's position to it when the character pointer it acquires is
+     * not null, and its smoothing step can write it (from field_0x188) even without a player; it
+     * assigns the floats at 0x1B0-0x1BC without that check. The constructor does not set
+     * field_0x17C, field_0x188 or field_0x194 (GetStatus's constructor seeds them in builds
+     * without SHADOW_MATCHING). */
     /* 0x17C */ Fn8040Vector3 field_0x17C;
     /* 0x188 */ Fn8040Vector3 field_0x188;
     /* HEAVY_DOG_0410's ESCAPE unit measures the points (+-300, 0, +-300) from it. */

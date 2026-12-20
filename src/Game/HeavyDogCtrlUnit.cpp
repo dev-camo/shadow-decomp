@@ -69,11 +69,28 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
  * direction (field_0x1BC); field_0x1B8 gets the direction of field_0x17C from the origin, or the
  * player's facing when that point is within 10 units of the origin, and field_0x110 the boss's own
  * direction from the origin. The lock-on target (field_0x1A0) follows field_0x17C; without one,
- * the player's lock-on is given the player's current target. */
+ * the player's lock-on is given the player's current target.
+ *
+ * The player lock can fail in the constructor, in Update, or both. With both locks: all points
+ * come from the player. Constructor lock only: field_0x17C and field_0x194 stay unset and Update
+ * measures from the unset field_0x17C. Update lock only: Update smooths from the unset
+ * field_0x188 and can write the result to field_0x17C. Neither: all three stay unset, and a
+ * point within 10 units of the origin also reads the facing through the null player pointer.
+ * Builds without SHADOW_MATCHING start the three points at the boss's position and use the
+ * boss's facing when there is no player, so every combination reads defined values. */
 HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 0;
 
+    //! @bug field_0x17C, field_0x188 and field_0x194 are set only from the player's position, so
+    //! when the lock fails here and in the first Update, Update reads unset values. Builds without
+    //! SHADOW_MATCHING start all three at the boss's position (set by HeavyDog0410::Init and
+    //! HeavyDog0510::Init before they create this unit).
+#ifndef SHADOW_MATCHING
+    m_heavyDogParam->field_0x17C = m_heavyDogParam->m_charInfo->m_position;
+    m_heavyDogParam->field_0x188 = m_heavyDogParam->m_charInfo->m_position;
+    m_heavyDogParam->field_0x194 = m_heavyDogParam->m_charInfo->m_position;
+#endif
     boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
@@ -104,7 +121,17 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     m_heavyDogParam->field_0x1B0 = fn_8040CF50(offset);
     m_heavyDogParam->field_0x1BC = fn_80016260(-offset.x, -offset.z);
     if (fn_8040CF50(m_heavyDogParam->field_0x17C) < 10.0f) {
+        //! @bug The original reads the player's facing here even when the lock failed (a null
+        //! playerInfo). Builds without SHADOW_MATCHING use the boss's own facing then.
+#ifdef SHADOW_MATCHING
         m_heavyDogParam->field_0x1B8 = playerInfo->m_rotation.y;
+#else
+        if (playerInfo) {
+            m_heavyDogParam->field_0x1B8 = playerInfo->m_rotation.y;
+        } else {
+            m_heavyDogParam->field_0x1B8 = m_heavyDogParam->m_charInfo->m_rotation.y;
+        }
+#endif
     } else {
         m_heavyDogParam->field_0x1B8 =
             fn_80016260(-m_heavyDogParam->field_0x17C.x, -m_heavyDogParam->field_0x17C.z);
@@ -227,13 +254,13 @@ HeavyDogCtrlUnit_Rotate::HeavyDogCtrlUnit_Rotate(HeavyDogVarParam *param)
     field_0x4 = 2;
 }
 
-/* Turns the boss towards the selected launcher's heading subtracted from field_0x1BC, or,
- * while the player is moving (field_0x11C faster than 0.0001, with field_0x116 set, field_0x114
- * clear and field_0x108 above field_0x84), towards the player's direction of movement. The turn
- * speed is field_0x90 degrees per unit of time, kept in field_0x134 with the turn's sign; no
- * turn happens while field_0x115 is set. field_0x10C keeps the remaining turn. */
 HeavyDogCtrlUnit_Rotate::~HeavyDogCtrlUnit_Rotate() {}
 
+/* Turns the boss towards the selected launcher's heading subtracted from field_0x1BC, or,
+ * while the boss is moving (its velocity field_0x11C faster than 0.0001, with field_0x116 set,
+ * field_0x114 clear and field_0x108 above field_0x84), towards its own direction of movement.
+ * The turn speed is field_0x90 degrees per unit of time, kept in field_0x134 with the turn's
+ * sign; no turn happens while field_0x115 is set. field_0x10C keeps the remaining turn. */
 bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
     float heading = m_heavyDogParam->field_0x1BC -
                     m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x4;
@@ -277,7 +304,12 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
 /* Takes the next launcher entry of the variables (m_index is -1 when all lbl_805F7558 (7) are taken
  * or a part could not be created). Every launcher except the last registers its node's motion
  * callback after creating a 10-unit sphere probe on node `node` and a lock-on target; the last
- * one only registers the callback. */
+ * one only registers the callback.
+ *
+ * When the probe or the target cannot be created, m_index becomes -1 after the entry was set up,
+ * yet the motion callback is still registered, and a probe created before a failed target keeps
+ * its hit callback. Update returns at once for such a launcher, but the two callbacks do not
+ * check m_index (see their comments). */
 HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 2;
@@ -339,15 +371,15 @@ HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
     }
 }
 
-/* Returns true for a launcher without an entry. A launcher that has left its entry drops its
- * probe and target. A destroyed launcher clears its entry's presence, throws debris from its
- * node away from node 4010 (fn_80221BA8) and starts explosion effect 0xB there. Otherwise it
- * reloads for the variables' field_0xC0 and, once loaded and asked to fire (m_aimed),
- * fires a rocket (shot kind 0x13) backwards from node m_node + 1 and hands the selection to the
- * next intact launcher. A launcher that is not firing starts aiming (m_aiming) when its entry's
- * field_0x2 is set and the turn speed (field_0x134) is below 0.0001; field_0x2 is cleared on
- * every update that gets this far. Its target is lockable only while the variables' field_0x18
- * is clear. */
+/* Returns true for a launcher without an entry (m_index -1). A launcher whose entry's presence
+ * byte (field_0x0) is clear drops its probe and target. A destroyed launcher clears its entry's
+ * presence, throws debris from its node away from node 4010 (fn_80221BA8) and starts explosion
+ * effect 0xB there. Otherwise it reloads for the variables' field_0xC0 and, once loaded and
+ * asked to fire (m_aimed), fires a rocket (shot kind 0x13) backwards from node m_node + 1 and
+ * hands the selection to the next intact launcher. A launcher that is not firing starts aiming
+ * (m_aiming) when its entry's field_0x2 is set and the turn speed (field_0x134) is below
+ * 0.0001; field_0x2 is cleared on every update that gets this far. Its target is lockable only
+ * while the variables' field_0x18 is clear. */
 bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_index < 0) {
         return true;
@@ -454,7 +486,16 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
 
     m_heavyDogParam->field_0xE8 -= param.field_0x50;
     if (m_heavyDogParam->field_0xE8 < 0.0f) {
+        //! @bug A launcher whose target could not be created keeps this callback with m_index -1
+        //! (see the constructor), and the original then writes before field_0x144. Builds without
+        //! SHADOW_MATCHING skip the entry for such a launcher.
+#ifdef SHADOW_MATCHING
         m_heavyDogParam->field_0x144[m_index].field_0x1 = 1;
+#else
+        if (m_index >= 0) {
+            m_heavyDogParam->field_0x144[m_index].field_0x1 = 1;
+        }
+#endif
         if (m_heavyDogParam->field_0x138 == m_index) {
             do {
                 if (++m_heavyDogParam->field_0x138 == m_heavyDogParam->field_0x13C) {
@@ -472,18 +513,26 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
     }
 }
 
-/* Motion callback of node m_node. A launcher without an entry keeps its explosion effect, if
- * any, on the node and scales the node to nothing. Every launcher but the last raises its barrel while it
- * is the selected launcher and aiming (m_aiming), at field_0xC8 degrees per unit of time up to
- * the player's elevation plus field_0xC4 degrees, at most 45 degrees, and is aimed (m_aimed)
- * once it gets there; otherwise it lowers the barrel back to 0. The last launcher is aimed as
- * soon as it aims. The target follows the node, and the entry's field_0x4 gets the node's
- * heading in the frame of node 4010, wrapped into [-pi, pi]. */
+/* Motion callback of node m_node. A launcher whose entry's presence byte is clear keeps its
+ * explosion effect, if any, on the node and scales the node to nothing. Every launcher but the
+ * last raises its barrel while it is the selected launcher and aiming (m_aiming), at field_0xC8
+ * degrees per unit of time up to the player's elevation plus field_0xC4 degrees, at most 45
+ * degrees, and is aimed (m_aimed) once it gets there; otherwise it lowers the barrel back to 0.
+ * The last launcher is aimed as soon as it aims. The target follows the node, and the entry's
+ * field_0x4 gets the node's heading in the frame of node 4010, wrapped into [-pi, pi]. */
 void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
     Fn8040Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     Fn8040Vector3 position(fn_8040FB08(&matrix));
 
+    //! @bug The constructor registers this callback even when it leaves m_index at -1, and the
+    //! original then reads before field_0x144 here and below. Builds without SHADOW_MATCHING
+    //! leave the node unchanged for such a launcher.
+#ifndef SHADOW_MATCHING
+    if (m_index < 0) {
+        return;
+    }
+#endif
     if (!m_heavyDogParam->field_0x144[m_index].field_0x0) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
@@ -597,36 +646,37 @@ void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
 
 /* Motion callback of node m_node + 1: tilts the node about its x axis by m_angle, within 20
  * degrees either way. The tilt accelerates by 20 degrees per unit of time squared towards the
- * player's vertical speed (the variables' field_0x128) beyond field_0x8C, and by 40 forwards
- * while the player moves slower than field_0x8C or away from the node, backwards (with m_flag
- * set, which lets the exhaust callbacks show their effects) while it moves towards it. */
+ * sign of the boss's vertical acceleration (the variables' field_0x128) when it exceeds
+ * field_0x8C, and by 40 forwards while the horizontal acceleration is below field_0x8C or does
+ * not point against the offset from m_position to the node, backwards (with m_flag set, which
+ * lets the exhaust callbacks show their effects) while it does. */
 void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
     Fn8040Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     Fn8040Vector3 nodePosition(fn_8040FB08(&matrix));
     Fn8040Vector3 offset(nodePosition - m_position);
-    Fn8040Vector3 velocity(m_heavyDogParam->field_0x128);
+    Fn8040Vector3 bossAcceleration(m_heavyDogParam->field_0x128);
 
-    float acceleration = 0.0f;
-    if (velocity.y > m_heavyDogParam->m_params.field_0x18) {
-        acceleration += DegreesToRadians(20.0f);
+    float angularAcceleration = 0.0f;
+    if (bossAcceleration.y > m_heavyDogParam->m_params.field_0x18) {
+        angularAcceleration += DegreesToRadians(20.0f);
     }
-    if (velocity.y < -m_heavyDogParam->m_params.field_0x18) {
-        acceleration -= DegreesToRadians(20.0f);
+    if (bossAcceleration.y < -m_heavyDogParam->m_params.field_0x18) {
+        angularAcceleration -= DegreesToRadians(20.0f);
     }
-    velocity.y = 0.0f;
-    if (fn_8040CF50(velocity) < m_heavyDogParam->m_params.field_0x18) {
+    bossAcceleration.y = 0.0f;
+    if (fn_8040CF50(bossAcceleration) < m_heavyDogParam->m_params.field_0x18) {
         m_flag = 0;
-        acceleration += DegreesToRadians(40.0f);
-    } else if (fn_8040CF90(velocity, offset) < 0.0f) {
+        angularAcceleration += DegreesToRadians(40.0f);
+    } else if (fn_8040CF90(bossAcceleration, offset) < 0.0f) {
         m_flag = 1;
-        acceleration -= DegreesToRadians(40.0f);
+        angularAcceleration -= DegreesToRadians(40.0f);
     } else {
         m_flag = 0;
-        acceleration += DegreesToRadians(40.0f);
+        angularAcceleration += DegreesToRadians(40.0f);
     }
 
-    m_angularSpeed += acceleration * m_frameTime;
+    m_angularSpeed += angularAcceleration * m_frameTime;
     m_angle += m_angularSpeed * m_frameTime;
     if (m_angle < DegreesToRadians(-20.0f)) {
         m_angle = DegreesToRadians(-20.0f);
@@ -902,11 +952,13 @@ HeavyDogCtrlUnit_DispEnergy::~HeavyDogCtrlUnit_DispEnergy() {
     }
 }
 
-/* Charges the energy (the variables' field_0x1C0) up to field_0x1C4 and tints the clump from
- * green through yellow to red as it fills: level 1 below half, 2 above half, 3 when full, with 0
- * for negative energy and 4 for energy above the maximum (both left unchanged). The frame follows
- * node 4010, offset by field_0x48, and each level change replaces the energy effect (0 to 3:
- * effects 1, 0, 2 and 0x18) at the node's own position. */
+/* Charges the energy (the variables' field_0x1C0) towards field_0x1C4 and tints the clump from
+ * red through yellow to green as it fills. The level is 1 below half, 0 at exactly half, 2 above
+ * half (exactly full included) and 3 on the update whose charge passes field_0x1C4 and is
+ * clamped to it; negative energy gives 0 and energy already above the maximum gives 4, both left
+ * unchanged and untinted. The frame follows node 4010, offset by field_0x48. Each level change
+ * stops the energy effect and, for levels 1 to 4, starts effect 1, 0, 2 or 0x18 at the node's own
+ * position. */
 bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
     if (m_heavyDogParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
         return false;
@@ -984,10 +1036,6 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
     return false;
 }
 
-/* The native constructor copy reads m_heavyDogParam (offset 0x8) on its virtual-base construction
- * branch before storing param there, as BlackBullCtrlUnit's does: the concrete units construct the
- * virtual base BossCtrlUnit(param) themselves and call this constructor only as a base
- * subobject. */
 HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam *param)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 3;

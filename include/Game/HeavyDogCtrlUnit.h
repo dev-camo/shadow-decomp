@@ -42,6 +42,10 @@ class EffectElement;
 
 class HeavyDogCtrlUnit : public virtual BossCtrlUnit {
   public:
+    /* The native constructor copy reads m_heavyDogParam (offset 0x8) on its virtual-base
+     * construction branch before storing param there, as BlackBullCtrlUnit's does: the concrete
+     * units construct the virtual base BossCtrlUnit(param) themselves and call this constructor
+     * only as a base subobject. */
     HeavyDogCtrlUnit(HeavyDogVarParam *param)
         : BossCtrlUnit(m_heavyDogParam), m_heavyDogParam(param) {}
     virtual ~HeavyDogCtrlUnit() {}
