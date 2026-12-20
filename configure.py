@@ -3294,17 +3294,12 @@ config.libs = [
             Object(Matching, "Game/GoalRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HealingUnit.cpp", cflags=cflags_game_cpp),
             # Compared with the split original object (USA, Japan and PAL alike), with the symbols
-            # the link discards set aside (weak copies and locals), 58 of the 60 functions have
-            # identical words and relocations (targets resolved to their symbols). UpdateBody
-            # (0x8010A1DC, USA) is 109 words against 108: the original's state dispatch compares
-            # with 2 first and has one unreachable branch, as a switch with a fourth, empty case 3
-            # compiles, where this build compares with 1 first; nothing in the file stores 3, so the
-            # source keeps the three cases. Raw words in USA: by position, 79 of the first 108
-            # differ and this build has 1 more; with the instructions aligned by mnemonic, 6 paired
-            # words differ, 1 is original-only and 2 are source-only. The constructor differs in 3
-            # of its 181 words, all immediates that are offsets into .rodata (below). The 60
-            # functions are in the original's relative order. Data, by contents with the discarded
-            # copies set aside: .data, .sdata and .sdata2 match; the original's .rodata has 0x1C
+            # the link discards set aside (weak copies and locals), 59 of the 60 functions have
+            # identical words and relocations (targets resolved to their symbols). The constructor
+            # differs in 3 of its 181 words, all immediates that are offsets into .rodata (below).
+            # The 60 functions are in the original's relative order. Data, by contents with the
+            # discarded copies set aside: .data, .sdata and .sdata2 match; the original's .rodata
+            # has 0x1C
             # zero bytes after the three axes (the strings after them sit 0x1C lower here) and ends
             # with the string "string constructor: n > max_size\n", which this object lacks. In
             # .sbss the original has both accessor guard bytes after the last boost tag object and
