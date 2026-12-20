@@ -99,14 +99,14 @@ void BASwitch::UpdateBody(float dt) {
         m_flags.Reset(0);
     }
 
-    /* The original compares the state with 0 only (0x80302DC4); for any other state its branches
-     * at 0x80302DCC and 0x80302DD0 both reach 0x80302DDC, the shape MWCC gives a switch with
-     * further case labels above 0 whose bodies are empty. Nothing in the file sets a state other
-     * than 0 and 1, so those labels are unknown and only case 0 is written (unit note in
-     * configure.py). */
     switch (m_state) {
     case 0:
         m_state = 1;
+        break;
+    case 1:
+    case 2:
+        /* State 1, set above, has nothing more to do; nothing in this file stores 2, but the
+         * original's dispatch tests for it. */
         break;
     }
 
