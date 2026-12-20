@@ -354,11 +354,11 @@ extern "C" bool fn_8004A074(TMessageDisp *self, const u16 *text, float x, float 
         break;
     case 1:
         origin.x = x;
-        origin.y = y - totalHeight * 0.5f;
+        origin.y = y - totalHeight / 2.0f;
         break;
     case 2:
-        origin.x = x - maxWidth * 0.5f;
-        origin.y = y - totalHeight * 0.5f;
+        origin.x = x - maxWidth / 2.0f;
+        origin.y = y - totalHeight / 2.0f;
         break;
     default:
         break;
