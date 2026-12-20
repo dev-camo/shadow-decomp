@@ -312,16 +312,17 @@ void UnkEffectManagerRW3Data48::fn_80436128(float deltaTime) {
     for (int row = 0; row < m_parameters.field_0x20.field_0x0 + 1; ++row) {
         m_rowOffsets[row] = m_parameters.field_0x20.field_0x4 * std::sin(row * step + phase);
     }
-    phase = (angleScale * field_0xC0) / m_parameters.field_0x20.field_0x8;
-    step = (angleScale * field_0xCC) /
-           (m_parameters.field_0x8.field_0x0 * m_parameters.field_0x8.field_0xC);
+    float phaseX = (angleScale * field_0xC0) / m_parameters.field_0x20.field_0x8;
+    float stepX = (angleScale * field_0xCC) /
+                  (m_parameters.field_0x8.field_0x0 * m_parameters.field_0x8.field_0xC);
     for (int column = 0; column < m_parameters.field_0x8.field_0x0 + 1; ++column) {
         m_columnOffsets[column] =
-            m_parameters.field_0x8.field_0x4 * std::sin(column * step + phase);
+            m_parameters.field_0x8.field_0x4 * std::sin(column * stepX + phaseX);
     }
     int columns = m_parameters.field_0x8.field_0x0 + 1;
+    int row;
     RwIm2DVertex *vertex = m_dynamicVertices;
-    for (int row = 0; row < m_parameters.field_0x20.field_0x0; ++row) {
+    for (row = 0; row < m_parameters.field_0x20.field_0x0; ++row) {
         for (int column = 0; column < columns; ++column) {
             int x;
             if (row % 2 != 0) {
@@ -329,11 +330,12 @@ void UnkEffectManagerRW3Data48::fn_80436128(float deltaTime) {
             } else {
                 x = column;
             }
+            float weight;
             float offsetY = m_columnOffsets[x];
             for (int i = 0; i < 2; ++i) {
                 int y = row + i;
                 UnkEffectManagerRW3GridPoint *point = &m_grid[x + columns * y];
-                float weight = point->weight;
+                weight = point->weight;
                 vertex->x = weight * m_rowOffsets[y] + point->x;
                 vertex->y = offsetY * weight + point->y;
                 ++vertex;
@@ -500,10 +502,11 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     float y;
     float stepX = field_0x110[0] / field_0x108[0];
     float stepY = field_0x110[1] / field_0x108[1];
-    for (int row = 0; row < field_0x108[1] + 1; ++row) {
-        y = stepY * row;
+    int i;
+    for (i = 0; i < field_0x108[1] + 1; ++i) {
+        y = stepY * i;
         for (int column = 0; column < field_0x108[0] + 1; ++column) {
-            RwV3d *point = &m_grid[column + row * (field_0x108[0] + 1)];
+            RwV3d *point = &m_grid[column + i * (field_0x108[0] + 1)];
             point->x = stepX * column - 0.5f * field_0x110[0];
             point->y = y - 0.5f * field_0x110[1];
             point->z = 0.0f;
@@ -520,7 +523,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
         return;
     }
     m_size += sizeof(RwIm2DVertex) * m_vertexCount;
-    for (int i = 0; i < m_vertexCount; ++i) {
+    for (i = 0; i < m_vertexCount; ++i) {
         m_vertices[i].z = nearZ;
         m_vertices[i].emissiveColor.red = 0xFF;
         m_vertices[i].emissiveColor.green = 0xFF;
