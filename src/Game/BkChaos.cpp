@@ -115,7 +115,7 @@ const Unk801A35ACEntry lbl_804FD578[3] = {
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
     field_0xC = fn_801A0030(0xA3);
     field_0xC->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::fn_802B1178, this, _1)));
-    field_0xC->m_position = m_owner->Enemy::field_0x48;
+    field_0xC.get()->m_position = m_owner->Enemy::field_0x48;
     field_0x1C = fn_802CD8E4(0x11, Unk801A35ACDescriptor(lbl_804FD578, 3));
     if (field_0x1C) {
         field_0x1C->fn_802CD768(field_0xC->m_position, field_0xC->m_rotation);
