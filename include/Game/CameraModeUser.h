@@ -512,6 +512,8 @@ void fn_8000A5D4(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3 *star
  * CameraModeTestPlayerNoRot pass their own record and the record that fn_80009370 returns for
  * entry 0. */
 void fn_8000A544(UnkCameraModePoints_8000AA70 *points, const UnkCameraModePoints_8000AA70 *view);
+/* Passes points and pair on to fn_8000AF60 (Game/CameraManager.cpp). */
+void fn_8000D968(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector2 &pair);
 /* Sets the record's start and end points and the float after them, the vectors at 0x0 and 0xC and
  * the float at 0x18 (behaviour from its body). CameraAdjust's fn_8000ADD0 and the adjusters
  * PJSCamera::AdjustLinerWorld, AdjustLinerLocal and AdjustCosRot pass the record at 0x64 of their

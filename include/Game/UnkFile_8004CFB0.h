@@ -65,7 +65,9 @@ class UnkFile_8004CFB0 {
     /* 0x4C */ void *m_user;
     /* 0x50 */ u8 field_0x50;
     /* 0x51 */ u8 field_0x51[3];
-    /* 0x54 */ u32 field_0x54;
+    /* The number of reads in progress (incremented per request, decremented on completion;
+     * signed: the event scene code compares it with cmpwi). */
+    /* 0x54 */ s32 field_0x54;
 };
 CHECK_SIZEOF(UnkFile_8004CFB0, 0x58);
 
