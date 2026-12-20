@@ -112,7 +112,6 @@ void Cage::UpdateBody(float dt) {
         m_model->fn_80162FB0(dt);
     }
 
-    /* NonMatching: the original's compare tree for this switch has one more branch (a blt). */
     switch (m_state) {
     case 0:
         if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
@@ -148,6 +147,11 @@ void Cage::UpdateBody(float dt) {
                 break;
             }
         }
+        break;
+    case 1:
+    case 2:
+        /* Nothing in this file stores 1, and case 2 is the post-switch state; the original
+         * switch tests for both. */
         break;
     }
 
