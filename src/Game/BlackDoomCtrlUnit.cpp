@@ -210,10 +210,9 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
     m_blackDoomParam->field_0x180 = m_blackDoomParam->m_charInfo->m_rotation.y;
 
     if (!m_blackDoomParam->field_0x100) {
-        m_blackDoomParam->field_0x108 +=
-            (m_blackDoomParam->field_0x104 -
-             m_blackDoomParam->field_0x108 * m_blackDoomParam->m_params.field_0x4) *
-            arg;
+        float accel = m_blackDoomParam->field_0x104;
+        accel -= m_blackDoomParam->field_0x108 * m_blackDoomParam->m_params.field_0x4;
+        m_blackDoomParam->field_0x108 += accel * arg;
         float distance = m_blackDoomParam->field_0x108 * arg;
 
         if (m_blackDoomParam->field_0x118 == 0) {
@@ -245,9 +244,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
             float approach = m_blackDoomParam->m_params.field_0x8;
             if (approach < fn_8040CF50(offset)) {
                 approach = std::sqrt(fn_8040CF2C(offset) - approach * approach);
-                m_blackDoomParam->field_0x11C +=
-                    m_blackDoomParam->field_0x118 *
-                    std::atan(approach / m_blackDoomParam->m_params.field_0x8);
+                float angle = std::atan(approach / m_blackDoomParam->m_params.field_0x8);
+                m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 * angle;
             } else {
                 approach -= fn_8040CF50(offset);
             }
@@ -268,8 +266,9 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                 } else {
                     choice = 3.0f * fn_8040EE90();
                 }
-                int count = 0;
-                for (int i = 0; i < 4; i++) {
+                int count;
+                int i;
+                for (i = 0, count = 0; i < 4; i++) {
                     if (i != m_blackDoomParam->field_0x10C && i != m_blackDoomParam->field_0x114) {
                         if (count == choice) {
                             m_blackDoomParam->field_0x110 = i;
