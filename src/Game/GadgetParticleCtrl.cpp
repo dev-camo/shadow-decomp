@@ -1,3 +1,5 @@
+/* GadgetParticle::GadgetParticleCtrl, the particle emitters of a gadget model (USA (GUPE8P)
+ * 0x8016690C-0x80168584). */
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"

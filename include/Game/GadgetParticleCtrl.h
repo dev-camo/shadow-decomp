@@ -12,10 +12,6 @@ struct RpClump;
 struct RwFrame;
 struct UnkModelPart_8015FA78;
 
-/* The 0x10-byte object that fn_80166AF4 creates for gadgets such as BDTrue and CityLaser, with a
- * placeholder name: the gadget keeps it alive through a shared pointer, passes a weak pointer to
- * it to the model's part callback and gives it the update's time step. Its members are not mapped
- * yet. */
 namespace Effect {
 namespace System {
 class EffectElement;
@@ -47,6 +43,9 @@ struct UnkParticleEntry {
 };
 CHECK_SIZEOF(UnkParticleEntry, 0x4C);
 
+/* The 0x10-byte object that fn_80166AF4 creates for gadgets such as BDTrue and CityLaser: the
+ * gadget keeps it alive through a shared pointer, passes a weak pointer to it to the model's part
+ * callback and gives it the update's time step. It keeps the model's particle emitters. */
 class GadgetParticleCtrl {
   public:
     /* Collects an entry for each atomic of clump that has particle user data; clump may be
@@ -101,18 +100,19 @@ class GadgetParticleCtrl {
 
 CHECK_SIZEOF(GadgetParticle::GadgetParticleCtrl, 0x10);
 
-/* A weak pointer to GadgetParticle::GadgetParticleCtrl wrapped in a class of its own, with a placeholder name. The
- * constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the weak_ptr constructor
- * (fn_800CC6F8) and destructor (fn_800CC678) on the same address, which a bare weak_ptr local does
- * not do: it compiles to inline stores and a weak_count destructor at offset 4. */
+/* A weak pointer to GadgetParticle::GadgetParticleCtrl wrapped in a class of its own, with a
+ * placeholder name. The constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the
+ * weak_ptr constructor (fn_800CC6F8) and destructor (fn_800CC678) on the same address, which a
+ * bare weak_ptr local does not do: it compiles to inline stores and a weak_count destructor at
+ * offset 4. */
 struct UnkWeakHolder_800CC6C8 {
     /* 0x0 */ boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> ptr;
 };
 CHECK_SIZEOF(UnkWeakHolder_800CC6C8, 0x8);
 
 extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_80166AF4(void);
-/* Allocates an GadgetParticle::GadgetParticleCtrl, constructs it with clump (fn_8016780C) and returns it in a
- * shared pointer (behaviour inferred from its body). */
+/* Allocates a GadgetParticle::GadgetParticleCtrl, constructs it with clump (fn_8016780C) and
+ * returns it in a shared pointer (behaviour inferred from its body). */
 extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_8016690C(RpClump *clump);
 /* The part callback that gadgets pass to GadgetModelInfo::fn_8015FA78 together with an
  * UnkWeakHolder_800CC6C8 as the user data (behaviour inferred). */
