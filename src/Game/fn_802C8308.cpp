@@ -1,6 +1,6 @@
 /* Two small menu/system helpers (placeholder file name; original TU name unknown):
  * - UnkHolder_802C8390 (constructor 0x802C8390, fn_802C8338, fn_802C8308): holds an owned
- *   UnkObject_801AC1B4 pointer.
+ *   SavedataAnalyzer::StoryCheck pointer.
  * - UnkBgmSelector_802C8460 (constructor 0x802C8460, fn_802C839C): selects system BGM tracks
  *   ("sng_sys01.adx".."sng_sys05.adx") via UnkSoundManagerSingleton_80053164::Instance() /
  *   fn_801D524C / fn_801D522C. The classes are declared in Game/fn_802C8308.h. Definitions are in
@@ -59,7 +59,7 @@ UnkHolder_802C8390::UnkHolder_802C8390() {
 }
 
 void UnkHolder_802C8390::fn_802C8338() {
-    field_0x0 = new UnkObject_801AC1B4(fn_800BB74C());
+    field_0x0 = new SavedataAnalyzer::StoryCheck(fn_800BB74C());
     field_0x0->fn_801ABDB8();
 }
 

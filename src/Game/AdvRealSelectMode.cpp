@@ -57,9 +57,9 @@ static const char *const s_tourNames[3] = {"SelectMode", "IconsBG", "Star"};
 
 /* The "mission_picture" pattern of each stage (index: stage table index). */
 static const int s_stagePatterns[0x3B] = {
-    0,    1,    2,    3,    4,    5,    6,    7,    8,    9,    0xA,  0xB,  0xC,  0xD,  0xE,
-    0xF,  0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0,    0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C,
-    0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,    1,    2,    3,    4,    5,    6,    7,    8,    9,
+    0xA,  0xB,  0xC,  0xD,  0xE,  0xF,  0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0,    0x16, 0x17,
+    0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0};
 
 class Phase::phaseImpl {
@@ -93,7 +93,7 @@ class Phase::phaseImpl {
     /* 0x10 */ UnkSceneTourList_8003CEF8 m_tours;
     /* 0x1C */ bool m_busy; /* a tour is still running (name inferred) */
     /* 0x1D */ bool field_0x1D;
-    /* 0x20 */ boost::shared_ptr<UnkObject_801AC1B4> field_0x20;
+    /* 0x20 */ boost::shared_ptr<SavedataAnalyzer::StoryCheck> field_0x20;
     /* 0x28 */ int field_0x28;
     /* 0x2C */ int field_0x2C;
     /* 0x30 */ int field_0x30;
@@ -110,8 +110,8 @@ void Phase::phaseImpl::fn_802C7E9C() {
 }
 
 Phase::phaseImpl::phaseImpl()
-    : m_state(0),
-      field_0x20(boost::shared_ptr<UnkObject_801AC1B4>(new UnkObject_801AC1B4(fn_800BB74C()))) {
+    : m_state(0), field_0x20(boost::shared_ptr<SavedataAnalyzer::StoryCheck>(
+                      new SavedataAnalyzer::StoryCheck(fn_800BB74C()))) {
     memset(&field_0x28, 0, 0xC);
     fn_80173834(0.0f, 1);
     field_0x20->fn_801ABDB8();
