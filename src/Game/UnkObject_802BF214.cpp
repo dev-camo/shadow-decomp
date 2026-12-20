@@ -8,7 +8,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/fn_80305BE8.h"
 #include "boost/weak_ptr.hpp"
 #include "rw/rt2d.h"
@@ -27,7 +27,7 @@ UnkObject_802BF214::UnkObject_802BF214() {}
 
 void UnkObject_802BF214::fn_802BF1BC() {
     fn_802BEFB4();
-    fn_801FB0BC(fn_80109D64(), boost::weak_ptr<UnkMessageData_80049E1C>(field_0x0));
+    fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(field_0x0));
     field_0x8 = 0.04f;
 }
 
@@ -38,10 +38,9 @@ int UnkObject_802BF214::fn_802BF184() {
 
 int UnkObject_802BF214::fn_802BEFB4() {
     field_0x0.reset();
-    field_0x0 =
-        boost::shared_ptr<UnkMessageData_80049E1C>(new UnkMessageData_80049E1C("Advertise", true));
+    field_0x0 = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Advertise", true));
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                boost::weak_ptr<UnkMessageData_80049E1C>(field_0x0));
+                boost::weak_ptr<TMessageDisp>(field_0x0));
     return 1;
 }
 

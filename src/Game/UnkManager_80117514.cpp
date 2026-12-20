@@ -26,7 +26,7 @@
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkMessageData_80049E1C.h"
+#include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_800396D0.h"
@@ -53,7 +53,7 @@ class UnkObject_802E5B74 {
     UnkObject_802E5B74();
     ~UnkObject_802E5B74();
 
-    /* 0x00 */ boost::weak_ptr<UnkMessageData_80049E1C> m_message;
+    /* 0x00 */ boost::weak_ptr<TMessageDisp> m_message;
     /* 0x08 */ s32 field_0x8;
     /* 0x0C */ s32 field_0xC;
     /* 0x10 */ s32 field_0x10;
@@ -233,7 +233,7 @@ extern "C" void fn_802E59A0(UnkManager_80117514 *manager) {
 }
 
 extern "C" void fn_802E597C(UnkManager_80117514 *manager,
-                            const boost::weak_ptr<UnkMessageData_80049E1C> &message) {
+                            const boost::weak_ptr<TMessageDisp> &message) {
     manager->field_0x0->m_message = message;
 }
 
@@ -441,7 +441,7 @@ extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
     }
     state->field_0x20 -= dt;
 
-    boost::shared_ptr<UnkMessageData_80049E1C> message = state->m_message.lock();
+    boost::shared_ptr<TMessageDisp> message = state->m_message.lock();
     if (message.get() != NULL) {
         Rt2dBrush *brush = message->m_brush;
         const UnkSaveMessageEntry *entry = &s_entries[state->field_0xC];
