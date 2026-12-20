@@ -7052,6 +7052,14 @@ PowerPC_EABI_Support/Runtime/Src/ptmf.c:
 	.text       start:0x803A0A2C end:0x803A0AAC
 	.rodata     start:0x80513BA0 end:0x80513BB0
 
+PowerPC_EABI_Support/Runtime/Src/rtti.cp:
+	extab       start:0x800056C8 end:0x800056D8
+	extabindex  start:0x800075BC end:0x800075D4
+	.text       start:0x803A0AAC end:0x803A0D78
+	.rodata     start:0x80513BB0 end:0x80513C00
+	.data       start:0x80567D08 end:0x80567D28
+	.sdata      start:0x805EDC90 end:0x805EDCA0
+
 PowerPC_EABI_Support/Runtime/Src/runtime.c:
 	.text       start:0x803A0D78 end:0x803A149C
 	.rodata     start:0x80513C00 end:0x80513C18

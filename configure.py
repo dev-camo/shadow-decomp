@@ -4600,6 +4600,13 @@ config.libs = [
             Object(Matching, "PowerPC_EABI_Support/Runtime/Src/ptmf.c"),
             Object(
                 Matching,
+                "PowerPC_EABI_Support/Runtime/Src/rtti.cp",
+                # The unit's strings are not pooled (each is its own aligned object).
+                cflags=[*cflags_eabi, "-str reuse,nopool,readonly"],
+                extra_cflags=["-Cpp_exceptions on", "-RTTI on"],
+            ),
+            Object(
+                Matching,
                 "PowerPC_EABI_Support/Runtime/Src/NMWException.cp",
                 extra_cflags=["-Cpp_exceptions on"],
             ),
