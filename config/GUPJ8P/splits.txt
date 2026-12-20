@@ -4845,6 +4845,14 @@ Game/AdvRealOption.cpp:
 	.sbss       start:0x805F0B38 end:0x805F0B40
 	.sdata2     start:0x805F8FE8 end:0x805F9080
 
+Game/AdvRealStoryLibrary.cpp:
+	.text       start:0x802BA358 end:0x802BCF1C
+	.rodata     start:0x804FF1A0 end:0x804FFBD0
+	.data       start:0x80557F98 end:0x80557FC8
+	.sdata      start:0x805EC4D8 end:0x805EC538
+	.sbss       start:0x805F0B40 end:0x805F0B48
+	.sdata2     start:0x805F9080 end:0x805F9130
+
 Game/UnkObject_802BF214.cpp:
 	.text       start:0x802BF114 end:0x802BF7D0
 	.rodata     start:0x804FFD18 end:0x804FFD28
