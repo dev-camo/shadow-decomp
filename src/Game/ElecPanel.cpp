@@ -160,6 +160,12 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     UpdateModelMatrix();
     ElecPanelDataSingleton::Instance()->fn_8025BDE0(this);
     field_0x88 = 0.0f;
+    //! @bug field_0x90 is never initialised. OnAttack and OnCollision test it before anything
+    //! clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which does not
+    //! clear it either; only UpdateBody's case 0 and the fixed panel's path store 0.
+#ifndef SHADOW_MATCHING
+    field_0x90 = 0;
+#endif
 }
 
 void ElecPanel::UpdateModelMatrix() {

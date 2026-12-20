@@ -290,9 +290,14 @@ bool fn_8025D144(UnkManager_80014B90 *manager, void *owner) {
             return true;
         }
         manager->m_next++;
-        /* Index 128 is one past the records; the next search reads past them once (the original
-         * compares with > here and with >= in fn_8025D1C4). */
+        //! @bug Index 128 is one past the records; the next search reads past them once (the
+        //! original compares with > here and with >= in fn_8025D1C4). Builds without
+        //! SHADOW_MATCHING wrap at 128.
+#ifdef SHADOW_MATCHING
         if (manager->m_next > 128) {
+#else
+        if (manager->m_next >= 128) {
+#endif
             manager->m_next = 0;
         }
     } while (manager->m_next != start);
