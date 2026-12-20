@@ -669,8 +669,9 @@ static u32 s_threeMatchOffColor = 0x660000FF;
 static u32 s_oneMatchOnColor = 0xFFFFFFFF;
 
 /* Updates the menu: shows all character boxes, marks the boxes taken by the players up to
- * field_0x38, moves each cursor onto its box (relative to "Null_box" and "box_chara"), shows each
- * player's character and colours the match count captions and stage pictures. */
+ * field_0x38, moves each such player's cursor onto its box (relative to "Null_box" and
+ * "box_chara"; see the note in the loop for the other player), shows each player's character and
+ * colours the match count captions and stage pictures. */
 void Phase::phaseImpl::fn_802C1028() {
     RCPtr<CScene> kazari;
     RCPtr<CScene> cursorScene;
@@ -705,8 +706,9 @@ void Phase::phaseImpl::fn_802C1028() {
             node = kazari.Get()->fn_803666B4(s_boxNames[box]);
             node.Get()->SetHidden(1);
         }
-        //! @bug For a player past field_0x38 this reads the previous node (box_chara or the other
-        //! player's box), not the player's own box.
+        //! @bug field_0x38 is only ever set to 0 or 1, so player 0 always looks up its box. When it
+        //! is 0, player 1 skips the lookup and reads the node left by player 0's iteration, its
+        //! character node (s_charaNodes[0], "shadow_1p"), not its own box.
         position = node->GetTranslation();
         position.x += origin.x;
         position.y += origin.y;
