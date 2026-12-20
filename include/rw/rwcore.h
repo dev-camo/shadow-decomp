@@ -1801,49 +1801,64 @@ void *fn_8047E0E0(RwSList *sList);                   /* the first entry */
 void *fn_8047E0E8(RwSList *sList);                   /* the end of the entries */
 RwSList *fn_8047DF9C(RwSList *sList, RwInt32 count); /* drops entries from the end */
 
-/* An immediate mode 3D vertex (0x24 bytes) */
+/* An immediate mode 3D vertex (0x24 bytes). The scalar members are flat rather than nested
+ * RwV3d/RwRGBA structs: struct assignment in EffectLocusRW3::fn_80439B18 (USA (GUPE8P)
+ * 0x80439B18) copies vertices with six float loads/stores, four byte loads/stores, and two float
+ * loads/stores, whereas nested structs emit word copies. */
 typedef struct RwIm3DVertex {
-    /* 0x00 */ RwV3d objVertex;
-    /* 0x0C */ RwV3d objNormal;
-    /* 0x18 */ RwRGBA color;
+    /* 0x00 */ RwReal x;
+    /* 0x04 */ RwReal y;
+    /* 0x08 */ RwReal z;
+    /* 0x0C */ RwReal nx;
+    /* 0x10 */ RwReal ny;
+    /* 0x14 */ RwReal nz;
+    /* 0x18 */ RwUInt8 r;
+    /* 0x19 */ RwUInt8 g;
+    /* 0x1A */ RwUInt8 b;
+    /* 0x1B */ RwUInt8 a;
     /* 0x1C */ RwReal u;
     /* 0x20 */ RwReal v;
 } RwIm3DVertex;
 CHECK_SIZEOF(RwIm3DVertex, 0x24);
 
-/* Set the position, the normal and the colour of an immediate mode 3D vertex. Each builds the
- * value in a temporary and assigns it as a whole. For the position and the normal the bytes need
- * that form: the ELEC_LIGHT gadget's UpdateCone (USA 0x801536F8) loads all three components before
- * the first store to the vertex, and storing the members one by one makes 55 of its 231 words
- * differ. The colour is written the same way; storing its members one by one gives the same
- * instructions there. The temporaries have names reserved for these macros (the _rwIm3DVertex
- * prefix), so that no caller variable passed as an argument is captured by them. An inline
- * function instead of the macros changes the caller's frame (0x1B0 bytes instead of UpdateCone's
- * 0x190). */
+/* Set the position, the normal and the colour of an immediate mode 3D vertex. Each evaluates its
+ * arguments into a local RwV3d/RwRGBA temporary before writing the flat vertex members: the
+ * ELEC_LIGHT gadget's UpdateCone (USA 0x801536F8) loads all three components before the first
+ * store, and EffectLocusRW3::fn_80439B18 (USA 0x80439B18) needs the same temporary-backed scalar
+ * stores for both position and colour (direct stores to RwUInt8 fields alias the source colour).
+ * The temporaries use the reserved _rwIm3DVertex prefix so no caller variable is captured. An
+ * inline function instead of the macros changes UpdateCone's frame (0x1B0 vs 0x190 bytes). */
 #define RwIm3DVertexSetPos(vert, px, py, pz)                                                       \
     do {                                                                                           \
         RwV3d _rwIm3DVertexPos;                                                                    \
         _rwIm3DVertexPos.x = (px);                                                                 \
         _rwIm3DVertexPos.y = (py);                                                                 \
         _rwIm3DVertexPos.z = (pz);                                                                 \
-        (vert)->objVertex = _rwIm3DVertexPos;                                                      \
+        (vert)->x = _rwIm3DVertexPos.x;                                                            \
+        (vert)->y = _rwIm3DVertexPos.y;                                                            \
+        (vert)->z = _rwIm3DVertexPos.z;                                                            \
     } while (0)
-#define RwIm3DVertexSetNormal(vert, nx, ny, nz)                                                    \
+#define RwIm3DVertexSetNormal(vert, pnx, pny, pnz)                                                 \
     do {                                                                                           \
         RwV3d _rwIm3DVertexNormal;                                                                 \
-        _rwIm3DVertexNormal.x = (nx);                                                              \
-        _rwIm3DVertexNormal.y = (ny);                                                              \
-        _rwIm3DVertexNormal.z = (nz);                                                              \
-        (vert)->objNormal = _rwIm3DVertexNormal;                                                   \
+        _rwIm3DVertexNormal.x = (pnx);                                                             \
+        _rwIm3DVertexNormal.y = (pny);                                                             \
+        _rwIm3DVertexNormal.z = (pnz);                                                             \
+        (vert)->nx = _rwIm3DVertexNormal.x;                                                        \
+        (vert)->ny = _rwIm3DVertexNormal.y;                                                        \
+        (vert)->nz = _rwIm3DVertexNormal.z;                                                        \
     } while (0)
-#define RwIm3DVertexSetRGBA(vert, r, g, b, a)                                                      \
+#define RwIm3DVertexSetRGBA(vert, pr, pg, pb, pa)                                                  \
     do {                                                                                           \
         RwRGBA _rwIm3DVertexColor;                                                                 \
-        _rwIm3DVertexColor.red = (r);                                                              \
-        _rwIm3DVertexColor.green = (g);                                                            \
-        _rwIm3DVertexColor.blue = (b);                                                             \
-        _rwIm3DVertexColor.alpha = (a);                                                            \
-        (vert)->color = _rwIm3DVertexColor;                                                        \
+        _rwIm3DVertexColor.red = (pr);                                                             \
+        _rwIm3DVertexColor.green = (pg);                                                           \
+        _rwIm3DVertexColor.blue = (pb);                                                            \
+        _rwIm3DVertexColor.alpha = (pa);                                                           \
+        (vert)->r = _rwIm3DVertexColor.red;                                                        \
+        (vert)->g = _rwIm3DVertexColor.green;                                                      \
+        (vert)->b = _rwIm3DVertexColor.blue;                                                       \
+        (vert)->a = _rwIm3DVertexColor.alpha;                                                      \
     } while (0)
 
 typedef RwUInt16 RwImVertexIndex;

@@ -66,13 +66,13 @@ static inline void Im3DSetVertexFormat(rwIm3DPool *pool) {
 
 /* Sends a vertex's position and colour, and its texture coordinates for the textured format */
 static inline void Im3DSendVertex(RwIm3DVertex *vertex) {
-    GXPosition3f32(vertex->objVertex.x, vertex->objVertex.y, vertex->objVertex.z);
-    GXColor4u8(vertex->color.red, vertex->color.green, vertex->color.blue, vertex->color.alpha);
+    GXPosition3f32(vertex->x, vertex->y, vertex->z);
+    GXColor4u8(vertex->r, vertex->g, vertex->b, vertex->a);
 }
 
 static inline void Im3DSendVertexUV(RwIm3DVertex *vertex) {
-    GXPosition3f32(vertex->objVertex.x, vertex->objVertex.y, vertex->objVertex.z);
-    GXColor4u8(vertex->color.red, vertex->color.green, vertex->color.blue, vertex->color.alpha);
+    GXPosition3f32(vertex->x, vertex->y, vertex->z);
+    GXColor4u8(vertex->r, vertex->g, vertex->b, vertex->a);
     GXTexCoord2f32(vertex->u, vertex->v);
 }
 

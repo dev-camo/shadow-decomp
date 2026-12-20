@@ -3709,11 +3709,7 @@ config.libs = [
             # sites move; their targets are unchanged.
             Object(NonMatching, "Game/fn_80437C40.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_rw3),
-            # Four functions match; the vertex builder is 2604 versus 2736 bytes, with
-            # vertex-copy, stack and instruction-layout differences (the original also copies the
-            # point's position into a local component by component, where this build calls the
-            # vector's copy constructor).
-            Object(NonMatching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),
+            Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeStop.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeUser.cpp", cflags=cflags_game_cpp),

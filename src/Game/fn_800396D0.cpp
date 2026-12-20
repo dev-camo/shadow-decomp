@@ -44,8 +44,8 @@ extern "C" void fn_80039920(const UnkSegment_80020A20 &segment,
     s_lineVertices[0].v = 0.0f;
     s_lineVertices[1].u = 0.0f;
     s_lineVertices[1].v = 0.0f;
-    s_lineVertices[0].color = rgba;
-    s_lineVertices[1].color = rgba;
+    RwIm3DVertexSetRGBA(&s_lineVertices[0], rgba.red, rgba.green, rgba.blue, rgba.alpha);
+    RwIm3DVertexSetRGBA(&s_lineVertices[1], rgba.red, rgba.green, rgba.blue, rgba.alpha);
 
     RwUInt32 flags = rgba.alpha == 0xFF ? rwIM3D_ALLOPAQUE : 0;
     if (fn_8049A82C(s_lineVertices, 2, NULL, flags) != NULL) {

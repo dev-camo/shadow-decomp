@@ -94,20 +94,20 @@ void EffectRayRW3::Render() {
                 ((ray->m_topColor[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * blueScale);
             int topAlpha = static_cast<int>(
                 ((ray->m_topAlpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) * alphaScale);
-            m_vertices[i][0].objVertex.x = position.x + side.x;
-            m_vertices[i][0].objVertex.y = position.y + side.y;
-            m_vertices[i][0].objVertex.z = position.z + side.z;
-            m_vertices[i][1].objVertex.x = position.x - side.x;
-            m_vertices[i][1].objVertex.y = position.y - side.y;
-            m_vertices[i][1].objVertex.z = position.z - side.z;
-            m_vertices[i][0].color.red = topRed;
-            m_vertices[i][0].color.green = topGreen;
-            m_vertices[i][0].color.blue = topBlue;
-            m_vertices[i][0].color.alpha = topAlpha;
-            m_vertices[i][1].color.red = topRed;
-            m_vertices[i][1].color.green = topGreen;
-            m_vertices[i][1].color.blue = topBlue;
-            m_vertices[i][1].color.alpha = topAlpha;
+            m_vertices[i][0].x = position.x + side.x;
+            m_vertices[i][0].y = position.y + side.y;
+            m_vertices[i][0].z = position.z + side.z;
+            m_vertices[i][1].x = position.x - side.x;
+            m_vertices[i][1].y = position.y - side.y;
+            m_vertices[i][1].z = position.z - side.z;
+            m_vertices[i][0].r = topRed;
+            m_vertices[i][0].g = topGreen;
+            m_vertices[i][0].b = topBlue;
+            m_vertices[i][0].a = topAlpha;
+            m_vertices[i][1].r = topRed;
+            m_vertices[i][1].g = topGreen;
+            m_vertices[i][1].b = topBlue;
+            m_vertices[i][1].a = topAlpha;
 
             int lastRed = static_cast<int>(
                 ((ray->m_lastColor[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * redScale);
@@ -117,20 +117,20 @@ void EffectRayRW3::Render() {
                 ((ray->m_lastColor[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * blueScale);
             int lastAlpha = static_cast<int>(
                 ((ray->m_lastAlpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) * alphaScale);
-            m_vertices[i][2].objVertex.x = endpoint.x + side.x;
-            m_vertices[i][2].objVertex.y = endpoint.y + side.y;
-            m_vertices[i][2].objVertex.z = endpoint.z + side.z;
-            m_vertices[i][3].objVertex.x = endpoint.x - side.x;
-            m_vertices[i][3].objVertex.y = endpoint.y - side.y;
-            m_vertices[i][3].objVertex.z = endpoint.z - side.z;
-            m_vertices[i][2].color.red = lastRed;
-            m_vertices[i][2].color.green = lastGreen;
-            m_vertices[i][2].color.blue = lastBlue;
-            m_vertices[i][2].color.alpha = lastAlpha;
-            m_vertices[i][3].color.red = lastRed;
-            m_vertices[i][3].color.green = lastGreen;
-            m_vertices[i][3].color.blue = lastBlue;
-            m_vertices[i][3].color.alpha = lastAlpha;
+            m_vertices[i][2].x = endpoint.x + side.x;
+            m_vertices[i][2].y = endpoint.y + side.y;
+            m_vertices[i][2].z = endpoint.z + side.z;
+            m_vertices[i][3].x = endpoint.x - side.x;
+            m_vertices[i][3].y = endpoint.y - side.y;
+            m_vertices[i][3].z = endpoint.z - side.z;
+            m_vertices[i][2].r = lastRed;
+            m_vertices[i][2].g = lastGreen;
+            m_vertices[i][2].b = lastBlue;
+            m_vertices[i][2].a = lastAlpha;
+            m_vertices[i][3].r = lastRed;
+            m_vertices[i][3].g = lastGreen;
+            m_vertices[i][3].b = lastBlue;
+            m_vertices[i][3].a = lastAlpha;
         }
 
         RwInt32 cullMode;
