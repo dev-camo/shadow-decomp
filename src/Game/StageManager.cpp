@@ -91,9 +91,9 @@ static UnkTable_8040E61C *lbl_805EF324;
 extern "C" bool fn_80177860(const UnkPathFilterRecord_8001CDA0 *record);
 
 UnkCheckpointEntry_8016F344::UnkCheckpointEntry_8016F344() {
-    field_0xC = 0.0f;
-    field_0x10 = 0.0f;
-    field_0x14 = 0.0f;
+    field_0xC.x = 0.0f;
+    field_0xC.y = 0.0f;
+    field_0xC.z = 0.0f;
 }
 
 UnkCheckpoints_80178D9C::UnkCheckpoints_80178D9C() {}

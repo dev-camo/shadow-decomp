@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
 
@@ -10,7 +11,8 @@ class TGameDefaultParam;
 
 /* One of the two 0x28-byte entries at the start of UnkRecord_801E1A24 (placeholder name, after
  * its constructor). The PLAYER key fills field_0x0 and field_0xC, STARTSPD field_0x18 and
- * STARTDEMO field_0x24; the vector types are inferred from those three-float stores. */
+ * STARTDEMO field_0x24; field_0x0 is Fn8040Vector3 because fn_8016F4E8 passes it directly to
+ * Fn8040Vector3::operator=, and the other two vector types are inferred from three-float stores. */
 struct UnkStart_801E1A68 {
     /* Clears field_0xC only (inferred: the out-of-line copy at USA (GUPE8P) 0x801E1A68 stores 0.0f
      * in its three floats and nothing else). */
@@ -20,7 +22,7 @@ struct UnkStart_801E1A68 {
         field_0xC.z = 0.0f;
     }
 
-    /* 0x00 */ RwV3d field_0x0;
+    /* 0x00 */ Fn8040Vector3 field_0x0;
     /* 0x0C */ RwV3d field_0xC;
     /* 0x18 */ RwV3d field_0x18;
     /* 0x24 */ bool field_0x24;

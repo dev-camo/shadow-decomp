@@ -2,10 +2,8 @@
 #define GAME_UNKMANAGER_80079808_H
 
 #include <dolphin/types.h>
+#include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
-
-struct Fn8040Vector3;
-struct UnkRotation3;
 
 /* The state at 0x70C of the object that fn_80079808 returns (placeholder name; the original class
  * is unknown). fn_8016F0CC reads it as 0xC-byte entries of three words; only the two entries that
@@ -42,7 +40,9 @@ CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
  * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
 class UnkEntry_80178B5C {
   public:
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ s32 field_0x8;
     /* fn_8016EEC0 returns it. TGiHissatu opens its hero display while it is 2 for entry 0 and
      * its dark display while it is 1 (meaning unknown; signed because TGiHissatu compares it as
      * a signed word). */
@@ -50,7 +50,7 @@ class UnkEntry_80178B5C {
     /* TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1 (meaning
      * unknown). */
     /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ u8 field_0x14[0x18 - 0x14];
+    /* 0x14 */ s32 field_0x14;
     /* TGiCommandWindowImpl picks the vehicle icon from it while fn_8016EEC8 returns 11 or 12
      * (meaning unknown). */
     /* 0x18 */ s32 field_0x18;
@@ -77,12 +77,10 @@ class UnkCheckpointEntry_8016F344 {
     /* Clears the three rotation floats (USA 0x80178DE4). */
     UnkCheckpointEntry_8016F344();
 
-    /* The position vector that fn_8016F3D4 stores (not mapped here). */
-    /* 0x00 */ u8 field_0x0[0xC];
+    /* The position vector that fn_8016F3D4 and fn_8016F4E8 store. */
+    /* 0x00 */ Fn8040Vector3 field_0x0;
     /* The three rotation floats that fn_8016F3D4 stores. */
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
+    /* 0x0C */ UnkRotation3 field_0xC;
     /* Set by fn_8016F3D4 when it stores the entry; fn_8016F3A0 counts the set flags of the first
      * row. */
     /* 0x18 */ u8 field_0x18;
@@ -189,7 +187,7 @@ void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 void fn_8016F4E8(UnkManager_80079808 *manager);
 /* Sets the count's value for the current stage mode (behaviour from the start of its body). */
 void fn_8016EFE8(UnkCount_8016EF8C *count);
-void fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
+s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
@@ -260,13 +258,23 @@ Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row);
 /* Returns how many of the 32 entries of the first row have their flag byte set (behaviour from its
  * body). */
 int fn_8016F3A0(UnkManager_80079808 *manager);
+/* Returns the position vector of entry manager->field_0x0 in row index (behaviour from its
+ * body). */
+const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
 /* Returns 0 when index is 32 or more. Otherwise stores the word at 0x90 and the float at 0x94 of
  * lbl_8057D6A0 at 0x4 and 0x8, stores the vector, the three floats of rotation and a set flag
  * byte in entry index of both rows, raises the word at 0x0 to index when it is lower, and returns 1
  * (behaviour inferred from its body; the second row's copy also changes the vector's x by an
- * amount computed from the row number). */
-int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position,
-                const UnkRotation3 *rotation, int index);
+ * amount computed from the row number).
+ * Matching workaround: rotation is non-const because MWCC hoists rotation->x/y/z out of the
+ * 2-iteration loop when it is const, whereas the original reloads them each iteration. Revisit if
+ * a const form reproduces the per-iteration loads. */
+int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
+                int index);
 }
+
+/* Returns the rotation of entry manager->field_0x0 in row index (behaviour from its body; C++
+ * linkage). */
+const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
 
 #endif

@@ -17,12 +17,9 @@
 #include "layout_check.h"
 
 extern "C" {
-/* External helpers (signatures inferred from call sites and callee bodies). */
-const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
+/* External helper (signature inferred from call site). */
 void fn_800B7E44(s32 playerId);
 }
-
-const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
 
 extern s32 lbl_805EFC20;
 
