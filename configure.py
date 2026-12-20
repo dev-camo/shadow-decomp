@@ -3546,8 +3546,7 @@ config.libs = [
             # Render retains 656 paired instruction-word differences and one source tail
             # word (source 3660 bytes, native 3656). The Data48 vertex builder retains 419
             # paired differences and two native tail words (source 1956 bytes, native 1964).
-            # Both retain instruction-layout and register differences. The Shimmer ctor differs
-            # by one instruction; fn_80436128 retains seventeen register-word differences.
+            # Both retain instruction-layout and register differences.
             Object(NonMatching, "Game/fn_804342CC.cpp", cflags=cflags_effect_rw3),
             # Matching workaround: these two units address literals independently in the
             # original. Keep unpooled addressing until their original build options are known.
