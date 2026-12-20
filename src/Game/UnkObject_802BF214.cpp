@@ -63,7 +63,8 @@ int UnkObject_802BF214::fn_802BEEC8(int id, int arg2, float x, float y, bool arg
         fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, x / 512.0f,
                     1.0f - y / lbl_8057D6A0.field_0x48, 0);
 #else
-        /* With 50 Hz selected, the height is a fixed 528 lines. */
+        /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
+         * 528 lines. */
         if (fn_80305BE8() == 0) {
             fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, x / 512.0f,
                         1.0f - y / lbl_8057D6A0.field_0x48, 0);
@@ -93,7 +94,8 @@ int UnkObject_802BF214::fn_802BED7C(int id, int arg2, Chao::CSD::RCPtr<Chao::CSD
         fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, position.x / 512.0f,
                     1.0f - position.y / lbl_8057D6A0.field_0x48, 0);
 #else
-        /* With 50 Hz selected, the height is a fixed 528 lines. */
+        /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
+         * 528 lines. */
         if (fn_80305BE8() == 0) {
             fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, position.x / 512.0f,
                         1.0f - position.y / lbl_8057D6A0.field_0x48, 0);

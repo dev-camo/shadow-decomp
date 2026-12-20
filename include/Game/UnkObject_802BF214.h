@@ -29,9 +29,10 @@ class UnkObject_802BF214 {
      * body). colour must be 0 to 5 (unchecked). */
     int fn_802BEC5C(float alpha, int colour);
     /* Draws text id through field_0x0's object with fn_80049BC0 at x / 512 and 1 - y / height,
-     * the height being lbl_8057D6A0.field_0x48 (in Japan and PAL, 528 with 50 Hz selected); it
-     * first stores field_0x8 at the object's 0x64 and 2 or 1 at its 0x70 by arg5, and passes arg2
-     * through. Returns 0 when there is no object, otherwise 1 (behaviour from its body). */
+     * the height being lbl_8057D6A0.field_0x48 (in Japan and PAL, 528 when fn_80305BE8 returns
+     * nonzero; only PAL sets that flag). It first stores field_0x8 at the object's 0x64 and 2 or 1
+     * at its 0x70 by arg5, and passes arg2 through. Returns 0 when there is no object, otherwise 1
+     * (behaviour from its body). */
     int fn_802BEEC8(int id, int arg2, float x, float y, bool arg5);
     /* Draws text id like fn_802BEEC8 at the translation of node; returns 0 when node equals
      * lbl_805EE11C (RCPtr's operator==) or when there is no object, otherwise 1 (behaviour from
