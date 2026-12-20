@@ -3949,11 +3949,11 @@ config.libs = [
             # AdvReal::Option, the title screen's options menu. The split covers the whole
             # original file: USA (GUPE8P) .text 0x802B7DB8-0x802B9F30 (40 functions, 0x2178
             # bytes; 0x2188 in Japan (GUPJ8P) and PAL (GUPP8P), which add two calls to the apply
-            # step). 38 functions match in all three regions. fn_802B9230 has the original's
-            # size and differs in 23 words, all register assignment. fn_802B9638 is 0x49C bytes
-            # against the original's 0x4D8: the four cursor moves and the change test are
-            # written in place, and the original computes each of those tests as a separate
-            # boolean result first.
+            # step). 38 of 40 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
+            # fn_802B9230 has the original's size (233 words) and differs in 8 of 233 words (r28
+            # vs r29 for row) in all three regions. fn_802B9638 is 0x4D4 bytes (309 words) against
+            # the original's 0x4D8 (310 words) in all three regions: the up branch folds addi/lwz
+            # on s_settings into lwzu, shifting registers across 7 words.
             # Compared with the original, this build also defines symbols that the link
             # discards: in USA 97 weak (66 template and inline function copies, 11 vtables, 20
             # singleton instances and guards in .bss and .sbss) and 25 local (the RTTI records

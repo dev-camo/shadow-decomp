@@ -258,61 +258,86 @@ void Phase::phaseImpl::fn_802B9638() {
         fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
         m_ready = true;
+        bool ok;
         if (fn_802B7D5C(3, 4)) {
-            if (s_settings.m_current.gridRow > 0 &&
-                !(m_noAudio &&
-                  (s_settings.m_current.gridRow - 1) * 2 + s_settings.m_current.gridCol ==
-                      kRowAudio) &&
-                !(m_noSubtitle &&
-                  (s_settings.m_current.gridRow - 1) * 2 + s_settings.m_current.gridCol ==
-                      kRowSubtitle) &&
-                s_grid[(s_settings.m_current.gridRow - 1)][s_settings.m_current.gridCol] != -1) {
-                s_settings.m_current.gridRow--;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+            if (s_settings.m_current.gridRow > 0) {
+                int r = s_settings.m_current.gridRow - 1;
+                int c = s_settings.m_current.gridCol;
+                if (m_noAudio && r * 2 + c == kRowAudio) {
+                    ok = false;
+                } else if (m_noSubtitle && r * 2 + c == kRowSubtitle) {
+                    ok = false;
+                } else if (s_grid[r][c] == -1) {
+                    ok = false;
+                } else {
+                    ok = true;
+                }
+                if (ok) {
+                    s_settings.m_current.gridRow--;
+                    fn_801D560C(Singleton<UnkSoundManager_80053164,
+                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
+                                0xE002, 0, NULL);
+                }
             }
         } else if (fn_802B7D5C(4, 4)) {
-            if (s_settings.m_current.gridRow < 2 &&
-                !(m_noAudio &&
-                  (s_settings.m_current.gridRow + 1) * 2 + s_settings.m_current.gridCol ==
-                      kRowAudio) &&
-                !(m_noSubtitle &&
-                  (s_settings.m_current.gridRow + 1) * 2 + s_settings.m_current.gridCol ==
-                      kRowSubtitle) &&
-                s_grid[(s_settings.m_current.gridRow + 1)][s_settings.m_current.gridCol] != -1) {
-                s_settings.m_current.gridRow++;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+            if (s_settings.m_current.gridRow < 2) {
+                int r = s_settings.m_current.gridRow + 1;
+                int c = s_settings.m_current.gridCol;
+                if (m_noAudio && r * 2 + c == kRowAudio) {
+                    ok = false;
+                } else if (m_noSubtitle && r * 2 + c == kRowSubtitle) {
+                    ok = false;
+                } else if (s_grid[r][c] == -1) {
+                    ok = false;
+                } else {
+                    ok = true;
+                }
+                if (ok) {
+                    s_settings.m_current.gridRow++;
+                    fn_801D560C(Singleton<UnkSoundManager_80053164,
+                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
+                                0xE002, 0, NULL);
+                }
             }
         } else if (fn_802B7D5C(5, 4)) {
-            if (s_settings.m_current.gridCol > 0 &&
-                !(m_noAudio &&
-                  s_settings.m_current.gridRow * 2 + (s_settings.m_current.gridCol - 1) ==
-                      kRowAudio) &&
-                !(m_noSubtitle &&
-                  s_settings.m_current.gridRow * 2 + (s_settings.m_current.gridCol - 1) ==
-                      kRowSubtitle) &&
-                s_grid[s_settings.m_current.gridRow][(s_settings.m_current.gridCol - 1)] != -1) {
-                s_settings.m_current.gridCol--;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+            if (s_settings.m_current.gridCol > 0) {
+                int r = s_settings.m_current.gridRow;
+                int c = s_settings.m_current.gridCol - 1;
+                if (m_noAudio && r * 2 + c == kRowAudio) {
+                    ok = false;
+                } else if (m_noSubtitle && r * 2 + c == kRowSubtitle) {
+                    ok = false;
+                } else if (s_grid[r][c] == -1) {
+                    ok = false;
+                } else {
+                    ok = true;
+                }
+                if (ok) {
+                    s_settings.m_current.gridCol--;
+                    fn_801D560C(Singleton<UnkSoundManager_80053164,
+                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
+                                0xE002, 0, NULL);
+                }
             }
         } else if (fn_802B7D5C(6, 4)) {
-            if (s_settings.m_current.gridCol < 1 &&
-                !(m_noAudio &&
-                  s_settings.m_current.gridRow * 2 + (s_settings.m_current.gridCol + 1) ==
-                      kRowAudio) &&
-                !(m_noSubtitle &&
-                  s_settings.m_current.gridRow * 2 + (s_settings.m_current.gridCol + 1) ==
-                      kRowSubtitle) &&
-                s_grid[s_settings.m_current.gridRow][(s_settings.m_current.gridCol + 1)] != -1) {
-                s_settings.m_current.gridCol++;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+            if (s_settings.m_current.gridCol < 1) {
+                int r = s_settings.m_current.gridRow;
+                int c = s_settings.m_current.gridCol + 1;
+                if (m_noAudio && r * 2 + c == kRowAudio) {
+                    ok = false;
+                } else if (m_noSubtitle && r * 2 + c == kRowSubtitle) {
+                    ok = false;
+                } else if (s_grid[r][c] == -1) {
+                    ok = false;
+                } else {
+                    ok = true;
+                }
+                if (ok) {
+                    s_settings.m_current.gridCol++;
+                    fn_801D560C(Singleton<UnkSoundManager_80053164,
+                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
+                                0xE002, 0, NULL);
+                }
             }
         } else if (fn_802B7D5C(1, 4)) {
             fn_802B9BB4(2, true);
@@ -326,8 +351,14 @@ void Phase::phaseImpl::fn_802B9638() {
                         0xE004, 0, NULL);
         }
 
-        if (s_settings.m_redraw || memcmp(&s_settings.m_current, &s_settings.m_committed,
-                                          sizeof(s_settings.m_current)) != 0) {
+        bool changed;
+        if (s_settings.m_redraw) {
+            changed = true;
+        } else {
+            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
+                             sizeof(s_settings.m_current)) != 0;
+        }
+        if (changed) {
             int row = s_grid[s_settings.m_current.gridRow][s_settings.m_current.gridCol];
             m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003D9B0();
             m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58(s_rows[row].node, 1);
@@ -381,18 +412,18 @@ void Phase::phaseImpl::fn_802B9230() {
                         0xE003, 0, NULL);
             break;
         case kRowSound: {
+            int bgm;
             int index = 0;
             UnkObject_800BB74C *save = fn_800BB74C();
-            for (int bgm = 0; bgm < fn_801E5038(fn_800BB74C()); bgm++) {
+            for (bgm = 0; bgm < fn_801E5038(fn_800BB74C()); bgm++) {
                 if (save->field_0x0.field_0x30.field_0x16E4.fn_801E5774(bgm)) {
                     if (index == s_settings.m_current.value[row]) {
                         Singleton<UnkBgmSelector_802C8460,
                                   CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                             ->fn_802C839C(0);
-                        const char *name = fn_801E4FE0(fn_800BB74C(), bgm);
                         fn_801D524C(Singleton<UnkSoundManager_80053164,
                                               CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                    name);
+                                    fn_801E4FE0(fn_800BB74C(), bgm));
                         m_bgmPlaying = true;
                     }
                     index++;
