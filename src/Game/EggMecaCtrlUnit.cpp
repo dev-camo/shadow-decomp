@@ -1189,7 +1189,7 @@ void EggMecaCtrlUnit_Bomb::fn_802A137C(AttackCallbackParam &param) {}
 void EggMecaCtrlUnit_Bomb::fn_802A1288(float *position, float *velocity, const float *acceleration,
                                        float drag, float duration) {
     if (drag <= 0.0f) {
-        *position = *position + *velocity * duration + duration * (*acceleration * duration) * 0.5f;
+        *position = *position + *velocity * duration + duration * (*acceleration * duration) / 2.0f;
         *velocity = *velocity + *acceleration * duration;
     } else {
         float decay = 1.0f / static_cast<float>(std::pow(2.7182817f, drag * duration));
@@ -1277,7 +1277,7 @@ void EggMecaCtrlUnit_RollUpper::fn_802A09D0(_stMtnCallbackParam &param) {
 void EggMecaCtrlUnit_RollUpper::fn_802A08A0(float *angle, float *velocity,
                                             const float *acceleration, float drag, float duration) {
     if (drag <= 0.0f) {
-        *angle = *angle + *velocity * duration + duration * (*acceleration * duration) * 0.5f;
+        *angle = *angle + *velocity * duration + duration * (*acceleration * duration) / 2.0f;
         fn_8040E99C(*angle);
         *velocity = *velocity + *acceleration * duration;
     } else {
