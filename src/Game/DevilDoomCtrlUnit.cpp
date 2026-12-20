@@ -53,10 +53,13 @@ bool DevilDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
 DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 0;
-    /* field_0x1D4 and field_0x1E0 are written only here and in Update, and only while the player
-     * can be locked, but Update subtracts them on every call (USA (GUPE8P) 0x8030ADFC). The
-     * original relies on the player existing when the boss starts; DevilDoomVarParam leaves both
-     * vectors unset. Portable builds start them at zero. */
+    /* DevilDoomVarParam leaves field_0x1D4 and field_0x1E0 unset. The only player-dependent
+     * stores are this constructor's copy of the player position into field_0x1E0 and Update's
+     * copy into field_0x1D4 (while field_0x18D is clear), each only when the player can be
+     * locked. Update then subtracts field_0x1E0 from field_0x1D4 on every call (USA (GUPE8P)
+     * 0x8030ADFC), before its own clamp of field_0x1D4 and its unconditional copy of field_0x1D4
+     * into field_0x1E0. So without a locked player here and on the first update, the first
+     * subtraction reads unset values. Portable builds start both vectors at zero. */
 #ifndef SHADOW_MATCHING
     m_devilDoomParam->field_0x1D4 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
     m_devilDoomParam->field_0x1E0 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
@@ -277,7 +280,8 @@ DevilDoomCtrlUnit_AdjustEye::~DevilDoomCtrlUnit_AdjustEye() {
 }
 
 /* Moves m_blend towards 1 while field_0x194 is set and towards 0 otherwise. Shows the eye effect
- * while field_0x191[0] or field_0x191[1] is set, unless field_0x1B hides it (behaviour inferred). */
+ * while field_0x191[0] or field_0x191[1] is set, unless field_0x1B hides it (behaviour
+ * inferred). */
 bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     m_step = arg;
     if (m_devilDoomParam->field_0x194) {
