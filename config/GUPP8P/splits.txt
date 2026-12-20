@@ -8268,6 +8268,14 @@ Game/fn_8040D1B4.cpp:
 	extabindex  start:0x800077FC end:0x80007808
 	.text       start:0x8040E204 end:0x8040E238
 
+Game/DefaultDebugListener.cpp:
+	extab       start:0x800058A0 end:0x800058B8
+	extabindex  start:0x80007808 end:0x8000782C
+	.text       start:0x8040E238 end:0x8040E2A4
+	.rodata     start:0x8051B410 end:0x8051B528
+	.data       start:0x8056AF58 end:0x8056AF88
+	.sdata      start:0x805EEDD0 end:0x805EEDE8
+
 Game/fn_8040D254.cpp:
 	extab       start:0x800058B8 end:0x800058C0
 	extabindex  start:0x8000782C end:0x80007838

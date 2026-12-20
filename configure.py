@@ -725,6 +725,12 @@ config.libs = [
                 cflags=cflags_game,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            Object(
+                Matching,
+                "Game/DefaultDebugListener.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
             # fn_8001E070 reads a float outside its split that other functions also read
             # (0x805F18E8), where this one-function unit keeps a local copy.
             Object(Matching, "Game/fn_8040CBF8.cpp"),
