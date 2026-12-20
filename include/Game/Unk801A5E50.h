@@ -1,6 +1,7 @@
 #ifndef GAME_UNK801A5E50_H
 #define GAME_UNK801A5E50_H
 
+#include "Game/UnkFlagPair_801A86A8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
@@ -19,8 +20,7 @@ class Unk801A5E50 {
     /* 0x00 */ Enemy *m_enemy;
     /* 0x04 */ UnkSphere_80021C04 m_sphere;
     /* 0x14 */ Fn8040Vector3 field_0x14;
-    /* 0x20 */ bool field_0x20;
-    /* 0x21 */ bool field_0x21;
+    /* 0x20 */ UnkFlagPair_801A86A8 field_0x20;
 };
 CHECK_SIZEOF(Unk801A5E50, 0x24);
 
