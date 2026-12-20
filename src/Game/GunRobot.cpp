@@ -12,7 +12,7 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/Unk802CD448.h"
+#include "Game/EnemyRender.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
@@ -315,8 +315,6 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return false;
 }
 
-/* Not matching (registers): the original keeps the radius in f30 and the angle in f31 across the
- * calls; ours reuses f31 for both, which also shrinks the frame by one saved register. */
 /* The point of patrol index: the start position, the start moved by Pos1 or Pos2, or (3) a
  * random point within Pos1's ActionTime of the start. */
 Fn8040Vector3 GunRobot::fn_8017C494(int index) const {
@@ -334,8 +332,7 @@ Fn8040Vector3 GunRobot::fn_8017C494(int index) const {
         break;
     case 3: {
         float radius = fn_8040EC80(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
-        float angle = fn_8040EC80(0.0f, lbl_805FAD38);
-        AddVector(&position, fn_8040D0AC(Fn8040Vector3(radius, 0.0f, 0.0f), angle));
+        position += fn_8040D0AC(Fn8040Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
         break;
     }
     }

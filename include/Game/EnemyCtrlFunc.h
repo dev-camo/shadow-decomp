@@ -31,8 +31,11 @@ class EnemyCtrlFunc {
     }
     virtual const UnkRotation3 *fn_8019B428(); // 0x14
     virtual float fn_8019B430();               // 0x18
-    virtual Fn8040Vector3 fn_80196628(float);  // 0x1C
-    virtual void fn_8017C680() {}              // 0x20
+    /* Defined in the class: the DOL keeps the GunRobot file's copy (0x80196628, USA). */
+    virtual Fn8040Vector3 fn_80196628(float) { // 0x1C
+        return field_0x0;
+    }
+    virtual void fn_8017C680() {} // 0x20
 };
 CHECK_OFFSETOF(EnemyCtrlFunc, field_0xC, 0xC);
 CHECK_SIZEOF(EnemyCtrlFunc, 0x1C);
