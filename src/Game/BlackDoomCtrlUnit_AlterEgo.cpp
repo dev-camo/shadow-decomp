@@ -297,7 +297,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             UnkMotionEventPayload_802A5A20 *event = field_0x24;
             if (event) {
                 if (event->field_0x0 == 1) {
-                    /* The event's point index is used unchecked: the motion data must give 0 to 4. */
+                    /* The event's point index is used unchecked: the motion data must give 0
+                     * to 4. */
                     int point = event->field_0x4;
                     boost::shared_ptr<EffectElement> effect;
                     field_0x64[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(

@@ -72,9 +72,7 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
-     * appears and lowers it after its attack, and stores it as the alpha of field_0x18 (name inferred). */
-    /* 0x10 */ float m_fade;
+    /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
     /* Set by either attack callback; the next update ends the unit. */
     /* 0x14 */ u8 m_hit;
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
@@ -219,8 +217,8 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* Sets field_0x28 to five points around the alter ego's slot position, turned with it
      * (behaviour from its body; name unknown). */
     void fn_802BF494();
-    /* Sets the first two words of field_0x28 to the two hand points, like fn_802BF494 (behaviour
-     * from its body; name unknown). */
+    /* Sets the first two vectors of field_0x28 (0x28 and 0x34) to the two hand points, like
+     * fn_802BF494 (behaviour from its body; name unknown). */
     void fn_802BF5F0();
     /* Places the motion at the slot's position and angle, advances it at the game speed, updates
      * field_0x20 and keeps the payload of event 0x5000 in field_0x24 (behaviour from its body;
@@ -233,7 +231,8 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
 
     /* 0x0C */ s32 m_slot;
     /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
-     * appears and lowers it after its attack, and stores it as the alpha of field_0x18 (name inferred). */
+     * appears, lowers it after its attack and stores it as the alpha of field_0x18 (name
+     * inferred). */
     /* 0x10 */ float m_fade;
     /* 0x14 */ RpClump *m_clump;
     /* 0x18 */ Unk801A35ACParameters *field_0x18;
