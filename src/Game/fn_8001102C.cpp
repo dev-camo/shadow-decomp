@@ -4,6 +4,8 @@
  * 8-byte section boundary four bytes after fn_800106B4's jump table (0x8051C5B8, size 0x44).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
+#include "Game/CameraByteSwap.h"
+#include "layout_check.h"
 #include <dolphin/types.h>
 
 /* A motion chunk of the camera data file and its tracks (placeholder names; layout from
@@ -11,11 +13,12 @@
 struct UnkCameraTrack_80011244 {
     /* 0x00 */ u32 type;    /* the low byte selects how the keys are converted */
     /* 0x04 */ u32 keyKind; /* the low half selects the key size */
-    /* 0x08 */ u32 field_0x8[0x1C / 4 - 2];
+    /* 0x08 */ u32 field_0x8[5];
     /* 0x1C */ s32 keyCount;
     /* 0x20 */ u32 field_0x20;
     /* 0x24 */ u32 *keys;
 };
+CHECK_SIZEOF(UnkCameraTrack_80011244, 0x28);
 
 struct UnkCameraMotion_80011244 {
     /* 0x00 */ u32 field_0x0;
@@ -24,6 +27,7 @@ struct UnkCameraMotion_80011244 {
     /* 0x0C */ s32 trackCount;
     /* 0x10 */ UnkCameraTrack_80011244 *tracks;
 };
+CHECK_SIZEOF(UnkCameraMotion_80011244, 0x14);
 
 extern "C" {
 void fn_8001102C(u32 *key);
@@ -32,26 +36,6 @@ void fn_800110F4(u32 *key);
 void fn_80011178(u32 *key);
 void fn_800111DC(u32 *key);
 void fn_80011220(u32 *key);
-void fn_80011244(struct UnkCameraMotion_80011244 *motion);
-}
-
-/* Reverses the byte order of the halfword at half. */
-static inline void SwapHalf(void *half) {
-    u8 *bytes = static_cast<u8 *>(half);
-    u8 first = bytes[0];
-    bytes[0] = bytes[1];
-    bytes[1] = first;
-}
-
-/* Reverses the byte order of the word at word. */
-static inline void SwapWord(void *word) {
-    u8 *bytes = static_cast<u8 *>(word);
-    u8 first = bytes[0];
-    u8 third = bytes[2];
-    bytes[0] = bytes[3];
-    bytes[3] = first;
-    bytes[2] = bytes[1];
-    bytes[1] = third;
 }
 
 extern "C" void fn_80011244(UnkCameraMotion_80011244 *motion) {
@@ -169,7 +153,8 @@ extern "C" void fn_800110B0(u32 *key) {
     SwapWord(&key[1]);
 }
 
-/* Convert one key of a track: the words of keys of 1 to 4 words (behaviour from their bodies). */
+/* Converts the four words of a 0x20-kind key of a type 1 track (behaviour from its body and
+ * fn_80011244's call). */
 extern "C" void fn_8001102C(u32 *key) {
     SwapWord(&key[0]);
     SwapWord(&key[1]);
