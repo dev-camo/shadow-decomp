@@ -2,9 +2,9 @@
 #define RUNTIME_ALLOC_INTERNAL_H
 #include "layout_check.h"
 
-/* Types and helpers of MSL alloc.c, shared by the units this project splits it into (calloc.c,
- * allocator_core.c, allocator_release.c). Layouts and macro names follow MSL's alloc.c; the layouts are
- * checked with CHECK_SIZEOF against the game's allocations. */
+/* Types and helpers of MSL alloc.c, shared by alloc.c and GCN_Mem_Alloc.c. Layouts and macro
+ * names follow MSL's alloc.c; the layouts are checked with CHECK_SIZEOF against the game's
+ * allocations. */
 
 typedef struct Block {
     struct Block *prev;     /* 0x00 */
