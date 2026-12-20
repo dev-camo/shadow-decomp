@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossVarParam.h"
+#include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -11,25 +12,76 @@
  * BlackBull0412CtrlUnit.cpp. */
 class BlackBullVarParam : public BossVarParam {
   public:
-    /* 0x074 */ u8 field_0x74[0x88 - 0x74];
+    /* Out of line in the shared BlackBull file (0x80232D90 in USA). */
+    BlackBullVarParam();
+    virtual ~BlackBullVarParam() {}
+
+    /* 0x074 */ float field_0x74;
+    /* 0x078 */ float field_0x78;
+    /* 0x07C */ float field_0x7C;
+    /* 0x080 */ float field_0x80;
+    /* 0x084 */ float field_0x84;
     /* 0x088 */ float field_0x88;
-    /* 0x08C */ u8 field_0x8C[0xB0 - 0x8C];
+    /* 0x08C */ u8 field_0x8C[0x94 - 0x8C];
+    /* 0x094 */ int field_0x94;
+    /* 0x098 */ u8 field_0x98[0x9C - 0x98];
+    /* 0x09C */ float field_0x9C;
+    /* 0x0A0 */ float field_0xA0;
+    /* 0x0A4 */ float field_0xA4;
+    /* 0x0A8 */ float field_0xA8;
+    /* 0x0AC */ float field_0xAC;
     /* 0x0B0 */ float field_0xB0;
-    /* 0x0B4 */ u8 field_0xB4[0xE0 - 0xB4];
+    /* 0x0B4 */ float field_0xB4;
+    /* 0x0B8 */ float field_0xB8;
+    /* 0x0BC */ float field_0xBC;
+    /* 0x0C0 */ float field_0xC0;
+    /* 0x0C4 */ u8 field_0xC4[0xCC - 0xC4];
+    /* 0x0CC */ float field_0xCC;
+    /* 0x0D0 */ u8 field_0xD0[0xD4 - 0xD0];
+    /* 0x0D4 */ float field_0xD4;
+    /* 0x0D8 */ float field_0xD8;
+    /* 0x0DC */ float field_0xDC;
     /* 0x0E0 */ float field_0xE0;
-    /* 0x0E4 */ u8 field_0xE4[0xF4 - 0xE4];
+    /* 0x0E4 */ float field_0xE4;
+    /* 0x0E8 */ float field_0xE8;
+    /* 0x0EC */ float field_0xEC;
+    /* 0x0F0 */ float field_0xF0;
     /* 0x0F4 */ float field_0xF4;
     /* 0x0F8 */ float field_0xF8;
-    /* 0x0FC */ u8 field_0xFC[0x118 - 0xFC];
+    /* 0x0FC */ Fn8040Vector3 field_0xFC;
+    /* 0x108 */ Fn8040Vector3 field_0x108;
+    /* 0x114 */ float field_0x114;
     /* 0x118 */ float field_0x118;
-    /* 0x11C */ u8 field_0x11C[0x120 - 0x11C];
+    /* 0x11C */ float field_0x11C;
     /* 0x120 */ u8 field_0x120;
     /* 0x121 */ u8 field_0x121;
-    /* 0x122 */ u8 field_0x122[0x154 - 0x122];
-    /* 0x154 */ float field_0x154;
-    /* 0x158 */ u8 field_0x158[0x15C - 0x158];
+    /* 0x122 */ u8 field_0x122;
+    /* 0x123 */ u8 field_0x123;
+    /* 0x124 */ u8 field_0x124;
+    /* 0x125 */ u8 field_0x125;
+    /* 0x126 */ u8 field_0x126[0x128 - 0x126];
+    /* 0x128 */ Fn8040Vector3 field_0x128;
+    /* 0x134 */ float field_0x134;
+    /* 0x138 */ Fn8040Vector3 field_0x138;
+    /* 0x144 */ Fn8040Vector3 field_0x144;
+    /* 0x150 */ Fn8040Vector3 field_0x150;
     /* 0x15C */ float field_0x15C;
+    /* 0x160 */ float field_0x160;
+    /* 0x164 */ float field_0x164;
+    /* 0x168 */ u8 field_0x168;
+    /* 0x169 */ u8 field_0x169;
+    /* 0x16A */ u8 field_0x16A[0x16C - 0x16A];
+    /* 0x16C */ float field_0x16C;
+    /* 0x170 */ u8 field_0x170;
+    /* 0x171 */ u8 field_0x171;
+    /* 0x172 */ u8 field_0x172[0x174 - 0x172];
+    /* 0x174 */ float field_0x174;
+    /* 0x178 */ float field_0x178;
+    /* 0x17C */ u8 field_0x17C[0x184 - 0x17C];
+    /* The payload of motion event 0x5000 (see BlackBullCtrlUnit_CheckMotionAttribute). */
+    /* 0x184 */ void *field_0x184;
 };
+CHECK_SIZEOF(BlackBullVarParam, 0x188);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x88, 0x88);
 CHECK_OFFSETOF(BlackBullVarParam, field_0xB0, 0xB0);
 CHECK_OFFSETOF(BlackBullVarParam, field_0xE0, 0xE0);
@@ -38,10 +90,37 @@ CHECK_OFFSETOF(BlackBullVarParam, field_0xF8, 0xF8);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x118, 0x118);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x120, 0x120);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x121, 0x121);
-CHECK_OFFSETOF(BlackBullVarParam, field_0x154, 0x154);
+CHECK_OFFSETOF(BlackBullVarParam, field_0x150, 0x150);
 CHECK_OFFSETOF(BlackBullVarParam, field_0x15C, 0x15C);
 
-class BlackBull0412VarParam : public BlackBullVarParam {};
+/* The BlackBull0412 boss's own tuning values, set by its constructor (USA (GUPE8P) 0x80243BC4).
+ * Placeholder name: the original type name is unknown. */
+struct UnkBlackBull0412Params_80243BC4 {
+    UnkBlackBull0412Params_80243BC4();
+
+    /* 0x00 */ float field_0x0;
+    /* 0x04 */ float field_0x4;
+    /* 0x08 */ float field_0x8;
+    /* 0x0C */ float field_0xC;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float field_0x14;
+    /* 0x18 */ float field_0x18;
+    /* 0x1C */ float field_0x1C;
+    /* 0x20 */ float field_0x20;
+    /* 0x24 */ float field_0x24;
+    /* 0x28 */ float field_0x28;
+};
+CHECK_SIZEOF(UnkBlackBull0412Params_80243BC4, 0x2C);
+
+class BlackBull0412VarParam : public BlackBullVarParam {
+  public:
+    BlackBull0412VarParam();
+    virtual ~BlackBull0412VarParam() {}
+
+    /* 0x188 */ UnkBlackBull0412Params_80243BC4 field_0x188;
+    /* 0x1B4 */ u8 field_0x1B4[0x1B8 - 0x1B4]; // not accessed by the decompiled code
+};
+CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
 
 /* Original RTTI names (BlackBullCtrlUnit, BlackBull0412CtrlUnit,
  * BlackBull0412CtrlUnit_MoveMotion, BlackBull0412CtrlUnit_FixLookCharCamera). Parameter pointers
@@ -72,6 +151,10 @@ class BlackBull0412CtrlUnit : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit, 0x20);
 
+/* Inline: the original emits this destructor as a copy generated with its first use in
+ * Game/BlackBull0412.cpp, which also places its vtable before the variables' one. */
+inline BlackBull0412CtrlUnit::~BlackBull0412CtrlUnit() {}
+
 /* Selects and blends movement motions from field_0x44 offsets based on field_0x118 (radians,
  * compared against field_0x88 and field_0xE0 in degrees) and motion flags. Update requires
  * non-null m_blackBull0412Param and m_blackBull0412Param->field_0x3C. */
@@ -97,5 +180,17 @@ class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
     /* 0x40 */ s32 field_0x40;
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit_FixLookCharCamera, 0x54);
+
+/* BlackBull0412ModeCtrlUnit (class name from RTTI): the BlackBull0412 boss's mode unit. Its
+ * Update and CreateUnit are out of line elsewhere. */
+class BlackBull0412ModeCtrlUnit : public BlackBull0412CtrlUnit, public BossModeCtrlUnit {
+  public:
+    BlackBull0412ModeCtrlUnit(BlackBull0412VarParam *param)
+        : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), BossModeCtrlUnit(param) {}
+    virtual ~BlackBull0412ModeCtrlUnit();
+    virtual bool Update(float arg);
+    virtual BossCtrlUnit *CreateUnit(int mode);
+};
+CHECK_SIZEOF(BlackBull0412ModeCtrlUnit, 0x2C);
 
 #endif

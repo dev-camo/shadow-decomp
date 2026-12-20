@@ -90,7 +90,7 @@ BlackBull0210CtrlUnit_FixLookCharCamera::BlackBull0210CtrlUnit_FixLookCharCamera
 
 bool BlackBull0210CtrlUnit_FixLookCharCamera::fn_80291514() {
     if (m_blackBull0210Param->field_0x15C < m_blackBull0210Param->field_0xF4 &&
-        m_blackBull0210Param->field_0x154 < m_blackBull0210Param->m_charInfo->m_position.y) {
+        m_blackBull0210Param->field_0x150.y < m_blackBull0210Param->m_charInfo->m_position.y) {
         return false;
     }
 
