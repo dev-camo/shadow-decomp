@@ -15,5 +15,7 @@ class SetManagerTask : public Task {
 
     static const char *s_name;
 };
+/* The code at 0x80178070 allocates 0x28 bytes for it. */
+CHECK_SIZEOF(SetManagerTask, 0x28);
 
 #endif

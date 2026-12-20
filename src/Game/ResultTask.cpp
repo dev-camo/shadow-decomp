@@ -509,8 +509,9 @@ static UnkFileRequest_80045044 s_request;
  * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
  *   and ShowRank then use both scenes.
- * - Update does nothing in state 0. It draws the project only while lbl_8057D6A0.field_0x148.field_0x1 is
- *   set, and uses the number display created by Init without a check.
+ * - Update does nothing in state 0. It draws the project only while
+ *   lbl_8057D6A0.field_0x148.field_0x1 is set, and uses the number display created by Init
+ *   without a check.
  * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a
  *   line of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690
  *   must be 0 or 1 (it is not checked).
