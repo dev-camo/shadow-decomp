@@ -54,9 +54,13 @@ class EnemyDispFunc {
     virtual boost::shared_ptr<EnemyRender> fn_80181038() {
         return boost::shared_ptr<EnemyRender>();
     }
-    virtual Fn8040Matrix34 *fn_8019448C(unsigned int); // 0x24
-    virtual Fn8040Vector3 fn_8019B3BC();               // 0x28
-    virtual Fn8040Vector3 fn_8019B3DC();               // 0x2C
+    // 0x24; defined in the class: the DOL keeps the GunBeetle file's copy (0x8019448C, USA), the
+    // first to emit it.
+    virtual Fn8040Matrix34 *fn_8019448C(unsigned int) {
+        return 0;
+    }
+    virtual Fn8040Vector3 fn_8019B3BC(); // 0x28
+    virtual Fn8040Vector3 fn_8019B3DC(); // 0x2C
     // 0x30; slots 0x30 and 0x3C are defined in the class like 0x1C: the DOL keeps the
     // SoldierCommonAI file's copy of 0x30 (0x80188E0C, USA) and the BkSoldierAI file's of 0x3C
     // (0x8017F234), which follow their first callers there; this class's vtable lists them.
