@@ -496,19 +496,18 @@ CollisionResultList *fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_8002
     return hits;
 }
 
-/* Not matching (99.8%): the original gives nearestRange r26 and the group index r27; ours swaps
- * the two (USA (GUPE8P) 0x800C596C and 0x800C5980). */
 CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
                              u32 group, bool withHit, UnkProbePredicate predicate, void *context,
                              boost::weak_ptr<CharaColliAttack> attack) {
     CollisionResult *result = 0;
     boost::shared_ptr<CharaColliBase> nearest;
+    int i;
     Range::RangeBase *nearestRange = 0;
     UnkProbeHitPart_8001E9E8 nearestInfo;
     /* Each hit shortens the segment to its point, so that later tests find only nearer hits. */
     UnkSegment_80020A20 ray(*segment);
 
-    for (int i = 0; i < world->field_0x4; i++) {
+    for (i = 0; i < world->field_0x4; i++) {
         if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
             continue;
         }
