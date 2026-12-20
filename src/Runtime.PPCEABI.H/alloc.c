@@ -204,7 +204,7 @@ static inline void SubBlock_merge_next(SubBlock *ths, SubBlock **start) {
             *(unsigned long *)((char *)ths + size) |= BLOCK_FLAG_4;
         }
         if (*start == next) {
-            *start = next->next;
+            *start = (*start)->next;
         }
         if (*start == next) {
             *start = 0;
@@ -284,13 +284,13 @@ void *__pool_realloc(__mem_pool *pool, void *ptr, unsigned long size) {
     }
 
     if (classify(ptr)) {
-        required_size = (size + 15) & BLOCK_SIZE_MASK;
-        if (required_size < MINIMUM_BLOCK_SIZE) {
-            required_size = MINIMUM_BLOCK_SIZE;
+        size = (size + 15) & BLOCK_SIZE_MASK;
+        if (size < MINIMUM_BLOCK_SIZE) {
+            size = MINIMUM_BLOCK_SIZE;
         }
         sb = SubBlock_from_pointer(ptr);
-        if (SubBlock_size(sb) - required_size >= MINIMUM_BLOCK_SIZE) {
-            Block_link(SubBlock_block(sb), SubBlock_split(sb, required_size));
+        if (SubBlock_size(sb) - size >= MINIMUM_BLOCK_SIZE) {
+            Block_link(SubBlock_block(sb), SubBlock_split(sb, size));
         }
     }
     return ptr;
@@ -403,12 +403,10 @@ void deallocate_from_fixed_pools(__mem_pool_obj *pool_obj, void *ptr, unsigned l
 /* Links the new FixBlock ths between prev and next and cuts chunk, chunk_size bytes after its
  * header, into client slots of pool index's size, all free. */
 static inline void FixBlock_construct(FixBlock *ths, FixBlock *prev, FixBlock *next,
-                                      unsigned long index, FixSubBlock *chunk,
-                                      unsigned long chunk_size) {
+                                      unsigned long index, char *chunk, unsigned long chunk_size) {
     unsigned long fix_sub_block_size;
     unsigned long n;
     unsigned long i;
-    char *p;
 
     ths->prev_ = prev;
     ths->next_ = next;
@@ -417,17 +415,17 @@ static inline void FixBlock_construct(FixBlock *ths, FixBlock *prev, FixBlock *n
     ths->client_size_ = fix_pool_sizes[index];
     fix_sub_block_size = fix_pool_sizes[index] + sizeof(FixBlock *);
     n = chunk_size / fix_sub_block_size;
-    p = (char *)chunk;
     for (i = 0; i < n - 1; ++i) {
-        FixSubBlock *np = (FixSubBlock *)p;
+        FixSubBlock *p = (FixSubBlock *)chunk;
+        char *np = chunk + fix_sub_block_size;
 
-        np->block_ = ths;
-        np->next_ = (FixSubBlock *)(p + fix_sub_block_size);
-        p += fix_sub_block_size;
+        p->block_ = ths;
+        p->next_ = (FixSubBlock *)np;
+        chunk = np;
     }
-    ((FixSubBlock *)p)->block_ = ths;
-    ((FixSubBlock *)p)->next_ = 0;
-    ths->start_ = chunk;
+    ((FixSubBlock *)chunk)->block_ = ths;
+    ((FixSubBlock *)chunk)->next_ = 0;
+    ths->start_ = (FixSubBlock *)((char *)ths + sizeof(FixBlock));
     ths->n_allocated_ = 0;
 }
 
@@ -445,7 +443,7 @@ void *allocate_from_fixed_pools(__mem_pool_obj *pool_obj, unsigned long size) {
     fs = &pool_obj->fix_start[i];
 
     if (fs->head_ == 0 || fs->head_->start_ == 0) {
-        unsigned long size_requested = 4012;
+        unsigned long size_requested = 4076;
         unsigned long n = size_requested / (fix_pool_sizes[i] + sizeof(FixBlock *));
         unsigned long n_wanted;
         unsigned long size_received;
@@ -468,7 +466,7 @@ void *allocate_from_fixed_pools(__mem_pool_obj *pool_obj, unsigned long size) {
                 n = 0;
             }
         }
-        /* cppcheck-suppress uninitvar ; n starts at 10 or more (4012 divided by at most 72), so the
+        /* cppcheck-suppress uninitvar ; n starts at 10 or more (4076 divided by at most 72), so the
          * loop above always sets newblock */
         if (newblock == 0 && n < n_wanted) {
             newblock = allocate_from_var_pools(
@@ -484,8 +482,7 @@ void *allocate_from_fixed_pools(__mem_pool_obj *pool_obj, unsigned long size) {
             fs->tail_ = (FixBlock *)newblock;
         }
         FixBlock_construct((FixBlock *)newblock, fs->tail_, fs->head_, i,
-                           (FixSubBlock *)((char *)newblock + sizeof(FixBlock)),
-                           block_size - sizeof(FixBlock));
+                           (char *)newblock + sizeof(FixBlock), block_size - sizeof(FixBlock));
         fs->head_ = (FixBlock *)newblock;
     }
 
@@ -604,6 +601,36 @@ found:
     return (char *)sub_block + 8;
 }
 
+/* Allocates a system block of at least 64 KiB that can hold size bytes and links it into the
+ * pool's circular block list as the new current block. */
+Block *link_new_block(__mem_pool_obj *pool_obj, unsigned long size) {
+    Block *block;
+
+    size = (size + 0x1F) & BLOCK_SIZE_MASK;
+    if (size < 0x10000) {
+        size = 0x10000;
+    }
+
+    block = (Block *)__sys_alloc(size);
+    if (block == 0) {
+        return 0;
+    }
+    Block_construct(block, size);
+
+    if (pool_obj->start_ != 0) {
+        block->prev = pool_obj->start_->prev;
+        block->prev->next = block;
+        block->next = pool_obj->start_;
+        pool_obj->start_->prev = block;
+        pool_obj->start_ = block;
+    } else {
+        pool_obj->start_ = block;
+        block->prev = block;
+        block->next = block;
+    }
+    return block;
+}
+
 /* Takes the first free SubBlock of ths that holds size bytes, splitting off the rest when it is
  * big enough to stand alone. Without one it records the largest free size in max_size. */
 SubBlock *Block_subBlock(Block *ths, unsigned long size) {
@@ -639,36 +666,6 @@ SubBlock *Block_subBlock(Block *ths, unsigned long size) {
     SubBlock_set_not_free(sb);
     Block_unlink(ths, sb);
     return sb;
-}
-
-/* Allocates a system block of at least 64 KiB that can hold size bytes and links it into the
- * pool's circular block list as the new current block. */
-Block *link_new_block(__mem_pool_obj *pool_obj, unsigned long size) {
-    Block *block;
-
-    size = (size + 0x1F) & BLOCK_SIZE_MASK;
-    if (size < 0x10000) {
-        size = 0x10000;
-    }
-
-    block = (Block *)__sys_alloc(size);
-    if (block == 0) {
-        return 0;
-    }
-    Block_construct(block, size);
-
-    if (pool_obj->start_ != 0) {
-        block->prev = pool_obj->start_->prev;
-        block->prev->next = block;
-        block->next = pool_obj->start_;
-        pool_obj->start_->prev = block;
-        pool_obj->start_ = block;
-    } else {
-        pool_obj->start_ = block;
-        block->prev = block;
-        block->next = block;
-    }
-    return block;
 }
 
 /* Sets up a new system block of size bytes as one free SubBlock between the Block header and a

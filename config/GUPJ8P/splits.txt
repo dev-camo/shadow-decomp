@@ -7085,11 +7085,11 @@ PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp:
 
 Runtime.PPCEABI.H/GCN_Mem_Alloc.c:
 	.text       start:0x803A2F84 end:0x803A30F4
-	.rodata     start:0x80514350 end:0x805143C4
+	.rodata     start:0x80514350 end:0x805143C8
 
 Runtime.PPCEABI.H/alloc.c:
 	.text       start:0x803A3280 end:0x803A4A6C
-	.rodata     start:0x805143C4 end:0x805143E0
+	.rodata     start:0x805143C8 end:0x805143E0
 
 Runtime.PPCEABI.H/abort_exit.c:
 	.text       start:0x803A30F4 end:0x803A3280
