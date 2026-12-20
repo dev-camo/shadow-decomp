@@ -3711,7 +3711,7 @@ config.libs = [
             Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 143 of the split's functions, 138 of them with the
+            # object. This source emits all 143 of the split's functions, 139 of them with the
             # original's instructions, plus 146 definitions only this build has (142 weak copies of
             # shared inline functions and four local template constructors). EggPierrotTask's
             # destructor expands EnemyTemplate<EggPierrot, EggPierrotAI>'s destructor (61 words
