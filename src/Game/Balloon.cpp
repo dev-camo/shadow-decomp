@@ -143,7 +143,9 @@ void Balloon::UpdateBody(float dt) {
         /* The roundtrip and circle blocks are the same apart from the state; the original has
          * a separate copy of each (0x800E70C0 and 0x800E70F0). */
         if (m_params.type == TYPE_STRAIGHT) {
-            m_velocity = Fn8040Vector3(m_params.x, m_params.y, m_params.z);
+            Fn8040Vector3 direction(m_params.x, m_params.y, m_params.z);
+
+            m_velocity = direction;
 
             float speed = fn_8040CF50(m_velocity);
 
@@ -344,15 +346,17 @@ namespace Balloon {
 
 void Balloon::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14:
+    case 0x14: {
+        VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
             m_model->fn_80161880();
-            fn_800E63E8(static_cast<VacuumCommand *>(&command), m_model, m_params.item,
-                        &m_charInfo->m_position, &m_charInfo->m_rotation);
+            fn_800E63E8(&vacuum, m_model, m_params.item, &m_charInfo->m_position,
+                        &m_charInfo->m_rotation);
             m_model.reset();
         }
         m_state = STATE_DONE;
         break;
+    }
     }
 }
 
