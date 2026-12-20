@@ -266,8 +266,8 @@ SonicteamUSA::System::UnkPathLink_80017E2C::~UnkPathLink_80017E2C() {
 }
 
 void SonicteamUSA::System::fn_8001AE40(std::list<JointPathData> &joints,
-                                       const boost::weak_ptr<PathData> &path, u8 field_0x14,
-                                       u8 field_0x15) {
+                                       const boost::weak_ptr<PathData> &path, bool field_0x14,
+                                       bool field_0x15) {
     JointPathData joint;
     joint.m_data = path;
     joint.field_0x14 = field_0x14;
@@ -296,8 +296,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
         if (toLinked) {
             UnkPathLink_80017E2C *other = to->field_0x4C;
             if (other != this) {
-                bool fromIsEnd = field_0x1C.lock().get() == from.get();
-                if (fromIsEnd) {
+                if (field_0x1C.lock().get() == from.get()) {
                     field_0x1C = other->field_0x1C;
                 }
                 field_0x0 += other->field_0x0;
@@ -310,14 +309,13 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
                 other->field_0x24.reset();
                 delete other;
             }
-            return;
-        }
-        field_0x0 += to->field_0x24->length;
-        to->field_0x4C = this;
-        paths.push_back(to);
-        bool fromIsEnd = field_0x1C.lock().get() == from.get();
-        if (fromIsEnd) {
-            field_0x1C = to;
+        } else {
+            field_0x0 += to->field_0x24->length;
+            to->field_0x4C = this;
+            paths.push_back(to);
+            if (field_0x1C.lock().get() == from.get()) {
+                field_0x1C = to;
+            }
         }
     } else {
         if (from->field_0x40.size() != 0) {
@@ -327,18 +325,21 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
         if (to->field_0x34.size() == 0 && to->field_0x40.size() == 0) {
             toLinked = false;
         }
+        /* Original behaviour (USA 0x8001A830, Japan 0x8001A830, PAL 0x8001A830): unlike the
+         * fromStart branch above, the !fromStart branch appends to to->field_0x40 when toStart
+         * is true and to->field_0x34 when toStart is false (unexplained whether an original
+         * quirk or whether field_0x34/field_0x40 are not simply start/end lists). */
         if (toStart) {
-            fn_8001AE40(to->field_0x34, boost::weak_ptr<PathData>(from), false, toStart);
+            fn_8001AE40(to->field_0x40, boost::weak_ptr<PathData>(from), false, toStart);
             fn_8001AE40(from->field_0x40, boost::weak_ptr<PathData>(to), false, toStart);
         } else {
-            fn_8001AE40(to->field_0x40, boost::weak_ptr<PathData>(from), false, false);
+            fn_8001AE40(to->field_0x34, boost::weak_ptr<PathData>(from), false, false);
             fn_8001AE40(from->field_0x40, boost::weak_ptr<PathData>(to), true, false);
         }
         if (toLinked) {
             UnkPathLink_80017E2C *other = to->field_0x4C;
             if (other != this) {
-                bool fromIsEnd = field_0x24.lock().get() == from.get();
-                if (fromIsEnd) {
+                if (field_0x24.lock().get() == from.get()) {
                     field_0x24 = other->field_0x24;
                 }
                 field_0x0 += other->field_0x0;
@@ -351,14 +352,13 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
                 other->field_0x24.reset();
                 delete other;
             }
-            return;
-        }
-        field_0x0 += to->field_0x24->length;
-        to->field_0x4C = this;
-        paths.push_back(to);
-        bool fromIsEnd = field_0x24.lock().get() == from.get();
-        if (fromIsEnd) {
-            field_0x24 = to;
+        } else {
+            field_0x0 += to->field_0x24->length;
+            to->field_0x4C = this;
+            paths.push_back(to);
+            if (field_0x24.lock().get() == from.get()) {
+                field_0x24 = to;
+            }
         }
     }
     if (to->boxLow.x < boxLow.x) {
