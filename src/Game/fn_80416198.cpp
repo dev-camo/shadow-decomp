@@ -1476,10 +1476,11 @@ void fn_80418A4C(_stMtnPlayWork *control) {
 }
 
 void fn_804192EC(_stMtnPlayWork *control) {
+    int i;
     int changedMotion = 0;
     int changedBlend = 0;
 
-    for (int i = 0; i < control->playerList.count; i++) {
+    for (i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
@@ -1497,20 +1498,22 @@ void fn_804192EC(_stMtnPlayWork *control) {
                 if (player->stateFlags &
                     (MOTION_PLAYER_REQUEST_SPEED | MOTION_PLAYER_REQUEST_START_FRAME |
                      MOTION_PLAYER_REQUEST_END_FRAME | MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
+                    MotionRange *range = &player->range;
+                    MotionRange *requested = &player->requestedRange;
                     if (!(player->stateFlags & MOTION_PLAYER_REQUEST_SPEED)) {
-                        player->requestedRange.speed = player->range.speed;
+                        requested->speed = range->speed;
                     }
                     if (!(player->stateFlags & MOTION_PLAYER_REQUEST_START_FRAME)) {
-                        player->requestedRange.startFrame = -1.0f;
+                        requested->startFrame = -1.0f;
                     }
                     if (!(player->stateFlags & MOTION_PLAYER_REQUEST_END_FRAME)) {
-                        player->requestedRange.endFrame = -1.0f;
+                        requested->endFrame = -1.0f;
                     }
                     if (!(player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
-                        player->requestedRange.currentFrame = -1.0f;
+                        requested->currentFrame = -1.0f;
                     }
-                    int result = fn_8041AD94(&player->range, &player->requestedRange,
-                                             player->firstFrame, player->lastFrame);
+                    int result =
+                        fn_8041AD94(range, requested, player->firstFrame, player->lastFrame);
                     if (result & 0x1) {
                         player->flags |= MOTION_PLAYER_FLAG_40000;
                     }
@@ -1782,24 +1785,34 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
 }
 
 void fn_80419F5C(_stMtnPlayWork *control) {
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
+    int i;
+    int j;
+    int k;
+    int position;
+    int index;
+    int listedIndex;
+    MotionPlayer *player;
+
+    for (i = 0; i < control->playerList.count; i++) {
+        index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
-        MotionPlayer *player = &control->players[index];
+        player = &control->players[index];
         if (player->blend->flags & MOTION_BLEND_FLAG_2) {
             fn_8041A440(control);
-            int position = -1;
-            for (int j = 0; j < control->playerList.count * 2; j++) {
-                int listedIndex = control->playerList.listedIndices[j];
+            for (j = 0, position = -1; j < control->playerList.count * 2; j++) {
+                listedIndex = control->playerList.listedIndices[j];
                 if (listedIndex == -1) {
                     break;
                 }
                 if (position == -1) {
-                    if (j > i && (!(control->players[listedIndex].flags & MOTION_PLAYER_ACTIVE) ||
-                                  control->players[listedIndex].blend->kindSecond == 0)) {
-                        position = j;
+                    if (j > i) {
+                        if (!(control->players[listedIndex].flags & MOTION_PLAYER_ACTIVE)) {
+                            position = j;
+                        } else if (control->players[listedIndex].blend->kindSecond == 0) {
+                            position = j;
+                        }
                     }
                     if (position == -1) {
                         control->playerList.unknown0C[listedIndex] =
@@ -1837,6 +1850,7 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                 case 1:
                 case 2:
                     break;
+                case 0:
                 default:
                     if (player->blend->frames < MOTION_LIMIT_EPSILON) {
                         blend = 0;
@@ -1867,9 +1881,8 @@ void fn_80419F5C(_stMtnPlayWork *control) {
             if (player->requestedMotionId != 0 &&
                 !(player->stateFlags & MOTION_PLAYER_BLEND_FIRST) &&
                 !(player->stateFlags & MOTION_PLAYER_STATE_8000)) {
-                int position = -1;
-                for (int j = 0; j < control->playerList.count * 2; j++) {
-                    int listedIndex = control->playerList.listedIndices[j];
+                for (j = 0, position = -1; j < control->playerList.count * 2; j++) {
+                    listedIndex = control->playerList.listedIndices[j];
                     if (listedIndex == -1) {
                         break;
                     }
@@ -1895,7 +1908,7 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                             if (control->players[listedIndex].motionId != 0) {
                                 fn_80413240(control->players[listedIndex].motionId);
                             }
-                            for (int k = 0; k < control->playerList.count; k++) {
+                            for (k = 0; k < control->playerList.count; k++) {
                                 if (control->playerList.playerIndexOfId[k] == -1) {
                                     break;
                                 }
