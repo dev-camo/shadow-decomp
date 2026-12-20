@@ -1,4 +1,4 @@
-/* UnkObject_801AC1B4 (placeholder file name after its constructor; USA (GUPE8P) .text
+/* SavedataAnalyzer::StoryCheck (placeholder file name after its constructor; USA (GUPE8P) .text
  * 0x801ABDB8..0x801AC8E4, Japan (GUPJ8P) 0x801AC11C..0x801ACC48, PAL (GUPP8P)
  * 0x801AC158..0x801ACC84). Rebuilds the route stage-flag array (field_0x14) and "line%3d-%3d"
  * edge map (field_0x4) from save data. Definitions are in reverse address order because the C++
@@ -20,15 +20,15 @@
 
 static char s_lineBuf[0x20];
 
-UnkObject_801AC1B4::UnkObject_801AC1B4(UnkObject_800BB74C *value) {
+SavedataAnalyzer::StoryCheck::StoryCheck(UnkObject_800BB74C *value) {
     field_0x0 = value;
 }
 
-s32 UnkObject_801AC1B4::fn_801AC1A4(int index) {
+s32 SavedataAnalyzer::StoryCheck::fn_801AC1A4(int index) {
     return field_0x14[index];
 }
 
-bool UnkObject_801AC1B4::fn_801ABDB8() {
+bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
     UnkObject_800BB74C *save;
     if (field_0x0 != NULL) {
         save = field_0x0;

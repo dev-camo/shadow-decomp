@@ -46,7 +46,7 @@ class folderStoryRoute {
      * copy). */
     /* 0x044 */ s32 field_0x44;
     /* 0x048 */ UnkPair_800BADE8 field_0x48;
-    /* 0x050 */ UnkObject_801AC1B4 field_0x50;
+    /* 0x050 */ SavedataAnalyzer::StoryCheck field_0x50;
 };
 CHECK_SIZEOF(folderStoryRoute, 0x150);
 

@@ -8,9 +8,9 @@
 
 class UnkObject_800BB74C;
 
-/* The three words that follow the string in a node of UnkObject_801AC1B4's tree (placeholder
- * name; meanings unknown). The copy of the string and value pair (0x801AC810 in the USA release)
- * copies the string and then these three words. */
+/* The three words that follow the string in a node of SavedataAnalyzer::StoryCheck's tree
+ * (placeholder name; meanings unknown). The copy of the string and value pair (0x801AC810 in the
+ * USA release) copies the string and then these three words. */
 struct UnkValue_801AC810 {
     /* 0x0 */ s32 field_0x0;
     /* 0x4 */ s32 field_0x4;
@@ -18,16 +18,20 @@ struct UnkValue_801AC810 {
 };
 CHECK_SIZEOF(UnkValue_801AC810, 0xC);
 
-/* The 0x100-byte member at 0x50 of folderStoryRoute (placeholder name after its constructor; the
- * original class is unknown). Defined in Game/UnkObject_801AC1B4.cpp (USA (GUPE8P)
+/* The 0x100-byte member at 0x50 of folderStoryRoute. The class name comes from the original's
+ * type strings for the shared pointer that AdvReal::SelectMode keeps to one (the checked deleter
+ * and counted implementation of SavedataAnalyzer::StoryCheck). Defined in
+ * Game/UnkObject_801AC1B4.cpp (USA (GUPE8P)
  * 0x801ABDB8..0x801AC8E4). The destructor is implicit: folderStoryRoute's file holds its
  * out-of-line copy, which destroys the tree at 0x4 and, in each 0x24-byte node, the string at
  * 0xC. */
-class UnkObject_801AC1B4 {
+namespace SavedataAnalyzer {
+
+class StoryCheck {
   public:
     /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; fn_802C8338
      * passes fn_800BB74C()). */
-    UnkObject_801AC1B4(UnkObject_800BB74C *value);
+    StoryCheck(UnkObject_800BB74C *value);
 
     /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or fn_800BB74C() when field_0x0 is null).
      * Returns false when no save object is available, true otherwise (the bool return type is
@@ -43,8 +47,8 @@ class UnkObject_801AC1B4 {
   private:
     /* Reconstruction safeguards: the object owns its tree and the native copy contract is
      * unknown, so copying and assignment are declared private and left undefined. */
-    UnkObject_801AC1B4(const UnkObject_801AC1B4 &);
-    UnkObject_801AC1B4 &operator=(const UnkObject_801AC1B4 &);
+    StoryCheck(const StoryCheck &);
+    StoryCheck &operator=(const StoryCheck &);
 
     /* 0x00 */ UnkObject_800BB74C *field_0x0;
     /* A tree of 0x10 bytes whose nodes hold a string and three words. That it is a std::map from
@@ -55,6 +59,9 @@ class UnkObject_801AC1B4 {
      * from the size). */
     /* 0x14 */ s32 field_0x14[0x3B];
 };
-CHECK_SIZEOF(UnkObject_801AC1B4, 0x100);
+
+} // namespace SavedataAnalyzer
+
+CHECK_SIZEOF(SavedataAnalyzer::StoryCheck, 0x100);
 
 #endif
