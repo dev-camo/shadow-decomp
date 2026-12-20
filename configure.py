@@ -3878,7 +3878,7 @@ config.libs = [
             Object(Matching, "Game/PlayerShadowWeaponLockon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeaponStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeaponVacuum.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/WeaponTorch.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponTorch.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerShadowElectric.cpp", cflags=cflags_game_cpp),
             # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
             # four states in class order, and automatic inlining at level one retains their weak

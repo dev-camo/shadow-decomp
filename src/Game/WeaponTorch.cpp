@@ -110,6 +110,12 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int type, int kind,
     : WeaponStickBase(owner, type, arg2) {
     m_hidden = false;
     field_0x1C = new UnkWeaponModel_800631FC(m_owner, kind, desc);
+    //! @bug m_flamePosition is unset here (Fn8040Vector3's default constructor leaves it), yet
+    //! StartEffect passes it to fn_80168C48, which places the new flame there through fn_80425E4C
+    //! (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's end.
+#ifndef SHADOW_MATCHING
+    m_flamePosition = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+#endif
     StartEffect();
     SetupCollision();
     m_trail = 0;
@@ -293,7 +299,14 @@ void Torch::OnAttack(AttackCallbackParam &param) {
 
 void Torch::OnAttackEnd(AttackCallbackParam &) {}
 
-TorchItem::TorchItem(int kind, const UnkWeaponModelDesc_8006465C *desc) : Item(kind, desc) {}
+TorchItem::TorchItem(int kind, const UnkWeaponModelDesc_8006465C *desc) : Item(kind, desc) {
+    //! @bug m_flamePosition stays unset until UpdateEffect, but Update calls StartEffect first, so
+    //! the flame created on the first update is placed at the unset position (fn_80168C48 passes
+    //! it to fn_80425E4C, USA (GUPE8P) 0x80168D0C) before UpdateEffect moves it to model frame 2.
+#ifndef SHADOW_MATCHING
+    m_flamePosition = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+#endif
+}
 
 TorchItem::~TorchItem() {
     StopEffect();
