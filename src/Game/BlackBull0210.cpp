@@ -155,7 +155,7 @@ void BlackBull0210::Init() {
     new BossCtrl(this, &m_varParam);
 
     m_varParam.field_0x8 = 80.0f;
-    if (lbl_8057D6A0.field_0x38 == 5) {
+    if (lbl_8057D6A0.field_0x38.rom == 5) {
         m_varParam.field_0x8 = 40.0f;
     }
     m_varParam.field_0xD8 = m_varParam.field_0xCC;
