@@ -28,6 +28,12 @@ ControlVacuum::ControlVacuum(Player::Shadow::ShadowWeapon *owner,
     m_weapon = boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(weapon);
     m_weapon->fn_80225CA0(m_owner->GetAmmo());
     m_state = 0;
+    //! @bug m_time is left unset, and Update adds the time step to it on every call (USA (GUPE8P)
+    //! 0x8023D834), so the first frames read an unset float. Only state 200 tests it, and state 103
+    //! sets it to 0 before entering state 200, so the unset value never decides anything.
+#ifndef SHADOW_MATCHING
+    m_time = 0.0f;
+#endif
 }
 
 /* Releases the trigger state and clears bit 0x41 of the player's bit set. */
@@ -41,11 +47,11 @@ ControlVacuum::~ControlVacuum() {
  * state 0 waits until the weapon holds no objects; state 1 waits for flag 0 of the owner (the
  * trigger); state 100 starts sucking once the player's motion allows it and returns to state 0
  * when the trigger is released; state 101 stops once an object is caught; state 102 stops when
- * the trigger is released; state 103 shoots a caught object, passing the player's field_0x18 (its velocity, inferred); state
- * 200 waits 0.3 seconds. Every frame the weapon learns bit 0x3F of the player's bit set and
- * bit 0x41 follows whether an object is caught; ammunition spent is taken from the owner, an
- * empty owner stops the weapon, and an idle owner left without ammunition gets its slot 11
- * call. */
+ * the trigger is released; state 103 shoots a caught object, passing the player's field_0x18 (its
+ * velocity, inferred); state 200 waits 0.3 seconds. Every frame the weapon learns bit 0x3F of the
+ * player's bit set and bit 0x41 follows whether an object is caught; ammunition spent is taken
+ * from the owner, an empty owner stops the weapon, and an idle owner left without ammunition gets
+ * its slot 11 call. */
 void ControlVacuum::Update(float dt) {
     m_time += dt;
 
