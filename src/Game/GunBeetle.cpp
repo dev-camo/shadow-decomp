@@ -13,7 +13,8 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 
 /* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4). A kind of 0
- * means no weapon object: that type fires a spark instead. */
+ * means no weapon object. Type 2 is the spark type: its record holds the spark time. Type 4 gets
+ * no weapon record at all (setup and reset skip it). */
 static const UnkGunBeetleWeaponType_804C9C70 s_weaponTypes[5] = {
     {0.0f, -3.0f, 0.15f}, {0.6f, -2.3f, 1.5f}, {0.0f, 0.0f, 5.0f},
     {0.0f, 0.0f, 0.15f},  {0.0f, 0.0f, 0.0f},
@@ -330,8 +331,9 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
     }
 }
 
-/* Creates the weapon record as the reset does. Create's result is used without a null check, as
- * in the original (an allocation failure would crash in both places). */
+/* Creates the weapon record as the reset does, for every WeaponType except 4. For the spark type
+ * (2), Create's result is dereferenced without a null check, here and in the reset, as in the
+ * original (an allocation failure would crash in both places). */
 void GunBeetleBase::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
     if (m_setData.weaponType != 4) {
@@ -358,7 +360,8 @@ void GunBeetleBase::fn_801919C0() {
         key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2), resourceId, resourceValue);
 }
 
-/* Label callback of the table's AppearType to AttackEnd entries: returns an empty label. */
+/* Label callback of the table's AppearType to AttackEnd, WeaponType, SparkDischarge and
+ * SparkWait entries: returns an empty label. */
 extern "C" const char *fn_80193DF8(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
