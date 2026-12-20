@@ -110,11 +110,14 @@ Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world,
  * (behaviour from its body; name not recovered). The table is not rebuilt, so the world must be
  * set up again (fn_800C8B80's caller resets the game state) before it is used. */
 void fn_800C8B80(UnkWorld_80021B08 *world);
-/* The world's per-frame update, called by CharaColliManageTask::Update (placeholder; behaviour
- * not recovered). The task does not pass its time step: it keeps no float across the call. */
+/* The world's per-frame update, called by CharaColliManageTask::Update (placeholder name;
+ * behaviour inferred): tests every pair of active probes whose groups collide, updates both
+ * probes' result lists and runs the attack callbacks for new hits. The task does not pass its time
+ * step: it keeps no float across the call. */
 void fn_800C6C80(UnkWorld_80021B08 *world);
-/* Runs the attack's callbacks against target, the object that node hit (placeholder; behaviour
- * inferred from fn_800C40C4, its only caller). payload is forwarded unchanged. */
+/* Runs the attack's callbacks against target, the object that node hit (placeholder name;
+ * behaviour inferred). fn_800C40C4 and the queries fn_800C4DE0, fn_800C5478, fn_800C5938 and
+ * fn_800C5D74 call it; payload is forwarded unchanged. */
 void fn_800C6220(UnkWorld_80021B08 *world,
                  boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
                  SonicteamUSA::System::CharaColli::CharaColliBase *target,

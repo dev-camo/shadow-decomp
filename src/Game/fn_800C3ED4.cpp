@@ -3,6 +3,7 @@
  * its first function; the original name is unknown. */
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CharaColliAttackInline.h"
 #include "Game/CharaColliBody.h"
 #include "Game/CharaColliGeneral.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -603,6 +604,10 @@ void fn_800C6220(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> att
         return;
     }
 
+    /* fn_8005AFC0 reads the attack pointer at 0x38 of colli before the null test below, so target
+     * must be a CharaColliBaseCharInfo; the test does not protect that read. The five probe
+     * classes this file creates all derive from it, and any probe added to the world elsewhere
+     * must as well. */
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(target);
     boost::shared_ptr<CharaColliAttack> defending = fn_8005AFC0(colli).lock();
     CharaColliAttack *defender = defending.get();
@@ -677,6 +682,8 @@ void fn_800C6664(UnkWorld_80021B08 *world, CharaColliBase *probe, CharaColliBase
     if (lbl_8057D6A0.field_0xA8.field_0x20) {
         return;
     }
+    /* As in fn_800C6220, both probes must be CharaColliBaseCharInfo objects: fn_8005AFC0 reads 0x38
+     * of each cast result before the null tests below. */
     CharaColliBaseCharInfo *probeColli = dynamic_cast<CharaColliBaseCharInfo *>(probe);
     CharaColliBaseCharInfo *targetColli = dynamic_cast<CharaColliBaseCharInfo *>(target);
     if (fn_8005AFC0(probeColli).expired() || fn_8005AFC0(targetColli).expired()) {
@@ -697,6 +704,8 @@ void fn_800C6664(UnkWorld_80021B08 *world, CharaColliBase *probe, CharaColliBase
             param.field_0x0 = probeAttack;
             param.field_0x8 = targetAttack;
             param.field_0x10 = node->field_0x8;
+            /* fn_800C6AA0 returns 0 when target's hit list has no result for probe, and
+             * reverse->field_0x8 is read unchecked: target's list must hold that result. */
             if (reverse == 0) {
                 reverse = fn_800C6AA0(world, target, probe);
             }
@@ -721,6 +730,7 @@ void fn_800C6664(UnkWorld_80021B08 *world, CharaColliBase *probe, CharaColliBase
             param.field_0x0 = targetAttack;
             param.field_0x8 = probeAttack;
             param.field_0x10 = node->field_0x8;
+            /* Same requirement as above: target's hit list must hold a result for probe. */
             if (reverse == 0) {
                 reverse = fn_800C6AA0(world, target, probe);
             }

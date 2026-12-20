@@ -2977,12 +2977,11 @@ config.libs = [
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
             # The collision world's probe creation and attack dispatch (UnkWorld_80021B08) with
             # the inline copies the file emits: USA (GUPE8P) .text 0x800C3ED4-0x800C9178. Every
-            # function has source. Not matching: fn_800C81F4 and fn_800C86A8 (argument save order
-            # and one extension before the probe constructors), fn_800C46DC, fn_800C5938 and
-            # fn_800C6C80 (saved register order), and the out-of-line copies of
-            # AttackCallbackParam's constructor and of UnkAttackCallback_8005A98C's Invoke and
-            # IsEmpty, which this source expands inline. Each function's comment gives the
-            # difference.
+            # function has source, and 102 of the 107 match in USA, Japan (GUPJ8P) and PAL
+            # (GUPP8P). Not matching: fn_800C81F4 and fn_800C86A8 (argument save order and one
+            # extension before the probe constructors), fn_800C46DC (one register copy fewer),
+            # and fn_800C5938 and fn_800C6C80 (saved register order). Each function's comment
+            # gives the difference.
             Object(NonMatching, "Game/fn_800C3ED4.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800C961C, an
