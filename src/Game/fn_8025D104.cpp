@@ -363,7 +363,8 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
         if (record->field_0x8 & 8) {
             return 926;
         }
-        int event = s_goalEvents[arg1][fn_80176C3C(fn_800B74B4(), -1)->field_0x4C];
+        int column = fn_80176C3C(fn_800B74B4(), -1)->field_0x4C;
+        int event = s_goalEvents[arg1][column];
         if (event == 0) {
             event = 900;
         }
@@ -431,7 +432,8 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
         fn_800B74B4();
         return;
     }
-    for (int i = 0; i < 7; i++) {
+    int i;
+    for (i = 0; i < 7; i++) {
         if (s_stageMovies[index].movies[0][i] != 0) {
             UnkEntry_801D3140 entry;
             entry.movie = *s_stageMovies[index].movies[0][i];
@@ -439,7 +441,7 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
             manager->m_entries.push_back(entry);
         }
     }
-    for (int i = 0; i < 7; i++) {
+    for (i = 0; i < 7; i++) {
         if (s_stageMovies[index].movies[1][i] != 0) {
             UnkEntry_801D3140 entry;
             entry.movie = *s_stageMovies[index].movies[1][i];
