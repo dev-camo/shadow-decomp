@@ -1,7 +1,7 @@
 /* Vehicle::Effect, the damage effect task of a vehicle (USA (GUPE8P) 0x8034F1D0-0x8034F66C). File
  * named after the task's name "VehicleEffect". Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first); the state's functions come first and are emitted after
- * the task's. */
+ * inlining emits functions last-defined first); the state's functions come first and are emitted
+ * after the task's. */
 #include "Game/VehicleEffect.h"
 #include "Game/BirdBase.h"
 #include "Game/EffectElement.h"
