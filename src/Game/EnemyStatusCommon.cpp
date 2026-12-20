@@ -432,13 +432,11 @@ void EnemyCharaColliModule::fn_801A9910() {
     }
 }
 
-/* Not matching: the original loads arg5's 5 after the first virtual call, where this build loads
- * it before, and puts the sphere above its centre vector in the frame, where this build puts it
- * below (13 of 326 words differ, same length). */
 void EnemyCharaColliModule::fn_801A9C70() {
     boost::shared_ptr<CharaColliBase> collision;
+    bool flag = m_enemy->m_movement->fn_8019B450();
     int arg5 = 5;
-    if (m_enemy->m_movement->fn_8019B450()) {
+    if (flag) {
         arg5 = 4;
     }
 
@@ -453,8 +451,8 @@ void EnemyCharaColliModule::fn_801A9C70() {
     }
 
     if (!collision) {
-        Fn8040Vector3 center(0.0f, 0.0f, 0.0f);
-        UnkSphere_80035CEC sphere(center, *m_enemy->m_parameter->fn_8019B48C());
+        UnkSphere_80035CEC sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f),
+                                  *m_enemy->m_parameter->fn_8019B48C());
         UnkRangeDesc_80037668 ranges[2] = {};
         ranges[0].shape.data = &sphere;
         ranges[0].field_0xC = m_enemy->m_parameter->fn_80192B58();
