@@ -33,6 +33,16 @@ EffectRayRW3::~EffectRayRW3() {
 
 void EffectRayRW3::Update(float deltaTime) {
     System::EffectRay::Update(deltaTime);
+    /* The original retains these three early-return checks with no work after them. */
+    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+        return;
+    }
+    if ((m_flags & System::ELEMENT_FLAG_4) != 0) {
+        return;
+    }
+    if (m_count == 0) {
+        return;
+    }
 }
 
 void EffectRayRW3::Render() {
@@ -86,51 +96,35 @@ void EffectRayRW3::Render() {
                 ((ray->m_color[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
             float blueScale = ((ray->m_color[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
             float alphaScale = ((ray->m_alpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
-            int topRed = static_cast<int>(
+            RwUInt8 topRed = static_cast<RwUInt8>(
                 ((ray->m_topColor[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * redScale);
-            int topGreen = static_cast<int>(
+            RwUInt8 topGreen = static_cast<RwUInt8>(
                 ((ray->m_topColor[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * greenScale);
-            int topBlue = static_cast<int>(
+            RwUInt8 topBlue = static_cast<RwUInt8>(
                 ((ray->m_topColor[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * blueScale);
-            int topAlpha = static_cast<int>(
+            RwUInt8 topAlpha = static_cast<RwUInt8>(
                 ((ray->m_topAlpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) * alphaScale);
-            m_vertices[i][0].x = position.x + side.x;
-            m_vertices[i][0].y = position.y + side.y;
-            m_vertices[i][0].z = position.z + side.z;
-            m_vertices[i][1].x = position.x - side.x;
-            m_vertices[i][1].y = position.y - side.y;
-            m_vertices[i][1].z = position.z - side.z;
-            m_vertices[i][0].r = topRed;
-            m_vertices[i][0].g = topGreen;
-            m_vertices[i][0].b = topBlue;
-            m_vertices[i][0].a = topAlpha;
-            m_vertices[i][1].r = topRed;
-            m_vertices[i][1].g = topGreen;
-            m_vertices[i][1].b = topBlue;
-            m_vertices[i][1].a = topAlpha;
+            RwIm3DVertexSetPos(&m_vertices[i][0], position.x + side.x, position.y + side.y,
+                               position.z + side.z);
+            RwIm3DVertexSetPos(&m_vertices[i][1], position.x - side.x, position.y - side.y,
+                               position.z - side.z);
+            RwIm3DVertexSetRGBA(&m_vertices[i][0], topRed, topGreen, topBlue, topAlpha);
+            RwIm3DVertexSetRGBA(&m_vertices[i][1], topRed, topGreen, topBlue, topAlpha);
 
-            int lastRed = static_cast<int>(
+            RwUInt8 lastRed = static_cast<RwUInt8>(
                 ((ray->m_lastColor[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * redScale);
-            int lastGreen = static_cast<int>(
+            RwUInt8 lastGreen = static_cast<RwUInt8>(
                 ((ray->m_lastColor[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * greenScale);
-            int lastBlue = static_cast<int>(
+            RwUInt8 lastBlue = static_cast<RwUInt8>(
                 ((ray->m_lastColor[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) * blueScale);
-            int lastAlpha = static_cast<int>(
+            RwUInt8 lastAlpha = static_cast<RwUInt8>(
                 ((ray->m_lastAlpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) * alphaScale);
-            m_vertices[i][2].x = endpoint.x + side.x;
-            m_vertices[i][2].y = endpoint.y + side.y;
-            m_vertices[i][2].z = endpoint.z + side.z;
-            m_vertices[i][3].x = endpoint.x - side.x;
-            m_vertices[i][3].y = endpoint.y - side.y;
-            m_vertices[i][3].z = endpoint.z - side.z;
-            m_vertices[i][2].r = lastRed;
-            m_vertices[i][2].g = lastGreen;
-            m_vertices[i][2].b = lastBlue;
-            m_vertices[i][2].a = lastAlpha;
-            m_vertices[i][3].r = lastRed;
-            m_vertices[i][3].g = lastGreen;
-            m_vertices[i][3].b = lastBlue;
-            m_vertices[i][3].a = lastAlpha;
+            RwIm3DVertexSetPos(&m_vertices[i][2], endpoint.x + side.x, endpoint.y + side.y,
+                               endpoint.z + side.z);
+            RwIm3DVertexSetPos(&m_vertices[i][3], endpoint.x - side.x, endpoint.y - side.y,
+                               endpoint.z - side.z);
+            RwIm3DVertexSetRGBA(&m_vertices[i][2], lastRed, lastGreen, lastBlue, lastAlpha);
+            RwIm3DVertexSetRGBA(&m_vertices[i][3], lastRed, lastGreen, lastBlue, lastAlpha);
         }
 
         RwInt32 cullMode;
