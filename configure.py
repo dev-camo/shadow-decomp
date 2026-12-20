@@ -3756,10 +3756,9 @@ config.libs = [
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_guarded),
-            # Move::Update (load order), Disk::Update (register rotation) and the DispAura and
-            # DispEye constructors (one r3/r4 swap each) keep small residuals; the other
-            # functions match up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0
-            # instead of preceding them.
+            # Disk::Update (register rotation) and the DispAura and DispEye constructors (one
+            # r3/r4 swap each) keep small residuals; the other 73 functions match up to labels.
+            # In .sdata2 the 1.0 literal follows 2.0 and 10.0 instead of preceding them.
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             # Residual in all three regions: Update keeps its motion id in r27 where the original
             # uses r29 (6 words), and fn_802BF7E8 keeps the turn speed and the signed step in one
