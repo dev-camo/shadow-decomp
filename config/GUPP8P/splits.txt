@@ -4308,7 +4308,7 @@ Game/EggBalloonColi.cpp:
 	.data       start:0x8054DDD8 end:0x8054E0A8
 	.sdata      start:0x805EBA50 end:0x805EBA88
 	.sbss       start:0x805F1240 end:0x805F1250
-	.sdata2     start:0x805F8F58 end:0x805F8F90
+	.sdata2     start:0x805F8F58 end:0x805F8F88
 
 Game/EggBalloonController.cpp:
 	.text       start:0x80273F8C end:0x802751F0
@@ -4317,7 +4317,7 @@ Game/EggBalloonController.cpp:
 	.data       start:0x8054E0A8 end:0x8054E178
 	.sdata      start:0x805EBA88 end:0x805EBAE0
 	.sbss       start:0x805F1250 end:0x805F1268
-	.sdata2     start:0x805F8F90 end:0x805F8FA8
+	.sdata2     start:0x805F8F88 end:0x805F8FA8
 
 Game/WeaponWormShooter.cpp:
 	.text       start:0x802751F0 end:0x80275C38
