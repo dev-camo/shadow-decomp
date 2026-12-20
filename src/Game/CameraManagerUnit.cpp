@@ -196,7 +196,8 @@ CameraManagerUnit::~CameraManagerUnit() {
 }
 
 /* Deletes a mode whose last shared pointer was released, after telling the camera manager unit of
- * its entry index (behaviour from its body). mode may be null; its unit must exist. */
+ * its entry index (behaviour from its body). mode must be live (its 0xA0 word is read before the
+ * delete) and its unit must exist. */
 static void fn_8026F8DC(CameraMode *mode) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
     fn_8000D0F0(manager, mode->field_0xA0)->fn_8027041C();
