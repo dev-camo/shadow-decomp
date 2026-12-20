@@ -115,7 +115,7 @@ struct JointPathData {
 /* Appends a joint record for path with the two flags to joints (behaviour from its body;
  * placeholder name). */
 void fn_8001AE40(std::list<JointPathData> &joints, const boost::weak_ptr<PathData> &path,
-                 u8 field_0x14, u8 field_0x15);
+                 bool field_0x14, bool field_0x15);
 CHECK_SIZEOF(JointPathData, 0x18);
 CHECK_OFFSETOF(JointPathData, m_data, 0xC);
 CHECK_OFFSETOF(JointPathData, field_0x14, 0x14);
