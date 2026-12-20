@@ -16,8 +16,11 @@ namespace RW3 {
  * are inferred from their users. */
 class EffectParticleRW3 : public System::EffectParticle {
   public:
-    EffectParticleRW3(const System::UnkEffectElementData2 *definition,
-                      System::EffectLaunchInfo *info, System::EffectManager *manager);
+    /* Matching workaround: non-const definition schedules definition->field_0x50 after the
+     * PTANKEXT stores (USA (GUPE8P) 0x80433DC8), matching sibling RW3/USA constructors. Revisit
+     * when the base EffectParticle constructor's parameter type is settled. */
+    EffectParticleRW3(System::UnkEffectElementData2 *definition, System::EffectLaunchInfo *info,
+                      System::EffectManager *manager);
     virtual ~EffectParticleRW3();
     virtual void Update(float deltaTime);
     virtual void Render();
