@@ -90,6 +90,13 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), mode->field_0xA0).lock();
 
     if (character) {
+        /* Matching workaround: declare up as a pointer above target and assign it after offset so
+         * the allocator assigns r31 to up and r30 to target while keeping addi after fn_801C0B98.
+         * Tried binding const Fn8040Vector3 &up = field_0x64.field_0x24 before target (or at the
+         * top of UnkSlot2), which fixes r30/r31 but moves addi before fn_801C0B98 (2 words);
+         * binding up between target and offset keeps r30/r31 swapped (8 words); passing
+         * field_0x64.field_0x24 directly to both RotateLerp calls drops one instruction (27 words).
+         * Revisit if the original declaration order or helper form is recovered. */
         const Fn8040Vector3 *up;
         PJSCamera::PJSCameraTargetInfo *target =
             fn_801C0B98(UnkManager_80009548::Instance(), mode->field_0xA0);
