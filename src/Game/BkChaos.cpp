@@ -108,13 +108,16 @@ const Unk801A35ACEntry lbl_804FD578[3] = {
  * collision probe with fn_802B1418 and fn_802B2D3C as the attack callbacks and fn_802B1320 as
  * the hit callback, then the target, and adds itself to the owner's list. With the owner's
  * shape type CHIBI it starts in state 0 at a random point around the owner (fn_802B1C94); with
- * OYA it starts joined to the owner (state 3, hidden, collision and target off).
- *
- * Not matching: when copying the owner's position into the character info, the original loads
- * m_owner before field_0xC; ours loads them the other way round (3 words differ in each region). */
+ * OYA it starts joined to the owner (state 3, hidden, collision and target off). */
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
     field_0xC = fn_801A0030(0xA3);
     field_0xC->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::fn_802B1178, this, _1)));
+    /* Matching workaround: using .get()-> loads m_owner before field_0xC for the
+     * Fn8040Vector3::operator= call, matching the original order. Measured ordinary forms
+     * (field_0xC->m_position, const Fn8040Vector3 &pos, const Fn8040Vector3 *pos,
+     * BkChaos *parent = m_owner, Fn8040Vector3 pos, and owner->Enemy::field_0x48) all load
+     * field_0xC first or copy through a temporary. Revisit if boost::shared_ptr::operator-> or an
+     * original position accessor produces that load order directly. */
     field_0xC.get()->m_position = m_owner->Enemy::field_0x48;
     field_0x1C = fn_802CD8E4(0x11, Unk801A35ACDescriptor(lbl_804FD578, 3));
     if (field_0x1C) {
