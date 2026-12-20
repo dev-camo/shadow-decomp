@@ -365,30 +365,29 @@ const RwChar *fn_804885DC(const RwChar *path) {
  *
  * Matching workaround: a macro, not a static inline function. As an inline function returning the
  * memory, the helper makes fn_804886CC 208 words against the original 206, 33 of them differing,
- * and moves the functions after it. With the macro fn_804886CC still differs from the original in
- * 26 of its 206 words. Revisit when the original's form of the helper is found. */
-#define IMAGESCRATCH(result, size)                                                                 \
+ * and moves the functions after it. Revisit when the original's form of the helper is found. */
+#define IMAGESCRATCH(result, sizeVar, size)                                                        \
     do {                                                                                           \
-        RwInt32 size_ = (size);                                                                    \
+        (sizeVar) = (size);                                                                        \
                                                                                                    \
-        if (size_ > RWIMAGEGLOBAL(scratchMemSize)) {                                               \
+        if ((sizeVar) > RWIMAGEGLOBAL(scratchMemSize)) {                                           \
             RwChar *mem_;                                                                          \
                                                                                                    \
             if (RWIMAGEGLOBAL(scratchMem) != NULL) {                                               \
-                mem_ = (RwChar *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size_,                       \
+                mem_ = (RwChar *)RwRealloc(RWIMAGEGLOBAL(scratchMem), (sizeVar),                   \
                                            rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL |         \
                                                rwID_IMAGE);                                        \
             } else {                                                                               \
-                mem_ = (RwChar *)RwMalloc(size_, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL |   \
-                                                     rwID_IMAGE);                                  \
+                mem_ = (RwChar *)RwMalloc((sizeVar), rwMEMHINTFLAG_RESIZABLE |                     \
+                                                         rwMEMHINTDUR_GLOBAL | rwID_IMAGE);        \
             }                                                                                      \
             if (mem_ == NULL) {                                                                    \
-                RWERRORCORE((E_RW_NOMEM, size_));                                                  \
+                RWERRORCORE((E_RW_NOMEM, (sizeVar)));                                              \
                 (result) = NULL;                                                                   \
                 break;                                                                             \
             }                                                                                      \
             RWIMAGEGLOBAL(scratchMem) = mem_;                                                      \
-            RWIMAGEGLOBAL(scratchMemSize) = size_;                                                 \
+            RWIMAGEGLOBAL(scratchMemSize) = (sizeVar);                                             \
         }                                                                                          \
         (result) = RWIMAGEGLOBAL(scratchMem);                                                      \
     } while (0)
@@ -398,12 +397,13 @@ const RwChar *fn_804885DC(const RwChar *path) {
  * NULL. extraLength is room left after the name. Returns NULL when out of memory, else the name. */
 const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength, ImagePathCallBack callBack,
                           void *data) {
+    RwInt32 scratchSize;
     const RwChar *directory = RWIMAGEGLOBAL(imagePath);
 
     if (fn_80483444(name) || directory == NULL || directory[0] == '\0') {
         RwChar *path;
 
-        IMAGESCRATCH(path, rwstrlen(name) + extraLength);
+        IMAGESCRATCH(path, scratchSize, rwstrlen(name) + extraLength);
 
         if (path == NULL) {
             return NULL;
@@ -426,7 +426,7 @@ const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength, ImagePathCall
                 directoryLength = rwstrlen(directory);
             }
 
-            IMAGESCRATCH(path, directoryLength + (rwstrlen(name) + extraLength));
+            IMAGESCRATCH(path, scratchSize, directoryLength + rwstrlen(name) + extraLength);
             if (path == NULL) {
                 return NULL;
             }
