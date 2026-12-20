@@ -77,18 +77,13 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
 
 /* Sets a stroke vertex's colour and texture coordinates from a brush edge.
  *
- * Matching workaround: the uniform colour is read into byte locals before it is stored; storing
- * each component straight from the brush changes register allocation. Revisit when the original
- * form of the colour copy is found. */
+ * Matching workaround: the uniform colour is read into byte locals before it is stored. Storing
+ * each component straight from the brush makes fn_80476CF8 differ in 22 words. Revisit when the
+ * original form of the colour copy is found. */
 #define STROKEVERTEX(vertex, edge, dedge, dist, col)                                               \
     do {                                                                                           \
         if (brush->flag & FIELDRGBA) {                                                             \
-            RwRGBARealScale(&(col), &brush->dedge.col, (dist) * invLength);                        \
-            RwRGBARealAdd(&(col), &brush->edge.col, &(col));                                       \
-            (vertex)->r = (RwInt32)(col).red;                                                      \
-            (vertex)->g = (RwInt32)(col).green;                                                    \
-            (vertex)->b = (RwInt32)(col).blue;                                                     \
-            (vertex)->a = (RwInt32)(col).alpha;                                                    \
+            RT2DEDGECOLORTO(vertex, brush->edge.col, brush->dedge.col, (dist) * invLength, col);   \
         } else {                                                                                   \
             RwUInt8 red_ = brush->colorCache.red;                                                  \
             RwUInt8 green_ = brush->colorCache.green;                                              \

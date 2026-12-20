@@ -52,16 +52,21 @@ CHECK_SIZEOF(Rt2dBrush, 0x78);
 
 /* Sets a vertex's colour to a brush edge's colour at a fraction of the edge: the base colour plus
  * the fraction of the difference to the second colour */
+#define RT2DEDGECOLORTO(vertex, base, delta, t, col)                                               \
+    do {                                                                                           \
+        RwRGBARealScale(&(col), &(delta), (t));                                                    \
+        RwRGBARealAdd(&(col), &(base), &(col));                                                    \
+        (vertex)->r = (RwInt32)(col).red;                                                          \
+        (vertex)->g = (RwInt32)(col).green;                                                        \
+        (vertex)->b = (RwInt32)(col).blue;                                                         \
+        (vertex)->a = (RwInt32)(col).alpha;                                                        \
+    } while (0)
+
 #define RT2DEDGECOLOR(vertex, base, delta, t)                                                      \
     do {                                                                                           \
         RwRGBAReal col_;                                                                           \
                                                                                                    \
-        RwRGBARealScale(&col_, &(delta), (t));                                                     \
-        RwRGBARealAdd(&col_, &(base), &col_);                                                      \
-        (vertex)->r = (RwInt32)col_.red;                                                           \
-        (vertex)->g = (RwInt32)col_.green;                                                         \
-        (vertex)->b = (RwInt32)col_.blue;                                                          \
-        (vertex)->a = (RwInt32)col_.alpha;                                                         \
+        RT2DEDGECOLORTO(vertex, base, delta, t, col_);                                             \
     } while (0)
 
 typedef struct Rt2dPath Rt2dPath;
