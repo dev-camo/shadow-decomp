@@ -1942,20 +1942,7 @@ config.libs = [
             # data relocations (the descriptor name, two RTTI names and s_name).
             Object(NonMatching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
-            # 36 of 37 functions match as relocatable code. In fn_80156C78, the state switch
-            # tests 1, 0 and 3 in nine words. The original tests 2 and 0 in eight, ending with
-            # two branches to the same exit. The constructor, update and attack callback set
-            # only 0, 1 and 2. The 3 in OnAttack is the reply to the caller.
-            # The extra word also lengthens the earlier branch to the epilogue. The remaining
-            # instructions align exactly. Of the original's 297 words (0x4A4 bytes), 273 differ
-            # by position, with one extra word here (0x4A8 bytes). All 299 relocations match
-            # after accounting for local names, the .data alias and the four-byte shift.
-            # Retained data matches in content and order. The source .sdata2 has the write
-            # flag. A diagnostic link drops 25 locals and 72 weak copies. In that link, 22
-            # functions have identical raw words, 14 differ only in address operands and
-            # fn_80156C78 differs in 276 positions plus the extra word. The .ctors entry points
-            # four bytes later, to the same initializer. Normal builds link the original object.
-            Object(NonMatching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching, "Game/ElecSecurityCodeGenerator.cpp", cflags=cflags_guarded
             ),
