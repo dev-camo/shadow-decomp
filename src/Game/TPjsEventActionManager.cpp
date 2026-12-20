@@ -216,7 +216,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     field_0x38 = lbl_8057D6A0.field_0xC.field_0x4;
     lbl_805EF2B5 = true;
     lbl_8057D6A0.field_0xC.field_0x4 = 2;
-    lbl_8057D6A0.field_0x34 = 60;
+    lbl_8057D6A0.field_0xC.field_0x28 = 60;
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "EventManager");
     lbl_805EF2BC = lbl_805EF2A0 < 950;
     fn_800A8D48(fn_80074194());
@@ -462,7 +462,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
         lbl_805EF2B5 = false;
         lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
     }
-    lbl_8057D6A0.field_0x34 = 3;
+    lbl_8057D6A0.field_0xC.field_0x28 = 3;
     lbl_805EF2B8 = -1;
     fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
     fn_801D4C18(UnkSoundManagerSingleton_80053164::Instance());
