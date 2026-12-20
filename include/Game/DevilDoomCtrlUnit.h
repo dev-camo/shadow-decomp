@@ -132,6 +132,13 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
+    /* The stored motion callback (also in AdjustNeck, BallControl and WingControl). Not matching:
+     * the original's member teardown calls a 0x4C-byte destructor (USA 0x802414D4, Japan
+     * 0x80241864, PAL 0x80241858) that passes -1 to the 0x48-byte function1 destructor (USA
+     * 0x80241520), while the temporary returned by fn_8033637C is destroyed by that function1
+     * destructor directly. Here both call the function1 destructor, so the member's type is
+     * probably a class derived from function1 (for example boost::function<void
+     * (_stMtnCallbackParam &)>, which the project's boost headers do not define yet). */
     /* 0x10 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
     /* How far the open eyes are turned towards the target, from 0 to 1. */
     /* 0x1C */ float m_blend;
