@@ -139,6 +139,10 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
             m_state = 1;
         }
         break;
+
+    case 3:
+        /* Empty case present in the original: MWCC's switch compare tree splits on 0, 1, 2, 3. */
+        break;
     }
 }
 
