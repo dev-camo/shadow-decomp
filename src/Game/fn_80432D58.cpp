@@ -317,19 +317,19 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 for (int corner = 0; corner < 4; corner++) {
                     Fn8040Vector3 position;
                     position = transform * m_corners[corner];
-                    m_particles[i].vertices[corner].objVertex.x = position.x;
-                    m_particles[i].vertices[corner].objVertex.y = position.y;
-                    m_particles[i].vertices[corner].objVertex.z = position.z;
-                    m_particles[i].vertices[corner].color.red =
+                    m_particles[i].vertices[corner].x = position.x;
+                    m_particles[i].vertices[corner].y = position.y;
+                    m_particles[i].vertices[corner].z = position.z;
+                    m_particles[i].vertices[corner].r =
                         static_cast<unsigned int>(particle->m_color[0]) >>
                         System::MATERIAL_FRACTION_BITS;
-                    m_particles[i].vertices[corner].color.green =
+                    m_particles[i].vertices[corner].g =
                         static_cast<unsigned int>(particle->m_color[1]) >>
                         System::MATERIAL_FRACTION_BITS;
-                    m_particles[i].vertices[corner].color.blue =
+                    m_particles[i].vertices[corner].b =
                         static_cast<unsigned int>(particle->m_color[2]) >>
                         System::MATERIAL_FRACTION_BITS;
-                    m_particles[i].vertices[corner].color.alpha =
+                    m_particles[i].vertices[corner].a =
                         static_cast<unsigned int>(particle->m_color[3]) >>
                         System::MATERIAL_FRACTION_BITS;
                     m_particles[i].vertices[corner].u =

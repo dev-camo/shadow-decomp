@@ -28,7 +28,9 @@ class EffectLocus : public EffectElement {
     /* 0x100 */ EffectLocusExecUnit *m_tail;
     /* 0x104 */ EffectLocusExecUnit *m_previousUnit;
     /* 0x108 */ unsigned int m_commandFlags;
-    /* 0x10C */ unsigned int m_definitionFlags;
+    /* Signed: EffectLocusRW3::fn_80439B18 tests (m_definitionFlags & 0x800) with cmpwi
+     * (USA (GUPE8P) 0x80439EE8). */
+    /* 0x10C */ int m_definitionFlags;
     /* 0x110 */ int m_capacity;
     /* 0x114 */ int m_unitCount;
     /* 0x118 */ int m_addedCount;

@@ -90,10 +90,10 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
             RwUInt8 blue_ = brush->colorCache.blue;                                                \
             RwUInt8 alpha_ = brush->colorCache.alpha;                                              \
                                                                                                    \
-            (vertex)->color.red = red_;                                                            \
-            (vertex)->color.green = green_;                                                        \
-            (vertex)->color.blue = blue_;                                                          \
-            (vertex)->color.alpha = alpha_;                                                        \
+            (vertex)->r = red_;                                                                    \
+            (vertex)->g = green_;                                                                  \
+            (vertex)->b = blue_;                                                                   \
+            (vertex)->a = alpha_;                                                                  \
         }                                                                                          \
         if (brush->flag & FIELDUV) {                                                               \
             RwReal t_ = (dist) * invLength;                                                        \
@@ -192,17 +192,17 @@ Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
             offset.y = node->normal.y * outer;
             position.x = node->pos.x - offset.x;
             position.y = node->pos.y - offset.y;
-            vertex[0].objVertex.x = position.x;
-            vertex[0].objVertex.y = position.y;
-            vertex[0].objVertex.z = layerDepth;
+            vertex[0].x = position.x;
+            vertex[0].y = position.y;
+            vertex[0].z = layerDepth;
             STROKEVERTEX(&vertex[0], top, dtop, node->dist);
             offset.x = node->normal.x * inner;
             offset.y = node->normal.y * inner;
             position.x = node->pos.x + offset.x;
             position.y = node->pos.y + offset.y;
-            vertex[1].objVertex.x = position.x;
-            vertex[1].objVertex.y = position.y;
-            vertex[1].objVertex.z = layerDepth;
+            vertex[1].x = position.x;
+            vertex[1].y = position.y;
+            vertex[1].z = layerDepth;
             STROKEVERTEX(&vertex[1], bottom, dbottom, node->dist);
             vertex += 2;
             numVertices += 2;

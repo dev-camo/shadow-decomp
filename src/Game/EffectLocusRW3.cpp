@@ -100,6 +100,7 @@ void EffectLocusRW3::Render() {
 }
 
 void EffectLocusRW3::fn_80439B18() {
+    int prevRow;
     const System::UnkEffectElementData7 *definition =
         static_cast<const System::UnkEffectElementData7 *>(m_definition);
     Fn8040Vector3 cameraPosition;
@@ -126,13 +127,20 @@ void EffectLocusRW3::fn_80439B18() {
     lastColor.green = ((m_lastColor[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
     lastColor.blue = ((m_lastColor[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
     lastColor.alpha = ((m_lastAlpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
+    Fn8040Vector3 position;
     RwRGBAReal color = {lastColor.red, lastColor.green, lastColor.blue, lastColor.alpha};
-    int row = 0;
     System::EffectLocusExecUnit *unit = m_head;
+    const System::UnkCommandData *command;
+    int row = 0;
+    int pointIndex;
+    int vertexIndex;
+    int previousIndex;
+    bool updatePositions;
     while (unit != 0) {
         if ((m_definitionFlags & 0x100000) != 0) {
+            float inverse;
             float ratio = static_cast<float>(row) / m_unitCount;
-            float inverse = 1.0f - ratio;
+            inverse = 1.0f - ratio;
             color.red = inverse * lastColor.red + ratio * topColor.red;
             color.green = inverse * lastColor.green + ratio * topColor.green;
             color.blue = inverse * lastColor.blue + ratio * topColor.blue;
@@ -142,7 +150,6 @@ void EffectLocusRW3::fn_80439B18() {
         color.green *= baseColor.green;
         color.blue *= baseColor.blue;
         color.alpha *= baseColor.alpha;
-        bool updatePositions;
         Fn8040Matrix34 matrix;
         if ((m_definitionFlags & 0x800) == 0 && (m_definitionFlags & 0x4000) == 0 &&
             row + m_removedCount <= (m_unitCount - 1) - m_addedCount) {
@@ -155,8 +162,8 @@ void EffectLocusRW3::fn_80439B18() {
                 fn_8040C148(&matrix, &unit->m_transform);
             }
             if ((m_definitionFlags & 0x4000) != 0) {
-                Fn8040Vector3 reference(1.0f, 0.0f, 0.0f);
                 Fn8040Vector3 direction;
+                Fn8040Vector3 reference(1.0f, 0.0f, 0.0f);
                 direction = fn_8040BEF8(&matrix) * cameraPosition;
                 direction.z = 0.0f;
                 fn_8040CE74(&direction);
@@ -170,85 +177,87 @@ void EffectLocusRW3::fn_80439B18() {
                 }
             }
         }
-        const System::UnkCommandData *command = definition->field_0x54;
-        int pointIndex = 0;
-        while (command != 0 && command->type == System::COMMAND_LOCUS_POINT) {
+        command = definition->field_0x54;
+        prevRow = row - 1;
+        pointIndex = 0;
+        while (command != 0) {
+            if (command->type != System::COMMAND_LOCUS_POINT) {
+                break;
+            }
             const System::UnkLocusPointData *point =
                 static_cast<const System::UnkLocusPointData *>(command);
-            int vertexIndex;
-            int previousIndex;
-            if (m_pointCount < m_capacity) {
-                vertexIndex = (row + pointIndex * m_capacity) * 2;
-                if (pointIndex < 1) {
-                    previousIndex = -1;
+            if (m_capacity <= m_pointCount) {
+                vertexIndex = (pointIndex + row * m_pointCount) * 2;
+                if (row > 0) {
+                    previousIndex = (pointIndex + prevRow * m_pointCount) * 2 + 1;
                 } else {
-                    previousIndex = (row + (pointIndex - 1) * m_capacity) * 2 + 1;
+                    previousIndex = -1;
                 }
             } else {
-                vertexIndex = (pointIndex + row * m_pointCount) * 2;
-                if (row < 1) {
-                    previousIndex = -1;
+                vertexIndex = (row + pointIndex * m_capacity) * 2;
+                if (pointIndex > 0) {
+                    previousIndex = (row + (pointIndex - 1) * m_capacity) * 2 + 1;
                 } else {
-                    previousIndex = (pointIndex + (row - 1) * m_pointCount) * 2 + 1;
+                    previousIndex = -1;
                 }
             }
             if (updatePositions) {
-                Fn8040Vector3 position = point->position;
+                position.x = point->position.x;
+                position.y = point->position.y;
+                position.z = point->position.z;
                 position = matrix * position;
-                m_vertices[vertexIndex].objVertex.x = position.x;
-                m_vertices[vertexIndex].objVertex.y = position.y;
-                m_vertices[vertexIndex].objVertex.z = position.z;
+                RwIm3DVertexSetPos(&m_vertices[vertexIndex], position.x, position.y, position.z);
             } else {
                 int cachedIndex;
-                if (m_pointCount < m_capacity) {
-                    cachedIndex = (row + m_removedCount + pointIndex * m_capacity) * 2;
-                } else {
+                if (m_capacity <= m_pointCount) {
                     cachedIndex = (pointIndex + (row + m_removedCount) * m_pointCount) * 2;
+                } else {
+                    cachedIndex = (row + m_removedCount + pointIndex * m_capacity) * 2;
                 }
                 m_vertices[vertexIndex] = m_vertices[cachedIndex];
             }
-            m_vertices[vertexIndex].color.red = static_cast<int>(color.red * point->color.red);
-            m_vertices[vertexIndex].color.green =
-                static_cast<int>(color.green * point->color.green);
-            m_vertices[vertexIndex].color.blue = static_cast<int>(color.blue * point->color.blue);
-            m_vertices[vertexIndex].color.alpha =
-                static_cast<int>(color.alpha * point->color.alpha);
+            RwIm3DVertexSetRGBA(&m_vertices[vertexIndex],
+                                static_cast<RwUInt8>(color.red * point->color.red),
+                                static_cast<RwUInt8>(color.green * point->color.green),
+                                static_cast<RwUInt8>(color.blue * point->color.blue),
+                                static_cast<RwUInt8>(color.alpha * point->color.alpha));
             if (previousIndex >= 0) {
                 m_vertices[previousIndex] = m_vertices[vertexIndex];
             }
-            if (command->hasNext == 0) {
+            if (command->hasNext != 0) {
+                command = reinterpret_cast<const System::UnkCommandData *>(
+                    reinterpret_cast<const unsigned char *>(command) +
+                    sizeof(System::UnkLocusPointData));
+            } else {
                 if ((m_definitionFlags & 0x2000) != 0) {
-                    if (m_pointCount < m_capacity) {
-                        m_vertices[(row + pointIndex * m_capacity) * 2 + 1] = m_vertices[row * 2];
-                    } else {
-                        m_vertices[(pointIndex + 1 + row * m_pointCount) * 2] =
+                    if (m_capacity <= m_pointCount) {
+                        int nextPoint = pointIndex + 1;
+                        m_vertices[(nextPoint + row * m_pointCount) * 2] =
                             m_vertices[row * m_pointCount * 2];
                         if (row > 0) {
-                            m_vertices[(pointIndex + 1 + (row - 1) * m_pointCount) * 2 + 1] =
-                                m_vertices[(row - 1) * m_pointCount * 2 + 1];
+                            m_vertices[(nextPoint + prevRow * m_pointCount) * 2 + 1] =
+                                m_vertices[prevRow * m_pointCount * 2 + 1];
                         }
+                    } else {
+                        m_vertices[(row + pointIndex * m_capacity) * 2 + 1] = m_vertices[row * 2];
                     }
                 }
                 break;
             }
-            command = reinterpret_cast<const System::UnkCommandData *>(
-                reinterpret_cast<const unsigned char *>(command) +
-                sizeof(System::UnkLocusPointData));
             ++pointIndex;
         }
-        System::EffectLocusExecUnit *next = unit->m_next;
-        if (next == 0) {
-            next = m_previousUnit;
-            if (unit == next) {
-                next = 0;
-            } else {
+        if (unit->m_next == 0) {
+            if (unit != m_previousUnit) {
+                unit = m_previousUnit;
                 color = topColor;
+            } else {
+                unit = 0;
             }
         } else {
+            unit = unit->m_next;
             color.red = color.green = color.blue = color.alpha = 1.0f;
         }
         ++row;
-        unit = next;
     }
 }
 

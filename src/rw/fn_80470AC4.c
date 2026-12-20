@@ -104,10 +104,10 @@ Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
             RwUInt8 blue_ = brush->colorCache.blue;                                                \
             RwUInt8 alpha_ = brush->colorCache.alpha;                                              \
                                                                                                    \
-            (vertex)->color.red = red_;                                                            \
-            (vertex)->color.green = green_;                                                        \
-            (vertex)->color.blue = blue_;                                                          \
-            (vertex)->color.alpha = alpha_;                                                        \
+            (vertex)->r = red_;                                                                    \
+            (vertex)->g = green_;                                                                  \
+            (vertex)->b = blue_;                                                                   \
+            (vertex)->a = alpha_;                                                                  \
         }                                                                                          \
     } while (0)
 
@@ -186,30 +186,30 @@ Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
                     }
                 }
 
-                vertex[0].objVertex.x = x;
-                vertex[0].objVertex.y = 0.0f;
-                vertex[0].objVertex.z = layerDepth;
+                vertex[0].x = x;
+                vertex[0].y = 0.0f;
+                vertex[0].z = layerDepth;
                 vertex[0].u = charRect->uvTopLeft.x;
                 vertex[0].v = charRect->uvBottomRight.y;
                 BRUSHVERTEXCOLOR(&vertex[0], bottom, dbottom, t * invWidth);
 
-                vertex[1].objVertex.x = x;
-                vertex[1].objVertex.y = 1.0f;
-                vertex[1].objVertex.z = layerDepth;
+                vertex[1].x = x;
+                vertex[1].y = 1.0f;
+                vertex[1].z = layerDepth;
                 vertex[1].u = charRect->uvTopLeft.x;
                 vertex[1].v = charRect->uvTopLeft.y;
                 BRUSHVERTEXCOLOR(&vertex[1], top, dtop, t * invWidth);
 
-                vertex[2].objVertex.x = x + charRect->width;
-                vertex[2].objVertex.y = 0.0f;
-                vertex[2].objVertex.z = layerDepth;
+                vertex[2].x = x + charRect->width;
+                vertex[2].y = 0.0f;
+                vertex[2].z = layerDepth;
                 vertex[2].u = charRect->uvBottomRight.x;
                 vertex[2].v = charRect->uvBottomRight.y;
                 BRUSHVERTEXCOLOR(&vertex[2], bottom, dbottom, invWidth * (t + charRect->width));
 
-                vertex[3].objVertex.x = x + charRect->width;
-                vertex[3].objVertex.y = 1.0f;
-                vertex[3].objVertex.z = layerDepth;
+                vertex[3].x = x + charRect->width;
+                vertex[3].y = 1.0f;
+                vertex[3].z = layerDepth;
                 vertex[3].u = charRect->uvBottomRight.x;
                 vertex[3].v = charRect->uvTopLeft.y;
                 BRUSHVERTEXCOLOR(&vertex[3], top, dtop, invWidth * (t + charRect->width));
