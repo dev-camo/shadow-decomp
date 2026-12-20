@@ -3828,6 +3828,7 @@ config.libs = [
             Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
+            # 46 of 47 functions match; fn_800ADDD8 swaps r0 and r4 (see its definition).
             Object(NonMatching, "Game/PlayerShadowWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowElectric.cpp", cflags=cflags_game_cpp),
             # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
