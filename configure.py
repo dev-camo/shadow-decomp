@@ -1338,7 +1338,7 @@ config.libs = [
             # 63 of 69 functions match: fn_80167944, fn_80166D90 and fn_80166EE8 differ slightly, and
             # the helpers fn_80167C88, fn_80167CE4 and fn_80167D0C are not paired yet.
             Object(NonMatching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
             Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
