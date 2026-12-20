@@ -39,6 +39,13 @@ ControlCannon::ControlCannon(Player::Shadow::ShadowWeapon *owner,
     : ControlWeaponBase(owner) {
     m_weapon = boost::dynamic_pointer_cast<Weapon::WeaponCannonBase>(weapon);
     m_cooldown = 0.0f;
+    //! @bug m_shots is left unset. Update sets it to 0 when a burst starts, but increments it for
+    //! every shot the weapon reports (USA (GUPE8P) 0x8023BC38) and reads it in the burst end test
+    //! (0x8023BC6C), so a shot or a test before the first burst reads an unset value. In this
+    //! class only the burst start sets flag 2, and the test has no effect without that flag.
+#ifndef SHADOW_MATCHING
+    m_shots = 0;
+#endif
 }
 
 /* Releases the trigger state and stops the aiming effect. */
