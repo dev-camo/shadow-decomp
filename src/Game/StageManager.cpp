@@ -248,8 +248,13 @@ extern "C" UnkManager_80178678 *fn_80178678(void) {
 
 /* The second start step of UnkSlot1: creates the stage's tasks, sets up its systems, the stage
  * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from
- * its body). Returns whether loading started. */
+ * its body). Returns whether loading started.
+ * Not matching: 4 of 280 words differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) (r29 vs
+ * r28 for the new TFogSet temporary at +0x3BC..+0x3E0). */
 bool StageManager::fn_80178020() {
+    int act;
+    int stage;
+
     fn_80178C54(fn_80079808(), true);
 
     Task *setParent = fn_801EB304(fn_8001C4F8(), 6);
@@ -279,13 +284,13 @@ bool StageManager::fn_80178020() {
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
     if (lbl_8057D6A0.field_0x38 == 4 || lbl_8057D6A0.field_0x38 == 5) {
-        new TStageKeyNoInput(setParent, 120.0f);
+        new TStageKeyNoInput(setParent, 60.0f);
     }
     fn_802064E4();
     fn_801EB304(fn_8001C4F8(), 10);
     LandDispManager::CreateAll();
 
-    int act = lbl_8057D6A0.field_0xA8.field_0x4;
+    act = lbl_8057D6A0.field_0xA8.field_0x4;
     float mipmapK = fn_800CBAA4()->field_0x10[act].field_0xA4;
     lbl_8057D6A0.field_0x60.field_0x14 = mipmapK;
     fn_8003A840()->field_0x180C = mipmapK;
@@ -299,7 +304,7 @@ bool StageManager::fn_80178020() {
     fn_801EB304(fn_8001C4F8(), 3);
     field_0x14 = 0;
 
-    int stage = lbl_8057D6A0.field_0xA8.field_0x0;
+    stage = lbl_8057D6A0.field_0xA8.field_0x0;
     fn_801D6340(
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
         lbl_8057D6A0.field_0xA8.field_0x4, stage, lbl_8057D6A0.field_0xCC.field_0x58);
@@ -578,11 +583,9 @@ extern "C" void fn_801775B0(void *manager) {
 /* Opens the current stage's data archive, stgNNNN/stgNNNN_dat.one. With background set the read
  * is queued and fn_801775B0 runs when it finishes; the result is whether it was queued. Otherwise
  * the archive is read at once, fn_801775B0 runs and the result is true. It is false when the
- * archive object cannot be allocated (behaviour from its body).
- * Not matching: this build's frame is 0x40 bytes where the original's is 0x30, so the stack
- * offsets of the path buffer and the saved values are 0x10 higher (six stack accesses). */
+ * archive object cannot be allocated (behaviour from its body). */
 bool StageManager::fn_801774B4(bool background) {
-    char path[28];
+    char path[24];
 
     lbl_805EF31C = 0;
     lbl_805EF324 = 0;
