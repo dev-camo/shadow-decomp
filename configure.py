@@ -1302,18 +1302,17 @@ config.libs = [
             # original's sizes, which include trailing alignment padding. The same holds in Japan
             # (GUPJ8P) and PAL (GUPP8P).
             Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
-            # Eight of the 256 functions differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
+            # Six of the 256 functions differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
             # EggMecaCtrlUnit_Laser::fn_802A2830 is 0x68C bytes against the original's 0x688: the
             # original expands the probe iterator's operator* and calls fn_800F8E88, where this
             # build calls operator* and expands fn_800F8E88, and the locals sit 12 bytes lower.
             # Laser::fn_802A3070 is 0x40 against 0x44 because the original rereads m_index before
             # the second test. IronBall::fn_802A3490 is 0x144 against
             # 0x148: the original keeps the two XZ vectors in other stack slots and lays out the
-            # zero-time early return separately. Bomb::fn_802A1288 and RollUpper::fn_802A08A0,
-            # the same drag integration, choose other float registers in the first branch (6 and
-            # 4 instructions), as do the two interpolations in FixLookCharCamera::fn_80291514
-            # (10 instructions). The DispAura constructor swaps r3 and r4 at the alpha store (4
-            # instructions), and the AttackCallback constructor clears r30 at another point.
+            # zero-time early return separately. The two interpolations in
+            # FixLookCharCamera::fn_80291514 choose other float registers (10 instructions).
+            # The DispAura constructor swaps r3 and r4 at the alpha store (4 instructions), and
+            # the AttackCallback constructor clears r30 at another point.
             Object(NonMatching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
             # NonMatching, USA raw differing words: ATK_BOMB::Update 8 of 64 and ATK_LASER::Update
             # 4 of 81. Each compares fn_80415CDC's result with field_0x44 plus the motion number:
