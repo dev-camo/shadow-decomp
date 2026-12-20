@@ -9,7 +9,7 @@ JointPathData *fn_8001C5D8(std::list<JointPathData> *joints, u32 mask, bool flag
      * joint of the side. */
     JointPathData *fallback = 0;
     for (std::list<JointPathData>::iterator it = joints->begin(); it != joints->end(); it++) {
-        if (flag == it->field_0x15) {
+        if (!(flag ^ it->field_0x15)) {
             if (it->fn_80019320() & mask) {
                 return &*it;
             }
@@ -157,89 +157,88 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
                  data != link->paths.end(); data++) {
                 boost::shared_ptr<PathData> candidate = *data;
                 UnkPathFilterRecord_8001CDA0 record = {candidate->field_0x0, arg7};
-                if (filter == 0 || filter(&record)) {
-                    if (noLimit || (candidate->boxLow.x - radius <= pos->x &&
-                                    candidate->boxLow.y - radius <= pos->y &&
-                                    candidate->boxLow.z - radius <= pos->z &&
-                                    pos->x <= candidate->boxHigh.x + radius &&
-                                    pos->y <= candidate->boxHigh.y + radius &&
-                                    pos->z <= candidate->boxHigh.z + radius)) {
-                        UnkPathPoints_80016AAC *points = candidate->field_0x24;
-                        for (int i = 0; i < points->count - 1; i++) {
-                            UnkPathPoint_8001974C *start = &points->points[i];
-                            UnkPathPoint_8001974C *end = &points->points[i + 1];
-                            if (!noLimit) {
-                                u32 lower = start->field_0x1C;
-                                if (lower & 1) {
-                                    if (!(end->position.x - radius <= pos->x &&
-                                          pos->x <= start->position.x + radius)) {
-                                        continue;
-                                    }
-                                } else if (!(start->position.x - radius <= pos->x &&
-                                             pos->x <= end->position.x + radius)) {
+                if (filter != 0 && !filter(&record)) {
+                    continue;
+                }
+                if (noLimit || (candidate->boxLow.x - radius <= pos->x &&
+                                candidate->boxLow.y - radius <= pos->y &&
+                                candidate->boxLow.z - radius <= pos->z &&
+                                pos->x <= candidate->boxHigh.x + radius &&
+                                pos->y <= candidate->boxHigh.y + radius &&
+                                pos->z <= candidate->boxHigh.z + radius)) {
+                    UnkPathPoints_80016AAC *points = candidate->field_0x24;
+                    for (int i = 0; i < points->count - 1; i++) {
+                        UnkPathPoint_8001974C *start = &points->points[i];
+                        UnkPathPoint_8001974C *end = &points->points[i + 1];
+                        if (!noLimit) {
+                            u32 lower = start->field_0x1C;
+                            if (lower & 1) {
+                                if (!(end->position.x - radius <= pos->x &&
+                                      pos->x <= start->position.x + radius)) {
                                     continue;
                                 }
-                                if (lower & 2) {
-                                    if (!(end->position.y - radius <= pos->y &&
-                                          pos->y <= start->position.y + radius)) {
-                                        continue;
-                                    }
-                                } else if (!(start->position.y - radius <= pos->y &&
-                                             pos->y <= end->position.y + radius)) {
-                                    continue;
-                                }
-                                if (lower & 4) {
-                                    if (!(end->position.z - radius <= pos->z &&
-                                          pos->z <= start->position.z + radius)) {
-                                        continue;
-                                    }
-                                } else if (!(start->position.z - radius <= pos->z &&
-                                             pos->z <= end->position.z + radius)) {
-                                    continue;
-                                }
+                            } else if (!(start->position.x - radius <= pos->x &&
+                                         pos->x <= end->position.x + radius)) {
+                                continue;
                             }
-                            Fn8040Vector3 segment(end->position.x - start->position.x,
-                                                  end->position.y - start->position.y,
-                                                  end->position.z - start->position.z);
-                            Fn8040Vector3 offset(pos->x - start->position.x,
-                                                 pos->y - start->position.y,
-                                                 pos->z - start->position.z);
-                            float fraction = fn_8040CF90(offset, segment);
-                            float lengthSquared = fn_8040CF90(segment, segment);
-                            if (0.0f <= fraction && fraction <= lengthSquared) {
-                                fraction /= lengthSquared;
-                                Fn8040Vector3 nearest(segment.x * fraction + start->position.x,
-                                                      segment.y * fraction + start->position.y,
-                                                      segment.z * fraction + start->position.z);
-                                float distance = fn_8040D180(*pos, nearest);
-                                if (limit == -1.0f || distance <= limit) {
-                                    best = candidate;
-                                    bestFraction = fraction;
-                                    bestSegment = i;
-                                    limit = distance;
+                            if (lower & 2) {
+                                if (!(end->position.y - radius <= pos->y &&
+                                      pos->y <= start->position.y + radius)) {
+                                    continue;
                                 }
-                            } else if (fraction < 0.0f) {
-                                Fn8040Vector3 toStart(start->position.x - pos->x,
-                                                      start->position.y - pos->y,
-                                                      start->position.z - pos->z);
-                                float distance = fn_8040CF2C(toStart);
-                                if (limit == -1.0f || distance <= limit) {
-                                    best = candidate;
-                                    bestSegment = i;
-                                    bestFraction = 0.0f;
-                                    limit = distance;
+                            } else if (!(start->position.y - radius <= pos->y &&
+                                         pos->y <= end->position.y + radius)) {
+                                continue;
+                            }
+                            if (lower & 4) {
+                                if (!(end->position.z - radius <= pos->z &&
+                                      pos->z <= start->position.z + radius)) {
+                                    continue;
                                 }
-                            } else if (i == points->count - 2) {
-                                Fn8040Vector3 toEnd(end->position.x - pos->x,
-                                                    end->position.y - pos->y,
-                                                    end->position.z - pos->z);
-                                float distance = fn_8040CF2C(toEnd);
-                                if (limit == -1.0f || distance <= limit) {
-                                    best = candidate;
-                                    bestSegment = i;
-                                    bestFraction = 1.0f;
-                                    limit = distance;
-                                }
+                            } else if (!(start->position.z - radius <= pos->z &&
+                                         pos->z <= end->position.z + radius)) {
+                                continue;
+                            }
+                        }
+                        Fn8040Vector3 segment(end->position.x - start->position.x,
+                                              end->position.y - start->position.y,
+                                              end->position.z - start->position.z);
+                        Fn8040Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
+                                             pos->z - start->position.z);
+                        float fraction = fn_8040CF90(offset, segment);
+                        float lengthSquared = fn_8040CF90(segment, segment);
+                        if (0.0f <= fraction && fraction <= lengthSquared) {
+                            fraction /= lengthSquared;
+                            Fn8040Vector3 nearest(segment.x * fraction + start->position.x,
+                                                  segment.y * fraction + start->position.y,
+                                                  segment.z * fraction + start->position.z);
+                            float distance = fn_8040D180(*pos, nearest);
+                            if (limit == -1.0f || distance <= limit) {
+                                best = candidate;
+                                bestFraction = fraction;
+                                bestSegment = i;
+                                limit = distance;
+                            }
+                        } else if (fraction < 0.0f) {
+                            Fn8040Vector3 toStart(start->position.x - pos->x,
+                                                  start->position.y - pos->y,
+                                                  start->position.z - pos->z);
+                            float distance = fn_8040CF2C(toStart);
+                            if (limit == -1.0f || distance <= limit) {
+                                best = candidate;
+                                bestSegment = i;
+                                bestFraction = 0.0f;
+                                limit = distance;
+                            }
+                        } else if (i == points->count - 2) {
+                            Fn8040Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
+                                                end->position.z - pos->z);
+                            float distance = fn_8040CF2C(toEnd);
+                            if (limit == -1.0f || distance <= limit) {
+                                best = candidate;
+                                bestSegment = i;
+                                bestFraction = 1.0f;
+                                limit = distance;
                             }
                         }
                     }
@@ -261,7 +260,7 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
             Fn8040Vector3 segment(end->position.x - start->position.x,
                                   end->position.y - start->position.y,
                                   end->position.z - start->position.z);
-            if (fn_8040CF90(*dir, segment) >= 0.0f) {
+            if (fn_8040CF90(segment, *dir) >= 0.0f) {
                 *outDir = 0;
             } else {
                 *outDir = 1;
@@ -282,16 +281,15 @@ UnkPathLink_80017E2C *fn_8001D514(UnkCollision_8001B494 *collision, UnkPathPoint
             for (it = collision->begin(); it != collision->end(); it++) {
                 if ((*it)->fn_8001AF0C(data)) {
                     link = *it;
-                    /* Joined at both ends: nothing more to join. */
-                    if (data->field_0x34.size() != 0 && data->field_0x40.size() != 0) {
-                        break;
-                    }
+                }
+                /* Joined at both ends: nothing more to join. */
+                if (data->field_0x34.size() != 0 && data->field_0x40.size() != 0) {
+                    break;
                 }
             }
         }
         if (data->field_0x34.size() == 0 && data->field_0x40.size() == 0) {
-            link = new UnkPathLink_80017E2C(data);
-            if (link != 0) {
+            if ((link = new UnkPathLink_80017E2C(data)) != 0) {
                 collision->push_back(link);
             }
             if (data->field_0x0 & 2) {
