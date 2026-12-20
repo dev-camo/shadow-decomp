@@ -1425,9 +1425,10 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
 bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const Fn8040Vector3 *axis,
                  Fn8040Vector3 *result) {
     Fn8040Vector3 end = *point + *motion;
+    float motionScale;
     float pointScale =
         std::max(std::max(fn_8000A980(point->x), fn_8000A980(point->y)), fn_8000A980(point->z));
-    float motionScale =
+    motionScale =
         std::max(std::max(fn_8000A980(motion->x), fn_8000A980(motion->y)), fn_8000A980(motion->z));
     float axisScale =
         std::max(std::max(fn_8000A980(axis->x), fn_8000A980(axis->y)), fn_8000A980(axis->z));
@@ -1446,7 +1447,7 @@ bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const 
             float endAlong = fn_8040CF90(*axis, end);
             float axisLengthSq = fn_8040CF2C(*axis);
             if ((startAlong < 0.0f && endAlong < 0.0f) ||
-                (startAlong > axisLengthSq && endAlong > axisLengthSq)) {
+                (axisLengthSq < startAlong && axisLengthSq < endAlong)) {
                 return false;
             }
             if (0.0f <= startAlong && startAlong <= axisLengthSq) {
@@ -1479,18 +1480,19 @@ bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const 
     }
 
     Fn8040Vector3 normal = fn_8040CFB8(*axis, cross);
-    if (fn_8040CF90(*point, normal) * fn_8040CF90(end, normal) > 0.0f) {
+    float side = fn_8040CF90(*point, normal);
+    if (side * fn_8040CF90(end, normal) > 0.0f) {
         return false;
     }
     normal = fn_8040CFB8(*motion, cross);
     Fn8040Vector3 toAxis = *axis - *point;
-    float before = -fn_8040CF90(*point, normal);
+    side = -fn_8040CF90(*point, normal);
     float after = fn_8040CF90(toAxis, normal);
-    if (before * after > 0.0f) {
+    if (side * after > 0.0f) {
         return false;
     }
     if (result != 0) {
-        *result = *axis * fn_8000A980(before / (before - after));
+        *result = *axis * fn_8000A980(side / (side - after));
     }
     return true;
 }
