@@ -263,8 +263,9 @@ extern "C" void fn_802F2A9C(float chance) {
     if (fn_8040EE90() <= chance) {
         messageId = 441;
     } else {
-        messageId = s_rows[lbl_8057D6A0.field_0xA8.field_0x4]
-                        .field_0xC[fn_8040EA90(lbl_8057D6A0.field_0xA8.field_0x9 ? 2 : 4)];
+        int index = fn_8040EA90(lbl_8057D6A0.field_0xA8.field_0x9 ? 2 : 4);
+        const UnkHintRow_805095A8 *row = &s_rows[lbl_8057D6A0.field_0xA8.field_0x4];
+        messageId = row->field_0xC[index];
     }
 
     fn_802F2D34(messageId, branch);
@@ -280,7 +281,9 @@ extern "C" void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, f
         if (fn_8040EE90() <= chance) {
             messageId = 441;
         } else {
-            messageId = s_rows[lbl_8057D6A0.field_0xA8.field_0x4].field_0xC[fn_8040EA90(4)];
+            int index = fn_8040EA90(4);
+            const UnkHintRow_805095A8 *row = &s_rows[lbl_8057D6A0.field_0xA8.field_0x4];
+            messageId = row->field_0xC[index];
         }
 
         fn_802F2D34(messageId, branch);
