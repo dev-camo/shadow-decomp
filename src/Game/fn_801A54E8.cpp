@@ -1,5 +1,4 @@
-/* EnemyMoveCommon (RTTI name) and collision helpers; original filename unknown.
- * NonMatching: vector-return copies, collision-query code and metadata still differ. */
+/* EnemyMoveCommon (RTTI name) and collision helpers; original filename unknown. */
 #include "Game/EnemyMoveCommon.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyParaFunc.h"
@@ -9,8 +8,6 @@
 #include "Game/fn_8000A950_near_zero.h"
 
 using SonicteamUSA::System::Collision::CollisionResultList;
-
-bool lbl_805E81D0 = false;
 
 bool fn_801A61D0(const UnkProbeFilterRecord *record);
 unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vector3 *normal,
@@ -49,14 +46,13 @@ unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vec
 }
 
 void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
+    UnkProbeHit_8001E9BC *hit;
     fn_8040CE60(&field_0x14);
     bool touched = false;
-    const Fn8040Vector3 &displayPosition = m_enemy->m_display->fn_8019B3DC();
-    Fn8040Vector3 difference = position - displayPosition;
+    Fn8040Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
     Fn8040Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (matrix != 0) {
-        const Fn8040Vector3 &translation = fn_8040FB08(matrix);
-        m_sphere.m_center = translation + difference;
+        m_sphere.m_center = fn_8040FB08(matrix) + difference;
     } else {
         m_sphere.m_center = *fn_8017C690(m_enemy);
         m_sphere.m_center.y += m_enemy->m_parameter->fn_8019B48C()[3];
@@ -67,7 +63,7 @@ void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
         fn_8001E9F8(hits);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027398(&it)) {
-            UnkProbeHit_8001E9BC *hit = it.node->hit;
+            hit = it.node->hit;
             if (hit != 0) {
                 Fn8040Vector3 normal = *fn_8001E9C4(hit);
                 if (normal.y < 0.5f) {
@@ -81,13 +77,12 @@ void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
         }
         delete hits;
     }
-    field_0x21 = field_0x20;
-    field_0x20 = touched;
+    field_0x20.Set(touched);
 }
 
 Unk801A5E50::Unk801A5E50() : m_enemy(0) {
     field_0x14.Set(0.0f, 0.0f, 0.0f);
-    field_0x20 = field_0x21 = lbl_805E81D0;
+    field_0x20.Reset(false);
 }
 
 void Unk801A5E50::fn_801A5DF0(Enemy *enemy) {
@@ -122,14 +117,13 @@ const Fn8040Vector3 &Unk801A5E50::fn_801A5CB4() const {
 
 void EnemyMoveCommon::fn_8019B43C(float delta) {
     if (fn_8019B450()) {
-        m_enemy->m_boundary.fn_801A687C(*fn_8017C690(m_enemy));
+        const Fn8040Vector3 &currentPosition = *fn_8017C690(m_enemy);
+        m_enemy->m_boundary.fn_801A687C(currentPosition);
     }
     if (field_0x5D) {
-        const Fn8040Vector3 &displacement = fn_801A54E8(delta);
-        fn_8040CFF8(fn_80181F0C(m_enemy), &displacement);
+        AddVector(fn_80181F0C(m_enemy), fn_801A54E8(delta));
     }
-    const Fn8040Vector3 &displayDisplacement = m_enemy->m_display->fn_8019B3BC();
-    Fn8040Vector3 movement = *fn_80181F0C(m_enemy) + displayDisplacement;
+    Fn8040Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
     field_0x2C = *fn_8017C690(m_enemy) + movement;
     if (!m_enemy->m_boundary.fn_801A6944(field_0x2C)) {
         Fn8040Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
@@ -165,7 +159,8 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
     field_0x3C = -999999.0f;
     unsigned int flags = fn_801A609C(&probePosition, &field_0x3C, &field_0x40, 3, 12);
     if (flags != 0) {
-        position.y = position.y > field_0x3C ? position.y : field_0x3C;
+        float groundHeight = field_0x3C;
+        position.y = position.y > groundHeight ? position.y : groundHeight;
     } else if (!fn_8019B450()) {
         position.x = fn_8017C690(m_enemy)->x;
         position.z = fn_8017C690(m_enemy)->z;
@@ -173,19 +168,28 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         field_0x3C = -999999.0f;
         flags = fn_801A609C(&probePosition, &field_0x3C, &field_0x40, 3, 12);
         if (flags != 0) {
-            position.y = position.y > field_0x3C ? position.y : field_0x3C;
+            float groundHeight = field_0x3C;
+            position.y = position.y > groundHeight ? position.y : groundHeight;
         }
     }
     field_0x38 = position.y - field_0x3C;
     position.y -= m_enemy->m_parameter->fn_8019B48C()[2];
     if ((flags & 0x20) != 0) {
         field_0x60 = true;
-        field_0x5F = field_0x38 < 5.0f;
+        if (field_0x38 < 5.0f) {
+            field_0x5F = true;
+        } else {
+            field_0x5F = false;
+        }
     } else {
         field_0x60 = false;
         field_0x5F = false;
     }
-    field_0x4C = flags != 0 ? flags >> 28 : 15;
+    if (flags != 0) {
+        field_0x4C = flags >> 28;
+    } else {
+        field_0x4C = 15;
+    }
     field_0x2C = position;
     if (!m_enemy->m_status->fn_8017B83C()->Test(10)) {
         *fn_8017C690(m_enemy) = field_0x2C;
@@ -198,7 +202,7 @@ bool EnemyMoveCommon::fn_8019588C() {
 }
 
 bool Unk801A5E50::fn_801A5758() const {
-    return field_0x20;
+    return field_0x20.m_current;
 }
 
 bool EnemyMoveCommon::fn_8019B448() {
@@ -226,14 +230,10 @@ Fn8040Vector3 EnemyMoveCommon::fn_801A54E8(float delta) {
         field_0x50.y = 0.0f;
     }
     if (!field_0x5E && field_0x38 < 0.1f) {
-        float x = field_0x50.x * 0.001f;
-        field_0x50.x = x;
-        if (x < 0.0001f) {
+        if ((field_0x50.x *= 0.001f) < 0.0001f) {
             field_0x50.x = 0.0f;
         }
-        float z = field_0x50.z * 0.001f;
-        field_0x50.z = z;
-        if (z < 0.0001f) {
+        if ((field_0x50.z *= 0.001f) < 0.0001f) {
             field_0x50.z = 0.0f;
         }
     }

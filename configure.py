@@ -1621,7 +1621,7 @@ config.libs = [
                 "Game/fn_801A4430.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
-            Object(NonMatching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),

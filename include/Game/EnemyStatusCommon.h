@@ -145,21 +145,7 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
 };
 CHECK_SIZEOF(EnemyMotionSequenceModule, 0x44);
 
-/* A flag and its value before the last update (placeholder name after fn_801A86A8, USA
- * (GUPE8P), which updates EnemyStatusCommon's five pairs each frame). Set takes the new value by
- * reference: the original loads constant arguments from .sdata bytes (0x805E8278-0x805E827B,
- * USA) instead of forming them in registers, and evaluates the new value before copying the
- * current one. */
-struct UnkFlagPair_801A86A8 {
-    void Set(const bool &value) {
-        m_previous = m_current;
-        m_current = value;
-    }
-
-    /* 0x0 */ bool m_current;
-    /* 0x1 */ bool m_previous;
-};
-CHECK_SIZEOF(UnkFlagPair_801A86A8, 0x2);
+#include "Game/UnkFlagPair_801A86A8.h"
 
 /* Original RTTI name. Its vtable replaces all 44 EnemyStatFunc slots, then adds a pure slot (0xB8,
  * named after the first known implementation, BkWingSmallBase's), the virtual destructor (0xBC)
