@@ -1,10 +1,6 @@
 /* PJSCamera::AdjustCosRot (described in Game/AdjustCosRot.h), USA (GUPE8P) 0x80358BC8-0x803591B4.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first).
- *
- * Not matching: UnkSlot2 keeps the target and the up direction in r31 and r30 where the original
- * has r30 and r31 (the up reference is created after the target but needs the higher register).
- * Everything else links identically. */
+ * emits functions last-defined first). */
 #include "Game/AdjustCosRot.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
@@ -94,17 +90,18 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), mode->field_0xA0).lock();
 
     if (character) {
+        const Fn8040Vector3 *up;
         PJSCamera::PJSCameraTargetInfo *target =
             fn_801C0B98(UnkManager_80009548::Instance(), mode->field_0xA0);
         Fn8040Vector3 offset(modeStart - target->field_0x0);
-        const Fn8040Vector3 &up = field_0x64.field_0x24;
+        up = &field_0x64.field_0x24;
 
-        start = RotateLerp(field_0xB0, offset, field_0x9C, up) + target->field_0x0;
+        start = RotateLerp(field_0xB0, offset, field_0x9C, *up) + target->field_0x0;
         Fn8040Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = fn_8040CF50(span);
         float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
         fn_8040CE74(&span);
-        direction = RotateLerp(field_0xBC, span, field_0x9C, up);
+        direction = RotateLerp(field_0xBC, span, field_0x9C, *up);
         fn_8040CE74(&direction);
         fn_8040CE38(&direction, length);
         fn_8000A588(&field_0x64, start, start + direction, value);

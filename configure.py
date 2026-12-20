@@ -1766,9 +1766,7 @@ config.libs = [
             Object(Matching, "Game/AdjustLinerWorld.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustLinerLocal.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
-            # PJSCamera::AdjustCosRot: one register-only difference (UnkSlot2's target and up
-            # direction trade r30 and r31). Normal builds link the original object.
-            Object(NonMatching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
             # The 53 functions of the split have identical bodies; 14 of them are placed
