@@ -2616,7 +2616,7 @@ Game/GunBeetle.cpp:
 Game/GunRobot.cpp:
 	.text       start:0x80194E3C end:0x80196A84
 	.rodata     start:0x804CA010 end:0x804CA768
-	.data       start:0x80536EE0 end:0x805382D0
+	.data       start:0x80536EE0 end:0x80538308
 	.bss        start:0x80580DD8 end:0x80580EE8
 	.sdata      start:0x805E7CF8 end:0x805E7E30
 	.sbss       start:0x805EF6B0 end:0x805EF6C8
