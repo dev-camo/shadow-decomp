@@ -533,7 +533,7 @@ config.libs = [
         "cflags": cflags_runtime,
         "objects": [
             Object(Matching, "Runtime.PPCEABI.H/GCN_Mem_Alloc.c"),
-            Object(NonMatching, "Runtime.PPCEABI.H/alloc.c"),
+            Object(Matching, "Runtime.PPCEABI.H/alloc.c"),
             Object(Matching, "Runtime.PPCEABI.H/abort_exit.c"),
             Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
             Object(
