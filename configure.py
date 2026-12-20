@@ -1476,9 +1476,7 @@ config.libs = [
                 "rw/fn_80474BEC.c",
                 cflags=[*cflags_game, "-inline auto,level=7", "-pragma \"inline_max_size(481)\""],
             ),
-            # Not matching: fn_80476CF8 differs in 12 of 306 words, all floating-point registers
-            # in the second edge's colour interpolation. The other three bodies match.
-            Object(NonMatching, "rw/fn_80476ABC.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80476ABC.c", cflags=cflags_game),
             # Boundaries inferred from separate object and plugin startup/shutdown calls
             # and four alignment bytes after the first 0x24-byte free list in .bss.
             Object(Matching, "rw/fn_804771E0.c", cflags=cflags_game),
