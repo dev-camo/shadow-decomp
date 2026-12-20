@@ -2735,12 +2735,12 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             # Two functions differ. FlyerCommonBase's destructor (USA (GUPE8P) 0x8019055C) calls
             # EnemyFlyerCommon's destructor out of line in the original, where this build expands
             # it. The static initialiser (0x80191030) addresses its statics 0x24 bytes further into
             # .bss: the original's .bss holds three more 12-byte records of function-local statics
             # ahead of them (18 against this build's 15).
-            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the 125 definitions the linker discards are set aside: 70 weak function
             # copies (among them the destructors of EnemyFlyerCommon, FlyerCommonAI and
