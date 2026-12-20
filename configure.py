@@ -3299,14 +3299,13 @@ config.libs = [
             # differs in 3 of its 181 words, all immediates that are offsets into .rodata (below).
             # The 60 functions are in the original's relative order. Data, by contents with the
             # discarded copies set aside: .data, .sdata and .sdata2 match; the original's .rodata
-            # has 0x1C
-            # zero bytes after the three axes (the strings after them sit 0x1C lower here) and ends
-            # with the string "string constructor: n > max_size\n", which this object lacks. In
-            # .sbss the original has both accessor guard bytes after the last boost tag object and
-            # then both pointers, where this build puts each guard after its pointer; in .bss it has
-            # both destructor-chain records before the registry and the manager, where this build
-            # interleaves them. Section flags: the original's .sdata2 is read-only (A), this
-            # object's is writable (WA), in all three regions. Linked in place of the original
+            # has 0x1C zero bytes after the three axes (the strings after them sit 0x1C lower here)
+            # and ends with the string "string constructor: n > max_size\n", which this object
+            # lacks. In .sbss the original has both accessor guard bytes after the last boost tag
+            # object and then both pointers, where this build puts each guard after its pointer; in
+            # .bss it has both destructor-chain records before the registry and the manager, where
+            # this build interleaves them. Section flags: the original's .sdata2 is read-only (A),
+            # this object's is writable (WA), in all three regions. Linked in place of the original
             # (USA), this object keeps 0x320 bytes of .rodata against the original's 0x360 and 0x30
             # bytes of .sbss (up to the next 8-byte-aligned object) against 0x28, the extra
             # alignment coming from the interleaved guards and pointers; .data, .bss, .sdata and
