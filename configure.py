@@ -3683,7 +3683,7 @@ config.libs = [
             # Matching workaround: the EffectParticle3DRW3 constructor addresses each float
             # literal independently. Pooling adds a shared base and shortens it by 64 bytes.
             # Revisit when this original file's compiler settings are recovered.
-            Object(NonMatching, "Game/fn_80432D58.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/fn_80432D58.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_804340CC.cpp", cflags=cflags_effect_rw3),
             # Render retains 656 paired instruction-word differences and one source tail
             # word (source 3660 bytes, native 3656). The Data48 vertex builder retains 419

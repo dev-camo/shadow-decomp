@@ -33795,7 +33795,7 @@ __ct__Q36Effect3RW319EffectParticle3DRW3FPCQ36Effect6System21UnkEffectElementDat
 Render__Q36Effect3RW317EffectParticleRW3Fv = .text:0x804337D4; // type:function size:0x348
 Update__Q36Effect3RW317EffectParticleRW3Ff = .text:0x80433B1C; // type:function size:0xC0
 __dt__Q36Effect3RW317EffectParticleRW3Fv = .text:0x80433BDC; // type:function size:0x104
-__ct__Q36Effect3RW317EffectParticleRW3FPCQ36Effect6System21UnkEffectElementData2PQ36Effect6System16EffectLaunchInfoPQ36Effect6System13EffectManager = .text:0x80433CE0; // type:function size:0x3EC
+__ct__Q36Effect3RW317EffectParticleRW3FPQ36Effect6System21UnkEffectElementData2PQ36Effect6System16EffectLaunchInfoPQ36Effect6System13EffectManager = .text:0x80433CE0; // type:function size:0x3EC
 __dt__Q36Effect3RW317EffectArrangerRW3Fv = .text:0x804340CC; // type:function size:0xC0
 __ct__Q36Effect3RW317EffectArrangerRW3FPQ36Effect6System21UnkEffectElementData3PQ36Effect6System16EffectLaunchInfoPQ36Effect6System13EffectManager = .text:0x8043418C; // type:function size:0xB8
 __ct__Q36Effect3RW319EffectLaunchInfoRW3FPQ36Effect6System17UnkEffectFileDataP15RwTexDictionaryP7RpClumpUi = .text:0x80434244; // type:function size:0x2C

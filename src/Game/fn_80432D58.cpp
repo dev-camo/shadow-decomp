@@ -11,7 +11,7 @@
 namespace Effect {
 namespace RW3 {
 
-EffectParticleRW3::EffectParticleRW3(const System::UnkEffectElementData2 *definition,
+EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectParticle(definition, info, manager), m_atomic(0), m_frame(0), field_0x144(0) {
     m_size -= sizeof(System::EffectParticle);
@@ -66,6 +66,9 @@ EffectParticleRW3::EffectParticleRW3(const System::UnkEffectElementData2 *defini
         PTANKEXT(m_atomic)->srcBlend = rwBLENDDESTCOLOR;
         PTANKEXT(m_atomic)->dstBlend = rwBLENDZERO;
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
+        break;
+    case 3:
+        /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets field_0x30 = 4). */
         break;
     }
     if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {
@@ -317,21 +320,14 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 for (int corner = 0; corner < 4; corner++) {
                     Fn8040Vector3 position;
                     position = transform * m_corners[corner];
-                    m_particles[i].vertices[corner].x = position.x;
-                    m_particles[i].vertices[corner].y = position.y;
-                    m_particles[i].vertices[corner].z = position.z;
-                    m_particles[i].vertices[corner].r =
-                        static_cast<unsigned int>(particle->m_color[0]) >>
-                        System::MATERIAL_FRACTION_BITS;
-                    m_particles[i].vertices[corner].g =
-                        static_cast<unsigned int>(particle->m_color[1]) >>
-                        System::MATERIAL_FRACTION_BITS;
-                    m_particles[i].vertices[corner].b =
-                        static_cast<unsigned int>(particle->m_color[2]) >>
-                        System::MATERIAL_FRACTION_BITS;
-                    m_particles[i].vertices[corner].a =
-                        static_cast<unsigned int>(particle->m_color[3]) >>
-                        System::MATERIAL_FRACTION_BITS;
+                    RwIm3DVertexSetPos(&m_particles[i].vertices[corner], position.x, position.y,
+                                       position.z);
+                    RwIm3DVertexSetRGBA(
+                        &m_particles[i].vertices[corner],
+                        (particle->m_color[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF,
+                        (particle->m_color[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF,
+                        (particle->m_color[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF,
+                        (particle->m_color[3] >> System::MATERIAL_FRACTION_BITS) & 0xFF);
                     m_particles[i].vertices[corner].u =
                         corner / 2 != 0 ? particle->m_uvLower.x : particle->m_uvUpper.x;
                     m_particles[i].vertices[corner].v =
