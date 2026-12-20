@@ -176,12 +176,11 @@ UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
  * entry's count (behaviour from its body). */
 void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
 /* Clear the entry's words at 0x0, 0x4, 0x8, 0x10, 0x14 and 0x18 (fn_8016EF10), store value
- * (fn_8016EF74), set the word to 50 when bit 3 of the current act's flags in the table at USA
- * 0x804C4A18 is set and to 0 otherwise (fn_8016F2DC), clear the counters (fn_8016F62C) and the
- * state's two rows, storing bound as each row's second word (fn_8016F1C8) (behaviour from their
- * bodies). */
+ * (fn_8016EF74, declared with the count functions below), set the word to 50 when bit 3 of the
+ * current act's flags in the table at USA 0x804C4A18 is set and to 0 otherwise (fn_8016F2DC),
+ * clear the counters (fn_8016F62C) and the state's two rows, storing bound as each row's second
+ * word (fn_8016F1C8) (behaviour from their bodies). */
 void fn_8016EF10(UnkEntry_80178B5C *entry);
-void fn_8016EF74(s32 *word, s32 value);
 void fn_8016F2DC(s32 *word);
 void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
