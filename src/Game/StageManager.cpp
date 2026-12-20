@@ -579,7 +579,9 @@ extern "C" void fn_801775B0(void *manager) {
 /* Opens the current stage's data archive, stgNNNN/stgNNNN_dat.one. With background set the read
  * is queued and fn_801775B0 runs when it finishes; the result is whether it was queued. Otherwise
  * the archive is read at once, fn_801775B0 runs and the result is true. It is false when the
- * archive object cannot be allocated (behaviour from its body). */
+ * archive object cannot be allocated (behaviour from its body).
+ * Not matching: this build's frame is 0x40 bytes where the original's is 0x30, so the stack
+ * offsets of the path buffer and the saved values are 0x10 higher (six stack accesses). */
 bool StageManager::fn_801774B4(bool background) {
     char path[28];
 
