@@ -1,3 +1,6 @@
+/* The camera data file code (placeholder file name after its first function): converting the
+ * file's words and pointers once loaded, reading its camera motions and lights at a time, and
+ * converting their keys. */
 #include "Game/UnkManager_80009548.h"
 #include "Game/CameraModeUser.h"
 #include <cstring>
@@ -57,10 +60,13 @@ void fn_800111DC(u32 *key);
 void fn_80011220(u32 *key);
 }
 
+/* Not matching: the original adds the member offset (0x14) into a saved register and copies it to
+ * r3, where this build adds it straight into r3 (two rows). */
 Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index) {
     return &fn_8000D0F0(manager, index)->field_0x8.m_end;
 }
 
+/* Not matching: as fn_800101F8, with offset 0x8 (two rows). */
 Fn8040Vector3 *fn_80010244(UnkManager_80009548 *manager, int index) {
     return &fn_8000D0F0(manager, index)->field_0x8.m_start;
 }
@@ -110,6 +116,8 @@ static inline void SwapWord(void *word) {
     bytes[1] = third;
 }
 
+/* Not matching: the calls for the chunk types are laid out in another order (the original's
+ * first is fn_80011244), so 8 rows differ in branch targets and call positions. */
 extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
     if (strncmp(file->magic, "RSIF", 4) == 0) {
         return true;
@@ -134,6 +142,7 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
     for (u32 i = 0; i < table->count; i++) {
         SwapWord(entry);
         u32 *pointer = reinterpret_cast<u32 *>(data + (*entry++ & ~3));
+        SwapWord(pointer);
         /* The file holds 32-bit pointers: they are offsets until the base is added. */
         *pointer += reinterpret_cast<u32>(data);
     }
@@ -162,12 +171,20 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
             reinterpret_cast<u8 *>(&chunk->dataOffset) + chunk->size);
         name = &chunk->id[1];
     }
+    //! @bug strcpy writes "RSIF" and its terminator, five bytes, into the four-byte magic, so the
+    //! terminator lands on the first byte of field_0x4. Builds without SHADOW_MATCHING copy only
+    //! the four characters.
+#ifdef SHADOW_MATCHING
     strcpy(file->magic, "RSIF");
+#else
+    memcpy(file->magic, "RSIF", sizeof(file->magic));
+#endif
     return true;
 }
 
 /* Returns the first chunk from chunk on whose name, after its first character, starts with the
- * three characters of name after its first; null at the end chunk (behaviour from its body). */
+ * three characters of name after its first; null at the end chunk (behaviour from its body).
+ * Not matching: r29 and r31 are swapped (the original keeps the chunk in r31). */
 extern "C" UnkCameraFileChunk_80010290 *fn_800105C8(UnkCameraFileChunk_80010290 *chunk,
                                                     const char *name) {
     const char *chunkName = &chunk->id[1];
@@ -280,7 +297,9 @@ struct UnkCameraLightSample_80010BF8 {
 };
 
 /* Reads every track of motion at time into sample, as fn_8000F9E8 does for a camera motion
- * (behaviour from its body). */
+ * (behaviour from its body). Not matching: the switch's case bodies are laid out in another
+ * order (the original's start with the flag 0x1 track, this build's with flag 0x80), so 27 rows
+ * differ in branch targets and block order. */
 extern "C" void fn_80010BF8(UnkCameraLightSample_80010BF8 *sample,
                             const UnkCameraMotion_80012510 *motion, float time) {
     const UnkCameraTrack_8000F9E8 *track = motion->field_0x10;
@@ -390,6 +409,8 @@ extern "C" void fn_80011220(u32 *key) {
     SwapHalf(reinterpret_cast<u8 *>(&key[0]) + 2);
 }
 
+/* Not matching: at six places the counter and pointer increments are scheduled in the other order
+ * (12 rows). */
 extern "C" void fn_80011244(UnkCameraMotion_80011244 *motion) {
     SwapWord(&motion->field_0x0);
     SwapWord(&motion->field_0x4);
@@ -480,6 +501,11 @@ extern "C" void fn_80010EE0(UnkCameraLightChunk_800106B4 *chunk,
     UnkCameraLight_800106B4 *light = chunk->light;
     UnkCameraLightSample_80010BF8 sample;
     sample.m_flags = 0;
+#ifndef SHADOW_MATCHING
+    sample.field_0x20 = 0;
+    sample.field_0x24 = 0;
+    sample.field_0x28 = 0;
+#endif
     fn_80010BF8(&sample, motion, time);
     light->values.flags = sample.m_flags;
     if (sample.m_flags & 0x1) {
@@ -496,9 +522,13 @@ extern "C" void fn_80010EE0(UnkCameraLightChunk_800106B4 *chunk,
     }
     switch (chunk->type & 0xFF) {
     case 1:
-        chunk->light->values.field_0x18.i[0] = sample.field_0x20;
-        chunk->light->values.field_0x18.i[1] = sample.field_0x24;
-        chunk->light->values.field_0x18.i[2] = sample.field_0x28;
+        //! @bug The three integers are copied without testing flags 0x80, 0x100 and 0x200, so a
+        //! motion without those tracks copies uninitialised stack words. Builds without
+        //! SHADOW_MATCHING clear them before sampling.
+        light = chunk->light;
+        light->values.field_0x18.i[0] = sample.field_0x20;
+        light->values.field_0x18.i[1] = sample.field_0x24;
+        light->values.field_0x18.i[2] = sample.field_0x28;
         break;
     case 2:
         light = chunk->light;
