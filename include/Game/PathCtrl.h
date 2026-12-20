@@ -134,7 +134,7 @@ CHECK_SIZEOF(UnkPathPoint_8001974C, 0x20);
 /* What the path data's pointer at 0x24 points to (placeholder name): PathCtrl::fn_80016AAC reads
  * its first word as a count of the points that PathCtrl::field_0x8 indexes. */
 struct UnkPathPoints_80016AAC {
-    /* 0x0 */ u32 count;
+    /* 0x0 */ s32 count;
     /* 0x4 */ float length; /* added once per joint the joint search passes (inferred: the path's
                                length) */
     /* 0x8 */ UnkPathPoint_8001974C *points;
