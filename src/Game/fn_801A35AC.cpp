@@ -105,7 +105,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
                     }
                 }
             }
-        } else if (field_0x14 != field_0x10) {
+        } else if (field_0x10 != field_0x14) {
             field_0x14 = field_0x10;
             RpWorld *current = fn_8046256C(m_clump);
             if (current != 0) {
@@ -343,7 +343,7 @@ Unk801A35ACParameters *Unk801A35AC::fn_801A3634(int index) {
 }
 
 void Unk801A35AC::fn_801A35AC(const Unk801A35ACParameters &parameters, int index) {
-    if (index == -1) {
+    if (static_cast<u32>(index) == 0xFFFFFFFFU) {
         for (int i = 0; i < m_count; ++i) {
             m_items[i].fn_801A3EAC(parameters);
         }

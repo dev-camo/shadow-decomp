@@ -1602,11 +1602,8 @@ config.libs = [
             Object(Matching, "Game/fn_801A04C0.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_801A1FA0.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P): 28 of the 32 functions have identical words. fn_801A35AC is 33 words
-            # against the original's 34, fn_801A3CE4 is 87 against 89 and fn_801A3F0C is 32
-            # against 33. fn_801A3FB0 has the original's size and differs in 4 of its 101 words
-            # (USA 0x801A4090-0x801A40A0): where it compares field_0x14 with field_0x10 and
-            # copies the second to the first, the two values are in each other's registers.
+            # (GUPP8P): 30 of the 32 functions have identical words. fn_801A3CE4 is 87 words
+            # against the original's 89 and fn_801A3F0C is 32 against 33.
             Object(NonMatching, "Game/fn_801A35AC.cpp", cflags=cflags_game_cpp),
             # fn_801A44DC is 0x74 bytes against the original's 0x6C, fn_801A4548 0x40 against 0x3C
             # and the map's __find_or_insert instance 0xEC against 0xF0; the other functions of
