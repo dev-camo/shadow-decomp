@@ -80,13 +80,11 @@ struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
 };
 CHECK_SIZEOF(UnkGunRobotSetData_8019625C, 0x6C);
 
-/* Original RTTI name; GunRobotAI's constructor casts the enemy's display component to it. Only
- * the destructor, the overrides and the member function GunRobotAI calls are declared, and its
- * own storage is not classified. The overrides reached through secondary bases are declared in
- * the order of their entries appended to the primary vtable (0x258-0x2A0 of the USA vtable
- * 0x8053801C); each entry is identified by the adjustment thunk in the secondary vtables that
- * branches to the same function. Method names are the slot placeholders of the classes that
- * introduce them. */
+/* Original RTTI name; GunRobotAI's constructor casts the enemy's display component to it. The
+ * overrides reached through secondary bases are declared in the order of their entries appended to
+ * the primary vtable (0x258-0x2A0 of the USA vtable 0x8053801C); each entry is identified by the
+ * adjustment thunk in the secondary vtables that branches to the same function. Method names are
+ * the slot placeholders of the classes that introduce them. */
 class GunRobot : public EnemyWalker {
   public:
     GunRobot();
