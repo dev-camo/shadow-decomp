@@ -55,7 +55,10 @@ static inline int type_name_compare(const char *a, const char *b) {
             return 0;
         }
     }
-    /* Non-const unsigned char * casts prevent MWCC from CSE-ing the loop loads. */
+    /* Matching workaround: cast away const to unsigned char * so MWCC reloads the differing bytes
+     * instead of reusing the loop's lbz registers (with const unsigned char *, 8 of the 16 lbz
+     * instructions in __dynamic_cast are CSE-eliminated). Revisit if a different flag or loop form
+     * emits the reloads with const preserved. */
     return *(unsigned char *)a - *(unsigned char *)b;
 }
 
@@ -84,43 +87,46 @@ extern "C" void *__dynamic_cast(void *obj, int voffset, type_info_struct *typein
 
     RTTIVTableHeader *vthead =
         *reinterpret_cast<RTTIVTableHeader **>(static_cast<char *>(obj) + voffset);
+    long offset;
     if (vthead->typeInfo == 0) {
         goto fail;
     }
 
-    long offset = vthead->offset;
+    offset = vthead->offset;
     obj = static_cast<char *>(obj) + offset;
     if (typeinfo != 0) {
-        const char *tname = typeinfo->tname;
-        if (type_name_compare(vthead->typeInfo->tname, tname) == 0) {
-            return obj;
-        }
+        {
+            const char *tname = typeinfo->tname;
+            if (type_name_compare(vthead->typeInfo->tname, tname) == 0) {
+                return obj;
+            }
 
-        type_info_base_list *list = vthead->typeInfo->baselist;
-        if (list != 0) {
-            for (; list->basetype != 0; list++) {
-                if (list->offset & 0x80000000) {
-                    long loffset = list->offset & 0x7FFFFFFF;
-                    long bases = reinterpret_cast<type_info_ambighead *>(list)->bases;
-                    if (offset + loffset == 0 &&
-                        type_name_compare(list->basetype->tname, tname) == 0) {
-                        type_info_base_list *sublist = reinterpret_cast<type_info_base_list *>(
-                            reinterpret_cast<type_info_ambighead *>(list) + 1);
-                        for (long i = 0; i < bases; i++, sublist++) {
-                            if (offset + sublist->offset == 0 &&
-                                type_name_compare(sublist->basetype->tname, subtypeinfo->tname) ==
-                                    0) {
-                                return static_cast<char *>(obj) + sublist->offset;
+            type_info_base_list *list = vthead->typeInfo->baselist;
+            if (list != 0) {
+                for (; list->basetype != 0; list++) {
+                    if (list->offset & 0x80000000) {
+                        long loffset = list->offset & 0x7FFFFFFF;
+                        long bases = reinterpret_cast<type_info_ambighead *>(list)->bases;
+                        if (offset + loffset == 0 &&
+                            type_name_compare(list->basetype->tname, tname) == 0) {
+                            type_info_base_list *sublist = reinterpret_cast<type_info_base_list *>(
+                                reinterpret_cast<type_info_ambighead *>(list) + 1);
+                            for (long i = 0; i < bases; i++, sublist++) {
+                                if (offset + sublist->offset == 0 &&
+                                    type_name_compare(sublist->basetype->tname,
+                                                      subtypeinfo->tname) == 0) {
+                                    return static_cast<char *>(obj) + sublist->offset;
+                                }
                             }
+                            break;
                         }
-                        break;
-                    }
-                    list = reinterpret_cast<type_info_base_list *>(
-                        reinterpret_cast<type_info_ambighead *>(list) + 1);
-                    list += bases - 1;
-                } else {
-                    if (type_name_compare(list->basetype->tname, tname) == 0) {
-                        return static_cast<char *>(obj) + list->offset;
+                        list = reinterpret_cast<type_info_base_list *>(
+                            reinterpret_cast<type_info_ambighead *>(list) + 1);
+                        list += bases - 1;
+                    } else {
+                        if (type_name_compare(list->basetype->tname, tname) == 0) {
+                            return static_cast<char *>(obj) + list->offset;
+                        }
                     }
                 }
             }

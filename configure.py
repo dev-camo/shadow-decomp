@@ -4601,7 +4601,8 @@ config.libs = [
             Object(
                 Matching,
                 "PowerPC_EABI_Support/Runtime/Src/rtti.cp",
-                # The unit's strings are not pooled (each is its own aligned object).
+                # The unit's strings are not pooled: each of the four strings is a separate
+                # aligned object at 0x80513BB0..0x80513BF4 in USA.
                 cflags=[*cflags_eabi, "-str reuse,nopool,readonly"],
                 extra_cflags=["-Cpp_exceptions on", "-RTTI on"],
             ),
