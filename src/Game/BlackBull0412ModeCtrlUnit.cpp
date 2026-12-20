@@ -320,8 +320,8 @@ bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     return false;
 }
 
-/* Clears the variables' field_0x18 and plays voice 181 (below half health) or 180 when the hit
- * count reached the limit in field_0x98 and no dizzy unit runs. */
+/* Clears the variables' field_0x18 and plays voice 181 (at or below half health) or 180 when the
+ * hit count reached the limit in field_0x98 and no dizzy unit runs. */
 BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
     m_blackBull0412Param->field_0x18 = 0;
     if (!m_blackBull0412Param->field_0x124 &&
@@ -418,8 +418,8 @@ bool BlackBull0412ModeCtrlUnit_EDIT::Update(float arg) {
 BlackBull0412ModeCtrlUnit_WAIT::~BlackBull0412ModeCtrlUnit_WAIT() {}
 
 /* Counts field_0x10 down to 0, then chooses the next attack: once field_0x168 is set, ATK_CHARGE
- * below half health and ATK_WAVERING otherwise; else, once field_0x169 is set, ATK_CLOSERANGE when
- * field_0x15C is below field_0xB0 and ATK_BREATH otherwise. */
+ * at or below half health and ATK_WAVERING otherwise; else, once field_0x169 is set,
+ * ATK_CLOSERANGE when field_0x15C is below field_0xB0 and ATK_BREATH otherwise. */
 bool BlackBull0412ModeCtrlUnit_WAIT::Update(float arg) {
     field_0x10 -= arg;
     if (field_0x10 < 0.0f) {
