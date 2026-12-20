@@ -568,7 +568,7 @@ found:
 }
 
 /* Takes size bytes from the first variable block that has room, adding a new block when none has
- *. */
+ * room. */
 void *allocate_from_var_pools(__mem_pool_obj *pool_obj, unsigned long size) {
     Block *block;
     SubBlock *sub_block;
