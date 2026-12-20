@@ -2777,10 +2777,12 @@ config.libs = [
             # and the fn_8019448C copy at 0x80194284 instead of 0x8019448C, so .text differs;
             # some .data and .sdata2 bytes differ as well.
             Object(NonMatching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
-            # GunRobot: 80 of 84 functions match. GunRobotTask's destructor inlines the EnemyTemplate
-            # destructor (as BkNinja's and EggPawn's); the weapon setup and aiming callback differ
-            # in registers; the shared label helper is not paired by name. Data order follows the
-            # compiler-generated type records, as in GunBeetle.
+            # GunRobot: 80 of 84 functions match in USA (GUPE8P). GunRobotTask's destructor inlines
+            # the EnemyTemplate destructor (61 words; the original calls it, in 36), as BkNinja's
+            # and EggPawn's do; the weapon setup differs in registers, and the aiming callback in
+            # registers and size (149 words against the original's 150); the shared label helper
+            # pairs by name and differs in five of its 171 words, all pooled data offsets. Data
+            # order follows the compiler-generated type records, as in GunBeetle.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),

@@ -1,7 +1,8 @@
-/* GunRobot, the GUN_ROBOT enemy, and its task GunRobotTask (class names from RTTI); original filename
- * unknown. TNumEdit.h comes first: the unit's .rodata starts with its type names, followed by
- * CharaColliBaseCharInfo.h's (USA 0x804CA010). Matching workaround: as in EggPawn.cpp, nothing else
- * here uses the two headers; their stand-in inline functions emit that data. Revisit with EggPawn's. */
+/* GunRobot, the GUN_ROBOT enemy, and its task GunRobotTask (class names from RTTI); original
+ * filename unknown. TNumEdit.h comes first: the unit's .rodata starts with its type names, followed
+ * by CharaColliBaseCharInfo.h's (USA 0x804CA010). Matching workaround: as in EggPawn.cpp, nothing
+ * else here uses the two headers; their stand-in inline functions emit that data. Revisit with
+ * EggPawn's. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GunRobot.h"
@@ -126,8 +127,8 @@ GadgetTypeInfo lbl_805373A4 = {
     "GUN_ROBOT", fn_80194FC4, fn_80194F9C, GunRobotTask::Create, 0, 0, 0x68, 2, 0, 5, lbl_80536F44,
 };
 
-/* Not matching: the original calls the EnemyTemplate destructor; ours inlines it (same difference as
- * BkNinjaTask's and EggPawn's destructors, see BkNinja.cpp). */
+/* Not matching: the original calls the EnemyTemplate destructor; ours inlines it (same difference
+ * as BkNinjaTask's and EggPawn's destructors, see BkNinja.cpp). */
 GunRobotTask::~GunRobotTask() {}
 
 GunRobotTask::GunRobotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -189,8 +190,10 @@ bool GunRobot::fn_8019531C() {
 
 /* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
  * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f)
- * returns, by at most 30 degrees about y and 10 degrees about x, easing the stored angles with
- * 0.2 of the frame time. The same code as BkNinja's node callback. */
+ * returns. fn_8040F760 gives the direction's pitch in x and yaw in y; the pitch is limited to 30
+ * degrees and applied about x (fn_8040B884), the yaw to 10 degrees and applied about y with the
+ * body's yaw (fn_8040B848). Both stored angles ease with 0.2 of the frame time. The same code as
+ * BkNinja's node callback. */
 /* Not matching (registers): as in BkNinja's copy, yaw and pitch take f30 and f31 the other way
  * round, and ours copies the angles from fn_8040F760's result through scratch registers. */
 void fn_801963D0(_stMtnCallbackParam *data) {
@@ -198,8 +201,8 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Fn8040Matrix34 node;
     fn_80016370(&node, data->matrix);
     Fn8040Vector3 position(fn_8040FB08(&node));
-    float yaw = 0.0f;
     float pitch = 0.0f;
+    float yaw = 0.0f;
     Fn8040Matrix34 body;
     body = fn_8018F870(fn_8017C684(robot), 0);
     if (robot->fn_8019531C()) {
@@ -208,22 +211,22 @@ void fn_801963D0(_stMtnCallbackParam *data) {
         Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
         Fn8040Vector3 direction(fn_8040CEE8(local));
         Fn8040Vector2 angles = fn_8040F760(direction);
-        yaw = angles.x;
-        pitch = angles.y;
+        pitch = angles.x;
+        yaw = angles.y;
         float toRadians = lbl_805FAD38 / 180.0f;
-        if (yaw > 30.0f * toRadians) {
-            yaw = 30.0f * toRadians;
-        } else if (yaw < -(30.0f * toRadians)) {
-            yaw = -(30.0f * toRadians);
+        if (pitch > 30.0f * toRadians) {
+            pitch = 30.0f * toRadians;
+        } else if (pitch < -(30.0f * toRadians)) {
+            pitch = -(30.0f * toRadians);
         }
-        if (pitch > 10.0f * toRadians) {
-            pitch = 10.0f * toRadians;
-        } else if (pitch < -(10.0f * toRadians)) {
-            pitch = -(10.0f * toRadians);
+        if (yaw > 10.0f * toRadians) {
+            yaw = 10.0f * toRadians;
+        } else if (yaw < -(10.0f * toRadians)) {
+            yaw = -(10.0f * toRadians);
         }
     }
-    robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, yaw, 0.2f * fn_8018F860(robot));
-    robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, pitch, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, pitch, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, yaw, 0.2f * fn_8018F860(robot));
     Fn8040Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8040B848(&turn, robot->field_0x2E8.y + fn_8017C684(robot)->y);
@@ -256,10 +259,11 @@ void GunRobot::fn_801919C0() {
     }
 }
 
-/* AppearType 0 keeps the weapon disabled. Otherwise the weapon is enabled and the status flags
- * switched while the enemy is outside its boundary, or inside it while the countdown at
- * field_0x2E0 has not passed zero (the display's slot 0x50 runs the first time); after that the
- * weapon is disabled (names inferred). */
+/* Shows or hides the weapon (fn_801AA868 reaches its model's Show, fn_801AA830 its Hide) and
+ * sets the status flags to match. AppearType 0 always shows it. Otherwise, while the control
+ * component's position is outside the boundary, the weapon is hidden; inside it, the weapon stays
+ * hidden until the countdown at field_0x2E0 drops below zero (the display's slot 0x50 runs the
+ * first time it counts down), and is then shown. */
 void GunRobot::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
         const Fn8040Vector3 *position = m_control->fn_8017C3C8();
