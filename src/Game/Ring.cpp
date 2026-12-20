@@ -3,11 +3,7 @@
  *
  * The command handler and the draw callback are boost::function objects built with
  * boost::bind(&Ring::method, this, _1); their manager, invoker and copy functions come from the
- * boost headers.
- *
- * NonMatching: UpdateBody's dispatch, the bool that CollectTouchedRings passes to IsTouched and
- * the register use of OnCommand's 0x14 loop differ from the original; see the note in
- * configure.py. */
+ * boost headers. */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
@@ -184,6 +180,10 @@ void Ring::UpdateBody(float dt) {
                 CollectTouchedRings();
             }
         }
+        break;
+
+    case 3:
+        /* Empty case present in the original: MWCC's switch compare tree splits on 0, 1, 2, 3. */
         break;
     }
 }
@@ -406,7 +406,11 @@ void Ring::CollectTouchedRings() {
                 args.m_hits = hits;
                 args.field_0x4 = 0;
 
-                if (IsTouched(args, m_rings[i].m_flags.Test(2))) {
+                bool ghost = false;
+                if (m_rings[i].m_flags.Test(2)) {
+                    ghost = true;
+                }
+                if (IsTouched(args, ghost)) {
                     if (m_params.ghost == 1) {
                         m_rings[i].m_flags.Set(2);
                         m_rings[i].Suspend(1.0f);
@@ -493,9 +497,10 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
+        VacuumCommand &vac = static_cast<VacuumCommand &>(command);
+
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1) &&
-                m_rings[i].m_target == static_cast<VacuumCommand &>(command).m_target.lock()) {
+            if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target == vac.m_target.lock()) {
                 if (m_params.ghost == 1) {
                     m_rings[i].m_flags.Set(2);
                     m_rings[i].Suspend(1.0f);
