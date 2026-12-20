@@ -125,10 +125,6 @@ BakudanManager::~BakudanManager() {
 }
 #pragma auto_inline reset
 
-/* Not matching: the original's switch also compares the state with 4 and branches to the end
- * (cmpwi 4, beq, bge), as an empty case 4 would. Nothing in this file or in EggPierrotAI's code
- * stores 4 to the state (the writers store 0, 1, 2 and 3), so no such case is written here; the
- * switch is one word shorter (172 words against 173) and the code after it shifts by one word. */
 void BakudanManager::fn_8028C5D8() {
     fn_8028C010();
     switch (m_state) {
@@ -172,6 +168,9 @@ void BakudanManager::fn_8028C5D8() {
     }
     case 3:
         fn_8028C100();
+        break;
+    case 4:
+        /* Nothing in this file or EggPierrotAI stores 4, but the original switch tests for it. */
         break;
     }
 }
