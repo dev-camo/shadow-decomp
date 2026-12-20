@@ -9,6 +9,11 @@ JointPathData *fn_8001C5D8(std::list<JointPathData> *joints, u32 mask, bool flag
      * joint of the side. */
     JointPathData *fallback = 0;
     for (std::list<JointPathData>::iterator it = joints->begin(); it != joints->end(); it++) {
+        /* Matching workaround: `flag == it->field_0x15` and `it->field_0x15 == flag` emit
+         * `cmplw r31, r0` (98.89%, even with `JointPathData::field_0x15` typed as `bool`), and
+         * `!flag == !it->field_0x15` gives 90.09%, whereas `!(flag ^ it->field_0x15)` matches the
+         * original `xor. r0, r31, r0` (100.0%). Revisit if the original expression or flag type is
+         * established. */
         if (!(flag ^ it->field_0x15)) {
             if (it->fn_80019320() & mask) {
                 return &*it;
