@@ -270,9 +270,6 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     }
 }
 
-/* Places the larva at a random point of the generator's disc: up to AppearRange from its centre
- * in a random direction, raised by Offset_Y for DROP, turned by the generator's rotation; the
- * larva takes the generator's rotation and starts at rest (behaviour inferred). */
 /* Moves the larva by its velocity and push, lets a shown larva fall, keeps it inside the
  * generator's boundary, then places its model: the shared motion's frame 10, lowered by 2, turned
  * by the character info's rotation and moved to its position; the target goes 5 above it. */
@@ -330,6 +327,9 @@ float BkLarvaGenerator::fn_8018B114() const {
     return field_0x13C + baseSpeed;
 }
 
+/* Places the larva at a random point of the generator's disc: up to AppearRange from its centre
+ * in a random direction, raised by Offset_Y for DROP, turned by the generator's rotation; the
+ * larva takes the generator's rotation and starts at rest (behaviour inferred). */
 void BkLarva::fn_8018B3F0() {
     float range = m_generator->m_setData.appearRange;
     float distance = range * fn_8040EE90();
@@ -450,10 +450,6 @@ void BkLarva::fn_8018A644(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     param.field_0x34 = fn_8040CD74(&param.field_0x18, &attacker->m_position);
 }
 
-/* The larva is hit: it is knocked away (away from the hit and up when the generator's up
- * direction points mostly up, along that up direction otherwise unless it points below -0.001), faces the hit, plays one of two
- * sounds and effect 0x6C, reports the kill as the vacuum command does and moves to state 4.
- * Parameter row 9 of the enemy tables is the larva's. */
 Unk8018A374::Unk8018A374() {
     memset(&field_0x0, 0, sizeof(field_0x0));
     memset(&field_0x20, 0, sizeof(field_0x20));
@@ -466,6 +462,10 @@ Unk8018A3D0::Unk8018A3D0() {}
 UnkParameters_8018A3D4::UnkParameters_8018A3D4()
     : num(1), appearRange(0.0f), appearType(0), offsetY(0.0f) {}
 
+/* The larva is hit: it is knocked away (away from the hit and up when the generator's up
+ * direction points mostly up, along that up direction otherwise unless it points below -0.001),
+ * faces the hit, plays one of two sounds and effect 0x6C, reports the kill as the vacuum command
+ * does and moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 1;
     Fn8040Vector3 velocity(0.0f, 0.0f, 0.0f);
