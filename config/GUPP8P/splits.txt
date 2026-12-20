@@ -7264,6 +7264,9 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.
 	.text       start:0x803B2D2C end:0x803B2F50
 	.sdata2     start:0x805FBDA8 end:0x805FBDB0
 
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/common_float_wrappers.c:
+	.text       start:0x803B2F50 end:0x803B2F98
+
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_sqrt.c:
 	.text       start:0x803B2F98 end:0x803B2FB8
 
