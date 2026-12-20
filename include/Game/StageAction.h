@@ -398,6 +398,8 @@ struct UnkManager_80178678 {
      * fn_8025DBC0 passes it to the StageTriggerEventTask it creates (meaning unknown). */
     /* 0x0 */ bool field_0x0;
 };
+/* Checks only the mapped view: the linked object is 4 bytes, but only its first byte is known. */
+CHECK_SIZEOF(UnkManager_80178678, 0x1);
 
 class TOneFileAsyncManager;
 

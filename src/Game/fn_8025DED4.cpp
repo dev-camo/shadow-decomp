@@ -64,12 +64,12 @@ extern "C" void fn_8025E7EC(void) {}
 /* The callback of the gadget's CommandCollision (name of the function unknown). When the
  * collision has a hit that fn_8015AC84 accepts, or one of a character info whose word at 0x5C is 4
  * and whose word at 0x50 is 0x7F (fn_8015B544), it looks up the first character info in the
- * shared table whose word at 0x50 is 0x80 (the EscapePlaneController::Controller's). When there is such an entry
- * and its character info still exists, it sends that one a command chosen by the parameter
- * "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with the
- * fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, 0)
- * and 3 a SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types
- * send nothing. Whether or not a command was sent, it then sets bit 0 of the CommandCollision's
+ * shared table whose word at 0x50 is 0x80 (the EscapePlaneController::Controller's). When there
+ * is such an entry and its character info still exists, it sends that one a command chosen by the
+ * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
+ * the fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, 0) and 3 a
+ * SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types send
+ * nothing. Whether or not a command was sent, it then sets bit 0 of the CommandCollision's
  * flags, and the CommandCollision does not call it while that bit is set. Without such a hit it
  * does nothing. */
 static void fn_8025E514(CommandCollision::Args &args) {
