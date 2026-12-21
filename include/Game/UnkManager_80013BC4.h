@@ -20,32 +20,24 @@ struct UnkManagerNode_80013BC4 {
 };
 CHECK_SIZEOF(UnkManagerNode_80013BC4, 0x8);
 
-/* The object that ResourceOneFile registers its .ADB files with (placeholder name, after the
- * accessor at USA (GUPE8P) 0x80013BC4, a Singleton<T, CreateStatic<T> >::Instance copy; no RTTI).
- * The word at 0x0 is the first node of its list. The constructor (0x800500E8) clears it and
- * constructs the object at 0x4 (fn_80050130), then calls fn_80050798 on that object with 0x40;
- * the destructor is at 0x80050048. Only the list is mapped. */
-/* An entry of UnkManager_80013BC4::m_seen (placeholder name; the original class is unknown): a
- * pointer with an inline assignment and comparison. The game's vector of these calls its fill
- * and copy-backward helpers out of line from insert (USA 0x80050208), which MWCC's level-1
- * inlining does only when the element's assignment is itself an inline function.
- * Matching workaround: the class and its inline assignment are inferred from that inlining
- * result (insert and reserve, 0x80050798, are then instruction-identical); it does not establish
- * the original class or rule out another source form with the same effect. Revisit when the
+/* An entry of UnkManager_80013BC4::m_seen (placeholder name; the original class is unknown): one
+ * pointer. The game's vector of these calls its fill and copy-backward helpers out of line from
+ * insert (USA 0x80050208), as MWCC's level-1 inlining does for a vector of a class type; a vector
+ * of void * expands both into insert.
+ * Matching workaround: the class is inferred from that result (insert and reserve, 0x80050798,
+ * are then instruction-identical); it does not establish the original type. Revisit when the
  * original element type is identified. */
 struct UnkSeenEntry_80013BC4 {
     UnkSeenEntry_80013BC4(void *object) : m_object(object) {}
-    UnkSeenEntry_80013BC4 &operator=(const UnkSeenEntry_80013BC4 &other) {
-        m_object = other.m_object;
-        return *this;
-    }
-    bool operator==(const void *object) const {
-        return m_object == object;
-    }
 
     void *m_object;
 };
 
+/* The object that ResourceOneFile registers its .ADB files with (placeholder name, after the
+ * accessor at USA (GUPE8P) 0x80013BC4, a Singleton<T, CreateStatic<T> >::Instance copy; no RTTI).
+ * The word at 0x0 is the first node of its list. The constructor (0x800500E8) clears it and
+ * constructs the vector at 0x4, then reserves 0x40 entries in it (reserve at 0x80050798);
+ * the destructor is at 0x80050048. Only the list is mapped. */
 class UnkManager_80013BC4 {
   public:
     UnkManager_80013BC4();
