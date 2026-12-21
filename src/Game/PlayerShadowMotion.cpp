@@ -272,7 +272,7 @@ void ShadowMotion::fn_8006C098(int arg0) {
     }
 }
 
-void ShadowMotion::fn_8006C0A0(int arg0, const Fn8040Matrix34 &matrix) {
+void ShadowMotion::fn_8006C09C(int arg0, const Fn8040Matrix34 &matrix) {
     field_0x490[arg0].field_0xCC = true;
     field_0x490[arg0].field_0x90 = matrix;
     field_0x490[arg0].field_0xC0.Clear();

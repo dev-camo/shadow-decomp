@@ -221,12 +221,12 @@ void DriveVehicle::fn_8007E28C(Fn8040Vector3 *outPos, UnkRotation3 *outRot) {
                 fn_8040B848(&leftHand, s_handOffsets[0]->rotation.y);
                 fn_8040B884(&leftHand, s_handOffsets[0]->rotation.x);
                 fn_8040B80C(&leftHand, s_handOffsets[0]->rotation.z);
-                m_player->field_0x230->fn_8006C0A0(2, leftHand);
+                m_player->field_0x230->fn_8006C09C(2, leftHand);
                 fn_8040B59C(&rightHand, s_handOffsets[1]->position);
                 fn_8040B848(&rightHand, s_handOffsets[1]->rotation.y);
                 fn_8040B884(&rightHand, s_handOffsets[1]->rotation.x);
                 fn_8040B80C(&rightHand, s_handOffsets[1]->rotation.z);
-                m_player->field_0x230->fn_8006C0A0(3, rightHand);
+                m_player->field_0x230->fn_8006C09C(3, rightHand);
             }
             outRot->x = 0.0f;
             outRot->z = 0.0f;

@@ -44,7 +44,11 @@ CHECK_SIZEOF(UnkMotionRecord_800AAB74, 0x38);
  * native derived implementations and callers; placeholder method names retain their addresses.
  * The seven default slots are inline. Their out-of-line copies at 0x8006C090-0x8006C0B0 in USA
  * (GUPE8P) open the Player::Npc::Sonic::MotionImpl file, after the preceding file's static
- * initialiser at 0x8006C054. */
+ * initialiser at 0x8006C054.
+ * The vtable's slots at 0x24 and 0x28 are taken to be overloads of one name (fn_8006C09C). MWCC
+ * emits the inline copies of overloads in reverse declaration order, and the copy that takes the
+ * callback (0x8006C09C) comes before the one that takes the matrix (0x8006C0A0). With two names the
+ * copies follow the declarations. */
 class PlayerMotion : public Task {
   public:
     PlayerMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner);
@@ -55,7 +59,7 @@ class PlayerMotion : public Task {
     virtual void fn_8006C090(int arg0) {}
     virtual void fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1) {}
     virtual void fn_8006C098(int arg0) {}
-    virtual void fn_8006C0A0(int arg0, const Fn8040Matrix34 &matrix) {}
+    virtual void fn_8006C09C(int arg0, const Fn8040Matrix34 &matrix) {}
     virtual void fn_8006C09C(int arg0, const boost::function1<void, IKEventArgs &> &callback) {}
     virtual void fn_8006C0A4(int arg0, float arg1) {}
     virtual float fn_8006C0A8(int arg0) {
