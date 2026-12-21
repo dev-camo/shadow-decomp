@@ -1,10 +1,13 @@
 /* Sweeps of spheres against triangles, edges and points (behaviour from the bodies; the original
  * file name is unknown). Addresses in comments are USA (GUPE8P) ones.
  *
- * NonMatching in all three regions: 9 of the original object's 15 functions are identical. The
- * others differ in register allocation and size, this build against the original: fn_800221A8
- * 0x1968/0x18F8, fn_80023B28 0xA00/0xA28, fn_800245C8 0x29C/0x274, fn_80024AC8 0xEC0/0xEF8 and
- * fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its comment). The build also
+ * NonMatching in all three regions: 9 of the original object's 15 functions are identical.
+ * fn_800221A8 has the original's size, and its first 150 instructions (the box tests and edge
+ * setup) differ only in register numbers; it keeps one more callee-saved register, and later code
+ * differs in register allocation and instruction order. The others differ in register allocation
+ * and size, this build against the original: fn_80023B28 0xA00/0xA28, fn_800245C8 0x29C/0x274,
+ * fn_80024AC8 0xEC0/0xEF8 and fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its
+ * comment). The build also
  * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Fn8040Vector3's copy
  * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
  * constructor). */
@@ -57,32 +60,6 @@ static inline bool IsBehind(const Fn8040Vector3 &normal, const RwV3d *corner,
     return normal.x * (corner->x - point.x) + normal.y * (corner->y - point.y) +
                normal.z * (corner->z - point.z) <
            0.0001f;
-}
-
-/* Returns whether the three coordinates all lie below low or all lie above high (an inferred
- * helper: fn_800221A8 makes this test on each axis with a flag for the first coordinate). */
-static inline bool IsOutsideRange(float a, float b, float c, float low, float high) {
-    bool below = false;
-    if (a < low) {
-        below = true;
-    } else if (a <= high) {
-        return false;
-    }
-    if (b < low) {
-        if (!below) {
-            return false;
-        }
-    } else if (b <= high || below) {
-        return false;
-    }
-    if (c < low) {
-        if (!below) {
-            return false;
-        }
-    } else if (c <= high || below) {
-        return false;
-    }
-    return true;
 }
 
 /* Adds corner to contact when contact is not null. */
@@ -1130,8 +1107,13 @@ bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contac
                  int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, bool arg10) {
     float reach = 0.001f + radius;
+    /* The box test on each axis: false when all three corners lie below low or all lie above high.
+     * The original loads each corner only once the previous ones leave the test undecided, and
+     * leaves for the next axis with a direct branch; measured, a helper taking the three
+     * coordinates loads them all first, and a loop, a second flag or nested conditions add tests. */
     float low = sphere->center.y - reach;
     float high = sphere->center.y + reach;
+    bool below = false;
     bool backwards = motion->y < 0.0f;
     if (backwards) {
         low += motion->y;
@@ -1139,11 +1121,35 @@ bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contac
     if (!backwards) {
         high += motion->y;
     }
-    if (IsOutsideRange(corners[0]->y, corners[1]->y, corners[2]->y, low, high)) {
-        return false;
+    if (corners[0]->y < low) {
+        below = true;
+    } else if (corners[0]->y <= high) {
+        goto checkX;
     }
+    if (corners[1]->y < low) {
+        if (!below) {
+            goto checkX;
+        }
+    } else if (corners[1]->y > high) {
+        if (below) {
+            goto checkX;
+        }
+    } else {
+        goto checkX;
+    }
+    if (corners[2]->y < low) {
+        if (below) {
+            return false;
+        }
+    } else if (corners[2]->y > high) {
+        if (!below) {
+            return false;
+        }
+    }
+checkX:
     low = sphere->center.x - reach;
     high = sphere->center.x + reach;
+    below = false;
     backwards = motion->x < 0.0f;
     if (backwards) {
         low += motion->x;
@@ -1151,11 +1157,35 @@ bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contac
     if (!backwards) {
         high += motion->x;
     }
-    if (IsOutsideRange(corners[0]->x, corners[1]->x, corners[2]->x, low, high)) {
-        return false;
+    if (corners[0]->x < low) {
+        below = true;
+    } else if (corners[0]->x <= high) {
+        goto checkZ;
     }
+    if (corners[1]->x < low) {
+        if (!below) {
+            goto checkZ;
+        }
+    } else if (corners[1]->x > high) {
+        if (below) {
+            goto checkZ;
+        }
+    } else {
+        goto checkZ;
+    }
+    if (corners[2]->x < low) {
+        if (below) {
+            return false;
+        }
+    } else if (corners[2]->x > high) {
+        if (!below) {
+            return false;
+        }
+    }
+checkZ:
     low = sphere->center.z - reach;
     high = sphere->center.z + reach;
+    below = false;
     backwards = motion->z < 0.0f;
     if (backwards) {
         low += motion->z;
@@ -1163,9 +1193,32 @@ bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contac
     if (!backwards) {
         high += motion->z;
     }
-    if (IsOutsideRange(corners[0]->z, corners[1]->z, corners[2]->z, low, high)) {
-        return false;
+    if (corners[0]->z < low) {
+        below = true;
+    } else if (corners[0]->z <= high) {
+        goto checked;
     }
+    if (corners[1]->z < low) {
+        if (!below) {
+            goto checked;
+        }
+    } else if (corners[1]->z > high) {
+        if (below) {
+            goto checked;
+        }
+    } else {
+        goto checked;
+    }
+    if (corners[2]->z < low) {
+        if (below) {
+            return false;
+        }
+    } else if (corners[2]->z > high) {
+        if (!below) {
+            return false;
+        }
+    }
+checked:;
 
     RwV3d edge1;
     edge1.x = corners[1]->x - corners[0]->x;
