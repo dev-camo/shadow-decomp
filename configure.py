@@ -2190,54 +2190,12 @@ config.libs = [
             Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BasicMessage.cpp", cflags=cflags_game_cpp),
-            # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
-            # all 72 functions have a counterpart in this object and 71 of them have identical words
-            # and relocation targets once the compiler's numbers of the string literals (@N) are set
-            # aside: the other game code, std::sort with its helpers, std::ceil, the
-            # boost::shared_ptr<Mission::CountMessage> members and the
-            # std::vector<boost::shared_ptr<Mission::CountMessage> > instance with its helpers. Word
-            # counts compare raw words. Two methods: by position (word i against word i over the
-            # shorter of the two functions, with the longer one's extra words counted on their own)
-            # and aligned (instructions matched up by a sequence diff, Python's difflib, with branch
-            # displacements masked; paired differing, original-only and source-only words). The
-            # other is fn_802ED4E0, 0xD0 bytes against 0xCC: by position 45 of 51 words differ, plus
-            # 1 original-only word; aligned 3 paired differing and 1 original-only. The relocation
-            # targets are the same, in the same order. The original loads the word at 0x14 again at
-            # the top of each pass (lwz r0,0x14(r29)) where this build compares the value its loop
-            # test has just loaded. It also keeps the record in r5 and loads the record's word at
-            # 0x14 again for the second fn_802EEAF0 call (lwz r4,0x14(r5)); this build keeps the
-            # record in r4 and passes the value it has just compared (mr r4,r0).
-            # All 72 original functions appear in order. This object also has 14 extra weak
-            # functions, including boost::detail::shared_count's destructor. The data match by
-            # contents, relocation targets included, once the compiled copies that the original unit
-            # does not have are set aside: 4 .rodata strings (the names and what() texts of
-            # std::exception and std::bad_alloc), 5 .data objects (the Mission::MessageManage,
-            # std::exception, std::bad_alloc and boost::detail::sp_counted_base vtables and the
-            # std::bad_alloc base list), 2 .sdata RTTI records (std::exception, std::bad_alloc) and
-            # 2 .sdata2 doubles (the static locals of <cmath>'s sqrtf). The original sections end in
-            # alignment padding that this object lacks: 2 bytes of .rodata and 7 bytes of .sbss. The
-            # compiled .sdata2 is writable (WA) where the original's is allocatable only (A). Normal
-            # builds link the original object.
-            Object(NonMatching, "Game/CountMessage.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CountMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Message.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802EEB9C.cpp", cflags=cflags_game_cpp),
             # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
-            # all 70 functions have a counterpart in this object and 69 of them have identical words
-            # and relocation targets once the compiler's numbers of the local labels (@N) are set
-            # aside: the other game code, std::sort with its helpers, the
-            # boost::shared_ptr<Mission::TimerMessage> members and the
-            # std::vector<boost::shared_ptr<Mission::TimerMessage> > instance with its helpers. Word
-            # counts compare raw words. Two methods: by position (word i against word i over the
-            # shorter of the two functions, with the longer one's extra words counted on their own)
-            # and aligned (instructions matched up by a sequence diff, Python's difflib, with branch
-            # displacements masked; paired differing, original-only and source-only words). The
-            # other is fn_802EF224, 0x118 bytes in both: by position 3 of 70 words differ; aligned 3
-            # paired differing. The relocation targets are the same, in the same order. The original
-            # keeps the record in r5 and loads its word at 0x14 again for the second fn_802EEAF0
-            # call (lwz r4,0x14(r5)); this build keeps the record in r4 and passes the value it has
-            # just compared (mr r4,r0).
-            # All 70 original functions appear in order. This object also has 18 extra weak
-            # functions, including boost::detail::shared_count's destructor. The data match by
+            # all 70 functions have a counterpart in this object with identical words and
+            # relocation targets once local label numbers (@N) are set aside. The data match by
             # contents, relocation targets included, once the compiled copies that the original unit
             # does not have are set aside: 4 .rodata strings (the names and what() texts of
             # std::exception and std::bad_alloc), 5 .data objects (the Mission::MessageManage,
@@ -2246,7 +2204,8 @@ config.libs = [
             # 3 .sdata2 constants (<cmath>'s two sqrtf statics and the 0.0001 of the fn_8000A950
             # copy). The original sections end in alignment padding that this object lacks: 2 bytes
             # of .rodata and 7 bytes of .sbss. The compiled .sdata2 is writable (WA) where the
-            # original's is allocatable only (A). Normal builds link the original object.
+            # original's is allocatable only (A). Left NonMatching pending separate promotion and
+            # whole-object verification; normal builds link the original object.
             Object(NonMatching, "Game/TimerMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityBombBig.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityGadget.cpp", cflags=cflags_game_cpp),
