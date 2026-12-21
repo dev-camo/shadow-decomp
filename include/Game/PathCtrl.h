@@ -332,7 +332,7 @@ class PathCtrl {
     /* 0x2C */ JointPathData field_0x2C;
     /* 0x44 */ UnkBranchCallback_80018838 m_branchCallback;
     /* 0x50 */ int field_0x50;
-    /* 0x54 */ bool field_0x54; /* travelling from the last point towards the first (inferred) */
+    /* 0x54 */ u8 field_0x54; /* travelling from the last point towards the first (inferred) */
 };
 CHECK_SIZEOF(PathCtrl, 0x58);
 
