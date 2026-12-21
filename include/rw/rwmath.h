@@ -29,8 +29,10 @@ CHECK_SIZEOF(RwRealShape, 0x4);
         (d) = sf_u.value;                                                                          \
     } while (0)
 
-/* The absolute value of a real; evaluates its argument twice */
-#define RwRealAbs(a) ((a) >= 0.0f ? (a) : -(a))
+/* The absolute value of a real; evaluates its argument twice. The result is converted back to
+ * RwReal: fn_80025E2C (0x80025EDC in all three regions) rounds an absolute value it keeps in a
+ * register with frsp before comparing it, which only the conversion gives. */
+#define RwRealAbs(a) ((RwReal)((a) >= 0.0f ? (a) : -(a)))
 
 /* acos(x): the single precision acos of fdlibm, adapted from newlib's ef_acos.c, which carries
  * these notices:
