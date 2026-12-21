@@ -1283,9 +1283,7 @@ config.libs = [
             # The other nine functions and both constants match in all three regions.
             Object(NonMatching, "rw/fn_80453018.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804535C8.c", cflags=cflags_game),
-            # 20 of 21 functions match. In fn_8045462C the material extension, loop counters,
-            # channel pointer and UV matrix use different registers in 20 words in each region.
-            Object(NonMatching, "rw/fn_80453980.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80453980.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80454AA4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80455D0C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80458CF8.c", cflags=cflags_game),
