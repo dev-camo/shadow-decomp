@@ -118,6 +118,7 @@ class DevilDoomCtrlUnit_FixLookCharCamera : public DevilDoomCtrlUnit,
                                             public BossCtrlUnit_FixLookCharCamera {
   public:
     DevilDoomCtrlUnit_FixLookCharCamera(DevilDoomVarParam *param);
+    virtual ~DevilDoomCtrlUnit_FixLookCharCamera() {}
     virtual bool Update(float arg) {
         return BossCtrlUnit_FixLookCharCamera::Update(arg);
     }
@@ -245,6 +246,7 @@ class DevilDoomCtrlUnit_CheckMotionAttribute : public DevilDoomCtrlUnit,
   public:
     DevilDoomCtrlUnit_CheckMotionAttribute(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossCtrlUnit_CheckMotionAttribute(param) {}
+    virtual ~DevilDoomCtrlUnit_CheckMotionAttribute() {}
     virtual bool Update(float arg) {
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
