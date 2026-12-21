@@ -340,6 +340,8 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
     }
 }
 
+/* Bit flags for UnkPathPoint_8001974C::field_0x1C; stored as three separate writable .sdata words
+ * in the original (USA 0x805F18F4, 0x805F18F8, 0x805F18FC; names inferred). */
 static u32 s_lowerFlagX = 1;
 static u32 s_lowerFlagY = 2;
 static u32 s_lowerFlagZ = 4;
@@ -523,6 +525,8 @@ void fn_8001E2DC(UnkCollision_8001B494 *collision, PathCtrl *path) {
     } else {
         if (path->fn_80016B48()->field_0x34.size() != 0 ||
             path->fn_80016B48()->field_0x40.size() != 0) {
+            /* The original evaluates both joint lists' sizes and discards the result, as a
+             * compiled-out release-build assert would (behaviour inferred). */
         }
         delete path->fn_80016B48();
     }

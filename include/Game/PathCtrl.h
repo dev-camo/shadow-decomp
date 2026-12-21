@@ -390,7 +390,13 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision,
                  const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
                  SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
                  bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
-/* Copies vector into dst and returns dst (behaviour from its body). */
+/* Copies vector into dst and returns dst (behaviour from its body).
+ * Matching workaround: by-value `Fn8040Vector3 fn_8001DFCC(const RwV3d *)` makes MWCC emit a
+ * temporary, an out-of-line copy-constructor call, and +0x10 stack in fn_8001DB08 (USA 0x8001DB08,
+ * 94.50% vs 99.92%). A converting constructor `Fn8040Vector3(const RwV3d &)` would read `low` from
+ * `0x4c(r1)` rather than `0/4/8(r3)` (USA 0x8001DE94-0x8001DEA0), would introduce an `RwV3d`
+ * dependency into `fn_8040_vector_types.h`, and `fn_8001DFCC` sits out-of-line at USA 0x8001DFCC.
+ * Revisit if `Fn8040Vector3` is found to define an `RwV3d` assignment/conversion operator. */
 Fn8040Vector3 *fn_8001DFCC(Fn8040Vector3 *dst, const RwV3d *vector);
 /* Copies the point record resource (a path file's payload: the record followed by its points)
  * into a new record owned by its path data, moves the points to position and rotation (in the
@@ -409,8 +415,9 @@ void fn_8001E20C(UnkCollision_8001B494 *collision,
                  SonicteamUSA::System::UnkPathPoints_80016AAC **pointsList);
 /* Deletes every link record of collision and empties it (behaviour from its body). */
 void fn_8001E358(UnkCollision_8001B494 *collision);
-/* Deletes path's link record if present, otherwise checks both joint lists' sizes and deletes
- * path's PathData (behaviour from its body). The collision argument is unused. */
+/* Deletes path's link record if present; otherwise evaluates both joint lists' sizes (discarding
+ * the result) and unconditionally deletes path's PathData (behaviour from its body). The collision
+ * argument is unused. */
 void fn_8001E2DC(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path);
 /* Puts path on the point nearest to pos of any path of any link record, within radius (any
  * distance when radius is 0, which also skips the box tests), and returns whether one was found.
