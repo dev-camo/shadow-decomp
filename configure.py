@@ -2168,9 +2168,16 @@ config.libs = [
             Object(Matching, "Game/StageSequencePlayFlashback.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_803546C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayHard.cpp", cflags=cflags_game_cpp),
-            # UnkHitList_803555CC: the original emits Entry's destructor later in the file than
-            # this source does (function order only). Normal builds link the original object.
-            Object(NonMatching, "Game/UnkHitList_803555CC.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining keeps allocator::destroy out of line
+            # in both erase overloads with Entry's destructor defined next to its constructor.
+            # With -inline noauto, range erase grows by 16 bytes and single-element erase
+            # by 4. Revisit if the original compiler settings for this file are recovered.
+            Object(
+                Matching,
+                "Game/UnkHitList_803555CC.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/AdvCsdEffect.cpp", cflags=cflags_game_cpp),
             # All seven functions match in USA (GUPE8P). Six of the seven match in Japan
             # (GUPJ8P) and PAL (GUPP8P): fn_80356260 has the original's instructions and
