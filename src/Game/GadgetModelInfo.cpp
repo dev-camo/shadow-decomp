@@ -335,22 +335,6 @@ void GadgetModelInfo::fn_801633DC(const Fn8040Matrix34 *matrix) {
     }
 }
 
-/* The update tests and calls its callbacks through these two functions, which the original keeps
- * out of line (USA (GUPE8P) 0x801633CC and 0x801633A0, only called from the update). The gadgets
- * assign the members with function1's own assignment, so the members are plain function1 objects
- * and these are file helpers rather than members of a callback class (names inferred). */
-/* True when callback is empty. */
-static inline bool isCallbackEmpty(const ColliDetectCallback &callback) {
-    return callback.empty();
-}
-
-/* Calls callback with args when it is set. */
-static inline void callCallback(const ColliDetectCallback &callback, ColliDetectArgs &args) {
-    if (!callback.empty()) {
-        callback(args);
-    }
-}
-
 /* Not matching: this and the iterator of the probe loop get each other's saved registers (r30
  * and r31); the instructions are otherwise the same. */
 void GadgetModelInfo::fn_80162FB0(float dt) {
@@ -364,23 +348,23 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
             SonicteamUSA::System::Collision::CollisionResultList *hits = &it->probe->hits;
             if (hits != 0 && hits->Size() > 0) {
                 if (!(it->field_0x10 & 1)) {
-                    if (!isCallbackEmpty(field_0x10)) {
+                    if (!field_0x10.IsEmpty()) {
                         args.m_hits = hits;
                         args.field_0x4 = this;
-                        callCallback(field_0x10, args);
+                        field_0x10.Call(args);
                     }
                     it->field_0x10 |= 1;
                 }
-                if (!isCallbackEmpty(m_collisionCallback)) {
+                if (!m_collisionCallback.IsEmpty()) {
                     args.m_hits = hits;
                     args.field_0x4 = this;
-                    callCallback(m_collisionCallback, args);
+                    m_collisionCallback.Call(args);
                 }
             } else if (it->field_0x10 & 1) {
-                if (!isCallbackEmpty(field_0x1C)) {
+                if (!field_0x1C.IsEmpty()) {
                     args.m_hits = 0;
                     args.field_0x4 = this;
-                    callCallback(field_0x1C, args);
+                    field_0x1C.Call(args);
                 }
                 it->field_0x10 &= ~1;
             }

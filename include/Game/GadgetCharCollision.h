@@ -54,6 +54,43 @@ CHECK_SIZEOF(ColliDetectArgs, 0xC);
 typedef boost::function1<void, ColliDetectArgs &> ColliDetectCallback;
 CHECK_SIZEOF(ColliDetectCallback, 0xC);
 
+/* The class of GadgetModelInfo's three collision callback members (placeholder name after its
+ * assignment, 0x800D0B64, USA (GUPE8P): the binary does not name it). The same pattern as
+ * UnkCallbackSlot_800F5980 below: its constructor (0x80163F38) only runs function1's default
+ * constructor, and its destructor (0x80163A28) only destroys the function1 at offset 0, passing -1
+ * as for a member, so the function1 is its one member. Game/GadgetModelInfo.cpp keeps those two
+ * copies right after the GadgetModelInfo destructor and constructors, their first users, and the
+ * two calls below after its update, their only user. */
+class UnkCallbackSlot_800D0B64 {
+  public:
+    UnkCallbackSlot_800D0B64() {}
+    ~UnkCallbackSlot_800D0B64() {}
+
+    /* Assigns callback to the member and returns the slot (0x800D0B64, which calls function1's own
+     * assignment at 0x800D0B94 with the slot as this; behaviour inferred). The gadgets assign a
+     * temporary function1 they build from a boost::bind expression. Out of line in the original:
+     * Game/FleetHolder.cpp keeps the copy, followed by function1's assignment. */
+    UnkCallbackSlot_800D0B64 &operator=(const ColliDetectCallback &callback) {
+        m_callback = callback;
+        return *this;
+    }
+
+    /* True when no callback is set (0x801633CC; name inferred). */
+    bool IsEmpty() const {
+        return m_callback.empty();
+    }
+    /* Calls the callback with args when one is set (0x801633A0; name inferred). The update tests
+     * IsEmpty first, so the test here is repeated there. */
+    void Call(ColliDetectArgs &args) {
+        if (!m_callback.empty()) {
+            m_callback(args);
+        }
+    }
+
+    /* 0x00 */ ColliDetectCallback m_callback;
+};
+CHECK_SIZEOF(UnkCallbackSlot_800D0B64, 0xC);
+
 /* What the handle target passes to its callbacks (class name from RTTI, whose base list names
  * ColliDetectArgs at offset 0). fn_8015BE9C builds one on its stack: the constructor (0x8015C0A4)
  * stores the base's vtable, clears both members and stores the class's own vtable (0x8052AF0C),

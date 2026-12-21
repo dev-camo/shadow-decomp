@@ -275,12 +275,12 @@ class GadgetModelInfo {
      * at 0x8 of the entry) equals name (behaviour inferred from its body). */
     void fn_80160400(const char *name);
 
-    /* The constructor builds three callback objects at 0x4, 0x10 and 0x1C with the same function,
+    /* The constructor builds three callback slots at 0x4, 0x10 and 0x1C with the same function,
      * and the destructor destroys them with the same function. The gadgets bind their collision
      * handlers to the first (name inferred). */
-    /* 0x04 */ ColliDetectCallback m_collisionCallback;
-    /* 0x10 */ ColliDetectCallback field_0x10;
-    /* 0x1C */ ColliDetectCallback field_0x1C;
+    /* 0x04 */ UnkCallbackSlot_800D0B64 m_collisionCallback;
+    /* 0x10 */ UnkCallbackSlot_800D0B64 field_0x10;
+    /* 0x1C */ UnkCallbackSlot_800D0B64 field_0x1C;
     /* fn_80163D8C clears both words; it then stores the resource's crash entry count at 0x2C. */
     /* 0x28 */ u32 field_0x28;
     /* 0x2C */ s32 field_0x2C;
