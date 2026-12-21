@@ -1,8 +1,13 @@
-/* RenderWare Dolphin OSHeap memory allocator (USA (GUPE8P) 0x80050BA0..0x80050EBC; original file
- * name unknown). Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). Japan (GUPJ8P) and Europe (GUPP8P) add an MSL critical-region guard
- * around OSAllocFromHeap/OSFreeToHeap; the two OSReport strings in .rodata are emitted in
- * reverse order relative to the original ("begin critical" before "end critical"). */
+/* RenderWare Dolphin OSHeap memory allocator (USA (GUPE8P) 0x80050BA0..0x80050EBC, Japan
+ * (GUPJ8P) and Europe (GUPP8P) 0x80050BF8..0x80050FA8; original file name unknown). Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first).
+ *
+ * Compiled with -inline auto,level=1,deferred, like Game/fn_80048E90.cpp. In Japan and Europe,
+ * fn_80050C40 (enter critical region) and fn_80050BF8 (leave critical region) are defined after
+ * fn_80050BA0, so deferred compilation emits fn_80050BF8 and its .rodata warning string before
+ * fn_80050C40 and its wait string, expands both into fn_80050DFC/fn_80050E64, and keeps
+ * fn_80050DFC/fn_80050E64 out of line at level 1 while USA expands them into
+ * fn_80050C44/fn_80050D7C. */
 #ifndef VERSION_GUPE8P
 #include <critical_regions.h>
 #endif
@@ -15,66 +20,59 @@
 
 static OSHeapHandle lbl_805EE1F0;
 #ifndef VERSION_GUPE8P
-/* Reentrancy flag checked by BeginCritical/EndCritical (name inferred from OSReport texts). */
+/* Reentrancy flag checked by fn_80050C40/fn_80050BF8 (name inferred from OSReport texts). */
 static bool s_inCriticalRegion;
-
-/* Inferred inline helpers (names inferred). Evidence: the same guard sequence appears in both
- * fn_80050DFC and fn_80050E64, and Japan/Europe keep fn_80050DFC/fn_80050E64 out of line while
- * USA inlines them into fn_80050C44/fn_80050D7C (under -inline auto,level=1,deferred, a function
- * stays out of line only when it calls another inline function). */
-static inline void BeginCritical() {
-    __begin_critical_region(malloc_pool_access);
-    while (s_inCriticalRegion) {
-        OSReport("Critical Region [begin critical] Wait\n");
-    }
-    s_inCriticalRegion = true;
-}
-
-static inline void EndCritical() {
-    if (!s_inCriticalRegion) {
-        OSReport("Critical Region [end critical] Warning ... \n");
-    }
-    s_inCriticalRegion = false;
-    __end_critical_region(malloc_pool_access);
-}
 #endif
+
+/* Initializes the Dolphin OSHeap from the current arena (name inferred; no out-of-line copy).
+ * Matching workaround: keeping the arena/heap setup in an inline helper makes arenaHi a compiler
+ * temporary inside fn_80050BA0 so MWCC coalesces OSGetArenaHi()'s return straight into r30 across
+ * mr r3, r31 (41 words vs 42 words with arenaHi as a direct local of fn_80050BA0). Revisit if a
+ * direct non-helper form matches all 41 instructions or if an original helper name is found. */
+static inline void InitHeap() {
+    void *arenaLo = OSGetArenaLo();
+    void *arenaHi = OSGetArenaHi();
+    arenaLo = OSInitAlloc(arenaLo, arenaHi, 1);
+    OSSetArenaLo(arenaLo);
+    lbl_805EE1F0 = OSCreateHeap(reinterpret_cast<void *>(OSRoundUp32B(arenaLo)),
+                                reinterpret_cast<void *>(OSRoundDown32B(arenaHi)));
+    OSSetCurrentHeap(lbl_805EE1F0);
+    OSSetArenaLo(arenaHi);
+}
 
 extern "C" {
 
 void fn_80050E64(void *mem) {
     if (mem != 0) {
 #ifndef VERSION_GUPE8P
-        BeginCritical();
+        fn_80050C40();
 #endif
-        BOOL enabled = (OSDisableInterrupts() != 0);
+        bool enabled = OSDisableInterrupts();
         OSDisableScheduler();
         OSFreeToHeap(__OSCurrHeap, mem);
         OSEnableScheduler();
         OSRestoreInterrupts(enabled);
 #ifndef VERSION_GUPE8P
-        EndCritical();
+        fn_80050BF8();
 #endif
     }
 }
 
-/* Residual (NonMatching): r30/r31 swap between size/mem and enabled (declaring enabled before
- * mem matches fn_80050DFC itself but swaps r30/r31 when inlined into fn_80050C44/fn_80050D7C). */
 void *fn_80050DFC(RwUInt32 size, RwUInt32 hint) {
     (void)hint;
-    void *mem;
     if (size == 0) {
         return 0;
     }
 #ifndef VERSION_GUPE8P
-    BeginCritical();
+    fn_80050C40();
 #endif
-    BOOL enabled = (OSDisableInterrupts() != 0);
+    bool enabled = OSDisableInterrupts();
     OSDisableScheduler();
-    mem = OSAllocFromHeap(__OSCurrHeap, size);
+    void *mem = OSAllocFromHeap(__OSCurrHeap, size);
     OSEnableScheduler();
     OSRestoreInterrupts(enabled);
 #ifndef VERSION_GUPE8P
-    EndCritical();
+    fn_80050BF8();
 #endif
     return mem;
 }
@@ -108,19 +106,8 @@ void *fn_80050C44(void *mem, RwUInt32 newSize, RwUInt32 hint) {
     return newMem;
 }
 
-/* Residual (NonMatching, 1 instruction): MWCC emits mr r0, r3; mr r3, r31; mr r30, r0 after
- * OSGetArenaHi instead of mr r30, r3; mr r3, r31. */
 int fn_80050BA0(RwMemoryFunctions *memFuncs) {
-    void *arenaLo;
-    void *arenaHi;
-    arenaLo = OSGetArenaLo();
-    arenaHi = OSGetArenaHi();
-    arenaLo = OSInitAlloc(arenaLo, arenaHi, 1);
-    OSSetArenaLo(arenaLo);
-    lbl_805EE1F0 = OSCreateHeap(reinterpret_cast<void *>(OSRoundUp32B(arenaLo)),
-                                reinterpret_cast<void *>(OSRoundDown32B(arenaHi)));
-    OSSetCurrentHeap(lbl_805EE1F0);
-    OSSetArenaLo(arenaHi);
+    InitHeap();
 
     memFuncs->rwmalloc = fn_80050DFC;
     memFuncs->rwcalloc = fn_80050D7C;
@@ -128,4 +115,22 @@ int fn_80050BA0(RwMemoryFunctions *memFuncs) {
     memFuncs->rwfree = fn_80050E64;
     return 1;
 }
+
+#ifndef VERSION_GUPE8P
+void fn_80050C40(void) {
+    __begin_critical_region(malloc_pool_access);
+    while (s_inCriticalRegion) {
+        OSReport("Critical Region [begin critical] Wait\n");
+    }
+    s_inCriticalRegion = true;
+}
+
+void fn_80050BF8(void) {
+    if (!s_inCriticalRegion) {
+        OSReport("Critical Region [end critical] Warning ... \n");
+    }
+    s_inCriticalRegion = false;
+    __end_critical_region(malloc_pool_access);
+}
+#endif
 }
