@@ -25,13 +25,30 @@ CHECK_SIZEOF(UnkManagerNode_80013BC4, 0x8);
  * The word at 0x0 is the first node of its list. The constructor (0x800500E8) clears it and
  * constructs the object at 0x4 (fn_80050130), then calls fn_80050798 on that object with 0x40;
  * the destructor is at 0x80050048. Only the list is mapped. */
+/* An entry of UnkManager_80013BC4::m_seen (placeholder name; the original class is unknown): a
+ * pointer with an inline assignment and comparison. The game's vector of these calls its fill
+ * and copy-backward helpers out of line from insert (USA 0x80050208), which MWCC's level-1
+ * inlining does only when the element's assignment is itself an inline function. */
+struct UnkSeenEntry_80013BC4 {
+    UnkSeenEntry_80013BC4(void *object) : m_object(object) {}
+    UnkSeenEntry_80013BC4 &operator=(const UnkSeenEntry_80013BC4 &other) {
+        m_object = other.m_object;
+        return *this;
+    }
+    bool operator==(const void *object) const {
+        return m_object == object;
+    }
+
+    void *m_object;
+};
+
 class UnkManager_80013BC4 {
   public:
     UnkManager_80013BC4();
     ~UnkManager_80013BC4();
 
     /* 0x0 */ UnkManagerNode_80013BC4 *m_first;
-    /* 0x4 */ std::vector<void *> m_seen;
+    /* 0x4 */ std::vector<UnkSeenEntry_80013BC4> m_seen;
 };
 CHECK_SIZEOF(UnkManager_80013BC4, 0x10);
 
