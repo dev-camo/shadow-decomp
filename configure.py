@@ -2656,10 +2656,7 @@ config.libs = [
             # original places them before it, and vector::at comes before the
             # sp_counted_base_impl dispose functions instead of after them.
             Object(NonMatching, "Game/VibrationManager.cpp", cflags=cflags_game_cpp),
-            # 74 of the 77 functions match. Where UnkUnitData_8034D030::Update clears m_active,
-            # the original calls two small accessors out of line (fn_8034CB9C and fn_8034CBA4,
-            # 20 bytes together) that ours inlines, and assigns r28-r31 differently.
-            Object(NonMatching, "Game/VibrationManagerUnit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/VibrationManagerUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationParams.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationServer.cpp", cflags=cflags_game_cpp),

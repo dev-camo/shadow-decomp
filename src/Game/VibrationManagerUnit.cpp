@@ -89,13 +89,13 @@ void UnkUnitData_8034D030::Update(int state, float dt) {
             (*it)->Update(dt);
             if ((*it)->m_type == 1) {
                 if (hasCharacter) {
-                    float rate =
-                        GetDistanceRate(static_cast<const RequestWithPos &>(**it).m_position,
-                                        character->m_position);
+                    float rate = GetDistanceRate(
+                        static_cast<const RequestWithPos *>((*it).get())->m_position,
+                        character->m_position);
                     left += rate * (*it)->m_left;
                     right += rate * (*it)->m_right;
                 } else {
-                    (*it)->m_active = false;
+                    (*it)->Stop();
                 }
             } else {
                 left += (*it)->m_left;
