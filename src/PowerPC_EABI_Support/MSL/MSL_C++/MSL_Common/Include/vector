@@ -287,6 +287,59 @@ typename __vector_imp<T, Allocator>::iterator __vector_imp<T, Allocator>::erase(
     return position;
 }
 
+/* Inserts n copies of x before position. In place when the capacity allows, after moving the tail
+ * up by n; otherwise into new storage, grown by doubling from the old capacity (1 when there is none)
+ * up to max_size(). The game has one out-of-line copy (USA 0x8006CD9C, in SonicMotion.cpp). */
+template <class T, class Allocator>
+void __vector_imp<T, Allocator>::insert(iterator position, size_type n, const value_type &x) {
+    if (n == 0) {
+        return;
+    }
+    const size_type limit = max_size();
+    if (n > limit || size_ > limit - n) {
+        fprintf(stderr, "vector::insert length error\n");
+        abort();
+    }
+
+    if (size_ + n <= capacity()) {
+        iterator old_end = end();
+        size_type elems_after = old_end - position;
+        const value_type *value = &x;
+        /* When x lies in the part of the tail that moves past old_end, read it n elements
+         * further up. */
+        if (old_end - (elems_after - n) <= value && value < old_end) {
+            value += n;
+        }
+        if (elems_after != 0) {
+            __copy_backward_objects(position, old_end, old_end + n);
+        }
+        __fill_objects(position, n, *value);
+        size_ += n;
+    } else {
+        size_type offset = position - begin();
+        T *old_data = data_;
+        size_type new_size = size_ + n;
+        size_type new_cap = __cap() != 0 ? __cap() : 1;
+        while (new_size > new_cap) {
+            if (new_cap < limit / 2) {
+                new_cap *= 2;
+            } else {
+                new_cap = limit;
+            }
+        }
+        data_ = __alloc().allocate(new_cap, 0);
+        __fill_objects(__data() + offset, n, x);
+        if (old_data != 0) {
+            T *split = old_data + offset;
+            __copy_objects(old_data, split, data_);
+            __copy_objects(split, old_data + size_, data_ + (offset + n));
+            __alloc().deallocate(old_data, __cap());
+        }
+        size_ = new_size;
+        __cap() = new_cap;
+    }
+}
+
 template <class T, class Allocator> class __vector_obj;
 
 /* The storage of a vector of objects (placeholder name), with the layout of
