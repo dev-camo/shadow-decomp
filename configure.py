@@ -3066,15 +3066,7 @@ config.libs = [
             Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),
-            # 27 of the 28 functions have identical instructions and relocations in all three
-            # regions. BKTankController::Controller::OnCommand is 0x310 bytes here and 0x308 in the
-            # original: in the AccelerateCommand case the original loads the path control pointer
-            # once for the three stores of the speed and acceleration statements, this source loads
-            # it before each of them (two more loads), and the saved registers of this and the
-            # command are exchanged. In all three regions the original object's .sdata2 is
-            # read-only (A) and the source object's writable (WA), with identical 0x18 bytes.
-            # Normal links use the original object.
-            Object(NonMatching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
             # NonMatching: 20 of the 21 functions match. In a diagnostic link, in all three
             # regions, PsychoObjectControl::Update differs in 52 words (register numbering: 49
             # words plus the register fields of 3 relocated addi). That link discards 96 weak and

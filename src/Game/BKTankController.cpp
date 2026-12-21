@@ -299,14 +299,15 @@ void Controller::OnCommand(CharCommand &command) {
                 m_pathControl->m_targetSpeed = accelerate->m_acceleration.x;
                 float time = accelerate->m_acceleration.z;
 
-                /* When time is <= 0, the speed becomes the target speed at once. Otherwise the
-                 * acceleration becomes (target speed - speed) / time. */
+                /* Matching workaround: the original reloads the path after setting the target
+                 * speed, then uses it for both branches. Reading m_pathControl throughout adds
+                 * two loads. Revisit if the original speed adjustment method is identified. */
+                UnkPathControl_80322450 &path = *m_pathControl;
                 if (time <= 0.0f) {
-                    m_pathControl->m_speed = m_pathControl->m_targetSpeed;
-                    m_pathControl->m_acceleration = 0.0f;
+                    path.m_speed = path.m_targetSpeed;
+                    path.m_acceleration = 0.0f;
                 } else {
-                    m_pathControl->m_acceleration =
-                        (m_pathControl->m_targetSpeed - m_pathControl->m_speed) / time;
+                    path.m_acceleration = (path.m_targetSpeed - path.m_speed) / time;
                 }
             }
             m_flags.Reset(0);
