@@ -128,12 +128,12 @@ int fn_80051144(void) {
     return 1;
 }
 
-/* Residual (NonMatching, 6 of 35 words): the argument setup order before fn_8047B40C differs.
- * The original builds the cache address through r3 (lis r3; addi r4, r3) and sets r6/r7
- * ("dvd:", "dvd") before li r3, 4 and li r5, 0x800; ours loads r3 = 4 second and builds the
- * cache address in r4. */
 int fn_8005114C(void) {
-    RtFileSystem *fs = fn_8047B40C(4, lbl_80573CE0, 0x800, "dvd:", "dvd");
+    RtFileSystem *fs;
+    const RwChar *deviceName = "dvd:";
+    const RwChar *fileSystemName = "dvd";
+
+    fs = fn_8047B40C(4, lbl_80573CE0, 0x800, deviceName, fileSystemName);
     if (fs != 0) {
         fn_8032CCFC();
         fs->errorCallBack = fn_8032BD7C;
@@ -154,11 +154,12 @@ void fn_800511D8(char *path) {
     }
 }
 
-/* Residual (NonMatching, 18 of 68 words): MWCC allocates r29..r31 (0x20 frame) for path/len/dst
- * instead of coalescing len and dst into r30 with path in r31 (0x10 frame). */
 char *fn_80051218(const char *path) {
-    size_t len = rwstrlen(path) + 1;
-    char *dst = (char *)fn_80480530()->rwmalloc(len, 0);
+    char *dst;
+    size_t len;
+
+    len = rwstrlen(path) + 1;
+    dst = (char *)fn_80480530()->rwmalloc(len, 0);
     if (dst != 0) {
         char *p;
         if (path[0] == '.') {

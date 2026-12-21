@@ -3085,7 +3085,7 @@ config.libs = [
                 extra_cflags=["-inline auto,level=1,deferred"],
             ),
             Object(
-                NonMatching,
+                Matching,
                 "Game/gcn.c",
                 cflags=[
                     *cflags_game,
