@@ -600,7 +600,7 @@ float PathCtrl::fn_80016FB8() {
 } // namespace System
 } // namespace SonicteamUSA
 
-int SonicteamUSA::System::PathData::fn_80017094(int index, bool reversed) {
+int SonicteamUSA::System::PathData::fn_80017094(int index, u8 reversed) {
     if (reversed) {
         return field_0x24->count - 2 - index;
     }
@@ -829,14 +829,14 @@ bool PathCtrl::fn_800174C4() {
     return false;
 }
 
-int PathData::fn_800176B4(int index, bool reversed) {
+int PathData::fn_800176B4(int index, u8 reversed) {
     if (reversed) {
         return field_0x24->count - 1 - index;
     }
     return index;
 }
 
-int PathData::fn_800176D8(int index, bool reversed) {
+int PathData::fn_800176D8(int index, u8 reversed) {
     if (reversed) {
         return field_0x24->count - 1 - index;
     }

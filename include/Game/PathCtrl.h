@@ -192,14 +192,14 @@ struct PathData {
     UnkPathPoint_8001974C *fn_8001974C(int index);
     /* The segment index counted from the start of the travel direction: index, or the index from
      * the last segment when reversed (behaviour from its body; the name is a placeholder). */
-    int fn_80017094(int index, bool reversed);
+    int fn_80017094(int index, u8 reversed);
     /* Fills field_0x28 with each point's distance from the path start, summing the segment
      * lengths (behaviour from its body; placeholder name). */
     void fn_80019684();
     /* Point index in travel order and back: count - 1 - index when reversed. The two bodies are
      * identical; which one converts which way is inferred from their use in fn_800174C4. */
-    int fn_800176B4(int index, bool reversed);
-    int fn_800176D8(int index, bool reversed);
+    int fn_800176B4(int index, u8 reversed);
+    int fn_800176D8(int index, u8 reversed);
 };
 CHECK_SIZEOF(PathData, 0x54);
 
@@ -383,8 +383,8 @@ bool fn_8001C91C(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtr
                  u8 flag);
 /* Sets up a path with fn_8001DB08 from each record of the null-terminated list resources that
  * filter accepts (all of them when filter is null; it gets the record's field_0xC and arg8), then
- * prepares every link record whose field_0x38 is clear with fn_8001A058 and fn_80019E2C (behaviour
- * from its body). */
+ * calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on every link
+ * record (behaviour from its body). */
 void fn_8001D9C0(UnkCollision_8001B494 *collision,
                  const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
                  const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
@@ -403,8 +403,8 @@ void fn_8001DB08(UnkCollision_8001B494 *collision,
                  const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
                  SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror);
 /* Creates a path with fn_8001D514 for each point record of the null-terminated list pointsList,
- * then prepares every link record whose field_0x38 is clear with fn_8001A058 and fn_80019E2C
- * (behaviour from its body). */
+ * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on every
+ * link record (behaviour from its body). */
 void fn_8001E20C(UnkCollision_8001B494 *collision,
                  SonicteamUSA::System::UnkPathPoints_80016AAC **pointsList);
 /* Deletes every link record of collision and empties it (behaviour from its body). */

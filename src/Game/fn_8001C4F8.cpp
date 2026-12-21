@@ -334,8 +334,8 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
         UnkPathLink_80017E2C *link = *it;
         if (link->field_0x38 == 0) {
             link->fn_8001A058();
-            link->fn_80019E2C();
         }
+        link->fn_80019E2C();
     }
 }
 
