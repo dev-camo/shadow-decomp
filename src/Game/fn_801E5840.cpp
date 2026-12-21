@@ -76,6 +76,7 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E29CC.h"
 #include "Game/UnkObject_801E59B8.h"
+#include "Game/UnkObject_801E68A4.h"
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802BE4C0.h"
@@ -155,11 +156,6 @@ class UnkObject_8001C5C8 {
 };
 CHECK_SIZEOF(UnkObject_8001C5C8, 0xC);
 
-/* An empty class: the static object is one byte without a constructor (placeholder name after
- * its accessor). */
-class UnkObject_801E68A4 {};
-CHECK_SIZEOF(UnkObject_801E68A4, 0x1);
-
 extern "C" void fn_801E59C4(void) {
     fn_80074194();
     fn_8006F754();
@@ -175,7 +171,7 @@ extern "C" void fn_801E59C4(void) {
     RangeTrianglePool::Instance();
     fn_80109D64();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
-    Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
+    UnkObject_801E68A4::Instance();
     Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
     UnkManagerSingleton_80170D8C::Instance();
     fn_8016A4C8();
@@ -215,7 +211,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkCharCommandManager_8009978C,
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
     CharInfoTableSingleton::Instance();
-    Singleton<UnkObject_801E68A4, CreateStatic<UnkObject_801E68A4> >::Instance();
+    UnkObject_801E68A4::Instance();
     Singleton<UnkObject_801DDE9C, CreateStatic<UnkObject_801DDE9C> >::Instance();
     UnkRegistry_801DE414Singleton::Instance();
     Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();

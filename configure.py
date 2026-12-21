@@ -2712,13 +2712,7 @@ config.libs = [
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/folderPause.cpp", cflags=cflags_game_cpp),
-            # All 20 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), and the
-            # retained contents of .rodata, .data, .bss, .sbss and .sdata2 match the original's.
-            # Stays NonMatching because splits.txt sets align:4 on .sbss to keep the unattributed
-            # 4-byte weak Singleton<UnkObject_801E68A4>::s_instance gap (USA 0x805EE624) ahead of
-            # folderStoryRoute's .sbss, whereas the compiled .sbss is aligned to 8 (matching the
-            # 8-byte target span).
-            Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/folderStoryRoute.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/folderTargetWindow.cpp", cflags=cflags_guarded),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an

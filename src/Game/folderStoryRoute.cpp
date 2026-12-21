@@ -329,7 +329,7 @@ void folderStoryRoute::fn_800BAF94() {
             if (target != 0) {
                 char name[0x18];
 
-                sprintf(name, "%04d", target->field_0x0);
+                sprintf(name, "%04d", static_cast<int>(target->field_0x0));
 
                 RCPtr<CNode> place = m_icons.fn_8003CBEC()->fn_803666B4(name);
 
