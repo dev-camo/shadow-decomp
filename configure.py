@@ -287,7 +287,9 @@ cflags_game_cpp = [
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
-# units, the boss control units and the gadget model info use defined alternatives in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
+# units, the boss control units and the gadget model info use defined alternatives in portable
+# builds. The portable matrix helpers index each row separately. Revisit if a common form
+# reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -585,32 +587,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
                 # The units below that use -Cpp_exceptions on are those whose original object
                 # carries extab/extabindex entries (C++ exception tables); the default is off.
-                # 3x4 matrix helpers. Two of 28 functions still differ (raw differing instruction
-                # words, by position, or the larger length minus the exact LCS where the sizes
-                # differ). The inverses (fn_8040BCD4, 140 words; fn_8040BEF8, 145 words) differ in
-                # scheduling, registers and saved registers: fn_8040BEF8 has the target's arithmetic
-                # opcodes and saves 1 more FPR (152 instructions instead of 148) and rounds
-                # different terms before the fused additions of the translation (USA 0x8040BFEC,
-                # 0x8040C01C), so element [0][3] can differ in the last bit; fn_8040BCD4 reuses the
-                # determinant's products m10 * m22 and m12 * m20 for element [1][0], which the
-                # target computes again (2 fsubs and 1 fneg where the target has 1 fmsubs and 1
-                # fnmsubs), and saves 2 more FPRs (146 instructions instead of 137).
-                # Matching workaround: -inline auto added to the game flags for this unit (the
-                # library code at 0x80410630 below also uses automatic inlining). The original has
-                # an out-of-line copy of the matrix's copy constructor directly after fn_8040BAC4
-                # (0x8040BCB4, with fn_8040C148's loop expanded in it; fn_8040BAC4 and fn_8040BEF8
-                # call it) and calls an out-of-line assignment (0x80325384) in fn_8040B6F8. Without
-                # the flag all three sites compile to fn_8040C148 calls; with it fn_8040C148 is
-                # expandable, the two members that call it stay calls, and the build calls them at
-                # those sites. The unit also emits a weak copy of the assignment (with the loop
-                # expanded) that the original does not have in this range. Revisit if the flags of
-                # this part of the library are recovered.
-                Object(
-                    NonMatching,
-                    "Game/fn_8040B034.cpp",
-                    cflags=cflags_game_cpp,
-                    extra_cflags=["-Cpp_exceptions on", "-inline auto"],
-                ),
                 # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
                 # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
                 # library's own build settings rather than per-unit workarounds. Game/fn_80410630.c,
@@ -3777,6 +3753,15 @@ config.libs = [
                 "Game/fn_8040ABC8.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
+            ),
+            # Matching workaround: -inline auto expands fn_8040C148 inside the matrix copy
+            # constructor and assignment. Without it, fn_8040BAC4, fn_8040BEF8 and fn_8040B6F8
+            # call fn_8040C148 directly. Revisit if the library's inline settings are found.
+            Object(
+                Matching,
+                "Game/fn_8040B034.cpp",
+                cflags=cflags_guarded,
+                extra_cflags=["-Cpp_exceptions on", "-inline auto"],
             ),
             # Two-component vector helpers. Their length helper fn_8040CCEC, like fn_8040CF50
             # (Game/fn_8040CD74.cpp) and Game/fn_8041116C.cpp, calls std::sqrt(float) from MSL

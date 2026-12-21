@@ -8187,6 +8187,14 @@ Game/fn_8040ABC8.cpp:
 	.data       start:0x8056AF20 end:0x8056AF58
 	.sdata      start:0x805EEDC0 end:0x805EEDD0
 
+Game/fn_8040B034.cpp:
+	extab       start:0x8000577C end:0x800057EC
+	extabindex  start:0x80007670 end:0x80007718
+	.text       start:0x8040C084 end:0x8040D254
+	.ctors      start:0x804AB0A8 end:0x804AB0AC
+	.bss        start:0x805E17E0 end:0x805E1840
+	.sdata2     start:0x805FBDB8 end:0x805FBDC8
+
 Game/fn_8040C204.cpp:
 	extab       start:0x800057EC end:0x800057F4
 	extabindex  start:0x80007718 end:0x80007724
