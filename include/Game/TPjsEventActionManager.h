@@ -117,7 +117,7 @@ struct UnkSceneTrack_80171B38 {
     /* 0x50 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x50;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> field_0x58;
 
-    /* The camera motion's end time, or -1 without a motion. */
+    /* The camera motion's end time, or 0 without a motion. */
     float fn_80171B38();
     /* Whether no camera motion has loaded yet. */
     bool fn_80171DDC();
