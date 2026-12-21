@@ -2,8 +2,9 @@
  * file name is unknown). Addresses in comments are USA (GUPE8P) ones.
  *
  * NonMatching in all three regions: 10 of the original object's 15 functions are identical.
- * fn_800221A8 has the original's size, and its first 150 instructions (the box tests and edge
- * setup) differ only in register numbers; it keeps one more callee-saved register, and later code
+ * fn_800221A8 has the original's size and saves the same registers, but its frame is 0x170 bytes
+ * against the original's 0x180. Apart from the stack offsets that follow from that, its first 150
+ * instructions (the box tests and edge setup) differ only in register numbers, and later code
  * differs in register allocation and instruction order. The others differ in register allocation
  * and size, this build against the original: fn_80023B28 0xA00/0xA28, fn_80024AC8 0xEC0/0xEF8
  * and fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its comment). Most of
@@ -762,8 +763,8 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
             motion->z *= root1;
             return true;
         case 3:
-            /* Both roots lie on the motion: stop at the nearer one. The original compares the roots
-         * again for each component instead of keeping the nearer one in a local. */
+            /* Both roots lie on the motion: stop at the nearer one. The original compares the
+             * roots again for each component instead of keeping the nearer one in a local. */
             motion->x *= root0 < root1 ? root0 : root1;
             motion->y *= root0 < root1 ? root0 : root1;
             motion->z *= root0 < root1 ? root0 : root1;
