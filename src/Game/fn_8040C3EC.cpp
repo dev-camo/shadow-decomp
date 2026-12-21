@@ -1,4 +1,4 @@
-/* Four-component quaternion helpers and static globals lbl_805E0780 / lbl_805E0790 (behaviour
+/* Four-component quaternion helpers and globals lbl_805E0780 / lbl_805E0790 (behaviour
  * inferred; the original function and file names are unknown). Definitions are in reverse address
  * order because MWCC emits them last-defined first under deferred inlining. */
 #include <cmath>
