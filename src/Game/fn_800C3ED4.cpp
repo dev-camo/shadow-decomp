@@ -1054,16 +1054,16 @@ fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
 }
 
 boost::shared_ptr<CharaColliBase> fn_800C7DEC(UnkWorld_80021B08 *world,
-                                              const boost::weak_ptr<CharInfo> &owner, int arg2,
-                                              int arg3, u16 arg4, const Fn8040Vector3 *arg5,
-                                              float radius) {
-    UnkSphere_80035CEC sphere(*arg5, radius);
+                                              const boost::weak_ptr<CharInfo> &owner, float radius,
+                                              int arg3, int arg4, u16 arg5,
+                                              const Fn8040Vector3 *arg6) {
+    UnkSphere_80035CEC sphere(*arg6, radius);
     UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
-    descs[0].field_0x8 = arg2;
-    descs[0].field_0xC = arg4;
-    return fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), descs, arg3,
-                       arg4);
+    descs[0].field_0x8 = arg3;
+    descs[0].field_0xC = arg5;
+    return fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), descs, arg4,
+                       arg5);
 }
 
 boost::shared_ptr<CharaColliBase>

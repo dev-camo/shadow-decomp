@@ -104,8 +104,8 @@ EnergyCore::EnergyCore() {
     m_charInfo = fn_8015CB88(0x1C, 4, "EnergyCore");
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0, 10, 0,
-                    &lbl_805E07A0, 10.0f);
+        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 10.0f, 0, 10,
+                    0, &lbl_805E07A0);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0.fn_800F5980(

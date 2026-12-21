@@ -30,8 +30,8 @@ ElecKyuu::ElecKyuu(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0x20202, 10,
-                    0, &lbl_805E07A0, 302.5f);
+        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 302.5f,
+                    0x20202, 10, 0, &lbl_805E07A0);
     m_handle = fn_8015B8C4(probe);
     CopyFromOwner(m_owner);
 }

@@ -88,8 +88,8 @@ void SetBKTank::Initialize() {
     }
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0x100000, 5,
-                    0, &lbl_805E07A0, 56.0f);
+        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 56.0f,
+                    0x100000, 5, 0, &lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);

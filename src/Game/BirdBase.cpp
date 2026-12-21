@@ -226,8 +226,8 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0, 1, 0, &lbl_805E07A0,
-                        m_params->field_0x04);
+    probe = fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), m_params->field_0x04, 0, 1, 0,
+                        &lbl_805E07A0);
     field_0x108.fn_801B4DAC(probe);
     field_0x108.fn_801B4D18(boost::bind(&BirdBase::fn_802CA990, this, _1));
 }
@@ -350,12 +350,12 @@ void BirdBase::fn_802CB190(float dt) {
     field_0xEC = m_params->field_0x0C;
 }
 
-void BirdBase::fn_802CAD5C() {}
-
 void BirdBase::fn_802CAD60() {
     field_0x10C = fn_801C08F0(GetSelf(), boost::bind(&BirdBase::fn_802CAB54, this, _1),
                               boost::bind(&BirdBase::fn_802CAAF8, this, _1));
 }
+
+void BirdBase::fn_802CAD5C() {}
 
 void BirdBase::fn_802CAC14(float damage, const Fn8040Vector3 *position,
                            const Fn8040Vector3 *direction) {
@@ -431,10 +431,11 @@ void BirdBase::fn_802CA9F8(float damage, const Fn8040Vector3 *position,
     float speed = fn_8040CF50(field_0x18);
     float ratio = 0.0f;
     ratio = speed / m_params->field_0x48;
-    float speedFactor = fn_800704AC(ratio, m_params->field_0x4C);
+    ratio = fn_800704AC(ratio, m_params->field_0x4C);
+    float scaled = ratio;
 
     float facing = -Dot(intoSurface, *normal);
-    float scaled = speedFactor * damage;
+    scaled *= damage;
     if (facing <= 0.0f) {
         scaled = 0.0f;
     } else {
@@ -472,7 +473,7 @@ void BirdBase::fn_802CA594(float dt) {
     AddVector(&field_0xD4, forward * field_0xEC);
 
     if (field_0x104.IsAttached()) {
-        float speed = 1.0f;
+        float speed = -1.0f;
         if (fn_801B6684()) {
             speed = fn_8040CF50(field_0xC8);
         }

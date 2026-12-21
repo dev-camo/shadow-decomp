@@ -189,10 +189,13 @@ fn_800C78D4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
             u16 arg5, const Fn8040Vector3 *position, const UnkRotation3 &rotation, int arg7,
             float halfLength, float radius);
 /* Creates a probe sphere of the given radius around the character info that owner refers to, and
- * returns it (behaviour inferred; arg2, arg3, arg4 and arg5 are passed on and not understood). */
+ * returns it (behaviour inferred; arg3, arg4, arg5 and arg6 are passed on and not understood).
+ * radius sits after owner (as in fn_800C7C34 and fn_800C7EA8): in BirdBase::fn_801B62C4 (USA
+ * (GUPE8P) 0x802CB8DC), the argument setup loads m_params->field_0x04 from r5 before forming
+ * &owner in r5. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, int arg2, int arg3,
-            u16 arg4, const Fn8040Vector3 *arg5, float radius);
+fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, float radius,
+            int arg3, int arg4, u16 arg5, const Fn8040Vector3 *arg6);
 /* Creates an oriented box probe at position with the given half extents and rotation, and returns
  * it (behaviour inferred from the arguments only: RainEffect passes its position, half extents
  * and rotation; arg4 to arg6 and the five trailing arguments are not understood). The half
