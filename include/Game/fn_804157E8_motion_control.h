@@ -604,6 +604,11 @@ void fn_8042062C(Fn8040Matrix34 *result, const Fn8040Matrix34 *a, const Fn8040Ma
 
 #ifdef __cplusplus
 }
+
+/* Returns whether player 0 of control is currently playing motionId (name inferred). */
+inline bool IsMotionPlaying(_stMtnPlayWork *control, unsigned short motionId) {
+    return fn_80415CDC(control, 0) == motionId;
+}
 #endif
 
 /* The player of an id, or null when the id names no player. */
