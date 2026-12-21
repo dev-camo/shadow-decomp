@@ -48,7 +48,7 @@ ArtWork::Ornament::Ornament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const 
     }
     fn_800E5BB8(m_owner);
     fn_800E5B18();
-    m_name = fn_801626D8(m_model.get());
+    SetName(fn_801626D8(m_model.get()));
 }
 
 ArtWork::Ornament::~Ornament() {

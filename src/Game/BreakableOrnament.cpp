@@ -83,7 +83,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owne
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
-    m_name = fn_801626D8(m_model.get());
+    SetName(fn_801626D8(m_model.get()));
     m_health = m_crashInfo->fn_802085FC();
     m_model->fn_8015FC20(-1.0f);
 }

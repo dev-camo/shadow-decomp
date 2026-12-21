@@ -1579,13 +1579,8 @@ config.libs = [
             # 211 of 237 functions match; part cleanup keeps one extra element-address addi, and
             # the rest differ in registers or as marked at their definitions.
             Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
-            # Only the constructor differs (239 words against 240): the model pointer is loaded
-            # inline where the original calls the 8-byte accessor fn_800E590C. That accessor is not
-            # emitted, so the source object cannot be linked; normal builds link the original.
-            Object(NonMatching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
-            # The constructor retains inlining differences (calls fn_800E590C inline instead of
-            # out of line).
-            Object(NonMatching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakObj.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Cage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CaptureCage.cpp", cflags=cflags_game_cpp),
