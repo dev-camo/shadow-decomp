@@ -37,6 +37,14 @@ class PickupCharInfo : public CharInfo {
       public:
         SetGrabPositionCallback();
         ~SetGrabPositionCallback();
+        /* Assigns handler to the member and returns the wrapper (0x800F03D4, USA (GUPE8P), which
+         * calls function1's own assignment at 0x800F0404 with the wrapper as this; behaviour
+         * inferred). Out of line in the original: Game/Bomb.cpp keeps the copy, followed by
+         * function1's assignment. */
+        SetGrabPositionCallback &operator=(const SetGrabPositionHandler &handler) {
+            m_function = handler;
+            return *this;
+        }
         bool fn_801E423C() const;
         void fn_801E4210(SetGrabPositionArgs &args);
 
