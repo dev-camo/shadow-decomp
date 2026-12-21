@@ -46,6 +46,20 @@ struct UnkGunBeetleWeapon_80194C84 {
      * until firing is enabled, a 0.5 s delay (1), then one shot per interval (2). Types without a
      * weapon object fire a spark instead (names inferred). */
     void Update(float dt);
+    /* Passes alpha to m_weapon's fn_801AA8E4 when m_weapon is non-null (name inferred).
+     * Matching workaround: this inline member has no out-of-line copy of its own; it stands for
+     * the original wrapper that evaluates its argument before the m_weapon null check and keeps
+     * inline GunBeetleBase::fn_80194484() out of line at level=1 so its weak copy is emitted
+     * ahead of the weak EnemyDispFunc::fn_8019448C copy after GunBeetleBase::fn_8019B3A8.
+     * Without it, inline fn_80194484() expands into fn_8019B3A8 (191 vs 192 words, 3 differing
+     * words, out-of-line copy absent), while a non-inline fn_80194484() emits after fn_8019448C
+     * with strong binding (67 of 69 functions in order). Revisit when the original weapon
+     * wrapper method is identified. */
+    void SetAlpha(float alpha) {
+        if (m_weapon != 0) {
+            m_weapon->fn_801AA8E4(alpha);
+        }
+    }
     ~UnkGunBeetleWeapon_80194C84() {
         if (m_weapon != 0) {
             delete m_weapon;
@@ -97,8 +111,12 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual void fn_8019B3A0();
     virtual void fn_8019B3A8(float dt);
 
-    /* Returns field_0xEC, the value the update passes to the weapon (name a placeholder). */
-    float fn_80194484() const;
+    /* Returns field_0xEC, the alpha value the update passes to the weapon (name a placeholder).
+     * Defined in the class so the call through UnkGunBeetleWeapon_80194C84::SetAlpha emits its
+     * out-of-line copy (USA 0x80194484) after fn_8019B3A8 and ahead of EnemyDispFunc::fn_8019448C. */
+    float fn_80194484() const {
+        return field_0xEC;
+    }
 
     /* 0x310 */ UnkGunBeetleSetData_801949C0 m_setData;
     /* 0x358 */ UnkGunBeetleWeapon_80194C84 *m_weapon;
