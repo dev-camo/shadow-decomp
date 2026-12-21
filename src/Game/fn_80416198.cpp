@@ -705,11 +705,6 @@ void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId
     if (control == 0 || motionId == 0) {
         return;
     }
-    /* Original repeats the `control == 0` guard after `motionId == 0` (USA 0x804174F0 and
-     * 0x80417504, both `cmplwi r3, 0; beqlr`). */
-    if (control == 0) {
-        return;
-    }
     player = FindPlayer(control, id);
     if (player == 0) {
         return;
