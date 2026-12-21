@@ -5,24 +5,16 @@
  * TargetSearchList filters bind; std::remove_if removes the entries for which they return true.
  * Their names are inferred from what they do.
  *
- * NonMatching (USA 0x801E769C-0x801EB194): 180 of the original's 197 functions have an identical
- * body in the build (relocation targets aside) in USA, Japan and PAL. The rest:
- * - vector::assign (TargetSearchList's copy constructor): the original's chain takes iterators of
- *   two words and converts each element on reading (0x801E87C0-0x801E8824, 0x801E9EE8-0x801EA140,
- *   ten functions); the <vector> assign here takes plain pointers.
+ * NonMatching (USA 0x801E769C-0x801EB194): 195 of the original's 197 functions have an identical
+ * body in the build (relocation targets aside) in USA, Japan and PAL. The other two:
  * - The predicate at 0x801E9014 (IsNotFacing): the original keeps the dot product and field_0x24
  *   in registers across the shared pointer's destructor and compares afterwards.
- * - Six of the eight std::remove_if copies: three (0x801E9270, 0x801E9554 and 0x801E96B0) keep
- *   find_if's result in another register; two (0x801E9A18 and 0x801E9C40, 0x88 bytes against the
- *   build's 0x74) destroy their copy of the bind object under a flag that is set only when find_if
- *   found an entry; the copy for CreateSearchList's function pointer (0x801E9E68, 0x80 bytes
- *   against the build's 0x7C) expands find_if in place, leaving only the tail (the
- *   original moves remove_copy_if's result through r31 and branches its nothing-found path there).
- * The build has 45 more functions than the original (242 against 197), among them weak
+ * - The pointer converter at 0x801EA0D8 (20 bytes against the build's 8; see <vector>).
+ * The build has 56 more functions than the original (253 against 197), among them weak
  * boost::shared_ptr/weak_ptr helpers, boost::bad_weak_ptr and std::exception members and the
- * void-pointer vector's accessors, with their data: raw .text 0x43CC against 0x3AF8, .rodata 0xCD
+ * void-pointer vector's accessors, with their data: raw .text 0x4880 against 0x3AF8, .rodata 0xED
  * against 0x80, .data 0x78 against 0x38, .sdata 0x38 against 0x20. .sbss holds the nine
- * placeholders and nine compiler temporaries (0x45 bytes) against the original's _1 and twelve
+ * placeholders and twelve compiler temporaries (0x55 bytes) against the original's _1 and twelve
  * temporaries (0x38). .sdata2 has the original's 16 bytes but is writable, where the original's
  * section is read-only. */
 #include "Game/TargetManageTask.h"

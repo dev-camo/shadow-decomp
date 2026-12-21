@@ -27,6 +27,10 @@
  * discards. */
 namespace std {
 
+/* Selects between overloads by a compile-time flag, in the way of <list>'s __list_int2type
+ * (placeholder name). The game passes these as empty one-byte temporaries read from .sbss. */
+template <bool B> struct __vector_int2type {};
+
 /* The vector implementation: capacity (paired with the allocator), size, then the elements. */
 template <class T, class Allocator> class __vector_imp {
   public:
@@ -78,7 +82,8 @@ template <class T, class Allocator> class __vector_imp {
     }
 
     void reserve(size_type n);
-    void assign(const value_type *first, const value_type *last);
+    template <class ForwardIterator>
+    void assign(ForwardIterator first, ForwardIterator last, forward_iterator_tag);
     void insert(iterator position, size_type n, const value_type &x);
     void push_back(const value_type &x) {
         insert(this->end(), 1, x);
@@ -125,6 +130,59 @@ template <class T, class Allocator> class __vector_imp {
     T *data_;
 };
 
+/* Converts a From pointer to a To pointer through const void * (placeholder name): the vector of
+ * pointers uses it to read T pointers as void pointers. Not inline: the game has an out-of-line
+ * copy (USA 0x801EA0D8 for TargetSearchList). That copy is 20 bytes: besides loading the argument
+ * into r3, it allocates a stack frame and stores r3 to a slot it never reads. This form compiles
+ * to the load and the return (8 bytes). */
+template <class To, class From> struct __reinterpret_convert {
+    typedef To result_type;
+
+    To operator()(const From &x) const;
+};
+
+template <class To, class From>
+To __reinterpret_convert<To, From>::operator()(const From &x) const {
+    return const_cast<To>(static_cast<const void *>(x));
+}
+
+/* An iterator over Iterator that passes each element through Convert when it is read
+ * (placeholder name): two words, the base iterator then the empty converter. The converter is
+ * never initialised or read as data; the game copies the iterator's second word as it is (USA
+ * 0x801E8824), uninitialised stack contents included. Only the base iterator holds a value. */
+template <class Convert, class Iterator> class __convert_iterator {
+  public:
+    typedef ptrdiff_t difference_type;
+    typedef typename Convert::result_type value_type;
+    typedef value_type *pointer;
+    typedef value_type reference;
+    typedef typename iterator_traits<Iterator>::iterator_category iterator_category;
+
+    explicit __convert_iterator(const Iterator &it) : it_(it) {}
+
+    const Iterator &base() const {
+        return it_;
+    }
+    value_type operator*() const {
+        return convert_(*base());
+    }
+    __convert_iterator &operator++() {
+        ++it_;
+        return *this;
+    }
+    difference_type operator-(const __convert_iterator &y) const {
+        return it_ - y.it_;
+    }
+
+    friend bool operator!=(const __convert_iterator &x, const __convert_iterator &y) {
+        return x.base() != y.base();
+    }
+
+  private:
+    Iterator it_;
+    Convert convert_;
+};
+
 /* A vector of T pointers stored as void pointers. */
 template <class T> class __vector_ptr : private __vector_imp<void *, allocator<void *> > {
     typedef __vector_imp<void *, allocator<void *> > base;
@@ -158,8 +216,16 @@ template <class T> class __vector_ptr : private __vector_imp<void *, allocator<v
     void reserve(size_type n) {
         base::reserve(n);
     }
-    void assign(T *const *first, T *const *last) {
-        base::assign((void *const *)first, (void *const *)last);
+    /* Replaces the contents with [first, last), reading each element through Convert (the game's
+     * copy for TargetSearchList is USA 0x801E8824). The int2type and converter arguments are
+     * empty: the game passes both from vector<T *>::assign as temporaries, which this pair of
+     * parameters reproduces; their roles beyond selecting this overload and the converter type
+     * are not recoverable from the bytes. */
+    template <class InputIterator, class Convert>
+    void assign(InputIterator first, InputIterator last, __vector_int2type<false>, Convert) {
+        typedef __convert_iterator<Convert, InputIterator> iterator;
+        base::assign(iterator(first), iterator(last),
+                     typename iterator_traits<iterator>::iterator_category());
     }
     void push_back(T *const &x) {
         base::push_back((void *const &)x);
@@ -249,13 +315,25 @@ typename __vector_imp<T, Allocator>::value_type &__vector_imp<T, Allocator>::at(
     return data_[n];
 }
 
+/* Copies [first, last) to result (placeholder name). The game has an out-of-line copy for the
+ * converting iterator (USA 0x801EA030) that tests first != last through its operator!=, where
+ * std::copy here compares with <. */
+template <class InputIterator, class OutputIterator>
+OutputIterator __vector_copy(InputIterator first, InputIterator last, OutputIterator result) {
+    for (; first != last; ++result, ++first) {
+        *result = *first;
+    }
+    return result;
+}
+
 /* Replaces the contents with [first, last). Storage too small for them is freed and replaced by
- * storage of exactly last - first elements. The game's copies take iterators of two words and
- * read the elements through a conversion (USA 0x801E9EE8 for TargetSearchList); this form takes
- * plain pointers. */
+ * storage of exactly last - first elements. The game's copy for TargetSearchList (USA 0x801E9EE8)
+ * takes converting iterators over the source pointers. */
 template <class T, class Allocator>
-void __vector_imp<T, Allocator>::assign(const value_type *first, const value_type *last) {
-    size_type n = last - first;
+template <class ForwardIterator>
+void __vector_imp<T, Allocator>::assign(ForwardIterator first, ForwardIterator last,
+                                        forward_iterator_tag) {
+    size_type n = distance(first, last);
     if (n > capacity()) {
         if (n > max_size()) {
             fprintf(stderr, "vector::assign length error\n");
@@ -264,16 +342,13 @@ void __vector_imp<T, Allocator>::assign(const value_type *first, const value_typ
         size_ = 0;
         if (data_ != 0) {
             __alloc().deallocate(__data(), __cap());
+            data_ = 0;
+            __cap() = 0;
         }
-        data_ = 0;
-        __cap() = 0;
         data_ = __alloc().allocate(n, 0);
         __cap() = n;
     }
-    T *destination = data_;
-    for (; first != last; ++first, ++destination) {
-        *destination = *first;
-    }
+    __vector_copy(first, last, data_);
     size_ = n;
 }
 
@@ -812,8 +887,11 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     void reserve(size_type n) {
         base::reserve(n);
     }
-    void assign(T *const *first, T *const *last) {
-        base::assign(first, last);
+    /* The game's copy for TargetSearchList is USA 0x801E87C0. Integer arguments are not
+     * dispatched to the fill form: no such call is known, so the flag is always false here, as in
+     * <list>'s insert. */
+    template <class InputIterator> void assign(InputIterator first, InputIterator last) {
+        choose_assign(first, last, __vector_int2type<false>());
     }
     void push_back(T *const &x) {
         base::push_back(x);
@@ -826,6 +904,13 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     }
     void clear() {
         base::clear();
+    }
+
+  private:
+    /* The game's copy for TargetSearchList is USA 0x801E87EC (placeholder name). */
+    template <class InputIterator>
+    void choose_assign(InputIterator first, InputIterator last, __vector_int2type<false>) {
+        base::assign(first, last, __vector_int2type<false>(), __reinterpret_convert<void *, T *>());
     }
 };
 
