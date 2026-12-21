@@ -298,11 +298,11 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
 };
 CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
 
-/* The two scene slots (USA 0x805EF2AC in .sbss; defined with the scene code). */
+/* The two scene slots (USA 0x805EF2AC in .sbss; defined in Game/fn_80172560.cpp). */
 extern TPjsEventActionScene *lbl_805EF2AC[2];
 
-/* Event state defined with the scene code (placeholder names; USA .sbss): set while a manager is
- * running, and whether the event number is below 950 (meanings inferred). */
+/* Event state defined in Game/fn_80172560.cpp (placeholder names; USA .sbss): set while a manager
+ * is running, and whether the event number is below 950 (meanings inferred). */
 extern bool lbl_805EF2B5;
 extern bool lbl_805EF2BC;
 
@@ -319,6 +319,16 @@ class UnkObject_801723E0 {
 };
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkObject_801723E0, 0xC);
+
+/* The object fn_801723E0 returns and the pointer it caches (placeholder names; USA 0x80580208
+ * in .bss and 0x805EF294 in .sbss). They lie in the scene file's data, while fn_801723E0 itself is
+ * in the second actor table's file. */
+extern UnkObject_801723E0 lbl_80580208;
+extern UnkObject_801723E0 *lbl_805EF294;
+
+/* Set while the event's frame value is being reset (meaning unknown; placeholder name; USA
+ * 0x805EF2B4 in .sbss, defined in Game/fn_80172560.cpp). */
+extern u8 lbl_805EF2B4;
 
 /* Returns obj's manager (name inferred; same body as the out-of-line copy fn_80348F40 in
  * Game/StageActionShowAction.cpp, USA (GUPE8P) 0x80348F40, Japan (GUPJ8P) 0x8034951C, PAL (GUPP8P)
@@ -360,7 +370,7 @@ bool fn_80171124(TPjsEventActionScene *scene);
 /* Shows or hides the scene's actor tables when visible changes; the third table only follows
  * while field_0x3C is not negative (behaviour from its body). */
 void fn_801712F4(TPjsEventActionScene *scene, bool visible);
-/* Event state defined with the scene code (placeholder name; USA .sbss): a frame value that
+/* Event state defined in Game/fn_80172560.cpp (placeholder name; USA .sbss): a frame value that
  * Update clears when the first scene is ready. */
 extern float lbl_805EF2A8;
 

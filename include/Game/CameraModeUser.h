@@ -335,6 +335,12 @@ class CameraMode {
      * Revisit when the original helpers are identified. Defined after the declarations below. */
     inline void SetViewAngle(float angle);
     inline void SetAngles(const UnkRotation3 &angles);
+    /* Set the pair of view angles (fn_8000D968; name inferred). Matching workaround: like
+     * SetViewAngle, it keeps the smart pointer's operator-> and the pair's constructor out of line:
+     * the camera track's fn_80171BA0 calls both (USA (GUPE8P) 0x80171D64 and 0x80171D6C) before
+     * fn_8000D968, while a direct fn_8000D968 call expands them (measured). Defined after
+     * fn_8000D968's declaration below. */
+    inline void SetViewAngles(const Fn8040Vector2 &angles);
     u32 GetFieldA0() const {
         return field_0xA0;
     }
@@ -711,6 +717,10 @@ inline void SonicteamUSA::System::Camera::CameraMode::SetViewAngle(float angle) 
 }
 inline void SonicteamUSA::System::Camera::CameraMode::SetAngles(const UnkRotation3 &angles) {
     fn_8000A304(this, &angles);
+}
+
+inline void SonicteamUSA::System::Camera::CameraMode::SetViewAngles(const Fn8040Vector2 &angles) {
+    fn_8000D968(&m_points, angles);
 }
 
 #endif
