@@ -153,26 +153,27 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
  * when no name matches). Any other line that does not start with '#' calls the handler of the
  * first key whose name it contains. */
 char *TGameDefaultParam::fn_801DFFB4() {
-    char *line = field_0x2E04;
+    char *p;
     int length = 0;
+    char *line = field_0x2E04;
     char c;
 
     /* Each character is stored back in place (the original's stb at USA (GUPE8P) 0x801DFFD8). */
-    for (char *p = line; (c = *p) != '\0' && c != '\n' && c != '\r'; p++) {
+    for (p = line; (c = *p) != '\0' && c != '\n' && c != '\r'; p++) {
         *p = c;
         length++;
     }
 
     line[length] = '\0';
-    char *next = line + length + 1;
+    char *next = &line[length + 1];
 
     if (field_0x2E04[0] == '[') {
         field_0x2C50 = -1;
 
         if (strcmp(field_0x2E04, "[ALL]") != 0) {
-            for (char *text = field_0x2E04; *text != '\0'; text++) {
-                if (*text == ']') {
-                    *text = '\0';
+            for (p = field_0x2E04; (c = *p) != '\0'; p++) {
+                if (c == ']') {
+                    *p = '\0';
                     break;
                 }
             }
@@ -321,14 +322,14 @@ void TGameDefaultParam::fn_801DFB0C(TGameDefaultParam *param) {
     int values[7];
 
     if (record != 0 && fn_801DFDEC(values, 7)) {
-        UnkStart_801E1A68 *start = &record->field_0x0[values[0]];
+        int index = values[0];
 
-        start->field_0x0.x = values[1];
-        start->field_0x0.y = values[2];
-        start->field_0x0.z = values[3];
-        start->field_0xC.x = values[4];
-        start->field_0xC.y = values[5];
-        start->field_0xC.z = values[6];
+        record->field_0x0[index].field_0x0.x = values[1];
+        record->field_0x0[index].field_0x0.y = values[2];
+        record->field_0x0[index].field_0x0.z = values[3];
+        record->field_0x0[index].field_0xC.x = values[4];
+        record->field_0x0[index].field_0xC.y = values[5];
+        record->field_0x0[index].field_0xC.z = values[6];
     }
 }
 
@@ -381,11 +382,11 @@ void TGameDefaultParam::fn_801DF914(TGameDefaultParam *param) {
     int values[4];
 
     if (record != 0 && fn_801DFDEC(values, 4)) {
-        UnkStart_801E1A68 *start = &record->field_0x0[values[0]];
+        int index = values[0];
 
-        start->field_0x18.x = values[1];
-        start->field_0x18.y = values[2];
-        start->field_0x18.z = values[3];
+        record->field_0x0[index].field_0x18.x = values[1];
+        record->field_0x0[index].field_0x18.y = values[2];
+        record->field_0x0[index].field_0x18.z = values[3];
     }
 }
 
@@ -585,7 +586,9 @@ void TGameDefaultParam::fn_801DF0D0(int level, int id) {
             int stage = field_0x2C50;
 
             fn_800B74B4();
-            mission = lbl_804C4A18[stage].field_0x40;
+            const UnkRecord_80176C3C *stageRecord = &lbl_804C4A18[stage];
+
+            mission = stageRecord->field_0x40;
             entry = fn_8006D6A8()->field_0x30.fn_8016C3D8(mission);
         }
 

@@ -1734,11 +1734,9 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
-            # TGameDefaultParam. 68 of the 74 functions are identical. The others differ in USA,
-            # Japan and PAL alike (paired-differing words + unpaired words): fn_801DF0D0 3 + 0,
-            # fn_801DF914 9 + 0, fn_801DFB0C 18 + 0 and fn_801DFFB4 15 + 1 original-only + 1
-            # candidate-only (register choice; fn_801DFFB4 also stores the line end with stbx),
-            # fn_801DFDEC 1 + 1 original-only (null test: cmplwi and mr against mr.) and
+            # TGameDefaultParam. 72 of the 74 functions are identical. The others differ in USA,
+            # Japan and PAL alike (paired-differing words + unpaired words): fn_801DFDEC 1 + 1
+            # original-only (null test: cmplwi and mr against mr.) and
             # fn_801E0194 2 + 2 original-only (the switch's branches). Raw object (the same in all
             # three regions): the candidate defines 89 function bodies against the original's 74;
             # the 15 extra are 14 weak copies of library functions that the original calls
