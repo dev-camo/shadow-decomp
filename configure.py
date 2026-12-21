@@ -2767,15 +2767,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_800C9F68.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
-            # All 174 functions emit in the original order and total the original 0x4D04 bytes:
-            # 173 of 174 match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). Only
-            # Jet::fn_800A530C (0xC4 bytes) still differs in one instruction (the show loop emits
-            # li r31, 0 where the original copies mr r31, r30 from the zeroed loop counter).
-            # On the data side, four split extents still include trailing zero padding
-            # (CameraDemo's vtable, CreateStatic's local static guard, the last .sdata2 constant
-            # and the .sbss2 object), the compiled object carries extra unstripped RTTI,
-            # vtables, boost placeholders and weak singleton storage, and its .sdata2 is writable.
-            Object(NonMatching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
             # Player::Executer, Player::WaitTalkingCommand and their template copies
             # span 0x800A72E4-0x800A82C8 in USA (GUPE8P).
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
