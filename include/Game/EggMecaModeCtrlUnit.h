@@ -597,12 +597,19 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         fn_801FAF00(fn_80109D64(), 0xCB, 0, 0, 0);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_BOMB() {}
-    /* At the end of motion 1 starts motion 2 and plays sound 0x7C3B; at the end of motion 2
-     * requests mode 2. */
+    /* At the end of motion 1, start motion 2 and play sound 0x7C3B. At the end of any
+     * other motion, request mode 2. */
     virtual bool Update(float arg) {
         u16 current = fn_80415CDC(m_eggMecaParam->field_0x3C, 0);
         EggMecaVarParam *param = m_eggMecaParam;
-        if (current == (u16)(param->field_0x44 + 1)) {
+
+        /* Matching workaround: start with the boss-relative motion number and add the
+         * base to the 16-bit ID. A single initializer changes the comparison registers.
+         * Revisit if the original boss motion interface is recovered. */
+        u16 openingMotion = 1;
+        openingMotion += param->field_0x44;
+
+        if (current == openingMotion) {
             if (stMtnControlWorkFlag(param->field_0x3C, 0, 3, 1)) {
                 stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 2);
@@ -632,13 +639,18 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_ATK_LASER() {}
 
-    /* At the end of motion 3 starts motion 4, asks both lasers to charge
-     * (EggMecaVarParam::field_0x234) and plays sound 0x7C3C. Afterwards plays sound 0x7C3D while
-     * the first laser fires and requests mode 2 once both lasers are off. */
+    /* At the end of motion 3, start motion 4, ask both lasers to charge
+     * (EggMecaVarParam::field_0x234) and play sound 0x7C3C. During other motions, play sound
+     * 0x7C3D while the first laser fires and request mode 2 when both lasers are off. */
     virtual bool Update(float arg) {
         u16 current = fn_80415CDC(m_eggMecaParam->field_0x3C, 0);
         EggMecaVarParam *param = m_eggMecaParam;
-        if (current == (u16)(param->field_0x44 + 3)) {
+
+        /* Matching workaround: add the motion base as in ATK_BOMB::Update above. */
+        u16 openingMotion = 3;
+        openingMotion += param->field_0x44;
+
+        if (current == openingMotion) {
             if (stMtnControlWorkFlag(param->field_0x3C, 0, 3, 1)) {
                 stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 4);

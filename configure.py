@@ -1185,13 +1185,8 @@ config.libs = [
             # interpolations in FixLookCharCamera::fn_80291514 choose other float registers (10
             # instructions).
             Object(NonMatching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
-            # NonMatching, USA raw differing words: ATK_BOMB::Update 8 of 64 and ATK_LASER::Update
-            # 4 of 81. Each compares fn_80415CDC's result with field_0x44 plus the motion number:
-            # the original computes cmplw r0, r3 (result in r0, motion id in r3), ours
-            # cmplw r4, r0 (result in r4, motion id in r0), and ATK_BOMB also loads the variables
-            # into r5 instead of r4. Writing the motion id on the left gives the original's
-            # registers with the operands reversed.
-            Object(NonMatching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
+            # In portable builds GET_ATK initializes the timer read by its first Update.
+            Object(Matching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80049AF4.cpp", cflags=cflags_game_cpp),
