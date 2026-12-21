@@ -330,9 +330,8 @@ void __vector_imp<T, Allocator>::insert(iterator position, size_type n, const va
         data_ = __alloc().allocate(new_cap, 0);
         __fill_objects(__data() + offset, n, x);
         if (old_data != 0) {
-            T *split = old_data + offset;
-            __copy_objects(old_data, split, data_);
-            __copy_objects(split, old_data + size_, data_ + (offset + n));
+            __copy_objects(old_data, old_data + offset, data_);
+            __copy_objects(old_data + offset, old_data + size_, data_ + offset + n);
             __alloc().deallocate(old_data, __cap());
         }
         size_ = new_size;
