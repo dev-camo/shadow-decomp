@@ -1386,13 +1386,7 @@ void TVehicleCarMove::fn_801BB750() {
     body->field_0x44 = angles.x;
 }
 
-/* Not matching: the original loads m_index and the body's state (field_0x0) among the
- * instructions that build the parameter record's address and sets damage to 0 after them; this
- * build sets damage first and loads both later (6 of the 46 instruction words differ in USA
- * (GUPE8P), as in fn_801BA618; every relocation matches).
- * Standard rewrites of the record pointer, the order of the declarations and the test did not
- * change it. */
-int TVehicleCarMove::fn_801BB698() {
+int TVehicleCarMove::fn_801BB698() const {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     int damage = 0;
     if (m_bodies[0].field_0x0 == 2) {
@@ -1649,12 +1643,7 @@ void TVehicleCarMove::fn_801BA770() {
         fn_8040B67C(matrix, Fn8040Vector3(0.0f, param->field_0x90, param->field_0x94));
 }
 
-/* Not matching: the original loads m_index before the table's address and multiplies it before
- * the address's low half is added; this build does both after (6 of the 39 instruction words
- * differ in USA (GUPE8P); every relocation matches). fn_801BA618 and fn_801BB698 have the same
- * scheduling. A pointer or reference to the record, direct indexing, an index local and other
- * declaration orders give the same order. */
-RwFrame *TVehicleCarMove::fn_801BA6D4(int part) {
+RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
     const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
     RpClump *clump;
     if (data.field_0xF8[part].field_0x0) {
@@ -1670,10 +1659,7 @@ RwFrame *TVehicleCarMove::fn_801BA6D4(int part) {
     return 0;
 }
 
-/* Not matching: the original loads m_index before the table's address; this build loads it after
- * (6 of the 47 instruction words differ in USA (GUPE8P); every relocation matches), as in
- * fn_801BA6D4. */
-void TVehicleCarMove::fn_801BA618(u8 arg) {
+void TVehicleCarMove::fn_801BA618(u8 arg) const {
     const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
     RpClump *clump;
     if (data.field_0xF8[10].field_0x0) {
