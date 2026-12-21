@@ -28,7 +28,10 @@ typedef struct UnkGcnDisplayParams_80573CC0 {
 CHECK_SIZEOF(UnkGcnDisplayParams_80573CC0, 0x20);
 
 static UnkGcnDisplayParams_80573CC0 lbl_80573CC0;
-static u8 lbl_80573CE0[0x2000];
+/* The read cache of the DVD file system that fn_8005114C creates: 0x800 bytes for each of up to
+ * four open files. DVD reads store to it directly, so it must be 32-byte aligned. That alignment
+ * also accounts for the 8 bytes before this file's .bss (USA (GUPE8P) 0x80573CB8). */
+static u8 lbl_80573CE0[0x2000] ATTRIBUTE_ALIGN(32);
 
 int fn_80050EBC(int command, void *payload) {
     switch (command) {
