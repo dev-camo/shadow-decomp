@@ -7,10 +7,12 @@
  * differs in register allocation and instruction order. The others differ in register allocation
  * and size, this build against the original: fn_80023B28 0xA00/0xA28, fn_800245C8 0x29C/0x274,
  * fn_80024AC8 0xEC0/0xEF8 and fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its
- * comment). The build also
- * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Fn8040Vector3's copy
- * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
- * constructor). */
+ * comment). Most of fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once
+ * for the test before the region switch and keeps it in a register, while the original computes it
+ * again in each of the six cases that test it, loading the constant and adding each time. The
+ * build also emits weak copies the original keeps in other files (sqrtf, std::sqrt,
+ * Fn8040Vector3's copy constructor and assignment, CollisionResultList::fn_8001EDEC and
+ * UnkProbeIterator_80027374's constructor). */
 #include "Game/RangeCapsule.h"
 #include "Game/RangeTriangle.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -53,9 +55,11 @@ extern "C" inline float fn_80024550(float x) {
 }
 
 /* Returns whether corner lies within 0.0001 in front of the plane through point with normal.
- * An inferred helper: fn_80024AC8 makes this test for each corner against each plane, and the
- * inline form gives its code more closely than the test written out. */
-static inline bool IsBehind(const Fn8040Vector3 &normal, const RwV3d *corner,
+ * An inferred helper: fn_800221A8 and fn_80024AC8 make this test for each corner against each
+ * plane, and the inline form gives their code more closely than the test written out. The corner
+ * comes first: arguments are evaluated right to left, and in both the original loads each corner
+ * after the call that returns the plane's normal. */
+static inline bool IsBehind(const RwV3d *corner, const Fn8040Vector3 &normal,
                             const Fn8040Vector3 &point) {
     return normal.x * (corner->x - point.x) + normal.y * (corner->y - point.y) +
                normal.z * (corner->z - point.z) <
@@ -251,24 +255,29 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                  int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
                  RwV3d *motion, bool arg9, bool arg10) {
-    Fn8040Vector3 edge1(corners[1]->x - corners[0]->x, corners[1]->y - corners[0]->y,
-                        corners[1]->z - corners[0]->z);
+    Fn8040Vector3 edge1;
+    edge1.x = corners[1]->x - corners[0]->x;
     float relX = sphere->center.x - corners[0]->x;
+    edge1.y = corners[1]->y - corners[0]->y;
     float relY = sphere->center.y - corners[0]->y;
+    edge1.z = corners[1]->z - corners[0]->z;
     float relZ = sphere->center.z - corners[0]->z;
-    Fn8040Vector3 edge2(corners[2]->x - corners[0]->x, corners[2]->y - corners[0]->y,
-                        corners[2]->z - corners[0]->z);
-    Fn8040Vector3 normal(edge1.y * edge2.z - edge1.z * edge2.y,
-                         edge1.z * edge2.x - edge1.x * edge2.z,
-                         edge1.x * edge2.y - edge1.y * edge2.x);
+    Fn8040Vector3 edge2;
+    edge2.x = corners[2]->x - corners[0]->x;
+    edge2.y = corners[2]->y - corners[0]->y;
+    edge2.z = corners[2]->z - corners[0]->z;
+    Fn8040Vector3 normal;
+    normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
+    normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
+    normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
 
     if (list != 0) {
         for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
             const UnkProbePlane_80023AF0 &plane = *it;
             if (!arg10) {
-                if (IsBehind(plane.normal, corners[0], plane.point) &&
-                    IsBehind(plane.normal, corners[1], plane.point) &&
-                    IsBehind(plane.normal, corners[2], plane.point)) {
+                if (IsBehind(corners[0], plane.normal, plane.point) &&
+                    IsBehind(corners[1], plane.normal, plane.point) &&
+                    IsBehind(corners[2], plane.normal, plane.point)) {
                     return false;
                 }
             } else if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]), &normal,
@@ -290,9 +299,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                         const Fn8040Vector3 *point = fn_8001E9BC(hit);
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
                             static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
-                        if (IsBehind(*triangle->fn_80035E2C(), corners[0], *point) &&
-                            IsBehind(*triangle->fn_80035E2C(), corners[1], *point) &&
-                            IsBehind(*triangle->fn_80035E2C(), corners[2], *point)) {
+                        if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
+                            IsBehind(corners[1], *triangle->fn_80035E2C(), *point) &&
+                            IsBehind(corners[2], *triangle->fn_80035E2C(), *point)) {
                             return false;
                         }
                     }
@@ -312,9 +321,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                     if (hit != 0) {
                         const Fn8040Vector3 *point = fn_8001E9BC(hit);
                         const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
-                        if (IsBehind(*hitNormal, corners[0], *point) &&
-                            IsBehind(*hitNormal, corners[1], *point) &&
-                            IsBehind(*hitNormal, corners[2], *point)) {
+                        if (IsBehind(corners[0], *hitNormal, *point) &&
+                            IsBehind(corners[1], *hitNormal, *point) &&
+                            IsBehind(corners[2], *hitNormal, *point)) {
                             return false;
                         }
                     }
@@ -379,10 +388,10 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
     int region;
     if (u < 0.0f) {
         if (v < 0.0f) {
-            if (edge2.x * edge1.x + edge2.y * edge1.y + edge2.z * edge1.z < 0.0f) {
-                if (edge2.x * relX + edge2.y * relY + edge2.z * relZ > 0.0f) {
+            if (edge1.x * edge2.x + edge1.y * edge2.y + edge1.z * edge2.z < 0.0f) {
+                if (edge1.x * relX + edge1.y * relY + edge1.z * relZ > 0.0f) {
                     region = 2;
-                } else if (edge1.x * relX + edge1.y * relY + edge1.z * relZ > 0.0f) {
+                } else if (edge2.x * relX + edge2.y * relY + edge2.z * relZ > 0.0f) {
                     region = 4;
                 } else {
                     region = 0x10;
@@ -391,14 +400,14 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 region = 0x10;
             }
         } else if (u + v > 1.0f) {
-            float sideX = edge2.x - edge1.x;
-            float sideY = edge2.y - edge1.y;
-            float sideZ = edge2.z - edge1.z;
-            if (edge1.x * sideX + edge1.y * sideY + edge1.z * sideZ > 0.0f) {
-                float toX = relX - edge1.x;
-                float toY = relY - edge1.y;
-                float toZ = relZ - edge1.z;
-                if (edge1.x * toX + edge1.y * toY + edge1.z * toZ < 0.0f) {
+            float sideX = edge1.x - edge2.x;
+            float sideY = edge1.y - edge2.y;
+            float sideZ = edge1.z - edge2.z;
+            if (edge2.x * sideX + edge2.y * sideY + edge2.z * sideZ > 0.0f) {
+                float toX = relX - edge2.x;
+                float toY = relY - edge2.y;
+                float toZ = relZ - edge2.z;
+                if (edge2.x * toX + edge2.y * toY + edge2.z * toZ < 0.0f) {
                     region = 4;
                 } else if (sideX * toX + sideY * toY + sideZ * toZ > 0.0f) {
                     region = 8;
@@ -413,14 +422,14 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         }
     } else if (v < 0.0f) {
         if (u + v > 1.0f) {
-            float sideX = edge1.x - edge2.x;
-            float sideY = edge1.y - edge2.y;
-            float sideZ = edge1.z - edge2.z;
-            if (edge2.x * sideX + edge2.y * sideY + edge2.z * sideZ > 0.0f) {
-                float toX = relX - edge2.x;
-                float toY = relY - edge2.y;
-                float toZ = relZ - edge2.z;
-                if (edge2.x * toX + edge2.y * toY + edge2.z * toZ < 0.0f) {
+            float sideX = edge2.x - edge1.x;
+            float sideY = edge2.y - edge1.y;
+            float sideZ = edge2.z - edge1.z;
+            if (edge1.x * sideX + edge1.y * sideY + edge1.z * sideZ > 0.0f) {
+                float toX = relX - edge1.x;
+                float toY = relY - edge1.y;
+                float toZ = relZ - edge1.z;
+                if (edge1.x * toX + edge1.y * toY + edge1.z * toZ < 0.0f) {
                     region = 2;
                 } else if (sideX * toX + sideY * toY + sideZ * toZ > 0.0f) {
                     region = 8;
@@ -440,11 +449,10 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
     }
 
     Fn8040Vector3 nearest;
+    RwV3d onEdge;
     switch (region) {
     case 1:
-        nearest.x = sphere->center.x - projX;
-        nearest.y = sphere->center.y - projY;
-        nearest.z = sphere->center.z - projZ;
+        nearest.Set(sphere->center.x - projX, sphere->center.y - projY, sphere->center.z - projZ);
         if (kind != 0) {
             *kind = 0;
             if (index != 0) {
@@ -456,9 +464,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
             return false;
         }
-        nearest.x = sphere->center.x - relX;
-        nearest.y = sphere->center.y - relY;
-        nearest.z = sphere->center.z - relZ;
+        nearest.Set(sphere->center.x - relX, sphere->center.y - relY, sphere->center.z - relZ);
         if (kind != 0) {
             *kind = 2;
             if (index != 0) {
@@ -473,9 +479,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
             return false;
         }
-        nearest.x = sphere->center.x - relX;
-        nearest.y = sphere->center.y - relY;
-        nearest.z = sphere->center.z - relZ;
+        nearest.Set(sphere->center.x - relX, sphere->center.y - relY, sphere->center.z - relZ);
         if (kind != 0) {
             *kind = 2;
             if (index != 0) {
@@ -490,9 +494,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
             return false;
         }
-        nearest.x = sphere->center.x - relX;
-        nearest.y = sphere->center.y - relY;
-        nearest.z = sphere->center.z - relZ;
+        nearest.Set(sphere->center.x - relX, sphere->center.y - relY, sphere->center.z - relZ);
         if (kind != 0) {
             *kind = 2;
             if (index != 0) {
@@ -529,14 +531,10 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         onPlane.x = relX - projX;
         onPlane.y = relY - projY;
         onPlane.z = relZ - projZ;
-        RwV3d onEdge;
         fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge1), &onEdge);
-        nearest.x = onEdge.x - relX;
-        nearest.y = onEdge.y - relY;
-        nearest.z = onEdge.z - relZ;
-        nearest.x += sphere->center.x;
-        nearest.y += sphere->center.y;
-        nearest.z += sphere->center.z;
+        nearest.Set(onEdge.x - relX, onEdge.y - relY, onEdge.z - relZ);
+        nearest.Set(nearest.x + sphere->center.x, nearest.y + sphere->center.y,
+                    nearest.z + sphere->center.z);
         if (kind != 0) {
             *kind = 1;
             if (index != 0) {
@@ -574,14 +572,10 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         onPlane.x = relX - projX;
         onPlane.y = relY - projY;
         onPlane.z = relZ - projZ;
-        RwV3d onEdge;
         fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge2), &onEdge);
-        nearest.x = onEdge.x - relX;
-        nearest.y = onEdge.y - relY;
-        nearest.z = onEdge.z - relZ;
-        nearest.x += sphere->center.x;
-        nearest.y += sphere->center.y;
-        nearest.z += sphere->center.z;
+        nearest.Set(onEdge.x - relX, onEdge.y - relY, onEdge.z - relZ);
+        nearest.Set(nearest.x + sphere->center.x, nearest.y + sphere->center.y,
+                    nearest.z + sphere->center.z);
         if (kind != 0) {
             *kind = 1;
             if (index != 0) {
@@ -625,14 +619,10 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         onPlane.x = relX - projX;
         onPlane.y = relY - projY;
         onPlane.z = relZ - projZ;
-        RwV3d onEdge;
         fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge2), &onEdge);
-        nearest.x = onEdge.x - relX;
-        nearest.y = onEdge.y - relY;
-        nearest.z = onEdge.z - relZ;
-        nearest.x += sphere->center.x;
-        nearest.y += sphere->center.y;
-        nearest.z += sphere->center.z;
+        nearest.Set(onEdge.x - relX, onEdge.y - relY, onEdge.z - relZ);
+        nearest.Set(nearest.x + sphere->center.x, nearest.y + sphere->center.y,
+                    nearest.z + sphere->center.z);
         if (kind != 0) {
             *kind = 1;
             if (index != 0) {
@@ -1236,9 +1226,9 @@ checked:;
     if (list != 0) {
         for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
             const UnkProbePlane_80023AF0 &plane = *it;
-            if (IsBehind(plane.normal, corners[0], plane.point) &&
-                IsBehind(plane.normal, corners[1], plane.point) &&
-                IsBehind(plane.normal, corners[2], plane.point)) {
+            if (IsBehind(corners[0], plane.normal, plane.point) &&
+                IsBehind(corners[1], plane.normal, plane.point) &&
+                IsBehind(corners[2], plane.normal, plane.point)) {
                 return false;
             }
         }
@@ -1253,9 +1243,9 @@ checked:;
                     const Fn8040Vector3 *point = fn_8001E9BC(hit);
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
                         static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
-                    if (IsBehind(*triangle->fn_80035E2C(), corners[0], *point) &&
-                        IsBehind(*triangle->fn_80035E2C(), corners[1], *point) &&
-                        IsBehind(*triangle->fn_80035E2C(), corners[2], *point)) {
+                    if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
+                        IsBehind(corners[1], *triangle->fn_80035E2C(), *point) &&
+                        IsBehind(corners[2], *triangle->fn_80035E2C(), *point)) {
                         return false;
                     }
                 }
@@ -1264,9 +1254,9 @@ checked:;
                 if (hit != 0) {
                     const Fn8040Vector3 *point = fn_8001E9BC(hit);
                     const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
-                    if (IsBehind(*hitNormal, corners[0], *point) &&
-                        IsBehind(*hitNormal, corners[1], *point) &&
-                        IsBehind(*hitNormal, corners[2], *point)) {
+                    if (IsBehind(corners[0], *hitNormal, *point) &&
+                        IsBehind(corners[1], *hitNormal, *point) &&
+                        IsBehind(corners[2], *hitNormal, *point)) {
                         return false;
                     }
                 }
