@@ -5251,7 +5251,7 @@ fn_802EB530__Q36Player8Behavior4JumpFiRCQ36Player8Behavior14InitializeArgs = .te
 fn_80072420__Q36Player8Behavior4JumpFP11CharCommand = .text:0x80087F94; // type:function size:0x5C
 __dt__Q36Player8Behavior4JumpFv = .text:0x80087FF0; // type:function size:0x58
 __ct__Q36Player8Behavior4JumpFRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x80088048; // type:function size:0x4C
-Max__32@unnamed@PlayerBehaviorJump_cpp@FRCiRCi = .text:0x80088094; // type:function size:0x18 scope:local
+Max<i>__FRCiRCi = .text:0x80088094; // type:function size:0x18 scope:weak
 fn_800880AC__Q36Player8Behavior8JumpDashFRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x800880AC; // type:function size:0x4
 Create__Q36Player8Behavior8JumpDashFRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x800880B0; // type:function size:0x48
 fn_800880F8__Q36Player8Behavior8JumpDashFRQ26Player18CollisionEventArgs = .text:0x800880F8; // type:function size:0xD8
@@ -11462,7 +11462,7 @@ __ct<Q35boost3_bi170bind_t<v,Q35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6S
 assign_to<Q35boost3_bi170bind_t<v,Q35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>>>>__Q25boost113function1<v,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi170bind_t<v,Q35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>>> = .text:0x8013FDAC; // type:function size:0x5C scope:local
 assign_to<Q35boost3_bi170bind_t<v,Q35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>>>>__Q25boost113function1<v,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi170bind_t<v,Q35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>>>Q45boost6detail8function16function_obj_tag = .text:0x8013FE08; // type:function size:0x90 scope:local
 __ct<14GadgetCharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost28shared_ptr<14GadgetCharInfo> = .text:0x8013FE98; // type:function size:0x40 scope:local
-__dt__9ThreatObjFv = .text:0x8013FED8; // type:function size:0x5C scope:weak
+__dt__9ThreatObjFv = .text:0x8013FED8; // type:function size:0x5C
 __ct__9ThreatObjFP15ThreatObjHolderP23UnkGadgetOwner_800C9CD0 = .text:0x8013FF34; // type:function size:0x138
 __dt__Q35boost6detail71sp_counted_base_impl<P9ThreatObj,Q25boost27checked_deleter<9ThreatObj>>Fv = .text:0x8014006C; // type:function size:0x5C scope:weak
 dispose__Q35boost6detail71sp_counted_base_impl<P9ThreatObj,Q25boost27checked_deleter<9ThreatObj>>Fv = .text:0x801400C8; // type:function size:0x28 scope:weak
@@ -11472,7 +11472,7 @@ bind<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam,P9Th
 __ct__Q35boost3_bi170bind_t<v,Q35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>>>FQ35boost4_mfi75mf1<v,9ThreatObj,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>RCQ35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>> = .text:0x801401BC; // type:function size:0x50 scope:weak
 __ct__Q35boost3_bi55list2<Q35boost3_bi18value<P9ThreatObj>,Q25boost6arg<1>>FQ35boost3_bi18value<P9ThreatObj>Q25boost6arg<1> = .text:0x8014020C; // type:function size:0x14 scope:weak
 __sinit_ThreatObjHolder_cpp = .text:0x80140220; // type:function size:0x40 scope:local
-max<Ui>__3stdFRCUiRCUi = .text:0x80140260; // type:function size:0x18 scope:weak
+Max<Ui>__FRCUiRCUi = .text:0x80140260; // type:function size:0x18 scope:weak
 Create__Q29BreakWall9BreakWallFP23UnkGadgetOwner_800C9CD0 = .text:0x80140278; // type:function size:0x58
 fn_801402D0 = .text:0x801402D0; // type:function size:0x4
 fn_801402D4 = .text:0x801402D4; // type:function size:0x2C

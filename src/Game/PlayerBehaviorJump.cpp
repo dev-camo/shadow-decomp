@@ -8,6 +8,7 @@
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
+#include "Game/Max.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerEffect.h"
@@ -18,11 +19,6 @@
 #include "Game/fn_8040_vector_types.h"
 
 namespace {
-
-/* Returns the first argument on ties. The name is inferred. */
-static const int &Max(const int &a, const int &b) {
-    return a < b ? b : a;
-}
 
 /* Per-character jump parameters indexed by m_player->field_0x64 (20 entries, USA (GUPE8P)
  * 0x804B0558; field and struct names inferred). */
@@ -274,7 +270,8 @@ void Jump::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }
-    m_noLandFrames = Max(--m_noLandFrames, 0);
+    --m_noLandFrames;
+    m_noLandFrames = Max(m_noLandFrames, 0);
     m_player->field_0xA8.Reset(2);
     if (m_flags.Test(3)) {
         Fn8040Vector3 localDir(fn_8040BEF8(&m_player->field_0x11C) *
