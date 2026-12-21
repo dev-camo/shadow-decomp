@@ -1822,9 +1822,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorPickupWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorSliding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorSomethingHang.cpp", cflags=cflags_game_cpp),
-            # 11 of 14 functions match; Update expands inline std::max instead of calling the
-            # out-of-line copy at USA (GUPE8P) 0x80088094 (same MSL <algorithm> residual as
-            # Game/ThreatObjHolder.cpp), and fn_802EB4B8 has two tail codegen differences.
+            # Only Jump::fn_802EB4B8 still differs.
             Object(NonMatching, "Game/PlayerBehaviorJump.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorJumpDash.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
