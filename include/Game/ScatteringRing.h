@@ -117,8 +117,10 @@ class ScatteringRing : public Task {
      * 0xE00C (fn_801D560C with 0 and 0), whose result is not used (behaviour inferred). The name,
      * the reference spelling of record, the bool type of arg1 (stored as a byte) and the void
      * return (neither caller uses r3) are inferred: the callers pass the address of a local record
-     * and 0 or 1. */
-    static void Create(const UnkScatterRecord_800B7E40 &record, bool arg1);
+     * and 0 or 1, and non-const record keeps the load of record.num after the stores that
+     * initialize the local speed vector (USA (GUPE8P) 0x8011B26C-0x8011B284; a const reference
+     * hoists record.num ahead of those stores). */
+    static void Create(UnkScatterRecord_800B7E40 &record, bool arg1);
 
     /* Tests a segment from the position 10000 units straight down (fn_80021FE4 with 1) and
      * returns the y of the hit point (fn_8001E9BC) of the first node in the returned list that
