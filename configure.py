@@ -3386,8 +3386,7 @@ config.libs = [
             Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletHoming.cpp", cflags=cflags_game_cpp),
             # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
-            # 87/90 USA (88/91 Japan/PAL) functions match; remaining residuals are in
-            # Player::PlayerCharaColliImpl::PlayerCharaColliImpl, ResolveOverlap and SweepSphere.
+            # Only ResolveOverlap and SweepSphere still differ in the three regions.
             Object(NonMatching, "Game/PlayerCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_guarded),
