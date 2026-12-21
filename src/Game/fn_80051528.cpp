@@ -39,10 +39,9 @@ UnkAppGlobal_80575CF0 lbl_80575CF0;
 
 static int lbl_805E39C0 = 1;
 
-/* Inferred inline helpers (names inferred). Writing their bodies directly in fn_80051850's switch
- * grows fn_80051850 to 0x1A8 bytes (original 0x1A0; with these helpers 0x19C), and keeping the
- * recursive fn_80051850(2, payload) call inside HandleCommandLine prevents self-inlining at
- * -inline auto,level=1. */
+/* Inferred inline helpers (names inferred). Keeping the recursive fn_80051850(2, payload) call
+ * inside HandleCommandLine prevents self-inlining at -inline auto,level=1, and both helpers match
+ * the original 0x1A0-byte fn_80051850 body. */
 static inline int HandlePreInitCommandLine(const char *arg) {
     if (strcmp(arg, "-vms") == 0) {
         lbl_805E39C0 = 0;
@@ -167,40 +166,62 @@ void fn_80051830(char *path) {
 }
 
 int fn_80051850(int command, void *payload) {
-    int result = fn_80050EBC(command, payload);
-    if (result != 2) {
-        return result;
+    int result;
+    int status;
+
+    status = fn_80050EBC(command, payload);
+    if (status != 2) {
+        return status;
     }
-    result = fn_80048E90(command, payload);
+    status = fn_80048E90(command, payload);
     if (command == 0x15) {
         lbl_80575CF0.quit = 1;
     }
-    if (result == 2) {
+    if (status == 2) {
         switch (command) {
-        case 0x0F:
-            return fn_80050F00(lbl_805E39C0) ? 1 : 0;
+        case 0x0F: {
+            /* Matching workaround: binding fn_80050F00's return value before the ternary emits
+             * `subic r0, r3, 1; subfe r3, r0, r3` as in the original (USA 0x800518CC..0x800518D0)
+             * and in the inlined cases 0x1C and 0x10. Writing `result = fn_80050F00(lbl_805E39C0)
+             * ? 1 : 0;` directly emits `subfe r0, r0, r3; mr r3, r0` like case 0x0D (growing
+             * fn_80051850 from 0x1A0 to 0x1A4 bytes and shifting the jump table). Revisit if the
+             * original helper or expression for case 0x0F is recovered. */
+            int selected = fn_80050F00(lbl_805E39C0);
+            result = selected ? 1 : 0;
+            break;
+        }
         case 0x01:
-            return HandleCommandLine(payload);
+            result = HandleCommandLine(payload) ? 1 : 0;
+            break;
         case 0x1C:
-            return HandlePreInitCommandLine(static_cast<const char *>(payload)) ? 1 : 0;
+            result = HandlePreInitCommandLine(static_cast<const char *>(payload)) ? 1 : 0;
+            break;
         case 0x03:
-            return 1;
+            result = 1;
+            break;
         case 0x0A:
-            return 1;
+            result = 1;
+            break;
         case 0x0E:
             fn_800517A0();
-            return 1;
+            result = 1;
+            break;
         case 0x0D:
-            /* Residual (NonMatching): emits subic r0, r3, 1; subfe r3, r0, r3 (4 bytes shorter)
-             * instead of the original's subic r0, r3, 1; subfe r0, r0, r3; mr r3, r0, which also
-             * shifts the following case targets in the 116-byte switch jump table. */
-            return fn_80051598(payload) ? 1 : 0;
+            result = fn_80051598(payload) ? 1 : 0;
+            break;
         case 0x11:
             fn_80050F08();
-            return 1;
+            result = 1;
+            break;
         case 0x10:
-            return fn_80051528() ? 1 : 0;
+            result = fn_80051528() ? 1 : 0;
+            break;
+        default:
+            result = status;
+            break;
         }
+    } else {
+        result = status;
     }
     return result;
 }
