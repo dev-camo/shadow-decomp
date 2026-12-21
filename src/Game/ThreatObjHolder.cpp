@@ -5,14 +5,7 @@
  * (deferred inlining emits functions last-defined first).
  *
  * The callback is a boost::function object built with boost::bind(&ThreatObj::fn_8013F390, this,
- * _1); its manager, invoker and copy functions come from the boost headers.
- *
- * NonMatching: the startup code expands std::max where the original calls an out-of-line copy,
- * ThreatObj's destructor is a global symbol where the original's is weak (see the note at the
- * destructor), and this object defines a local std::swap<any_pointer> and the
- * std::exception type record and name strings, which the original unit does not have; see the
- * note in configure.py. */
-#include <algorithm>
+ * _1); its manager, invoker and copy functions come from the boost headers. */
 #include <dolphin/types.h>
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -23,6 +16,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/Max.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -153,7 +147,7 @@ static const ThreatObjModelTable s_modelTables[] = {
 };
 
 /* The highest model count of the two settings; the "MODEL_TYPE" parameter's limit is one less. */
-static unsigned s_maxModelCount = std::max(kModelCountA, kModelCountB);
+static unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
 
 ThreatObj::ThreatObj(ThreatObjHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : m_holder(holder) {
     m_state = 0;
@@ -179,16 +173,9 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : 
     UpdateModelMatrix();
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if another compiler build reproduces this without the pragma, or if an original
- * checked_delete keeps out of line a destructor whose body calls only non-inline functions (the
- * pragma would inline that destructor into it). A destructor found inlined into checked_delete in
- * the original would instead mean that the original used auto_inline here.
- * The original's destructor is a weak symbol, as an inline destructor would be, but this
- * toolchain emits an inline destructor at its first use, after checked_delete, so it is written
- * out of line here and is a global symbol. */
+/* Matching workaround: the original calls checked_delete and places this destructor before
+ * the constructor. Without auto_inline, checked_delete disappears. An inline destructor moves
+ * next to checked_delete instead. Revisit if the original compiler settings are recovered. */
 #pragma auto_inline on
 ThreatObj::~ThreatObj() {}
 #pragma auto_inline reset

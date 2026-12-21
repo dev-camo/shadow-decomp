@@ -2063,6 +2063,15 @@ Game/ShootingGameScore.cpp:
 	.sbss       start:0x805EF5D0 end:0x805EF5E0
 	.sdata2     start:0x805F4A68 end:0x805F4A98
 
+Game/ThreatObjHolder.cpp:
+	.text       start:0x8013F174 end:0x80140620
+	.ctors      start:0x804AA3A4 end:0x804AA3A8
+	.rodata     start:0x804C0898 end:0x804C0AD8
+	.data       start:0x80529A20 end:0x80529B30
+	.sdata      start:0x805E6780 end:0x805E67C0
+	.sbss       start:0x805EF5E0 end:0x805EF600
+	.sdata2     start:0x805F4A98 end:0x805F4AC8
+
 Game/BreakWall.cpp:
 	.text       start:0x80140620 end:0x801420E0
 	.rodata     start:0x804C0AD8 end:0x804C0D18

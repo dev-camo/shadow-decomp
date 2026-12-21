@@ -583,20 +583,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
-                # 50 of the original's 52 functions match and are in the original's order. The
-                # original's startup code (USA 0x80140220, 64 bytes) calls an out-of-line
-                # std::max<unsigned> (0x80140260, 24 bytes). <algorithm> declares max inline, as
-                # ResourceOneFile's string reallocation needs, so here the startup code expands it
-                # (52 bytes: 8 words differ and 3 are only in the original) and the max copy is
-                # absent. ThreatObj's destructor is a global symbol here (a plain out-of-class
-                # definition under auto_inline) where the original's is weak. The object also has a
-                # 32-byte local copy of std::swap<any_pointer> (called by the weak boost::function1
-                # swap) that the original unit does not have. The data matches except for records
-                # the original unit does not have: the std::exception type record in .sdata and its
-                # two name strings in .rodata come before those of checked_deleter<ThreatObj>
-                # (moving them 8 and 0x1C bytes later), and the std::exception and sp_counted_base
-                # vtables are appended to .data.
-                Object(NonMatching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
                 # The units below that use -Cpp_exceptions on are those whose original object
                 # carries extab/extabindex entries (C++ exception tables); the default is off.
                 # 3x4 matrix helpers. Two of 28 functions still differ (raw differing instruction
@@ -3298,6 +3284,7 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "Game/ShootingGameScore.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
             # Weight. All 56 original functions have identical words and relocation targets
             # after resolving local names and setting aside discarded copies. The three size
             # vectors start at .bss+0xC after the attack list pool registration. The compiled
