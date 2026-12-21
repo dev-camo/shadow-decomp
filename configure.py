@@ -2856,8 +2856,7 @@ config.libs = [
             Object(Matching, "Game/PoleHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StoneStatue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Tornado.cpp", cflags=cflags_game_cpp),
-            # ProcessHits lacks a second branch on the same character type comparison.
-            Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityChaosEmerald.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Container.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison with the split original object, the same in USA (GUPE8P),

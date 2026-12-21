@@ -2,7 +2,7 @@
  * sphere (gadget parameter "Radius") at the owner's position and offers every character it
  * touches to the tornado character infos. File name inferred from the class. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). ProcessHits remains NonMatching. */
+ * emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -118,13 +118,13 @@ void TornadoCollision::ProcessHits(float) {
                      * bit set at 0xA8 is set. */
                     if (charInfo->field_0x5C == 1 || charInfo->field_0x5C == 2) {
                         if (charInfo->field_0x50 == 1) {
-                            /* Player and Npc both pass these checks. Their common PlayerBase
-                             * owns the flags. The original branches a second time on the same
-                             * type comparison and calls a distinct shared_ptr cast. Release
-                             * this reference before AddToTornado. */
-                            {
-                                boost::shared_ptr<Player::PlayerBase> player =
-                                    boost::static_pointer_cast<Player::PlayerBase>(charInfo);
+                            /* The original checks field_0x50 == 1 a second time before casting to
+                             * Player::Player (emitting two consecutive bne instructions on cr0,
+                             * skipping AddToTornado on the first and jumping straight to it on
+                             * the second). */
+                            if (charInfo->field_0x50 == 1) {
+                                boost::shared_ptr<Player::Player> player =
+                                    boost::static_pointer_cast<Player::Player>(charInfo);
 
                                 if (fn_8006CD78(player->field_0xA8.field_0x0, 0x14)) {
                                     continue;
