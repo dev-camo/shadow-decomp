@@ -2,11 +2,9 @@
  * 0x80069AA0..0x8006C090). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *
- * NonMatching: 70/72 functions have identical instructions in exact original order across all three
- * regions (pinned objdiff-cli 3.8.3 reports 70/72 at 100.00%, 6,820/9,712 code bytes). The
- * remaining two functions are register-only:
- * - LoadFiles (USA 0x8006A298, 2,648 bytes, 99.91%): 10 register differences in the texture-list
- *   setup and cleanup loops.
+ * NonMatching: 71/72 functions have identical instructions in exact original order across all three
+ * regions (pinned objdiff-cli 3.8.3 reports 71/72 at 100.00%, 9,468/9,712 code bytes). The
+ * remaining function is register-only:
  * - UnkSlot1 (USA 0x8006B090, 244 bytes, 98.93%): r30/r31 swap between the archive pointer and the
  *   array-allocation entry count.
  * Raw section sizes as emitted (original in brackets; all three regions): .text 0x48EC (0x25F0; 187
@@ -231,6 +229,28 @@ ResourceOneFileReq::ResourceOneFileReq(const char *name,
 
 ResourceOneFileReq::~ResourceOneFileReq() {}
 
+/* Texture-list setup and teardown helpers used by LoadFiles (names inferred).
+ * DestroyTexList requires texList != NULL (guarded at the call site in portable builds). */
+static inline UnkTexNode_8006B7C8 *CreateTexList(RwTexDictionary *textures) {
+    UnkTexNode_8006B7C8 *head = new UnkTexNode_8006B7C8();
+    head->texture = NULL;
+    head->prev = head;
+    head->next = NULL;
+    fn_8048CBE0(textures, fn_8006B7C8, head);
+    return head;
+}
+
+static inline void DestroyTexList(UnkTexNode_8006B7C8 *texList) {
+    UnkTexNode_8006B7C8 *it = texList->next;
+    while (it != NULL) {
+        UnkTexNode_8006B7C8 *node = it;
+        fn_802E05CC(it->texture);
+        it = it->next;
+        delete node;
+    }
+    delete texList;
+}
+
 /* Original leaks the 0x58-byte UnkFile_8004CFB0 when fn_8004CAF8 fails, and also when the archive
  * has no entries (returning early with field_0x4 still 0 so the next call reopens the archive). */
 void ResourceOneFileReq::UnkSlot1() {
@@ -372,12 +392,7 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
                 field_0x14[i].data = textures;
                 field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_TXD;
                 field_0x14[i].size = entry->field_0x2C;
-                UnkTexNode_8006B7C8 *head = new UnkTexNode_8006B7C8();
-                head->texture = NULL;
-                head->prev = head;
-                head->next = NULL;
-                fn_8048CBE0(textures, fn_8006B7C8, head);
-                texList = head;
+                texList = CreateTexList(textures);
                 break;
             }
         }
@@ -483,14 +498,7 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
     if (texList != NULL)
 #endif
     {
-        UnkTexNode_8006B7C8 *it = texList->next;
-        while (it != NULL) {
-            UnkTexNode_8006B7C8 *node = it;
-            fn_802E05CC(it->texture);
-            it = it->next;
-            delete node;
-        }
-        delete texList;
+        DestroyTexList(texList);
     }
     return true;
 }
