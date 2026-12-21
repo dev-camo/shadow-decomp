@@ -2286,6 +2286,11 @@ Game/fn_80165770.cpp:
 
 Game/GadgetParticleCtrl.cpp:
 	.text       start:0x8016690C end:0x80168584
+	.rodata     start:0x804C2C38 end:0x804C2DD0
+	.data       start:0x8052B580 end:0x8052B5B0
+	.sdata      start:0x805E66A0 end:0x805E66C0
+	.sbss       start:0x805EF230 end:0x805EF238
+	.sdata2     start:0x805F4B38 end:0x805F4B50
 
 Game/GadgetPickup.cpp:
 	.text       start:0x80168584 end:0x80168A50
