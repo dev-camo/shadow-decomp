@@ -630,18 +630,6 @@ config.libs = [
             else []
         ) + [
             # These units are enabled for all regions; the conditional list above remains USA-only.
-            # The one and zero literals remain local copies of the unowned shared original pool.
-            Object(NonMatching, "Game/fn_8040C908.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8040C924.cpp", cflags=cflags_game_cpp),
-            # The one, zero and threshold literals remain local copies of the shared original pool.
-            Object(
-                NonMatching,
-                "Game/fn_8040C958.cpp",
-                cflags=cflags_game_cpp,
-                # The original retains eight-byte extab and twelve-byte extabindex records.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(Matching, "Game/fn_8040CA10.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one
@@ -670,12 +658,6 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(
-                NonMatching,
-                "Game/fn_8040C874.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
                 Matching,
                 "Game/fn_8040D1B4.cpp",
                 cflags=cflags_game,
@@ -690,7 +672,6 @@ config.libs = [
             # fn_8001E070 reads a float outside its split that other functions also read
             # (0x805F18E8), where this one-function unit keeps a local copy.
             Object(Matching, "Game/fn_8040CBF8.cpp"),
-            Object(Matching, "Game/fn_8040CA84.c", cflags=cflags_game),
             Object(
                 Matching,
                 "Game/fn_8040C340.cpp",
@@ -703,7 +684,6 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            Object(Matching, "Game/fn_8040CAB4.cpp"),
             Object(Matching, "Game/fn_8040C244.c"),
             Object(Matching, "Game/PlayerActingInput.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 56/56 functions match 100.00% across all three regions; order-only
@@ -851,13 +831,6 @@ config.libs = [
             ),
 
             Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
-
-            # Tail of a larger original file whose functions own the pool at 0x805FAD50:
-            # 1.0f, 0.0f, 0.99999f, 0.5f and 1e-5f are used by fn_8040C3EC, fn_8040C55C,
-            # fn_8040C874, fn_8040C908 and fn_8040C958. fn_8040CB58 uses the next pool at
-            # 0x805FAD68. External literal symbols would hide this artificial unit boundary;
-            # revisit when the data-owning functions can be sourced and merged into this unit.
-            Object(NonMatching, "Game/fn_8040CAF8.cpp"),
             Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
@@ -3245,16 +3218,8 @@ config.libs = [
             #   fn_802E5810 is false (0x80129668): 3 words differ by position; aligned, 1 pair
             #   differs and 1 word is only in each.
             Object(NonMatching, "Game/WarpHole.cpp", cflags=cflags_game_cpp),
-            # fn_8040C55C's instructions match. fn_8040C3EC (92 words) differs in 13 positional raw
-            # words, all from instruction order: the original loads the dot product's first terms
-            # before it copies from, to and the result slot into saved registers. Its threshold load
-            # at +0x90 has the same instruction and value but refers to .sdata2+0 in the original
-            # and .sdata2+0x18 here. The functions load 1.0f and 0.0f (fn_8040C55C also 0.5f) from
-            # the original's shared .sdata2 pool, which this unit does not own (4 and 7 load
-            # words), and fn_8040C55C's index table is 12 bytes against the original's 16-byte
-            # .rodata extent (its last word is zero; likely alignment padding).
             Object(
-                NonMatching,
+                Matching,
                 "Game/fn_8040C3EC.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],

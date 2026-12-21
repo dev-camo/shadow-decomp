@@ -8251,41 +8251,13 @@ Game/fn_8040C3AC.cpp:
 	.text       start:0x8040C3AC end:0x8040C3EC
 
 Game/fn_8040C3EC.cpp:
-	extab       start:0x80005828 end:0x80005838
-	extabindex  start:0x80007754 end:0x8000776C
-	.text       start:0x8040C3EC end:0x8040C874
-	.rodata     start:0x8051A2E8 end:0x8051A2F8
-	.sdata2     start:0x805FAD58 end:0x805FAD5C
-
-Game/fn_8040C874.cpp:
-	extab       start:0x80005838 end:0x80005840
-	extabindex  start:0x8000776C end:0x80007778
-	.text       start:0x8040C874 end:0x8040C908
-
-Game/fn_8040C908.cpp:
-	.text       start:0x8040C908 end:0x8040C924
-
-Game/fn_8040C924.cpp:
-	.text       start:0x8040C924 end:0x8040C958
-
-Game/fn_8040C958.cpp:
-	extab       start:0x80005840 end:0x80005848
-	extabindex  start:0x80007778 end:0x80007784
-	.text       start:0x8040C958 end:0x8040CA10
-
-Game/fn_8040CA10.cpp:
-	.text       start:0x8040CA10 end:0x8040CA84
-
-Game/fn_8040CA84.c:
-	.text       start:0x8040CA84 end:0x8040CAB4
-
-Game/fn_8040CAB4.cpp:
-	.text       start:0x8040CAB4 end:0x8040CAF8
-
-Game/fn_8040CAF8.cpp:
-	.text       start:0x8040CAF8 end:0x8040CB2C
+	extab       start:0x80005828 end:0x80005848
+	extabindex  start:0x80007754 end:0x80007784
+	.text       start:0x8040C3EC end:0x8040CB2C
 	.ctors      start:0x804AA04C end:0x804AA050
+	.rodata     start:0x8051A2E8 end:0x8051A2F8
 	.bss        start:0x805E0780 end:0x805E07A0
+	.sdata2     start:0x805FAD50 end:0x805FAD68
 
 Game/fn_8040CB2C.cpp:
 	extab       start:0x80005848 end:0x80005850
