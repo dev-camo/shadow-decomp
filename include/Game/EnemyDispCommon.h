@@ -80,6 +80,10 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     /* 0x3C */ float field_0x3C; // slots 0x34 and 0x30 read and write it (0x801A0BAC, 0x801A0BB4)
 
   private:
+    /* Updates the HP gauge and the mission target marker (0x801A102C, USA; called by slots 0x08
+     * and 0x10). */
+    void fn_801A102C();
+
     // Not copyable (declared only, as in C++03): the callback installed on the model at 0x14
     // (USA 0x801A1814) is bound to this instance (0x801A17A4), so a memberwise copy would share
     // the model while its callback still targets the original. The native copy contract is not
@@ -94,8 +98,8 @@ CHECK_OFFSETOF(EnemyDispCommon, field_0x2C, 0x2C);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x3C, 0x3C);
 CHECK_SIZEOF(EnemyDispCommon, 0x44);
 
-/* Effect launchers that follow EnemyDispCommon's constructor (behaviour inferred from their
- * bodies): each passes 0, its arguments and the address 0x24 bytes into lbl_8057D6A0 to an
+/* Effect launchers defined in Game/fn_801A1E48.cpp, which follows EnemyDispCommon's file
+ * (behaviour inferred from their bodies): each passes 0, its arguments and the address 0x24 bytes into lbl_8057D6A0 to an
  * effect creator and returns the effect it creates. fn_801A1E48 forwards a matrix and id to
  * fn_801D2C28, fn_801A1ED8 to fn_801D2B74, and fn_801A1F54 a position, a second vector and id
  * to fn_801D2AFC. The pointer spellings are inferred. */
