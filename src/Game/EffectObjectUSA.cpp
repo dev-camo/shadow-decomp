@@ -1,6 +1,6 @@
-/* SonicteamUSA::System::Effect::EffectObjectUSA (class name from RTTI) and the constructor of the
- * material parameter record it holds. File name inferred from the class name. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+/* SonicteamUSA::System::Effect::EffectObjectUSA (class name from RTTI). File name inferred
+ * from the class name. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/EffectObjectUSA.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectLaunchInfoUSA.h"
@@ -10,15 +10,6 @@
 #include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #include <cstring>
-
-Unk801A35ACParameters::Unk801A35ACParameters() : field_0x0(g_defaultColor) {
-    field_0x10[2] = 1.0f;
-    field_0x10[3] = 1.0f;
-    field_0x10[4] = 1.0f;
-    ResetAlphaFactors();
-    field_0x24 = 0;
-    field_0x28 = -1.0f;
-}
 
 namespace SonicteamUSA {
 namespace System {

@@ -3416,9 +3416,8 @@ config.libs = [
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_guarded),
-            # Disk::Update (register rotation) keeps a small residual; the other 75 functions match
-            # up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0 instead of preceding
-            # them.
+            # Only Disk::Update differs. In a source link, seven instructions use different
+            # registers for the collision list, its first hit and the effect pointer.
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackDoomCtrlUnit_AlterEgo.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order

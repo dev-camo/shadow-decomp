@@ -13,7 +13,15 @@ extern const RwRGBAReal g_defaultColor;
 
 /* Original type name unknown; values are consumed by the material callbacks. */
 struct Unk801A35ACParameters {
-    Unk801A35ACParameters(); // Original constructor at 0x80027D5C.
+    /* The out-of-line copy at 0x80027D5C follows the EffectObjectUSA constructor. */
+    Unk801A35ACParameters() : field_0x0(g_defaultColor) {
+        field_0x10[2] = 1.0f;
+        field_0x10[3] = 1.0f;
+        field_0x10[4] = 1.0f;
+        ResetAlphaFactors();
+        field_0x24 = 0;
+        field_0x28 = -1.0f;
+    }
 
     /* Sets the two factors at 0x10 back to 1.0 (name inferred from the field grouping).
      * Matching workaround: an inline member. The original loops in the functions at 0x8022FB20,
