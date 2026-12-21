@@ -173,51 +173,48 @@ RwUInt32 fn_804683AC(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 
     RwUInt32 size = 0;
     void *destination;
     RwInt32 i;
+    RwReal scale;
 
     switch (type) {
     case GX_U8:
     case GX_U16:
         break;
     case GX_S8:
+        scale = NORMALSCALES8;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
             RwV3d normal;
+            const RpVertexNormal *source = normals++;
 
-            normal.x = VERTEXNORMALCOMPONENT(normals->x);
-            normal.y = VERTEXNORMALCOMPONENT(normals->y);
-            normal.z = VERTEXNORMALCOMPONENT(normals->z);
-            normals++;
-            normal.x *= NORMALSCALES8;
-            normal.y *= NORMALSCALES8;
-            normal.z *= NORMALSCALES8;
-            ((RwInt8 *)destination)[0] = normal.x;
-            ((RwInt8 *)destination)[1] = normal.y;
-            ((RwInt8 *)destination)[2] = normal.z;
+            normal.x = VERTEXNORMALCOMPONENT(source->x);
+            normal.y = VERTEXNORMALCOMPONENT(source->y);
+            normal.z = VERTEXNORMALCOMPONENT(source->z);
+            ((RwInt8 *)destination)[0] = (RwInt32)(normal.x * scale);
+            ((RwInt8 *)destination)[1] = (RwInt32)(normal.y * scale);
+            ((RwInt8 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
         size = numVertices * 3;
         break;
     case GX_S16:
+        scale = NORMALSCALES16;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
             RwV3d normal;
+            const RpVertexNormal *source = normals++;
 
-            normal.x = VERTEXNORMALCOMPONENT(normals->x);
-            normal.y = VERTEXNORMALCOMPONENT(normals->y);
-            normal.z = VERTEXNORMALCOMPONENT(normals->z);
-            normals++;
-            normal.x *= NORMALSCALES16;
-            normal.y *= NORMALSCALES16;
-            normal.z *= NORMALSCALES16;
-            ((RwInt16 *)destination)[0] = normal.x;
-            ((RwInt16 *)destination)[1] = normal.y;
-            ((RwInt16 *)destination)[2] = normal.z;
+            normal.x = VERTEXNORMALCOMPONENT(source->x);
+            normal.y = VERTEXNORMALCOMPONENT(source->y);
+            normal.z = VERTEXNORMALCOMPONENT(source->z);
+            ((RwInt16 *)destination)[0] = (RwInt32)(normal.x * scale);
+            ((RwInt16 *)destination)[1] = (RwInt32)(normal.y * scale);
+            ((RwInt16 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
         size = numVertices * 6;
@@ -308,51 +305,48 @@ RwUInt32 fn_804692C0(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 
     RwUInt32 size = 0;
     void *destination;
     RwInt32 i;
+    RwReal scale;
 
     switch (type) {
     case GX_U8:
     case GX_U16:
         break;
     case GX_S8:
+        scale = NORMALSCALES8;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
             RwV3d normal;
+            const RpVertexNormal *source = normals++;
 
-            normal.x = VERTEXNORMALCOMPONENT(normals->x);
-            normal.y = VERTEXNORMALCOMPONENT(normals->y);
-            normal.z = VERTEXNORMALCOMPONENT(normals->z);
-            normals++;
-            normal.x *= NORMALSCALES8;
-            normal.y *= NORMALSCALES8;
-            normal.z *= NORMALSCALES8;
-            ((RwInt8 *)destination)[0] = normal.x;
-            ((RwInt8 *)destination)[1] = normal.y;
-            ((RwInt8 *)destination)[2] = normal.z;
+            normal.x = VERTEXNORMALCOMPONENT(source->x);
+            normal.y = VERTEXNORMALCOMPONENT(source->y);
+            normal.z = VERTEXNORMALCOMPONENT(source->z);
+            ((RwInt8 *)destination)[0] = (RwInt32)(normal.x * scale);
+            ((RwInt8 *)destination)[1] = (RwInt32)(normal.y * scale);
+            ((RwInt8 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
         size = numVertices * 3;
         break;
     case GX_S16:
+        scale = NORMALSCALES16;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
             RwV3d normal;
+            const RpVertexNormal *source = normals++;
 
-            normal.x = VERTEXNORMALCOMPONENT(normals->x);
-            normal.y = VERTEXNORMALCOMPONENT(normals->y);
-            normal.z = VERTEXNORMALCOMPONENT(normals->z);
-            normals++;
-            normal.x *= NORMALSCALES16;
-            normal.y *= NORMALSCALES16;
-            normal.z *= NORMALSCALES16;
-            ((RwInt16 *)destination)[0] = normal.x;
-            ((RwInt16 *)destination)[1] = normal.y;
-            ((RwInt16 *)destination)[2] = normal.z;
+            normal.x = VERTEXNORMALCOMPONENT(source->x);
+            normal.y = VERTEXNORMALCOMPONENT(source->y);
+            normal.z = VERTEXNORMALCOMPONENT(source->z);
+            ((RwInt16 *)destination)[0] = (RwInt32)(normal.x * scale);
+            ((RwInt16 *)destination)[1] = (RwInt32)(normal.y * scale);
+            ((RwInt16 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
         size = numVertices * 6;
@@ -382,12 +376,12 @@ RwUInt32 fn_804692C0(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 
 RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertices,
                      RwUInt32 stride) {
     RwUInt32 size = 0;
-    void *destination;
-    RwUInt8 *bytes;
-    RwInt32 i;
 
     switch (type) {
-    case GX_RGB565:
+    case GX_RGB565: {
+        void *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = sizeof(RwUInt16);
         }
@@ -401,7 +395,11 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
         }
         size = numVertices * 2;
         break;
-    case GX_RGB8:
+    }
+    case GX_RGB8: {
+        void *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = 3;
         }
@@ -415,7 +413,11 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
         }
         size = numVertices * 3;
         break;
-    case GX_RGBA4:
+    }
+    case GX_RGBA4: {
+        void *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = sizeof(RwUInt16);
         }
@@ -428,7 +430,11 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
         }
         size = numVertices * 2;
         break;
-    case GX_RGBA6:
+    }
+    case GX_RGBA6: {
+        RwUInt8 *bytes;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = 3;
         }
@@ -442,8 +448,12 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
         }
         size = numVertices * 3;
         break;
+    }
     case GX_RGBX8:
-    case GX_RGBA8:
+    case GX_RGBA8: {
+        void *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = sizeof(RwRGBA);
         }
@@ -456,6 +466,7 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
         size = numVertices * 4;
         break;
     }
+    }
     return size;
 }
 
@@ -463,76 +474,92 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
 RwUInt32 fn_8046A270(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 numVertices,
                      RwUInt32 stride, RwReal scale) {
     RwUInt32 size = 0;
-    void *destination;
-    RwUInt8 *bytes;
-    RwInt8 *signedBytes;
-    RwInt32 i;
 
     switch (type) {
-    case GX_U8:
+    case GX_U8: {
+        RwUInt8 *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = 2 * sizeof(RwUInt8);
         }
-        bytes = data;
+        destination = data;
         for (i = 0; i < numVertices; i++) {
             const RwTexCoords *texCoord = texCoords++;
-            bytes[0] = texCoord->u * scale;
-            bytes[1] = texCoord->v * scale;
-            bytes += stride;
+            destination[0] = texCoord->u * scale;
+            destination[1] = texCoord->v * scale;
+            destination += stride;
         }
         size = numVertices * 2;
         break;
-    case GX_S8:
+    }
+    case GX_S8: {
+        RwInt8 *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = 2 * sizeof(RwInt8);
         }
-        signedBytes = data;
+        destination = data;
         for (i = 0; i < numVertices; i++) {
             const RwTexCoords *texCoord = texCoords++;
-            signedBytes[0] = texCoord->u * scale;
-            signedBytes[1] = texCoord->v * scale;
-            signedBytes += stride;
+            destination[0] = texCoord->u * scale;
+            destination[1] = texCoord->v * scale;
+            destination += stride;
         }
         size = numVertices * 2;
         break;
-    case GX_U16:
+    }
+    case GX_U16: {
+        RwUInt16 *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = 2 * sizeof(RwUInt16);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
             const RwTexCoords *texCoord = texCoords++;
-            ((RwUInt16 *)destination)[0] = texCoord->u * scale;
-            ((RwUInt16 *)destination)[1] = texCoord->v * scale;
-            destination = (RwUInt8 *)destination + stride;
+            destination[0] = texCoord->u * scale;
+            destination[1] = texCoord->v * scale;
+            destination = (RwUInt16 *)((RwUInt8 *)destination + stride);
         }
         size = numVertices * 4;
         break;
-    case GX_S16:
+    }
+    case GX_S16: {
+        RwInt16 *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = 2 * sizeof(RwInt16);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
             const RwTexCoords *texCoord = texCoords++;
-            ((RwInt16 *)destination)[0] = texCoord->u * scale;
-            ((RwInt16 *)destination)[1] = texCoord->v * scale;
-            destination = (RwUInt8 *)destination + stride;
+            destination[0] = texCoord->u * scale;
+            destination[1] = texCoord->v * scale;
+            destination = (RwInt16 *)((RwUInt8 *)destination + stride);
         }
         size = numVertices * 4;
         break;
-    case GX_F32:
+    }
+    case GX_F32: {
+        RwTexCoords *destination;
+        RwInt32 i;
+
         if (stride == 0) {
             stride = sizeof(RwTexCoords);
         }
         destination = data;
         for (i = 0; i < numVertices; i++) {
-            *(RwTexCoords *)destination = *texCoords;
+            *destination = *texCoords;
             texCoords++;
-            destination = (RwUInt8 *)destination + stride;
+            destination = (RwTexCoords *)((RwUInt8 *)destination + stride);
         }
         size = numVertices * 8;
         break;
+    }
     }
     return size;
 }

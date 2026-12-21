@@ -8925,6 +8925,10 @@ rw/fn_8046528C.c:
 	.text       start:0x804658CC end:0x8046631C
 	.sdata2     start:0x805FB800 end:0x805FB818
 
+rw/fn_80466B58.c:
+	.text       start:0x80467198 end:0x8046B2FC
+	.sdata2     start:0x805FB818 end:0x805FB838
+
 rw/fn_8046ACBC.c:
 	.text       start:0x8046B2FC end:0x8046B750
 	.data       start:0x8056E178 end:0x8056E1D0
