@@ -199,10 +199,11 @@ void BkNinja::fn_802AD778() {
     field_0x2D0 = (field_0x2D0 + 1) % 2;
 }
 
-/* Not matching: the original calls the EnemyStatusCommon function out of line; ours inlines it.
- * fn_8017B770 below has the same difference. */
 unsigned char BkNinja::fn_8017B748() {
-    return field_0x2D4 ? 0 : EnemyStatusCommon::fn_8017B748();
+    if (field_0x2D4) {
+        return 0;
+    }
+    return EnemyStatusCommon::fn_8017B748();
 }
 
 float BkNinja::fn_8019B4E0() const {
@@ -213,7 +214,10 @@ float BkNinja::fn_8019B4E0() const {
 }
 
 unsigned char BkNinja::fn_8017B770() {
-    return field_0x2D4 ? 0 : EnemyStatusCommon::fn_8017B770();
+    if (field_0x2D4) {
+        return 0;
+    }
+    return EnemyStatusCommon::fn_8017B770();
 }
 
 void BkNinja::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {

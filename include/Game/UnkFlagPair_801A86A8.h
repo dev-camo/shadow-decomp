@@ -19,6 +19,19 @@ struct UnkFlagPair_801A86A8 {
         m_current = m_previous = value;
     }
 
+    /* Matching workaround: inferred inline getters, companions of Set and Reset.
+     * EnemyStatusCommon's accessors read their pairs through them; the call in each accessor's body
+     * keeps MWCC from expanding the accessor in BkNinja's and GunBigfoot's fn_8017B748 and
+     * fn_8017B770, which call it out of line in the original. Revisit if the original type is
+     * identified. */
+    bool GetCurrent() const {
+        return m_current;
+    }
+
+    bool GetPrevious() const {
+        return m_previous;
+    }
+
     /* 0x0 */ bool m_current;
     /* 0x1 */ bool m_previous;
 };

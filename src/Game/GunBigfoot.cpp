@@ -202,8 +202,6 @@ void GunBigfoot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     m_control->fn_8017C680();
 }
 
-/* Not matching: the original calls the EnemyStatusCommon function out of line; ours inlines it.
- * fn_8017B770 below has the same difference (as in BkNinja). */
 unsigned char GunBigfoot::fn_8017B748() {
     if (field_0x2A0) {
         return 0;
