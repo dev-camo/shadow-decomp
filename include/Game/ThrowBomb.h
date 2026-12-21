@@ -29,14 +29,11 @@ class ThrowBomb {
      * bomb's model colour (1 from its constructor). */
     virtual void fn_8020BF94(float alpha) = 0;
     virtual float fn_8020BF8C() = 0;
-    /* Pure, with the empty body below: ThrowBombImpl's destructor ends by storing ThrowBomb's
-     * vtable and calls no destructor of ThrowBomb, while the destructor's slot of that vtable is
-     * null. */
+    /* The destructor slot in ThrowBomb's vtable is null. ThrowBombImpl's destructor stores
+     * that vtable directly. The pure destructor has an empty definition in ThrowBomb.cpp. */
     virtual ~ThrowBomb() = 0;
 };
 CHECK_SIZEOF(ThrowBomb, 0x4);
-
-inline ThrowBomb::~ThrowBomb() {}
 
 extern "C" {
 /* Creates a ThrowBombImpl with kind and a 0x30-byte task under parent for it (0x80209CA8), as
