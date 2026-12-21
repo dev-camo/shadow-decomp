@@ -534,7 +534,7 @@ Game/fn_80050BA0.cpp:
 Game/gcn.c:
 	.text       start:0x80050FA8 end:0x80051614
 	.rodata     start:0x804ACFD8 end:0x804ACFE8
-	.bss        start:0x80574D80 end:0x80576DA0
+	.bss        start:0x80574D80 end:0x80576DA0 align:32
 	.sdata2     start:0x805F2DD8 end:0x805F2DF0
 
 Game/fn_80051528.cpp:
