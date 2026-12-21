@@ -168,6 +168,17 @@ class Gadget : public Task {
      * second is; the second is not made when the first is true (name inferred). */
     virtual bool IsFinished();
 
+    /* Sets Task::m_name (name inferred).
+     * Matching workaround: an inline member. Both ArtWork::BreakableOrnament::__ct (USA 0x800E58D0)
+     * and ArtWork::Ornament::__ct (USA 0x800E635C) call boost::shared_ptr<GadgetModelInfo>::get()
+     * out of line (USA 0x800E590C) when passing fn_801626D8(m_model.get()) to the name store; with
+     * a plain `m_name = ...` assignment MWCC (-inline level=1) expands get() inline. No other
+     * Gadget subclass assigns m_name from an expression containing an inline call. Revisit if the
+     * original setter or accessor is identified. */
+    void SetName(const char *name) {
+        m_name = name;
+    }
+
     /* The class name the constructor stores in m_name (name inferred). */
     static const char *s_name;
 
