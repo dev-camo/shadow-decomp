@@ -2417,15 +2417,39 @@ Game/fn_8016EEC0.cpp:
 	.sdata      start:0x805E78C8 end:0x805E78D0
 	.sdata2     start:0x805F5CA0 end:0x805F5CB8
 
+Game/fn_8016F67C.cpp:
+	.text       start:0x8016FA60 end:0x8017103C
+	.sbss       start:0x805F0328 end:0x805F033C
+	.sdata2     start:0x805F5CB8 end:0x805F5CD0
+	.bss        start:0x80581260 end:0x80581288
+
 Game/TPjsEventActionScene.cpp:
-	.text       start:0x8016FA60 end:0x8017332C
+	.text       start:0x8017103C end:0x80171F1C
+	.rodata     start:0x804C4738 end:0x804C48B0
+	.data       start:0x8052CB30 end:0x8052CB78
+	.sdata      start:0x805E78D0 end:0x805E78F0
+	.sbss       start:0x805F033C end:0x805F0348
+	.sdata2     start:0x805F5CD0 end:0x805F5D08
+	.bss        start:0x80581288 end:0x805812D8
+
+Game/fn_80171B38.cpp:
+	.text       start:0x80171F1C end:0x801723C4
+	.sdata2     start:0x805F5D08 end:0x805F5D20
+
+Game/fn_80171FE0.cpp:
+	.text       start:0x801723C4 end:0x80172944
+	.rodata     start:0x804C48B0 end:0x804C48F0
+	.sdata2     start:0x805F5D20 end:0x805F5D40
+
+Game/fn_80172560.cpp:
+	.text       start:0x80172944 end:0x8017332C
 	.ctors      start:0x804AADF0 end:0x804AADF4
-	.rodata     start:0x804C4738 end:0x804C4D60
-	.data       start:0x8052CB30 end:0x8052CB88
-	.sdata      start:0x805E78D0 end:0x805E7900
-	.sbss       start:0x805F0328 end:0x805F0368
-	.sdata2     start:0x805F5CB8 end:0x805F5E48
-	.bss        start:0x80581260 end:0x80581300
+	.rodata     start:0x804C48F0 end:0x804C4D60
+	.data       start:0x8052CB78 end:0x8052CB88
+	.sdata      start:0x805E78F0 end:0x805E7900
+	.sbss       start:0x805F0348 end:0x805F0368
+	.sdata2     start:0x805F5D40 end:0x805F5E48
+	.bss        start:0x805812D8 end:0x80581300
 
 Game/TPjsEventActionManager.cpp:
 	.text       start:0x8017332C end:0x8017484C

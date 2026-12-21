@@ -1212,7 +1212,20 @@ config.libs = [
             # 63 of 69 functions match: fn_80167944, fn_80166D90 and fn_80166EE8 differ slightly, and
             # the helpers fn_80167C88, fn_80167CE4 and fn_80167D0C are not paired yet.
             Object(NonMatching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
+            # 28 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
+            # code, fn_8016FEC4 and fn_8016FAAC in registers.
+            Object(NonMatching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
+            # 16 of 20 functions match: fn_80170C58 and fn_801717BC differ in code, fn_801715C8 and
+            # fn_80171378 in registers.
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
+            # 10 of 13 functions match: fn_80171BA0 differs in four stack offsets, and the original
+            # calls an out-of-line HasExtension from fn_80171DEC (see the source).
+            Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
+            # 8 of 9 functions match: fn_801720D8 differs in registers.
+            Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_cpp),
+            # 12 of 15 functions match: fn_80172930 and fn_801729F0 differ in code, fn_801726A0 in
+            # registers.
+            Object(NonMatching, "Game/fn_80172560.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
