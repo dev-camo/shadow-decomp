@@ -1,11 +1,6 @@
 /* UnkObject_802B585C, the cache of loaded CSD projects that the advertise-mode phases load their
  * screens through (original class and file names unknown). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-
-/* Not matching: fn_802B5504 (94.75% in USA (GUPE8P)). In the texture list loop the original
- * calls fn_800C02CC before it loads the object from texList, keeping the path in r3 while it
- * tests the pointer for null. This build reads the object first and keeps it in r29 across the
- * call, which adds one register copy. */
 #include "Game/UnkObject_802B585C.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/TCsdSystem.h"
@@ -79,7 +74,15 @@ CProject *UnkObject_802B585C::fn_802B5504(const char *name) {
 
     if (entry.project->GetTexList() == lbl_805EE110) {
         RCPtr<CTexList> texList = Chao::CSD::CreateTexList('.RWT');
-        while (!texList->LoadFile(fn_800C02CC(name))) {
+        /* Matching workaround: comma expression sequences fn_800C02CC(name) ahead of
+         * texList->LoadFile in the while condition. Writing
+         * while (!texList->LoadFile(fn_800C02CC(name))) directly makes GC/2.7 expand
+         * RCPtr::operator->() (keeping CTexList* in r29) before calling fn_800C02CC (USA
+         * 0x802B56B0, control: 556 B / 94.75%, +1 mr r3, r29); changing RCPtr::operator->() to a
+         * ternary regresses seven matched units, and while (true) drops the bottom-tested loop
+         * branch. Revisit if the original loop or helper form is recovered. */
+        const char *txdPath;
+        while ((txdPath = fn_800C02CC(name)), !texList->LoadFile(txdPath)) {
             if (!fn_802B52C0(0)) {
                 return 0;
             }
