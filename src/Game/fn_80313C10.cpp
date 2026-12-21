@@ -5,10 +5,17 @@
  * file's code. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * NonMatching: fn_80313CC0 differs in 21 words. In the original the candidates array of the
- * choice loop is at r1+0x8, below the sound handle temporary at r1+0x1C; here it follows the
- * temporary (r1+0x24) and the temporary moves to r1+0x8. The outer loops swap r27 and r28, and
- * the inner loop sets up its counters differently. */
+ * NonMatching: fn_80313CC0 differs in 21 words across USA (GUPE8P), Japan (GUPJ8P), and PAL
+ * (GUPP8P). In the original the 20-byte candidates[5] array of case 1's choice loop is at r1+0x8,
+ * below case 2's 28-byte UnkSoundHandle temporary at r1+0x1C; here it follows the temporary
+ * (r1+0x24) and the temporary moves to r1+0x8. Because MWCC prepends parsed locals and assigns
+ * stack slots by power-of-two size bucket (both 20 B and 28 B share the 32-byte bucket), and case
+ * 1 falls directly into case 2, candidates[5] lands below case 2's temporary only when created
+ * after case 2 is parsed (during deferred inline expansion). Extracting case 1's candidate-selection
+ * loop into an inline helper reproduces all 21 differing words (stack layout, the r27/r28 swaps in
+ * both outer loops, and the inner loop counter setup) in all three regions, but no out-of-line copy
+ * or second expansion has been found in any region, so the loop stays inline here and the unit
+ * remains NonMatching. */
 #include "Game/EggLastMech.h"
 #include "Game/fn_8040_random.h"
 
