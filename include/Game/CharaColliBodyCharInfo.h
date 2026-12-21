@@ -23,7 +23,7 @@ class CharaColliBodyCharInfo : public CharaColliBody {
      * 0x800C1844; CharaColliBody's constructor reads the position and rotation). arg0 and arg1
      * are passed on unchanged to CharaColliBody's constructor, whose comment covers their types. */
     CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *desc,
-                           u16 arg0, s16 arg1);
+                           u16 arg0, u16 arg1);
     virtual ~CharaColliBodyCharInfo();
 
     virtual void SetPosition(const Fn8040Vector3 &position);

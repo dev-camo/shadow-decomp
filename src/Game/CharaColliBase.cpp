@@ -22,7 +22,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 
-CharaColliBase::CharaColliBase(u16 arg0, s16 arg1)
+CharaColliBase::CharaColliBase(u16 arg0, u16 arg1)
     : field_0x4(arg0), field_0x6(arg1), field_0x28(1), field_0x29(1), field_0x2A(1), field_0x2C(0) {
 }
 
