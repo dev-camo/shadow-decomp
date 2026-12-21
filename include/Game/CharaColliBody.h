@@ -26,10 +26,10 @@ class CharaColliBody : public CharaColliBaseCharInfo {
      * CharaColliGeneralBone's, which all pass it down unchanged; the clrlwi are at 0x800C8720,
      * 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P), 0x800C8ACC,
      * 0x800C8604, 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and 0x800C8B08,
-     * 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). The bytes do not
-     * determine arg1's signedness: no caller extends it. */
+     * 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). arg1 is also unsigned:
+     * fn_800C81F4 and fn_800C86A8 forward their u16 argument without sign extension. */
     CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
-                   const UnkRotation3 &rotation, int arg3, u16 arg0, s16 arg1,
+                   const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
                    boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliBody();
 

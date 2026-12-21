@@ -9,7 +9,7 @@ using namespace SonicteamUSA::System::CharaColli;
 /* Requires a live owner: the lock() results are used without a null check (see the header). */
 CharaColliGeneralCharInfo::CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> owner,
                                                      const UnkRangeDesc_80037668 *descs, u16 arg0,
-                                                     s16 arg1)
+                                                     u16 arg1)
     : CharaColliGeneral(descs, owner.lock()->m_position, owner.lock()->m_rotation,
                         owner.lock()->field_0x30, arg0, arg1, owner) {}
 

@@ -274,8 +274,8 @@ fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 gr
 /* Creates a probe for the character info that owner refers to from the loaded collision data
  * collision and returns it (behaviour inferred; arg3 and arg4 are passed on and not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, void *collision,
-            int arg3, int arg4);
+fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, const void *collision,
+            int arg3, u16 arg4);
 /* Builds one of two probe objects (100 or 108 bytes, chosen by the word at 0x14 of the loaded
  * collision data collision) at position and rotation for the character info that owner refers
  * to, registers it with the world and returns it (behaviour inferred; arg4, arg5 and arg6 are
@@ -283,7 +283,7 @@ fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, vo
  * member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to 16 bits itself
  * (0x800C8720). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C86A8(UnkWorld_80021B08 *world, void *collision, const Fn8040Vector3 *position,
+fn_800C86A8(UnkWorld_80021B08 *world, const void *collision, const Fn8040Vector3 *position,
             const UnkRotation3 *rotation, int arg4, int arg5, u16 arg6,
             const boost::weak_ptr<CharInfo> &owner);
 /* Tests the segment from start to end against the world; when it meets something, stores the
@@ -309,7 +309,7 @@ void fn_800C46DC(UnkWorld_80021B08 *world, SonicteamUSA::System::CharaColli::Cha
  * in .rodata. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7F7C(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, const void *collision,
-            _stMtnPlayWork *motion, int arg4, s16 arg5);
+            _stMtnPlayWork *motion, int arg4, u16 arg5);
 /* When count differs from field_0x4, stores it, replaces field_0x8 with a count by count table of
  * clear bits, deletes the entries and creates count new ones (behaviour from its body; the void
  * return is inferred). */

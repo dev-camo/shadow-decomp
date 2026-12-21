@@ -23,7 +23,7 @@ class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
      * node id passed to fn_80415E70 (0x800C3BF4). owner, descs, arg0 and arg1 are passed on
      * unchanged to CharaColliGeneralCharInfo's constructor. */
     CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *descs,
-                          _stMtnPlayWork *motion, u16 arg0, s16 arg1);
+                          _stMtnPlayWork *motion, u16 arg0, u16 arg1);
     virtual ~CharaColliGeneralBone();
 
     virtual void UnkSlot29();

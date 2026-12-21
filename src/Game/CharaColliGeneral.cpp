@@ -12,7 +12,7 @@ using namespace SonicteamUSA::System::Range;
 
 CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs,
                                      const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-                                     int arg3, u16 arg0, s16 arg1, boost::weak_ptr<CharInfo> owner)
+                                     int arg3, u16 arg0, u16 arg1, boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
       field_0x58(arg3), m_rangeCount(0) {
     /* descs must end with an entry whose shape.data is null, and must not start with it:

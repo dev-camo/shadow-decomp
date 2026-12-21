@@ -10,7 +10,7 @@ using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
 CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
-                               const UnkRotation3 &rotation, int arg3, u16 arg0, s16 arg1,
+                               const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
                                boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
       field_0x58(arg3) {

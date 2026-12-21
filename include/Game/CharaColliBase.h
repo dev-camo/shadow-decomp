@@ -41,9 +41,10 @@ class CharaColliBase {
      * the constructors of CharaColliBody, CharaColliBodyCharInfo, CharaColliGeneral,
      * CharaColliGeneralCharInfo and CharaColliGeneralBone (0x800C8720, 0x800C8258, 0x800C87FC,
      * 0x800C8328 and 0x800C7FDC in USA (GUPE8P)), and every function between those calls and
-     * this constructor passes it on unchanged. It is stored at 0x4 with a halfword store. The
-     * bytes do not determine arg1's signedness: no caller extends it. */
-    CharaColliBase(u16 arg0, s16 arg1);
+     * this constructor passes it on unchanged. It is stored at 0x4 with a halfword store. arg1 is
+     * also unsigned: fn_800C81F4 and fn_800C86A8 pass their u16 parameter on without sign
+     * extension (mr), while an s16 parameter emits extsh there. */
+    CharaColliBase(u16 arg0, u16 arg1);
 
     /* The number of ranges the probe holds (type inferred): CharaColliGeneral returns its halfword
      * at 0x5C (0x800C18BC) and CharaColliBody returns 1 (0x800C07C8); the caller at 0x800C2434 uses
@@ -230,7 +231,7 @@ class CharaColliBase {
     /* The constructor's first argument. Unsigned: the predicate of the Parachute task's probe
      * reads it with a zero-extending load (USA (GUPE8P) 0x802937F0) and rejects 1, 2 and 13. */
     /* 0x04 */ u16 field_0x4;
-    /* 0x06 */ s16 field_0x6;
+    /* 0x06 */ u16 field_0x6;
     /* 0x08 */ float field_0x8; /* not initialised by the constructor; slot 12 returns it */
     /* 0x0C */ Collision::CollisionResultList hits;
     /* 0x28 */ u8 field_0x28;

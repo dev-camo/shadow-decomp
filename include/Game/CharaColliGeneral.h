@@ -25,7 +25,7 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
      * arg3, which it also stores at 0x58. arg0, arg1 and owner are passed on unchanged to
      * CharaColliBaseCharInfo's constructor (see CharaColliBody's constructor for their types). */
     CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Fn8040Vector3 &position,
-                      const UnkRotation3 &rotation, int arg3, u16 arg0, s16 arg1,
+                      const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
                       boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliGeneral();
 
