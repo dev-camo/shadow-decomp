@@ -56,8 +56,12 @@ void BlockChange::ProcessHits(float) {
             boost::weak_ptr<CharInfo> ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->field_0x5C == 1) {
-                    Player::Player *player = dynamic_cast<Player::Player *>(charInfo.get());
+                /* The original tests the pointer again here (USA (GUPE8P) 0x800ED67C), after the
+                 * lock's own test. */
+                CharInfo *info = charInfo.get();
+
+                if (info != 0 && info->field_0x5C == 1) {
+                    Player::Player *player = dynamic_cast<Player::Player *>(info);
 
                     if (player != 0 && player->field_0x54 >= 0) {
                         TBlockManage *object = lbl_8051CE88[player->field_0x54];

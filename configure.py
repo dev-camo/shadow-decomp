@@ -1994,20 +1994,7 @@ config.libs = [
             Object(Matching, "Game/BossSonicWork.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleArrow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
-            # 8 of the 9 functions are identical in every word and relocation target. ProcessHits
-            # has 136 words against the original's 138; by position 67 of the 136 common words
-            # differ, plus 2 unpaired original words. Aligned, 4 words differ (branch displacements
-            # at +0x40, +0x98 and +0x114, and the loop branch at +0x210, +0x208 here), 2 are
-            # original-only and none source-only: after locking the character info, the original
-            # tests the locked pointer a second time (cmplwi r3,0 and beq at USA (GUPE8P)
-            # 0x800ED67C-0x800ED680, Japan (GUPJ8P) 0x800EDA28-0x800EDA2C and PAL (GUPP8P)
-            # 0x800EDA64-0x800EDA68). The cause is not established (possibly an inline helper). The
-            # 30 relocation targets of ProcessHits are the same, in the same order. A diagnostic link
-            # discards 37 functions and 15 data definitions (4 .rodata, 4 .data, 3 .sdata,
-            # 2 .bss and 2 .sbss). The 25 retained data objects match in contents and
-            # relocations. The compiled .sdata2 is WA (0x3) where the original's is A (0x2).
-            # The comparison is the same in all three regions.
-            Object(NonMatching, "Game/BlockChange.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BlockChange.cpp", cflags=cflags_game_cpp),
             # 63 of 66 functions are identical in every word and relocation. The three record
             # lookups fn_80301D04, fn_80301D90 and fn_80301E1C each differ in one word, the id
             # comparison: the original has cmpw r0,r3 (0x7C001800 at 0x80301D1C, 0x80301DA8 and
