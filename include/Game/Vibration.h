@@ -60,6 +60,17 @@ class Request {
 
     /* Advances the request by dt (USA 0x8034E0A8; name inferred). */
     void Update(float dt);
+    /* Clears m_active (inline helper, name inferred; no out-of-line copy of its own).
+     * Matching workaround: under -inline noauto, calling (*it)->Stop() in
+     * Vibration::UnkUnitData_8034D030::Update keeps the inner std::list::iterator::operator*
+     * (USA (GUPE8P) 0x8034CBA4) and boost::shared_ptr<Request>::operator-> (USA 0x8034CB9C)
+     * out of line in their original slots, whereas writing (*it)->m_active = false inlines both
+     * and leaves 74 of 77 functions matching (Update 137 vs 140 words). Vibration::Request::Update
+     * also calls Stop() at its two clear sites with unchanged codegen. Revisit if the original
+     * deactivation method is identified. */
+    void Stop() {
+        m_active = false;
+    }
 
     /* 0x04 */ boost::shared_ptr<RequestHandle> m_handle;
     /* The unit (pad) index the request was made for (name inferred). */

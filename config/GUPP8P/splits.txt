@@ -6483,6 +6483,7 @@ Game/VibrationManager.cpp:
 
 Game/VibrationManagerUnit.cpp:
 	.text       start:0x8034D510 end:0x8034E8F8
+	.ctors      start:0x804AB098 end:0x804AB09C
 	.rodata     start:0x80512B48 end:0x80512B68
 	.sbss       start:0x805F1E68 end:0x805F1E78
 	.sdata2     start:0x805FB3F0 end:0x805FB400

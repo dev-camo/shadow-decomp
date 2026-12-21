@@ -48,7 +48,7 @@ void Request::Update(float dt) {
     case 0:
         /* Once: the request ends when the time runs out. */
         if (field_0x44 < 0.0f) {
-            m_active = false;
+            Stop();
         }
         break;
     case 1:
@@ -68,7 +68,7 @@ void Request::Update(float dt) {
         }
         field_0x48 -= dt;
         if (field_0x48 < 0.0f) {
-            m_active = false;
+            Stop();
         }
         break;
     }
