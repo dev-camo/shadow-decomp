@@ -120,8 +120,8 @@ bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
 }
 
 extern "C" bool fn_8004FCC8(UnkManager_80013BC4 *manager, void *target) {
-    for (std::vector<UnkSeenEntry_80013BC4>::iterator it = manager->m_seen.begin(); it != manager->m_seen.end();
-         ++it) {
+    for (std::vector<UnkSeenEntry_80013BC4>::iterator it = manager->m_seen.begin();
+         it != manager->m_seen.end(); ++it) {
         if (*it == target) {
             return true;
         }
