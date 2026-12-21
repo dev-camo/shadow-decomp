@@ -173,7 +173,9 @@ void BkGiant::fn_801919C0() {
 /* Not matching: the original loads m_setData.weaponType once operator new has returned, into the
  * register it later reuses for the second constructed-temporary flag; this build loads it after
  * the owner conversion, and the three saved registers trade places (22 of 49 words differ, the
- * length is the same). EggPawn's fn_8019B3A0 has the same difference with the same form. */
+ * length is the same). An inline getter for the weapon type gives the original order, but nothing
+ * else shows that BkGiant has one; EggPawn's fn_8019B3A0 reads its type through a getter that the
+ * original also calls out of line. */
 void BkGiant::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
     if (m_weapon == NULL) {

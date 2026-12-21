@@ -256,9 +256,9 @@ void EggPawnBase::fn_8019B3A0() {
     if (field_0x2E4.expired() && field_0x270) {
         field_0x2E4 = fn_8017D22C();
     }
-    if (field_0x2E0 == 0 && m_setData.weaponType != 0) {
+    if (field_0x2E0 == 0 && fn_8017C8BC() != 0) {
         field_0x2E0 = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
-                                      lbl_804C62C4[m_setData.weaponType]);
+                                      lbl_804C62C4[fn_8017C8BC()]);
     }
     m_control->fn_8017C680();
 }
@@ -330,9 +330,15 @@ int EggPawnBase::fn_8017C8C4() {
     return m_setData.appearType;
 }
 
+/* Matching workaround: auto_inline lets fn_8019B3A0 expand this getter, which EggPawnAI calls out of
+ * line. The original's fn_8019B3A0 loads the weapon type before it builds the owner temporaries and
+ * reads the weapon kind table after them; with a direct read of the member, or a call, it does not.
+ * Revisit if the original's inlining settings are found. */
+#pragma auto_inline on
 int EggPawnBase::fn_8017C8BC() {
     return m_setData.weaponType;
 }
+#pragma auto_inline reset
 
 bool EggPawnBase::fn_8017C8B4() {
     return field_0x270;
