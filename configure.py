@@ -2195,20 +2195,7 @@ config.libs = [
             Object(Matching, "Game/CountMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Message.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802EEB9C.cpp", cflags=cflags_game_cpp),
-            # Relocatable-object comparison (addresses are the USA release's; Japan and PAL alike):
-            # all 70 functions have a counterpart in this object with identical words and
-            # relocation targets once local label numbers (@N) are set aside. The data match by
-            # contents, relocation targets included, once the compiled copies that the original unit
-            # does not have are set aside: 4 .rodata strings (the names and what() texts of
-            # std::exception and std::bad_alloc), 5 .data objects (the Mission::MessageManage,
-            # std::exception, std::bad_alloc and boost::detail::sp_counted_base vtables and the
-            # std::bad_alloc base list), 2 .sdata RTTI records (std::exception, std::bad_alloc) and
-            # 3 .sdata2 constants (<cmath>'s two sqrtf statics and the 0.0001 of the fn_8000A950
-            # copy). The original sections end in alignment padding that this object lacks: 2 bytes
-            # of .rodata and 7 bytes of .sbss. The compiled .sdata2 is writable (WA) where the
-            # original's is allocatable only (A). Left NonMatching pending separate promotion and
-            # whole-object verification; normal builds link the original object.
-            Object(NonMatching, "Game/TimerMessage.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TimerMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityBombBig.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityBombSmall.cpp", cflags=cflags_game_cpp),
