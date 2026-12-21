@@ -23,9 +23,8 @@ void UnkEntryArray_8040DC5C::fn_8040D9EC() {
                 if (previous != 0) {
                     entry.state.field_0x8 = entry.state.field_0xC = 0;
                 } else {
-                    unsigned int changed = old ^ buttons;
-                    entry.state.field_0x8 = buttons & changed;
-                    entry.state.field_0xC = old & changed;
+                    entry.state.field_0x8 = buttons & (old ^ buttons);
+                    entry.state.field_0xC = old & (old ^ buttons);
                 }
                 entry.state.field_0x10.raw[0] = sample.stick[0];
                 entry.state.field_0x10.raw[1] = sample.stick[1];
@@ -47,7 +46,9 @@ void UnkEntryArray_8040DC5C::fn_8040D9EC() {
                 entry.state.field_0x8 = entry.state.field_0xC = 0;
                 break;
             default:
-                entry.field_0x28 = sample.status;
+                /* Read through the array, not the reference: the original loads the status
+                 * again here, while cases 0 and 3 store the value the switch compared. */
+                entry.field_0x28 = samples[i].status;
                 fn_8040DCE8(&entry.state);
                 break;
             }
