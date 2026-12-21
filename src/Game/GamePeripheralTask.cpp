@@ -138,14 +138,18 @@ extern "C" void fn_8034997C(UnkObject_80051734 *object) {
         }
 
         /* Matching workaround: count is declared outside the loop, before counters; declared
-         * in the loop it swaps two registers in five instructions. Revisit with the original
+         * in the loop it swaps registers in five instructions. Revisit with the original
          * source of this update. */
         short count;
         short *counters = object->field_0x0[pad];
         for (int i = 0; i < 8; i++) {
             count = counters[i];
-            ++count;
-            counters[i] = (object->field_0x28[pad].flags & s_heldMasks[i]) ? count : 0;
+            if (object->field_0x28[pad].flags & s_heldMasks[i]) {
+                ++count;
+            } else {
+                count = 0;
+            }
+            counters[i] = count;
         }
     }
 
