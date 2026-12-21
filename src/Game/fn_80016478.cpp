@@ -766,6 +766,9 @@ void PathCtrl::fn_8001725C(int index, bool stayOnPath) {
     if (data == 0) {
         return;
     }
+    /* Matching workaround: `index` is `int` and `count` is declared `s32`, so a direct equality
+     * emits signed `cmpw`; the original emits unsigned `cmplw r29, r0` at USA 0x8001729C. Revisit
+     * if `count` or `index` is proven unsigned across all consumers and retyped in `PathCtrl.h`. */
     if (field_0x54 && static_cast<u32>(index) == static_cast<u32>(data->field_0x24->count - 1)) {
         if (data->field_0x40.size() != 0 && !stayOnPath) {
             u8 reversed;
