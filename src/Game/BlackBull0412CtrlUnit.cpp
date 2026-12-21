@@ -60,14 +60,8 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, 0, -1, -1);
         fn_80417568(m_blackBull0412Param->field_0x3C,
                     m_blackBull0412Param->field_0x44 + targetOffset);
-        /* Matching workaround: a direct == with fn_80415CDC on either side lets MWCC call
-         * fn_80415CDC before reading field_0x44 + 7 (141 vs 142 instructions, reusing r5 in the
-         * else branch); the comma sequence point evaluates the 16-bit motion id first on the
-         * fall-through path, matching the original order without an extra helper. Revisit if a
-         * shared BossCtrlUnit motion-check helper is recovered. */
-        u16 motionId;
-        if (targetOffset == 7 || ((motionId = m_blackBull0412Param->field_0x44 + 7),
-                                  motionId == fn_80415CDC(m_blackBull0412Param->field_0x3C, 0))) {
+        if (targetOffset == 7 || IsMotionPlaying(m_blackBull0412Param->field_0x3C,
+                                                 m_blackBull0412Param->field_0x44 + 7)) {
             stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
         } else {
             stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 40.0f);

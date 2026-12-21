@@ -12,6 +12,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/AngleConversion.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
@@ -122,7 +123,6 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     if (m_slot < 0) {
         return true;
     }
-    u16 motion;
     Fn8040Vector3 offset;
     switch (m_blackDoomParam->m_alterEgos[m_slot].field_0x0) {
     case 0:
@@ -196,8 +196,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case 5: {
-        motion = m_blackDoomParam->field_0x44 + 1;
-        if (fn_80415CDC(field_0x1C, 0) != motion) {
+        if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 1)) {
             stMtnPrepareBlendWithTarget(field_0x1C, 0, -1, -1);
             fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 1);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
@@ -268,8 +267,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case 6: {
-        motion = m_blackDoomParam->field_0x44 + 3;
-        if (fn_80415CDC(field_0x1C, 0) != motion) {
+        if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 3)) {
             stMtnPrepareBlendWithTarget(field_0x1C, 0, -1, -1);
             fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 3);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
@@ -347,8 +345,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case 7: {
-        motion = m_blackDoomParam->field_0x44 + 2;
-        if (fn_80415CDC(field_0x1C, 0) != motion) {
+        if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 2)) {
             stMtnPrepareBlendWithTarget(field_0x1C, 0, -1, -1);
             fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 2);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
@@ -421,7 +418,7 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF7E8(float arg) {
     while (fn_8000A980(turn) > lbl_805FAD38) {
         turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
-    float speed = m_blackDoomParam->m_params.field_0x10 * (lbl_805FAD38 / 180.0f);
+    float speed = DegreesToRadians(m_blackDoomParam->m_params.field_0x10);
     float step = speed;
     if (fn_8000A980(turn) < speed * arg) {
         m_blackDoomParam->m_alterEgos[m_slot].field_0x14 += turn;
