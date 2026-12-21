@@ -275,17 +275,31 @@ void folderStoryRoute::fn_800BAF94() {
 
     /* Matching workaround: here and twice below, a call of fn_800B74B4 whose result is unused and
      * an indexing of the table stand for a lookup through the object
-     * (fn_800B74B4()->record(number), inferred), as in fn_800BB3B4. In the loop the call comes
-     * before the test of field_0x0 and the record is formed only where it is used. The original
+     * (fn_800B74B4()->record(number), inferred), as in fn_800BB3B4. In the loop the original
+     * computes the marker's record address before the test of field_0x0, even when the entry's
+     * first word is -2 (as in stages 0 to 3 and 5, 610 to 618, 710 and 800 and up). The original
      * tests the address of the record it will draw for null. Revisit when UnkObject_800B74B4 is
      * defined. */
     fn_800B74B4();
+#ifndef SHADOW_MATCHING
+    const int tableSize = static_cast<int>(sizeof(lbl_804C4A18) / sizeof(lbl_804C4A18[0]));
+    if (current < 0 || current >= tableSize) {
+        return;
+    }
+#endif
     const UnkRecord_80176C3C *record = &lbl_804C4A18[current];
 
     for (int i = 0; i < 3; i++) {
         int next = record->field_0x1C[i][0];
 
         fn_800B74B4();
+        //! @bug The original forms &lbl_804C4A18[next] before the >= 600 check, even when next
+        //! is -2 (indices 0 to 4 and 35 to 58 of lbl_804C4A18, forming an out-of-bounds pointer
+        //! before the table). Builds without SHADOW_MATCHING form target only on the < 600 branch
+        //! and bounds-check the table indices.
+#ifdef SHADOW_MATCHING
+        const UnkRecord_80176C3C *target = &lbl_804C4A18[next];
+#endif
 
         if (lbl_8057D6A0.field_0xA8.field_0x0 >= 600) {
             RCPtr<CNode> node;
@@ -295,13 +309,22 @@ void folderStoryRoute::fn_800BAF94() {
             node = m_icons.fn_8003CBEC()->fn_803666B4(lbl_805224D8[i].shadow);
             node->SetHidden(1);
         } else {
-            const UnkRecord_80176C3C *target = &lbl_804C4A18[next];
-
+#ifdef SHADOW_MATCHING
             if (target->field_0x8 & 1) {
                 next = target->field_0x1C[i][0];
                 fn_800B74B4();
                 target = &lbl_804C4A18[next];
             }
+#else
+            const UnkRecord_80176C3C *target =
+                (next >= 0 && next < tableSize) ? &lbl_804C4A18[next] : 0;
+
+            if (target != 0 && (target->field_0x8 & 1)) {
+                next = target->field_0x1C[i][0];
+                fn_800B74B4();
+                target = (next >= 0 && next < tableSize) ? &lbl_804C4A18[next] : 0;
+            }
+#endif
 
             if (target != 0) {
                 char name[0x18];
