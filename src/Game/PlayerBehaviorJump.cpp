@@ -2,14 +2,9 @@
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *
- * NonMatching: 11 of 14 functions match (4,052 bytes at USA (GUPE8P) 0x800870D8-0x800880AC).
- * Remaining residuals:
- * - Update (0x800871D8) and fn_80088094: MSL <algorithm> marks std::max inline, so Update expands
- *   std::max(--m_noLandFrames, 0) instead of calling an out-of-line std::max<int> copy at
- *   0x80088094 (same residual as Game/ThreatObjHolder.cpp).
- * - fn_802EB4B8 (0x800877C0): two codegen differences in the tail: one extra mr r4, r3 before
- *   dereferencing m_player->GetField0x60() for groundVel * (*m_player->GetField0x60()), and an
- *   r3/r4 register swap loading s_jumpParams[m_player->field_0x64].canBall. */
+ * NonMatching: 13 of 14 functions match. In fn_802EB4B8 (USA (GUPE8P) 0x800877C0), the
+ * original moves the result of GetField0x60 to r4 before loading the time step. The registers
+ * used to look up canBall also differ. */
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
@@ -21,9 +16,13 @@
 #include "Game/SoundBase.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
-#include <algorithm>
 
 namespace {
+
+/* Returns the first argument on ties. The name is inferred. */
+static const int &Max(const int &a, const int &b) {
+    return a < b ? b : a;
+}
 
 /* Per-character jump parameters indexed by m_player->field_0x64 (20 entries, USA (GUPE8P)
  * 0x804B0558; field and struct names inferred). */
@@ -275,7 +274,7 @@ void Jump::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }
-    m_noLandFrames = std::max(--m_noLandFrames, 0);
+    m_noLandFrames = Max(--m_noLandFrames, 0);
     m_player->field_0xA8.Reset(2);
     if (m_flags.Test(3)) {
         Fn8040Vector3 localDir(fn_8040BEF8(&m_player->field_0x11C) *
