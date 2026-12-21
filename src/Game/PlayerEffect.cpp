@@ -547,8 +547,8 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = fn_8003A840();
-    m_clumps[0] = static_cast<RpClump *>(resources->GetData(
-        UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC), "SHADOW_FOOTEFF_R.DFF"));
+    int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
+    m_clumps[0] = static_cast<RpClump *>(resources->GetData(key, "SHADOW_FOOTEFF_R.DFF"));
     m_clumps[1] = 0;
     m_clumps[2] = 0;
     m_clumps[3] = 0;
@@ -634,19 +634,19 @@ void Jet::fn_800A53D0() {
             /* Precondition (unchecked, matching the original): record and record->field_0x0 must
              * point to live objects so *record->field_0x0 binds a valid matrix reference. */
             UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
-            RwFrame *frame = m_frames[i];
-            const Fn8040Matrix34 &rotation = fn_8040B138(m_angles[i]);
-            frame->modelling = fn_800591F0(fn_8001E044(*record->field_0x0, rotation));
+            RwMatrix &matrix = m_frames[i]->modelling;
+            matrix = fn_800591F0(fn_8001E044(*record->field_0x0, fn_8040B138(m_angles[i])));
             fn_8048722C(m_frames[i]);
         }
     }
 }
 
 void Jet::fn_800A530C() {
+    int i;
     if (m_player->fn_80073A20()) {
         if (!m_visible) {
             m_visible = true;
-            for (int i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (m_clumps[i] != 0) {
                     fn_80038FC0(m_clumps[i]);
                 }
@@ -654,7 +654,7 @@ void Jet::fn_800A530C() {
         }
     } else if (m_visible) {
         m_visible = false;
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (m_clumps[i] != 0) {
                 fn_80038F94(m_clumps[i]);
             }
@@ -729,7 +729,6 @@ const UnkAwakeParams_804B2904 s_awakeParams[2] = {
 
 Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type)
     : Task(parent), m_player(player), m_slot(slot), m_type(type) {
-    const UnkAwakeParams_804B2904 *params;
     m_name = "Awake";
     m_30 = 0;
     m_48 = false;
@@ -743,10 +742,10 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
         *m_slot = this;
     }
 
-    params = &s_awakeParams[m_type];
+    const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    RpClump *clump = static_cast<RpClump *>(resources->GetData(
-        UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC), params->field_0x1C));
+    int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
+    RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->field_0x1C));
     if (clump != 0 && motionWork != 0) {
         m_30 = new Unk80015A7C(clump, motionWork);
     }
