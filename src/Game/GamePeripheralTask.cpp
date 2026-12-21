@@ -45,15 +45,15 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
     object->field_0x118 = true;
 
     {
-        std::auto_ptr<PJSPeripheral::ManagerImpGc> manager(new PJSPeripheral::ManagerImpGc);
-        fn_80009208()->fn_8040D8DC(std::auto_ptr<IManagerImp>(manager));
+        std::auto_ptr<IManagerImp> manager(new PJSPeripheral::ManagerImpGc);
+        fn_80009208()->fn_8040D8DC(manager);
         for (unsigned int pad = 0; pad < 2; pad++) {
             object->field_0x20[pad] = fn_80009208()->fn_8040DB6C(pad);
         }
     }
     {
-        std::auto_ptr<Pad2MouseImplementor> mouse(new Pad2MouseImplementor(3));
-        fn_8034A1D4()->fn_8040D640(std::auto_ptr<IMouseManagerImp>(mouse), 0);
+        std::auto_ptr<IMouseManagerImp> mouse(new Pad2MouseImplementor(3));
+        fn_8034A1D4()->fn_8040D640(mouse, 0);
         fn_8034A1D4()->fn_8040D708(0)->fn_8040D850(1.5f);
     }
     {
@@ -61,8 +61,8 @@ extern "C" void fn_80349F28(UnkObject_80051734 *object) {
         keyboard->m_keys[4].SetKey(0x47);
         keyboard->m_keys[5].SetKey(0x48);
         keyboard->m_keys[13].SetKey(0x3B);
-        std::auto_ptr<Implementor> keyboardOwner(keyboard);
-        fn_80177D1C()->fn_8040D3F0(std::auto_ptr<IKeyboardManagerImp>(keyboardOwner));
+        std::auto_ptr<IKeyboardManagerImp> keyboardOwner(keyboard);
+        fn_80177D1C()->fn_8040D3F0(keyboardOwner);
     }
 }
 
