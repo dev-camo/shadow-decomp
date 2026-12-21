@@ -33,7 +33,7 @@ CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
 }
 
 extern "C" {
-RwV3d fn_8001DFE8(const Fn8040Vector3 *vector);
+RwV3d fn_8001DFE8(const Fn8040Vector3 &vector);
 CollisionResultList *fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere,
                                  RwV3d *motion, UnkProbeList_80023AF0 *arg4,
                                  CollisionResultList *previous, UnkProbePredicate predicate,
@@ -219,8 +219,8 @@ CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld,
     RwLine line;
     RwV3d point;
     float nearest;
-    line.start = fn_8001DFE8(&segment->start);
-    line.end = fn_8001DFE8(&segment->end);
+    line.start = fn_8001DFE8(segment->start);
+    line.end = fn_8001DFE8(segment->end);
     intersection.type = rpINTERSECTLINE;
     intersection.t.line = line;
     nearest = 10000000.0f;
@@ -262,7 +262,7 @@ CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
                                  CollisionResultList *negativeHits) {
     RwSphere bounds;
     RpIntersection intersection;
-    bounds.center = fn_8001DFE8(&sphere->m_center);
+    bounds.center = fn_8001DFE8(sphere->m_center);
     bounds.radius = sphere->m_radius;
     intersection.type = rpINTERSECTSPHERE;
     intersection.t.sphere = bounds;
@@ -285,9 +285,9 @@ extern "C" CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *r
     }
     RwSphere bounds;
     RwV3d step;
-    bounds.center = fn_8001DFE8(&sphere->m_center);
+    bounds.center = fn_8001DFE8(sphere->m_center);
     bounds.radius = sphere->m_radius;
-    step = fn_8001DFE8(motion);
+    step = fn_8001DFE8(*motion);
     hits = fn_8001EE0C(world, rpWorld, &bounds, &step, 0, previous, predicate, context, hits, arg8,
                        bounds.radius);
     *motion = fn_800169F8(&step);

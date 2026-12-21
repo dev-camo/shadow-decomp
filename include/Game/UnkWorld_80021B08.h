@@ -326,7 +326,7 @@ bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV
 Fn8040Vector3 fn_800169F8(const RwV3d *vector);
 /* Returns the vector as an RwV3d (behaviour from its body: it copies a zero template and stores
  * the three components). */
-RwV3d fn_8001DFE8(const Fn8040Vector3 *vector);
+RwV3d fn_8001DFE8(const Fn8040Vector3 &vector);
 }
 
 #endif

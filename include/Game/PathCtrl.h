@@ -390,8 +390,8 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision,
                  const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
                  SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
                  bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
-/* Returns vector as an Fn8040Vector3 (behaviour from its body). */
-Fn8040Vector3 fn_8001DFCC(const RwV3d *vector);
+/* Copies vector into dst and returns dst (behaviour from its body). */
+Fn8040Vector3 *fn_8001DFCC(Fn8040Vector3 *dst, const RwV3d *vector);
 /* Copies the point record resource (a path file's payload: the record followed by its points)
  * into a new record owned by its path data, moves the points to position and rotation (in the
  * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane through
@@ -409,8 +409,8 @@ void fn_8001E20C(UnkCollision_8001B494 *collision,
                  SonicteamUSA::System::UnkPathPoints_80016AAC **pointsList);
 /* Deletes every link record of collision and empties it (behaviour from its body). */
 void fn_8001E358(UnkCollision_8001B494 *collision);
-/* Releases path (behaviour inferred from its body: it passes objects derived from the path to
- * release functions). The collision argument is unused. */
+/* Deletes path's link record if present, otherwise checks both joint lists' sizes and deletes
+ * path's PathData (behaviour from its body). The collision argument is unused. */
 void fn_8001E2DC(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path);
 /* Puts path on the point nearest to pos of any path of any link record, within radius (any
  * distance when radius is 0, which also skips the box tests), and returns whether one was found.
