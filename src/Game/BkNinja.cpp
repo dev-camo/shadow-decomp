@@ -155,6 +155,13 @@ BkNinja::BkNinja() : EnemyWalkerCommon(11), field_0x2CC(0), field_0x31C(0.0f, 0.
     fn_8040E988(&field_0x31C);
 }
 
+/* Matching workaround: auto_inline around this destructor. The original's BkNinjaTask destructor
+ * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
+ * BkNinjaTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
+ * Defining this destructor inline gives the same code but moves it out of the original's function
+ * order. A tooling constraint, not a claim about the original source; revisit if the original's
+ * inline settings for this file are established. */
+#pragma auto_inline on
 BkNinja::~BkNinja() {
     if (!m_enemy->m_set->fn_8018EBA0()) {
         fn_802AC828();
@@ -164,6 +171,7 @@ BkNinja::~BkNinja() {
         field_0x2CC = 0;
     }
 }
+#pragma auto_inline reset
 
 Fn8040Vector3 BkNinja::fn_802AD840(int index) const {
     if (index == 0) {
@@ -591,10 +599,6 @@ BkNinjaTask::BkNinjaTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
 }
 
-/* Not matching: the original calls the EnemyTemplate destructor; ours inlines it. Defining that
- * destructor outside the class template fixes this one but changes the order of BkWingSmall's
- * already-matching object, so the class template is left as it is (EggPawn's destructor has the same
- * difference). */
 BkNinjaTask::~BkNinjaTask() {}
 
 /* Label callback of the AppearType and later entries: always an empty string. */

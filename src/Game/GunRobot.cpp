@@ -127,8 +127,6 @@ GadgetTypeInfo lbl_805373A4 = {
     "GUN_ROBOT", fn_80194FC4, fn_80194F9C, GunRobotTask::Create, 0, 0, 0x68, 2, 0, 5, lbl_80536F44,
 };
 
-/* Not matching: the original calls the EnemyTemplate destructor; ours inlines it (same difference
- * as BkNinjaTask's and EggPawn's destructors, see BkNinja.cpp). */
 GunRobotTask::~GunRobotTask() {}
 
 GunRobotTask::GunRobotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -598,6 +596,13 @@ float UnkGunRobotSetData_8019625C::GetMoveSpeedRatio(int index) {
     return pos0MoveSpeedRatio;
 }
 
+/* Matching workaround: auto_inline around this destructor. The original's GunRobotTask destructor
+ * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
+ * GunRobotTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
+ * Defining this destructor inline gives the same code but moves it out of the original's function
+ * order. A tooling constraint, not a claim about the original source; revisit if the original's
+ * inline settings for this file are established. */
+#pragma auto_inline on
 GunRobot::~GunRobot() {
     if (m_weapon != 0) {
         delete m_weapon;
@@ -607,6 +612,7 @@ GunRobot::~GunRobot() {
         m_effect.lock()->RequestStop();
     }
 }
+#pragma auto_inline reset
 
 /* Included last: its labels and buffer follow the rest of the file's data in the original. */
 #include "Game/WaitActParamLabel.h"
