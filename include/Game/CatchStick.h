@@ -52,7 +52,7 @@ class CatchStick : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ float m_length; /* the "length" parameter */
     /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_handle;
-    /* 0x44 */ boost::shared_ptr<UnkSegment_80020A20> m_line;
+    /* 0x44 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(CatchStick, 0x50);

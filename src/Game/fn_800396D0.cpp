@@ -8,6 +8,8 @@
 #include <cstddef>
 #include <cstdint>
 
+using Sonicteam::System::Geometry::Line;
+
 /* Opaque white (name inferred from its value): the static initializer constructs it, and no code
  * reads it. */
 static UnkDebugColor_802E0E84 s_white(0xFF, 0xFF, 0xFF, 0xFF);
@@ -18,8 +20,7 @@ static RwIm3DVertex s_lineVertices[8];
 /* The vertices of the rectangle, a triangle strip. */
 static RwIm2DVertex s_rectVertices[4];
 
-extern "C" void fn_80039920(const UnkSegment_80020A20 &segment,
-                            const UnkDebugColor_802E0E84 &color) {
+extern "C" void fn_80039920(const Line &segment, const UnkDebugColor_802E0E84 &color) {
     RwBool zWrite;
     RwBool fog;
     RwInt32 cullMode;

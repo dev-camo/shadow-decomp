@@ -16,6 +16,7 @@
 #include "rw/rphanim.h"
 #include "rw/rpworld.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The objects at 0x805EF1F0 and 0x805EF1F4 (USA (GUPE8P); placeholder class): fn_8015EF54 deletes
@@ -113,7 +114,7 @@ void UnkEffectParams_8015F4AC::fn_8015F358() {
     start = end = field_0x4;
     end.y -= 1000.0f;
 
-    UnkSegment_80020A20 segment(start, end);
+    Line segment(start, end);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
     if (hits != 0 && hits->Size() > 0) {
         Fn8040Vector3 point(*fn_8001E9BC(hits->fn_8002735C()->hit));

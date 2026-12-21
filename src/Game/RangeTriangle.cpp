@@ -11,6 +11,8 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "rw/rpcollis.h"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
@@ -85,11 +87,11 @@ bool RangeTriangle::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     return false;
 }
 
-bool RangeTriangle::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeTriangle::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeTriangle::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     return false;
 }
 

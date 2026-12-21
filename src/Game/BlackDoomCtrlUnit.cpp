@@ -39,6 +39,7 @@
 
 using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -456,7 +457,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     m_previousPosition = m_position;
     fn_80280B68();
 
-    UnkSegment_80020A20 segment(previous, m_position);
+    Line segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
@@ -606,7 +607,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
 
     Fn8040Vector3 previous(m_position);
     m_position += m_velocity * arg;
-    UnkSegment_80020A20 segment(previous, m_position);
+    Line segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         m_position = *fn_8001E9BC(hits->fn_8002735C()->hit);
@@ -704,7 +705,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     Fn8040Vector3 previous(m_position);
     m_position += m_velocity * arg;
     field_0x40 = m_position;
-    UnkSegment_80020A20 segment(previous, m_position);
+    Line segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;

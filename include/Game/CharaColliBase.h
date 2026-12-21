@@ -158,10 +158,10 @@ class CharaColliBase {
      * null if not. The callers at 0x800C5088-0x800C61F8 pass as info a hit record they
      * constructed (0x8001FF00), a pointer they were given or null, and may pass null as predicate
      * and context; no call of slot 23 was found there. */
-    virtual Range::RangeBase *UnkSlot22(const UnkSegment_80020A20 *segment,
+    virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context) = 0;
-    virtual Range::RangeBase *UnkSlot23(const UnkSegment_80020A20 *segment,
+    virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context) = 0;
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,

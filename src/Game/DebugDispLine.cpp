@@ -8,19 +8,19 @@
 #include "Game/fn_80039920.h"
 #include <rw/rpworld.h>
 
+using Sonicteam::System::Geometry::Line;
+
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispLine::DebugDispLine(const UnkSegment_80020A20 &segment,
-                             const UnkDebugColor_802E0E84 &color, float width)
+DebugDispLine::DebugDispLine(const Line &segment, const UnkDebugColor_802E0E84 &color, float width)
     : DebugDispBase(color), m_segment(segment), m_width(width) {}
 
 void DebugDispLine::Draw() {
     Render(m_segment, m_color, m_width);
 }
 
-void DebugDispLine::Render(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color,
-                           float width) {
+void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &color, float width) {
     if (width == 0.0f) {
         fn_80039920(segment, color);
         return;

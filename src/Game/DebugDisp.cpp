@@ -44,6 +44,7 @@
 #include <list>
 #include <rw/rpworld.h>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::DebugDispBase;
 
 typedef std::list<DebugDispBase *> DebugDispList;
@@ -289,12 +290,11 @@ void fn_802E0B7C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
     }
 }
 
-void fn_802E0B58(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color) {
+void fn_802E0B58(const Line &segment, const UnkDebugColor_802E0E84 &color) {
     fn_802E0AA0(segment, color, 0.0f);
 }
 
-void fn_802E0AA0(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color,
-                 float width) {
+void fn_802E0AA0(const Line &segment, const UnkDebugColor_802E0E84 &color, float width) {
     if (color.field_0x0 == 0xFF) {
         s_opaqueQueue.push_front(new DebugDispLine(segment, color, width));
     } else {

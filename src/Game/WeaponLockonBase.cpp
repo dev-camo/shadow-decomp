@@ -18,6 +18,8 @@
 
 #include <vector>
 
+using Sonicteam::System::Geometry::Line;
+
 namespace Weapon {
 
 /* List of currently locked-on targets owned by LockonBaseImpl (placeholder name; no RTTI). */
@@ -42,13 +44,12 @@ CHECK_SIZEOF(Weapon::LockonTargetList, 0x10);
 
 /* Argument bundle passed to LockonBaseImpl's optional custom search callback (placeholder name). */
 struct LockonSearchArgs {
-    LockonSearchArgs(WeaponLockonBase *owner, LockonTargetList *targets, UnkSegment_80020A20 *ray,
-                     float range)
+    LockonSearchArgs(WeaponLockonBase *owner, LockonTargetList *targets, Line *ray, float range)
         : m_owner(owner), m_targets(targets), m_ray(ray), m_range(range) {}
 
     /* 0x00 */ WeaponLockonBase *m_owner;
     /* 0x04 */ LockonTargetList *m_targets;
-    /* 0x08 */ UnkSegment_80020A20 *m_ray;
+    /* 0x08 */ Line *m_ray;
     /* 0x0C */ float m_range;
 };
 CHECK_SIZEOF(Weapon::LockonSearchArgs, 0x10);
@@ -116,7 +117,7 @@ class LockonBaseImpl {
 
     /* 0x00 */ WeaponLockonBase *m_owner;
     /* 0x04 */ UnkBitFlagWord<u32> m_flags;
-    /* 0x08 */ UnkSegment_80020A20 m_ray;
+    /* 0x08 */ Line m_ray;
     /* 0x20 */ float m_range;
     /* 0x24 */ UnkDebugColor_802E0E84 m_debugColor;
     /* 0x28 */ LockonTargetList m_targets;

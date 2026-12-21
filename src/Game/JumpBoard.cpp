@@ -19,6 +19,8 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 /* What the hit callback needs to know about the board (placeholder name): the object that remembers
  * the characters already dealt with, the board's character info and its parameters, and, as
  * output, whether anybody was hit (JumpBoard's OnCollision does not read it). */
@@ -170,7 +172,7 @@ void JumpBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B884(&matrix, m_params.angle * (lbl_805FAD38 / 180.0f));
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+        fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
 }
 

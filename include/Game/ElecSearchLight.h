@@ -83,7 +83,8 @@ class ElecSearchLight : public Gadget {
      * fraction along the segment. A projection at or before the start gets fraction 1, even
      * for a zero-length segment. A projection at or beyond the other end gets 0. Either output
      * may be null. */
-    float GetSegmentDistance(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+    float GetSegmentDistance(const Fn8040Vector3 *point,
+                             const Sonicteam::System::Geometry::Line *segment,
                              Fn8040Vector3 *closest, float *fraction);
     /* The character info's command handler; it ignores every command. */
     void OnCommand(CharCommand &command);

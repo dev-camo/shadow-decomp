@@ -19,6 +19,8 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 const char *GravityChangeSwitch::s_name = "GravityChangeSwitch";
 
 /* The direction passed to fn_80168C48 with the effect's position (0, 0, -1), copied from a
@@ -104,7 +106,7 @@ void GravityChangeSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8040CE38(&direction, -50.0f);
     const Fn8040Vector3 &end = m_charInfo->m_position + direction;
 
-    UnkSegment_80020A20 segment(m_charInfo->m_position, end);
+    Line segment(m_charInfo->m_position, end);
 
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }

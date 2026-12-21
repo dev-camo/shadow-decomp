@@ -19,6 +19,7 @@ using Player::PlayerBase;
 using Player::Control::ControlBase;
 using Player::Control::InitializeArgs;
 using Player::Npc::Npc;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -172,7 +173,7 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target,
         UnkPlayerRecord_800A2FC8 rec;
         fn_800935B4(&rec, cand, m_npc->field_0xE8 * -50.0f, NULL);
         if (rec.field_0x24 != 0) {
-            UnkSegment_80020A20 seg(target->m_position, cand);
+            Line seg(target->m_position, cand);
             CollisionResult *hit =
                 fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 2, fn_8006DC80, NULL);
             if (hit != NULL) {

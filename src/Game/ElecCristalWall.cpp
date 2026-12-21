@@ -22,6 +22,7 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -203,7 +204,7 @@ void ElecCristalWall::fn_800CBC1C(float) {
 
     direction = fn_8040D118(direction, DegreesToRadians(m_params.appearAngleX));
     direction = fn_8040D0AC(direction, DegreesToRadians(m_params.appearAngleY));
-    UnkSegment_80020A20 line(m_charInfo->m_position, m_charInfo->m_position + direction);
+    Line line(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     fn_802E0AA0(line, lbl_805F06D8, 3.0f);
     if (m_model != 0) {

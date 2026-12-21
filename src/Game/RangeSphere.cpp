@@ -14,6 +14,8 @@
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
+
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
 
 UnkSphere_80035CEC::UnkSphere_80035CEC(const Fn8040Vector3 &center, float radius)
@@ -67,11 +69,11 @@ bool RangeSphere::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeSphere::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeSphere::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     return fn_800356A4(field_0x4, segment, info, UnkSlot22());
 }
 
-bool RangeSphere::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeSphere::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     return fn_80035840(field_0x4, segment, info, UnkSlot22());
 }
 
@@ -84,7 +86,7 @@ bool RangeSphere::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_
  * or down, against the segment's direction) or when the vertical segment passes within radius of
  * the centre (the hit point is where it enters the sphere). segment must be non-null and info may
  * be null; a segment whose ends are at the same height divides by zero, unchecked. */
-extern "C" bool fn_80035840(const Fn8040Vector3 &center, const UnkSegment_80020A20 *segment,
+extern "C" bool fn_80035840(const Fn8040Vector3 &center, const Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
     float radiusSq = radius * radius;
     Fn8040Vector3 closest;
@@ -123,7 +125,7 @@ extern "C" bool fn_80035840(const Fn8040Vector3 &center, const UnkSegment_80020A
  * within radius of the centre (the hit point is where the segment's line enters the sphere).
  * segment must be non-null and info may be null; a segment of zero length divides by zero,
  * unchecked. */
-extern "C" bool fn_800356A4(const Fn8040Vector3 &center, const UnkSegment_80020A20 *segment,
+extern "C" bool fn_800356A4(const Fn8040Vector3 &center, const Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
     float radiusSq = radius * radius;
     Fn8040Vector3 closest;

@@ -95,8 +95,8 @@ fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, u32 grou
  * (behaviour from its body; names inferred). Each hit shortens the segment to its point; the
  * attack is dispatched against the nearest probe only. */
 SonicteamUSA::System::Collision::CollisionResult *
-fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 group, bool withHit,
-            UnkProbePredicate predicate, void *context,
+fn_800C5938(UnkWorld_80021B08 *world, const Sonicteam::System::Geometry::Line *segment, u32 group,
+            bool withHit, UnkProbePredicate predicate, void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 /* The point of a hit node: its hit's point, else its range's position, else the zero vector; also
  * the zero vector for a null node (behaviour from its body; the world argument is unused). */
@@ -236,7 +236,7 @@ bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
  * offset 0x7C without arguments and returns whether the one at offset 0x60 returns nonzero, called
  * with the segment, info and two zero arguments (no predicate or context). The locked pointer is
  * released before those calls. The world argument is unused. */
-bool fn_800C6174(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
+bool fn_800C6174(UnkWorld_80021B08 *world, const Sonicteam::System::Geometry::Line *segment,
                  const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe,
                  UnkProbeHitPart_8001E9E8 *info);
 /* Creates the attack object of a probe and returns it (behaviour inferred). */
@@ -267,9 +267,9 @@ fn_800C4568(UnkWorld_80021B08 *world,
 /* The segment form of fn_800C5478: the same walk and results with the probes' segment test
  * (behaviour from its body; names inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
-fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment, u32 group, bool withHit,
-            SonicteamUSA::System::Collision::CollisionResultList *hits, UnkProbePredicate predicate,
-            void *context,
+fn_800C5D74(UnkWorld_80021B08 *world, const Sonicteam::System::Geometry::Line *segment, u32 group,
+            bool withHit, SonicteamUSA::System::Collision::CollisionResultList *hits,
+            UnkProbePredicate predicate, void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 /* Creates a probe for the character info that owner refers to from the loaded collision data
  * collision and returns it (behaviour inferred; arg3 and arg4 are passed on and not understood). */

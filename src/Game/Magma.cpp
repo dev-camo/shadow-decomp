@@ -10,6 +10,8 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace Magma {
 
 const char *SetMagma::s_name = "SetMagma";
@@ -86,7 +88,7 @@ void SetMagma::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     Fn8040Vector3 end(0.0f, m_params.y, 0.0f);
     fn_8040CFF8(&end, &start);
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
 }
 
 void SetMagma::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {

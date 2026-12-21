@@ -38,6 +38,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The name the draw layer is created with. */
@@ -322,7 +323,7 @@ void SetStretchGrass::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     start = matrix * start;
 
     end = matrix * end;
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
 
     if (m_probe.get() != 0) {
         m_probe->UnkSlot26();

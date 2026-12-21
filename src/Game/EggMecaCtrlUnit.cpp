@@ -54,6 +54,7 @@ using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 using PJSCamera::CameraModeFixLookChar;
 using PJSCamera::ExternalCameraRequest;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -917,7 +918,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
     direction = fn_8040D118(direction, rotation.x);
     direction = fn_8040D0AC(direction, rotation.y);
     Fn8040Vector3 end(m_origin + direction);
-    UnkSegment_80020A20 segment(m_origin, end);
+    Line segment(m_origin, end);
     bool blocked = false;
     m_previousEnd = m_end;
     m_end = end;

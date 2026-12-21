@@ -13,6 +13,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -234,8 +235,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
  * null when the first node has NON_OWNING set. The original reads the node's hit
  * without a null check, so a returned list must contain a result. */
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint,
-                         Fn8040Vector3 *hitNormal, const UnkSegment_80020A20 *segment, u32 mask,
-                         int arg5) {
+                         Fn8040Vector3 *hitNormal, const Line *segment, u32 mask, int arg5) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeContext_801BFF9C context;
 
@@ -284,7 +284,7 @@ bool fn_801BFC68(Fn8040Vector3 *hitPoint, Fn8040Vector3 *hitNormal, Vehicle::TVe
 
     Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
     Fn8040Vector3 down = up * -(1.5f * radius);
-    UnkSegment_80020A20 segment(*position, *position + down);
+    Line segment(*position, *position + down);
 
     if (fn_801BFDD0(vehicle, hitPoint, hitNormal, &segment, probeMask, 1) >= 0.0f &&
         fn_8040CF90(*movement, Fn8040Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
@@ -299,7 +299,7 @@ bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *position, Fn8040
 }
 
 /* point, normal and kind receive outputs that are not used. */
-bool fn_801BFB70(const UnkSegment_80020A20 &segment) {
+bool fn_801BFB70(const Line &segment) {
     if (fn_8040CF2C(segment.start - segment.end) < 0.0001f) {
         return false;
     }

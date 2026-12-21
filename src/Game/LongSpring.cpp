@@ -17,6 +17,8 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 /* What the hit callback needs to know about the spring (placeholder name): the object that
  * remembers the characters already dealt with, the spring's character info, its parameters and
  * its three launch points, and, as output, whether anybody was hit. */
@@ -179,7 +181,7 @@ void LongSpring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
             start = matrix * s_lineStarts[i];
             end = matrix * s_lineEnds[i];
-            fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+            fn_802E0B58(Line(start, end), lbl_805F06D8);
         }
     }
 }

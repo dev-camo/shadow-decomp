@@ -119,7 +119,7 @@ class UpDownReel : public Gadget {
     /* 0x58 */ float m_ropeLength;
     /* 0x5C */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* The line across the handle, from (10, -14, 0) to (-10, -14, 0) in the handle's space. */
-    /* 0x64 */ boost::shared_ptr<UnkSegment_80020A20> m_line;
+    /* 0x64 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* The middle of m_line: the position in the TouchHangCommands. */
     /* 0x6C */ Fn8040Vector3 m_hangPosition;
     /* Only the y angle changes: input commands turn it towards the input's direction, every

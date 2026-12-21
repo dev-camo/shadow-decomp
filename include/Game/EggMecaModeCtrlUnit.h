@@ -168,7 +168,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         fn_80016390(&matrix, &transform->matrix);
         midpoint += fn_800169F8(&matrix.pos);
         fn_8040CE38(&midpoint, 0.5f);
-        UnkSegment_80020A20 segment(midpoint, m_eggMecaParam->field_0x1CC);
+        Sonicteam::System::Geometry::Line segment(midpoint, m_eggMecaParam->field_0x1CC);
         SonicteamUSA::System::Collision::CollisionResult *hit =
             fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
         if (hit == 0) {

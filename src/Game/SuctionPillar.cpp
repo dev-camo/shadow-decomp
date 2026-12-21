@@ -13,6 +13,8 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 static const char *s_modelFile = "SUCTIONPILLAR.BIN";
 
 /* The value that the constructor stores in the float at 0x20 of each object, and the height at
@@ -133,7 +135,7 @@ void SuctionPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         end = matrix * end;
 
-        fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+        fn_802E0B58(Line(start, end), lbl_805F06D8);
         m_model->fn_8016108C();
     }
 }

@@ -21,6 +21,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -249,8 +250,8 @@ Fn8040Vector3 BkNinja::fn_802AD404(const Fn8040Vector3 &center, float radius) {
             point.y = center.y;
             point.z += field_0x48.z;
         }
-        UnkSegment_80020A20 segment(point + Fn8040Vector3(0.0f, 100.0f, 0.0f),
-                                    point + Fn8040Vector3(0.0f, -1000.0f, 0.0f));
+        Line segment(point + Fn8040Vector3(0.0f, 100.0f, 0.0f),
+                     point + Fn8040Vector3(0.0f, -1000.0f, 0.0f));
         CollisionResultList *hits =
             fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 4, fn_802AD62C, 0);
         if (hits != 0) {

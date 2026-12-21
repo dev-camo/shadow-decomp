@@ -53,6 +53,7 @@
 #include <cstdint>
 #include <cstring>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -1151,7 +1152,7 @@ void TVehicleCarMove::fn_801BC484(float dt) {
 }
 
 void TVehicleCarMove::fn_801BC3F8() {
-    UnkSegment_80020A20 segment;
+    Line segment;
     segment.start = m_bodies[1].m_position;
     segment.end = m_bodies[0].m_position;
     if (fn_801BFB70(segment)) {
@@ -1541,8 +1542,8 @@ void TVehicleCarMove::fn_801BB01C() {
     fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
     fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
     Fn8040Vector3 point = fn_8040B67C(matrix, offset);
-    UnkSegment_80020A20 segment(point + m_bodies[0].field_0x1C * param->field_0x84->y,
-                                point - Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    Line segment(point + m_bodies[0].field_0x1C * param->field_0x84->y,
+                 point - Fn8040Vector3(0.0f, 1.0f, 0.0f));
     /* fn_801B995C writes kind whenever it returns true (see its declaration). */
     u32 kind;
     field_0x2A8.field_0xE = fn_801B995C(segment, &field_0x2A8.field_0x10, &kind);
@@ -1956,7 +1957,7 @@ bool TVehicleCarMove::fn_801B9B18(const UnkCarMoveBody_801BF70C *body,
     return false;
 }
 
-bool TVehicleCarMove::fn_801B995C(UnkSegment_80020A20 segment, Fn8040Vector3 *point, u32 *kind) {
+bool TVehicleCarMove::fn_801B995C(Line segment, Fn8040Vector3 *point, u32 *kind) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeContext_801B9ADC context;
 

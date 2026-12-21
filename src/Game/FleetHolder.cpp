@@ -45,6 +45,8 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 
+using Sonicteam::System::Geometry::Line;
+
 /* The base gadget's per-frame hook does nothing. */
 void Gadget::fn_800CBC1C(float dt) {}
 
@@ -240,7 +242,7 @@ void EggFleet::fn_800CC130() {
     direction = fn_8040D118(direction, rotation.x);
     direction = fn_8040D0AC(direction, rotation.y);
     direction *= field_0x4->m_params.moveLength;
-    UnkSegment_80020A20 line(position, position + direction);
+    Line line(position, position + direction);
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
 }
 

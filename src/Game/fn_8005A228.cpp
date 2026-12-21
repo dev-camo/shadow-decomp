@@ -11,6 +11,7 @@
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
@@ -97,7 +98,7 @@ extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int 
 
 extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Fn8040Vector3 *start,
                                           const Fn8040Vector3 *end, int ownerId) {
-    UnkSegment_80020A20 segment(*start, *end);
+    Line segment(*start, *end);
     /* The original emits both stores (USA (GUPE8P) 0x8005B334); MWCC keeps the first store because
      * &context is passed to fn_80021FE4. */
     int context = -1;
@@ -150,7 +151,7 @@ extern "C" UnkResult_80051B58 fn_8005B1F8(const UnkParams_80051D10 &params, int 
 extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Fn8040Vector3 *start,
                                           const Fn8040Vector3 *end,
                                           const boost::shared_ptr<CharaColliAttack> &attack) {
-    UnkSegment_80020A20 segment(*start, *end);
+    Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->field_0x54;
@@ -191,7 +192,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Fn8040Vector3 *start,
                                           const Fn8040Vector3 *end,
                                           const boost::shared_ptr<CharaColliAttack> &attack,
                                           bool stopAtHit) {
-    UnkSegment_80020A20 segment(*start, *end);
+    Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->field_0x54;

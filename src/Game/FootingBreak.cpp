@@ -28,6 +28,8 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 /* Places position on the way from start by delta, eased with a half cosine over the duration; at
  * the end once the time reaches the duration or the duration is 0 (name inferred). */
 static void ApplyMove(Fn8040Vector3 *position, const Fn8040Vector3 *start,
@@ -224,10 +226,9 @@ void FootingBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     /* Draws debug lines along the move and from half the hover length below the position up to
      * the position (behaviour inferred). */
 
-    UnkSegment_80020A20 moveLine(m_charInfo->m_position,
-                                 m_charInfo->m_position + Fn8040Vector3(m_params.moveLengthX,
-                                                                        m_params.moveLengthY,
-                                                                        m_params.moveLengthZ));
+    Line moveLine(m_charInfo->m_position,
+                  m_charInfo->m_position + Fn8040Vector3(m_params.moveLengthX, m_params.moveLengthY,
+                                                         m_params.moveLengthZ));
 
     fn_802E0AA0(moveLine, lbl_805F06D8, 5.0f);
 
@@ -236,7 +237,7 @@ void FootingBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     hoverLow.y -= 0.5f * m_params.hoverLength;
     hoverHigh.y = hoverLow.y + 0.5f * m_params.hoverLength;
 
-    UnkSegment_80020A20 hoverLine(hoverLow, hoverHigh);
+    Line hoverLine(hoverLow, hoverHigh);
 
     fn_802E0AA0(hoverLine, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0x00), 5.0f);
 }

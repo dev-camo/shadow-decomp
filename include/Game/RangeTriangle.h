@@ -13,7 +13,6 @@
 struct RpCollisionTriangle;
 struct UnkProbeHitPart_8001E9E8;
 struct UnkRotation3;
-struct UnkSegment_80020A20;
 struct UnkSphere_80021C04;
 
 namespace SonicteamUSA {
@@ -51,8 +50,10 @@ class RangeTriangle : public RangeBase {
     virtual void UnkSlot7(const Fn8040Vector3 *vector);
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeTriangle();
-    virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);

@@ -18,6 +18,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -168,7 +169,7 @@ void Parachute::UpdateMotion(float dt) {
 
     end.y -= s_groundDistance;
 
-    UnkSegment_80020A20 segment(start, end);
+    Line segment(start, end);
     CollisionResult *hit =
         fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_802937E4, 0);
 

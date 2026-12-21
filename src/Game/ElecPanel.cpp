@@ -21,6 +21,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -221,7 +222,7 @@ void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Fn8040Vector3 start(m_charInfo->m_position);
         Fn8040Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
         fn_8040CFF8(&move, &start);
-        fn_802E0B58(UnkSegment_80020A20(start, move), lbl_805F06D8);
+        fn_802E0B58(Line(start, move), lbl_805F06D8);
         m_model->fn_8016108C();
     }
 

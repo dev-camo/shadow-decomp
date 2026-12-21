@@ -7,6 +7,8 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CollisionResultPool.h"
 
+using Sonicteam::System::Geometry::Line;
+
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
@@ -120,9 +122,8 @@ void CharaColliGeneral::UnkSlot33() {
     }
 }
 
-RangeBase *CharaColliGeneral::UnkSlot22(const UnkSegment_80020A20 *segment,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) {
+RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
+                                        UnkProbePredicate predicate, void *context) {
     UnkSlot32();
     if (fn_8003C660(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
         return 0;
@@ -179,9 +180,8 @@ RangeBase *CharaColliGeneral::UnkSlot22(const UnkSegment_80020A20 *segment,
     return hitRange;
 }
 
-RangeBase *CharaColliGeneral::UnkSlot23(const UnkSegment_80020A20 *segment,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) {
+RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
+                                        UnkProbePredicate predicate, void *context) {
     UnkSlot32();
     if (fn_8003C660(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
         return 0;
@@ -296,7 +296,7 @@ RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040
 
     /* radius already includes the sphere's radius, which is added a second time here (as in
      * CharaColliBody). */
-    UnkSegment_80020A20 path(sphere->m_center, sphere->m_center + *motion);
+    Line path(sphere->m_center, sphere->m_center + *motion);
     if (fn_8003C660(GetPosition(), &path, 0) >
         (radius + sphere->m_radius) * (radius + sphere->m_radius)) {
         return 0;

@@ -17,6 +17,8 @@
 #include <algorithm>
 #include <vector>
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 const char *s_taskName = "StageCameraPostProcess";
@@ -99,7 +101,7 @@ void StageCameraPostProcess::Update(float) {
             }
 
             {
-                UnkSegment_80020A20 segment(player->m_position, *camPos);
+                Line segment(player->m_position, *camPos);
                 boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
                     fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 2, 0xD, fn_801C7D04, 0));
                 if (hits.get() != 0) {

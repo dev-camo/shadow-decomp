@@ -29,6 +29,8 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 #include "Game/UnkSoundManager_80053164.h"
 
+using Sonicteam::System::Geometry::Line;
+
 /* Turns matrix about its x and then its y axis so that it faces target, by at most maxAngle away
  * from its forward axis (behaviour from the body). */
 void fn_80242F0C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &target, float maxAngle) {
@@ -489,7 +491,7 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     Fn8040Vector3 previous(m_position);
     m_position += m_velocity * arg;
 
-    UnkSegment_80020A20 segment(previous, m_position);
+    Line segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         m_position = *fn_8001E9BC(hits->fn_8002735C()->hit);

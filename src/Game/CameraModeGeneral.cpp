@@ -30,6 +30,7 @@
 
 using PJSCamera::CameraModeGeneral;
 using PJSCamera::UnkGeneralState_801C4594;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -583,7 +584,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     UnkCameraModePoints_8000AA70 *points = &field_0x74;
     PJSCamera::PJSCameraTargetInfo *target = field_0x18;
     Fn8040Vector3 offset(points->m_start - target->field_0x0);
-    UnkSegment_80020A20 segment(points->m_start, target->field_0x0);
+    Line segment(points->m_start, target->field_0x0);
     boost::shared_ptr<CollisionResultList> list(
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 13, fn_801C7D04, 0));
 

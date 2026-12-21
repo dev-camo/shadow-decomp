@@ -24,6 +24,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -76,9 +77,9 @@ class WeaponStickBaseImpl {
 
     /* The member names from m_attack to m_scale are inferred. */
     /* 0x00 */ boost::shared_ptr<CharaColliAttack> m_attack;
-    /* 0x08 */ WeaponStickBase *m_stick;       /* the stick that holds this implementation */
-    /* 0x0C */ UnkSegment_80020A20 m_lines[2]; /* the current line, then the previous one */
-    /* 0x3C */ UnkBitFlags_80014E04 m_flags;   /* bit 0 while the attack object exists */
+    /* 0x08 */ WeaponStickBase *m_stick;     /* the stick that holds this implementation */
+    /* 0x0C */ Line m_lines[2];              /* the current line, then the previous one */
+    /* 0x3C */ UnkBitFlags_80014E04 m_flags; /* bit 0 while the attack object exists */
     /* 0x40 */ int m_hitCount;
     /* 0x44 */ float m_scale;    /* the model stretch: 1 at rest, 1.5 while attacking */
     /* 0x48 */ float field_0x48; /* the constructor's arg1, passed on to the attack object */
@@ -203,7 +204,7 @@ void WeaponStickBaseImpl::SweepAttack() {
     Fn8040Vector3 end = m_lines[1].end;
 
     for (int i = 0; i < count; i++) {
-        UnkSegment_80020A20 segment;
+        Line segment;
 
         segment.start = start;
         segment.end = fn_8040CEE8(end - start) * segmentLength + start;

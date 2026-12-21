@@ -203,29 +203,41 @@ typedef struct Fn8040Matrix34 {
 } Fn8040Matrix34;
 CHECK_SIZEOF(Fn8040Matrix34, 0x30);
 
-/* Two points, a line segment from start to end (behaviour inferred from its constructor,
- * fn_80020A20, which copies both, and from the closest-point code in fn_8040F364.cpp; fn_8026DBB8
- * constructs one and passes it to fn_8040FC3C). The default constructor leaves both points as they
- * are, and the copy constructor and the assignment copy them one after the other with the vector's
- * copy constructor and assignment; all three are called out of line (their copies at 0x80029DA4,
- * 0x80021DE4 and 0x8002CCF0), as the weapon stick does for its array of segments and the debug
- * marker of DebugMissionClearCollision for the segments it copies. The default constructor and the
- * assignment are inline: their kept copies sit in the RangeBox unit next to their first callers. */
-typedef struct UnkSegment_80020A20 {
 #ifdef __cplusplus
-    UnkSegment_80020A20() {}
-    UnkSegment_80020A20(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
-    UnkSegment_80020A20(const UnkSegment_80020A20 &other);
-    UnkSegment_80020A20 &operator=(const UnkSegment_80020A20 &other) {
+namespace Sonicteam {
+namespace System {
+namespace Geometry {
+
+/* A line segment from start to end. The class name comes from RTTI: CatchStick's constructor
+ * allocates one, runs the default constructor and stores it in a shared pointer whose counter
+ * (vtable at USA (GUPE8P) 0x80525328) names the type Sonicteam::System::Geometry::Line. The member
+ * names are inferred from the constructor at 0x80020A20, which copies both points, and from the
+ * closest-point code in fn_8040F364.cpp; fn_8026DBB8 constructs one and passes it to fn_8040FC3C.
+ * The default constructor leaves both points as they are, and the copy constructor and the
+ * assignment copy them one after the other with the vector's copy constructor and assignment; all
+ * three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and 0x8002CCF0), as the
+ * weapon stick does for its array of lines and the debug marker of DebugMissionClearCollision for
+ * the lines it copies. The default constructor and the assignment are inline: their kept copies sit
+ * in the RangeBox unit next to their first callers. */
+struct Line {
+    Line() {}
+    Line(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
+    Line(const Line &other);
+    Line &operator=(const Line &other) {
         start = other.start;
         end = other.end;
         return *this;
     }
-#endif
+
     /* 0x00 */ Fn8040Vector3 start;
     /* 0x0C */ Fn8040Vector3 end;
-} UnkSegment_80020A20;
-CHECK_SIZEOF(UnkSegment_80020A20, 0x18);
+};
+
+} // namespace Geometry
+} // namespace System
+} // namespace Sonicteam
+CHECK_SIZEOF(Sonicteam::System::Geometry::Line, 0x18);
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -497,9 +509,12 @@ void fn_8040FAA0(Fn8040Vector3 *translation, Fn8040Matrix34 *matrix);
 Fn8040Vector3 fn_8040FB08(Fn8040Matrix34 *matrix);
 /* The closest point of a segment to a point, with its fraction along the segment when requested
  * (fn_8040FC78; fn_8040FC3C without the fraction). */
-Fn8040Vector3 fn_8040FC3C(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point);
-Fn8040Vector3 fn_8040FC78(float *fraction, const UnkSegment_80020A20 *segment,
+#ifdef __cplusplus
+Fn8040Vector3 fn_8040FC3C(const Sonicteam::System::Geometry::Line *segment,
                           const Fn8040Vector3 *point);
+Fn8040Vector3 fn_8040FC78(float *fraction, const Sonicteam::System::Geometry::Line *segment,
+                          const Fn8040Vector3 *point);
+#endif
 /* Returns the matrix rotated by the inverse of a rotation vector. The by-value result is inferred,
  * as for fn_8040FFBC below: Vehicle::AirSaucer::fn_801B0CD4 (USA (GUPE8P) 0x801B0D34) passes a
  * stack slot below the slots of the two matrix temporaries before it and copies it with
@@ -508,8 +523,10 @@ Fn8040Matrix34 fn_8040FEBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rot
 /* A segment helper outside fn_8040F364.cpp: the distance from point to the closest point of the
  * segment, which it also stores in closest unless that is null (the square root of fn_8003C660;
  * behaviour from its body). */
-float fn_8003C63C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+#ifdef __cplusplus
+float fn_8003C63C(const Fn8040Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
                   Fn8040Vector3 *closest);
+#endif
 /* Advances a position and a velocity under a constant acceleration and a drag coefficient over
  * a duration (behaviour inferred; the segment is in fn_804103E8.cpp). */
 void fn_804103E8(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
@@ -800,24 +817,28 @@ extern "C" const float &fn_800704AC(const float &a, const float &b);
  * comparison is unordered (either value a NaN) (behaviour from its body). */
 extern "C" const float &fn_80070494(const float &a, const float &b);
 /* Whether the point lies between the planes through the segment's ends (behaviour inferred). */
-extern "C" bool fn_8040FB88(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point);
+extern "C" bool fn_8040FB88(const Sonicteam::System::Geometry::Line *segment,
+                            const Fn8040Vector3 *point);
 
 /* The squared distance from point to the line through the segment's ends; when closest is not
  * null it receives that line's point nearest to point (USA (GUPE8P) 0x8003C55C; behaviour from
  * its body). It divides by the segment's squared length unchecked, so the segment must not have
  * zero length. */
-extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+extern "C" float fn_8003C55C(const Fn8040Vector3 *point,
+                             const Sonicteam::System::Geometry::Line *segment,
                              Fn8040Vector3 *closest);
 /* The squared distance from point to the segment; when closest is not null it receives the
  * segment's point nearest to point: the start when point projects before it, the end when it
  * projects at or past the end (behaviour from its body). */
-extern "C" float fn_8003C660(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+extern "C" float fn_8003C660(const Fn8040Vector3 *point,
+                             const Sonicteam::System::Geometry::Line *segment,
                              Fn8040Vector3 *closest);
 /* The squared distance between segments a and b: normalises copies of their directions and
  * passes them, with closestA and closestB, to fn_8003BC14 (behaviour from its body). The ELEC_BAR
  * gadget passes null for both closest points. */
-extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
-                             Fn8040Vector3 *closestA, Fn8040Vector3 *closestB);
+extern "C" float fn_8003C4C4(const Sonicteam::System::Geometry::Line *a,
+                             const Sonicteam::System::Geometry::Line *b, Fn8040Vector3 *closestA,
+                             Fn8040Vector3 *closestB);
 /* Solves a * t * t + b * t + c = 0, storing two real roots (in no particular order) through root0
  * and root1 and returning whether there are any: a double root goes in both, and when c is zero
  * the roots are -b / a and 0. When a is zero it solves b * t + c = 0 instead, storing the root in
@@ -839,7 +860,8 @@ extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *roo
  * cross product below 1e-4 in magnitude) are compared along a; otherwise the closest points of
  * the two lines are used, or fn_8003C660 from an end when they fall outside the segments.
  * RangeCapsule's test against another capsule passes null for both closest points. */
-extern "C" float fn_8003BC14(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
+extern "C" float fn_8003BC14(const Sonicteam::System::Geometry::Line *a,
+                             const Sonicteam::System::Geometry::Line *b,
                              const Fn8040Vector3 *directionA, const Fn8040Vector3 *directionB,
                              Fn8040Vector3 *closestA, Fn8040Vector3 *closestB);
 

@@ -16,6 +16,7 @@
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -324,8 +325,8 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
     float dist = 0.0f;
 
     while (time > 0.0f) {
-        /* The original constructs an unused UnkSegment_80020A20 on the stack each iteration. */
-        UnkSegment_80020A20 seg;
+        /* The original constructs an unused Line on the stack each iteration. */
+        Line seg;
         next = AdvanceMotion(cur, 0.25f);
         {
             UnkResult_80051B58 hit(fn_8005B2F0(colliGroup, &cur.position, &next.position, ownerId));

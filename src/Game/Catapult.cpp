@@ -19,6 +19,8 @@
 #include "boost/function.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 /* What the launch needs to know about the catapult (placeholder name): its character info and
  * its parameters. */
 struct UnkLaunchContext_80142260 {
@@ -199,7 +201,7 @@ void Catapult::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+        fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
 }
 

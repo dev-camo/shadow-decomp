@@ -28,6 +28,7 @@
 #include <dolphin/types.h>
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -343,8 +344,8 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
     }
     float dist = 0.0f;
     while (maxTime > 0.0f) {
-        /* The original constructs an unused UnkSegment_80020A20 on the stack each iteration. */
-        UnkSegment_80020A20 seg;
+        /* The original constructs an unused Line on the stack each iteration. */
+        Line seg;
         next = AdvanceMotion(motion, step);
         {
             UnkResult_80051B58 hit(

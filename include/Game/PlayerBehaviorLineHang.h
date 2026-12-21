@@ -22,12 +22,12 @@ class InitializeArgsLineHang : public InitializeArgs {
     /* Takes line by value: TouchLineCommand::fn_801D9CFC (USA (GUPE8P) 0x8009BF04) copies the
      * weak_ptr into a temporary before calling the constructor at 0x8009C038. */
     InitializeArgsLineHang(const boost::weak_ptr<CharInfo> &charInfo,
-                           boost::weak_ptr<UnkSegment_80020A20> line)
+                           boost::weak_ptr<Sonicteam::System::Geometry::Line> line)
         : InitializeArgs(0xE), m_charInfo(charInfo), m_line(line) {}
     virtual ~InitializeArgsLineHang() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> m_charInfo;
-    /* 0x10 */ boost::weak_ptr<UnkSegment_80020A20> m_line;
+    /* 0x10 */ boost::weak_ptr<Sonicteam::System::Geometry::Line> m_line;
 };
 CHECK_SIZEOF(InitializeArgsLineHang, 0x18);
 
@@ -74,7 +74,7 @@ class LineHang : public Behavior {
     void fn_8008AD14(float dt);
     void fn_8008ACCC();
     void fn_8008AC84();
-    int fn_8008ABC8(const boost::weak_ptr<UnkSegment_80020A20> &line);
+    int fn_8008ABC8(const boost::weak_ptr<Sonicteam::System::Geometry::Line> &line);
     void fn_8008A838();
     Fn8040Vector3 fn_8008A75C();
     void fn_8008A65C(float dt);
@@ -84,7 +84,7 @@ class LineHang : public Behavior {
     /* 0x2C */ Fn8040Vector3 m_facing;
     /* 0x38 */ Fn8040Vector3 m_gravity;
     /* 0x44 */ boost::weak_ptr<CharInfo> m_charInfo;
-    /* 0x4C */ boost::weak_ptr<UnkSegment_80020A20> m_line;
+    /* 0x4C */ boost::weak_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* 0x54 */ UnkBitFlags_80014E04 m_flags;
     /* 0x58 */ float m_blendTimer;
 };

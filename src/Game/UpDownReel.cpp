@@ -26,6 +26,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The number of the resource that holds the gadget's models; the descriptor's load hook
@@ -48,7 +49,7 @@ struct UnkHitContext_80127F44 {
     UnkHitContext_80127F44() : m_found(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x08 */ boost::weak_ptr<UnkSegment_80020A20> m_line;
+    /* 0x08 */ boost::weak_ptr<Line> m_line;
     /* 0x10 */ boost::weak_ptr<CharInfo> m_hit;
     /* 0x18 */ bool m_found;
 };
@@ -91,7 +92,7 @@ UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_handle = fn_8015B8C4(probe);
     m_handle->field_0x0.fn_800F5980(
         GadgetColliDetectCallback(boost::bind(&UpDownReel::OnCollision, this, _1)));
-    m_line = boost::shared_ptr<UnkSegment_80020A20>(new UnkSegment_80020A20);
+    m_line = boost::shared_ptr<Line>(new Line);
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -237,17 +238,17 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     start = end = center;
     start.x -= 10.0f;
     end.x += 10.0f;
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
 
     start = end = center;
     start.y -= 10.0f;
     end.y += 10.0f;
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
 
     start = end = center;
     start.z -= 10.0f;
     end.z += 10.0f;
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
 
     Fn8040Matrix34 launchMatrix;
 
@@ -262,7 +263,7 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     lineStart = launchMatrix * lineStart;
     lineEnd = launchMatrix * lineEnd;
-    fn_802E0B58(UnkSegment_80020A20(lineStart, lineEnd), lbl_805F1370);
+    fn_802E0B58(Line(lineStart, lineEnd), lbl_805F1370);
 }
 
 void UpDownReel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {

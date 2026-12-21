@@ -19,6 +19,8 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
+using Sonicteam::System::Geometry::Line;
+
 const char *DebugMissionClearCollision::s_name = "DebugMissionClearCollision";
 
 /* The trigger radius, the half size of the M and the float passed with its lines.
@@ -37,14 +39,14 @@ static const float s_markHalfSize = UnkStartupFloat_800E2570(5.0f).value;
 static const float s_lineArg = UnkStartupFloat_800E2570(1.0f).value;
 
 /* The four lines of an M in the gadget's x-y plane. */
-static UnkSegment_80020A20 s_markLine0(Fn8040Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
-                                       Fn8040Vector3(-s_markHalfSize, s_markHalfSize, 0.0f));
-static UnkSegment_80020A20 s_markLine1(Fn8040Vector3(-s_markHalfSize, s_markHalfSize, 0.0f),
-                                       Fn8040Vector3(0.0f, 0.0f, 0.0f));
-static UnkSegment_80020A20 s_markLine2(Fn8040Vector3(0.0f, 0.0f, 0.0f),
-                                       Fn8040Vector3(s_markHalfSize, s_markHalfSize, 0.0f));
-static UnkSegment_80020A20 s_markLine3(Fn8040Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
-                                       Fn8040Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
+static Line s_markLine0(Fn8040Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
+                        Fn8040Vector3(-s_markHalfSize, s_markHalfSize, 0.0f));
+static Line s_markLine1(Fn8040Vector3(-s_markHalfSize, s_markHalfSize, 0.0f),
+                        Fn8040Vector3(0.0f, 0.0f, 0.0f));
+static Line s_markLine2(Fn8040Vector3(0.0f, 0.0f, 0.0f),
+                        Fn8040Vector3(s_markHalfSize, s_markHalfSize, 0.0f));
+static Line s_markLine3(Fn8040Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
+                        Fn8040Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
 
 /* The debug colours of the types 0 (DK), 1 (NM), 2 (HR) and 3 (BOSS), for the lines and for the
  * sphere. */
@@ -57,8 +59,7 @@ static UnkDebugColor_802E0E84 s_sphereColorHR(0x80, 0x35, 0xAD, 0xFF);
 static UnkDebugColor_802E0E84 s_lineColorBOSS(0xC0, 0xFF, 0xFF, 0xFF);
 static UnkDebugColor_802E0E84 s_sphereColorBOSS(0x80, 0xFF, 0xFF, 0xFF);
 
-static UnkSegment_80020A20 *s_markLines[] = {&s_markLine0, &s_markLine1, &s_markLine2,
-                                             &s_markLine3};
+static Line *s_markLines[] = {&s_markLine0, &s_markLine1, &s_markLine2, &s_markLine3};
 static UnkDebugColor_802E0E84 *s_sphereColors[] = {&s_sphereColorDK, &s_sphereColorNM,
                                                    &s_sphereColorHR, &s_sphereColorBOSS};
 static UnkDebugColor_802E0E84 *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM, &s_lineColorHR,
@@ -156,7 +157,7 @@ void DebugMissionClearCollision::DrawDebugMarker() {
     fn_8040B848(&matrix, m_charInfo->m_rotation.y);
 
     for (u32 i = 0; i < 4; i++) {
-        UnkSegment_80020A20 line = *s_markLines[i];
+        Line line = *s_markLines[i];
 
         line.start = matrix * line.start;
         line.end = matrix * line.end;

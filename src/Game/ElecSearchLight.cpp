@@ -33,6 +33,8 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 /* The most the beam turns per second towards its target, in radians (inferred). */
 static const float s_turnSpeed = 2.0f * lbl_805FAD38;
 /* The colours that FadeIn blends the model's materials through: (0, 0, 0, 0), (0xFF, 0xFF, 0x33, 0)
@@ -235,8 +237,8 @@ void ElecSearchLight::UpdateBody(float dt) {
         case 0:
             Sweep();
             if (fn_8016904C(fn_800CB69C(), m_comId) == 1 && m_switchState != 1) {
-                boost::shared_ptr<CharInfo> nearest(fn_800A8810(
-                    fn_80074194(), UnkSegment_80020A20(m_charInfo->m_position, m_beamEnd)));
+                boost::shared_ptr<CharInfo> nearest(
+                    fn_800A8810(fn_80074194(), Line(m_charInfo->m_position, m_beamEnd)));
 
                 if (nearest.get() != 0) {
                     m_target = nearest;
@@ -339,8 +341,7 @@ void ElecSearchLight::OnCollision(ColliDetectArgs &args) {
 
 void ElecSearchLight::OnCommand(CharCommand &command) {}
 
-float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point,
-                                          const UnkSegment_80020A20 *segment,
+float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point, const Line *segment,
                                           Fn8040Vector3 *closest, float *fraction) {
     Fn8040Vector3 direction = segment->end - segment->start;
     Fn8040Vector3 offset = *point - segment->start;
@@ -382,7 +383,7 @@ float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point,
 }
 
 void ElecSearchLight::Search() {
-    UnkSegment_80020A20 beam(m_charInfo->m_position, m_beamEnd);
+    Line beam(m_charInfo->m_position, m_beamEnd);
     boost::shared_ptr<CharInfo> nearest(fn_800A8810(fn_80074194(), beam));
 
     if (nearest.get() == 0) {

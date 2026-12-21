@@ -38,6 +38,8 @@
 #include "boost/bind.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -289,7 +291,7 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
                               const Fn8040Vector3 *position) {
     u32 attr = 0;
     u32 kind = 0;
-    UnkSegment_80020A20 seg;
+    Line seg;
     seg.start = *position + player->field_0x1C8 * (player->field_0x274 - 0.1f);
     seg.end = *position - player->field_0x1C8 * (player->field_0x274 - 0.1f);
     Fn8040Vector3 hitPoint;
@@ -349,7 +351,7 @@ static Fn8040Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> 
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
              fn_80027374(&it, 0)) {
             UnkProbeHit_8001E9BC *hit = it.node->hit;
-            UnkSegment_80020A20 seg;
+            Line seg;
             seg.start = pos;
             seg.end = *fn_8001E9BC(hit);
             CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, &filter);
@@ -375,7 +377,7 @@ extern "C" bool fn_80097EB0(Fn8040Vector3 *outPos, Fn8040Vector3 *outNormal,
                             boost::weak_ptr<CharInfo> *outTarget,
                             const boost::shared_ptr<Player::PlayerBase> &player,
                             const Fn8040Vector2 *offsets) {
-    UnkSegment_80020A20 seg;
+    Line seg;
     Fn8040Vector3 forward(fn_800796DC(player.get()));
     Fn8040Vector3 up(player->field_0xE8);
     seg.end = player->m_position + forward * (offsets->x + player->field_0x274);
@@ -426,7 +428,7 @@ extern "C" float fn_80097D0C(UnkProbeHit_8001E9BC *hit) {
 extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player,
                              Fn8040Vector3 *outPoint, Fn8040Vector3 *outNormal,
                              boost::weak_ptr<CharaColliBaseCharInfo> *outColli, u32 *outAttr,
-                             u32 *outKind, const UnkSegment_80020A20 *segment,
+                             u32 *outKind, const Line *segment,
                              const UnkContainer_80097D98 *ignored, u32 includeMask, u32 excludeMask,
                              int mode) {
     UnkProbeFilterParam_80097E74 filter;
@@ -475,9 +477,8 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
 }
 
 extern "C" float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player,
-                             const UnkSegment_80020A20 *segment,
-                             const UnkContainer_80097D98 *ignored, u32 includeMask, u32 excludeMask,
-                             int mode) {
+                             const Line *segment, const UnkContainer_80097D98 *ignored,
+                             u32 includeMask, u32 excludeMask, int mode) {
     return fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, segment, ignored, includeMask,
                        excludeMask, mode);
 }
@@ -528,7 +529,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     if (fn_8006CD78(player->field_0xA8.field_0x0, 0xD)) {
         Fn8040Vector3 downOffset;
         downOffset = player->field_0xF4 * -(fn_8040CF50(motion) + 2.37f * player->field_0x274);
-        UnkSegment_80020A20 seg(pos, pos + downOffset);
+        Line seg(pos, pos + downOffset);
         Fn8040Vector3 hitPoint;
         if (fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask, 0x40000,
                         2) >= 0.0f) {
@@ -548,7 +549,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         upDir = player->field_0x1C8;
         Fn8040Vector3 downOffset;
         downOffset = upDir * -(fn_8040CF50(motion) + 2.37f * player->field_0x274);
-        UnkSegment_80020A20 seg(pos, pos + downOffset);
+        Line seg(pos, pos + downOffset);
         Fn8040Vector3 hitPoint;
         float dist = fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask,
                                  0x40000, 2);
@@ -562,7 +563,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             if (dist <= 2.0f * player->field_0x274) {
                 canSnap = true;
             } else {
-                UnkSegment_80020A20 backSeg;
+                Line backSeg;
                 Fn8040Vector3 backStep;
                 float rSq = player->field_0x274 * player->field_0x274;
                 if (fn_8040CF2C(lastMotion) < rSq) {
@@ -653,7 +654,7 @@ extern "C" bool fn_80097050(const Fn8040Vector3 *position) {
 
 extern "C" bool fn_80096E20(Fn8040Vector3 *outPos,
                             const boost::shared_ptr<Player::PlayerBase> &player) {
-    UnkSegment_80020A20 seg;
+    Line seg;
     if (!player->field_0x22C->fn_800A7EEC(1)) {
         return false;
     }
@@ -691,7 +692,7 @@ extern "C" bool fn_80096E20(Fn8040Vector3 *outPos,
 }
 
 extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
-    UnkSegment_80020A20 seg;
+    Line seg;
     seg.start = player->m_position;
     seg.end = player->m_position + fn_80079698(player.get()) * height;
     float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
@@ -703,7 +704,7 @@ extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player,
 
 #ifndef VERSION_GUPE8P
 extern "C" bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
-    UnkSegment_80020A20 seg;
+    Line seg;
     seg.start = player->m_position;
     seg.end = player->m_position + player->field_0xE8 * height;
     float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);

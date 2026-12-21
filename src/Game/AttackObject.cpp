@@ -19,6 +19,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -86,7 +87,7 @@ void AttackObject::fn_80198E80(AttackCallbackParam &param) {
 int AttackObject::fn_80198DD8() {
     int result = 0;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkSegment_80020A20 segment(field_0x10, m_position);
+    Line segment(field_0x10, m_position);
     CollisionResult *node = fn_80021E24(world, &segment, 1, 6, 0, 0);
 
     if (node != 0) {

@@ -1,6 +1,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkWorld_80021B08.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* Collision-hit, attacker-lookup and segment-probe helpers (placeholder file name; original TU name
@@ -10,7 +11,7 @@ extern "C" {
 
 bool fn_8015D61C(Fn8040Vector3 *hit, const Fn8040Vector3 &start, const Fn8040Vector3 &end) {
     bool found = false;
-    UnkSegment_80020A20 segment(start, end);
+    Line segment(start, end);
     CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 8, 0, 0);
     if (node != NULL) {
         if (node->hit != NULL) {

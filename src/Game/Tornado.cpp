@@ -15,6 +15,8 @@
 #include <algorithm>
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
+
 const char *TornadoTowing::s_name = "TornadoTowing";
 
 const char *Tornado::s_name = "Tornado";
@@ -351,7 +353,7 @@ void Tornado::DrawRange() {
     fn_802E0C60(m_charInfo->m_position, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), 0,
                 m_params.cylinderY, m_params.cylinderRadius);
 
-    UnkSegment_80020A20 line;
+    Line line;
     Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
 
     line.start = m_charInfo->m_position;

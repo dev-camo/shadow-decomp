@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <vector>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -217,8 +218,8 @@ void CityLaser::Update(float dt) {
                                  m_hits.end());
 
                     const Fn8040Vector3 &position = m_charInfo->m_position;
-                    UnkSegment_80020A20 segment(
-                        Fn8040Vector3(position.x, s_hitHeight + position.y, position.z), position);
+                    Line segment(Fn8040Vector3(position.x, s_hitHeight + position.y, position.z),
+                                 position);
 
                     for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
                          iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {

@@ -12,7 +12,9 @@
 #include "Game/fn_8040C340.h"
 #include "Game/fn_8040_vector_types.h"
 
-extern "C" float fn_8003C660(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+using Sonicteam::System::Geometry::Line;
+
+extern "C" float fn_8003C660(const Fn8040Vector3 *point, const Line *segment,
                              Fn8040Vector3 *closest) {
     Fn8040Vector3 direction(segment->end - segment->start);
     Fn8040Vector3 offset(*point - segment->start);
@@ -37,12 +39,11 @@ extern "C" float fn_8003C660(const Fn8040Vector3 *point, const UnkSegment_80020A
     return fn_8040CF2C(offset);
 }
 
-float fn_8003C63C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
-                  Fn8040Vector3 *closest) {
+float fn_8003C63C(const Fn8040Vector3 *point, const Line *segment, Fn8040Vector3 *closest) {
     return std::sqrt(fn_8003C660(point, segment, closest));
 }
 
-extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
+extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const Line *segment,
                              Fn8040Vector3 *closest) {
     Fn8040Vector3 direction(segment->end - segment->start);
     Fn8040Vector3 offset(*point - segment->start);
@@ -55,8 +56,8 @@ extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const UnkSegment_80020A
     return fn_8040D180(*point, nearest);
 }
 
-extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
-                             Fn8040Vector3 *closestA, Fn8040Vector3 *closestB) {
+extern "C" float fn_8003C4C4(const Line *a, const Line *b, Fn8040Vector3 *closestA,
+                             Fn8040Vector3 *closestB) {
     Fn8040Vector3 directionA(a->end - a->start);
     Fn8040Vector3 directionB(b->end - b->start);
     fn_8040CE74(&directionA);
@@ -64,9 +65,9 @@ extern "C" float fn_8003C4C4(const UnkSegment_80020A20 *a, const UnkSegment_8002
     return fn_8003BC14(a, b, &directionA, &directionB, closestA, closestB);
 }
 
-extern "C" float fn_8003BC14(const UnkSegment_80020A20 *a, const UnkSegment_80020A20 *b,
-                             const Fn8040Vector3 *directionA, const Fn8040Vector3 *directionB,
-                             Fn8040Vector3 *closestA, Fn8040Vector3 *closestB) {
+extern "C" float fn_8003BC14(const Line *a, const Line *b, const Fn8040Vector3 *directionA,
+                             const Fn8040Vector3 *directionB, Fn8040Vector3 *closestA,
+                             Fn8040Vector3 *closestB) {
     Fn8040Vector3 vectorA(a->end - a->start);
     Fn8040Vector3 vectorB(b->end - b->start);
     Fn8040Vector3 normal(fn_8040CFB8(*directionA, *directionB));
@@ -273,8 +274,7 @@ extern "C" float fn_8003BC14(const UnkSegment_80020A20 *a, const UnkSegment_8002
     return distance * distance;
 }
 
-bool fn_8003BADC(const UnkSegment_80020A20 *segment, const UnkBss_80570B50 *record,
-                 Fn8040Vector3 *hit) {
+bool fn_8003BADC(const Line *segment, const UnkBss_80570B50 *record, Fn8040Vector3 *hit) {
     Fn8040Vector3 foot;
     float startDistance = fn_8040C340(record, &segment->start, &foot);
     if (startDistance < -0.0001f) {

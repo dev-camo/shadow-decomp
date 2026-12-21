@@ -599,13 +599,13 @@ namespace Player {
  * the bars' call, which constructs a temporary for each. */
 class TouchLineCommand : public PlayerCommand {
   public:
-    TouchLineCommand(boost::weak_ptr<CharInfo> charInfo, boost::weak_ptr<UnkSegment_80020A20> line,
-                     int arg2)
+    TouchLineCommand(boost::weak_ptr<CharInfo> charInfo,
+                     boost::weak_ptr<Sonicteam::System::Geometry::Line> line, int arg2)
         : PlayerCommand(0x111, arg2), m_charInfo(charInfo), m_line(line) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BF04 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_charInfo;
-    /* 0x1C */ boost::weak_ptr<UnkSegment_80020A20> m_line;
+    /* 0x1C */ boost::weak_ptr<Sonicteam::System::Geometry::Line> m_line;
 };
 CHECK_SIZEOF(TouchLineCommand, 0x24);
 

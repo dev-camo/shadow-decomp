@@ -7,6 +7,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_8000A950_near_zero.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool fn_801A61D0(const UnkProbeFilterRecord *record);
@@ -21,7 +22,7 @@ unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vec
                          int flags, int arg) {
     UnkProbeHit_8001E9BC *hit;
     Fn8040Vector3 end(position->x, position->y - 10000.0f, position->z);
-    UnkSegment_80020A20 segment(*position, end);
+    Line segment(*position, end);
     CollisionResultList *hits =
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, flags, arg, fn_801A61D0, 0);
     unsigned int result = 0;

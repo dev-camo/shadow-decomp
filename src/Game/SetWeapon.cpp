@@ -25,6 +25,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -288,7 +289,7 @@ extern "C" void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation
     start = end = *position;
     end.y -= 1000.0f;
 
-    UnkSegment_80020A20 segment(start, end);
+    Line segment(start, end);
     CollisionResult *hit =
         fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_8011EB7C, 0);
 

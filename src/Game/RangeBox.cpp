@@ -15,6 +15,8 @@
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
+
 UnkBox_8002DBC8::UnkBox_8002DBC8(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
                                  const UnkRotation3 *rotation, int arg3)
     : m_center(ToRwV3d(*center)), m_halfSize(ToRwV3d(*halfSize)), m_rotation(*rotation),
@@ -75,12 +77,12 @@ bool RangeBox::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeBox::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeBox::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + field_0x10;
     if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
         return false;
     }
-    UnkSegment_80020A20 local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
+    Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
     bool hit = fn_8002CFAC(&local, info);
     if (hit && info != NULL) {
         info->fn_8002B29C(m_world * info->field_0x0);
@@ -96,12 +98,12 @@ bool RangeBox::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_800
     return hit;
 }
 
-bool RangeBox::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeBox::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + field_0x10;
     if (!fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
         return false;
     }
-    UnkSegment_80020A20 local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
+    Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
     bool hit = fn_8002CFAC(&local, info);
     if (hit && info != NULL) {
         info->fn_8002B29C(m_world * info->field_0x0);
@@ -117,7 +119,7 @@ bool RangeBox::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_800
     return hit;
 }
 
-bool RangeBox::fn_8002CFAC(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     int startRegion;
     int endRegion;
     int startX;
@@ -287,7 +289,7 @@ Fn8040Vector3 RangeBox::fn_8002CD30(const Fn8040Vector3 *point, const Fn8040Vect
 bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                          UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
-    UnkSegment_80020A20 path(sphere->m_center, sphere->m_center + *motion);
+    Line path(sphere->m_center, sphere->m_center + *motion);
     if (fn_8003C660(&field_0x4, &path, NULL) > reach * reach) {
         return false;
     }
@@ -348,7 +350,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
             featureIndex = 8 + (z == 2 ? 2 : 0) + (y == 2 ? 1 : 0);
             length = fn_8002988C().x;
         }
-        UnkSegment_80020A20 edge = UnkSlot22(featureIndex);
+        Line edge = UnkSlot22(featureIndex);
         if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, length)) {
             if (info != NULL) {
                 info->field_0x2C = 1;
@@ -394,7 +396,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                 }
                 return true;
             }
-            UnkSegment_80020A20 edge;
+            Line edge;
             if (fn_8000A980(hitPoint.y) <= halfSize.y + sphere->m_radius &&
                 fn_8000A980(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
@@ -476,7 +478,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                 }
                 return true;
             }
-            UnkSegment_80020A20 edge;
+            Line edge;
             if (fn_8000A980(hitPoint.x) <= halfSize.x + sphere->m_radius &&
                 fn_8000A980(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
@@ -558,7 +560,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion
                 }
                 return true;
             }
-            UnkSegment_80020A20 edge;
+            Line edge;
             if (fn_8000A980(hitPoint.x) <= halfSize.x + sphere->m_radius &&
                 fn_8000A980(hitPoint.y) <= halfSize.y) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
@@ -792,7 +794,7 @@ bool RangeBox::fn_8002A704(const Fn8040Vector3 *center, UnkProbeHitPart_8001E9E8
         }
         return false;
     } else {
-        UnkSegment_80020A20 edge;
+        Line edge;
         switch (x) {
         case 0:
             edge.start.x = -halfSize.x;
@@ -1037,8 +1039,8 @@ void RangeBox::fn_80029DA8(const Fn8040Vector3 *point, int *x, int *y, int *z, i
     *region += *z * 9;
 }
 
-UnkSegment_80020A20 RangeBox::UnkSlot22(int index) {
-    UnkSegment_80020A20 edge;
+Line RangeBox::UnkSlot22(int index) {
+    Line edge;
     Fn8040Vector3 center(m_world.values[0][3], m_world.values[1][3], m_world.values[2][3]);
     if (index >= 0 && index <= 3) {
         float x = (index & 1) ? fn_8002988C().x : -fn_8002988C().x;

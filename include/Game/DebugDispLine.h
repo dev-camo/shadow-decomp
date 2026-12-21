@@ -11,8 +11,8 @@ namespace System {
 /* DebugDispLine (class name from RTTI): a debug line that fn_802E0AA0 creates and queues. */
 class DebugDispLine : public DebugDispBase {
   public:
-    DebugDispLine(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color,
-                  float width);
+    DebugDispLine(const Sonicteam::System::Geometry::Line &segment,
+                  const UnkDebugColor_802E0E84 &color, float width);
     virtual void Draw();
 
   private:
@@ -22,10 +22,10 @@ class DebugDispLine : public DebugDispBase {
      * from start to end (fn_8003B9E8), and scaled to width across x and y and to the segment's
      * length along z (width name inferred from that scale). The clump must then be loaded with a
      * live, writable parent frame: Render writes to it without checking either. */
-    void Render(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color,
-                float width);
+    void Render(const Sonicteam::System::Geometry::Line &segment,
+                const UnkDebugColor_802E0E84 &color, float width);
 
-    /* 0x08 */ UnkSegment_80020A20 m_segment;
+    /* 0x08 */ Sonicteam::System::Geometry::Line m_segment;
     /* 0x20 */ float m_width;
 };
 CHECK_SIZEOF(DebugDispLine, 0x24);

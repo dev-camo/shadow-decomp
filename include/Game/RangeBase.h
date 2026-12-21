@@ -69,8 +69,10 @@ class RangeBase {
     /* The tests that CharaColliBody's UnkSlot22, UnkSlot23, UnkSlot24 and UnkSlot25 make, one
      * each in that order, after their own checks. Each passes on the hit record it was given and
      * treats a true result as a hit. */
-    virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) = 0;
-    virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) = 0;
+    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info) = 0;
+    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info) = 0;
     /* The sphere is passed by const reference (inferred). UnkSlot17 in RangeBox,
      * RangeCapsule, RangeCylinder and RangeSphere passes a temporary sphere directly.
      * The hit record can be null, as in RangeCapsule::TestBox. */
@@ -117,8 +119,9 @@ class RangeBase {
      * squared x-z distance). All three callers (0x8002D754, 0x8002F9C0 and 0x8002FB30) pass a
      * radius they have already squared, which this function squares again (0x80028F64;
      * placeholder name, parameter order inferred). */
-    static bool fn_80028F64(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
-                            float radius, Fn8040Vector3 *closest, float *distanceSq);
+    static bool fn_80028F64(const Fn8040Vector3 *point,
+                            const Sonicteam::System::Geometry::Line *segment, float radius,
+                            Fn8040Vector3 *closest, float *distanceSq);
 
     /* Stores owner at 0x24 (name inferred).
      * Matching workaround: an inferred inline member. The original has one copy of this code, at
@@ -194,9 +197,9 @@ inline UnkRotation3 fn_80029418(const Fn8040Matrix34 *matrix, int order) {
  * around the edge or corner (0.0f from the box), and returns whether the sphere hits; the edge
  * sweep also gets the edge's half length. The capsule's sweep passes its midpoint straight to the
  * corner sweep as a temporary, so the corner sweep takes its point by reference. */
-extern "C" bool fn_8002DFB4(const UnkSegment_80020A20 *edge, const UnkSphere_80021C04 *sphere,
-                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius,
-                            float halfLength);
+extern "C" bool fn_8002DFB4(const Sonicteam::System::Geometry::Line *edge,
+                            const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                            UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength);
 extern "C" bool fn_80034C1C(const Fn8040Vector3 &point, const UnkSphere_80021C04 *sphere,
                             Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius);
 /* Tests sphere against the sphere of the given centre and radius (USA (GUPE8P) 0x80035010,
@@ -209,9 +212,11 @@ extern "C" bool fn_80035010(const Fn8040Vector3 &center, const UnkSphere_80021C0
  * UnkSlot10 and UnkSlot11 hand a capsule of almost no length to them. info may be null. The
  * centre is taken by reference by analogy with fn_80035010 (the callers pass an lvalue, so the
  * bytes do not tell a reference from a pointer). */
-extern "C" bool fn_800356A4(const Fn8040Vector3 &center, const UnkSegment_80020A20 *segment,
+extern "C" bool fn_800356A4(const Fn8040Vector3 &center,
+                            const Sonicteam::System::Geometry::Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius);
-extern "C" bool fn_80035840(const Fn8040Vector3 &center, const UnkSegment_80020A20 *segment,
+extern "C" bool fn_80035840(const Fn8040Vector3 &center,
+                            const Sonicteam::System::Geometry::Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius);
 
 #endif

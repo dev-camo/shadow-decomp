@@ -15,7 +15,7 @@ class TVehicleBase;
  * word starts at 0. The car's code calls it at USA (GUPE8P) 0x801BC430, and fn_80333590 at
  * 0x80333690. The reference parameter is inferred: fn_80333590 passes the segment that the
  * constructor has just built, with no reload of its address, as for a temporary. */
-extern "C" bool fn_801BFB70(const UnkSegment_80020A20 &segment);
+extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
 
 /* The ground sweep of the vehicles and of the dropped and thrown gadgets (behaviour inferred from
  * the bodies, Game/fn_801BFB70.cpp; what the tests are for and the original names are unknown). The

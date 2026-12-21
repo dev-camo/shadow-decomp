@@ -214,7 +214,7 @@ class TVehicleCarMove {
      * only read it). The one exception is the hit's operator new (0x8001FC88) returning null when
      * its fallback allocator fails; the original does not handle that case either, since operator
      * new stores to the block's words at 0x0 and 0x4 even when the block is null. */
-    bool fn_801B995C(UnkSegment_80020A20 segment, Fn8040Vector3 *point, u32 *kind);
+    bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Fn8040Vector3 *point, u32 *kind);
     bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
     bool fn_801B9BAC(Fn8040Vector3 *hitPoint, Fn8040Vector3 *ground, TVehicleBase *vehicle,
                      Fn8040Vector3 *position, Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags,

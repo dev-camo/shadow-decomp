@@ -29,6 +29,7 @@
 #include <cstdio>
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -149,13 +150,13 @@ void SetSecurityLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         end = matrix * end;
-        fn_802E0B58(UnkSegment_80020A20(m_charInfo->m_position, end), lbl_805F06D8);
+        fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
 
         Fn8040Vector3 move(m_moveX, m_moveY, m_moveZ);
         Fn8040Vector3 back = fn_80016284(move);
         Fn8040Vector3 lineStart = m_charInfo->m_position + move;
         Fn8040Vector3 lineEnd = m_charInfo->m_position + back;
-        fn_802E0B58(UnkSegment_80020A20(lineStart, lineEnd), lbl_805F06D8);
+        fn_802E0B58(Line(lineStart, lineEnd), lbl_805F06D8);
 
         m_model->fn_8016108C();
     }
@@ -297,7 +298,7 @@ void SetSecurityLaser::UpdateBeam() {
     end = matrix * end;
 
     if (m_flags.Test(0)) {
-        UnkSegment_80020A20 segment(start, end);
+        Line segment(start, end);
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
         if (colli.get() != 0) {
