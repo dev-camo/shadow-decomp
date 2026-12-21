@@ -3307,7 +3307,7 @@ config.libs = [
                 ],
             ),
             Object(
-                NonMatching,
+                Matching,
                 "Game/fn_80051528.cpp",
                 cflags=[
                     *cflags_base,
