@@ -40,14 +40,33 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDoomVarParam *param)
-    : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    field_0x18 = Fn8040Vector3(0.0f, 50.0f, 0.0f);
-}
-
-/* Fixes the camera on the boss while field_0x1B is clear (behaviour inferred). */
-bool DevilDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
-    return m_devilDoomParam->field_0x1B == 0;
+/* Turns matrix towards target, at most maxAngle away from its z axis (behaviour inferred). */
+void fn_8030B2F8(Fn8040Matrix34 *matrix, const Fn8040Vector3 *target, float maxAngle) {
+    float limit = std::tan(maxAngle);
+    Fn8040Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), *target);
+    float depth = fn_8000A980(local.z);
+    if (depth < 0.0001) {
+        float length = std::sqrt(local.x * local.x + local.y * local.y);
+        if (length < 0.0001) {
+            return;
+        }
+        float scale = limit / length;
+        local.x *= scale;
+        local.y *= scale;
+    } else {
+        local.x /= depth;
+        local.y /= depth;
+        float length = std::sqrt(local.x * local.x + local.y * local.y);
+        if (length > limit) {
+            float scale = limit / length;
+            local.x *= scale;
+            local.y *= scale;
+        }
+    }
+    float pitch = std::atan(-local.y);
+    float yaw = std::atan(local.x);
+    fn_8040B884(matrix, pitch);
+    fn_8040B848(matrix, yaw);
 }
 
 DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *param)
@@ -221,6 +240,8 @@ DevilDoomCtrlUnit_Move::DevilDoomCtrlUnit_Move(DevilDoomVarParam *param)
     field_0x4 = 2;
 }
 
+DevilDoomCtrlUnit_Move::~DevilDoomCtrlUnit_Move() {}
+
 /* Turns the boss towards field_0x1F0 at field_0x0 degrees a second of the parameters, unless
  * field_0x18C is set, and keeps the remaining turn in field_0x1FC (behaviour inferred). */
 bool DevilDoomCtrlUnit_Move::Update(float arg) {
@@ -252,7 +273,15 @@ bool DevilDoomCtrlUnit_Move::Update(float arg) {
     return false;
 }
 
-DevilDoomCtrlUnit_Move::~DevilDoomCtrlUnit_Move() {}
+DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDoomVarParam *param)
+    : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
+    field_0x18 = Fn8040Vector3(0.0f, 50.0f, 0.0f);
+}
+
+/* Fixes the camera on the boss while field_0x1B is clear (behaviour inferred). */
+bool DevilDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
+    return m_devilDoomParam->field_0x1B == 0;
+}
 
 DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
@@ -364,35 +393,6 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
     }
 }
 
-/* Turns matrix towards target, at most maxAngle away from its z axis (behaviour inferred). */
-void fn_8030B2F8(Fn8040Matrix34 *matrix, const Fn8040Vector3 *target, float maxAngle) {
-    float limit = std::tan(maxAngle);
-    Fn8040Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), *target);
-    float depth = fn_8000A980(local.z);
-    if (depth < 0.0001) {
-        float length = std::sqrt(local.x * local.x + local.y * local.y);
-        if (length < 0.0001) {
-            return;
-        }
-        float scale = limit / length;
-        local.x *= scale;
-        local.y *= scale;
-    } else {
-        local.x /= depth;
-        local.y /= depth;
-        float length = std::sqrt(local.x * local.x + local.y * local.y);
-        if (length > limit) {
-            float scale = limit / length;
-            local.x *= scale;
-            local.y *= scale;
-        }
-    }
-    float pitch = std::atan(-local.y);
-    float yaw = std::atan(local.x);
-    fn_8040B884(matrix, pitch);
-    fn_8040B848(matrix, yaw);
-}
-
 DevilDoomCtrlUnit_AdjustNeck::DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
@@ -475,26 +475,6 @@ bool DevilDoomCtrlUnit_CheckInterrupt::Update(float arg) {
     return false;
 }
 
-DevilDoomCtrlUnit_FireBreath::~DevilDoomCtrlUnit_FireBreath() {
-    boost::shared_ptr<EffectElement> effect = field_0x3A8.lock();
-    if (effect) {
-        effect->RequestStop();
-    }
-    effect = field_0x3B0.lock();
-    if (effect) {
-        effect->RequestStop();
-    }
-    for (int i = 0; i < 16; i++) {
-        effect = field_0x3B8[i].lock();
-        if (effect) {
-            effect->RequestStop();
-        }
-    }
-    if (m_probe) {
-        m_probe.reset();
-    }
-}
-
 DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *param,
                                                            const Fn8040Vector3 *position,
                                                            const Fn8040Vector3 *direction)
@@ -560,6 +540,26 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
             attack->field_0x10 = fn_80335FFC();
             attack->field_0x55 = 0;
         }
+    }
+}
+
+DevilDoomCtrlUnit_FireBreath::~DevilDoomCtrlUnit_FireBreath() {
+    boost::shared_ptr<EffectElement> effect = field_0x3A8.lock();
+    if (effect) {
+        effect->RequestStop();
+    }
+    effect = field_0x3B0.lock();
+    if (effect) {
+        effect->RequestStop();
+    }
+    for (int i = 0; i < 16; i++) {
+        effect = field_0x3B8[i].lock();
+        if (effect) {
+            effect->RequestStop();
+        }
+    }
+    if (m_probe) {
+        m_probe.reset();
     }
 }
 
@@ -668,6 +668,217 @@ void DevilDoomCtrlUnit_FireBreath::fn_80233574(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
     param.field_0x50 = attackWeak.lock()->field_0x34;
+}
+
+DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param)
+    : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
+    field_0x4 = 2;
+
+    m_motions[0] = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(0x16, 7), 2);
+    m_motions[1] = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(0x16, 8), 2);
+    Fn8040Vector3 position;
+    Fn8040Vector3 rotation;
+    rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
+    for (int i = 0; i < 2; i++) {
+        fn_804173A8(m_motions[i], &position, &rotation, 0);
+    }
+    fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 24);
+    stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
+    stMtnPrepareBlendWithTarget(m_motions[0], 2, -1, -1);
+    fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 23);
+    fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 21);
+    stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
+    stMtnPrepareBlendWithTarget(m_motions[1], 2, -1, -1);
+    fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 20);
+
+    m_callback = fn_8033637C();
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback.function);
+    fn_80415808(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback.function);
+    m_anchor = fn_80415E70(m_devilDoomParam->field_0x3C, 1001);
+
+    m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
+        CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::fn_80307888, this, _1));
+
+    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    m_probe = fn_800C7EA8(
+        world, m_devilDoomParam->m_charInfo->m_position + Fn8040Vector3(0.0f, 35.0f, 0.0f),
+        m_devilDoomParam->m_params.field_0x104, 0, 4, 0, boost::weak_ptr<CharInfo>(lbl_805EE698),
+        lbl_805E07A0);
+    if (m_probe) {
+        m_probe->SetField0x2C(1);
+        boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+        boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
+        if (attack) {
+            attack->field_0x54 = 0;
+            attack->field_0x3C = 1;
+            attack->field_0x55 = 1;
+            attack->field_0x1C = fn_80335A80();
+        }
+    }
+
+    for (int i = 0; i < 2; i++) {
+        m_gauges[i] = boost::shared_ptr<GiHPGaugeEnemy>(new GiHPGaugeEnemy);
+        m_gauges[i]->SetValue(1.0f);
+        m_gauges[i]->SetScaleDistance(100.0f);
+        m_gauges[i]->SetFarDistance(500.0f);
+    }
+    field_0x14[0] = field_0x14[1] = 1.0f;
+    field_0x1C[0] = field_0x1C[1] = m_devilDoomParam->m_params.field_0xFC;
+}
+
+DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
+    boost::shared_ptr<EffectElement> effect;
+    for (int i = 0; i < 2; i++) {
+        if (m_motions[i] != 0) {
+            fn_8041B884(m_motions[i]);
+            m_motions[i] = 0;
+        }
+        if (m_gauges[i]) {
+            m_gauges[i].reset();
+        }
+        effect = m_effects[i].lock();
+        if (effect) {
+            effect->RequestStop();
+        }
+    }
+    if (m_probe) {
+        m_probe.reset();
+    }
+}
+
+bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
+    float angle = fn_80306FEC();
+    float frame = 0.1f * (angle - 10.0f);
+    if (m_probe) {
+        m_probe->SetPosition(m_devilDoomParam->m_charInfo->m_position +
+                             Fn8040Vector3(0.0f, 35.0f, 0.0f));
+    }
+
+    for (int i = 0; i < 2; i++) {
+        field_0x24[i] -= arg;
+        if (field_0x1C[i] > 0.0f) {
+            stMtnRequestCurrentFrame(m_motions[i], 1, frame);
+            if (!m_devilDoomParam->field_0x19A) {
+                field_0x24[i] = 0.0f;
+            }
+            if (field_0x24[i] > 0.0f) {
+                float ratio = field_0x14[i];
+                field_0x14[i] = ratio - arg / m_devilDoomParam->m_params.field_0x10C;
+                if (field_0x14[i] < 0.1f) {
+                    field_0x14[i] = 0.1f;
+                    if (ratio >= 0.1f) {
+                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8141,
+                                    &m_devilDoomParam->m_charInfo->m_position, 0, 1);
+                    }
+                }
+            } else {
+                field_0x14[i] += arg / m_devilDoomParam->m_params.field_0x114;
+                if (field_0x14[i] > 1.0f) {
+                    field_0x14[i] = 1.0f;
+                }
+            }
+        } else {
+            boost::shared_ptr<EffectElement> effect = m_effects[i].lock();
+            if (m_devilDoomParam->field_0x1B && effect) {
+                effect->RequestStop();
+            } else if (!m_devilDoomParam->field_0x1B && !effect) {
+                m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                    boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x2B);
+                effect = m_effects[i].lock();
+                if (effect) {
+                    effect->SetMatrixSource(&m_matrices[i]);
+                    effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+                }
+            }
+        }
+
+        if (m_devilDoomParam->field_0x1A) {
+            if (field_0x24[i] > 0.0f) {
+                m_gauges[i]->SetEnabled(true);
+            } else {
+                m_gauges[i]->SetEnabled(false);
+            }
+        } else {
+            m_gauges[i]->SetEnabled(false);
+        }
+        stMtnRequestFrameSpeed(m_motions[i], 0, lbl_8057D6A0.field_0xC.field_0x18);
+        stMtnRequestBlendSpeed(m_motions[i], 0, lbl_8057D6A0.field_0xC.field_0x18);
+        stMtnRequestBlendRatio(m_motions[i], 0, field_0x14[i]);
+        fn_80415EA4(m_motions[i]);
+    }
+    return false;
+}
+
+void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
+    switch (command.m_type) {
+    case 0x16: {
+        float lower = m_devilDoomParam->m_params.field_0xF8;
+        float upper = 180.0f - lower;
+        float angle = RadiansToDegrees(fn_8000A980(m_devilDoomParam->field_0x1F8));
+        if (angle < lower || angle > upper) {
+            break;
+        }
+        float damage =
+            m_devilDoomParam->m_params.field_0x10C + m_devilDoomParam->m_params.field_0x110;
+        int side;
+        if (m_devilDoomParam->field_0x18F) {
+            if (m_devilDoomParam->field_0x1F8 > 0.0f) {
+                side = 0;
+            } else {
+                side = 1;
+            }
+        } else {
+            if (m_devilDoomParam->field_0x1F8 < 0.0f) {
+                side = 0;
+            } else {
+                side = 1;
+            }
+        }
+        field_0x24[side] = damage;
+        break;
+    }
+    }
+    command.m_flags |= 2;
+}
+
+/* Composes the anchor node with the matching node of a wing motion for nodes 0x406-0x409 (first
+ * wing) and 0x410-0x413 (second wing); nodes 0x407 and 0x411 also place the wing's HP gauge and
+ * keep the wing's matrix (behaviour inferred). */
+void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
+    switch (param.nodeId) {
+    case 0x407:
+        fn_80411634(param.matrix, &m_anchor->matrix,
+                    &fn_80415E70(m_motions[0], param.nodeId)->matrix);
+        m_gauges[0]->SetPosition(Fn8040Vector3(
+            param.matrix->values[0][3], param.matrix->values[1][3], param.matrix->values[2][3]));
+        fn_80016370(&m_matrices[0], param.matrix);
+        break;
+    case 0x406:
+    case 0x408:
+    case 0x409:
+        fn_80411634(param.matrix, &m_anchor->matrix,
+                    &fn_80415E70(m_motions[0], param.nodeId)->matrix);
+        break;
+    case 0x411:
+        fn_80411634(param.matrix, &m_anchor->matrix,
+                    &fn_80415E70(m_motions[1], param.nodeId)->matrix);
+        m_gauges[1]->SetPosition(Fn8040Vector3(
+            param.matrix->values[0][3], param.matrix->values[1][3], param.matrix->values[2][3]));
+        fn_80016370(&m_matrices[1], param.matrix);
+        break;
+    case 0x410:
+    case 0x412:
+    case 0x413:
+        fn_80411634(param.matrix, &m_anchor->matrix,
+                    &fn_80415E70(m_motions[1], param.nodeId)->matrix);
+        break;
+    }
 }
 
 /* A hit on the boss: works out which wing faces the hit and, while that wing has health and is
@@ -814,217 +1025,6 @@ float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
         angle = 180.0f - angle;
     }
     return angle;
-}
-
-bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
-    float angle = fn_80306FEC();
-    float frame = 0.1f * (angle - 10.0f);
-    if (m_probe) {
-        m_probe->SetPosition(m_devilDoomParam->m_charInfo->m_position +
-                             Fn8040Vector3(0.0f, 35.0f, 0.0f));
-    }
-
-    for (int i = 0; i < 2; i++) {
-        field_0x24[i] -= arg;
-        if (field_0x1C[i] > 0.0f) {
-            stMtnRequestCurrentFrame(m_motions[i], 1, frame);
-            if (!m_devilDoomParam->field_0x19A) {
-                field_0x24[i] = 0.0f;
-            }
-            if (field_0x24[i] > 0.0f) {
-                float ratio = field_0x14[i];
-                field_0x14[i] = ratio - arg / m_devilDoomParam->m_params.field_0x10C;
-                if (field_0x14[i] < 0.1f) {
-                    field_0x14[i] = 0.1f;
-                    if (ratio >= 0.1f) {
-                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8141,
-                                    &m_devilDoomParam->m_charInfo->m_position, 0, 1);
-                    }
-                }
-            } else {
-                field_0x14[i] += arg / m_devilDoomParam->m_params.field_0x114;
-                if (field_0x14[i] > 1.0f) {
-                    field_0x14[i] = 1.0f;
-                }
-            }
-        } else {
-            boost::shared_ptr<EffectElement> effect = m_effects[i].lock();
-            if (m_devilDoomParam->field_0x1B && effect) {
-                effect->RequestStop();
-            } else if (!m_devilDoomParam->field_0x1B && !effect) {
-                m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x2B);
-                effect = m_effects[i].lock();
-                if (effect) {
-                    effect->SetMatrixSource(&m_matrices[i]);
-                    effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
-                }
-            }
-        }
-
-        if (m_devilDoomParam->field_0x1A) {
-            if (field_0x24[i] > 0.0f) {
-                m_gauges[i]->SetEnabled(true);
-            } else {
-                m_gauges[i]->SetEnabled(false);
-            }
-        } else {
-            m_gauges[i]->SetEnabled(false);
-        }
-        stMtnRequestFrameSpeed(m_motions[i], 0, lbl_8057D6A0.field_0xC.field_0x18);
-        stMtnRequestBlendSpeed(m_motions[i], 0, lbl_8057D6A0.field_0xC.field_0x18);
-        stMtnRequestBlendRatio(m_motions[i], 0, field_0x14[i]);
-        fn_80415EA4(m_motions[i]);
-    }
-    return false;
-}
-
-DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
-    boost::shared_ptr<EffectElement> effect;
-    for (int i = 0; i < 2; i++) {
-        if (m_motions[i] != 0) {
-            fn_8041B884(m_motions[i]);
-            m_motions[i] = 0;
-        }
-        if (m_gauges[i]) {
-            m_gauges[i].reset();
-        }
-        effect = m_effects[i].lock();
-        if (effect) {
-            effect->RequestStop();
-        }
-    }
-    if (m_probe) {
-        m_probe.reset();
-    }
-}
-
-DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param)
-    : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    field_0x4 = 2;
-
-    m_motions[0] = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(0x16, 7), 2);
-    m_motions[1] = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(0x16, 8), 2);
-    Fn8040Vector3 position;
-    Fn8040Vector3 rotation;
-    rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
-    for (int i = 0; i < 2; i++) {
-        fn_804173A8(m_motions[i], &position, &rotation, 0);
-    }
-    fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 24);
-    stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
-    stMtnPrepareBlendWithTarget(m_motions[0], 2, -1, -1);
-    fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 23);
-    fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 21);
-    stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
-    stMtnPrepareBlendWithTarget(m_motions[1], 2, -1, -1);
-    fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 20);
-
-    m_callback = fn_8033637C();
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback.function);
-    m_anchor = fn_80415E70(m_devilDoomParam->field_0x3C, 1001);
-
-    m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
-        CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::fn_80307888, this, _1));
-
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = fn_800C7EA8(
-        world, m_devilDoomParam->m_charInfo->m_position + Fn8040Vector3(0.0f, 35.0f, 0.0f),
-        m_devilDoomParam->m_params.field_0x104, 0, 4, 0, boost::weak_ptr<CharInfo>(lbl_805EE698),
-        lbl_805E07A0);
-    if (m_probe) {
-        m_probe->SetField0x2C(1);
-        boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
-        boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-        if (attack) {
-            attack->field_0x54 = 0;
-            attack->field_0x3C = 1;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = fn_80335A80();
-        }
-    }
-
-    for (int i = 0; i < 2; i++) {
-        m_gauges[i] = boost::shared_ptr<GiHPGaugeEnemy>(new GiHPGaugeEnemy);
-        m_gauges[i]->SetValue(1.0f);
-        m_gauges[i]->SetScaleDistance(100.0f);
-        m_gauges[i]->SetFarDistance(500.0f);
-    }
-    field_0x14[0] = field_0x14[1] = 1.0f;
-    field_0x1C[0] = field_0x1C[1] = m_devilDoomParam->m_params.field_0xFC;
-}
-
-/* Composes the anchor node with the matching node of a wing motion for nodes 0x406-0x409 (first
- * wing) and 0x410-0x413 (second wing); nodes 0x407 and 0x411 also place the wing's HP gauge and
- * keep the wing's matrix (behaviour inferred). */
-void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
-    switch (param.nodeId) {
-    case 0x407:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[0], param.nodeId)->matrix);
-        m_gauges[0]->SetPosition(Fn8040Vector3(
-            param.matrix->values[0][3], param.matrix->values[1][3], param.matrix->values[2][3]));
-        fn_80016370(&m_matrices[0], param.matrix);
-        break;
-    case 0x406:
-    case 0x408:
-    case 0x409:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[0], param.nodeId)->matrix);
-        break;
-    case 0x411:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[1], param.nodeId)->matrix);
-        m_gauges[1]->SetPosition(Fn8040Vector3(
-            param.matrix->values[0][3], param.matrix->values[1][3], param.matrix->values[2][3]));
-        fn_80016370(&m_matrices[1], param.matrix);
-        break;
-    case 0x410:
-    case 0x412:
-    case 0x413:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[1], param.nodeId)->matrix);
-        break;
-    }
-}
-
-void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
-    switch (command.m_type) {
-    case 0x16: {
-        float lower = m_devilDoomParam->m_params.field_0xF8;
-        float upper = 180.0f - lower;
-        float angle = RadiansToDegrees(fn_8000A980(m_devilDoomParam->field_0x1F8));
-        if (angle < lower || angle > upper) {
-            break;
-        }
-        float damage =
-            m_devilDoomParam->m_params.field_0x10C + m_devilDoomParam->m_params.field_0x110;
-        int side;
-        if (m_devilDoomParam->field_0x18F) {
-            if (m_devilDoomParam->field_0x1F8 > 0.0f) {
-                side = 0;
-            } else {
-                side = 1;
-            }
-        } else {
-            if (m_devilDoomParam->field_0x1F8 < 0.0f) {
-                side = 0;
-            } else {
-                side = 1;
-            }
-        }
-        field_0x24[side] = damage;
-        break;
-    }
-    }
-    command.m_flags |= 2;
 }
 
 DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *param)
