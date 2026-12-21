@@ -79,8 +79,7 @@ BAGunShip::BAGunShip(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
                         m_params.height, m_params.radius, 0x40100, 10, 0, &offset, &rotation, 0);
 
         m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1)));
+        m_handle->field_0x0 = GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1));
     }
 
     UnkFrameSearch_80169E8C search;

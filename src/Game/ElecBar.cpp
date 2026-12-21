@@ -221,8 +221,8 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
         fn_800C78D4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0x40000, 10,
                     0, &lbl_805E07A0, rotation, 0, 0.5f * (10.0f * m_parent->m_params.scale), 2.0f);
     m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1)));
+    m_handle->field_0x0 =
+        GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     m_line = boost::shared_ptr<Line>(new Line);
@@ -285,8 +285,8 @@ void ElecBarSub::Update(float dt) {
     } else if (m_time < m_parent->m_params.movingSecond) {
         if (m_state != 1) {
             m_handle->ClearFlags(2);
-            m_handle->field_0x0.fn_800F5980(
-                GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1)));
+            m_handle->field_0x0 =
+                GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
             UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
             UnkModelAtomicState *second = m_model->fn_801621F0("mat2");

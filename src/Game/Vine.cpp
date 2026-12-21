@@ -607,8 +607,8 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
             WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), collision, 6, 0);
 
         m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&FireBall::OnCollision, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&FireBall::OnCollision, this, _1));
     }
     m_state = 0;
 }

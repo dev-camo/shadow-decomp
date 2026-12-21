@@ -75,8 +75,7 @@ FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
                         18.0f, 0x80000, 10, 0, &offset, &rotation, 1);
 
         m_handleA = fn_8015B8C4(probe);
-        m_handleA->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&FireRing::OnHitA, this, _1)));
+        m_handleA->field_0x0 = GadgetColliDetectCallback(boost::bind(&FireRing::OnHitA, this, _1));
     }
 
     {
@@ -87,8 +86,7 @@ FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
                         18.0f, 0x80000, 10, 0, &offset, &rotation, 1);
 
         m_handleB = fn_8015B8C4(probe);
-        m_handleB->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&FireRing::OnHitB, this, _1)));
+        m_handleB->field_0x0 = GadgetColliDetectCallback(boost::bind(&FireRing::OnHitB, this, _1));
     }
 
     UpdateModelMatrix();

@@ -152,10 +152,10 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
         fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                     0x40000, 10, 0, &offset, &lbl_805E07B8, 0);
     m_collision = fn_8015B8C4(probe);
-    m_collision->field_0x0.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollision, this, _1)));
-    m_collision->field_0x18.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollisionEnd, this, _1)));
+    m_collision->field_0x0 =
+        GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollision, this, _1));
+    m_collision->field_0x18 =
+        GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollisionEnd, this, _1));
     m_collision->ClearFlags(2);
 
     UpdateModelMatrix();

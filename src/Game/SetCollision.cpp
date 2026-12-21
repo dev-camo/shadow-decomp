@@ -183,20 +183,20 @@ void SetCollision::CreateCollision() {
 
     switch (m_params.kind) {
     case 1:
-        m_handle->field_0x0.fn_800F5980(GadgetColliDetectCallback(
-            boost::bind(&SetCollision::OnCollisionNotAvailable, this, _1)));
+        m_handle->field_0x0 = GadgetColliDetectCallback(
+            boost::bind(&SetCollision::OnCollisionNotAvailable, this, _1));
         break;
     case 2:
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionStart, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionStart, this, _1));
         break;
     case 11:
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionGoal, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionGoal, this, _1));
         break;
     case 12:
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionOff, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionOff, this, _1));
         break;
     }
 

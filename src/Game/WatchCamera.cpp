@@ -61,8 +61,8 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
                         boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
 
         m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&SetWatchCamera::OnCollision, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&SetWatchCamera::OnCollision, this, _1));
         fn_8015BDC4(m_handle.get(), 2, 1);
         UpdateProbe();
     }

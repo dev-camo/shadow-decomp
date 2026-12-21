@@ -94,8 +94,8 @@ Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
         probeA->SetField0x2C(1);
         m_barHandleA = fn_8015B8C4(probeA);
-        m_barHandleA->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1)));
+        m_barHandleA->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
         boost::shared_ptr<CharaColliBase> probeB =
             fn_800C78D4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
@@ -103,8 +103,8 @@ Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
         probeB->SetField0x2C(1);
         m_barHandleB = fn_8015B8C4(probeB);
-        m_barHandleB->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarB, this, _1)));
+        m_barHandleB->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarB, this, _1));
     }
 
     UpdateModelMatrix();

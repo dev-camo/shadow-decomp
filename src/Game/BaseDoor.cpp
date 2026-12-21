@@ -47,8 +47,8 @@ SetBaseDoor::SetBaseDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
                         0x40000, 10, 0, &center, &lbl_805E07B8, 0);
 
         m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&SetBaseDoor::OnCollision, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&SetBaseDoor::OnCollision, this, _1));
     }
 
     ReadOwner(owner);
