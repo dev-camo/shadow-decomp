@@ -39,20 +39,17 @@ UnkAppGlobal_80575CF0 lbl_80575CF0;
 
 static int lbl_805E39C0 = 1;
 
-/* Inferred inline helpers (names inferred). Keeping the recursive fn_80051850(2, payload) call
- * inside HandleCommandLine prevents self-inlining at -inline auto,level=1, and both helpers match
- * the original 0x1A0-byte fn_80051850 body. */
+/* Matching workaround: inferred inline helper for case 0x1C (name inferred; USA 0x800518EC..
+ * 0x8005191C). Folding the strcmp and flag store directly into case 0x1C shrinks fn_80051850 from
+ * 416 to 408 bytes, dropping the boolean conversion (subic r0, r3, 1; subfe r3, r0, r3) at +0xC4
+ * and +0xC8 and shifting later switch targets. Revisit if the original helper or case 0x1C source
+ * is recovered. */
 static inline int HandlePreInitCommandLine(const char *arg) {
     if (strcmp(arg, "-vms") == 0) {
         lbl_805E39C0 = 0;
         return 1;
     }
     return 0;
-}
-
-static inline int HandleCommandLine(void *arg) {
-    fn_80051850(2, arg);
-    return 1;
 }
 
 extern "C" {
@@ -166,10 +163,7 @@ void fn_80051830(char *path) {
 }
 
 int fn_80051850(int command, void *payload) {
-    int result;
-    int status;
-
-    status = fn_80050EBC(command, payload);
+    int status = fn_80050EBC(command, payload);
     if (status != 2) {
         return status;
     }
@@ -178,20 +172,13 @@ int fn_80051850(int command, void *payload) {
         lbl_80575CF0.quit = 1;
     }
     if (status == 2) {
+        int result;
         switch (command) {
-        case 0x0F: {
-            /* Matching workaround: binding fn_80050F00's return value before the ternary emits
-             * `subic r0, r3, 1; subfe r3, r0, r3` as in the original (USA 0x800518CC..0x800518D0)
-             * and in the inlined cases 0x1C and 0x10. Writing `result = fn_80050F00(lbl_805E39C0)
-             * ? 1 : 0;` directly emits `subfe r0, r0, r3; mr r3, r0` like case 0x0D (growing
-             * fn_80051850 from 0x1A0 to 0x1A4 bytes and shifting the jump table). Revisit if the
-             * original helper or expression for case 0x0F is recovered. */
-            int selected = fn_80050F00(lbl_805E39C0);
-            result = selected ? 1 : 0;
-            break;
-        }
+        case 0x0F:
+            return fn_80050F00(lbl_805E39C0) ? 1 : 0;
         case 0x01:
-            result = HandleCommandLine(payload) ? 1 : 0;
+            fn_80051850(2, payload);
+            result = 1;
             break;
         case 0x1C:
             result = HandlePreInitCommandLine(static_cast<const char *>(payload)) ? 1 : 0;
@@ -220,10 +207,9 @@ int fn_80051850(int command, void *payload) {
             result = status;
             break;
         }
-    } else {
-        result = status;
+        return result;
     }
-    return result;
+    return status;
 }
 
 void fn_800519F0(RwCamera *camera) {
