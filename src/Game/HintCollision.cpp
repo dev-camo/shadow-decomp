@@ -144,8 +144,8 @@ void SetHintCollision::CreateCollision() {
     }
 
     m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&SetHintCollision::OnCollision, this, _1)));
+    m_handle->field_0x0 =
+        GadgetColliDetectCallback(boost::bind(&SetHintCollision::OnCollision, this, _1));
     m_handle->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
 }
 

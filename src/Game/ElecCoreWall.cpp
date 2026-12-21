@@ -86,10 +86,10 @@ ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
         Fn8040Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
     m_handle = fn_8015B8C4(probe);
 
-    m_handle->field_0x0.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollision, this, _1)));
-    m_handle->field_0x18.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollisionEnd, this, _1)));
+    m_handle->field_0x0 =
+        GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollision, this, _1));
+    m_handle->field_0x18 =
+        GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollisionEnd, this, _1));
 
     CopyFromOwner(m_owner);
     m_timer = 0.0f;

@@ -118,8 +118,8 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
                         pressSize, 4, 7, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
         m_pressHandle = fn_8015B8C4(probe);
 
-        m_pressHandle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&Weight::OnPressCollision, this, _1)));
+        m_pressHandle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&Weight::OnPressCollision, this, _1));
     }
 
     {
@@ -130,8 +130,8 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
                         boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
         m_triggerHandle = fn_8015B8C4(probe);
 
-        m_triggerHandle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&Weight::OnTriggerCollision, this, _1)));
+        m_triggerHandle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&Weight::OnTriggerCollision, this, _1));
     }
 
     ApplyScale();

@@ -133,9 +133,12 @@ class UnkCallbackSlot_800F5980 {
         }
     }
 
-    /* Assigns callback to the member and returns the slot (behaviour inferred: it calls function1's
-     * assignment with the slot as this). */
-    UnkCallbackSlot_800F5980 &fn_800F5980(const GadgetColliDetectCallback &callback);
+    /* Assigns callback to the member and returns the slot (0x800F5980; behaviour inferred).
+     * Game/CatchStick.cpp keeps the copy after its constructor, the first caller. */
+    UnkCallbackSlot_800F5980 &operator=(const GadgetColliDetectCallback &callback) {
+        m_callback = callback;
+        return *this;
+    }
 
     /* 0x00 */ GadgetColliDetectCallback m_callback;
 };

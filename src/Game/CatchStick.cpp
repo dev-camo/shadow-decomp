@@ -78,21 +78,6 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-/* Matching workaround: UnkCallbackSlot_800F5980::fn_800F5980 is defined here, out of line, as a
- * strong global. The original has one copy, in this file's code, and the other units that use it
- * call that copy. It sits among the out-of-line functions that CatchStick's constructor, its first
- * caller here, emits after itself, which is where MWCC puts an inline function's out-of-line copy;
- * as a strong global, it and the four function1 members it calls (0x188 bytes) follow the
- * constructor's other out-of-line functions instead of sitting among them. Defined inline in its
- * header (GadgetCharCollision.h), it takes that place and this file's function order is the
- * original's, but other objects then emit weak copies of it and of function1 members, which the
- * linker discards. Revisit with a change of its own that defines it inline in that header. */
-UnkCallbackSlot_800F5980 &
-UnkCallbackSlot_800F5980::fn_800F5980(const GadgetColliDetectCallback &callback) {
-    m_callback = callback;
-    return *this;
-}
-
 /* Matching workaround: s_name is defined after the hit callback. The original's .sdata has the
  * RTTI records of CharInfo, Player::PlayerObject and Player::PlayerBase, which the hit callback's
  * dynamic_cast creates, before s_name, and its .rodata has their names before "CatchStick";
@@ -113,8 +98,8 @@ CatchStick::CatchStick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
                     0, &lbl_805E07A0, lbl_805E07B8, 0, 0.5f * m_length, 2.0f);
 
     m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&CatchStick::OnCollision, this, _1)));
+    m_handle->field_0x0 =
+        GadgetColliDetectCallback(boost::bind(&CatchStick::OnCollision, this, _1));
     m_line = boost::shared_ptr<Line>(new Line);
     UpdateLine();
 }

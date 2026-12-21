@@ -303,8 +303,8 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
                     boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0.fn_800F5980(
-        GadgetColliDetectCallback(boost::bind(&HealingBlast::OnCollision, this, _1)));
+    m_handle->field_0x0 =
+        GadgetColliDetectCallback(boost::bind(&HealingBlast::OnCollision, this, _1));
 
     Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
     m_effect = fn_8015D7DC(&m_charInfo->m_position, &up, effectId);

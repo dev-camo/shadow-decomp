@@ -50,8 +50,8 @@ CommandCollision::CommandCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
             fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                         0x40000, arg2, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
         m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0.fn_800F5980(
-            GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1)));
+        m_handle->field_0x0 =
+            GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));
         m_handle->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
     }
 
