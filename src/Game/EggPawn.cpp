@@ -330,10 +330,10 @@ int EggPawnBase::fn_8017C8C4() {
     return m_setData.appearType;
 }
 
-/* Matching workaround: auto_inline lets fn_8019B3A0 expand this getter, which EggPawnAI calls out of
- * line. The original's fn_8019B3A0 loads the weapon type before it builds the owner temporaries and
- * reads the weapon kind table after them; with a direct read of the member, or a call, it does not.
- * Revisit if the original's inlining settings are found. */
+/* Matching workaround: auto_inline lets fn_8019B3A0 expand this getter, which EggPawnAI calls out
+ * of line. The original's fn_8019B3A0 loads the weapon type before it builds the owner temporaries
+ * and reads the weapon kind table after them; with a direct read of the member, or a call, it does
+ * not. Revisit if the original's inlining settings are found. */
 #pragma auto_inline on
 int EggPawnBase::fn_8017C8BC() {
     return m_setData.weaponType;
