@@ -2661,10 +2661,7 @@ config.libs = [
                 extra_cflags=["-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
-            # All 19 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The weak
-            # auto_ptr<IMouseManagerImp> destructor and its conversion from
-            # auto_ptr<Pad2MouseImplementor> are emitted in the opposite order.
-            Object(NonMatching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
             # Vibration::Manager and ManagerTask, then ManagerUnit and its request list: two units,
             # since each ends with its own run of template copies and every data section divides
             # at the same point. The file names are inferred from the classes.
