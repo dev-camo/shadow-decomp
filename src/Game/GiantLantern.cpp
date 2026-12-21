@@ -68,8 +68,8 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x4D, 4);
     CopyFromOwner(owner);
-    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                          0x40100, 7, 0, &lbl_805E07A0, 30.0f);
+    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 30.0f,
+                          0x40100, 7, 0, &lbl_805E07A0);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(

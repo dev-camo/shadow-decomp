@@ -479,8 +479,8 @@ void AirSaucer::fn_801B12EC() {
 void AirSaucer::fn_801B115C() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0x302, 2, 0, &lbl_805E07A0,
-                    0.51f + lbl_805EF7A8.value);
+        fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0.51f + lbl_805EF7A8.value, 0x302,
+                    2, 0, &lbl_805E07A0);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

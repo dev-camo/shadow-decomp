@@ -462,9 +462,9 @@ void EnemyCharaColliModule::fn_801A9C70() {
                                     boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), ranges,
                                     m_enemy->m_display->fn_8017CC74()->m_control, arg5, 0);
         } else {
-            collision = fn_800C7DEC(WorldSingleton::Instance(),
-                                    boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), 0, arg5, 0,
-                                    &lbl_805E07A0, *m_enemy->m_parameter->fn_8019B48C());
+            collision = fn_800C7DEC(
+                WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+                *m_enemy->m_parameter->fn_8019B48C(), 0, arg5, 0, &lbl_805E07A0);
         }
     }
 

@@ -101,7 +101,7 @@ void SetSeOneShot::CreateCollision() {
     switch (m_params.rangeType) {
     case 0:
         m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                              0x50100, 0x10, 0, &lbl_805E07A0, m_params.colliParam0);
+                              m_params.colliParam0, 0x50100, 0x10, 0, &lbl_805E07A0);
         break;
     case 1: {
         /* Named: the original builds the half extents before the weak pointer argument. */

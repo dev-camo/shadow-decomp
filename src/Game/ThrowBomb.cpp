@@ -788,8 +788,8 @@ void ThrowBombImpl::CreateCharInfo() {
 }
 
 void ThrowBombImpl::CreateCollision() {
-    m_colli = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 0x80,
-                          7, 0, &lbl_805E07A0, s_radius);
+    m_colli = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
+                          s_radius, 0x80, 7, 0, &lbl_805E07A0);
 
     if (m_colli.get() != 0) {
         boost::weak_ptr<CharaColliAttack> weakAttack =

@@ -2150,14 +2150,7 @@ config.libs = [
             Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkModel_8022F058.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBoltModel.cpp", cflags=cflags_game_cpp),
-            # 48 of 50 functions match. fn_801B62C4 differs in 7 of 96 words (+0x6C..+0x84),
-            # setting up the probe call: the original holds the parameter table in r5 and the
-            # zero vector's high half in r3, moves the world pointer to r4 before loading the
-            # radius and forms the owner argument's address last; this build uses r3/r4 and forms
-            # that address before the radius load. In fn_802CA9F8 the original also stores the
-            # limited speed factor back to its local; this build does not (one word).
-            # The header inline helpers' weak copies add one 0.0001 literal to .sdata2.
-            Object(NonMatching, "Game/BirdBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BirdBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBolt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceManager.cpp", cflags=cflags_game_cpp),

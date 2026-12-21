@@ -202,8 +202,8 @@ void LightColli::CreateCollision() {
     }
     case SHAPE_SPHERE: {
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7DEC(world, boost::weak_ptr<CharInfo>(m_charInfo), 0x40000, 10, 0, &lbl_805E07A0,
-                        m_params.scaleX);
+            fn_800C7DEC(world, boost::weak_ptr<CharInfo>(m_charInfo), m_params.scaleX, 0x40000, 10,
+                        0, &lbl_805E07A0);
 
         m_handle = fn_8015B8C4(probe);
         break;

@@ -174,7 +174,7 @@ void BombServer::SetupModel() {
     m_target->fn_80167180(2);
 
     m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                          0x50100, 8, 0, &lbl_805E07A0, s_probeRadius.value);
+                          s_probeRadius.value, 0x50100, 8, 0, &lbl_805E07A0);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }

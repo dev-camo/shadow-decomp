@@ -367,7 +367,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     {
         boost::weak_ptr<CharInfo> owner(m_charInfo);
         Fn8040Vector3 offset(0.0f, 6.0f, 0.0f);
-        m_collision = fn_800C7DEC(WorldSingleton::Instance(), owner, 0, 5, 0, &offset, 6.0f);
+        m_collision = fn_800C7DEC(WorldSingleton::Instance(), owner, 6.0f, 0, 5, 0, &offset);
     }
     m_collision->SetField0x2C(1);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
