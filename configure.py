@@ -2887,17 +2887,7 @@ config.libs = [
             Object(Matching, "Game/HintCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CrashInfoCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageTitleTask.cpp", cflags=cflags_game_cpp),
-            # Player::Shadow::ShadowMotion (class name from RTTI; the filename is inferred from the
-            # class). In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), all 110 bodies have
-            # identical instruction words: 99 of them with the same relocation targets, and 11 that
-            # differ only in where .sdata2 places 1.0f (the original puts it before the IK segment
-            # lengths 1.6750001f and 2.525f). With the extra copies set aside as entries excluded
-            # from the object comparison, the function1 operator() copy is just before the static
-            # initialiser as in the original, the std::exception and std::runtime_error names are
-            # in the original's order, the weak exception records at the end of .data are laid out
-            # differently, and the compiled .sdata2 is writable and 0x9C bytes where the original's
-            # is read-only and 0xA0 bytes. All recorded links use the original object.
-            Object(NonMatching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowMotionEye.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800B75DC.cpp", cflags=cflags_game_cpp),
