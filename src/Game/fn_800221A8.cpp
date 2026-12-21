@@ -1,18 +1,18 @@
 /* Sweeps of spheres against triangles, edges and points (behaviour from the bodies; the original
  * file name is unknown). Addresses in comments are USA (GUPE8P) ones.
  *
- * NonMatching in all three regions: 9 of the original object's 15 functions are identical.
+ * NonMatching in all three regions: 10 of the original object's 15 functions are identical.
  * fn_800221A8 has the original's size, and its first 150 instructions (the box tests and edge
  * setup) differ only in register numbers; it keeps one more callee-saved register, and later code
  * differs in register allocation and instruction order. The others differ in register allocation
- * and size, this build against the original: fn_80023B28 0xA00/0xA28, fn_800245C8 0x29C/0x274,
- * fn_80024AC8 0xEC0/0xEF8 and fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its
- * comment). Most of fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once
- * for the test before the region switch and keeps it in a register, while the original computes it
- * again in each of the six cases that test it, loading the constant and adding each time. The
- * build also emits weak copies the original keeps in other files (sqrtf, std::sqrt,
- * Fn8040Vector3's copy constructor and assignment, CollisionResultList::fn_8001EDEC and
- * UnkProbeIterator_80027374's constructor). */
+ * and size, this build against the original: fn_80023B28 0xA00/0xA28, fn_80024AC8 0xEC0/0xEF8
+ * and fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its comment). Most of
+ * fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once for the test
+ * before the region switch and keeps it in a register, while the original computes it again in
+ * each of the six cases that test it, loading the constant and adding each time. The build also
+ * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Fn8040Vector3's copy
+ * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
+ * constructor). */
 #include "Game/RangeCapsule.h"
 #include "Game/RangeTriangle.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -717,9 +717,9 @@ extern "C" bool fn_8002483C(const Fn8040Vector3 *point, const Fn8040Vector3 *dir
 }
 
 bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius) {
-    float lengthSq = offset->x * offset->x + offset->y * offset->y + offset->z * offset->z;
     float along = offset->x * motion->x + offset->y * motion->y + offset->z * motion->z;
     float motionSq = motion->x * motion->x + motion->y * motion->y + motion->z * motion->z;
+    float lengthSq = offset->x * offset->x + offset->y * offset->y + offset->z * offset->z;
     float radiusSq = radius * radius;
     int hits = 0;
 
@@ -737,38 +737,38 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
 
     float root0;
     float root1;
-    if (!fn_8003B7AC(&root0, &root1, motionSq, 2.0f * along, lengthSq - radiusSq)) {
-        return false;
-    }
-    if (0.0f <= root0 && root0 <= 1.0f) {
-        hits = 1;
-    }
-    if (0.0f <= root1 && root1 <= 1.0f) {
-        hits |= 2;
-    }
-    if (hits == 0) {
-        return false;
-    }
-    if (distance != 0) {
-        *distance = radius;
-    }
-    switch (hits) {
-    case 1:
-        motion->x *= root0;
-        motion->y *= root0;
-        motion->z *= root0;
-        return true;
-    case 2:
-        motion->x *= root1;
-        motion->y *= root1;
-        motion->z *= root1;
-        return true;
-    case 3:
-        /* Both roots lie on the motion: stop at the nearer one. */
-        motion->x *= std::min(root0, root1);
-        motion->y *= std::min(root0, root1);
-        motion->z *= std::min(root0, root1);
-        return true;
+    if (fn_8003B7AC(&root0, &root1, motionSq, 2.0f * along, lengthSq - radiusSq)) {
+        if (0.0f <= root0 && root0 <= 1.0f) {
+            hits = 1;
+        }
+        if (0.0f <= root1 && root1 <= 1.0f) {
+            hits |= 2;
+        }
+        if (hits == 0) {
+            return false;
+        }
+        if (distance != 0) {
+            *distance = radius;
+        }
+        switch (hits) {
+        case 1:
+            motion->x *= root0;
+            motion->y *= root0;
+            motion->z *= root0;
+            return true;
+        case 2:
+            motion->x *= root1;
+            motion->y *= root1;
+            motion->z *= root1;
+            return true;
+        case 3:
+            /* Both roots lie on the motion: stop at the nearer one. The original compares the roots
+         * again for each component instead of keeping the nearer one in a local. */
+            motion->x *= root0 < root1 ? root0 : root1;
+            motion->y *= root0 < root1 ? root0 : root1;
+            motion->z *= root0 < root1 ? root0 : root1;
+            return true;
+        }
     }
     return false;
 }
