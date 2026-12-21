@@ -320,11 +320,11 @@ class UnkObject_801723E0 {
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkObject_801723E0, 0xC);
 
-/* Returns obj's manager (inferred helper, name inferred). Matching workaround:
- * StageAction::GoalAction and StageTriggerEventTask's Update read the manager through a
- * null-checked copy (a branch that yields 0 when the pointer is null), which a plain member read
- * does not produce. Revisit if the original accessor (perhaps a smart pointer's get) is
- * identified. */
+/* Returns obj's manager (name inferred; same body as the out-of-line copy fn_80348F40 in
+ * Game/StageActionShowAction.cpp, USA (GUPE8P) 0x80348F40, Japan (GUPJ8P) 0x8034951C, PAL (GUPP8P)
+ * 0x80349D48). StageAction::GoalAction, StageTriggerEventTask::Update and fn_80328DDC in
+ * Game/TPjsEventActionFade.cpp expand this null-checked read in line; a plain member read does not
+ * produce that branch. */
 inline TPjsEventActionManager *GetEventActionManager(UnkObject_801723E0 *obj) {
     return obj->field_0x0 != 0 ? obj->field_0x0 : 0;
 }

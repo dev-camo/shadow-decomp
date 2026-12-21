@@ -25,12 +25,9 @@ static const RwRGBA s_rectColor = {255, 128, 0, 64};
 static const RwRGBA s_kind1Color = {255, 255, 255, 255};
 static const RwRGBA s_kind2Color = {0, 0, 0, 0};
 
-/* The original tests the manager pointer, replaces a null pointer by a null constant and tests the
- * result again (USA 0x80328E00-0x80328E14). The source form that gives the second test is not
- * recovered: this function tests the pointer once and is 0x60 bytes where the original's is 0x70. */
 void fn_80328DDC(int kind) {
     if (!s_stopped) {
-        TPjsEventActionManager *manager = fn_801723E0()->field_0x0;
+        TPjsEventActionManager *manager = GetEventActionManager(fn_801723E0());
 
         if (manager != 0) {
             new TPjsEventActionFade(manager, kind);
