@@ -6,10 +6,8 @@
  * s_depeneMargin, s_edgeCliffThreshold) are inferred. Definitions are ordered in reverse address
  * order for MWCC -inline deferred.
  *
- * NonMatching residuals (88/91 USA, 89/92 Japan/PAL functions matched; .sdata2 constants verified
+ * NonMatching residuals (89/91 USA, 90/92 Japan/PAL functions matched; .sdata2 constants verified
  * identical, 28/540 data bytes paired in report.json):
- * - Player::PlayerCharaColliImpl::PlayerCharaColliImpl: instruction scheduling around the
- *   fn_800C799C arguments (loading m_player->field_0x274 before vs. after the zero-vector stores).
  * - ResolveOverlap: LICM does not hoist &filter (addi r27, r1, 0x90) before the 3-step loop
  *   (173 vs. 174 instructions, frame 0x100 vs. 0x110).
  * - SweepSphere: register swap r29/r30 (it.node vs. hit) and one addi r10, r1, 0x194 schedule
@@ -749,7 +747,7 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     field_0x18 = fn_800C799C(world, Fn8040Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0,
                              boost::weak_ptr<CharInfo>(m_player), lbl_805E07A0, &lbl_805E07B8, 0,
-                             10.0f, 1.1f * m_player->field_0x274);
+                             10.0f, 1.1f * m_player->fn_8007E514());
     field_0x20 = fn_800C4374(world, field_0x18);
     boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
     if (attack) {
