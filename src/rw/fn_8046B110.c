@@ -25,9 +25,9 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
     RpGameCubeStreamRemap *remaps;
     RxVertexIndex **meshIndices;
     RwInt32 numStreams;
-    RwUInt16 numMeshes;
+    RwUInt32 numSources;
+    RwInt32 numMeshes;
     RwInt32 i;
-    RwInt32 j;
 
     /* When the geometry has no vertex format the original asks for the default one and discards
      * the result, here and at the other sites in this file that call fn_80462E1C without using its
@@ -63,11 +63,14 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
         }
     }
 
-    remaps = fn_80466194(streams, numStreams, geometry->numVertices);
+    /* The three builders get an unsigned copy of the count: the original keeps it in its own
+     * register beside numStreams, which the allocations and the index loops use. */
+    numSources = numStreams;
+    remaps = fn_80466194(streams, numSources, geometry->numVertices);
     if (remaps == NULL) {
         return FALSE;
     }
-    *builtStreams = fn_80465ED4(remaps, streams, numStreams, geometry->numVertices);
+    *builtStreams = fn_80465ED4(remaps, streams, numSources, geometry->numVertices);
     if (*builtStreams == NULL) {
         RwFree(remaps);
         return FALSE;
@@ -85,6 +88,7 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
     memset(meshIndices, 0, numStreams * (numMeshes * sizeof(RxVertexIndex *)));
     for (i = 0; i < numMeshes; i++) {
         RpMesh *mesh = (RpMesh *)(geometry->mesh + 1) + i;
+        RwInt32 j;
 
         for (j = 0; j < numStreams; j++) {
             meshIndices[i * numStreams + j] = mesh->indices;
@@ -102,7 +106,7 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
         RpMesh *mesh = (RpMesh *)(geometry->mesh + 1) + i;
 
         (*meshIndexLists)[i] =
-            fn_80465CDC(remaps, &meshIndices[i * numStreams], numStreams, mesh->numIndices);
+            fn_80465CDC(remaps, &meshIndices[i * numStreams], numSources, mesh->numIndices);
         if ((*meshIndexLists)[i] == NULL) {
             /* (sic) frees the earlier index lists but the first */
             while (--i > 0) {
@@ -520,9 +524,9 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
     RpGameCubeStreamRemap *remaps;
     RxVertexIndex **meshIndices;
     RwInt32 numStreams;
-    RwUInt16 numMeshes;
+    RwUInt32 numSources;
+    RwInt32 numMeshes;
     RwInt32 i;
-    RwInt32 j;
 
     if (GAMECUBEWORLDVERTEXFORMAT(world) == NULL) {
         fn_80462E1C();
@@ -557,11 +561,13 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
         }
     }
 
-    remaps = fn_80466194(streams, numStreams, sector->numVertices);
+    /* the unsigned copy of the count for the builders, as in fn_8046B110 */
+    numSources = numStreams;
+    remaps = fn_80466194(streams, numSources, sector->numVertices);
     if (remaps == NULL) {
         return FALSE;
     }
-    *builtStreams = fn_80465ED4(remaps, streams, numStreams, sector->numVertices);
+    *builtStreams = fn_80465ED4(remaps, streams, numSources, sector->numVertices);
     if (*builtStreams == NULL) {
         RwFree(remaps);
         return FALSE;
@@ -578,6 +584,7 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
     memset(meshIndices, 0, numStreams * (numMeshes * sizeof(RxVertexIndex *)));
     for (i = 0; i < numMeshes; i++) {
         RpMesh *mesh = (RpMesh *)(sector->mesh + 1) + i;
+        RwInt32 j;
 
         for (j = 0; j < numStreams; j++) {
             meshIndices[i * numStreams + j] = mesh->indices;
@@ -595,7 +602,7 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
         RpMesh *mesh = (RpMesh *)(sector->mesh + 1) + i;
 
         (*meshIndexLists)[i] =
-            fn_80465CDC(remaps, &meshIndices[i * numStreams], numStreams, mesh->numIndices);
+            fn_80465CDC(remaps, &meshIndices[i * numStreams], numSources, mesh->numIndices);
         if ((*meshIndexLists)[i] == NULL) {
             /* (sic) frees the earlier index lists but the first */
             while (--i > 0) {
