@@ -1,22 +1,22 @@
 /* Sweeps of spheres against triangles, edges and points (behaviour from the bodies; the original
  * file name is unknown). Addresses in comments are USA (GUPE8P) ones.
  *
- * NonMatching in all three regions: 10 of the original object's 15 functions are identical.
+ * NonMatching in all three regions: 11 of the original object's 15 functions are identical.
  * fn_800221A8 has the original's size and saves the same registers, but its frame is 0x170 bytes
  * against the original's 0x180. Apart from the stack offsets that follow from that, its first 150
  * instructions (the box tests and edge setup) differ only in register numbers, and later code
  * differs in register allocation and instruction order. fn_80023B28 (0xA10 bytes against the
  * original's 0xA28) and fn_80024AC8 (0xEC0 against 0xEF8) differ in register allocation and size,
- * fn_80025E2C in register numbers and one register copy, and fn_80024570 in scheduling (see their
- * comments). In fn_80023B28 only the start differs: the original keeps the normal in a stack slot
- * (its frame is 16 bytes larger), stores it there and loads the edge's components again for it
- * after the degenerate-edge test, where this build keeps the normal and the components from the
- * edge's length in registers. Most of fn_80024AC8's size difference is 0.001 + radiusSq: this
- * build computes it once for the test before the region switch and keeps it in a register, while
- * the original computes it again in each of the six cases that test it, loading the constant and
- * adding each time. The build also emits weak copies the original keeps in other files (sqrtf,
- * std::sqrt, Fn8040Vector3's copy constructor and assignment, CollisionResultList::fn_8001EDEC and
- * UnkProbeIterator_80027374's constructor). */
+ * and fn_80025E2C in register numbers and one register copy (see its comment). In fn_80023B28 only
+ * the start differs: the original keeps the normal in a stack slot (its frame is 16 bytes larger),
+ * stores it there and loads the edge's components again for it after the degenerate-edge test,
+ * where this build keeps the normal and the components from the edge's length in registers. Most
+ * of fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once for the test
+ * before the region switch and keeps it in a register, while the original computes it again in
+ * each of the six cases that test it, loading the constant and adding each time. The build also
+ * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Fn8040Vector3's copy
+ * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
+ * constructor). */
 #include "Game/RangeCapsule.h"
 #include "Game/RangeTriangle.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -36,18 +36,10 @@ extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d 
 
 /* The distance between two points (placeholder name). The original calls an out-of-line copy of
  * it (USA (GUPE8P) 0x80024570), placed after fn_80023B28 and fn_80024550, which is consistent with
- * an inline function first used in fn_80023B28. The original sums the three squares without fused
- * multiply-adds, which the products written as separate statements reproduce. Not matching (7
- * words): the first subtraction is scheduled one load later here, dx and dy take each other's
- * registers, and the third subtraction comes after the link register store instead of before it. */
+ * an inline function first used in fn_80023B28. */
 extern "C" inline float fn_80024570(const RwV3d *a, const RwV3d *b) {
-    float dx = a->x - b->x;
-    float dy = a->y - b->y;
-    float dz = a->z - b->z;
-    float xx = dx * dx;
-    float yy = dy * dy;
-    float zz = dz * dz;
-    return std::sqrt(xx + yy + zz);
+    return std::sqrt((a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) +
+                     (a->z - b->z) * (a->z - b->z));
 }
 
 /* The square root of x (placeholder name). The original calls an out-of-line copy of it at
