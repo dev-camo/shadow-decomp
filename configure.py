@@ -585,46 +585,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
-                # The units below that use -Cpp_exceptions on are those whose original object
-                # carries extab/extabindex entries (C++ exception tables); the default is off.
-                # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
-                # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
-                # library's own build settings rather than per-unit workarounds. Game/fn_80410630.c,
-                # Game/fn_8041116C.cpp, Game/fn_80411714.c, Game/fn_80413B30.c,
-                # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
-                # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
-                # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
-                # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The
-                # quaternion and byte reversal units also defer inlining, as described below.
-                # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
-                # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
-                # with or without it.
-                # Groups of numbered resources. Not complete (differing words, GUPE8P; for the two
-                # functions of different length, original words left unmatched by
-                # difflib.SequenceMatcher(autojunk=False) over the instruction words):
-                # fn_804124DC 12 of 70 (r5 and r6 swapped in the inlined item lookup); fn_80413058 7
-                # of 122 (r5 and r6 swapped in the overlap loop, and li r30,0 where the original
-                # copies mr r30,r29 before the last loop); fn_80413318 0x21C bytes instead of 0x220,
-                # 74 of 136 words differ: the original branches to an else block (li) for a zero
-                # records offset where this build sets 0 first, it schedules one subf before two
-                # register copies where this build has it after them, and it allocates the saved
-                # registers differently; fn_80413538 0x478 bytes instead of 0x47C, 94 of 287
-                # words differ: the original computes the name bytes of a group that owns itself in
-                # r0 and copies them (mr r31,r0), and gives the saved registers in another order.
-                # The .bss objects come out in first-use order; the original has nameBuffer first,
-                # the definition order a C++ compile keeps, and fn_804124DC's initialisation test is
-                # the code MWCC gives the guard of a C++ function-local static.
-                Object(
-                    NonMatching,
-                    "Game/fn_80411714.c",
-                    extra_cflags=[
-                        "-Cpp_exceptions on",
-                        "-O4,s",
-                        "-use_lmw_stmw on",
-                        "-str reuse,readonly",
-                        "-inline auto,level=1",
-                    ],
-                ),
             ]
             if config.version == "GUPE8P"
             else []
@@ -3867,12 +3827,12 @@ config.libs = [
             # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
             # library's own build settings rather than per-unit workarounds. Game/fn_80410630.c,
-            # Game/fn_8041116C.cpp, Game/fn_80411714.c, Game/fn_80413B30.c,
+            # Game/fn_8041116C.cpp, Game/fn_80411714.cpp, Game/fn_80413B30.c,
             # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
             # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
             # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
             # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The
-            # quaternion and byte reversal units also defer inlining, as described below.
+            # resource groups, quaternion and byte reversal units also defer inlining.
             # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
             # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
             # with or without it.
@@ -3907,6 +3867,23 @@ config.libs = [
                     "-use_lmw_stmw on",
                     "-str reuse,readonly",
                     "-inline auto,level=1",
+                ],
+            ),
+            # Numbered resources. The block iterator uses a C++ local-static guard.
+            # Matching workaround: deferred inlining emits the functions in reverse definition
+            # order and places the name buffer before the two motion ranges. Without it, listing
+            # the functions in address order puts the ranges first. Revisit if the original
+            # library settings become known.
+            Object(
+                Matching,
+                "Game/fn_80411714.cpp",
+                cflags=[*cflags_base, *msl_includes],
+                extra_cflags=[
+                    "-Cpp_exceptions on",
+                    "-O4,s",
+                    "-use_lmw_stmw on",
+                    "-str reuse,readonly",
+                    "-inline auto,level=1,deferred",
                 ],
             ),
             # Reading of animation curves. The flags follow the library code (fn_80410630.c,

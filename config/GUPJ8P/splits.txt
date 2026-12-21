@@ -8436,6 +8436,14 @@ Game/fn_8041116C.cpp:
 	.sbss       start:0x805F19B8 end:0x805F19C0
 	.sdata2     start:0x805FB3E0 end:0x805FB3E8
 
+Game/fn_80411714.cpp:
+	extab       start:0x80005C8C end:0x80005D0C
+	extabindex  start:0x80007C88 end:0x80007D48
+	.text       start:0x80411D54 end:0x80414170
+	.bss        start:0x805E17C0 end:0x805E18E0
+	.sbss       start:0x805F19C0 end:0x805F19E0
+	.sdata2     start:0x805FB3E8 end:0x805FB400
+
 Game/fn_80413B30.c:
 	extab       start:0x80005D0C end:0x80005D74
 	extabindex  start:0x80007D48 end:0x80007DE4

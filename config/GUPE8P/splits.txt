@@ -8443,7 +8443,7 @@ Game/fn_8041116C.cpp:
 	.sbss       start:0x805F13A8 end:0x805F13B0
 	.sdata2     start:0x805FADB8 end:0x805FADC0
 
-Game/fn_80411714.c:
+Game/fn_80411714.cpp:
 	extab       start:0x80005C8C end:0x80005D0C
 	extabindex  start:0x80007C88 end:0x80007D48
 	.text       start:0x80411714 end:0x80413B30
