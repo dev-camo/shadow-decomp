@@ -2654,7 +2654,16 @@ config.libs = [
             Object(Matching, "Game/AdvRealLogo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
+            # Matching workaround: with automatic inlining and the clump accessor, the
+            # 36-byte checked_delete calls the cannon destructor at USA (GUPE8P) 0x80348044.
+            # The default folds checked_delete into ~scoped_ptr. Revisit if the original
+            # compiler flags for this file are found.
+            Object(
+                Matching,
+                "Game/UnkObject_80347A18.cpp",
+                cflags=cflags_guarded,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
             # All 19 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The weak
             # auto_ptr<IMouseManagerImp> destructor and its conversion from
