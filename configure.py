@@ -2281,31 +2281,12 @@ config.libs = [
             # two classes' type records, the CharaColliBaseCharInfo and three TNumEdit records
             # at the start of .sdata, 17 destructor records for the shared AI states, the attack
             # list pool's four definitions and std::string's empty character.
-            # With those copies set aside, 168 of the 170 functions in the relocatable object have
-            # identical instructions and relocation targets.
-            # fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and .rodata
-            # at other offsets (see below). The original emits the set data's three accessors and
-            # fn_8017D810 after EnemySetFunc's and EnemyTemplate's fn_8017D788 copies, with the
-            # thunks; this build emits them before both. Data: the original's .rodata
-            # starts with 0x28 zero bytes that nothing here produces, and puts fn_8017D810's strings
-            # (the WaitActMoveType labels and its four entry names) after the type names, where this
-            # build has the labels before the AppearType labels and the four names before
-            # "std::exception"; its .data has the WaitActMoveType label table after the vtables
-            # (here before the AppearType table), and fn_8017D810's .sbss counter and .bss buffer
-            # follow fn_8017B8F4's (here they come first). So relocations name the same objects at
-            # other section offsets (this build minus the original): in .sdata the 202 pointers to
-            # the type records and s_name (+0x20, after the four extra records) and the 3 base-list
-            # pointers to TNumEdit's record (+0x8); in .data the 23 to the base lists, EggPawn's
-            # vtable and lbl_8052BF5C (+0x10), the 8 to the vtables of EggPawnBase and EnemyTemplate
-            # (+0x48), fn_8017D810's 2 to the WaitActMoveType label table (-0x13A8) and 2 to its
-            # jump table (-0x604); in .rodata the 66 to the 23 entry names of lbl_8052BF5C,
-            # "EGG_PAWN", the 29 type names, the 11 labels of the AppearType, Weapon and ActionType
-            # tables and fn_8017BA5C's string (+0x44), the 13 to the tables
-            # lbl_804C616C-lbl_804C62C4 and the CharaColliBase and TNumEdit type names (-0x28),
-            # std::exception's record's 1 to its name (+0x88) and the label table's 4 to the
-            # WaitActMoveType labels (-0x4C8), fn_8017D810's 16 to its .bss buffer (+0x58) and 13
-            # to its .sbss static and guard (-0x4), and fn_8017B8F4's 4 to its .bss buffer (+0x158)
-            # and 5 to its .sbss static and guard (+0xC).
+            # With those copies set aside, the 170 functions are in the original's order and have
+            # identical instructions and relocation targets, except for 5 words of
+            # GetLabel (0x8017D810) that hold offsets into .rodata. The original's
+            # .rodata starts with 0x28 zero bytes that nothing here produces (type unknown, no code
+            # reads them), so every string and table is 0x28 lower in this build. The other
+            # relocation differences follow from the discarded data above.
             Object(NonMatching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (the weak Fn8040Vector3::operator= copy, the weak copy
@@ -2513,10 +2494,11 @@ config.libs = [
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
-            # GunRobot: 82 of 84 functions match in USA (GUPE8P). The weapon setup differs in
-            # registers; the shared label helper pairs by name and differs in five of its 171 words,
-            # all pooled data offsets. Data order follows the compiler-generated type records, as in
-            # GunBeetle.
+            # GunRobot: 82 of 84 functions match in USA (GUPE8P), in the original's order. The
+            # weapon setup (fn_8019B3A0) differs in registers. GetLabel differs in five
+            # of its 171 words, all offsets into .rodata: the original has 0x1C zero bytes after the
+            # TNumEdit type names and 0xC after the CharaColliBase name that nothing here produces,
+            # so the strings after them are 0x28 lower in this build.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same

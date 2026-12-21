@@ -1,6 +1,9 @@
 #ifndef GAME_GUNROBOT_H
 #define GAME_GUNROBOT_H
 
+// Before EnemyTemplate.h, for the original's function order (see UnkWaitActParam).
+#include "Game/WaitActParam.h"
+
 #include "Game/EnemyWalker.h"
 #include "Game/GunRobotAI.h"
 #include "Game/EnemyTemplate.h"
@@ -14,25 +17,10 @@
 class Task;
 class UnkGadgetOwner_800C9CD0;
 
-/* One patrol point of GunRobot's placement (placeholder type name): Pos1 and Pos2 of the table. */
-struct UnkGunRobotPatrolPoint_8019625C {
-    /* 0x00 */ float x;
-    /* 0x04 */ float z;
-    /* 0x08 */ float actionTime;
-    /* 0x0C */ int actionType;
-    /* 0x10 */ float moveSpeedRatio;
-};
-
 /* GunRobot's placement parameters (placeholder type name), in the order of the GUN_ROBOT table.
  * Pos0 is the placement point itself, so it has no coordinates. GunRobot's constructor
  * (0x8019625C) stores every default itself, as BkWorm's does (see the workaround there). */
 struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
-    /* Patrol point accessors: index 1 and 2 select Pos1 and Pos2, any other the placement point
-     * (names inferred). */
-    float GetActionTime(int index);
-    int GetActionType(int index);
-    float GetMoveSpeedRatio(int index);
-
     UnkGunRobotSetData_8019625C() {
         moveRange = 200.0f;
         searchRange = 0.0f;
@@ -75,8 +63,8 @@ struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
     /* 0x38 */ float pos0ActionTime;
     /* 0x3C */ int pos0ActionType;
     /* 0x40 */ float pos0MoveSpeedRatio;
-    /* 0x44 */ UnkGunRobotPatrolPoint_8019625C pos1;
-    /* 0x58 */ UnkGunRobotPatrolPoint_8019625C pos2;
+    /* 0x44 */ UnkWaitActPoint pos1;
+    /* 0x58 */ UnkWaitActPoint pos2;
 };
 CHECK_SIZEOF(UnkGunRobotSetData_8019625C, 0x6C);
 

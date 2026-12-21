@@ -1,6 +1,9 @@
 #ifndef GAME_EGGPAWN_H
 #define GAME_EGGPAWN_H
 
+// Before EnemyTemplate.h, for the original's function order (see UnkWaitActParam).
+#include "Game/WaitActParam.h"
+
 #include "Game/EnemyWalker.h"
 #include "Game/EggPawnAI.h"
 #include "Game/EnemyTemplate.h"
@@ -42,23 +45,17 @@ struct UnkEggPawnSetData_8017D620 : public UnkEnemySetDataCommon {
         pos0ActionTime = 3.0f;
         pos0ActionType = 0;
         pos0MoveSpeedRatio = 1.0f;
-        pos1X = 0.0f;
-        pos1Z = 0.0f;
-        pos1ActionTime = 3.0f;
-        pos1ActionType = 0;
-        pos1MoveSpeedRatio = 1.0f;
-        pos2X = 0.0f;
-        pos2Z = 0.0f;
-        pos2ActionTime = 3.0f;
-        pos2ActionType = 0;
-        pos2MoveSpeedRatio = 1.0f;
+        pos1.x = 0.0f;
+        pos1.z = 0.0f;
+        pos1.actionTime = 3.0f;
+        pos1.actionType = 0;
+        pos1.moveSpeedRatio = 1.0f;
+        pos2.x = 0.0f;
+        pos2.z = 0.0f;
+        pos2.actionTime = 3.0f;
+        pos2.actionType = 0;
+        pos2.moveSpeedRatio = 1.0f;
     }
-
-    /* The action time, action type and move speed ratio of wait action position index: those of
-     * position 1 or 2, or of position 0 for any other index (names inferred from the table). */
-    float GetActionTime(int index) const;
-    int GetActionType(int index) const;
-    float GetMoveSpeedRatio(int index) const;
 
     /* 0x18 */ float moveSpeedRatio;
     /* 0x1C */ int haveShield;
@@ -71,16 +68,8 @@ struct UnkEggPawnSetData_8017D620 : public UnkEnemySetDataCommon {
     /* 0x38 */ float pos0ActionTime;
     /* 0x3C */ int pos0ActionType; /* 0 to 2: NONE, ATTACK, HIDE */
     /* 0x40 */ float pos0MoveSpeedRatio;
-    /* 0x44 */ float pos1X;
-    /* 0x48 */ float pos1Z;
-    /* 0x4C */ float pos1ActionTime;
-    /* 0x50 */ int pos1ActionType;
-    /* 0x54 */ float pos1MoveSpeedRatio;
-    /* 0x58 */ float pos2X;
-    /* 0x5C */ float pos2Z;
-    /* 0x60 */ float pos2ActionTime;
-    /* 0x64 */ int pos2ActionType;
-    /* 0x68 */ float pos2MoveSpeedRatio;
+    /* 0x44 */ UnkWaitActPoint pos1;
+    /* 0x58 */ UnkWaitActPoint pos2;
 };
 CHECK_SIZEOF(UnkEggPawnSetData_8017D620, 0x6C);
 

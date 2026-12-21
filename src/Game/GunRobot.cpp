@@ -66,36 +66,6 @@ const Unk801A35ACEntry lbl_804CA1A0[3] = {{6, -1}, {7, 30}, {8, 10}};
 
 const char *GunRobotTask::s_name = "GunRobot";
 
-float UnkGunRobotSetData_8019625C::GetMoveSpeedRatio(int index) {
-    if (index == 1) {
-        return pos1.moveSpeedRatio;
-    }
-    if (index == 2) {
-        return pos2.moveSpeedRatio;
-    }
-    return pos0MoveSpeedRatio;
-}
-
-int UnkGunRobotSetData_8019625C::GetActionType(int index) {
-    if (index == 1) {
-        return pos1.actionType;
-    }
-    if (index == 2) {
-        return pos2.actionType;
-    }
-    return pos0ActionType;
-}
-
-float UnkGunRobotSetData_8019625C::GetActionTime(int index) {
-    if (index == 1) {
-        return pos1.actionTime;
-    }
-    if (index == 2) {
-        return pos2.actionTime;
-    }
-    return pos0ActionTime;
-}
-
 /* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
  * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f)
  * returns. fn_8040F760 gives the direction's pitch in x and yaw in y. The pitch is applied about x
@@ -457,15 +427,15 @@ int GunRobot::fn_801954DC() {
 }
 
 float GunRobot::fn_8017C5CC(int index) {
-    return m_setData.GetMoveSpeedRatio(index);
+    return UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetMoveSpeedRatio(m_setData, index);
 }
 
 int GunRobot::fn_8017C5A8(int index) {
-    return m_setData.GetActionType(index);
+    return UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetActionType(m_setData, index);
 }
 
 float GunRobot::fn_8017C584(int index) {
-    return m_setData.GetActionTime(index);
+    return UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetActionTime(m_setData, index);
 }
 
 float GunRobot::fn_8017C48C() const {
@@ -542,16 +512,13 @@ static const char *s_weaponLabels[6] = {
 /* The label that fn_80194E44 returns for the entries it does not name itself. */
 static char s_label[0x80];
 
-// Defined in WaitActParamLabel.h, included at the end of the file.
-static const char *GetWaitActParamLabel(UnkParamCursor_800CBC20 *cursor,
-                                        const char *const *actionTypeLabels);
-
 /* Label callback of the AppearType to Pos2_MoveSpeedRatio entries: labels for the AppearType
  * (recording it), WeaponType and BodyType values, the entry names of the OffsetPos entries unless
  * the appear type is WAIT_ACT, and otherwise the wait action label for the entry. */
 extern "C" const char *fn_80194E44(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
-    strcpy(s_label, GetWaitActParamLabel(cursor, s_actionTypeLabels));
+    strcpy(s_label,
+           UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
     case 7:
         s_appearType = cursor->m_value;
@@ -609,6 +576,3 @@ GadgetTypeInfo lbl_805373A4 = {
 bool GunRobot::fn_801A84AC() {
     return false;
 }
-
-/* Included last: its labels and buffer follow the rest of the file's data in the original. */
-#include "Game/WaitActParamLabel.h"

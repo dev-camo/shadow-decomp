@@ -1,23 +1,36 @@
-#ifndef GAME_WAITACTPARAMLABEL_H
-#define GAME_WAITACTPARAMLABEL_H
+#ifndef GAME_WAITACTPARAM_H
+#define GAME_WAITACTPARAM_H
 
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "layout_check.h"
 #include <cstdio>
 
-/* Shared label helper of the walking enemies' wait action parameters. The DOL keeps one copy of the
- * function, its labels and its buffer in each file that uses it (EggPawn 0x8017D810, GunRobot
- * 0x801966C8, USA), so they are file-local definitions in a shared header (header name and helper
- * name inferred). */
-
-/* The labels of the WaitActMoveType entry's values. */
-static const char *s_waitActMoveTypeLabels[4] = {
-    "WaitActMoveType : STAND",
-    "WaitActMoveType : LINEAR",
-    "WaitActMoveType : TRIANGLE",
-    "WaitActMoveType : RANDOM",
+/* One of the wait action's positions 1 and 2, as an offset from the enemy's start position. */
+struct UnkWaitActPoint {
+    /* 0x00 */ float x;
+    /* 0x04 */ float z;
+    /* 0x08 */ float actionTime;
+    /* 0x0C */ int actionType;
+    /* 0x10 */ float moveSpeedRatio;
 };
-/* The label GetWaitActParamLabel builds from an action type label. */
-static char s_waitActLabel[0x80];
+CHECK_SIZEOF(UnkWaitActPoint, 0x14);
+
+/* The wait action helpers that EggPawn and GunRobot share, for their set data type SetData (class,
+ * member and header names inferred). Inferred to be a class template from the original of both
+ * files: it has a copy of the four functions in each file and emits them behind EnemyTemplate's
+ * fn_8017D788 (EggPawn 0x8017D798-0x8017DABC, GunRobot 0x80196650-0x80196974, USA (GUPE8P)), with
+ * GetLabel's label table behind the vtables. GC/2.7 does that for templates; ordinary and inline
+ * functions come out earlier. It emits class template members in reverse definition order, so this
+ * header has to come before EnemyTemplate.h. Function templates give the same order, but GetLabel
+ * would then have a template parameter that nothing in it uses. */
+template <class SetData> class UnkWaitActParam {
+  public:
+    static float GetActionTime(const SetData &setData, int index);
+    static int GetActionType(const SetData &setData, int index);
+    static float GetMoveSpeedRatio(const SetData &setData, int index);
+    static const char *GetLabel(UnkParamCursor_800CBC20 *cursor,
+                                const char *const *actionTypeLabels);
+};
 
 /* Label callback helper for the wait action entries, WaitActMoveType (13) to Pos2_MoveSpeedRatio
  * (26). WaitActMoveType's own label records its value; the other entries get labels for that
@@ -26,8 +39,16 @@ static char s_waitActLabel[0x80];
  * for TRIANGLE), STAND names position 0's action time and type Stnd_..., and the entries a move
  * type does not use get an empty label. The action type entries' labels are built from
  * actionTypeLabels and the entry's value. */
-static const char *GetWaitActParamLabel(UnkParamCursor_800CBC20 *cursor,
-                                        const char *const *actionTypeLabels) {
+template <class SetData>
+const char *UnkWaitActParam<SetData>::GetLabel(UnkParamCursor_800CBC20 *cursor,
+                                               const char *const *actionTypeLabels) {
+    static const char *s_waitActMoveTypeLabels[4] = {
+        "WaitActMoveType : STAND",
+        "WaitActMoveType : LINEAR",
+        "WaitActMoveType : TRIANGLE",
+        "WaitActMoveType : RANDOM",
+    };
+    static char s_waitActLabel[0x80];
     static int s_waitActMoveType = 0;
     switch (cursor->m_index) {
     case 13:
@@ -99,6 +120,41 @@ static const char *GetWaitActParamLabel(UnkParamCursor_800CBC20 *cursor,
         break;
     }
     return "";
+}
+
+/* The move speed ratio, action type and action time of wait action position index: those of
+ * position 1 or 2, or of position 0 for any other index. */
+template <class SetData>
+float UnkWaitActParam<SetData>::GetMoveSpeedRatio(const SetData &setData, int index) {
+    if (index == 1) {
+        return setData.pos1.moveSpeedRatio;
+    }
+    if (index == 2) {
+        return setData.pos2.moveSpeedRatio;
+    }
+    return setData.pos0MoveSpeedRatio;
+}
+
+template <class SetData>
+int UnkWaitActParam<SetData>::GetActionType(const SetData &setData, int index) {
+    if (index == 1) {
+        return setData.pos1.actionType;
+    }
+    if (index == 2) {
+        return setData.pos2.actionType;
+    }
+    return setData.pos0ActionType;
+}
+
+template <class SetData>
+float UnkWaitActParam<SetData>::GetActionTime(const SetData &setData, int index) {
+    if (index == 1) {
+        return setData.pos1.actionTime;
+    }
+    if (index == 2) {
+        return setData.pos2.actionTime;
+    }
+    return setData.pos0ActionTime;
 }
 
 #endif
