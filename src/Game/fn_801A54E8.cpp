@@ -202,7 +202,7 @@ bool EnemyMoveCommon::fn_8019588C() {
 }
 
 bool Unk801A5E50::fn_801A5758() const {
-    return field_0x20.m_current;
+    return field_0x20.GetCurrent();
 }
 
 bool EnemyMoveCommon::fn_8019B448() {
