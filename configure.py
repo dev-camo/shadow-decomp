@@ -2298,13 +2298,11 @@ config.libs = [
             # two classes' type records, the CharaColliBaseCharInfo and three TNumEdit records
             # at the start of .sdata, 17 destructor records for the shared AI states, the attack
             # list pool's four definitions and std::string's empty character.
-            # With those copies set aside, 166 of the 170 functions in the relocatable object have
+            # With those copies set aside, 167 of the 170 functions in the relocatable object have
             # identical instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
             # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
             # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
-            # fn_8019B3A0 (28 words) loads the weapon type after building the owner temporaries,
-            # where the original loads it first, and gives this and the two temporaries' flags other
-            # registers. fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and .rodata
+            # fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and .rodata
             # at other offsets (see below). The original emits the set data's three accessors and
             # fn_8017D810 after EnemySetFunc's and EnemyTemplate's fn_8017D788 copies, with the
             # thunks; this build emits them before both. Data: the original's .rodata
@@ -3340,8 +3338,7 @@ config.libs = [
             # shared inline functions and a local template constructor). BkGiantTask's
             # destructor expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against
             # 36), as in GunBigfoot. In fn_8019B3A0, 22 of 49 words differ: the original loads the
-            # weapon type right after operator new and the saved registers trade places, as in
-            # EggPawn's fn_8019B3A0.
+            # weapon type right after operator new and the saved registers trade places.
             Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
