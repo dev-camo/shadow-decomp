@@ -2,12 +2,11 @@
  * .ADB texture-animation assets and spawns TTextureChange tasks for clumps and worlds. Definitions
  * are in reverse address order because the compiler emits them in reverse definition order.
  *
- * NonMatching: 12/13 non-template functions have identical instructions in all three regions
- * (fn_8004FE88 has a 1-instruction li scheduling diff and a r27/r30 register diff on cur). The
- * vector's insert (USA 0x80050208), reserve (0x80050798) and their helpers are
- * instruction-identical (50/51 functions, 3,920/4,172 code bytes, in the native USA report). The
- * object still differs in layout: it emits the vector's clear (USA 0x80050028) before fn_8005001C
- * rather than after it, and adds weak copies of __vector_obj's destructor and of
+ * NonMatching: all 13/13 non-template functions and the vector's insert (USA 0x80050208),
+ * reserve (0x80050798), and their helpers are instruction-identical across USA (GUPE8P), Japan
+ * (GUPJ8P), and PAL (GUPP8P) (51/51 functions, 4,172/4,172 code bytes, in the native USA report).
+ * The object still differs in layout: it emits the vector's clear (USA 0x80050028) before
+ * fn_8005001C rather than after it, and adds weak copies of __vector_obj's destructor and of
  * UnkHandle_80039ED4's destructor that the original does not have. */
 #include "Game/UnkManager_80013BC4.h"
 #include "Game/TTextureChange.h"
@@ -64,20 +63,24 @@ extern "C" void fn_8004FF84(UnkManager_80013BC4 *manager) {
 }
 
 UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data) {
-    if (data != NULL) {
-        UnkTextureAnimData_8004F0A4 *anim = static_cast<UnkTextureAnimData_8004F0A4 *>(data);
+    UnkManagerNode_80013BC4 *cur;
+    UnkTextureAnimData_8004F0A4 *anim;
+    int i;
+    UnkTextureAnimFrame_8004F0A4 *frames;
+    UnkManagerNode_80013BC4 *node;
+
+    anim = static_cast<UnkTextureAnimData_8004F0A4 *>(data);
+    if (anim != NULL) {
         fn_80043D0C(&anim->totalTime, 4);
         fn_80043D0C(&anim->field_0x44, 4);
         fn_80043D0C(&anim->frameCount, 4);
-        int i = 0;
-        UnkTextureAnimFrame_8004F0A4 *frames = anim->frames;
-        for (; i < anim->frameCount; i++) {
+        frames = reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(anim + 1);
+        for (i = 0; i < anim->frameCount; i++) {
             fn_80043D0C(&frames[i].time, 4);
             fn_80043D0C(&frames[i].textureIndex, 4);
         }
 
-        UnkManagerNode_80013BC4 *node;
-        UnkManagerNode_80013BC4 *cur = manager->m_first;
+        cur = manager->m_first;
         if (cur == NULL) {
             manager->m_first = static_cast<UnkManagerNode_80013BC4 *>(
                 fn_80049B60(sizeof(UnkManagerNode_80013BC4), 1, 1));

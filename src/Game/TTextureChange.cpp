@@ -39,20 +39,30 @@ void TTextureChange::Update(float dt) {
     }
 }
 
-/* Residual (NonMatching, 18/80 words in Setup): outer-loop i/dict swap (r31/r29 vs r29/r31),
- * inner-loop counter initialization order (li r22,0 / stw / mr r23,r22), entry->data reload
- * register (r4 vs r5), and frame-index addressing (addi+lwzx vs add+lwz 0x50). All other 14/15
+/* Residual (NonMatching, 4/80 words in Setup): after fn_80049B90 the original emits
+ * `li r22, 0; stw r3, 0xc(r30); mr r23, r22; li r24, 0`, reusing j's zero initializer (r22) for
+ * the j*8 frame offset (r23) while keeping `li r24, 0` for j*4, which also schedules `li r22, 0`
+ * ahead of `stw r3, 0xc(r30)`. Here MWCC emits `stw r3, 0xc(r30); li r22, 0; li r24, 0; li r23, 0`
+ * because a plain local loop counter is not eligible for `li` value-numbering reuse; extracting
+ * the inner loop into an inline helper makes the counter a compiler temporary and reproduces all
+ * 80/80 instructions across USA (GUPE8P), Japan (GUPJ8P), and PAL (GUPP8P), but no out-of-line
+ * copy or second expansion has been found, so the loop stays inline here. All other 14/15
  * functions match 100%, and data sections differ only by dead weak-copy material. */
 bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
     m_entryCount = 0;
     m_time = 0.0f;
     memset(m_entries, 0, sizeof(m_entries));
 
-    for (int i = 0; i < count; i++) {
+    RwTexDictionary *dict;
+    UnkTextureAnimEntry_8004F0A4 *entry;
+    int i;
+    int j;
+
+    for (i = 0; i < count; i++) {
         UnkTextureAnimDesc_8004F22C *desc = &descs[i];
-        UnkTextureAnimEntry_8004F0A4 *entry = &m_entries[m_entryCount];
+        entry = &m_entries[m_entryCount];
         entry->material = desc->material;
-        RwTexDictionary *dict = fn_8048D0D8();
+        dict = fn_8048D0D8();
         if (dict != NULL) {
             RwTexture *baseTex = fn_8048CFFC(dict, desc->holder->data->baseName);
             if (baseTex != NULL) {
@@ -60,10 +70,11 @@ bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
                 entry->baseTexture = baseTex;
                 entry->textures = static_cast<RwTexture **>(
                     fn_80049B90(entry->data->frameCount * sizeof(RwTexture *), 2));
-                for (int j = 0; j < entry->data->frameCount; j++) {
+                for (j = 0; j < entry->data->frameCount; j++) {
                     char texName[0x40];
                     sprintf(texName, "%s.%d", entry->data->prefix,
-                            entry->data->frames[j].textureIndex);
+                            reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1)[j]
+                                .textureIndex);
                     entry->textures[j] = fn_8048CFFC(dict, texName);
                 }
                 m_entryCount++;
@@ -93,7 +104,8 @@ void TTextureChange::ApplyEntry(int index) {
 int TTextureChange::CalcFrameIndex(UnkTextureAnimEntry_8004F0A4 *entry) {
     int i;
     UnkTextureAnimData_8004F0A4 *data = entry->data;
-    UnkTextureAnimFrame_8004F0A4 *frames = data->frames;
+    UnkTextureAnimFrame_8004F0A4 *frames =
+        reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(data + 1);
     float t;
     if (lbl_805E39A0 >= 0.0f) {
         t = lbl_805E39A0;

@@ -18,15 +18,17 @@ struct UnkTextureAnimFrame_8004F0A4 {
 };
 CHECK_SIZEOF(UnkTextureAnimFrame_8004F0A4, 0x8);
 
-/* Texture animation asset header (placeholder name; member names inferred). */
+/* Texture animation asset header (placeholder name; member names inferred). The frameCount
+ * UnkTextureAnimFrame_8004F0A4 keyframe records immediately follow this 0x4C-byte header in the
+ * asset buffer. */
 struct UnkTextureAnimData_8004F0A4 {
     /* 0x00 */ int totalTime;
     /* 0x04 */ char baseName[0x20];
     /* 0x24 */ char prefix[0x20];
     /* 0x44 */ s32 field_0x44;
     /* 0x48 */ int frameCount;
-    /* 0x4C */ UnkTextureAnimFrame_8004F0A4 frames[1];
 };
+CHECK_SIZEOF(UnkTextureAnimData_8004F0A4, 0x4C);
 
 /* Input descriptor pair passed to TTextureChange::TTextureChange / TTextureChange::Setup
  * (placeholder name). */
