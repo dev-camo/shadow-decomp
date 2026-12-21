@@ -779,35 +779,34 @@ float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
     float z = 0.01f * m_devilDoomParam->field_0x1F4 * std::cos(heading);
     dz = offset - z;
 
-    Fn8040Vector3 second;
-    Fn8040Vector3 first;
+    Fn8040Vector3 intersections[2];
     if (fn_8000A980(dz) < 0.01f) {
-        first.x = std::sqrt(radius * radius - offset * offset);
-        first.y = 0.0f;
-        first.z = offset;
-        second = first;
-        second.x = -second.x;
+        intersections[0].x = std::sqrt(radius * radius - offset * offset);
+        intersections[0].y = 0.0f;
+        intersections[0].z = offset;
+        intersections[1] = intersections[0];
+        intersections[1].x = -intersections[1].x;
     } else {
         float qa = 1.0f + (x * x) / (dz * dz);
         float qb = (x * (-offset * x)) / (dz * dz);
         float qc = (x * (x * (offset * offset))) / (dz * dz) - radius * radius;
 
-        first.z = (-qb + std::sqrt(qb * qb - qa * qc)) / qa;
-        first.y = 0.0f;
-        first.x = (-x * first.z + offset * x) / dz;
-        second.z = (-qb - std::sqrt(qb * qb - qa * qc)) / qa;
-        second.y = 0.0f;
-        second.x = (-x * second.z + offset * x) / dz;
+        intersections[0].z = (-qb + std::sqrt(qb * qb - qa * qc)) / qa;
+        intersections[0].y = 0.0f;
+        intersections[0].x = (-x * intersections[0].z + offset * x) / dz;
+        intersections[1].z = (-qb - std::sqrt(qb * qb - qa * qc)) / qa;
+        intersections[1].y = 0.0f;
+        intersections[1].x = (-x * intersections[1].z + offset * x) / dz;
     }
 
     Fn8040Vector3 position(x, 0.0f, z);
-    float firstDistance = fn_8040CF50(first - position);
-    float secondDistance = fn_8040CF50(second - position);
+    float firstDistance = fn_8040CF50(intersections[0] - position);
+    float secondDistance = fn_8040CF50(intersections[1] - position);
     float angle;
     if (firstDistance < secondDistance) {
-        angle = fn_80016260(first.x, first.z);
+        angle = fn_80016260(intersections[0].x, intersections[0].z);
     } else {
-        angle = fn_80016260(second.x, second.z);
+        angle = fn_80016260(intersections[1].x, intersections[1].z);
     }
     angle = RadiansToDegrees(fn_8000A980(angle));
     angle += m_devilDoomParam->m_params.field_0x100;
