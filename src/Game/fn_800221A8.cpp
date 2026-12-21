@@ -6,11 +6,14 @@
  * against the original's 0x180. Apart from the stack offsets that follow from that, its first 150
  * instructions (the box tests and edge setup) differ only in register numbers, and later code
  * differs in register allocation and instruction order. The others differ in register allocation
- * and size, this build against the original: fn_80023B28 0xA00/0xA28, fn_80024AC8 0xEC0/0xEF8
- * and fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its comment). Most of
- * fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once for the test
- * before the region switch and keeps it in a register, while the original computes it again in
- * each of the six cases that test it, loading the constant and adding each time. The build also
+ * and size, this build against the original: fn_80023B28 0xA10/0xA28, fn_80024AC8 0xEC0/0xEF8 and
+ * fn_80025E2C 0x5E4/0x604; fn_80024570 differs in scheduling (see its comment). In fn_80023B28
+ * only the start differs: the original keeps the normal in a stack slot (its frame is 16 bytes
+ * larger), stores it there and loads the edge's components again for it after the degenerate-edge
+ * test, where this build keeps the normal and the components from the edge's length in registers.
+ * Most of fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once for the
+ * test before the region switch and keeps it in a register, while the original computes it again
+ * in each of the six cases that test it, loading the constant and adding each time. The build also
  * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Fn8040Vector3's copy
  * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
  * constructor). */
@@ -783,7 +786,16 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
  * edge). */
 extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
                             float *distance, int *kind, int *end, float radius) {
-    bool hitStart = false;
+    /* Declared together: the original gives the vectors stack slots in this order. */
+    RwV3d normal;
+    RwV3d inPlane;
+    RwV3d hit;
+    RwV3d offset;
+    RwV3d fromEnd;
+    RwV3d nearest;
+    RwV3d touch;
+    RwV3d moved;
+    bool inside = false;
     float edgeLengthSq = edge->x * edge->x + edge->y * edge->y + edge->z * edge->z;
 
     if (edgeLengthSq < 0.001f) {
@@ -804,7 +816,6 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     }
 
     float radiusSq = radius * radius;
-    RwV3d normal;
     normal.x = edge->y * motion->z - edge->z * motion->y;
     normal.y = edge->z * motion->x - edge->x * motion->z;
     normal.z = edge->x * motion->y - edge->y * motion->x;
@@ -814,10 +825,14 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     if (normalLengthSq < 0.001f) {
         /* The motion runs along the edge. */
         float t = (edge->x * center->x + edge->y * center->y + edge->z * center->z) / edgeLengthSq;
-        RwV3d offset;
-        offset.x = center->x - edge->x * t;
-        offset.y = center->y - edge->y * t;
-        offset.z = center->z - edge->z * t;
+        /* The point on the edge first, then the offset: the original subtracts the products
+         * instead of fusing the multiply and subtract. */
+        float alongX = edge->x * t;
+        float alongY = edge->y * t;
+        float alongZ = edge->z * t;
+        offset.x = center->x - alongX;
+        offset.y = center->y - alongY;
+        offset.z = center->z - alongZ;
         float offsetSq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
         if (offsetSq > radiusSq) {
             return false;
@@ -856,7 +871,11 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             float hitDistance;
             if (fn_800245C8(center, motion, &hitDistance, radius)) {
                 if (kind != 0) {
-                    *kind = hitDistance < 0.001f ? 4 : 2;
+                    if (hitDistance < 0.001f) {
+                        *kind = 4;
+                    } else {
+                        *kind = 2;
+                    }
                 }
                 if (distance != 0) {
                     *distance = hitDistance;
@@ -871,14 +890,17 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             return false;
         } else if (t > 0.0f) {
-            RwV3d fromEnd;
             fromEnd.x = center->x - edge->x;
             fromEnd.y = center->y - edge->y;
             fromEnd.z = center->z - edge->z;
             float hitDistance;
             if (fn_800245C8(&fromEnd, motion, &hitDistance, radius)) {
                 if (kind != 0) {
-                    *kind = hitDistance < 0.001f ? 4 : 2;
+                    if (hitDistance < 0.001f) {
+                        *kind = 4;
+                    } else {
+                        *kind = 2;
+                    }
                 }
                 if (distance != 0) {
                     *distance = hitDistance;
@@ -901,12 +923,10 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         return false;
     }
     /* The centre projected onto the plane through the edge along the motion. */
-    RwV3d inPlane;
     inPlane.x = center->x - normal.x * s;
     inPlane.y = center->y - normal.y * s;
     inPlane.z = center->z - normal.z * s;
     if (planeDistanceSq == radiusSq) {
-        RwV3d hit;
         if (fn_80025E2C(&inPlane, motion, edge, &hit)) {
             if (contact != 0) {
                 *contact = hit;
@@ -925,7 +945,6 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     float remainingSq = radiusSq - planeDistanceSq;
     float along = edge->x * inPlane.x + edge->y * inPlane.y + edge->z * inPlane.z;
     float u = along / edgeLengthSq;
-    RwV3d nearest;
     nearest.x = edge->x * u;
     nearest.y = edge->y * u;
     nearest.z = edge->z * u;
@@ -945,7 +964,11 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 *distance = startDistance;
             }
             if (kind != 0) {
-                *kind = startDistance < 0.001f ? 4 : 2;
+                if (startDistance < 0.001f) {
+                    *kind = 4;
+                } else {
+                    *kind = 2;
+                }
             }
             if (end != 0) {
                 *end = 1;
@@ -970,7 +993,11 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 *distance = endDistance;
             }
             if (kind != 0) {
-                *kind = endDistance < 0.001f ? 4 : 2;
+                if (endDistance < 0.001f) {
+                    *kind = 4;
+                } else {
+                    *kind = 2;
+                }
             }
             if (end != 0) {
                 *end = 0;
@@ -991,7 +1018,11 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 *distance = edgeDistance;
             }
             if (kind != 0) {
-                *kind = edgeDistance < 0.001f ? 4 : 1;
+                if (edgeDistance < 0.001f) {
+                    *kind = 4;
+                } else {
+                    *kind = 1;
+                }
             }
             motion->x = motion->y = motion->z = 0.0f;
             return true;
@@ -1002,7 +1033,6 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     }
 
     /* Where the sphere first meets the line of the edge, then the edge itself. */
-    bool inside = false;
     if (remainingSq >= toEdgeSq) {
         inside = true;
     }
@@ -1010,11 +1040,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     toEdge.x *= scale;
     toEdge.y *= scale;
     toEdge.z *= scale;
-    RwV3d touch;
     touch.x = inPlane.x + toEdge.x;
     touch.y = inPlane.y + toEdge.y;
     touch.z = inPlane.z + toEdge.z;
-    RwV3d hit;
     if (!inside && fn_80025E2C(&touch, motion, edge, &hit)) {
         if (contact != 0) {
             *contact = hit;
@@ -1023,7 +1051,6 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         motion->y = hit.y - touch.y;
         motion->z = hit.z - touch.z;
         if (distance != 0) {
-            RwV3d moved;
             moved.x = center->x + motion->x;
             moved.y = center->y + motion->y;
             moved.z = center->z + motion->z;
@@ -1036,16 +1063,16 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     }
 
     /* Otherwise the sphere can only meet one of the ends: take the nearer hit. */
+    RwV3d endOffset;
     RwV3d startMotion = *motion;
     RwV3d endMotion = *motion;
     float startDistance;
     float endDistance;
-    hitStart = fn_800245C8(center, &startMotion, &startDistance, radius);
-    RwV3d fromEnd;
-    fromEnd.x = center->x - edge->x;
-    fromEnd.y = center->y - edge->y;
-    fromEnd.z = center->z - edge->z;
-    bool hitEnd = fn_800245C8(&fromEnd, &endMotion, &endDistance, radius);
+    bool hitStart = fn_800245C8(center, &startMotion, &startDistance, radius);
+    endOffset.x = center->x - edge->x;
+    endOffset.y = center->y - edge->y;
+    endOffset.z = center->z - edge->z;
+    bool hitEnd = fn_800245C8(&endOffset, &endMotion, &endDistance, radius);
     if (hitStart && hitEnd) {
         if (startDistance < endDistance) {
             hitEnd = false;
