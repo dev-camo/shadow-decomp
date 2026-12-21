@@ -528,7 +528,7 @@ Game/UnkNodePool_8005A91C.cpp:
 	.text       start:0x800509D4 end:0x80050BF8
 
 Game/fn_80050BA0.cpp:
-	.text       start:0x80050C98 end:0x80050FA8
+	.text       start:0x80050BF8 end:0x80050FA8
 	.rodata     start:0x804AC560 end:0x804AC5B8
 	.sbss       start:0x805EE7F0 end:0x805EE7F8
 Game/gcn.c:
