@@ -2896,18 +2896,7 @@ config.libs = [
             ),
             Object(Matching, "Game/DevilDoomCtrlUnit_Bit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/FrameEffectPool.cpp", cflags=cflags_game_cpp),
-            # 24 of the 26 functions have identical instructions and relocations; the other two
-            # are shorter than the original's, the same in every region.
-            # TPjsEventActionFade::Update is 0xD0 bytes in the original and 0xCC here: after
-            # testing m_kind against 3 the original loads it again for the switch, where this
-            # source keeps the first load in r3. Aligned, 6 word pairs differ and 1 word is only
-            # in the original. fn_80328DDC is 0x70 bytes in the original and 0x60 here: after the
-            # original loads the manager pointer and tests it, it replaces a null pointer by a
-            # null constant and tests the result again (cmplwi r31,0; beq; b; li r31,0 before the
-            # second cmplwi); this source tests the loaded pointer once. Aligned, 1 word pair
-            # differs (a branch displacement) and 4 words are only in the original. Normal builds
-            # link the original object.
-            Object(NonMatching, "Game/TPjsEventActionFade.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TPjsEventActionFade.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PjsEventCen.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PjsEventCt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossDesireBase.cpp", cflags=cflags_game_cpp),

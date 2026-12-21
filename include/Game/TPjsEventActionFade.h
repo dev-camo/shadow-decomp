@@ -32,7 +32,8 @@ class TPjsEventActionFade : public Task {
      * (255, 128, 0, 64) through fn_800396D0, without a texture (name inferred). */
     void OnDraw(RednerDrawArgs &args);
 
-    /* 0x28 */ int m_kind;
+    /* s32 (not int) so Update reloads m_kind before the switch, matching the original code. */
+    /* 0x28 */ s32 m_kind;
     /* The value that kinds 1 and 2 pass to fn_802051F8; the other kinds leave it unset. */
     /* 0x2C */ float field_0x2C;
     /* Set by the constructor. Kind 1's Update clears it at the update in which fn_80044E10
