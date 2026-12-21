@@ -229,8 +229,15 @@ ResourceOneFileReq::ResourceOneFileReq(const char *name,
 
 ResourceOneFileReq::~ResourceOneFileReq() {}
 
-/* Texture-list setup and teardown helpers used by LoadFiles (names inferred).
- * DestroyTexList requires texList != NULL (guarded at the call site in portable builds). */
+/* Matching workaround: single-use static inline helpers (boundary and names inferred) for
+ * LoadFiles' UnkTexNode_8006B7C8 sentinel list. Writing both bodies inline in LoadFiles leaves 10
+ * register differences across all three regions: five in the sentinel setup (USA 0x8006A388,
+ * 0x8006A39C, 0x8006A3A0, 0x8006A3A4, 0x8006A3AC: r24 instead of r25) and five in the cleanup loop
+ * (USA 0x8006ACA8, 0x8006ACB0, 0x8006ACB4, 0x8006ACBC, 0x8006ACC8: r24 instead of r27). Extracting
+ * CreateTexList alone fixes the five setup words (99.95%) and extracting DestroyTexList alone fixes
+ * the five cleanup words (99.95%); both together match LoadFiles at 100.00%. DestroyTexList
+ * requires texList != NULL (guarded at the call site in portable builds). Revisit if another unit
+ * reveals the original helper or intrusive-list type used to build and free this sentinel list. */
 static inline UnkTexNode_8006B7C8 *CreateTexList(RwTexDictionary *textures) {
     UnkTexNode_8006B7C8 *head = new UnkTexNode_8006B7C8();
     head->texture = NULL;
