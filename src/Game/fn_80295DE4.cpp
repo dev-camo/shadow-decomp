@@ -83,6 +83,11 @@ SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
     }
 }
 
+/* Matching workaround: `FindBehaviorRecord` (name inferred) walks `s_behaviors` in the return
+ * register and clears `r3` only after the loop, matching `SonicTypeBehaviorFactory::Create`
+ * (USA 0x8029600C, 0xCC bytes). Control: writing the search inline inside `Create` clears the
+ * record pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the
+ * original lookup helper is identified. */
 static inline const UnkBehaviorRecord_80521CC8 *FindBehaviorRecord(int id) {
     for (const UnkBehaviorEntry_804FA558 *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd;
          entry++) {
