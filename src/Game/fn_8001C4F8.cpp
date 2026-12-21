@@ -67,31 +67,33 @@ bool fn_8001C91C(UnkCollision_8001B494 *collision, PathCtrl *path, int reversed,
             u32 index = moving.fn_80016AAC();
             float fraction = moving.field_0x54 ? 1.0f - moving.field_0xC : moving.field_0xC;
             float length = moving.fn_80016FB8();
-            float remaining = length - length * fraction;
+            float travelled = length * fraction;
+            float remaining = length - travelled;
             if (remaining < 0.0f) {
                 remaining = 0.0f;
             }
-            if (length != 0.0f && distance <= remaining) {
-                fraction = 1.0f - (remaining - distance) / length;
-                if (fraction < 0.0f) {
-                    fraction = 0.0f;
-                }
-                /* Past the last point the position belongs to the next path. */
-                if (index == data->field_0x24->count - 1 && fraction > 0.0f) {
-                    u8 flip;
-                    moving.m_data = moving.fn_80017B48(&flip);
-                    moving.field_0x54 ^= flip;
-                    moving.fn_8001725C(0, false);
-                }
-                *path = moving;
-                path->field_0xC = path->field_0x54 ? 1.0f - fraction : fraction;
-                *position = path->fn_80018634();
-                if (rotation != 0) {
-                    *rotation = path->fn_80018434(flag, reversed);
-                }
-                return false;
+            if (length == 0.0f || distance > remaining) {
+                distance -= remaining;
+                continue;
             }
-            distance -= remaining;
+            fraction = 1.0f - (remaining - distance) / length;
+            if (fraction < 0.0f) {
+                fraction = 0.0f;
+            }
+            /* Past the last point the position belongs to the next path. */
+            if (index == data->field_0x24->count - 1 && fraction > 0.0f) {
+                u8 flip;
+                moving.m_data = moving.fn_80017B48(&flip);
+                moving.field_0x54 ^= flip;
+                moving.fn_8001725C(0, false);
+            }
+            *path = moving;
+            path->field_0xC = path->field_0x54 ? 1.0f - fraction : fraction;
+            *position = path->fn_80018634();
+            if (rotation != 0) {
+                *rotation = path->fn_80018434(flag, reversed);
+            }
+            return false;
         } while (!moving.fn_800174C4());
         /* The path ended before the distance was used up. */
         *position = moving.fn_80018634();
@@ -110,23 +112,25 @@ bool fn_8001C91C(UnkCollision_8001B494 *collision, PathCtrl *path, int reversed,
             if (length - travelled < 0.0f) {
                 travelled = length;
             }
-            if (length != 0.0f && distance <= travelled) {
-                fraction = (travelled - distance) / length;
-                if (1.0f - fraction < 0.0f) {
-                    fraction = 1.0f;
-                }
-                *path = moving;
-                if (path->field_0x54) {
-                    fraction = 1.0f - fraction;
-                }
-                path->field_0xC = fraction;
-                *position = path->fn_80018634();
-                if (rotation != 0) {
-                    *rotation = path->fn_80018434(flag, reversed);
-                }
-                return false;
+            if (length == 0.0f || distance > travelled) {
+                distance -= travelled;
+                continue;
             }
-            distance -= travelled;
+            travelled -= distance;
+            fraction = travelled / length;
+            if (1.0f - fraction < 0.0f) {
+                fraction = 1.0f;
+            }
+            *path = moving;
+            if (path->field_0x54) {
+                fraction = 1.0f - fraction;
+            }
+            path->field_0xC = fraction;
+            *position = path->fn_80018634();
+            if (rotation != 0) {
+                *rotation = path->fn_80018434(flag, reversed);
+            }
+            return false;
         } while (!moving.fn_800170B8());
         /* The path ended before the distance was used up. */
         *position = moving.fn_80018634();
@@ -161,7 +165,8 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
             for (std::list<boost::shared_ptr<PathData> >::iterator data = link->paths.begin();
                  data != link->paths.end(); data++) {
                 boost::shared_ptr<PathData> candidate = *data;
-                UnkPathFilterRecord_8001CDA0 record = {candidate->field_0x0, arg7};
+                u32 pathId = candidate->field_0x0;
+                UnkPathFilterRecord_8001CDA0 record = {pathId, arg7};
                 if (filter != 0 && !filter(&record)) {
                     continue;
                 }
@@ -256,7 +261,7 @@ bool fn_8001CDA0(UnkCollision_8001B494 *collision, PathCtrl *path, float radius,
         path->field_0x8 = bestSegment;
         path->field_0xC = bestFraction;
         path->field_0x10 = 0;
-        path->field_0x54 = false;
+        path->field_0x54 = 0;
         bool hasDirection =
             dir->x != lbl_805E07A0.x || dir->y != lbl_805E07A0.y || dir->z != lbl_805E07A0.z;
         if (hasDirection && outDir != 0) {
@@ -492,8 +497,7 @@ extern "C" void fn_8001E070(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation
 }
 
 void fn_8001E20C(UnkCollision_8001B494 *collision, UnkPathPoints_80016AAC **pointsList) {
-    UnkPathPoints_80016AAC *points;
-    while ((points = *pointsList++) != 0) {
+    for (UnkPathPoints_80016AAC *points = *pointsList++; points != 0; points = *pointsList++) {
         fn_8001D514(collision, points, 0, 0);
     }
     UnkCollision_8001B494::iterator it;
@@ -501,8 +505,8 @@ void fn_8001E20C(UnkCollision_8001B494 *collision, UnkPathPoints_80016AAC **poin
         UnkPathLink_80017E2C *link = *it;
         if (link->field_0x38 == 0) {
             link->fn_8001A058();
-            link->fn_80019E2C();
         }
+        link->fn_80019E2C();
     }
 }
 
