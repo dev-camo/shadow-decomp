@@ -43,10 +43,15 @@ struct Unk801A35ACParameters {
     }
 
     /* Sets the alpha channel of field_0x0 (name inferred; counterpart of SetColor below).
-     * Passing the alpha value through an inline member evaluates the value before loading the
-     * parameter pointer, matching BlackDoomCtrlUnit_DispEye::__ct, BlackDoomCtrlUnit_DispAura::__ct,
-     * EggMecaCtrlUnit_DispAura::__ct, and DevilDoomCtrlUnit_PsychoObject::__ct while keeping all
-     * other field_0x0.alpha writers byte-identical. */
+     * Matching workaround: an inline member. Passing the alpha value through an inline evaluates
+     * the value before loading the parameter pointer, matching four constructors across all three
+     * regions: BlackDoomCtrlUnit_DispEye::__ct (USA (GUPE8P) 0x8027F770),
+     * BlackDoomCtrlUnit_DispAura::__ct (0x8027F3C4), EggMecaCtrlUnit_DispAura::__ct (0x8029FBE4),
+     * and DevilDoomCtrlUnit_PsychoObject::__ct (0x80323BDC). Written as a direct field_0x0.alpha
+     * assignment, the first three swap r3 and r4 at the alpha store (4 words each) and the fourth
+     * schedules the alpha load before the parameter-pointer load (2 words). All ten other
+     * field_0x0.alpha writers are byte-identical in .text either way. Revisit when the original
+     * helper's name is identified. */
     void SetAlpha(float alpha) {
         field_0x0.alpha = alpha;
     }
