@@ -28,6 +28,7 @@ class UnkHitList_803555CC {
         /* 0x803556FC. */
         Entry(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack_,
               int count_);
+        ~Entry();
 
         /* 0x0 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack;
         /* 0x8 */ int count;

@@ -1,11 +1,6 @@
 /* UnkHitList_803555CC (described in Game/UnkHitList_803555CC.h), USA (GUPE8P)
  * 0x8035511C-0x80355D0C. File name after the class's placeholder name. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first).
- *
- * Not matching: the original emits Entry's implicit destructor after IsSameAttack and
- * operator==, just before Entry's constructor; this source emits it right after push_back, which
- * moves fn_803553E8 and the functions up to operator==. The code of every function is the
- * original's. */
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/UnkHitList_803555CC.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -15,6 +10,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 UnkHitList_803555CC::Entry::Entry(const boost::weak_ptr<CharaColliAttack> &attack_, int count_)
     : attack(attack_), count(count_) {}
+
+UnkHitList_803555CC::Entry::~Entry() {}
 
 /* Whether a and b refer to the same attack object, compared through locked copies (0x8035562C;
  * name inferred). */
