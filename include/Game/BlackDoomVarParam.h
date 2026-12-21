@@ -132,6 +132,13 @@ class BlackDoomVarParam : public BossVarParam {
     }
     virtual ~BlackDoomVarParam() {}
 
+    /* The number of alter egos (name inferred). BlackDoom::Init creates this many, and the alter
+     * ego's constructor compares m_alterEgoCount with it before it takes a slot. Both read it
+     * through the object: MWCC then loads the value (USA (GUPE8P) 0x80283040 and 0x802C0BE0) and
+     * emits the weak object after the type names in .sdata2 (0x805F81E8). It folds the qualified
+     * name BlackDoomVarParam::kAlterEgoLimit into a constant instead. */
+    static const int kAlterEgoLimit = 10;
+
     /* 0x074 */ UnkBlackDoomParams_802835B8 m_params;
     /* Init copies the position of the boss here. */
     /* 0x0F0 */ Fn8040Vector3 field_0xF0;
@@ -167,20 +174,16 @@ class BlackDoomVarParam : public BossVarParam {
     /* 0x174 */ Fn8040Vector3 field_0x174;
     /* 0x180 */ float field_0x180;
     /* The number of slots of m_alterEgos in use (name inferred): each BlackDoomCtrlUnit_AlterEgo
-     * constructor takes the next one while fewer than kBlackDoomAlterEgoLimit are in use. */
+     * constructor takes the next one while fewer than kAlterEgoLimit are in use. */
     /* 0x184 */ s32 m_alterEgoCount;
     /* 0x188 */ s32 field_0x188;
     /* 0x18C */ s32 field_0x18C;
     /* The wait of BlackDoomModeCtrlUnit_ATK_READY before it chooses an attack. */
     /* 0x190 */ float field_0x190;
-    /* 0x194 */ UnkBlackDoomAlterEgoSlot m_alterEgos[10]; /* one per alter ego (name inferred) */
+    /* One slot per alter ego (name inferred). */
+    /* 0x194 */ UnkBlackDoomAlterEgoSlot m_alterEgos[kAlterEgoLimit];
     /* 0x284 */ UnkMotionEventPayload_802A5A20 *field_0x284;
 };
 CHECK_SIZEOF(BlackDoomVarParam, 0x288);
-
-/* Inferred name. Init creates this many alter egos. The alter-ego constructor compares the
- * number of occupied slots against the same limit before reserving one (USA (GUPE8P)
- * 0x80283040 and 0x802C0BE0 respectively). */
-extern const int kBlackDoomAlterEgoLimit;
 
 #endif

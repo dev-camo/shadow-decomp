@@ -47,7 +47,7 @@ static const s32 s_finalStages[10] = {0x24, 0x23, 0x26, 0x25, 0x27, 0x27, 0x28, 
 BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
     field_0x4 = 2;
-    if (m_blackDoomParam->m_alterEgoCount >= kBlackDoomAlterEgoLimit) {
+    if (m_blackDoomParam->m_alterEgoCount >= m_blackDoomParam->kAlterEgoLimit) {
         m_slot = -1;
         return;
     }

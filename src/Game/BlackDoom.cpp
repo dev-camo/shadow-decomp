@@ -88,7 +88,7 @@ void BlackDoom::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_DispGauge(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_FixLookCharCamera(&m_varParam));
-    for (int i = 0; i < kBlackDoomAlterEgoLimit; i++) {
+    for (int i = 0; i < m_varParam.kAlterEgoLimit; i++) {
         m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_AlterEgo(&m_varParam));
     }
 
@@ -135,13 +135,6 @@ void BlackDoom::Init() {
 }
 
 BlackDoom::~BlackDoom() {}
-
-/* Defined after Init: Init loads the count from memory (0x80283040), which it does only when the
- * definition comes after it. Not matching: the original places this object after the RTTI name
- * "Task" in .sdata2 (0x805F81E8, the name at 0x805F81E0), while this definition is emitted before
- * the compiler-generated name, swapping the first two objects of .sdata2 (12 bytes). Revisit when
- * the original declaration is known. */
-const int kBlackDoomAlterEgoLimit = 10;
 
 GadgetTypeInfo lbl_8054E2F8 = {
     "BLACK_DOOM", fn_802838D4, fn_802838A4, BlackDoom::Create, fn_80283514, 0, 0xB8, 2, 0,
