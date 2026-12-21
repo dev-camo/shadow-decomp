@@ -96,13 +96,17 @@ void SetWarpHole::UpdateBody(float dt) {
      * instead of 40. Revisit if the original turns out to do something in this state. */
     case 3:
         break;
-    case 4:
-        /* The original loads m_comId into a saved register before it calls GetInstance
-         * (0x8012A24C); this source loads it after the call (see configure.py). */
-        if (!UnkWarpTable_80129504::GetInstance()->m_busy[m_comId]) {
+    case 4: {
+        /* Matching workaround: reading m_comId into a local before calling GetInstance() matches
+         * the original load order (USA 0x8012A24C); indexing m_busy[m_comId] directly loads
+         * m_comId after the call (13 of 40 words differ). Revisit if the original form of the
+         * busy-table lookup is identified. */
+        s32 comId = m_comId;
+        if (!UnkWarpTable_80129504::GetInstance()->m_busy[comId]) {
             m_state = 3;
         }
         break;
+    }
     case 5:
         fn_8015A794(this);
         m_flags |= 1;
@@ -220,15 +224,15 @@ ManagerTask::~ManagerTask() {
         }
     }
 
-    /* The original loads the 1 after the call (0x80129BD8); this source loads it into a saved
-     * register before the call, here and at the start of Update (see configure.py). */
-    fn_800BADE8()->field_0x30 = 1;
+    TPauseManager *object = fn_800BADE8();
+    object->field_0x30 = 1;
 }
 
 void ManagerTask::Update(float dt) {
     if (!fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
-        fn_800BADE8()->field_0x30 = 1;
+        TPauseManager *object = fn_800BADE8();
+        object->field_0x30 = 1;
     }
 
     switch (m_state) {
