@@ -127,10 +127,6 @@ class UnkObject_8034808C {
 };
 CHECK_SIZEOF(UnkObject_8034808C, 0x1C4);
 
-/* Not matching: the unit's .sdata2 holds 0.5f before -1.0f, the original -1.0f before 0.5f (USA
- * (GUPE8P) 0x805FA320 and 0x805FA324). The code that uses them matches; only the order in which the
- * literals are first created differs. Revisit with the unit's other residual below. */
-
 /* The direction from the turret bone's matrix to the nearest target that is in front of it, not
  * too far above or below and within weapon 4's range (and within the target's own radius, when
  * that is not negative); without one, the bone's forward direction with its height removed. */
