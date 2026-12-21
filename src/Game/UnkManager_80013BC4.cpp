@@ -4,11 +4,11 @@
  *
  * NonMatching: 12/13 non-template functions have identical instructions in all three regions
  * (fn_8004FE88 has a 1-instruction li scheduling diff and a r27/r30 register diff on cur). The
- * vector's insert (USA 0x80050208) and reserve (0x80050798) are instruction-identical. Remaining
- * vector differences: the original expands __vector_obj's destructor into the vector's
- * (fn_80050098) where this build calls an out-of-line copy, and it emits the vector's clear
- * (fn_80050028) after fn_8005001C rather than before it. This build also emits a weak
- * UnkHandle_80039ED4 destructor the original does not have. */
+ * vector's insert (USA 0x80050208), reserve (0x80050798) and their helpers are
+ * instruction-identical (50/51 functions, 3,920/4,172 code bytes, in the native USA report). The
+ * object still differs in layout: it emits the vector's clear (fn_80050028) before fn_8005001C
+ * rather than after it, and adds weak copies of __vector_obj's destructor and of
+ * UnkHandle_80039ED4's destructor that the original does not have. */
 #include "Game/UnkManager_80013BC4.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkFileManager_800371D8.h"
