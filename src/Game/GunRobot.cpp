@@ -493,11 +493,11 @@ int GunRobot::fn_8017C70C() const {
     return 0;
 }
 
-int GunRobot::fn_80180C58() {
+int GunRobot::fn_80180C58() const {
     return 7;
 }
 
-int GunRobot::fn_8019B4D0() {
+int GunRobot::fn_8019B4D0() const {
     return 7;
 }
 

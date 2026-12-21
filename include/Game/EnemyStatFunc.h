@@ -101,7 +101,7 @@ class EnemyStatFunc {
     // stores 1 at 0x54 and reads the float at 0x50: an attack callback parameter (pointer rather
     // than reference is inferred).
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *) {}
-    virtual int fn_8017B780() { // 0x74
+    virtual int fn_8017B780() const { // 0x74
         return 0;
     }
     virtual bool fn_801A8388(float) {
@@ -128,7 +128,7 @@ class EnemyStatFunc {
         static UnkBitFlags_80014E04 flags;
         return &flags;
     }
-    virtual float fn_8017B844() {
+    virtual float fn_8017B844() const {
         return 0.0f;
     } // 0xAC
     virtual float fn_8017B84C() {

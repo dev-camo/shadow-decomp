@@ -173,7 +173,7 @@ int BkWormBase::fn_8017E14C() const {
     return m_enemy->m_status->fn_8017B720() ? 0 : 1;
 }
 
-int BkWormBase::fn_8019B4D0() {
+int BkWormBase::fn_8019B4D0() const {
     return 4;
 }
 

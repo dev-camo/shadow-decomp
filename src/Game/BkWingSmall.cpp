@@ -123,11 +123,11 @@ int BkWingSmallBase::fn_8017FA78() {
     return 2;
 }
 
-int BkWingSmallBase::fn_8019B4D0() {
+int BkWingSmallBase::fn_8019B4D0() const {
     return 3;
 }
 
-int BkWingSmallBase::fn_80180C58() {
+int BkWingSmallBase::fn_80180C58() const {
     return 3;
 }
 

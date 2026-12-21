@@ -246,11 +246,11 @@ int BkWingLargeBase::fn_8018019C() const {
     return 1;
 }
 
-int BkWingLargeBase::fn_8019B4D0() {
+int BkWingLargeBase::fn_8019B4D0() const {
     return 2;
 }
 
-int BkWingLargeBase::fn_80180C58() {
+int BkWingLargeBase::fn_80180C58() const {
     if (m_setData.field_0x38 & 0xF) {
         return 4;
     }

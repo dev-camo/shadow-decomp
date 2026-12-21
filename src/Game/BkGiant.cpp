@@ -291,11 +291,11 @@ int BkGiant::fn_8017FA78() {
     return fn_8017E14C();
 }
 
-int BkGiant::fn_8019B4D0() {
+int BkGiant::fn_8019B4D0() const {
     return 8;
 }
 
-int BkGiant::fn_80180C58() {
+int BkGiant::fn_80180C58() const {
     return 9;
 }
 

@@ -386,7 +386,7 @@ inline const UnkEnemyParaData_8017B8E4 *EnemyParaFunc::fn_8019B4C0() {
 inline int EnemyParaFunc::fn_8019B4C8() {
     return -1;
 }
-inline int EnemyParaFunc::fn_8019B4D0() {
+inline int EnemyParaFunc::fn_8019B4D0() const {
     return -1;
 }
 inline int EnemyParaFunc::fn_8019B4D8() {

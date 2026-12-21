@@ -105,8 +105,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
     /* 11 when status slot 0x74 returns 0, 12 otherwise. */
-    virtual int fn_8019B4D0();
-    virtual int fn_80180C58();
+    virtual int fn_8019B4D0() const;
+    virtual int fn_80180C58() const;
     /* 0 while field_0x324 is set, EnemyParamCommon's value otherwise. */
     virtual float fn_8019B4E0() const;
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);

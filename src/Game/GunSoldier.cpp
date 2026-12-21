@@ -658,11 +658,11 @@ int GunSoldierBase::fn_8017FA78() {
     return result;
 }
 
-int GunSoldierBase::fn_8019B4D0() {
+int GunSoldierBase::fn_8019B4D0() const {
     return field_0x357 ? 7 : 8;
 }
 
-int GunSoldierBase::fn_80180C58() {
+int GunSoldierBase::fn_80180C58() const {
     return field_0x357 ? 11 : 12;
 }
 

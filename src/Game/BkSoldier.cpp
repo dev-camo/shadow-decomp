@@ -666,11 +666,11 @@ int BkSoldierBase::fn_8017FA78() {
     }
 }
 
-int BkSoldierBase::fn_8019B4D0() {
+int BkSoldierBase::fn_8019B4D0() const {
     return field_0x358 ? 6 : 7;
 }
 
-int BkSoldierBase::fn_80180C58() {
+int BkSoldierBase::fn_80180C58() const {
     return field_0x358 ? 16 : 17;
 }
 

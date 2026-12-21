@@ -2291,12 +2291,10 @@ config.libs = [
             # two classes' type records, the CharaColliBaseCharInfo and three TNumEdit records
             # at the start of .sdata, 17 destructor records for the shared AI states, the attack
             # list pool's four definitions and std::string's empty character.
-            # With those copies set aside, 164 of the 170 functions in the relocatable object have
+            # With those copies set aside, 166 of the 170 functions in the relocatable object have
             # identical instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
             # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
             # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
-            # EggPawnBase's slots fn_80180C58 and fn_8019B4D0 differ in 2 words each: the original
-            # loads m_status before the link register save, as this compiler does for a const this.
             # fn_8019B3A0 (28 words) loads the weapon type after building the owner temporaries,
             # where the original loads it first, and gives this and the two temporaries' flags other
             # registers. fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and .rodata

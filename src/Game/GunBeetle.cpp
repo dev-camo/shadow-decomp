@@ -374,11 +374,11 @@ int GunBeetleBase::fn_8017FA78() {
     return fn_8017E14C();
 }
 
-int GunBeetleBase::fn_8019B4D0() {
+int GunBeetleBase::fn_8019B4D0() const {
     return 2;
 }
 
-int GunBeetleBase::fn_80180C58() {
+int GunBeetleBase::fn_80180C58() const {
     return 2;
 }
 

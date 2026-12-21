@@ -177,8 +177,8 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual int fn_8019B4C8();                                                              // 0x270
     virtual int fn_8018019C() const;                                                        // 0x274
     virtual int fn_8017FA78();                                                              // 0x278
-    virtual int fn_8019B4D0();                                                              // 0x27C
-    virtual int fn_80180C58();                                                              // 0x280
+    virtual int fn_8019B4D0() const;                                                        // 0x27C
+    virtual int fn_80180C58() const;                                                        // 0x280
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);                               // 0x284
     virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);                               // 0x288
 

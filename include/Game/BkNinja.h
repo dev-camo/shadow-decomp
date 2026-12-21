@@ -103,8 +103,8 @@ class BkNinja : public EnemyWalkerCommon {
     virtual int fn_8019B4C8();
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
-    virtual int fn_8019B4D0();
-    virtual int fn_80180C58();
+    virtual int fn_8019B4D0() const;
+    virtual int fn_80180C58() const;
     virtual float fn_8019B4E0() const;
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
     virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
@@ -129,10 +129,10 @@ class BkNinja : public EnemyWalkerCommon {
     /* Switches between the two placement points (0 and 1). */
     void fn_802AD778();
     float fn_802AD798();
-    float fn_802AD7B4();
-    float fn_802AD7D8(int index);
-    Fn8040Vector3 fn_802AD810();
-    Fn8040Vector3 fn_802AD840(int index);
+    float fn_802AD7B4() const;
+    float fn_802AD7D8(int index) const;
+    Fn8040Vector3 fn_802AD810() const;
+    Fn8040Vector3 fn_802AD840(int index) const;
     /* Returns the set data's waitInterval (behaviour from its body). Defined in BkNinjaAI's file,
      * where WaitWarp's Update calls it (0x802AEB94 in USA (GUPE8P)). */
     float fn_802AEB94();
