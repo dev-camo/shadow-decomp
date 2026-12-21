@@ -12,12 +12,25 @@ class UnkFile_8004CFB0;
  * Task) in a vector and registers/unregisters with UnkManager_80014B90 ("TOneFileAsyncManager")
  * when the list becomes non-empty or empty (class name from the string passed to fn_8025D1C4;
  * member names inferred). */
+/* An entry of TOneFileAsyncManager::m_list (placeholder name; the original class is unknown): one
+ * task pointer. The game's vector of these calls its fill and copy-backward helpers out of line
+ * from insert (USA 0x8004D848), as MWCC's level-1 inlining does for a vector of a class type; a
+ * vector of void * expands both into insert.
+ * Matching workaround: the class is inferred from that result (insert and reserve, 0x8004DDD0,
+ * are then instruction-identical); it does not establish the original type. Revisit when the
+ * original element type is identified. */
+struct UnkListEntry_8004D3FC {
+    UnkListEntry_8004D3FC(Task *task) : m_task(task) {}
+
+    Task *m_task;
+};
+
 class TOneFileAsyncManager {
   public:
     /* Reserves 0x80 slots in m_list and clears it. */
     TOneFileAsyncManager();
 
-    /* 0x0 */ std::vector<void *> m_list;
+    /* 0x0 */ std::vector<UnkListEntry_8004D3FC> m_list;
 };
 CHECK_SIZEOF(TOneFileAsyncManager, 0xC);
 

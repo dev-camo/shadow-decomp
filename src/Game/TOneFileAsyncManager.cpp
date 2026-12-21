@@ -53,9 +53,9 @@ extern "C" bool fn_8004D52C(TOneFileAsyncManager *manager, Task *item, UnkFile_8
     fn_80050C40();
     lbl_805EE1A0 = true;
 #endif
-    for (std::vector<void *>::iterator it = manager->m_list.begin(); it != manager->m_list.end();
+    for (std::vector<UnkListEntry_8004D3FC>::iterator it = manager->m_list.begin(); it != manager->m_list.end();
          ++it) {
-        if (*it == item) {
+        if (it->m_task == item) {
             lbl_805EE1A0 = false;
 #ifndef VERSION_GUPE8P
             fn_80050BF8();
@@ -63,10 +63,10 @@ extern "C" bool fn_8004D52C(TOneFileAsyncManager *manager, Task *item, UnkFile_8
             return false;
         }
     }
-    /* Matching workaround: push_back takes void *const &, so passing item directly makes the
-     * parameter address-taken and spills it at entry; a local of the element type stores it only
-     * before push_back, matching the original. */
-    void *ptr = item;
+    /* Matching workaround: push_back takes its element by const reference; building the entry in
+     * a local stores item only before push_back, matching the original, where passing item
+     * directly spilled the parameter at entry (measured with the former void * element). */
+    UnkListEntry_8004D3FC ptr(item);
     manager->m_list.push_back(ptr);
     lbl_805EE1A0 = false;
 #ifndef VERSION_GUPE8P
@@ -80,9 +80,9 @@ extern "C" bool fn_8004D3FC(TOneFileAsyncManager *manager, Task *item) {
     fn_80050C40();
 #endif
     lbl_805EE1A0 = true;
-    for (std::vector<void *>::iterator it = manager->m_list.begin(); it != manager->m_list.end();
+    for (std::vector<UnkListEntry_8004D3FC>::iterator it = manager->m_list.begin(); it != manager->m_list.end();
          ++it) {
-        if (*it == item) {
+        if (it->m_task == item) {
             manager->m_list.erase(it);
 #ifdef VERSION_GUPE8P
             if (manager->m_list.empty()) {
