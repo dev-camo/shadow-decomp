@@ -83,14 +83,10 @@ CHECK_SIZEOF(UnkObject_80348180, 0x20);
  * callbacks on the motion's bones for the turret, the four barrels and the two recoiling barrel
  * pairs. Member names are inferred from what the code does with them.
  *
- * Unchecked contracts: Load stores m_motion before it tests the clump, and sets m_model only when
- * both exist. When the clump is missing, m_model keeps whatever the allocation held in the
- * matching build (portable builds set it to 0), and the constructor, Show, Hide and Release read
- * it all the same; UpdateModel calls m_model->fn_800159AC() whenever m_motion is set, so a
- * missing clump (or a failed allocation of the model) makes that call through an unset or null
- * pointer. The barrels' m_recoil is set only by a successful Load, and their matrix, position
- * and direction only by the muzzle callbacks it registers, so firing (flag 1) requires a
- * successful load. m_vehicle and m_frame must outlive the object. */
+ * Load sets m_motion before checking the clump. It sets m_model and connects each barrel
+ * to its recoil only if both resources exist. Each muzzle callback must fill its barrel's
+ * matrix, position and direction before it fires. The vehicle and frame must outlive the
+ * cannon. */
 class UnkObject_8034808C {
   public:
     UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Fn8040Matrix34 *frame);
@@ -236,8 +232,10 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
 
 UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Fn8040Matrix34 *frame)
     : m_vehicle(vehicle), m_frame(frame), m_motion(0) {
-    /* m_model is set only by Load, and only when the motion and the clump both exist; the test
-     * below reads it either way (USA (GUPE8P) 0x80348148). Portable builds initialise it. */
+    //! @bug If either resource is missing, the constructor reads an unset m_model.
+    //! Show, Hide and Release also test that pointer.
+    /* Matching workaround: the original reads m_model at USA (GUPE8P) 0x80348148 even on
+     * failure. Clear it in portable builds. Revisit if an earlier store is found. */
 #ifndef SHADOW_MATCHING
     m_model = 0;
 #endif
@@ -248,28 +246,32 @@ UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Fn8040Mat
     m_fireTimer = 0.0f;
     m_barrel = 0;
     m_parameters = 0;
-    if (m_model != 0 && m_model->field_0x0 != 0) {
-        fn_80038198(m_model->field_0x0, &m_materialParams);
+    if (m_model != 0) {
+        RpClump *clump = m_model->fn_8027E4D8();
+        if (clump != 0) {
+            fn_80038198(clump, &m_materialParams);
+        }
     }
 }
 
-/* Matching workaround: auto_inline around this destructor, the form used for checked_delete chains.
- * The original keeps checked_delete<UnkObject_8034808C> (USA (GUPE8P) 0x803479F4) out of line and
- * has it call this destructor. With the pragma, checked_delete stays out of line but this
- * one-call destructor is expanded into it (0x38 bytes instead of 0x24); without it, checked_delete
- * is also expanded into ~scoped_ptr. That copy is the unit's only differing function, so the unit
- * is NonMatching. Revisit with the destructor pragma decision: the original keeps this short
- * destructor out of line, which the pragma does not reproduce. */
-#pragma auto_inline on
 UnkObject_8034808C::~UnkObject_8034808C() {
     Release();
 }
-#pragma auto_inline reset
 
 /* Unchecked contract: the weak pointer that m_vehicle->fn_801B67C4() returns is locked after its
  * expiry check without a second check, so its object must stay live between the two. The lock
  * comes from a fresh call, so the vehicle must keep returning the same pointer. */
 void UnkObject_8034808C::Update(float dt) {
+    //! @bug Without a clump, UpdateModel can call through an unset m_model. Without motion,
+    //! firing reads barrel positions that the muzzle callbacks never filled.
+    /* Matching workaround: the original calls UpdateModel at USA (GUPE8P) 0x80347E60 without
+     * testing m_model. Keep an unloaded cannon idle in portable builds. Revisit if the caller
+     * guarantees both resources. */
+#ifndef SHADOW_MATCHING
+    if (m_model == 0) {
+        return;
+    }
+#endif
     if (m_flags.Test(3)) {
         /* Blinks: hidden on odd frames unless the game is paused. */
         if (lbl_805EE1DC || !(lbl_8057D6A0.field_0x88.field_0x0 & 1)) {
@@ -314,21 +316,31 @@ void UnkObject_8034808C::Update(float dt) {
 }
 
 void UnkObject_8034808C::Hide() {
-    if (!m_flags.Test(2)) {
-        if (m_model != 0 && m_model->field_0x0 != 0) {
-            fn_80038FC0(m_model->field_0x0);
-        }
-        m_flags.Set(2);
+    if (m_flags.Test(2)) {
+        return;
     }
+
+    if (m_model != 0) {
+        RpClump *clump = m_model->fn_8027E4D8();
+        if (clump != 0) {
+            fn_80038FC0(clump);
+        }
+    }
+    m_flags.Set(2);
 }
 
 void UnkObject_8034808C::Show() {
-    if (m_flags.Test(2)) {
-        if (m_model != 0 && m_model->field_0x0 != 0) {
-            fn_80038F94(m_model->field_0x0);
-        }
-        m_flags.Reset(2);
+    if (!m_flags.Test(2)) {
+        return;
     }
+
+    if (m_model != 0) {
+        RpClump *clump = m_model->fn_8027E4D8();
+        if (clump != 0) {
+            fn_80038F94(clump);
+        }
+    }
+    m_flags.Reset(2);
 }
 
 /* Failure paths (from the code): the clone is used without a check, like the other users of
@@ -361,7 +373,7 @@ void UnkObject_8034808C::Load() {
 void UnkObject_8034808C::Release() {
     RpClump *clump = 0;
     if (m_model != 0) {
-        clump = m_model->field_0x0;
+        clump = m_model->fn_8027E4D8();
         delete m_model;
         m_model = 0;
     }
