@@ -64,8 +64,8 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
 
     /* 0x14 */ boost::shared_ptr<EnemyRender> field_0x14;
     /* 0x1C */ float field_0x1C;
-    // Flags (bool inferred); the constructor sets all three. Slot 0x3C stores its argument in 0x21
-    // (0x801A0B10, USA) and slot 0x58 in 0x22.
+    // Flags (bool inferred); the constructor sets all three. 0x20 is set while the model is hidden
+    // (slot 0x10). Slot 0x3C stores its argument in 0x21 (0x801A0B10, USA) and slot 0x58 in 0x22.
     /* 0x20 */ bool field_0x20;
     /* 0x21 */ bool field_0x21;
     /* 0x22 */ bool field_0x22;
