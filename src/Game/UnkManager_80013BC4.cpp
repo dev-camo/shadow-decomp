@@ -6,7 +6,7 @@
  * (fn_8004FE88 has a 1-instruction li scheduling diff and a r27/r30 register diff on cur). The
  * vector's insert (USA 0x80050208), reserve (0x80050798) and their helpers are
  * instruction-identical (50/51 functions, 3,920/4,172 code bytes, in the native USA report). The
- * object still differs in layout: it emits the vector's clear (fn_80050028) before fn_8005001C
+ * object still differs in layout: it emits the vector's clear (USA 0x80050028) before fn_8005001C
  * rather than after it, and adds weak copies of __vector_obj's destructor and of
  * UnkHandle_80039ED4's destructor that the original does not have. */
 #include "Game/UnkManager_80013BC4.h"
@@ -122,7 +122,7 @@ bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
 extern "C" bool fn_8004FCC8(UnkManager_80013BC4 *manager, void *target) {
     for (std::vector<UnkSeenEntry_80013BC4>::iterator it = manager->m_seen.begin();
          it != manager->m_seen.end(); ++it) {
-        if (*it == target) {
+        if (it->m_object == target) {
             return true;
         }
     }
