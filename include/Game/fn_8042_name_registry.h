@@ -3,8 +3,8 @@
 
 /* The name registry, byte-order and ARAM helpers and the start-up and shut-down wrappers at
  * 0x80420C30-0x804215C4. Their callers include the pack loader in fn_80410630.c and the resource
- * groups in fn_80411714.c. The original names and types are unknown; the descriptions are inferred
- * from the code. */
+ * groups in fn_80411714.cpp. The original names and types are unknown. The descriptions
+ * are inferred from the code. */
 
 /* A reference-counted table that maps a name to the identifiers registered under it (inferred).
  * Its layout is private to the registry functions declared below (fn_80420C74 to fn_804210AC). */

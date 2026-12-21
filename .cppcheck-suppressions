@@ -48,7 +48,6 @@ invalidPrintfArgType_uint:src/CRI/mwsfdlib.c
 invalidPrintfArgType_uint:src/CRI/mwsfdply.c
 memsetClassFloat:src/Game/fn_80416198.cpp
 nullPointer:src/Game/fn_8042A2D8.cpp
-nullPointerArithmetic:src/Game/fn_80411714.c
 nullPointerArithmeticRedundantCheck:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
 nullPointerRedundantCheck:src/CRI/adx_lsc.c
 nullPointerRedundantCheck:src/CRI/cri_cvfs.c

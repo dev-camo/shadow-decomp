@@ -74,8 +74,8 @@ typedef struct ResourceSource {
 } ResourceSource;
 CHECK_SIZEOF(ResourceSource, 0x18);
 
-/* The header of a file image, of the group that fn_80412BFC allocates for a single item, or of
- * the group with copies that fn_80413538 allocates (followed by its sources). */
+/* Common header of loaded groups. A single-item allocation puts its ResourceItem at 0x14.
+ * A group whose data is in ARAM has the ARAM address and instance list there instead. */
 typedef struct ResourceGroup {
     /* 0x00 */ unsigned short firstId;
     /* 0x02 */ unsigned short count;
@@ -86,11 +86,8 @@ typedef struct ResourceGroup {
     /* 0x08 */ void (*release)(void *);
     /* 0x0C */ struct ResourceGroup *next;
     /* 0x10 */ ResourceItem *items;
-    /* 0x14 */ unsigned int aramAddress;
-    /* 0x18 */ ResourceInstance *instances;
-    /* 0x1C: ResourceSource sources[count] for a group with instances */
 } ResourceGroup;
-CHECK_SIZEOF(ResourceGroup, 0x1C);
+CHECK_SIZEOF(ResourceGroup, 0x14);
 
 #ifdef __cplusplus
 extern "C" {
@@ -106,8 +103,10 @@ unsigned short fn_80412738(const char *name);
 const char *fn_80412820(unsigned short id);
 ResourceData *fn_80412920(unsigned short id);
 void fn_804129D4(unsigned short id);
+/* Register a .MTP image with 32-bit offsets, including on hosts with wider pointers. */
 unsigned short fn_80412B74(void *image, void (*release)(void *), int assignId);
 unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *), int assignId);
+/* In-place relocation requires slots large enough for native pointers. */
 void fn_80412D7C(ResourceGroup *group);
 unsigned short fn_80413058(ResourceGroup *group);
 void fn_80413240(unsigned short id);
