@@ -3544,9 +3544,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_804342CC.cpp", cflags=cflags_effect_rw3),
             # Matching workaround: these two units address literals independently in the
             # original. Keep unpooled addressing until their original build options are known.
-            # Three of four functions match (fn_80437118, fn_804376EC, and the manager wrapper);
-            # fn_804372A8 retains six register-word differences (r7/r8 swap in the colour loop).
-            Object(NonMatching, "Game/fn_80437118.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/fn_80437118.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_80437C40.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_rw3),
             Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),

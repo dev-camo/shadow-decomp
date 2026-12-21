@@ -117,14 +117,11 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
             fn_804854B4(m_camera);
         }
-        unsigned char alpha = color.alpha;
-        unsigned char red = color.red;
-        unsigned char green = color.green;
-        unsigned char blue = color.blue;
+        int alpha = color.alpha;
         for (int i = 0; i < 4; ++i) {
-            m_vertices[i].emissiveColor.red = red;
-            m_vertices[i].emissiveColor.green = green;
-            m_vertices[i].emissiveColor.blue = blue;
+            m_vertices[i].emissiveColor.red = color.red;
+            m_vertices[i].emissiveColor.green = color.green;
+            m_vertices[i].emissiveColor.blue = color.blue;
             m_vertices[i].emissiveColor.alpha = alpha;
         }
         if (fn_804854DC(m_camera) != 0) {
