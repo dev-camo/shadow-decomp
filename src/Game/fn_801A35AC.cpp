@@ -1,5 +1,6 @@
 /* Model wrapper and items; original class and filename unknown.
- * NonMatching: bulk setup and several wrapper/item methods retain control and copy differences. */
+ * NonMatching: fn_801A3FB0 (r0/r3 swap on field_0x14 != field_0x10) and fn_801A3CE4
+ * (callee-saved register allocation) retain register-only diffs. */
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038198.h"
@@ -65,11 +66,21 @@ void Unk801A35ACItem::fn_801A41D8(const Fn8040Matrix34 &matrix) {
     }
 }
 
-void Unk801A35ACItem::fn_801A4144() {
-    if (field_0x8 != 0) {
-        delete field_0x8;
-        field_0x8 = 0;
+static inline void ClearItemMotion(Unk801A35ACItem *item) {
+    if (item->field_0x8 != 0) {
+        delete item->field_0x8;
+        item->field_0x8 = 0;
     }
+}
+
+static inline void AttachItemToParent(Unk801A35ACItem *item, RwFrame *parent) {
+    if (parent != 0 && item->m_frame != 0) {
+        fn_804872E0(parent, item->m_frame);
+    }
+}
+
+void Unk801A35ACItem::fn_801A4144() {
+    ClearItemMotion(this);
     if (m_frame != 0 && m_frame->object.parent != 0) {
         fn_80487448(m_frame);
     }
@@ -105,7 +116,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
                     }
                 }
             }
-        } else if (field_0x10 != field_0x14) {
+        } else if (field_0x14 != field_0x10) {
             field_0x14 = field_0x10;
             RpWorld *current = fn_8046256C(m_clump);
             if (current != 0) {
@@ -137,8 +148,7 @@ void Unk801A35ACItem::fn_801A3F90(float red, float green, float blue, float alph
 void Unk801A35ACItem::fn_801A3F0C(_stMtnPlayWork *control) {
     if (m_clump != 0 && control != 0) {
         if (field_0x8 != 0) {
-            delete field_0x8;
-            field_0x8 = 0;
+            ClearItemMotion(this);
         }
         field_0x8 = new Unk80015A7C(m_clump, control);
     }
@@ -177,10 +187,7 @@ void Unk801A35AC::fn_801A3CE4(int resourceKey, const Unk801A35ACDescriptor &desc
                 frame = 0;
             }
             if (frame != 0) {
-                Unk801A35ACItem *item = fn_801A366C(i);
-                if (item->m_frame != 0) {
-                    fn_804872E0(frame, item->m_frame);
-                }
+                AttachItemToParent(fn_801A366C(i), frame);
             }
         } else if (control != 0) {
             m_items[i].fn_801A3F0C(control);
@@ -197,10 +204,7 @@ void Unk801A35AC::fn_801A3CA4(int resourceKey, short index, _stMtnPlayWork *cont
 void Unk801A35AC::fn_801A3B58() {
     for (int index = m_count - 1; index >= 0; --index) {
         Unk801A35ACItem *item = fn_801A366C(index);
-        if (item->field_0x8 != 0) {
-            delete item->field_0x8;
-            item->field_0x8 = 0;
-        }
+        ClearItemMotion(item);
     }
     for (int index = m_count - 1; index >= 0; --index) {
         Unk801A35ACItem *item = fn_801A366C(index);
@@ -279,10 +283,7 @@ void Unk801A35AC::fn_801A386C(const Fn8040Matrix34 *transform) {
 
 void Unk801A35AC::fn_801A3814(RwFrame *parent) {
     if (m_count > 0) {
-        Unk801A35ACItem *item = fn_801A366C(0);
-        if (parent != 0 && item->m_frame != 0) {
-            fn_804872E0(parent, item->m_frame);
-        }
+        AttachItemToParent(fn_801A366C(0), parent);
     }
 }
 
