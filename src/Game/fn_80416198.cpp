@@ -705,6 +705,11 @@ void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId
     if (control == 0 || motionId == 0) {
         return;
     }
+    /* Original repeats the `control == 0` guard after `motionId == 0` (USA 0x804174F0 and
+     * 0x80417504, both `cmplwi r3, 0; beqlr`). */
+    if (control == 0) {
+        return;
+    }
     player = FindPlayer(control, id);
     if (player == 0) {
         return;
@@ -2748,14 +2753,14 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
     case 3:
     case 4:
         node->transform = *nextTransform;
-        (*nextTransform)++;
         state = &node->transform->state;
+        (*nextTransform)++;
         break;
     default:
         if (definition->values[1] != 0 || (definition->values[2] & 4)) {
             node->transform = *nextTransform;
-            (*nextTransform)++;
             state = &node->transform->state;
+            (*nextTransform)++;
         } else {
             node->transform = 0;
             state = 0;
@@ -2772,10 +2777,11 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         for (int i = 0; i < playerCount; i++) {
             MotionVectorTrackStorage *storage = (MotionVectorTrackStorage *)(tracks[i]);
             tracks[i] = storage->node.next;
-            output->data.vector = &storage->data;
-            storage->data.value.x = 1.0f;
-            storage->data.value.y = 1.0f;
-            storage->data.value.z = 1.0f;
+            MotionVectorTrack *track = &storage->data;
+            output->data.vector = track;
+            track->value.x = 1.0f;
+            track->value.y = 1.0f;
+            track->value.z = 1.0f;
             output->state = &blends[i];
             output++;
         }
@@ -2784,12 +2790,12 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         step = step->next;
     }
 
-    MotionNodeStep *nextStep;
+    MotionStepTrack *output;
     if (definition->values[1] & MOTION_NODE_SCALED_TRACK) {
         node->flags |= MOTION_NODE_SCALED_TRACK;
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        MotionStepTrack *output = step->data.tracks;
+        output = step->data.tracks;
         for (int i = 0; i < playerCount; i++) {
             MotionScaledTrackStorage *storage = (MotionScaledTrackStorage *)(tracks[i]);
             tracks[i] = storage->node.next;
@@ -2798,19 +2804,19 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             output->state = &blends[i];
             output++;
         }
-        nextStep = (MotionNodeStep *)(output);
         if (definition->values[0] == 4) {
             MotionStepExtra *extra = (MotionStepExtra *)(output);
             if (definition->first.node->values[0] == 4) {
                 extra->transform = *nextTransform;
                 extra->first = definition->first.node->rows[0];
                 extra->second = definition->first.node->first.node->rows[0];
+                output = (MotionStepTrack *)(extra + 1);
             } else {
                 extra->transform = 0;
                 extra->first = definition->first.node->rows[0];
                 extra->second = 0;
+                output = (MotionStepTrack *)(extra + 1);
             }
-            nextStep = (MotionNodeStep *)(extra + 1);
         }
         if (definition->values[0] != 4) {
             step->apply = fn_8041FCC0;
@@ -2818,12 +2824,12 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)(step);
         staticStep->data.value = (const Fn8040Vector3 *)definition->rows[0];
-        nextStep = (MotionNodeStep *)(staticStep + 1);
+        output = (MotionStepTrack *)(staticStep + 1);
         if (definition->values[0] != 4) {
             staticStep->apply = fn_8041FED0;
         }
     }
-    step->next = nextStep;
+    step->next = (MotionNodeStep *)(output);
     step = step->next;
 
     if ((definition->values[1] & MOTION_NODE_TRACK_40) ||
@@ -2836,7 +2842,7 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         }
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        MotionStepTrack *output = step->data.tracks;
+        output = step->data.tracks;
         for (int i = 0; i < playerCount; i++) {
             MotionReflectedTrackStorage *storage = (MotionReflectedTrackStorage *)(tracks[i]);
             tracks[i] = storage->node.next;
@@ -2846,28 +2852,28 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             output++;
         }
         step->apply = fn_8041FB4C;
-        nextStep = (MotionNodeStep *)(output);
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)(step);
         staticStep->data.value = (const Fn8040Vector3 *)definition->rows[1];
-        nextStep = (MotionNodeStep *)(staticStep + 1);
+        output = (MotionStepTrack *)(staticStep + 1);
         switch (definition->values[4]) {
-        case 6:
-            staticStep->apply = fn_8041FD6C;
-            break;
+        case 0:
         default:
             staticStep->apply = fn_8041FD70;
             break;
+        case 6:
+            staticStep->apply = fn_8041FD6C;
+            break;
         }
     }
-    step->next = nextStep;
+    step->next = (MotionNodeStep *)(output);
     step = step->next;
 
     if (definition->values[1] & MOTION_NODE_TRACK_380) {
         node->flags |= MOTION_NODE_TRACK_380;
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        MotionStepTrack *output = step->data.tracks;
+        output = step->data.tracks;
         for (int i = 0; i < playerCount; i++) {
             MotionVectorTrackStorage *storage = (MotionVectorTrackStorage *)(tracks[i]);
             tracks[i] = storage->node.next;
@@ -2877,15 +2883,14 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             output++;
         }
         step->apply = fn_8041FAD8;
-        nextStep = (MotionNodeStep *)(output);
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)(step);
         staticStep->data.value = (const Fn8040Vector3 *)definition->rows[2];
-        nextStep = (MotionNodeStep *)(staticStep + 1);
+        output = (MotionStepTrack *)(staticStep + 1);
         staticStep->apply = fn_8041FD0C;
     }
     step->next = 0;
-    *nextNode = (MotionNode *)(nextStep);
+    *nextNode = (MotionNode *)(output);
     if (definition->first.node != 0) {
         node->first = *nextNode;
         fn_8041BE30(control, nextNode, blends, nextEntries, nextTransform, tracks,
