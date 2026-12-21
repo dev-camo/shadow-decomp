@@ -581,7 +581,6 @@ config.libs = [
                 Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80466B58.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
                 Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
@@ -1327,6 +1326,7 @@ config.libs = [
             # in fn_80464A94 (r5/r6) and fn_80464DAC (r3/r4). The reverse conversion matches.
             Object(NonMatching, "rw/fn_80464A94.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046528C.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80466B58.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046ACBC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046EE8C.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
