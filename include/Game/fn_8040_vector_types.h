@@ -118,13 +118,17 @@ typedef struct Fn8040Vector4 {
 #ifdef __cplusplus
     Fn8040Vector4() {}
     Fn8040Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    /* Copies the four components out of line (USA (GUPE8P) 0x8007A34C, emitted after
-     * Player::PlayerBase::PlayerBase).
+    /* Copy constructor (USA (GUPE8P) 0x801B1DD4, Japan (GUPJ8P) 0x801B2138, PAL (GUPP8P)
+     * 0x801B2174, emitted after Vehicle::AirSaucer::Update) and copy assignment (USA 0x8007A34C,
+     * emitted after Player::PlayerBase::PlayerBase). Both emit the same nine instructions.
      * Matching workaround: same inline-level mechanism as Fn8040Vector3's copy members calling Set
-     * above: delegating to Copy (name inferred) keeps operator= out of line as a weak copy at
+     * above: delegating to Copy (name inferred) keeps both members out of line as weak copies at
      * inline depth 1 and allocates f1/f0 in the original alternation (calling Set with four float
      * parameters swaps f0/f1). Revisit together with Fn8040Vector3 when the original vector header
      * is identified. */
+    Fn8040Vector4(const Fn8040Vector4 &other) {
+        Copy(other);
+    }
     Fn8040Vector4 &operator=(const Fn8040Vector4 &other) {
         Copy(other);
         return *this;
@@ -403,8 +407,8 @@ float fn_8004924C(float from, float to, float a, float b);
  * are inferred from the code. A rotation vector holds the angles about the x, y and z axes; order
  * 0 to 2 selects the order in which they are applied. */
 /* Returns the rotation of the matrix as a quaternion. The quaternion is returned by value
- * (inferred): the reconstructed callers pass it straight to a 4-float copy (fn_801B1DD4 or
- * fn_8007A34C), fn_8024C290 (still assembly) passes its result slot straight to fn_80410204
+ * (inferred): the reconstructed callers pass it straight to Fn8040Vector4's copy constructor or
+ * assignment, fn_8024C290 (still assembly) passes its result slot straight to fn_80410204
  * (USA (GUPE8P) 0x8024C35C-0x8024C374), and with that form fn_8040EFA4 places the result
  * temporaries in the original's stack slots. */
 Fn8040Vector4 fn_8040C55C(Fn8040Matrix34 *matrix);
@@ -419,8 +423,11 @@ Fn8040Vector3 fn_8040CDD0(const Fn8040Vector3 *left, const Fn8040Vector3 *right)
 /* Wraps an angle in radians into the range -pi to pi (behaviour inferred). */
 float fn_8040E99C(float angle);
 /* Converts a rotation vector to a quaternion, and a quaternion to a rotation vector (behaviour
- * inferred; the second returns the zero vector for every order except 2). */
-void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int order);
+ * inferred; the second returns the zero vector for every order except 2). The by-value quaternion
+ * result is inferred: fn_8040F16C, ThrowBombImpl::UpdateFlying, and PierrotBall::fn_8028B364 place
+ * the result in a call temporary's stack slot below named locals and pass it straight to
+ * Fn8040Vector4's copy constructor. */
+Fn8040Vector4 fn_804102F4(const UnkRotation3 *rotation, int order);
 /* C++ code takes the quaternion by const reference (inferred): with that standard spelling,
  * fn_8040F16C passes fn_8040C3EC's by-value result straight through and compiles to the
  * original's argument order. C sees a pointer. */
@@ -855,11 +862,6 @@ extern "C" Fn8040Matrix34 fn_8040B07C(const Fn8040Vector3 &scale);
  * reference (inferred): Vehicle::AirSaucer's turn helper passes the temporary that fn_8040CEE8
  * returns straight to it (USA (GUPE8P) 0x801B2A7C). */
 extern "C" Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 &axis, float angle);
-
-/* Copies a 4-float vector (out-of-line copy constructor or assignment; inferred). The const
- * reference is inferred: Vehicle::AirSaucer's Update passes it the stack slot that fn_8040CA10
- * has just returned into (USA (GUPE8P) 0x801B19FC-0x801B1A00). */
-extern "C" void fn_801B1DD4(Fn8040Vector4 *destination, const Fn8040Vector4 &source);
 
 /* Returns the matrix rotated by a rotation vector in the given rotation order. The by-value
  * result and const reference on matrix are inferred (the body passes matrix directly to

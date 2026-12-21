@@ -12,7 +12,7 @@
 
 extern "C" {
 
-void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int order) {
+Fn8040Vector4 fn_804102F4(const UnkRotation3 *rotation, int order) {
     Fn8040Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
 
@@ -34,7 +34,11 @@ void fn_804102F4(Fn8040Vector4 *quaternion, const UnkRotation3 *rotation, int or
         break;
     }
 
-    fn_801B1DD4(quaternion, fn_8040C55C(&matrix));
+    /* Matching workaround: constructing the return value explicitly keeps the original's temporary
+     * and Fn8040Vector4 copy-constructor call at USA (GUPE8P) 0x804103D0; a bare
+     * return fn_8040C55C(&matrix) elides the copy into the return slot. Revisit if fn_8040C55C's
+     * original return type is distinguished from Fn8040Vector4. */
+    return Fn8040Vector4(fn_8040C55C(&matrix));
 }
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */

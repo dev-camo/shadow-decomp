@@ -233,21 +233,6 @@ void AirSaucer::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *r
     field_0x144.Set(6);
 }
 
-} // namespace Vehicle
-
-/* Matching workaround: the original's 4-float copy follows Update, its first caller, as the
- * out-of-line copy of an inline function does; the 4-float vector's copy members are not modelled
- * (see Game/fn_8040_vector_types.h), and the other callers call it by this name. It is defined
- * here as an ordinary function, after Update in this reverse-ordered file, which gives the same
- * address. The whole-struct assignment calls the vector's implicit assignment, an inline function,
- * so the copy stays out of line; a member-by-member body is inlined into Update. Revisit when the
- * vector's copy members are modelled. */
-extern "C" void fn_801B1DD4(Fn8040Vector4 *destination, const Fn8040Vector4 &source) {
-    *destination = source;
-}
-
-namespace Vehicle {
-
 void AirSaucer::Update(float dt) {
     if (field_0x15C > 0.0f) {
         fn_800631D0(m_model);
@@ -366,8 +351,7 @@ void AirSaucer::Update(float dt) {
     Fn8040Matrix34 matrix;
     matrix = lbl_805E0720;
 
-    Fn8040Vector4 rotation;
-    fn_801B1DD4(&rotation, fn_8040CA10(&field_0x134, &field_0x124));
+    Fn8040Vector4 rotation(fn_8040CA10(&field_0x134, &field_0x124));
     fn_8040B8C0(&matrix, &rotation);
 
     /* Keep the saucer within 50 degrees of upright. */
