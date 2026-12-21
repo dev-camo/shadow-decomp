@@ -4,12 +4,9 @@
  * and the float clamp/min/max helpers whose first out-of-line copies land here.
  *
  * NonMatching residual (pinned objdiff-cli report, identical across GUPE8P/GUPJ8P/GUPP8P):
- *   82/87 functions at 100.00% (9,812/11,788 code bytes; 98.32% fuzzy match):
+ *   85/87 functions at 100.00% (10,660/11,788 code bytes):
  *   - NpcSonicType::fn_8006E984 (99.76%, 1,020 B, 255/255 insns): 6-word r3/r4 register swap on
  *     lbl_804F1834[m_npc->field_0x64].field_0x8 (same known tie as PlayerBehaviorJumpDash.cpp).
- *   - std::vector<float>::insert (97.04%, 784 B original vs 800 B compiled), fn_8007097C (32 B,
- *     __fill_objects<float>), fn_8007099C (32 B, std::copy_backward<float *, float *>): MSL
- *     <vector> inlines both small helpers into insert instead of calling them out of line.
  *   - fn_8006F754 (108 B): emitted as Singleton<UnkManager_8006F754, CreateStatic<...>>::Instance()
  *     with identical instructions; kept under its placeholder name in symbols.txt for its existing
  *     callers across 30 units. Update scores 100% with this call under the singleton name.
@@ -56,7 +53,22 @@ typedef Sonicteam::System::Singleton<UnkManager_8006F754,
                                      Sonicteam::System::CreateStatic<UnkManager_8006F754> >
     UnkManagerSingleton_8006F754;
 
-/* Placeholder wrapper around std::vector<float> (AddZeros and m_data names inferred from body). */
+/* A float stored in UnkFloatList_8006FC34 (placeholder name; the original class is unknown). Its
+ * assignment is written out as an inline function: the game's vector of these calls its fill
+ * (USA 0x8007097C) and copy-backward (0x8007099C) helpers out of line from insert, which MWCC's
+ * level-1 inlining does only when the element's assignment is itself an inline function (a plain
+ * float vector expands both into insert). */
+struct UnkFloat_8006FC34 {
+    UnkFloat_8006FC34(float v) : value(v) {}
+    UnkFloat_8006FC34 &operator=(const UnkFloat_8006FC34 &other) {
+        value = other.value;
+        return *this;
+    }
+
+    float value;
+};
+
+/* Placeholder wrapper around a vector of floats (AddZeros and m_data names inferred from body). */
 class UnkFloatList_8006FC34 {
   public:
     UnkFloatList_8006FC34() {
@@ -66,16 +78,16 @@ class UnkFloatList_8006FC34 {
 
     void AddZeros(int count) {
         while (count-- > 0) {
-            float v = 0.0f;
+            UnkFloat_8006FC34 v(0.0f);
             m_data.push_back(v);
         }
     }
 
     float &operator[](int index) {
-        return m_data[index];
+        return m_data[index].value;
     }
 
-    /* 0x0 */ std::vector<float> m_data;
+    /* 0x0 */ std::vector<UnkFloat_8006FC34> m_data;
 };
 CHECK_SIZEOF(UnkFloatList_8006FC34, 0xC);
 
