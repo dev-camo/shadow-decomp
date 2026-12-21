@@ -380,16 +380,20 @@ basic_string<charT, traits, Allocator>::append(const charT *s, size_type n) {
     return *this;
 }
 
+/* Matching workaround: declare operator== and operator+ without inline before the inline
+ * definitions below (as std::swap in <utility>). This compiler takes a template's linkage from its
+ * first declaration: inline-first makes local copies (preventing linker deduplication of
+ * operator== in UnkObject_802B585C.o and breaking shared operator+ calls from PlayerCommand.o),
+ * while non-inline out-of-line templates emit after Create instead of in the original's
+ * inline-after-caller order. Revisit if a cleaner inline-linkage form is found. */
+template <class charT, class traits, class Allocator>
+bool operator==(const basic_string<charT, traits, Allocator> &lhs, const charT *rhs);
+
 template <class charT, class traits, class Allocator>
 inline bool operator==(const basic_string<charT, traits, Allocator> &lhs, const charT *rhs) {
     return lhs.compare(rhs) == 0;
 }
 
-/* Matching workaround: declare operator+ without inline before the inline definitions below (as
- * std::swap in <utility>). This compiler takes a template's linkage from its first declaration:
- * inline-first makes local copies (breaking shared calls from PlayerCommand.o), while non-inline
- * out-of-line templates emit after Create instead of in the original's inline-after-caller order.
- * Revisit if a cleaner inline-linkage form is found. */
 template <class charT, class traits, class Allocator>
 basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator> &lhs,
                                                  const basic_string<charT, traits, Allocator> &rhs);
