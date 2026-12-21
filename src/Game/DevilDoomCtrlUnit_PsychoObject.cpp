@@ -94,9 +94,8 @@ static UnkPsychoObjectKind_8055C9C0 s_kinds[14] = {
     {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, 0x33, 0x8138},
 };
 
-/* A random index below count, the truncated product of count and fn_8040EE90. This helper belongs
- * to this source only: the original writes the expression at each of its four uses, and matching
- * builds expand the macro to exactly that expression. */
+/* Matching workaround: expand the product at all four call sites. An inline
+ * function grows the stack frame. Revisit if the original random index API is found. */
 //! @bug fn_8040EE90 can return 1.0f: it rounds a 32-bit fraction to float, and the top values round
 //! up to one. The index is then count, which in the control's Update picks the first kind of the
 //! next category (past the last kind for category 3) or walks past the end of the list that it
@@ -137,20 +136,14 @@ DevilDoomCtrlUnit_PsychoObjectControl::~DevilDoomCtrlUnit_PsychoObjectControl() 
     }
 }
 
-/* Does nothing but return true unless DevilDoomVarParam::field_0x19C is 1. Then it passes sound
- * 0x8136 to fn_801D53C4 for this unit. On the first such call it creates the objects: of
- * category 0, field_0x1B4 times the count m_params.field_0x3C (converted to an int) plus one when
- * field_0x1B4 is above 0; of categories 1 to 3, the counts of s_objectCounts for field_0x1B0, each
- * of a random kind of its category. It then moves them in a random order to the two lists in
- * turns and starts effect 0x34 at the boss's position, raised to the middle of
- * m_params.field_0x40 and field_0x44. With objects on the lists, it arranges them; when that
- * finds a large object (field_0x196) and field_0x197 is set, it sends the first object of
- * category 2 or 3 that it meets taking the lists in turns (state 2) and clears field_0x197; when
- * field_0x198 is set, it moves the sent objects on (state 3) and clears field_0x198. The result is
- * true without objects or without a large object, otherwise false.
- * Residual (99.30%, register-only): MWCC colours this in r31 and total in r29 instead of r30 and
- * r31, and keeps firstKind in one live range across all three category loops while the original
- * swaps firstKind and the s_kindCounts base between r29/r28 and r28/r29 after the first category. */
+/* ATK_PSYCHO_PREPARE sets field_0x19C to 1 for this attack. While it remains 1, request
+ * sound 0x8136. On the first update, create the objects, shuffle them into two alternating
+ * lists and request effect 0x34. A positive field_0x1B4 adds category 0 objects. The other
+ * counts come from s_objectCounts.
+ *
+ * Finish when neither list contains a category 2 or 3 object. Otherwise, if field_0x197
+ * is set, send the first such object in alternating list order to state 2. Then, if
+ * field_0x198 is set, advance all objects in state 2 to state 3. */
 bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
     if (m_devilDoomParam->field_0x19C != 1) {
         return true;
@@ -160,6 +153,11 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
 
     if (!m_created) {
         UnkPsychoObjectLink_80323BDC *objects = 0;
+
+        /* Matching workaround: start the kind range at zero before counting objects.
+         * Declaring total first changes the registers across the creation loops.
+         * Revisit if the original category definitions are recovered. */
+        int firstKind = 0;
         int total = 0;
 
         if (m_devilDoomParam->field_0x1B4 > 0.0f) {
@@ -168,11 +166,11 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             total = count;
             for (; count != 0; count--) {
                 m_devilDoomParam->AddCtrlUnit(
-                    new DevilDoomCtrlUnit_PsychoObject(m_devilDoomParam, &objects, 0));
+                    new DevilDoomCtrlUnit_PsychoObject(m_devilDoomParam, &objects, firstKind));
             }
         }
 
-        int firstKind = s_kindCounts[0];
+        firstKind += s_kindCounts[0];
         int count = s_objectCounts[m_devilDoomParam->field_0x1B0][1];
         total += count;
         for (; count != 0; count--) {
@@ -196,10 +194,15 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 m_devilDoomParam, &objects, firstKind + RANDOM_INDEX(s_kindCounts[3])));
         }
 
+        /* Matching workaround: declare the selected link before the two shuffle counters.
+         * Declaring it inside the loop changes their registers. Revisit if the original
+         * list operations are recovered. */
+        UnkPsychoObjectLink_80323BDC *link;
+        int remaining = total;
         int list = 0;
-        for (int remaining = total; remaining != 0; remaining--) {
+        while (remaining != 0) {
             int index = RANDOM_INDEX(remaining);
-            UnkPsychoObjectLink_80323BDC *link = objects;
+            link = objects;
             for (int i = 0; link != 0; i++) {
                 if (i == index) {
                     break;
@@ -231,6 +234,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 link->m_next = 0;
             }
             list = 1 - list;
+            remaining--;
         }
 
         boost::weak_ptr<EffectElement> effectWeak(Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -392,8 +396,6 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_parameters = new Unk801A35ACParameters;
     if (m_parameters != 0) {
         m_parameters->field_0x24 = 4;
-        /* Residual (99.32%): MWCC loads m_alpha before reloading m_parameters after the byte write
-         * to field_0x24; the original reloads m_parameters first. */
         m_parameters->SetAlpha(m_alpha);
     }
     m_alpha = 0.0f;
