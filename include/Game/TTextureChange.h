@@ -82,4 +82,21 @@ CHECK_SIZEOF(TTextureChange, 0x2C8);
  * unit's .sdata at USA 0x805E39A0). */
 extern float lbl_805E39A0;
 
+/* Sets lbl_805E39A0.
+ * Matching workaround: an inline function inferred from fn_8005001C's place (name inferred). The
+ * game keeps that function out of line and emits it (USA (GUPE8P) 0x8005001C) right after
+ * fn_8004FF84 and before vector::clear, although fn_8004FF84 calls clear first: MWCC emits a
+ * function's inline callees last to first. At level-1 inlining an inline function stays out of line
+ * when it calls another one; with the assignment written in fn_8005001C it is expanded in its
+ * callers. TPjsEventActionScene::Update stores to lbl_805E39A0 directly, as an expanded call of
+ * this function does. Revisit when the original function is identified. */
+inline void SetTextureChangeTime(float time) {
+    lbl_805E39A0 = time;
+}
+
+/* Sets lbl_805E39A0 to -1.0f, so that each TTextureChange uses its own time again. */
+extern "C" inline void fn_8005001C(void) {
+    SetTextureChangeTime(-1.0f);
+}
+
 #endif
