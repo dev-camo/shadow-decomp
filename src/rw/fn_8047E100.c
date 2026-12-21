@@ -87,11 +87,16 @@ RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix) {
     if (recipRight > 0.0f) {
         if (recipUp > 0.0f) {
             if (recipAt > 0.0f) {
-                RwReal upAt = RwRealAbs(up.x * at.x + up.y * at.y + up.z * at.z);
-                RwReal atRight = RwRealAbs(at.x * right.x + at.y * right.y + at.z * right.z);
-                RwReal rightUp = RwRealAbs(right.x * up.x + right.y * up.y + right.z * up.z);
-                if (upAt < atRight) {
-                    if (upAt < rightUp) {
+                RwV3d dot;
+
+                dot.x = up.x * at.x + up.y * at.y + up.z * at.z;
+                dot.x = RwRealAbs(dot.x);
+                dot.y = at.x * right.x + at.y * right.y + at.z * right.z;
+                dot.y = RwRealAbs(dot.y);
+                dot.z = right.x * up.x + right.y * up.y + right.z * up.z;
+                dot.z = RwRealAbs(dot.z);
+                if (dot.x < dot.y) {
+                    if (dot.x < dot.z) {
                         first = &up;
                         second = &at;
                         rebuilt = &right;
@@ -100,7 +105,7 @@ RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix) {
                         second = &up;
                         rebuilt = &at;
                     }
-                } else if (atRight < rightUp) {
+                } else if (dot.y < dot.z) {
                     first = &at;
                     second = &right;
                     rebuilt = &up;
