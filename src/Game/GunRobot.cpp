@@ -188,19 +188,17 @@ bool GunRobot::fn_8019531C() {
 
 /* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
  * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f)
- * returns. fn_8040F760 gives the direction's pitch in x and yaw in y; the pitch is limited to 30
- * degrees and applied about x (fn_8040B884), the yaw to 10 degrees and applied about y with the
- * body's yaw (fn_8040B848). Both stored angles ease with 0.2 of the frame time. The same code as
- * BkNinja's node callback. */
-/* Not matching (registers): as in BkNinja's copy, yaw and pitch take f30 and f31 the other way
- * round, and ours copies the angles from fn_8040F760's result through scratch registers. */
+ * returns. fn_8040F760 gives the direction's pitch in x and yaw in y. The pitch is applied about x
+ * (fn_8040B884) and limited to 30 degrees, but the original tests its upper limit with 20 (USA
+ * (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10 degrees
+ * and applied about y with the body's yaw (fn_8040B848). Both stored angles ease with 0.2 of the
+ * frame time. BkNinja's node callback is the same except for that test. */
 void fn_801963D0(_stMtnCallbackParam *data) {
     GunRobot *robot = static_cast<GunRobot *>(data->argument);
     Fn8040Matrix34 node;
     fn_80016370(&node, data->matrix);
     Fn8040Vector3 position(fn_8040FB08(&node));
-    float pitch = 0.0f;
-    float yaw = 0.0f;
+    Fn8040Vector2 angles(0.0f, 0.0f);
     Fn8040Matrix34 body;
     body = fn_8018F870(fn_8017C684(robot), 0);
     if (robot->fn_8019531C()) {
@@ -208,23 +206,21 @@ void fn_801963D0(_stMtnCallbackParam *data) {
         fn_8040FA20(&body, position);
         Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
         Fn8040Vector3 direction(fn_8040CEE8(local));
-        Fn8040Vector2 angles = fn_8040F760(direction);
-        pitch = angles.x;
-        yaw = angles.y;
+        angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
-        if (pitch > 30.0f * toRadians) {
-            pitch = 30.0f * toRadians;
-        } else if (pitch < -(30.0f * toRadians)) {
-            pitch = -(30.0f * toRadians);
+        if (angles.x > 20.0f * toRadians) {
+            angles.x = 30.0f * toRadians;
+        } else if (angles.x < -(30.0f * toRadians)) {
+            angles.x = -(30.0f * toRadians);
         }
-        if (yaw > 10.0f * toRadians) {
-            yaw = 10.0f * toRadians;
-        } else if (yaw < -(10.0f * toRadians)) {
-            yaw = -(10.0f * toRadians);
+        if (angles.y > 10.0f * toRadians) {
+            angles.y = 10.0f * toRadians;
+        } else if (angles.y < -(10.0f * toRadians)) {
+            angles.y = -(10.0f * toRadians);
         }
     }
-    robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, pitch, 0.2f * fn_8018F860(robot));
-    robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, yaw, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, angles.x, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
     Fn8040Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8040B848(&turn, robot->field_0x2E8.y + fn_8017C684(robot)->y);
