@@ -1209,9 +1209,7 @@ config.libs = [
                 "Game/fn_80165770.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
-            # 63 of 69 functions match: fn_80167944, fn_80166D90 and fn_80166EE8 differ slightly, and
-            # the helpers fn_80167C88, fn_80167CE4 and fn_80167D0C are not paired yet.
-            Object(NonMatching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
             # 28 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
             # code, fn_8016FEC4 and fn_8016FAAC in registers.
             Object(NonMatching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
