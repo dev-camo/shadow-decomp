@@ -745,7 +745,8 @@ bool PathCtrl::fn_800170B8() {
             m_data = fn_80017D7C(&reversed);
             field_0x54 = field_0x54 ^ reversed;
             field_0xC = field_0x54 ? 0.0f : 1.0f;
-            fn_8001725C(fn_80016B48()->field_0x24->count - 2, false);
+            PathData *nextData = fn_80016B48();
+            fn_8001725C(nextData->field_0x24->count - 2, false);
             return false;
         }
         field_0xC = field_0x54 ? 1.0f : 0.0f;
@@ -826,7 +827,8 @@ bool PathCtrl::fn_800174C4() {
         return true;
     }
     field_0xC = field_0x54 ? 1.0f : 0.0f;
-    field_0x8 = data->fn_800176D8(data->fn_800176B4(field_0x8, field_0x54) + 1, field_0x54);
+    int nextIndex = data->fn_800176B4(field_0x8, field_0x54) + 1;
+    field_0x8 = data->fn_800176D8(nextIndex, field_0x54);
     return false;
 }
 
