@@ -45,39 +45,42 @@ void fn_8040C148(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
 #endif
 }
 
-/* Matching workaround: the shared determinant helper is inferred. Writing the expression
- * directly changes register allocation in both inverses. Revisit if the original matrix
- * interface is recovered. */
-static inline float Determinant(const Fn8040Matrix34 &matrix) {
-    const float (&m)[3][4] = matrix.values;
-    return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) +
-           m[0][1] * (m[1][2] * m[2][0] - m[1][0] * m[2][2]) +
-           m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
-}
-
 /* In both inverses, the first two terms of each translation cofactor determine which
  * product rounds before the fused addition. */
 Fn8040Matrix34 fn_8040BEF8(const Fn8040Matrix34 *source) {
-    const float determinant = Determinant(*source);
+    const float (&m)[3][4] = source->values;
+
+    /* Matching workaround: save the first-column entries for the second output row.
+     * Reading both directly swaps the first two loads. Declaring the determinant after
+     * cofactor00 changes the register allocation. Revisit with the matrix source. */
+    const float m20 = m[2][0];
+    const float m10 = m[1][0];
+    const float m12m20 = m[1][2] * m20;
+    const float m10m22 = m10 * m[2][2];
+
+    float determinant;
+    const float cofactor00 = m[1][1] * m[2][2] - m[1][2] * m[2][1];
+    const float cofactor01 = m12m20 - m10m22;
+    const float cofactor02 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+    determinant = m[0][0] * cofactor00 + m[0][1] * cofactor01 + m[0][2] * cofactor02;
     if (determinant == 0.0f) {
         return *source;
     }
 
-    const float (&m)[3][4] = source->values;
     const float scale = 1.0f / determinant;
 
-    return Fn8040Matrix34(scale * (m[1][1] * m[2][2] - m[1][2] * m[2][1]),
-                          scale * -(m[0][1] * m[2][2] - m[0][2] * m[2][1]),
+    /* Entry [1][0] negates the subtraction in the opposite order. Reusing cofactor01
+     * there would change the sign of zero for the identity matrix. */
+    return Fn8040Matrix34(scale * cofactor00, scale * -(m[0][1] * m[2][2] - m[0][2] * m[2][1]),
                           scale * (m[0][1] * m[1][2] - m[0][2] * m[1][1]),
                           scale * -(m[0][1] * m[1][2] * m[2][3] + m[0][2] * m[1][3] * m[2][1] +
                                     m[0][3] * m[1][1] * m[2][2] - m[0][3] * m[1][2] * m[2][1] -
                                     m[0][2] * m[1][1] * m[2][3] - m[0][1] * m[1][3] * m[2][2]),
-                          scale * -(m[1][0] * m[2][2] - m[1][2] * m[2][0]),
-                          scale * (m[0][0] * m[2][2] - m[0][2] * m[2][0]),
-                          scale * -(m[0][0] * m[1][2] - m[0][2] * m[1][0]),
-                          scale * (m[0][0] * m[1][2] * m[2][3] + m[0][2] * m[1][3] * m[2][0] +
-                                   m[0][3] * m[1][0] * m[2][2] - m[0][3] * m[1][2] * m[2][0] -
-                                   m[0][2] * m[1][0] * m[2][3] - m[0][0] * m[1][3] * m[2][2]),
+                          scale * -(m10m22 - m12m20), scale * (m[0][0] * m[2][2] - m[0][2] * m20),
+                          scale * -(m[0][0] * m[1][2] - m[0][2] * m10),
+                          scale * (m[0][0] * m[1][2] * m[2][3] + m[0][2] * m[1][3] * m20 +
+                                   m[0][3] * m10 * m[2][2] - m[0][3] * m[1][2] * m20 -
+                                   m[0][2] * m10 * m[2][3] - m[0][0] * m[1][3] * m[2][2]),
                           scale * (m[1][0] * m[2][1] - m[1][1] * m[2][0]),
                           scale * -(m[0][0] * m[2][1] - m[0][1] * m[2][0]),
                           scale * (m[0][0] * m[1][1] - m[0][1] * m[1][0]),
@@ -88,44 +91,55 @@ Fn8040Matrix34 fn_8040BEF8(const Fn8040Matrix34 *source) {
 
 /* Each output row depends on all three input rows. */
 void fn_8040BCD4(Fn8040Matrix34 *matrix) {
-    const float determinant = Determinant(*matrix);
+    const float (&m)[3][4] = matrix->values;
+    const float cofactor00 = m[1][1] * m[2][2] - m[1][2] * m[2][1];
+    const float cofactor01 = m[1][2] * m[2][0] - m[1][0] * m[2][2];
+    const float cofactor02 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+    const float determinant = m[0][0] * cofactor00 + m[0][1] * cofactor01 + m[0][2] * cofactor02;
     if (determinant == 0.0f) {
         return;
     }
 
     const float scale = 1.0f / determinant;
 
-    const float m00 = matrix->values[0][0];
-    const float m01 = matrix->values[0][1];
-    const float m02 = matrix->values[0][2];
-    const float m03 = matrix->values[0][3];
+    const float m00 = m[0][0];
+    const float m01 = m[0][1];
+    const float m02 = m[0][2];
+    const float m03 = m[0][3];
 
-    const float m10 = matrix->values[1][0];
-    const float m11 = matrix->values[1][1];
-    const float m12 = matrix->values[1][2];
-    const float m13 = matrix->values[1][3];
+    const float m10 = m[1][0];
+    const float m11 = m[1][1];
+    const float m12 = m[1][2];
+    const float m13 = m[1][3];
 
-    const float m20 = matrix->values[2][0];
-    const float m21 = matrix->values[2][1];
-    const float m22 = matrix->values[2][2];
-    const float m23 = matrix->values[2][3];
+    const float m20 = m[2][0];
+    const float m21 = m[2][1];
+    const float m22 = m[2][2];
+    const float m23 = m[2][3];
+
+    /* Matching workaround: these products also contribute to the translation.
+     * Writing them out twice changes the determinant register. Revisit if the
+     * original matrix code becomes available. */
+    const float m01m12 = m01 * m12;
+    const float m00m12 = m00 * m12;
+    const float m00m11 = m00 * m11;
 
     matrix->values[0][0] = scale * (m11 * m22 - m12 * m21);
     matrix->values[0][1] = scale * -(m01 * m22 - m02 * m21);
-    matrix->values[0][2] = scale * (m01 * m12 - m02 * m11);
-    matrix->values[0][3] = scale * -(m01 * m12 * m23 + m02 * m13 * m21 + m03 * m11 * m22 -
+    matrix->values[0][2] = scale * (m01m12 - m02 * m11);
+    matrix->values[0][3] = scale * -(m23 * m01m12 + m02 * m13 * m21 + m03 * m11 * m22 -
                                      m03 * m12 * m21 - m02 * m11 * m23 - m01 * m13 * m22);
 
     matrix->values[1][0] = scale * -(m10 * m22 - m12 * m20);
     matrix->values[1][1] = scale * (m00 * m22 - m02 * m20);
-    matrix->values[1][2] = scale * -(m00 * m12 - m02 * m10);
-    matrix->values[1][3] = scale * (m00 * m12 * m23 + m02 * m13 * m20 + m03 * m10 * m22 -
+    matrix->values[1][2] = scale * -(m00m12 - m02 * m10);
+    matrix->values[1][3] = scale * (m23 * m00m12 + m02 * m13 * m20 + m03 * m10 * m22 -
                                     m03 * m12 * m20 - m02 * m10 * m23 - m00 * m13 * m22);
 
     matrix->values[2][0] = scale * (m10 * m21 - m11 * m20);
     matrix->values[2][1] = scale * -(m00 * m21 - m01 * m20);
-    matrix->values[2][2] = scale * (m00 * m11 - m01 * m10);
-    matrix->values[2][3] = scale * -(m00 * m11 * m23 + m01 * m13 * m20 + m03 * m10 * m21 -
+    matrix->values[2][2] = scale * (m00m11 - m01 * m10);
+    matrix->values[2][3] = scale * -(m23 * m00m11 + m01 * m13 * m20 + m03 * m10 * m21 -
                                      m03 * m11 * m20 - m01 * m10 * m23 - m00 * m13 * m21);
 }
 
