@@ -182,6 +182,13 @@ GunBigfoot::GunBigfoot() : EnemyWalkerCommon(2), field_0x298(NULL), field_0x2A4(
     fn_8040CE60(&field_0x2B0);
 }
 
+/* Matching workaround: auto_inline around this destructor. The original's GunBigfootTask destructor
+ * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
+ * GunBigfootTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
+ * Defining this destructor inline gives the same code but moves it out of the original's function
+ * order. A tooling constraint, not a claim about the original source; revisit if the original's
+ * inline settings for this file are established. */
+#pragma auto_inline on
 GunBigfoot::~GunBigfoot() {
     if (field_0x298 != NULL) {
         delete field_0x298;
@@ -195,6 +202,7 @@ GunBigfoot::~GunBigfoot() {
         }
     }
 }
+#pragma auto_inline reset
 
 void GunBigfoot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8019B360(owner);
@@ -437,8 +445,6 @@ GunBigfootTask::GunBigfootTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
 }
 
-/* Not matching: the original calls the EnemyTemplate destructor; ours expands it (61 words
- * against 36), as in BkNinja, EggPawn and EggShadowAndroid. */
 GunBigfootTask::~GunBigfootTask() {}
 
 } // namespace GunBigfoot

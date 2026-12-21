@@ -1140,14 +1140,12 @@ config.libs = [
             # vtables and type records of std::exception, std::bad_alloc, boost::bad_weak_ptr and
             # boost's counted bases; the type records of CharInfo, Player::PlayerBase and
             # Player::PlayerObject; the singletons' and shared AI states' statics; and the strings,
-            # literals and destructor records only those copies use), 84 of the 86 functions have
+            # literals and destructor records only those copies use), 85 of the 86 functions have
             # identical instructions and relocation targets, and every data object has the
             # original's bytes and relocation targets (the gaps between them are zero padding).
-            # EggShadowAndroidTask's destructor (0x8029C350) has EnemyTemplate<EggShadowAndroid,
-            # EggShadowAndroidAI>'s destructor expanded (61 words against 36), as in EggPawn and
-            # BkNinja; the original calls it. fn_801919C0 (0x8029D378) differs in 8 words, all
-            # register fields: the original keeps this in r31, the resource manager in r30 and the
-            # pack id in r29, where this build uses r29, r31 and r30.
+            # fn_801919C0 (0x8029D378) differs in 8 words, all register fields: the original
+            # keeps this in r31, the resource manager in r30 and the pack id in r29, where
+            # this build uses r29, r31 and r30.
             Object(NonMatching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
@@ -2298,10 +2296,8 @@ config.libs = [
             # two classes' type records, the CharaColliBaseCharInfo and three TNumEdit records
             # at the start of .sdata, 17 destructor records for the shared AI states, the attack
             # list pool's four definitions and std::string's empty character.
-            # With those copies set aside, 167 of the 170 functions in the relocatable object have
-            # identical instructions and relocation targets. ~EggPawn has EnemyTemplate<EggPawnBase,
-            # EggPawnAI>'s destructor expanded (61 words against 36; the original calls it, and this
-            # build emits its copy after EggPawn's constructor instead of after ~EggPawn).
+            # With those copies set aside, 168 of the 170 functions in the relocatable object have
+            # identical instructions and relocation targets.
             # fn_8017B8F4 (3 words) and fn_8017D810 (5 words) address .data and .rodata
             # at other offsets (see below). The original emits the set data's three accessors and
             # fn_8017D810 after EnemySetFunc's and EnemyTemplate's fn_8017D788 copies, with the
@@ -2532,12 +2528,11 @@ config.libs = [
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
-            # GunRobot: 80 of 84 functions match in USA (GUPE8P). GunRobotTask's destructor inlines
-            # the EnemyTemplate destructor (61 words; the original calls it, in 36), as BkNinja's
-            # and EggPawn's do; the weapon setup differs in registers, and the aiming callback in
-            # registers and size (149 words against the original's 150); the shared label helper
-            # pairs by name and differs in five of its 171 words, all pooled data offsets. Data
-            # order follows the compiler-generated type records, as in GunBeetle.
+            # GunRobot: 81 of 84 functions match in USA (GUPE8P). The weapon setup differs in
+            # registers, and the aiming callback in registers and size (149 words against the
+            # original's 150); the shared label helper pairs by name and differs in five of
+            # its 171 words, all pooled data offsets. Data order follows the compiler-generated
+            # type records, as in GunBeetle.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
@@ -3299,14 +3294,12 @@ config.libs = [
             Object(Matching, "Game/fn_80286D4C.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80286F2C-0x80288530
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 80 of the split's functions, 78 of them with the
+            # object. This source emits all 80 of the split's functions, 79 of them with the
             # original's instructions, plus 115 definitions only this build has (112 weak copies of
-            # shared inline functions and three local template constructors). GunBigfootTask's
-            # destructor expands EnemyTemplate<GunBigfoot, GunBigfootAI>'s destructor (61 words
-            # against 36), as in BkNinja, EggPawn and EggShadowAndroid. fn_801919C0 has 58 words
-            # against 57 (46 differing positions and one extra word): the original copies the key to
-            # r4 before the branch on the weapon type, while this build copies it after the branch
-            # and adds a copy of the manager to r3.
+            # shared inline functions and three local template constructors). fn_801919C0 has
+            # 58 words against 57 (46 differing positions and one extra word): the original
+            # copies the key to r4 before the branch on the weapon type, while this build
+            # copies it after the branch and adds a copy of the manager to r3.
             Object(NonMatching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80288530-0x80289790
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
@@ -3314,21 +3307,19 @@ config.libs = [
             # original's instructions, plus 92 definitions only this build has (91 weak copies of
             # shared inline functions and a local template constructor). BkGiantTask's
             # destructor expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against
-            # 36), as in GunBigfoot. In fn_8019B3A0, 22 of 49 words differ: the original loads the
-            # weapon type right after operator new and the saved registers trade places.
+            # 36; see the note in the source). In fn_8019B3A0, 22 of 49 words differ: the original
+            # loads the weapon type right after operator new and the saved registers trade places.
             Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 143 of the split's functions, 140 of them with the
+            # object. This source emits all 143 of the split's functions, 141 of them with the
             # original's instructions, plus 148 definitions only this build has (144 weak copies of
-            # shared inline functions and four local template constructors). EggPierrotTask's
-            # destructor expands EnemyTemplate<EggPierrot, EggPierrotAI>'s destructor (61 words
-            # against 36), as in BkGiant. PierrotBall's constructor differs in evaluation order
-            # (see its comment), and fn_80289818 addresses its three resource names at other
-            # .rodata offsets. The .rodata (1644 bytes against 2000) lacks some type-name strings
-            # that the original emits (CharaColliBase, the TNumEdit classes, MotionSequenceModule
-            # and three sp_counted_base_impl and checked_deleter names) and orders the rest
-            # differently.
+            # shared inline functions and four local template constructors). PierrotBall's
+            # constructor differs in evaluation order (see its comment), and fn_80289818
+            # addresses its three resource names at other .rodata offsets. The .rodata (1644
+            # bytes against 2000) lacks some type-name strings that the original emits
+            # (CharaColliBase, the TNumEdit classes, MotionSequenceModule and three
+            # sp_counted_base_impl and checked_deleter names) and orders the rest differently.
             Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),

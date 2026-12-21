@@ -202,9 +202,17 @@ EggShadowAndroid::EggShadowAndroid()
     fn_8040B6F8(&field_0x2F4);
 }
 
+/* Matching workaround: auto_inline around this destructor. The original's EggShadowAndroidTask
+ * destructor calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and
+ * -inline noauto, EggShadowAndroidTask's expands EnemyTemplate's (61 words against 36) unless
+ * auto_inline is on here. Defining this destructor inline gives the same code but moves it out of
+ * the original's function order. A tooling constraint, not a claim about the original source;
+ * revisit if the original's inline settings for this file are established. */
+#pragma auto_inline on
 EggShadowAndroid::~EggShadowAndroid() {
     fn_8029C97C();
 }
+#pragma auto_inline reset
 
 void EggShadowAndroid::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8019B360(owner);

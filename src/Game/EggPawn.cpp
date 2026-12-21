@@ -174,6 +174,13 @@ EggPawnBase::EggPawnBase() : EnemyWalker(12), field_0x2E0(0) {
     field_0x2F1 = false;
 }
 
+/* Matching workaround: auto_inline around this destructor. The original's EggPawn destructor calls
+ * EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
+ * EggPawn's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here. Defining
+ * this destructor inline gives the same code but moves it out of the original's function order. A
+ * tooling constraint, not a claim about the original source; revisit if the original's inline
+ * settings for this file are established. */
+#pragma auto_inline on
 EggPawnBase::~EggPawnBase() {
     if (!field_0x2E4.expired()) {
         field_0x2E4.lock()->fn_801A7478();
@@ -184,6 +191,7 @@ EggPawnBase::~EggPawnBase() {
         field_0x2E0 = 0;
     }
 }
+#pragma auto_inline reset
 
 int EggPawnBase::fn_80191A58() {
     int value;

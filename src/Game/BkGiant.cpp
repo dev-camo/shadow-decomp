@@ -355,7 +355,9 @@ BkGiantTask::BkGiantTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 /* Not matching: the original calls the EnemyTemplate destructor; ours expands it (61 words
- * against 36), as in GunBigfoot, BkNinja, EggPawn and EggShadowAndroid. */
+ * against 36). Turning auto_inline on around ~BkGiant, as GunBigfoot.cpp does for ~GunBigfoot,
+ * would fix this one, but EnemyTemplate's destructor would then expand ~BkGiant, which the
+ * original calls. */
 BkGiantTask::~BkGiantTask() {}
 
 } // namespace BkGiant

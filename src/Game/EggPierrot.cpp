@@ -479,11 +479,19 @@ EggPierrot::EggPierrot() : EnemyWalkerCommon(0xD) {
     field_0x2A5 = false;
 }
 
+/* Matching workaround: auto_inline around this destructor. The original's EggPierrotTask destructor
+ * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
+ * EggPierrotTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
+ * Defining this destructor inline gives the same code but moves it out of the original's function
+ * order. A tooling constraint, not a claim about the original source; revisit if the original's
+ * inline settings for this file are established. */
+#pragma auto_inline on
 EggPierrot::~EggPierrot() {
     if (m_bakudan.get() != 0) {
         m_bakudan.reset();
     }
 }
+#pragma auto_inline reset
 
 void EggPierrot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8019B360(owner);
