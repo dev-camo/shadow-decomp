@@ -32,13 +32,22 @@ void UnkObject_80359424::Unregister(int id) {
     m_entries[id].used = 0;
 }
 
+/* Matching workaround: the loop skips unused slots and the per-slot cleanup checks occupancy
+ * again. A single check loses the second branch in all three builds. The helper boundary is
+ * inferred. Revisit if another caller reveals how the registry looks up a thread. */
+static inline void DeleteFinishedThread(const UnkObject_80359424::Entry &entry) {
+    if (entry.used && entry.thread && entry.thread->m_finished) {
+        delete entry.thread;
+    }
+}
+
 void UnkObject_80359424::DeleteFinished() {
     OSWakeupThread(&m_queue);
 
     for (int i = 0; i < 128; i++) {
-        Entry &entry = m_entries[i];
-        if (entry.used != 0 && entry.thread != 0 && entry.thread->m_finished) {
-            delete entry.thread;
+        const Entry &entry = m_entries[i];
+        if (entry.used) {
+            DeleteFinishedThread(entry);
         }
     }
 }
