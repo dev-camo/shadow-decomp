@@ -472,8 +472,6 @@ UnkModelPartData::UnkModelPartData()
     : field_0x0(0), field_0x4(0), field_0x8(0), field_0x10(0), field_0x14(0), field_0x18(0),
       field_0x1C(0), field_0x20(0) {}
 
-UnkModelPartData::~UnkModelPartData() {}
-
 bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
     if (index > field_0x30->m_entryCount - 1) {
         return false;
@@ -1011,8 +1009,6 @@ void GadgetModelInfo::fn_8016108C() {}
 
 UnkModelMotionData::UnkModelMotionData()
     : field_0x0(0), field_0xC(0), field_0x10(0), field_0x14(0), field_0x18(0), field_0x1C(0) {}
-
-UnkModelMotionData::~UnkModelMotionData() {}
 
 bool GadgetModelInfo::fn_80160C90(int index) {
     const UnkModelMotionResource *resource = &field_0x30->m_motions[index];

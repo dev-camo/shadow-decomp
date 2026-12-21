@@ -1457,7 +1457,7 @@ config.libs = [
             # the task's creation guard also start at separate eight-byte boundaries.
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
-            # 211 of 237 functions match; part cleanup keeps one extra element-address addi, and
+            # 220 of 237 functions match; part cleanup keeps one extra element-address addi, and
             # the rest differ in registers or as marked at their definitions.
             Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),

@@ -12610,7 +12610,7 @@ get_deleter__Q35boost6detail61sp_counted_base_impl<P14_stMtnPlayWork,PFP14_stMtn
 erase__Q23std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>FQ33std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>8iteratorQ33std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>8iterator = .text:0x80164598; // type:function size:0xC4
 __size__Q23std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>Fv = .text:0x8016465C; // type:function size:0x4
 __node_alloc__Q23std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>Fv = .text:0x80164660; // type:function size:0x8
-fn_80164668 = .text:0x80164668; // type:function size:0x28
+destroy__Q23std29allocator<16UnkModelPartData>FP16UnkModelPartData = .text:0x80164668; // type:function size:0x28 scope:weak
 __alloc__Q23std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>Fv = .text:0x80164690; // type:function size:0x4
 insert__Q23std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>FQ33std72__list_obj_imp<16UnkModelPartData,Q23std29allocator<16UnkModelPartData>>8iteratorRC16UnkModelPartData = .text:0x80164694; // type:function size:0xDC
 release__Q23std140__node_holder<Q23std31__list_node<16UnkModelPartData>,Q23std50allocator<Q23std31__list_node<16UnkModelPartData>>,Q23std18__constant_size<1>>Fv = .text:0x80164770; // type:function size:0x34
@@ -12637,7 +12637,7 @@ __ct__Q23std63__compressed_pair_imp<Ul,Q23std29allocator<16UnkModelPartData>>FUl
 erase__Q23std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>FQ33std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>8iteratorQ33std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>8iterator = .text:0x80164AF8; // type:function size:0xC4
 __size__Q23std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>Fv = .text:0x80164BBC; // type:function size:0x4
 __node_alloc__Q23std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>Fv = .text:0x80164BC0; // type:function size:0x8
-fn_80164BC8 = .text:0x80164BC8; // type:function size:0x28
+destroy__Q23std31allocator<18UnkModelMotionData>FP18UnkModelMotionData = .text:0x80164BC8; // type:function size:0x28 scope:weak
 __alloc__Q23std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>Fv = .text:0x80164BF0; // type:function size:0x4
 erase__Q23std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>FQ33std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>8iterator = .text:0x80164BF4; // type:function size:0x90
 insert__Q23std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>FQ33std76__list_obj_imp<18UnkModelMotionData,Q23std31allocator<18UnkModelMotionData>>8iteratorRC18UnkModelMotionData = .text:0x80164C84; // type:function size:0xDC
