@@ -2694,23 +2694,13 @@ config.libs = [
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/folderPause.cpp", cflags=cflags_game_cpp),
-            # Normal links use the original object, so this compares the compiled object with the
-            # original split in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). 19 of the 20
-            # functions have identical instruction words and relocations. fn_800BAF94 is 1064 bytes
-            # (the original 1056; 252 words differ by position) because it forms the address of a
-            # marker's record only on the branch that uses it: the original computes it before the
-            # test of lbl_8057D6A0.field_0xA8.field_0x0 that leads to the hiding branch, even when
-            # the entry's first word is -2 (as in the records of stages 0 to 3 and 5, 610 to 618,
-            # 710 and 800 and up), and keeps the table's address in one more saved register. The
-            # retained contents of .rodata, .data and .sdata2 match the original's (the original
-            # has 5 and 4 more bytes of trailing padding in .rodata and .sdata2). The compiled
-            # object also has 37 weak function copies, 6 weak vtables, 6 type-name strings and 7
-            # RTTI records that the original does not have (exclusions from the relocatable-object
-            # comparison). The original's .sdata2 is read-only where the compiled one is writable,
-            # and its .sbss is 8 bytes aligned to 4 where the compiled one is aligned to 8 and
-            # holds only the 1-byte guard of fn_800BB74C's static object. All 20 functions
-            # follow the original order.
-            Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_game_cpp),
+            # All 20 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), and the
+            # retained contents of .rodata, .data, .bss, .sbss and .sdata2 match the original's.
+            # Stays NonMatching because splits.txt sets align:4 on .sbss to keep the unattributed
+            # 4-byte weak Singleton<UnkObject_801E68A4>::s_instance gap (USA 0x805EE624) ahead of
+            # folderStoryRoute's .sbss, whereas the compiled .sbss is aligned to 8 (matching the
+            # 8-byte target span).
+            Object(NonMatching, "Game/folderStoryRoute.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/folderTargetWindow.cpp", cflags=cflags_guarded),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an
