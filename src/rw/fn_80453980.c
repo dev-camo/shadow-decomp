@@ -452,25 +452,25 @@ RtAnimAnimation *fn_80454618(RtAnimAnimation *animation) {
 RpMaterial *fn_8045462C(RpMaterial *material) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(material);
     RwMatrix transform;
+    RwInt32 slot;
     RtAnimInterpolator *interp;
     RpUVAnimCustomData *customData;
     RwInt32 frameSize;
     RtAnimKeyFrameApplyCallBack apply;
     RwUInt32 *channel;
-    RwUInt8 *frame;
-    RwMatrix *uv;
-    RwInt32 i;
     RwInt32 node;
+    RwUInt8 *frame;
+    RwInt32 i;
 
     for (i = 0; i < rpUVANIMNUMCHANNELS; i++) {
-        uv = extension->uv[i];
+        RwMatrix *uv = extension->uv[i];
         if (uv != NULL) {
             RwMatrixSetIdentity(uv);
         }
     }
 
-    for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
-        interp = extension->interp[i];
+    for (slot = 0; slot < rpUVANIMMAXSLOTS; slot++) {
+        interp = extension->interp[slot];
         if (interp == NULL) {
             continue;
         }
@@ -479,13 +479,14 @@ RpMaterial *fn_8045462C(RpMaterial *material) {
         customData = interp->pCurrentAnim->customData;
         apply = interp->keyFrameApplyCB;
         channel = customData->nodeToUVChannelMap;
-        for (node = 0; node < interp->numNodes; channel++, node++) {
+        for (node = 0; node < interp->numNodes; node++) {
+            RwMatrix *uv;
             /* as in the original, a node without a channel matrix keeps the frame pointer, so the
              * nodes after it read the wrong frames */
-            if (*channel >= rpUVANIMNUMCHANNELS) {
+            if (channel[node] >= rpUVANIMNUMCHANNELS) {
                 continue;
             }
-            uv = extension->uv[*channel];
+            uv = extension->uv[channel[node]];
             if (uv == NULL) {
                 continue;
             }
