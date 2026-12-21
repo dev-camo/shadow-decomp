@@ -237,7 +237,7 @@ void TPjsEventActionScene::Update(float dt) {
                     1) == 1) {
             field_0x3C = field_0x34;
         }
-        lbl_805E39A0 = lbl_805EF2A8;
+        SetTextureChangeTime(lbl_805EF2A8);
         field_0x180.fn_80171DB8(lbl_805EF2A8 + dt);
         if (field_0x78.Update(lbl_805EF2A8)) {
             fn_80228844(&field_0x1E0, lbl_805EF2A8);

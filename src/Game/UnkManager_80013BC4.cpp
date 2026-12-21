@@ -1,13 +1,6 @@
 /* UnkManager_80013BC4 (placeholder name; USA .text 0x8004F930..0x8005097C). Manages registered
  * .ADB texture-animation assets and spawns TTextureChange tasks for clumps and worlds. Definitions
- * are in reverse address order because the compiler emits them in reverse definition order.
- *
- * NonMatching: all 13/13 non-template functions and the vector's insert (USA 0x80050208),
- * reserve (0x80050798), and their helpers are instruction-identical across USA (GUPE8P), Japan
- * (GUPJ8P), and PAL (GUPP8P) (51/51 functions, 4,172/4,172 code bytes, in the native USA report).
- * The object still differs in layout: it emits the vector's clear (USA 0x80050028) before
- * fn_8005001C rather than after it, and adds weak copies of __vector_obj's destructor and of
- * UnkHandle_80039ED4's destructor that the original does not have. */
+ * are in reverse address order because the compiler emits them in reverse definition order. */
 #include "Game/UnkManager_80013BC4.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -27,10 +20,6 @@ UnkManager_80013BC4::UnkManager_80013BC4() {
 }
 
 UnkManager_80013BC4::~UnkManager_80013BC4() {}
-
-extern "C" void fn_8005001C(void) {
-    lbl_805E39A0 = -1.0f;
-}
 
 /* Inferred inline helper (name inferred): unlinks and frees a node and its data. Inlining this
  * into fn_8004FF84 matches its linked-list search loop and r29/r30/r31 register allocation. */

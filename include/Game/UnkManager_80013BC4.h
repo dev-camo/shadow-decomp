@@ -53,8 +53,6 @@ typedef Sonicteam::System::Singleton<UnkManager_80013BC4,
     UnkManagerSingleton_80013BC4;
 
 extern "C" {
-/* Resets lbl_805E39A0 to -1.0f. */
-void fn_8005001C(void);
 /* Frees all registered nodes, clears m_seen, and calls fn_8005001C. */
 void fn_8004FF84(UnkManager_80013BC4 *manager);
 /* Swaps the byte order of the .ADB file data (the words at 0x0, 0x44 and 0x48, then the pairs of
