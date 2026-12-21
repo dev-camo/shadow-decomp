@@ -24,6 +24,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -246,7 +247,7 @@ void TurnOverTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     end.y += 1.0f;
     fn_8015F5D8(&start, 10.0f);
     fn_8015F5D8(&end, 10.0f);
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
 
     UpdatePositions();
     UpdateLineTarget();
@@ -285,7 +286,7 @@ void TurnOverTask::UpdatePositions() {
      * 0x8012634C) comes before the load of m_lineTarget (0x80126350), as in the original; passed
      * as a temporary, the line target is read first and 10 words differ. Revisit if another form
      * gives the original's order. */
-    UnkSegment_80020A20 segment(start, end);
+    Line segment(start, end);
 
     fn_801E2C9C(m_lineTarget.get(), segment);
 }

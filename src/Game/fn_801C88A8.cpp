@@ -10,6 +10,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000AD08_near_equal.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 
 UnkCameraSources_801C9200::UnkCameraSources_801C9200()
@@ -195,8 +196,7 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
         if (useSegment) {
             boost::shared_ptr<Player::Player> player =
                 boost::static_pointer_cast<Player::Player>(charInfo);
-            UnkSegment_80020A20 segment(fn_80078CEC(player.get(), 1)->field_0xC,
-                                        player->m_position);
+            Line segment(fn_80078CEC(player.get(), 1)->field_0xC, player->m_position);
 
             return fn_800C6174(WorldSingleton::Instance(), &segment, m_probe, 0);
         }

@@ -32,6 +32,7 @@
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -225,7 +226,7 @@ float ScatteringRing::GetGroundHeight(const Fn8040Vector3 &position) {
 
     end.y += -10000.0f;
 
-    UnkSegment_80020A20 segment(start, end);
+    Line segment(start, end);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
 
     if (hits != 0) {

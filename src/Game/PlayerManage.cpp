@@ -6,6 +6,8 @@
 #include <vector>
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 s32 lbl_805EE588;
 
 namespace Player {
@@ -133,8 +135,7 @@ boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040
     return nearest;
 }
 
-boost::weak_ptr<CharInfo> fn_800A8810(UnkManager_80074194 *manager,
-                                      const UnkSegment_80020A20 &segment) {
+boost::weak_ptr<CharInfo> fn_800A8810(UnkManager_80074194 *manager, const Line &segment) {
     boost::shared_ptr<CharInfo> nearest;
     float nearest_distance;
     for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();

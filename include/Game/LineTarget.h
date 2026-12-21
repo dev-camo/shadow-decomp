@@ -25,7 +25,7 @@ class LineTarget : public Target {
 
     /* Set by fn_801E2C9C (the TurnOver gadget passes the segment between two frames of its
      * model). */
-    /* 0x38 */ UnkSegment_80020A20 m_segment;
+    /* 0x38 */ Sonicteam::System::Geometry::Line m_segment;
 };
 CHECK_SIZEOF(LineTarget, 0x50);
 
@@ -41,7 +41,7 @@ extern "C" {
 boost::shared_ptr<LineTarget> fn_801E29D8(boost::weak_ptr<CharInfo> info, int arg1);
 /* Assigns segment to the object's m_segment (behaviour from its body). Passing the segment by
  * reference is inferred: the bytes pass its address. */
-void fn_801E2C9C(LineTarget *object, const UnkSegment_80020A20 &segment);
+void fn_801E2C9C(LineTarget *object, const Sonicteam::System::Geometry::Line &segment);
 }
 
 #endif

@@ -27,6 +27,8 @@
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 const char *ElecFan::s_name = "ElecFan";
 
 ElecFan::ElecFan(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
@@ -155,7 +157,7 @@ void ElecFan::BlowCharacter() {
                 Fn8040Vector3 segmentEnd = target->m_position;
                 segmentEnd.y += m_params.height;
 
-                UnkSegment_80020A20 segment(target->m_position, segmentEnd);
+                Line segment(target->m_position, segmentEnd);
                 /* The original measures from the character info's own position to a segment that
                  * starts there, so the distance is always 0 (kept as in the original). */
                 float distance = fn_8003C63C(&target->m_position, &segment, 0);

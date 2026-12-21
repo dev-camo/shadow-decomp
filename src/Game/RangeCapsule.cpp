@@ -16,6 +16,8 @@
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
+
 UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
                                          int arg2, float halfLength, float radius)
     : m_center(ToRwV3d(*center)), m_halfLength(halfLength), m_radius(radius), m_rotation(*rotation),
@@ -70,7 +72,7 @@ bool RangeCapsule::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeCapsule::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     if (fn_8002F2C0() < 0.0001f) {
         return fn_800356A4(field_0x4, segment, info, m_capsule.GetRadius());
     }
@@ -177,7 +179,7 @@ bool RangeCapsule::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart
 }
 
 bool RangeCapsule::fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
-                               const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+                               const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Fn8040Vector3 closest;
     bool hit = fn_8003C660(&center, segment, &closest) < radiusSq;
@@ -199,8 +201,7 @@ bool RangeCapsule::fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 
     return hit;
 }
 
-bool RangeCapsule::fn_8002FF34(const UnkSegment_80020A20 *segment, bool *inside,
-                               UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPart_8001E9E8 *info) {
     *inside = false;
     Fn8040Vector3 worldDelta = segment->end - segment->start;
     Fn8040Vector3 start = m_inverseWorld * segment->start;
@@ -257,7 +258,7 @@ bool RangeCapsule::fn_8002FF34(const UnkSegment_80020A20 *segment, bool *inside,
     return false;
 }
 
-bool RangeCapsule::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     if (fn_8002F2C0() < 0.0001f) {
         return fn_80035840(field_0x4, segment, info, m_capsule.GetRadius());
     }
@@ -364,7 +365,7 @@ bool RangeCapsule::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart
 }
 
 bool RangeCapsule::fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
-                               const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+                               const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Fn8040Vector3 closest;
     float distanceSq;
@@ -394,7 +395,7 @@ bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8
 bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                              UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
-    UnkSegment_80020A20 sweep(sphere->m_center, sphere->m_center + *motion);
+    Line sweep(sphere->m_center, sphere->m_center + *motion);
     if (fn_8003C660(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }
@@ -646,7 +647,7 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
 } // namespace System
 } // namespace SonicteamUSA
 
-extern "C" bool fn_8002E4F4(const UnkSegment_80020A20 *segment, const UnkSphere_80021C04 *sphere,
+extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *sphere,
                             UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength) {
     if (halfLength < 0.0001f) {
         return fn_80035010((segment->start + segment->end) * 0.5f, *sphere, info, radius);
@@ -752,7 +753,7 @@ extern "C" bool fn_8002E4F4(const UnkSegment_80020A20 *segment, const UnkSphere_
     return false;
 }
 
-extern "C" bool fn_8002DFB4(const UnkSegment_80020A20 *edge, const UnkSphere_80021C04 *sphere,
+extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere,
                             Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius,
                             float halfLength) {
     if (halfLength < 0.0001f) {

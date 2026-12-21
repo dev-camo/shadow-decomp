@@ -29,6 +29,7 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The functions are defined in the reverse of their order in the file's code, because the
@@ -451,7 +452,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     if (playerInfo)
 #endif
     {
-        UnkSegment_80020A20 toPlayer(camera, playerPosition);
+        Line toPlayer(camera, playerPosition);
         hits = fn_80021FE4(world, &toPlayer, 1, 6, 0, 0);
         if (hits != 0) {
             Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
@@ -460,7 +461,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             }
             delete hits;
         } else {
-            UnkSegment_80020A20 toCamera(playerPosition, camera);
+            Line toCamera(playerPosition, camera);
             hits = fn_80021FE4(world, &toCamera, 1, 6, 0, 0);
             if (hits != 0) {
                 Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
@@ -505,9 +506,8 @@ BossCtrlUnit_Shadow::~BossCtrlUnit_Shadow() {}
 bool BossCtrlUnit_Shadow::Update(float arg) {
     UnkProbeHit_8001E9BC *hit;
     field_0x10.field_0x24 = !m_param->field_0x1B;
-    UnkSegment_80020A20 segment(m_param->m_charInfo->m_position,
-                                m_param->m_charInfo->m_position +
-                                    Fn8040Vector3(0.0f, -1000.0f, 0.0f));
+    Line segment(m_param->m_charInfo->m_position,
+                 m_param->m_charInfo->m_position + Fn8040Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 12, 0, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;

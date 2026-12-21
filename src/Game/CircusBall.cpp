@@ -29,6 +29,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CircusBallParams {
     CircusBallParams() : type(0), level(0.0f), noControlTime(0.0f), angle(0.0f) {}
@@ -243,7 +245,7 @@ void CircusBall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B884(&matrix, -m_params.angle * (lbl_805FAD38 / 180.0f));
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+        fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
 }
 

@@ -17,6 +17,8 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 /* What the hit callback needs to know about the ring (placeholder name): the object that
  * remembers the characters already dealt with, the ring's character info and its parameters.
  * The callback sets m_hit when it launches a character; nothing in this file reads it. */
@@ -150,7 +152,7 @@ void DashRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+        fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
 }
 

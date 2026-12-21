@@ -15,6 +15,8 @@
 #include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 /* Hang offset floats (names inferred).
@@ -207,7 +209,7 @@ void EdgeHang::fn_8007F11C(float dt) {
 }
 
 bool EdgeHang::fn_8007F058() {
-    UnkSegment_80020A20 seg;
+    Line seg;
     seg.start = m_player->m_position;
     seg.end = m_player->m_position +
               fn_800796DC(m_player.get()) * (s_probeExtraDist + m_player->field_0x274);

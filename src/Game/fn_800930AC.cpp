@@ -17,6 +17,8 @@
 #include <cmath>
 #include <dolphin/types.h>
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 /* Static damping / threshold floats in .sdata (0x805E4580..0x805E459C). */
@@ -202,7 +204,7 @@ extern "C" {
 
 void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position,
                  const Fn8040Vector3 &direction, UnkContainer_80097D98 *ignored) {
-    UnkSegment_80020A20 seg(position, position + direction);
+    Line seg(position, position + direction);
     float dist = fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &record->field_0x0,
                              &record->field_0xC, NULL, &record->field_0x18, &record->field_0x1C,
                              &seg, ignored, 0x1A93, 0x40000, 0xC);

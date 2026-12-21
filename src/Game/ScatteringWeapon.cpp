@@ -18,6 +18,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace {
@@ -165,7 +166,7 @@ bool IsScatterTarget(const UnkProbeFilterRecord *record) {
  * checked). Leaves both vectors unchanged when no list is returned. */
 void ClipToSurface(Fn8040Vector3 *position, Fn8040Vector3 *velocity, const Fn8040Vector3 &origin) {
     UnkProbeHit_8001E9BC *hit;
-    UnkSegment_80020A20 segment;
+    Line segment;
     segment.start = origin;
     segment.end = *position + fn_8040CEE8(*position - origin) * 2.0f;
 

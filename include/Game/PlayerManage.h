@@ -38,7 +38,7 @@ boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040
  * reference (inferred): the ELEC_LIGHT gadget passes a temporary whose constructor's result it
  * hands on. */
 boost::weak_ptr<CharInfo> fn_800A8810(UnkManager_80074194 *manager,
-                                      const UnkSegment_80020A20 &segment);
+                                      const Sonicteam::System::Geometry::Line &segment);
 /* Returns the listed character info whose object has the word id at 0x298, or an empty pointer
  * when there is none (behaviour inferred). */
 boost::weak_ptr<CharInfo> fn_800A8B74(UnkManager_80074194 *manager, s32 id);

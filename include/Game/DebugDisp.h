@@ -77,10 +77,11 @@ void fn_802E0F3C(const UnkSphere_80021C04 *sphere, const UnkDebugColor_802E0E84 
 /* Creates a SonicteamUSA::System::DebugDispLine (Game/DebugDispLine.h) for the segment with the
  * given colour and width and queues it (behaviour inferred). fn_802E0B58 below is its caller with
  * a width of 0.0f (the float at 0x805F90F8), which the line draws as a thin line. */
-void fn_802E0AA0(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color,
-                 float width);
+void fn_802E0AA0(const Sonicteam::System::Geometry::Line &segment,
+                 const UnkDebugColor_802E0E84 &color, float width);
 /* The same with a width of 0 (behaviour inferred). */
-void fn_802E0B58(const UnkSegment_80020A20 &segment, const UnkDebugColor_802E0E84 &color);
+void fn_802E0B58(const Sonicteam::System::Geometry::Line &segment,
+                 const UnkDebugColor_802E0E84 &color);
 /* Creates a SonicteamUSA::System::DebugDispCylinder (Game/DebugDispCylinder.h) at center with the
  * given rotation (radians), colour, rotation order (the order the cylinder hands to fn_8001E070
  * when it is drawn; 0 in the known callers), half length and radius and queues it (behaviour

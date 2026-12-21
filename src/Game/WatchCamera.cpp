@@ -23,6 +23,7 @@
 #include "rw/rwcore.h"
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -312,7 +313,7 @@ bool SetWatchCamera::CanSeeTarget() {
         Fn8040Vector3 end = targetInfo->m_position;
         m_targetPosition = targetInfo->m_position;
 
-        UnkSegment_80020A20 segment(start, end);
+        Line segment(start, end);
         CollisionResult *node =
             fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 13, IsSightBlocker, 0);
 

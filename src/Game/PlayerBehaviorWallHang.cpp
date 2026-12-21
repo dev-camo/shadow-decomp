@@ -16,6 +16,8 @@
 #include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace Player {
 namespace Behavior {
 
@@ -196,7 +198,7 @@ void WallHang::fn_80091640() {
 }
 
 bool WallHang::fn_80091598() {
-    UnkSegment_80020A20 seg;
+    Line seg;
     seg.start = m_player->m_position;
     seg.end = m_player->m_position - m_wallNormal * (s_wallCheckOffset + m_player->field_0x274);
     return !(fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2) < 0.0f);

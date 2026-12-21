@@ -17,6 +17,8 @@
 #include "Game/fn_800979E8.h"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
+
 namespace Player {
 namespace Behavior {
 
@@ -188,7 +190,7 @@ boost::weak_ptr<Target> LightDash::fn_80089A4C(const Fn8040Vector3 &pos, const F
 
 bool LightDash::fn_80089764() {
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> colli;
-    UnkSegment_80020A20 seg(m_player->m_position, m_targetPos);
+    Line seg(m_player->m_position, m_targetPos);
     if (fn_800979E8(m_player, 0, 0, &colli, 0, 0, &seg, 0, 0x1A93, 0x40000, 2) <= 0.0f) {
         return true;
     }

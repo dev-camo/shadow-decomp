@@ -7,6 +7,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -29,7 +30,7 @@ bool fn_801C7D04(const UnkProbeFilterRecord *record) {
 
 CollisionResult *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to) {
     if (VectorNotEqual(*from, *to)) {
-        UnkSegment_80020A20 segment(*from, *to);
+        Line segment(*from, *to);
         return fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 13, fn_801C7D20, 0);
     }
     return 0;
@@ -129,7 +130,7 @@ bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vecto
                 fn_8040CE04(&pos, &avgPush);
             }
             Fn8040Vector3 dest = pos + slideDir * (moveLen - fn_8040CF50(motion));
-            UnkSegment_80020A20 seg(pos, dest + slideDir * sphere.m_radius);
+            Line seg(pos, dest + slideDir * sphere.m_radius);
             boost::shared_ptr<CollisionResult> slideHit(
                 fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 13, fn_801C7D20, 0));
             if (slideHit.get() != 0) {

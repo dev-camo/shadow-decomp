@@ -26,6 +26,7 @@
 #include <dolphin/types.h>
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -91,7 +92,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                 UnkProbeHit_8001E9BC *hit;
                 UnkWorld_80021B08 *world = WorldSingleton::Instance();
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
-                UnkSegment_80020A20 seg(*start, *end);
+                Line seg(*start, *end);
                 CollisionResultList *hits =
                     fn_80021FE4(probeWorld, &seg, 3, arg0, HomingProbeFilter, 0);
                 if (hits != 0) {

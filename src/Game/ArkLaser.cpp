@@ -24,6 +24,7 @@
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -272,7 +273,7 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
     fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
     halfAxis = matrix * halfAxis;
 
-    UnkSegment_80020A20 axis(m_charInfo->m_position + halfAxis, m_charInfo->m_position - halfAxis);
+    Line axis(m_charInfo->m_position + halfAxis, m_charInfo->m_position - halfAxis);
     Fn8040Vector3 nearest(fn_8040FC3C(&axis, &param.field_0x18));
 
     param.field_0x34 = param.field_0x18 - nearest;

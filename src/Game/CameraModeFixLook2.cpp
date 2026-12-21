@@ -12,6 +12,7 @@
 
 using PJSCamera::CameraModeFixLook2;
 using PJSCamera::UnkFixLook2State_801C1804;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 
 /* The defaults of the state's two pairs of floats (names inferred: UnkSlot1 uses the first pair
@@ -70,7 +71,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     const Fn8040Vector3 &endFrom = fn_8000B37C(&m_params);
     const Fn8040Vector3 &segmentEnd = field_0xB4->field_0x10;
     const Fn8040Vector3 &endTo = field_0xB4->field_0x1C;
-    UnkSegment_80020A20 segment(segmentStart, segmentEnd);
+    Line segment(segmentStart, segmentEnd);
     float fraction;
 
     fn_8040FC78(&fraction, &segment, &target->field_0x0);

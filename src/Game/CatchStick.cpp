@@ -23,12 +23,13 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* What the probe callback passes to fn_8015AE44 (placeholder name). */
 struct UnkHitContext_800F4B60 {
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x8 */ boost::weak_ptr<UnkSegment_80020A20> m_line;
+    /* 0x8 */ boost::weak_ptr<Line> m_line;
 };
 CHECK_SIZEOF(UnkHitContext_800F4B60, 0x10);
 
@@ -48,7 +49,7 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
 
         if (player != 0) {
-            boost::shared_ptr<UnkSegment_80020A20> line = context->m_line.lock();
+            boost::shared_ptr<Line> line = context->m_line.lock();
 
             if (line.get() != 0) {
                 float squaredDistance;
@@ -61,7 +62,7 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
                 if (fn_8040CF50(Fn8040Vector3(first - second)) < 0.1f) {
                     squaredDistance = fn_8003C660(&first, line.get(), 0);
                 } else {
-                    UnkSegment_80020A20 segment(first, second);
+                    Line segment(first, second);
 
                     squaredDistance = fn_8003C4C4(&segment, line.get(), 0, 0);
                 }
@@ -114,7 +115,7 @@ CatchStick::CatchStick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_handle = fn_8015B8C4(probe);
     m_handle->field_0x0.fn_800F5980(
         GadgetColliDetectCallback(boost::bind(&CatchStick::OnCollision, this, _1)));
-    m_line = boost::shared_ptr<UnkSegment_80020A20>(new UnkSegment_80020A20);
+    m_line = boost::shared_ptr<Line>(new Line);
     UpdateLine();
 }
 

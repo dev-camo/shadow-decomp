@@ -10,6 +10,8 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 
+using Sonicteam::System::Geometry::Line;
+
 extern "C" {
 
 Fn8040Vector4 fn_804102F4(const UnkRotation3 *rotation, int order) {
@@ -157,8 +159,7 @@ Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 &axis, float angle) {
 /* The closest point of the segment to the point; fraction receives its position along the segment
  * (0 at the start, 1 at the end, outside that range when the point lies beyond an end) unless it
  * is null. A segment too short to have a direction counts as fraction 1. */
-Fn8040Vector3 fn_8040FC78(float *fraction, const UnkSegment_80020A20 *segment,
-                          const Fn8040Vector3 *point) {
+Fn8040Vector3 fn_8040FC78(float *fraction, const Line *segment, const Fn8040Vector3 *point) {
     Fn8040Vector3 direction(segment->end - segment->start);
     Fn8040Vector3 toPoint(*point - segment->start);
 
@@ -177,11 +178,11 @@ Fn8040Vector3 fn_8040FC78(float *fraction, const UnkSegment_80020A20 *segment,
     }
 }
 
-Fn8040Vector3 fn_8040FC3C(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point) {
+Fn8040Vector3 fn_8040FC3C(const Line *segment, const Fn8040Vector3 *point) {
     return fn_8040FC78(0, segment, point);
 }
 
-bool fn_8040FB88(const UnkSegment_80020A20 *segment, const Fn8040Vector3 *point) {
+bool fn_8040FB88(const Line *segment, const Fn8040Vector3 *point) {
     Fn8040Vector3 direction = segment->end - segment->start;
 
     if (fn_8040CF90(*point - segment->start, direction) < 0.0f) {

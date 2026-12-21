@@ -18,14 +18,15 @@
 #include "rw/rpworld.h"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeTriangle;
 
 extern "C" {
-CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld,
-                             const UnkSegment_80020A20 *segment, UnkProbePredicate predicate,
-                             void *context, float *distance, float arg6);
+CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const Line *segment,
+                             UnkProbePredicate predicate, void *context, float *distance,
+                             float arg6);
 CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
                                  const UnkSphere_80021C04 *sphere, UnkProbePredicate predicate,
                                  void *context, CollisionResultList *hits,
@@ -73,8 +74,8 @@ static RpCollisionTriangle lbl_80570C0C;
  * fn_80021FE4, which a definition here gives (definitions are in reverse address order). */
 UnkWorld_80020D40::~UnkWorld_80020D40() {}
 
-CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment,
-                                 int flags, int arg3, UnkProbePredicate predicate, void *context) {
+CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const Line *segment, int flags, int arg3,
+                                 UnkProbePredicate predicate, void *context) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
         UnkHandle_80039ED4 handle = fn_80021C80(0);
@@ -106,9 +107,9 @@ CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_8002
     return hits;
 }
 
-CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment,
-                             int flags, int arg3, UnkProbePredicate predicate, void *context) {
-    UnkSegment_80020A20 line(*segment);
+CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const Line *segment, int flags, int arg3,
+                             UnkProbePredicate predicate, void *context) {
+    Line line(*segment);
     CollisionResult *nearest = 0;
     if (flags & 1) {
         UnkHandle_80039ED4 handle = fn_80021C80(0);
@@ -146,8 +147,7 @@ CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20
     return nearest;
 }
 
-UnkSegment_80020A20::UnkSegment_80020A20(const UnkSegment_80020A20 &other)
-    : start(other.start), end(other.end) {}
+Line::Line(const Line &other) : start(other.start), end(other.end) {}
 
 CollisionResultList *fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere,
                                  int flags, int arg3, UnkProbePredicate predicate, void *context,
@@ -212,9 +212,9 @@ CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021
     return hits;
 }
 
-CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld,
-                             const UnkSegment_80020A20 *segment, UnkProbePredicate predicate,
-                             void *context, float *distance, float length) {
+CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const Line *segment,
+                             UnkProbePredicate predicate, void *context, float *distance,
+                             float length) {
     RpIntersection intersection;
     RwLine line;
     RwV3d point;
@@ -428,8 +428,7 @@ extern "C" float fn_80020A60(const Fn8040Vector3 *point, RwV3d start, RwV3d end,
     return fn_8040CF2C(toPoint);
 }
 
-UnkSegment_80020A20::UnkSegment_80020A20(const Fn8040Vector3 &start, const Fn8040Vector3 &end)
-    : start(start), end(end) {}
+Line::Line(const Fn8040Vector3 &start, const Fn8040Vector3 &end) : start(start), end(end) {}
 
 /* Records the hit of the query sphere on one world triangle (behaviour from its body; names
  * inferred). The sphere's centre is projected onto the triangle's plane, at distance (the
@@ -508,8 +507,7 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
                 nearest = std::sqrt(distance2);
             }
         } else {
-            UnkSegment_80020A20 edge(fn_800169F8(triangle->vertices[0]),
-                                     fn_800169F8(triangle->vertices[2]));
+            Line edge(fn_800169F8(triangle->vertices[0]), fn_800169F8(triangle->vertices[2]));
             nearest = fn_8003C63C(&point, &edge, &closest);
             kind = 1;
             value = 1;
@@ -532,15 +530,13 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
                 nearest = std::sqrt(distance2);
             }
         } else {
-            UnkSegment_80020A20 edge(fn_800169F8(triangle->vertices[0]),
-                                     fn_800169F8(triangle->vertices[1]));
+            Line edge(fn_800169F8(triangle->vertices[0]), fn_800169F8(triangle->vertices[1]));
             nearest = fn_8003C63C(&point, &edge, &closest);
             kind = 1;
             value = 0;
         }
     } else if (t1 + t2 > 1.0001f) {
-        UnkSegment_80020A20 edge(fn_800169F8(triangle->vertices[1]),
-                                 fn_800169F8(triangle->vertices[2]));
+        Line edge(fn_800169F8(triangle->vertices[1]), fn_800169F8(triangle->vertices[2]));
         nearest = fn_8003C63C(&point, &edge, &closest);
         kind = 1;
         value = 2;

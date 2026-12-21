@@ -9,6 +9,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -74,7 +75,7 @@ void TestNakazawa::Update(float dt) {
         end.y -= 1000.0f;
         Fn8040Vector3 lineEnd = start;
 
-        UnkSegment_80020A20 probe(start, end);
+        Line probe(start, end);
         CollisionResultList *hits =
             fn_80021FE4(ProbeWorldSingleton::Instance(), &probe, 1, 0, 0, 0);
         if (hits != 0) {
@@ -97,7 +98,7 @@ void TestNakazawa::Update(float dt) {
         delete hits;
 
         /* The debug line runs from the position to a copy of it, so it has no length. */
-        fn_802E0B58(UnkSegment_80020A20(start, lineEnd), lbl_805F06D8);
+        fn_802E0B58(Line(start, lineEnd), lbl_805F06D8);
     }
 }
 

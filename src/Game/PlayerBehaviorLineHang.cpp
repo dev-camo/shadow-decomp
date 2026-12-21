@@ -16,6 +16,8 @@
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 /* Hang offset floats (names inferred).
@@ -47,7 +49,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
         return false;
     }
-    boost::shared_ptr<UnkSegment_80020A20> seg = hangArgs.m_line.lock();
+    boost::shared_ptr<Line> seg = hangArgs.m_line.lock();
     if (!fn_8040FB88(seg.get(), &m_player->m_position)) {
         return false;
     }
@@ -78,7 +80,7 @@ void LineHang::fn_802EB4B8(int previousId, const InitializeArgs &args) {
     m_flags.Clear();
     m_charInfo = hangArgs.m_charInfo;
     m_line = hangArgs.m_line;
-    boost::shared_ptr<UnkSegment_80020A20> seg = m_line.lock();
+    boost::shared_ptr<Line> seg = m_line.lock();
     m_player->field_0xA8.Set(0x34);
     m_player->field_0xA8.Set(0xB);
     m_player->field_0xA8.Set(0xC);
@@ -274,8 +276,8 @@ void LineHang::fn_8008AC84() {
     m_player->field_0xA8.Reset(0xF);
 }
 
-int LineHang::fn_8008ABC8(const boost::weak_ptr<UnkSegment_80020A20> &line) {
-    boost::shared_ptr<UnkSegment_80020A20> seg = line.lock();
+int LineHang::fn_8008ABC8(const boost::weak_ptr<Line> &line) {
+    boost::shared_ptr<Line> seg = line.lock();
     if (seg.get() != 0) {
         Fn8040Vector3 dir(fn_8040CEE8(seg->start - seg->end));
         if (fn_8000A980(fn_8040CF90(dir, m_player->field_0xE8)) > 0.5f) {
@@ -286,7 +288,7 @@ int LineHang::fn_8008ABC8(const boost::weak_ptr<UnkSegment_80020A20> &line) {
 }
 
 void LineHang::fn_8008A838() {
-    boost::shared_ptr<UnkSegment_80020A20> seg = m_line.lock();
+    boost::shared_ptr<Line> seg = m_line.lock();
     if (seg.get() != 0) {
         Fn8040Vector3 targetPos(m_player->m_position + fn_8008A75C());
         m_anchorPos = fn_8040FC3C(seg.get(), &targetPos);

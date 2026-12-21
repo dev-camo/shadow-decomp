@@ -19,6 +19,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *GravityChangeZone::s_name = "GravityChangeZone";
@@ -126,7 +127,7 @@ void GravityChangeZone::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * from the owner is used without a bounds check. */
     Fn8040Vector3 direction = *fn_80293B60(m_params.gravity);
     fn_8040CE38(&direction, -50.0f);
-    UnkSegment_80020A20 segment(m_charInfo->m_position, m_charInfo->m_position + direction);
+    Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }

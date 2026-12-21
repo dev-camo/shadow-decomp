@@ -35,6 +35,7 @@
 #include "boost/function.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -126,7 +127,7 @@ void Body::Update(float dt) {
     HandleMotionEvents();
 
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
-    UnkSegment_80020A20 segment;
+    Line segment;
     segment.start = Fn8040Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
     segment.end = Fn8040Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
     CollisionResult *hit = fn_80021E24(probeWorld, &segment, 1, 0xC, 0, 0);

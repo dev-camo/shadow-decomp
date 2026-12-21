@@ -50,6 +50,7 @@
 #include "layout_check.h"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 using SonicteamUSA::System::Camera::CameraMode;
@@ -455,7 +456,7 @@ void Coaster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     direction = fn_8040D118(direction, angles.x);
     direction = fn_8040D0AC(direction, angles.y);
     fn_8040CE38(&direction, 50.0f);
-    UnkSegment_80020A20 segment(m_position, m_position + direction);
+    Line segment(m_position, m_position + direction);
 
     fn_802E0B58(segment, lbl_805F1370);
 }

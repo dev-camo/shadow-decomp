@@ -404,14 +404,14 @@ extern "C" {
 /* Collects the objects along the segment; flags and the three further arguments are passed on to
  * the world's collision tests (behaviour inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
-fn_80021FE4(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment, int flags, int arg3,
-            UnkProbePredicate predicate, void *context);
+fn_80021FE4(UnkWorld_80020D40 *world, const Sonicteam::System::Geometry::Line *segment, int flags,
+            int arg3, UnkProbePredicate predicate, void *context);
 /* Tests the segment like fn_80021FE4 but keeps only one newly allocated node: each hit replaces
  * the previous one and shortens the segment to its point, so the result is the hit nearest to the
  * segment's start, or null (behaviour inferred from its body). */
 SonicteamUSA::System::Collision::CollisionResult *
-fn_80021E24(UnkWorld_80020D40 *world, const UnkSegment_80020A20 *segment, int flags, int arg3,
-            UnkProbePredicate predicate, void *context);
+fn_80021E24(UnkWorld_80020D40 *world, const Sonicteam::System::Geometry::Line *segment, int flags,
+            int arg3, UnkProbePredicate predicate, void *context);
 
 /* Collects sphere hits; negativeHits optionally receives negative-distance hits (inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *

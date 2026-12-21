@@ -31,6 +31,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 /* What the hit callback needs to know about the spring (placeholder name): the handle that
  * remembers the characters already dealt with, the spring's character info, its parameters and
  * its position, and, as output, whether anybody was hit. */
@@ -188,7 +190,7 @@ void Spring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+        fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
 }
 

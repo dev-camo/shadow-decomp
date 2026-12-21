@@ -56,8 +56,10 @@ class RangeCylinder : public RangeBase {
     /* Sets the radius to x and the half length to z (y is not used), then calls UnkSlot20. */
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeCylinder();
-    virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
@@ -99,10 +101,12 @@ class RangeCylinder : public RangeBase {
     void fn_8003286C();
     /* Tests segment against the cylinder, for UnkSlot10 and UnkSlot11 after their bounding tests
      * (0x800342C4; placeholder name). info may be null. */
-    bool fn_800342C4(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    bool fn_800342C4(const Sonicteam::System::Geometry::Line *segment,
+                     UnkProbeHitPart_8001E9E8 *info);
     /* Tests segment against the cylinder's side (0x80033960; placeholder name). info may be
      * null. */
-    bool fn_80033960(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    bool fn_80033960(const Sonicteam::System::Geometry::Line *segment,
+                     UnkProbeHitPart_8001E9E8 *info);
     /* The parts of UnkSlot13, the test of a sphere at sphere moving by motion. start, end and delta
      * are the sphere's centre before and after the move and the move itself, in the cylinder's
      * space. Each returns whether the sphere hits; on a hit it scales motion to the move up to the
@@ -128,7 +132,7 @@ class RangeCylinder : public RangeBase {
     /* 0x2C */ UnkCylinder_80034854 m_cylinder;
     /* 0x50 */ Fn8040Matrix34 m_world;
     /* 0x80 */ Fn8040Matrix34 m_inverseWorld;
-    /* 0xB0 */ UnkSegment_80020A20 m_axis;
+    /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
     /* 0xC8 */ Fn8040Vector3 m_direction;
 };
 CHECK_OFFSETOF(RangeCylinder, m_cylinder, 0x2C);

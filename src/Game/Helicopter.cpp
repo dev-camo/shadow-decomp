@@ -33,6 +33,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -51,10 +52,10 @@ static const float s_barHalfLength = 13.5f;
  * 0xC and 0x18 and the segments at 0x24 and 0x3C. */
 static Fn8040Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
 static Fn8040Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
-static UnkSegment_80020A20 s_barA(s_barCenterA + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),
-                                  s_barCenterA + Fn8040Vector3(0.0f, 0.0f, -s_barHalfLength));
-static UnkSegment_80020A20 s_barB(s_barCenterB + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),
-                                  s_barCenterB + Fn8040Vector3(0.0f, 0.0f, -s_barHalfLength));
+static Line s_barA(s_barCenterA + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),
+                   s_barCenterA + Fn8040Vector3(0.0f, 0.0f, -s_barHalfLength));
+static Line s_barB(s_barCenterB + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),
+                   s_barCenterB + Fn8040Vector3(0.0f, 0.0f, -s_barHalfLength));
 
 const char *Helicopter::s_name = "Helicopter";
 
@@ -208,10 +209,9 @@ void Helicopter::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     switch (m_params.moveType) {
     case MOVE_STRAIGHT: {
-        UnkSegment_80020A20 line(m_charInfo->m_position,
-                                 m_charInfo->m_position + Fn8040Vector3(m_params.moveParam0,
-                                                                        m_params.moveParam1,
-                                                                        m_params.moveParam2));
+        Line line(m_charInfo->m_position,
+                  m_charInfo->m_position +
+                      Fn8040Vector3(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2));
 
         fn_802E0AA0(line, lbl_805F06D8, 5.0f);
         break;
@@ -429,10 +429,10 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
             fn_8040B884(&matrix, m_charInfo->m_rotation.x);
 
             /* The bar in the gadget's current placement. */
-            const UnkSegment_80020A20 &bar = barA ? s_barA : s_barB;
+            const Line &bar = barA ? s_barA : s_barB;
             /* Copy-initialised: the original copies the constructed segment with the segment's
              * out-of-line copy constructor. */
-            UnkSegment_80020A20 line = UnkSegment_80020A20(matrix * bar.start, matrix * bar.end);
+            Line line = Line(matrix * bar.start, matrix * bar.end);
 
             m_hangPosition = fn_8040FC3C(&line, &m_charInfo->m_position);
 

@@ -12,6 +12,8 @@
 #include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace Player {
 namespace Behavior {
 
@@ -85,7 +87,7 @@ bool WallJump::fn_80092694(const Fn8040Vector3 &wallNormal, const Fn8040Vector3 
 }
 
 bool WallJump::fn_800925FC(const Fn8040Vector3 &pos, const Fn8040Vector3 &offset) {
-    UnkSegment_80020A20 seg(pos, pos + offset);
+    Line seg(pos, pos + offset);
 #ifdef SHADOW_MATCHING
     /* Left uninitialized in the matching build as in the original: when fn_800979E8 finds no
      * usable hit, it leaves attr untouched and the bit test below reads an indeterminate value. */

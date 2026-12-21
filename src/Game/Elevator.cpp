@@ -21,6 +21,8 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 /* The model file of the elevator. */
 static const char *s_modelFile = "ELEVATOR.BIN";
 
@@ -189,7 +191,7 @@ void Elevator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     Fn8040Vector3 end(m_charInfo->m_position);
     end.y += m_params.distance;
-    fn_802E0B58(UnkSegment_80020A20(m_charInfo->m_position, end), lbl_805F06D8);
+    fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
 
     Fn8040Vector3 center(m_charInfo->m_position);
     UnkRotation3 rotation = m_charInfo->m_rotation;

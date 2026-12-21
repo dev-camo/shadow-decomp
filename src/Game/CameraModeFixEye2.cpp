@@ -10,6 +10,7 @@
 
 using PJSCamera::CameraModeFixEye2;
 using PJSCamera::UnkFixEye2Segment_801C0F90;
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 
 UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
@@ -44,7 +45,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     PJSCamera::PJSCameraTargetInfo *target =
         fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
-    UnkSegment_80020A20 segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
+    Line segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
     float fraction;
     Fn8040Vector3 start;
 

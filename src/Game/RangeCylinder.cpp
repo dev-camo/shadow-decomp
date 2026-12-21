@@ -20,6 +20,8 @@
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
+
 UnkCylinder_80034854::UnkCylinder_80034854(const Fn8040Vector3 *center,
                                            const UnkRotation3 *rotation, int arg2, float halfLength,
                                            float radius)
@@ -81,7 +83,7 @@ bool RangeCylinder::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeCylinder::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + field_0x10;
     if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
         return false;
@@ -89,7 +91,7 @@ bool RangeCylinder::UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPar
     return fn_800342C4(segment, info);
 }
 
-bool RangeCylinder::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + field_0x10;
     if (fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
         return fn_800342C4(segment, info);
@@ -97,8 +99,7 @@ bool RangeCylinder::UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPar
     return false;
 }
 
-bool RangeCylinder::fn_800342C4(const UnkSegment_80020A20 *segment,
-                                UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     /* The original computes the segment's direction too but does not use it. */
     Fn8040Vector3 motion(segment->end - segment->start);
     Fn8040Vector3 offset(segment->start - m_axis.start);
@@ -269,8 +270,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     return false;
 }
 
-bool RangeCylinder::fn_80033960(const UnkSegment_80020A20 *segment,
-                                UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     Fn8040Vector3 worldDelta(segment->end - segment->start);
     Fn8040Vector3 start(m_inverseWorld * segment->start);
     Fn8040Vector3 delta(fn_8040B618(m_inverseWorld, worldDelta));
@@ -500,7 +500,7 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
 bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                               UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
-    UnkSegment_80020A20 sweep(sphere->m_center, sphere->m_center + *motion);
+    Line sweep(sphere->m_center, sphere->m_center + *motion);
     if (fn_8003C660(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }

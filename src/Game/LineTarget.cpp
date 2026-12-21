@@ -1,13 +1,15 @@
 #include "Game/LineTarget.h"
 #include "Game/TargetManageTask.h"
 
+using Sonicteam::System::Geometry::Line;
+
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
 LineTarget::LineTarget(const boost::weak_ptr<CharInfo> &info, int flags) : Target(info, flags) {}
 
 LineTarget::~LineTarget() {}
 
-extern "C" void fn_801E2C9C(LineTarget *object, const UnkSegment_80020A20 &segment) {
+extern "C" void fn_801E2C9C(LineTarget *object, const Line &segment) {
     object->m_segment = segment;
 }
 

@@ -31,6 +31,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -279,7 +281,7 @@ static Fn8040Vector3 ResolveOverlap(const Fn8040Vector3 *position, const Fn8040V
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
              fn_80027374(&it, 0)) {
             UnkProbeHit_8001E9BC *hit = it.node->hit;
-            UnkSegment_80020A20 seg;
+            Line seg;
             seg.start = pos;
             seg.end = *fn_8001E9BC(hit);
             CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, &filter);
@@ -336,7 +338,7 @@ bool UnkObject_8033377C::fn_80333590(Fn8040Vector3 *position, Fn8040Vector3 *mov
             m_vehicle->fn_801B6184();
         }
         m_flags.Reset(1);
-        if (fn_801BFB70(UnkSegment_80020A20(start, *position))) {
+        if (fn_801BFB70(Line(start, *position))) {
             m_flags.Set(1);
         }
     }

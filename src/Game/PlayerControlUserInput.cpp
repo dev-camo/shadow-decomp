@@ -30,6 +30,8 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace {
 
 inline Fn8040Vector3 ScaleVec(const Fn8040Vector3 &v, float s) {
@@ -252,7 +254,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     boost::shared_ptr<Target> target = weakTarget.lock();
     Fn8040Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
     float distSq = fn_8040D180(targetPos, m_player->m_position);
-    UnkSegment_80020A20 seg(m_player->m_position, targetPos);
+    Line seg(m_player->m_position, targetPos);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
     float hitDist = fn_800979E8(m_player, 0, 0, &hitColli, 0, 0, &seg, 0, 0x1A93, 0x40000, 2);
     /* Original bytes compare the hit value from fn_800979E8 directly against the squared distance
@@ -280,7 +282,7 @@ bool UserInput::fn_800A14E4(const Fn8040Vector3 &moveDir) {
         Fn8040Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
         float distSq = fn_8040D180(targetPos, m_player->m_position);
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
-            UnkSegment_80020A20 seg(m_player->m_position, targetPos);
+            Line seg(m_player->m_position, targetPos);
             float hitDist = fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2);
             /* Original bytes compare the hit value from fn_800979A0 directly against the squared
              * distance from fn_8040D180. */

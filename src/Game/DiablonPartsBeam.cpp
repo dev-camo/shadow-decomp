@@ -9,6 +9,7 @@
 #include "boost/function.hpp"
 #include <cmath>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -183,7 +184,7 @@ void Beam::Aim() {
 
 bool Beam::Probe(Fn8040Vector3 &position, Fn8040Vector3 &hitVector) {
     UnkProbeHit_8001E9BC *hit;
-    UnkSegment_80020A20 segment(m_position, m_position + m_direction * m_length);
+    Line segment(m_position, m_position + m_direction * m_length);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;
@@ -211,7 +212,7 @@ void Beam::CreateAttack() {
 
 void Beam::ApplyAttack() {
     if (m_attack.get() != 0) {
-        UnkSegment_80020A20 segment(m_position, m_position + m_direction * m_length);
+        Line segment(m_position, m_position + m_direction * m_length);
         UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         CollisionResultList *hits = fn_80021FE4(probeWorld, &segment, 3, 6, 0, 0);

@@ -62,9 +62,8 @@ class ElecBarSub {
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x0C */ GadgetModelInfo *m_model;
     /* 0x10 */ boost::shared_ptr<GadgetCharCollision> m_handle;
-    /* The line between the bar's ends. The shared pointer's RTTI names its object
-     * Sonicteam::System::Geometry::Line; this code uses the segment type it constructs. */
-    /* 0x18 */ boost::shared_ptr<UnkSegment_80020A20> m_line;
+    /* The line between the bar's ends. */
+    /* 0x18 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* 0x20 */ boost::weak_ptr<CharInfo> m_rider; /* from the last RideCommand */
     /* 0 fading in, 1 lit, 2 hidden, 3 after construction (inferred). */
     /* 0x28 */ s32 m_state;

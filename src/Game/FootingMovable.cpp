@@ -32,6 +32,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -376,7 +377,7 @@ void FootingMovable::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Fn8040Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     fn_8040CFF8(&end, &start);
-    fn_802E0B58(UnkSegment_80020A20(start, end), lbl_805F06D8);
+    fn_802E0B58(Line(start, end), lbl_805F06D8);
     m_model->fn_8016108C();
 }
 

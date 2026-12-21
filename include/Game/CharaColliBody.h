@@ -48,10 +48,10 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
     virtual void UnkSlot20(int arg0, int arg1);
     virtual void UnkSlot21(int arg0, u32 selector);
-    virtual Range::RangeBase *UnkSlot22(const UnkSegment_80020A20 *segment,
+    virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
-    virtual Range::RangeBase *UnkSlot23(const UnkSegment_80020A20 *segment,
+    virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,

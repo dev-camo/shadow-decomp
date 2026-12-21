@@ -13,7 +13,7 @@
  * the source blend to SRCALPHA, the destination blend to ONE, vertex alpha on and the texture
  * raster to null (USA (GUPE8P) 0x800399C8 to 0x80039A24) and does not restore them, so those four
  * settings persist for the next draw. */
-extern "C" void fn_80039920(const UnkSegment_80020A20 &segment,
+extern "C" void fn_80039920(const Sonicteam::System::Geometry::Line &segment,
                             const UnkDebugColor_802E0E84 &color);
 
 #endif

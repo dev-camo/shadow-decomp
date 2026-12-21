@@ -17,6 +17,8 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 const char *FootingRoll::s_name = "FootingRoll";
 
 FootingRoll::FootingRoll(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -142,10 +144,9 @@ void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * debug colour and the axis line in a colour chosen by the axis (behaviour inferred). */
     Fn8040Vector3 axis;
 
-    UnkSegment_80020A20 moveLine(m_charInfo->m_position,
-                                 m_charInfo->m_position + Fn8040Vector3(m_params.moveLengthX,
-                                                                        m_params.moveLengthY,
-                                                                        m_params.moveLengthZ));
+    Line moveLine(m_charInfo->m_position,
+                  m_charInfo->m_position + Fn8040Vector3(m_params.moveLengthX, m_params.moveLengthY,
+                                                         m_params.moveLengthZ));
 
     fn_802E0AA0(moveLine, lbl_805F06D8, 5.0f);
 
@@ -174,7 +175,7 @@ void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     axis = fn_8040D118(axis, m_charInfo->m_rotation.x);
     axis = fn_8040D0AC(axis, m_charInfo->m_rotation.y);
     fn_8040CE38(&axis, 1000.0f);
-    UnkSegment_80020A20 axisLine(m_charInfo->m_position, m_charInfo->m_position + axis);
+    Line axisLine(m_charInfo->m_position, m_charInfo->m_position + axis);
 
     fn_802E0AA0(axisLine, color, 2.0f);
 }

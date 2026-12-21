@@ -66,10 +66,12 @@ class RangeCapsule : public RangeBase {
      * below 1e-4, false when the segment passes beyond the bounding sphere, true when it starts
      * inside a cap, else the caps (fn_8003022C) and the cylinder (fn_8002FF34) in the order
      * that the segment's ends lie along the axis. info may be null. */
-    virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
     /* As UnkSlot10, with RangeBase::fn_80028F64 for the bounding test, fn_80035840 for the
      * sphere test and fn_8002F97C for the caps. info may be null. */
-    virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
     /* Tests sphere against the capsule (through fn_8002E4F4). info may be null. */
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     /* Tests the sphere moving by motion against the capsule: false when the swept sphere stays
@@ -115,22 +117,24 @@ class RangeCapsule : public RangeBase {
      * the hit point lies at or beyond the centre along direction counts), for UnkSlot10
      * (0x8003022C; placeholder name). info may be null. */
     bool fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
-                     const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+                     const Sonicteam::System::Geometry::Line *segment,
+                     UnkProbeHitPart_8001E9E8 *info);
     /* Tests segment against the cylinder between the caps, in the capsule's own space; sets
      * *inside when the segment starts within the cylinder's radius but beyond its length
      * (0x8002FF34; placeholder name). info may be null. */
-    bool fn_8002FF34(const UnkSegment_80020A20 *segment, bool *inside,
+    bool fn_8002FF34(const Sonicteam::System::Geometry::Line *segment, bool *inside,
                      UnkProbeHitPart_8001E9E8 *info);
     /* As fn_8003022C for UnkSlot11, but with RangeBase::fn_80028F64's nearest point and squared
      * distance, and backing off from the nearest point along y only (0x8002F97C; placeholder
      * name). info may be null. */
     bool fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
-                     const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+                     const Sonicteam::System::Geometry::Line *segment,
+                     UnkProbeHitPart_8001E9E8 *info);
 
     /* 0x2C */ UnkCapsule_80030A5C m_capsule;
     /* 0x50 */ Fn8040Matrix34 m_world;
     /* 0x80 */ Fn8040Matrix34 m_inverseWorld;
-    /* 0xB0 */ UnkSegment_80020A20 m_axis;
+    /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
     /* 0xC8 */ Fn8040Vector3 m_direction;
 };
 CHECK_OFFSETOF(RangeCapsule, m_capsule, 0x2C);
@@ -148,7 +152,8 @@ CHECK_SIZEOF(RangeCapsule, 0xD4);
  * the segment's midpoint when the half length is below 1e-4, else against the point of the
  * segment nearest the sphere's centre (0x8002E4F4; placeholder name and C linkage). info may be
  * null. */
-extern "C" bool fn_8002E4F4(const UnkSegment_80020A20 *segment, const UnkSphere_80021C04 *sphere,
-                            UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength);
+extern "C" bool fn_8002E4F4(const Sonicteam::System::Geometry::Line *segment,
+                            const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info,
+                            float radius, float halfLength);
 
 #endif

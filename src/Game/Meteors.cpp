@@ -36,6 +36,7 @@
 #include "boost/weak_ptr.hpp"
 #include <cstring>
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -284,7 +285,7 @@ void Meteors::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 
     Fn8040Vector3 path = m_params.m_direction * length;
-    UnkSegment_80020A20 segment(m_charInfo->m_position, m_charInfo->m_position + path);
+    Line segment(m_charInfo->m_position, m_charInfo->m_position + path);
 
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFF, 0), 10.0f);
 }

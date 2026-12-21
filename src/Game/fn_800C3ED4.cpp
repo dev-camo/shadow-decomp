@@ -21,6 +21,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkWorldEntry_800C7768.h"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -594,7 +595,7 @@ void fn_800C6220(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> att
     }
 }
 
-bool fn_800C6174(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
+bool fn_800C6174(UnkWorld_80021B08 *world, const Line *segment,
                  const boost::weak_ptr<CharaColliBase> &probe, UnkProbeHitPart_8001E9E8 *info) {
     CharaColliBase *object;
     if (probe.expired() || (object = probe.lock().get()) == 0) {
@@ -604,8 +605,8 @@ bool fn_800C6174(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
     return object->UnkSlot22(segment, info, 0, 0) != 0;
 }
 
-CollisionResultList *fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
-                                 u32 group, bool withHit, CollisionResultList *hits,
+CollisionResultList *fn_800C5D74(UnkWorld_80021B08 *world, const Line *segment, u32 group,
+                                 bool withHit, CollisionResultList *hits,
                                  UnkProbePredicate predicate, void *context,
                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < world->field_0x4; i++) {
@@ -666,8 +667,8 @@ CollisionResultList *fn_800C5D74(UnkWorld_80021B08 *world, const UnkSegment_8002
     return hits;
 }
 
-CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20 *segment,
-                             u32 group, bool withHit, UnkProbePredicate predicate, void *context,
+CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const Line *segment, u32 group, bool withHit,
+                             UnkProbePredicate predicate, void *context,
                              boost::weak_ptr<CharaColliAttack> attack) {
     CollisionResult *result = 0;
     boost::shared_ptr<CharaColliBase> nearest;
@@ -675,7 +676,7 @@ CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const UnkSegment_80020A20
     Range::RangeBase *nearestRange = 0;
     UnkProbeHitPart_8001E9E8 nearestInfo;
     /* Each hit shortens the segment to its point, so that later tests find only nearer hits. */
-    UnkSegment_80020A20 ray(*segment);
+    Line ray(*segment);
 
     for (i = 0; i < world->field_0x4; i++) {
         if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {

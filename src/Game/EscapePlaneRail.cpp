@@ -15,6 +15,8 @@
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Line;
+
 static const char *s_modelFile = "ESCAPEPLANERAIL.BIN";
 
 /* The gadget parameters in the order of the descriptor's table below. */
@@ -105,7 +107,7 @@ void EscapePlaneRail::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Fn8040Vector3 end = start;
     end.y -= m_params.dist;
 
-    UnkSegment_80020A20 path(start, end);
+    Line path(start, end);
 
     fn_802E0B58(path, lbl_805F06D8);
 }

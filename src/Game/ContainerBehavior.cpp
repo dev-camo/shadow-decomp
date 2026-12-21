@@ -14,6 +14,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -118,7 +119,7 @@ int ContainerBehavior::ProbeGround(const Fn8040Vector3 &start, const Fn8040Vecto
     boost::shared_ptr<GadgetModelInfo> model = m_model.lock();
 
     if (model.get() != 0) {
-        UnkSegment_80020A20 segment(start, end);
+        Line segment(start, end);
         CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8,
                                             IsNotModelColli, model->fn_80161614(0).lock().get());
 

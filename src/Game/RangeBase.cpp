@@ -11,6 +11,8 @@
 #include "Game/CharaColliBase.h"
 #include "boost/shared_ptr.hpp"
 
+using Sonicteam::System::Geometry::Line;
+
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
@@ -51,8 +53,8 @@ bool RangeBase::fn_80029118(const RangeBase *other) const {
     return fn_8040D180(field_0x4, other->field_0x4) <= radius * radius;
 }
 
-bool RangeBase::fn_80028F64(const Fn8040Vector3 *point, const UnkSegment_80020A20 *segment,
-                            float radius, Fn8040Vector3 *closest, float *distanceSq) {
+bool RangeBase::fn_80028F64(const Fn8040Vector3 *point, const Line *segment, float radius,
+                            Fn8040Vector3 *closest, float *distanceSq) {
     float radiusSq = radius * radius;
     float dx = point->x - segment->start.x;
     float dz = point->z - segment->start.z;

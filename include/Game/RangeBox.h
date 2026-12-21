@@ -51,8 +51,10 @@ class RangeBox : public RangeBase {
     /* Sets the half sizes, then calls UnkSlot20. */
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeBox();
-    virtual bool UnkSlot10(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot11(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
+                           UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
@@ -77,7 +79,7 @@ class RangeBox : public RangeBase {
      * along the second and 8 to 11 along the first; the low two bits of the index within its group
      * of four pick the signs of the other two half sizes (index outside 0 to 7 counts as the third
      * group). */
-    virtual UnkSegment_80020A20 UnkSlot22(int index);
+    virtual Sonicteam::System::Geometry::Line UnkSlot22(int index);
     /* Corner of the box in world space: bits 0, 1 and 2 of corner pick the positive half size
      * along the first, second and third axis (else the negative one). */
     virtual Fn8040Vector3 UnkSlot23(int corner);
@@ -128,7 +130,8 @@ class RangeBox : public RangeBase {
     Fn8040Vector3 fn_8002CD30(const Fn8040Vector3 *point, const Fn8040Vector3 *halfSize);
     /* Tests segment (in the box's own space) against the box (0x8002CFAC; placeholder name). info
      * may be null. */
-    bool fn_8002CFAC(const UnkSegment_80020A20 *segment, UnkProbeHitPart_8001E9E8 *info);
+    bool fn_8002CFAC(const Sonicteam::System::Geometry::Line *segment,
+                     UnkProbeHitPart_8001E9E8 *info);
 
     /* 0x2C */ UnkBox_8002DBC8 m_box;
     /* 0x54 */ Fn8040Matrix34 m_world;
