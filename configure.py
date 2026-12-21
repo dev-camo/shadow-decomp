@@ -3652,10 +3652,8 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # Not matching: the poll reuses the status in the default arm instead of
-            # reloading it. 380 vs 384 bytes, with different register allocation.
             Object(
-                NonMatching,
+                Matching,
                 "Game/fn_8040D9EC.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
