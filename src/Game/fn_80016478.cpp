@@ -827,8 +827,8 @@ bool PathCtrl::fn_800174C4() {
         return true;
     }
     field_0xC = field_0x54 ? 1.0f : 0.0f;
-    int nextIndex = data->fn_800176B4(field_0x8, field_0x54) + 1;
-    field_0x8 = data->fn_800176D8(nextIndex, field_0x54);
+    int curIndex = data->fn_800176B4(field_0x8, field_0x54);
+    field_0x8 = data->fn_800176D8(curIndex + 1, field_0x54);
     return false;
 }
 
