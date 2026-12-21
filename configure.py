@@ -3009,27 +3009,7 @@ config.libs = [
             Object(Matching, "Game/ItemBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Ring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Rocket.cpp", cflags=cflags_game_cpp),
-            # 101 of the 104 functions agree in instructions and relocation targets (local names
-            # paired by location). Three still differ in USA (GUPE8P).
-            # - OnCancel (0x80117614) is 23 words against 21: the build saves and restores r31 and
-            #   loads the 1 it stores at 0x30 of fn_800BADE8's object into r31 before that call,
-            #   where the original loads it into r0 after the call. Position by position 17 of the
-            #   21 words differ and 2 build words are unpaired; aligned, 2 words differ (li, stw)
-            #   and 2 are build-only (stw/lwz r31).
-            # - The function1<void, SavePointSelect::Args &> copy assignment is a 12-word function
-            #   in the original (fn_8011806C, 0x8011806C) that calls the 22-word body
-            #   (0x8011809C); boost/function.hpp has the body only, so UpdateBody's two
-            #   assignments (UpdateBody+0x1CC, +0x258) call the body directly (2 relocation
-            #   targets differ) and the 12-word function has no counterpart.
-            # Both map destruction groups follow the other common functions just before the
-            # static initializer. All 103 functions common to the two objects keep their relative
-            # order. A diagnostic link drops 97 definitions (69 weak and 28 local), including
-            # three weak vtables that leave zero-filled gaps in .data. The swap at USA 0x801180F4
-            # calls the same std::swap<any_pointer> as the original. Dropping the attack list
-            # pool's copies reduces .bss from 0x98 to 0x7C bytes. The original .bss and .sdata2
-            # have four more bytes of end padding each (0x80 and 0x20). The compiler marks
-            # .sdata2 writable. The split marks it read-only. Normal links use the original.
-            Object(NonMatching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetCharacter.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 47
             # of the 49 functions of the original split have the original's words and relocation

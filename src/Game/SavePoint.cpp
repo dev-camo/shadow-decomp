@@ -208,9 +208,9 @@ void SavePoint::UpdateBody(float dt) {
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
 
-                    task->m_onSelect.m_callback = SavePointSelect::SelectCallback(
+                    task->m_onSelect = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnSelect, this, _1));
-                    task->m_onCancel.m_callback = SavePointSelect::SelectCallback(
+                    task->m_onCancel = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnCancel, this, _1));
                     m_state = 3;
                     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
@@ -322,7 +322,8 @@ void SavePoint::OnCancel(SavePointSelect::Args &args) {
         fn_80203970(&lbl_8057D6A0.field_0xA8, false);
     }
 
-    fn_800BADE8()->field_0x30 = 1;
+    TPauseManager *pause = fn_800BADE8();
+    pause->field_0x30 = 1;
 }
 
 void SavePoint::OnCommand(CharCommand &command) {

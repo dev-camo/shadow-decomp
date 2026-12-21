@@ -10130,7 +10130,7 @@ unwrap<Q35boost4_mfi55mf1<v,Q29SavePoint9SavePoint,RQ215SavePointSelect4Args>>__
 __vc<PQ29SavePoint9SavePoint>__Q35boost3_bi32list1<RQ215SavePointSelect4Args>CFRQ35boost3_bi30value<PQ29SavePoint9SavePoint> = .text:0x80118108; // type:function size:0x8 scope:local
 __vc__Q35boost3_bi32list1<RQ215SavePointSelect4Args>CFQ25boost6arg<1> = .text:0x80118110; // type:function size:0x8 scope:weak
 UpdateBody__Q29SavePoint9SavePointFf = .text:0x80118118; // type:function size:0x300
-fn_8011806C = .text:0x80118418; // type:function size:0x30
+__as__Q215SavePointSelect26UnkSelectCallback_80331190FRCQ25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>> = .text:0x80118418; // type:function size:0x30 scope:weak
 __as__Q25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>>FRCQ25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>> = .text:0x80118448; // type:function size:0x58 scope:weak
 swap__Q25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>>FRQ25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>> = .text:0x801184A0; // type:function size:0x60 scope:weak
 __ct__Q25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>>FRCQ25boost81function1<v,RQ215SavePointSelect4Args,Q23std34allocator<Q25boost13function_base>> = .text:0x80118500; // type:function size:0x40 scope:weak

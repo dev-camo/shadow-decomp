@@ -38,6 +38,14 @@ class UnkSelectCallback_80331190 {
     UnkSelectCallback_80331190() {}
     ~UnkSelectCallback_80331190() {}
 
+    /* Assigns callback to the member and returns the slot (out-of-line copy in Game/SavePoint.cpp:
+     * USA (GUPE8P) 0x8011806C, Japan (GUPJ8P) 0x80118418, PAL (GUPP8P) 0x80118454, 0x30 bytes;
+     * same pattern as UnkCallbackSlot_800D0B64::operator= in GadgetCharCollision.h). */
+    UnkSelectCallback_80331190 &operator=(const SelectCallback &callback) {
+        m_callback = callback;
+        return *this;
+    }
+
     /* Check and dispatch helpers (names inferred). */
     bool IsEmpty() const {
         return m_callback.empty();
