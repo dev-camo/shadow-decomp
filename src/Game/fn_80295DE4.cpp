@@ -83,15 +83,18 @@ SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
     }
 }
 
-boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(int id) {
-    const UnkBehaviorRecord_80521CC8 *record = 0;
+static inline const UnkBehaviorRecord_80521CC8 *FindBehaviorRecord(int id) {
     for (const UnkBehaviorEntry_804FA558 *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd;
          entry++) {
         if (entry->id == id) {
-            record = entry->record;
-            break;
+            return entry->record;
         }
     }
+    return 0;
+}
+
+boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(int id) {
+    const UnkBehaviorRecord_80521CC8 *record = FindBehaviorRecord(id);
     if (record != 0 && record->create != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior(record->create(m_player));
         behavior->SetField0x14(behavior);

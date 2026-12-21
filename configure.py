@@ -1213,17 +1213,9 @@ config.libs = [
             Object(Matching, "Game/BossSonicControlAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_802951EC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80295834.cpp", cflags=cflags_game_cpp),
-            # NonMatching: every function but Create (0x8029600C in USA (GUPE8P)) matches in all
-            # three regions. The original walks the table in the result register and stores the
-            # null record only after the loop (0xCC bytes); the search written in Create clears
-            # the record first and walks a copy of the table pointer (0xD0 bytes).
-            Object(NonMatching, "Game/fn_80295DE4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80295DE4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8029642C.cpp", cflags=cflags_game_cpp),
-            # NonMatching: every function but Create (0x80296CB8 in USA (GUPE8P)) matches in all
-            # three regions. The original walks the table in the result register and stores the
-            # null record only after the loop (0xCC bytes); the search written in Create clears
-            # the record first and walks a copy of the table pointer (0xD0 bytes).
-            Object(NonMatching, "Game/fn_80296A90.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80296A90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802970D8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerPostManager.cpp", cflags=cflags_game_cpp),
             # NonMatching: every function but fn_80297AB0 matches in all three regions, and its
