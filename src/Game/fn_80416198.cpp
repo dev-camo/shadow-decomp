@@ -1646,19 +1646,23 @@ void fn_8041966C(MotionNode *node) {
 void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
-    if (player->blend->kindSecond == 1) {
+    switch (player->blend->kindSecond) {
+    case 0:
+        break;
+    case 1: {
         int otherIndex = control->playerList.unknown0C[playerIndex];
         if (otherIndex != -1) {
             MotionPlayer *other = &control->players[otherIndex];
             if (other->flags & MOTION_PLAYER_ACTIVE) {
                 MotionRange range = player->range;
+                MotionRange *otherRange = &other->range;
                 Fn8040Vector3 offset;
-                range.currentFrame = (player->range.endFrame - player->range.startFrame) *
-                                         ((other->range.currentFrame - other->range.startFrame) /
-                                          (other->range.endFrame - other->range.startFrame)) +
-                                     player->range.startFrame;
+                range.currentFrame = player->range.startFrame;
+                range.currentFrame += (player->range.endFrame - player->range.startFrame) *
+                                      ((otherRange->currentFrame - otherRange->startFrame) /
+                                       (otherRange->endFrame - otherRange->startFrame));
                 if (other->flags & MOTION_PLAYER_FLAG_80000) {
-                    fn_80419BA8(&other->unknownD0.value, other, &other->range, 0);
+                    fn_80419BA8(&other->unknownD0.value, other, otherRange, 0);
                     fn_80419BA8(&player->unknownD0.value, player, &range, 0);
                     if ((other->flags & 0x1) || (other->stateFlags & MOTION_PLAYER_STATE_400)) {
                         player->unknownB0.value = other->unknownB0.value;
@@ -1668,8 +1672,9 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                         fn_8040B59C(TopMatrix(), other->unknownB0.value);
                         fn_8040BAC4(TopMatrix(), other->unknown60);
                         fn_8040B59C(TopMatrix(), other->unknownD0.value);
-                        offset.Set(-player->unknownD0.value.x, -player->unknownD0.value.y,
-                                   -player->unknownD0.value.z);
+                        offset.x = -player->unknownD0.value.x;
+                        offset.y = -player->unknownD0.value.y;
+                        offset.z = -player->unknownD0.value.z;
                         fn_8040B59C(TopMatrix(), offset);
                         fn_804114D0(&player->unknownB0.value, 0);
                         fn_8040C244(lbl_805F13A8);
@@ -1682,8 +1687,9 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                     fn_80419BA8(&offset, other, &other->range, 0);
                     fn_8040B59C(TopMatrix(), offset);
                     fn_80419BA8(&player->unknownD0.value, player, &range, 0);
-                    offset.Set(-player->unknownD0.value.x, -player->unknownD0.value.y,
-                               -player->unknownD0.value.z);
+                    offset.x = -player->unknownD0.value.x;
+                    offset.y = -player->unknownD0.value.y;
+                    offset.z = -player->unknownD0.value.z;
                     fn_8040B59C(TopMatrix(), offset);
                     fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
                     fn_8040C244(lbl_805F13A8);
@@ -1691,6 +1697,10 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                 }
             }
         }
+        break;
+    }
+    case 2:
+        break;
     }
 }
 
@@ -3009,53 +3019,58 @@ PackNode *fn_8041C5A8(PackNode *node, MotionTrackNode **track, unsigned int id) 
 void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node) {
     if (node->values[1] & MOTION_NODE_TRACK_400) {
         (*next)->first = fn_80420308;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
         (*next)->next = 0;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
-        *next = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
+        *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_SCALED_TRACK) {
         (*next)->first = fn_804204C8;
         (*next)->second = fn_804202B8;
         (*next)->next = 0;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaledTrackStorage *)*next + 1);
         ((MotionScaledTrackStorage *)*next)->data.options = node;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
-        *next = (MotionTrackNode *)((MotionScaledTrackStorage *)*next + 1);
+        *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_TRACK_40) {
         (*next)->first = fn_80420438;
         (*next)->second = fn_8041FF08;
         (*next)->next = 0;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
         ((MotionReflectedTrackStorage *)*next)->data.options = node;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
-        *next = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
+        *next = nextTrack;
     } else if (node->values[1] & MOTION_NODE_REFLECTED_TRACK) {
         (*next)->first = fn_8042043C;
         (*next)->second = fn_80420158;
         (*next)->next = 0;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
         ((MotionReflectedTrackStorage *)*next)->data.options = node;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
-        *next = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
+        *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_TRACK_380) {
         (*next)->first = fn_804203AC;
         (*next)->next = 0;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
-        *next = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
+        *next = nextTrack;
     }
     if (node->first.node != 0) {
         fn_8041C854(next, last, node->first.node);
