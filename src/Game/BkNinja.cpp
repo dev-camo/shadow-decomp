@@ -93,21 +93,17 @@ const int lbl_804FCF50[4] = {1, 2, 3, 4};
 
 /* Motion node callback for node 21 (the head, name inferred): while fn_802AC26C holds, turns the
  * node towards the position that the AI's fn_80196628(-1.0f) (slot 0x1C) returns, by at most 30
- * degrees about y and 10 degrees about x, easing the stored angles with 0.2 of the frame time.
+ * degrees about x and 10 degrees about y, easing the stored angles with 0.2 of the frame time.
  * That position is the targeted player's, moved 30 or 50 units sideways when the enemy is off
  * screen in the player's view, or the enemy's own position when there is no player or view
  * (a negative radius adds no random offset). */
-/* Not matching (registers): yaw and pitch take f30 and f31 the other way round, and ours loads the
- * two angles from fn_8040F760's result into scratch registers and copies them, where the original
- * loads them straight into f30 and f31. */
 static void fn_802ADAF0(_stMtnCallbackParam *data) {
     /* fn_801919C0 registers this callback with the ninja as its argument. */
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
     Fn8040Matrix34 node;
     fn_80016370(&node, data->matrix);
     Fn8040Vector3 position(fn_8040FB08(&node));
-    float yaw = 0.0f;
-    float pitch = 0.0f;
+    Fn8040Vector2 angles(0.0f, 0.0f);
     Fn8040Matrix34 body;
     body = fn_8018F870(fn_8017C684(ninja), 0);
     if (ninja->fn_802AC26C()) {
@@ -115,24 +111,21 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
         fn_8040FA20(&body, position);
         Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
         Fn8040Vector3 direction(fn_8040CEE8(local));
-        Fn8040Vector2 angles = fn_8040F760(direction);
-        yaw = angles.x;
-        pitch = angles.y;
-        float limit = 30.0f * (lbl_805FAD38 / 180.0f);
-        if (yaw > limit) {
-            yaw = limit;
-        } else if (yaw < -limit) {
-            yaw = -limit;
+        angles = fn_8040F760(direction);
+        float toRadians = lbl_805FAD38 / 180.0f;
+        if (angles.x > 30.0f * toRadians) {
+            angles.x = 30.0f * toRadians;
+        } else if (angles.x < -(30.0f * toRadians)) {
+            angles.x = -(30.0f * toRadians);
         }
-        limit = 10.0f * (lbl_805FAD38 / 180.0f);
-        if (pitch > limit) {
-            pitch = limit;
-        } else if (pitch < -limit) {
-            pitch = -limit;
+        if (angles.y > 10.0f * toRadians) {
+            angles.y = 10.0f * toRadians;
+        } else if (angles.y < -(10.0f * toRadians)) {
+            angles.y = -(10.0f * toRadians);
         }
     }
-    ninja->field_0x31C.x = fn_8040F314(ninja->field_0x31C.x, yaw, 0.2f * fn_8018F860(ninja));
-    ninja->field_0x31C.y = fn_8040F314(ninja->field_0x31C.y, pitch, 0.2f * fn_8018F860(ninja));
+    ninja->field_0x31C.x = fn_8040F314(ninja->field_0x31C.x, angles.x, 0.2f * fn_8018F860(ninja));
+    ninja->field_0x31C.y = fn_8040F314(ninja->field_0x31C.y, angles.y, 0.2f * fn_8018F860(ninja));
     Fn8040Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8040B848(&turn, ninja->field_0x31C.y + fn_8017C684(ninja)->y);

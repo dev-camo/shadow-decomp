@@ -2513,11 +2513,10 @@ config.libs = [
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
-            # GunRobot: 81 of 84 functions match in USA (GUPE8P). The weapon setup differs in
-            # registers, and the aiming callback in registers and size (149 words against the
-            # original's 150); the shared label helper pairs by name and differs in five of
-            # its 171 words, all pooled data offsets. Data order follows the compiler-generated
-            # type records, as in GunBeetle.
+            # GunRobot: 82 of 84 functions match in USA (GUPE8P). The weapon setup differs in
+            # registers; the shared label helper pairs by name and differs in five of its 171 words,
+            # all pooled data offsets. Data order follows the compiler-generated type records, as in
+            # GunBeetle.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
