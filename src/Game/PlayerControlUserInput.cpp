@@ -228,7 +228,7 @@ void UserInput::Update(float dt) {
 }
 
 bool UserInput::fn_800A191C() {
-    if (fn_8006F8D0(m_player.get())->field_0x84 >= 10.0f) {
+    if (fn_8006F8D0(m_player.get())->GetIdleTime() >= 10.0f) {
         m_player->field_0x224->fn_8009EBA4(InitializeArgs(2));
         return false;
     }
