@@ -270,7 +270,7 @@ void ContainerHard::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args)
 }
 
 void ContainerHard::UpdateHeldPosition() {
-    m_charInfo->m_position = fn_800496F8(&m_grabMatrix);
+    m_charInfo->m_position = fn_800496F8(m_grabMatrix);
     PickupBase::SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
     Fn8040Matrix34 matrix;

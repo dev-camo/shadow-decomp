@@ -140,8 +140,8 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                 weapon->field_0x0 = 0;
                 weapon->fn_801AB3F0();
             } else {
-                UnkParams_80145B58 params(fn_800496F8(&s_matrix), lbl_805E07A0, m_sparkTime, false);
-                params.field_0x0 = fn_800496F8(&s_matrix);
+                UnkParams_80145B58 params(fn_800496F8(s_matrix), lbl_805E07A0, m_sparkTime, false);
+                params.field_0x0 = fn_800496F8(s_matrix);
                 fn_80209B58(fn_801EB304(fn_8001C4F8(), 14), 0, &params);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037,
                             &params.field_0x0, 0, 1);

@@ -359,8 +359,12 @@ void fn_8040B884(Fn8040Matrix34 *matrix, float angle);
 void fn_8040B80C(Fn8040Matrix34 *matrix, float angle);
 /* Multiplies the matrix by the rotation of a quaternion. */
 void fn_8040B8C0(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion);
-/* result = left * right, applying right first. */
-void fn_8040B8FC(Fn8040Matrix34 *result, const Fn8040Matrix34 *left, const Fn8040Matrix34 *right);
+/* Returns left * right, applying right first. The by-value result is inferred; the code is that
+ * of a result pointer. In each region the original has only two call sites: fn_8001E044 forwards
+ * its result pointer straight through, and ThrowBombImpl::fn_8020C194 (USA (GUPE8P) 0x8020C44C)
+ * builds the product in a stack slot at sp+0x30 below fn_800635A4's result temporary at sp+0x60
+ * and passes it straight to fn_800496F8. */
+Fn8040Matrix34 fn_8040B8FC(const Fn8040Matrix34 *left, const Fn8040Matrix34 *right);
 #ifndef __cplusplus
 /* matrix = matrix * other, applying other first; C++ code takes other by const reference (see
  * the C++ declaration below). */
@@ -394,10 +398,6 @@ void fn_800493C4(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
 /* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
  * Requires non-null translation and matrix. */
 void fn_80049690(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix);
-/* Returns the matrix's translation, read element by element with fn_8040C168 (behaviour from its
- * body; the by-value result is inferred: the HEALING_UNIT gadget's unit takes the destination's
- * address before the call and assigns the result to it). Requires non-null matrix. */
-Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 *matrix);
 /* Matrix-to-angle sibling with a different rotation order (description inferred). */
 void fn_80049290(UnkRotation3 *angles, const Fn8040Matrix34 *matrix);
 /* Blends angles using the wrapped difference and relative weights (description inferred). */
@@ -587,6 +587,14 @@ extern "C" Fn8040Vector2 fn_80033908(const Fn8040Vector2 &left, const Fn8040Vect
  * fn_8000A7B8 and fn_8000A770 return by value straight to it, setting the matrix argument before the
  * temporary's address (USA (GUPE8P) 0x801C2414 and 0x801C2488). */
 extern "C" void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 &axis, float angle);
+
+/* Returns the matrix's translation, read element by element with fn_8040C168 (behaviour from its
+ * body; the by-value result is inferred: the HEALING_UNIT gadget's unit takes the destination's
+ * address before the call and assigns the result to it). The const reference is inferred (the code
+ * is that of a pointer parameter): ThrowBombImpl's fn_8020C194 passes fn_8040B8FC's by-value
+ * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
+ * sp+0x60. */
+extern "C" Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 &matrix);
 
 /* Returns left * right, applying right first. The by-value result is inferred; the code is that
  * of a result pointer, which the function passes on to fn_8040B8FC. In USA (GUPE8P) all 55

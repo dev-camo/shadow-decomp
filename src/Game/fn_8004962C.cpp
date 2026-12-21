@@ -47,9 +47,9 @@ Fn8040Matrix34 fn_80049778(const Fn8040Vector3 &axis, float angle) {
                           z * z * oneMinusCosine + cosine, 0.0f);
 }
 
-Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 *matrix) {
-    return Fn8040Vector3(fn_8040C168(matrix, 0, 3), fn_8040C168(matrix, 1, 3),
-                         fn_8040C168(matrix, 2, 3));
+Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 &matrix) {
+    return Fn8040Vector3(fn_8040C168(&matrix, 0, 3), fn_8040C168(&matrix, 1, 3),
+                         fn_8040C168(&matrix, 2, 3));
 }
 
 void fn_80049690(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix) {

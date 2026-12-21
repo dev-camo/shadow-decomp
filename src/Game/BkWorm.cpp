@@ -140,7 +140,7 @@ void BkWormBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     frame = fn_8019448C(0xBBF);
     weaponType = m_setData.weaponType;
-    fn_80221BA8(fn_800496F8(frame), *fn_8017C684(this), Fn8040Vector3(0.0f, 40.0f, 0.0f),
+    fn_80221BA8(fn_800496F8(*frame), *fn_8017C684(this), Fn8040Vector3(0.0f, 40.0f, 0.0f),
                 lbl_804C97C0[weaponType].kind, -1);
 }
 

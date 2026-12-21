@@ -445,11 +445,7 @@ void ThrowBombImpl::fn_8020C194(const Fn8040Matrix34 *matrix) {
 
                     if (nodeMatrix != 0) {
                         Fn8040Matrix34 local(fn_800635A4(nodeMatrix));
-                        Fn8040Matrix34 world;
-
-                        fn_8040B8FC(&world, matrix, &local);
-
-                        Fn8040Vector3 position = fn_800496F8(&world);
+                        Fn8040Vector3 position = fn_800496F8(fn_8040B8FC(matrix, &local));
 
                         fn_80425E4C(effect.get(), position);
                     }
@@ -717,7 +713,7 @@ void ThrowBombImpl::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args)
     fn_8040B52C(&m_grabMatrix, 0.0f, s_radius, 0.0f);
 
     if (m_state == STATE_HELD) {
-        m_charInfo->m_position = fn_800496F8(&m_grabMatrix);
+        m_charInfo->m_position = fn_800496F8(m_grabMatrix);
 
         Fn8040Matrix34 matrix;
 

@@ -634,8 +634,8 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     if (field_0x2A4 > 0.0f && event.field_0x0 == 0xD000) {
         const int *data = static_cast<const int *>(event.field_0x4);
-        Fn8040Vector3 first(fn_800496F8(fn_8019448C(0x177A)));
-        Fn8040Vector3 second(fn_800496F8(fn_8019448C(0x1784)));
+        Fn8040Vector3 first(fn_800496F8(*fn_8019448C(0x177A)));
+        Fn8040Vector3 second(fn_800496F8(*fn_8019448C(0x1784)));
         Fn8040Vector3 center((first + second) * 0.5f);
         switch (data[1]) {
         case 1: {
@@ -796,7 +796,7 @@ void BkChaos::fn_802AF8E0() {
 Fn8040Vector3 BkChaos::fn_802AF888() {
     Fn8040Matrix34 *matrix = EnemyDispCommon::field_0x14->fn_802CD560(0x1773);
     if (matrix != 0) {
-        return fn_800496F8(matrix);
+        return fn_800496F8(*matrix);
     }
     return lbl_805E07A0;
 }

@@ -184,8 +184,8 @@ void fn_8040BAC4(Fn8040Matrix34 *matrix, const Fn8040Matrix34 &other) {
                            previous.values[2][2] * other.values[2][3] + previous.values[2][3];
 }
 
-void fn_8040B8FC(Fn8040Matrix34 *result, const Fn8040Matrix34 *left, const Fn8040Matrix34 *right) {
-    result->Set(
+Fn8040Matrix34 fn_8040B8FC(const Fn8040Matrix34 *left, const Fn8040Matrix34 *right) {
+    return Fn8040Matrix34(
         left->values[0][0] * right->values[0][0] + left->values[0][1] * right->values[1][0] +
             left->values[0][2] * right->values[2][0],
         left->values[0][0] * right->values[0][1] + left->values[0][1] * right->values[1][1] +
