@@ -17729,7 +17729,7 @@ __dt__Q35boost3_bi158bind_t<b,PFPCQ25boost17weak_ptr<6Target>RCQ25boost17weak_pt
 __dt__Q35boost3_bi71list2<Q25boost6arg<1>,Q35boost3_bi34value<Q25boost17weak_ptr<6Target>>>Fv = .text:0x801E8234; // type:function size:0x50 scope:weak
 __dt__Q35boost3_bi34value<Q25boost17weak_ptr<6Target>>Fv = .text:0x801E8284; // type:function size:0x4C scope:weak
 KeepInCone__16TargetSearchListFRC13Fn8040Vector3RC13Fn8040Vector3f = .text:0x801E82D0; // type:function size:0x94
-fn_801E8048 = .text:0x801E8364; // type:function size:0x78
+KeepField0x5C__16TargetSearchListFl = .text:0x801E8364; // type:function size:0x78
 KeepFlags__16TargetSearchListFUl = .text:0x801E83DC; // type:function size:0x78
 ExcludeFlags__16TargetSearchListFUl = .text:0x801E8454; // type:function size:0x78
 KeepFacing__16TargetSearchListFRC13Fn8040Vector3 = .text:0x801E84CC; // type:function size:0x68
@@ -17777,7 +17777,7 @@ IsOutsideCone__FPCQ25boost17weak_ptr<6Target>RC13Fn8040Vector3RC13Fn8040Vector3f
 IsOtherField0x5C__FPCQ25boost17weak_ptr<6Target>l = .text:0x801E91B0; // type:function size:0xC8 scope:local
 HasNoFlags__FPCQ25boost17weak_ptr<6Target>Ul = .text:0x801E9278; // type:function size:0x60 scope:local
 HasFlags__FPCQ25boost17weak_ptr<6Target>Ul = .text:0x801E92D8; // type:function size:0x58 scope:local
-fn_801E9330 = .text:0x801E9330; // type:function size:0x10C
+IsNotFacing__FPCQ25boost17weak_ptr<6Target>RC13Fn8040Vector3 = .text:0x801E9330; // type:function size:0x10C scope:local
 IsOutOfRange__FPCQ25boost17weak_ptr<6Target>f = .text:0x801E943C; // type:function size:0x68 scope:local
 IsInactive__FPCQ25boost17weak_ptr<6Target> = .text:0x801E94A4; // type:function size:0x50 scope:local
 StoreDistance__FPCQ25boost17weak_ptr<6Target>RC13Fn8040Vector3 = .text:0x801E94F4; // type:function size:0x98 scope:local

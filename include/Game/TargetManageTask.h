@@ -102,11 +102,6 @@ class TargetSearchList {
 };
 CHECK_SIZEOF(TargetSearchList, 0x14);
 
-/* Removes the entries of list for which the predicate at USA (GUPE8P) 0x801E8E94 fails with arg
- * (behaviour from its body: it builds the predicate from arg, partitions the kept entries with it
- * and stores the new end in m_end). WeaponVacuumBase::fn_80239604 passes 1. */
-extern "C" void fn_801E8048(TargetSearchList *list, int arg);
-
 /* The target manager that UnkTargetManagerSingleton_80060058::Instance() returns (placeholder
  * class name: it has no RTTI). It is a function-local static inside CreateStatic::Create,
  * constructed on the first call. */

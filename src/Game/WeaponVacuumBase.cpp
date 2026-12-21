@@ -128,7 +128,7 @@ boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
     /* The cone is 60 degrees wide on each side (cosine 0.5) while bit 1 of field_0x38 is set,
      * otherwise 30 degrees (cosine 0.866025). */
     if (field_0x38.Test(1)) {
-        fn_801E8048(searchList.get(), 1);
+        searchList->KeepField0x5C(1);
         searchList->KeepInCone(position, direction, 0.5f);
     } else {
         searchList->KeepInCone(position, direction, 0.866025f);
