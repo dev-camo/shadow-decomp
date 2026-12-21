@@ -218,34 +218,34 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     }
     virtual bool fn_801A8494();
     virtual unsigned char fn_8017B730() {
-        return field_0x88.m_current;
+        return field_0x88.GetCurrent();
     }
     virtual unsigned char fn_8017B738() {
-        return field_0x8A.m_current;
+        return field_0x8A.GetCurrent();
     }
     virtual unsigned char fn_8017B740() {
-        return field_0x8C.m_current;
+        return field_0x8C.GetCurrent();
     }
     virtual unsigned char fn_8017B748() {
-        return field_0x8E.m_current;
+        return field_0x8E.GetCurrent();
     }
     virtual unsigned char fn_8017B750() {
-        return field_0x90.m_current;
+        return field_0x90.GetCurrent();
     }
     virtual unsigned char fn_8017B758() {
-        return field_0x88.m_previous;
+        return field_0x88.GetPrevious();
     }
     virtual unsigned char fn_8017B760() {
-        return field_0x8A.m_previous;
+        return field_0x8A.GetPrevious();
     }
     virtual unsigned char fn_8017B768() {
-        return field_0x8C.m_previous;
+        return field_0x8C.GetPrevious();
     }
     virtual unsigned char fn_8017B770() {
-        return field_0x8E.m_previous;
+        return field_0x8E.GetPrevious();
     }
     virtual unsigned char fn_8017B778() {
-        return field_0x90.m_previous;
+        return field_0x90.GetPrevious();
     }
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *);
     virtual int fn_8017B780() const {

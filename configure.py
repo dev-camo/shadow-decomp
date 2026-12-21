@@ -3321,15 +3321,14 @@ config.libs = [
             Object(Matching, "Game/fn_80286D4C.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80286F2C-0x80288530
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 80 of the split's functions, 76 of them with the
-            # original's instructions, plus 112 definitions only this build has (109 weak copies of
+            # object. This source emits all 80 of the split's functions, 78 of them with the
+            # original's instructions, plus 115 definitions only this build has (112 weak copies of
             # shared inline functions and three local template constructors). GunBigfootTask's
             # destructor expands EnemyTemplate<GunBigfoot, GunBigfootAI>'s destructor (61 words
-            # against 36), as in BkNinja, EggPawn and EggShadowAndroid. fn_8017B748 and fn_8017B770
-            # expand the EnemyStatusCommon function the original calls (7 words against 14 each),
-            # as in BkNinja. fn_801919C0 has 58 words against 57 (46 differing positions and one
-            # extra word): the original copies the key to r4 before the branch on the weapon type,
-            # while this build copies it after the branch and adds a copy of the manager to r3.
+            # against 36), as in BkNinja, EggPawn and EggShadowAndroid. fn_801919C0 has 58 words
+            # against 57 (46 differing positions and one extra word): the original copies the key to
+            # r4 before the branch on the weapon type, while this build copies it after the branch
+            # and adds a copy of the manager to r3.
             Object(NonMatching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80288530-0x80289790
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
