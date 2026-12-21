@@ -3333,17 +3333,16 @@ config.libs = [
             # discarded vtable) and its .sdata2 is writable.
             Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
-            # In each region a diagnostic link drops 72 extra definitions (59 weak and 13 local).
-            # With them excluded the symbols, relocations and data match,
-            # except that the original's .rodata, .data and .sdata2 end in 5, 4 and 3 alignment
-            # padding bytes and its .sdata2 is allocatable only (A, where this build's is WA), and
-            # .text differs in 4 words, all in the constructor of the task's object (USA (GUPE8P)
-            # 0x8017956C, 165 words): in the argument setup of its first fn_800C7F7C call the
-            # original holds the variables' pointer in r3 and computes the owner temporary's address
-            # before the result's, where this build uses r5 and the other order. The normal link
-            # uses the original object, which supplies the retained
-            # shared_ptr<BossCharInfo>::operator->.
-            Object(NonMatching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
+            # Matching workaround: automatic inlining keeps the 36-byte checked_delete
+            # between the scoped_ptr destructor and the task constructor. With noauto
+            # the scoped_ptr destructor absorbs it and grows from 76 to 80 bytes.
+            # Revisit if the original compiler settings for this file are found.
+            Object(
+                Matching,
+                "Game/BossCharaColli.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
