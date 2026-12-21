@@ -3147,33 +3147,7 @@ config.libs = [
             # .rodata and 3 .sdata locals): every original object matches in bytes and relocation
             # targets.
             Object(NonMatching, "Game/ContainerBehavior.cpp", cflags=cflags_game_cpp),
-            # Relocatable comparison with the split original object (local names paired by
-            # position), the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 136 of its 139
-            # functions have identical instruction words and relocation targets when each body is
-            # paired with its counterpart (the original's 0x58-byte fn_800F0404 with this build's
-            # function1 copy assignment, which is equal). The differences are the absent 0x30-byte
-            # function below, Initialize's call target and function1's swap. Paired by symbol name
-            # only, 137 compare equal, because the 0x30-byte function and this build's copy
-            # assignment share a name.
-            # - The 0x30-byte function at 0x800F03D4 is absent: the original's Initialize calls it
-            #   to store the grab position handler, and it calls that boost::function1's copy
-            #   assignment (0x800F0404) and returns its first argument; this build's Initialize
-            #   calls the copy assignment directly (symbols.txt gives the 0x30-byte function the
-            #   copy assignment's name, as at 0x80054E28 and 0x800729B0 for two other function1
-            #   types, so the relocation names agree). Initialize's words are identical, but its
-            #   call targets the copy assignment's body instead of the 0x30-byte function.
-            # - That function1's swap (0x800F045C) has identical words, but its call resolves to
-            #   this object's local copy of std::swap<boost::detail::function::any_pointer> (an
-            #   inline template in this build's <utility>) where the original calls the shared
-            #   copy at 0x80019164.
-            # A diagnostic link drops 119 definitions (93 weak, 26 local), including the attack
-            # list and world singletons' storage. Each retained data object matches in bytes and
-            # relocation targets. The retained .rodata, .data, .sdata and .sbss span 0x543,
-            # 0x20C, 0xA4 and 0x3D bytes and end without the original's section-end alignment
-            # (0x548, 0x210, 0xA8 and 0x40), and the compiled .sdata2 is writable and allocatable
-            # (WA, 0x3) where the original's is allocatable (A, 0x2). Normal links use the original
-            # object.
-            Object(NonMatching, "Game/Bomb.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Bomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionClearCollision.cpp", cflags=cflags_game_cpp),
             # The data matches once the extra definitions of the compiled object are set aside for
             # the comparison (its weak copies and its local support data: TNumEdit name strings,
