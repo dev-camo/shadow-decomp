@@ -2981,18 +2981,8 @@ config.libs = [
             # std::swap total 0x4CC8 bytes of code, 0x3C fewer than the original's 0x4D04; the
             # normal link uses the original object, so no later code moves.
             Object(NonMatching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
-            # The split covers the whole original file: USA (GUPE8P) .text 0x800A72E4-0x800A82C8
-            # (20 functions: Player::Executer, Player::WaitTalkingCommand and their template
-            # copies) with its .rodata, .data, .sdata and .sdata2. Paired by symbol, 19 functions
-            # have the original's instructions and relocation targets, and each of the original's
-            # data objects has a counterpart with the same bytes and relocations in the object
-            # comparison, which sets aside the compiled object's extra weak and local definitions
-            # (the original's extent of Player::WaitTalkingCommand's vtable includes 4 bytes of
-            # trailing zero padding).
-            # One differs (raw differing words, the same in all three regions): fn_800A72E4 (2: the
-            # original loads the 0.0f literal before the float at 0x84 that it compares with it,
-            # this build the other way round).
-            # The normal link uses the original object.
+            # Player::Executer, Player::WaitTalkingCommand and their template copies
+            # span 0x800A72E4-0x800A82C8 in USA (GUPE8P).
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.

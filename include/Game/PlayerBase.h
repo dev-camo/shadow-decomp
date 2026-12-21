@@ -138,7 +138,9 @@ class UnkObject_80079F8C {
     void fn_800A871C(int index);
     void fn_800A85B0(float dt);
 
-    /* Matching workaround: inferred from the float load order in Executer::fn_800A72E4 and
+    /* The name is inferred from fn_800A85B0, which adds dt to the timer and resets it on
+     * a mapped button flag or stick movement.
+     * Matching workaround: inferred from the float load order in Executer::fn_800A72E4 and
      * NpcSonicType::Update. Both read field_0x84 after loading zero. Direct reads reverse
      * the loads. Revisit if an out-of-line input accessor is identified. */
     float GetIdleTime() const {
