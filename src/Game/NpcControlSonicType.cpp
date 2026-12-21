@@ -4,13 +4,13 @@
  * and the float clamp/min/max helpers whose first out-of-line copies land here.
  *
  * NonMatching residual (pinned objdiff-cli report, identical across GUPE8P/GUPJ8P/GUPP8P):
- *   85/87 functions at 100.00% (10,660/11,788 code bytes):
+ *   85/87 functions at 100.00% (10,660/11,788 code bytes; 99.06% fuzzy match):
  *   - NpcSonicType::fn_8006E984 (99.76%, 1,020 B, 255/255 insns): 6-word r3/r4 register swap on
  *     lbl_804F1834[m_npc->field_0x64].field_0x8 (same known tie as PlayerBehaviorJumpDash.cpp).
  *   - fn_8006F754 (108 B): emitted as Singleton<UnkManager_8006F754, CreateStatic<...>>::Instance()
  *     with identical instructions; kept under its placeholder name in symbols.txt for its existing
  *     callers across 30 units. Update scores 100% with this call under the singleton name.
- *   Whole-object sizes (USA): .text 0x3A90 vs 0x2E0C (extra discarded weak template/inline copies
+ *   Whole-object sizes (USA): .text 0x3AC0 vs 0x2E0C (extra discarded weak template/inline copies
  *   from included headers), .rodata 0x22A vs 0x170, .data 0x140 vs 0x98, .bss 0x1C vs 0x20,
  *   .sdata 0x8C vs 0x58, .sbss 0x11 vs 0x10, .sdata2 0x89 vs 0x80 (extra discarded weak RTTI/vtbl
  *   and singleton metadata from included headers). */
@@ -57,7 +57,10 @@ typedef Sonicteam::System::Singleton<UnkManager_8006F754,
  * assignment is written out as an inline function: the game's vector of these calls its fill
  * (USA 0x8007097C) and copy-backward (0x8007099C) helpers out of line from insert, which MWCC's
  * level-1 inlining does only when the element's assignment is itself an inline function (a plain
- * float vector expands both into insert). */
+ * float vector expands both into insert).
+ * Matching workaround: the class and its inline assignment are inferred from that inlining
+ * result; it does not establish the original class or rule out another source form with the
+ * same effect. Revisit when the original element type is identified. */
 struct UnkFloat_8006FC34 {
     UnkFloat_8006FC34(float v) : value(v) {}
     UnkFloat_8006FC34 &operator=(const UnkFloat_8006FC34 &other) {
