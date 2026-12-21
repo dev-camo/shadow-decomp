@@ -323,7 +323,8 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
                  PathCtrl *path, const UnkBss_80570B50 &mirror,
                  bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8) {
     const UnkPathPoints_80016AAC *resource;
-    while ((resource = *resources++) != 0) {
+    const UnkPathPoints_80016AAC *const *cursor = resources;
+    while ((resource = *cursor++) != 0) {
         UnkPathFilterRecord_8001CDA0 record = {resource->field_0xC, arg8};
         if (filter == 0 || filter(&record)) {
             fn_8001DB08(collision, resource, position, rotation, rotationOrder, path, mirror);
@@ -339,17 +340,20 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
     }
 }
 
+static u32 s_lowerFlagX = 1;
+static u32 s_lowerFlagY = 2;
+static u32 s_lowerFlagZ = 4;
+
 void fn_8001DB08(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC *resource,
                  const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
                  PathCtrl *path, const UnkBss_80570B50 &mirror) {
-    static const u32 lowerFlags[3] = {1, 2, 4};
     /* The record and its points share one block; the points follow the record. */
     UnkPathPoints_80016AAC *points = static_cast<UnkPathPoints_80016AAC *>(fn_80049B90(
         resource->count * sizeof(UnkPathPoint_8001974C) + sizeof(UnkPathPoints_80016AAC), 2));
-    bool mirrored = false;
     *points = *resource;
-    UnkPathPoint_8001974C *source = resource->points;
     UnkPathPoint_8001974C *destination = reinterpret_cast<UnkPathPoint_8001974C *>(points + 1);
+    UnkPathPoint_8001974C *source = resource->points;
+    bool mirrored = false;
     points->points = destination;
     /* The mirror's transform and its flip of z: the flip is applied to each point's rotation
      * again below. */
@@ -383,8 +387,7 @@ void fn_8001DB08(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
         fn_800193B8(&transform, &source->rotation, 1);
         transform = fn_8001E044(fn_8001E044(placement, fn_8040B034(fn_800169F8(&source->position))),
                                 transform);
-        Fn8040Vector3 translation = fn_800496F8(&transform);
-        destination->position = fn_8001DFE8(&translation);
+        destination->position = fn_8001DFE8(fn_800496F8(&transform));
         if (mirrored) {
             transform *= flip;
         }
@@ -398,21 +401,22 @@ void fn_8001DB08(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
         destination->segmentLength = source->segmentLength;
     }
     UnkPathPoint_8001974C *point = points->points;
-    Fn8040Vector3 low = fn_8001DFCC(&point->position);
-    float highX = low.x;
-    float highY = low.y;
-    float highZ = low.z;
-    for (int i = 0; i < points->count - 1; i++) {
+    Fn8040Vector3 low;
+    Fn8040Vector3 *init = fn_8001DFCC(&low, &point->position);
+    float highX = init->x;
+    float highY = init->y;
+    float highZ = init->z;
+    for (int i = 0; i < points->count - 1; i++, point++) {
         UnkPathPoint_8001974C *next = point + 1;
         u32 flags = 0;
         if (point->position.x > next->position.x) {
-            flags = lowerFlags[0];
+            flags = s_lowerFlagX;
         }
         if (point->position.y > next->position.y) {
-            flags |= lowerFlags[1];
+            flags |= s_lowerFlagY;
         }
         if (point->position.z > next->position.z) {
-            flags |= lowerFlags[2];
+            flags |= s_lowerFlagZ;
         }
         point->field_0x1C = flags;
         if (next->position.x < low.x) {
@@ -433,7 +437,6 @@ void fn_8001DB08(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
         if (highZ < next->position.z) {
             highZ = next->position.z;
         }
-        point++;
     }
     point->field_0x1C = 0;
     points->field_0x10.x = highX;
@@ -445,15 +448,18 @@ void fn_8001DB08(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
     fn_8001D514(collision, points, path, 1);
 }
 
-Fn8040Vector3 fn_8001DFCC(const RwV3d *vector) {
-    return Fn8040Vector3(vector->x, vector->y, vector->z);
+Fn8040Vector3 *fn_8001DFCC(Fn8040Vector3 *dst, const RwV3d *vector) {
+    dst->x = vector->x;
+    dst->y = vector->y;
+    dst->z = vector->z;
+    return dst;
 }
 
-RwV3d fn_8001DFE8(const Fn8040Vector3 *vector) {
+RwV3d fn_8001DFE8(const Fn8040Vector3 &vector) {
     RwV3d result = {0.0f, 0.0f, 0.0f};
-    result.x = vector->x;
-    result.y = vector->y;
-    result.z = vector->z;
+    result.x = vector.x;
+    result.y = vector.y;
+    result.z = vector.z;
     return result;
 }
 
@@ -507,6 +513,18 @@ void fn_8001E20C(UnkCollision_8001B494 *collision, UnkPathPoints_80016AAC **poin
             link->fn_8001A058();
         }
         link->fn_80019E2C();
+    }
+}
+
+void fn_8001E2DC(UnkCollision_8001B494 *collision, PathCtrl *path) {
+    UnkPathLink_80017E2C *link = path->fn_80017DBC();
+    if (link != 0) {
+        delete link;
+    } else {
+        if (path->fn_80016B48()->field_0x34.size() != 0 ||
+            path->fn_80016B48()->field_0x40.size() != 0) {
+        }
+        delete path->fn_80016B48();
     }
 }
 

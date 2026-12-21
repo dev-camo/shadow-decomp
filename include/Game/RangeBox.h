@@ -101,7 +101,7 @@ class RangeBox : public RangeBase {
     Fn8040Vector3 fn_8002988C() const;
     /* Converts halfSize into the box (0x8002B34C; placeholder name). */
     void fn_8002B34C(const Fn8040Vector3 *halfSize) {
-        m_box.m_halfSize = fn_8001DFE8(halfSize);
+        m_box.m_halfSize = fn_8001DFE8(*halfSize);
     }
     /* Clamps value to -limit..limit and stores in region whether it lay below (0), inside (1) or
      * above (2) that range (0x8002B2BC; placeholder name, parameter order inferred). */
