@@ -107,7 +107,7 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
             fn_80038B18(m_model);
             m_parameters = new Unk801A35ACParameters;
             if (m_parameters != 0) {
-                m_parameters->field_0x0.alpha = 0.8f;
+                m_parameters->SetAlpha(0.8f);
                 m_parameters->ResetFactors();
                 fn_80038198(m_model, m_parameters);
             }

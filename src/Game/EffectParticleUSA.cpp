@@ -200,7 +200,7 @@ void EffectParticle3DUSA::Update(float deltaTime) {
                     float scale = 1.0f / 255.0f;
                     field_0x180[i].SetColor(color.red * scale, color.green * scale,
                                             color.blue * scale);
-                    field_0x180[i].field_0x0.alpha = color.alpha * scale;
+                    field_0x180[i].SetAlpha(color.alpha * scale);
                     field_0x180[i].field_0x24 = 4;
                     if (field_0x184[i] == 0) {
                         fn_80038198(m_particles[i].clump, &field_0x180[i]);

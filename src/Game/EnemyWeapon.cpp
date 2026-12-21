@@ -250,7 +250,7 @@ void EnemyWeapon::fn_801AA8EC() {
 }
 
 void EnemyWeapon::fn_801AA8E4(float value) {
-    m_parameters.field_0x0.alpha = value;
+    m_parameters.SetAlpha(value);
 }
 
 void EnemyWeapon::fn_801AA8A0(const Fn8040Vector3 &offset) {

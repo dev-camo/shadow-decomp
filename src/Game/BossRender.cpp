@@ -83,7 +83,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
         m_param->field_0x38 = 1.0f;
         if (m_parameters != 0) {
             m_parameters->field_0x24 = 8;
-            m_parameters->field_0x0.alpha = m_param->field_0x38;
+            m_parameters->SetAlpha(m_param->field_0x38);
             fn_80038198(m_clump, m_parameters);
         }
     }
@@ -142,7 +142,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
                 SetClumpWorld(world, m_clump);
             }
         }
-        m_parameters->field_0x0.alpha = m_param->field_0x38;
+        m_parameters->SetAlpha(m_param->field_0x38);
     }
 }
 

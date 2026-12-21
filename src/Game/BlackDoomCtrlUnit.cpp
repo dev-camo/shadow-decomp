@@ -795,7 +795,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
         m_parameters = new Unk801A35ACParameters;
         if (m_parameters != 0) {
             m_parameters->field_0x24 = 8;
-            m_parameters->field_0x0.alpha = m_blackDoomParam->field_0x38;
+            m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
             fn_80038198(m_clump, m_parameters);
         }
     }
@@ -831,7 +831,7 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     matrix->pos.z += m_blackDoomParam->field_0x48.z;
     fn_8048722C(m_frame);
     if (m_parameters != 0) {
-        m_parameters->field_0x0.alpha = m_blackDoomParam->field_0x38;
+        m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
     }
     return false;
 }
@@ -859,7 +859,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
         m_parameters = new Unk801A35ACParameters;
         if (m_parameters != 0) {
             m_parameters->field_0x24 = 8;
-            m_parameters->field_0x0.alpha = m_blackDoomParam->field_0x38;
+            m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
             fn_80038198(m_clump, m_parameters);
         }
     }
@@ -893,7 +893,7 @@ bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
         m_motion->fn_80015980(&m_blackDoomParam->field_0x48);
     }
     if (m_parameters != 0) {
-        m_parameters->field_0x0.alpha = m_blackDoomParam->field_0x38;
+        m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
     }
     if (m_blackDoomParam->field_0x38 > 0.0f) {
         fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8030,

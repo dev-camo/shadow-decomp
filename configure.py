@@ -1296,17 +1296,14 @@ config.libs = [
             # original's sizes, which include trailing alignment padding. The same holds in Japan
             # (GUPJ8P) and PAL (GUPP8P).
             Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
-            # Six of the 256 functions differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
+            # Three of the 256 functions differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
             # EggMecaCtrlUnit_Laser::fn_802A2830 is 0x68C bytes against the original's 0x688: the
             # original expands the probe iterator's operator* and calls fn_800F8E88, where this
             # build calls operator* and expands fn_800F8E88, and the locals sit 12 bytes lower.
-            # Laser::fn_802A3070 is 0x40 against 0x44 because the original rereads m_index before
-            # the second test. IronBall::fn_802A3490 is 0x144 against
-            # 0x148: the original keeps the two XZ vectors in other stack slots and lays out the
-            # zero-time early return separately. The two interpolations in
-            # FixLookCharCamera::fn_80291514 choose other float registers (10 instructions).
-            # The DispAura constructor swaps r3 and r4 at the alpha store (4 instructions), and
-            # the AttackCallback constructor clears r30 at another point.
+            # IronBall::fn_802A3490 is 0x144 against 0x148: the original keeps the two XZ vectors
+            # in other stack slots and lays out the zero-time early return separately. The two
+            # interpolations in FixLookCharCamera::fn_80291514 choose other float registers (10
+            # instructions).
             Object(NonMatching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
             # NonMatching, USA raw differing words: ATK_BOMB::Update 8 of 64 and ATK_LASER::Update
             # 4 of 81. Each compares fn_80415CDC's result with field_0x44 plus the motion number:
@@ -3105,14 +3102,11 @@ config.libs = [
             # read-only (A) and the source object's writable (WA), with identical 0x18 bytes.
             # Normal links use the original object.
             Object(NonMatching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 18 of the 21 functions match. In a diagnostic link, in all three
-            # regions, the PsychoObject constructor differs in 2 words (it loads the float at
-            # 0xA0 before the word at 0xA8, the original after), PsychoObject::Update in 2
-            # (the collision pointer is kept in r30 instead of r28) and
-            # PsychoObjectControl::Update in 52 (register numbering: 49 words plus the
-            # register fields of 3 relocated addi). That link discards 96 weak and 15 local
-            # copies, and the unit's .rodata, .data, .sdata and .sdata2 match. Normal links
-            # use the original object.
+            # NonMatching: 20 of the 21 functions match. In a diagnostic link, in all three
+            # regions, PsychoObjectControl::Update differs in 52 words (register numbering: 49
+            # words plus the register fields of 3 relocated addi). That link discards 96 weak and
+            # 15 local copies, and the unit's .rodata, .data, .sdata and .sdata2 match. Normal
+            # links use the original object.
             Object(NonMatching, "Game/DevilDoomCtrlUnit_PsychoObject.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/DevilDoomCtrlUnit_Bit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/FrameEffectPool.cpp", cflags=cflags_game_cpp),
@@ -3645,9 +3639,9 @@ config.libs = [
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_guarded),
-            # Disk::Update (register rotation) and the DispAura and DispEye constructors (one
-            # r3/r4 swap each) keep small residuals; the other 73 functions match up to labels.
-            # In .sdata2 the 1.0 literal follows 2.0 and 10.0 instead of preceding them.
+            # Disk::Update (register rotation) keeps a small residual; the other 75 functions match
+            # up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0 instead of preceding
+            # them.
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackDoomCtrlUnit_AlterEgo.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order

@@ -64,7 +64,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
         color.alpha = (m_alpha >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
         float scale = 1.0f / 255.0f;
         field_0x134.SetColor(color.red * scale, color.green * scale, color.blue * scale);
-        field_0x134.field_0x0.alpha = color.alpha * scale;
+        field_0x134.SetAlpha(color.alpha * scale);
         field_0x134.field_0x28 = 0.0f;
         fn_80038198(m_clump, &field_0x134);
     }
@@ -84,7 +84,7 @@ void EffectObjectUSA::Update(float deltaTime) {
         color.alpha = (m_alpha >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
         float scale = 1.0f / 255.0f;
         field_0x134.SetColor(color.red * scale, color.green * scale, color.blue * scale);
-        field_0x134.field_0x0.alpha = color.alpha * scale;
+        field_0x134.SetAlpha(color.alpha * scale);
         field_0x134.field_0x28 = m_elapsed / 60.0f;
     }
 }

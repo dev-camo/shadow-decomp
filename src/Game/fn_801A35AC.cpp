@@ -87,7 +87,7 @@ void Unk801A35ACItem::fn_801A4144() {
 void Unk801A35ACItem::fn_801A3FB0(float value) {
     if (m_clump != 0) {
         field_0xC = value;
-        m_parameters.field_0x0.alpha = field_0xC;
+        m_parameters.SetAlpha(field_0xC);
         if (field_0xC < 1.0f) {
             if (field_0x14 == 6) {
                 field_0x14 = 10;
@@ -128,7 +128,7 @@ void Unk801A35ACItem::fn_801A3F90(float red, float green, float blue, float alph
     if (m_clump == 0) {
         return;
     }
-    m_parameters.field_0x0.alpha = alpha;
+    m_parameters.SetAlpha(alpha);
     m_parameters.field_0x0.red = red;
     m_parameters.field_0x0.green = green;
     m_parameters.field_0x0.blue = blue;

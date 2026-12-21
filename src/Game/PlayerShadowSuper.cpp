@@ -128,7 +128,7 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
         m_switchModels[i] = 0;
     }
     m_fade = 1.0f;
-    m_parameters.field_0x0.alpha = m_fade;
+    m_parameters.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(0.0f);
     }
@@ -198,7 +198,7 @@ void UnkSuperObject_8027EFC4::WaitForResources() {
 
 void UnkSuperObject_8027EFC4::ResetFade() {
     m_fade = 1.0f;
-    m_parameters.field_0x0.alpha = m_fade;
+    m_parameters.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(0.0f);
     }
@@ -207,7 +207,7 @@ void UnkSuperObject_8027EFC4::ResetFade() {
 void UnkSuperObject_8027EFC4::FadeOut(float dt) {
     m_fade -= dt / 0.3f;
     m_fade = fn_80070494(m_fade, 0.0f);
-    m_parameters.field_0x0.alpha = m_fade;
+    m_parameters.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(1.0f - m_fade);
     }

@@ -337,7 +337,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
     m_parameters = new Unk801A35ACParameters;
     if (m_parameters != 0) {
         m_parameters->field_0x24 = 4;
-        m_parameters->field_0x0.alpha = 1.0f;
+        m_parameters->SetAlpha(1.0f);
     }
 
     RpClump *source =
@@ -474,7 +474,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
 
     float alpha = blocking ? 0.5f : 1.0f;
     if (m_parameters != 0) {
-        m_parameters->field_0x0.alpha = alpha;
+        m_parameters->SetAlpha(alpha);
     }
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
