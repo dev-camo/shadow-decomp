@@ -19,8 +19,9 @@ std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System
     } else {
         fraction = path->field_0xC;
     }
-    travelled = fraction * path->fn_80016FB8() + travelled;
-    bool towardsStart = ((direction == 1) ^ (distance < 0.0f)) ^ path->field_0x54;
+    travelled = path->fn_80016FB8() * fraction + travelled;
+    bool flip = (direction == 1) ^ (distance < 0.0f);
+    bool towardsStart = flip ^ path->field_0x54;
     if (!towardsStart) {
         travelled = data->field_0x24->length - travelled;
     }
@@ -241,8 +242,9 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A058() {
     float distance = 0.0f;
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
          it++) {
-        (*it)->startDistance = distance;
-        distance += (*it)->field_0x24->length;
+        PathData *data = it->get();
+        data->startDistance = distance;
+        distance += data->field_0x24->length;
     }
 }
 
@@ -764,7 +766,7 @@ void PathCtrl::fn_8001725C(int index, bool stayOnPath) {
     if (data == 0) {
         return;
     }
-    if (field_0x54 && index == data->field_0x24->count - 1) {
+    if (field_0x54 && static_cast<u32>(index) == static_cast<u32>(data->field_0x24->count - 1)) {
         if (data->field_0x40.size() != 0 && !stayOnPath) {
             u8 reversed;
             m_data = fn_80017B48(&reversed);
@@ -775,11 +777,7 @@ void PathCtrl::fn_8001725C(int index, bool stayOnPath) {
         field_0xC = 0.0f;
         index = index - 1;
     }
-    if (field_0x54) {
-        field_0x8 = data->field_0x24->count - 2 - index;
-    } else {
-        field_0x8 = index;
-    }
+    field_0x8 = field_0x54 ? (data->field_0x24->count - 2 - index) : index;
 }
 
 boost::weak_ptr<PathData> PathCtrl::fn_80017D7C(u8 *flag) {
