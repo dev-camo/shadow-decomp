@@ -47,10 +47,10 @@ void EnemyDispCommon::fn_8019B404(const Fn8040Vector3 &position, UnkRotation3 ro
     }
 }
 
-/* Builds the model (slot 0x64), places it, installs fn_8019B408 as its motion event callback and
- * creates the HP gauge and, for enemy kinds 0 and 2 in missions that ask for them, the mission
- * target marker; then reads the shadow size and ratio from the parameters (behaviour from the
- * body). */
+/* Builds the model (slot 0x64), places it hidden, installs fn_8019B408 as its motion event
+ * callback and creates the HP gauge and, for enemy kinds 0 and 2 in missions that ask for them, the
+ * mission target marker; then reads the shadow size and ratio from the parameters (behaviour from
+ * the body). */
 void EnemyDispCommon::fn_8019B3A0() {
     // The original gets the resource manager and does not use it (USA 0x801A1720).
     UnkResourceManager_800122D4::Instance();
@@ -167,7 +167,7 @@ void EnemyDispCommon::fn_8019B3A4(float dt) {
 }
 
 /* Moves the model to the enemy, shaking it for half a second after it is hit (behaviour inferred
- * from the status slots it reads), shows or hides it, then updates the HP gauge and the shadow.
+ * from the status slots it reads), hides or shows it, then updates the HP gauge and the shadow.
  * The timer field_0x1C counts down by dt. */
 void EnemyDispCommon::fn_8019B3A8(float dt) {
     if (field_0x14) {
@@ -186,14 +186,16 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         }
         field_0x14->fn_802CD638(m_enemy->field_0xEC);
 
-        bool visible = false;
+        // fn_802CD5CC hides the model (its atomics lose rpATOMICRENDER) and fn_802CD5F0 shows it
+        // again; field_0x20 records that the model is hidden.
+        bool hidden = false;
         if (m_enemy->m_status->fn_8017B728()) {
-            visible = true;
+            hidden = true;
         } else if (m_enemy->m_status->fn_8017B750() && m_enemy->field_0x20 != 0 &&
                    (lbl_8057D6A0.field_0x88.field_0x8 & 1)) {
-            visible = true;
+            hidden = true;
         }
-        if (visible) {
+        if (hidden) {
             if (!field_0x20) {
                 field_0x20 = true;
                 field_0x14->fn_802CD5CC();
