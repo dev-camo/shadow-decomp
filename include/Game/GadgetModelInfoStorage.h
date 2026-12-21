@@ -41,7 +41,7 @@ CHECK_SIZEOF(UnkModelMotionResource, 0x1C);
 /* The list's motion payload; its native destructor releases the shared control only. */
 struct UnkModelMotionData {
     UnkModelMotionData();
-    ~UnkModelMotionData();
+    ~UnkModelMotionData() {}
 
     /* 0x00 */ const char *field_0x0;
     /* 0x04 */ boost::shared_ptr<_stMtnPlayWork> field_0x4;
@@ -57,7 +57,7 @@ CHECK_SIZEOF(UnkModelMotionData, 0x20);
  * Its native destructor is empty; fn_80162944 performs the explicit allocation cleanup. */
 struct UnkModelPartData {
     UnkModelPartData();
-    ~UnkModelPartData();
+    ~UnkModelPartData() {}
     void fn_80162944();
 
     /* 0x00 */ RpClump *field_0x0;
