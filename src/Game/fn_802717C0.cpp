@@ -1,11 +1,14 @@
 /* The camera screen singleton (UnkSingleton_8000DCC0): the RenderWare camera, the split-screen
- * CameraScreen objects and the 2D view switch (USA (GUPE8P) 0x802717C0..0x80272BFC; original file
- * name unknown). Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
- *
- * Not matching: the original emits __vector_obj_imp::at after the sp_counted_base_impl virtual
- * functions (dispose, get_deleter), this source emits it before them, which moves those three
- * functions. Everything else in the unit links identically in all three regions. */
+ * CameraScreen objects and the 2D view switch (USA (GUPE8P) 0x802717C0..0x80272BFC, Japan
+ * (GUPJ8P) 0x80271BC0..0x80272FFC, PAL (GUPP8P) 0x80271BB4..0x80272FF0; original file name
+ * unknown). Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+/* Matching workaround: <vector> before UnkSingleton_8000DCC0.h (which includes Boost) places
+ * __vector_obj_imp::at after sp_counted_base_impl::dispose and get_deleter (3 swapped functions
+ * without it) and places the checked_deleter RTTI string before "vector::at index out of range"
+ * in .rodata. Revisit if the original include order or container/shared_ptr headers change. */
+#include <vector>
+
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/CameraModeUser.h"
 #include "Game/UnkManager_80009548.h"
@@ -19,8 +22,8 @@
  * (GUPE8P) 0x80272BB4 sets them). */
 UnkSize_80272EDC lbl_805F0150(640, 480);
 Fn8040Vector2 lbl_805F0158(0.5f * lbl_805EA980, 0.5f);
-UnkSize_80272EDC g_screenSize_805F0160(640, 480);
-UnkSize_80272EDC lbl_805F0168(640, 480);
+UnkSize_80272EDC g_screenSize_805F0160(lbl_805F0150);
+UnkSize_80272EDC lbl_805F0168(lbl_805F0150);
 
 /* The player index of the current screen and the current screen index, which fn_80271D28
  * sets (placeholder names). */

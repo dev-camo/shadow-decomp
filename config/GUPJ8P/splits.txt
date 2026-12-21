@@ -9476,6 +9476,7 @@ Game/CameraManagerUnit.cpp:
 
 Game/fn_802717C0.cpp:
 	.text       start:0x80271BC0 end:0x80272FFC
+	.ctors      start:0x804AA554 end:0x804AA558
 	.rodata     start:0x804F6FD8 end:0x804F7130
 	.data       start:0x8054D320 end:0x8054D348
 	.sdata      start:0x805EAF90 end:0x805EAFB0
