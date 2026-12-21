@@ -9,13 +9,11 @@
  * functions come from the boost headers, and so do the shared pointer and enable_shared_from_this
  * functions.
  *
- * Data residuals: the string "ThrowBomb" comes after the RTTI names of VacuumThrowBomb and
- * VacuumObject in .rodata instead of before them (11 words at USA (GUPE8P) 0x804EDE58, and the two
- * references to the string, in ThrowBombTask's constructor and CreateCharInfo), and the type
- * records of ThrowBomb and boost::detail::sp_counted_base swap places in .sdata (the original has
- * sp_counted_base first, at 0x805E9370). That changes the name pointers of four type records
- * (0x805E9360-0x805E937C) and four type record references in .data (0x80544214, 0x80544234,
- * 0x80544258, 0x805442A0). */
+ * The remaining difference is the position of "ThrowBomb" in .rodata. Its two users and the
+ * type record for ThrowBomb share one string. It follows the names of VacuumThrowBomb and
+ * VacuumObject here. In the original it comes first, at USA (GUPE8P) 0x804EDE58. This changes
+ * 11 words of .rodata, three name pointers in .sdata and the address loaded in ThrowBombTask's
+ * constructor and CreateCharInfo. */
 #include "Game/ThrowBomb.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -403,9 +401,6 @@ void ThrowBombImpl::SetTransform(const Fn8040Vector3 &position, const UnkRotatio
     fn_8020C194(&matrix);
 }
 
-/* Residual (stack slots only): the original keeps the world matrix of the effect node at r1+0x30
- * and the matrix converted by fn_800635A4 at r1+0x60; this source gives them each other's slot.
- * 4 of the 196 instruction words (0x310 bytes) differ, all in those stack offsets. */
 void ThrowBombImpl::fn_8020C194(const Fn8040Matrix34 *matrix) {
     if (m_model.m_count > 0) {
         RwFrame *frame = m_model.fn_801A3750();
@@ -823,9 +818,18 @@ void ThrowBombImpl::Explode() {
 
 void ThrowBombImpl::Kill() {
     if (m_task != 0) {
-        m_task->m_flags |= 1;
+        m_task->Finish();
     }
 }
+
+/* Matching workaround: defining the pure destructor here puts ThrowBomb's type record after
+ * boost::detail::sp_counted_base, as in the original. An inline definition reverses them. Without
+ * auto_inline, ThrowBombImpl's destructor calls this function instead of storing the base vtable
+ * itself. Enabling it for the whole file also expands UpdateTimer. Revisit if the original
+ * destructor definition or compiler settings turn up. */
+#pragma auto_inline on
+ThrowBomb::~ThrowBomb() {}
+#pragma auto_inline reset
 
 ThrowBombTask::ThrowBombTask(Task *parent, const boost::shared_ptr<ThrowBombImpl> &bomb)
     : Task(parent), m_bomb(bomb) {
