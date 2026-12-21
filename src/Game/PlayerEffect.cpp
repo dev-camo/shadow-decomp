@@ -206,10 +206,40 @@ class Jet : public Task {
     void fn_800A53D0();
     void fn_800A530C();
 
+    /* Matching workaround: infer separate inline Hide and Show methods, like the two
+     * out-of-line visibility methods on Awake. In fn_800A530C the hide loop copies its
+     * zeroed counter to the clump offset. Writing both loops directly loads a second zero.
+     * Revisit if a direct form reproduces both loops or the original methods are found. */
+    void Hide() {
+        if (m_hidden) {
+            return;
+        }
+
+        m_hidden = true;
+        for (int i = 0; i < 4; i++) {
+            if (m_clumps[i] != 0) {
+                fn_80038FC0(m_clumps[i]);
+            }
+        }
+    }
+
+    void Show() {
+        if (!m_hidden) {
+            return;
+        }
+
+        m_hidden = false;
+        for (int i = 0; i < 4; i++) {
+            if (m_clumps[i] != 0) {
+                fn_80038F94(m_clumps[i]);
+            }
+        }
+    }
+
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ Jet **m_slot;
     /* 0x34 */ int m_state;
-    /* 0x38 */ bool m_visible;
+    /* 0x38 */ bool m_hidden;
     /* 0x39 */ bool m_type;
     /* 0x3C */ UnkSoundHandle_801D3DC8 m_sound;
     /* 0x58 */ float m_level;
@@ -542,7 +572,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
         *m_slot = this;
     }
     m_state = 0;
-    m_visible = false;
+    m_hidden = false;
     m_level = 0.0f;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
@@ -642,23 +672,10 @@ void Jet::fn_800A53D0() {
 }
 
 void Jet::fn_800A530C() {
-    int i;
     if (m_player->fn_80073A20()) {
-        if (!m_visible) {
-            m_visible = true;
-            for (i = 0; i < 4; i++) {
-                if (m_clumps[i] != 0) {
-                    fn_80038FC0(m_clumps[i]);
-                }
-            }
-        }
-    } else if (m_visible) {
-        m_visible = false;
-        for (i = 0; i < 4; i++) {
-            if (m_clumps[i] != 0) {
-                fn_80038F94(m_clumps[i]);
-            }
-        }
+        Hide();
+    } else {
+        Show();
     }
 }
 
