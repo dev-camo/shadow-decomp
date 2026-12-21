@@ -41,13 +41,9 @@ void TTextureChange::Update(float dt) {
 
 /* Residual (NonMatching, 4/80 words in Setup): after fn_80049B90 the original emits
  * `li r22, 0; stw r3, 0xc(r30); mr r23, r22; li r24, 0`, reusing j's zero initializer (r22) for
- * the j*8 frame offset (r23) while keeping `li r24, 0` for j*4, which also schedules `li r22, 0`
- * ahead of `stw r3, 0xc(r30)`. Here MWCC emits `stw r3, 0xc(r30); li r22, 0; li r24, 0; li r23, 0`
- * because a plain local loop counter is not eligible for `li` value-numbering reuse; extracting
- * the inner loop into an inline helper makes the counter a compiler temporary and reproduces all
- * 80/80 instructions across USA (GUPE8P), Japan (GUPJ8P), and PAL (GUPP8P), but no out-of-line
- * copy or second expansion has been found, so the loop stays inline here. All other 14/15
- * functions match 100%, and data sections differ only by dead weak-copy material. */
+ * the j*8 frame offset (r23) while keeping `li r24, 0` for j*4 and scheduling `li r22, 0` ahead
+ * of `stw r3, 0xc(r30)`. Here MWCC emits `stw r3, 0xc(r30); li r22, 0; li r24, 0; li r23, 0`. All
+ * other 14/15 functions match 100%, and data sections differ only by dead weak-copy material. */
 bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
     m_entryCount = 0;
     m_time = 0.0f;
@@ -72,9 +68,9 @@ bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
                     fn_80049B90(entry->data->frameCount * sizeof(RwTexture *), 2));
                 for (j = 0; j < entry->data->frameCount; j++) {
                     char texName[0x40];
-                    sprintf(texName, "%s.%d", entry->data->prefix,
-                            reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1)[j]
-                                .textureIndex);
+                    const UnkTextureAnimFrame_8004F0A4 *frames =
+                        reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1);
+                    sprintf(texName, "%s.%d", entry->data->prefix, frames[j].textureIndex);
                     entry->textures[j] = fn_8048CFFC(dict, texName);
                 }
                 m_entryCount++;

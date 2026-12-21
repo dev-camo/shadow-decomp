@@ -11,7 +11,8 @@ struct RpMaterial;
 struct RwTexture;
 struct UnkManagerNode_80013BC4;
 
-/* Keyframe record inside UnkTextureAnimData_8004F0A4 (placeholder name; member names inferred). */
+/* Keyframe record following the UnkTextureAnimData_8004F0A4 header (placeholder name; member
+ * names inferred). */
 struct UnkTextureAnimFrame_8004F0A4 {
     /* 0x0 */ int time;
     /* 0x4 */ int textureIndex;
