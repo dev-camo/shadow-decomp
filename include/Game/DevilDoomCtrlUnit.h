@@ -8,6 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/Target.h"
+#include "Game/UnkMotionCallback_802414D4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -132,14 +133,10 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* The stored motion callback (also in AdjustNeck, BallControl and WingControl). Not matching:
-     * the original's member teardown calls a 0x4C-byte destructor (USA 0x802414D4, Japan
-     * 0x80241864, PAL 0x80241858) that passes -1 to the 0x48-byte function1 destructor (USA
-     * 0x80241520), while the temporary returned by fn_8033637C is destroyed by that function1
-     * destructor directly. Here both call the function1 destructor, so the member's type is
-     * probably a class derived from function1 (for example boost::function<void
-     * (_stMtnCallbackParam &)>, which the project's boost headers do not define yet). */
-    /* 0x10 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* AdjustEye, AdjustNeck, BallControl and WingControl store the same callback holder.
+     * The temporary from fn_8033637C is a function1, which the holder copies on assignment.
+     * The motion node passes the address of that copy to fn_80335844. */
+    /* 0x10 */ UnkMotionCallback_802414D4 m_callback;
     /* How far the open eyes are turned towards the target, from 0 to 1. */
     /* 0x1C */ float m_blend;
     /* The last Update step, used by the motion callback. */
@@ -158,7 +155,7 @@ class DevilDoomCtrlUnit_AdjustNeck : public DevilDoomCtrlUnit, public MotionCall
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* 0x10 */ UnkMotionCallback_802414D4 m_callback;
     /* How far the neck is turned towards the target, from 0 to 1. */
     /* 0x1C */ float m_blend;
 };
@@ -184,7 +181,7 @@ class DevilDoomCtrlUnit_BallControl : public DevilDoomCtrlUnit, public MotionCal
     /* 0x10 */ _stMtnPlayWork *m_motion;
     /* The boss motion's node 1000, which the callback composes with this motion's nodes. */
     /* 0x14 */ MotionTransform *m_anchor;
-    /* 0x18 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* 0x18 */ UnkMotionCallback_802414D4 m_callback;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BallControl, 0x34);
 
@@ -213,7 +210,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* 0x2C */ _stMtnPlayWork *m_motions[2];
     /* The boss motion's node 1001. */
     /* 0x34 */ MotionTransform *m_anchor;
-    /* 0x38 */ boost::function1<void, _stMtnCallbackParam &> m_callback;
+    /* 0x38 */ UnkMotionCallback_802414D4 m_callback;
     /* 0x44 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x4C */ boost::shared_ptr<GiHPGaugeEnemy> m_gauges[2];
     /* 0x5C */ Fn8040Matrix34 m_matrices[2];
