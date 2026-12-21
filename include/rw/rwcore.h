@@ -570,10 +570,15 @@ CHECK_SIZEOF(RwRGBAReal, 0x10);
 /* converts a color with components 0 to 1 to bytes, rounding */
 #define RwRGBAFromRwRGBAReal(o, i)                                                                 \
     do {                                                                                           \
-        (o)->red = (RwUInt8)(RwInt32)((i)->red * 255.0f + 0.5f);                                   \
-        (o)->green = (RwUInt8)(RwInt32)((i)->green * 255.0f + 0.5f);                               \
-        (o)->blue = (RwUInt8)(RwInt32)((i)->blue * 255.0f + 0.5f);                                 \
-        (o)->alpha = (RwUInt8)(RwInt32)((i)->alpha * 255.0f + 0.5f);                               \
+        RwInt32 rounded_;                                                                          \
+        rounded_ = (RwInt32)((i)->red * 255.0f + 0.5f);                                            \
+        (o)->red = (RwUInt8)rounded_;                                                              \
+        rounded_ = (RwInt32)((i)->green * 255.0f + 0.5f);                                          \
+        (o)->green = (RwUInt8)rounded_;                                                            \
+        rounded_ = (RwInt32)((i)->blue * 255.0f + 0.5f);                                           \
+        (o)->blue = (RwUInt8)rounded_;                                                             \
+        rounded_ = (RwInt32)((i)->alpha * 255.0f + 0.5f);                                          \
+        (o)->alpha = (RwUInt8)rounded_;                                                            \
     } while (0)
 
 /* converts a color with byte components to components 0 to 1 */

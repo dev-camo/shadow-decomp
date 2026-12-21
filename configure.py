@@ -1439,10 +1439,7 @@ config.libs = [
             Object(Matching, "rw/fn_80486888.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80487914.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80489B2C.c", cflags=cflags_game_guarded),
-            # Three of four image resampling functions match in every region. fn_8048A790
-            # differs in 40 words (r20-r31 allocation only). Both copies inlined into
-            # fn_8048A96C match. Normal links use the original object.
-            Object(NonMatching, "rw/fn_8048A178.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8048A178.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048ADE0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048B6AC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048D7C0.c", cflags=cflags_game),
