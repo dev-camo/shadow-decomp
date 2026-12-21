@@ -2,21 +2,21 @@
  * model and a hand task (two hand pairs). File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first).
  *
- * NonMatching: 31/35 functions (3,612/4,284 code bytes) match across all three regions; .ctors and
- * .sdata2 match, and the four .rodata tables are byte-identical (objdiff reports 36/1,044 data
- * bytes). Missing from the build: the four functions (672 bytes:
- * std::__vector_imp<void *, std::allocator<void *> >::insert at USA 0x8006CD9C and its helpers
- * std::copy at 0x8006CFD4, begin() at 0x8006D008, and std::copy_backward at 0x8006D010) and
- * insert's .rodata string "vector::insert length error\n" (USA 0x804AEBF0, 0x1D bytes), because
- * __vector_imp<T, Allocator>::insert is declared without a body in MSL <vector>. Added by the
- * build (all three regions):
- * - .text (0xFF4 vs 0x10BC; 41 vs 35 functions): 10 extra weak copies (UnkBitFlagWord<unsigned
+ * NonMatching: .ctors and .sdata2 match, and the four .rodata tables are byte-identical. The
+ * vector code at USA 0x8006CD9C..0x8006D03C (std::__vector_imp<void *, std::allocator<void *> >
+ * ::insert and its two copy helpers) is instruction-identical. Added by the build (all three
+ * regions):
+ * - .text (0x1358 vs 0x10BC): 19 extra weak copies. Ten are UnkBitFlagWord<unsigned
  *   long>::Clear/Reset/Set/Test, Fn8040Vector3's copy constructor, boost::detail::shared_count's
  *   constructor and destructor, and boost::detail::sp_counted_base's destructor, destruct and
- *   release).
- * - .rodata (0x29B vs 0x260): two extra type-name strings,
+ *   release. Nine are the vector and allocator accessors insert calls (allocate, max_size,
+ *   capacity, __alloc, __cap and __data), whose kept copies are in another unit (USA 0x80019900..
+ *   0x8001BD20).
+ * - .rodata (0x2D6 vs 0x260): two extra type-name strings,
  *   "SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo" (0x39 bytes first, shifting the
- *   four tables by +0x3C) and "boost::detail::sp_counted_base" (0x1F bytes last).
+ *   four tables by +0x3C) and "boost::detail::sp_counted_base" (0x1F bytes, before insert's
+ *   "vector::insert length error\n"), plus "Memory allocation failure" (0x1A bytes last) from the
+ *   allocate copy.
  * - .sdata (0x38 vs 0x28): two extra RTTI type records for CharaColliBaseCharInfo and
  *   boost::detail::sp_counted_base.
  * - .data (0x168 vs 0x168): bytes and relocation positions match through 0x150; 0x150..0x168 has
