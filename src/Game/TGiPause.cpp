@@ -11,6 +11,11 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
+/* Matching workaround: this file appears to supply the singleton's cached pointer
+ * (USA (GUPE8P) 0x805EE624), just after the last one-byte local. Including the class here
+ * emits the pointer without the accessor. The next file would place it four bytes later.
+ * Revisit if the original header or the file that owns this pointer is identified. */
+#include "Game/UnkObject_801E68A4.h"
 #include "Game/TPauseManager.h"
 #include "Game/folderPause.h"
 #include "Game/folderStoryRoute.h"
@@ -106,7 +111,8 @@ bool TGiPause::LoadProjects() {
             (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4)) {
             sprintf(name, "CsdFiles/pause/pauseBoss");
         } else {
-            sprintf(name, "CsdFiles/pause/pause%04d", lbl_8057D6A0.field_0xA8.field_0x0);
+            sprintf(name, "CsdFiles/pause/pause%04d",
+                    static_cast<int>(lbl_8057D6A0.field_0xA8.field_0x0));
         }
 
         if (LoadTextures(fn_800C02CC(name))) {

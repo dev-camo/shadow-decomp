@@ -1261,7 +1261,7 @@ Game/TGiPause.cpp:
 	.data       start:0x80522AD0 end:0x80522B68
 	.bss        start:0x80576FB8 end:0x80576FD8
 	.sdata      start:0x805E51B8 end:0x805E5208
-	.sbss       start:0x805EEC10 end:0x805EEC2C
+	.sbss       start:0x805EEC10 end:0x805EEC30
 	.sdata2     start:0x805F33E0 end:0x805F33E8
 
 Game/folderPause.cpp:
@@ -1275,7 +1275,7 @@ Game/folderStoryRoute.cpp:
 	.rodata     start:0x804B4DD0 end:0x804B5770
 	.data       start:0x80522B78 end:0x80522B90
 	.bss        start:0x80576FD8 end:0x8057AE90
-	.sbss       start:0x805EEC30 end:0x805EEC38 align:4
+	.sbss       start:0x805EEC30 end:0x805EEC38
 	.sdata2     start:0x805F3490 end:0x805F3600
 
 Game/folderTargetWindow.cpp:
