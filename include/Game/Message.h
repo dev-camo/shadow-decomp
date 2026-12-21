@@ -18,7 +18,10 @@ struct UnkMessageRecord_802EEBF8 {
     /* 0x08 */ int field_0x8;
     /* 0x0C */ int field_0xC;
     /* 0x10 */ float field_0x10;
-    /* 0x14 */ int field_0x14;
+    /* s32 (signed long under dolphin/types.h) inferred from codegen: passing it to
+     * Message::fn_802EEAF0(int) reloads 0x14(record) in CountMessageManage::fn_802ED4E0 and
+     * TimerMessageManage::fn_802EF224, where int reuses the compared register. */
+    /* 0x14 */ s32 field_0x14;
 };
 CHECK_SIZEOF(UnkMessageRecord_802EEBF8, 0x18);
 

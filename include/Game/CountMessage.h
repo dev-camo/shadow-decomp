@@ -9,8 +9,11 @@
 namespace Mission {
 
 /* The count that stands for none (name inferred): CountMessageManage::field_0x14 while
- * field_0x18 is empty. */
-const int MESSAGE_COUNT_NONE = -1;
+ * field_0x18 is empty. s32 (signed long under dolphin/types.h) inferred from codegen in
+ * CountMessageManage::fn_802ED4E0(int), whose int parameter type comes from the mangled symbol:
+ * comparing s32 field_0x14 against s32 MESSAGE_COUNT_NONE and int count reloads field_0x14 at
+ * the top of each pass, where int reuses the loop-test register. */
+const s32 MESSAGE_COUNT_NONE = -1;
 
 /* Mission::CountMessage (class name from RTTI): the message that CountMessageManage creates for
  * each record whose word at 0x4 is 1. */
@@ -74,7 +77,8 @@ class CountMessageManage : public MessageManage {
     void fn_802ECF8C();
 
     /* 0x10 */ int field_0x10;
-    /* 0x14 */ int field_0x14;
+    /* s32 inferred from fn_802ED4E0 reload codegen (see MESSAGE_COUNT_NONE). */
+    /* 0x14 */ s32 field_0x14;
     /* 0x18 */ std::vector<boost::shared_ptr<CountMessage> > field_0x18;
     /* 0x24 */ std::vector<boost::shared_ptr<CountMessage> > field_0x24;
 
