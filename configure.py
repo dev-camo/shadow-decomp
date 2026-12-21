@@ -2646,10 +2646,9 @@ config.libs = [
             Object(Matching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
-            # fn_8034997C's held-frame counter loop keeps the masked count in r0 where the
-            # original uses r7 (two instructions). The weak auto_ptr<IMouseManagerImp> destructor
-            # and its conversion from auto_ptr<Pad2MouseImplementor> are emitted in the opposite
-            # order.
+            # All 19 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The weak
+            # auto_ptr<IMouseManagerImp> destructor and its conversion from
+            # auto_ptr<Pad2MouseImplementor> are emitted in the opposite order.
             Object(NonMatching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
             # Vibration::Manager and ManagerTask, then ManagerUnit and its request list: two units,
             # since each ends with its own run of template copies and every data section divides
