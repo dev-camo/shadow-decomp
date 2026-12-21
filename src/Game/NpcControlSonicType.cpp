@@ -53,20 +53,14 @@ typedef Sonicteam::System::Singleton<UnkManager_8006F754,
                                      Sonicteam::System::CreateStatic<UnkManager_8006F754> >
     UnkManagerSingleton_8006F754;
 
-/* A float stored in UnkFloatList_8006FC34 (placeholder name; the original class is unknown). Its
- * assignment is written out as an inline function: the game's vector of these calls its fill
- * (USA 0x8007097C) and copy-backward (0x8007099C) helpers out of line from insert, which MWCC's
- * level-1 inlining does only when the element's assignment is itself an inline function (a plain
- * float vector expands both into insert).
- * Matching workaround: the class and its inline assignment are inferred from that inlining
- * result; it does not establish the original class or rule out another source form with the
- * same effect. Revisit when the original element type is identified. */
+/* A float stored in UnkFloatList_8006FC34 (placeholder name; the original class is unknown). The
+ * game's vector of these calls its fill (USA 0x8007097C) and copy-backward (0x8007099C) helpers
+ * out of line from insert, as MWCC's level-1 inlining does for a vector of a class type; a vector
+ * of plain float expands both into insert.
+ * Matching workaround: the class is inferred from that result; it does not establish the original
+ * type. Revisit when the original element type is identified. */
 struct UnkFloat_8006FC34 {
     UnkFloat_8006FC34(float v) : value(v) {}
-    UnkFloat_8006FC34 &operator=(const UnkFloat_8006FC34 &other) {
-        value = other.value;
-        return *this;
-    }
 
     float value;
 };
