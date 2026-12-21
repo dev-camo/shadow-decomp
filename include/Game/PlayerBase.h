@@ -138,6 +138,13 @@ class UnkObject_80079F8C {
     void fn_800A871C(int index);
     void fn_800A85B0(float dt);
 
+    /* Matching workaround: inferred from the float load order in Executer::fn_800A72E4 and
+     * NpcSonicType::Update. Both read field_0x84 after loading zero. Direct reads reverse
+     * the loads. Revisit if an out-of-line input accessor is identified. */
+    float GetIdleTime() const {
+        return field_0x84;
+    }
+
     /* 0x00 */ Fn8040Vector2 field_0x0;
     /* 0x08 */ Fn8040Vector2 field_0x8;
     /* 0x10 */ Fn8040DB6CEntry *field_0x10;

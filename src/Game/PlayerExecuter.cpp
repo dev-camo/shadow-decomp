@@ -325,7 +325,7 @@ void Executer::fn_800A72E4(float dt) {
         return;
     }
 
-    if (!m_player->field_0xA0.Test(9) || fn_8006F8D0(m_player.get())->field_0x84 == 0.0f) {
+    if (!m_player->field_0xA0.Test(9) || fn_8006F8D0(m_player.get())->GetIdleTime() == 0.0f) {
         field_0x48 = 20.0f;
         return;
     }

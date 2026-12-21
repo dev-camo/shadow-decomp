@@ -2993,7 +2993,7 @@ config.libs = [
             # original loads the 0.0f literal before the float at 0x84 that it compares with it,
             # this build the other way round).
             # The normal link uses the original object.
-            Object(NonMatching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
             # The source has bodies for FleetHolder, EggFleet, EggCannon and EggCannonBullet and

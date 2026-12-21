@@ -4,17 +4,15 @@
  * and the float clamp/min/max helpers whose first out-of-line copies land here.
  *
  * NonMatching residual (pinned objdiff-cli report, identical across GUPE8P/GUPJ8P/GUPP8P):
- *   81/87 functions at 100.00% (9,540/11,788 code bytes; 98.28% fuzzy match):
+ *   82/87 functions at 100.00% (9,812/11,788 code bytes; 98.32% fuzzy match):
  *   - NpcSonicType::fn_8006E984 (99.76%, 1,020 B, 255/255 insns): 6-word r3/r4 register swap on
  *     lbl_804F1834[m_npc->field_0x64].field_0x8 (same known tie as PlayerBehaviorJumpDash.cpp).
- *   - NpcSonicType::Update (98.09%, 272 B, 68/68 insns): 3-word float-load/fcmpu register order on
- *     fn_8006F8D0(m_npc.get())->field_0x84 == 0.0f plus the fn_8006F754 call target name.
  *   - std::vector<float>::insert (97.04%, 784 B original vs 800 B compiled), fn_8007097C (32 B,
  *     __fill_objects<float>), fn_8007099C (32 B, std::copy_backward<float *, float *>): MSL
  *     <vector> inlines both small helpers into insert instead of calling them out of line.
  *   - fn_8006F754 (108 B): emitted as Singleton<UnkManager_8006F754, CreateStatic<...>>::Instance()
  *     with identical instructions; kept under its placeholder name in symbols.txt for its existing
- *     callers across 30 units.
+ *     callers across 30 units. Update scores 100% with this call under the singleton name.
  *   Whole-object sizes (USA): .text 0x3A90 vs 0x2E0C (extra discarded weak template/inline copies
  *   from included headers), .rodata 0x22A vs 0x170, .data 0x140 vs 0x98, .bss 0x1C vs 0x20,
  *   .sdata 0x8C vs 0x58, .sbss 0x11 vs 0x10, .sdata2 0x89 vs 0x80 (extra discarded weak RTTI/vtbl
@@ -293,7 +291,7 @@ void NpcSonicType::Update(float dt) {
     if (lbl_8057D6A0.field_0xA8.field_0x20 != 0) {
         return;
     }
-    if (m_npc->fn_80073708() && fn_8006F8D0(m_npc.get())->field_0x84 == 0.0f) {
+    if (m_npc->fn_80073708() && fn_8006F8D0(m_npc.get())->GetIdleTime() == 0.0f) {
         InitializeArgs args(0);
         m_npc->field_0x224->fn_8009EBA4(args);
         return;
