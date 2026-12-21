@@ -167,7 +167,7 @@ void PlayerMotion::fn_800AA5D4() {
 
 void PlayerMotion::fn_800AA58C(float value) {
     value = fn_80070460(value, 0.0f, 1.0f);
-    field_0x3F4.field_0x0.alpha = value;
+    field_0x3F4.SetAlpha(value);
 }
 
 Unk801A35ACParameters *PlayerMotion::fn_800AA584() {

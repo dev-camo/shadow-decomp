@@ -42,6 +42,15 @@ struct Unk801A35ACParameters {
         field_0x10[4] = 1.0f;
     }
 
+    /* Sets the alpha channel of field_0x0 (name inferred; counterpart of SetColor below).
+     * Passing the alpha value through an inline member evaluates the value before loading the
+     * parameter pointer, matching BlackDoomCtrlUnit_DispEye::__ct, BlackDoomCtrlUnit_DispAura::__ct,
+     * EggMecaCtrlUnit_DispAura::__ct, and DevilDoomCtrlUnit_PsychoObject::__ct while keeping all
+     * other field_0x0.alpha writers byte-identical. */
+    void SetAlpha(float alpha) {
+        field_0x0.alpha = alpha;
+    }
+
     /* Sets the red, green and blue of field_0x0 (name inferred).
      * Matching workaround: an inline member. EffectParticle3DUSA::Update (USA (GUPE8P) 0x80027DC4),
      * EffectObjectUSA::Update (0x80027AB4) and the EffectObjectUSA constructor (0x80027B9C) all

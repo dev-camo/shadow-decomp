@@ -698,11 +698,11 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             }
             float scale = m_time / m_eggMecaParam->m_params.field_0x7C;
             if (m_parameters != 0) {
-                m_parameters->field_0x0.alpha = scale;
+                m_parameters->SetAlpha(scale);
                 m_parameters->SetColor(scale, scale, scale);
             }
             if (m_stageParameters != 0) {
-                m_stageParameters->field_0x0.alpha = scale;
+                m_stageParameters->SetAlpha(scale);
                 m_stageParameters->SetColor(scale, scale, scale);
             }
         }
@@ -758,11 +758,11 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         }
         float scale = m_time / m_eggMecaParam->m_params.field_0x7C;
         if (m_parameters != 0) {
-            m_parameters->field_0x0.alpha = scale;
+            m_parameters->SetAlpha(scale);
             m_parameters->SetColor(scale, scale, scale);
         }
         if (m_stageParameters != 0) {
-            m_stageParameters->field_0x0.alpha = scale;
+            m_stageParameters->SetAlpha(scale);
             m_stageParameters->SetColor(scale, scale, scale);
         }
         break;
@@ -1389,7 +1389,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
         m_parameters = new Unk801A35ACParameters;
         if (m_parameters != 0) {
             m_parameters->field_0x24 = 8;
-            m_parameters->field_0x0.alpha = m_eggMecaParam->field_0x38;
+            m_parameters->SetAlpha(m_eggMecaParam->field_0x38);
             fn_80038198(m_clump, m_parameters);
         }
     }
@@ -1427,7 +1427,7 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
             m_motion->fn_80015980(&m_eggMecaParam->field_0x48);
         }
         if (m_parameters != 0) {
-            m_parameters->field_0x0.alpha = m_eggMecaParam->field_0x38;
+            m_parameters->SetAlpha(m_eggMecaParam->field_0x38);
             m_parameters->field_0x28 = lbl_8057D6A0.field_0xC.field_0x14;
         }
     } else if (m_visible && m_clump != 0) {

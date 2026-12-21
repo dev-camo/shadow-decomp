@@ -394,7 +394,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
         m_parameters->field_0x24 = 4;
         /* Residual (99.32%): MWCC loads m_alpha before reloading m_parameters after the byte write
          * to field_0x24; the original reloads m_parameters first. */
-        m_parameters->field_0x0.alpha = m_alpha;
+        m_parameters->SetAlpha(m_alpha);
     }
     m_alpha = 0.0f;
     m_alphaSpeed = 1.0f;
@@ -696,7 +696,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     }
 
     if (m_parameters != 0) {
-        m_parameters->field_0x0.alpha = m_alpha;
+        m_parameters->SetAlpha(m_alpha);
     }
     if (m_probe) {
         m_probe->SetPosition(m_position);

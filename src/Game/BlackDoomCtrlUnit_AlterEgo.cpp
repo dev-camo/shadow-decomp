@@ -175,7 +175,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_blackDoomParam->field_0x188++;
         }
         if (field_0x18 != 0) {
-            field_0x18->field_0x0.alpha = m_fade;
+            field_0x18->SetAlpha(m_fade);
         }
     case 4: {
         if (m_slot == 0) {
@@ -397,7 +397,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 9;
         }
         if (field_0x18 != 0) {
-            field_0x18->field_0x0.alpha = m_fade;
+            field_0x18->SetAlpha(m_fade);
         }
         break;
     case 9:
