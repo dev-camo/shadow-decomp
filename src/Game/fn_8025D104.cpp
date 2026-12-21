@@ -131,8 +131,10 @@ struct StageMovies {
 
 /* Event movies of the stage transitions (fn_8025D504): from the stage in prevStage (-1 for
  * none) to nextStage, under a condition (0 always, 1 or 2 a value of fn_800BB74C()->field_0x98,
- * see fn_8025D504), the movies queued with kind 0 and with kind 1. */
-static const StageMovies s_stageMovies[65] = {
+ * see fn_8025D504), the movies queued with kind 0 and with kind 1. Kept non-const (with
+ * s_goalEvents and s_alternateGoalEvents below) so they stay in writable .data as in the
+ * original. */
+static StageMovies s_stageMovies[65] = {
     {-1, 5, 0, {{&s_eventMovieBit0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
     {5, 6, 0, {{&s_eventMovieBit1, &s_eventMovieBit2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
     {5,
@@ -246,7 +248,7 @@ static const StageMovies s_stageMovies[65] = {
 
 /* The goal event of each of the 13 goal kinds (fn_8025D2C4) for each value of the stage record's
  * field_0x4C (0 when the kind has none there). */
-static const s32 s_goalEvents[13][8] = {
+static s32 s_goalEvents[13][8] = {
     {900, 0, 800, 801, 901, 802, 0, 803},   {902, 0, 809, 810, 903, 811, 812, 813},
     {922, 0, 0, 0, 923, 821, 0, 0},         {914, 0, 0, 817, 915, 0, 818, 819},
     {904, 0, 0, 0, 905, 0, 0, 0},           {920, 0, 0, 814, 921, 0, 815, 816},
@@ -258,148 +260,17 @@ static const s32 s_goalEvents[13][8] = {
 
 /* The goal events chosen by bit 0 of the frame counter when bit 2 of the stage record's
  * field_0x8 is set (fn_8025D2C4); only the second of each pair is read. */
-static const s32 s_alternateGoalEvents[2][2] = {{950, 960}, {951, 961}};
+static s32 s_alternateGoalEvents[2][2] = {{950, 960}, {951, 961}};
 
 /* Set while fn_8025D144 or fn_8025D1C4 searches the records (name inferred; nothing in this file
  * reads it). fn_8025D1C4 leaves it set when every record is taken. */
 static bool s_searching;
 
-bool fn_8025D104(UnkManager_80014B90 *manager, int arg1) {
-    for (int i = 0; i < 128; i++) {
-        if (manager->m_records[i].m_used && arg1 == manager->m_records[i].field_0x8) {
-            return true;
-        }
-    }
-    return false;
-}
+/* Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 
-bool fn_8025D144(UnkManager_80014B90 *manager, void *owner) {
-#if !defined(VERSION_GUPE8P)
-    fn_80050C40();
-#endif
-    s_searching = true;
-    int start = manager->m_next;
-    do {
-        UnkManagerRecord_80014B90 *record = &manager->m_records[manager->m_next];
-        if (record->m_used && record->m_owner == owner) {
-            record->m_used = 0;
-#if !defined(VERSION_GUPE8P)
-            fn_80050BF8();
-#endif
-            s_searching = false;
-            return true;
-        }
-        manager->m_next++;
-        //! @bug Index 128 is one past the records; the next search reads past them once (the
-        //! original compares with > here and with >= in fn_8025D1C4). Builds without
-        //! SHADOW_MATCHING wrap at 128.
-#ifdef SHADOW_MATCHING
-        if (manager->m_next > 128) {
-#else
-        if (manager->m_next >= 128) {
-#endif
-            manager->m_next = 0;
-        }
-    } while (manager->m_next != start);
-#if !defined(VERSION_GUPE8P)
-    fn_80050BF8();
-#endif
-    s_searching = false;
-    return false;
-}
-
-bool fn_8025D1C4(UnkManager_80014B90 *manager, void *owner, int arg2, const char *name) {
-#if !defined(VERSION_GUPE8P)
-    fn_80050C40();
-#endif
-    s_searching = true;
-    int start = manager->m_next;
-    do {
-        if (!manager->m_records[manager->m_next].m_used) {
-            manager->m_records[manager->m_next].m_used = 1;
-            UnkManagerRecord_80014B90 *record = &manager->m_records[manager->m_next];
-            record->m_owner = owner;
-            record->field_0x8 = arg2;
-#if !defined(VERSION_GUPE8P)
-            fn_80050BF8();
-#endif
-            s_searching = false;
-            return true;
-        }
-        manager->m_next++;
-        if (manager->m_next >= 128) {
-            manager->m_next = 0;
-        }
-    } while (manager->m_next != start);
-#if !defined(VERSION_GUPE8P)
-    fn_80050BF8();
-#endif
-    return false;
-}
-
-UnkManager_80014B90::UnkManager_80014B90() {
-    m_next = 0;
-    memset(m_records, 0, sizeof(m_records));
-}
-
-int fn_8025D280(s32 eventId) {
-    for (int bit = 0; bit < 86; bit++) {
-        if (eventId == s_eventMovies[bit]->eventId) {
-            return bit;
-        }
-    }
-    return -1;
-}
-
-int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
-    if (arg1 < 0 || arg1 > 12) {
-        arg1 = 0;
-    }
-    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
-    if (record != 0) {
-        if (record->field_0x8 & 4) {
-            return s_alternateGoalEvents[lbl_8057D6A0.field_0x88.field_0x0 & 1][1];
-        }
-        if (record->field_0x8 & 8) {
-            return 926;
-        }
-        int column = fn_80176C3C(fn_800B74B4(), -1)->field_0x4C;
-        int event = s_goalEvents[arg1][column];
-        if (event == 0) {
-            event = 900;
-        }
-        return event;
-    }
-    return 0;
-}
-
-void fn_8025D38C(UnkManager_801D3140 *manager, s32 value) {
-    for (std::vector<UnkEntry_801D3140>::iterator entry = manager->m_entries.begin();
-         entry != manager->m_entries.end(); entry++) {
-        entry->kind = value;
-    }
-}
-
-bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop) {
-    if (lbl_8057D6A0.field_0xCC.field_0x4) {
-        return false;
-    }
-    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1 || lbl_8057D6A0.field_0xCC.field_0x0 == 7) {
-        if (manager->m_entries.empty()) {
-            return false;
-        }
-        std::vector<UnkEntry_801D3140>::iterator entry = manager->m_entries.begin();
-        if (filter == 2 || filter == entry->kind) {
-            if (outEntry != 0) {
-                *outEntry = *entry;
-            }
-            if (pop) {
-                manager->m_entries.erase(entry);
-            }
-            return true;
-        }
-    }
-    return false;
+void fn_8025D6FC(UnkManager_801D3140 *manager) {
+    manager->m_entries.clear();
 }
 
 void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
@@ -451,6 +322,140 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
     }
 }
 
-void fn_8025D6FC(UnkManager_801D3140 *manager) {
-    manager->m_entries.clear();
+bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop) {
+    if (lbl_8057D6A0.field_0xCC.field_0x4) {
+        return false;
+    }
+    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1 || lbl_8057D6A0.field_0xCC.field_0x0 == 7) {
+        if (manager->m_entries.empty()) {
+            return false;
+        }
+        std::vector<UnkEntry_801D3140>::iterator entry = manager->m_entries.begin();
+        if (filter == 2 || filter == entry->kind) {
+            if (outEntry != 0) {
+                *outEntry = *entry;
+            }
+            if (pop) {
+                manager->m_entries.erase(entry);
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+void fn_8025D38C(UnkManager_801D3140 *manager, s32 value) {
+    for (std::vector<UnkEntry_801D3140>::iterator entry = manager->m_entries.begin();
+         entry != manager->m_entries.end(); entry++) {
+        entry->kind = value;
+    }
+}
+
+int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
+    if (arg1 < 0 || arg1 > 12) {
+        arg1 = 0;
+    }
+    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+    if (record != 0) {
+        if (record->field_0x8 & 4) {
+            return s_alternateGoalEvents[lbl_8057D6A0.field_0x88.field_0x0 & 1][1];
+        }
+        if (record->field_0x8 & 8) {
+            return 926;
+        }
+        int column = fn_80176C3C(fn_800B74B4(), -1)->field_0x4C;
+        int event = s_goalEvents[arg1][column];
+        if (event == 0) {
+            event = 900;
+        }
+        return event;
+    }
+    return 0;
+}
+
+int fn_8025D280(s32 eventId) {
+    for (int bit = 0; bit < 86; bit++) {
+        if (eventId == s_eventMovies[bit]->eventId) {
+            return bit;
+        }
+    }
+    return -1;
+}
+
+UnkManager_80014B90::UnkManager_80014B90() {
+    m_next = 0;
+    memset(m_records, 0, sizeof(m_records));
+}
+
+bool fn_8025D1C4(UnkManager_80014B90 *manager, void *owner, int arg2, const char *name) {
+#if !defined(VERSION_GUPE8P)
+    fn_80050C40();
+#endif
+    s_searching = true;
+    int start = manager->m_next;
+    do {
+        if (!manager->m_records[manager->m_next].m_used) {
+            manager->m_records[manager->m_next].m_used = 1;
+            UnkManagerRecord_80014B90 *record = &manager->m_records[manager->m_next];
+            record->m_owner = owner;
+            record->field_0x8 = arg2;
+#if !defined(VERSION_GUPE8P)
+            fn_80050BF8();
+#endif
+            s_searching = false;
+            return true;
+        }
+        manager->m_next++;
+        if (manager->m_next >= 128) {
+            manager->m_next = 0;
+        }
+    } while (manager->m_next != start);
+#if !defined(VERSION_GUPE8P)
+    fn_80050BF8();
+#endif
+    return false;
+}
+
+bool fn_8025D144(UnkManager_80014B90 *manager, void *owner) {
+#if !defined(VERSION_GUPE8P)
+    fn_80050C40();
+#endif
+    s_searching = true;
+    int start = manager->m_next;
+    do {
+        UnkManagerRecord_80014B90 *record = &manager->m_records[manager->m_next];
+        if (record->m_used && record->m_owner == owner) {
+            record->m_used = 0;
+#if !defined(VERSION_GUPE8P)
+            fn_80050BF8();
+#endif
+            s_searching = false;
+            return true;
+        }
+        manager->m_next++;
+        //! @bug Index 128 is one past the records; the next search reads past them once (the
+        //! original compares with > here and with >= in fn_8025D1C4). Builds without
+        //! SHADOW_MATCHING wrap at 128.
+#ifdef SHADOW_MATCHING
+        if (manager->m_next > 128) {
+#else
+        if (manager->m_next >= 128) {
+#endif
+            manager->m_next = 0;
+        }
+    } while (manager->m_next != start);
+#if !defined(VERSION_GUPE8P)
+    fn_80050BF8();
+#endif
+    s_searching = false;
+    return false;
+}
+
+bool fn_8025D104(UnkManager_80014B90 *manager, int arg1) {
+    for (int i = 0; i < 128; i++) {
+        if (manager->m_records[i].m_used && arg1 == manager->m_records[i].field_0x8) {
+            return true;
+        }
+    }
+    return false;
 }
