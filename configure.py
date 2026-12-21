@@ -597,12 +597,6 @@ config.libs = [
                 # (moving them 8 and 0x1C bytes later), and the std::exception and sp_counted_base
                 # vtables are appended to .data.
                 Object(NonMatching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
-                # With unused copies (including the character table singleton) set aside,
-                # 13 of the 14 functions match in USA (GUPE8P). ProcessHits is one word short.
-                # The original branches twice on one comparison of the character info's word
-                # at 0x50. The second branch skips the cast check. The single test here compiles
-                # to one branch fewer.
-                Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
                 # The units below that use -Cpp_exceptions on are those whose original object
                 # carries extab/extabindex entries (C++ exception tables); the default is off.
                 # 3x4 matrix helpers. Two of 28 functions still differ (raw differing instruction
@@ -3085,6 +3079,8 @@ config.libs = [
             Object(Matching, "Game/PoleHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StoneStatue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Tornado.cpp", cflags=cflags_game_cpp),
+            # ProcessHits lacks a second branch on the same character type comparison.
+            Object(NonMatching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityChaosEmerald.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Container.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison with the split original object, the same in USA (GUPE8P),

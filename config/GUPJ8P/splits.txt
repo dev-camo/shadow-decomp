@@ -1476,6 +1476,14 @@ Game/Tornado.cpp:
 	.sbss       start:0x805EEE40 end:0x805EEE48
 	.sdata2     start:0x805F3910 end:0x805F3958
 
+Game/TornadoCollision.cpp:
+	.text       start:0x800DF894 end:0x800DFF58
+	.rodata     start:0x804B8818 end:0x804B8840
+	.data       start:0x805245A0 end:0x80524630
+	.sdata      start:0x805E5710 end:0x805E5728
+	.sbss       start:0x805EEE48 end:0x805EEE50
+	.sdata2     start:0x805F3958 end:0x805F3970
+
 Game/CityChaosEmerald.cpp:
 	.text       start:0x800DFF58 end:0x800E093C
 	.rodata     start:0x804B8840 end:0x804B8928
