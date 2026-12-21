@@ -99,7 +99,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
                          it != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
                         CollisionResult *node = *it;
-                        hit = node->hit;
+                        hit = node->GetHit();
                         result.field_0x0 = *fn_8001E9BC(hit);
                         result.field_0xC = *fn_800266D4(hit);
                         result.field_0x18 = *end - *start;

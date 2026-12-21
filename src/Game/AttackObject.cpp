@@ -92,7 +92,7 @@ int AttackObject::fn_80198DD8() {
     if (node != 0) {
         /* The hit is read before fn_80026588 is called, as in the original (USA (GUPE8P)
          * 0x80198E30). */
-        UnkProbeHit_8001E9BC *hit = node->hit;
+        UnkProbeHit_8001E9BC *hit = node->GetHit();
 
         result = fn_80190FF8(hit, fn_80026588(node));
         delete node;

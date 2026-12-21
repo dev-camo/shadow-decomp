@@ -1808,7 +1808,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
                  iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
                 CollisionResult *node = *iterator;
-                probeHit = node->hit;
+                probeHit = node->GetHit();
 
                 if (!node->fn_800F8E88() && node->field_0xC->field_0x14 == 1) {
                     boost::weak_ptr<CharaColliBase> target(fn_800587A0(&node->target));
@@ -1981,8 +1981,8 @@ bool TVehicleCarMove::fn_801B995C(UnkSegment_80020A20 segment, Fn8040Vector3 *po
 
     CollisionResult *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, &context);
     if (node != 0) {
-        if (node->hit != 0) {
-            *point = *fn_8001E9BC(node->hit);
+        if (node->GetHit() != 0) {
+            *point = *fn_8001E9BC(node->GetHit());
             *kind = node->field_0xC->flags >> 28;
         }
         delete node;

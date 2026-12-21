@@ -97,7 +97,7 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
         CollisionResultList *hits = args.m_hits;
         for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
              iterator != hits->fn_8001EDEC(); fn_80027398(&iterator)) {
-            hit = iterator.node->hit;
+            hit = iterator.node->GetHit();
             if (hit != 0 && fn_80026588(iterator.node) != 0 &&
                 !(fn_80026588(iterator.node) & 0x40000) &&
                 !(fn_80026588(iterator.node) & 0x100000)) {

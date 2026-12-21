@@ -3271,12 +3271,7 @@ config.libs = [
             Object(Matching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800590F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
-            # Game/fn_8005A228.cpp (NonMatching; folds in Game/fn_8005A300.cpp).
-            # 31 of 34 original functions match in all regions. Register allocation around
-            # the hit loops differs in fn_8005A9D0 (24 of 276 words), fn_8005AFE4 (34 of 133)
-            # and fn_8005B2F0 (16 of 104). The iterator comparison keeps the end accessor
-            # call in all three. The data symbols retain placeholder names.
-            Object(NonMatching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8005A228.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
@@ -3493,9 +3488,8 @@ config.libs = [
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_guarded),
-            # Disk::Update (register rotation) keeps a small residual; the other 75 functions match
-            # up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0 instead of preceding
-            # them.
+            # All 76 functions match up to labels. In .sdata2 the 1.0 literal follows 2.0 and 10.0
+            # instead of preceding them.
             Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackDoomCtrlUnit_AlterEgo.cpp", cflags=cflags_guarded),
             # Every function matches; the first two objects of .sdata2 are in the other order

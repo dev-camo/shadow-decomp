@@ -208,7 +208,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
 void AirSaucer::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     UnkProbeHit_8001E9BC *probeHit;
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    probeHit = hit.node->hit;
+    probeHit = hit.node->GetHit();
     Fn8040Vector3 normal(*fn_800266D4(probeHit));
     Fn8040Vector3 point(*fn_8001E9BC(probeHit));
 

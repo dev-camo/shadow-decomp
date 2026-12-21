@@ -69,7 +69,7 @@ Fn8040Vector3 fn_8026F0BC(Fn8040Vector3 *velocity, const Fn8040Vector3 *motion,
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
          fn_80027374(&iterator, 0)) {
-        Fn8040Vector3 normal(*fn_800266D4(iterator.node->hit));
+        Fn8040Vector3 normal(*fn_800266D4(iterator.node->GetHit()));
         float motionAlong = fn_8040CF90(result, normal);
         float velocityAlong = fn_8040CF90(*velocity, normal);
 
@@ -94,7 +94,7 @@ Fn8040Vector3 fn_8026EF38(CollisionResultList *hits) {
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
          fn_80027374(&iterator, 0)) {
-        UnkProbeHit_8001E9BC *hit = iterator.node->hit;
+        UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
         UnkProbeHitPart_8001E9E8 *part = &hit->field_0xC;
         Fn8040Vector3 normal(*fn_800266D4(hit));
 

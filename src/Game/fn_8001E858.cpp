@@ -572,7 +572,7 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
 
     if (distance < 0.0f && lbl_805EE048 != 0) {
         if (kind == 0) {
-            UnkProbeHit_8001E9BC *hit = result->hit;
+            UnkProbeHit_8001E9BC *hit = result->GetHit();
             hit->field_0xC.field_0xC = distance * intersection->t.sphere.radius;
             hit->field_0xC.field_0x10 = (distance - 1.0f) * intersection->t.sphere.radius;
             lbl_805EE048->fn_80026D8C(result);
@@ -814,7 +814,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
     for (it = UnkProbeIterator_80027374(hits->fn_8001EE04()); it != hits->fn_8001EDEC();) {
         current = it;
         fn_80027374(&it, 0);
-        UnkProbeHit_8001E9BC *hit = current.node->hit;
+        UnkProbeHit_8001E9BC *hit = current.node->GetHit();
         RangeTriangle *triangle = static_cast<RangeTriangle *>(current.node->field_0xC);
         if (triangle == 0 || triangle->field_0x14 != -1) {
             continue;
@@ -825,7 +825,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
         }
         for (other = it; other != hits->fn_8001EDEC(); fn_80027374(&other, 0)) {
             RangeTriangle *face = static_cast<RangeTriangle *>(other.node->field_0xC);
-            UnkProbeHit_8001E9BC *faceHit = other.node->hit;
+            UnkProbeHit_8001E9BC *faceHit = other.node->GetHit();
             if (face == 0 || face->field_0x14 != -1 || fn_8001E9F0(faceHit) != 0) {
                 continue;
             }

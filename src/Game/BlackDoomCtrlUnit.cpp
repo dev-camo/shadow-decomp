@@ -459,7 +459,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     UnkSegment_80020A20 segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
+        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x1A)
@@ -609,7 +609,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     UnkSegment_80020A20 segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
-        m_position = *fn_8001E9BC(hits->fn_8002735C()->hit);
+        m_position = *fn_8001E9BC(hits->fn_8002735C()->GetHit());
         delete hits;
         return true;
     }
@@ -707,7 +707,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     UnkSegment_80020A20 segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
+        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
         m_position = *fn_8001E9BC(hit);
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()

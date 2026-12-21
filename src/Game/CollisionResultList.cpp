@@ -183,7 +183,7 @@ static inline void InsertBefore(CollisionResultList *list, CollisionResult *at,
 void CollisionResultList::fn_80026EA0(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
     for (it = fn_8001EE04(); it != fn_8001EDEC(); fn_80027374(&it, 0)) {
-        if (it.node->hit == 0 || node->hit->field_0x44 <= it.node->hit->field_0x44) {
+        if (it.node->GetHit() == 0 || node->GetHit()->field_0x44 <= it.node->GetHit()->field_0x44) {
             InsertBefore(this, it.node, node);
             return;
         }
@@ -194,8 +194,8 @@ void CollisionResultList::fn_80026EA0(CollisionResult *node) {
 void CollisionResultList::fn_80026D8C(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
     for (it = fn_8001EE04(); it != fn_8001EDEC(); fn_80027374(&it, 0)) {
-        if (it.node->hit == 0 ||
-            node->hit->field_0xC.field_0xC <= it.node->hit->field_0xC.field_0xC) {
+        if (it.node->GetHit() == 0 ||
+            node->GetHit()->field_0xC.field_0xC <= it.node->GetHit()->field_0xC.field_0xC) {
             InsertBefore(this, it.node, node);
             return;
         }
@@ -206,7 +206,7 @@ void CollisionResultList::fn_80026D8C(CollisionResult *node) {
 void CollisionResultList::fn_80026BF4(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
     for (it = fn_8001EE04(); it != fn_8001EDEC(); fn_80027374(&it, 0)) {
-        if (node->hit->field_0x44 <= it.node->hit->field_0x44) {
+        if (node->GetHit()->field_0x44 <= it.node->GetHit()->field_0x44) {
             InsertBefore(this, it.node, node);
             break;
         }
@@ -220,7 +220,7 @@ void CollisionResultList::fn_80026BF4(CollisionResult *node) {
         while (it != fn_8001EDEC()) {
             current = it;
             fn_80027374(&it, 0);
-            if (node->hit->field_0x44 + 0.001f < current.node->hit->field_0x44) {
+            if (node->GetHit()->field_0x44 + 0.001f < current.node->GetHit()->field_0x44) {
                 fn_80026AAC(current);
             }
         }

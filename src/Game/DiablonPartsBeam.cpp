@@ -186,7 +186,7 @@ bool Beam::Probe(Fn8040Vector3 &position, Fn8040Vector3 &hitVector) {
     UnkSegment_80020A20 segment(m_position, m_position + m_direction * m_length);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
-        hit = hits->fn_8002735C()->hit;
+        hit = hits->fn_8002735C()->GetHit();
         position = *fn_8001E9BC(hit);
         hitVector = *fn_800266D4(hit);
         float distance = fn_8040CF50(position - m_position);

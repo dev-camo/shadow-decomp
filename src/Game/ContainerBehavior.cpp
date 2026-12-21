@@ -123,7 +123,7 @@ int ContainerBehavior::ProbeGround(const Fn8040Vector3 &start, const Fn8040Vecto
                                             IsNotModelColli, model->fn_80161614(0).lock().get());
 
         if (node != 0) {
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
 
             if (hit != 0) {
                 bool flag = node->fn_800F8E88();

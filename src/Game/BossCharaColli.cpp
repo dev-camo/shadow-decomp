@@ -130,7 +130,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 
             for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
                  fn_80027374(&iterator, 0)) {
-                hit = iterator.node->hit;
+                hit = iterator.node->GetHit();
                 if (hit != 0) {
                     Fn8040Vector3 normal(*fn_8001E9C4(hit));
 

@@ -596,7 +596,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
         UnkProbeIterator_80027374 iterator;
 
         iterator = list->fn_8001EE04();
-        UnkProbeHit_8001E9BC *hit = list.get()->first->hit;
+        UnkProbeHit_8001E9BC *hit = list.get()->first->GetHit();
         Fn8040Vector3 hitPosition(*fn_8001E9BC(hit));
         Fn8040Vector3 *normal = fn_800266D4(hit);
 
@@ -744,7 +744,7 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
 
         /* Only the result is tested: a non-null result must hold a valid hit record. */
         if (hit.get() != NULL) {
-            Fn8040Vector3 hitPosition(*fn_8001E9BC(hit.get()->hit));
+            Fn8040Vector3 hitPosition(*fn_8001E9BC(hit.get()->GetHit()));
 
             AddVector(&hitPosition, direction * -s_unk805EF8E8);
 

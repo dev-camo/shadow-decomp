@@ -175,8 +175,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
             return true;
         }
         bool clear = false;
-        if (hit->hit != 0) {
-            Fn8040Vector3 hitPosition(*fn_8001E9BC(hit->hit));
+        if (hit->GetHit() != 0) {
+            Fn8040Vector3 hitPosition(*fn_8001E9BC(hit->GetHit()));
             clear = fn_8040CF2C(Fn8040Vector3(hitPosition - m_eggMecaParam->field_0x1CC)) < 100.0f;
         }
         delete hit;

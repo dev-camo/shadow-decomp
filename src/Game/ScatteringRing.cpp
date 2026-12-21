@@ -233,8 +233,8 @@ float ScatteringRing::GetGroundHeight(const Fn8040Vector3 &position) {
              fn_80027398(&it)) {
             CollisionResult *node = *it;
 
-            if (node != 0 && node->field_0xC != 0 && node->hit != 0) {
-                Fn8040Vector3 point(*fn_8001E9BC(node->hit));
+            if (node != 0 && node->field_0xC != 0 && node->GetHit() != 0) {
+                Fn8040Vector3 point(*fn_8001E9BC(node->GetHit()));
 
                 delete hits;
                 return point.y;

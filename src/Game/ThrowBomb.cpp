@@ -549,8 +549,9 @@ void ThrowBombImpl::Sweep(float dt) {
         }
 
         /* Unchecked: a returned list must have a first record. */
-        CollisionResult *result = list->fn_8001EE04();
-        UnkProbeHit_8001E9BC *hit = result->hit;
+        UnkProbeIterator_80027374 it(list->fn_8001EE04());
+        CollisionResult *result = *it;
+        UnkProbeHit_8001E9BC *hit = result->GetHit();
 
         if (hit != 0) {
             Fn8040Vector3 normal = *fn_8001E9C4(hit);

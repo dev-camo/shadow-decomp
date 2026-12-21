@@ -17,7 +17,24 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-UnkAttackList_8005A8C0::~UnkAttackList_8005A8C0() {
+/* Matching workaround: UnkAttackList_8005A8C0::~UnkAttackList_8005A8C0, Clear,
+ * CharaColliAttack::CharaColliAttack, HasHit, and fn_8005AFC0 are WEAK symbols emitted at
+ * first-use order in Game/fn_8005A228.o (USA (GUPE8P) 0x8005A610, 0x8005A790, 0x8005A840,
+ * 0x8005AEAC, 0x8005AFC0) and are called out-of-line from later translation units
+ * (WeaponStickBase, VehicleResource, DiablonPartsBeam, fn_800C3ED4, PlayerAttack,
+ * EnemyStatusCommon, TVehicleCarMove). Moving the class methods into their shared headers shifts
+ * anonymous @N literals across ~371 includers (same constraint as CharaColliAttackInline.h), while
+ * omitting inline here emits them as GLOBAL symbols at the start of .text instead of WEAK at
+ * first-use order. Matching builds mark them inline here; builds without SHADOW_MATCHING emit
+ * standard external definitions for cross-TU callers. Revisit if the original header split is
+ * recovered. */
+#ifdef SHADOW_MATCHING
+#define FN_8005A228_WEAK inline
+#else
+#define FN_8005A228_WEAK
+#endif
+
+FN_8005A228_WEAK UnkAttackList_8005A8C0::~UnkAttackList_8005A8C0() {
     Clear();
     if (!field_0x8->m_allocated) {
         field_0x0->Free(field_0x8);
@@ -26,7 +43,7 @@ UnkAttackList_8005A8C0::~UnkAttackList_8005A8C0() {
     }
 }
 
-void UnkAttackList_8005A8C0::Clear() {
+FN_8005A228_WEAK void UnkAttackList_8005A8C0::Clear() {
     UnkAttackListNode_800535A4 *node = field_0x8;
     while (node != field_0xC) {
         UnkAttackListNode_800535A4 *next = node->m_next;
@@ -42,10 +59,10 @@ void UnkAttackList_8005A8C0::Clear() {
     field_0x4 = 0;
 }
 
-CharaColliAttack::CharaColliAttack()
+FN_8005A228_WEAK CharaColliAttack::CharaColliAttack()
     : field_0x34(0.0f), field_0x38(3), field_0x3C(0), field_0x40(0), field_0x54(0), field_0x55(0) {}
 
-bool CharaColliAttack::HasHit(boost::weak_ptr<CharaColliAttack> attack) {
+FN_8005A228_WEAK bool CharaColliAttack::HasHit(boost::weak_ptr<CharaColliAttack> attack) {
     if (attack.expired()) {
         return true;
     }
@@ -57,7 +74,8 @@ bool CharaColliAttack::HasHit(boost::weak_ptr<CharaColliAttack> attack) {
     return false;
 }
 
-extern "C" boost::weak_ptr<CharaColliAttack> fn_8005AFC0(CharaColliBaseCharInfo *colli) {
+extern "C" FN_8005A228_WEAK boost::weak_ptr<CharaColliAttack>
+fn_8005AFC0(CharaColliBaseCharInfo *colli) {
     return boost::weak_ptr<CharaColliAttack>(colli->field_0x38);
 }
 
@@ -109,7 +127,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Fn8040Vector3 *start,
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027374(&it, 0)) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = *fn_8001E9BC(hit);
             result.field_0xC = *fn_800266D4(hit);
             result.field_0x18 = *end - *start;
@@ -162,7 +180,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Fn8040Vector3 *start,
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027374(&it, 0)) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = *fn_8001E9BC(hit);
             result.field_0xC = *fn_800266D4(hit);
             result.field_0x18 = *end - *start;
@@ -204,7 +222,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Fn8040Vector3 *start,
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027374(&it, 0)) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
             boost::shared_ptr<CharInfo> hitCharInfo;
             result.field_0x35 = 1;
             boost::shared_ptr<CharaColliBase> colliBase = fn_800587A0(&node->target).lock();

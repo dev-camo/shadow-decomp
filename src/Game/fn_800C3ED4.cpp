@@ -262,7 +262,7 @@ CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021
      * kept. A first result that already holds a type 1 hit starts that mode. */
     bool stationary = false;
     if (hits != 0 && withHit) {
-        UnkProbeHit_8001E9BC *firstHit = hits->fn_8001EE04()->hit;
+        UnkProbeHit_8001E9BC *firstHit = hits->fn_8001EE04()->GetHit();
         if (firstHit != 0 && fn_80099080(firstHit) == 1) {
             stationary = true;
         }
@@ -657,8 +657,8 @@ Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world, const CollisionResult *node)
     if (node == 0) {
         return lbl_805E07A0;
     }
-    if (node->hit != 0) {
-        return *fn_800266D4(node->hit);
+    if (node->GetHit() != 0) {
+        return *fn_800266D4(node->GetHit());
     }
     return Fn8040Vector3(0.0f, 1.0f, 0.0f);
 }
@@ -667,8 +667,8 @@ Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node)
     if (node == 0) {
         return lbl_805E07A0;
     }
-    if (node->hit != 0) {
-        return *fn_8001E9BC(node->hit);
+    if (node->GetHit() != 0) {
+        return *fn_8001E9BC(node->GetHit());
     }
     if (node->field_0xC != 0) {
         return node->field_0xC->field_0x4;

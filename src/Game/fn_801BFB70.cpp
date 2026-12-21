@@ -138,7 +138,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
                  iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
                 CollisionResult *node = *iterator;
-                UnkProbeHit_8001E9BC *probeHit = node->hit;
+                UnkProbeHit_8001E9BC *probeHit = node->GetHit();
                 Fn8040Vector3 normal(*fn_800266D4(probeHit));
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
                 Fn8040Vector3 hitVector(*fn_8001E9C4(probeHit));
@@ -250,7 +250,7 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint
     UnkProbeHit_8001E9BC *hit;
     CollisionResultList *hits = fn_80021FE4(world, segment, 3, arg5, IsProbeTarget, &context);
     if (hits != 0) {
-        hit = hits->fn_8002735C()->hit;
+        hit = hits->fn_8002735C()->GetHit();
         float distance = fn_80097D0C(hit);
 
         if (distance <= 0.0f) {

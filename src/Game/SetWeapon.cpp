@@ -293,8 +293,8 @@ extern "C" void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation
         fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_8011EB7C, 0);
 
     if (hit != 0) {
-        if (hit->hit != 0) {
-            ground = *fn_8001E9BC(hit->hit);
+        if (hit->GetHit() != 0) {
+            ground = *fn_8001E9BC(hit->GetHit());
         }
         delete hit;
     }

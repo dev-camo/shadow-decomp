@@ -10,8 +10,7 @@
  * identical, 28/540 data bytes paired in report.json):
  * - ResolveOverlap: LICM does not hoist &filter (addi r27, r1, 0x90) before the 3-step loop
  *   (173 vs. 174 instructions, frame 0x100 vs. 0x110).
- * - SweepSphere: register swap r29/r30 (it.node vs. hit) and one addi r10, r1, 0x194 schedule
- *   difference (551/551 instructions). */
+ * - SweepSphere: one addi r10, r1, 0x194 schedule difference (3/551 instructions). */
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -166,7 +165,7 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, u32 normalMask, u32 includeMas
             for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
                  fn_80027374(&it, 0)) {
                 CollisionResult *node = it.node;
-                hit = node->hit;
+                hit = node->GetHit();
                 bool stopped = false;
                 Fn8040Vector3 hitNormal(*fn_800266D4(hit));
                 Fn8040Vector3 hitFaceNormal(*fn_8001E9C4(hit));
@@ -336,7 +335,7 @@ static Fn8040Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> 
         CollisionResultList *hits =
             fn_80021CA4(world, &sphere, 1, 2, FilterCallback, &filter, &extraHits);
         if (hits != NULL) {
-            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
+            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
             if (fn_80097D0C(hit) < radius) {
                 pos = *fn_8001E9BC(hit) + *fn_800266D4(hit) * pushRadius;
                 delete hits;
@@ -348,7 +347,7 @@ static Fn8040Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> 
         bool done = true;
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
              fn_80027374(&it, 0)) {
-            UnkProbeHit_8001E9BC *hit = it.node->hit;
+            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             UnkSegment_80020A20 seg;
             seg.start = pos;
             seg.end = *fn_8001E9BC(hit);
@@ -443,7 +442,7 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     CollisionResult *result =
         fn_80021E24(ProbeWorldSingleton::Instance(), segment, 3, mode, FilterCallback, &filter);
     if (result != NULL) {
-        hit = result->hit;
+        hit = result->GetHit();
         float dist = fn_80097D0C(hit);
         if (dist <= 0.0f) {
             dist = -1.0f;

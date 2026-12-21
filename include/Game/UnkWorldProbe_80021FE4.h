@@ -228,6 +228,19 @@ struct CollisionResult {
         return field_0xC->field_0x14 == -1;
     }
 
+    /* Returns the probe hit pointer at 0x14 (name inferred).
+     * Matching workaround: inline getter applied across every external reader of
+     * CollisionResult::hit (40 Game/*.cpp files and EggMecaModeCtrlUnit.h). Replacing direct
+     * `->hit` reads with `->GetHit()` matches BlackDoomCtrlUnit_Disk::Update (USA (GUPE8P)
+     * 0x80280BB8) and fn_8005A9D0 / fn_8005AFE4 / fn_8005B2F0 (0x8005A9D0..0x8005B2F0), improves
+     * PlayerCharaColli::SweepSphere and Vehicle::fn_801B9CA8, keeps all 22 existing Matching
+     * callers code-identical, and only shifts register numbering slightly in the already-NonMatching
+     * ResolveOverlap helpers of PlayerCharaColli and fn_80333098. Revisit if the original
+     * CollisionResult accessor name or interface is recovered. */
+    UnkProbeHit_8001E9BC *GetHit() const {
+        return hit;
+    }
+
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target;
     /* The constructor's last argument (0x8001FBD8); every known caller passes 0. A range pointer:
      * fn_800C6664 copies it into the attack callback parameter's range slots at 0x10 and 0x14. */

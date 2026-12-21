@@ -317,7 +317,7 @@ bool SetWatchCamera::CanSeeTarget() {
             fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 13, IsSightBlocker, 0);
 
         if (node != 0) {
-            if (node->hit != 0) {
+            if (node->GetHit() != 0) {
                 visible = false;
             }
             delete node;

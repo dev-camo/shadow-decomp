@@ -305,7 +305,7 @@ void SetSecurityLaser::UpdateBeam() {
                                                 IsNotOwnColli, colli.get());
 
             if (node != 0) {
-                Fn8040Vector3 hitPosition = *fn_8001E9BC(node->hit);
+                Fn8040Vector3 hitPosition = *fn_8001E9BC(node->GetHit());
                 const Fn8040Vector3 &difference = start - hitPosition;
                 m_beamLength = fn_8040CF50(difference);
                 end = hitPosition;

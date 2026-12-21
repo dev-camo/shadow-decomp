@@ -102,7 +102,7 @@ bool WallJump::fn_800925FC(const Fn8040Vector3 &pos, const Fn8040Vector3 &offset
 
 void WallJump::fn_80092500(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
-    UnkProbeHit_8001E9BC *hit = result->hit;
+    UnkProbeHit_8001E9BC *hit = result->GetHit();
     u32 attr = fn_80026588(result) & 0x0FFFFFFF;
     if (fn_8040CF90(*fn_800266D4(hit), m_prevVel) > 0.0f) {
         return;

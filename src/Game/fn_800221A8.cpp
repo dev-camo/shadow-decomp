@@ -576,7 +576,7 @@ bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contac
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 if (hit != 0) {
                     const Fn8040Vector3 *point = fn_8001E9BC(hit);
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
@@ -588,7 +588,7 @@ bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contac
                     }
                 }
             } else if (arg10) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 if (hit != 0) {
                     const Fn8040Vector3 *point = fn_8001E9BC(hit);
                     const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
@@ -1053,7 +1053,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
                 if (!arg10) {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    UnkProbeHit_8001E9BC *hit = node->GetHit();
                     if (hit != 0) {
                         const Fn8040Vector3 *point = fn_8001E9BC(hit);
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
@@ -1065,7 +1065,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                         }
                     }
                 } else {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    UnkProbeHit_8001E9BC *hit = node->GetHit();
                     if (hit != 0) {
                         const Fn8040Vector3 *point = fn_8001E9BC(hit);
                         if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]),
@@ -1076,7 +1076,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 }
             } else if (!arg10) {
                 if (arg9) {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    UnkProbeHit_8001E9BC *hit = node->GetHit();
                     if (hit != 0) {
                         const Fn8040Vector3 *point = fn_8001E9BC(hit);
                         const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
@@ -1088,7 +1088,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                     }
                 }
             } else {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 if (hit != 0) {
                     const Fn8040Vector3 *point = fn_8001E9BC(hit);
                     if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]), &normal,

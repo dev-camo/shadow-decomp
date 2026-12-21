@@ -173,7 +173,7 @@ void Parachute::UpdateMotion(float dt) {
         fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_802937E4, 0);
 
     if (hit != 0) {
-        if (hit->hit != 0) {
+        if (hit->GetHit() != 0) {
             m_stateFlags.Set(FLAG_RELEASED);
             m_stateFlags.Reset(FLAG_MOVING);
             m_state = STATE_RELEASE;

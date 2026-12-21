@@ -28,7 +28,7 @@ unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vec
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027398(&it)) {
-            hit = it.node->hit;
+            hit = it.node->GetHit();
             if (hit != 0 && fn_8001E9F0(hit) != 3) {
                 if (height != 0) {
                     *height = fn_8001E9BC(hit)->y;
@@ -63,7 +63,7 @@ void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
         fn_8001E9F8(hits);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              fn_80027398(&it)) {
-            hit = it.node->hit;
+            hit = it.node->GetHit();
             if (hit != 0) {
                 Fn8040Vector3 normal = *fn_8001E9C4(hit);
                 if (normal.y < 0.5f) {
