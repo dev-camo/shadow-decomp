@@ -227,8 +227,8 @@ class TVehicleCarMove {
     void fn_801BC284();
     void fn_801BF4E8();
     void fn_801BB01C();
-    void fn_801BA618(u8 arg);
-    RwFrame *fn_801BA6D4(int part);
+    void fn_801BA618(u8 arg) const;
+    RwFrame *fn_801BA6D4(int part) const;
     float fn_801BCE58();
     Fn8040Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Matrix34 *matrix);
     void fn_801BD55C(float dt);
@@ -236,7 +236,7 @@ class TVehicleCarMove {
                      const Fn8040Vector3 *normal, float dt);
     void fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
                      const Fn8040Vector3 *normal, float dt);
-    int fn_801BB698();
+    int fn_801BB698() const;
     void fn_801BB750();
     void fn_801BBFB0(UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
                      const UnkSphere_80021C04 *other);
