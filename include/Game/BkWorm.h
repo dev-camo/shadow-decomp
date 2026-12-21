@@ -80,7 +80,7 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual void fn_801A128C();
     virtual void fn_8019B418();
     virtual int fn_8017E14C() const;
-    virtual int fn_8019B4D0();
+    virtual int fn_8019B4D0() const;
 
     /* For each of the weapon's frames that the display returns, fires a shot from it with the
      * frame's slot (fn_80192608) and empties the slot; for odd slots it also passes sound 0x6028

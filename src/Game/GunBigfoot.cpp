@@ -413,11 +413,11 @@ int GunBigfoot::fn_8017FA78() {
     return 7;
 }
 
-int GunBigfoot::fn_8019B4D0() {
+int GunBigfoot::fn_8019B4D0() const {
     return field_0x2A0 ? 10 : 9;
 }
 
-int GunBigfoot::fn_80180C58() {
+int GunBigfoot::fn_80180C58() const {
     return field_0x2A0 ? 10 : 11;
 }
 

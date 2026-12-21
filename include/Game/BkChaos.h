@@ -98,7 +98,7 @@ class BkChaos : public EnemyFlyerCommon {
     virtual int fn_8017EE98();
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
-    virtual int fn_8019B4D0();
+    virtual int fn_8019B4D0() const;
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
     virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
 
@@ -116,7 +116,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* The damage one hit takes off field_0x7C (behaviour inferred): fn_8017B844 shared among the
      * chibis that remain (ChibiNum less field_0x2D0), or the seventh set data entry when none
      * remain. */
-    float fn_802AFD14();
+    float fn_802AFD14() const;
     /* Takes fn_802AFD14 off field_0x7C; at zero or below sets field_0x76 and, given an attacker,
      * passes it to fn_801A85B4 and sets flag 12 when fn_8021C958 accepts it. The chibis call it
      * from their command and attack callbacks, which pass a copy of the attacker (by-value

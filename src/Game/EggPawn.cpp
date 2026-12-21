@@ -379,11 +379,11 @@ int EggPawnBase::fn_8017FA78() {
     return 6;
 }
 
-int EggPawnBase::fn_8019B4D0() {
+int EggPawnBase::fn_8019B4D0() const {
     return m_status->fn_8017B780() == 0 ? 17 : 18;
 }
 
-int EggPawnBase::fn_80180C58() {
+int EggPawnBase::fn_80180C58() const {
     return m_status->fn_8017B780() == 0 ? 19 : 20;
 }
 

@@ -111,9 +111,9 @@ class EggPawnBase : public EnemyWalker {
     virtual int fn_8019B4C8();
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
-    virtual int fn_8019B4D0();
+    virtual int fn_8019B4D0() const;
     virtual int fn_8019B4D8();
-    virtual int fn_80180C58();
+    virtual int fn_80180C58() const;
     virtual float fn_80181F04() const;
     virtual void fn_8019B3A0();
     virtual void fn_801919C0();

@@ -62,8 +62,8 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual int fn_8019B4C8();       // body at 0x8018D840 (USA)
     virtual int fn_8018019C() const; // body at 0x8018D80C (USA)
     virtual int fn_8017FA78();       // body at 0x8018D7CC (USA)
-    virtual int fn_8019B4D0();       // body at 0x8018D7B8 (USA)
-    virtual int fn_80180C58();       // body at 0x8018D7A4 (USA)
+    virtual int fn_8019B4D0() const; // body at 0x8018D7B8 (USA)
+    virtual int fn_80180C58() const; // body at 0x8018D7A4 (USA)
     virtual int fn_8019B4D8();       // body at 0x8018D79C (USA)
     virtual void fn_8019B43C(float dt);
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);

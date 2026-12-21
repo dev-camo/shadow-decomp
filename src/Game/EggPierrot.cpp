@@ -655,11 +655,11 @@ int EggPierrot::fn_8017FA78() {
     return field_0x2A4 ? 2 : 0;
 }
 
-int EggPierrot::fn_8019B4D0() {
+int EggPierrot::fn_8019B4D0() const {
     return 5;
 }
 
-int EggPierrot::fn_80180C58() {
+int EggPierrot::fn_80180C58() const {
     return 6;
 }
 

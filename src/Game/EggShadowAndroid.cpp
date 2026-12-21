@@ -369,11 +369,11 @@ int EggShadowAndroid::fn_8017FA78() {
     return 10;
 }
 
-int EggShadowAndroid::fn_8019B4D0() {
+int EggShadowAndroid::fn_8019B4D0() const {
     return fn_8017B780() == 0 ? 11 : 12;
 }
 
-int EggShadowAndroid::fn_80180C58() {
+int EggShadowAndroid::fn_80180C58() const {
     return 14;
 }
 

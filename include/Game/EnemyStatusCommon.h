@@ -248,7 +248,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         return field_0x90.m_previous;
     }
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *);
-    virtual int fn_8017B780() {
+    virtual int fn_8017B780() const {
         return field_0x84;
     }
     virtual bool fn_801A8388(float);
@@ -280,7 +280,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual UnkBitFlags_80014E04 *fn_8017B83C() {
         return &field_0x80;
     }
-    virtual float fn_8017B844() {
+    virtual float fn_8017B844() const {
         return field_0x7C;
     }
     virtual float fn_8017B84C() {

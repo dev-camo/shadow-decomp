@@ -47,8 +47,8 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual int fn_8019B4C8();
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
-    virtual int fn_8019B4D0();
-    virtual int fn_80180C58();
+    virtual int fn_8019B4D0() const;
+    virtual int fn_80180C58() const;
     virtual int fn_8019B4D8();
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
     virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);

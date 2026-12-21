@@ -165,29 +165,25 @@ BkNinja::~BkNinja() {
     }
 }
 
-/* Not matching: the original copies the three floats as load x, load y, store x, load z; ours loads
- * all three first. The same return form gives the original's order in other units. */
-Fn8040Vector3 BkNinja::fn_802AD840(int index) {
+Fn8040Vector3 BkNinja::fn_802AD840(int index) const {
     if (index == 0) {
         return Fn8040Vector3(m_setData.pos0X, m_setData.pos0Y, m_setData.pos0Z);
     }
     return Fn8040Vector3(m_setData.pos1X, m_setData.pos1Y, m_setData.pos1Z);
 }
 
-/* Not matching: the original schedules the field_0x2D0 load before the link register store. */
-Fn8040Vector3 BkNinja::fn_802AD810() {
+Fn8040Vector3 BkNinja::fn_802AD810() const {
     return fn_802AD840(field_0x2D0);
 }
 
-float BkNinja::fn_802AD7D8(int index) {
+float BkNinja::fn_802AD7D8(int index) const {
     if (index == 0) {
         return DegreesToRadians(m_setData.pos0AngY);
     }
     return DegreesToRadians(m_setData.pos1AngY);
 }
 
-/* Not matching: the original schedules the field_0x2D0 load before the link register store. */
-float BkNinja::fn_802AD7B4() {
+float BkNinja::fn_802AD7B4() const {
     return fn_802AD7D8(field_0x2D0);
 }
 
@@ -463,11 +459,11 @@ int BkNinja::fn_8017FA78() {
     return 7;
 }
 
-int BkNinja::fn_8019B4D0() {
+int BkNinja::fn_8019B4D0() const {
     return fn_8017B780() == 0 ? 8 : 9;
 }
 
-int BkNinja::fn_80180C58() {
+int BkNinja::fn_80180C58() const {
     return fn_8017B780() == 0 ? 10 : 11;
 }
 

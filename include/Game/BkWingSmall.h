@@ -45,8 +45,8 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual int fn_8019B4C8();
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
-    virtual int fn_8019B4D0();
-    virtual int fn_80180C58();
+    virtual int fn_8019B4D0() const;
+    virtual int fn_80180C58() const;
 
     /* Returns a constant 120.0f; its caller (0x80181CF4) is in the enemy AI code. */
     float fn_8019166C();

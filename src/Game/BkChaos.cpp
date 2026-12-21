@@ -700,10 +700,7 @@ void BkChaos::fn_802AFD80(boost::shared_ptr<CharInfo> attacker) {
     }
 }
 
-/* Not matching: the original schedules the loads of field_0x2D0 and chibiNum between the saves
- * of the link register and r31; ours loads them after both saves. The instructions are
- * otherwise identical. */
-float BkChaos::fn_802AFD14() {
+float BkChaos::fn_802AFD14() const {
     int remaining = m_setData.chibiNum - field_0x2D0;
     if (remaining > 0) {
         return fn_8017B844() / remaining;
@@ -727,7 +724,7 @@ int BkChaos::fn_8018019C() const {
     return fn_8017E14C();
 }
 
-int BkChaos::fn_8019B4D0() {
+int BkChaos::fn_8019B4D0() const {
     return 1;
 }
 
