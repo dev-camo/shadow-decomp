@@ -72,8 +72,7 @@ Fn8040Vector4 fn_8040C874(const Fn8040Vector3 *axis, float angle) {
     float cosine;
     Fn8040Vector3 unitAxis = fn_8040CEE8(*axis);
     fn_80031568(&sine, &cosine, 0.5f * angle);
-    Fn8040Vector4 quaternion(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
-    return quaternion;
+    return Fn8040Vector4(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
 }
 
 Fn8040Vector4 fn_8040C55C(Fn8040Matrix34 *matrix) {

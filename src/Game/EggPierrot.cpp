@@ -289,10 +289,6 @@ PierrotBall::~PierrotBall() {
 }
 #pragma auto_inline reset
 
-/* Not matching (stack only): the original places the quaternion that fn_804102F4 fills below the
- * named vectors, where the compiler puts call temporaries, as if fn_804102F4 returned it by
- * value (see its declaration); this build keeps it as a named local, which shifts most stack
- * offsets by 16 bytes. */
 void PierrotBall::fn_8028B364() {
     fn_8028B0C8();
     Fn8040Vector3 center(*fn_8017C690(m_owner) + Fn8040Vector3(0.0f, field_0x2C, 0.0f));
@@ -325,10 +321,7 @@ void PierrotBall::fn_8028B364() {
         if (radius > 0.0f) {
             axis = fn_8040CFB8(Fn8040Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
         }
-        Fn8040Vector4 rotation;
-        fn_804102F4(&rotation, &field_0x4, 2);
-        Fn8040Vector4 current;
-        fn_801B1DD4(&current, rotation);
+        Fn8040Vector4 current(fn_804102F4(&field_0x4, 2));
         Fn8040Vector4 spin(axis.x, axis.y, axis.z, 0.0f);
         float dt = fn_8017C3B0(m_owner);
         current += spin * current * 0.5f * dt;

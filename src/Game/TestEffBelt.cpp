@@ -176,8 +176,7 @@ void UnkEffBeltObject_802DE6E8::AddPoint(const Fn8040Vector3 &position) {
     } else {
         direction = Fn8040Vector3(0.0f, 0.0f, -1.0f);
     }
-    Fn8040Vector4 rotation;
-    fn_801B1DD4(&rotation, fn_8040C874(&direction, 36.0f * (lbl_805FAD38 / 180.0f)));
+    Fn8040Vector4 rotation(fn_8040C874(&direction, 36.0f * (lbl_805FAD38 / 180.0f)));
 
     Fn8040Vector3 offset(0.0f, 1.0f, 0.0f);
     Fn8040Vector3 side;

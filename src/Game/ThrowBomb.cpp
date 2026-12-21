@@ -627,11 +627,6 @@ void ThrowBombImpl::Sweep(float dt) {
     }
 }
 
-/* Residual (stack slots only): the four vectors after fn_8040CE38 take other stack slots than in
- * the original (USA (GUPE8P) 0x8020B868 keeps the rotation at r1+0x54 and the orientation at
- * r1+0x44). The original layout comes out when fn_804102F4 returns its vector by value instead of
- * through the out pointer that Game/fn_8040F364.cpp gives it; that shared signature is left for a
- * separate change. 14 of the 88 instruction words (0x160 bytes) differ, all in stack offsets. */
 void ThrowBombImpl::UpdateFlying(float dt) {
     AddVector(&m_charInfo->field_0x24, GetGravity());
     m_prevPosition = m_charInfo->m_position;
@@ -639,13 +634,7 @@ void ThrowBombImpl::UpdateFlying(float dt) {
                 dt);
     fn_8040CE38(&m_spin, 0.98f);
 
-    Fn8040Vector4 rotation;
-
-    fn_804102F4(&rotation, &m_charInfo->m_rotation, 2);
-
-    Fn8040Vector4 orientation;
-
-    fn_801B1DD4(&orientation, rotation);
+    Fn8040Vector4 orientation(fn_804102F4(&m_charInfo->m_rotation, 2));
 
     Fn8040Vector4 spin(m_spin.x, m_spin.y, m_spin.z, 0.0f);
 
