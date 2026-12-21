@@ -139,7 +139,7 @@ void BakudanManager::fn_8028C5D8() {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[2].lock()) {
             Unk801A4430 *frames = m_owner->fn_8017CC74();
             if (frames != 0 && frames->fn_801A46E4(s_bombFrames[2]) != 0) {
-                Fn8040Vector3 start(fn_800496F8(frames->fn_801A46E4(s_bombFrames[2])));
+                Fn8040Vector3 start(fn_800496F8(*frames->fn_801A46E4(s_bombFrames[2])));
                 Fn8040Vector3 toTarget(fn_8040CD74(m_owner->m_control->fn_8017C3C8(), &start));
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
                 // offset to it and the enemy's facing must exceed 0.5.

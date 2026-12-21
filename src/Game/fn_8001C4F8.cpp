@@ -389,7 +389,7 @@ void fn_8001DB08(UnkCollision_8001B494 *collision, const UnkPathPoints_80016AAC 
         fn_800193B8(&transform, &source->rotation, 1);
         transform = fn_8001E044(fn_8001E044(placement, fn_8040B034(fn_800169F8(&source->position))),
                                 transform);
-        destination->position = fn_8001DFE8(fn_800496F8(&transform));
+        destination->position = fn_8001DFE8(fn_800496F8(transform));
         if (mirrored) {
             transform *= flip;
         }
