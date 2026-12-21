@@ -66,6 +66,13 @@ void Unk801A35ACItem::fn_801A41D8(const Fn8040Matrix34 &matrix) {
     }
 }
 
+/* Matching workaround: routing the delete-and-zero sequence through a `static inline` helper
+ * preserves the two consecutive `beq` branches after `cmplwi r3, 0` in `fn_801A3F0C` (USA
+ * 0x801A3F40 and 0x801A3F44, both branching to 0x801A3F58, 33 words total) when called inside
+ * `if (field_0x8 != 0)`, while keeping `fn_801A4144` and `fn_801A3B58` byte-identical. Control:
+ * writing `if (field_0x8 != 0) { delete field_0x8; field_0x8 = 0; }` directly in `fn_801A3F0C`
+ * emits only one `beq` (32 words). Revisit if `Unk801A35ACItem`'s original inline member layout is
+ * recovered. */
 static inline void ClearItemMotion(Unk801A35ACItem *item) {
     if (item->field_0x8 != 0) {
         delete item->field_0x8;
@@ -73,6 +80,12 @@ static inline void ClearItemMotion(Unk801A35ACItem *item) {
     }
 }
 
+/* Matching workaround: `fn_801A3CE4` tests `frame != 0` both before `fn_801A366C(i)` (USA
+ * 0x801A3DC4) and after `fn_801A366C(i)` (USA 0x801A3DD4), matching `fn_801A3814`'s guard.
+ * Routing both sites through `AttachItemToParent` preserves the post-call `cmplwi`/`beq` in
+ * `fn_801A3CE4` (0 structural diffs; control without the helper omits USA 0x801A3DD4..0x801A3DD8,
+ * leaving 2 structural diffs) while keeping `fn_801A3814` byte-identical. Revisit if
+ * `Unk801A35ACItem`'s original inline member layout is recovered. */
 static inline void AttachItemToParent(Unk801A35ACItem *item, RwFrame *parent) {
     if (parent != 0 && item->m_frame != 0) {
         fn_804872E0(parent, item->m_frame);
