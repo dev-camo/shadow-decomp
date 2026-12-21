@@ -280,7 +280,7 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x1A4 */ float field_0x1A4;
     /* 0x1A8 */ float field_0x1A8;
     /* 0x1AC */ float field_0x1AC;
-    /* Selects the row of the psycho object counts (lbl_8055C970, 0 to 3; signedness inferred). */
+    /* Row in s_objectCounts for the psycho objects (0 to 3, signedness inferred). */
     /* 0x1B0 */ s32 field_0x1B0;
     /* 0x1B4 */ float field_0x1B4;
     /* 0x1B8 */ s32 field_0x1B8;

@@ -2938,12 +2938,12 @@ config.libs = [
             Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
-            # NonMatching: 20 of the 21 functions match. In a diagnostic link, in all three
-            # regions, PsychoObjectControl::Update differs in 52 words (register numbering: 49
-            # words plus the register fields of 3 relocated addi). That link discards 96 weak and
-            # 15 local copies, and the unit's .rodata, .data, .sdata and .sdata2 match. Normal
-            # links use the original object.
-            Object(NonMatching, "Game/DevilDoomCtrlUnit_PsychoObject.cpp", cflags=cflags_guarded),
+            # Portable builds cap the random indices and initialize each object's alpha.
+            Object(
+                Matching,
+                "Game/DevilDoomCtrlUnit_PsychoObject.cpp",
+                cflags=cflags_guarded,
+            ),
             Object(Matching, "Game/DevilDoomCtrlUnit_Bit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/FrameEffectPool.cpp", cflags=cflags_game_cpp),
             # 24 of the 26 functions have identical instructions and relocations; the other two
