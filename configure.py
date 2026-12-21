@@ -2979,23 +2979,7 @@ config.libs = [
             Object(Matching, "Game/Rocket.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetCharacter.cpp", cflags=cflags_game_cpp),
-            # Relocatable comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 47
-            # of the 49 functions of the original split have the original's words and relocation
-            # targets. Create (124 words) loads record.num (lwz r0,0xC(r24)) and compares it before
-            # the three stores of the speed vector where the original stores first: 8 words differ
-            # positionally; aligned, 2 words are only in the original and 2 only here. OnCommand (32
-            # words) copies the rotation component by component, storing each one right after its
-            # load, where the original loads all three (0x68, 0x64, 0x60) before the first store: 8
-            # words differ positionally; aligned, 3 paired words differ, 2 are only in the original
-            # and 2 only here, with the same stack slot and the same call to fn_80238A78. Data, by
-            # contents with the 122 definitions discarded in a diagnostic link set aside (33
-            # local, 89 weak), matches in .rodata, .data (the original has zero-filled words where
-            # the compiled object holds five weak vtables), .sdata, .sbss and .sdata2. The compiled
-            # .rodata, .sdata and .sbss (0x378, 0x84 and 0x50 bytes; 0x22F, 0x44 and 0x1D without
-            # the set-aside symbols) end without the original's section-end alignment (0x230, 0x48
-            # and 0x20), and the compiled .sdata2 is writable and allocatable (WA, 0x3) where the
-            # original's is allocatable (A, 0x2).
-            Object(NonMatching, "Game/ScatteringRing.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ScatteringRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDoor.cpp", cflags=cflags_game_cpp),
             # Relocatable comparison (compiler literals paired by contents), the same in USA
             # (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P): 33 of the 34 functions of the original

@@ -54,7 +54,7 @@ struct UnkHitContext_8011A04C {
 };
 CHECK_SIZEOF(UnkHitContext_8011A04C, 0x2);
 
-void ScatteringRing::Create(const UnkScatterRecord_800B7E40 &record, bool arg1) {
+void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     UnkRingParams_8011B170 param;
     /* Matching workaround: velocity is declared before speed, which gives the original's frame
      * (speed at 0x14, velocity at 0x20); declared after speed, the two swap places. Revisit if the
@@ -277,7 +277,10 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
 void ScatteringRing::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
-        UnkRotation3 rotation(m_param.rotation);
+        /* Explicit component construction evaluates z, y, x before storing them to the local
+         * (USA (GUPE8P) 0x80119E28-0x80119E48); implicit copy construction loads and stores one
+         * component at a time. */
+        UnkRotation3 rotation(m_param.rotation.x, m_param.rotation.y, m_param.rotation.z);
 
         fn_80238A78(&command, &m_param.position, &rotation, m_param.field_0x34);
         Task::m_flags |= 1;
