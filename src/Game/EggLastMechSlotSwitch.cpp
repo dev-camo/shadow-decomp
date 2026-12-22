@@ -67,7 +67,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     field_0x40 = static_cast<RpClump *>(resources->GetData(0x16, s_modelFiles[m_index]));
 
     field_0x28 = fn_801E72DC(0x400);
-    field_0x28->SetField24(std::cos(fn_8000AB90(80.0f)));
+    field_0x28->SetFacingLimit(std::cos(fn_8000AB90(80.0f)));
     field_0x28->SetFlags(1);
 
     field_0x20 =

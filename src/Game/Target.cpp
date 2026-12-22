@@ -5,7 +5,7 @@
 
 Target::Target(int flags)
     : m_position(0.0f, 0.0f, 0.0f), field_0x14(0.0f, 0.0f, -1.0f), field_0x20(-1.0f),
-      field_0x24(0.0f), m_info(), m_flags(flags) {
+      m_facingLimit(0.0f), m_info(), m_flags(flags) {
     m_flags |= 1;
     u32 f = m_flags;
     if ((f & 0x1C08) != 0) {
@@ -19,7 +19,7 @@ Target::Target(int flags)
 
 Target::Target(const boost::weak_ptr<CharInfo> &info, int flags)
     : m_position(0.0f, 0.0f, 0.0f), field_0x14(0.0f, 0.0f, -1.0f), field_0x20(-1.0f),
-      field_0x24(0.0f), m_info(info), m_flags(flags) {
+      m_facingLimit(0.0f), m_info(info), m_flags(flags) {
     m_flags |= 1;
     u32 f = m_flags;
     if ((f & 0x1C08) != 0) {

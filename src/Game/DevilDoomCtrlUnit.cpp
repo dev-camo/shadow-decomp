@@ -390,7 +390,7 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
         if (i == index) {
             fn_801E73B0((*target).get(), Fn8040Vector3(matrix.values[0][2], matrix.values[1][2],
                                                        matrix.values[2][2]));
-            (*target)->SetField24(0.0f);
+            (*target)->SetFacingLimit(0.0f);
         }
     }
 }

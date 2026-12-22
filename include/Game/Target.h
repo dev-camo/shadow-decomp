@@ -13,7 +13,7 @@ class UnkTargetManager_80060058;
 /* Target (class name from the RTTI record at 0x805E8D78, with no bases): the 0x38-byte object that
  * fn_801E72DC creates. Gadgets keep it in a shared_ptr and move it with their position. Its
  * constructors (0x801E7490, 0x801E752C) set the vtable at 0x8053DBA8 and initialise the position,
- * field_0x14, field_0x20, field_0x24, the character pointer and the flag word. */
+ * field_0x14, field_0x20, m_facingLimit, the character pointer and the flag word. */
 class Target {
   public:
     Target(int flags);
@@ -55,11 +55,15 @@ class Target {
     void SetField20(float value) {
         field_0x20 = value;
     }
-    /* Matching workaround: the same kind of stand-in for the float at 0x24, which the boss's
-     * SlotSwitch constructor stores through an out-of-line operator-> (USA (GUPE8P) 0x8032F848).
-     * Revisit with the accessors above. Name inferred from what it does. */
-    void SetField24(float value) {
-        field_0x24 = value;
+    /* Matching workaround: SlotSwitch sets the limit through an out-of-line operator->
+     * (USA 0x8032F848). In IsNotFacing (0x801E9014), reading the field directly makes MWCC
+     * compare before releasing the target. With the getter it saves both floats across the
+     * release. Both names are inferred. Revisit when the original accessors are known. */
+    void SetFacingLimit(float value) {
+        m_facingLimit = value;
+    }
+    float GetFacingLimit() const {
+        return m_facingLimit;
     }
     /* Matching workaround: the same kind of stand-in for a store of the whole flag word, which the
      * RING gadget makes through an out-of-line operator-> (0x801125B8, 0x80112774, 0x80112BD8); a
@@ -73,7 +77,7 @@ class Target {
     /* 0x08 */ Fn8040Vector3 m_position;         /* fn_800CCE38 sets it (name inferred) */
     /* 0x14 */ Fn8040Vector3 field_0x14;         /* (0, 0, -1) from ctors; set by fn_801E73B0 */
     /* 0x20 */ float field_0x20;                 /* -1.0f from the constructors (meaning unknown) */
-    /* 0x24 */ float field_0x24;                 /* 0.0f from the constructors (meaning unknown) */
+    /* 0x24 */ float m_facingLimit;              /* Minimum dot product when bit 1 is set */
     /* 0x28 */ boost::weak_ptr<CharInfo> m_info; /* Set by 0x801E7490 (name inferred). */
     /* 0x30 */ u32 m_flags;                      /* Bit flags (name inferred). */
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];       /* Unrecovered. */
@@ -82,7 +86,7 @@ CHECK_SIZEOF(Target, 0x38);
 CHECK_OFFSETOF(Target, m_position, 0x8);
 CHECK_OFFSETOF(Target, field_0x14, 0x14);
 CHECK_OFFSETOF(Target, field_0x20, 0x20);
-CHECK_OFFSETOF(Target, field_0x24, 0x24);
+CHECK_OFFSETOF(Target, m_facingLimit, 0x24);
 CHECK_OFFSETOF(Target, m_info, 0x28);
 CHECK_OFFSETOF(Target, m_flags, 0x30);
 
@@ -114,8 +118,8 @@ void fn_801E7108(boost::shared_ptr<Target> &object);
  * ArkCannon 0xA400 and 0x8800, and BombingWall 0xA000). */
 boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1);
 /* Copies vector to the object's 0x14 (with the vector's assignment operator, 0x800091D0) and sets
- * bit 1 of m_flags (behaviour from its body; the meaning of both is unknown). The reference is
- * inferred (the bytes pass an address). Observed: DevilDoomCtrlUnit_AdjustEye's motion callback
+ * bit 1 of m_flags to enable the facing test. The reference is inferred (the bytes pass
+ * an address). Observed: DevilDoomCtrlUnit_AdjustEye's motion callback
  * (0x8030A04C-0x8030A07C) builds the vector after reading the target from its list, as for a
  * temporary passed by reference; a named vector built before the call reads them the other
  * way round. */
