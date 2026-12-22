@@ -7,6 +7,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
@@ -28,11 +29,6 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Converts metres to game units, as for the "RANGE m" parameter (name inferred). */
-static inline float MetresToUnits(float metres) {
-    return 10.0f * metres;
-}
-
 /* The break models of the two types. */
 static const char *s_breakFiles[2] = {"A10000ARKCANNON_BRK.DFF", "A10000ARKCANNONAIR_BRK.DFF"};
 
@@ -44,9 +40,8 @@ static const int s_shotFrames[4] = {2, 4, 5, 3};
 
 const char *ArkCannon::s_name = "ArkCannon";
 
-/* The distance of the objects from the cannon (name inferred). The original stores it in its
- * static initialiser, as the shared startup float type does (see its header). */
-static UnkStartupFloat_800E2570 s_objectDistance(7.5f);
+/* The distance of the objects from the cannon (name inferred). */
+static const float s_objectDistance = MetersToUnits(0.75f);
 
 ArkCannon::ArkCannon(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_state(0), m_attackFlags(0) {
@@ -189,7 +184,7 @@ void ArkCannon::InitFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.range = MetresToUnits(m_params.range);
+    m_params.range = MetersToUnits(m_params.range);
     m_health = 16.0f;
     m_reloadTimer = 0.0f;
     m_shotTimer = 0.0f;
@@ -220,15 +215,10 @@ void ArkCannon::UpdateModelMatrix() {
 
     /* The objects stand around the cannon at even angles. */
     std::vector<boost::shared_ptr<Target> >::iterator it = m_objects.begin();
-    /* Matching workaround: the distance is read once, before the loop, as the original does.
-     * Reading s_objectDistance.value in the loop reloads it on every pass (0x174 bytes instead
-     * of 0x184), and reading it after step changes four instruction words. Revisit with the
-     * original type of s_objectDistance. */
-    const float distance = s_objectDistance.value;
     const float step = DegreesToRadians(360.0f) / kObjectCount;
 
     for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
-        Vector3 offset(distance, 0.0f, 0.0f);
+        Vector3 offset(s_objectDistance, 0.0f, 0.0f);
 
         offset = RotateZ(offset, step * i);
         offset = matrix * offset;

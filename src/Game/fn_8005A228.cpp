@@ -2,13 +2,13 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Singleton.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -190,7 +190,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             }
             if (result.field_0x34 != 0) {
                 if (colliBase.get() != 0) {
-                    result.field_0x0 -= result.field_0x18.Normalized() * fn_8005AE20(0.01f);
+                    result.field_0x0 -= result.field_0x18.Normalized() * MetersToUnits(0.01f);
                 }
                 break;
             }

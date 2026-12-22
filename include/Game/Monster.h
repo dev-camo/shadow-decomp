@@ -12,8 +12,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The gadget parameters in the order of the descriptor's table. ReadOwner scales all four by 10
- * (fn_8005AE20) after reading them. */
+/* The gadget parameters in the order of the descriptor's table. ReadOwner converts all four from
+ * metres to the game's units. */
 struct MonsterParams {
     /* 0x0 */ float minSpeed; /* "MIN_SPPED m/sec" */
     /* 0x4 */ float maxSpeed; /* "MAX_SPPED m/sec" */

@@ -7,6 +7,7 @@
  * other places in the original: fn_8006F8D0 directly after NpcSonicType::Update, and five functions
  * of UnkFloatList_8006FC34 and its vector after NpcSonicType's constructor. */
 #include "Game/NpcControlSonicType.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
 #include "Game/NpcManage.h"
@@ -20,7 +21,6 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_801F42C8.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_802285A0.h"
@@ -415,7 +415,7 @@ void NpcSonicType::fn_8006EEF0() {
         if (proj < 0.0f) {
             diff -= up * proj;
         } else if (proj > 10.0f) {
-            diff -= up * (proj - fn_8005AE20(1.0f));
+            diff -= up * (proj - MetersToUnits(1.0f));
         }
 
         if (diff.LengthSquared() > 625.0f) {

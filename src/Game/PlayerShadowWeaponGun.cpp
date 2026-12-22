@@ -1,3 +1,4 @@
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -14,7 +15,6 @@
 #include "Game/UnkSphere_80021C04.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponLaserBase.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -22,7 +22,7 @@
 #include "boost/weak_ptr.hpp"
 
 /* The distance within which a reflected laser looks for a target to turn to (name inferred). */
-static float s_aimRange = fn_8005AE20(10.0f);
+static const float s_aimRange = MetersToUnits(10.0f);
 
 namespace {
 

@@ -17,13 +17,13 @@
 #include "Game/EffectElement.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Player.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -127,7 +127,7 @@ ItemBox::ItemBox(int type, float delay) {
     LoadIcon();
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xC90);
-    m_target->SetField20(fn_8005AE20(5.0f));
+    m_target->SetField20(MetersToUnits(5.0f));
 
     m_state = 0;
     m_delay = delay;

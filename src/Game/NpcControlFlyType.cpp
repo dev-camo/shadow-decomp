@@ -3,10 +3,10 @@
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/NpcControlFlyType.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_801F42C8.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -98,13 +98,13 @@ void NpcFlyType::Update(float) {
 }
 
 /* Moves the point (name inferred). With the followed player's vectors from fn_80079698 (its up
- * direction, inferred) and fn_800796DC (its forward direction) and the normalised cross product
- * of the second with the first, the goal is the followed player's position plus m_height along
- * the up direction, plus or minus m_sideDistance along the cross product: plus when the NPC is on
- * that side (dot product not below 0). The point's offset from the goal keeps its part along the
- * up direction between 0 and fn_8005AE20(1.0f) (10): a negative part is removed and a larger one
- * cut to that height. When the offset was longer than m_radius before that, it becomes its
- * direction times m_radius. The point becomes the goal plus the offset. */
+ * direction, inferred) and fn_800796DC (its forward direction) and the normalised cross product of
+ * the second with the first, the goal is the followed player's position plus m_height along the up
+ * direction, plus or minus m_sideDistance along the cross product: plus when the NPC is on that
+ * side (dot product not below 0). The point's offset from the goal keeps its part along the up
+ * direction between 0 and one metre: a negative part is removed and a larger one cut to that
+ * height. When the offset was longer than m_radius before that, it becomes its direction times
+ * m_radius. The point becomes the goal plus the offset. */
 void NpcFlyType::fn_801F34EC() {
     boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
     if (followed.get() != 0) {
@@ -123,8 +123,8 @@ void NpcFlyType::fn_801F34EC() {
         float height = Dot(offset, up);
         if (height < 0.0f) {
             offset -= up * height;
-        } else if (height > fn_8005AE20(1.0f)) {
-            offset -= up * (height - fn_8005AE20(1.0f));
+        } else if (height > MetersToUnits(1.0f)) {
+            offset -= up * (height - MetersToUnits(1.0f));
         }
         if (distance > m_radius) {
             offset = offset.Normalized() * m_radius;

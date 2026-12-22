@@ -25,6 +25,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
@@ -40,7 +41,6 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VacuumObject.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -78,8 +78,8 @@ static const Unk801A35ACEntry s_parts[2] = {{7, -1}, {8, 2000}};
 
 /* The radius of the bomb's collision sphere and its gravity, 0.32 and -32 metres in the game's
  * units (names inferred; set at startup from the folded products). */
-static const float s_radius = fn_8005AE20(0.32f);
-static const float s_gravity = fn_8005AE20(-32.0f);
+static const float s_radius = MetersToUnits(0.32f);
+static const float s_gravity = MetersToUnits(-32.0f);
 
 /* The group of the current stage (lbl_8057D6A0.field_0xA8.field_0x0) for the effects above: 0 for
  * stages 300 and 301, 1 for 501 and 602, 2 for 612, 614 and 615, and -1 for the others (the
@@ -563,7 +563,7 @@ void ThrowBombImpl::Sweep(float dt) {
 
             fn_8040F990(&normalTravel, &tangentTravel, travelled, normal);
 
-            static const float s_restSpeed = fn_8005AE20(1.0f);
+            static const float s_restSpeed = MetersToUnits(1.0f);
             float fall = Dot(normal, GetGravity() * dt);
 
             if (normalVelocity.Length() < s_restSpeed - fall) {
@@ -662,7 +662,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             m_gravityDirection = static_cast<ThrowCommand &>(command).field_0x1C;
             m_gravity = s_gravity;
             m_charInfo->field_0x24.Clear();
-            Vector3 velocity(0.0f, fn_8005AE20(10.0f), fn_8005AE20(-20.0f));
+            Vector3 velocity(0.0f, MetersToUnits(10.0f), MetersToUnits(-20.0f));
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
@@ -679,7 +679,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             m_gravity = s_gravity;
             m_owner.reset();
             m_charInfo->field_0x24.Clear();
-            Vector3 velocity(0.0f, fn_8005AE20(10.0f), fn_8005AE20(0.0f));
+            Vector3 velocity(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f));
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
