@@ -21,9 +21,9 @@ struct Unk8019F944 {
      * (0x8019EE60-0x8019EE68), before it constructs field_0x38. */
     Unk8019F944();
 
-    /* Stores ai at 0x0, passes EnemyBaseAI's None state to fn_8019F944 (which tests the byte at
-     * 0xC; the EnemyBaseAI constructor has not written it at that point) and then clears that byte
-     * (0x8019F16C). */
+    /* Stores ai at 0x0, passes EnemyBaseAI's None state to fn_8019F944 and then clears the byte
+     * at 0xC (0x8019F16C). The original tests the byte before its first write. Portable builds
+     * clear it in the constructor. */
     void fn_8019F16C(EnemyBaseAI *ai);
     /* True when a state is stored at 0x4 and it is state, which is not null (0x8019F86C). */
     bool fn_8019F86C(TEnemyAIState *state);

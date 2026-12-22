@@ -163,7 +163,14 @@ bool Unk8019F944::fn_8019F86C(TEnemyAIState *state) {
     return false;
 }
 
-Unk8019F944::Unk8019F944() : field_0x0(0), field_0x4(0), field_0x8(0) {}
+Unk8019F944::Unk8019F944() : field_0x0(0), field_0x4(0), field_0x8(0) {
+    //! @bug The original tests this byte before clearing it in fn_8019F16C (USA (GUPE8P)
+    //! 0x8019F188). A nonzero byte prevents the initial transition to the None state.
+    //! Allow that transition in portable builds.
+#ifndef SHADOW_MATCHING
+    field_0xC = 0;
+#endif
+}
 
 Unk8019F85C::Unk8019F85C() : field_0x0(0), field_0x8(0) {}
 
