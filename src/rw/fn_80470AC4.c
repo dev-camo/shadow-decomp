@@ -259,15 +259,15 @@ Rt2dFont *fn_80471300(Rt2dFont *font) {
     return font;
 }
 
-/* Makes room for another code in the character codes, 32 at a time, with unused codes -1 */
+/* Makes room for another code in the character codes, 32 at a time, with unused codes -1. The
+ * using function declares newSize and newCodes */
 #define GROWCHARCODES(codes)                                                                       \
     do {                                                                                           \
         if (numChars >= lbl_805E1950.numCharCodes) {                                               \
-            RwInt32 newSize = lbl_805E1950.numCharCodes + 32;                                      \
-            RwInt32 *newCodes =                                                                    \
-                RwMalloc(newSize * sizeof(RwInt32), rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);           \
             RwInt32 j;                                                                             \
                                                                                                    \
+            newSize = lbl_805E1950.numCharCodes + 32;                                              \
+            newCodes = RwMalloc(newSize * sizeof(RwInt32), rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);    \
             memcpy(newCodes, codes, lbl_805E1950.numCharCodes * sizeof(RwInt32));                  \
             for (j = lbl_805E1950.numCharCodes; j < newSize; j++) {                                \
                 newCodes[j] = -1;                                                                  \
@@ -298,12 +298,14 @@ Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
     RwTexDictionary *oldDict = fn_8048D0D8();
     RwInt32 maxChars;
     RwInt32 numChars;
-    RwChar *maskName;
-    rt2dCharRect *charRects;
+    RwInt32 newSize;
     RwInt32 *codes;
+    RwInt32 *newCodes;
+    RwInt16 *map;
+    rt2dCharRect *charRects;
     Rt2dFont *result;
     RwInt32 numNames;
-    RwInt16 *map;
+    RwChar *maskName;
 
     fn_8048D0C4(lbl_805E1950.fontTexDictCurrent);
     result = font;
@@ -407,31 +409,29 @@ Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
 /* Decodes a UTF-8 character at a string position into code and returns its length, or -1 */
 #define UTF8DECODE(string, code, length)                                                           \
     do {                                                                                           \
-        RwChar lead = (string)[0];                                                                 \
-                                                                                                   \
-        if ((lead & 0x80) == 0) {                                                                  \
-            (code) = lead;                                                                         \
+        if (((string)[0] & 0x80) == 0) {                                                           \
+            (code) = (string)[0];                                                                  \
             (length) = 1;                                                                          \
-        } else if ((lead & 0xE0) == 0xC0) {                                                        \
+        } else if (((string)[0] & 0xE0) == 0xC0) {                                                 \
+            (code) = (((string)[0] & 0x1F) << 6) | ((string)[1] & 0x3F);                           \
             (length) = 2;                                                                          \
-            (code) = ((lead << 6) & 0x7C0) | ((string)[1] & 0x3F);                                 \
-        } else if ((lead & 0xF0) == 0xE0) {                                                        \
-            (length) = 3;                                                                          \
+        } else if (((string)[0] & 0xF0) == 0xE0) {                                                 \
             (code) =                                                                               \
-                ((lead << 12) & 0xF000) | (((string)[1] << 6) & 0xFC0) | ((string)[2] & 0x3F);     \
-        } else if ((lead & 0xF8) == 0xF0) {                                                        \
-            (code) = ((lead << 18) & 0x1C0000) | (((string)[1] << 12) & 0x3F000) |                 \
-                     (((string)[2] << 6) & 0xFC0) | ((string)[3] & 0x3F);                          \
+                (((string)[0] & 0xF) << 12) | (((string)[1] & 0x3F) << 6) | ((string)[2] & 0x3F);  \
+            (length) = 3;                                                                          \
+        } else if (((string)[0] & 0xF8) == 0xF0) {                                                 \
+            (code) = (((string)[0] & 0x7) << 18) | (((string)[1] & 0x3F) << 12) |                  \
+                     (((string)[2] & 0x3F) << 6) | ((string)[3] & 0x3F);                           \
             (length) = 4;                                                                          \
-        } else if ((lead & 0xFC) == 0xF8) {                                                        \
-            (code) = ((lead << 24) & 0x3000000) | (((string)[1] << 18) & 0xFC0000) |               \
-                     (((string)[2] << 12) & 0x3F000) | (((string)[3] << 6) & 0xFC0) |              \
+        } else if (((string)[0] & 0xFC) == 0xF8) {                                                 \
+            (code) = (((string)[0] & 0x3) << 24) | (((string)[1] & 0x3F) << 18) |                  \
+                     (((string)[2] & 0x3F) << 12) | (((string)[3] & 0x3F) << 6) |                  \
                      ((string)[4] & 0x3F);                                                         \
             (length) = 5;                                                                          \
-        } else if ((lead & 0xFE) == 0xFC) {                                                        \
-            (code) = ((lead << 30) & 0x40000000) | (((string)[1] << 24) & 0x3F000000) |            \
-                     (((string)[2] << 18) & 0xFC0000) | (((string)[3] << 12) & 0x3F000) |          \
-                     (((string)[4] << 6) & 0xFC0) | ((string)[5] & 0x3F);                          \
+        } else if (((string)[0] & 0xFE) == 0xFC) {                                                 \
+            (code) = (((string)[0] & 0x1) << 30) | (((string)[1] & 0x3F) << 24) |                  \
+                     (((string)[2] & 0x3F) << 18) | (((string)[3] & 0x3F) << 12) |                 \
+                     (((string)[4] & 0x3F) << 6) | ((string)[5] & 0x3F);                           \
             (length) = 6;                                                                          \
         } else {                                                                                   \
             (length) = -1;                                                                         \
@@ -453,31 +453,32 @@ Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
 /* Reads the characters of a metrics file of the second version: up to four textures, each with
  * its characters in rows of cells separated by marker pixels, named by UTF-8 text */
 Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
-    RwTexDictionary *oldDict;
-    Rt2dFont *result;
-    RwUInt32 textureIndex;
-    RwInt32 charOffset;
-    RwInt32 numChars;
-    RwInt32 maxChars;
-    RwInt32 *codes;
-    RwInt16 *map;
-    RwChar *p;
-    rt2dCharRect *charRects;
-    RwInt32 codeOffset;
     RwImage *image;
-    RwInt32 rectOffset;
     RwInt32 imageWidth;
     RwInt32 imageHeight;
+    RwInt32 width;
+    RwInt32 height;
     RwChar *maskName;
+    RwUInt32 textureIndex;
     RwInt32 code;
+    RwInt32 maxChars;
+    RwInt32 numChars;
+    RwInt32 newSize;
+    RwInt32 *codes;
+    RwInt32 *newCodes;
+    RwInt16 *map;
+    rt2dCharRect *charRects;
+    RwTexDictionary *oldDict;
+    Rt2dFont *result;
+    RwChar *p;
+    RwUInt32 numNames;
 
     textureIndex = 0;
     oldDict = fn_8048D0D8();
     fn_8048D0C4(lbl_805E1950.fontTexDictCurrent);
     result = font;
-    numChars = 0;
     font->isOutline = FALSE;
-    charOffset = 0;
+    numChars = 0;
     maxChars = font->numChars;
     if (maxChars == 0) {
         maxChars = 0x100;
@@ -488,20 +489,15 @@ Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
     fn_8047DEA0(font->charRects, maxChars, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
     charRects = fn_8047DFAC(font->charRects);
     memset(charRects, 0, maxChars * sizeof(rt2dCharRect));
-    codeOffset = 0;
     image = NULL;
-    rectOffset = 0;
     imageHeight = 0;
     maskName = lbl_805E1950.fontMaskName;
     imageWidth = 0;
 
-    while (textureIndex < 4 && fn_8047A518(line, 0x100, fp) != NULL) {
-        RwUInt32 numNames = rwsscanf(line, "%s %s\n", textureName, maskName);
+    while (textureIndex < 4 && fn_8047A518(line, 0x100, fp) != NULL &&
+           (numNames = rwsscanf(line, "%s %s\n", textureName, maskName)) != 0) {
         RwTexture *texture;
 
-        if (numNames == 0) {
-            break;
-        }
         if (numNames != 1 && numNames != 2) {
             break;
         }
@@ -515,15 +511,13 @@ Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
 
         if (texture != NULL) {
             RwRaster *raster;
-            RwInt32 width;
-            RwInt32 height;
+            RwInt32 baseline;
             RwReal invWidth;
             RwReal invHeight;
-            RwInt32 baseline;
-            RwInt32 cellHeight;
-            RwInt32 row;
-            RwUInt8 *pixels;
+            RwInt32 y;
             RwInt32 pixelSize;
+            RwInt32 cellHeight;
+            RwUInt8 *pixels;
 
             font->textures[textureIndex] = texture;
             raster = texture->raster;
@@ -544,8 +538,8 @@ Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
             }
             fn_804899A8(image, raster);
             imageWidth = width;
-            invWidth = 1.0f / width;
             imageHeight = height;
+            invWidth = 1.0f / width;
             invHeight = 1.0f / height;
             fn_8047A518(line, 0x100, fp);
             rwsscanf(line, "%d", &baseline);
@@ -554,83 +548,71 @@ Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
             cellHeight = 0;
             pixels = image->cpPixels;
             pixelSize = image->depth >> 3;
-            for (row = 1; row < height; row++) {
-                if (memcmp(pixels, pixels + image->stride * row, pixelSize) == 0) {
-                    cellHeight = row;
+            for (y = 1; y < height; y++) {
+                if (memcmp(pixels, pixels + image->stride * y, pixelSize) == 0) {
+                    cellHeight = y;
                     break;
                 }
             }
 
             if (cellHeight > 0) {
-                RwInt32 cellTop;
-
-                for (cellTop = 0; cellTop < height && result == font; cellTop += cellHeight) {
-                    RwInt32 left = 0;
+                for (y = 0; y < height && result == font; y += cellHeight) {
                     RwInt32 x;
-                    RwInt32 xOffset = pixelSize;
-                    RwInt32 codeIndex = codeOffset;
-                    RwInt32 cellBottom = cellTop + cellHeight;
+                    RwInt32 left = 0;
 
-                    for (x = 1; x < width && result == font; x++, xOffset += pixelSize) {
-                        RwInt32 cellWidth;
-                        RwInt32 length;
-
-                        if (memcmp(pixels, pixels + image->stride * cellTop + xOffset, pixelSize) !=
+                    for (x = 1; x < width && result == font; x++) {
+                        if (memcmp(pixels, pixels + image->stride * y + x * pixelSize, pixelSize) ==
                             0) {
-                            continue;
-                        }
-                        cellWidth = x - left;
-                        /* two adjacent markers end the row */
-                        if (cellWidth == 1) {
-                            break;
-                        }
+                            RwInt32 cellWidth = x - left;
+                            RwInt32 cellBottom = y + cellHeight;
+                            RwInt32 length;
 
-                        if (p == NULL || *p == '\n' || *p == '\0') {
-                            fn_8047A518(line, 0x100, fp);
-                            p = line;
-                        } else if (p - line >= 0x80) {
-                            length = rwstrlen(p);
-                            if ((p + length) - line == 0xFF) {
+                            /* two adjacent markers end the row */
+                            if (cellWidth == 1) {
+                                break;
+                            }
+
+                            if (p == NULL || *p == '\n' || *p == '\0') {
+                                fn_8047A518(line, 0x100, fp);
+                                p = line;
+                            } else if (p - line >= 0x80) {
+                                length = rwstrlen(p);
+                                if ((p + length) - line == 0xFFu) {
+                                    SHIFTLINE();
+                                }
+                            } else if (p - line >= 0x80) { /* (sic) */
+                                length = rwstrlen(p);
                                 SHIFTLINE();
                             }
-                        } else if (p - line >= 0x80) { /* (sic) */
-                            length = rwstrlen(p);
-                            SHIFTLINE();
-                        }
 
-                        UTF8DECODE(p, code, length);
-                        if (length > 0 && code <= 0xFFFF) {
-                            rt2dCharRect *charRect;
+                            UTF8DECODE(p, code, length);
+                            if (length > 0 && code <= 0xFFFF) {
+                                rt2dCharRect *charRect;
 
-                            p += length;
-                            GROWCHARCODES(codes);
-                            lbl_805E1950.charCodes = codes;
-                            if (code >= rt2dFONTMAPSIZE) {
-                                font->flag |= rt2dFONTFLAGWIDECHARS;
-                                codes[codeIndex] = code;
+                                p += length;
+                                GROWCHARCODES(codes);
+                                if (code >= rt2dFONTMAPSIZE) {
+                                    font->flag |= rt2dFONTFLAGWIDECHARS;
+                                    codes[numChars] = code;
+                                } else {
+                                    map[code] = numChars;
+                                }
+                                charRect = &charRects[numChars++];
+                                charRect->uvTopLeft.x = (2.5f + left) * invWidth;
+                                charRect->uvTopLeft.y = (2.5f + y) * invHeight;
+                                charRect->uvBottomRight.x = (x - 0.5f) * invWidth;
+                                charRect->uvBottomRight.y = (cellBottom - 0.5f) * invHeight;
+                                charRect->texture = texture;
+                                charRect->width =
+                                    (RwReal)(cellWidth - 3) / (RwReal)(cellBottom - y - 3);
+                                charRect->textureIndex = textureIndex;
+                                GROWCHARRECTS(font);
                             } else {
-                                map[code] = numChars;
+                                textureIndex = 4;
+                                result = NULL;
                             }
-                            numChars++;
-                            codeIndex++;
-                            charRect = &charRects[charOffset];
-                            codeOffset++;
-                            rectOffset++;
-                            charRect->uvTopLeft.x = (2.5f + left) * invWidth;
-                            charRect->uvTopLeft.y = (2.5f + cellTop) * invHeight;
-                            charRect->uvBottomRight.x = (x - 0.5f) * invWidth;
-                            charRect->uvBottomRight.y = (cellBottom - 0.5f) * invHeight;
-                            charRect->texture = texture;
-                            charRect->width =
-                                (RwReal)(cellWidth - 3) / (RwReal)(cellBottom - cellTop - 3);
-                            charRect->textureIndex = textureIndex;
-                            charOffset++;
-                            GROWCHARRECTS(font);
-                        } else {
-                            textureIndex = 4;
-                            result = NULL;
+                            left = x;
                         }
-                        left = x;
                     }
                 }
                 p = NULL;
@@ -666,15 +648,17 @@ Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
 Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     Rt2dFont *result;
     Rt2dPath *path;
+    RwInt32 code;
     RwInt32 maxChars;
     RwInt32 numChars;
-    RwInt32 rectOffset;
-    RwInt32 rectBytes;
+    RwInt32 newSize;
     RwInt32 *codes;
+    RwInt32 *newCodes;
     RwInt16 *map;
     rt2dCharRect *charRects;
     RwChar name[128];
-    RwInt32 code;
+    RwReal x[3];
+    RwReal y[3];
 
     font->isOutline = TRUE;
     font->height = 1.0f;
@@ -685,8 +669,6 @@ Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
     fn_8047A518(line, 0x100, fp);
     maxChars = font->numChars;
     numChars = 0;
-    rectOffset = 0;
-    rectBytes = 0;
     if (maxChars == 0) {
         maxChars = 0x100;
     }
@@ -697,14 +679,6 @@ Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
     memset(charRects, 0, maxChars * sizeof(rt2dCharRect));
 
     if (rwsscanf(line, "%[^\n]", name) == 1) {
-        RwInt32 codeOffset = 0;
-        RwReal x3;
-        RwReal x2;
-        RwReal x1;
-        RwReal y3;
-        RwReal y2;
-        RwReal y1;
-
         code = 0;
         while (result == font && fn_8047A518(line, 0x100, fp) != NULL) {
             if (code == 0) {
@@ -718,43 +692,34 @@ Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
                 path = fn_80476490();
                 fn_80476510(path);
             } else if (rwstrcmp(line, "end\n") == 0) {
-                Rt2dPath *pruned = fn_80475B4C(path);
                 rt2dCharRect *charRect;
 
-                fn_80476830(pruned);
+                path = fn_80475B4C(path);
+                fn_80476830(path);
                 GROWCHARCODES(codes);
                 if (code >= rt2dFONTMAPSIZE) {
                     font->flag |= rt2dFONTFLAGWIDECHARS;
-                    codes[codeOffset] = code;
+                    codes[numChars] = code;
                 } else {
                     map[code] = numChars;
                 }
-                charRect = &charRects[rectOffset];
-                numChars++;
-                charRect->path = pruned;
-                code = 0;
-                path = NULL;
-                codeOffset++;
-                rectBytes += sizeof(rt2dCharRect);
-                rectOffset++;
-                /* the width is the last x1 scanned: from a moveto, lineto or curveto line,
+                charRect = &charRects[numChars++];
+                charRect->path = path;
+                /* the width is the last x[0] scanned: from a moveto, lineto or curveto line,
                  * possibly one that did not fully match; (sic) it carries over from the previous
                  * glyph and is unset for a first glyph without such lines */
-                charRect->width = x1;
-                if (numChars >= maxChars) {
-                    fn_8047DEA0(font->charRects, 32, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
-                    charRects = fn_8047DFAC(font->charRects);
-                    maxChars += 32;
-                    memset((RwUInt8 *)charRects + rectBytes, 0, 32 * sizeof(rt2dCharRect));
-                }
+                charRect->width = x[0];
+                code = 0;
+                path = NULL;
+                GROWCHARRECTS(font);
             } else if (path != NULL) {
-                if (rwsscanf(line, "moveto %f %f\n", &x1, &y1) == 2) {
-                    fn_80474C7C(path, x1, y1);
-                } else if (rwsscanf(line, "lineto %f %f\n", &x1, &y1) == 2) {
-                    fn_80474EA0(path, x1, y1);
-                } else if (rwsscanf(line, "curveto %f %f %f %f %f %f\n", &x1, &y1, &x2, &y2, &x3,
-                                    &y3) == 6) {
-                    fn_80474FF8(path, x1, y1, x2, y2, x3, y3);
+                if (rwsscanf(line, "moveto %f %f\n", &x[0], &y[0]) == 2) {
+                    fn_80474C7C(path, x[0], y[0]);
+                } else if (rwsscanf(line, "lineto %f %f\n", &x[0], &y[0]) == 2) {
+                    fn_80474EA0(path, x[0], y[0]);
+                } else if (rwsscanf(line, "curveto %f %f %f %f %f %f\n", &x[0], &y[0], &x[1], &y[1],
+                                    &x[2], &y[2]) == 6) {
+                    fn_80474FF8(path, x[0], y[0], x[1], y[1], x[2], y[2]);
                 } else if (rwstrcmp(line, "closepath\n") == 0) {
                     fn_80475260(path);
                 }
