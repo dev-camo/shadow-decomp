@@ -477,11 +477,31 @@ typedef struct {
     void *buf;                        /* 0x00 */
     Sint32 num;                       /* 0x04 */
     Sint32 siz;                       /* 0x08 */
-    Uint8 *dat;                       /* 0x0C user data of the picture being decoded */
-    Sint32 len;                       /* 0x10 */
+    SFMPV_PICUSR cur;                 /* 0x0C of the picture being decoded (name inferred) */
     SFMPV_PICUSR slot[SFMPV_FRM_NUM]; /* 0x14 */
 } SFMPV_PICUSRINF;
 CHECK_SIZEOF(SFMPV_PICUSRINF, 0x94);
+
+/* Which picture types the video driver skips until it has the reference pictures they need. The
+ * names are inferred from the skip decision (sfmpv_IsDefect) and the transitions
+ * (sfmpv_UpdateDefect). */
+typedef enum {
+    SFMPV_PICSTAT_SKIP_PB = 2,  /* P and B pictures: no reference picture decoded */
+    SFMPV_PICSTAT_SKIP_B = 3,   /* B pictures: one reference picture decoded */
+    SFMPV_PICSTAT_SKIP_NONE = 5 /* none */
+} SFMPV_PICSTAT;
+
+/* The PTS entry the pictures of the video stream are counted from, and the pictures since the one
+ * that carried it (0x20 bytes). The PlayStation 2 release passes it by address to the functions
+ * that reset it (0x1AE230) and that work out the time of a picture (0x1AE258). The names of the
+ * record and its members are inferred. */
+typedef struct {
+    Sint32 tmpref; /* 0x00 temporal reference of the picture carrying the PTS */
+    Sint32 ofst;   /* 0x04 pictures since the PTS */
+    Sint32 max;    /* 0x08 */
+    SFPTS_ENT ent; /* 0x10 replaced when the first 4 bytes of a new entry differ */
+} SFMPV_PTSWK;
+CHECK_SIZEOF(SFMPV_PTSWK, 0x20);
 
 /* video driver work (tr[SFMPV_TR].hn, SFD_OBJ + 0x23A8, 0x10A0 bytes) */
 typedef struct {
@@ -490,7 +510,7 @@ typedef struct {
     void *rfb_adr[2];             /* 0x028 reference frame buffers */
     void *ta_adr[SFMPV_FRM_NUM];  /* 0x030 decoded frame buffers */
     SFMPV_FRM *curfrm;            /* 0x070 frame handed out by SFMPV_GetRead */
-    Sint32 picstat;               /* 0x074 decode state (2, 3, 5) */
+    SFMPV_PICSTAT picstat;        /* 0x074 */
     Sint32 dlmmask;               /* 0x078 MPV_DLM_* start code classes accepted by the decoder */
     Sint32 termflg;               /* 0x07C decoder terminated */
     Sint32 gopstat;               /* 0x080 */
@@ -500,11 +520,7 @@ typedef struct {
     Sint32 last_ngop;             /* 0x10C */
     Sint32 newgop;                /* 0x110 the picture starts a new GOP */
     Sint32 vbvsiz;                /* 0x114 */
-    Sint32 pts_tmpref;            /* 0x118 temporal reference of the picture carrying the PTS */
-    Sint32 pts_ofst;              /* 0x11C pictures since the PTS */
-    Sint32 pts_max;               /* 0x120 */
-    Sint32 x124;                  /* 0x124 */
-    SFPTS_ENT ptsent;             /* 0x128 last PTS queue entry seen */
+    SFMPV_PTSWK ptswk;            /* 0x118 */
     Sint32 refidx[2];             /* 0x138 reference frame buffer indices (forward, backward) */
     MPV_RFB rfbuf[2];             /* 0x140 reference frame planes handed to the decoder */
     SFMPV_FRM *ref[2];            /* 0x160 reference frames (forward, backward) */
@@ -533,8 +549,8 @@ typedef struct {
     Sint32 nskippic;  /* 0x04 skipped pictures (SFPLY_AddSkipPic) */
     Sint32 x08;       /* 0x08 */
     Sint32 x0c;       /* 0x0C */
-    Sint32 x10;       /* 0x10 empty B pictures (MPV_IsEmptyBpic in sfmpv_IsEmptyPic) */
-    Sint32 x14;       /* 0x14 empty P pictures (MPV_IsEmptyPpic in sfmpv_IsEmptyPic) */
+    Sint32 x10;       /* 0x10 empty B pictures (MPV_IsEmptyBpic in sfmpv_IsEmptyBpic) */
+    Sint32 x14;       /* 0x14 empty P pictures (MPV_IsEmptyPpic in sfmpv_IsEmptyBpic) */
     Sint32 getcnt;    /* 0x18 frames taken by SFD_GetFrm */
     Sint32 relcnt;    /* 0x1C frames returned by SFD_RelFrm */
     Sint32 bpa;       /* 0x20 buffering pause active */
@@ -715,7 +731,8 @@ CHECK_SIZEOF(SFSEE_VHDR, 0x23C);
 typedef struct {
     Sint32 analyzed; /* 0x000 header analysis done (sfsee_ExecHeadAnaly) */
     /* rate from the header analysis (sfsee_ExecHeadAnaly): a byte rate with a system stream, else
-     * copied from vid.ncount/aud.ncount (meaning unverified); sfsee_CalcByteRate falls back to it */
+     * copied from vid.ncount/aud.ncount (meaning unverified); sfsee_CalcByteRate falls back to
+     * it */
     Sint32 ncount;               /* 0x004 */
     Sint32 tscale;               /* 0x008 */
     SFHDS_FHD fhd;               /* 0x00C system header analysis */
