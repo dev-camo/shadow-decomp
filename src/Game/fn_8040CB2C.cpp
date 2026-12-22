@@ -1,12 +1,7 @@
-/* Four-word state generator (behaviour inferred; original name and filename unknown). */
+/* A random number generator with four words of state (behaviour inferred; the original name and file
+ * name are unknown). Definitions are in reverse address order, because deferred inlining emits the
+ * last one first. */
 #include "Game/fn_8040CB58.h"
-
-Unk8040CB2C::Unk8040CB2C(unsigned int value) {
-    m_words[0] = value;
-    m_words[1] = value ^ 0x3CC19185;
-    m_words[2] = value ^ 0x01C9C2D0;
-    m_words[3] = value ^ 0x2E43C13E;
-}
 
 float Unk8040CB2C::fn_8040CB58() {
     unsigned int next = m_words[1];
@@ -30,4 +25,11 @@ float Unk8040CB2C::fn_8040CB58() {
     m_words[1] = m_words[0];
     m_words[0] = next;
     return (float)(next >> 1) * (1.0f / 2147483648.0f);
+}
+
+Unk8040CB2C::Unk8040CB2C(unsigned int value) {
+    m_words[0] = value;
+    m_words[1] = value ^ 0x3CC19185;
+    m_words[2] = value ^ 0x01C9C2D0;
+    m_words[3] = value ^ 0x2E43C13E;
 }

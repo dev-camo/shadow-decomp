@@ -41,12 +41,9 @@ struct Quat {
     void Normalize();
 
     float LengthSquared() const;
-    /* Matching workaround: this inline function is inferred, because the game has no copy of it.
-     * With the product written out in Slerp (USA (GUPE8P) 0x8040C3EC), 13 words differ. Revisit if
-     * a copy turns up. */
-    float Dot(const Quat &other) const {
-        return x * other.x + y * other.y + z * other.z + w * other.w;
-    }
+    /* Inferred: Slerp, its only user, contains the inlined function (with the product written out
+     * there, 13 words differ), and the linker drops the unused original. */
+    float Dot(const Quat &other) const;
 
     /* Applies right first. */
     static Quat Product(const Quat &left, const Quat &right);
