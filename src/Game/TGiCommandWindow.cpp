@@ -50,16 +50,44 @@ using Chao::CSD::RCPtr;
  * - The CarMeter frame divides the entry's field_0x44 by field_0x48 without a zero check. */
 class TGiCommandWindowImpl {
   public:
-    /* The patterns of an icon node and its button node; pattern 16 hides the icon. */
+    /* The patterns of the nodes "icon_gun" (the first six) and "icon_car" (the others). The names
+     * are inferred from the pictures that the pattern lists of the two CSD projects select, and
+     * from what the player holds or can do when each is shown: the weapon's class kind
+     * (Weapon::WeaponBase::GetField0x18), the vehicle's type (Vehicle::TVehicleBase::fn_801B6938)
+     * or the command that Player::Control::UserInput offers. */
+    enum Icon {
+        ICON_STICK,  /* a knife */
+        ICON_GUN,    /* a pistol */
+        ICON_CANNON, /* a bazooka */
+        ICON_LOCKON, /* a launcher in front of a target mark */
+        ICON_VACUUM, /* a Black Arms weapon */
+        ICON_LASER,  /* a barrel with a bright tip */
+        ICON_CAR,
+        ICON_BIKE,
+        ICON_WALKER,
+        ICON_SAUCER,
+        ICON_BIRD,
+        ICON_LIGHT_DASH,  /* an arrow into a ring */
+        ICON_HAND,        /* to pick up, throw or approach something */
+        ICON_SWAP_WEAPON, /* two arrows in a circle */
+        ICON_CANCEL,      /* a cross */
+        ICON_DARK_SPIN,   /* an arrow into a dark disc */
+        ICON_NONE
+    };
+
+    /* The patterns of the nodes "button1" and "button2" (names from the pictures, as for Icon). */
+    enum Button { BUTTON_B, BUTTON_X, BUTTON_A, BUTTON_NONE };
+
+    /* What an icon node and its button node show. */
     struct Patterns {
-        /* 0x0 */ s32 icon;
-        /* 0x4 */ s32 button;
+        /* 0x0 */ Icon icon;
+        /* 0x4 */ Button button;
     };
 
     /* What one player's window shows. */
     struct PlayerWindow {
-        /* The weapon's patterns, then the vehicle's (an array: the constructor fills both in one
-         * loop). */
+        /* The weapon's patterns, then those of the vehicle or of another command (an array: the
+         * constructor fills both in one loop). */
         /* 0x00 */ Patterns patterns[2];
         /* 0x10 */ bool open;
         /* Set to 0 while the window scene plays; Update adds the frame time to it. No other code
@@ -98,8 +126,8 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
 
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++) {
-            m_windows[i].patterns[j].icon = 16;
-            m_windows[i].patterns[j].button = 3;
+            m_windows[i].patterns[j].icon = ICON_NONE;
+            m_windows[i].patterns[j].button = BUTTON_NONE;
         }
         m_windows[i].open = false;
     }
@@ -227,7 +255,7 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
 }
 
 TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_80178B5C *entry) {
-    Patterns patterns = {16, 0};
+    Patterns patterns = {ICON_NONE, BUTTON_B};
 
     if (entry == 0) {
         return patterns;
@@ -237,22 +265,22 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_
     case 1:
         switch (entry->field_0x10) {
         case 1:
-            patterns.icon = 1;
+            patterns.icon = ICON_GUN;
             break;
         case 2:
-            patterns.icon = 2;
+            patterns.icon = ICON_CANNON;
             break;
         case 3:
-            patterns.icon = 3;
+            patterns.icon = ICON_LOCKON;
             break;
         case 4:
-            patterns.icon = 4;
+            patterns.icon = ICON_VACUUM;
             break;
         case 5:
-            patterns.icon = 0;
+            patterns.icon = ICON_STICK;
             break;
         case 6:
-            patterns.icon = 5;
+            patterns.icon = ICON_LASER;
             break;
         }
         break;
@@ -264,7 +292,7 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_
 }
 
 TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry_80178B5C *entry) {
-    Patterns patterns = {16, 1};
+    Patterns patterns = {ICON_NONE, BUTTON_X};
 
     if (entry == 0) {
         return patterns;
@@ -272,44 +300,44 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry
 
     switch (fn_8016EEC8(entry)) {
     case 1:
-        patterns.icon = 11;
+        patterns.icon = ICON_LIGHT_DASH;
         break;
     case 2:
     case 5:
     case 6:
-        patterns.icon = 12;
+        patterns.icon = ICON_HAND;
         break;
     case 4:
-        patterns.icon = 13;
+        patterns.icon = ICON_SWAP_WEAPON;
         break;
     case 10:
-        patterns.icon = 14;
+        patterns.icon = ICON_CANCEL;
         break;
     case 7:
-        patterns.icon = 15;
+        patterns.icon = ICON_DARK_SPIN;
         break;
     case 12:
-        patterns.button = 2;
+        patterns.button = BUTTON_A;
     case 11:
         switch (entry->field_0x18) {
         case 1:
         case 2:
         case 3:
-            patterns.icon = 6;
+            patterns.icon = ICON_CAR;
             break;
         case 4:
-            patterns.icon = 7;
+            patterns.icon = ICON_BIKE;
             break;
         case 5:
         case 6:
-            patterns.icon = 8;
+            patterns.icon = ICON_WALKER;
             break;
         case 7:
-            patterns.icon = 9;
+            patterns.icon = ICON_SAUCER;
             break;
         case 8:
         case 9:
-            patterns.icon = 10;
+            patterns.icon = ICON_BIRD;
             break;
         }
         break;
@@ -320,18 +348,7 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry
 /* Plays the window's scenes towards what the player holds: once the "Window" scene has stopped,
  * a changed weapon or vehicle icon plays its scene backwards to hide the old icon, or, when
  * nothing is shown, forwards with the new patterns; the meter shows while a kind 12 vehicle stays
- * shown; and the window opens while any icon is shown and closes when none is.
- *
- * Residual (NonMatching): this function compiles to 0x67C bytes against the original's 0x674 (USA
- * 0x801FE09C), with the original's frame. Observed: after the first comparison of the vehicle
- * test, the original reuses the vehicle icon of next (in r26) and the window's vehicle icon (in
- * r4) past the `||`, where this source loads both again (lwz r0,0x4C(r1) and lwz r0,0x8(r31));
- * r26 and r27 also swap between `this` with showMeter and that icon. The two extra loads shift
- * the rest, so 223 of the 413 paired words differ in place and the candidate has two more.
- * Inferred: GC/2.7's value numbering works within one extended basic block and does not carry
- * the loads across that join, so the original probably held the two icons in variables; named
- * locals for them here split next into registers and change the frame (94.91% in the compiler
- * trace's comparison). */
+ * shown; and the window opens while any icon is shown and closes when none is. */
 void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *entry,
                                         PlayerWindow *window) {
     RCPtr<CScene> scene;
@@ -351,7 +368,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     scene = project->GetScene("Weapon");
     if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
         next.patterns[0].icon != window->patterns[0].icon) {
-        if (window->patterns[0].icon == 16) {
+        if (window->patterns[0].icon == ICON_NONE) {
             scene.Get()->SetSpeed(1.0f);
             scene.Get()->Resume();
             node = scene.Get()->fn_803666B4("icon_gun");
@@ -361,7 +378,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
         } else {
             scene.Get()->SetSpeed(-1.0f);
             scene.Get()->Resume();
-            next.patterns[0].icon = 16;
+            next.patterns[0].icon = ICON_NONE;
         }
         window->patterns[0] = next.patterns[0];
     }
@@ -372,7 +389,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     if (scene.Get() != 0 && IsScenePaused(scene.operator->())) {
         if (next.patterns[1].icon != window->patterns[1].icon ||
             next.patterns[1].button != window->patterns[1].button) {
-            if (next.patterns[1].icon != 16 && window->patterns[1].icon == 16) {
+            if (next.patterns[1].icon != ICON_NONE && window->patterns[1].icon == ICON_NONE) {
                 scene.Get()->SetSpeed(1.0f);
                 scene.Get()->Resume();
                 node = scene.Get()->fn_803666B4("icon_car");
@@ -382,10 +399,10 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
             } else {
                 scene.Get()->SetSpeed(-1.0f);
                 scene.Get()->Resume();
-                next.patterns[1].icon = 16;
+                next.patterns[1].icon = ICON_NONE;
             }
             window->patterns[1] = next.patterns[1];
-        } else if (window->patterns[1].icon != 16) {
+        } else if (window->patterns[1].icon != ICON_NONE) {
             showMeter = true;
         }
     }
@@ -400,12 +417,12 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
 
     scene = project->GetScene("Window");
     if (window->open) {
-        if (window->patterns[0].icon == 16 && window->patterns[1].icon == 16) {
+        if (window->patterns[0].icon == ICON_NONE && window->patterns[1].icon == ICON_NONE) {
             scene.Get()->SetSpeed(-1.0f);
             scene.Get()->Resume();
             window->open = false;
         }
-    } else if (window->patterns[0].icon != 16 || window->patterns[1].icon != 16) {
+    } else if (window->patterns[0].icon != ICON_NONE || window->patterns[1].icon != ICON_NONE) {
         scene.Get()->SetSpeed(1.0f);
         scene.Get()->Resume();
         window->open = true;

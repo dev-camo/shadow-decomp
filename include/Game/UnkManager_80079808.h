@@ -40,22 +40,25 @@ CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
  * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
 class UnkEntry_80178B5C {
   public:
-    /* Words that fn_8016EF08 (0x0), fn_8016EF00 (0x4) and fn_8016EEF8 (0x8) set and fn_8016EED0
-     * and fn_8016EEC8 return (meanings unknown). */
+    /* The commands that the player's buttons offer, as numbers of their own:
+     * Player::Control::UserInput sets field_0x0 (fn_8016EF08) for the button that attacks,
+     * field_0x4 (fn_8016EF00) always to 0, and field_0x8 (fn_8016EEF8) for the button that uses
+     * things. fn_8016EED0 returns field_0x0 and fn_8016EEC8 returns field_0x8. */
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8;
-    /* fn_8016EEC0 returns it. TGiHissatu opens its hero display while it is 2 for entry 0 and
-     * its dark display while it is 1 (meaning unknown; signed because TGiHissatu compares it as
-     * a signed word). */
+    /* The same for the button that starts a special power (1 Chaos Blast, 2 Chaos Control);
+     * fn_8016EEC0 returns it. TGiHissatu opens its hero display while it is 2 for entry 0 and
+     * its dark display while it is 1 (signed because TGiHissatu compares it as a signed word). */
     /* 0x0C */ s32 field_0xC;
-    /* TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1 (meaning
-     * unknown). */
+    /* The class kind of the weapon that the player holds (Weapon::WeaponBase::GetField0x18), or 0.
+     * TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1. */
     /* 0x10 */ s32 field_0x10;
-    /* Set by fn_8016EEE0 (meaning unknown). */
+    /* The type of that weapon (Weapon::WeaponBase::GetField0x14), or 0; fn_8016EEE0 sets it. */
     /* 0x14 */ s32 field_0x14;
-    /* TGiCommandWindowImpl picks the vehicle icon from it while fn_8016EEC8 returns 11 or 12
-     * (meaning unknown). */
+    /* The type of the vehicle that the player drives or can get on
+     * (Vehicle::TVehicleBase::fn_801B6938). TGiCommandWindowImpl picks the vehicle icon from it
+     * while fn_8016EEC8 returns 11 or 12. */
     /* 0x18 */ s32 field_0x18;
     /* TGiCommandWindowImpl's draw callback shows it with three digits (meaning unknown). */
     /* 0x1C */ s32 field_0x1C;
