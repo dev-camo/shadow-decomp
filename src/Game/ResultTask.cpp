@@ -583,7 +583,7 @@ void ResultTask::Update(float dt) {
             m_state = 5;
         }
         if (field_0xB8 < 0.0f) {
-            if (lbl_8057D6A0.field_0xA8.field_0x14 == 0) {
+            if (lbl_8057D6A0.field_0xA8.rank == RANK_A) {
                 field_0xB8 = 10000.0f;
                 fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x24E, -1, -1);
             }
@@ -749,7 +749,7 @@ bool ResultTask::RevealNext(float dt) {
  * the first of the four thresholds of the stage's record (the TGameDefaultParam record selected
  * by lbl_8057D6A0.field_0xA8.field_0x4, which must be 0 to 58) that the total reaches, or 4 when
  * it reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank
- * in lbl_8057D6A0.field_0xA8.field_0x14. While field_0x9 of the record at 0xA8 is set
+ * in lbl_8057D6A0.field_0xA8.rank. While field_0x9 of the record at 0xA8 is set
  * (StageActionGoalAction then creates type 3, whose only line is the time), the total must be at
  * most MISSION_NORMAL's threshold; otherwise it must be at least the threshold of the type's
  * mission.
@@ -797,7 +797,7 @@ void ResultTask::ShowRank() {
     }
     node.Get()->SetPattern(rank);
     m_rank.fn_8003DA58("RankOpen", 1);
-    lbl_8057D6A0.field_0xA8.field_0x14 = rank;
+    lbl_8057D6A0.field_0xA8.rank = static_cast<UnkRank>(rank);
 }
 
 /* Computes the time bonus and the total. With the stage time's whole seconds (minutes * 60 +

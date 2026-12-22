@@ -248,9 +248,9 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
             ->fn_803666B4(s_rankNodes[2])
             .Get()
             ->SetHidden(0);
-        if (saved.field_0x4[1].field_0x0) {
-            switch (saved.field_0x4[1].field_0x4) {
-            case 0:
+        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
+            switch (saved.field_0x4[MISSION_NORMAL].rank) {
+            case RANK_A:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -258,7 +258,7 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
                     .Get()
                     ->SetPattern(0);
                 break;
-            case 1:
+            case RANK_B:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -266,7 +266,7 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
                     .Get()
                     ->SetPattern(1);
                 break;
-            case 2:
+            case RANK_C:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -274,7 +274,7 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
                     .Get()
                     ->SetPattern(2);
                 break;
-            case 3:
+            case RANK_D:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -282,7 +282,7 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
                     .Get()
                     ->SetPattern(3);
                 break;
-            case 4:
+            case RANK_E:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -360,9 +360,9 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
             ->fn_803666B4(s_rankNodes[2])
             .Get()
             ->SetHidden(0);
-        if (saved.field_0x4[1].field_0x0) {
-            switch (saved.field_0x4[1].field_0x4) {
-            case 0:
+        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
+            switch (saved.field_0x4[MISSION_NORMAL].rank) {
+            case RANK_A:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -370,7 +370,7 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(0);
                 break;
-            case 1:
+            case RANK_B:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -378,7 +378,7 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(1);
                 break;
-            case 2:
+            case RANK_C:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -386,7 +386,7 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(2);
                 break;
-            case 3:
+            case RANK_D:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -394,7 +394,7 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(3);
                 break;
-            case 4:
+            case RANK_E:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -714,12 +714,12 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(stage);
     if (save != NULL &&
-        (record->field_0x1C[0][1] == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[0].field_0x4 == 0) &&
-        (record->field_0x1C[1][1] == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[1].field_0x4 == 0) &&
-        (record->field_0x1C[2][1] == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[2].field_0x4 == 0)) {
+        (record->field_0x1C[MISSION_DARK][1] == -1 ||
+         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_DARK].rank == RANK_A) &&
+        (record->field_0x1C[MISSION_NORMAL][1] == -1 ||
+         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_NORMAL].rank == RANK_A) &&
+        (record->field_0x1C[MISSION_HERO][1] == -1 ||
+         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_HERO].rank == RANK_A)) {
         star.Get()->SetHidden(0);
     } else {
         star.Get()->SetHidden(1);
@@ -773,8 +773,8 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
                     ->SetPattern(5);
                 continue;
             }
-            switch (saved.field_0x4[i].field_0x4) {
-            case 0:
+            switch (saved.field_0x4[i].rank) {
+            case RANK_A:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -782,7 +782,7 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(0);
                 break;
-            case 1:
+            case RANK_B:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -790,7 +790,7 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(1);
                 break;
-            case 2:
+            case RANK_C:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -798,7 +798,7 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(2);
                 break;
-            case 3:
+            case RANK_D:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -806,7 +806,7 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
                     .Get()
                     ->SetPattern(3);
                 break;
-            case 4:
+            case RANK_E:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
                     .Get()
@@ -1053,7 +1053,7 @@ void Phase::phaseImpl::fn_802C485C() {
                 ->fn_802BEEC8(column[0].text, 1, column[0].x, column[0].y * scale, false);
             if (record.field_0x4[i].field_0x0) {
                 Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16AB + record.field_0x4[i].field_0x4, 1, column[4].x,
+                    ->fn_802BEEC8(0x16AB + record.field_0x4[i].rank, 1, column[4].x,
                                   column[4].y * scale, false);
                 char score[0x20];
                 sprintf(score, "%8d", record.field_0x4[i].field_0x14);
@@ -1096,19 +1096,19 @@ void Phase::phaseImpl::fn_802C485C() {
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
             layout.items[12].text, 1, layout.items[12].x, layout.items[12].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            0x16AB + record.field_0x4[1].field_0x4, 1, layout.items[5].x, layout.items[5].y * scale,
-            false);
+            0x16AB + record.field_0x4[MISSION_NORMAL].rank, 1, layout.items[5].x,
+            layout.items[5].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
             0x16B0, 1, layout.items[9].x, layout.items[9].y * scale, false);
         char time[0x20];
-        if (record.field_0x4[1].field_0x8.m_minutes == 99 &&
-            record.field_0x4[1].field_0x8.m_seconds == 59 &&
-            record.field_0x4[1].field_0x8.m_centiseconds == 98) {
+        if (record.field_0x4[MISSION_NORMAL].field_0x8.m_minutes == 99 &&
+            record.field_0x4[MISSION_NORMAL].field_0x8.m_seconds == 59 &&
+            record.field_0x4[MISSION_NORMAL].field_0x8.m_centiseconds == 98) {
             sprintf(time, "99:59:99");
         } else {
-            sprintf(time, "%02d:%02d:%02d", record.field_0x4[1].field_0x8.m_minutes,
-                    record.field_0x4[1].field_0x8.m_seconds,
-                    record.field_0x4[1].field_0x8.m_centiseconds);
+            sprintf(time, "%02d:%02d:%02d", record.field_0x4[MISSION_NORMAL].field_0x8.m_minutes,
+                    record.field_0x4[MISSION_NORMAL].field_0x8.m_seconds,
+                    record.field_0x4[MISSION_NORMAL].field_0x8.m_centiseconds);
         }
         Singleton<UnkDigitFontLoader_80353AB0,
                   CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()

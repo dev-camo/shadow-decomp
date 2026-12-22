@@ -21,6 +21,12 @@ enum UnkLanguage {
     LANGUAGE_ITALIAN
 };
 
+/* The rank of a stage's result, best first: the index of the first of the four thresholds that the
+ * total reaches, or RANK_E for none, and the pattern of the "rank_alphabet" node (type and
+ * enumerator names inferred). The original has an enum here: GoalAction's fn_80204D00 compares the
+ * saved rank with the new one in registers that GC/2.7 gives an enum and not an int. */
+enum UnkRank { RANK_A, RANK_B, RANK_C, RANK_D, RANK_E };
+
 /* The two words at 0x58 of lbl_8057D6A0 (placeholder name): every call of fn_801DF6A0 (USA
  * (GUPE8P) 0x801DF65C, 0x801DF68C, 0x801E023C and 0x802B8218) passes their address as this.
  *
@@ -75,9 +81,9 @@ struct UnkRecord_802039C8 {
     /* High score / clear score compared against UnkPart_801E5684::field_0x14 (meaning inferred).
      * ResultTask stores the stage's total in it. */
     /* 0x10 */ s32 field_0x10;
-    /* Rank value compared against UnkPart_801E5684::field_0x4 (0 = A rank; meaning inferred).
-     * ResultTask's ShowRank stores the rank it shows in it. */
-    /* 0x14 */ s32 field_0x14;
+    /* The rank of the stage's result, which ResultTask's ShowRank stores and GoalAction compares
+     * with the saved one (name inferred). */
+    /* 0x14 */ UnkRank rank;
     /* While it is non-zero, ActStageController's Update does not start the stage's song (meaning
      * unknown). */
     /* 0x18 */ u8 field_0x18;

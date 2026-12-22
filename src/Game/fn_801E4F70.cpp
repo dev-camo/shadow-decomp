@@ -295,7 +295,7 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
 
     for (int record = 0; record < 0x3B; record++) {
         for (int part = 0; part < 3; part++) {
-            field_0x0.field_0x30.field_0x78[record].field_0x4[part].field_0x4 = 4;
+            field_0x0.field_0x30.field_0x78[record].field_0x4[part].rank = RANK_E;
             field_0x0.field_0x30.field_0x78[record].field_0x4[part].field_0x8 =
                 UnkGameTime_801E45A4(99, 59, 99);
         }

@@ -486,11 +486,8 @@ void GoalAction::fn_80204D00() {
         stageRec->field_0x4[slot].field_0x0 = 1;
         stageRec->field_0x0++;
 
-        /* Matching workaround: reading the saved rank directly or through an s32 local
-         * swaps r0 and r3 in four instructions. Revisit when the rank type is recovered. */
-        int bestRank = stageRec->field_0x4[slot].field_0x4;
-        if (bestRank > lbl_8057D6A0.field_0xA8.field_0x14) {
-            stageRec->field_0x4[slot].field_0x4 = lbl_8057D6A0.field_0xA8.field_0x14;
+        if (stageRec->field_0x4[slot].rank > lbl_8057D6A0.field_0xA8.rank) {
+            stageRec->field_0x4[slot].rank = lbl_8057D6A0.field_0xA8.rank;
         }
         if (stageRec->field_0x4[slot].field_0x14 < lbl_8057D6A0.field_0xA8.field_0x10) {
             stageRec->field_0x4[slot].field_0x14 = lbl_8057D6A0.field_0xA8.field_0x10;
@@ -509,8 +506,9 @@ void GoalAction::fn_80204D00() {
                 }
                 const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(stageIdx);
                 if ((rec->field_0x8 & 1) != 0) {
-                    if (save->field_0x0.field_0x30.field_0x78[stageIdx].field_0x4[1].field_0x4 ==
-                        0) {
+                    if (save->field_0x0.field_0x30.field_0x78[stageIdx]
+                            .field_0x4[MISSION_NORMAL]
+                            .rank == RANK_A) {
                         aCount++;
                     } else {
                         allA = 0;
@@ -518,9 +516,8 @@ void GoalAction::fn_80204D00() {
                 } else {
                     for (int j = 0; j < 3; ++j) {
                         if (rec->field_0x1C[j][1] != -1) {
-                            if (save->field_0x0.field_0x30.field_0x78[stageIdx]
-                                    .field_0x4[j]
-                                    .field_0x4 == 0) {
+                            if (save->field_0x0.field_0x30.field_0x78[stageIdx].field_0x4[j].rank ==
+                                RANK_A) {
                                 aCount++;
                             } else {
                                 allA = 0;

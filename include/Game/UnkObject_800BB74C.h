@@ -14,8 +14,9 @@
  * whose three parts all have it clear (meaning unknown). */
 struct UnkPart_801E5684 {
     /* 0x00 */ u8 field_0x0;
-    /* UnkObject_800BB74C::fn_801E51E4 stores 4 here in every part (meaning unknown). */
-    /* 0x04 */ s32 field_0x4;
+    /* The best rank so far; UnkObject_800BB74C::fn_801E51E4 stores RANK_E in every part (name
+     * inferred). */
+    /* 0x04 */ UnkRank rank;
     /* UnkObject_800BB74C::fn_801E51E4 sets it to 99 minutes, 59 seconds and 99 centiseconds. */
     /* 0x08 */ UnkGameTime_801E45A4 field_0x8;
     /* 0x14 */ s32 field_0x14;
