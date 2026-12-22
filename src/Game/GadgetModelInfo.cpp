@@ -854,8 +854,6 @@ bool GadgetModelInfo::fn_80161A24(int arg0) {
     return false;
 }
 
-/* Not matching: this source keeps the record's address (node + 8) in a saved register across the
- * strcmp call, where the original recomputes it for the release call. */
 bool GadgetModelInfo::fn_8016198C(const char *name) {
     for (std::list<UnkModelProbeData>::iterator it = field_0x64.begin(); it != field_0x64.end();
          ++it) {

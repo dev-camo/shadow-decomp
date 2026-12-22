@@ -51,6 +51,13 @@ template <class T, class Allocator> class __list_imp {
     typedef __list_node<T> node;
     typedef allocator<node> node_allocator;
 
+    /* What the iterators point to, as in the list of objects below. */
+#ifdef __MWERKS__
+    typedef node iterator_node;
+#else
+    typedef __list_node_base iterator_node;
+#endif
+
   public:
     typedef T value_type;
     typedef size_t size_type;
@@ -58,7 +65,7 @@ template <class T, class Allocator> class __list_imp {
     class iterator {
       public:
         iterator() {}
-        iterator(__list_node_base *n) : node_(n) {}
+        iterator(__list_node_base *n) : node_(static_cast<iterator_node *>(n)) {}
         /* User-declared, as the iterators of the list of objects below: push_back, push_front
          * and the destructor pass the iterators that begin and end return straight on, and with
          * the implicit copy constructor each one is first copied to a second stack slot. With it,
@@ -69,10 +76,10 @@ template <class T, class Allocator> class __list_imp {
         iterator(const iterator &x) : node_(x.node_) {}
 
         T &operator*() const {
-            return static_cast<node *>(node_)->data_;
+            return static_cast<node &>(*node_).data_;
         }
         iterator &operator++() {
-            node_ = node_->next_;
+            node_ = static_cast<iterator_node *>(node_->next_);
             return *this;
         }
         bool operator==(const iterator &other) const {
@@ -85,7 +92,7 @@ template <class T, class Allocator> class __list_imp {
       private:
         friend class __list_imp;
 
-        __list_node_base *node_;
+        iterator_node *node_;
     };
 
     /* The iterator of a const list: the game's begin() const reads the sentinel through its own
@@ -94,13 +101,13 @@ template <class T, class Allocator> class __list_imp {
     class const_iterator {
       public:
         const_iterator() {}
-        const_iterator(const __list_node_base *n) : node_(n) {}
+        const_iterator(const __list_node_base *n) : node_(static_cast<const iterator_node *>(n)) {}
 
         const T &operator*() const {
-            return static_cast<const node *>(node_)->data_;
+            return static_cast<const node &>(*node_).data_;
         }
         const_iterator &operator++() {
-            node_ = node_->next_;
+            node_ = static_cast<const iterator_node *>(node_->next_);
             return *this;
         }
         bool operator!=(const const_iterator &other) const {
@@ -108,7 +115,7 @@ template <class T, class Allocator> class __list_imp {
         }
 
       private:
-        const __list_node_base *node_;
+        const iterator_node *node_;
     };
 
     __list_imp();
@@ -247,6 +254,21 @@ template <class T, class Allocator> class __list_obj_imp {
     typedef __list_node<T> node;
     typedef typename Allocator::template rebind<node>::other node_allocator;
 
+    /* What the iterators point to. In the game that is the node, not its links: the code reads an
+     * element's members straight from the node and computes the element's address where it needs
+     * it (GadgetModelInfo's probe lookup, 0x8016198C in USA (GUPE8P)). With a pointer to the
+     * links, the compiler computes the address once and keeps it in a saved register.
+     * The sentinel at the end of a list has only the links, so the conversion of its address is
+     * undefined in ISO C++, although the original compiler just keeps the address. For other
+     * compilers the iterators point to the links.
+     * The accessors convert to a reference because the original compiler drops that conversion
+     * when the type is the same; it keeps the one to a pointer, with the effect above. */
+#ifdef __MWERKS__
+    typedef node iterator_node;
+#else
+    typedef __list_node_base iterator_node;
+#endif
+
   public:
     typedef T value_type;
     typedef size_t size_type;
@@ -261,7 +283,7 @@ template <class T, class Allocator> class __list_obj_imp {
         typedef T &reference;
 
         iterator() {}
-        iterator(__list_node_base *n) : node_(n) {}
+        iterator(__list_node_base *n) : node_(static_cast<iterator_node *>(n)) {}
         /* User-declared: the game passes the iterators that begin and end return straight on as
          * by-value arguments. With the implicit copy constructor each one is first copied to a
          * second stack slot (clear and the destructor then take 0x30-byte frames instead of the
@@ -269,22 +291,22 @@ template <class T, class Allocator> class __list_obj_imp {
         iterator(const iterator &x) : node_(x.node_) {}
 
         T &operator*() const {
-            return static_cast<node *>(node_)->data_;
+            return static_cast<node &>(*node_).data_;
         }
         T *operator->() const {
-            return &static_cast<node *>(node_)->data_;
+            return &static_cast<node &>(*node_).data_;
         }
         iterator &operator++() {
-            node_ = node_->next_;
+            node_ = static_cast<iterator_node *>(node_->next_);
             return *this;
         }
         iterator operator++(int) {
             iterator tmp(*this);
-            node_ = node_->next_;
+            node_ = static_cast<iterator_node *>(node_->next_);
             return tmp;
         }
         iterator &operator--() {
-            node_ = node_->prev_;
+            node_ = static_cast<iterator_node *>(node_->prev_);
             return *this;
         }
         bool operator==(const iterator &other) const {
@@ -297,27 +319,27 @@ template <class T, class Allocator> class __list_obj_imp {
       private:
         friend class __list_obj_imp;
 
-        __list_node_base *node_;
+        iterator_node *node_;
     };
 
     class const_iterator {
       public:
         const_iterator() {}
-        const_iterator(const __list_node_base *n) : node_(n) {}
+        const_iterator(const __list_node_base *n) : node_(static_cast<const iterator_node *>(n)) {}
 
         const T &operator*() const {
-            return static_cast<const node *>(node_)->data_;
+            return static_cast<const node &>(*node_).data_;
         }
         const T *operator->() const {
-            return &static_cast<const node *>(node_)->data_;
+            return &static_cast<const node &>(*node_).data_;
         }
         const_iterator &operator++() {
-            node_ = node_->next_;
+            node_ = static_cast<const iterator_node *>(node_->next_);
             return *this;
         }
         const_iterator operator++(int) {
             const_iterator tmp(*this);
-            node_ = node_->next_;
+            node_ = static_cast<const iterator_node *>(node_->next_);
             return tmp;
         }
         bool operator!=(const const_iterator &other) const {
@@ -325,7 +347,7 @@ template <class T, class Allocator> class __list_obj_imp {
         }
 
       private:
-        const __list_node_base *node_;
+        const iterator_node *node_;
     };
 
     __list_obj_imp();
@@ -579,7 +601,8 @@ void __list_obj_imp<T, Allocator>::splice(iterator position, __list_obj_imp &x) 
 
 template <class T, class Allocator>
 void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x) {
-    merge(x, less<value_type>());
+    less<value_type> comp;
+    merge(x, comp);
 }
 
 template <class T, class Allocator>
@@ -597,8 +620,10 @@ void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x, Compare comp) {
                     iterator j = first2;
                     ++j;
                     size_type n = 1;
-                    for (; j != last2 && comp(*j, *first1); ++j) {
-                        ++n;
+                    for (; j != last2; ++j, ++n) {
+                        if (!comp(*j, *first1)) {
+                            break;
+                        }
                     }
                     __list_node_base *f = first2.node_;
                     __list_node_base *l = j.node_->prev_;
