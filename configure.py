@@ -4736,38 +4736,14 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # NonMatching: all 39 functions are written and 27 are identical. With equal sizes, raw
-            # words differ in SFMPV_AddRead (2 of 71), SFMPV_Destroy (40 of 68), SFMPV_Create
-            # (61 of 156), sfmpv_SetFrmPara (25 of 156), sfmpv_IsSkip (7 of 268) and
-            # sfmpv_ExecServerSub (78 of 263). The sizes differ in these (original / source words,
-            # raw words differing by position, then the larger length minus the longest common
-            # subsequence of words): SFMPV_Stop (4 / 2, 4, 2), sfmpv_InitInf (228 / 229, 145, 19),
-            # sfmpv_GoDdelim (164 / 163, 91, 51), fn_803F5134 (338 / 353, 346, 236),
-            # sfmpv_DecodePicAtr (702 / 699, 495, 97) and sfmpv_Concat (210 / 201, 76, 13). The
-            # original sfmpv_Concat tests the time difference against zero again after the clamp and
-            # compares a status (0, or -1 after a failed sample count read) with -1 before it
-            # discards the end codes; ours returns directly when the sample count cannot be read.
-            # The original SFMPV_Stop loads the driver handle and compares it with zero without
-            # using the result; ours does neither. In SFMPV_AddRead the original loads the used flag
-            # before it computes the frame record's address; ours computes the address first.
-            # sfmpv_SetFrmPara differs in registers and scheduling only (the same instructions): the
-            # registers of the picture width and height and the order of their rounding steps, and
-            # the registers and order of the plane size products and of the load of the first
-            # reference frame's buffer.
-            # sfmpv_IsSkip has r0 and r3 exchanged between picstat and the result of the picture
-            # state test. The original sfmpv_DecodePicAtr loads the work pointer from the handle
-            # again before the PTS lookup and the stream information, and copies the bit rate, the
-            # VBV buffer size and the picture time into further registers; ours keeps one work
-            # pointer there and uses the values where they are. The register assignment differs in
-            # SFMPV_Destroy, SFMPV_Create and sfmpv_ExecServerSub. Beyond that, the original
-            # SFMPV_Destroy interleaves an mr, a lis and an addi with the register saves, while
-            # ours places them after the saves, the original SFMPV_Create saves r29 before the
-            # addi of the .bss base where ours saves it after, and one compare in
-            # sfmpv_ExecServerSub is cmpwi where the original has cmplwi.
-            # Deferred inlining: the original .bss holds the variables in the reverse of their
-            # declaration order (sfmpv_discard_wsiz first, sfmpv_work last), as a deferred compile
-            # lays them out; without it they come out in the order of first use (sfmpv_para first)
-            # and SFMPV_Init, SFMPV_Destroy, SFMPV_Create and SFD_SetMpvParaTbl differ.
+            # NonMatching: all 39 functions are written and 38 are identical. The original SFMPV_Stop
+            # (4 words) loads the driver handle and compares it with zero without using the result;
+            # ours (2 words) does neither.
+            # Matching workaround: -inline auto,deferred. The original .bss holds the variables in
+            # the reverse of their declaration order (sfmpv_discard_wsiz first, sfmpv_work last), as
+            # a deferred compile lays them out. Without it they come in the order of first use
+            # (sfmpv_para first), and SFMPV_Init, SFMPV_Destroy, SFMPV_Create, SFD_SetMpvParaTbl and
+            # sfmpv_InitInf differ. Revisit if the original unit's compiler flags are found.
             Object(
                 NonMatching,
                 "CRI/sfd_mpv.c",
