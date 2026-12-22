@@ -289,8 +289,11 @@ RwBool fn_80447200(void) {
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
 RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                               RwInt32 flags, RwInt32 maxInterpKeyFrameSize) {
-    RpHAnimHierarchy *hierarchy =
-        RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
+    /* The untyped result has a variable of its own: the original copies it from r3 to r0 (USA
+     * (GUPE8P) 0x804472F4) and then to r31 (0x80447300). Assigned to hierarchy at once, it leaves 7
+     * words different. */
+    void *memory = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
+    RpHAnimHierarchy *hierarchy = memory;
     RwInt32 i;
 
     hierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);

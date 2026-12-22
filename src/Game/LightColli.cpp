@@ -249,7 +249,7 @@ static s32 s_lightFlag = 0;
 static s32 s_effectFlag = 0;
 
 static const char *fn_801EEB2C(UnkParamCursor_800CBC20 *cursor) {
-    if (s_shape < 0 || s_shape > 2) {
+    if (s_shape < 0 || 2 < s_shape) {
         s_shape = 0;
     }
 

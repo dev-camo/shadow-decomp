@@ -4,15 +4,13 @@
  * edge map (field_0x4) from save data. Definitions are in reverse address order because the C++
  * compiler emits them in reverse definition order.
  *
- * NonMatching: 28/34 functions (1,700/2,860 code bytes, 59.44% exact / 91.01% fuzzy) and 32/112
+ * NonMatching: 29/34 functions (2,564/2,860 code bytes, 89.65% exact / 91.02% fuzzy) and 32/112
  * data bytes (.bss s_lineBuf) match in GUPE8P, GUPJ8P, and GUPP8P (raw USA section sizes: .text
  * 0x1278 vs 0xB2C, .rodata 0x67 vs 0x48, .bss 0x3ED8 vs 0x20, .sdata 0x3 vs 0x8, .sbss 0x11 vs
  * 0x0).
- * fn_801ABDB8 is 99.95% (one r20 vs r23 register difference on the second route index load and
- * multiply in loop 2); remaining differences are MSL std::less<std::string>::operator() /
- * operator< / basic_string::compare and allocator<pair>::construct inlining pair's copy
- * constructor, plus linker-discarded weak basic_string / __tree_ops copies, singleton accessors and
- * statics, and metadata. */
+ * The differences are MSL std::less<std::string>::operator() / operator< / basic_string::compare
+ * and allocator<pair>::construct inlining pair's copy constructor, plus linker-discarded weak
+ * basic_string / __tree_ops copies, singleton accessors and statics, and metadata. */
 #include "Game/UnkObject_801AC1B4.h"
 
 #include <cstdio>
@@ -86,10 +84,9 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
          * (lwz/ori/stw); initialize to 0 in portable builds. */
         value.field_0x8 = 0;
 #endif
-        int cur = route->field_0x4[i];
-        value.field_0x0 = UnkObject_800B74B4::Instance()->GetRecord(cur)->field_0x0;
-        int next = route->field_0x4[i + 1];
-        value.field_0x4 = UnkObject_800B74B4::Instance()->GetRecord(next)->field_0x0;
+        value.field_0x0 = UnkObject_800B74B4::Instance()->GetRecord(route->field_0x4[i])->field_0x0;
+        value.field_0x4 =
+            UnkObject_800B74B4::Instance()->GetRecord(route->field_0x4[i + 1])->field_0x0;
         value.field_0x8 |= 2;
 
         std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);
