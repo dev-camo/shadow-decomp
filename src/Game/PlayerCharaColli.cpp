@@ -200,7 +200,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         pushCount += 1.0f;
                     }
                 }
-                u32 attr = node->GetRangeFlags() & 0x0FFFFFFF;
+                u32 attr = node->GetRangeAttr();
                 if (!stopped && (attr & normalMask) != 0 &&
                     Dot(hitFaceNormal, player->field_0x1C8) >= 0.17364818f) {
                     *outNormal += hitFaceNormal;
@@ -456,10 +456,10 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
                 }
             }
             if (outAttr != NULL) {
-                *outAttr = result->GetRangeFlags() & 0x0FFFFFFF;
+                *outAttr = result->GetRangeAttr();
             }
             if (outKind != NULL) {
-                *outKind = result->GetRangeFlags() >> 28;
+                *outKind = result->GetRangeKind();
             }
         }
         delete result;

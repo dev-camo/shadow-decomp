@@ -104,8 +104,8 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                         result.field_0x0 = hit->GetPoint();
                         result.field_0xC = hit->GetNormal();
                         result.field_0x18 = *end - *start;
-                        result.field_0x2C = node->GetRangeFlags() & 0x0FFFFFFF;
-                        result.field_0x30 = node->GetRangeFlags() >> 28;
+                        result.field_0x2C = node->GetRangeAttr();
+                        result.field_0x30 = node->GetRangeKind();
                         boost::shared_ptr<CharaColliBase> colliBase(
                             node->GetTarget().lock());
                         boost::shared_ptr<CharInfo> hitOwner;
