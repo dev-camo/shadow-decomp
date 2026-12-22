@@ -14,7 +14,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
@@ -28,15 +28,8 @@ namespace Fire {
 
 const char *Fire::s_name = "Fire";
 
-/* The value that the constructor stores in the Target's float at 0x20 (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original initialiser
- * expression. The original sets the value with a start-up function in .ctors (a constant float
- * initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces that function. The const qualifier lets the constructor load the value after the
- * out-of-line operator-> call, as the original does; with the non-const stand-in object the value
- * is loaded before that call (0x44C bytes instead of 0x43C). Revisit when the original
- * initialiser is found. */
-static const float s_targetField20 = UnkStartupFloat_800E2570(40.0f).value;
+/* The value that the constructor stores in the Target's float at 0x20 (name inferred). */
+static const float s_targetField20 = MetersToUnits(4.0f);
 
 Fire::Fire(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {

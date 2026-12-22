@@ -8,12 +8,12 @@
 #include "Game/Stick.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SetWeapon.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -27,15 +27,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The height added to the character info's position for fn_8011E938's input position (name
- * inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets the value with a start-up function in .ctors (a constant float initialiser
- * would be emitted as initialised .sdata data instead), and the shared stand-in reproduces that
- * function. Revisit when the original type is found.
- * Defined at the top of the file: a definition just before UpdateBody, its only user, places
- * the variable in .sbss after the three one-byte objects of the boost::function templates, where
- * the original has it before them (USA (GUPE8P) 0x805EED74). */
-static UnkStartupFloat_800E2570 s_weaponHeight(20.0f);
+ * inferred). */
+static const float s_weaponHeight = MetersToUnits(2.0f);
 
 namespace Stick {
 
@@ -184,7 +177,7 @@ void Stick::UpdateBody(float dt) {
         if (m_timer <= 0.0f) {
             const s32 weaponType = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
-            position.y += s_weaponHeight.value;
+            position.y += s_weaponHeight;
             fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
             m_state = STATE_DROPPED;
         }
@@ -196,7 +189,7 @@ void Stick::UpdateBody(float dt) {
 
             const s32 weaponType = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
-            position.y += s_weaponHeight.value;
+            position.y += s_weaponHeight;
             fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
         }
         break;

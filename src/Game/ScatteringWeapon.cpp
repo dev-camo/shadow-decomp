@@ -10,7 +10,6 @@
 #include "Game/Task.h"
 #include "Game/SetWeapon.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_801BFC28.h"
@@ -25,11 +24,8 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace {
 
-/* The vertical acceleration of a thrown item, in units per second squared (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown mechanism that stores
- * -60.0f at startup (the unit's static initialiser at USA (GUPE8P) 0x8022235C). Revisit when the
- * original initializer is found. */
-static const float s_gravity = UnkStartupFloat_800E2570(-60.0f).value;
+/* The vertical acceleration of a thrown item, in units per second squared (name inferred). */
+static const float s_gravity = MetersToUnits(-6.0f);
 
 class Impl : public Task {
   public:

@@ -8,6 +8,7 @@
  * without the include all three are missing. This file does not use CharaColliBase directly.
  * Revisit when the original inline function behind that RTTI data is found. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/Player.h"
@@ -19,7 +20,6 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
@@ -59,7 +59,7 @@ CHECK_SIZEOF(UnkMotionState_804B38A4, 0x10);
 
 /* A threshold of fn_800B3538 (placeholder name) and the offset that fn_800B42A8 turns by the
  * owner's rotation (placeholder name); both are constructed at startup. */
-static const float lbl_805EE5E4 = UnkStartupFloat_800E2570(40.0f).value;
+static const float lbl_805EE5E4 = MetersToUnits(4.0f);
 static Vector3 lbl_80576928(1.4375f, 3.0f, 0.28125f);
 
 /* The motion node ids that fn_800B4328 binds to PlayerMotion's 14 node records, for the three

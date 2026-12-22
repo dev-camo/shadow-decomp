@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/ActStageController.h"
 #include "Game/CharCommand.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerEffect.h"
@@ -12,19 +13,14 @@
 #include "Game/SoundBase.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 
 namespace {
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * expression that places this speed target (900.0f) in .sbss and initializes it in
- * __sinit_PlayerBehaviorChaosControl_cpp (USA (GUPE8P) 0x8007C99C / 0x805EE3A4). Plain float
- * constants fold into .sdata2 and drop the .ctors initializer. Revisit when the original runtime
- * initializer is identified. */
-const float s_maxSpeed = UnkStartupFloat_800E2570(900.0f).value;
+/* The speed that m_speed approaches (name inferred). */
+const float s_maxSpeed = MetersToUnits(90.0f);
 
 } // namespace
 

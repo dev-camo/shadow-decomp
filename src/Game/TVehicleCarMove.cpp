@@ -24,6 +24,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TVehicleCarMove.h"
 #include "Game/CharaColliBase.h"
+#include "Game/MetersToUnits.h"
 #include "Game/WrapAngle.h"
 #include "Game/CollisionEffect.h"
 #include "Game/PlayerCommands.h"
@@ -34,7 +35,6 @@
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleAttack.h"
@@ -180,12 +180,8 @@ static UnkCarMoveParam_8053BAF0 s_params[4] = {
 // clang-format on
 
 /* How far each hit pushes the sphere out along the hit's vector (name inferred, as in
- * Game/fn_801BFB70.cpp).
- * Matching workaround: as in Game/fn_801BFB70.cpp, the original stores this float in the file's
- * start-up function (USA (GUPE8P) 0x801BF9E4) from the constant 0x3CA3D70B at 0x805F5B18, one
- * unit in the last place above 0.02f; the stand-in of UnkStartupFloat_800E2570.h holds the exact
- * value. Revisit when the original initialiser is found. */
-static const float s_hitSeparation = UnkStartupFloat_800E2570(0.020000001f).value;
+ * Game/fn_801BFB70.cpp). */
+static const float s_hitSeparation = MetersToUnits(0.002f);
 
 /* Writable floats of the file (.sdata, USA (GUPE8P) 0x805E8578-0x805E85B8; meanings unknown). */
 static float lbl_805E8578 = 0.006667f;

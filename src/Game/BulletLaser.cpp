@@ -14,9 +14,9 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
 #include "Game/LaserReflectEventArgs.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -115,25 +115,18 @@ class Laser : public Weapon::Bullet::BulletBase {
 };
 CHECK_SIZEOF(Laser, 0x64);
 
-/* Matching workaround: the original sets these floats with a start-up function in .ctors, and
- * nothing reads them (USA (GUPE8P) 0x805EFDA4-0x805EFDB0); their values are the speeds of types
- * 0 to 3. UnkStartupFloat_800E2570 stands in for the original initialiser expression and gives
- * that start-up function. Revisit when the original initialiser is found. */
-const float s_speed0 = UnkStartupFloat_800E2570(1000.0f).value;
-const float s_speed1 = UnkStartupFloat_800E2570(500.0f).value;
-const float s_speed2 = UnkStartupFloat_800E2570(1000.0f).value;
-const float s_speed3 = UnkStartupFloat_800E2570(300.0f).value;
+/* The speeds of types 0 to 3 (names inferred). */
+const float s_speed0 = MetersToUnits(100.0f);
+const float s_speed1 = MetersToUnits(50.0f);
+const float s_speed2 = MetersToUnits(100.0f);
+const float s_speed3 = MetersToUnits(30.0f);
 
-/* Matching workaround: the original's start-up function stores each speed and range into the
- * table, whose other words are initialised data; UnkStartupFloat_800E2570 stands in for the
- * original initialiser expression of the ranges, as for the speeds above. Revisit when the
- * original initialiser is found. */
 const LaserTypeInfo s_types[5] = {
-    {3.0f, s_speed0, UnkStartupFloat_800E2570(300.0f).value, 0, 0x19F, 0x1A3, 3},
-    {4.0f, s_speed1, UnkStartupFloat_800E2570(400.0f).value, 0, 0x1AB, 0x1AC, 4},
-    {5.0f, s_speed2, UnkStartupFloat_800E2570(800.0f).value, 2, 0x1A1, 0x1A4, 5},
-    {6.0f, s_speed3, UnkStartupFloat_800E2570(800.0f).value, 10, 0x1F4, 0x201, 0},
-    {10.0f, s_speed3, UnkStartupFloat_800E2570(800.0f).value, 10, 0x1F4, 0x301, 0},
+    {3.0f, s_speed0, MetersToUnits(30.0f), 0, 0x19F, 0x1A3, 3},
+    {4.0f, s_speed1, MetersToUnits(40.0f), 0, 0x1AB, 0x1AC, 4},
+    {5.0f, s_speed2, MetersToUnits(80.0f), 2, 0x1A1, 0x1A4, 5},
+    {6.0f, s_speed3, MetersToUnits(80.0f), 10, 0x1F4, 0x201, 0},
+    {10.0f, s_speed3, MetersToUnits(80.0f), 10, 0x1F4, 0x301, 0},
 };
 
 } // namespace
@@ -340,21 +333,19 @@ void Laser::CreateType4(const UnkParams_80051D10 *params) {
 
 } // namespace
 
-/* Entries of the bullet table for the five laser types.
- * Matching workaround: as for the table above, the original stores each record's range at 0x10
- * with the unit's start-up function. Revisit when the original initialiser is found. */
+/* Entries of the bullet table for the five laser types. */
 UnkFactory_8051DDC8 lbl_80546018 = {
-    0, 0, Laser::CreateType0, 0, UnkStartupFloat_800E2570(300.0f).value,
+    0, 0, Laser::CreateType0, 0, MetersToUnits(30.0f),
 };
 UnkFactory_8051DDC8 lbl_8054602C = {
-    0, 0, Laser::CreateType1, 0, UnkStartupFloat_800E2570(400.0f).value,
+    0, 0, Laser::CreateType1, 0, MetersToUnits(40.0f),
 };
 UnkFactory_8051DDC8 lbl_80546040 = {
-    0, 0, Laser::CreateType2, 0, UnkStartupFloat_800E2570(800.0f).value,
+    0, 0, Laser::CreateType2, 0, MetersToUnits(80.0f),
 };
 UnkFactory_8051DDC8 lbl_80546054 = {
-    0, 0, Laser::CreateType3, 0, UnkStartupFloat_800E2570(800.0f).value,
+    0, 0, Laser::CreateType3, 0, MetersToUnits(80.0f),
 };
 UnkFactory_8051DDC8 lbl_80546068 = {
-    0, 0, Laser::CreateType4, 0, UnkStartupFloat_800E2570(800.0f).value,
+    0, 0, Laser::CreateType4, 0, MetersToUnits(80.0f),
 };

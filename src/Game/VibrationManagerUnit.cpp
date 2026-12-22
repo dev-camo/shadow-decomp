@@ -1,19 +1,16 @@
+#include "Game/MetersToUnits.h"
 #include "Game/Vibration.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include <algorithm>
 
 namespace Vibration {
 
-/* Matching workaround: the two distances are stored by this unit's static initialiser (USA
- * 0x8034DADC, from .sdata2 0x805FA388/0x805FA38C) and behave as const floats, as in the other
- * units that use this stand-in. Revisit when the original initialiser is found. */
 /* Below this distance a position request vibrates at full strength (name inferred). */
-static const float s_nearDistance = UnkStartupFloat_800E2570(50.0f).value;
+static const float s_nearDistance = MetersToUnits(5.0f);
 /* Beyond this distance a position request does not vibrate (name inferred). */
-static const float s_farDistance = UnkStartupFloat_800E2570(250.0f).value;
+static const float s_farDistance = MetersToUnits(25.0f);
 
 /* remove_if predicate: true for a request whose active flag is clear (name inferred). */
 static bool IsInactive(const boost::shared_ptr<Request> &request) {

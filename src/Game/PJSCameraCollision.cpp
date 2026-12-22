@@ -3,7 +3,7 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PJSCameraCollision.h"
 #include "Game/CameraModeUser.h"
-#include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
@@ -16,12 +16,8 @@ using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The margin that both processes pass to fn_801C7A20 and by which ProcessDeltaMoveNoLook lengthens
- * the movement it tests (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises this float at startup. The original's static initialiser (0x801C72AC) stores it to
- * .sbss; a constant initialiser would give initialised data and no store. Revisit when the
- * original initialiser expression is found. */
-static const float s_margin = UnkStartupFloat_800E2570(2.0f).value;
+ * the movement it tests (name inferred). */
+static const float s_margin = MetersToUnits(0.2f);
 
 bool ProcessRay2Eye::UnkSlot1(CameraMode *mode, const Vector3 *first, const Vector3 *second) {
     return fn_801C7A20(mode, first, second, s_margin);

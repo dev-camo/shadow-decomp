@@ -8,7 +8,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
@@ -20,12 +20,9 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Projectile speeds (names inferred).
- * Matching workaround: the original sets these floats with a start-up function in .ctors (a
- * constant initialiser would place them in .sdata without .ctors). UnkStartupFloat_800E2570 stands
- * in for the original initialiser expression. */
-static const float s_speed = UnkStartupFloat_800E2570(500.0f).value;
-static const float s_testSpeed = UnkStartupFloat_800E2570(300.0f).value;
+/* Projectile speeds (names inferred). */
+static const float s_speed = MetersToUnits(50.0f);
+static const float s_testSpeed = MetersToUnits(30.0f);
 
 namespace Weapon {
 namespace Bullet {
@@ -210,37 +207,27 @@ UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 &params, float time);
 UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 &params, float time);
 }
 
-/* Bullet table entries for Weapon::Bullet::BulletGun variants (names inferred; three of the
- * address placeholders collide with unrelated GUPJ8P .data labels).
- * Matching workaround: UnkStartupFloat_800E2570 emits the original .ctors stores for field_0x10. */
-extern const UnkFactory_8051DDC8 g_bulletGunFactory0 = {0, 0, fn_80055B2C, 0,
-                                                        UnkStartupFloat_800E2570(250.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory1 = {0, 0, fn_80055AD0, 0,
-                                                        UnkStartupFloat_800E2570(250.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory2 = {0, 0, fn_80055A74, 0,
-                                                        UnkStartupFloat_800E2570(400.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory3 = {0, 0, fn_80055A18, 0,
-                                                        UnkStartupFloat_800E2570(600.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory4 = {0, 0, fn_80055A18, 0,
-                                                        UnkStartupFloat_800E2570(600.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory5 = {0, 0, fn_800559BC, 0,
-                                                        UnkStartupFloat_800E2570(250.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory6 = {0, 0, fn_80055960, 0,
-                                                        UnkStartupFloat_800E2570(250.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory7 = {0, 0, fn_80055904, 0,
-                                                        UnkStartupFloat_800E2570(250.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory8 = {0, 0, fn_800558A8, 0,
-                                                        UnkStartupFloat_800E2570(400.0f).value};
+/* Bullet table entries for Weapon::Bullet::BulletGun variants (names inferred; three of the address
+ * placeholders collide with unrelated GUPJ8P .data labels). */
+extern const UnkFactory_8051DDC8 g_bulletGunFactory0 = {0, 0, fn_80055B2C, 0, MetersToUnits(25.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory1 = {0, 0, fn_80055AD0, 0, MetersToUnits(25.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory2 = {0, 0, fn_80055A74, 0, MetersToUnits(40.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory3 = {0, 0, fn_80055A18, 0, MetersToUnits(60.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory4 = {0, 0, fn_80055A18, 0, MetersToUnits(60.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory5 = {0, 0, fn_800559BC, 0, MetersToUnits(25.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory6 = {0, 0, fn_80055960, 0, MetersToUnits(25.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory7 = {0, 0, fn_80055904, 0, MetersToUnits(25.0f)};
+extern const UnkFactory_8051DDC8 g_bulletGunFactory8 = {0, 0, fn_800558A8, 0, MetersToUnits(40.0f)};
 extern const UnkFactory_8051DDC8 g_bulletGunFactory9 = {0, 0, fn_8005584C, fn_800554C4,
-                                                        UnkStartupFloat_800E2570(2000.0f).value};
+                                                        MetersToUnits(200.0f)};
 extern const UnkFactory_8051DDC8 g_bulletGunFactory10 = {0, 0, fn_800557F0, fn_80055484,
-                                                         UnkStartupFloat_800E2570(2000.0f).value};
+                                                         MetersToUnits(200.0f)};
 extern const UnkFactory_8051DDC8 g_bulletGunFactory11 = {0, 0, fn_80055794, 0,
-                                                         UnkStartupFloat_800E2570(100.0f).value};
+                                                         MetersToUnits(10.0f)};
 extern const UnkFactory_8051DDC8 g_bulletGunFactory12 = {0, 0, fn_80055738, 0,
-                                                         UnkStartupFloat_800E2570(200.0f).value};
+                                                         MetersToUnits(20.0f)};
 extern const UnkFactory_8051DDC8 g_bulletGunFactory13 = {0, 0, fn_800556DC, 0,
-                                                         UnkStartupFloat_800E2570(600.0f).value};
+                                                         MetersToUnits(60.0f)};
 
 extern "C" {
 

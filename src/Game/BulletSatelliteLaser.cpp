@@ -4,10 +4,10 @@
 #include "Game/BulletSatelliteLaser.h"
 #include "Game/CommonBomb.h"
 #include "Game/LockonTarget.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8005E418.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
@@ -100,25 +100,11 @@ void SatelliteLaser::CreateKind1(const UnkParams_80051D10 *params) {
 
 } // namespace BulletSatelliteLaser
 
-/* Entries 0x3B and 0x3C of the table lbl_8051D720.
- * Matching workaround: the original stores the 300 at 0x10 into both records with the unit's
- * start-up function in .ctors, and the rest of each record is initialised data; a constant
- * initialiser gives no store. UnkStartupFloat_800E2570 stands in for the original initialiser
- * expression, which is unknown. It is written in each record because a named static float gets a
- * store of its own, which the original does not have. Revisit when the original initialiser is
- * found. */
+/* Entries 0x3B and 0x3C of the table lbl_8051D720. */
 UnkFactory_8051DDC8 lbl_8054DB28 = {
-    0,
-    0,
-    BulletSatelliteLaser::SatelliteLaser::CreateKind0,
-    0,
-    UnkStartupFloat_800E2570(300.0f).value,
+    0, 0, BulletSatelliteLaser::SatelliteLaser::CreateKind0, 0, MetersToUnits(30.0f),
 };
 
 UnkFactory_8051DDC8 lbl_8054DB3C = {
-    0,
-    0,
-    BulletSatelliteLaser::SatelliteLaser::CreateKind1,
-    0,
-    UnkStartupFloat_800E2570(300.0f).value,
+    0, 0, BulletSatelliteLaser::SatelliteLaser::CreateKind1, 0, MetersToUnits(30.0f),
 };

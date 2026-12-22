@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
@@ -15,7 +16,6 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -36,38 +36,34 @@ using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The file's parameters (names inferred where given).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original's static initialiser (0x801C4C58) stores all
- * of them to .sbss; a constant initialiser would give initialised data and no stores. Revisit when
- * the original initialiser expression is found. */
-static const float s_unk805EF880 = UnkStartupFloat_800E2570(2.0f).value;
+/* The file's parameters (names inferred where given). */
+static const float s_unk805EF880 = MetersToUnits(0.2f);
 /* The defaults of the five values that the state's first members point to when bit 0 of the
  * parameter block's word at 0x24 is set. */
-static const float s_default0 = UnkStartupFloat_800E2570(7.0f).value;
-static const float s_default1 = UnkStartupFloat_800E2570(35.0f).value;
-static const float s_default2 = UnkStartupFloat_800E2570(60.0f).value;
-static const float s_default3 = UnkStartupFloat_800E2570(20.0f).value;
-static const float s_default4 = UnkStartupFloat_800E2570(0.0f).value;
+static const float s_default0 = MetersToUnits(0.7f);
+static const float s_default1 = MetersToUnits(3.5f);
+static const float s_default2 = MetersToUnits(6.0f);
+static const float s_default3 = MetersToUnits(2.0f);
+static const float s_default4 = MetersToUnits(0.0f);
 static const Vector2 s_unk805EF898(0.3f, 0.4f);
 static const Vector2 s_unk805EF8A0(0.5f, 0.5f);
-static const float s_unk805EF8A8 = UnkStartupFloat_800E2570(0.0f).value;
-static const float s_unk805EF8AC = UnkStartupFloat_800E2570(250.0f).value;
-static const float s_unk805EF8B0 = UnkStartupFloat_800E2570(2.5f).value;
-static const float s_unk805EF8B4 = UnkStartupFloat_800E2570(140.0f).value;
-static const float s_unk805EF8B8 = UnkStartupFloat_800E2570(2.5f).value;
-static const float s_unk805EF8BC = UnkStartupFloat_800E2570(120.0f).value;
-static const float s_unk805EF8C0 = UnkStartupFloat_800E2570(50.0f).value;
-static const float s_unk805EF8C4 = UnkStartupFloat_800E2570(100.0f).value;
-static const float s_unk805EF8C8 = UnkStartupFloat_800E2570(75.0f).value;
-static const float s_unk805EF8CC = UnkStartupFloat_800E2570(250.0f).value;
-static const float s_unk805EF8D0 = UnkStartupFloat_800E2570(115.0f).value;
-static const float s_unk805EF8D4 = UnkStartupFloat_800E2570(50.0f).value;
-static const float s_unk805EF8D8 = UnkStartupFloat_800E2570(100.0f).value;
-static const float s_unk805EF8DC = UnkStartupFloat_800E2570(100.0f).value;
-static const float s_unk805EF8E0 = UnkStartupFloat_800E2570(50.0f).value;
-static const float s_unk805EF8E4 = UnkStartupFloat_800E2570(500.0f).value;
-static const float s_unk805EF8E8 = UnkStartupFloat_800E2570(2.5f).value;
+static const float s_unk805EF8A8 = MetersToUnits(0.0f);
+static const float s_unk805EF8AC = MetersToUnits(25.0f);
+static const float s_unk805EF8B0 = MetersToUnits(0.25f);
+static const float s_unk805EF8B4 = MetersToUnits(14.0f);
+static const float s_unk805EF8B8 = MetersToUnits(0.25f);
+static const float s_unk805EF8BC = MetersToUnits(12.0f);
+static const float s_unk805EF8C0 = MetersToUnits(5.0f);
+static const float s_unk805EF8C4 = MetersToUnits(10.0f);
+static const float s_unk805EF8C8 = MetersToUnits(7.5f);
+static const float s_unk805EF8CC = MetersToUnits(25.0f);
+static const float s_unk805EF8D0 = MetersToUnits(11.5f);
+static const float s_unk805EF8D4 = MetersToUnits(5.0f);
+static const float s_unk805EF8D8 = MetersToUnits(10.0f);
+static const float s_unk805EF8DC = MetersToUnits(10.0f);
+static const float s_unk805EF8E0 = MetersToUnits(5.0f);
+static const float s_unk805EF8E4 = MetersToUnits(50.0f);
+static const float s_unk805EF8E8 = MetersToUnits(0.25f);
 
 extern "C" {
 

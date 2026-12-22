@@ -7,13 +7,13 @@
 #include "Game/SuperComputer.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -27,13 +27,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_modelFile = "SUPERCOMPUTER.BIN";
 
 /* The heights of the second object and of the Target above the character info's position (names
- * inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of these
- * variables. The original sets them with a start-up function in .ctors (a constant float
- * initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces that function. Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_object2Height(100.0f);
-static UnkStartupFloat_800E2570 s_objectHeight(50.0f);
+ * inferred). */
+static const float s_object2Height = MetersToUnits(10.0f);
+static const float s_objectHeight = MetersToUnits(5.0f);
 
 namespace SuperComputer {
 
@@ -168,12 +164,12 @@ void SetSuperComputer::UpdateModelMatrix() {
     }
     if (m_object2.get() != 0) {
         Vector3 object2Position = m_charInfo->m_position;
-        object2Position.y += s_object2Height.value;
+        object2Position.y += s_object2Height;
         fn_802B44C8(m_object2.get(), &object2Position);
     }
     if (m_object.get() != 0) {
         Vector3 objectPosition = m_charInfo->m_position;
-        objectPosition.y += s_objectHeight.value;
+        objectPosition.y += s_objectHeight;
         fn_800CCE38(m_object.get(), objectPosition);
     }
 }

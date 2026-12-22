@@ -8,10 +8,10 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -21,12 +21,8 @@
 
 static const char *s_modelFile = "SECRETDISK.BIN";
 
-/* The height of the second object above the character info's position (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_objectHeight(10.0f);
+/* The height of the second object above the character info's position (name inferred). */
+static const float s_objectHeight = MetersToUnits(1.0f);
 
 namespace SecretDisk {
 
@@ -114,7 +110,7 @@ void SecretDisk::UpdateModelMatrix() {
     }
     if (m_object.get() != 0) {
         Vector3 objectPosition = m_charInfo->m_position;
-        objectPosition.y += s_objectHeight.value;
+        objectPosition.y += s_objectHeight;
         fn_802B44C8(m_object.get(), &objectPosition);
     }
 }

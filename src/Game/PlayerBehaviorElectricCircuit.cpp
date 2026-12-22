@@ -4,24 +4,21 @@
 #include "Game/PlayerBehaviorElectricCircuit.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 
 namespace {
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * expressions that place these speed constants (800.0f and 250.0f) in .sbss and initialize them in
- * __sinit_PlayerBehaviorElectricCircuit_cpp (USA (GUPE8P) 0x80076CE8 / 0x805EE358, 0x805EE35C).
- * Plain float constants fold into .sdata2 and drop the .ctors initializer. Revisit when the
- * original runtime initializers are identified. */
-const float s_maxSpeed = UnkStartupFloat_800E2570(800.0f).value;
-const float s_exitSpeed = UnkStartupFloat_800E2570(250.0f).value;
+/* The speed that m_speed approaches, and the player's speed after leaving the circuit (names
+ * inferred). */
+const float s_maxSpeed = MetersToUnits(80.0f);
+const float s_exitSpeed = MetersToUnits(25.0f);
 
 } // namespace
 

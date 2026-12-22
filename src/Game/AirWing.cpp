@@ -3,18 +3,15 @@
 #include <cstdio>
 #include "Game/AirWing.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8006_resource_list.h"
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the dynamic startup initializers of
- * the first two float fields (15.0f and 14.0f) of lbl_8053B5E8. Plain float literals fold into
- * static .data without emitting the stfsu/stfs stores in __sinit_AirWing_cpp (0x14 vs 0x28 bytes).
- * Revisit when the original startup initializer expression or type is recovered. */
+/* The parameters of this bird type (layout in BirdBase.h). */
 static UnkBirdBaseParams_8053B5E8 lbl_8053B5E8 = {
-    UnkStartupFloat_800E2570(15.0f).value,
-    UnkStartupFloat_800E2570(14.0f).value,
+    MetersToUnits(1.5f),
+    MetersToUnits(1.4f),
     5.0f,
     500.0f,
     1900.0f,

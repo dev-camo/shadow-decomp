@@ -4,9 +4,9 @@
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
@@ -116,16 +116,14 @@ GadgetTypeInfo g_grenadeGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "Grenade" (name inferred; USA 0x8051EA8C).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
+/* The weapon description record for "Grenade" (name inferred; USA 0x8051EA8C). */
 UnkWeaponDescription_8005B9D4 g_grenadeDescription = {
     Weapon::Grenade::s_name,
     Weapon::Grenade::Create,
     Weapon::Grenade::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     6,
     1,
     0x2002,

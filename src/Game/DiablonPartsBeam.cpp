@@ -2,9 +2,9 @@
 #include "Game/DiablonPartsBeam.h"
 #include "Game/AngleConversion.h"
 #include "Game/DiablonEffect.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -16,11 +16,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* Matching workaround: the shared startup-float stand-in preserves the two stores in
- * the original .ctors function (USA (GUPE8P) 0x8031DB20). Plain floats would be initialised data.
- * Revisit when the original initialisation form is recovered. Names follow the uses below. */
-static UnkStartupFloat_800E2570 s_baseLength(100.0f);
-static UnkStartupFloat_800E2570 s_maxLength(3000.0f);
+/* The model's length at scale 1 and the length up to which the beam grows (names inferred). */
+static const float s_baseLength = MetersToUnits(10.0f);
+static const float s_maxLength = MetersToUnits(300.0f);
 
 namespace Boss {
 namespace Diablon {
@@ -76,8 +74,8 @@ void Beam::Update(float dt) {
         m_state++;
         /* Fall through: the first sweep happens in the firing update. */
     case STATE_SWEEP: {
-        m_length += s_maxLength.value * dt / 0.35f;
-        m_length = Min(m_length, s_maxLength.value);
+        m_length += s_maxLength * dt / 0.35f;
+        m_length = Min(m_length, s_maxLength);
 
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
         float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);
@@ -144,7 +142,7 @@ void Beam::UpdateMatrix() {
     UnkRotation3 angles = fn_8040F7F8(&m_direction);
     m_matrix.RotateY(angles.y);
     m_matrix.RotateX(angles.x);
-    m_matrix.Scale(1.0f, 1.0f, m_length / s_baseLength.value);
+    m_matrix.Scale(1.0f, 1.0f, m_length / s_baseLength);
 }
 
 void Beam::UpdateTargetPosition() {

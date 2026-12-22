@@ -14,8 +14,8 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -23,14 +23,8 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The distance from the position at which the walls stop closing (name inferred).
- * Matching workaround: the original sets this float with the unit's start-up function in .ctors,
- * which shows only that its initialiser is not a constant expression. UnkStartupFloat_800E2570
- * stands in for that initialiser, which is unknown. The const qualifier (inferred) lets UpdateBody
- * load the value before the store to m_offset, as the original does; as an
- * UnkStartupFloat_800E2570 object it is loaded after that store (6 of UpdateBody's 91 words
- * differ). Revisit when the original initialiser is known. */
-static const float s_closedOffset = UnkStartupFloat_800E2570(40.0f).value;
+/* The distance from the position at which the walls stop closing (name inferred). */
+static const float s_closedOffset = MetersToUnits(4.0f);
 
 namespace CloseWall {
 

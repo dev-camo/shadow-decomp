@@ -3,9 +3,9 @@
  * "@unnamed@WeaponSpecialOmochaoGun_cpp@::OmochaoGun". Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
@@ -200,16 +200,14 @@ Weapon::Item *OmochaoGun::CreateItem02() {
 
 } // namespace
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 1.0f and
- * 5.0f fields in both descriptions (same pattern as WeaponSpecialShadowRifle.cpp). Revisit when
- * the original initializer is found. */
+/* The descriptions of the two weapon types (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_8054D380 = {
     OmochaoGun::s_name01,
     OmochaoGun::Create01,
     OmochaoGun::CreateItem01,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     10,
     1,
     0x2002,
@@ -223,8 +221,8 @@ UnkWeaponDescription_8005B9D4 lbl_8054D3B0 = {
     OmochaoGun::Create02,
     OmochaoGun::CreateItem02,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     20,
     1,
     0x2002,

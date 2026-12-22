@@ -9,13 +9,13 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffectElement.h"
 #include "Game/LockonTarget.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Singleton.h"
 #include "Game/Target.h"
 #include "Game/UnkBulletModel_8005930C.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80015D68.h"
@@ -60,16 +60,14 @@ static const HomingParams s_homingParams[8] = {
 };
 
 /* Steering and speed constants (names inferred; s_group0* is used when field_0x28 == 0 and
- * lbl_8057D6A0.field_0xA8.field_0xA == 0).
- * Matching workaround: UnkStartupFloat_800E2570 emits the original .ctors stores for the three
- * speed floats. */
-static float s_defaultSpeed = UnkStartupFloat_800E2570(150.0f).value;
+ * lbl_8057D6A0.field_0xA8.field_0xA == 0). */
+static float s_defaultSpeed = MetersToUnits(15.0f);
 static float s_defaultTurnRate = 40.0f;
 static float s_defaultTurnAccel = 0.0f;
-static float s_group0Speed = UnkStartupFloat_800E2570(150.0f).value;
+static float s_group0Speed = MetersToUnits(15.0f);
 static float s_group0TurnRate = 90.0f;
 static float s_group0TurnAccel = 90.0f;
-static float s_kind4Speed = UnkStartupFloat_800E2570(500.0f).value;
+static float s_kind4Speed = MetersToUnits(50.0f);
 static float s_kind4TurnRate = 540.0f;
 static float s_kind4TurnAccel = 90.0f;
 
@@ -356,30 +354,21 @@ void fn_80056B8C(const UnkParams_80051D10 *params);
 void fn_80056B3C(const UnkParams_80051D10 *params);
 }
 
-/* Bullet table entries for Weapon::Bullet::Homing variants (placeholder names).
- * Matching workaround: UnkStartupFloat_800E2570 emits the original .ctors stores for field_0x10. */
+/* Bullet table entries for Weapon::Bullet::Homing variants (placeholder names). */
 extern const UnkFactory_8051DDC8 lbl_8051DD14 = {fn_80056EE8, fn_80056E94, fn_80056E4C, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
+                                                 MetersToUnits(30.0f)};
 extern const UnkFactory_8051DDC8 lbl_8051DD28 = {fn_80056EC0, fn_80056E94, fn_80056E04, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
+                                                 MetersToUnits(30.0f)};
 extern const UnkFactory_8051DDC8 lbl_8051DD3C = {fn_80056E98, fn_80056E94, fn_80056DBC, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DD50 = {0, 0, fn_80056D6C, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DD64 = {0, 0, fn_80056D1C, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DD78 = {0, 0, fn_80056CCC, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DD8C = {0, 0, fn_80056C7C, 0,
-                                                 UnkStartupFloat_800E2570(2000.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DDA0 = {0, 0, fn_80056C2C, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DDB4 = {0, 0, fn_80056BDC, 0,
-                                                 UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DDC8 = {0, 0, fn_80056B8C, 0,
-                                                 UnkStartupFloat_800E2570(1500.0f).value};
-extern const UnkFactory_8051DDC8 lbl_8051DDDC = {0, 0, fn_80056B3C, 0,
-                                                 UnkStartupFloat_800E2570(1500.0f).value};
+                                                 MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DD50 = {0, 0, fn_80056D6C, 0, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DD64 = {0, 0, fn_80056D1C, 0, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DD78 = {0, 0, fn_80056CCC, 0, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DD8C = {0, 0, fn_80056C7C, 0, MetersToUnits(200.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DDA0 = {0, 0, fn_80056C2C, 0, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DDB4 = {0, 0, fn_80056BDC, 0, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DDC8 = {0, 0, fn_80056B8C, 0, MetersToUnits(150.0f)};
+extern const UnkFactory_8051DDC8 lbl_8051DDDC = {0, 0, fn_80056B3C, 0, MetersToUnits(150.0f)};
 
 extern "C" {
 

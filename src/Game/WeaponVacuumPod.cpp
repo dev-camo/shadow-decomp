@@ -25,12 +25,12 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
@@ -77,10 +77,8 @@ CHECK_SIZEOF(Weapon::VacuumPod, 0x90);
 
 const char *VacuumPod::s_name = "VacuumPod";
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 200.0f
- * vacuum radius in __sinit (same pattern as WeaponSpecialVacuumEgg.cpp). Revisit when the original
- * startup float initializer is identified. */
-static float s_vacuumRadius = UnkStartupFloat_800E2570(200.0f).value;
+/* How far the pod finds objects to pull (name inferred). */
+static const float s_vacuumRadius = MetersToUnits(20.0f);
 
 static const UnkWeaponModelSubPart_80063828 s_subParts1[3] = {
     {0x71, 0, 0},
@@ -295,16 +293,14 @@ GadgetTypeInfo g_vacuumPodGadgetTypeInfo = {
     0,
 };
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 1.0f and
- * 5.0f fields in g_vacuumPodDescription (same pattern as WeaponSpecialOmochaoGun.cpp). Revisit
- * when the original initializer is found. */
+/* The weapon type description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_vacuumPodDescription = {
     Weapon::VacuumPod::s_name,
     Weapon::VacuumPod::Create,
     Weapon::VacuumPod::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     20,
     3,
     0x2003,

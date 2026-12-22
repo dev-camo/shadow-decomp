@@ -16,11 +16,11 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
 #include "Game/HealingUnit.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/UnkSoundList_801D3CC8.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -32,12 +32,11 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Ballistic tuning constants (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 emits the original .ctors stores. */
-static const float s_maxDistance = UnkStartupFloat_800E2570(1000.0f).value;
-static float s_speedFast = UnkStartupFloat_800E2570(450.0f).value;
-static float s_speedSlow = UnkStartupFloat_800E2570(300.0f).value;
-static const float s_gravity = UnkStartupFloat_800E2570(-33.0f).value;
+/* Ballistic tuning constants (names inferred). */
+static const float s_maxDistance = MetersToUnits(100.0f);
+static float s_speedFast = MetersToUnits(45.0f);
+static float s_speedSlow = MetersToUnits(30.0f);
+static const float s_gravity = MetersToUnits(-3.3f);
 static float s_trajectoryStep = 0.125f;
 
 /* Per-kind cannon parameters (struct and field names inferred from USA (GUPE8P)
@@ -49,17 +48,12 @@ struct CannonParams {
 };
 CHECK_SIZEOF(CannonParams, 0xC);
 
-/* Matching workaround: UnkStartupFloat_800E2570 emits the original .ctors stores for range. */
 static CannonParams s_cannonParams[9] = {
-    {4.0f, UnkStartupFloat_800E2570(200.0f).value, 0x111},
-    {8.0f, UnkStartupFloat_800E2570(300.0f).value, 0x10D},
-    {16.0f, UnkStartupFloat_800E2570(300.0f).value, 0x11F},
-    {4.0f, UnkStartupFloat_800E2570(200.0f).value, 0x130},
-    {8.0f, UnkStartupFloat_800E2570(200.0f).value, 0x130},
-    {8.0f, UnkStartupFloat_800E2570(300.0f).value, 0x188},
-    {99.0f, UnkStartupFloat_800E2570(9990.0f).value, 0x188},
-    {0.0f, UnkStartupFloat_800E2570(300.0f).value, 0x1FD},
-    {0.0f, UnkStartupFloat_800E2570(300.0f).value, 0x1FD},
+    {4.0f, MetersToUnits(20.0f), 0x111},   {8.0f, MetersToUnits(30.0f), 0x10D},
+    {16.0f, MetersToUnits(30.0f), 0x11F},  {4.0f, MetersToUnits(20.0f), 0x130},
+    {8.0f, MetersToUnits(20.0f), 0x130},   {8.0f, MetersToUnits(30.0f), 0x188},
+    {99.0f, MetersToUnits(999.0f), 0x188}, {0.0f, MetersToUnits(30.0f), 0x1FD},
+    {0.0f, MetersToUnits(30.0f), 0x1FD},
 };
 
 namespace Weapon {
@@ -240,24 +234,23 @@ UnkResult_80051B58 fn_800524C4(const UnkParams_80051D10 &params, float time);
 }
 
 /* Bullet table entries for Weapon::Bullet::Cannon variants (names inferred; three of the address
- * placeholders collide with unrelated GUPP8P .data labels).
- * Matching workaround: UnkStartupFloat_800E2570 emits the original .ctors stores for field_0x10. */
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory0 = {
-    fn_80052BC0, fn_80052BAC, fn_80052B64, fn_800525DC, UnkStartupFloat_800E2570(200.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory1 = {
-    fn_80052BBC, fn_80052BAC, fn_80052B1C, fn_800525A4, UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory2 = {
-    fn_80052BB8, fn_80052BAC, fn_80052AD4, fn_8005256C, UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory3 = {
-    fn_80052BB4, fn_80052BAC, fn_80052A8C, fn_80052534, UnkStartupFloat_800E2570(200.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory4 = {
-    fn_80052BB0, fn_80052BAC, fn_80052A44, fn_800524FC, UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory5 = {
-    fn_80052BBC, fn_80052BAC, fn_800529FC, fn_800524C4, UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory6 = {
-    fn_80052BBC, fn_80052BAC, fn_800529B4, fn_800525A4, UnkStartupFloat_800E2570(300.0f).value};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory7 = {
-    fn_80052BBC, fn_80052BAC, fn_8005296C, fn_800525A4, UnkStartupFloat_800E2570(300.0f).value};
+ * placeholders collide with unrelated GUPP8P .data labels). */
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory0 = {fn_80052BC0, fn_80052BAC, fn_80052B64,
+                                                           fn_800525DC, MetersToUnits(20.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory1 = {fn_80052BBC, fn_80052BAC, fn_80052B1C,
+                                                           fn_800525A4, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory2 = {fn_80052BB8, fn_80052BAC, fn_80052AD4,
+                                                           fn_8005256C, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory3 = {fn_80052BB4, fn_80052BAC, fn_80052A8C,
+                                                           fn_80052534, MetersToUnits(20.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory4 = {fn_80052BB0, fn_80052BAC, fn_80052A44,
+                                                           fn_800524FC, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory5 = {fn_80052BBC, fn_80052BAC, fn_800529FC,
+                                                           fn_800524C4, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory6 = {fn_80052BBC, fn_80052BAC, fn_800529B4,
+                                                           fn_800525A4, MetersToUnits(30.0f)};
+extern const UnkFactory_8051DDC8 g_bulletCannonFactory7 = {fn_80052BBC, fn_80052BAC, fn_8005296C,
+                                                           fn_800525A4, MetersToUnits(30.0f)};
 
 extern "C" {
 

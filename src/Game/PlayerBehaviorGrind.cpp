@@ -3,13 +3,13 @@
  * functions last-defined first). */
 #include "Game/PlayerBehaviorGrind.h"
 #include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "boost/bind.hpp"
@@ -17,12 +17,11 @@
 namespace Player {
 namespace Behavior {
 
-/* Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializers in
- * .sbss (USA (GUPE8P) 0x805EE3F4..0x805EE3FC) and __sinit_PlayerBehaviorGrind_cpp (0x80082BE0)
- * from the unknown original initializer expression. Names are inferred from their uses. */
-static const float s_enterRadius = UnkStartupFloat_800E2570(9.0f).value;
-static const float s_switchSearchDist = UnkStartupFloat_800E2570(30.0f).value;
-static const float s_switchSearchRadius = UnkStartupFloat_800E2570(10.0f).value;
+/* The distance from the rail within which a grind starts, how far to the side the search for a rail
+ * to switch to is centred, and its radius (names inferred). */
+static const float s_enterRadius = MetersToUnits(0.9f);
+static const float s_switchSearchDist = MetersToUnits(3.0f);
+static const float s_switchSearchRadius = MetersToUnits(1.0f);
 
 static const char *s_name = "Grind";
 

@@ -23,13 +23,13 @@
 #include "Game/EnemyVacuumObject.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/EnemyRender.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/Target.h"
@@ -75,7 +75,7 @@ const UnkEnemyParaData_8017B8E4 lbl_805F88E0 = {lbl_804FD558, 4};
 
 /* Scales field_0x2A4 into the distance within which fn_802AFC0C picks AttackRolling (name
  * inferred). Built at startup by the unit's static initializer. */
-static UnkStartupFloat_800E2570 s_rollingRange(50.0f);
+static const float s_rollingRange = MetersToUnits(5.0f);
 
 /* Removes the chibi from its owner's list. */
 BkChibiChaos::~BkChibiChaos() {
@@ -735,7 +735,7 @@ bool BkChaos::fn_802AFC0C() {
     Vector3 target(*m_enemy->m_control->fn_8017C3C8());
     if (fn_8000A980(target.y) < 20.0f) {
         target.y = 0.0f;
-        if (fn_8019B298(this, &target) < s_rollingRange.value * field_0x2A4) {
+        if (fn_8019B298(this, &target) < s_rollingRange * field_0x2A4) {
             return true;
         }
     }

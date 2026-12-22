@@ -10,13 +10,13 @@
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 /* The unit's .data, .sdata and .rodata start with the TNumEdit RTTI data that TNumEdit.h
  * reproduces. */
 #include "Game/TNumEdit.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80074194.h"
@@ -26,20 +26,10 @@ using Sonicteam::System::Geometry::Line;
 
 const char *DebugMissionClearCollision::s_name = "DebugMissionClearCollision";
 
-/* The trigger radius, the half size of the M and the float passed with its lines.
- * Matching workaround: the original sets these floats with the unit's start-up function in
- * .ctors, which shows only that their initialisers are not constant expressions.
- * UnkStartupFloat_800E2570 stands in for those initialisers, which are unknown. The const
- * qualifier (inferred) is measured on s_radius: with it DrawDebugMarker loads the radius before
- * it saves its registers and the start-up function loads 10.0f before 0.0f, as the original
- * does; as an UnkStartupFloat_800E2570 object the radius is loaded after the colour table's
- * index is scaled (10 of DrawDebugMarker's 62 words differ) and the start-up function loads
- * 0.0f first (2 more of its words differ). With s_radius const, the qualifier on the other two
- * changes no instruction; they have it so that the file uses one form. Revisit when the original
- * initialisers are known. */
-static const float s_radius = UnkStartupFloat_800E2570(10.0f).value;
-static const float s_markHalfSize = UnkStartupFloat_800E2570(5.0f).value;
-static const float s_lineArg = UnkStartupFloat_800E2570(1.0f).value;
+/* The trigger radius, the half size of the M and the width of its lines. */
+static const float s_radius = MetersToUnits(1.0f);
+static const float s_markHalfSize = MetersToUnits(0.5f);
+static const float s_lineWidth = MetersToUnits(0.1f);
 
 /* The four lines of an M in the gadget's x-y plane. */
 static Line s_markLine0(Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
@@ -163,6 +153,6 @@ void DebugMissionClearCollision::DrawDebugMarker() {
 
         line.start = matrix * line.start;
         line.end = matrix * line.end;
-        fn_802E0AA0(line, *s_lineColors[m_params.type], s_lineArg);
+        fn_802E0AA0(line, *s_lineColors[m_params.type], s_lineWidth);
     }
 }

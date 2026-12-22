@@ -1,11 +1,11 @@
 #include "Game/StageCameraPostProcess.h"
 
 #include "Game/CameraModeUser.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
 #include "Game/StageCameraManager.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801C7A20.h"
@@ -23,14 +23,9 @@ using Sonicteam::System::Geometry::Line;
 namespace {
 
 const char *s_taskName = "StageCameraPostProcess";
-/* Fade distance thresholds (names inferred from Update).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original sets them with a start-up function in .ctors
- * (USA 0x801CE630; a constant float initialiser would be emitted as initialised .sdata data
- * instead), and the shared stand-in reproduces those two float stores. Revisit when the original
- * initialiser is found. */
-UnkStartupFloat_800E2570 s_fadeStartDist(15.0f);
-UnkStartupFloat_800E2570 s_fadeEndDist(6.0f);
+/* Fade distance thresholds (names inferred from Update). */
+const float s_fadeStartDist = MetersToUnits(1.5f);
+const float s_fadeEndDist = MetersToUnits(0.6f);
 
 inline boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
 GetActiveModeEntry(UnkManager_80009548 *manager, int index) {
@@ -87,13 +82,12 @@ void StageCameraPostProcess::Update(float) {
         if (entry.get() != 0 && entry->field_0x8 >= 0 && entry->field_0x8 <= 0x400) {
             Vector3 *camPos = fn_80010244(UnkManager_80009548::Instance(), index);
             float dist = (player->m_position - *camPos).Length();
-            if (dist < s_fadeStartDist.value) {
+            if (dist < s_fadeStartDist) {
                 float alpha;
-                if (dist < s_fadeEndDist.value) {
+                if (dist < s_fadeEndDist) {
                     alpha = 0.0f;
                 } else {
-                    alpha = (dist - s_fadeEndDist.value) /
-                            (s_fadeStartDist.value - s_fadeEndDist.value);
+                    alpha = (dist - s_fadeEndDist) / (s_fadeStartDist - s_fadeEndDist);
                 }
                 player->fn_801DC980(new SetTransparentCommand(true, alpha, index));
                 m_playerFaded = true;

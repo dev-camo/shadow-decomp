@@ -5,9 +5,9 @@
 #include "Game/BulletCannonBomb.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
@@ -17,10 +17,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Per-kind explosion parameters (placeholder type/field names inferred from usage).
- * Matching workaround: the original sets maxRadius for every entry in a start-up function in
- * .ctors (a constant initialiser would place the floats directly in .data without .ctors).
- * UnkStartupFloat_800E2570 stands in for the original initialiser expression. */
+/* Per-kind explosion parameters (placeholder type/field names inferred from usage). */
 struct UnkCannonBombParam_8051DA28 {
     /* 0x00 */ float attackPower;
     /* 0x04 */ float maxRadius;
@@ -31,15 +28,15 @@ struct UnkCannonBombParam_8051DA28 {
 CHECK_SIZEOF(UnkCannonBombParam_8051DA28, 0x14);
 
 static const UnkCannonBombParam_8051DA28 s_bombParams[9] = {
-    {4.0f, UnkStartupFloat_800E2570(30.0f).value, 0x2014, 0x100, 0.5f},
-    {8.0f, UnkStartupFloat_800E2570(50.0f).value, 0x2016, 0x106, 0.5f},
-    {14.0f, UnkStartupFloat_800E2570(100.0f).value, 0x2018, 0x135, 0.5f},
-    {4.0f, UnkStartupFloat_800E2570(40.0f).value, 0x201A, 0x106, 0.5f},
-    {8.0f, UnkStartupFloat_800E2570(70.0f).value, 0x201C, 0x106, 0.5f},
-    {8.0f, UnkStartupFloat_800E2570(50.0f).value, 0x2016, 0x106, 0.5f},
-    {4.0f, UnkStartupFloat_800E2570(40.0f).value, 0x201A, 0x106, 0.5f},
-    {0.0f, UnkStartupFloat_800E2570(0.0f).value, 0x201A, 0x106, 0.5f},
-    {0.0f, UnkStartupFloat_800E2570(0.0f).value, 0x201A, 0x106, 0.5f},
+    {4.0f, MetersToUnits(3.0f), 0x2014, 0x100, 0.5f},
+    {8.0f, MetersToUnits(5.0f), 0x2016, 0x106, 0.5f},
+    {14.0f, MetersToUnits(10.0f), 0x2018, 0x135, 0.5f},
+    {4.0f, MetersToUnits(4.0f), 0x201A, 0x106, 0.5f},
+    {8.0f, MetersToUnits(7.0f), 0x201C, 0x106, 0.5f},
+    {8.0f, MetersToUnits(5.0f), 0x2016, 0x106, 0.5f},
+    {4.0f, MetersToUnits(4.0f), 0x201A, 0x106, 0.5f},
+    {0.0f, MetersToUnits(0.0f), 0x201A, 0x106, 0.5f},
+    {0.0f, MetersToUnits(0.0f), 0x201A, 0x106, 0.5f},
 };
 
 namespace Weapon {

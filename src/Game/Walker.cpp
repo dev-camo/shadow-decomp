@@ -20,13 +20,13 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -43,16 +43,11 @@ using Player::SetLookAtPositionCommand;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* Two lengths stored at startup (placeholder names; meanings inferred from their uses):
- * lbl_805EF77C is the height of m_position above the model (fn_801ACAB0) and part of the radius
- * of the probe sphere (fn_801ADB50), lbl_805EF780 the radius of the attack probe
- * (fn_801B62C4).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats. The original's static initialiser (__sinit_Walker_cpp) stores both
- * to .sbss; a constant initialiser would give initialised data and no stores. Revisit when the
- * original initialiser expression is found. */
-static UnkStartupFloat_800E2570 lbl_805EF77C(7.0f);
-static UnkStartupFloat_800E2570 lbl_805EF780(10.0f);
+/* Two lengths (placeholder names; meanings inferred from their uses): lbl_805EF77C is the height of
+ * m_position above the model (fn_801ACAB0) and part of the radius of the probe sphere
+ * (fn_801ADB50), lbl_805EF780 the radius of the attack probe (fn_801B62C4). */
+static const float lbl_805EF77C = MetersToUnits(0.7f);
+static const float lbl_805EF780 = MetersToUnits(1.0f);
 
 namespace Vehicle {
 
@@ -303,7 +298,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         boost::shared_ptr<CharaColliBase> probe;
-        probe = world->fn_800C7DEC(GetSelf(), lbl_805EF780.value, 0, 2, 0, lbl_805E07A0);
+        probe = world->fn_800C7DEC(GetSelf(), lbl_805EF780, 0, 2, 0, lbl_805E07A0);
         field_0xA4.fn_801B4DAC(probe);
         field_0xA4.fn_801B4D3C(boost::bind(&Walker::fn_801AD700, this, _1),
                                boost::bind(&Walker::fn_801AD6FC, this, _1));
@@ -389,7 +384,7 @@ void Walker::fn_801ADCA8() {
 void Walker::fn_801ADB50() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C.value, 0x80302, 2, 0, lbl_805E07A0);
+        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C, 0x80302, 2, 0, lbl_805E07A0);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());
@@ -706,7 +701,7 @@ void Walker::fn_801ACAB0(float dt) {
     matrix.RotateX(m_rotation.x);
     matrix.RotateZ(m_rotation.z);
 
-    Vector3 position = m_position + matrix * Vector3(0.0f, -lbl_805EF77C.value, 0.0f);
+    Vector3 position = m_position + matrix * Vector3(0.0f, -lbl_805EF77C, 0.0f);
 
     m_model->fn_8020E22C(&position, &m_rotation);
     m_model->fn_8020E274(dt);

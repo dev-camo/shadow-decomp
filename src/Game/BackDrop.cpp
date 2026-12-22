@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
@@ -36,11 +36,10 @@ CHECK_SIZEOF(BackDrop, 0x40);
 
 const char *BackDrop::s_name = "BackDrop";
 
-/* The original sets these two floats in the static initialiser instead of placing them in .sdata;
- * their declared type is unknown. The shared startup float class reproduces this; a plain float
- * initialiser would place them in .sdata. */
-static UnkStartupFloat_800E2570 s_riseSpeed(100.0f);
-static UnkStartupFloat_800E2570 s_riseLimit(400.0f);
+/* The speed at which the backdrop rises, and the height above its owner's position from which it
+ * jumps back there (names inferred). */
+static const float s_riseSpeed = MetersToUnits(10.0f);
+static const float s_riseLimit = MetersToUnits(40.0f);
 
 BackDrop::BackDrop(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -69,9 +68,9 @@ GadgetTypeInfo lbl_8054C790 = {
 void BackDrop::UpdateBody(float dt) {
     Vector3 ownerPosition;
 
-    m_charInfo->m_position.y += s_riseSpeed.value * dt;
+    m_charInfo->m_position.y += s_riseSpeed * dt;
     fn_800C9F14(m_owner, &ownerPosition);
-    if (m_charInfo->m_position.y - ownerPosition.y > s_riseLimit.value) {
+    if (m_charInfo->m_position.y - ownerPosition.y > s_riseLimit) {
         m_charInfo->m_position.y = ownerPosition.y;
     }
     UpdateModelMatrix();

@@ -16,6 +16,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Mission.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
@@ -24,7 +25,6 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -37,15 +37,10 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The height of m_object2 above the character info's position and the value passed to its
- * fn_802B4498 (names inferred from their uses).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original sets them with a start-up function in .ctors
- * (0x802F46D0; a constant float initialiser would be emitted as initialised .sdata data instead),
- * and the shared stand-in reproduces those two float stores. The bytes do not establish the
- * variables' original type. Revisit when the original initialiser is found. */
-static UnkStartupFloat_800E2570 s_objectHeight(34.0f);
-static UnkStartupFloat_800E2570 s_objectValue(1200.0f);
+/* The height of m_object2 above the character info's position and the distance beyond which it is
+ * not drawn (names inferred from their uses). */
+static const float s_objectHeight = MetersToUnits(3.4f);
+static const float s_objectFarDistance = MetersToUnits(120.0f);
 
 const char *CityBombBig::s_name = "CityBombBig";
 
@@ -71,7 +66,7 @@ CityBombBig::CityBombBig(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
 
     m_object = fn_801E7128(m_charInfo, 0xAC00);
     m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4498(m_object2.get(), s_objectValue.value);
+    fn_802B4498(m_object2.get(), s_objectFarDistance);
     fn_802B4510(m_object2.get(), 1);
     UpdateModelMatrix();
 
@@ -196,7 +191,7 @@ void CityBombBig::UpdateModelMatrix() {
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_objectHeight.value, 0.0f);
+        Vector3 above(0.0f, s_objectHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &position);

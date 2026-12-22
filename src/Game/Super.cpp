@@ -3,24 +3,19 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Super.h"
 #include "Game/CharCommand.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerMotion.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-/* The length of the player's vector at 0x18 at which fn_802EB060's factor reaches 1, and the
- * length of the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from
- * its position, beyond which fn_802EB0C4 adds that part to the vector at 0x24 (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original's static initialiser (0x802EB5D4) stores both
- * of them to .sbss; a constant initialiser would place them in .sdata with no stores. The bytes do
- * not establish the variables' original type: plain floats initialised by an expression would fit
- * too. Revisit when the original initialiser expression is found. */
-static const float s_fullSpeed = UnkStartupFloat_800E2570(750.0f).value;
-static const float s_offsetLimit = UnkStartupFloat_800E2570(10.0f).value;
+/* The length of the player's vector at 0x18 at which fn_802EB060's factor reaches 1, and the length
+ * of the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from its
+ * position, beyond which fn_802EB0C4 adds that part to the vector at 0x24 (names inferred). */
+static const float s_fullSpeed = MetersToUnits(75.0f);
+static const float s_offsetLimit = MetersToUnits(1.0f);
 
 namespace Player {
 namespace Behavior {

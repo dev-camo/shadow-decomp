@@ -6,7 +6,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
@@ -17,13 +17,9 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Bullet speed and collision radius (names inferred).
- * Matching workaround: the original sets these floats with a start-up function in .ctors (a
- * constant initialiser would be emitted as initialised .sdata data instead).
- * UnkStartupFloat_800E2570 stands in for the original initialiser expression. Revisit when the
- * original initialiser is found. */
-static const float s_speed = UnkStartupFloat_800E2570(100.0f).value;
-static const float s_radius = UnkStartupFloat_800E2570(20.0f).value;
+/* Bullet speed and collision radius (names inferred). */
+static const float s_speed = MetersToUnits(10.0f);
+static const float s_radius = MetersToUnits(2.0f);
 
 namespace Weapon {
 namespace Bullet {
@@ -154,13 +150,11 @@ void Ring::Create(const UnkParams_80051D10 *params) {
 } // namespace Bullet
 } // namespace Weapon
 
-/* Bullet table entry for Weapon::Bullet::Ring.
- * Matching workaround: the original stores 400.0f at 0x10 with the unit's start-up function in
- * .ctors (a constant initialiser gives no store). UnkStartupFloat_800E2570 stands in for the
- * original initialiser expression, as in BulletLaser.cpp and BulletSatelliteLaser.cpp. Revisit
- * when the original initialiser is found. */
+/* Bullet table entry for Weapon::Bullet::Ring. */
 UnkFactory_8051DDC8 lbl_8051DEB0 = {
-    Weapon::Bullet::Ring::fn_80059438,      Weapon::Bullet::Ring::fn_80059434,
-    Weapon::Bullet::Ring::Create,           0,
-    UnkStartupFloat_800E2570(400.0f).value,
+    Weapon::Bullet::Ring::fn_80059438,
+    Weapon::Bullet::Ring::fn_80059434,
+    Weapon::Bullet::Ring::Create,
+    0,
+    MetersToUnits(40.0f),
 };

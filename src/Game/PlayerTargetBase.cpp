@@ -1,19 +1,17 @@
 #include "Game/PlayerTargetBase.h"
 
 #include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include <cmath>
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * that places s_homingRange (150.0f) in .sbss and initializes it in __sinit_PlayerTargetBase_cpp.
- * Revisit if the original wrapper type is recovered. */
-static float s_homingRange = UnkStartupFloat_800E2570(150.0f).value;
+/* The range of the search for homing targets (name inferred). */
+static const float s_homingRange = MetersToUnits(15.0f);
 static const float s_maxLeanAngle = DegreesToRadians(40.0f);
 static const float s_leanRate = DegreesToRadians(200.0f);
 static float s_one = 1.0f;

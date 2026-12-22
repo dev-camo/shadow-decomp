@@ -22,6 +22,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerCommands.h"
@@ -37,7 +38,6 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -79,10 +79,8 @@ struct CoasterStage {
 };
 CHECK_SIZEOF(CoasterStage, 0x2C);
 
-/* The probe radius (name inferred). The startup function at USA (GUPE8P) 0x801341FC stores
- * 10.0f here. A plain float initialised to 10.0f loses both that store and the .ctors entry.
- * See the matching workaround in UnkStartupFloat_800E2570.h. */
-static UnkStartupFloat_800E2570 s_probeRadius(10.0f);
+/* The probe radius (name inferred). */
+static const float s_probeRadius = MetersToUnits(1.0f);
 
 /* The preload hook must select a row before construction. ReadOwner and the callbacks use
  * this pointer unchecked. All five rows have at least one path. */
@@ -200,7 +198,7 @@ Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-            m_position, s_probeRadius.value, 0x100, 10, 0, lbl_805EE698, lbl_805E07A0);
+            m_position, s_probeRadius, 0x100, 10, 0, lbl_805EE698, lbl_805E07A0);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =

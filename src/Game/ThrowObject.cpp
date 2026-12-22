@@ -11,8 +11,8 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -27,15 +27,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* A value that nothing in this file reads (name inferred). Its bits are 0x3CA3D70B, the float just
- * above 0.02f (0x3CA3D70A), which suggests that the original initialiser was an expression:
- * 1.2f / 60.0f and 20.0f * 0.001f both give it, and neither is established. 0.020000001f is the
- * shortest literal with that value.
- * Matching workaround: the original sets this float with a start-up function in .ctors (a
- * constant initialiser would be emitted as initialised .sdata data instead).
- * UnkStartupFloat_800E2570 stands in for the original initialiser expression and gives that
- * start-up function. Revisit when the original initialiser is found. */
-static const float s_unusedValue = UnkStartupFloat_800E2570(0.020000001f).value;
+/* Nothing in this file reads this value. That it is a length is inferred: only 0.002 times 10 gives
+ * its bits. */
+static const float s_unusedValue = MetersToUnits(0.002f);
 
 /* What SweepSphere passes to its predicate as the context (name inferred). */
 struct SweepFilter {

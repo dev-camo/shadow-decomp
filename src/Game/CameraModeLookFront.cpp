@@ -5,11 +5,11 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -22,15 +22,11 @@ using SonicteamUSA::System::Camera::CameraMode;
 
 /* The defaults of the first three parameters of UnkLookFrontState_801C557C and the length of the
  * player's vector at 0x18 (its velocity, inferred) above which fn_801C51D4 turns the direction
- * (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original's static initialiser (0x801C55B0) stores all
- * four to .sbss; a constant initialiser would give initialised data and no stores. Revisit when
- * the original initialiser expression is found. */
-static const float s_defaultAhead = UnkStartupFloat_800E2570(200.0f).value;
-static const float s_defaultBack = UnkStartupFloat_800E2570(25.0f).value;
-static const float s_defaultHeight = UnkStartupFloat_800E2570(5.0f).value;
-static const float s_minTurnSpeed = UnkStartupFloat_800E2570(70.0f).value;
+ * (names inferred). */
+static const float s_defaultAhead = MetersToUnits(20.0f);
+static const float s_defaultBack = MetersToUnits(2.5f);
+static const float s_defaultHeight = MetersToUnits(0.5f);
+static const float s_minTurnSpeed = MetersToUnits(7.0f);
 
 UnkLookFrontState_801C557C::UnkLookFrontState_801C557C()
     : field_0x0(s_defaultAhead), field_0x4(s_defaultBack), field_0x8(s_defaultHeight),

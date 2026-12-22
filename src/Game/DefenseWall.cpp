@@ -10,10 +10,10 @@
 #include "Game/CharInfo.h"
 #include "Game/CrashInfoCtrl.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -26,14 +26,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The height above the position at which the wall starts (name inferred).
- * Matching workaround: the original sets this const float with a start-up function in .ctors (a
- * constant initialiser would be emitted as initialised .sdata data instead).
- * UnkStartupFloat_800E2570 stands in for the original initialiser expression and gives the
- * start-up function; the const qualifier is what lets ReadOwner load it before the store to
- * m_recoveryTime, as the original does (a non-const object may alias that store). Revisit when
- * the original initialiser is found. */
-static const float s_startOffset = UnkStartupFloat_800E2570(80.0f).value;
+/* The height above the position at which the wall starts (name inferred). */
+static const float s_startOffset = MetersToUnits(8.0f);
 
 namespace DefenseWall {
 

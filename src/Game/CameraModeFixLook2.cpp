@@ -3,11 +3,11 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeFixLook2.h"
 #include "Game/CameraModeUser.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
 using PJSCamera::CameraModeFixLook2;
@@ -15,15 +15,11 @@ using PJSCamera::UnkFixLook2State_801C1804;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 
-/* The defaults of the state's two pairs of floats (names inferred: UnkSlot1 uses the first pair
- * as the distance of the start point from the target point and the second as the target point's
- * height along the target's vector at 0x30).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original's static initialiser (0x801C1870) stores both
- * to .sbss; a constant initialiser would give initialised data and no stores. Revisit when the
- * original initialiser expression is found. */
-static const float s_defaultDistance = UnkStartupFloat_800E2570(60.0f).value;
-static const float s_defaultHeight = UnkStartupFloat_800E2570(10.0f).value;
+/* The defaults of the state's two pairs of floats (names inferred: UnkSlot1 uses the first pair as
+ * the distance of the start point from the target point and the second as the target point's height
+ * along the target's vector at 0x30). */
+static const float s_defaultDistance = MetersToUnits(6.0f);
+static const float s_defaultHeight = MetersToUnits(1.0f);
 
 UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
     : field_0x0(s_defaultDistance), field_0x4(s_defaultHeight), field_0x8(s_defaultDistance),

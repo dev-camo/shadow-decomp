@@ -15,12 +15,12 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "Game/fn_8006_resource_list.h"
@@ -34,17 +34,11 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The radius that FallingStone::UpdatePosition divides a slope stone's rolled distance by, and
- * the height whose half StonePole::UpdateModelMatrix puts the collision object above the pole's
- * position (names inferred from their uses).
- * Matching workaround: the startup function stores 30.0f to both floats. With literal
- * initializers MWCC folds the constants and omits the stores. UnkStartupFloat_800E2570
- * supplies the dynamic initialization. Both values are read-only after startup (const
- * inferred). With two wrapper objects MWCC loads zero before 30.0f, reversing the
- * original load order.
- * Revisit when the original initializer is known. */
-static const float s_rollRadius = UnkStartupFloat_800E2570(30.0f).value;
-static const float s_collisionHeight = UnkStartupFloat_800E2570(30.0f).value;
+/* The radius that FallingStone::UpdatePosition divides a slope stone's rolled distance by, and the
+ * height whose half StonePole::UpdateModelMatrix puts the collision object above the pole's
+ * position (names inferred from their uses). */
+static const float s_rollRadius = MetersToUnits(3.0f);
+static const float s_collisionHeight = MetersToUnits(3.0f);
 
 FallingStone::FallingStone(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {

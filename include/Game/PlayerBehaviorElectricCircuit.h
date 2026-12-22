@@ -54,8 +54,8 @@ class ElectricCircuit : public Behavior {
     virtual void fn_80072420(CharCommand *command);
     /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
      * along m_handle via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when
-     * finished; 2: request Jump with normalized velocity and rescale velocity to 250.0f when
-     * non-zero). Requires fn_802EB4B8() to have initialized m_state first; m_player and its
+     * finished; 2: request Jump with normalized velocity and rescale velocity to 250 units a second
+     * when non-zero). Requires fn_802EB4B8() to have initialized m_state first; m_player and its
      * field_0x22C must be non-null when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
@@ -70,7 +70,7 @@ class ElectricCircuit : public Behavior {
     static const char *s_name;
 
   private:
-    /* Approaches s_maxSpeed (800.0f), steps m_handle by dt * m_speed, updates position/rotation
+    /* Approaches s_maxSpeed, steps m_handle by dt * m_speed, updates position/rotation
      * via fn_80076318, and writes player velocity when !fn_8000A950(dt). Returns false when
      * m_handle is empty or fn_800ABB14 returns false, and true otherwise. */
     bool fn_80076390(float dt);

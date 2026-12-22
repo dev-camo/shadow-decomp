@@ -4,9 +4,9 @@
  * UnkParams_80051D10's copy constructor follow their first callers here. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
@@ -158,16 +158,14 @@ GadgetTypeInfo g_laserRifleGadgetTypeInfo = {
     LaserRifle::s_name, fn_802215A8, fn_80221570, 0, 0, 0x80, 0x00F1, 4, 0, 0, 0,
 };
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 1.0f and
- * 5.0f fields in g_laserRifleDescription (same pattern as WeaponReflector.cpp). Revisit when the
- * original initializer is found. */
+/* The weapon type description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_laserRifleDescription = {
     LaserRifle::s_name,
     LaserRifle::Create,
     LaserRifle::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     20,
     1,
     0x2002,

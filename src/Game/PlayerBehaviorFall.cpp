@@ -4,12 +4,12 @@
 #include "Game/PlayerBehaviorFall.h"
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_802285A0.h"
 
 namespace Player {
@@ -17,13 +17,9 @@ namespace Behavior {
 
 static const char *s_name = "Fall";
 
-/* The two offsets passed to fn_80097EB0 (names inferred from that use; y, then x).
- * Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializers in
- * __sinit_PlayerBehaviorFall_cpp (USA (GUPE8P) 0x8008101C) and the .ctors entry (0x804A9CB4),
- * placing both floats (6.0f and 3.0f) in .sbss (0x805EE3E8/0x805EE3EC) instead of folding them
- * into .sdata2. Revisit when the original startup initializer expression is identified. */
-static const float s_edgeSearchOffsetY = UnkStartupFloat_800E2570(6.0f).value;
-static const float s_edgeSearchOffsetX = UnkStartupFloat_800E2570(3.0f).value;
+/* The two offsets passed to fn_80097EB0 (names inferred from that use; y, then x). */
+static const float s_edgeSearchOffsetY = MetersToUnits(0.6f);
+static const float s_edgeSearchOffsetX = MetersToUnits(0.3f);
 
 Fall::Fall(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 2) {}
 

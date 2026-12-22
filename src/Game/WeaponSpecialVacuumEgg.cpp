@@ -9,12 +9,12 @@
  * shared_ptrs are dereferenced without a null check after !m_effect.expired(). */
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
@@ -31,7 +31,7 @@ namespace {
 const int kVacuumEgg01Type = 61;
 const int kVacuumEgg02Type = 62;
 
-static float s_vacuumRadius = UnkStartupFloat_800E2570(200.0f).value;
+static const float s_vacuumRadius = MetersToUnits(20.0f);
 
 static int CalcFillStep(int weaponType, int count) {
     int capacity;
@@ -348,17 +348,14 @@ const char *VacuumEgg::s_name02 = "VacuumEgg02";
 
 } // namespace
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the original start-up float
- * initialiser expression (unknown) that stores 200.0f into s_vacuumRadius and 1.0f/5.0f into
- * field_0x10/field_0x14 of the two descriptions at startup, as in WeaponSpecialKatana.cpp and
- * WeaponSpecialShadowRifle.cpp. Revisit when the original initialiser is found. */
+/* The descriptions of the two weapon types (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 UnkVacuumEgg01Desc_8054D5B0 = {
     VacuumEgg::s_name01,
     VacuumEgg::Create01,
     VacuumEgg::CreateItem01,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     20,
     3,
     0x2002,
@@ -372,8 +369,8 @@ UnkWeaponDescription_8005B9D4 UnkVacuumEgg02Desc_8054D5E0 = {
     VacuumEgg::Create02,
     VacuumEgg::CreateItem02,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     30,
     3,
     0x2002,

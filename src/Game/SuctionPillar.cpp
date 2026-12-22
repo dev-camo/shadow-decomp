@@ -6,9 +6,9 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
@@ -19,17 +19,9 @@ using Sonicteam::System::Geometry::Line;
 static const char *s_modelFile = "SUCTIONPILLAR.BIN";
 
 /* The value that the constructor stores in the float at 0x20 of each object, and the height at
- * which the pillar stops rising (names inferred).
- * Matching workaround: the original sets these floats with the unit's start-up function in
- * .ctors, which shows only that their initialisers are not constant expressions.
- * UnkStartupFloat_800E2570 stands in for those initialisers, which are unknown. The const
- * qualifier (inferred) is measured on each: with it the constructor loads s_objectField20 once
- * before its loop and UpdateBody loads s_riseLimit before the store to m_rise, as the original
- * does; as UnkStartupFloat_800E2570 objects the constructor loads its value in every iteration
- * (22 of its 175 words differ) and UpdateBody after that store (6 of 100). Revisit when the
- * original initialisers are known. */
-static const float s_objectField20 = UnkStartupFloat_800E2570(40.0f).value;
-static const float s_riseLimit = UnkStartupFloat_800E2570(80.0f).value;
+ * which the pillar stops rising (names inferred). */
+static const float s_objectField20 = MetersToUnits(4.0f);
+static const float s_riseLimit = MetersToUnits(8.0f);
 
 namespace SuctionPillar {
 

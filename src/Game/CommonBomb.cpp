@@ -12,8 +12,8 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -39,18 +39,14 @@ struct UnkBombType_8053D570 {
 };
 CHECK_SIZEOF(UnkBombType_8053D570, 0xC);
 
-/* The blast types, indexed by the task's m_type without a range check: valid types are 0 through
- * 3 (read in USA (GUPE8P) at 0x801DDC5C by the constructor, 0x801DDB04 by Update and 0x801DD3A8 by
- * UpdateProbeSize).
- * Matching workaround: the original stores the four radii into this table with the unit's start-up
- * function in .ctors (0x801DDDAC), and the rest of each entry is initialised data; a constant
- * initialiser gives no store. UnkStartupFloat_800E2570 stands in for the original initialiser
- * expression, which is unknown. Revisit when the original initialiser is found. */
+/* The blast types, indexed by the task's m_type without a range check: valid types are 0 through 3
+ * (read in USA (GUPE8P) at 0x801DDC5C by the constructor, 0x801DDB04 by Update and 0x801DD3A8 by
+ * UpdateProbeSize). */
 UnkBombType_8053D570 s_types[4] = {
-    {UnkStartupFloat_800E2570(25.0f).value, 0.5f, 15},
-    {UnkStartupFloat_800E2570(50.0f).value, 0.5f, 25},
-    {UnkStartupFloat_800E2570(100.0f).value, 0.5f, 0},
-    {UnkStartupFloat_800E2570(200.0f).value, 0.5f, 789},
+    {MetersToUnits(2.5f), 0.5f, 15},
+    {MetersToUnits(5.0f), 0.5f, 25},
+    {MetersToUnits(10.0f), 0.5f, 0},
+    {MetersToUnits(20.0f), 0.5f, 789},
 };
 
 /* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a probe

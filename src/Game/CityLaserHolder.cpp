@@ -13,13 +13,13 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -41,20 +41,12 @@ class CityLaserHolder;
 
 /* The height of the segment that goes up from the laser, and the radius around it that the bombs
  * are placed in: each bomb goes to the target's position, moved towards the nearest point of the
- * segment until it is at most s_hitRadius away from it (names inferred).
- * Matching workaround: the original sets these two floats and the two below with the unit's
- * start-up function in .ctors (0x800E2570), which shows only that their initialisers are not
- * constant expressions. UnkStartupFloat_800E2570 stands in for those initialisers, which are
- * unknown. The const qualifier (inferred) is measured on s_beamRadius: with it SetState sets up
- * the arguments of the fn_800C7A84 call in the original's order; as an UnkStartupFloat_800E2570
- * object the load of s_beamRadius comes two instructions later and 5 of SetState's 221 words
- * differ. On the other three the qualifier changes no instruction; they have it so that the file
- * uses one form. Revisit when the original initialisers are known. */
-static const float s_hitHeight = UnkStartupFloat_800E2570(1000.0f).value;
-static const float s_hitRadius = UnkStartupFloat_800E2570(10.0f).value;
+ * segment until it is at most s_hitRadius away from it (names inferred). */
+static const float s_hitHeight = MetersToUnits(100.0f);
+static const float s_hitRadius = MetersToUnits(1.0f);
 /* The length and radius of the beam's probe (names inferred). */
-static const float s_beamLength = UnkStartupFloat_800E2570(500.0f).value;
-static const float s_beamRadius = UnkStartupFloat_800E2570(10.0f).value;
+static const float s_beamLength = MetersToUnits(50.0f);
+static const float s_beamRadius = MetersToUnits(1.0f);
 
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CityLaserParams {

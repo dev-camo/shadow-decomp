@@ -8,8 +8,8 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
@@ -224,16 +224,14 @@ GadgetTypeInfo g_blackSwordGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "BlackSword" (name inferred; USA 0x8051E894).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
+/* The weapon description record for "BlackSword" (name inferred; USA 0x8051E894). */
 UnkWeaponDescription_8005B9D4 g_blackSwordDescription = {
     Weapon::BlackSword::s_name,
     Weapon::BlackSword::Create,
     Weapon::BlackSword::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     6,
     3,
     0x2001,

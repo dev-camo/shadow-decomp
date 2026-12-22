@@ -4,13 +4,13 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
 #include "Game/UnkHitList_803555CC.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -25,11 +25,8 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 namespace {
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the original startup float
- * initializer expression (unknown) that stores 20.0f into s_radius in __sinit (same pattern as
- * PlayerBarrierMagnetEffect.cpp and WeaponVacuumPod.cpp). Revisit when the original initializer
- * is identified. */
-static float s_radius = UnkStartupFloat_800E2570(20.0f).value;
+/* The radius of the attack sphere (name inferred). */
+static const float s_radius = MetersToUnits(2.0f);
 
 /* HeatEffect (class name from RTTI): a 0x50-byte Task subclass that sets player flag bit 0x21,
  * creates an attack collision sphere of radius s_radius around the player, tracks recent attack

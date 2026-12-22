@@ -18,6 +18,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/GadgetCharCollision.h"
@@ -25,7 +26,6 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -38,10 +38,10 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Values that the original builds at startup (names inferred from their uses): the height of
- * m_object above the character info and the value passed to its fn_802B4498. */
-static UnkStartupFloat_800E2570 s_objectHeight(58.0f);
-static UnkStartupFloat_800E2570 s_objectValue(200.0f);
+/* The height of m_object above the character info and the distance beyond which it is not drawn
+ * (names inferred from their uses). */
+static const float s_objectHeight = MetersToUnits(5.8f);
+static const float s_objectFarDistance = MetersToUnits(20.0f);
 
 const char *PowerDeviceCage::s_name = "PowerDeviceCage";
 
@@ -212,10 +212,10 @@ void PowerDeviceCage::EnterState(int state) {
     case 0: {
         m_state0Sound = fn_801D3E58(0x7338, &m_charInfo->m_position, this);
         m_object = fn_802B4254(MISSION_DARK, 0);
-        fn_802B4498(m_object.get(), s_objectValue.value);
+        fn_802B4498(m_object.get(), s_objectFarDistance);
         fn_802B4510(m_object.get(), 1);
 
-        Vector3 above(0.0f, s_objectHeight.value, 0.0f);
+        Vector3 above(0.0f, s_objectHeight, 0.0f);
 
         const Vector3 &objectPosition = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &objectPosition);

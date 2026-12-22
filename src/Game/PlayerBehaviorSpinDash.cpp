@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorSpinDash.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorLanding.h"
@@ -12,7 +13,6 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
@@ -20,15 +20,12 @@ namespace Behavior {
 
 static const char *s_name = "SpinDash";
 
-/* Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializers
- * in __sinit_PlayerBehaviorSpinDash_cpp (USA (GUPE8P) 0x8008F7B4) and .ctors entry (0x804A9CD4),
- * placing s_minHeight (2.0f) and s_heightStep (0.25f) (and s_stuckDist = 0.5f in Japan (GUPJ8P)
- * and PAL (GUPP8P)) in .sbss instead of folding them into .sdata2. Revisit when the original
- * startup initializer expression is identified. */
-static const float s_minHeight = UnkStartupFloat_800E2570(2.0f).value;
-static const float s_heightStep = UnkStartupFloat_800E2570(0.25f).value;
+/* The height of the player's position above the ground while spinning, how much it changes per
+ * update, and the movement per update below which the player counts as stuck (names inferred). */
+static const float s_minHeight = MetersToUnits(0.2f);
+static const float s_heightStep = MetersToUnits(0.025f);
 #if !defined(VERSION_GUPE8P)
-static const float s_stuckDist = UnkStartupFloat_800E2570(0.5f).value;
+static const float s_stuckDist = MetersToUnits(0.05f);
 #endif
 
 /* Upper limit on the parallel velocity component when transitioning to Fall (USA (GUPE8P)
@@ -222,7 +219,7 @@ void SpinDash::fn_8008ED8C(float dt) {
 }
 
 void SpinDash::fn_8008ED2C() {
-    fn_800A2D54(m_player->field_0x23C, s_minHeight - 0.01f * 10.0f);
+    fn_800A2D54(m_player->field_0x23C, s_minHeight - MetersToUnits(0.01f));
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 5);
 }

@@ -11,8 +11,8 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
@@ -211,20 +211,14 @@ GadgetTypeInfo lbl_80559DB0 = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h).
- * Matching workaround: the original's start-up function (0x802F1768, USA (GUPE8P)) loads 1.0
- * and 5.0 from .sdata2 and stores them at 0x10 and 0x14 of the description, where its .data has
- * zeros; the other members are initialised data, apart from the name, which the same function
- * copies. A constant initialiser gives no store. UnkStartupFloat_800E2570 stands in for the
- * original initialiser expression, which is unknown; it is written in the record, as in
- * WeaponSpecialKatana.cpp. Revisit when the original initialiser is found. */
+/* The weapon type description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_80559DD4 = {
     Weapon::DarkHammer::s_name,
     Weapon::DarkHammer::Create,
     Weapon::DarkHammer::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     6,
     3,
     0x2001,

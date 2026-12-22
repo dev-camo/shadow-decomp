@@ -10,11 +10,11 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -28,16 +28,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_modelFile = "BASWITCH.BIN";
 
 /* The heights of the target object and of the second object above the character info (names
- * inferred).
- * Matching workaround: the original sets these floats with a start-up function in .ctors (a
- * constant initialiser would be emitted as initialised .sdata data instead), and that function
- * loads both values first, as it does for const floats. UnkStartupFloat_800E2570 stands in for
- * the original initialiser expression and gives the start-up function, and the const qualifier
- * gives that load order: without it, or with UnkStartupFloat_800E2570 objects as other
- * gadget files keep their start-up floats, it loads them after forming the table's address (4 of
- * its 19 words differ). Revisit when the original initialiser is found. */
-static const float s_objectHeight = UnkStartupFloat_800E2570(10.0f).value;
-static const float s_object2Height = UnkStartupFloat_800E2570(50.0f).value;
+ * inferred). */
+static const float s_objectHeight = MetersToUnits(1.0f);
+static const float s_object2Height = MetersToUnits(5.0f);
 
 /* The table of switch records (name inferred). */
 static UnkSwitchRecord_80301F10 s_switchRecords[4];

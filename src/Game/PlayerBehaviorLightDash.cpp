@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/PlayerBehaviorLightDash.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCommands.h"
@@ -13,7 +14,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_800979E8.h"
 #include <cmath>
 
@@ -24,14 +24,11 @@ namespace Behavior {
 
 static const char *s_name = "LightDash";
 
-/* Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializer(s)
- * in __sinit_PlayerBehaviorLightDash_cpp (USA (GUPE8P) 0x8008A600) and .ctors entry (0x804A9CC0),
- * placing s_searchRange (80.0f) (and s_stuckDist = 1.0f in Japan (GUPJ8P) and PAL (GUPP8P)) in
- * .sbss instead of folding them into .sdata2. Revisit when the original startup initializer
- * expression is identified. */
-static const float s_searchRange = UnkStartupFloat_800E2570(80.0f).value;
+/* The distance within which a Target is dashed to, and the movement per update below which the
+ * player counts as stuck (names inferred). */
+static const float s_searchRange = MetersToUnits(8.0f);
 #if !defined(VERSION_GUPE8P)
-static const float s_stuckDist = UnkStartupFloat_800E2570(1.0f).value;
+static const float s_stuckDist = MetersToUnits(0.1f);
 #endif
 
 /* Collision-kind helpers; the compiler keeps IsPassableColli (USA (GUPE8P) 0x80089884) and

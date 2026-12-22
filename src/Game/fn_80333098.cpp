@@ -4,13 +4,13 @@
  * placeholders or inferred; the helpers follow the player's versions in Game/PlayerCharaColli.cpp.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
+#include "Game/MetersToUnits.h"
 #include "Game/UnkObject_8033377C.h"
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/RangeBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -40,12 +40,9 @@ struct UnkProbeFilterParam_80333AE4 {
 };
 CHECK_SIZEOF(UnkProbeFilterParam_80333AE4, 0x18);
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the runtime initializer (USA (GUPE8P)
- * 0x8033446C) that loads 0.02f (0x3CA3D70B, 0.002f * 10.0f) and 7.0f from .sdata2 into .sbss,
- * as in PlayerCharaColli.cpp. Revisit when the original form of these runtime-initialized
- * floats is identified. */
-static float s_depeneMargin = UnkStartupFloat_800E2570(0.002f * 10.0f).value;
-static float s_sphereRadius = UnkStartupFloat_800E2570(7.0f).value;
+/* How far a hit pushes the sphere out, and the sphere's radius (names inferred). */
+static const float s_depeneMargin = MetersToUnits(0.002f);
+static const float s_sphereRadius = MetersToUnits(0.7f);
 
 /* Accepts a collision object when its flags meet the filter's mask, unless it belongs to the
  * vehicle's rider or is in the filter's ignore list. */

@@ -10,9 +10,9 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/UnkResourceKey.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
@@ -146,9 +146,6 @@ void Stick::UpdateLine() {
 
 } // namespace Weapon
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit (same as WeaponBlackSword.cpp). Revisit when the original
- * initializer is found. */
 #define DEFINE_STICK_WEAPON_MODEL(PartCount)                                                       \
     const int s_weaponNumbers[2] = {0x233C, 0x233D};                                               \
     const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, PartCount, s_weaponNumbers, 2}
@@ -171,8 +168,8 @@ void Stick::UpdateLine() {
         Variant::Create,                                                                           \
         Variant::CreateItem,                                                                       \
         0,                                                                                         \
-        UnkStartupFloat_800E2570(1.0f).value,                                                      \
-        UnkStartupFloat_800E2570(5.0f).value,                                                      \
+        MetersToUnits(0.1f),                                                                       \
+        MetersToUnits(0.5f),                                                                       \
         Desc18,                                                                                    \
         Desc1C,                                                                                    \
         0x2001,                                                                                    \

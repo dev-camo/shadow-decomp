@@ -6,6 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -14,15 +15,12 @@
 #include "Game/UnkObject_8027C3C4.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "boost/shared_ptr.hpp"
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this startup-
- * initialized debug sphere radius (20.0f stored into .sbss by __sinit_SetGenerator_cpp). Revisit
- * when the original startup-float wrapper type is recovered. */
-static const float s_debugRadius = UnkStartupFloat_800E2570(20.0f).value;
+/* The radius of the generator's debug sphere (name inferred). */
+static const float s_debugRadius = MetersToUnits(2.0f);
 
 namespace SetGenerator {
 

@@ -3,12 +3,12 @@
 #include "Game/CsdOneShot.h"
 #include "Game/EggLastMechCamera.h"
 #include "Game/EggLastMechTask.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerManage.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
@@ -53,15 +53,10 @@ static const EventInfo s_events[] = {
 /* The boss's position and rotation before an event that moves it (names inferred). */
 static Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
 static UnkRotation3 s_savedRotation(0.0f, 0.0f, 0.0f);
-/* Nothing in this file reads this float; the original only stores 300 in it at startup.
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable
- * and gives it the startup store of the original (a constant float initialiser would be emitted as
- * initialised data instead). Revisit when the original wrapper type or a reader is found. */
-static UnkStartupFloat_800E2570 s_unusedValue(300.0f);
-/* The distance from the player within which FeverPawn wakes objects (name inferred).
- * Matching workaround: as for s_unusedValue, the original stores 100 in it at startup; revisit
- * when the original wrapper type is found. */
-static const float s_wakeUpRange = UnkStartupFloat_800E2570(100.0f).value;
+/* Nothing in this file reads this value; that it is a length is inferred. */
+static const float s_unusedValue = MetersToUnits(30.0f);
+/* The distance from the player within which FeverPawn wakes objects (name inferred). */
+static const float s_wakeUpRange = MetersToUnits(10.0f);
 
 /* Passes 30000 to entry 1 of the state at 0x70C of UnkManager_80079808 (fn_8016F178). */
 static void fn_80312600() {
@@ -502,10 +497,10 @@ void FeverMissile::Execute(EggLastMech *mech) {
     case 1:
         if (mech->fn_802FB5F4()->fn_801A4810()) {
             if (mech->GetField0xEC()->field_0x8.field_0x10 == 0) {
-                /* Matching workaround: as for s_unusedValue, the original stores 2.5 in this
-                 * float when it first gets here; revisit when the original wrapper type is
-                 * found. */
-                static const float s_idleTime = UnkStartupFloat_800E2570(2.5f).value;
+                /* Matching workaround: the original sets this float to 2.5 when it first gets here,
+                 * so its initialiser calls an inline function. MetersToUnits gives that code, but
+                 * a time is no length. Revisit if the function for times is found. */
+                static const float s_idleTime = MetersToUnits(0.25f);
                 mech->fn_802FCFE4(Idle::Instance(), reinterpret_cast<std::intptr_t>(&s_idleTime));
             } else {
                 mech->fn_802FCFE4(Idle::Instance(), 0);

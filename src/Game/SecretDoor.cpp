@@ -5,8 +5,8 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8011BE9C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -17,13 +17,9 @@
 
 static const char *s_modelFile = "SECRETDOOR.BIN";
 
-/* The squared distance from the character within which the door handles new keys (100 units;
- * inferred from the comparison in UpdateBody).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_keyDistanceSquared(10000.0f);
+/* The squared distance from the character within which the door handles new keys (inferred from the
+ * comparison in UpdateBody). */
+static const float s_keyDistanceSquared = MetersToUnits(10.0f) * MetersToUnits(10.0f);
 
 namespace SecretDoor {
 
@@ -153,7 +149,7 @@ void SecretDoor::UpdateBody(float dt) {
 
                     /* False for NaN. A result that is not taken here is compared again on the
                      * next update. */
-                    if (offset.LengthSquared() <= s_keyDistanceSquared.value) {
+                    if (offset.LengthSquared() <= s_keyDistanceSquared) {
                         m_state = STATE_UNLOCK;
                         m_timer = 0.5f;
                         m_pendingLocks = keyCount - m_keyCount;

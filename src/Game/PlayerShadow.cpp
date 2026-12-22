@@ -1,5 +1,6 @@
 #include "Game/PlayerShadow.h"
 
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerCharaColliMove.h"
@@ -21,7 +22,6 @@
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VehicleArrow.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
@@ -33,12 +33,9 @@
 
 namespace {
 
-/* Initial value stored into PlayerBase::field_0x274 by PlayerShadow's constructor (5.0f; name
- * inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
- * places this float in .sbss and initializes it in __sinit_PlayerShadow_cpp (USA (GUPE8P)
- * 0x800AE324 / 0x805EE5B8). Revisit when the original initializer is identified. */
-const float s_initialField0x274 = UnkStartupFloat_800E2570(5.0f).value;
+/* The initial value of PlayerBase::field_0x274, set by PlayerShadow's constructor (name
+ * inferred). */
+const float s_initialField0x274 = MetersToUnits(0.5f);
 
 } // namespace
 

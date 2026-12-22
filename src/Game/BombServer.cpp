@@ -6,8 +6,8 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -21,12 +21,8 @@
 
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The radius of the probe sphere (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_probeRadius(20.0f);
+/* The radius of the probe sphere (name inferred). */
+static const float s_probeRadius = MetersToUnits(2.0f);
 
 const char *BombServer::s_name = "BombServer";
 
@@ -173,8 +169,8 @@ void BombServer::SetupModel() {
 
     m_target->fn_80167180(2);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius.value, 0x50100, 8,
-                                                      0, lbl_805E07A0);
+    m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 0x50100, 8, 0,
+                                                      lbl_805E07A0);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }

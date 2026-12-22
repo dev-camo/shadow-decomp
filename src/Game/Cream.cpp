@@ -9,6 +9,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/GadgetTypeInfo.h"
@@ -21,7 +22,6 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_8006D6A8.h"
@@ -38,14 +38,13 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 class Cream;
 
-/* Four floats that the original builds at startup (names inferred from their uses): the height of
- * the character info (probe centre) above the Cream's position, the radius of the probe around the
- * character info, the height of the second object (m_object2) above the character info and the
- * value passed to that object's fn_802B4498. */
-static UnkStartupFloat_800E2570 s_charInfoHeight(4.0f);
-static UnkStartupFloat_800E2570 s_probeRadius(4.0f);
-static UnkStartupFloat_800E2570 s_object2Height(8.0f);
-static UnkStartupFloat_800E2570 s_object2Value(80.0f);
+/* The height of the character info (probe centre) above the Cream's position, the radius of the
+ * probe around the character info, the height of the second object (m_object2) above the character
+ * info and the distance beyond which that object is not drawn (names inferred from their uses). */
+static const float s_charInfoHeight = MetersToUnits(0.4f);
+static const float s_probeRadius = MetersToUnits(0.4f);
+static const float s_object2Height = MetersToUnits(0.8f);
+static const float s_object2FarDistance = MetersToUnits(8.0f);
 
 /* The state that the owner remembers between the creations of a Cream (class name from RTTI,
  * derived from SetAdapterState): bit 0 of the flags is set once the Cream has been touched, bit 1
@@ -116,8 +115,8 @@ Cream::Cream(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CREAM.BIN");
     m_model->fn_80162A68(0, 0);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius.value, 2, 7, 0,
-                                                      lbl_805E07A0);
+    m_probe =
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, lbl_805E07A0);
 
     boost::weak_ptr<CharaColliAttack> attackWeak = WorldSingleton::Instance()->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
@@ -132,7 +131,7 @@ Cream::Cream(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         m_state = 0;
         m_model->fn_80160A84(0, 2);
         m_object2 = fn_802B4254(MISSION_HERO, 0);
-        fn_802B4498(m_object2.get(), s_object2Value.value);
+        fn_802B4498(m_object2.get(), s_object2FarDistance);
         fn_802B4510(m_object2.get(), 1);
     } else {
         m_state = 2;
@@ -225,7 +224,7 @@ void Cream::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_tag);
     m_charInfo->m_position = m_position;
-    m_charInfo->m_position.y += s_charInfoHeight.value;
+    m_charInfo->m_position.y += s_charInfoHeight;
 }
 
 void Cream::UpdateModelMatrix() {
@@ -239,7 +238,7 @@ void Cream::UpdateModelMatrix() {
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &object2Position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &object2Position);

@@ -10,9 +10,9 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -22,16 +22,10 @@
 
 static const char *s_modelFile = "POPFOOTING.BIN";
 
-/* Two floats that the original builds at startup (names inferred from their uses): the distance
- * back along its own z axis at which the footing waits hidden, and the speed at which it moves.
- * Matching workaround: the original sets the depth with a start-up function in .ctors (a constant
- * initialiser would be emitted as initialised .sdata data instead). UnkStartupFloat_800E2570
- * stands in for the original initialiser expression and gives the start-up function; the const
- * qualifier is what lets UpdateBody load the depth before it stores the new height when the
- * footing moves back, as the original does (a non-const object may alias that store, and is then
- * loaded after it). Revisit when the original initialiser is found. */
-static const float s_hiddenDepth = UnkStartupFloat_800E2570(80.0f).value;
-static UnkStartupFloat_800E2570 s_speed(10.0f);
+/* The distance back along its own z axis at which the footing waits hidden, and the speed at which
+ * it moves (names inferred from their uses). */
+static const float s_hiddenDepth = MetersToUnits(8.0f);
+static const float s_speed = MetersToUnits(1.0f);
 
 namespace PopFooting {
 
@@ -132,7 +126,7 @@ void SetPopFooting::UpdateBody(float dt) {
         break;
 
     case 2:
-        m_height += s_speed.value * dt;
+        m_height += s_speed * dt;
         if (m_height > 0.0f) {
             m_height = 0.0f;
             m_state = 3;
@@ -150,7 +144,7 @@ void SetPopFooting::UpdateBody(float dt) {
         break;
 
     case 4:
-        m_height -= s_speed.value * dt;
+        m_height -= s_speed * dt;
         if (m_height < -s_hiddenDepth) {
             m_height = -s_hiddenDepth;
             m_state = 1;

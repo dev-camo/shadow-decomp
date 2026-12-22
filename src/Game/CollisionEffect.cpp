@@ -1,9 +1,9 @@
 #include "Game/CollisionEffect.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerEffect.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -60,14 +60,9 @@ static UnkStageEffect_8055EF40 s_stageEffects[11] = {
     {-1, {-1, -1, -1, -1}},
 };
 
-/* The farthest the position may move (2000 units) and the largest angle the direction may turn
- * (90 degrees, in radians) before fn_803446E8 restarts an effect of the same id (names inferred;
- * read-only after startup, const inferred).
- * Matching workaround: the original's static initialiser stores 2000.0f to s_maxDistance at
- * startup (USA (GUPE8P) 0x80344C80); a literal initialiser places it in .sdata instead.
- * UnkStartupFloat_800E2570 supplies that dynamic initialisation, as in PoleHolder.cpp. Revisit
- * when the original initialiser is known. */
-static const float s_maxDistance = UnkStartupFloat_800E2570(2000.0f).value;
+/* The farthest the position may move and the largest angle the direction may turn (90 degrees)
+ * before fn_803446E8 restarts an effect of the same id (names inferred). */
+static const float s_maxDistance = MetersToUnits(200.0f);
 static const float s_maxAngle = 0.5f * lbl_805FAD38;
 
 /* The state behind CollisionEffect (placeholder name after its first function; layout from the

@@ -20,12 +20,12 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -49,9 +49,9 @@ const char *Vehicle::AirSaucer::s_name = "AirSaucer";
  * lbl_805EF7A8 is the height above the ground probe's point at which fn_801B0154 places the
  * saucer and part of the radius of its probe sphere (fn_801B115C), lbl_805EF7AC the distance
  * within which fn_801B03A8 lets it land. Nothing in this file reads lbl_805EF7A4. */
-static UnkStartupFloat_800E2570 lbl_805EF7A4(7.25f);
-static UnkStartupFloat_800E2570 lbl_805EF7A8(7.0f);
-static UnkStartupFloat_800E2570 lbl_805EF7AC(8.0f);
+static const float lbl_805EF7A4 = MetersToUnits(0.725f);
+static const float lbl_805EF7A8 = MetersToUnits(0.7f);
+static const float lbl_805EF7AC = MetersToUnits(0.8f);
 
 /* The weapon model description that fn_801AFF80 builds m_model from (layout in
  * Game/UnkWeaponModel_800631FC.h; placeholder names). Initialize adds the numbers 0x16, 3, 0x5C
@@ -460,7 +460,7 @@ void AirSaucer::fn_801B12EC() {
 void AirSaucer::fn_801B115C() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF7A8.value, 0x302, 2, 0, lbl_805E07A0);
+        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF7A8, 0x302, 2, 0, lbl_805E07A0);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());
@@ -659,7 +659,7 @@ bool AirSaucer::fn_801B03A8(float dt) {
         if (Dot(field_0x18, normal) > 0.01f) {
             return false;
         }
-        return !(offset.LengthSquared() > lbl_805EF7AC.value * lbl_805EF7AC.value);
+        return !(offset.LengthSquared() > lbl_805EF7AC * lbl_805EF7AC);
     }
     return false;
 }
@@ -678,7 +678,7 @@ void AirSaucer::fn_801B0154(float dt) {
     field_0xF4.Normalize();
     field_0xE8 = Cross(field_0xF4, side).Normalized();
 
-    point += field_0xF4 * lbl_805EF7A8.value;
+    point += field_0xF4 * lbl_805EF7A8;
     m_position = point;
 
     float timer = field_0x108;

@@ -4,12 +4,12 @@
 #include "Game/PlayerBehaviorEdgeHang.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliMoveArgs.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_800979E8.h"
@@ -19,16 +19,10 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-/* Hang offset floats (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializers in
- * __sinit_PlayerBehaviorEdgeHang_cpp (USA (GUPE8P) 0x800800B8) and .ctors entry (0x804A9CB0),
- * placing these three floats in .sbss (0x805EE3CC..0x805EE3D8) instead of folding them into
- * .sdata2. Revisit when the original startup initializer expression is identified. */
-/* -0.64f * 10.0f produces IEEE-754 0xC0CCCCCC as in the original .sdata2 (a -6.4f literal rounds
- * to 0xC0CCCCCD). */
-const float s_hangUpOffset = UnkStartupFloat_800E2570(-0.64f * 10.0f).value;
-const float s_hangNormalOffset = UnkStartupFloat_800E2570(0.25f).value;
-const float s_probeExtraDist = UnkStartupFloat_800E2570(4.0f).value;
+/* Hang offsets (names inferred). */
+const float s_hangUpOffset = MetersToUnits(-0.64f);
+const float s_hangNormalOffset = MetersToUnits(0.025f);
+const float s_probeExtraDist = MetersToUnits(0.4f);
 
 } // namespace
 
