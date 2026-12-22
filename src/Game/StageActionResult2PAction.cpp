@@ -7,6 +7,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/UnkCharacterId.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
@@ -207,23 +208,23 @@ void Result2PAction::fn_8017458C() {
     case 5:
         if (fn_80044E10() == 1) {
             int eventId;
-            switch (lbl_8057D6A0.field_0xCC.field_0x70[lbl_8057D6A0.field_0x144]) {
-            case 0xE:
+            switch (lbl_8057D6A0.field_0xCC.characters[lbl_8057D6A0.field_0x144]) {
+            case CHARACTER_SHADOW:
                 eventId = 0x3B7;
                 break;
-            case 0xF:
+            case CHARACTER_2P_YELLOW:
                 eventId = 0x3D3;
                 break;
-            case 0x10:
+            case CHARACTER_2P_GUN_PINK:
                 eventId = 0x3D1;
                 break;
-            case 0x11:
+            case CHARACTER_2P_GUN_BLUE:
                 eventId = 0x3CB;
                 break;
-            case 0x12:
+            case CHARACTER_2P_CANNON_ORANGE:
                 eventId = 0x3CF;
                 break;
-            case 0x13:
+            case CHARACTER_2P_CANNON_GREEN:
                 eventId = 0x3CD;
                 break;
             default:

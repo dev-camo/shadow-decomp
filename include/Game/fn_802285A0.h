@@ -1,6 +1,7 @@
 #ifndef GAME_FN_802285A0_H
 #define GAME_FN_802285A0_H
 
+#include "Game/UnkCharacterId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -44,8 +45,8 @@ extern const UnkCharacterRecord_804F1834 lbl_804F1834[20];
  * The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
 extern "C" {
 /* Returns the first word of the character's 0x2C-byte record in the table at 0x804F1834, except
- * that it returns 2 for character 11 while the word at 0xA8 of lbl_8057D6A0 is 0x192. The gadget
- * passes the result to fn_800740E4 as the id. */
+ * that it returns 2 for CHARACTER_EGG_MONITOR while the word at 0xA8 of lbl_8057D6A0 is 0x192. The
+ * gadget passes the result to fn_800740E4 as the id. */
 int fn_802285A0(int character);
 /* Returns the name of character index ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),
  * without a range check: index must be 0 to 19. */

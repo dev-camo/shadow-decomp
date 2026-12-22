@@ -14,7 +14,7 @@ extern "C" {
  * constructor stores the instance, so a failed allocation leaves none). When it creates the
  * display, character selects the CSD project from a 20-entry table without a range check: only 1 to
  * 12 name a file (0 and 13 to 19 hold a null path), so character must then be 1 to 12. FirstMeet
- * passes its NPC's character id (the word at 0x64). */
+ * passes its NPC's character. */
 bool fn_80204240(int character);
 /* When there is an instance, asks it to finish (it marks itself finished at its next update
  * once its project has loaded), forgets it and returns true; returns false otherwise. */

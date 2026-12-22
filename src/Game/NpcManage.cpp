@@ -108,7 +108,7 @@ boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id) {
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
-        if (unit->field_0x0->field_0x64 == id) {
+        if (unit->field_0x0->m_character == id) {
             return unit->field_0x0;
         }
     }
@@ -121,7 +121,7 @@ int fn_800747E0(UnkManager_8006F754 *manager) {
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);
         if (npc->fn_80073708() && npc->fn_80073A08() == selectedIndex) {
-            return npc->field_0x64;
+            return npc->m_character;
         }
     }
     return 0;
@@ -132,7 +132,7 @@ int fn_800746E0(UnkManager_8006F754 *manager, int missionType) {
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);
         if (npc->fn_800736E4() && npc->fn_80073A08() == missionType) {
-            return npc->field_0x64;
+            return npc->m_character;
         }
     }
     return 0;

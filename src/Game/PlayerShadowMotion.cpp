@@ -488,13 +488,13 @@ void ShadowMotion::fn_800B442C() {
 void ShadowMotion::fn_800B4328() {
     if (field_0x3E8 != 0) {
         int group;
-        switch (m_owner->GetField0x64()) {
-        case 0xE:
-        case 0xF:
+        switch (m_owner->GetCharacter()) {
+        case CHARACTER_SHADOW:
+        case CHARACTER_2P_YELLOW:
             group = 0;
             break;
-        case 0x10:
-        case 0x11:
+        case CHARACTER_2P_GUN_PINK:
+        case CHARACTER_2P_GUN_BLUE:
             group = 1;
             break;
         default:

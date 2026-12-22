@@ -62,7 +62,7 @@ boost::shared_ptr<Npc> NpcBee::Create() {
     return npc;
 }
 
-NpcBee::NpcBee() : Npc(2, 10, s_name, 2) {
+NpcBee::NpcBee() : Npc(2, CHARACTER_CHARMY, s_name, 2) {
     field_0x274 = s_startValue;
     fn_80073820(s_stateValue);
 }

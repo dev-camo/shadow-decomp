@@ -123,7 +123,8 @@ bool DiablonSet::IsResourceReady() {
 }
 
 void DiablonSet::CreateBossSonic() {
-    boost::weak_ptr<CharInfo> character = fn_8007488C(UnkManager_8006F754::Instance(), 13);
+    boost::weak_ptr<CharInfo> character =
+        fn_8007488C(UnkManager_8006F754::Instance(), CHARACTER_BOSS_SONIC);
 
     if (character.expired()) {
         boost::shared_ptr<CharInfo> sonic = fn_80293C98(m_diablon.lock()).lock();

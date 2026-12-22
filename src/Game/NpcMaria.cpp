@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcMaria::Create() {
     return npc;
 }
 
-NpcMaria::NpcMaria() : Npc(2, 9, s_name, 2) {
+NpcMaria::NpcMaria() : Npc(2, CHARACTER_MARIA, s_name, 2) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

@@ -10,7 +10,7 @@
 
 static const int kCharacterEntryCount = 20;
 
-static s32 s_kindToEntry[kCharacterEntryCount] = {
+static s32 s_characterToEntry[kCharacterEntryCount] = {
     20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 12, 15, 16, 17, 18, 19,
 };
 
@@ -152,9 +152,9 @@ void UnkManager_80078C88::UnloadAll() {
     }
 }
 
-/* Precondition: kind must be in 0..19. */
-int UnkManager_80078C88::fn_8027A994(int kind) {
-    return s_kindToEntry[kind];
+/* Precondition: character must be one of the enumerators. */
+int UnkManager_80078C88::fn_8027A994(UnkCharacterId character) {
+    return s_characterToEntry[character];
 }
 
 static void LoadNpcEntry(int index) {

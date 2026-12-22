@@ -89,8 +89,8 @@ static const UnkHintRow_805095A8 s_rows[59] = {
     {{0, 0, 0}, {0, 0, 0, 0}, 0},
 };
 
-/* The first message id of each npc type (the word at 0x64 of the npc), -1 for none. The entries
- * of types 15 to 19 are 0. */
+/* The first message id of each character (UnkCharacterId), -1 for none. The entries of the
+ * 2-player characters are 0. */
 static const int s_npcMessages[20] = {-1,   1681, 1694, 1707, 1720, 1733, 1746, 1759, 1785, 1798,
                                       1772, 1824, 1811, -1,   -1,   0,    0,    0,    0,    0};
 
@@ -297,8 +297,8 @@ extern "C" void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int 
     int step = count - 1;
     if (step % 3 == 0) {
         int index = step / 3 % 3;
-        int type = npc->field_0x64;
-        if (type == 9) {
+        UnkCharacterId character = npc->m_character;
+        if (character == CHARACTER_MARIA) {
             switch (kind) {
             case 0:
                 if (lbl_8057D6A0.field_0xA8.field_0x0 == 504) {
@@ -322,8 +322,8 @@ extern "C" void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int 
             }
         }
 
-        if (s_npcMessages[type] >= 0) {
-            fn_802F2D34(index + s_npcMessages[type], fn_801FAAC4(npc->fn_80073A08()));
+        if (s_npcMessages[character] >= 0) {
+            fn_802F2D34(index + s_npcMessages[character], fn_801FAAC4(npc->fn_80073A08()));
         }
     }
 }

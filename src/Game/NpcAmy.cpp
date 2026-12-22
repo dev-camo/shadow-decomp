@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcAmy::Create() {
     return npc;
 }
 
-NpcAmy::NpcAmy() : Npc(2, 4, s_name, 2) {
+NpcAmy::NpcAmy() : Npc(2, CHARACTER_AMY, s_name, 2) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

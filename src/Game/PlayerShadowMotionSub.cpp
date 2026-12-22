@@ -128,17 +128,17 @@ void UnkMotionSubImpl_8034FBFC::AddToWorlds() {
 Player::Shadow::MotionSub *fn_8034F890(Task *parent,
                                        const boost::shared_ptr<Player::PlayerBase> &owner) {
     int variant = -1;
-    switch (owner->GetField0x64()) {
-    case 0x10:
+    switch (owner->GetCharacter()) {
+    case CHARACTER_2P_GUN_PINK:
         variant = 0;
         break;
-    case 0x11:
+    case CHARACTER_2P_GUN_BLUE:
         variant = 1;
         break;
-    case 0x12:
+    case CHARACTER_2P_CANNON_ORANGE:
         variant = 2;
         break;
-    case 0x13:
+    case CHARACTER_2P_CANNON_GREEN:
         variant = 3;
         break;
     }

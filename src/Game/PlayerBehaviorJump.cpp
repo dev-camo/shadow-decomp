@@ -20,7 +20,7 @@
 
 namespace {
 
-/* Per-character jump parameters indexed by m_player->field_0x64 (20 entries, USA (GUPE8P)
+/* Per-character jump parameters indexed by the player's character (20 entries, USA (GUPE8P)
  * 0x804B0558; field and struct names inferred). */
 struct JumpParam {
     /* 0x0 */ float initialSpeed;
@@ -122,7 +122,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_flags.Set(0);
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
-        m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->field_0x64].initialSpeed;
+        m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     } else if (previousId == 7) {
         m_player->field_0x230->fn_8006CB7C(7, 2.0f);
         fn_8040CE60(&m_player->field_0x18);
@@ -145,7 +145,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
             0.0001f) {
             m_jumpDir = m_player->field_0xE8;
         }
-        m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->field_0x64].initialSpeed;
+        m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
         m_player->field_0x230->fn_8006CB7C(5, 2.0f);
     } else {
         Fn8040Vector3 par;
@@ -163,7 +163,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_player->field_0x240->fn_80305CA8(1);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         AddVector(&m_player->field_0x18,
-                  m_jumpDir * s_jumpParams[m_player->GetField0x64()].initialSpeed);
+                  m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed);
     }
     Fn8040Vector3 groundVel(fn_80078D58(m_player.get()));
     if (fn_8040CF90(groundVel, m_player->field_0x18) >= 0.0f) {
@@ -171,7 +171,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         AddVector(&m_player->field_0x18, groundVel);
     }
     m_noLandFrames = 10;
-    if (!s_jumpParams[m_player->field_0x64].canBall) {
+    if (!s_jumpParams[m_player->GetCharacter()].canBall) {
         m_flags.Reset(0);
     }
     m_player->field_0xA8.Set(0x35);
@@ -213,7 +213,7 @@ void Jump::Update(float dt) {
     if (m_flags.Test(4) && m_holdTimer >= 0.0f) {
         m_holdTimer -= dt;
         AddVector(&m_player->field_0x24,
-                  m_jumpDir * s_jumpParams[m_player->GetField0x64()].holdAccel);
+                  m_jumpDir * s_jumpParams[m_player->GetCharacter()].holdAccel);
     }
     switch (m_state) {
     case 0:
@@ -292,7 +292,7 @@ void Jump::fn_80087128() {
             m_player->field_0x230->field_0x28[0];
         if (effect.expired()) {
             effect = fn_800A2854(m_player->field_0x23C, 0,
-                                 lbl_804F1834[m_player->field_0x64].field_0x18);
+                                 lbl_804F1834[m_player->GetCharacter()].field_0x18);
         }
     }
 }

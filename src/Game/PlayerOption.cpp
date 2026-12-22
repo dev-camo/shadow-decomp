@@ -74,7 +74,7 @@ InternalOption::InternalOption(const boost::shared_ptr<PlayerBase> &player, int 
     : PlayerObject(arg1), m_player(player) {
     SetField0x5C(m_player->GetField0x5C());
     fn_801DC984(m_player->field_0x3C);
-    SetField0x64(m_player->GetField0x64());
+    SetCharacter(m_player->GetCharacter());
 }
 
 InternalOption::~InternalOption() {}
@@ -101,7 +101,7 @@ ExternalOption::ExternalOption(const boost::shared_ptr<PlayerBase> &player, int 
     : PlayerObject(arg1), m_player(player) {
     SetField0x5C(m_player->GetField0x5C());
     fn_801DC984(m_player->field_0x3C);
-    SetField0x64(m_player->GetField0x64());
+    SetCharacter(m_player->GetCharacter());
 }
 
 ExternalOption::~ExternalOption() {}

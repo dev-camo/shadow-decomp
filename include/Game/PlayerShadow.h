@@ -22,13 +22,13 @@ namespace Player {
  * name Create is inferred. */
 class PlayerShadow : public Player {
   public:
-    PlayerShadow(int charId);
+    PlayerShadow(UnkCharacterId charId);
     virtual ~PlayerShadow();
     virtual void fn_80079AB0();
 
     /* Allocates a PlayerShadow, stores its weak self-reference at field_0x260, and calls
      * fn_80079AB0() (name inferred). */
-    static boost::shared_ptr<Player> Create(int charId);
+    static boost::shared_ptr<Player> Create(UnkCharacterId charId);
 };
 CHECK_SIZEOF(PlayerShadow, 0x29C);
 
@@ -37,11 +37,11 @@ CHECK_SIZEOF(PlayerShadow, 0x29C);
 extern "C" {
 /* Creates and registers a PlayerShadow for charId and playerIdx (0 or 1; callers pass playerIdx
  * as unk, which the body does not read). */
-void fn_800AD298(s32 charId, s32 playerIdx, s32 unk);
+void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk);
 /* Adds resource references for common index 0xC and fn_8027A994(charId). */
-void fn_800AD3A8(int charId);
+void fn_800AD3A8(UnkCharacterId charId);
 /* Releases resource references for common index 0xC and fn_8027A994(charId). */
-void fn_800AD358(int charId);
+void fn_800AD358(UnkCharacterId charId);
 /* Allocates and constructs a 0x60-byte weapon task (fn_8023B5BC) under parent for player
  * (USA (GUPE8P) 0x80239FB0). */
 void *fn_80239FB0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);

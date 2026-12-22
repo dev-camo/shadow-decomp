@@ -41,11 +41,11 @@ inline void SetMotionAlphaFactor(Unk801A35ACParameters *params, int index, float
 
 namespace Player {
 
-PlayerBase::PlayerBase(int arg0, int character, const char *name)
+PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     : PlayerObject(1), field_0x218(new UnkObject_80079F8C()) {
     field_0x5C = arg0;
     fn_801DC984(name);
-    field_0x64 = character;
+    m_character = character;
     field_0x30 = 2;
     field_0x80 = 0;
     field_0x84 = 0;
@@ -92,7 +92,7 @@ PlayerBase::PlayerBase(int arg0, int character, const char *name)
         field_0x280[i] = 0;
         field_0x288[i] = 1.0f;
     }
-    UnkManager_80078C88Singleton::Instance()->AddRef(UnkManager_80078C88::fn_8027A994(field_0x64));
+    UnkManager_80078C88Singleton::Instance()->AddRef(UnkManager_80078C88::fn_8027A994(m_character));
 }
 
 PlayerBase::~PlayerBase() {
@@ -109,7 +109,8 @@ PlayerBase::~PlayerBase() {
         delete field_0x244;
         field_0x244 = NULL;
     }
-    UnkManager_80078C88Singleton::Instance()->Release(UnkManager_80078C88::fn_8027A994(field_0x64));
+    UnkManager_80078C88Singleton::Instance()->Release(
+        UnkManager_80078C88::fn_8027A994(m_character));
 }
 
 void PlayerBase::fn_80079AB0() {
@@ -412,7 +413,7 @@ UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int index) {
 
 int fn_80078C4C(Player::PlayerBase *player) {
     return UnkManager_80078C88Singleton::Instance()->GetResourceKey(
-        UnkManager_80078C88::fn_8027A994(player->field_0x64));
+        UnkManager_80078C88::fn_8027A994(player->m_character));
 }
 
 void fn_80078B54(Player::PlayerBase *player) {

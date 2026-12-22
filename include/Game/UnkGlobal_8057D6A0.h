@@ -1,6 +1,7 @@
 #ifndef GAME_UNKGLOBAL_8057D6A0_H
 #define GAME_UNKGLOBAL_8057D6A0_H
 
+#include "Game/UnkCharacterId.h"
 #include "Game/fn_80305AD8.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -192,7 +193,7 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
  * 0x84, 0x125, 0x126 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 /* The 0x78-byte stage/score state record at 0xCC of lbl_8057D6A0 (placeholder name): Advertise
  * passes &lbl_8057D6A0.field_0xCC to fn_802062FC (which resets offsets 0x05..0x5F), and
- * fn_80206354 performs the same reset plus storing 14 and 15 into field_0x70[0..1]. */
+ * fn_80206354 performs the same reset and gives the two players their first characters. */
 struct UnkRecord_802062FC {
     /* folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
      * scene only when this is 1 and bit 0x10 of the current record's
@@ -227,10 +228,11 @@ struct UnkRecord_802062FC {
     /* 0x64 */ s32 field_0x64;
     /* 0x68 */ s32 field_0x68;
     /* 0x6C */ s32 field_0x6C;
-    /* Passed to fn_800AD298 for players 0 and 1 by TStageInitalizeTask when bit 0x4 of the
-     * current stage record's field_0x8 is set (clamped to 14 when outside [14, 19]; indexed by
-     * field_0x144 in StageAction::Result2PAction; meaning otherwise unknown). */
-    /* 0x70 */ s32 field_0x70[2];
+    /* The characters of the two players in a 2-player stage (name inferred): TStageInitalizeTask
+     * passes them to fn_800AD298 when bit 0x4 of the current stage record's field_0x8 is set and
+     * takes CHARACTER_SHADOW for a value outside CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN;
+     * StageAction::Result2PAction indexes them by field_0x144. */
+    /* 0x70 */ UnkCharacterId characters[2];
 };
 CHECK_SIZEOF(UnkRecord_802062FC, 0x78);
 

@@ -6,6 +6,7 @@
 #include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/UnkCharacterId.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
@@ -66,23 +67,23 @@ void ShowAction::fn_8017458C() {
     switch (m_state) {
     case 0: {
         int eventId;
-        switch (lbl_8057D6A0.field_0xCC.field_0x70[0]) {
-        case 0xE:
+        switch (lbl_8057D6A0.field_0xCC.characters[0]) {
+        case CHARACTER_SHADOW:
             eventId = 0x3B6;
             break;
-        case 0xF:
+        case CHARACTER_2P_YELLOW:
             eventId = 0x3D2;
             break;
-        case 0x10:
+        case CHARACTER_2P_GUN_PINK:
             eventId = 0x3D0;
             break;
-        case 0x11:
+        case CHARACTER_2P_GUN_BLUE:
             eventId = 0x3CA;
             break;
-        case 0x12:
+        case CHARACTER_2P_CANNON_ORANGE:
             eventId = 0x3CE;
             break;
-        case 0x13:
+        case CHARACTER_2P_CANNON_GREEN:
             eventId = 0x3CC;
             break;
         default:
@@ -112,23 +113,23 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             int eventId;
-            switch (lbl_8057D6A0.field_0xCC.field_0x70[1]) {
-            case 0xE:
+            switch (lbl_8057D6A0.field_0xCC.characters[1]) {
+            case CHARACTER_SHADOW:
                 eventId = 0x3B6;
                 break;
-            case 0xF:
+            case CHARACTER_2P_YELLOW:
                 eventId = 0x3D2;
                 break;
-            case 0x10:
+            case CHARACTER_2P_GUN_PINK:
                 eventId = 0x3D0;
                 break;
-            case 0x11:
+            case CHARACTER_2P_GUN_BLUE:
                 eventId = 0x3CA;
                 break;
-            case 0x12:
+            case CHARACTER_2P_CANNON_ORANGE:
                 eventId = 0x3CE;
                 break;
-            case 0x13:
+            case CHARACTER_2P_CANNON_GREEN:
                 eventId = 0x3CC;
                 break;
             default:
