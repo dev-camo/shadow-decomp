@@ -253,7 +253,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     if (!hitColli.expired()) {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> colli =
             hitColli.lock();
-        if (fn_800586EC(colli.get()).lock() == target->m_info.lock()) {
+        if (colli->GetOwner().lock() == target->m_info.lock()) {
             return true;
         }
     }

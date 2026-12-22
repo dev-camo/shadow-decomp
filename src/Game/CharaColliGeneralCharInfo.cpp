@@ -17,7 +17,7 @@ CharaColliGeneralCharInfo::CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> o
  * lifetime and the source forms. */
 void CharaColliGeneralCharInfo::UnkSlot32() {
     CharInfo *charInfo;
-    if (fn_800586EC(this).expired() || (charInfo = fn_800586EC(this).lock().get()) == 0) {
+    if (this->GetOwner().expired() || (charInfo = this->GetOwner().lock().get()) == 0) {
         return;
     }
 

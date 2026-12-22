@@ -579,8 +579,8 @@ void ThrowBombImpl::Sweep(float dt) {
                     CharaColliBaseCharInfo *colli =
                         dynamic_cast<CharaColliBaseCharInfo *>(other.lock().get());
 
-                    if (colli != 0 && !fn_800586EC(colli).expired()) {
-                        boost::shared_ptr<CharInfo> charInfo = fn_800586EC(colli).lock();
+                    if (colli != 0 && !colli->GetOwner().expired()) {
+                        boost::shared_ptr<CharInfo> charInfo = colli->GetOwner().lock();
 
                         if (charInfo->field_0x50 == 0x98) {
                             charInfo->field_0x18.x -= m_charInfo->field_0x18.x;

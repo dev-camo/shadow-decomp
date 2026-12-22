@@ -1721,7 +1721,7 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * after pass, and handles each hit of a pass as that function does, with these differences:
  * - a hit whose range's word at 0x14 is 1 (the test first calls fn_800F8E88, which compares the
  *   same word with -1) and whose object is a CharaColliBaseCharInfo of a live character of type
- *   0x27 (CharInfo word 0x50) with an attack collider (fn_8005AFC0) is skipped, after
+ *   0x27 (CharInfo word 0x50) with an attack collider (GetAttack) is skipped, after
  *   vehicle->fn_801B6504(0.0f);
  * - when ground is not null, a hit whose vector at 0x20 has dot products of at least 0.5 with
  *   (0, 1, 0) and with *ground (within 60 degrees of both, for unit vectors) adds that vector to a
@@ -1792,11 +1792,11 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                             dynamic_cast<CharaColliBaseCharInfo *>(colli.get());
 
                         if (info != 0) {
-                            boost::weak_ptr<CharInfo> ownerRef(fn_800586EC(info));
+                            boost::weak_ptr<CharInfo> ownerRef(info->GetOwner());
                             boost::shared_ptr<CharInfo> owner(ownerRef.lock());
 
                             if (owner && owner->field_0x50 == 0x27) {
-                                boost::weak_ptr<CharaColliAttack> attackRef(fn_8005AFC0(info));
+                                boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
                                 boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
                                 if (attack) {
@@ -1872,7 +1872,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     boost::shared_ptr<CharaColliBaseCharInfo> info =
                         boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colli);
 
-                    owner = fn_800586EC(info.get());
+                    owner = info->GetOwner();
                 }
                 if (hitOwner != 0) {
                     *hitOwner = owner;

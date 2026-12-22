@@ -113,7 +113,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                             boost::shared_ptr<CharaColliBaseCharInfo> colliInfo(
                                 boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colliBase));
                             if (colliInfo.get() != 0) {
-                                hitOwner = fn_800586EC(colliInfo.get()).lock();
+                                hitOwner = colliInfo->GetOwner().lock();
                             }
                         }
                         if (hitOwner == targetOwner && attack.get() != 0 &&

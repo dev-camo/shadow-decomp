@@ -33,7 +33,7 @@ bool fn_8006DC80(const UnkProbeFilterRecord *record) {
     if (record->target != NULL) {
         CharaColliBaseCharInfo *charColli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (charColli != NULL) {
-            boost::shared_ptr<CharInfo> info = fn_800586EC(charColli).lock();
+            boost::shared_ptr<CharInfo> info = charColli->GetOwner().lock();
             if (info) {
                 if (info->field_0x5C == 1) {
                     return false;

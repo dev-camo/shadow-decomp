@@ -20,7 +20,7 @@ void CharaColliBodyCharInfo::UnkSlot32() {
     /* One condition: with the owner fetched in a statement of its own, the null test compiles to
      * a different branch layout. */
     CharInfo *charInfo;
-    if (fn_800586EC(this).expired() || (charInfo = fn_800586EC(this).lock().get()) == 0) {
+    if (this->GetOwner().expired() || (charInfo = this->GetOwner().lock().get()) == 0) {
         return;
     }
 

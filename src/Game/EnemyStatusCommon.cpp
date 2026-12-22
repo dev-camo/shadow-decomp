@@ -362,7 +362,7 @@ void EnemyCharaColliModule::fn_801A95F8(unsigned char arg0, unsigned char arg1) 
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
         if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(fn_8005AFC0(info));
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
@@ -378,7 +378,7 @@ void EnemyCharaColliModule::fn_801A96C4(unsigned int value) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
         if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(fn_8005AFC0(info));
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
@@ -393,7 +393,7 @@ void EnemyCharaColliModule::fn_801A9784(unsigned int value) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
         if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(fn_8005AFC0(info));
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
@@ -408,7 +408,7 @@ void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
         if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(fn_8005AFC0(info));
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {

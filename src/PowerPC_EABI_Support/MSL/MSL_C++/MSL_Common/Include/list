@@ -206,8 +206,12 @@ template <class T, class Allocator> class __list_imp {
     }
     template <class Predicate> void remove_if(Predicate pred);
     iterator insert(iterator position, const value_type &x);
+    /* Inline: the game has a local copy of the same instance in each of the two files that use it
+     * (USA (GUPE8P) 0x80097D14 and 0x803342C4). */
     template <class InputIterator>
-    void insert(iterator position, InputIterator first, InputIterator last);
+    void insert(iterator position, InputIterator first, InputIterator last) {
+        choose_insert(position, first, last, __list_int2type<false>());
+    }
     template <class InputIterator>
     void choose_insert(iterator position, InputIterator first, InputIterator last,
                        __list_int2type<false>);
@@ -355,7 +359,9 @@ template <class T, class Allocator> class __list_base : public __list_imp<T, All
   public:
     __list_base() {}
     template <class InputIterator>
-    __list_base(InputIterator first, InputIterator last, const Allocator &a);
+    __list_base(InputIterator first, InputIterator last, const Allocator &a) : base(a) {
+        init(first, last);
+    }
     template <class InputIterator>
     void init(InputIterator first, InputIterator last) {
         base::do_insert(first, last);
@@ -370,19 +376,6 @@ template <class T, class Allocator> class __list_base : public __list_imp<T, All
         base::merge(x);
     }
 };
-
-template <class T, class Allocator>
-template <class InputIterator>
-__list_base<T, Allocator>::__list_base(InputIterator first, InputIterator last, const Allocator &a)
-    : base(a) {
-    init(first, last);
-}
-
-template <class T, class Allocator>
-template <class InputIterator>
-void __list_imp<T, Allocator>::insert(iterator position, InputIterator first, InputIterator last) {
-    choose_insert(position, first, last, __list_int2type<false>());
-}
 
 template <class T, class Allocator>
 template <class InputIterator>
