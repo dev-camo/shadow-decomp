@@ -1,6 +1,10 @@
 #ifndef GAME_PATHCTRL_H
 #define GAME_PATHCTRL_H
 
+/* <list> comes before boost/function.hpp: GC/2.7 emits the members of class templates in the order
+ * in which the templates are defined, and Game/PathCtrl.cpp has list's before function1's. */
+#include <list>
+#include <vector>
 #include "Game/Singleton.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -9,8 +13,6 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
-#include <list>
-#include <vector>
 #include "layout_check.h"
 
 /* Two vectors copied by the original constructor at 0x8001C4B8; type name unknown. */
@@ -223,11 +225,21 @@ struct UnkBranchCallback_80018838 {
         function = f;
         return *this;
     }
-    /* Calls the function, or returns null when none is set (inferred names; USA (GUPE8P)
-     * 0x80017954, 0x80017988, 0x800179A8). */
-    JointPathData *fn_80017954(BranchCallBackParam &param);
-    bool fn_80017988() const;
-    bool fn_800179A8() const;
+    /* fn_80017954 calls the function, or returns null when none is set; the other two tell whether
+     * one is set (behaviour from their bodies; placeholder names, USA (GUPE8P) 0x80017954,
+     * 0x80017988 and 0x800179A8). */
+    JointPathData *fn_80017954(BranchCallBackParam &param) {
+        if (function.empty()) {
+            return 0;
+        }
+        return function(param);
+    }
+    bool fn_80017988() const {
+        return fn_800179A8();
+    }
+    bool fn_800179A8() const {
+        return !function.empty();
+    }
 
     /* 0x0 */ FunctionType function;
 };
@@ -242,7 +254,7 @@ class PathCtrl {
   public:
     typedef UnkBranchCallback_80018838::FunctionType BranchCallback;
 
-    PathCtrl();
+    PathCtrl() : field_0x8(0), field_0xC(0.0f), field_0x10(0), field_0x50(0), field_0x54(0) {}
     ~PathCtrl();
 
     void SetBranchCallback(const BranchCallback &cb) {
@@ -261,7 +273,9 @@ class PathCtrl {
      * placeholder name). */
     bool fn_80018030();
     /* Locks the path data (placeholder name). */
-    boost::shared_ptr<PathData> fn_800182D8() const;
+    boost::shared_ptr<PathData> fn_800182D8() const {
+        return m_data.lock();
+    }
     /* When the path has a link record whose end link is alive, sets the segment index to the
      * last point index of that linked path and the position within it to 0 (behaviour from its
      * body; placeholder name). */
@@ -287,17 +301,34 @@ class PathCtrl {
     bool fn_80018150(const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir, float radius);
     /* The path data, or null when it has expired. The pointer stays valid only while another
      * owner keeps the data (behaviour from its body; the name is a placeholder). */
-    PathData *fn_80016B48() const;
+    PathData *fn_80016B48() const {
+        return m_data.expired() ? 0 : m_data.lock().get();
+    }
     /* The current point index counted from the start of the travel direction: field_0x8 when
      * field_0x54 is clear, otherwise the index from the last point. Moving backwards from the
      * last point first steps field_0x8 back one point and resets field_0xC (behaviour from its
      * body; the name is a placeholder). */
-    u32 fn_80016AAC();
+    u32 fn_80016AAC() {
+        PathData *data = fn_80016B48();
+        if (data == 0) {
+            return 0;
+        }
+        if (field_0x54 && field_0x8 == data->field_0x24->count - 1) {
+            field_0x8 = field_0x8 - 1;
+            field_0xC = 1.0f;
+        }
+        if (field_0x54) {
+            return data->field_0x24->count - 1 - field_0x8 - 1;
+        }
+        return field_0x8;
+    }
     /* The length of the current segment in the travel direction; at the last point, that of the
      * first segment of the joined path when there is one, else 0 (behaviour from its body; the
      * name is a placeholder). */
     float fn_80016FB8();
-    /* The path data joined at the end of travel (behaviour inferred from its callees). */
+    /* The path data of fn_80017B48, or null when that pointer is empty. It must not have expired:
+     * the shared pointer made from it would take up the deleted data again, because the game's
+     * boost::throw_exception returns (behaviour from its body; placeholder name). */
     PathData *fn_80017A9C();
     /* Returns the path that follows the end of this one and stores in flag whether it is joined
      * reversed (field_0x15 of the chosen joint). When the path data has changed, the joint at each
@@ -324,9 +355,40 @@ class PathCtrl {
     /* Steps forward one segment, crossing onto the next path at the last one; returns true when
      * it stopped at the path end instead (behaviour from its body; placeholder name). */
     bool fn_800174C4();
-    /* Moves to segment index in travel order, crossing onto the next path past the last
-     * segment unless stayOnPath is set (behaviour from its body; placeholder name). */
-    void fn_8001725C(int index, bool stayOnPath);
+    /* Walks distance along the path from the current position (backwards when distance is negative,
+     * and with direction 1 the other way) and returns the joint list at the path end it reaches, or
+     * null when the end is not reached or a joint has no further path. A list with several joints
+     * stops the walk; out, when not null, then receives that end point's position. A single joint
+     * continues the walk on its path (behaviour from its body; the name is a placeholder). */
+    std::list<JointPathData> *fn_80016478(int direction, Fn8040Vector3 *out, float distance);
+    /* Runs the joint search (fn_80016478) and returns a new list, owned by the caller, of the
+     * joints it found followed by the joints at the far end of the first one's path that lead back
+     * to this path; null when there is no path data or no joint list. When the first joint's path
+     * has expired, the new list is leaked and null is returned, as in the original (behaviour from
+     * its body; the name is a placeholder). */
+    UnkJointPathList_80019910 *fn_80016BB4(float distance, int direction, Fn8040Vector3 *out);
+    /* Moves to segment index in travel order, crossing onto the next path past the last segment
+     * unless stayOnPath is set. As in the original, only backward travel (field_0x54) crosses, and
+     * it tests for joints at the end of the path (field_0x40) although the next path then comes
+     * from the list at the start (behaviour from its body; placeholder name). */
+    void fn_8001725C(u32 index, bool stayOnPath) {
+        PathData *data = fn_80016B48();
+        if (data == 0) {
+            return;
+        }
+        if (field_0x54 && index == data->field_0x24->count - 1) {
+            if (data->field_0x40.size() != 0 && !stayOnPath) {
+                u8 reversed;
+                m_data = fn_80017B48(&reversed);
+                field_0x54 = field_0x54 ^ reversed;
+                fn_8001725C(0, false);
+                return;
+            }
+            field_0xC = 0.0f;
+            index = index - 1;
+        }
+        field_0x8 = field_0x54 ? (data->field_0x24->count - 2 - index) : index;
+    }
 
     u32 GetFlags() const {
         return m_data.expired() ? 0 : m_data.lock()->field_0x0;
@@ -446,22 +508,6 @@ bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
 extern UnkBss_80570B50 lbl_80570B50;
 
 /* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
-/* Walks distance along the path from the current position (backwards when distance is negative,
- * and with direction 1 the other way) and returns the joint list at the path end it reaches, or
- * null when the end is not reached or a joint has no further path. A list with several joints
- * stops the walk; out, when not null, then receives that end point's position. A single joint
- * continues the walk on its path (behaviour from its body; the name is a placeholder). */
-std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System::PathCtrl *path,
-                                                            int direction, Fn8040Vector3 *out,
-                                                            float distance);
-/* Runs the joint search (fn_80016478) and returns a new list, owned by the caller, of the joints it
- * found followed by the joints at the far end of the first one's path that lead back to this
- * path; null when there is no path data or no joint list. When the first joint's path has
- * expired, the new list is leaked and null is returned, as in the original (behaviour from its
- * body; the name is a placeholder). */
-SonicteamUSA::System::UnkJointPathList_80019910 *fn_80016BB4(SonicteamUSA::System::PathCtrl *path,
-                                                             float distance, int direction,
-                                                             Fn8040Vector3 *out);
 /* Returns the first joint on the side flag (field_0x15) whose path has a flag of mask; without
  * one, the last such joint whose path has flag 4, else the side's first joint; null when the side
  * has none (behaviour from its body). */
