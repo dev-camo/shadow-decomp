@@ -5,24 +5,19 @@
 #include <memory>
 #include "layout_check.h"
 
-/* The parts of <list> that the game uses so far: the list of pointers (the ElecSecurityCode list of
- * the ELEC_SECURITY gadget) and the list of objects (see __list_obj_imp below).
+/* The parts of <list> that the game uses so far: the lists of objects and the lists of pointers.
  *
  * Every list of pointers is implemented by the list of void pointers, through a private base, as
  * the vectors of pointers are: the GameCube code has, for each pointer type, an out-of-line copy
  * of the list's constructor, destructor, begin, end, erase and push_back and of each member of its
- * iterator, each calling the void-pointer layer, and one shared copy of each void-pointer member
+ * iterator, each calling the void-pointer list, and one shared copy of each void-pointer member
  * (in the USA release the constructor 0x8001BE04, the destructors 0x8001B5B8 and 0x8001B604, begin
- * 0x8001B6B0, end 0x8001B674, size 0x80058F00, front 0x80058F48 and push_back 0x8001D820). The
- * only copies of the void-pointer push_front and pop_front (0x802E0A54 and 0x802E12B8) are in
+ * 0x8001B6B0, end 0x8001B674, size 0x80058F00, front 0x80058F48, push_back 0x8001D820, insert
+ * 0x8001E528, the range erase 0x8001BD24, clear 0x8001E404 and remove_if 0x8001B83C). The only
+ * copies of the void-pointer push_front and pop_front (0x802E0A54 and 0x802E12B8) are in
  * DebugDisp's code, whose pointer lists call that pop_front directly, with no wrapper. The names
- * __list_imp, __list_node_base and __list_node are placeholders: the library's names for these
- * internal classes are not recoverable from the game. The void-pointer layer has two levels, as its two
- * destructors show (the outer one only calls the inner one); modelling the outer level as a
- * specialisation list<void *> deriving from __list_imp is an assumption.
- *
- * The void-pointer constructor, insert and the range erase are only declared: the program uses the
- * game's own instances (0x8001BE04, 0x8001E528 and 0x8001BD24). */
+ * __list_imp, __list_base, __list_node_base and __list_node are placeholders: the library's names
+ * for these internal classes are not recoverable from the game. */
 namespace std {
 
 /* Declared here rather than by including <iterator>: the iterator below only names the tag, and
@@ -42,215 +37,25 @@ template <class T> struct __list_node : public __list_node_base {
 CHECK_SIZEOF(std::__list_node_base, 0x8);
 CHECK_SIZEOF(std::__list_node<void *>, 0xC);
 
-/* The list implementation: the size (paired with the node allocator), then the sentinel node
- * (paired with the allocator). The pairing is inferred: the game's constructor of the size pair
- * (0x8001BE90) is a separate function from the identical one of the vector's size pair
- * (0x80019AA0), so the two pairs have different types. __list_obj_imp below pairs them the other
- * way round; which pairing is right for this list is unresolved. */
-template <class T, class Allocator> class __list_imp {
-    typedef __list_node<T> node;
-    typedef allocator<node> node_allocator;
-
-    /* What the iterators point to, as in the list of objects below. */
-#ifdef __MWERKS__
-    typedef node iterator_node;
-#else
-    typedef __list_node_base iterator_node;
-#endif
-
-  public:
-    typedef T value_type;
-    typedef size_t size_type;
-
-    class iterator {
-      public:
-        iterator() {}
-        iterator(__list_node_base *n) : node_(static_cast<iterator_node *>(n)) {}
-        /* User-declared, as the iterators of the list of objects below: push_back, push_front
-         * and the destructor pass the iterators that begin and end return straight on, and with
-         * the implicit copy constructor each one is first copied to a second stack slot. With it,
-         * the copies of the destructor and push_back that the list's users compile, and
-         * push_front, have the game's bytes (0x8001B604, 0x8001D820 and 0x802E0A54, USA) apart
-         * from the relocated call words, whose targets are the same functions; without it the
-         * destructor and push_back are 0x80 and 0x54 bytes against 0x70 and 0x4C. */
-        iterator(const iterator &x) : node_(x.node_) {}
-
-        T &operator*() const {
-            return static_cast<node &>(*node_).data_;
-        }
-        iterator &operator++() {
-            node_ = static_cast<iterator_node *>(node_->next_);
-            return *this;
-        }
-        bool operator==(const iterator &other) const {
-            return node_ == other.node_;
-        }
-        bool operator!=(const iterator &other) const {
-            return node_ != other.node_;
-        }
-
-      private:
-        friend class __list_imp;
-
-        iterator_node *node_;
-    };
-
-    /* The iterator of a const list: the game's begin() const reads the sentinel through its own
-     * copy of __tail() const (in the USA release 0x800C1F30 and 0x800C1E80, kept with the
-     * collision code that first uses them). */
-    class const_iterator {
-      public:
-        const_iterator() {}
-        const_iterator(const __list_node_base *n) : node_(static_cast<const iterator_node *>(n)) {}
-
-        const T &operator*() const {
-            return static_cast<const node &>(*node_).data_;
-        }
-        const_iterator &operator++() {
-            node_ = static_cast<const iterator_node *>(node_->next_);
-            return *this;
-        }
-        bool operator!=(const const_iterator &other) const {
-            return node_ != other.node_;
-        }
-
-      private:
-        const iterator_node *node_;
-    };
-
-    __list_imp();
-    ~__list_imp() {
-        erase(begin(), end());
-    }
-
-    iterator begin() {
-        return iterator(__tail()->next_);
-    }
-    iterator end() {
-        return iterator(__tail());
-    }
-    const_iterator begin() const {
-        return const_iterator(__tail()->next_);
-    }
-    const_iterator end() const {
-        return const_iterator(__tail());
-    }
-    size_type size() const {
-        return __size();
-    }
-    /* The game supplies the void-pointer clear. */
-    void clear();
-    void remove(const value_type &x) {
-        remove_if(bind2nd(equal_to<value_type>(), x));
-    }
-    /* Only the predicate used by remove is recovered for pointer lists. This concrete
-     * overload models that instance. Its original declaration is unknown. The copy at
-     * 0x8001B83C in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) erases each run
-     * of matching elements and skips the first nonmatching element after it. */
-    void remove_if(binder2nd<equal_to<value_type> > pred) {
-        iterator e = end();
-        iterator i = begin();
-        while (i != e) {
-            if (pred(*i)) {
-                iterator j = i;
-                ++j;
-                while (j != e) {
-                    if (!pred(*j)) {
-                        break;
-                    }
-                    ++j;
-                }
-                i = erase(i, j);
-                if (i == e) {
-                    break;
-                }
-            }
-            ++i;
-        }
-    }
-    value_type &front() {
-        return static_cast<node *>(__tail()->next_)->data_;
-    }
-    void push_front(const value_type &x) {
-        insert(begin(), x);
-    }
-    void push_back(const value_type &x) {
-        insert(end(), x);
-    }
-    /* Reads the first node itself: the game's copy (0x802E12B8, USA) has no call to begin,
-     * where push_front calls it. */
-    void pop_front() {
-        erase(iterator(__tail()->next_));
-    }
-    iterator insert(iterator position, const value_type &x);
-    iterator erase(iterator position);
-    iterator erase(iterator first, iterator last);
-
-  private:
-    /* Not copyable: a copy of the sentinel's links would leave the copy pointing into this list's
-     * nodes. Declared and left undefined: no copy of a list of pointers is known in the game. */
-    __list_imp(const __list_imp &);
-    __list_imp &operator=(const __list_imp &);
-
-    __list_node_base *__tail() {
-        return &tail_.first();
-    }
-    const __list_node_base *__tail() const {
-        return &tail_.first();
-    }
-    size_type &__size() {
-        return size_.first();
-    }
-    const size_type &__size() const {
-        return size_.first();
-    }
-    node_allocator &__node_alloc() {
-        return size_.second();
-    }
-    Allocator &__alloc() {
-        return tail_.second();
-    }
-
-    __compressed_pair<size_type, node_allocator> size_;
-    __compressed_pair<__list_node_base, Allocator> tail_;
-};
-
-template <class T, class Allocator>
-typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::erase(iterator position) {
-    __list_node_base *n = position.node_;
-    ++position;
-    n->prev_->next_ = n->next_;
-    n->next_->prev_ = n->prev_;
-    node_allocator &na = __node_alloc();
-    __alloc().destroy(&static_cast<node *>(n)->data_);
-    na.deallocate(static_cast<node *>(n), 1);
-    --__size();
-    return position;
-}
-
 template <class T, class Allocator = allocator<T> > class list;
 
-/* The implementation of the lists of objects (the falling stones of the STONE_POLE gadget). It is a
- * template of its own rather than __list_imp because the program's void-pointer list members stay
- * declarations: the original ElecSecurityCodeGenerator object has no copy of the void-pointer
- * insert (its .rodata lacks insert's "Memory allocation failure" message), and the compiler still
- * instantiates a member that a header defines for void * when it is declared as an explicit
- * specialisation. The layout is __list_imp's. The value allocator is paired with the size and the
- * node allocator with the sentinel node, as in the tree of <map>: erase destroys values through
- * the allocator at 0x0 and frees nodes through the one at 0x4, and insert allocates nodes through
- * the one at 0x4. The names __list_obj_imp and __list_obj are placeholders. */
-/* Only the default allocator is supported by the list of objects for now. Other allocators leave
+/* Only the default allocator is supported by the lists of objects for now. Other allocators leave
  * the type below undefined; their layout and state propagation have not been recovered. */
-template <class Allocator, class T> struct __list_obj_default_allocator;
-template <class T> struct __list_obj_default_allocator<allocator<T>, T> {
+template <class Allocator, class T> struct __list_default_allocator;
+template <class T> struct __list_default_allocator<allocator<T>, T> {
     typedef int type;
 };
 
 /* Tag for std::list::insert(iterator, InputIterator, InputIterator) dispatch. */
 template <bool B> struct __list_int2type {};
 
-template <class T, class Allocator> class __list_obj_imp {
-    typedef typename __list_obj_default_allocator<Allocator, T>::type default_allocator_only;
+/* The implementation of every list: the size, paired with the value allocator, then the sentinel
+ * node, paired with the node allocator, as in the tree of <map>. The lists of objects and the list
+ * of void pointers use the same pairs: their range erases (the void pointers' is 0x8001BD24 in the
+ * USA release) destroy a value with the allocator at 0x0 (0x8001BDF4) and free its node with the
+ * one at 0x4 (0x8001BDEC). */
+template <class T, class Allocator> class __list_imp {
+    typedef typename __list_default_allocator<Allocator, T>::type default_allocator_only;
     typedef __list_node<T> node;
     typedef typename Allocator::template rebind<node>::other node_allocator;
 
@@ -317,11 +122,14 @@ template <class T, class Allocator> class __list_obj_imp {
         }
 
       private:
-        friend class __list_obj_imp;
+        friend class __list_imp;
 
         iterator_node *node_;
     };
 
+    /* The iterator of a const list: the void-pointer list's begin() const reads the sentinel
+     * through its own copy of __tail() const (in the USA release 0x800C1F30 and 0x800C1E80, kept
+     * with the collision code that first uses them). */
     class const_iterator {
       public:
         const_iterator() {}
@@ -350,9 +158,9 @@ template <class T, class Allocator> class __list_obj_imp {
         const iterator_node *node_;
     };
 
-    __list_obj_imp();
-    explicit __list_obj_imp(const Allocator &a);
-    ~__list_obj_imp() {
+    __list_imp();
+    explicit __list_imp(const Allocator &a);
+    ~__list_imp() {
         erase(begin(), end());
     }
 
@@ -385,6 +193,11 @@ template <class T, class Allocator> class __list_obj_imp {
     void push_front(const value_type &x) {
         insert(begin(), x);
     }
+    /* Reads the first node itself: the game's copy (0x802E12B8, USA) has no call to begin,
+     * where push_front calls it. */
+    void pop_front() {
+        erase(iterator(__tail()->next_));
+    }
     void push_back(const value_type &x) {
         insert(end(), x);
     }
@@ -400,17 +213,19 @@ template <class T, class Allocator> class __list_obj_imp {
                        __list_int2type<false>);
     template <class InputIterator>
     void do_insert(InputIterator first, InputIterator last);
-    void splice(iterator position, __list_obj_imp &x);
-    void merge(__list_obj_imp &x);
-    template <class Compare> void merge(__list_obj_imp &x, Compare comp);
+    void splice(iterator position, __list_imp &x);
+    void merge(__list_imp &x) {
+        merge(x, less<value_type>());
+    }
+    template <class Compare> void merge(__list_imp &x, Compare comp);
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last);
 
   private:
     /* Not copyable: a copy of the sentinel's links would leave the copy pointing into this list's
-     * nodes. Declared and left undefined: no copy of a list of objects is known in the game. */
-    __list_obj_imp(const __list_obj_imp &);
-    __list_obj_imp &operator=(const __list_obj_imp &);
+     * nodes. Declared and left undefined: no copy of a list is known in the game. */
+    __list_imp(const __list_imp &);
+    __list_imp &operator=(const __list_imp &);
 
     __list_node_base *__tail() {
         return &tail_.first();
@@ -440,25 +255,25 @@ inline bool operator==(const allocator<T> &, const allocator<U> &) {
     return true;
 }
 
-template <class T, class Allocator> class __list_obj;
+template <class T, class Allocator> class __list_base;
 
 /* The node allocator is converted from the value allocator before the sentinel is initialized. */
 template <class T, class Allocator>
-__list_obj_imp<T, Allocator>::__list_obj_imp() : size_(0), tail_(node_allocator(__alloc())) {
+__list_imp<T, Allocator>::__list_imp() : size_(0), tail_(node_allocator(__alloc())) {
     __list_node_base *t = __tail();
     t->prev_ = t->next_ = t;
 }
 
 template <class T, class Allocator>
-__list_obj_imp<T, Allocator>::__list_obj_imp(const Allocator &a)
+__list_imp<T, Allocator>::__list_imp(const Allocator &a)
     : size_(a, 0), tail_(node_allocator(__alloc())) {
     __list_node_base *t = __tail();
     t->prev_ = t->next_ = t;
 }
 
 template <class T, class Allocator>
-typename __list_obj_imp<T, Allocator>::iterator
-__list_obj_imp<T, Allocator>::insert(iterator position, const value_type &x) {
+typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::insert(iterator position,
+                                                                             const value_type &x) {
     __node_holder<node, node_allocator, __constant_size<1> > hold(__node_alloc().allocate(1),
                                                                   __node_alloc());
     __alloc().construct(&hold->data_, x);
@@ -474,8 +289,7 @@ __list_obj_imp<T, Allocator>::insert(iterator position, const value_type &x) {
 }
 
 template <class T, class Allocator>
-typename __list_obj_imp<T, Allocator>::iterator
-__list_obj_imp<T, Allocator>::erase(iterator position) {
+typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::erase(iterator position) {
     __list_node_base *n = position.node_;
     ++position;
     n->prev_->next_ = n->next_;
@@ -487,8 +301,8 @@ __list_obj_imp<T, Allocator>::erase(iterator position) {
 }
 
 template <class T, class Allocator>
-typename __list_obj_imp<T, Allocator>::iterator __list_obj_imp<T, Allocator>::erase(iterator first,
-                                                                                    iterator last) {
+typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::erase(iterator first,
+                                                                            iterator last) {
     if (first == last) {
         return last;
     }
@@ -509,7 +323,7 @@ typename __list_obj_imp<T, Allocator>::iterator __list_obj_imp<T, Allocator>::er
 /* Erases each run of elements for which pred holds with one range erase. */
 template <class T, class Allocator>
 template <class Predicate>
-void __list_obj_imp<T, Allocator>::remove_if(Predicate pred) {
+void __list_imp<T, Allocator>::remove_if(Predicate pred) {
     iterator e = end();
     iterator i = begin();
     while (i != e) {
@@ -531,57 +345,63 @@ void __list_obj_imp<T, Allocator>::remove_if(Predicate pred) {
     }
 }
 
-/* The layer between a list of objects and its implementation: the game's code has three levels of
- * destructors for these lists (the list's, this layer's and __list_obj_imp's), as for the lists
- * of pointers (list<T *>, list<void *> and __list_imp). */
-template <class T, class Allocator> class __list_obj : public __list_obj_imp<T, Allocator> {
-    typedef __list_obj_imp<T, Allocator> base;
+/* The layer between a list and its implementation: the game's code has three levels of destructors
+ * for the lists of objects and for the lists of pointers (the list's, this layer's and
+ * __list_imp's; for the void pointers the last two are 0x8001B5B8 and 0x8001B604 in the USA
+ * release). */
+template <class T, class Allocator> class __list_base : public __list_imp<T, Allocator> {
+    typedef __list_imp<T, Allocator> base;
 
   public:
-    __list_obj() {}
+    __list_base() {}
     template <class InputIterator>
-    __list_obj(InputIterator first, InputIterator last, const Allocator &a);
+    __list_base(InputIterator first, InputIterator last, const Allocator &a);
     template <class InputIterator>
     void init(InputIterator first, InputIterator last) {
         base::do_insert(first, last);
     }
-    void splice(typename base::iterator position, __list_obj &x) {
+    void splice(typename base::iterator position, __list_base &x) {
         base::splice(position, x);
+    }
+    /* The game calls this out of line (USA 0x8001AE14), with __list_imp's merge(x) expanded in it.
+     * With level-1 inlining a function stays out of line only when it calls another inline
+     * function, so the call comes from a layer above __list_imp (this one is inferred). */
+    void merge(__list_base &x) {
+        base::merge(x);
     }
 };
 
 template <class T, class Allocator>
 template <class InputIterator>
-__list_obj<T, Allocator>::__list_obj(InputIterator first, InputIterator last, const Allocator &a)
+__list_base<T, Allocator>::__list_base(InputIterator first, InputIterator last, const Allocator &a)
     : base(a) {
     init(first, last);
 }
 
 template <class T, class Allocator>
 template <class InputIterator>
-void __list_obj_imp<T, Allocator>::insert(iterator position, InputIterator first,
-                                          InputIterator last) {
+void __list_imp<T, Allocator>::insert(iterator position, InputIterator first, InputIterator last) {
     choose_insert(position, first, last, __list_int2type<false>());
 }
 
 template <class T, class Allocator>
 template <class InputIterator>
-void __list_obj_imp<T, Allocator>::choose_insert(iterator position, InputIterator first,
-                                                 InputIterator last, __list_int2type<false>) {
-    __list_obj<T, Allocator> temp(first, last, __alloc());
-    static_cast<__list_obj<T, Allocator> *>(this)->splice(position, temp);
+void __list_imp<T, Allocator>::choose_insert(iterator position, InputIterator first,
+                                             InputIterator last, __list_int2type<false>) {
+    __list_base<T, Allocator> temp(first, last, __alloc());
+    static_cast<__list_base<T, Allocator> *>(this)->splice(position, temp);
 }
 
 template <class T, class Allocator>
 template <class InputIterator>
-void __list_obj_imp<T, Allocator>::do_insert(InputIterator first, InputIterator last) {
+void __list_imp<T, Allocator>::do_insert(InputIterator first, InputIterator last) {
     for (; first != last; ++first) {
         push_back(*first);
     }
 }
 
 template <class T, class Allocator>
-void __list_obj_imp<T, Allocator>::splice(iterator position, __list_obj_imp &x) {
+void __list_imp<T, Allocator>::splice(iterator position, __list_imp &x) {
     if (x.__size() > 0) {
         if (__alloc() == x.__alloc()) {
             __list_node_base *s = x.__tail();
@@ -600,14 +420,8 @@ void __list_obj_imp<T, Allocator>::splice(iterator position, __list_obj_imp &x) 
 }
 
 template <class T, class Allocator>
-void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x) {
-    less<value_type> comp;
-    merge(x, comp);
-}
-
-template <class T, class Allocator>
 template <class Compare>
-void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x, Compare comp) {
+void __list_imp<T, Allocator>::merge(__list_imp &x, Compare comp) {
     if (this != &x) {
         if (__alloc() == x.__alloc()) {
             iterator first1 = begin();
@@ -647,15 +461,12 @@ void __list_obj_imp<T, Allocator>::merge(__list_obj_imp &x, Compare comp) {
 }
 
 /* A list of objects. */
-template <class T, class Allocator> class list : public __list_obj<T, Allocator> {};
-
-/* The list of void pointers that implements every list of pointers. */
-template <class Allocator> class list<void *, Allocator> : public __list_imp<void *, Allocator> {};
+template <class T, class Allocator> class list : public __list_base<T, Allocator> {};
 
 /* A list of T pointers stored as void pointers. */
 template <class T, class Allocator>
-class list<T *, Allocator> : private list<void *, allocator<void *> > {
-    typedef list<void *, allocator<void *> > base;
+class list<T *, Allocator> : private __list_base<void *, allocator<void *> > {
+    typedef __list_base<void *, allocator<void *> > base;
     typedef base::iterator base_iterator;
     typedef base::const_iterator base_const_iterator;
 
