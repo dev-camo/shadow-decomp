@@ -1778,8 +1778,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
             Vector3 push(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
 
-            for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); iterator++) {
+            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+                 iterator++) {
                 CollisionResult *node = *iterator;
                 UnkProbeHit_8001E9BC *probeHit = node->GetHit();
 

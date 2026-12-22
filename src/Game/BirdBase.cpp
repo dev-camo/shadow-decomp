@@ -720,8 +720,8 @@ void BirdBase::fn_802C977C() {
     if (probe) {
         CollisionResultList *hits = probe->GetHits();
         if (hits != 0) {
-            for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); iterator++) {
+            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+                 iterator++) {
                 boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
                 boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
                 if (charInfo) {

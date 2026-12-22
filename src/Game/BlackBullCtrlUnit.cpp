@@ -492,7 +492,7 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     Line segment(previous, m_position);
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
     if (hits != 0) {
-        m_position = hits->fn_8002735C()->GetHit()->GetPoint();
+        m_position = hits->GetFirst()->GetHit()->GetPoint();
         landed = true;
         delete hits;
     }

@@ -15,7 +15,7 @@
  * before the region switch and keeps it in a register, while the original computes it again in
  * each of the six cases that test it, loading the constant and adding each time. The build also
  * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Vector3's copy
- * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
+ * constructor and assignment, CollisionResultList::End and UnkProbeIterator_80027374's
  * constructor). */
 #include "Game/RangeCapsule.h"
 #include "Game/RangeTriangle.h"
@@ -289,7 +289,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
 
     if (previous != 0) {
         UnkProbeIterator_80027374 it;
-        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); it++) {
+        for (it = previous->Begin(); it != previous->End(); it++) {
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
@@ -1259,7 +1259,7 @@ checked:;
         }
     } else if (previous != 0) {
         UnkProbeIterator_80027374 it;
-        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); it++) {
+        for (it = previous->Begin(); it != previous->End(); it++) {
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {

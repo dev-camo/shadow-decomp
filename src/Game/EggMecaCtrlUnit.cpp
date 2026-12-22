@@ -931,12 +931,11 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
     if (hits != 0) {
         UnkProbeIterator_80027374 it;
         UnkProbeIterator_80027374 next;
-        for (it = UnkProbeIterator_80027374(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it = next) {
+        for (it = UnkProbeIterator_80027374(hits->Begin()); it != hits->End(); it = next) {
             next = it;
             next++;
             if (blocked) {
-                hits->fn_80026AAC(it);
+                hits->Erase(it);
             } else if ((*it)->fn_800F8E88()) {
                 if ((*it)->GetHit() != 0) {
                     m_end = (*it)->GetHit()->GetPoint();

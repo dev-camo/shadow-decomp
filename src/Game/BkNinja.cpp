@@ -257,7 +257,7 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
         if (hits != 0) {
             if (hits->Size() != 0) {
                 /* The list is not empty, so its first result exists. */
-                point.y = hits->fn_8002735C()->GetHit()->GetPoint().y;
+                point.y = hits->GetFirst()->GetHit()->GetPoint().y;
                 delete hits;
                 return point;
             }

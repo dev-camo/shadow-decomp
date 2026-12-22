@@ -541,7 +541,7 @@ void ThrowBombImpl::Sweep(float dt) {
         }
 
         /* Unchecked: a returned list must have a first record. */
-        UnkProbeIterator_80027374 first(list->fn_8001EE04());
+        UnkProbeIterator_80027374 first(list->Begin());
         UnkProbeHit_8001E9BC *hit = (*first)->GetHit();
 
         if (hit != 0) {

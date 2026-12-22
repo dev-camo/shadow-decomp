@@ -332,7 +332,7 @@ struct UnkProbeIterator_80027374 {
     }
 
     /* Compares the iterator's current node against a sentinel node pointer such as
-     * CollisionResultList::fn_8001EDEC() (inferred from Game/fn_801C72B8.cpp). */
+     * CollisionResultList::End() (inferred from Game/fn_801C72B8.cpp). */
     bool operator==(SonicteamUSA::System::Collision::CollisionResult *other) const {
         return node == other;
     }
@@ -367,7 +367,8 @@ typedef Sonicteam::System::Singleton<UnkResultPool_80027284,
  * boost::checked_deleter<SonicteamUSA::System::Collision::CollisionResultList>> (0x804B6C90),
  * which the type info at 0x805E4E20 references. That type info heads the vtable at 0x80522F00,
  * which the count constructor at 0x800CFF5C installs; the counter's dispose function (0x800D1150)
- * deletes the list through 0x800CFF34, which calls this class's destructor (0x80026FB4). */
+ * deletes the list through 0x800CFF34, which calls this class's destructor (0x80026FB4). The names
+ * of its functions are inferred from their bodies. */
 class CollisionResultList {
   public:
     /* Takes a block from UnkResultListPool's pool, or from fn_80049B90 when the pool has none
@@ -379,15 +380,15 @@ class CollisionResultList {
      * The insertions below take a live, unlinked node, unchecked. */
     CollisionResultList();
     /* Inserts before it unless its node is null (iterator reference inferred, 0x80026B20). */
-    void fn_80026B20(const UnkProbeIterator_80027374 &it, CollisionResult *node);
+    void Insert(const UnkProbeIterator_80027374 &it, CollisionResult *node);
     /* Appends before the end marker (0x80026B64). */
-    void fn_80026B64(CollisionResult *node);
+    void PushBack(CollisionResult *node);
     /* Prepends a result (0x80026BB4). On a nonempty list it also changes the back link
      * of the old head's successor. */
-    void fn_80026BB4(CollisionResult *node);
+    void PushFront(CollisionResult *node);
     /* Inserts before a node with no hit or one with an equal or greater distance (the float
      * at byte 0x18 of the hit, 0x80026D8C). The new node must have a hit for the comparison. */
-    void fn_80026D8C(CollisionResult *node);
+    void InsertByDistance(CollisionResult *node);
     /* Two more insertions, which fn_8001EE0C uses for its later hits (behaviour from their
      * bodies). Both keep the nodes ordered by their hit's field_0x44: the new node goes before
      * the first node whose hit has a value at least as large (fn_80026EA0 also stops at a node
@@ -405,20 +406,21 @@ class CollisionResultList {
     /* Unlinks the iterator's node, deletes it and decrements the count; does nothing when
      * the node is null (0x80026AAC; behaviour from its body). The iterator is left on the deleted
      * node, so the caller must have moved past it first. */
-    void fn_80026AAC(const UnkProbeIterator_80027374 &iterator);
+    void Erase(const UnkProbeIterator_80027374 &iterator);
     /* Deletes all nodes but the end marker (name inferred; USA (GUPE8P) 0x80026A40). */
     void Clear();
-    /* The first node and the end marker, which iteration compares against (behaviour inferred). */
-    CollisionResult *fn_8001EE04() {
+    /* The first node and the end marker, which iteration compares against (USA (GUPE8P) 0x8001EE04
+     * and 0x8001EDEC). */
+    CollisionResult *Begin() {
         return first;
     }
-    CollisionResult *fn_8001EDEC() {
+    CollisionResult *End() {
         return end;
     }
 
-    /* Returns first unless bit 0x2 of its flags is set, in which case it returns null.
-     * The original does not test first for null. Behaviour and member spelling inferred. */
-    SonicteamUSA::System::Collision::CollisionResult *fn_8002735C();
+    /* Returns first unless bit 0x2 of its flags is set, in which case it returns null (USA
+     * 0x8002735C). The original does not test first for null. */
+    SonicteamUSA::System::Collision::CollisionResult *GetFirst();
     /* The result count (name and const inferred). The append at USA (GUPE8P) 0x80026B98
      * compares the stored count as unsigned. fn_8026EF38 tests it as signed at 0x8026EF58
      * and calls the copy of Size at 0x8026F0B4 when averaging its offsets. UnkPtrList_80028B30

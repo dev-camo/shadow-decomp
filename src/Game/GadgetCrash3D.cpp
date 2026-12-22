@@ -118,7 +118,7 @@ void UnkEffectParams_8015F4AC::fn_8015F358() {
     Line segment(start, end);
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 0, 0, 0);
     if (hits != 0 && hits->Size() > 0) {
-        Vector3 point(hits->fn_8002735C()->GetHit()->GetPoint());
+        Vector3 point(hits->GetFirst()->GetHit()->GetPoint());
         field_0x28 = point.y;
         delete hits;
     }

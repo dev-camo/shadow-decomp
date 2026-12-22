@@ -72,9 +72,9 @@ CollisionResultList *UnkWorld_80020D40::fn_80021FE4(const Line *segment, int fla
                     if (hit != 0) {
                         if (hits == 0) {
                             hits = new CollisionResultList;
-                            hits->fn_80026BB4(hit);
+                            hits->PushFront(hit);
                         } else {
-                            hits->fn_80026D8C(hit);
+                            hits->InsertByDistance(hit);
                         }
                     }
                 }
@@ -552,15 +552,15 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
             UnkProbeHit_8001E9BC *hit = result->GetHit();
             hit->m_info.m_distance = distance * intersection->t.sphere.radius;
             hit->m_info.SetSeparation((distance - 1.0f) * intersection->t.sphere.radius);
-            lbl_805EE048->fn_80026D8C(result);
+            lbl_805EE048->InsertByDistance(result);
         } else if (result != 0) {
             delete result;
         }
     } else if (lbl_805EE044 == 0) {
         lbl_805EE044 = new CollisionResultList;
-        lbl_805EE044->fn_80026BB4(result);
+        lbl_805EE044->PushFront(result);
     } else {
-        lbl_805EE044->fn_80026D8C(result);
+        lbl_805EE044->InsertByDistance(result);
     }
 }
 
@@ -687,7 +687,7 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
                 if (!resting && SquaredLength(motion) < 0.001f * 0.001f) {
                     if (hits != 0) {
                         /* The original casts the first hit's range and discards the result. */
-                        UnkProbeIterator_80027374 first(hits->fn_8001EE04());
+                        UnkProbeIterator_80027374 first(hits->Begin());
                         (void)dynamic_cast<RangeTriangle *>((*first)->field_0xC);
                     }
                     resting = true;
@@ -751,7 +751,7 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
                 CollisionResult *result = new CollisionResult(range, hit, 0);
                 if (hits == 0) {
                     hits = new CollisionResultList;
-                    hits->fn_80026BB4(result);
+                    hits->PushFront(result);
                 } else if (resting) {
                     hits->fn_80026EA0(result);
                 } else {
@@ -781,7 +781,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
     UnkProbeIterator_80027374 other;
     UnkProbeIterator_80027374 it;
     UnkProbeIterator_80027374 current;
-    for (it = UnkProbeIterator_80027374(hits->fn_8001EE04()); it != hits->fn_8001EDEC();) {
+    for (it = UnkProbeIterator_80027374(hits->Begin()); it != hits->End();) {
         current = it;
         it++;
         UnkProbeHit_8001E9BC *hit = current.node->GetHit();
@@ -793,7 +793,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
         if (kind != 1 && kind != 2) {
             continue;
         }
-        for (other = it; other != hits->fn_8001EDEC(); other++) {
+        for (other = it; other != hits->End(); other++) {
             RangeTriangle *face = static_cast<RangeTriangle *>(other.node->field_0xC);
             UnkProbeHit_8001E9BC *faceHit = other.node->GetHit();
             if (face == 0 || face->field_0x14 != -1 || faceHit->GetKind() != 0) {
@@ -827,7 +827,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
                     faceEnd = face->fn_80035F0C((i + 1) % 3);
                     if ((edgeStart == faceStart && edgeEnd == faceEnd) ||
                         (edgeStart == faceEnd && edgeEnd == faceStart)) {
-                        hits->fn_80026AAC(current);
+                        hits->Erase(current);
                         /* Leaves both inner loops for the next node; a flag tested by the
                          * loops does not give the original's direct branch. */
                         goto next;
@@ -839,7 +839,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
                     Vector3 faceVertex;
                     faceVertex = face->fn_80035F0C(i);
                     if (vertex == faceVertex) {
-                        hits->fn_80026AAC(current);
+                        hits->Erase(current);
                         goto next;
                     }
                 }

@@ -132,8 +132,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             Vector3 push(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
 
-            for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); iterator++) {
+            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+                 iterator++) {
                 CollisionResult *node = *iterator;
                 UnkProbeHit_8001E9BC *probeHit = node->GetHit();
                 Vector3 normal(probeHit->GetNormal());
@@ -226,12 +226,12 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
     return hit;
 }
 
-/* Tests the segment with fn_80021FE4 and returns the float at 0x18 of the first hit (fn_80097D0C),
- * or -1.0f when there is no hit or that float is not positive (behaviour inferred). Only for a
- * positive value does it store the hit's vectors at 0xC and 0x20 in hitPoint and hitNormal, each
- * when not null. vehicle may be null. The list's first node comes from fn_8002735C, which returns
- * null when the first node has NON_OWNING set. The original reads the node's hit
- * without a null check, so a returned list must contain a result. */
+/* Tests the segment with fn_80021FE4 and returns the distance of the first hit, or -1.0f when there
+ * is no hit or that distance is not positive (behaviour inferred). Only for a positive distance
+ * does it store the hit's point and normal in hitPoint and hitNormal, each when not null. vehicle
+ * may be null. The list's first node comes from GetFirst, which returns null when the first node
+ * has NON_OWNING set. The original reads the node's hit without a null check, so a returned list
+ * must contain a result. */
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
                          const Line *segment, u32 mask, int arg5) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
@@ -246,7 +246,7 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
     CollisionResultList *hits = world->fn_80021FE4(segment, 3, arg5, IsProbeTarget,
                                                    reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
+        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         float distance = hit->GetDistance();
 
         if (distance <= 0.0f) {

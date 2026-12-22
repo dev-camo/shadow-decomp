@@ -455,7 +455,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         Line toPlayer(camera, playerPosition);
         hits = world->fn_80021FE4(&toPlayer, 1, 6, 0, 0);
         if (hits != 0) {
-            Vector3 hitPosition(hits->fn_8002735C()->GetHit()->GetPoint());
+            Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
             if ((hitPosition - field_0x10).Length() < field_0xC) {
                 blocking = true;
             }
@@ -464,7 +464,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             Line toCamera(playerPosition, camera);
             hits = world->fn_80021FE4(&toCamera, 1, 6, 0, 0);
             if (hits != 0) {
-                Vector3 hitPosition(hits->fn_8002735C()->GetHit()->GetPoint());
+                Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
                 if ((hitPosition - field_0x10).Length() < field_0xC) {
                     blocking = true;
                 }
@@ -509,7 +509,7 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 12, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
+        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         field_0x10.field_0x0 = hit->GetPoint();
         field_0x10.field_0xC = hit->GetNormal();
         delete hits;

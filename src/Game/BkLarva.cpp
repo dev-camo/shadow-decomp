@@ -525,12 +525,12 @@ void BkLarva::fn_8018A92C() {
     }
     SonicteamUSA::System::Collision::CollisionResultList *hits = m_collision->GetHits();
     if (hits != 0 && hits->Size() > 0) {
-        UnkProbeIterator_80027374 it(hits->fn_8001EE04());
+        UnkProbeIterator_80027374 it(hits->Begin());
         static BkLarvaPush s_pushes[16];
         static int s_count = 0;
         s_count = 0;
         float total = 0.0f;
-        for (; it != hits->fn_8001EDEC(); ++it) {
+        for (; it != hits->End(); ++it) {
             UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             if (hit == 0 || it.node->GetRangeFlags() == 0 ||
                 (it.node->GetRangeFlags() & 0x140000) != 0) {
