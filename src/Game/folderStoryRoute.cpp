@@ -142,8 +142,9 @@ void folderStoryRoute::fn_800BB7A4() {
                     const UnkRecord_801E5684 *record =
                         &object->field_0x0.field_0x30.field_0x78[icon->record];
 
-                    if (!record->field_0x4[2].field_0x0 && !record->field_0x4[1].field_0x0 &&
-                        !record->field_0x4[0].field_0x0) {
+                    if (!record->field_0x4[MISSION_HERO].field_0x0 &&
+                        !record->field_0x4[MISSION_NORMAL].field_0x0 &&
+                        !record->field_0x4[MISSION_DARK].field_0x0) {
                         for (int corner = 0; corner < 4; corner++) {
                             node->SetColor(corner, dimmed);
                         }

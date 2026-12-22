@@ -753,9 +753,9 @@ void Phase::phaseImpl::fn_802BABD4() {
     }
 
     for (record = 5; record < 0x1B; record++) {
-        if (save->field_0x0.field_0x30.field_0x78[record].field_0x4[0].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[record].field_0x4[1].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[record].field_0x4[2].field_0x0) {
+        if (save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_DARK].field_0x0 ||
+            save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_NORMAL].field_0x0 ||
+            save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_HERO].field_0x0) {
             sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(record)->field_0x0);
             node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
             for (int corner = 0; corner < 4; corner++) {
