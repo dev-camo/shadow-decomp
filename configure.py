@@ -1457,9 +1457,18 @@ config.libs = [
             # the task's creation guard also start at separate eight-byte boundaries.
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
-            # 220 of 237 functions match; part cleanup keeps one extra element-address addi, and
-            # the rest differ in registers or as marked at their definitions.
-            Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
+            # 236 of 237 functions match; the comment on GadgetModelInfo::fn_80162AD0 describes what
+            # differs there.
+            # Matching workaround: with automatic inlining the static initializer at USA (GUPE8P)
+            # 0x80165764 stores 0 in the flags word itself (12 bytes); with -inline noauto it calls
+            # the constructor (36 bytes), as the functions of the file do either way. Revisit if
+            # the original flags of this file are found.
+            Object(
+                NonMatching,
+                "Game/GadgetModelInfo.cpp",
+                cflags=cflags_guarded,
+                extra_cflags=["-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakObj.cpp", cflags=cflags_game_cpp),
