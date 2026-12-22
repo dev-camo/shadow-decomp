@@ -136,8 +136,8 @@ boost::shared_ptr<Mission::Mission> fn_8016B384(const UnkTable_8016C764 *table, 
 namespace Mission {
 
 Mission::Mission(int id, int index)
-    : field_0x4(id), field_0x8(index), field_0xC(0), field_0x10(0), field_0x14(0), field_0x15(0),
-      field_0x18(id, index) {}
+    : field_0x4(id), m_type(static_cast<UnkMissionType>(index)), field_0xC(0), field_0x10(0),
+      field_0x14(0), field_0x15(0), field_0x18(id, index) {}
 
 Mission::~Mission() {}
 
@@ -227,8 +227,8 @@ void Mission::fn_8016AF4C() {
     }
 
     UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
-    if (field_0x8 == manager->field_0x20) {
-        manager->fn_8016DE3C(1);
+    if (m_type == manager->m_selected) {
+        manager->fn_8016DE3C(MISSION_NORMAL);
     }
     field_0x14 = 0;
     field_0x18.fn_802EBE68(2);
@@ -239,9 +239,9 @@ void Mission::fn_8016AF4C() {
         /* The index must select one of the six three-character suffixes. */
         const UnkLanguage language = lbl_8057D6A0.field_0x58.language;
         sprintf(file, "CsdFiles/MissionFailed%s", lbl_8051D528[language]);
-        if (field_0x8 == 2) {
+        if (m_type == MISSION_HERO) {
             fn_8035367C(file, "mf", "Hero");
-        } else if (field_0x8 == 0) {
+        } else if (m_type == MISSION_DARK) {
             fn_8035367C(file, "mf", "Dark");
         }
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x1028, 0, 0);

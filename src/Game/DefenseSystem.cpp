@@ -34,20 +34,20 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The id that UpdateBody passes to fn_800740E4 and the two break models; the load hook selects the
- * A10500 files when lbl_8057D6A0.field_0xA8.field_0x4 is 17 and the A10503 files otherwise (member
- * names inferred, the file members' from the file names). */
+/* The mission that UpdateBody counts the gadget for and the two break models; the load hook selects
+ * the A10500 files when lbl_8057D6A0.field_0xA8.field_0x4 is 17 and the A10503 files otherwise
+ * (member names inferred, the file members' from the file names). */
 struct DefenseSystemBreakModels {
-    /* 0x0 */ int missionId;
+    /* 0x0 */ UnkMissionType missionType;
     /* 0x4 */ const char *brkFile;    /* shown on entering the damaged state */
     /* 0x8 */ const char *aftBrkFile; /* shown on destruction */
 };
 CHECK_SIZEOF(DefenseSystemBreakModels, 0xC);
 
-static const DefenseSystemBreakModels s_breakModelsA10500 = {0, "A10500SHIELDCONT_BRK.DFF",
-                                                             "A10500SHIELDCONTAFT_BRK.DFF"};
-static const DefenseSystemBreakModels s_breakModelsA10503 = {0, "A10503SHIELDCONT_BRK.DFF",
-                                                             "A10503SHIELDCONTAFT_BRK.DFF"};
+static const DefenseSystemBreakModels s_breakModelsA10500 = {
+    MISSION_DARK, "A10500SHIELDCONT_BRK.DFF", "A10500SHIELDCONTAFT_BRK.DFF"};
+static const DefenseSystemBreakModels s_breakModelsA10503 = {
+    MISSION_DARK, "A10503SHIELDCONT_BRK.DFF", "A10503SHIELDCONTAFT_BRK.DFF"};
 
 /* The setting in use, chosen when the gadget type loads (name inferred). */
 static const DefenseSystemBreakModels *s_breakModels = &s_breakModelsA10500;
@@ -136,7 +136,7 @@ void DefenseSystem::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), s_breakModels->missionId).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), s_breakModels->missionType).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);

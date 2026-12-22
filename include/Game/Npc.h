@@ -2,6 +2,7 @@
 #define GAME_NPC_H
 
 #include "Game/PlayerBase.h"
+#include "Game/UnkMissionType.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -23,11 +24,11 @@ class UnkNpcState_800745C8;
 class Npc : public PlayerBase {
   public:
     /* USA 0x800742FC: passes arg0, character and name to PlayerBase's constructor (fn_80079F04),
-     * then creates the object at 0x290 from arg3 (UnkNpcState_800745C8::UnkNpcState_800745C8).
-     * Its 13 callers pass 2 or 3 as arg0 and 0 or 2 as arg3. The 12 NPC files that fn_80076218
-     * dispatches to pass the character for which it calls them; the 13th caller is BossSonic
-     * (parameter names and int types inferred). */
-    Npc(int arg0, UnkCharacterId character, const char *name, int arg3);
+     * then creates the object at 0x290 for the mission that the NPC belongs to
+     * (UnkNpcState_800745C8::UnkNpcState_800745C8). Its 13 callers pass 2 or 3 as arg0. The 12 NPC
+     * files that fn_80076218 dispatches to pass the character for which it calls them; the 13th
+     * caller is BossSonic (parameter names and types inferred). */
+    Npc(int arg0, UnkCharacterId character, const char *name, UnkMissionType type);
     /* USA 0x80074224: destroys the member at 0x290 (boost::scoped_ptr<UnkNpcState_800745C8>
      * destructor at USA 0x8007428C), then the PlayerBase part. */
     virtual ~Npc();
@@ -66,15 +67,15 @@ class Npc : public PlayerBase {
     /* Stores value in the float at 0xC of the object at 0x290 (behaviour inferred from its
      * body). */
     void fn_80073838(float value);
-    /* Return the word at 0x4 (fn_80073A08) and at 0x18 (fn_800736FC) of the object that the
-     * pointer at 0x290 refers to (behaviour from their bodies; the int returns are inferred: the
-     * HintController file passes the first to fn_801FAAC4 and compares the second as signed). */
-    int fn_80073A08();
+    /* Return the mission that the NPC belongs to (fn_80073A08) and the word at 0x18 (fn_800736FC)
+     * of the object that the pointer at 0x290 refers to (behaviour from their bodies). The mission
+     * manager's slots and the selected mission are compared with the first; the second is an int
+     * because the HintController file compares it as signed. */
+    UnkMissionType fn_80073A08();
     int fn_800736FC();
-    /* Stores value in the word at 0x4 of the object at 0x290, which fn_80073A08 returns
-     * (behaviour from its body; unchecked non-null pointer at 0x290; the int parameter is
-     * inferred from that return). */
-    void fn_80073A14(int value);
+    /* Stores the mission that fn_80073A08 returns (behaviour from its body; unchecked non-null
+     * pointer at 0x290). */
+    void fn_80073A14(UnkMissionType type);
     /* Stores target in the weak pointer at 0x1C of the object at 0x290 and sets bit 3 of its flag
      * word at 0x0 (behaviour from its body; unchecked non-null pointer at 0x290). */
     void fn_80073664(const boost::weak_ptr<PlayerBase> &target);

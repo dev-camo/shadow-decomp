@@ -123,7 +123,7 @@ void BDHologram::UpdateBody(float dt) {
             }
             m_state = 2;
 
-            int arg2 = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
+            int arg2 = fn_801FAAC4(UnkManager_8006D6A8::Instance()->m_selected);
             if (arg2 != -1) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_params.voiceId, arg2, 0, 0);
             }

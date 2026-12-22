@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/StageManager.h"
+#include "Game/UnkMissionType.h"
 #include "layout_check.h"
 
 struct FlashbackEntry;
@@ -136,7 +137,7 @@ class GoalAction : public IAction {
     /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
      * m_missionType (0..2) from completed missions (or save-data field_0x68 when
      * lbl_8057D6A0.field_0xA8.field_0x9 is set), and stores m_missionType in
-     * lbl_8057D6A0.field_0xA8.field_0x1C. */
+     * lbl_8057D6A0.field_0xA8.clearedMission. */
     void fn_802050A0(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
      * count to UnkObject_800BB74C::Instance(). Preconditions: when field_0xCC == 1 and stage record
@@ -149,11 +150,11 @@ class GoalAction : public IAction {
      * 0)->field_0x20.field_0x0 require a non-null entry 0. */
     void fn_80204D00(); /* 0x80204D00 */
 
-    /* 0x04 */ s32 m_timer;         /* name inferred; countdown/elapsed ticks */
-    /* 0x08 */ s32 m_prevTimer;     /* name inferred; m_timer from previous update */
-    /* 0x0C */ s32 m_waitFrames;    /* name inferred; frames waited in state 2 */
-    /* 0x10 */ s32 m_missionType;   /* name inferred; 0=dark, 1=normal, 2=hero */
-    /* 0x14 */ u8 m_savedField0xD1; /* name inferred; saved lbl_8057D6A0.field_0xD1 */
+    /* 0x04 */ s32 m_timer;                  /* name inferred; countdown/elapsed ticks */
+    /* 0x08 */ s32 m_prevTimer;              /* name inferred; m_timer from previous update */
+    /* 0x0C */ s32 m_waitFrames;             /* name inferred; frames waited in state 2 */
+    /* 0x10 */ UnkMissionType m_missionType; /* name inferred */
+    /* 0x14 */ u8 m_savedField0xD1;          /* name inferred; saved lbl_8057D6A0.field_0xD1 */
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
     /* 0x18 */ s32 m_voiceId; /* name inferred; clear voice ID or -1 */
     /* 0x1C */ s32 m_state;   /* name inferred; 0..10 */

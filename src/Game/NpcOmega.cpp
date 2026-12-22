@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcOmega::Create() {
     return npc;
 }
 
-NpcOmega::NpcOmega() : Npc(2, CHARACTER_OMEGA, s_name, 2) {
+NpcOmega::NpcOmega() : Npc(2, CHARACTER_OMEGA, s_name, MISSION_HERO) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

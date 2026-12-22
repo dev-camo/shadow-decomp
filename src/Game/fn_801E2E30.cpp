@@ -441,7 +441,8 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else {
-                UnkManager_8006D6A8::Instance()->fn_8016DE3C(manager->field_0x34.field_0x0[0]);
+                UnkManager_8006D6A8::Instance()->fn_8016DE3C(
+                    static_cast<UnkMissionType>(manager->field_0x34.field_0x0[0]));
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
                 return fn_801E333C(manager);
             }
@@ -559,7 +560,7 @@ extern "C" void fn_801E2F88(TPauseManager *manager) {
     }
 
     manager->field_0x34.field_0x0[1] = 0;
-    manager->field_0x34.field_0x0[0] = UnkManager_8006D6A8::Instance()->field_0x20;
+    manager->field_0x34.field_0x0[0] = UnkManager_8006D6A8::Instance()->m_selected;
     fn_801FABE4(UnkManager_80109D64::Instance());
 
     /* Moves the selection off a mission icon without an entry. The record is used without a null

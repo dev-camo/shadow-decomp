@@ -77,7 +77,7 @@ void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<
         m_searchFlags = 0x78000;
         m_searchFlags &= ~kind;
         m_searchFlags |= 0x8;
-        if (m_npc.get()->fn_80073A08() == 0) {
+        if (m_npc.get()->fn_80073A08() == MISSION_DARK) {
             m_searchFlags |= 0x400000;
         } else {
             m_searchFlags |= 0x200000;

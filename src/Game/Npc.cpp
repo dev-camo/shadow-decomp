@@ -51,14 +51,14 @@ namespace Npc {
 
 class UnkNpcState_800745C8 {
   public:
-    UnkNpcState_800745C8(int arg0);
+    UnkNpcState_800745C8(UnkMissionType type);
     ~UnkNpcState_800745C8();
 
     bool fn_8007435C(const boost::shared_ptr<PlayerBase> &self,
                      const boost::weak_ptr<CharInfo> &other);
 
     /* 0x00 */ UnkBitFlags_80014E04 field_0x0;
-    /* 0x04 */ int field_0x4;
+    /* 0x04 */ UnkMissionType m_missionType; /* name inferred */
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ float field_0x10;
@@ -68,7 +68,8 @@ class UnkNpcState_800745C8 {
 };
 CHECK_SIZEOF(UnkNpcState_800745C8, 0x24);
 
-UnkNpcState_800745C8::UnkNpcState_800745C8(int arg0) : field_0x0(), field_0x4(arg0), field_0x1C() {
+UnkNpcState_800745C8::UnkNpcState_800745C8(UnkMissionType type)
+    : field_0x0(), m_missionType(type), field_0x1C() {
     field_0x8 = 1.0f;
     field_0xC = 400.0f;
     field_0x10 = 100.0f;
@@ -103,8 +104,8 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     return true;
 }
 
-Npc::Npc(int arg0, UnkCharacterId character, const char *name, int arg3)
-    : PlayerBase(arg0, character, name), field_0x290(new UnkNpcState_800745C8(arg3)) {}
+Npc::Npc(int arg0, UnkCharacterId character, const char *name, UnkMissionType type)
+    : PlayerBase(arg0, character, name), field_0x290(new UnkNpcState_800745C8(type)) {}
 
 Npc::~Npc() {}
 
@@ -179,12 +180,12 @@ bool Npc::fn_80073A20() {
     return field_0x290->field_0x0.Test(1) || field_0x290->field_0x8 >= 1.0f;
 }
 
-void Npc::fn_80073A14(int value) {
-    field_0x290->field_0x4 = value;
+void Npc::fn_80073A14(UnkMissionType type) {
+    field_0x290->m_missionType = type;
 }
 
-int Npc::fn_80073A08() {
-    return field_0x290->field_0x4;
+UnkMissionType Npc::fn_80073A08() {
+    return field_0x290->m_missionType;
 }
 
 void Npc::fn_800739E0() {

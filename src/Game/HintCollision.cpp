@@ -222,14 +222,14 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
             fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, m_params.brunch, 0, 0);
         } else {
             /* The cases are in the order of the original's code. */
-            switch (UnkManager_8006D6A8::Instance()->field_0x20) {
-            case 1:
+            switch (UnkManager_8006D6A8::Instance()->m_selected) {
+            case MISSION_NORMAL:
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 1, 0, 0);
                 break;
-            case 2:
+            case MISSION_HERO:
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 2, 0, 0);
                 break;
-            case 0:
+            case MISSION_DARK:
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 0, 0, 0);
                 break;
             }

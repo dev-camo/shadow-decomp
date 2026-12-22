@@ -130,7 +130,7 @@ void SetEscapePlane::Update(float dt) {
             SetStage(0);
             m_state = STATE_STAGE1;
 
-            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->m_selected);
             if (voice != -1) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), 0x4F2, voice, 0, 0);
             }
@@ -142,7 +142,7 @@ void SetEscapePlane::Update(float dt) {
             SetStage(1);
             m_state = STATE_STAGE2;
 
-            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->m_selected);
             if (voice != -1) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), 0x4F3, voice, 0, 0);
             }
@@ -154,7 +154,7 @@ void SetEscapePlane::Update(float dt) {
             SetStage(2);
             m_state = STATE_STAGE3;
 
-            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->m_selected);
             if (voice != -1) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), 0x4F4, voice, 0, 0);
             }

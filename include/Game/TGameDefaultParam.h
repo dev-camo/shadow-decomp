@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "Game/Singleton.h"
+#include "Game/UnkMissionType.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -24,23 +25,15 @@ struct UnkStart_801E1A68 {
 };
 CHECK_SIZEOF(UnkStart_801E1A68, 0x28);
 
-/* One of the three 0x1C-byte elements at 0x50 of UnkRecord_801E1A24 (placeholder name). The RANK_H,
- * RANK_N and RANK_D keys fill field_0x0 of elements 2, 1 and 0, and the GOALEVENTPOS_H, _N and _D
- * keys the position of the same elements; the .CEN reader copies a position. */
+/* One of the three 0x1C-byte elements at 0x50 of UnkRecord_801E1A24, one for each UnkMissionType
+ * (placeholder name). The RANK_H, RANK_N and RANK_D keys fill field_0x0, the scores that
+ * ResultTask's ShowRank compares the total with, and the GOALEVENTPOS_H, _N and _D keys the
+ * position, which the .CEN reader copies. */
 struct UnkPoint_800CBAA4 {
     /* 0x00 */ s32 field_0x0[4];
     /* 0x10 */ RwV3d position;
 };
 CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
-
-/* The index of an element of field_0x50 of UnkRecord_801E1A24 (placeholder type name; the
- * enumerator names are the keys that fill the elements). ResultTask's ShowRank reads element
- * RANK_H for a hero result, RANK_D for a dark one and RANK_N for a normal or boss one.
- * Matching workaround: ShowRank's index has this enum type. With int, unsigned int, s16, u8 or
- * s8 the compiler folds the constant RANK_N into the boss branch's address (the function is
- * 8 bytes shorter); with the enum it multiplies the variable as the original does. Revisit when
- * the original type of the index is known. */
-enum UnkRankIndex { RANK_D, RANK_N, RANK_H };
 
 /* One of the 59 0xC0-byte records at 0x10 of TGameDefaultParam (placeholder name, after the
  * function that its constructor fn_801E0910 passes to __construct_array for them): the values
@@ -49,7 +42,7 @@ enum UnkRankIndex { RANK_D, RANK_N, RANK_H };
  * of lbl_8057D6A0. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
-    /* The reader takes element 1 or the element chosen by the word at 0xC4 of lbl_8057D6A0. */
+    /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */
     /* 0x50 */ UnkPoint_800CBAA4 field_0x50[3];
     /* MIPMAPK: a tenth of the value read; fn_801E0258 sets it to lbl_805F1C08. */
     /* 0xA4 */ float field_0xA4;

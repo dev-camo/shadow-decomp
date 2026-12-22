@@ -62,7 +62,7 @@ void UnkObject_80295DA8::Init(BossSonicTarget *parent, const boost::shared_ptr<N
         target->SetFlagWord(flags | 0x90000 | 0x2C00);
 
         m_searchFlags = 0x78000;
-        if (m_npc.get()->fn_80073A08() == 0) {
+        if (m_npc.get()->fn_80073A08() == MISSION_DARK) {
             m_searchFlags |= 0x400000;
         } else {
             m_searchFlags |= 0x200000;

@@ -64,13 +64,13 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
     return npc;
 }
 
-/* When the word at 0xA8 of lbl_8057D6A0 is 402 (meaning unknown), fn_80073A14 sets the word at
- * 0x4 of the object at 0x290 to 2. */
-NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, 0) {
+/* When the word at 0xA8 of lbl_8057D6A0 is 402 (meaning unknown), the NPC belongs to the hero
+ * mission instead of the dark one. */
+NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, MISSION_DARK) {
     field_0x274 = s_startValue;
     fn_80073820(s_stateValue);
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
-        fn_80073A14(2);
+        fn_80073A14(MISSION_HERO);
     }
 }
 

@@ -175,14 +175,14 @@ void Researcher::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 16:
         if (m_state == 0) {
-            int missionId = 2;
+            UnkMissionType type = MISSION_HERO;
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-                missionId = 1;
+                type = MISSION_NORMAL;
             }
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), missionId).lock();
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), type).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);

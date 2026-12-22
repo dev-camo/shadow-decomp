@@ -141,7 +141,7 @@ bool UnkPathControl_80322450::NextRoute() {
 
 void UnkPathControl_80322450::SetRoute(int route, float fraction) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
+        fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
 
     if (mission.get() != 0 && mission->Field0xCEquals(2)) {
         return;
@@ -224,7 +224,7 @@ void Controller::Update(float dt) {
 
         if (pathEnded && !m_pathControl->NextRoute()) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B270();
@@ -243,7 +243,7 @@ void Controller::Update(float dt) {
         }
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);
@@ -320,7 +320,7 @@ void Controller::OnCommand(CharCommand &command) {
     }
     case 2: {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
+            fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
 
         if (mission.get() != 0 && mission->Field0xCEquals(2)) {
             return;

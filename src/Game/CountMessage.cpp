@@ -53,14 +53,14 @@ void CountMessageManage::fn_802ED4E0(int count) {
         if (field_0x14 > count) {
             return;
         }
-        int manager_word = UnkManager_8006D6A8::Instance()->field_0x20;
+        UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             CountMessagePtr message = field_0x18.back();
             const UnkMessageRecord_802EEBF8 *record = message->field_0x4;
-            if (record->field_0x14 == -1 && field_0xC == manager_word) {
+            if (record->field_0x14 == -1 && field_0xC == selected) {
                 message->fn_802EEAF0(field_0xC);
-            } else if (record->field_0x14 == manager_word) {
+            } else if (record->field_0x14 == selected) {
                 message->fn_802EEAF0(record->field_0x14);
             }
         }

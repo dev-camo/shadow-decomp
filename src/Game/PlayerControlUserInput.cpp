@@ -112,16 +112,16 @@ void UserInput::Update(float dt) {
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
         UnkManager_8006D6A8 *mgr = UnkManager_8006D6A8::Instance();
-        int cur = mgr->field_0x20;
-        int next = cur;
+        UnkMissionType cur = mgr->m_selected;
+        UnkMissionType next = cur;
         if ((input->field_0x20 & 0x200) != 0) {
-            next = 0;
+            next = MISSION_DARK;
         }
         if ((input->field_0x20 & 0x400) != 0) {
-            next = 1;
+            next = MISSION_NORMAL;
         }
         if ((input->field_0x20 & 0x800) != 0) {
-            next = 2;
+            next = MISSION_HERO;
         }
         if (next != cur) {
             if (mgr->fn_8016DDC4(next)) {

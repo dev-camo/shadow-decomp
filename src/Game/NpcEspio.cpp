@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcEspio::Create() {
     return npc;
 }
 
-NpcEspio::NpcEspio() : Npc(2, CHARACTER_ESPIO, s_name, 2) {
+NpcEspio::NpcEspio() : Npc(2, CHARACTER_ESPIO, s_name, MISSION_HERO) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

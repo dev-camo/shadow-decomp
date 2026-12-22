@@ -57,13 +57,13 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
             }
 
             UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
-            boost::weak_ptr<Mission::Mission> mission2 = fn_800740E4(manager, 2);
-            boost::weak_ptr<Mission::Mission> mission0 = fn_800740E4(manager, 0);
+            boost::weak_ptr<Mission::Mission> mission2 = fn_800740E4(manager, MISSION_HERO);
+            boost::weak_ptr<Mission::Mission> mission0 = fn_800740E4(manager, MISSION_DARK);
             if (!mission2.expired()) {
-                fn_802B4194(2);
+                fn_802B4194(MISSION_HERO);
             }
             if (!mission0.expired()) {
-                fn_802B4194(0);
+                fn_802B4194(MISSION_DARK);
             }
         }
 

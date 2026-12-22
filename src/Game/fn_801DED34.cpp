@@ -492,17 +492,17 @@ void TGameDefaultParam::fn_801DF518(int index, int unused) {
 
 /* RANK_H */
 void TGameDefaultParam::fn_801DF4F0(TGameDefaultParam *param) {
-    fn_801DF518(2, 0xF);
+    fn_801DF518(MISSION_HERO, 0xF);
 }
 
 /* RANK_N */
 void TGameDefaultParam::fn_801DF4C8(TGameDefaultParam *param) {
-    fn_801DF518(1, 0xF);
+    fn_801DF518(MISSION_NORMAL, 0xF);
 }
 
 /* RANK_D */
 void TGameDefaultParam::fn_801DF4A0(TGameDefaultParam *param) {
-    fn_801DF518(0, 0x10);
+    fn_801DF518(MISSION_DARK, 0x10);
 }
 
 /* Reads three numbers into the position of element index of the selected record's field_0x50
@@ -520,17 +520,17 @@ void TGameDefaultParam::fn_801DF3D8(int index, int unused) {
 
 /* GOALEVENTPOS_H */
 void TGameDefaultParam::fn_801DF3B0(TGameDefaultParam *param) {
-    fn_801DF3D8(2, 0xF);
+    fn_801DF3D8(MISSION_HERO, 0xF);
 }
 
 /* GOALEVENTPOS_N */
 void TGameDefaultParam::fn_801DF388(TGameDefaultParam *param) {
-    fn_801DF3D8(1, 0xF);
+    fn_801DF3D8(MISSION_NORMAL, 0xF);
 }
 
 /* GOALEVENTPOS_D */
 void TGameDefaultParam::fn_801DF360(TGameDefaultParam *param) {
-    fn_801DF3D8(0, 0x10);
+    fn_801DF3D8(MISSION_DARK, 0x10);
 }
 
 /* GOALEVENTPOS_X */

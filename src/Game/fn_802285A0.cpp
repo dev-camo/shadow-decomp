@@ -3,6 +3,7 @@
  * first). */
 #include "Game/fn_802285A0.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkMissionType.h"
 
 /* The character names, indexed like lbl_804F1834 (name inferred from the strings and from the
  * SET_CHARACTOR gadget, which shows them as its "Characotr" choices). */
@@ -14,26 +15,26 @@ static const char *s_characterNames[20] = {
 };
 
 const UnkCharacterRecord_804F1834 lbl_804F1834[20] = {
-    {-1, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},   /* --- */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* Sonic */
-    {2, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25},   /* Tails */
-    {2, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 533, 534, 237, 25, 58},    /* Knuckles */
-    {2, 0.6f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 535, 536, 244, 154, 193},  /* Amy */
-    {2, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 541, 542, 241, 114, 172},  /* Rouge */
-    {2, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 543, 544, 192, 0, 0},      /* Omega */
-    {2, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 545, 546, 0, 128, 0},      /* Vector */
-    {2, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 547, 548, 0, 128, 128},    /* Espio */
-    {2, 0.4f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},    /* Maria */
-    {2, 0.0f, 0, 0, 0, 0, 25.0f, 10.0f, 15.0f, 35, 36, 255, 255, 255}, /* Charmy */
-    {0, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255, 255}, /* EggMonitor */
-    {0, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255, 255}, /* DoomsEye */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* BossSonic */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* Shadow */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PYellow */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PGunPink */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PGunBlue */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PCannonOrange */
-    {2, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PCannonGreen */
+    {-1, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},              /* --- */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* Sonic */
+    {MISSION_HERO, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25},   /* Tails */
+    {MISSION_HERO, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 533, 534, 237, 25, 58},    /* Knuckles */
+    {MISSION_HERO, 0.6f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 535, 536, 244, 154, 193},  /* Amy */
+    {MISSION_HERO, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 541, 542, 241, 114, 172},  /* Rouge */
+    {MISSION_HERO, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 543, 544, 192, 0, 0},      /* Omega */
+    {MISSION_HERO, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 545, 546, 0, 128, 0},      /* Vector */
+    {MISSION_HERO, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 547, 548, 0, 128, 128},    /* Espio */
+    {MISSION_HERO, 0.4f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},    /* Maria */
+    {MISSION_HERO, 0.0f, 0, 0, 0, 0, 25.0f, 10.0f, 15.0f, 35, 36, 255, 255, 255}, /* Charmy */
+    {MISSION_DARK, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255, 255}, /* EggMonitor */
+    {MISSION_DARK, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255, 255}, /* DoomsEye */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* BossSonic */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* Shadow */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PYellow */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PGunPink */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PGunBlue */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0}, /* 2PCannonOrange */
+    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0}, /* 2PCannonGreen */
 };
 
 const char *fn_802285D4(int index) {
@@ -41,12 +42,12 @@ const char *fn_802285D4(int index) {
 }
 
 int fn_802285A0(int character) {
-    int id = lbl_804F1834[character].field_0x0;
+    int mission = lbl_804F1834[character].mission;
 
-    /* The EggMonitor gets id 2 while lbl_8057D6A0.field_0xA8.field_0x0 is 402, the
-     * value NpcEggMonitor's constructor also tests (meaning unknown). */
+    /* The EggMonitor belongs to the hero mission while lbl_8057D6A0.field_0xA8.field_0x0 is 402,
+     * the value NpcEggMonitor's constructor also tests (meaning unknown). */
     if (character == CHARACTER_EGG_MONITOR && lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
-        id = 2;
+        mission = MISSION_HERO;
     }
-    return id;
+    return mission;
 }

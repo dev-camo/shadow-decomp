@@ -129,14 +129,14 @@ void ElecAccessPanel::UpdateBody(float dt) {
              * first compiles to different code). */
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), 1).lock();
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_NORMAL).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
                 }
             } else {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
