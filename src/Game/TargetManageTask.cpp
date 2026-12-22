@@ -5,15 +5,14 @@
  * TargetSearchList filters bind; std::remove_if removes the entries for which they return true.
  * Their names are inferred from what they do.
  *
- * NonMatching (USA 0x801E769C-0x801EB194): 195 of the original's 197 functions have an identical
- * body in the build (relocation targets aside) in USA, Japan and PAL. The other two:
- * - The predicate at 0x801E9014 (IsNotFacing): the original keeps the dot product and field_0x24
- *   in registers across the shared pointer's destructor and compares afterwards.
- * - The pointer converter at 0x801EA0D8 (20 bytes against the build's 8; see <vector>).
- * The build has 56 more functions than the original (253 against 197), among them weak
- * boost::shared_ptr/weak_ptr helpers, boost::bad_weak_ptr and std::exception members and the
- * void-pointer vector's accessors, with their data: raw .text 0x4880 against 0x3AF8, .rodata 0xED
- * against 0x80, .data 0x78 against 0x38, .sdata 0x38 against 0x20. .sbss holds the nine
+ * NonMatching (USA 0x801E769C-0x801EB194): 196 of the original's 197 functions have an identical
+ * body in the build (relocation targets aside) in USA, Japan and PAL. The other one is the
+ * predicate at 0x801E9014 (IsNotFacing): the original keeps the dot product and field_0x24 in
+ * registers across the shared pointer's destructor and compares afterwards.
+ * The build has 57 more functions than the original (254 against 197), among them weak
+ * boost::shared_ptr/weak_ptr helpers, boost::bad_weak_ptr and std::exception members and members
+ * of the shared vector (see <vector>), with their data: raw .text 0x4960 against 0x3AF8, .rodata
+ * 0x10E against 0x80, .data 0x78 against 0x38, .sdata 0x38 against 0x20. .sbss holds the nine
  * placeholders and twelve compiler temporaries (0x55 bytes) against the original's _1 and twelve
  * temporaries (0x38). .sdata2 has the original's 16 bytes but is writable, where the original's
  * section is read-only. */

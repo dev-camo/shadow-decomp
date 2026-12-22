@@ -10,22 +10,35 @@
  * gadget's weak pointers and the mission messages). Their messages ("vector::reserve length error",
  * "vector::insert length error") are the library's.
  *
- * Every vector of pointers is implemented by one vector of void pointers, through private bases:
- * the GameCube code has, for each pointer type, an out-of-line copy of each member of vector<T *>
- * and of __vector_ptr<T>'s begin, end, size, empty, back, push_back, pop_back, clear, constructor
- * and destructor, each calling the next layer. __vector_ptr's reserve, erase and at are inlined
- * into vector<T *>'s, and __vector_imp's size, pop_back and clear into __vector_ptr's. The names
- * __vector_ptr and __vector_imp are placeholders: the library's names for these internal classes
- * are not recoverable from the game.
+ * Every vector of pointers is implemented by one shared vector of words (__vector_word below),
+ * through private bases: the GameCube code has, for each pointer type, an out-of-line copy of each
+ * member of vector<T *> and of __vector_ptr<T>'s begin, end, size, empty, back, push_back,
+ * pop_back, clear, constructor and destructor, each calling the next layer. __vector_ptr's reserve,
+ * erase and at are inlined into vector<T *>'s, and __vector_imp's size, pop_back and clear into
+ * __vector_ptr's. The names __vector_ptr and __vector_imp are placeholders: the library's names for
+ * these internal classes are not recoverable from the game.
  *
- * reserve is only declared: the program uses the game's own void-pointer instance (0x800D15D8 in
- * the USA release). The game's own push_back (0x8006CB24), end() (0x8006CB68), begin() (0x8006D008)
- * and destructor (0x80019890) have this header's instructions. */
+ * The shared vector's own copies of push_back (0x8006CB24 in the USA release), end() (0x8006CB68),
+ * begin() (0x8006D008), insert (0x8006CD9C), reserve (0x800D15D8) and the destructor (0x80019890)
+ * have this header's instructions. */
 namespace std {
 
 /* Selects between overloads by a compile-time flag, in the way of <list>'s __list_int2type
  * (placeholder name). The game passes these as empty one-byte temporaries read from .sbss. */
 template <bool B> struct __vector_int2type {};
+
+/* The type in which the shared vector stores pointers and other values of four bytes (placeholder
+ * name). In the game it is not void *, inferred from the constructor of this vector's capacity
+ * pair (USA 0x80019AA0): the same file has a second, identical copy (0x8001BE90) for the size pair
+ * of the void-pointer list, so the two pairs have different types. That it is unsigned long is
+ * inferred: __reinterpret_convert below then has the original's code. Other compilers use void
+ * pointers, because unsigned long can be narrower than a pointer there; only the vectors of
+ * pointers share the vector then (see __vector_val). */
+#ifdef __MWERKS__
+typedef unsigned long __vector_word;
+#else
+typedef void *__vector_word;
+#endif
 
 /* The vector implementation: capacity (paired with the allocator), size, then the elements. */
 template <class T, class Allocator> class __vector_imp {
@@ -132,11 +145,12 @@ template <class T, class Allocator> class __vector_imp {
     T *data_;
 };
 
-/* Converts a From pointer to a To pointer through const void * (placeholder name): the vector of
- * pointers uses it to read T pointers as void pointers. Not inline: the game has an out-of-line
- * copy (USA 0x801EA0D8 for TargetSearchList). That copy is 20 bytes: besides loading the argument
- * into r3, it allocates a stack frame and stores r3 to a slot it never reads. This form compiles
- * to the load and the return (8 bytes). */
+/* Converts a From to a To of the same size by its representation (placeholder name): the vector of
+ * pointers uses it to read T pointers as words of the shared vector. Not inline: the game has an
+ * out-of-line copy (USA 0x801EA0D8 for TargetSearchList). It stores the word that it returns to a
+ * stack slot that nothing reads, which the original's compiler keeps for this union when To is an
+ * integer, but not when To is a pointer. ISO C++ leaves reading the union's other member undefined,
+ * so other compilers, for which To is void *, convert the pointer instead. */
 template <class To, class From> struct __reinterpret_convert {
     typedef To result_type;
 
@@ -145,7 +159,16 @@ template <class To, class From> struct __reinterpret_convert {
 
 template <class To, class From>
 To __reinterpret_convert<To, From>::operator()(const From &x) const {
+#ifdef __MWERKS__
+    union {
+        From from;
+        To to;
+    } value;
+    value.from = x;
+    return value.to;
+#else
     return const_cast<To>(static_cast<const void *>(x));
+#endif
 }
 
 /* An iterator over Iterator that passes each element through Convert when it is read
@@ -185,9 +208,10 @@ template <class Convert, class Iterator> class __convert_iterator {
     Convert convert_;
 };
 
-/* A vector of T pointers stored as void pointers. */
-template <class T> class __vector_ptr : private __vector_imp<void *, allocator<void *> > {
-    typedef __vector_imp<void *, allocator<void *> > base;
+/* A vector of T pointers stored in the shared vector. */
+template <class T>
+class __vector_ptr : private __vector_imp<__vector_word, allocator<__vector_word> > {
+    typedef __vector_imp<__vector_word, allocator<__vector_word> > base;
 
   public:
     typedef size_t size_type;
@@ -230,30 +254,32 @@ template <class T> class __vector_ptr : private __vector_imp<void *, allocator<v
                      typename iterator_traits<iterator>::iterator_category());
     }
     void push_back(T *const &x) {
-        base::push_back((void *const &)x);
+        base::push_back((const __vector_word &)x);
     }
     void pop_back() {
         base::pop_back();
     }
     iterator erase(iterator position) {
-        return (iterator)base::erase((void **)position);
+        return (iterator)base::erase((__vector_word *)position);
     }
     void clear() {
         base::clear();
     }
 };
 
-/* A vector of unsigned long or float values stored as void pointers, in the way of __vector_ptr.
- * The game has an out-of-line copy of each member of vector<unsigned long> and of this layer, each
- * calling the next layer (in the USA release 0x800CC35C-0x800CE4BC, used by the index vectors of
- * the EGG_FLEET and STONE_POLE gadgets). The path data's vector<float> has the same layers: its
+#ifdef __MWERKS__
+/* A vector of unsigned long or float values stored in the shared vector, as __vector_ptr's pointers
+ * are. The game has an out-of-line copy of each member of vector<unsigned long> and of this layer,
+ * each calling the next layer (in the USA release 0x800CC35C-0x800CE4BC, used by the index vectors
+ * of the EGG_FLEET and STONE_POLE gadgets). The path data's vector<float> has the same layers: its
  * constructor, destructor and operator[] (0x80019A00, 0x800197F8 and 0x80016A5C) each reach the
- * void-pointer vector's through this one. That the library implements these vectors with the
- * void-pointer vector, as it does for pointers, is inferred from those calls; the name __vector_val
- * is a placeholder. T must have the size of a pointer, as both types do on the GameCube: the values
- * are read and written through references to void pointers. */
-template <class T> class __vector_val : private __vector_imp<void *, allocator<void *> > {
-    typedef __vector_imp<void *, allocator<void *> > base;
+ * shared vector's through this one. That the library implements these vectors with the shared
+ * vector, as it does for pointers, is inferred from those calls; the name __vector_val is a
+ * placeholder. T must have the size of __vector_word, as both types do on the GameCube: the values
+ * are read and written through references to words. */
+template <class T>
+class __vector_val : private __vector_imp<__vector_word, allocator<__vector_word> > {
+    typedef __vector_imp<__vector_word, allocator<__vector_word> > base;
 
   public:
     typedef size_t size_type;
@@ -278,22 +304,26 @@ template <class T> class __vector_val : private __vector_imp<void *, allocator<v
         base::reserve(n);
     }
     void assign(size_type n, const T &x) {
-        base::assign(n, (void *const &)x);
+        base::assign(n, (const __vector_word &)x);
     }
     void push_back(const T &x) {
-        base::push_back((void *const &)x);
+        base::push_back((const __vector_word &)x);
     }
 };
-
-#ifndef __MWERKS__
-/* A 64-bit host's pointers are larger than its floats, so other compilers store the floats
- * themselves. */
-template <> class __vector_val<float> : public __vector_imp<float, allocator<float> > {};
+#else
+/* Pointers can be larger than these values for other compilers, so each vector stores its values
+ * themselves there. */
+template <class T> class __vector_val : public __vector_imp<T, allocator<T> > {
+  public:
+    bool empty() const {
+        return this->size() == 0;
+    }
+};
 #endif
 
-/* Assignment loops for elements that are objects (and, for __vector_imp's erase, void pointers).
+/* Assignment loops for elements that are objects (and, for the shared vector's erase, words).
  * The game has an out-of-line copy of each wrapper and of each loop for objects, the wrapper
- * calling the loop; for void pointers the loop has no inline call and is expanded into the wrapper
+ * calling the loop; for words the loop has no inline call and is expanded into the wrapper
  * (0x800DF4B4 in the USA release). The names are placeholders. */
 template <class T> inline T *__copy_objects_loop(T *first, T *last, T *result) {
     for (; first < last; ++first, ++result) {
@@ -387,6 +417,22 @@ void __vector_imp<T, Allocator>::assign(ForwardIterator first, ForwardIterator l
     }
     __vector_copy(first, last, data_);
     size_ = n;
+}
+
+template <class T, class Allocator> void __vector_imp<T, Allocator>::reserve(size_type n) {
+    if (n > __cap()) {
+        if (n > max_size()) {
+            fprintf(stderr, "vector::reserve length error\n");
+            abort();
+        }
+        T *old_data = data_;
+        data_ = __alloc().allocate(n, 0);
+        if (old_data != 0) {
+            __copy_objects(old_data, old_data + size_, data_);
+            __alloc().deallocate(old_data, __cap());
+        }
+        __cap() = n;
+    }
 }
 
 template <class T, class Allocator>
@@ -819,7 +865,7 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
 };
 
 /* Only the default allocator is supported by the vectors of unsigned long and float values
- * (placeholder name): they store their values through the void-pointer vector and its default
+ * (placeholder name): they store their values through the shared vector and its default
  * allocator, so any other allocator leaves the type below undefined and fails to compile instead of
  * being ignored. */
 template <class Allocator, class T> struct __vector_val_default_allocator;
@@ -874,7 +920,7 @@ class vector<unsigned long, Allocator> : private __vector_val<unsigned long> {
 };
 
 /* Only the default allocator is supported by the vectors of pointers: they store their values
- * through the void-pointer vector and its default allocator, so any other allocator leaves the
+ * through the shared vector and its default allocator, so any other allocator leaves the
  * type below undefined and fails to compile instead of being ignored. */
 template <class Allocator, class T> struct __vector_ptr_default_allocator;
 template <class T> struct __vector_ptr_default_allocator<allocator<T *>, T> {
@@ -939,7 +985,8 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     /* The game's copy for TargetSearchList is USA 0x801E87EC (placeholder name). */
     template <class InputIterator>
     void choose_assign(InputIterator first, InputIterator last, __vector_int2type<false>) {
-        base::assign(first, last, __vector_int2type<false>(), __reinterpret_convert<void *, T *>());
+        base::assign(first, last, __vector_int2type<false>(),
+                     __reinterpret_convert<__vector_word, T *>());
     }
 };
 
