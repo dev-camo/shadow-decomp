@@ -30,7 +30,7 @@ class FlyerCommonAI : public EnemyBaseAI {
      * crosses plus or minus the width, the flag reverses the following steps. */
     /* 0x78 */ unsigned char field_0x78;
     /* 0x7C */ float field_0x7C;
-    /* Cleared by the floating state's Enter (fn_8040CE60). */
+    /* Cleared by the floating state's Enter (Vector3::Clear). */
     /* 0x80 */ Vector3 field_0x80;
 
   private:

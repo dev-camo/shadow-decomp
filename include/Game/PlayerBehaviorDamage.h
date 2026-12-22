@@ -22,7 +22,7 @@ class Damage : public Behavior {
     /* Enters Damage: args must be an InitializeArgsDamage (converted with a reference
      * dynamic_cast; no other type is handled). Calls m_player->fn_80073600(), sets player flags
      * 0x11 and 0x44, passes m_player->field_0x248 to fn_80095AD0, and unless the squared length of
-     * args' vector is below 0.0001f calls fn_80093BA0(m_player, fn_80016284(vector), 1.0f). With
+     * args' vector is below 0.0001f calls fn_80093BA0(m_player, -vector, 1.0f). With
      * player flag 0x25 set it plays motion 0x2D (blend 5.0f), clears flag 2 and sets velocity to
      * fn_800796DC * -s_flag25KnockbackSpeed; otherwise it sets flag 0, plays motion 0x29 (blend
      * 5.0f), clears flag 2, sets velocity to fn_80079698 * 100.0f - fn_800796DC * 100.0f and calls

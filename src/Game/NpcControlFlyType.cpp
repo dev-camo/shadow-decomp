@@ -39,7 +39,7 @@ namespace {
  * - When fn_801F32B4 sends the AccelerateCommand, the followed player's history at 0x250 must be
  *   live: the pointer is loaded (0x801F33B0) and passed to fn_800A82C8 (0x801F33B4), which returns
  *   a record of the history's array at 0x4, and the vector at 0x24 of that record goes to
- *   fn_8040CD74 (0x801F33CC). */
+ *   Vector3::Difference (0x801F33CC). */
 class NpcFlyType : public ControlBase {
   public:
     NpcFlyType(const boost::shared_ptr<PlayerBase> &player);

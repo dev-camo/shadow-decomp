@@ -74,7 +74,7 @@ boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
  * and that function are set (behaviour from its body). The reference is inferred: the BatteryArmy
  * vehicle passes the matrix that fn_800635A4 returns straight to it (USA (GUPE8P)
  * 0x800E9034-0x800E9040). Storing that result in a named matrix variable first adds a copy
- * (fn_8040C148) and 0x30 bytes of stack frame that the original does not have (measured with
+ * (Matrix34::Copy) and 0x30 bytes of stack frame that the original does not have (measured with
  * that named variable). */
 void fn_8005B84C(int type, const Matrix34 &matrix);
 /* Creates the weapon of the type for owner with the description's function at 0x4 and returns

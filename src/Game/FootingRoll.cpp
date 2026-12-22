@@ -66,8 +66,8 @@ void FootingRoll::UpdateBody(float dt) {
                 Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
                 fn_800C9F14(m_owner, &m_charInfo->m_position);
-                /* The forward leg calls the out-of-line copy of operator* (an argument of the
-                 * inline AddVector) and the return leg the scale itself, as the original does. */
+                /* As the argument of operator+=, operator* stays a call in the forward leg. In the
+                 * return leg it is inlined, as in the original. */
                 if (m_moveBack == 0) {
                     m_charInfo->m_position += move * fraction;
                 } else {

@@ -246,7 +246,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
     float hitDist = fn_800979E8(m_player, 0, 0, &hitColli, 0, 0, &seg, 0, 0x1A93, 0x40000, 2);
     /* Original bytes compare the hit value from fn_800979E8 directly against the squared distance
-     * from fn_8040D180. */
+     * from DistanceSquared. */
     if (hitDist <= 0.0f || hitDist >= distSq - 1.0f) {
         return true;
     }
@@ -273,7 +273,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
             Line seg(m_player->m_position, targetPos);
             float hitDist = fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2);
             /* Original bytes compare the hit value from fn_800979A0 directly against the squared
-             * distance from fn_8040D180. */
+             * distance from DistanceSquared. */
             if (hitDist <= 0.0f || hitDist >= distSq - 1.0f) {
                 return true;
             }

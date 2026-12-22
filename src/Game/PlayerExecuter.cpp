@@ -134,8 +134,8 @@ void Executer::fn_800A7D78() {
  * - 2 (SetPositionCommand): stores the position at 0xD0, in the position and at 0xDC.
  * - 3 (SetAngleCommand): passes the player to the command's fn_801D9CFC, then sets the player's
  *   rotation to the angles (fn_8040F364) of the directions (0, 0, -1) and (0, 1, 0) turned by
- *   the product (fn_8001E044) of the inverse of the matrix at 0x1E4 and the rotation by the
- *   player's angles about the y, x and z axes.
+ *   the product of the inverse of the matrix at 0x1E4 and the rotation by the player's angles
+ *   about the y, x and z axes.
  * - 5 (SetVelocityCommand): adds the velocity to the player's vector at 0x18, then clears bit 2
  *   of the bit set when that vector points along the vector at 0x1C8 (positive dot product).
  * - 0xB and 0xC: nothing else.

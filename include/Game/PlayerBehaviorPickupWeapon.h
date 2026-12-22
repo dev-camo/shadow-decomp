@@ -53,9 +53,9 @@ class PickupWeapon : public Behavior {
      * fn_800AA6C0(false) and m_player->field_0x238->UnkSlot11() when player flag 0x1F is set, sets
      * m_state = 0, and assigns m_target = pickupArgs->m_target. Installs fn_8008CCF4 bound to a
      * raw this pointer as m_player->field_0x74 (fn_802EB454() must clear it before PickupWeapon is
-     * destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via fn_8040CE60. m_player,
-     * m_player->field_0x230, and (when pickupArgs->m_target is live and player flag 0x1F is set)
-     * m_player->field_0x238 must be non-null (unchecked). */
+     * destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via Vector3::Clear.
+     * m_player, m_player->field_0x230, and (when pickupArgs->m_target is live and player flag 0x1F
+     * is set) m_player->field_0x238 must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Exits PickupWeapon: clears m_player->field_0x74. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

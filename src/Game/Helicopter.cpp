@@ -440,8 +440,8 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 
             m_hangPosition = fn_8040FC3C(&line, &m_charInfo->m_position);
 
-            /* The original copies fn_8040BEF8's result into a second stack matrix
-             * (fn_8040C148 at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */
+            /* The original copies Matrix34::Inverse's result into a second stack matrix
+             * (Matrix34::Copy at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */
             Matrix34 inverse = matrix.Inverse();
 
             m_hangOffset = inverse * m_hangPosition;

@@ -7,8 +7,8 @@
  * Matching workaround: an inline helper inferred from fn_8000AD08's copy (USA 0x8000AD08), which
  * calls the out-of-line operator- copy (0x8000AD64) and computes the squared length in place
  * after it. This compiler keeps the operator out of line only for an argument of an inline call
- * that is the whole result; written in place, the operator is expanded into a fn_8040CD74 call.
- * The same helper is in StageCameraManager.cpp and PlayerBehaviorIdle.cpp. Revisit when the
+ * that is the whole result; written in place, the operator is expanded into a Vector3::Difference
+ * call. The same helper is in StageCameraManager.cpp and PlayerBehaviorIdle.cpp. Revisit when the
  * original vector helper is identified. */
 inline bool IsNearZero(const Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;

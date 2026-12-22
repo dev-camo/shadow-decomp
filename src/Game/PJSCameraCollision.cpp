@@ -54,9 +54,9 @@ bool ProcessDeltaMoveNoLook::UnkSlot1(CameraMode *mode, const Vector3 *first,
 
 /* With bit 0 of the flags set (after UnkSlot0), runs fn_801C7A20, clears the bit and returns
  * fn_801C7A20's result. Otherwise returns false when all three components of the mode's start
- * point equal the last start point's. Else it normalises the movement in place (fn_8040CE74, which
- * leaves the zero vector when the movement is too short), scales it by the movement's length plus
- * s_margin and returns false when fn_801C7C70 returns null for the segment from the last start
+ * point equal the last start point's. Else it normalises the movement in place (Vector3::Normalize,
+ * which leaves the zero vector when the movement is too short), scales it by the movement's length
+ * plus s_margin and returns false when fn_801C7C70 returns null for the segment from the last start
  * point to that point plus the scaled movement; otherwise it returns fn_801C7A20's result. A
  * movement too short to normalise leaves that end point equal to the last start point, so
  * fn_801C7C70 returns null without a test and the result is false. */

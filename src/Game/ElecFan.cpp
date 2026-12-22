@@ -89,8 +89,8 @@ void ElecFan::UpdateBody(float dt) {
         float angle = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
         Vector3 position;
 
-        //! @bug fn_801F8040 sets only x and z. AddVector also reads y (USA (GUPE8P)
-        //! 0x8040D010), so the draw task starts at the fan's height plus an unset stack value.
+        //! @bug fn_801F8040 sets only x and z. The addition below also reads y, so the draw task
+        //! starts at the fan's height plus an unset stack value.
         /* Matching workaround: portable builds use zero vertical offset. The store adds
          * two instructions to UpdateBody. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING

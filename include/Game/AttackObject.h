@@ -80,7 +80,7 @@ class AttackObject {
         return field_0x70;
     }
     /* The first callback of the probe's attack object: stores param.field_0x18 minus m_position,
-     * normalised (fn_8040CEE8), in param.field_0x34 and calls fn_80190FA0. */
+     * normalised (Vector3::Normalized), in param.field_0x34 and calls fn_80190FA0. */
     virtual void fn_80198EB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback of the probe's attack object; it does nothing. */
     virtual void fn_80198EB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -167,7 +167,7 @@ class FlyingObject : public AttackObject {
     /* dt is inferred to be the frame time: it scales the move. Calls fn_80198D84, and
      * fn_80190F88 when field_0x8C.field_0x14 is not negative, then copies m_position to field_0x10
      * and moves m_position by (0, 0, -dt * fn_80190F8C()) turned about z, x and y by m_rotation
-     * (fn_8040D044, fn_8040D118, fn_8040D0AC); when field_0x8C.field_0xC is not 0, it subtracts
+     * (RotateZ, RotateX, RotateY); when field_0x8C.field_0xC is not 0, it subtracts
      * that times dt from m_position.y. When bit 0 of field_0x8C.field_0x10 is set it calls
      * fn_80198DD8. Last it passes m_position and m_rotation to the probe when there is one. */
     virtual void fn_80198BE0(float dt);

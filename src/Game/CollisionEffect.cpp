@@ -196,9 +196,9 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
             restart = true;
         } else if (Vector3(m_position - *position).LengthSquared() >=
                        s_maxDistance * s_maxDistance ||
-                   /* The inline Dot, not a direct fn_8040CF90 call: the original computes the dot
-                    * product before the cosine and compares it as the left operand (USA (GUPE8P)
-                    * 0x803447E0-0x80344800); a direct call computes the cosine first (measured). */
+                   /* The free Dot, not the member: the original computes the dot product before the
+                    * cosine and compares it as the left operand (USA (GUPE8P)
+                    * 0x803447E0-0x80344800); with the member, the cosine comes first (measured). */
                    Dot(m_direction, *direction) <= std::cos(s_maxAngle)) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
             if (effect) {

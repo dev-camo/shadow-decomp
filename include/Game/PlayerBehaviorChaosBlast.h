@@ -30,7 +30,7 @@ class ChaosBlast : public Behavior {
      * fn_8007939C(m_player.get(), true), plays motion 0x24 (blend 0.0f), installs fn_8007ACA8
      * bound to a raw this pointer as m_player->field_0x74 (fn_802EB454() must clear it before
      * ChaosBlast is destroyed), calls fn_800A2D7C(m_player->field_0x23C, 0), zeros
-     * m_player->field_0x18 via fn_8040CE60, sets m_state = 0, clears m_flags, calls
+     * m_player->field_0x18 via Vector3::Clear, sets m_state = 0, clears m_flags, calls
      * fn_801D3888(0), calls fn_8034DE74(7, m_player->field_0x54, 3.0f), and calls
      * fn_80078F2C(m_player.get(), m_player->field_0x54, true). m_player and referenced sub-tasks
      * must be non-null (unchecked). */

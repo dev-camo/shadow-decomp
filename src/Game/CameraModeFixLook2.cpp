@@ -59,7 +59,7 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
  * height from field_0x4 to field_0xC and the distance from field_0x0 to field_0x8. The target
  * point is the object's vector at 0x0 plus its vector at 0x30 times the height; the start point
  * is the target point plus the distance times the unit direction from the end point to the target
- * point. When the target point is less than 1e-6 from the end point, fn_8040CE74 sets the
+ * point. When the target point is less than 1e-6 from the end point, Vector3::Normalize sets the
  * direction to the zero vector and the start point is the target point (for a finite distance).
  * Then passes the object's vector at 0x30 to fn_8000ACE4, runs the collision process, when the
  * shared pointer to it is not null, with the target point and the object's vector at 0x0, and

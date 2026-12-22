@@ -115,7 +115,7 @@ class SetWarpHole : public Gadget {
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and com id, returns to state 0 and passes field_0x4C
-     * to fn_8040CE60 (name inferred). */
+     * to Vector3::Clear (name inferred). */
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
     /* Passes the character info's position to the effect while the effect exists (name
      * inferred). */
@@ -134,7 +134,7 @@ class SetWarpHole : public Gadget {
      * used. In state 4 the update returns to 3 once the table entry of the com id is clear, and
      * state 5 finishes the gadget; nothing in this file sets 4 or 5 (inferred). */
     /* 0x48 */ s32 m_state;
-    /* 0x4C */ Vector3 field_0x4C; /* ReadOwner passes it to fn_8040CE60; not read here */
+    /* 0x4C */ Vector3 field_0x4C; /* ReadOwner passes it to Vector3::Clear; not read here */
     /* 0x58 */ boost::weak_ptr<CharInfo> field_0x58; /* constructed and destroyed only */
     /* 0x60 */ s32 m_comId;                          /* the owner's com id (fn_800C9E50) */
 };

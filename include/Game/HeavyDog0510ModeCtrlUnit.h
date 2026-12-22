@@ -423,11 +423,11 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
          * allocation fails). Its position is the translation of the matrix that fn_80016370 makes
          * from the transform of node 0x1194 of the boss's motion. Its velocity (name inferred) is
          * the direction from the boss's position to the origin without the y component, normalised
-         * by fn_8040CEE8 and scaled by field_0x1E8, plus (field_0x1EC times a random factor, 0, 0)
-         * turned about the y axis by pi times another random factor (behaviour inferred).
-         * HeavyDog0510ModeCtrlUnit_CHASE and HeavyDog0510ModeCtrlUnit_ESCAPE repeat these
-         * statements: an inline function holding them is not expanded, as it calls other inline
-         * functions, whereas the original has the code in place in all three functions. */
+         * by Vector3::Normalized and scaled by field_0x1E8, plus (field_0x1EC times a random
+         * factor, 0, 0) turned about the y axis by pi times another random factor (behaviour
+         * inferred). HeavyDog0510ModeCtrlUnit_CHASE and HeavyDog0510ModeCtrlUnit_ESCAPE repeat
+         * these statements: an inline function holding them is not expanded, as it calls other
+         * inline functions, whereas the original has the code in place in all three functions. */
         Matrix34 matrix;
         MotionTransform *transform = fn_80415E70(m_heavyDog0510Param->field_0x3C, 0x1194);
 

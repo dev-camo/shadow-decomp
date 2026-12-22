@@ -220,8 +220,8 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
 
             /* The breath unit gets the translation of node 1018 (when field_0x18F is set) or
              * 1028 with y = 0, moved 30 units along the horizontal direction from the character's
-             * position to it, and that direction scaled by m_params.field_0xEC (fn_8040CE74 makes
-             * it the zero vector when it is too short to normalise). */
+             * position to it, and that direction scaled by m_params.field_0xEC (Vector3::Normalize
+             * makes it the zero vector when it is too short to normalise). */
             MotionTransform *transform;
             if (m_devilDoomParam->field_0x18F) {
                 transform = fn_80415E70(m_devilDoomParam->field_0x3C, 1018);

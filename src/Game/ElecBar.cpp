@@ -182,7 +182,7 @@ static void fn_80152164(boost::shared_ptr<CharInfo> hit, void *arg) {
                 Vector3 first = fn_80078CEC(player, 0)->field_0xC;
                 Vector3 second = fn_80078CEC(player, 1)->field_0xC;
                 /* The copy of the difference is the argument (spelling inferred): the original
-                 * calls fn_8040CF50 with the pointer that the copy constructor returns (USA
+                 * calls Vector3::Length with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x80152240). */
                 if (Vector3(first - second).Length() < 0.1f) {
                     squaredDistance = fn_8003C660(&first, line.get(), 0);
@@ -358,10 +358,8 @@ void ElecBarSub::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.Translate(offset);
 
-    /* The call by name is inferred (the inline operator* reaches the same function): the
-     * original loads m_line before each call (USA (GUPE8P) 0x80150D4C and 0x80150DA4), the
-     * order this compiler gives a call by name and not the operator; see
-     * fn_8040_vector_types.h. */
+    /* Not written with operator*: the original loads m_line before each call (USA (GUPE8P)
+     * 0x80150D4C and 0x80150DA4), and with the operator the compiler loads it after the call. */
     m_line->start =
         matrix.TransformPoint(right * m_parent->m_params.scale - Vector3(3.75f, 0.0f, 0.0f));
     m_line->end =

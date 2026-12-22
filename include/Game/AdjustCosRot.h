@@ -38,7 +38,7 @@ class AdjustCosRot : public SonicteamUSA::System::Camera::CameraAdjust {
      * that fn_801CFA4C returns for the mode's word at 0xA0. */
     /* 0xB0 */ Vector3 field_0xB0;
     /* UnkSlot1 stores the end point of the record at 0x30 minus its start point, normalised with
-     * fn_8040CE74, and the length before normalisation in field_0xC8. */
+     * Vector3::Normalize, and the length before normalisation in field_0xC8. */
     /* 0xBC */ Vector3 field_0xBC;
     /* 0xC8 */ float field_0xC8;
 };

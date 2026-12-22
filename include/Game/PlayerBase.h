@@ -368,8 +368,8 @@ class PlayerBase : public PlayerObject {
      * sets it to a multiple of the vector at 0xF4 or 0x1C8 and adds it to CharInfo's vector at
      * 0x24. */
     /* 0x100 */ Vector3 field_0x100;
-    /* A quaternion (fn_800934FC's result), the matrix of its rotation (fn_8040B228) and that
-     * matrix's inverse (fn_8040BEF8), all three set by Player::Executer's fn_800A7700. */
+    /* A quaternion (fn_800934FC's result), the matrix of its rotation (Matrix34::Rotation) and that
+     * matrix's inverse (Matrix34::Inverse), all three set by Player::Executer's fn_800A7700. */
     /* 0x10C */ Quat field_0x10C;
     /* 0x11C */ Matrix34 field_0x11C;
     /* 0x14C */ Matrix34 field_0x14C;
@@ -563,7 +563,7 @@ extern "C" void fn_800794C8(Player::PlayerBase *player);
 extern "C" {
 /* Returns offset transformed by the rotation of the matrix at 0x1E4 of player, turned by the
  * angles in CharInfo::m_rotation. The const reference is inferred from the unconditional
- * use by fn_8040B67C and the temporary offsets in SearchTargets. */
+ * use by Matrix34::TransformPoint and the temporary offsets in SearchTargets. */
 Vector3 fn_80079628(Player::PlayerBase *player, const Vector3 &offset);
 /* Returns fn_80079628's result for the constant vector built from the floats at 0x805F24B0 and
  * 0x805F24B4 in USA (GUPE8P). */
@@ -585,14 +585,14 @@ void fn_80079720(Player::PlayerBase *player);
  * (GUPE8P) 0x80093F74; manager and entry must be non-null, unchecked). */
 Vector3 fn_80093F74(UnkManager_80009548 *manager, int index);
 /* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes a
- * vector from fn_80093F74 for that word, normalises it (fn_8040CE74), crosses the vector at 0x1C8
- * with it, crosses that result with the vector at 0x1C8 again and returns the normalised result
- * (fn_8040CEE8). */
+ * vector from fn_80093F74 for that word, normalises it (Vector3::Normalize), crosses the vector at
+ * 0x1C8 with it, crosses that result with the vector at 0x1C8 again and returns the normalised
+ * result (Vector3::Normalized). */
 Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Stores in the player's float at 0x10 (the y component of CharInfo::m_rotation) what
  * fn_8040F314 returns for it, for an angle that it derives from direction through the matrix at
- * 0x1E4 (fn_8040BEF8, fn_8040B67C, fn_8003B9E8) and for rate, which it first replaces with the
- * float at 0x805F29B0 (USA, GUPE8P) when rate is greater. */
+ * 0x1E4 (Matrix34::Inverse, Matrix34::TransformPoint, fn_8003B9E8) and for rate, which it first
+ * replaces with the float at 0x805F29B0 (USA, GUPE8P) when rate is greater. */
 void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
                  float rate);
 /* When bit 0x1B of the bit set at 0xA8 is set, calls fn_80093BA0 with a copy of the vector at
@@ -672,10 +672,10 @@ void fn_80078F2C(Player::PlayerBase *player, int index, bool add);
  * the counter is positive and reset it otherwise. */
 void fn_80079334(Player::PlayerBase *player, bool add);
 void fn_8007939C(Player::PlayerBase *player, bool add);
-/* Returns vector rotated about the y axis (fn_8040D0AC) by an angle that it computes from a
- * direction transformed by the inverse (fn_8040BEF8) of the player's matrix at 0x1E4 when bit 0 of
- * the flags at 0xA0 is set, or of the one at 0x11C otherwise (how the direction is chosen is not
- * described here). */
+/* Returns vector rotated about the y axis (RotateY) by an angle that it computes from a
+ * direction transformed by the inverse (Matrix34::Inverse) of the player's matrix at 0x1E4 when bit
+ * 0 of the flags at 0xA0 is set, or of the one at 0x11C otherwise (how the direction is chosen is
+ * not described here). */
 Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector);
 }
 
@@ -689,7 +689,7 @@ void fn_8007922C(Player::PlayerBase *player);
 void fn_80079074(Player::PlayerBase *player);
 void fn_800791BC(Player::PlayerBase *player);
 /* False when bit 2 of the bit set at 0xA8 is set; otherwise whether the dot product of the
- * vectors at 0x18 and 0xE8 (fn_8040CF90) is not greater than or equal to 0.0f (behaviour from
+ * vectors at 0x18 and 0xE8 (Vector3::Dot) is not greater than or equal to 0.0f (behaviour from
  * its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
 /* When player->fn_80073604() locks a live PickupCharInfo, sends it a

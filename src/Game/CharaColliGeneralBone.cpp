@@ -55,7 +55,7 @@ void CharaColliGeneralBone::UnkSlot32() {
  * position to the range's vector at 0x4 instead of slot 1's vector. The list must not be empty
  * (the first range is read unchecked).
  * Matching workaround: the differences are bound to const references. The original passes each
- * temporary to fn_8040CF50 in place and reads the range's float at 0x10 between the subtraction
+ * temporary to Vector3::Length in place and reads the range's float at 0x10 between the subtraction
  * and that call (USA (GUPE8P) 0x800C38BC-0x800C38C8); the difference written inside the call
  * reads the float after it, and a named copy adds a copy. Revisit if another form gives the
  * same order. */

@@ -44,7 +44,7 @@ class WeaponVacuumBase;
 
 /* Moves the character info to a position. The position is taken by const reference (inferred):
  * Player::Control::Bukuu's Update builds it into an argument temporary after the allocation
- * (fn_8040CDD0 at 0x8009E4D0 in USA (GUPE8P)), as a reference bound to a by-value expression
+ * (Vector3::Sum at 0x8009E4D0 in USA (GUPE8P)), as a reference bound to a by-value expression
  * would. */
 class SetPositionCommand : public CharCommand {
   public:
@@ -470,10 +470,10 @@ CHECK_SIZEOF(SetExternalMotionCommand, 0x24);
 
 /* The command with the id 0x12D (class name from the RTTI of its vtable at 0x80520F48); the
  * destructor and the vtable are elsewhere. The constructor at 0x8009A368 passes 0x12D and arg1 to
- * the base constructor and stores the direction with the length 1 (fn_8040CEE8), or (0, 1, 0)
- * when the squared length of direction is below 0.0001. The code that sets the stage's gravity
- * direction (0x80293928) sends it with 4 to the character infos it finds. The direction is taken
- * by address; the bytes do not show whether as a pointer or a reference. */
+ * the base constructor and stores the direction with the length 1 (Vector3::Normalized), or
+ * (0, 1, 0) when the squared length of direction is below 0.0001. The code that sets the stage's
+ * gravity direction (0x80293928) sends it with 4 to the character infos it finds. The direction is
+ * taken by address; the bytes do not show whether as a pointer or a reference. */
 class SetGravityCommand : public PlayerCommand {
   public:
     SetGravityCommand(const Vector3 *direction, int arg1);
@@ -654,14 +654,14 @@ CHECK_SIZEOF(InvincibleCommand, 0x18);
 
 /* Player::StartJumpCommand (class name from the RTTI of its vtable at 0x805214F4). The constructor
  * at 0x8009C994 passes 0x104 as the command id and its argument to the base constructor and clears
- * the vector at 0x14 with fn_8040CE60. The GunLift vehicle sends it with 4 to the character info
+ * the vector at 0x14 with Vector3::Clear. The GunLift vehicle sends it with 4 to the character info
  * at 0x80 of the vehicle. */
 class StartJumpCommand : public PlayerCommand {
   public:
     /* The constructor at 0x8009C900 passes the same id and argument to the base constructor and
-     * stores direction scaled to length 1 (fn_8040CEE8) at 0x14, or clears that vector when the
-     * squared length of direction is below 0.0001 (behaviour from its body; the parameter name and
-     * the reference spelling are inferred). Among its callers, the BatteryBlackKiller vehicle
+     * stores direction scaled to length 1 (Vector3::Normalized) at 0x14, or clears that vector when
+     * the squared length of direction is below 0.0001 (behaviour from its body; the parameter name
+     * and the reference spelling are inferred). Among its callers, the BatteryBlackKiller vehicle
      * sends it with 4. */
     StartJumpCommand(const Vector3 &direction, int arg1);
     StartJumpCommand(int arg1);

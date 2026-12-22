@@ -35,7 +35,7 @@ class HeavyDog0510VarParam : public HeavyDogVarParam {
     /* 0x1E8 */ float field_0x1E8;
     /* 0x1EC */ float field_0x1EC;
     /* 0x1F0 */ float field_0x1F0;
-    /* Init stores the length of field_0xEC with its y set to 0 (fn_8040CF50). */
+    /* Init stores the length of field_0xEC with its y set to 0 (Vector3::Length). */
     /* 0x1F4 */ float field_0x1F4;
     /* HeavyDog0510CtrlUnit_Move's Update stores the horizontal distance of the boss from the
      * origin here and then moves the value by a signed step towards field_0x1F4 (a negative step

@@ -393,7 +393,7 @@ extern "C" RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorl
 /* The point of the segment from start to end nearest to point (behaviour from its body; names
  * inferred). Stores it in closest when that is not null, stores 1 in kind and middleValue in value
  * when it lies inside the segment, or 2 and startValue or endValue when it is an end, and returns
- * the squared distance from point to it (fn_8040D180; fn_8040CF2C for the start). */
+ * the squared distance from point to it (DistanceSquared; Vector3::LengthSquared for the start). */
 extern "C" float fn_80020A60(const Vector3 *point, RwV3d start, RwV3d end, Vector3 *closest,
                              int startValue, int middleValue, int endValue, int *kind, int *value) {
     Vector3 direction(end.x - start.x, end.y - start.y, end.z - start.z);

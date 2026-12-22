@@ -30,9 +30,9 @@ class Container : public VacuumObject {
     /* Advances the base object by dt, then sets the object's rotation (the virtual fn_80238268) to
      * a rotation that depends on t, fn_8023800C's result: zero, replaced by m_rotation when t <= 0;
      * then the rotation that fn_8040F364 builds from m_forward and m_up turned by the matrix of
-     * fn_80238000 (fn_8040B618) when t >= 1, otherwise the interpolation from m_rotation to that
-     * rotation by t (fn_8040F16C, order 2). Adds dt * lbl_805EFEE8 * c to m_spin, where c is
-     * fn_8023800C's result clamped to [0, 1], and wraps m_spin with fn_8040E9D8.
+     * fn_80238000 (Matrix34::TransformDirection) when t >= 1, otherwise the interpolation from
+     * m_rotation to that rotation by t (fn_8040F16C, order 2). Adds dt * lbl_805EFEE8 * c to
+     * m_spin, where c is fn_8023800C's result clamped to [0, 1], and wraps m_spin with fn_8040E9D8.
      * Last it places the model (UpdateModelMatrix) and, when the model is not null, advances it by
      * dt. */
     virtual void Update(float dt);
@@ -42,9 +42,10 @@ class Container : public VacuumObject {
      * lbl_805EFEE8, s_scale and m_eventId to fn_8027B3E8 (behaviour inferred). */
     virtual void fn_80238184(const Vector3 *target);
     /* Returns VacuumObject's matrix (fn_80237F10) moved by (0, 0, 5) in the matrix's own frame:
-     * fn_8040B59C turns the offset by the matrix's rotation before adding it to the translation.
-     * When both weak pointers that fn_80237F10 reads have expired, it returns without writing its
-     * result (0x80237F90); this override still copies that unwritten matrix and translates it. */
+     * Matrix34::Translate turns the offset by the matrix's rotation before adding it to the
+     * translation. When both weak pointers that fn_80237F10 reads have expired, it returns without
+     * writing its result (0x80237F90); this override still copies that unwritten matrix and
+     * translates it. */
     virtual Matrix34 fn_80237EE4();
 
     /* When the model is not null, places it at the object's position (fn_802382B0), turned by

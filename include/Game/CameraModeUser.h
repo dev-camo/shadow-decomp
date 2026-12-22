@@ -311,17 +311,17 @@ class CameraMode {
     void fn_8000E928(CameraRequest *entry, float arg1);
 
     /* Passes start and end to fn_8000A5D4 (name inferred).
-     * Matching workaround: this inline member stands for an unknown original helper, like
-     * AddVector in fn_8040_vector_types.h. The calls in its arguments stay calls, as in the
-     * original. CameraModeMtnViewer's UnkSlot2 constructs each new point with the out-of-line
-     * copy of the vector's three-float constructor before it calls fn_8000A5D4 (USA (GUPE8P)
-     * 0x80008DD0 and 0x80008DF4); with the point declared as a local and fn_8000A5D4 called
-     * directly, the components are stored in place (measured). Called through a smart pointer,
-     * it leaves the smart pointer's operator-> out of line, as LamborghiniImpl::OnCameraUpdate
-     * does (0x8031A344) and as the unrecovered caller at 0x801B78F0 does before its
-     * fn_8000A5D4 call; a direct call to fn_8000A5D4 expands the operator in place
-     * (OnCameraUpdate 0xA4 bytes instead of 0xA8). It is a member of this class because
-     * CameraModeMtnViewer derives from it and not from CameraModeUser.
+     * Matching workaround: this inline member stands for an unknown original helper. The calls in
+     * its arguments stay calls, as those of Vector3's operators do and as in the original.
+     * CameraModeMtnViewer's UnkSlot2 constructs each new point with the out-of-line copy of the
+     * vector's three-float constructor before it calls fn_8000A5D4 (USA (GUPE8P) 0x80008DD0 and
+     * 0x80008DF4); with the point declared as a local and fn_8000A5D4 called directly, the
+     * components are stored in place (measured). Called through a smart pointer, it leaves the
+     * smart pointer's operator-> out of line, as LamborghiniImpl::OnCameraUpdate does
+     * (0x8031A344) and as the unrecovered caller at 0x801B78F0 does before its fn_8000A5D4 call;
+     * a direct call to fn_8000A5D4 expands the operator in place (OnCameraUpdate 0xA4 bytes
+     * instead of 0xA8). It is a member of this class because CameraModeMtnViewer derives from it
+     * and not from CameraModeUser.
      * Coaster::OnPathCallback does not use it: the original passes its mode pointer to
      * fn_8000A5D4 with the operator expanded in place (through this member the function is one
      * instruction longer: measured). Revisit when the original helper is identified. Defined
@@ -529,7 +529,7 @@ void fn_8000D968(UnkCameraModePoints_8000AA70 *points, const Vector2 &pair);
  * that order. */
 void fn_8000A588(UnkCameraModePoints_8000AA70 *points, const Vector3 &start, const Vector3 &end,
                  float value);
-/* Adds offset to both points of the record (behaviour from its body, two calls of fn_8040CFF8).
+/* Adds offset to both points of the record (behaviour from its body, two calls of Vector3::Add).
  * In USA (GUPE8P), CameraModeFree passes its own record (0x801C1BD0), fn_8000EFC0 a local copy
  * of a record (0x8000F268), and three calls (0x801C2918, 0x801C29DC, 0x801C4018) the points
  * record at 0x74 of the object that PJSCamera::CameraModeGeneral allocates separately; that
@@ -552,7 +552,7 @@ Vector3 fn_8000A7B8(const UnkCameraModePoints_8000AA70 *points);
  * its body, which passes the points and the float to fn_8000A588). */
 void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotation3 *angles);
 /* Returns the record's end point minus its start point, the vector at 0xC minus the vector at 0x0
- * (behaviour from its body, which calls fn_8040CD74). The record type is inferred from the
+ * (behaviour from its body, which calls Vector3::Difference). The record type is inferred from the
  * callers, for example in USA (GUPE8P): PJSCamera::CameraModeSetCamEdit passes its own record
  * (0x801C5824, 0x801C59D4), fn_8000A304 its camera mode argument (0x8000A324) and fn_801C21D8
  * the record at 0x74 of its first argument (0x801C2300), and fn_8000A610 passes on the record it

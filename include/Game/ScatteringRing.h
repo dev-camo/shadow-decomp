@@ -101,7 +101,7 @@ class ScatteringRing : public Task {
      * - Subtracts dt from m_time; when it is then <= 0 (a NaN time is not), sets Task flag 0x01 and
      *   returns.
      * - Sets m_param.floor to 5 plus GetGroundHeight of the position (0 without a qualifying
-     *   hit), damps the velocity, pulls its y down and adds it to the position (fn_8040CFF8).
+     *   hit), damps the velocity, pulls its y down and adds it to the position (Vector3::Add).
      *   When the position's y is then < the floor and the velocity's y is < 0 (both false for
      *   NaN), sets the position's y to the floor, slows x and z, reverses y (bouncing back
      *   slightly faster) and sets bit 0.

@@ -70,7 +70,7 @@ class UnkEffBeltObject_802DE6E8 {
      * (0, 1, 0) turned into that plane, scaled to m_width (name inferred). The offset is the zero
      * vector and the cross section collapses to the point when that direction is zero (position
      * repeats the previous point) or parallel to (0, 1, 0): the cross products are then zero, and
-     * fn_8040CEE8 also returns the zero vector for one shorter than 1e-6. */
+     * Vector3::Normalized also returns the zero vector for one shorter than 1e-6. */
     void AddPoint(const Vector3 &position);
     /* Updates m_visible from the player, lowers the colour's first byte by 8 per call after Stop,
      * and sets the alpha of each point: 0 for the newest, the first byte for the others, then a

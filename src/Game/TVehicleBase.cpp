@@ -476,7 +476,7 @@ void TVehicleBase::fn_801B5FA4() {
     }
 }
 
-/* Compares squared distances (fn_8040D180) with radius squared. fn_80010244 must return a
+/* Compares squared distances (DistanceSquared) with radius squared. fn_80010244 must return a
  * readable vector for the first player, and for the second when the flag is set. */
 bool TVehicleBase::fn_801B5EE4(float radius) {
     Vector3 player;

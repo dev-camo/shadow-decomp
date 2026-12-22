@@ -40,11 +40,11 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   at the end of the vector; once more than "PauseSec" seconds have passed it moves back the same
  *   way, and so on (MoveStraight). "Circle" turns it about the owner's position by "MoveSpd"
  *   divided by "CircleRadius" radians a second at the distance "CircleRadius" for a positive
- *   radius, unless the offset from the owner is shorter than 0.000001 (fn_8040CE74 then normalises
- *   it to the zero vector and the gadget stays at the owner's position); a negative radius puts it
- *   on the opposite side of the owner's position each update, and a zero radius is used as a
- *   divisor without a test. ReadOwner places it "CircleRadius" from the owner's position at the
- *   angle "InitPos" (MoveCircle, ReadOwner).
+ *   radius, unless the offset from the owner is shorter than 0.000001 (Vector3::Normalize then
+ *   normalises it to the zero vector and the gadget stays at the owner's position); a negative
+ *   radius puts it on the opposite side of the owner's position each update, and a zero radius is
+ *   used as a divisor without a test. ReadOwner places it "CircleRadius" from the owner's position
+ *   at the angle "InitPos" (MoveCircle, ReadOwner).
  * - Each update turns its yaw towards its horizontal movement and leans it forward with the speed
  *   (UpdateTilt).
  * - When a hit of one of the two bar probes is the character of lbl_805EE588, it sends that
@@ -110,7 +110,7 @@ class Helicopter : public Gadget {
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
-     * info, with the x and z angles set to 0, resets field_0x18 (fn_8040CE60) and copies the
+     * info, with the x and z angles set to 0, resets field_0x18 (Vector3::Clear) and copies the
      * owner's parameters when the owner's parameter size equals sizeof(HelicopterParams), 0x18
      * (fn_800C9DBC); otherwise m_params keeps its previous values. For "Circle" it then moves the
      * position by (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless
@@ -134,10 +134,10 @@ class Helicopter : public Gadget {
     /* "Circle": unless fn_8000A950 reports "MoveSpd" as 0, normalises the offset from the owner's
      * position, turns it about y by "MoveSpd" * dt / "CircleRadius" radians and multiplies it by
      * "CircleRadius". For a positive radius that keeps the gadget "CircleRadius" from the owner's
-     * position, except when the offset is shorter than 0.000001: fn_8040CE74 then makes it the
-     * zero vector (USA (GUPE8P) 0x8040CE90) and the gadget stays at the owner's position. A
-     * negative radius puts it on the opposite side, and a zero radius is used as the
-     * divisor without a test. */
+     * position, except when the offset is shorter than 0.000001: Vector3::Normalize then makes it
+     * the zero vector (USA (GUPE8P) 0x8040CE90) and the gadget stays at the owner's position. A
+     * negative radius puts it on the opposite side, and a zero radius is used as the divisor
+     * without a test. */
     void MoveCircle(float dt);
     /* Unless the squared length of field_0x18 is below 0.0001, takes its part across the y axis.
      * When that part is that short too, sets the x angle to 0. Otherwise, unless fn_8000A950

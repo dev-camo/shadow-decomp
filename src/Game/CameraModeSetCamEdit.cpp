@@ -36,9 +36,9 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
 /* The update with the flags, with "element" for the first element of fn_80051734's object and "the
  * three bits" for bits 0x10, 0x8 and 0x8000 of the element's word at 0x4, all set:
  * - when field_0xC0 is not 0 and the three bits are set, rotates (element.field_0x10.x, 0,
- *   element.field_0x10.y) about the y axis by the angle that std::atan2 gives for the x and z of the
- *   end point minus the start point, minus 180 degrees, and adds its x and z times field_0xB8 to
- *   the end point's;
+ *   element.field_0x10.y) about the y axis by the angle that std::atan2 gives for the x and z of
+ *   the end point minus the start point, minus 180 degrees, and adds its x and z times field_0xB8
+ *   to the end point's;
  * - when field_0xC4 and field_0xC8 are not 0 and the three bits are set, adds element.field_0x1C.x
  *   and element.field_0x1C.y, as degrees, to the y and x of field_0xAC;
  * - when field_0xC4 and field_0xCC are not 0 and bit 0x10 of the element's first word is set, adds
@@ -48,13 +48,13 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
  * When field_0xC4 is not 0 it then passes to fn_8000A5D4 the end point plus (0, 0, field_0xBC)
  * rotated about the x axis by field_0xAC.x and about the y axis by field_0xAC.y as the start point,
  * and the end point. Otherwise it stores the distance from the end point to the start point in
- * field_0xBC and the pitch and yaw of that direction, normalised by fn_8040CE74 (fn_8003B9E8), in
- * field_0xAC.x and field_0xAC.y, and passes the start point and the moved end point to fn_8000A5D4.
- * Matching workaround: in the third and fourth tests' bodies element.field_0x10.y is read through a
- * local reference to the element: read straight from fn_80051734's result it is loaded before
- * field_0xB8, while the original loads field_0xB8 first (0x801C5B00, 0x801C5B40; measured). How the
- * original source held the value is not known. Revisit when the original form of these reads is
- * found. */
+ * field_0xBC and the pitch and yaw of that direction, normalised by Vector3::Normalize
+ * (fn_8003B9E8), in field_0xAC.x and field_0xAC.y, and passes the start point and the moved end
+ * point to fn_8000A5D4. Matching workaround: in the third and fourth tests' bodies
+ * element.field_0x10.y is read through a local reference to the element: read straight from
+ * fn_80051734's result it is loaded before field_0xB8, while the original loads field_0xB8 first
+ * (0x801C5B00, 0x801C5B40; measured). How the original source held the value is not known. Revisit
+ * when the original form of these reads is found. */
 void CameraModeSetCamEdit::fn_801C593C() {
     Vector3 end(m_points.m_end);
 

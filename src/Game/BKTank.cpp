@@ -136,7 +136,7 @@ void SetBKTank::UnkSlot3() {
 void SetBKTank::Update(float dt) {
     if (dt != 0.0f) {
         /* The copy of the difference is the argument (spelling inferred): the original calls
-         * fn_8040CF50 with the pointer that the copy constructor returns (USA (GUPE8P) call at
+         * Vector3::Length with the pointer that the copy constructor returns (USA (GUPE8P) call at
          * 0x8031FA34). */
         m_speed = Vector3(m_previousPosition - m_charInfo->m_position).Length() / dt;
     }

@@ -37,9 +37,8 @@ Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
     }
 
     /* Matching workaround: constructing the return value explicitly keeps the original's temporary
-     * and Quat copy-constructor call at USA (GUPE8P) 0x804103D0; a bare
-     * return fn_8040C55C(&matrix) elides the copy into the return slot. Revisit if fn_8040C55C's
-     * original return type is distinguished from Quat. */
+     * and call of the copy constructor (USA (GUPE8P) 0x804103D0). With a bare return of the call,
+     * the copy is elided. Revisit if another form gives the same code. */
     return Quat(Quat::FromMatrix(matrix));
 }
 

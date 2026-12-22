@@ -686,9 +686,9 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
 
 /* Ends the unit once m_time passes m_params.field_0x64 and after the update that created a
  * probe. Otherwise it moves the boomerang; when the path hits the ground it moves to the hit
- * position, plays effect 0x16 and replaces the velocity with its negation rotated by fn_8040B848
- * through twice the arcsine of the length of the cross product of the negated direction and the
- * ground's normal (behaviour from the body). */
+ * position, plays effect 0x16 and replaces the velocity with its negation rotated by
+ * Matrix34::RotateY through twice the arcsine of the length of the cross product of the negated
+ * direction and the ground's normal (behaviour from the body). */
 bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_time += arg;
     if (m_time > m_blackDoomParam->m_params.field_0x64) {

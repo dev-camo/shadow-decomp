@@ -228,9 +228,9 @@ class RocketBase : public Gadget {
      * (fn_800E9C64, fn_804876E8). When both m_mountMatrix and the held rocket are non-null, sets
      * the rocket's transform to the position of m_mountMatrix with the angles (-angle in radians,
      * the character info's y rotation, 0), its velocity to (0, 1, 0) transformed by the matrix
-     * that fn_8040B848 (the y rotation) and fn_8040B884 (-angle) build from the identity, scaled
-     * by 14, and its m_distanceSq to the square of "distance" (SetDistance; the parameter is
-     * not clamped). */
+     * that Matrix34::RotateY (the y rotation) and Matrix34::RotateX (-angle) build from the
+     * identity, scaled by 14, and its m_distanceSq to the square of "distance" (SetDistance; the
+     * parameter is not clamped). */
     void UpdateModelMatrix();
     /* The character info's command handler. Command 13 (a UseCommand), only in STATE_READY:
      * creates a RocketTask under task layer 11 with the held rocket, releases the rocket and

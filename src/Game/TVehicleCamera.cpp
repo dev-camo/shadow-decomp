@@ -67,8 +67,8 @@ void TVehicleCamera::OnUpdate(CameraModeUser::UpdateEventArgs &args) {
          * where it copy-constructs the other two. */
         Vector3 moved;
         moved = target * lbl_805E8528 + m_cameraPosition * (1.0f - lbl_805E8528);
-        /* fn_8040CEE8 returns the zero vector for a direction shorter than 1e-6, which puts the
-         * camera on the position itself. */
+        /* Vector3::Normalized returns the zero vector for a direction shorter than 1e-6, which puts
+         * the camera on the position itself. */
         Vector3 direction(moved - *m_target.m_position);
         m_cameraPosition = *m_target.m_position + direction.Normalized() * m_distance;
     }

@@ -53,7 +53,7 @@ class HomingJump : public Behavior {
     virtual void fn_80072420(CharCommand *command);
     /* Requires fn_802EB4B8() to have initialized m_state, m_timer, and m_accel before the first
      * call. When m_state == 0, decrements m_timer by dt and either increments m_state (when
-     * m_timer < 0.0f) or adds m_accel to m_player->field_0x24 via fn_8040CFF8. Always calls
+     * m_timer < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
      * fn_80079720(m_player.get()) and fn_8009728C(m_player, 0); if fn_800B7B58(m_player) returns
      * true, requests behaviour 2 via m_player->field_0x22C->fn_800A7F14(InitializeArgs(2)) and
      * returns; otherwise, if player flag 2 is set, requests behaviour 3 via

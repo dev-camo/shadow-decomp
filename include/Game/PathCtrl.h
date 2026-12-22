@@ -485,7 +485,7 @@ extern "C" {
  * temporary, an out-of-line copy-constructor call, and +0x10 stack in fn_8001DB08 (USA 0x8001DB08,
  * 94.50% vs 99.92%). A converting constructor `Vector3(const RwV3d &)` would read `low` from
  * `0x4c(r1)` rather than `0/4/8(r3)` (USA 0x8001DE94-0x8001DEA0), would introduce an `RwV3d`
- * dependency into `fn_8040_vector_types.h`, and `fn_8001DFCC` sits out-of-line at USA 0x8001DFCC.
+ * dependency into `Vector3.h`, and `fn_8001DFCC` sits out-of-line at USA 0x8001DFCC.
  * Revisit if `Vector3` is found to define an `RwV3d` assignment/conversion operator. */
 Vector3 *fn_8001DFCC(Vector3 *dst, const RwV3d *vector);
 

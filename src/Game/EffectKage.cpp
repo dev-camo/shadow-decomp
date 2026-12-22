@@ -124,7 +124,7 @@ void fn_803566B0(void) {
 }
 
 /* up must be a unit vector that is not parallel to direction: the forward axis is the normalised
- * (fn_8040CEE8) cross product of their cross product and up. The model is raised 0.02 m
+ * (Vector3::Normalized) cross product of their cross product and up. The model is raised 0.02 m
  * (fn_8005AE20 converts metres) along up, turned to the frame of up and direction, and scaled by
  * size across and size * ratio along. */
 void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &direction, float ratio,

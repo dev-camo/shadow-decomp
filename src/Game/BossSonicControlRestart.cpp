@@ -61,7 +61,7 @@ class ControlRestart : public ControlBase {
      * (ignoring its return value). The argument is not read. */
     virtual void Update(float dt);
 
-    /* Returns the entry of s_restartPositions with the largest squared distance (fn_8040D180)
+    /* Returns the entry of s_restartPositions with the largest squared distance (DistanceSquared)
      * from m_work->m_target->m_position, or s_restartPositions[0] if m_target has expired (name
      * inferred). When m_target is not expired, it must remain live until lock() (the locked
      * CharInfo pointer is dereferenced without a null check). */

@@ -48,9 +48,9 @@ class Landing : public Behavior {
      * 2 is set: on the first grounded update (m_landed == false) sets m_landed = true and zeros
      * m_player->field_0x18 if flag 0x1B is clear; decrements m_timer by dt, sets field_0xA0 bits
      * 6 and 1, and requests Ground via fn_800A7F14(InitializeArgsGround(false)) when
-     * (m_timer <= 0.0f && fn_8040CF2C(m_player->field_0x18) > 2500.0f) or flag 0x1B is set (the
-     * executer can decline, leaving Landing active). m_player and m_player->field_0x22C (when a
-     * transition is requested) must be non-null (unchecked). */
+     * (m_timer <= 0.0f && Vector3::LengthSquared(m_player->field_0x18) > 2500.0f) or flag 0x1B is
+     * set (the executer can decline, leaving Landing active). m_player and m_player->field_0x22C
+     * (when a transition is requested) must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Landing for the player and constructs it when allocation succeeds (name

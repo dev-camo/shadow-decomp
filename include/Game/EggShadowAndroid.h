@@ -114,7 +114,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
 
     /* Sets flags 2 and 0x1D from bits 0 and 1 of field_0x2AC, adds (0, -320, 0) to the character
      * info's field_0x24 and passes the position, field_0x18, field_0x24, the up vector (0, 1, 0)
-     * and the flags to fn_80093728, then calls fn_8040CE60 on field_0x24. */
+     * and the flags to fn_80093728, then calls Vector3::Clear on field_0x24. */
     void fn_8029C648();
     /* Returns the byte at 0x2A8. */
     bool fn_8029C75C();

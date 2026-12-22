@@ -143,7 +143,7 @@ void FootingMovable::UpdateNormal(float dt) {
     Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     /* Adds the start to the offset and subtracts it again, as the original does (it calls
-     * fn_8040CFF8 and then fn_8040CD74). */
+     * Vector3::Add and then Vector3::Difference). */
     end += m_start;
 
     Vector3 direction = end - m_start;
@@ -262,7 +262,7 @@ void FootingMovable::MoveNormalSync(float time) {
     Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     /* Adds the start to the offset and subtracts it again, as the original does (it calls
-     * fn_8040CFF8 and then fn_8040CD74). */
+     * Vector3::Add and then Vector3::Difference). */
     end += m_start;
 
     Vector3 direction = end - m_start;
@@ -455,7 +455,7 @@ void FootingMovable::MovePause(float dt) {
 
     Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
     /* Matching workaround: end is never read. The original computes it all the same (the calls
-     * to fn_8040CDD0 and the Vector3 copy constructor at USA (GUPE8P) 0x80149E60 and
+     * to Vector3::Sum and the Vector3 copy constructor at USA (GUPE8P) 0x80149E60 and
      * 0x80149E6C); without it the function is 93 words with two calls fewer instead of 100.
      * Revisit when the original's use of end is understood. */
     Vector3 end = m_start + offset;

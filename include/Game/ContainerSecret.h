@@ -140,7 +140,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand (0x13), in STATE_HELD: keeps the command's character info as the breaker and
      *   copies its vector to field_0xAC, sets field_0xA8 to -320, resets m_charInfo's acceleration
-     *   with fn_8040CE60, raises its position by 10 and sets its velocity to the grab matrix's
+     *   with Vector3::Clear, raises its position by 10 and sets its velocity to the grab matrix's
      *   rotation applied to (0, 100, -150); takes the grab matrix's angles (fn_800494F8) and passes
      *   the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, m_charInfo's position, the
      *   angles, m_charInfo's velocity, field_0xAC * field_0xA8, EVENT_ID and 0, 1 and 600 to

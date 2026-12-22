@@ -212,9 +212,9 @@ void ElecSearchLight::UpdateBody(float dt) {
 
                 if (nearest.get() != 0) {
                     /* The copy of the difference is the argument, here and for type 1 below
-                     * (spelling inferred): the original calls fn_8040CF2C with the pointer that
-                     * the copy constructor returns (USA (GUPE8P) calls at 0x801547D0 and
-                     * 0x801549EC). */
+                     * (spelling inferred): the original calls Vector3::LengthSquared with the
+                     * pointer that the copy constructor returns (USA (GUPE8P) calls at 0x801547D0
+                     * and 0x801549EC). */
                     if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
                         10000.0f) {
                         m_state = 5;

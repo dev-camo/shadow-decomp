@@ -262,7 +262,7 @@ float fn_802D94B8(Boss::Diablon::Diablon *diablon);
 /* Returns the dot product of Diablon's horizontal forward vector (0, 0, -1) rotated by
  * m_rotation.y with the normalized horizontal vector to m_target, or -1.0f if m_target is expired
  * (behaviour from its body). For a live target at the boss's horizontal position (distance below
- * 1e-6), fn_8040CE74 leaves the zero vector and the result is 0. */
+ * 1e-6), Vector3::Normalize leaves the zero vector and the result is 0. */
 float fn_802D9570(Boss::Diablon::Diablon *diablon);
 /* Returns (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00, clamped
  * to at most 1.0f with Min (behaviour from 0x802D96FC; requires non-null diablon and

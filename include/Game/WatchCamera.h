@@ -71,9 +71,9 @@ class Monitor {
 
     /* When there is a model: places it at the matrix of entry 0 of the camera manager, moved 1.1
      * units from the matrix's translation towards the entry's vector at 0x14 (not moved when the
-     * two are too close to normalise their difference, which fn_8040CE74 then zeroes), with the x
-     * and y axes scaled by twice the x and y of the view window of UnkSingleton_8000DCC0's camera
-     * times 1.1 (the code of RainEffect's UpdateModelMatrix). dt is not used. */
+     * two are too close to normalise their difference, which Vector3::Normalize then zeroes), with
+     * the x and y axes scaled by twice the x and y of the view window of UnkSingleton_8000DCC0's
+     * camera times 1.1 (the code of RainEffect's UpdateModelMatrix). dt is not used. */
     void Update(float dt);
     /* Call fn_80162790 (Hide) or fn_8016271C (Show) of the model when there is one; the gadget
      * calls the same two on its own model when its camera starts and stops (inferred: they hide
@@ -191,9 +191,10 @@ class SetWatchCamera : public Gadget {
      * from the position of the character info that fn_800A8C54 finds (uninitialised when there is
      * none or its weak pointer does not lock), and sets the sight's velocity to the unit vector
      * towards the goal times 0.8 (the zero vector when the goal is too close to normalise the
-     * difference, fn_8040CEE8 normalising a copy with fn_8040CE74). State 1: adds the velocity to the sight position, then returns
-     * to state 0 when the new position is at most 5 units from the goal. In both states, then
-     * passes the sight position to the sight when there is one. */
+     * difference, Vector3::Normalized normalising a copy with Vector3::Normalize). State 1: adds
+     * the velocity to the sight position, then returns to state 0 when the new position is at most
+     * 5 units from the goal. In both states, then passes the sight position to the sight when there
+     * is one. */
     void WanderSight();
     /* When there is a sight: adds 0.02 to m_sightSpeed (capped at 1), then moves the sight position
      * by that fraction of its offset to m_targetPosition (uninitialised until CanSeeTarget's first

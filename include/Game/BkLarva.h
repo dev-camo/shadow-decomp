@@ -59,7 +59,7 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* 0x88 */ Unk8018A374 m_boundary;
     /* The placement's rotation as a matrix (ReadOwner). */
     /* 0xCC */ Matrix34 m_matrix;
-    /* fn_8040BEF8's transform of m_matrix (ReadOwner). */
+    /* The inverse of m_matrix (ReadOwner). */
     /* 0xFC */ Matrix34 field_0xFC;
     /* m_matrix applied to (0, 1, 0): the placement's up direction (ReadOwner). */
     /* 0x12C */ Vector3 m_up;

@@ -35,7 +35,7 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
  * The update assumes that field_0xAC was initialised. The constructor (USA 0x801C68AC) leaves it
  * untouched, and UnkSlot2 stores it (0x801C6594-0x801C659C) only when its lookup by lbl_805EE588
  * locks; a failed lookup there leaves it unchanged. This function uses a different lookup and,
- * when that lock succeeds, passes field_0xAC to fn_8040CDD0 (0x801C665C-0x801C6660) without
+ * when that lock succeeds, passes field_0xAC to Vector3::Sum (0x801C665C-0x801C6660) without
  * checking that UnkSlot2 stored it.
  * The original also copies the identity matrix into a local (0x801C668C) and computes the
  * horizontal distance (0x801C67A4) without using either. */
