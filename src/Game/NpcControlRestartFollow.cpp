@@ -148,7 +148,7 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
         if (rec.field_0x24 != 0) {
             Line seg(target->m_position, cand);
             CollisionResult *hit =
-                fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 2, fn_8006DC80, 0);
+                ProbeWorldSingleton::Instance()->fn_80021E24(&seg, 3, 2, fn_8006DC80, 0);
             if (hit != NULL) {
                 delete hit;
             } else {

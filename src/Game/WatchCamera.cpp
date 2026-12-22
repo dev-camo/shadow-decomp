@@ -317,7 +317,7 @@ bool SetWatchCamera::CanSeeTarget() {
 
         Line segment(start, end);
         CollisionResult *node =
-            fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 13, IsSightBlocker, 0);
+            ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 13, IsSightBlocker, 0);
 
         if (node != 0) {
             if (node->GetHit() != 0) {

@@ -132,7 +132,7 @@ void Body::Update(float dt) {
     Line segment;
     segment.start = Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
     segment.end = Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
-    CollisionResult *hit = fn_80021E24(probeWorld, &segment, 1, 0xC, 0, 0);
+    CollisionResult *hit = probeWorld->fn_80021E24(&segment, 1, 0xC, 0, 0);
     if (hit != 0) {
         Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
         Vector3 up(0.0f, 1.0f, 0.0f);

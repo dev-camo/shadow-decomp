@@ -783,7 +783,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
     Vector3 motion(m_eggMecaParam->field_0x228 - m_previousPosition);
     CollisionResultList *hits =
-        fn_80021934(probeWorld, &sphere, &motion, 2, 6, 0, fn_802A4780, 0, false);
+        probeWorld->fn_80021934(&sphere, &motion, 2, 6, 0, fn_802A4780, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->fn_80054DD0(
@@ -927,7 +927,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
     m_previousEnd = m_end;
     m_end = end;
 
-    CollisionResultList *hits = fn_80021FE4(world, &segment, 3, 6, 0, 0);
+    CollisionResultList *hits = world->fn_80021FE4(&segment, 3, 6, 0, 0);
     if (hits != 0) {
         UnkProbeIterator_80027374 it;
         UnkProbeIterator_80027374 next;
@@ -974,7 +974,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
         }
         UnkSphere_80021C04 sphere(&m_previousEnd, m_eggMecaParam->m_params.field_0x90);
         Vector3 motion(m_previousEnd - m_end);
-        hits = fn_80021934(world, &sphere, &motion, 2, 6, 0, 0, 0, false);
+        hits = world->fn_80021934(&sphere, &motion, 2, 6, 0, 0, 0, false);
         if (hits != 0) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
             sweepAttack->fn_80054DD0(
@@ -1161,7 +1161,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
     Vector3 motion(m_position - m_previousPosition);
-    CollisionResultList *hits = fn_80021934(probeWorld, &sphere, &motion, 2, 6, 0, 0, 0, false);
+    CollisionResultList *hits = probeWorld->fn_80021934(&sphere, &motion, 2, 6, 0, 0, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->fn_80054DD0(

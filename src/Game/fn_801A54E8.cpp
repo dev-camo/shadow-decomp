@@ -24,7 +24,7 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
     Vector3 end(position->x, position->y - 10000.0f, position->z);
     Line segment(*position, end);
     CollisionResultList *hits =
-        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, flags, arg, fn_801A61D0, 0);
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, flags, arg, fn_801A61D0, 0);
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
@@ -59,7 +59,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
         m_sphere.m_center.y += m_enemy->m_parameter->fn_8019B48C()[3];
     }
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    CollisionResultList *hits = fn_80021CA4(world, &m_sphere, 1, 0, 0, 0, 0);
+    CollisionResultList *hits = world->fn_80021CA4(&m_sphere, 1, 0, 0, 0, 0);
     if (hits != 0) {
         fn_8001E9F8(hits);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
@@ -69,7 +69,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
                 Vector3 normal = hit->GetFaceNormal();
                 if (normal.y < 0.5f) {
                     Vector3 displacement =
-                        fn_8001E858(world, hit, &m_sphere.m_center, m_sphere.m_radius);
+                        world->fn_8001E858(hit, &m_sphere.m_center, m_sphere.m_radius);
                     displacement.y = 0.0f;
                     field_0x14 += displacement;
                     touched = true;

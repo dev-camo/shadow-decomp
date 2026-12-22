@@ -119,7 +119,7 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
 
     if (model.get() != 0) {
         Line segment(start, end);
-        CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8,
+        CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 8,
                                             IsNotModelColli, reinterpret_cast<std::intptr_t>(model->fn_80161614(0).lock().get()));
 
         if (node != 0) {

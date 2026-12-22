@@ -88,7 +88,7 @@ int AttackObject::fn_80198DD8() {
     int result = 0;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     Line segment(field_0x10, m_position);
-    CollisionResult *node = fn_80021E24(world, &segment, 1, 6, 0, 0);
+    CollisionResult *node = world->fn_80021E24(&segment, 1, 6, 0, 0);
 
     if (node != 0) {
         /* The hit is read before GetRangeFlags is called, as in the original (USA (GUPE8P)

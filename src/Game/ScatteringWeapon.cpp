@@ -174,7 +174,7 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
     segment.end = *position + (*position - origin).Normalized() * 2.0f;
 
     CollisionResultList *hits =
-        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 1, IsScatterTarget, 0);
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 1, IsScatterTarget, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->GetHit();
         *position = hit->GetPoint();

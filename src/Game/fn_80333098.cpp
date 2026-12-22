@@ -129,7 +129,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     do {
         keepGoing = false;
         Vector3 stepMotion(curMotion);
-        hits = fn_80021934(world, &sphere, &curMotion, 3, probeMode, prevHits, FilterCallback,
+        hits = world->fn_80021934(&sphere, &curMotion, 3, probeMode, prevHits, FilterCallback,
                            reinterpret_cast<std::intptr_t>(&filter), 0);
         if (prevHits != NULL) {
             delete prevHits;
@@ -267,7 +267,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
         CollisionResultList *hits =
-            fn_80021CA4(world, &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+            world->fn_80021CA4(&sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         UnkProbeHit_8001E9BC *hit;
         if (hits != NULL) {
             hit = hits->fn_8002735C()->GetHit();
@@ -286,7 +286,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+            CollisionResult *ray = world->fn_80021E24(&seg, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
             if (ray != NULL) {
                 delete ray;
             } else {

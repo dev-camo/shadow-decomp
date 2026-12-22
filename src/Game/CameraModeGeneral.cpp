@@ -517,8 +517,7 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
     Vector3 start(center + flat);
     UnkSphere_80021C04 sphere(&center, s_unk805EF8E8);
     Vector3 motion(flat);
-    boost::shared_ptr<CollisionResultList> list(fn_80021934(
-        ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
+    boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
 
     if (list.get() != NULL) {
         /* An iterator over the results is built from the first node but not used: start is the
@@ -586,7 +585,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     Vector3 offset(points->m_start - target->field_0x0);
     Line segment(points->m_start, target->field_0x0);
     boost::shared_ptr<CollisionResultList> list(
-        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 13, fn_801C7D04, 0));
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 13, fn_801C7D04, 0));
 
     /* Only the list is tested: a non-null list must have a first node with a valid hit record. */
     if (list.get() != NULL) {
