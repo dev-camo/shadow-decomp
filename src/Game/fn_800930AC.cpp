@@ -11,8 +11,6 @@
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_800979E8.h"
-#include "Game/fn_8040C874.h"
-#include "Game/fn_8040C908.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -225,7 +223,7 @@ Quat fn_800934FC(const Vector3 &vector) {
     } else {
         axis.Normalize();
     }
-    return fn_8040C874(&axis, fn_80015D68(Dot(up, dir)));
+    return Quat::FromAxisAngle(axis, fn_80015D68(Dot(up, dir)));
 }
 
 void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec) {
@@ -235,11 +233,11 @@ void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vect
     float angle = fn_80015D68(Dot(player->field_0x17C, player->field_0x1C8));
     float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
     t = Min(t, lbl_805E459C);
-    player->field_0x188 = fn_8040C3EC(&player->field_0x188, &player->field_0x1D4, t);
+    player->field_0x188 = Quat::Slerp(player->field_0x188, player->field_0x1D4, t);
     player->field_0x198 = Matrix34::Rotation(player->field_0x188);
     player->field_0x17C = player->field_0x198 * Vector3(0.0f, 1.0f, 0.0f);
-    fn_8040C958(&player->field_0x188);
-    fn_8040C958(&player->field_0x1D4);
+    player->field_0x188.Normalize();
+    player->field_0x1D4.Normalize();
 }
 
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player) {

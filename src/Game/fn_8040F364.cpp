@@ -40,7 +40,7 @@ Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
      * and Quat copy-constructor call at USA (GUPE8P) 0x804103D0; a bare
      * return fn_8040C55C(&matrix) elides the copy into the return slot. Revisit if fn_8040C55C's
      * original return type is distinguished from Quat. */
-    return Quat(fn_8040C55C(&matrix));
+    return Quat(Quat::FromMatrix(matrix));
 }
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */

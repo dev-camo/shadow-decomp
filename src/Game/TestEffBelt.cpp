@@ -2,7 +2,6 @@
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/Render.h"
-#include "Game/fn_8040C874.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"
 #include "boost/shared_ptr.hpp"
@@ -175,7 +174,7 @@ void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
     } else {
         direction = Vector3(0.0f, 0.0f, -1.0f);
     }
-    Quat rotation(fn_8040C874(&direction, 36.0f * (lbl_805FAD38 / 180.0f)));
+    Quat rotation(Quat::FromAxisAngle(direction, 36.0f * (lbl_805FAD38 / 180.0f)));
 
     Vector3 offset(0.0f, 1.0f, 0.0f);
     Vector3 side;

@@ -29,7 +29,6 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_80169350.h"
-#include "Game/fn_8040C908.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "boost/bind.hpp"
@@ -1398,7 +1397,7 @@ static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     Quat rotationTo;
     Vector3 back;
     Vector3 up;
-    rotationTo = fn_8040C55C(to);
+    rotationTo = Quat::FromMatrix(*to);
     up = *from * Vector3(0.0f, 1.0f, 0.0f);
     back = *from * Vector3(0.0f, 0.0f, -1.0f);
     UnkRotation3 rotation = fn_8040F364(back.Normalized(), up.Normalized());
@@ -1406,8 +1405,8 @@ static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
     matrix.RotateZ(rotation.z);
-    rotationFrom = fn_8040C55C(&matrix);
-    return Matrix34::Rotation(fn_8040C3EC(&rotationFrom, &rotationTo, weight));
+    rotationFrom = Quat::FromMatrix(matrix);
+    return Matrix34::Rotation(Quat::Slerp(rotationFrom, rotationTo, weight));
 }
 
 /* The node callback of node 0x1C (behaviour inferred): turns the node towards the owner's target
@@ -1545,7 +1544,7 @@ static void fn_800B1648(_stMtnCallbackParam *data) {
 }
 
 UnkRotation_800B1618::UnkRotation_800B1618() {
-    fn_8040C908(&field_0x0);
+    field_0x0.SetIdentity();
 }
 
 /* Turns the node's rotation towards the owner's target, within limits, while bit 1 of the motion's
@@ -1574,11 +1573,11 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         turn.SetIdentity();
         turn.RotateY(angles.y);
         turn.RotateX(angles.x);
-        target = fn_8040C55C(&turn);
+        target = Quat::FromMatrix(turn);
         rate = 200.0f * (lbl_805FAD38 / 180.0f);
     } else {
         fn_8040E988(&angles);
-        fn_8040C908(&target);
+        target.SetIdentity();
         rate = 400.0f * (lbl_805FAD38 / 180.0f);
     }
     Vector3 back(Matrix34::Rotation(field_0x0) * Vector3(0.0f, 0.0f, -1.0f));
@@ -1596,7 +1595,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     } else {
         t = 0.5f;
     }
-    field_0x0 = fn_8040C3EC(&field_0x0, &target, t);
+    field_0x0 = Quat::Slerp(field_0x0, target, t);
     matrix.Rotate(field_0x0);
     fn_800163F4(data->matrix, &matrix);
 }

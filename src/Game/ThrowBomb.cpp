@@ -42,8 +42,6 @@
 #include "Game/VacuumObject.h"
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_8040C908.h"
-#include "Game/fn_8040CAB4.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -631,7 +629,7 @@ void ThrowBombImpl::UpdateFlying(float dt) {
     Quat spin(m_spin.x, m_spin.y, m_spin.z, 0.0f);
 
     orientation += spin * orientation * 0.5f * dt;
-    fn_8040C958(&orientation);
+    orientation.Normalize();
     m_charInfo->m_rotation = fn_80410204(orientation, 2);
     m_contactFlags.Clear();
     Sweep(dt);
