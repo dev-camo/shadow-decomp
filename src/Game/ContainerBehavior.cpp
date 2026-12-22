@@ -111,7 +111,7 @@ void ContainerBehavior::Reset(const Vector3 *position, const UnkRotation3 *rotat
  * context, the model's (name inferred). It has no null test, so a null target is skipped too
  * when the context is null. */
 static bool IsNotModelColli(const UnkProbeFilterRecord *record) {
-    return record->target != record->context;
+    return record->target != reinterpret_cast<CharaColliBase *>(record->context);
 }
 
 int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY) {
@@ -120,11 +120,11 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
     if (model.get() != 0) {
         Line segment(start, end);
         CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8,
-                                            IsNotModelColli, model->fn_80161614(0).lock().get());
+                                            IsNotModelColli, reinterpret_cast<std::intptr_t>(model->fn_80161614(0).lock().get()));
 
         if (node != 0) {
-            if (node->hit != 0) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
+            if (hit != 0) {
                 bool flag = node->fn_800F8E88();
                 Vector3 position = hit->GetPoint();
 

@@ -49,7 +49,7 @@ void CharaColliBody::UnkSlot33() {
 }
 
 RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                     UnkProbePredicate predicate, void *context) {
+                                     UnkProbePredicate predicate, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8;
@@ -73,7 +73,7 @@ RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9
 }
 
 RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                     UnkProbePredicate predicate, void *context) {
+                                     UnkProbePredicate predicate, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8;
@@ -98,7 +98,7 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9
 
 RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
                                      UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                     void *context) {
+                                     std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8 + sphere->m_radius;
@@ -123,7 +123,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
 
 RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                      UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                     void *context) {
+                                     std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8 + sphere->m_radius;

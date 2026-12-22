@@ -69,7 +69,7 @@ static float s_edgeCliffThreshold = UnkStartupFloat_800E2570(60.0f).value;
 
 static bool FilterCallback(const UnkProbeFilterRecord *record) {
     const UnkProbeFilterParam_80097E74 *param =
-        static_cast<const UnkProbeFilterParam_80097E74 *>(record->context);
+        reinterpret_cast<const UnkProbeFilterParam_80097E74 *>(record->context);
     if ((record->flags & param->field_0x4) != 0) {
         return false;
     }
@@ -145,7 +145,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             *outLastMotion = curMotion;
         }
         Vector3 stepMotion(curMotion);
-        hits = fn_80021934(world, &sphere, &curMotion, 3, 2, prevHits, FilterCallback, &filter, 0);
+        hits = fn_80021934(world, &sphere, &curMotion, 3, 2, prevHits, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), 0);
         if (prevHits != NULL) {
             delete prevHits;
             prevHits = NULL;
@@ -164,7 +164,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
                  it++) {
                 CollisionResult *node = it.node;
-                hit = node->hit;
+                hit = node->GetHit();
                 bool stopped = false;
                 Vector3 hitNormal(hit->GetNormal());
                 Vector3 hitFaceNormal(hit->GetFaceNormal());
@@ -325,16 +325,17 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
 
     Vector3 pos(*position);
     float radius = player->field_0x274;
-    float probeRadius = radius + 1.0f;
+    float probeRadius = radius;
+    probeRadius += 1.0f;
     float pushRadius = radius + s_depeneMargin;
-    int i = 3;
-    do {
+    for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
         CollisionResultList *hits =
-            fn_80021CA4(world, &sphere, 1, 2, FilterCallback, &filter, &extraHits);
+            fn_80021CA4(world, &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+        UnkProbeHit_8001E9BC *hit;
         if (hits != NULL) {
-            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
+            hit = hits->fn_8002735C()->GetHit();
             if (hit->GetDistance() < radius) {
                 pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
@@ -346,11 +347,11 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         bool done = true;
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
              it++) {
-            UnkProbeHit_8001E9BC *hit = it.node->hit;
+            hit = it.node->GetHit();
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, &filter);
+            CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
             if (ray != NULL) {
                 delete ray;
             } else {
@@ -363,7 +364,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         if (done) {
             break;
         }
-    } while (--i > 0);
+    }
     return pos;
 }
 
@@ -434,9 +435,9 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     }
     UnkProbeHit_8001E9BC *hit;
     CollisionResult *result =
-        fn_80021E24(ProbeWorldSingleton::Instance(), segment, 3, mode, FilterCallback, &filter);
+        fn_80021E24(ProbeWorldSingleton::Instance(), segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
     if (result != NULL) {
-        hit = result->hit;
+        hit = result->GetHit();
         float dist = hit->GetDistance();
         if (dist <= 0.0f) {
             dist = -1.0f;
@@ -612,7 +613,7 @@ extern "C" bool fn_80097050(const Vector3 *position) {
     flags.Clear();
 
     UnkSphere_80021C04 sphere(position, 15.0f);
-    CollisionResultList *hits = fn_80021CA4(probeWorld, &sphere, 2, 0, NULL, NULL, NULL);
+    CollisionResultList *hits = fn_80021CA4(probeWorld, &sphere, 2, 0, NULL, 0, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              it++) {

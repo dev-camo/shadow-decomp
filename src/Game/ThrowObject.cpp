@@ -48,7 +48,7 @@ CHECK_SIZEOF(SweepFilter, 0xC);
  * the filter's m_ignored, when neither is null. Of the other records, one with zero flags is
  * tested, and one with flags only when they share a bit with the filter's. */
 static bool IsSweepTarget(const UnkProbeFilterRecord *record) {
-    const SweepFilter *filter = static_cast<const SweepFilter *>(record->context);
+    const SweepFilter *filter = reinterpret_cast<const SweepFilter *>(record->context);
     /* Read before the tests, as in the original (USA (GUPE8P) 0x8027DCD0). */
     u32 flags = filter->m_flags;
 
@@ -83,7 +83,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int a
     CollisionResultList *hits;
     bool hit = false;
 
-    hits = fn_80021934(world, &sphere, &motion, 3, arg3, 0, IsSweepTarget, &filter, false);
+    hits = fn_80021934(world, &sphere, &motion, 3, arg3, 0, IsSweepTarget, reinterpret_cast<std::intptr_t>(&filter), false);
 
     sphere.m_center += motion;
 

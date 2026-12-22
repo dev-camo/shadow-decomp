@@ -231,7 +231,7 @@ static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
     }
 
     if ((record->flags & 0x100000) != 0 || owner->field_0x5C == 1 || owner->field_0x5C == 2 ||
-        owner->field_0x5C == 6 || record->context == owner) {
+        owner->field_0x5C == 6 || reinterpret_cast<CharInfo *>(record->context) == owner) {
         return false;
     }
     return true;
@@ -317,7 +317,7 @@ void ElecSecurityCode::Move(float dt) {
     start.y += radius;
     m_charInfo->m_position.y += radius;
     fn_8026EE9C(&m_charInfo->m_position, &start, &m_charInfo->field_0x18, fn_80156BA8,
-                m_charInfo.get(), radius);
+                reinterpret_cast<std::intptr_t>(m_charInfo.get()), radius);
     m_charInfo->m_position.y -= radius;
 }
 

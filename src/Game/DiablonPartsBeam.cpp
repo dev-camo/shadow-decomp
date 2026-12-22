@@ -187,7 +187,7 @@ bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
     Line segment(m_position, m_position + m_direction * m_length);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
-        hit = hits->fn_8002735C()->hit;
+        hit = hits->fn_8002735C()->GetHit();
         position = hit->GetPoint();
         hitVector = hit->GetNormal();
         float distance = (position - m_position).Length();

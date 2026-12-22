@@ -48,7 +48,7 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
         return false;
     }
 
-    const Vector3 *hitPos = &hit.get()->hit->GetPoint();
+    const Vector3 *hitPos = &hit.get()->GetHit()->GetPoint();
     float totalDist = offset.Length();
     Vector3 nearPos = -dir * margin + *hitPos;
     float nearDist = (nearPos - *first).Length();
@@ -63,7 +63,7 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
     {
         boost::shared_ptr<CollisionResult> secondHit(fn_801C7C70(&nearPos, &newStart));
         if (secondHit.get() != 0) {
-            newStart = secondHit.get()->hit->GetPoint();
+            newStart = secondHit.get()->GetHit()->GetPoint();
         }
     }
     fn_8000A5D4(&mode->m_points, &newStart, &mode->m_points.m_end);
@@ -94,7 +94,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list) {
             UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
-            UnkProbeHit_8001E9BC *firstHit = firstIt.node->hit;
+            UnkProbeHit_8001E9BC *firstHit = firstIt.node->GetHit();
             Vector3 firstPos = firstHit->GetPoint();
             const Vector3 *firstNormal = &firstHit->GetNormal();
             Vector3 backDir = *from - *to;
@@ -109,7 +109,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             float pushCount = 0.0f;
             for (UnkProbeIterator_80027374 it(list->fn_8001EE04()); it != list->fn_8001EDEC();
                  it++) {
-                UnkProbeHit_8001E9BC *hit = it.node->hit;
+                UnkProbeHit_8001E9BC *hit = it.node->GetHit();
                 Vector3 normal = hit->GetNormal();
                 pos += normal * 0.0002f;
                 if (hit->fn_80099080() == 1) {
@@ -132,7 +132,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             boost::shared_ptr<CollisionResult> slideHit(
                 fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 13, fn_801C7D20, 0));
             if (slideHit.get() != 0) {
-                UnkProbeHit_8001E9BC *hit = slideHit.get()->hit;
+                UnkProbeHit_8001E9BC *hit = slideHit.get()->GetHit();
                 *outPos = hit->GetPoint() - slideDir * sphere.m_radius;
             } else {
                 *outPos = dest;

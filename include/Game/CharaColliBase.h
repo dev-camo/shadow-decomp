@@ -160,16 +160,16 @@ class CharaColliBase {
      * and context; no call of slot 23 was found there. */
     virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) = 0;
+                                        std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) = 0;
+                                        std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) = 0;
+                                        std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) = 0;
+                                        std::intptr_t context) = 0;
     /* Called without arguments right after slot 16 by the GravityChangeCollision gadget (purpose
      * unknown). */
     virtual void UnkSlot26() = 0;

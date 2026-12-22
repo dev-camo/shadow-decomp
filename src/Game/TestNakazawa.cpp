@@ -89,7 +89,7 @@ void TestNakazawa::Update(float dt) {
                     boost::shared_ptr<CharaColliBase> target = node->GetTarget().lock();
 
                     if (target.get() != 0) {
-                        Vector3 hitPoint = node->hit->GetPoint();
+                        Vector3 hitPoint = node->GetHit()->GetPoint();
                         break;
                     }
                 }

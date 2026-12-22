@@ -421,8 +421,8 @@ Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node) {
     if (node == 0) {
         return lbl_805E07A0;
     }
-    if (node->hit != 0) {
-        return node->hit->GetPoint();
+    if (node->GetHit() != 0) {
+        return node->GetHit()->GetPoint();
     }
     if (node->field_0xC != 0) {
         return node->field_0xC->field_0x4;
@@ -434,8 +434,8 @@ Vector3 fn_800C6B84(UnkWorld_80021B08 *world, const CollisionResult *node) {
     if (node == 0) {
         return lbl_805E07A0;
     }
-    if (node->hit != 0) {
-        return node->hit->GetNormal();
+    if (node->GetHit() != 0) {
+        return node->GetHit()->GetNormal();
     }
     return Vector3(0.0f, 1.0f, 0.0f);
 }
@@ -605,7 +605,7 @@ bool fn_800C6174(UnkWorld_80021B08 *world, const Line *segment,
 
 CollisionResultList *fn_800C5D74(UnkWorld_80021B08 *world, const Line *segment, u32 group,
                                  bool withHit, CollisionResultList *hits,
-                                 UnkProbePredicate predicate, void *context,
+                                 UnkProbePredicate predicate, std::intptr_t context,
                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < world->field_0x4; i++) {
         if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
@@ -666,7 +666,7 @@ CollisionResultList *fn_800C5D74(UnkWorld_80021B08 *world, const Line *segment, 
 }
 
 CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const Line *segment, u32 group, bool withHit,
-                             UnkProbePredicate predicate, void *context,
+                             UnkProbePredicate predicate, std::intptr_t context,
                              boost::weak_ptr<CharaColliAttack> attack) {
     CollisionResult *result = 0;
     boost::shared_ptr<CharaColliBase> nearest;
@@ -751,7 +751,7 @@ bool fn_800C5878(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
 
 CollisionResultList *fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
                                  u32 group, bool withHit, CollisionResultList *hits,
-                                 UnkProbePredicate predicate, void *context,
+                                 UnkProbePredicate predicate, std::intptr_t context,
                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < world->field_0x4; i++) {
         if (world->field_0x0[i].field_0x4 == 0 || !world->field_0x8.fn_80039CA0(group, i)) {
@@ -814,14 +814,14 @@ CollisionResultList *fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021
 CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
                                  Vector3 *motion, u32 group, bool withHit,
                                  CollisionResultList *hits, UnkProbePredicate predicate,
-                                 void *context, boost::weak_ptr<CharaColliAttack> attack,
+                                 std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack,
                                  CollisionResultList *previous) {
     /* Once the sphere does not move, the probes are tested in place and only one result list is
      * kept. A first result that already holds a type 1 hit starts that mode. */
     bool stationary = false;
     if (hits != 0 && withHit) {
         UnkProbeIterator_80027374 first(hits->fn_8001EE04());
-        UnkProbeHit_8001E9BC *firstHit = (*first)->hit;
+        UnkProbeHit_8001E9BC *firstHit = (*first)->GetHit();
         if (firstHit != 0 && firstHit->fn_80099080() == 1) {
             stationary = true;
         }

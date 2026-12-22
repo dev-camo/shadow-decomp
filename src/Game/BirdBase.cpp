@@ -114,7 +114,7 @@ void BirdBase::OnCommand(CharCommand *command) {
 void BirdBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     UnkProbeHit_8001E9BC *probeHit;
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    probeHit = hit.node->hit;
+    probeHit = hit.node->GetHit();
     Vector3 normal(probeHit->GetNormal());
     Vector3 point(probeHit->GetPoint());
 

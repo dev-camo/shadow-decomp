@@ -1699,7 +1699,7 @@ int TVehicleCarMove::fn_801BA558(int type) {
 
 static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
     const UnkProbeContext_801B9ADC *context =
-        static_cast<const UnkProbeContext_801B9ADC *>(record->context);
+        reinterpret_cast<const UnkProbeContext_801B9ADC *>(record->context);
     u32 mask = context->mask;
 
     if (record->target != 0) {
@@ -1737,19 +1737,12 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * may be null. vehicle is tested before fn_801B6350, fn_801B6380 and fn_801B6348 but not before
  * fn_801B6504, so a skipped hit with a null vehicle would call it through a null pointer; the only
  * caller, fn_801B9BAC, passes the car's vehicle. As in fn_801BFFD8, the cast of a live hit object
- * to CharaColliBaseCharInfo in the owner lookup is not tested.
- *
- * Not matching: the original calls the out-of-line copy of CollisionResult::fn_800F8E88
- * (0x800F8E88, as ContainerBehavior::ProbeGround does); this build expands the inline function,
- * which changes the instructions of that test and renumbers the non-volatile registers r24-r31
- * across the function. With fn_800F8E88 declared out of line, the function has the original
- * 531 words but r30 and r31 still trade places in 12 of them. */
+ * to CharaColliBaseCharInfo in the owner lookup is not tested. */
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
                         bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
                         UnkBitFlags_80014E04 *flags, float radius, Vector3 *ground,
                         Vector3 *hitPoint) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkProbeHit_8001E9BC *probeHit;
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
@@ -1766,7 +1759,6 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         context.ignored2 = vehicle->fn_801B6380();
     }
 
-    void *predicateContext = &context;
     bool hit = false;
     bool again;
     do {
@@ -1774,7 +1766,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         Vector3 start(motion);
 
         hits = fn_80021934(world, &sphere, &motion, 3, 1, previousHits, IsProbeTarget,
-                           predicateContext, false);
+                           reinterpret_cast<std::intptr_t>(&context), false);
         sphere.m_center += motion;
         if (hitOwner != 0) {
             hitOwner->reset();
@@ -1789,7 +1781,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
                  iterator != hits->fn_8001EDEC(); iterator++) {
                 CollisionResult *node = *iterator;
-                probeHit = node->hit;
+                UnkProbeHit_8001E9BC *probeHit = node->GetHit();
 
                 if (!node->fn_800F8E88() && node->field_0xC->field_0x14 == 1) {
                     boost::weak_ptr<CharaColliBase> target(node->GetTarget());
@@ -1959,10 +1951,10 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     context.ignored2 = m_car->fn_801B6380();
     context.vehicle = 0;
 
-    CollisionResult *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, &context);
+    CollisionResult *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
     if (node != 0) {
-        if (node->hit != 0) {
-            *point = node->hit->GetPoint();
+        if (node->GetHit() != 0) {
+            *point = node->GetHit()->GetPoint();
             *kind = node->field_0xC->flags >> 28;
         }
         delete node;

@@ -47,7 +47,7 @@ static const float s_hitSeparation = UnkStartupFloat_800E2570(0.020000001f).valu
  * the object at 0xC before the one at 0x4. */
 static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
     const UnkProbeContext_801BFF9C *context =
-        static_cast<const UnkProbeContext_801BFF9C *>(record->context);
+        reinterpret_cast<const UnkProbeContext_801BFF9C *>(record->context);
     u32 mask = context->mask;
 
     if (record->target != 0) {
@@ -108,10 +108,6 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
         context.ignored2 = vehicle->fn_801B6380();
     }
 
-    /* Matching workaround: the original computes the context address once. Passing
-     * &context directly computes it inside the loop. Revisit if the query takes a
-     * typed context. */
-    void *predicateContext = &context;
     bool hit = false;
     bool again;
     do {
@@ -120,7 +116,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
 
         /* The previous pass's list is passed on and deleted after the call. */
         hits = fn_80021934(world, &sphere, &motion, 3, 1, previousHits, IsProbeTarget,
-                           predicateContext, false);
+                           reinterpret_cast<std::intptr_t>(&context), false);
         if (previousHits != 0) {
             delete previousHits;
             previousHits = 0;
@@ -139,7 +135,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
                  iterator != hits->fn_8001EDEC(); iterator++) {
                 CollisionResult *node = *iterator;
-                UnkProbeHit_8001E9BC *probeHit = node->hit;
+                UnkProbeHit_8001E9BC *probeHit = node->GetHit();
                 Vector3 normal(probeHit->GetNormal());
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
                 Vector3 hitVector(probeHit->GetFaceNormal());
@@ -248,9 +244,9 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
     /* Matching workaround: declaring hit at first use swaps the list and hit
      * registers in six instructions. Revisit if the first-node getter changes. */
     UnkProbeHit_8001E9BC *hit;
-    CollisionResultList *hits = fn_80021FE4(world, segment, 3, arg5, IsProbeTarget, &context);
+    CollisionResultList *hits = fn_80021FE4(world, segment, 3, arg5, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
-        hit = hits->fn_8002735C()->hit;
+        hit = hits->fn_8002735C()->GetHit();
         float distance = hit->GetDistance();
 
         if (distance <= 0.0f) {

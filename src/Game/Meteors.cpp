@@ -67,7 +67,8 @@ static const u32 s_ignoredFlags = 0x40018;
  * skips the meteor's own collision object, which the sweep passes as the context, and the records
  * with any of s_ignoredFlags. */
 static bool fn_8021FE5C(const UnkProbeFilterRecord *record) {
-    if (record->target != 0 && record->target == record->context) {
+    if (record->target != 0 &&
+        record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     if (record->flags & s_ignoredFlags) {
@@ -222,7 +223,7 @@ void Meteors::Update(float dt) {
                 Vector3 motion = m_charInfo->field_0x18;
                 boost::shared_ptr<CollisionResultList> hits(
                     fn_80021934(ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 0xF, 0,
-                                fn_8021FE5C, probe.get(), false));
+                                fn_8021FE5C, reinterpret_cast<std::intptr_t>(probe.get()), false));
                 if (hits.get() != 0) {
                     m_flags.Set(1);
                 }

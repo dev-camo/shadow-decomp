@@ -123,7 +123,7 @@ void CharaColliGeneral::UnkSlot33() {
 }
 
 RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                        UnkProbePredicate predicate, void *context) {
+                                        UnkProbePredicate predicate, std::intptr_t context) {
     UnkSlot32();
     if (fn_8003C660(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
         return 0;
@@ -181,7 +181,7 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
 }
 
 RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                        UnkProbePredicate predicate, void *context) {
+                                        UnkProbePredicate predicate, std::intptr_t context) {
     UnkSlot32();
     if (fn_8003C660(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
         return 0;
@@ -235,7 +235,7 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
 
 RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) {
+                                        std::intptr_t context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
     if (DistanceSquared(*GetPosition(), sphere->m_center) > radius * radius) {
@@ -290,7 +290,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
 
 RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        void *context) {
+                                        std::intptr_t context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
 

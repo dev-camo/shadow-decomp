@@ -534,7 +534,7 @@ void BkLarva::fn_8018A92C() {
         s_count = 0;
         float total = 0.0f;
         for (; it != hits->fn_8001EDEC(); ++it) {
-            UnkProbeHit_8001E9BC *hit = it.node->hit;
+            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             if (hit == 0 || it.node->GetRangeFlags() == 0 || (it.node->GetRangeFlags() & 0x140000) != 0) {
                 continue;
             }

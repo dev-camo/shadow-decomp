@@ -294,7 +294,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
                 if (!arg10) {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    UnkProbeHit_8001E9BC *hit = node->GetHit();
                     if (hit != 0) {
                         const Vector3 *point = &hit->GetPoint();
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
@@ -306,7 +306,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                         }
                     }
                 } else {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    UnkProbeHit_8001E9BC *hit = node->GetHit();
                     if (hit != 0) {
                         const Vector3 *point = &hit->GetPoint();
                         if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal,
@@ -317,7 +317,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 }
             } else if (!arg10) {
                 if (arg9) {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    UnkProbeHit_8001E9BC *hit = node->GetHit();
                     if (hit != 0) {
                         const Vector3 *point = &hit->GetPoint();
                         const Vector3 *hitNormal = &hit->GetNormal();
@@ -329,7 +329,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                     }
                 }
             } else {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 if (hit != 0) {
                     const Vector3 *point = &hit->GetPoint();
                     if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal, point,
@@ -1263,7 +1263,7 @@ checked:;
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 if (hit != 0) {
                     const Vector3 *point = &hit->GetPoint();
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
@@ -1275,7 +1275,7 @@ checked:;
                     }
                 }
             } else if (arg10) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 if (hit != 0) {
                     const Vector3 *point = &hit->GetPoint();
                     const Vector3 *hitNormal = &hit->GetNormal();
