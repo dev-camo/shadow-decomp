@@ -14,8 +14,6 @@ UnkObject_802BE4C0::UnkObject_802BE4C0() {
 
 bool UnkObject_802BE4C0::fn_802BE410() {
 #if !defined(VERSION_GUPE8P)
-    /* The original expands fn_802BE810's body here (Japan 0x802BE880): the project is deleted
-     * and m_loaded cleared in place. */
     if (m_project != NULL) {
         fn_802BE810();
     }
