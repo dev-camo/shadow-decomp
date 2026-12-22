@@ -9,6 +9,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -315,10 +316,10 @@ float TVehicleBase::fn_801B6564() {
     return field_0x98->field_0x4;
 }
 
-/* fn_80070460 gets the bounds 0 and field_0x4 unchecked. */
+/* Clamp gets the bounds 0 and field_0x4 unchecked. */
 void TVehicleBase::fn_801B6510(float value) {
     field_0x98->field_0x8 += value;
-    field_0x98->field_0x8 = fn_80070460(field_0x98->field_0x8, 0.0f, field_0x98->field_0x4);
+    field_0x98->field_0x8 = Clamp(field_0x98->field_0x8, 0.0f, field_0x98->field_0x4);
 }
 
 void TVehicleBase::fn_801B6504(float value) {

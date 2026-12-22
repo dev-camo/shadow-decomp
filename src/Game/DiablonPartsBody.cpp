@@ -24,6 +24,7 @@
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/EggLastMech.h"
 #include "Game/MaterialBlink.h"
+#include "Game/MinMax.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
@@ -113,8 +114,8 @@ void Body::Update(float dt) {
          * where that vector is zero), which std::acos expects in [-1, 1] (unchecked). */
         float angle = std::acos(fn_802D9570(m_diablon.get()));
         float ratio = angle / DegreesToRadians(60.0f);
-        m_blendRatio = fn_80070460(ratio, m_blendRatio - 0.05f, m_blendRatio + 0.05f);
-        m_blendRatio = fn_800704AC(m_blendRatio, 1.0f);
+        m_blendRatio = Clamp(ratio, m_blendRatio - 0.05f, m_blendRatio + 0.05f);
+        m_blendRatio = Min(m_blendRatio, 1.0f);
         fn_802DA80C(m_blendRatio);
     }
 

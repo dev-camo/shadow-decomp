@@ -2,6 +2,7 @@
  * address order (deferred inlining emits a file's functions last-defined first). Member names of
  * UnkSuperObject_8027EFC4 are inferred from their bodies. */
 #include "Game/PlayerShadowSuper.h"
+#include "Game/MinMax.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
@@ -206,7 +207,7 @@ void UnkSuperObject_8027EFC4::ResetFade() {
 
 void UnkSuperObject_8027EFC4::FadeOut(float dt) {
     m_fade -= dt / 0.3f;
-    m_fade = fn_80070494(m_fade, 0.0f);
+    m_fade = Max(m_fade, 0.0f);
     m_parameters.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(1.0f - m_fade);

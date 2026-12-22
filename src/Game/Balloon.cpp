@@ -21,6 +21,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -428,7 +429,7 @@ void VacuumBalloon::Update(float dt) {
         UnkRotation3 rotation = fn_80238248();
         float progress = fn_8023800C();
 
-        progress = fn_80070460(progress, 0.0f, 1.0f);
+        progress = Clamp(progress, 0.0f, 1.0f);
 
         float scale = 1.0f - (1.0f - s_endScale) * progress;
         Fn8040Matrix34 matrix;

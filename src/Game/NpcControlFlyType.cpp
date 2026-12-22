@@ -3,6 +3,7 @@
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/NpcControlFlyType.h"
+#include "Game/MinMax.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_8005AE20.h"
@@ -148,7 +149,7 @@ void NpcFlyType::fn_801F32B4() {
             float facing = Dot(fn_800796DC(followed.get()), fn_8040CEE8(toFollowed));
             if (facing > 0.26f) {
                 float scale = (facing - 0.26f) / 0.74f;
-                scale = fn_80070460(scale, 0.0f, 1.0f);
+                scale = Clamp(scale, 0.0f, 1.0f);
                 scale = pow(scale, 0.25);
                 UnkPlayerRecord_80078CEC *record = followed->field_0x250->fn_800A82C8(0);
                 Fn8040Vector3 delta = record->field_0x24 - followed->field_0x100;

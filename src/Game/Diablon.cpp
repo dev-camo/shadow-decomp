@@ -11,8 +11,8 @@
 #include "Game/DiablonController.h"
 #include "Game/DiablonEffect.h"
 #include "Game/DiablonExecuter.h"
+#include "Game/MinMax.h"
 #include "Game/Task.h"
-#include "Game/UnkManager_80079808.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
@@ -77,12 +77,12 @@ void Diablon::fn_801DC980(CharCommand *command) {
 /* The ratio of field_0xCC to m_params->field_0x00, at most 1. */
 extern "C" float fn_802D96FC(Boss::Diablon::Diablon *diablon) {
     float ratio = (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00;
-    return fn_800704AC(ratio, 1.0f);
+    return Min(ratio, 1.0f);
 }
 
 extern "C" void fn_802D96B0(Boss::Diablon::Diablon *diablon, s32 amount) {
     diablon->field_0xCC += amount;
-    diablon->field_0xCC = fn_8016F21C(diablon->field_0xCC, 0, diablon->m_params->field_0x00);
+    diablon->field_0xCC = Clamp<s32>(diablon->field_0xCC, 0, diablon->m_params->field_0x00);
 }
 
 /* The highest charge level (name inferred): the charge meters have an effect for each level from 0
@@ -91,7 +91,7 @@ static const s32 s_maxChargeLevel = 5;
 
 extern "C" void fn_802D9664(Boss::Diablon::Diablon *diablon, s32 amount) {
     diablon->field_0xD0 += amount;
-    diablon->field_0xD0 = fn_8016F21C(diablon->field_0xD0, 0, s_maxChargeLevel);
+    diablon->field_0xD0 = Clamp<s32>(diablon->field_0xD0, 0, s_maxChargeLevel);
 }
 
 extern "C" float fn_802D9570(Boss::Diablon::Diablon *diablon) {

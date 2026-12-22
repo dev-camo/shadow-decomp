@@ -1,5 +1,6 @@
 /* Player input-state mapping and vector updates. The original filename and the input-state
  * class name are unknown. */
+#include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040D8DC.h"
@@ -35,7 +36,7 @@ void UnkObject_80079F8C::fn_800A871C(int index) {
 
 void UnkObject_80079F8C::fn_800A85B0(float dt) {
     field_0x84 += dt;
-    field_0x84 = fn_800704AC(field_0x84, 1000.0f);
+    field_0x84 = Min(field_0x84, 1000.0f);
     field_0x28 = field_0x18;
     field_0x18 = 0;
     Fn8040DB6CEntry *entry = field_0x10;

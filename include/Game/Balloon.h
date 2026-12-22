@@ -130,7 +130,7 @@ class VacuumBalloon : public VacuumObject {
     /* Advances the base object; then, when the model is not null, places the model at the
      * object's position (fn_802382B0) turned by its rotation (fn_80238248: y, then x, then z) and
      * scaled on all three axes by 1 - (1 - e) * t, where e is lbl_805F72B0 / 15 (computed at
-     * startup) and t is fn_8023800C clamped to [0, 1] (fn_80070460), and advances the model by
+     * startup) and t is fn_8023800C clamped to [0, 1], and advances the model by
      * dt. */
     virtual void Update(float dt);
     /* Locks fn_80238058's weak pointer and, when it is not null, passes that character info and a

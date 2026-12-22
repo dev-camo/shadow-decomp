@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorLineHang.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
@@ -338,7 +339,7 @@ void LineHang::fn_8008A65C(float dt) {
         m_player->m_position = targetPos;
     } else {
         float ratio = dt / m_blendTimer;
-        ratio = fn_800704AC(ratio, 1.0f);
+        ratio = Min(ratio, 1.0f);
         AddVector(&m_player->m_position, (targetPos - m_player->m_position) * ratio);
         m_blendTimer -= dt;
     }

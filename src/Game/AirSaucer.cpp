@@ -20,6 +20,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
@@ -563,11 +564,11 @@ void AirSaucer::fn_801B0910(float dt) {
 
     static const float kMaxBlend = 0.96875f;
     field_0x154 += 0.1f * (target - field_0x154);
-    field_0x154 = fn_80070460(field_0x154, 0.0f, kMaxBlend);
+    field_0x154 = Clamp(field_0x154, 0.0f, kMaxBlend);
 
     Fn8040Vector3 goal = m_position + Fn8040Vector3(0.0f, 5.0f, 0.0f) + field_0x18 * 0.0078125f;
     float blend = (1.0f - field_0x154) * (60.0f * dt);
-    blend = fn_80070460(blend, 0.0f, 1.0f);
+    blend = Clamp(blend, 0.0f, 1.0f);
     AddVector(&field_0x148, (goal - field_0x148) * blend);
 
     float height = Dot(goal - field_0x148, Fn8040Vector3(0.0f, 1.0f, 0.0f));
@@ -587,7 +588,7 @@ void AirSaucer::fn_801B073C(float dt, const Fn8040Vector3 *input) {
     float turn = dt * DegreesToRadians(250.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(field_0x118.y - angles.y));
     rate *= 1.0f - field_0x154;
-    rate = fn_80070460(rate, 0.0f, 0.1f);
+    rate = Clamp(rate, 0.0f, 0.1f);
     field_0x118.y = fn_8040F314(field_0x118.y, angles.y, rate);
     field_0x118.y = fn_8040E99C(field_0x118.y);
 
@@ -618,7 +619,7 @@ void AirSaucer::fn_801B05FC(float dt) {
     }
 
     float rate = 15.0f * dt;
-    rate = fn_800704AC(rate, 1.0f);
+    rate = Min(rate, 1.0f);
     field_0x124 = fn_8040C3EC(&field_0x124, &target, rate);
 }
 
@@ -642,7 +643,7 @@ void AirSaucer::fn_801B04AC(float dt) {
     }
 
     float rate = 7.5f * dt;
-    rate = fn_800704AC(rate, 1.0f);
+    rate = Min(rate, 1.0f);
     field_0x134 = fn_8040C3EC(&field_0x134, &target, rate);
 }
 
@@ -777,10 +778,10 @@ void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
     static const float kMaxDamage = 2.0f;
     float speed = fn_8040CF50(field_0x18);
     /* The original stores the zero before the quotient replaces it (USA (GUPE8P) 0x801AF974): the
-     * variable is kept in memory, as fn_800704AC takes it by reference. */
+     * variable is kept in memory, as Min takes it by reference. */
     float damage = 0.0f;
     damage = speed / 100.0f;
-    damage = fn_800704AC(damage, kMaxDamage);
+    damage = Min(damage, kMaxDamage);
     param.field_0x50 = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
@@ -833,7 +834,7 @@ void AirSaucer::fn_801AF7B8(float damage, const Fn8040Vector3 *position,
     /* Stored as zero first, as in fn_801AF940 (USA (GUPE8P) 0x801AF874). */
     float speedFactor = 0.0f;
     speedFactor = speed / 200.0f;
-    speedFactor = fn_800704AC(speedFactor, kMaxSpeedFactor);
+    speedFactor = Min(speedFactor, kMaxSpeedFactor);
     damage *= speedFactor;
 
     float facing = -Dot(across, *normal);

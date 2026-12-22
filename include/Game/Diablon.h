@@ -69,7 +69,7 @@ struct UnkDiablonParams_80558710 {
     /* 0x04 */ float field_0x04;
     /* Parts::Barrier activation delay in seconds (role inferred). */
     /* 0x08 */ float field_0x08;
-    /* Idle initial timer (0x0C), remaining-timer lower bound applied via fn_80070494 when bit 5
+    /* Idle initial timer (0x0C), remaining-timer lower bound applied via Max when bit 5
      * triggers (returns field_0x10 when m_timer < field_0x10; keeps m_timer on unordered inputs)
      * (0x10), facing-cone half-angle in degrees (0x14), yaw angular acceleration in deg/s^2
      * (0x18), and max yaw angular speed in deg/s (0x1C) (roles inferred). */
@@ -265,14 +265,14 @@ float fn_802D94B8(Boss::Diablon::Diablon *diablon);
  * 1e-6), fn_8040CE74 leaves the zero vector and the result is 0. */
 float fn_802D9570(Boss::Diablon::Diablon *diablon);
 /* Returns (float)diablon->field_0xCC / (float)diablon->m_params->field_0x00, clamped
- * through fn_800704AC with 1.0f (behaviour from 0x802D96FC; requires non-null diablon and
+ * to at most 1.0f with Min (behaviour from 0x802D96FC; requires non-null diablon and
  * m_params with a nonzero field_0x00). */
 float fn_802D96FC(Boss::Diablon::Diablon *diablon);
 /* Adds amount to diablon->field_0xCC and clamps the result to 0 through
- * diablon->m_params->field_0x00 with fn_8016F21C (behaviour from 0x802D96B0; requires non-null
+ * diablon->m_params->field_0x00 with Clamp (behaviour from 0x802D96B0; requires non-null
  * diablon and m_params). */
 void fn_802D96B0(Boss::Diablon::Diablon *diablon, s32 amount);
-/* Adds amount to diablon->field_0xD0 and clamps the result to 0 through 5 with fn_8016F21C
+/* Adds amount to diablon->field_0xD0 and clamps the result to 0 through 5 with Clamp
  * (behaviour from 0x802D9664; requires non-null diablon). */
 void fn_802D9664(Boss::Diablon::Diablon *diablon, s32 amount);
 /* Allocates a Diablon (0xD4 bytes) and takes it into a shared pointer, stores resourceKey in its

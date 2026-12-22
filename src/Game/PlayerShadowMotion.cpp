@@ -8,6 +8,7 @@
  * without the include all three are missing. This file does not use CharaColliBase directly.
  * Revisit when the original inline function behind that RTTI data is found. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -1566,10 +1567,10 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         local = fn_8040BEF8(&matrix) * position;
         direction = fn_8040CEE8(local);
         angles = fn_8040F760(direction);
-        angles.x = fn_80070460(angles.x, -40.0f * (lbl_805FAD38 / 180.0f),
-                               45.0f * (lbl_805FAD38 / 180.0f));
-        angles.y = fn_80070460(angles.y, -45.0f * (lbl_805FAD38 / 180.0f),
-                               45.0f * (lbl_805FAD38 / 180.0f));
+        angles.x =
+            Clamp(angles.x, -40.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
+        angles.y =
+            Clamp(angles.y, -45.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
         Fn8040Matrix34 turn;
         fn_8040B6F8(&turn);
         fn_8040B848(&turn, angles.y);

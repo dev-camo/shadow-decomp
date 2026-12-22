@@ -23,6 +23,7 @@
 #include "Game/EnemyVacuumObject.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -251,7 +252,7 @@ void BkChibiChaos::fn_802B14A4(float dt) {
         if (distance > 0.01f) {
             float speed = distance / 0.9f;
             float combineTime = m_owner->m_setData.combineTime;
-            speed = fn_800704AC(speed, fn_8018346C(m_owner) / combineTime);
+            speed = Min(speed, fn_8018346C(m_owner) / combineTime);
             Fn8040Vector3 velocity(toPoint * speed / distance);
             if (!fn_8000B044(dt)) {
                 field_0xC->field_0x24 = (velocity - field_0xC->field_0x18) / dt;

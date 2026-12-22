@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
@@ -118,8 +119,8 @@ void fn_801C4928(Fn8040Vector3 *point, const Fn8040Vector3 *center, const Fn8040
     Fn8040Vector3 perpendicular;
 
     fn_801C4AA4(&across, &along, &perpendicular, point, center, axis);
-    across = fn_800704AC(across, s_unk805EF8B4);
-    along = fn_800704AC(along, s_unk805EF8C4);
+    across = Min(across, s_unk805EF8B4);
+    along = Min(along, s_unk805EF8C4);
     fn_8040CE74(&perpendicular);
     fn_8040CE38(&perpendicular, across);
     AddVector(&perpendicular, *axis * along);
@@ -321,7 +322,7 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Fn8040Vector3 *result,
         if (angle > DegreesToRadians(125.0f)) {
             float weight = (angle - DegreesToRadians(125.0f)) / DegreesToRadians(40.0f);
 
-            weight = fn_80070460(weight, 0.0f, 1.0f);
+            weight = Clamp(weight, 0.0f, 1.0f);
             AddVector(result, flatMotion * weight);
         }
     }
@@ -387,20 +388,20 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Fn8040Vector3 *result,
     if (speed > s_unk805EF8C8 && fn_8006CD78(field_0x18->field_0x40.field_0x0, 2)) {
         float weight = (speed - s_unk805EF8C8) / (s_unk805EF8CC - s_unk805EF8C8);
 
-        weight = fn_800704AC(weight, 1.0f);
+        weight = Min(weight, 1.0f);
         if (across > *field_0x8) {
             float excess = across - *field_0x8;
             float step = dt * (s_unk805EF8D0 * weight);
 
             excess -= step;
-            excess = fn_80070494(excess, 0.0f);
+            excess = Max(excess, 0.0f);
             across = excess + *field_0x8;
         } else if (across < *field_0x8) {
             float shortfall = *field_0x8 - across;
             float step = dt * (s_unk805EF8D0 * weight);
 
             shortfall -= step;
-            shortfall = fn_80070494(shortfall, 0.0f);
+            shortfall = Max(shortfall, 0.0f);
             across = *field_0x8 - shortfall;
         }
 
@@ -409,10 +410,10 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Fn8040Vector3 *result,
 
         if (offset > 0.0f) {
             offset -= step;
-            offset = fn_80070494(offset, 0.0f);
+            offset = Max(offset, 0.0f);
         } else {
             offset += step;
-            offset = fn_800704AC(offset, 0.0f);
+            offset = Min(offset, 0.0f);
         }
         along = offset + *field_0xC;
     }
@@ -465,7 +466,7 @@ void UnkGeneralState_801C4594::fn_801C36FC(Fn8040Vector3 *start, float dt) {
         float alongDelta;
         float across = dt * (field_0x130 * s_unk805EF8D8) + field_0xF4;
 
-        across = fn_80070460(across, s_unk805EF8B8, s_unk805EF8BC);
+        across = Clamp(across, s_unk805EF8B8, s_unk805EF8BC);
 
         float acrossDelta = across - field_0xF4;
 
@@ -478,14 +479,14 @@ void UnkGeneralState_801C4594::fn_801C36FC(Fn8040Vector3 *start, float dt) {
             } else {
                 alongDelta = field_0x138.x * (s_unk805EF8C0 - field_0xF8);
             }
-            alongDelta = fn_80070460(alongDelta, -s_unk805EF8DC * dt, s_unk805EF8DC * dt);
+            alongDelta = Clamp(alongDelta, -s_unk805EF8DC * dt, s_unk805EF8DC * dt);
         } else {
             alongDelta = dt * (field_0x130 * s_unk805EF8E0);
         }
 
         float along = alongDelta + field_0xF8;
 
-        along = fn_80070460(along, field_0xFC, s_unk805EF8C0);
+        along = Clamp(along, field_0xFC, s_unk805EF8C0);
         alongDelta = along - field_0xF8;
         field_0x138.y = fn_801C47F4(alongDelta, field_0xF8, field_0xFC, s_unk805EF8C0, field_0x130);
         if (s_unk805EF8B8 < across && across < s_unk805EF8BC && field_0xFC < along &&
@@ -787,8 +788,8 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
         Fn8040Vector2 step(field_0x118 - field_0x120);
         Fn8040Vector2 maxStep(fn_80033934(s_unk805EF8A0, dt));
 
-        step.x = fn_80070460(step.x, -maxStep.x, maxStep.x);
-        step.y = fn_80070460(step.y, -maxStep.y, maxStep.y);
+        step.x = Clamp(step.x, -maxStep.x, maxStep.x);
+        step.y = Clamp(step.y, -maxStep.y, maxStep.y);
         fn_8040CD3C(&field_0x120, &step);
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
@@ -797,15 +798,15 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
         float scale = 0.0f;
 
         if (field_0x138.x < scale && field_0x138.y < scale) {
-            scale = fn_80070494(field_0x138.x, field_0x138.y);
+            scale = Max(field_0x138.x, field_0x138.y);
         } else if (fn_8000B044(field_0x138.x) || field_0x138.x > 0.0f) {
             scale = field_0x138.y;
         } else if (fn_8000B044(field_0x138.y) || field_0x138.y > 0.0f) {
             scale = field_0x138.x;
         }
         scale = 1.0f + scale;
-        field_0x120.x = fn_800704AC(scale * fn_8000A980(view.x), field_0x120.x);
-        field_0x120.y = fn_800704AC(scale * fn_8000A980(view.y), field_0x120.y);
+        field_0x120.x = Min(scale * fn_8000A980(view.x), field_0x120.x);
+        field_0x120.y = Min(scale * fn_8000A980(view.y), field_0x120.y);
     }
 }
 

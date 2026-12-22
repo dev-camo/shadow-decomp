@@ -807,15 +807,6 @@ extern "C" void fn_8040B59C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &offset)
 extern "C" void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular,
                             const Fn8040Vector3 &vector, const Fn8040Vector3 &onto);
 
-/* Returns whichever of value, low and high lies in between (a clamp; behaviour inferred). The
- * parameters are references: Meteor's calls with literal bounds keep each bound in its own .sdata
- * slot, as the original does. */
-extern "C" const float &fn_80070460(const float &value, const float &low, const float &high);
-/* Returns a when a < b, otherwise b (behaviour inferred from its body). */
-extern "C" const float &fn_800704AC(const float &a, const float &b);
-/* Returns a unless a < b, in which case b: the fcmpo/bgelr pair also returns a when the
- * comparison is unordered (either value a NaN) (behaviour from its body). */
-extern "C" const float &fn_80070494(const float &a, const float &b);
 /* Whether the point lies between the planes through the segment's ends (behaviour inferred). */
 extern "C" bool fn_8040FB88(const Sonicteam::System::Geometry::Line *segment,
                             const Fn8040Vector3 *point);

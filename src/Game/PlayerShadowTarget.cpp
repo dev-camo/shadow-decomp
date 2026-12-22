@@ -1,6 +1,7 @@
 #include "Game/PlayerShadowTarget.h"
 
 #include "Game/AngleConversion.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
@@ -89,10 +90,10 @@ void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
 void UnkPlayerShadowTargetImpl_800B7538::Update() {
     float dt = *m_owner->field_0x60;
     if (m_overrideTimer > 0.0f) {
-        m_overrideTimer = fn_80070494(m_overrideTimer - dt, 0.0f);
+        m_overrideTimer = Max(m_overrideTimer - dt, 0.0f);
     }
     if (m_weaponAimTimer > 0.0f) {
-        m_weaponAimTimer = fn_80070494(m_weaponAimTimer - dt, 0.0f);
+        m_weaponAimTimer = Max(m_weaponAimTimer - dt, 0.0f);
     }
 
     fn_80051A94();

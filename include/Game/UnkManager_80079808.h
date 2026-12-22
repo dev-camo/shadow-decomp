@@ -165,14 +165,6 @@ void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
 void fn_8016F178(UnkState_8016F0CC *state, int index, int value);
 /* The upper bound of the first gauge. */
 int fn_8016F1C0(const UnkState_8016F0CC *state);
-/* Returns a reference to value clamped to low and high (behaviour from its body and its two
- * helpers): fn_8016F250 returns its first argument when it is at least the second, else the
- * second, and fn_8016F268 returns its first argument only when it is below the second, so a
- * result equal to high is returned as the reference to high. The parameters are references:
- * Diablon's callers keep each literal bound in its own .sdata slot. */
-const s32 &fn_8016F21C(const s32 &value, const s32 &low, const s32 &high);
-const s32 &fn_8016F250(const s32 &a, const s32 &b);
-const s32 &fn_8016F268(const s32 &a, const s32 &b);
 /* Subtract 1 from the third word of entry index when it is positive (fn_8016F094), or add 1 to it
  * (fn_8016F0B4) (behaviour from their bodies). */
 void fn_8016F094(UnkState_8016F0CC *state, int index);

@@ -7,6 +7,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/AngleConversion.h"
@@ -293,7 +294,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     if (angle < DegreesToRadians(45.0f * dt)) {
         facing = true;
     }
-    angle = fn_800704AC(angle, DegreesToRadians(45.0f * dt));
+    angle = Min(angle, DegreesToRadians(45.0f * dt));
 
     Fn8040Vector3 axis = fn_8040CFB8(forward, direction);
     fn_8040CE74(&axis);

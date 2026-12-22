@@ -7,6 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/fn_80169BB0.h"
+#include "Game/MinMax.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8005E418.h"
@@ -36,7 +37,7 @@ void ChaosSpear::Update(float dt) {
     WeaponGunBase::Update(dt);
 
     if (m_charging) {
-        m_charge = fn_800704AC(m_charge + dt, kMaxCharge);
+        m_charge = Min(m_charge + dt, kMaxCharge);
 
         if (!m_chargeSound && m_charge >= 2.4f) {
             m_chargeSound = true;

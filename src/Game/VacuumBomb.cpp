@@ -5,6 +5,7 @@
 #include "Game/fn_8033F0F8.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ThrowContainer.h"
 #include "Game/ThrowVacuumBomb.h"
@@ -97,7 +98,7 @@ void Bomb::Update(float dt) {
 
     float speed = fn_8023800C();
 
-    speed = fn_80070460(speed, 0.0f, 1.0f);
+    speed = Clamp(speed, 0.0f, 1.0f);
     m_spin += dt * (lbl_805EFEE8 * speed);
     m_spin = fn_8040E9D8(m_spin);
 

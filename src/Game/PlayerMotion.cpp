@@ -3,6 +3,7 @@
  * Definitions follow reverse address order for deferred inlining. */
 #include "Game/PlayerMotion.h"
 #include "Game/EffectElement.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerEffect.h"
@@ -77,7 +78,7 @@ void PlayerMotion::Update(float dt) {
     } else {
         value -= 60.0f * (0.0625f * step);
     }
-    value = fn_80070460(value, 0.0f, 1.0f);
+    value = Clamp(value, 0.0f, 1.0f);
     fn_8006C0A4(1, value);
 
     bool state = m_owner->fn_80073A20();
@@ -166,7 +167,7 @@ void PlayerMotion::fn_800AA5D4() {
 }
 
 void PlayerMotion::fn_800AA58C(float value) {
-    value = fn_80070460(value, 0.0f, 1.0f);
+    value = Clamp(value, 0.0f, 1.0f);
     field_0x3F4.SetAlpha(value);
 }
 

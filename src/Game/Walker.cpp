@@ -20,6 +20,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_80169BB0.h"
@@ -637,7 +638,7 @@ void Walker::fn_801ACE34(float dt) {
         forward = fn_8040D0AC(forward, m_rotation.y);
 
         float speed = fn_8040CF90(field_0xF8, forward);
-        speed = fn_80070494(speed, 0.05f);
+        speed = Max(speed, 0.05f);
         if (field_0xA8->fn_80333518()) {
             AddVector(&field_0x24, forward * speed * field_0xE0);
         } else {
@@ -665,7 +666,7 @@ void Walker::fn_801ACC84(float dt) {
     Fn8040Vector2 angles = fn_8040F664(fn_80016284(field_0xF8));
     float turn = dt * DegreesToRadians(125.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(m_rotation.y - angles.y));
-    rate = fn_80070460(rate, 0.0f, 0.5f);
+    rate = Clamp(rate, 0.0f, 0.5f);
     m_rotation.y = fn_8040F314(m_rotation.y, angles.y, rate);
     m_rotation.y = fn_8040E99C(m_rotation.y);
 

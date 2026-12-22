@@ -3,6 +3,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Super.h"
 #include "Game/CharCommand.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerMotion.h"
 #include "Game/UnkManager_80078C88.h"
@@ -163,7 +164,7 @@ void Super::fn_802EB0C4(float dt) {
 
 void Super::fn_802EB060() {
     float factor = fn_8040CF50(m_player->field_0x18) / s_fullSpeed;
-    factor = fn_800704AC(factor, 1.0f);
+    factor = Min(factor, 1.0f);
     field_0x24 = 150.0f * factor + 250.0f;
 }
 

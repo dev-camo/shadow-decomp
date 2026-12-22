@@ -13,6 +13,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
+#include "Game/MinMax.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -308,7 +309,7 @@ void BirdBase::fn_802CB210(float dt) {
     } else {
         field_0xEC += dt * (m_params->field_0x0C - m_params->field_0x10) / m_params->field_0x18;
     }
-    field_0xEC = fn_80070460(field_0xEC, m_params->field_0x0C, m_params->field_0x10);
+    field_0xEC = Clamp(field_0xEC, m_params->field_0x0C, m_params->field_0x10);
     field_0xF0 = m_params->field_0x1C;
 
     if (field_0x9C.Test(1) || field_0x9C.Test(2)) {
@@ -385,7 +386,7 @@ void BirdBase::fn_802CAB54(AttackCallbackParam &param) {
     float speed = fn_8040CF50(field_0x18);
     float damage = 0.0f;
     damage = speed / m_params->field_0x40;
-    damage = fn_800704AC(damage, m_params->field_0x44);
+    damage = Min(damage, m_params->field_0x44);
     param.field_0x50 = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
@@ -431,7 +432,7 @@ void BirdBase::fn_802CA9F8(float damage, const Fn8040Vector3 *position,
     float speed = fn_8040CF50(field_0x18);
     float ratio = 0.0f;
     ratio = speed / m_params->field_0x48;
-    ratio = fn_800704AC(ratio, m_params->field_0x4C);
+    ratio = Min(ratio, m_params->field_0x4C);
     float scaled = ratio;
 
     float facing = -Dot(intoSurface, *normal);

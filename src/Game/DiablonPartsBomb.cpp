@@ -9,6 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 #include "Game/fn_80169BB0.h"
+#include "Game/MinMax.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -58,7 +59,7 @@ void Bomb::Update(float dt) {
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
 
         m_radius += dt * (params->field_0x70 - s_startRadius.value) / params->field_0x74;
-        m_radius = fn_800704AC(m_radius, params->field_0x70);
+        m_radius = Min(m_radius, params->field_0x70);
         break;
     }
     case STATE_STOP:

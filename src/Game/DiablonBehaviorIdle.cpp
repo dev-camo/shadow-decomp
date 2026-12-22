@@ -4,6 +4,7 @@
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/AngleConversion.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/MinMax.h"
 #include <cmath>
 
 namespace Boss {
@@ -53,7 +54,7 @@ void Idle::Update(float dt) {
         m_timer -= dt;
         if (m_diablon->field_0x88.Test(5)) {
             m_diablon->field_0x88.Clear(5);
-            m_timer = fn_80070494(m_timer, m_diablon->m_params->field_0x10);
+            m_timer = Max(m_timer, m_diablon->m_params->field_0x10);
         }
         if (m_timer <= 0.0f) {
             m_diablon->field_0x88.Clear(8);
@@ -81,7 +82,7 @@ void Idle::Update(float dt) {
         float maxSpeed = DegreesToRadians(params->field_0x1C);
         m_yawVel += dt * (m_turnDir * accel);
         float negMaxSpeed = -maxSpeed;
-        m_yawVel = fn_80070460(m_yawVel, negMaxSpeed, maxSpeed);
+        m_yawVel = Clamp(m_yawVel, negMaxSpeed, maxSpeed);
     }
 
     m_diablon->m_rotation.y += m_yawVel * dt;

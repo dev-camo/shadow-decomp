@@ -32,7 +32,7 @@ class Container : public VacuumObject {
      * then the rotation that fn_8040F364 builds from m_forward and m_up turned by the matrix of
      * fn_80238000 (fn_8040B618) when t >= 1, otherwise the interpolation from m_rotation to that
      * rotation by t (fn_8040F16C, order 2). Adds dt * lbl_805EFEE8 * c to m_spin, where c is
-     * fn_8023800C's result clamped to [0, 1] (fn_80070460), and wraps m_spin with fn_8040E9D8.
+     * fn_8023800C's result clamped to [0, 1], and wraps m_spin with fn_8040E9D8.
      * Last it places the model (UpdateModelMatrix) and, when the model is not null, advances it by
      * dt. */
     virtual void Update(float dt);

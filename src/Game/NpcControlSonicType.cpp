@@ -12,6 +12,7 @@
  *   .sdata 0x8C vs 0x58, .sbss 0x11 vs 0x10, .sdata2 0x89 vs 0x80 (extra discarded weak RTTI/vtbl
  *   and singleton metadata from included headers). */
 #include "Game/NpcControlSonicType.h"
+#include "Game/MinMax.h"
 #include "Game/Npc.h"
 #include "Game/NpcManage.h"
 #include "Game/Player.h"
@@ -337,13 +338,13 @@ void NpcSonicType::fn_8006F494(float dt) {
             if (i != kind) {
                 float &t = m_timers[i];
                 t -= dt;
-                t = fn_80070494(t, s_minTimer);
+                t = Max(t, s_minTimer);
             }
         }
         if (kind != 0) {
             float &t = m_timers[kind];
             t += dt;
-            t = fn_800704AC(t, s_maxTimer);
+            t = Min(t, s_maxTimer);
             if (t >= 1.0f) {
                 m_target = target;
                 m_targetKind = kind;
@@ -358,7 +359,7 @@ void NpcSonicType::fn_8006F41C(float dt) {
     for (int i = 0; i < 3; i++) {
         float &t = m_timers[i];
         t -= dt;
-        t = fn_80070494(t, s_minTimer);
+        t = Max(t, s_minTimer);
     }
 }
 
@@ -639,7 +640,7 @@ void NpcSonicType::fn_8006E014(float dt) {
         if (dot > 0.26f) {
             float t = (dot - 0.26f) / 0.74f;
             t += 0.5f;
-            t = fn_80070460(t, s_clampMin, s_clampMax);
+            t = Clamp(t, s_clampMin, s_clampMax);
             t = pow(static_cast<double>(t), 0.5);
 
             UnkPlayerRecord_80078CEC *rec = target->field_0x250->fn_800A82C8(0);
@@ -683,22 +684,6 @@ void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
 }
 
 } // namespace
-
-/* Inferred from their placement and callers: fn_80070460/fn_80070494/fn_800704AC are likely weak
- * float template copies (Clamp/Max/Min) whose first link-order definitions land here; defined
- * extern "C" here to match include/Game/fn_8040_vector_types.h without churning existing callers.
- */
-extern "C" const float &fn_80070494(const float &a, const float &b) {
-    return a < b ? b : a;
-}
-
-extern "C" const float &fn_800704AC(const float &a, const float &b) {
-    return a < b ? a : b;
-}
-
-extern "C" const float &fn_80070460(const float &val, const float &lo, const float &hi) {
-    return fn_800704AC(fn_80070494(val, lo), hi);
-}
 
 /* Returns player->field_0x218.get() (requires non-null player; declared in PlayerBase.h). */
 extern "C" UnkObject_80079F8C *fn_8006F8D0(PlayerBase *player) {

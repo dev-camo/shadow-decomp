@@ -2,13 +2,13 @@
  * MagnetEffect class name from RTTI at 0x80510DD0). */
 #include "Game/PlayerBarrierMagnetEffect.h"
 #include "Game/CharInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
 #include "Game/Task.h"
 #include "Game/UnkStartupFloat_800E2570.h"
-#include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -64,7 +64,7 @@ MagnetEffect::~MagnetEffect() {}
 void MagnetEffect::Update(float /*dt*/) {
     float dt = *m_player->field_0x60;
     if (m_cooldown > 0.0f) {
-        m_cooldown = fn_80070494(m_cooldown - dt, 0.0f);
+        m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
     if (m_cooldown <= 0.0f) {
         boost::weak_ptr<Target> targetWeak = FindTarget();

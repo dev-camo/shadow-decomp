@@ -1,6 +1,7 @@
 #include "Game/PlayerTargetBase.h"
 
 #include "Game/AngleConversion.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
@@ -50,7 +51,7 @@ void PlayerTargetBase::UnkSlot1() {
     if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x42) &&
         fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1B)) {
         float speed = fn_8040CF50(m_owner->field_0xB8);
-        targetAngle = s_maxLeanAngle * fn_800704AC(speed, s_one);
+        targetAngle = s_maxLeanAngle * Min(speed, s_one);
         switch (fn_80093C60(m_owner, &m_owner->field_0xB8)) {
         case 1:
             targetAngle = -targetAngle;
@@ -61,7 +62,7 @@ void PlayerTargetBase::UnkSlot1() {
     }
 
     float step = s_leanRate * (*m_owner->field_0x60);
-    field_0x14 = fn_80070460(targetAngle, field_0x14 - step, field_0x14 + step);
+    field_0x14 = Clamp(targetAngle, field_0x14 - step, field_0x14 + step);
 }
 
 bool PlayerTargetBase::UnkSlot2() {

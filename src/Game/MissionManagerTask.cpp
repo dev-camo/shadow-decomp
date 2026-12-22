@@ -2,13 +2,13 @@
  * Definitions are ordered to match the original translation unit (deferred inlining emits
  * last-defined first). */
 #include "Game/MissionManagerTask.h"
+#include "Game/MinMax.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
 #include <vector>
 
@@ -59,7 +59,7 @@ void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
             activeCount++;
             if ((u8)field_0x8[i]->fn_8016AA90() != 0) {
                 float duration = field_0x8[i]->fn_8016B228();
-                field_0x2C = fn_80070494(field_0x2C, duration);
+                field_0x2C = Max(field_0x2C, duration);
                 timerCount++;
             }
         }

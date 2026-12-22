@@ -10,6 +10,7 @@
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MinMax.h"
 #include "Game/Target.h"
 #include "Game/RangeBase.h"
 #include "Game/fn_8004962C.h"
@@ -483,7 +484,7 @@ void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
      * pitch is not signed, unlike the yaw in fn_800CEB20. */
     Fn8040Vector3 side(fn_8040CFB8(up, direction));
     m_pitch = fn_8040F8FC(&up, &direction);
-    m_pitch = fn_80070460(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
+    m_pitch = Clamp(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
 }
 
 void EggCannon::fn_800CECCC(float dt) {
